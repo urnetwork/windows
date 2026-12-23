@@ -1202,6 +1202,142 @@
     <value>Fahre in deinem Browser fort und bestätige die Anfrage in der {}-Erweiterung.</value>
     <comment>Desktop: shown while the browser is open on the wallet page. The argument is the wallet product name (Talisman).</comment>
   </data>
+  <data name="bittensor_convert_action" xml:space="preserve">
+    <value>In TAO umwandeln</value>
+    <comment>Earnings screen, the payout card: link that opens the Convert SN25α to TAO screen.</comment>
+  </data>
+  <data name="bittensor_convert_balance" xml:space="preserve">
+    <value>Auf diesem Schlüssel</value>
+    <comment>Convert SN25α to TAO screen, label before the SN25α this key holds.</comment>
+  </data>
+  <data name="bittensor_convert_body" xml:space="preserve">
+    <value>Das TAO landet auf demselben Schlüssel. Um es zu senden, verwende eine Bittensor-Wallet mit deiner Wiederherstellungsphrase.</value>
+    <comment>Convert SN25α to TAO screen, under the title. The TAO stays on the key in this app, which can't send it.</comment>
+  </data>
+  <data name="bittensor_convert_confirm" xml:space="preserve">
+    <value>Umwandeln</value>
+    <comment>Convert SN25α to TAO screen, the button that sends the conversion.</comment>
+  </data>
+  <data name="bittensor_convert_done_body" xml:space="preserve">
+    <value>Aus {0} wurden {1}.</value>
+    <comment>Convert SN25α to TAO screen, under bittensor_convert_done_title. Both amounts come with their unit, like 5 SN25α and 0.0208 TAO.</comment>
+  </data>
+  <data name="bittensor_convert_done_title" xml:space="preserve">
+    <value>Umgewandelt</value>
+    <comment>Convert SN25α to TAO screen, title when the conversion is done.</comment>
+  </data>
+  <data name="bittensor_convert_error_amount" xml:space="preserve">
+    <value>Gib einen Betrag ein, zum Beispiel 1.5.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount: what was typed isn't a number.</comment>
+  </data>
+  <data name="bittensor_convert_error_amount_high" xml:space="preserve">
+    <value>Du kannst bis zu {} umwandeln.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount. The amount comes with its unit, SN25α.</comment>
+  </data>
+  <data name="bittensor_convert_error_amount_low" xml:space="preserve">
+    <value>Die kleinste Umwandlung beträgt etwa {}.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount. The amount comes with its unit, SN25α.</comment>
+  </data>
+  <data name="bittensor_convert_error_chain" xml:space="preserve">
+    <value>Bittensor ist nicht erreichbar. Versuche es in einer Minute erneut.</value>
+    <comment>Convert SN25α to TAO screen, an error when Bittensor can't be reached.</comment>
+  </data>
+  <data name="bittensor_convert_error_expired" xml:space="preserve">
+    <value>Diese Umwandlung wurde nicht rechtzeitig ausgeführt und kann es jetzt nicht mehr werden. Es wurde nichts berechnet.</value>
+    <comment>Convert SN25α to TAO screen, an error under bittensor_convert_failed_title: the time in which the transaction counts is over.</comment>
+  </data>
+  <data name="bittensor_convert_error_failed" xml:space="preserve">
+    <value>Bittensor konnte diese Umwandlung nicht abschließen, daher wurde nichts verkauft. Die Netzwerkgebühr wurde trotzdem berechnet.</value>
+    <comment>Convert SN25α to TAO screen, an error under bittensor_convert_failed_title. Unlike the other errors, the fee is gone.</comment>
+  </data>
+  <data name="bittensor_convert_error_impact" xml:space="preserve">
+    <value>So viel auf einmal würde den Preis zu stark bewegen. Wandle weniger auf einmal um.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount: a sale of this size would lower the price too much.</comment>
+  </data>
+  <data name="bittensor_convert_error_nothing" xml:space="preserve">
+    <value>Auf diesem Schlüssel ist noch kein SN25α.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount.</comment>
+  </data>
+  <data name="bittensor_convert_error_pending" xml:space="preserve">
+    <value>Eine andere Transaktion von diesem Schlüssel ist noch unterwegs. Versuche es in ein paar Minuten erneut.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount.</comment>
+  </data>
+  <data name="bittensor_convert_error_price" xml:space="preserve">
+    <value>Der Preis hat sich bewegt, daher wurde nichts gesendet. Prüfe die neuen Zahlen und versuche es erneut.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount: the price changed before the conversion was sent.</comment>
+  </data>
+  <data name="bittensor_convert_error_refused" xml:space="preserve">
+    <value>Bittensor hat diese Umwandlung abgelehnt. Es wurde nichts berechnet.</value>
+    <comment>Convert SN25α to TAO screen, an error under bittensor_convert_failed_title.</comment>
+  </data>
+  <data name="bittensor_convert_error_too_little" xml:space="preserve">
+    <value>Auf diesem Schlüssel ist zu wenig SN25α zum Umwandeln. Es muss für die Gebühr und die kleinste Umwandlung von Bittensor reichen.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount: even everything on the key is too little.</comment>
+  </data>
+  <data name="bittensor_convert_error_update" xml:space="preserve">
+    <value>Bittensor hat das Umwandeln geändert. Die App braucht ein Update, bevor sie umwandeln kann.</value>
+    <comment>Convert SN25α to TAO screen, an error: Bittensor's software changed and this version of the app can't convert.</comment>
+  </data>
+  <data name="bittensor_convert_failed_title" xml:space="preserve">
+    <value>Nichts wurde umgewandelt</value>
+    <comment>Convert SN25α to TAO screen, title when nothing was converted. The text under it says why.</comment>
+  </data>
+  <data name="bittensor_convert_fee" xml:space="preserve">
+    <value>Netzwerkgebühr</value>
+    <comment>Convert SN25α to TAO screen, label before Bittensor's network fee.</comment>
+  </data>
+  <data name="bittensor_convert_fee_in_alpha" xml:space="preserve">
+    <value>Dieser Schlüssel hat zu wenig TAO für die Gebühr und zahlt stattdessen etwa {}.</value>
+    <comment>Convert SN25α to TAO screen, a note under the numbers. The amount comes with its unit, SN25α.</comment>
+  </data>
+  <data name="bittensor_convert_max" xml:space="preserve">
+    <value>Max.</value>
+    <comment>Convert SN25α to TAO screen, short button in the amount field that fills in the most that can be converted.</comment>
+  </data>
+  <data name="bittensor_convert_minimum" xml:space="preserve">
+    <value>Verkauf für mindestens</value>
+    <comment>Convert SN25α to TAO screen, label before the lowest amount of TAO the sale accepts, before a fee paid in TAO. Below it nothing is sold.</comment>
+  </data>
+  <data name="bittensor_convert_price" xml:space="preserve">
+    <value>Preis für 1 SN25α</value>
+    <comment>Convert SN25α to TAO screen, label before the TAO that one SN25α is worth now.</comment>
+  </data>
+  <data name="bittensor_convert_receive" xml:space="preserve">
+    <value>Du bekommst etwa</value>
+    <comment>Convert SN25α to TAO screen, label before the TAO that should arrive.</comment>
+  </data>
+  <data name="bittensor_convert_remainder" xml:space="preserve">
+    <value>Die übrigen {} werden auch umgewandelt, weil Bittensor kein so kleines Guthaben behält.</value>
+    <comment>Convert SN25α to TAO screen, a note under the numbers: what would be left is so small that Bittensor sells it too. The amount comes with its unit, SN25α.</comment>
+  </data>
+  <data name="bittensor_convert_sending_body" xml:space="preserve">
+    <value>Das dauert meist ein paar Sekunden.</value>
+    <comment>Convert SN25α to TAO screen, under bittensor_convert_sending_title.</comment>
+  </data>
+  <data name="bittensor_convert_sending_title" xml:space="preserve">
+    <value>Deine Umwandlung wird gesendet</value>
+    <comment>Convert SN25α to TAO screen, title while the conversion is being sent.</comment>
+  </data>
+  <data name="bittensor_convert_title" xml:space="preserve">
+    <value>SN25α in TAO umwandeln</value>
+    <comment>Convert SN25α to TAO screen, title.</comment>
+  </data>
+  <data name="bittensor_convert_unknown_body" xml:space="preserve">
+    <value>Wir konnten nicht bestätigen, was diese Umwandlung bewirkt hat. Prüfe dein Guthaben, bevor du wieder umwandelst.</value>
+    <comment>Convert SN25α to TAO screen, under bittensor_convert_unknown_title.</comment>
+  </data>
+  <data name="bittensor_convert_unknown_title" xml:space="preserve">
+    <value>Prüfe dein Guthaben</value>
+    <comment>Convert SN25α to TAO screen, title when the app couldn't confirm what a sent conversion did.</comment>
+  </data>
+  <data name="bittensor_convert_waiting_body" xml:space="preserve">
+    <value>Deine Umwandlung wurde gesendet. Das dauert meist etwa eine Minute. Du kannst die App schließen und später wieder nachsehen.</value>
+    <comment>Convert SN25α to TAO screen, under bittensor_convert_waiting_title.</comment>
+  </data>
+  <data name="bittensor_convert_waiting_title" xml:space="preserve">
+    <value>Warten auf Bittensor</value>
+    <comment>Convert SN25α to TAO screen, title after sending, until Bittensor has confirmed.</comment>
+  </data>
   <data name="bittensor_error_address_not_in_wallet" xml:space="preserve">
     <value>Deine {}-Wallet enthält die eingegebene Adresse nicht. Füge das Konto in der Wallet hinzu oder verbinde es dort. Oder gib eine Adresse ein, die sie enthält.</value>
     <comment>Bittensor wallet error, on the ur.io wallet card and sign-in, and in the apps when the ur.io bridge page returns address_not_in_wallet: the chosen wallet does not offer the account of the address the user typed (Talisman does not hold it or has not connected it to the site; a WalletConnect wallet connected another account), so nothing was signed. The argument is the wallet product name (Talisman or WalletConnect).</comment>
@@ -1628,7 +1764,7 @@
   </data>
   <data name="bittensor_manual_copy_command" xml:space="preserve">
     <value>btcli-Befehl kopieren</value>
-    <comment>Button in ur.io's manual signing form: copies the full btcli command, which contains the message to sign.</comment>
+    <comment>Button that copies a full btcli command: in ur.io's manual signing form, and on the Top 200 screen of the one-tap claim in the apps.</comment>
   </data>
   <data name="bittensor_manual_copy_message" xml:space="preserve">
     <value>Nachricht kopieren</value>
@@ -1779,6 +1915,26 @@ richtig auf</value>
   <data name="build_right_description" xml:space="preserve">
     <value>Bau das Internet richtig auf mit URnetwork</value>
     <comment>Onboarding Carousel</comment>
+  </data>
+  <data name="buy_pro_add_year" xml:space="preserve">
+    <value>Ein Jahr hinzufügen</value>
+    <comment>A small button beside the plan on the Account screen, for someone whose Pro renews by itself: buys one more year of Pro. The line under it is buy_pro_new_year_note.</comment>
+  </data>
+  <data name="buy_pro_change_to_yearly" xml:space="preserve">
+    <value>Zu jährlich wechseln</value>
+    <comment>A small button beside the plan on the Account screen, for someone who pays for Pro by card every month: changes the plan to yearly billing. Also the title of the screen it opens. The line under the button is buy_pro_difference_note.</comment>
+  </data>
+  <data name="buy_pro_difference_note" xml:space="preserve">
+    <value>Du zahlst heute nur die Differenz.</value>
+    <comment>The line under the button buy_pro_change_to_yearly: today's payment is the yearly price less what is left of the month already paid for.</comment>
+  </data>
+  <data name="buy_pro_new_plan_note" xml:space="preserve">
+    <value>Dein neuer Plan beginnt, wenn deine aktuelle Laufzeit endet.</value>
+    <comment>Under the button that buys the monthly plan by card while paid Pro time is left: charged today, starts later. Beside buy_pro_new_year_note, which is about a year.</comment>
+  </data>
+  <data name="buy_pro_new_year_note" xml:space="preserve">
+    <value>Dein neues Pro-Jahr beginnt, wenn deine aktuelle Laufzeit endet.</value>
+    <comment>The line under buy_pro_add_year, and under crypto_term_renew (Renew) for someone whose Pro ends by itself. A year bought now starts when the time already paid for ends, so no paid day is lost. New year = the year of Pro bought now, never the holiday on January 1.</comment>
   </data>
   <data name="by_default_you_get_10_gib_month_here_s_how_you" xml:space="preserve">
     <value>Standardmäßig erhältst du 10 GiB/Monat. So kannst du zusätzliche Bandbreite verdienen:</value>
@@ -1962,7 +2118,7 @@ richtig auf</value>
   </data>
   <data name="claim_unavailable_linux" xml:space="preserve">
     <value>Einlösen ist auf diesem Gerät noch nicht verfügbar.</value>
-    <comment>Shown when the device cannot send claims (no gas key on this host).</comment>
+    <comment>Shown when the device cannot send claims (no gas key on this host). Linux and Windows.</comment>
   </data>
   <data name="claim_your_spot" xml:space="preserve">
     <value>Sichere dir deinen Platz</value>
@@ -2714,7 +2870,7 @@ richtig auf</value>
   </data>
   <data name="crypto_term_renew" xml:space="preserve">
     <value>Verlängern</value>
-    <comment>Button on the notice that a crypto-paid year of Pro has ended: opens the plan picker to pay for another year.</comment>
+    <comment>Button on the notice that a crypto-paid year of Pro has ended: opens the plan picker to pay for another year. Also a small button beside the plan on the Account screen, for someone whose Pro ends by itself (the line under it: buy_pro_new_year_note).</comment>
   </data>
   <data name="current_api_n" xml:space="preserve">
     <value>Aktuelle API: {}</value>
@@ -4972,6 +5128,10 @@ richtig auf</value>
     <value>Schreib dem Support unter</value>
     <comment>Settings: label before the support email address link.</comment>
   </data>
+  <data name="embed_plan_many_proxies" xml:space="preserve">
+    <value>Du betreibst viele Proxys? Frag nach dem Embed-Tarif: {}</value>
+    <comment>One line under a notice that hosted proxies are becoming part of Pro (hosted_proxies_grace, hosted_proxies_pro_required, pro_features_stopped_grace_message): someone who runs many hosted proxies can ask about the Embed plan, URnetwork's plan for companies. {address} is "ur.io/embed", shown as a link where the screen can; never translate it. It is a request that starts a review, so the line says ask, and names no price and no approval. Never shown in the iPhone, Mac App Store or Android apps, whose stores restrict pointing at other ways to pay. Embed is the plan's name: keep it as it is.</comment>
+  </data>
   <data name="emoji_group_activities" xml:space="preserve">
     <value>Aktivitäten</value>
     <comment>Emoji keyboard group: sports, games and activities.</comment>
@@ -5372,6 +5532,10 @@ richtig auf</value>
     <value>Um Daten zu kaufen, wähle zuerst „Trennen“. Vorher kommt die Zahlung nicht durch.</value>
     <comment>Browser extension popup, out-of-balance alert for a Pro account at its plan's data, while the extension holds the browser's traffic: ur.io's data packs (the Buy data button) can't load through URnetwork until the user disconnects, and nothing disconnects for them. Disconnect is the button above this line; name it by its own label (the disconnect key). The free plan's counterpart is insufficient_balance_disconnect_first.</comment>
   </data>
+  <data name="extension_grace" xml:space="preserve">
+    <value>Die Browsererweiterung wird Teil von Pro. Deine funktioniert bis {}.</value>
+    <comment>What ur.io and the browser extension say to an account without Pro that keeps using the extension for a while: the extension is becoming a Pro feature, and it works for this account until {date}. Get Pro is the button beside it. {date} is the date the server sent, formatted in the reader's language; the text never names a date of its own. Keep Pro as it is.</comment>
+  </data>
   <data name="extension_ip_checking" xml:space="preserve">
     <value>IP wird geprüft…</value>
     <comment>Browser extension popup, the IP line at its top, while the popup asks which IP address the browser's requests leave from. IP is the IP address.</comment>
@@ -5396,6 +5560,30 @@ richtig auf</value>
     <value>Seiten laden in diesem Browser nicht, bis wieder Daten verfügbar sind oder du die Verbindung trennst.</value>
     <comment>Browser extension popup, out-of-balance alert, and the body of the browser notification for it: the account has no data left, and the extension keeps its proxy set whatever the kill switch says, so pages fail rather than load without URnetwork, until the free refresh, an upgrade or a data pack makes data available, or the user presses Disconnect. The ur.io counterpart is site_out_of_data_browser_held, without its kill switch clause.</comment>
   </data>
+  <data name="extension_payment_not_made" xml:space="preserve">
+    <value>Ich habe nicht bezahlt</value>
+    <comment>Button of the browser extension while it waits for a payment on ur.io: the user says that they did not pay, and the extension offers Pro again. The user speaks.</comment>
+  </data>
+  <data name="extension_pro_finish_on_site" xml:space="preserve">
+    <value>Schließe den Kauf auf ur.io ab. Dein Plan wird hier automatisch aktualisiert, sobald die Zahlung bestätigt ist.</value>
+    <comment>The Pro step of the browser extension's sign-in, after it opened ur.io in a tab and while nothing is known of the payment. checkout_opened_in_browser says the same in the apps; the extension is in the browser itself, so this one names ur.io. Continue is the button beside it, the way back to that tab. Keep ur.io as it is.</comment>
+  </data>
+  <data name="extension_pro_opens_site" xml:space="preserve">
+    <value>Öffnet ur.io in einem neuen Tab, angemeldet bei {}.</value>
+    <comment>The Pro step of the browser extension's sign-in, under its button: what the button does. {name} is the name of the account (network) the extension is signed in to; it can be long. Keep ur.io as it is.</comment>
+  </data>
+  <data name="extension_pro_price_on_site" xml:space="preserve">
+    <value>Den Preis siehst du auf ur.io, bevor du bezahlst.</value>
+    <comment>The Pro step of the browser extension's sign-in, in place of the terms, when the extension could not read the price: ur.io shows it before anything is paid. Keep ur.io as it is.</comment>
+  </data>
+  <data name="extension_pro_required" xml:space="preserve">
+    <value>Die Browsererweiterung ist Teil von Pro.</value>
+    <comment>What ur.io and the browser extension say to an account that needs Pro to use the extension. Get Pro, or Start free trial where the account can have one, is the button beside it. Shown only when the server says so. Keep Pro as it is.</comment>
+  </data>
+  <data name="extension_pro_trial_cancel" xml:space="preserve">
+    <value>Kündige vor Ende der Testphase auf {}, und dir wird nichts berechnet.</value>
+    <comment>The Pro step of the browser extension's sign-in, under the terms of a plan that starts with a free trial: where to cancel, and that a trial cancelled before its end costs nothing. {address} is the web address of the subscription page, ur.io/app/subscription, and is a link. No date: the server sends the length of the trial, not its end.</comment>
+  </data>
   <data name="extension_proxy_active_network_unreachable" xml:space="preserve">
     <value>Proxy aktiv, aber Netzwerk nicht erreichbar.</value>
     <comment>Browser extension popup, note under the button: the browser is set to the extension's proxy, but the popup's own IP check found three times running that requests do not leave through URnetwork.</comment>
@@ -5419,6 +5607,10 @@ richtig auf</value>
   <data name="extension_status_proxy_policy" xml:space="preserve">
     <value>Proxy per Richtlinie verwaltet</value>
     <comment>Browser extension popup, status line at its foot: the browser's proxy settings are fixed by policy (set by an administrator or an organization), so no extension can set them and URnetwork is not connected. Short; use the word the browser itself uses for its managed settings in the language.</comment>
+  </data>
+  <data name="extension_traffic_direct_now" xml:space="preserve">
+    <value>Der Datenverkehr dieses Browsers geht jetzt direkt hinaus, ohne URnetwork.</value>
+    <comment>Browser extension popup, the screen that says the browser extension is part of Pro, second line: only after the extension took its own proxy off because the server refuses it (the end of the 30 days, or Pro that ended). The browser is online on its own connection again, so sites see its real IP address. Say it plainly: this is the one place that tells the person. Keep URnetwork as it is.</comment>
   </data>
   <data name="extension_turn_on_alerts" xml:space="preserve">
     <value>Benachrichtigungen aktivieren</value>
@@ -5673,6 +5865,22 @@ richtig auf</value>
     <value>Gastmodus</value>
     <comment>Account switcher: the row of the guest account, checked while the app runs in guest mode.</comment>
   </data>
+  <data name="guest_paid_add_sign_in_body" xml:space="preserve">
+    <value>Was du bezahlt hast, ist an dieses Gerät gebunden. Füge eine Anmeldemethode hinzu, damit du es nicht verlierst, wenn du das Gerät verlierst.</value>
+    <comment>Body of the request a guest sees right after paying, and at each start, until a sign-in is added. A guest has no email or other sign-in, so only this device can open the account. Title and button: add_a_sign_in_method; to put it off: not_now. The last 'it' is what was paid for (Pro or data).</comment>
+  </data>
+  <data name="guest_paid_sign_out_anyway" xml:space="preserve">
+    <value>Trotzdem abmelden</value>
+    <comment>Button under guest_paid_sign_out_body: signs out although what was paid for is lost.</comment>
+  </data>
+  <data name="guest_paid_sign_out_body" xml:space="preserve">
+    <value>Du kannst dich bei diesem Netzwerk noch nicht wieder anmelden und würdest verlieren, was du bezahlt hast. Füge zuerst eine Anmeldemethode hinzu.</value>
+    <comment>Under guest_paid_sign_out_title. This network = the reader's own account. Method = email, Google, Apple or a wallet.</comment>
+  </data>
+  <data name="guest_paid_sign_out_title" xml:space="preserve">
+    <value>Abmelden und verlieren, was du bezahlt hast?</value>
+    <comment>Title of the question a guest who has paid sees before signing out (no sign-in method yet, so nobody can get back in). A question; the buttons are the add sign-in method button and Sign out anyway.</comment>
+  </data>
   <data name="hash_count" xml:space="preserve">
     <value>#{}</value>
   </data>
@@ -5714,6 +5922,22 @@ richtig auf</value>
   <data name="host_count.other" xml:space="preserve">
     <value>{} Hosts</value>
     <comment>A label that shows the number of hosts for a split rule. The argument is the number of hosts.</comment>
+  </data>
+  <data name="hosted_proxies" xml:space="preserve">
+    <value>Gehostete Proxys</value>
+    <comment>Title of the notice about hosted proxies on the app's main screen and above the device list, which lists the network's hosted proxies: the body is hosted_proxies_grace or hosted_proxies_pro_required. A hosted proxy is a proxy that runs on URnetwork's servers.</comment>
+  </data>
+  <data name="hosted_proxies_grace" xml:space="preserve">
+    <value>Gehostete Proxys werden Teil von Pro. Dein Proxy funktioniert bis {}.</value>
+    <comment>What a surface says about hosted proxies to an account without Pro that keeps its hosted proxy for a while: hosted proxies are becoming a Pro feature, and the account's own one works until {date}. Get Pro is the button beside it. {date} is the date the server sent, formatted by the app in the reader's language; the text never names a date of its own. Keep Pro as it is.</comment>
+  </data>
+  <data name="hosted_proxies_pro_required" xml:space="preserve">
+    <value>Gehostete Proxys sind Teil von Pro.</value>
+    <comment>What every surface says about hosted proxies to an account that needs Pro for one: the notice's body, the note of the settings row that leads to them, and ur.io's Proxies page. Get Pro is the button beside it. Shown only when the server says so. Keep Pro as it is.</comment>
+  </data>
+  <data name="hosted_proxies_pro_required_message" xml:space="preserve">
+    <value>Gehostete Proxys sind Teil von Pro. Führe ein Upgrade durch, um sie wieder zu nutzen.</value>
+    <comment>Body of the notice, titled hosted_proxies, for an account without Pro whose hosted proxies stopped working because hosted proxies are part of Pro. Get Pro is the button beside it. Them is hosted proxies in general: the text must not promise that the same proxy is still there. The first sentence is hosted_proxies_pro_required's. Keep Pro as it is.</comment>
   </data>
   <data name="hosted_proxy_smtp_warning_message" xml:space="preserve">
     <value>Gehostete Proxys blockieren SMTP-Port 25, den Port, über den Mailserver einander E-Mails zustellen. Am {0} ist ein gehosteter Proxy in diesem Netzwerk auf diese Blockierung gestoßen. Das ist eine Warnung: Dein Netzwerk ist nicht gesperrt. Die Blockierung prüft nur die Portnummer, und wir speichern nur den Zeitpunkt dieser Warnung. Um E-Mails über einen gehosteten Proxy zu senden, nutze den Versand-Port deines E-Mail-Anbieters (587 oder 465) oder einen E-Mail-Dienst. Bitte stelle das vor dem {1} um.</value>
@@ -7070,7 +7294,7 @@ gesendet haben, um deine Identität zu überprüfen.</value>
   </data>
   <data name="not_now" xml:space="preserve">
     <value>Nicht jetzt</value>
-    <comment>macOS button that dismisses the prompt to enable the VPN system extension for now. Also the dismiss button of the apps' welcome-back sheet and auto-connect offer.</comment>
+    <comment>macOS button that dismisses the prompt to enable the VPN system extension for now. Also the dismiss button of the apps' welcome-back sheet and auto-connect offer, and puts off the request to add a sign-in after a payment (guest_paid_add_sign_in_body).</comment>
   </data>
   <data name="notification_channel_data_plan_alerts" xml:space="preserve">
     <value>Hinweise zu Daten und Plan</value>
@@ -7200,6 +7424,10 @@ gesendet haben, um deine Identität zu überprüfen.</value>
     <value>Wallet wird im Browser geöffnet…</value>
     <comment>Status shown while the wallet-connect bridge opens the user's wallet in a browser.</comment>
   </data>
+  <data name="opens_ur_io_in_browser" xml:space="preserve">
+    <value>Öffnet ur.io in deinem Browser.</value>
+    <comment>Muted note under the Use on a TV, console or router settings row (use_on_tv_console_router) once hosted proxies are part of Pro: the row leaves the app for ur.io. It names no plan, since a store app must not send a reader to a purchase outside the store. The first sentence of use_on_tv_console_router_note, which stands before then.</comment>
+  </data>
   <data name="or" xml:space="preserve">
     <value>oder</value>
     <comment>Referring to the two options 'Get started' *or* 'Login with Apple'</comment>
@@ -7211,6 +7439,22 @@ gesendet haben, um deine Identität zu überprüfen.</value>
   <data name="other_plan_cancel" xml:space="preserve">
     <value>Anderen Plan kündigen</value>
     <comment>Button under other_plan_renews_*: opens the page where the other Pro plan (App Store, Google Play, card or Gamma) is canceled.</comment>
+  </data>
+  <data name="other_plan_card_renewal_off" xml:space="preserve">
+    <value>Deine Kartenzahlung ist eingegangen. Wir haben die Verlängerung deines anderen Pro-Plans abgeschaltet, daher wird er dir nicht noch einmal berechnet.</value>
+    <comment>Banner in the plan card after a payment by card was credited, for someone who already paid for Pro another way. We turned off the automatic renewal of that other plan ourselves, so nothing is left to do. 'It' is the other plan. Keep Pro as is.</comment>
+  </data>
+  <data name="other_plan_card_renews_apple" xml:space="preserve">
+    <value>Du hast zwei aktive Zahlungen für Pro. Deine Kartenzahlung ist eingegangen, aber dein Plan aus dem App Store verlängert sich weiterhin. Kündige ihn, damit dir nicht noch einmal etwas berechnet wird.</value>
+    <comment>Banner in the plan card after a payment by card was credited, for someone who already paid for Pro another way. The other plan was bought in the App Store and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep App Store and Pro as they are.</comment>
+  </data>
+  <data name="other_plan_card_renews_gamma" xml:space="preserve">
+    <value>Du hast zwei aktive Zahlungen für Pro. Deine Kartenzahlung ist eingegangen, aber dein mit Gamma bezahlter Plan verlängert sich weiterhin. Kündige ihn, damit dir nicht noch einmal etwas berechnet wird.</value>
+    <comment>Banner in the plan card after a payment by card was credited, for someone who already paid for Pro another way. The other plan is paid with Gamma, a Bittensor payment feature, and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep Gamma and Pro as they are.</comment>
+  </data>
+  <data name="other_plan_card_renews_google" xml:space="preserve">
+    <value>Du hast zwei aktive Zahlungen für Pro. Deine Kartenzahlung ist eingegangen, aber dein Plan aus Google Play verlängert sich weiterhin. Kündige ihn, damit dir nicht noch einmal etwas berechnet wird.</value>
+    <comment>Banner in the plan card after a payment by card was credited, for someone who already paid for Pro another way. The other plan was bought in Google Play and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep Google Play and Pro as they are.</comment>
   </data>
   <data name="other_plan_renewal_off" xml:space="preserve">
     <value>Deine Krypto-Zahlung ist eingegangen. Wir haben die Verlängerung deines anderen Pro-Plans abgeschaltet, daher wird er dir nicht noch einmal berechnet.</value>
@@ -7345,6 +7589,10 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
     <value>Wir bestätigen gerade deine Zahlung. Dein Plan wird automatisch aktualisiert — du musst nichts tun.</value>
     <comment>Body of the post-purchase overlay while the server has not yet confirmed the subscription. Replaces the optimistic 'You're premium.' claim until currentSubscription actually confirms.</comment>
   </data>
+  <data name="payment_failed_not_charged" xml:space="preserve">
+    <value>Deine Zahlung ist fehlgeschlagen, und es wurde nichts berechnet. Versuche es erneut oder bezahle auf andere Weise.</value>
+    <comment>Shown where a payment for Pro or for data was tried and certainly failed: the card was declined, the buyer closed the payment, or the payment was never sent. No money was taken. Didn't go through = failed. The ways to pay are still on the screen.</comment>
+  </data>
   <data name="payment_failed_pay_with_crypto" xml:space="preserve">
     <value>Mit Krypto bezahlen</value>
     <comment>Button on the payment failed notice (payment_failed_trial_notice): opens the app's crypto payment, to pay with a coin instead of the card. Crypto = cryptocurrency; name no coin.</comment>
@@ -7357,9 +7605,9 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
     <value>Deine kostenlose Testphase ist abgelaufen, aber die erste Zahlung ist fehlgeschlagen. Wiederhole die Zahlung, um Pro zu behalten.</value>
     <comment>In-app notice while the first payment after a free trial has failed (a declined card, for example) and the store is retrying it. Its actions are payment_failed_retry and payment_failed_pay_with_crypto. A failed renewal of a paid plan shows payment_past_due_notice instead. "Free trial" is the plan's state, as in offer_timeline_trial_starts. Keep Pro (the plan's name) unchanged. Didn't go through = failed.</comment>
   </data>
-  <data name="payment_not_completed" xml:space="preserve">
-    <value>Deine Zahlung konnte nicht abgeschlossen werden.</value>
-    <comment>Shown in the payment-problem dialog when the Stripe payment sheet reports a failure. The sheet's own error detail is appended by the caller.</comment>
+  <data name="payment_outcome_unknown" xml:space="preserve">
+    <value>Wir konnten nicht feststellen, ob deine Zahlung durchgegangen ist. Sieh in ein paar Minuten nach deinem Plan, bevor du noch einmal bezahlst.</value>
+    <comment>Shown where a payment for Pro or for data was sent and its outcome is not known: the app got no answer. Money may have been taken, so the reader checks the plan before paying again. Plan = Free or Pro, on the Account screen.</comment>
   </data>
   <data name="payment_past_due_notice" xml:space="preserve">
     <value>Deine Zahlung für UR Pro ist fehlgeschlagen. Aktualisiere deine Zahlungsmethode, um Pro zu behalten.</value>
@@ -7436,6 +7684,26 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
   <data name="plan_billed_yearly_price_for_country" xml:space="preserve">
     <value>Einmal jährlich abgerechnet · Preis für {}</value>
     <comment>Plan picker on the regional price tier: the line under the yearly price instead of a per-month equivalent; the placeholder is the storefront country's name.</comment>
+  </data>
+  <data name="plan_change_bank_confirm" xml:space="preserve">
+    <value>Deine Bank möchte diese Zahlung bestätigen. Schließe das im Browser ab und komm dann hierher zurück.</value>
+    <comment>Shown on the screen Change to yearly after Pay, when the buyer's bank asks for a confirmation (3-D Secure). The bank's page opens in the browser at the same moment. Here = this app, or this page.</comment>
+  </data>
+  <data name="plan_change_credit" xml:space="preserve">
+    <value>Wir haben {} für die ungenutzten Tage deines Monats abgezogen.</value>
+    <comment>The second line of the screen Change to yearly: how much less is paid today, because the month already paid for has days left. {amount} is that reduction, with its currency (for example $3.33). Your month = the current month of the monthly plan.</comment>
+  </data>
+  <data name="plan_change_pay" xml:space="preserve">
+    <value>{} bezahlen</value>
+    <comment>The button of the screen Change to yearly. {amount} is what the card is charged today, with its currency (for example $36.67), the same as in plan_change_to_pay_today.</comment>
+  </data>
+  <data name="plan_change_to_pay_today" xml:space="preserve">
+    <value>Heute zu zahlen: {}</value>
+    <comment>The first line of the screen Change to yearly (title: buy_pro_change_to_yearly). {amount} is what the card is charged today, with its currency (for example $36.67).</comment>
+  </data>
+  <data name="plan_change_year_ends" xml:space="preserve">
+    <value>Dein Jahr endet am {0} und verlängert sich dann für {1} pro Jahr.</value>
+    <comment>The third line of the screen Change to yearly. {date} is the day the year being bought ends (for example Dec 22, 2027), and {price} the yearly price charged then, with its currency. Your year = the year of Pro being bought.</comment>
   </data>
   <data name="plan_monthly_equivalent_line" xml:space="preserve">
     <value>≈ {}/Monat · einmal jährlich abgerechnet</value>
@@ -7581,6 +7849,10 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
     <value>UR Pro bietet zusätzlich 10 TiB pro Monat, die Qualitätsstufe der Provider, WireGuard-, OpenVPN- und SOCKS-Profile sowie mehr gehostete Proxys.</value>
     <comment>The benefits line on every Get Pro sheet: what UR Pro adds over the free plan, under the Get Pro title (android, apple, windows, linux and ur.io /app; owner 2026-12-21), and Android Settings' tooltip on Pro; replaces unlock_supporter_tooltip, whose claims were not true. The out-of-data notice keeps its own line (out_of_data_free_body). 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through; 'profiles' are the WireGuard, OpenVPN and SOCKS connection profiles a Pro user creates on ur.io; 'more hosted proxies' than the free plan allows. Keep UR Pro, TiB, WireGuard, OpenVPN and SOCKS as they are. No superlatives, no added claims.</comment>
   </data>
+  <data name="pro_benefits_with_extension" xml:space="preserve">
+    <value>UR Pro bietet zusätzlich 10 TiB pro Monat, die Qualitätsstufe der Provider, die Browsererweiterung und gehostete Proxys: HTTPS, SOCKS, WireGuard und OpenVPN.</value>
+    <comment>The benefits line on every Get Pro sheet once hosted proxies are part of Pro, in place of pro_benefits_tooltip: the free plan then has no hosted proxy and no browser extension, so the line says both are what UR Pro adds. HTTPS, SOCKS, WireGuard and OpenVPN are the kinds of hosted proxy. 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through. Keep UR Pro, TiB, HTTPS, SOCKS, WireGuard and OpenVPN as they are. No superlatives, no added claims.</comment>
+  </data>
   <data name="pro_ending_body" xml:space="preserve">
     <value>Es verlängert sich nicht von selbst. Verlängere, um Pro zu behalten.</value>
     <comment>Body of the Pro-ending banner (pro_ending_title), beside its Renew button (crypto_term_renew). 'It' is the year of Pro, which does not renew automatically. Keep Pro as is.</comment>
@@ -7600,6 +7872,10 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
   <data name="pro_features_stopped" xml:space="preserve">
     <value>SOCKS, WireGuard und OpenVPN funktionieren nicht mehr</value>
     <comment>Title of a notice on the app's main screen and above the list of proxies (the device list, ur.io's Proxies page), shown once the free plan no longer includes SOCKS, WireGuard and OpenVPN: the account is not on Pro, and its hosted proxies stopped accepting SOCKS, WireGuard and OpenVPN connections. pro_features_stopped_message is the body. Keep SOCKS, WireGuard and OpenVPN as they are.</comment>
+  </data>
+  <data name="pro_features_stopped_grace_message" xml:space="preserve">
+    <value>SOCKS, WireGuard und OpenVPN sind Teil von Pro und funktionieren daher auf deinen Proxys nicht mehr. HTTP und HTTPS werden ebenfalls Teil von Pro: Sie funktionieren bis {}. Führe ein Upgrade durch, um alle weiter zu nutzen. WireGuard kann bis zu 30 Minuten brauchen, um sich wieder zu verbinden, und OpenVPN-Geräte musst du neu verbinden.</value>
+    <comment>Body under pro_features_stopped while hosted proxies are becoming a Pro feature: SOCKS, WireGuard and OpenVPN already stopped on the account's hosted proxies, and HTTP and HTTPS, which still work, stop at {date}. Upgrading to Pro turns the first back on and keeps the others. Get Pro is the button beside it. {date} is the date the server sent, formatted by the app in the reader's language. The first and the last sentence are pro_features_stopped_message's. Keep SOCKS, WireGuard, OpenVPN, HTTP, HTTPS and Pro as they are.</comment>
   </data>
   <data name="pro_features_stopped_message" xml:space="preserve">
     <value>SOCKS, WireGuard und OpenVPN sind Teil von Pro und funktionieren daher auf deinen Proxys nicht mehr. HTTP und HTTPS funktionieren weiterhin. Führe ein Upgrade durch, um sie wieder einzuschalten. WireGuard kann bis zu 30 Minuten brauchen, um sich wieder zu verbinden, und OpenVPN-Geräte musst du neu verbinden.</value>
@@ -9771,6 +10047,14 @@ der Welt</value>
     <value>Gerät hinzufügen</value>
     <comment>App top200: post a device's binding payload</comment>
   </data>
+  <data name="site_app_top200_app_body" xml:space="preserve">
+    <value>Öffne in der neuesten Version der URnetwork-App {0} und tippe auf „{1}“. Wenn dein Auszahlungsschlüssel in deiner eigenen Wallet liegt, signierst du außerdem eine Nachricht und führst einen btcli-Befehl auf einem Computer aus.</value>
+    <comment>App top200: how the URnetwork app claims the spot; {path} is Earnings › Top 200 and {button} the button Claim your spot (claim_your_spot), both in the reader's language. The payout key is the Bittensor key the network is paid to</comment>
+  </data>
+  <data name="site_app_top200_app_title" xml:space="preserve">
+    <value>In der App sichern</value>
+    <comment>App top200: heads the first card, for a network that may claim a spot, about claiming in the URnetwork app</comment>
+  </data>
   <data name="site_app_top200_apply_hotkey_sig" xml:space="preserve">
     <value>Hotkey-Signatur anwenden</value>
     <comment>App top200: re-check every device with the hotkey signature</comment>
@@ -9886,6 +10170,14 @@ der Welt</value>
   <data name="site_app_top200_manifest_hotkey_mismatch" xml:space="preserve">
     <value>Der Hotkey des Manifests ist nicht der in Schritt 1 eingegebene Hotkey.</value>
     <comment>App top200: the manifest's hotkey is not the ss58 hotkey entered in step 1</comment>
+  </data>
+  <data name="site_app_top200_manual_body" xml:space="preserve">
+    <value>Nutze die Schritte unten nur, wenn du deinen eigenen Hotkey betreibst. Wenn du deinen Platz in der App sicherst, überspringe sie: Wer sich zweimal registriert, zahlt zweimal.</value>
+    <comment>App top200: above the manual steps; someone who claims in the app must skip them, or pays the registration a second time</comment>
+  </data>
+  <data name="site_app_top200_manual_title" xml:space="preserve">
+    <value>Eigenen Hotkey betreiben</value>
+    <comment>App top200: heads the card above the manual steps, for people who run their own hotkey</comment>
   </data>
   <data name="site_app_top200_next_epoch" xml:space="preserve">
     <value>Die nächste Epoche beginnt etwa am {}.</value>
@@ -10062,6 +10354,14 @@ der Welt</value>
   <data name="site_connect_ext_unlinked_body" xml:space="preserve">
     <value>Die Erweiterung ist installiert, aber abgemeldet. Richte sie mit deinem Netzwerk ein, um dich zu verbinden.</value>
     <comment>Connect: extension logged-out alert body</comment>
+  </data>
+  <data name="site_connect_free_app_body" xml:space="preserve">
+    <value>Die URnetwork-App ist kostenlos und gilt für das ganze Gerät. Installiere sie und melde dich mit diesem Konto an, um dich zu verbinden.</value>
+    <comment>Connect card, blocker and onboarding step on ur.io, and the browser extension's Pro step, under site_connect_free_app_title: the URnetwork app is free to use and covers every app on the device, where the extension covers one browser. Keep URnetwork as it is.</comment>
+  </data>
+  <data name="site_connect_free_app_title" xml:space="preserve">
+    <value>Mit der kostenlosen App verbinden</value>
+    <comment>Connect card and blocker on ur.io, and the browser extension's Pro step: the title when the browser extension needs Pro and the account has none. The URnetwork app connects on the free plan; site_connect_free_app_body is the body.</comment>
   </data>
   <data name="site_connect_ready" xml:space="preserve">
     <value>Bereit zur Verbindung</value>
@@ -10621,7 +10921,7 @@ der Welt</value>
   </data>
   <data name="site_payment_error_outcome_unknown" xml:space="preserve">
     <value>Wir konnten nicht bestätigen, dass der Bezahlvorgang gestartet wurde. Es wurde nichts berechnet, du kannst es also erneut versuchen.</value>
-    <comment>ur.io payment screens (the Pro upgrade sheet, onboarding, the offer, the free trial, data packs, Buy data, the gift card start): a keyed checkout, order or invoice start ended without an answer (the sdk's outcome_unknown or in_progress). The session or order it may have opened was never shown, so nobody can pay it: nothing was charged, and a new attempt is safe.</comment>
+    <comment>The apps' and ur.io's payment screens (the Pro upgrade sheet, onboarding, the offer, the free trial, data packs, Buy data, the gift card start): a keyed checkout, order or invoice start ended without an answer (the sdk's outcome_unknown or in_progress). The session or order it may have opened was never shown, so nobody can pay it: nothing was charged, and a new attempt is safe.</comment>
   </data>
   <data name="site_payment_error_plan_unavailable" xml:space="preserve">
     <value>Dieser Tarif ist gerade nicht verfügbar. Versuche es später erneut.</value>
@@ -10706,6 +11006,10 @@ der Welt</value>
   <data name="site_proxy_type" xml:space="preserve">
     <value>Proxy-Typ</value>
     <comment>Account panel: proxy-type picker aria-label</comment>
+  </data>
+  <data name="site_proxy_type_part_of_pro" xml:space="preserve">
+    <value>{}-Proxys sind Teil von UR Pro.</value>
+    <comment>ur.io create-proxy flow: the note under the proxy-type picker (site_proxy_type) once hosted proxies are part of Pro, for an account without Pro that picks a type it cannot create now. {type} is the picked protocol's name, SOCKS5, WireGuard or OpenVPN, inserted as it is: never translate it. The second sentence of site_proxy_type_pro_note, which stands before then. Keep UR Pro as it is.</comment>
   </data>
   <data name="site_proxy_type_pro_note" xml:space="preserve">
     <value>Der kostenlose Plan erstellt gehostete HTTPS-Proxys. {}-Proxys sind Teil von UR Pro.</value>
@@ -11799,10 +12103,6 @@ wie es sein sollte.</value>
     <value>Danke für dein Feedback!</value>
     <comment>Confirmation shown after feedback is sent.</comment>
   </data>
-  <data name="the_purchase_could_not_be_completed" xml:space="preserve">
-    <value>Der Kauf konnte nicht abgeschlossen werden. Bitte versuche es erneut.</value>
-    <comment>Shown inline in the upgrade flow when a StoreKit purchase attempt throws (Shared/ViewModels/AppStoreSubscriptionManager.swift). Every purchase failure is shown to the user — a payment error they cannot see is one they will hit again. User cancellation is not an error and never shows this.</comment>
-  </data>
   <data name="there_was_an_error_logging_in" xml:space="preserve">
     <value>Beim Anmelden ist ein Fehler aufgetreten</value>
     <comment>Used in Authenticate/LoginInitial/LoginInitialView.swift.</comment>
@@ -11839,12 +12139,304 @@ wie es sein sollte.</value>
     <comment>Badge text for the head mining spot.</comment>
   </data>
   <data name="top200_bound_detail" xml:space="preserve">
-    <value>Die Emission wird direkt an deinen Coldkey ausgezahlt. Bindungen werden pro Epoche erneuert.</value>
+    <value>Die Emission wird direkt an deinen Coldkey ausgezahlt. Eine Bindung gilt höchstens 12 Epochen, danach muss sie erneuert werden.</value>
     <comment>Detail under the bound status.</comment>
   </data>
   <data name="top200_bound_status" xml:space="preserve">
     <value>UID {0} · Rang #{1}</value>
     <comment>Status row once bound.</comment>
+  </data>
+  <data name="top200_claim_again_body" xml:space="preserve">
+    <value>Die Registrierung eines anderen Miners hat deine ersetzt. Wenn du dir wieder einen Platz sicherst, fallen die Registrierungskosten erneut an und werden nicht erstattet.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_again_title, above the Claim your spot button.</comment>
+  </data>
+  <data name="top200_claim_again_title" xml:space="preserve">
+    <value>Dein Platz ist weg</value>
+    <comment>Top 200 screen of the one-tap claim, title when another registration replaced the network's.</comment>
+  </data>
+  <data name="top200_claim_choosing_body" xml:space="preserve">
+    <value>Das dauert etwa 12 Stunden, nachdem du den Platz gesichert hast. Deine Geräte melden sich, dann wählt URnetwork eines pro IP-Präfix aus. Öffne die App danach noch einmal, um abzuschließen.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_choosing_title. An IP prefix is a block of internet addresses; use the term of leaderboard_protocol_explainer. No button.</comment>
+  </data>
+  <data name="top200_claim_choosing_title" xml:space="preserve">
+    <value>Deine Geräte werden ausgewählt</value>
+    <comment>Top 200 screen of the one-tap claim, title while URnetwork chooses the network's devices for the spot.</comment>
+  </data>
+  <data name="top200_claim_convert_all_body" xml:space="preserve">
+    <value>Für die Registrierung wird TAO gebraucht, und dein SN25α-Guthaben ist zu klein, um nur einen Teil umzuwandeln. Die App würde alle {0} in etwa {1} umwandeln. Ein Teil davon geht in die Registrierung, der Rest bleibt auf deinem Schlüssel. Oder sende etwa {2} TAO an die Adresse unten und öffne diesen Bildschirm dann erneut.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_convert_all_title. sold is the whole SN25α balance and received the TAO it gives, both with their unit; amount is the TAO to send instead, without unit. The key's address with a copy button follows.</comment>
+  </data>
+  <data name="top200_claim_convert_all_confirm" xml:space="preserve">
+    <value>Alles umwandeln und sichern</value>
+    <comment>Top 200 screen of the one-tap claim, button under top200_claim_convert_all_body: converts the whole SN25α balance and goes on with the claim.</comment>
+  </data>
+  <data name="top200_claim_convert_all_title" xml:space="preserve">
+    <value>Dein ganzes SN25α umwandeln?</value>
+    <comment>Top 200 screen of the one-tap claim, title when the key's SN25α balance is so small that only all of it can be converted. A question; the button is top200_claim_convert_all_confirm.</comment>
+  </data>
+  <data name="top200_claim_converting_body" xml:space="preserve">
+    <value>Damit werden die Registrierungskosten bezahlt. Übriges TAO bleibt auf deinem Schlüssel.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_converting_title. No button.</comment>
+  </data>
+  <data name="top200_claim_converting_title" xml:space="preserve">
+    <value>SN25α wird in TAO umgewandelt</value>
+    <comment>Top 200 screen of the one-tap claim, title while SN25α is being converted to pay the registration cost.</comment>
+  </data>
+  <data name="top200_claim_cost_body" xml:space="preserve">
+    <value>Die Registrierung kostet gerade mehr als sonst. Meist sinken die Kosten innerhalb von Stunden, und die App macht von selbst weiter, solange sie geöffnet ist.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_cost_title. No button.</comment>
+  </data>
+  <data name="top200_claim_cost_title" xml:space="preserve">
+    <value>Warten auf niedrigere Kosten</value>
+    <comment>Top 200 screen of the one-tap claim, title while the registration cost is unusually high.</comment>
+  </data>
+  <data name="top200_claim_device_in" xml:space="preserve">
+    <value>Dieses Gerät ist im Platz und daher nicht im Pool.</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: it's in the spot. The pool is the provider pool.</comment>
+  </data>
+  <data name="top200_claim_device_joining" xml:space="preserve">
+    <value>Dieses Gerät kommt zu diesem Zeitpunkt in den Platz: {}. Bis dahin bleibt es im Pool.</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: it signed, and joins the spot when the next epoch starts. The date has a time too. Don't promise earnings.</comment>
+  </data>
+  <data name="top200_claim_device_left" xml:space="preserve">
+    <value>Dieses Gerät hat den Platz verlassen. Wieder im Pool ab: {}.</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: it left, and is back in the pool from the date.</comment>
+  </data>
+  <data name="top200_claim_device_left_now" xml:space="preserve">
+    <value>Dieses Gerät hat den Platz verlassen. Es ist im Pool.</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: it left and is in the pool now.</comment>
+  </data>
+  <data name="top200_claim_device_stopped" xml:space="preserve">
+    <value>Der Auszahlungsschlüssel deines Netzwerks oder der Schlüssel des Platzes hat sich geändert, daher signiert dieses Gerät nicht mehr. Wenn du ihn geändert hast, lass das Gerät wieder teilnehmen.</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: a key it knows changed, so it signs nothing until the user allows it.</comment>
+  </data>
+  <data name="top200_claim_devices_body" xml:space="preserve">
+    <value>Signiert: {0} von {1}. Jedes Gerät signiert von selbst, solange es online ist.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_devices_title. Two counts: devices that signed, and devices that were picked. Written so that neither count needs a plural form.</comment>
+  </data>
+  <data name="top200_claim_devices_title" xml:space="preserve">
+    <value>Deine Geräte signieren</value>
+    <comment>Top 200 screen of the one-tap claim, title while the picked devices sign, each by itself.</comment>
+  </data>
+  <data name="top200_claim_done_body.one" xml:space="preserve">
+    <value>{} Gerät ist dabei.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_done_title: how many devices are in the spot. The count selects the plural form.</comment>
+  </data>
+  <data name="top200_claim_done_body.other" xml:space="preserve">
+    <value>{} Geräte sind dabei.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_done_title: how many devices are in the spot. The count selects the plural form.</comment>
+  </data>
+  <data name="top200_claim_done_renew" xml:space="preserve">
+    <value>Er verlängert sich von selbst, wenn du die App auf diesem Gerät mindestens einmal pro Woche öffnest.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_done_body.</comment>
+  </data>
+  <data name="top200_claim_done_title" xml:space="preserve">
+    <value>Dein Platz ist gesichert</value>
+    <comment>Top 200 screen of the one-tap claim, title when the spot is claimed.</comment>
+  </data>
+  <data name="top200_claim_elsewhere_body" xml:space="preserve">
+    <value>Der Schlüssel für diesen Platz ist auf einem anderen Gerät deines Netzwerks. Öffne die App dort mindestens einmal pro Woche, damit der Platz verlängert wird.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_elsewhere_title. No button.</comment>
+  </data>
+  <data name="top200_claim_elsewhere_title" xml:space="preserve">
+    <value>Auf einem anderen Gerät gesichert</value>
+    <comment>Top 200 screen of the one-tap claim, title when another device of the network holds the spot's key.</comment>
+  </data>
+  <data name="top200_claim_error_chain" xml:space="preserve">
+    <value>Dieser Schritt auf Bittensor konnte nicht abgeschlossen werden. Die App versucht es von selbst erneut.</value>
+    <comment>Top 200 screen of the one-tap claim, an error: a step on Bittensor failed.</comment>
+  </data>
+  <data name="top200_claim_error_closed" xml:space="preserve">
+    <value>Bittensor nimmt gerade keine Registrierungen an, daher wurden die Registrierungskosten nicht bezahlt. Versuche es später erneut.</value>
+    <comment>Top 200 screen of the one-tap claim, an error: Bittensor takes no registrations now.</comment>
+  </data>
+  <data name="top200_claim_error_list" xml:space="preserve">
+    <value>Die Geräteliste hat die Prüfungen dieses Geräts nicht bestanden, daher wurde nichts signiert. Die App versucht es von selbst erneut.</value>
+    <comment>Top 200 screen of the one-tap claim, an error: the list of picked devices failed the checks on this device.</comment>
+  </data>
+  <data name="top200_claim_error_no_store" xml:space="preserve">
+    <value>Dieses Gerät hat keinen sicheren Speicher für den Schlüssel des Platzes. Sichere den Platz auf einem anderen Gerät deines Netzwerks.</value>
+    <comment>Top 200 screen of the one-tap claim, an error: this device can't keep a key safely.</comment>
+  </data>
+  <data name="top200_claim_error_old_key" xml:space="preserve">
+    <value>Dieser Platz gehört zu deinem früheren Auszahlungsschlüssel, daher kann der neue ihn nicht registrieren. Die Registrierungskosten wurden nicht bezahlt.</value>
+    <comment>Top 200 screen of the one-tap claim, an error after the payout key changed.</comment>
+  </data>
+  <data name="top200_claim_error_refused" xml:space="preserve">
+    <value>URnetwork hat die Bestätigung dieses Schlüssels nicht angenommen. Versuche es erneut.</value>
+    <comment>Top 200 screen of the one-tap claim, an error: URnetwork refused the approval that the payout key signed.</comment>
+  </data>
+  <data name="top200_claim_error_server" xml:space="preserve">
+    <value>Dieser Schritt mit URnetwork konnte nicht abgeschlossen werden. Die App versucht es von selbst erneut.</value>
+    <comment>Top 200 screen of the one-tap claim, an error: URnetwork wasn't reached, or the sign-in changed.</comment>
+  </data>
+  <data name="top200_claim_error_top_up" xml:space="preserve">
+    <value>URnetwork kann die Registrierungskosten gerade nicht übernehmen. Versuche es später erneut.</value>
+    <comment>Top 200 screen of the one-tap claim, an error: URnetwork doesn't cover the registration cost now.</comment>
+  </data>
+  <data name="top200_claim_failed_title" xml:space="preserve">
+    <value>Etwas ist schiefgelaufen</value>
+    <comment>Top 200 screen of the one-tap claim, title of every error. The text under it says what happened.</comment>
+  </data>
+  <data name="top200_claim_funds_body" xml:space="preserve">
+    <value>Dein Auszahlungsschlüssel braucht für die Registrierung noch etwa {} TAO. Sende sie an die Adresse unten und versuche es dann erneut.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_funds_title, above the address and its copy button. The amount is a number, like 0.0006. The button is Try again.</comment>
+  </data>
+  <data name="top200_claim_funds_title" xml:space="preserve">
+    <value>Nicht genug TAO</value>
+    <comment>Top 200 screen of the one-tap claim, title when the payout key can't pay the registration cost.</comment>
+  </data>
+  <data name="top200_claim_leave" xml:space="preserve">
+    <value>Dieses Gerät herausnehmen</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: link that takes only this device out of the spot, after a confirmation.</comment>
+  </data>
+  <data name="top200_claim_leave_body" xml:space="preserve">
+    <value>Wenn die nächste Epoche beginnt ({}), ist es nicht mehr im Platz, sondern im Pool. Deine anderen Geräte bleiben im Platz.</value>
+    <comment>Top 200 screen of the one-tap claim, the confirmation before this device leaves the spot. It is this device. The date has a time too.</comment>
+  </data>
+  <data name="top200_claim_leave_confirm" xml:space="preserve">
+    <value>Herausnehmen</value>
+    <comment>Top 200 screen of the one-tap claim, the confirmation's button. It is this device.</comment>
+  </data>
+  <data name="top200_claim_leave_failed" xml:space="preserve">
+    <value>Dieses Gerät konnte noch nicht herausgenommen werden. Es signiert nichts Neues. Versuche es erneut.</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: leaving didn't finish.</comment>
+  </data>
+  <data name="top200_claim_leave_title" xml:space="preserve">
+    <value>Dieses Gerät herausnehmen?</value>
+    <comment>Top 200 screen of the one-tap claim, title of the confirmation before this device leaves the spot.</comment>
+  </data>
+  <data name="top200_claim_needs_device_online" xml:space="preserve">
+    <value>Keines deiner Geräte kann schon in den Platz. Schalte das Bereitstellen auf einem Gerät mit dem neuesten URnetwork ein und lass es online. Die Registrierungskosten werden erst bezahlt, wenn eines bereit ist.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_needs_device_title when no providing device was seen.</comment>
+  </data>
+  <data name="top200_claim_needs_device_stopped" xml:space="preserve">
+    <value>Dein Auszahlungsschlüssel oder der Schlüssel des Platzes hat sich geändert, daher signieren deine Geräte nicht mehr. Wenn du ihn geändert hast, lass jedes Gerät wieder teilnehmen, in der App auf dem jeweiligen Gerät. Die Registrierungskosten werden erst bezahlt, wenn eines bereit ist.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_needs_device_title when the devices stopped signing because the network's payout key or the spot's key changed. Joining again is top200_claim_rejoin.</comment>
+  </data>
+  <data name="top200_claim_needs_device_title" xml:space="preserve">
+    <value>Noch kein Gerät bereit</value>
+    <comment>Top 200 screen of the one-tap claim, title while no device of the network can join the spot. No button.</comment>
+  </data>
+  <data name="top200_claim_needs_device_update" xml:space="preserve">
+    <value>Keines deiner Geräte kann schon in den Platz. Aktualisiere URnetwork auf einem Gerät, das bereitstellt, und lass es online. Die Registrierungskosten werden erst bezahlt, wenn eines bereit ist.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_needs_device_title when the network's devices run an older version.</comment>
+  </data>
+  <data name="top200_claim_new_key_body" xml:space="preserve">
+    <value>Der Auszahlungsschlüssel deines Netzwerks hat sich geändert. Mit einem Tippen kann der neue Schlüssel diesen Platz weiterführen. Alles, was der Platz verdient, geht weiterhin an den früheren Schlüssel.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_new_key_title. The spot goes on paying the key that registered it.</comment>
+  </data>
+  <data name="top200_claim_new_key_title" xml:space="preserve">
+    <value>Neuen Auszahlungsschlüssel bestätigen</value>
+    <comment>Top 200 screen of the one-tap claim, title when the network's payout key changed while it has a spot. The button is Continue.</comment>
+  </data>
+  <data name="top200_claim_no_payout_body" xml:space="preserve">
+    <value>Ein Platz braucht einen Auszahlungsschlüssel, und dein Netzwerk hat noch keinen.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_no_payout_title. The payout key is the Bittensor key the network is paid to.</comment>
+  </data>
+  <data name="top200_claim_no_payout_title" xml:space="preserve">
+    <value>Zuerst Auszahlungen einrichten</value>
+    <comment>Top 200 screen of the one-tap claim, title when the network has no payout key. The button is bittensor_key_set_up.</comment>
+  </data>
+  <data name="top200_claim_not_yet_body" xml:space="preserve">
+    <value>Du kannst dir einen Platz sichern, solange dein Netzwerk gemessen wird und laut Prognose in den Top 200 ist. Die Bestenliste zeigt, wo es steht.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_not_yet_title. The button opens the Protocol leaderboard.</comment>
+  </data>
+  <data name="top200_claim_not_yet_title" xml:space="preserve">
+    <value>Noch nicht so weit</value>
+    <comment>Top 200 screen of the one-tap claim, title when the network isn't measured, or isn't projected in the top 200.</comment>
+  </data>
+  <data name="top200_claim_open" xml:space="preserve">
+    <value>Deinen Platz ansehen</value>
+    <comment>Earnings Top 200 tile, once a spot is claimed: link that opens the Top 200 screen.</comment>
+  </data>
+  <data name="top200_claim_owner_body" xml:space="preserve">
+    <value>Nur der Inhaber des Netzwerks kann einen Platz sichern. Wenn du das bist, melde dich als Inhaber an.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_owner_title. No button.</comment>
+  </data>
+  <data name="top200_claim_owner_title" xml:space="preserve">
+    <value>Frag den Netzwerkinhaber</value>
+    <comment>Top 200 screen of the one-tap claim, title for someone who isn't the network's owner. Four words or fewer in English; keep it short.</comment>
+  </data>
+  <data name="top200_claim_publishing_body" xml:space="preserve">
+    <value>Die Liste der ausgewählten Geräte wird auf Bittensor eingetragen. Das läuft von selbst weiter.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_publishing_title. No button.</comment>
+  </data>
+  <data name="top200_claim_publishing_title" xml:space="preserve">
+    <value>Deine Geräte werden veröffentlicht</value>
+    <comment>Top 200 screen of the one-tap claim, title while the list of picked devices is being recorded.</comment>
+  </data>
+  <data name="top200_claim_ready_body" xml:space="preserve">
+    <value>Mit einem Tippen sicherst du deinem ganzen Netzwerk einen Platz. URnetwork wählt die Geräte aus, die den Score erhöhen. Sie verlassen den Pool, wenn der Platz beginnt, die übrigen bleiben darin. Öffne die App einen Tag oder später noch einmal, um abzuschließen.</value>
+    <comment>Top 200 screen of the one-tap claim and the Earnings Top 200 tile, above the Claim your spot button: what the tap does. The pool is the provider pool (sn_ledger_provider_pool). Don't promise earnings.</comment>
+  </data>
+  <data name="top200_claim_ready_cost" xml:space="preserve">
+    <value>Die Registrierung kostet etwas TAO und wird nicht erstattet. Hat dein Schlüssel zu wenig TAO, wandelt die App einen Teil seines SN25α um, oder URnetwork übernimmt die Kosten möglicherweise einmal. Die App fragt, bevor sie dein ganzes SN25α umwandelt.</value>
+    <comment>Top 200 screen of the one-tap claim and the Earnings Top 200 tile, above the button, when the payout key is on this device: what the tap may spend. A small SN25α balance can be converted completely. Keep may: URnetwork doesn't always cover the cost.</comment>
+  </data>
+  <data name="top200_claim_ready_cost_wallet" xml:space="preserve">
+    <value>Die Registrierung kostet etwas TAO und wird nicht erstattet. Du signierst eine Nachricht in deiner Wallet und führst dann einen btcli-Befehl auf einem Computer aus.</value>
+    <comment>Top 200 screen of the one-tap claim and the Earnings Top 200 tile, above the button, when the payout key is in the user's own wallet. btcli is a command-line tool and keeps its name.</comment>
+  </data>
+  <data name="top200_claim_registering_body" xml:space="preserve">
+    <value>Bittensor bestätigt es gerade. Das dauert meist etwa eine Minute.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_registering_title. No button.</comment>
+  </data>
+  <data name="top200_claim_registering_title" xml:space="preserve">
+    <value>Dein Platz wird registriert</value>
+    <comment>Top 200 screen of the one-tap claim, title while the registration is being confirmed.</comment>
+  </data>
+  <data name="top200_claim_rejoin" xml:space="preserve">
+    <value>Wieder teilnehmen lassen</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: link that lets the device take part in the spot again. It is this device.</comment>
+  </data>
+  <data name="top200_claim_reminder_body" xml:space="preserve">
+    <value>Öffne URnetwork auf diesem Gerät für den nächsten Schritt.</value>
+    <comment>Text of the one local notification about a Top 200 claim that waits for this device.</comment>
+  </data>
+  <data name="top200_claim_reminder_title" xml:space="preserve">
+    <value>Mach mit deinem Top 200-Platz weiter</value>
+    <comment>Title of the one local notification about a Top 200 claim that waits for this device.</comment>
+  </data>
+  <data name="top200_claim_still_to_update.one" xml:space="preserve">
+    <value>{} Gerät kann noch nicht ausgewählt werden. Es braucht möglicherweise ein Update.</value>
+    <comment>Top 200 screen of the one-tap claim, a line under any state: devices of the network that can't be picked for the spot. The count selects the plural form.</comment>
+  </data>
+  <data name="top200_claim_still_to_update.other" xml:space="preserve">
+    <value>{} Geräte können noch nicht ausgewählt werden. Sie brauchen möglicherweise ein Update.</value>
+    <comment>Top 200 screen of the one-tap claim, a line under any state: devices of the network that can't be picked for the spot. The count selects the plural form.</comment>
+  </data>
+  <data name="top200_claim_top_up_body" xml:space="preserve">
+    <value>URnetwork übernimmt die Registrierungskosten. Das kann bis zu einer Stunde dauern.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_top_up_title. No button.</comment>
+  </data>
+  <data name="top200_claim_top_up_title" xml:space="preserve">
+    <value>Warten auf das TAO</value>
+    <comment>Top 200 screen of the one-tap claim, title while the TAO that URnetwork sent for the registration is on its way.</comment>
+  </data>
+  <data name="top200_claim_wallet_register_body" xml:space="preserve">
+    <value>Führe diesen btcli-Befehl auf dem Computer aus, der deinen Auszahlungsschlüssel enthält. Er kostet etwa {} TAO, die nicht erstattet werden. Nach der Registrierung macht die App von selbst weiter.</value>
+    <comment>Top 200 screen of the one-tap claim, above the btcli command and its copy button. The amount is a number, like 0.0006.</comment>
+  </data>
+  <data name="top200_claim_wallet_register_title" xml:space="preserve">
+    <value>An einem Computer registrieren</value>
+    <comment>Top 200 screen of the one-tap claim, title when the user has to run a btcli command on a computer.</comment>
+  </data>
+  <data name="top200_claim_wallet_sign_body" xml:space="preserve">
+    <value>Signiere eine Nachricht mit der Wallet, die deinen Auszahlungsschlüssel enthält. Damit bestätigst du den Schlüssel dieses Geräts für den Platz, und es wird kein Guthaben bewegt.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_wallet_sign_title. The button opens the list of wallets.</comment>
+  </data>
+  <data name="top200_claim_wallet_sign_title" xml:space="preserve">
+    <value>In deiner Wallet bestätigen</value>
+    <comment>Top 200 screen of the one-tap claim, title when the user's own wallet has to sign one message.</comment>
+  </data>
+  <data name="top200_claim_window_body" xml:space="preserve">
+    <value>Öffne die App nach diesem Zeitpunkt, dann macht sie von selbst weiter: {}. Bei einer früheren Registrierung könnte der Platz verloren gehen, bevor er beginnt. Die Registrierungskosten sind noch nicht bezahlt.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_window_title. The date has a time too, in the user's format.</comment>
+  </data>
+  <data name="top200_claim_window_title" xml:space="preserve">
+    <value>Registrierung öffnet später</value>
+    <comment>Top 200 screen of the one-tap claim, title while it's too early in the epoch to register.</comment>
   </data>
   <data name="top200_demotion_warning" xml:space="preserve">
     <value>Dein Score liegt nahe an der Verdrängungsgrenze. Füge routbare IPs hinzu, um den Platz zu behalten.</value>

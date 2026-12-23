@@ -6,7 +6,10 @@
 //     payment, Update payment method and Pay with crypto
 //   - the other-plan notice (owner, 2026-12-22), after a crypto payment was
 //     credited beside another plan: we turned that plan's renewal off, and the
-//     user can close the notice, or it still renews, with Cancel the other plan
+//     user can close the notice, or it still renews, with Cancel the other
+//     plan; and the same after a card payment
+//   - the plan card's button that sells Pro, and the request to a guest that
+//     has paid to add a sign-in (owner, 2026-12-22)
 //   - the free trial's status line: when it ends, and what the store charges
 //     then, or that it won't renew
 //   - the trial reminder, a notification 2 days before the trial ends, behind
@@ -78,7 +81,37 @@ inline constexpr std::string_view kOtherPlanRenewsApple = "other_plan_renews_app
 inline constexpr std::string_view kOtherPlanRenewsGoogle = "other_plan_renews_google";
 inline constexpr std::string_view kOtherPlanRenewsCard = "other_plan_renews_card";
 inline constexpr std::string_view kOtherPlanRenewsGamma = "other_plan_renews_gamma";
+// ...and the same after a card payment (urnet::OtherPlanCardMessage*)
+inline constexpr std::string_view kOtherPlanCardRenewalOff = "other_plan_card_renewal_off";
+inline constexpr std::string_view kOtherPlanCardRenewsApple = "other_plan_card_renews_apple";
+inline constexpr std::string_view kOtherPlanCardRenewsGoogle = "other_plan_card_renews_google";
+inline constexpr std::string_view kOtherPlanCardRenewsGamma = "other_plan_card_renews_gamma";
 inline constexpr std::string_view kOtherPlanActionCancel = "other_plan_cancel";
+// The Account plan card's button that sells Pro (urnet::BuyProKind*,
+// BuyProLabel*, BuyProNote*).
+inline constexpr std::string_view kBuyProKindGetPro = "get_pro";
+inline constexpr std::string_view kBuyProKindAddYear = "add_year";
+inline constexpr std::string_view kBuyProKindChangeToYearly = "change_to_yearly";
+inline constexpr std::string_view kBuyProLabelGetPro = "get_pro";
+inline constexpr std::string_view kBuyProLabelRenew = "crypto_term_renew";
+inline constexpr std::string_view kBuyProLabelAddYear = "buy_pro_add_year";
+inline constexpr std::string_view kBuyProLabelChangeToYearly = "buy_pro_change_to_yearly";
+inline constexpr std::string_view kBuyProNoteNewYear = "buy_pro_new_year_note";
+inline constexpr std::string_view kBuyProNoteDifference = "buy_pro_difference_note";
+// under the button that buys a month by card (urnet::BuyProPlanNoteFor)
+inline constexpr std::string_view kBuyProNoteNewPlan = "buy_pro_new_plan_note";
+// A guest that has paid is asked to add a sign-in: when (urnet::
+// GuestSignInAfterPayment), and the request's words (urnet::GuestSignInTitle,
+// also its button, GuestSignInBody, GuestSignInPutOff).
+inline constexpr std::string_view kGuestSignInAfterPayment = "after_payment";
+inline constexpr std::string_view kGuestSignInTitle = "add_a_sign_in_method";
+inline constexpr std::string_view kGuestSignInBody = "guest_paid_add_sign_in_body";
+inline constexpr std::string_view kGuestSignInPutOff = "not_now";
+// The question before that guest signs out (urnet::GuestSignOut*), whose first
+// button is kGuestSignInTitle.
+inline constexpr std::string_view kGuestSignOutTitle = "guest_paid_sign_out_title";
+inline constexpr std::string_view kGuestSignOutBody = "guest_paid_sign_out_body";
+inline constexpr std::string_view kGuestSignOutAnyway = "guest_paid_sign_out_anyway";
 // The status line, with {date} and, for the two "then" keys, {price}
 // (urnet::TrialStatusMessage*).
 inline constexpr std::string_view kTrialStatusThenYearly = "trial_status_then_yearly";
@@ -130,6 +163,41 @@ struct OtherPlanView {
   bool operator==(const OtherPlanView&) const = default;
 };
 
+// The button that sells Pro on the Account plan card (urnet::BuyProOffer;
+// owner, 2026-12-22: a user is never kept from paying). The sdk decides all of
+// it: whether there is a button, its words, the line under it and what it
+// opens. Someone without Pro, or whose plan is not known yet, gets Get Pro;
+// someone with Pro can buy one more year, or change a monthly plan to yearly.
+struct BuyProView {
+  // what it opens (kBuyProKind*)
+  std::string kind;
+  // the button's words (kBuyProLabel*)
+  std::string labelKey;
+  // the line under it (kBuyProNote*), "" for none
+  std::string noteKey;
+  // only a coin can pay for it: it opens the plans with a coin chosen
+  bool cryptoOnly = false;
+
+  bool operator==(const BuyProView&) const = default;
+};
+
+// What a click on the button opens.
+enum class BuyProAction { None, Plans, Crypto, ChangeToYearly };
+
+inline BuyProAction BuyProActionFor(const std::optional<BuyProView>& buyPro) {
+  if (!buyPro) return BuyProAction::None;
+  if (buyPro->kind == kBuyProKindChangeToYearly) return BuyProAction::ChangeToYearly;
+  return buyPro->cryptoOnly ? BuyProAction::Crypto : BuyProAction::Plans;
+}
+
+// The quiet button beside the plan is for someone with Pro alone: Get Pro is
+// the card's own command below. `signsInFirst`: a guest whose payment the
+// server refuses (GuestConversion.h GuestSignsInFirst) has no button that
+// sells.
+inline bool ShowsBuyMorePro(const std::optional<BuyProView>& buyPro, bool pro, bool signsInFirst) {
+  return pro && !signsInFirst && buyPro.has_value() && !buyPro->labelKey.empty();
+}
+
 // The free trial's status (urnet::TrialStatus), as the line and the reminder
 // read it.
 struct TrialStatusView {
@@ -153,6 +221,10 @@ struct SubscriptionStateView {
   // never for the store of paymentFailed, and nullopt once the user closed it
   std::optional<OtherPlanView> otherPlan;
   std::optional<TrialStatusView> trial;
+  // a guest that has paid is asked to add a sign-in now: right after the
+  // payment and at every start, until one is added or it is put off
+  // (urnet::SubscriptionStateTracker::putOffGuestSignIn)
+  bool asksGuestSignIn = false;
   // the tracker knows the trial: the balance is read, and it shows no plan or
   // the details are read too. While it does not, trial is nullopt for want of
   // the details, and the reminder plan leaves the reminder as it is.

@@ -77,6 +77,36 @@ void RefreshedLegacyGuestIsStillAGuest() {
   Expect("neither is not a guest", !urnw::IsGuestNetwork(false, false));
 }
 
+// Pay first, sign-in after (owner, 2026-12-22), once the server says that it
+// takes a guest's payment. An app ahead of its server asks first, as before.
+void AGuestPaysFirstOnceItsServerTakesIt() {
+  Expect("a guest that can pay pays first", !urnw::GuestSignsInFirst(/*guest=*/true, /*guestCanPay=*/true));
+  Expect("an older server: the sign-in first", urnw::GuestSignsInFirst(true, false));
+  Expect("no guest never signs in first", !urnw::GuestSignsInFirst(false, false));
+  Expect("whatever the server says beside it", !urnw::GuestSignsInFirst(false, true));
+}
+
+// An email added after the payment, its code never entered: the sheet opens on
+// that code with a new one sent, adds nothing again, and is done once it is
+// verified.
+void AnAddedSignInResumesOnItsCode() {
+  FakeSession session;
+  GuestConversion conversion(session);
+  conversion.ResumeCode("  ");
+  Expect("no address: the first step", conversion.Step() == GuestConversionStep::EnterSignIn);
+  Expect("no address: nothing sent", session.calls.empty());
+  conversion.ResumeCode(" guest@example.com ");
+  Expect("resumed: the code step", conversion.Step() == GuestConversionStep::EnterCode);
+  Expect("resumed: its address", conversion.UserAuth() == "guest@example.com");
+  conversion.ResumeCode("other@example.com");
+  Expect("resumed once", conversion.UserAuth() == "guest@example.com");
+  conversion.SubmitCode("123456");
+  Expect("verified: done", conversion.Step() == GuestConversionStep::Done);
+  const std::vector<std::string> expected = {"sendCode guest@example.com", "verify guest@example.com 123456",
+                                             "refreshBalance"};
+  Expect("a code sent and verified, no second add", session.calls == expected);
+}
+
 void ConversionAddsAndVerifiesOnTheSameNetwork() {
   FakeSession session;
   GuestConversion conversion(session);
@@ -315,6 +345,8 @@ void RefusedCheckoutContinuesAfterTheConversion() {
 
 int main() {
   RefreshedLegacyGuestIsStillAGuest();
+  AGuestPaysFirstOnceItsServerTakesIt();
+  AnAddedSignInResumesOnItsCode();
   GuestRefusalLeadsToTheConversion();
   RefusedCheckoutContinuesAfterTheConversion();
   ConversionAddsAndVerifiesOnTheSameNetwork();

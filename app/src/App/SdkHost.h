@@ -1230,15 +1230,27 @@ class SdkHost {
   // the server's message verbatim, bound to the coldkey and the expiry it names
   // (setNetworkConsentChallenge), and refuses a hand-back for another message,
   // another account or after the expiry. `done` gets the address, the hex
-  // sr25519 signature and the exact message signed; or the refusal's code (the
-  // session's, or the SDK error that starts with one: challenge_expired) and a
-  // localized error (a superseded flow's starts with bridge::kSupersededPrefix).
+  // sr25519 signature and the exact message signed; or the session's refusal
+  // code (never the SDK's text, which can name the address) and a localized
+  // error (a superseded flow's starts with bridge::kSupersededPrefix).
   // Same single-flow rule and threading caveat as above.
   void SignNetworkConsent(const std::string& walletId,
                           const urnet::SnNetworkConsentChallengeResult& challenge,
                           std::function<void(bool ok, std::string address, std::string signature,
                                              std::string message, std::string code,
                                              std::string error)> done);
+
+  // Sign the approval of the network's Top 200 spot key with a Bittensor
+  // wallet, as SignNetworkConsent does its consent: `message` is the sdk's
+  // (the claim snapshot's wallet_message), taken verbatim and bound to
+  // `coldkeySs58`, under bittensor::kPurposeFleet. `done` gets the hex
+  // signature, or the refusal's code and a localized error; while the bridge
+  // page doesn't sign this purpose (bittensor::kBridgeSignsFleet) it is told so
+  // at once and no browser opens. Same single-flow rule and threading as above.
+  void SignFleetAuthorization(const std::string& walletId, const std::string& message,
+                              const std::string& coldkeySs58,
+                              std::function<void(bool ok, std::string signature, std::string code,
+                                                 std::string error)> done);
 
   // Route a urnetwork:// deep link (wallet callback; later OAuth) into the host.
   // Called from the app's protocol-activation handler.
@@ -2530,6 +2542,10 @@ class SdkHost {
   // Accessors for the UI/view models to drive the SDK directly.
   bool apiReady() { return api_.has_value(); }
   urnet::Api& api() { return *api_; }
+  // The network space in use, as api() is its Api: for the sdk's controllers
+  // that run on the space, with no device too (Top200Claim.h, the convert sheet).
+  bool spaceReady() { return networkSpace_.has_value(); }
+  urnet::NetworkSpace& space() { return *networkSpace_; }
   // The app-wide client event queue (ClientEvents.h): every product event the
   // onboarding optimization loop reads goes through this one facade. Valid
   // after Initialize().
@@ -4464,8 +4480,8 @@ class SdkHost {
     bool ok = false;
     urnet::BittensorWalletProof proof;
     std::string error;  // localized, or a superseded reason
-    // the refusal's code: the session's (BittensorWalletResult::ErrorCode), or
-    // the SDK error that starts with one; "" when there is none
+    // the refusal's code: the session's (BittensorWalletResult::ErrorCode or
+    // errorCode()), never the SDK's text; "" when there is none
     std::string code;
   };
   // Start a proof for `flow` (walletFlows_): fetch the session's challenge,

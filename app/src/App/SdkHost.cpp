@@ -46,6 +46,7 @@
 #include "SolanaWalletPresentation.h"
 #include "Strings.h"
 #include "SystemProxy.h"
+#include "Top200Claim.h"  // the claim follows the session's device
 #include "VlessPresentation.h"
 #include "WalletBridgeRoute.h"
 
@@ -572,6 +573,7 @@ SdkHost::~SdkHost() {
     pendingCv_.notify_all();
   }
   std::scoped_lock lock(mutex_);
+  Top200Claim::Shared().ClearDevice();
   subs_.clear();
   apiLogoutSub_.reset();
   apiAccountSignInSub_.reset();
@@ -3561,10 +3563,45 @@ void SdkHost::SignNetworkConsent(
     // not a network consent is refused, and so is one already expired
     // (challenge_expired)
     session->setNetworkConsentChallenge(challenge, BittensorNowMillis());
-  } catch (std::exception const& e) {
-    LogError("sdkhost: the payout consent challenge was refused: {}", e.what());
-    FinishBittensorProof(serial,
-                         {false, {}, Narrow(Localized("wallet_connect_failed")), e.what()});
+  } catch (std::exception const&) {
+    // the code alone, here and to the page, which logs it too: the sdk's text
+    // can name the address
+    const std::string refusal = session->errorCode();
+    LogError("sdkhost: the payout consent challenge was refused: {}", refusal);
+    FinishBittensorProof(serial, {false, {}, Narrow(Localized("wallet_connect_failed")), refusal});
+    return;
+  }
+  OpenBittensorWallet(serial, session);
+}
+
+void SdkHost::SignFleetAuthorization(
+    const std::string& walletId, const std::string& message, const std::string& coldkeySs58,
+    std::function<void(bool, std::string, std::string, std::string)> done) {
+  if (!bittensor::kBridgeSignsFleet) {
+    done(false, std::string(), std::string(), Narrow(Localized(bittensor::kFleetUnavailableKey)));
+    return;
+  }
+  CancelPendingWalletFlows("superseded by a Top 200 key signature");
+  uint64_t serial = 0;
+  auto session = BeginBittensorSession(
+      walletId, std::string(bittensor::kPurposeFleet),
+      [done = std::move(done)](BittensorProofOutcome outcome) {
+        if (!outcome.ok) {
+          done(false, std::string(), std::move(outcome.code), std::move(outcome.error));
+          return;
+        }
+        done(true, outcome.proof.Signature, std::string(), std::string());
+      },
+      serial);
+  if (!session) return;
+  try {
+    // the message verbatim, bound to its coldkey; anything else is refused
+    session->setFleetAuthorization(message, coldkeySs58, BittensorNowMillis());
+  } catch (std::exception const&) {
+    // the code alone: the sdk's text can name the address
+    const std::string refusal = session->errorCode();
+    LogError("sdkhost: the Top 200 key approval was refused: {}", refusal);
+    FinishBittensorProof(serial, {false, {}, Narrow(Localized("wallet_connect_failed")), refusal});
     return;
   }
   OpenBittensorWallet(serial, session);
@@ -5607,6 +5644,8 @@ bool SdkHost::BootstrapSession(const char* reason, bool attachOnly) {
     // There IS a session, from here on. Set before the listeners below, because
     // the first status they push reads it.
     hasSession_.store(true, std::memory_order_release);
+    // this device's own place in the network's Top 200 spot
+    Top200Claim::Shared().SetDevice(*device_);
 
     // These session listeners are functional rather than presentational: auth
     // invalidation and tray connection state must keep working while hidden.
@@ -11669,6 +11708,8 @@ void SdkHost::TeardownSessionLocked(bool stopTunnel, bool hold) {
   if (stopTunnel && service_.IsConnected()) {
     service_.StopTunnel(nullptr, hold);
   }
+  // the claim runs on with no device: it lets go of this one before it goes
+  Top200Claim::Shared().ClearDevice();
   // D4: with the control channel gone, close the DEVICE first. Its close
   // cancels the rpc transport, which turns every courtesy unsubscribe below —
   // presentationSubs_, subs_, the view-controller closes — from "one rpc

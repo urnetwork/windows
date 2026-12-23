@@ -30,6 +30,13 @@ func TestProFeaturesNoticeSpellsTheSdksValues(t *testing.T) {
 		{"ProFeaturesPromptNone", "kPromptNone"},
 		{"ProFeaturesPromptUpgrade", "kPromptUpgrade"},
 		{"ProFeaturesPromptStopped", "kPromptStopped"},
+		{"ProFeaturesPromptStoppedGrace", "kPromptStoppedGrace"},
+		{"ProFeaturesPromptHostedProxiesGrace", "kPromptHostedGrace"},
+		{"ProFeaturesPromptHostedProxiesProRequired", "kPromptHostedProRequired"},
+		{"HostedProxiesEntryUnchanged", "kEntryUnchanged"},
+		{"HostedProxiesEntrySite", "kEntrySite"},
+		{"HostedProxiesEntryUpgrade", "kEntryUpgrade"},
+		{"HostedProxiesEmbedAddress", "kEmbedAddress"},
 	} {
 		sdkValue := constantValue(t, "urnetwork_sdk.hpp", header, pair[0])
 		appValue := constantValue(t, "ProFeaturesNotice.h", notice, pair[1])
@@ -44,6 +51,7 @@ func TestProFeaturesNoticeSpellsTheSdksValues(t *testing.T) {
 		"using ProFeaturesListener = std::function<void(std::optional<ProFeaturesSnapshot> snapshot)>;",
 		"std::string MainPrompt{};",
 		"std::optional<ProFeaturesStatus> ProFeatures;",
+		"std::optional<HostedProxiesStatus> HostedProxies;",
 	} {
 		if !strings.Contains(header, want) {
 			t.Errorf("urnetwork_sdk.hpp: missing %s", want)

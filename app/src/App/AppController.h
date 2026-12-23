@@ -20,12 +20,14 @@
 #include "CryptoInvoice.h"
 #include "FailsafeNotice.h"
 #include "InstanceHandover.h"
+#include "ProFeaturesNotice.h"
 #include "ReengageReminders.h"
 #include "SdkHost.h"
 #include "SlowInternet.h"
 #include "StatsReadOrder.h"
 #include "TapHold.h"
 #include "SubscriptionBalance.h"
+#include "Top200ClaimPresentation.h"
 #include "TrayConnectionState.h"
 #include "TrayIcon.h"
 #include "UpdateChecker.h"
@@ -94,6 +96,9 @@ class AppController {
   // The network's proxies read again (ProFeaturesViewController.refresh), as
   // after the device list closed. Nothing while signed out. UI thread.
   void RefreshProFeatures();
+  // What the server reports of hosted proxies (ProFeaturesNotice.h), as the last
+  // snapshot said. UI thread.
+  const profeatures::HostedProxies& HostedProxies() const { return hostedProxies_; }
 
   // Settings > General: "Notify me when my internet is slow", whether the tray
   // posts its one balloon per slow episode (SlowInternet.h). A preference of
@@ -139,6 +144,8 @@ class AppController {
   bool PostBittensorKeyReminder();
   // Earnings with the Key screen: the reminder's click, and Back up first.
   void OpenEarningsKeyScreen();
+  // Earnings with the Top 200 screen: its notification's click.
+  void OpenTop200Screen();
 
   // What the sign-in page says about the sign-out the server made, once
   // (AuthLogoutNotice.h): the window takes it whenever it shows that page,
@@ -276,6 +283,19 @@ class AppController {
   void KeepTrialReminder(substate::TrialReminderKept const& kept);
   // The reminder's click: the window, at Account's plan pane.
   void OpenAccountPlan();
+  // ---- the one-tap Top 200 claim (Top200Claim.h) ----
+  // One controller for each sign-in, as the Pro features'; CloseTop200Claim keeps
+  // the notification's moment, which only a sign-out drops.
+  void OpenTop200Claim();
+  void CloseTop200Claim();
+  // The claim changed, on this thread: the notification follows it, and a
+  // visible window draws it.
+  void OnTop200Claim();
+  // The one notification (top200claim::Reminder), kept across a restart: this app
+  // has none that Windows delivers later, so it waits for the moment itself.
+  void KeepTop200Reminder(top200claim::Reminder const& next);
+  void ArmTop200Reminder();
+  bool PostTop200Reminder();
   // A hotspot proxy devices link (sdk PROXY-DEVICES.md), the one route of a
   // protocol activation's (HandleDeepLink) and of the join notification's
   // click: when the sdk's parser takes it, the window on Settings with the
@@ -297,9 +317,12 @@ class AppController {
   // A snapshot, on this thread: dropped unless `generation` is the open
   // controller's.
   void OnProFeatures(std::uint64_t generation, const urnet::ProFeaturesSnapshot& snapshot);
-  // What the window's notice shows (the snapshot's MainPrompt), pushed to a
-  // visible window; resynced on show.
-  void SetProFeaturesPrompt(std::string prompt);
+  // What the window's notice shows (the snapshot's MainPrompt and the date it
+  // names), pushed to a visible window; resynced on show.
+  void SetProFeaturesNotice(profeatures::Notice notice);
+  // What the server reports of hosted proxies, for the window's Settings row;
+  // the same push and resync.
+  void SetHostedProxies(profeatures::HostedProxies hostedProxies);
   // The reaction to a stats or balance push in the insufficient-balance gate
   // (BalanceGate.h): a tray notice once per out-of-balance or data limit
   // episode, and never a disconnect.
@@ -550,10 +573,18 @@ class AppController {
   // Moved on by every close: a snapshot the listener queued for a controller
   // that is gone is dropped (OnProFeatures).
   std::uint64_t proFeaturesGeneration_ = 0;
-  // What the window's notice shows: the last snapshot's MainPrompt, "" for none.
-  std::string proFeaturesPrompt_;
+  // What the window's notice shows: the last snapshot's MainPrompt, "" for none,
+  // and the date it names.
+  profeatures::Notice proFeaturesNotice_;
+  profeatures::HostedProxies hostedProxies_;
   // The last read's failure, for the log's one line per change.
   std::string proFeaturesErrorId_;
+  // ---- the one-tap Top 200 claim (Top200Claim.h) ----
+  // The network it is open for, "" while closed, and when it was opened.
+  std::string top200NetworkId_;
+  int64_t top200OpenedAtMillis_ = 0;
+  top200claim::Reminder top200Reminder_;
+  winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer top200Timer_{nullptr};
 };
 
 // The single app controller instance (created in App::OnLaunched).

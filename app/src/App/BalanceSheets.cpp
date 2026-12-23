@@ -31,8 +31,10 @@
 #include "GuestConversion.h"
 #include "Localization.h"
 #include "Log.h"
+#include "PageContext.h"  // pages::HostedProxiesPartOfPro
 #include "Paths.h"
 #include "PricePresentation.h"
+#include "ProFeaturesNotice.h"
 #include "SheetFit.h"  // sheetfit: sheets clamp to the window at open time
 #include "StatsFormat.h"
 #include "Strings.h"
@@ -777,11 +779,14 @@ void UpgradeSheet::Build(XamlRoot const& root) {
   // What UR Pro adds, under the title whatever opened the sheet (owner,
   // 2026-12-21: Pro's benefits on every Get Pro sheet, "Longer, with hosted
   // proxies"): the benefits sentence every Get Pro sheet uses
-  // (pro_benefits_tooltip, as Android's and Apple's), word for word. The
+  // (pro_benefits_tooltip, as Android's and Apple's), word for word; once the
+  // server reports hosted proxies as part of Pro, the one that names them and
+  // the browser extension (ProFeaturesNotice.h BenefitsKey). The
   // connect page's out-of-data notice keeps its own line
   // (out_of_data_free_body). A gate's own limit is the notice's to say, as a
   // fact about the plan.
-  auto benefits = MakeText(Loc("pro_benefits_tooltip"), 14, colors::MutedBrush(), true);
+  auto benefits = MakeText(Loc(profeatures::BenefitsKey(pages::HostedProxiesPartOfPro())), 14,
+                           colors::MutedBrush(), true);
   winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetAutomationId(
       benefits, L"acceptance.upgrade.benefits");
   productsPanel_.Children().Append(benefits);
@@ -844,6 +849,7 @@ void UpgradeSheet::Build(XamlRoot const& root) {
       self->cardRefused_ = false;
       self->balance_.ClearCardRefusal();
       self->subscribeButton_.Content(winrt::box_value(self->CtaLabel()));
+      self->ApplyPlanNote();
     }
   };
 
@@ -915,6 +921,11 @@ void UpgradeSheet::Build(XamlRoot const& root) {
   subscribeRow.Children().Append(subscribeRing_);
   subscribeRow.Margin(Thickness{0, 4, 0, 0});
   productsPanel_.Children().Append(subscribeRow);
+
+  // when the plan starts, for someone with time left that they paid for
+  planNote_ = MakeText(hstring{}, 12, colors::MutedBrush(), true);
+  planNote_.Visibility(Visibility::Collapsed);
+  productsPanel_.Children().Append(planNote_);
 
   // a coin's fine print under its button; Card keeps today's copy alone
   cryptoFinePrint_ = MakeText(Loc("crypto_fine_print_yearly"), 12, colors::MutedBrush(), true);
@@ -1260,7 +1271,7 @@ void UpgradeSheet::BeginCheckout() {
   // a new attempt, numbered by the store, with its own payment sheet or
   // checkout session: a late answer about an earlier one cannot end it, and
   // a refused card's Try again is this (the store drops the kept refusal)
-  cardAttempt_ = balance_.BeginPurchaseAttempt(plans_.Yearly());
+  cardAttempt_ = balance_.BeginPurchaseAttempt(plans_.Yearly(), /*card=*/true);
   cardRefused_ = false;
   // the card's purchase, whatever an earlier invoice of this sheet was
   purchaseMethod_ = cryptopay::kMethodCard;
@@ -1315,7 +1326,7 @@ void UpgradeSheet::RequestPaymentSheet() {
         const std::optional<PaymentRefusalText> endsAttempt =
             PaymentRefusalEndsAttempt(refusalCode)
                 ? std::optional<PaymentRefusalText>(
-                      PaymentRefusalTextFor(*result->error, "something_went_wrong"))
+                      PaymentRefusalTextFor(*result->error, kPaymentNotChargedKey))
                 : std::nullopt;
         if (!err && result && !result->error) {
           if (result->setup_intent_client_secret && !result->setup_intent_client_secret->empty()) {
@@ -1404,7 +1415,7 @@ winrt::fire_and_forget UpgradeSheet::OpenPaySheet(std::string url) {
         // confirm with the server rather than inviting a second purchase
         self->waitingBodyText_.Text(Loc("checkout_interrupted_confirming"));
         self->ReportCardPayment(/*paySheet=*/true);
-        self->balance_.StartConfirmationPolling();
+        self->balance_.StartConfirmationPolling(/*card=*/true);
         self->ShowPage(Page::Waiting);
         return;
       }
@@ -1484,7 +1495,7 @@ void UpgradeSheet::HandlePayMessage(std::string const& json) {
 
 void UpgradeSheet::RequestSession(bool embedded) {
   if (!sdk_.IsLoggedIn()) {
-    ShowCheckoutError(Loc("something_went_wrong"));
+    ShowCheckoutError(Loc(kPaymentNotChargedKey));
     return;
   }
   urnet::StripeCreateCheckoutSessionArgs args;
@@ -1505,7 +1516,7 @@ void UpgradeSheet::RequestSession(bool embedded) {
         const bool refused = result && result->error;
         // the server's refusal in this app's words (PaymentRefusal.h)
         const PaymentRefusalText refusalText =
-            refused ? PaymentRefusalTextFor(*result->error, "something_went_wrong")
+            refused ? PaymentRefusalTextFor(*result->error, kPaymentNotChargedKey)
                     : PaymentRefusalText{};
         const PurchaseRefusal refusal =
             refused ? PurchaseRefusalFor(result->error->code.value_or(std::string()))
@@ -1562,10 +1573,10 @@ void UpgradeSheet::RequestSession(bool embedded) {
             return;
           }
           if (url.empty()) {
-            // busy, sign in again, or this sheet's line: opening another
+            // busy, sign in again, or that nothing was charged: opening another
             // session later is safe, since nothing is charged until the
             // person pays
-            self->ShowCheckoutError(Loc(callwords::KeyOr(callFailure, "something_went_wrong")));
+            self->ShowCheckoutError(Loc(callwords::KeyOr(callFailure, kCheckoutStartUnknownKey)));
             return;
           }
           // hand the session to the browser; Waiting only shows once the
@@ -1604,7 +1615,7 @@ winrt::fire_and_forget UpgradeSheet::LaunchHosted(std::string url) {
   // the browser payment is pending) and poll until the server confirms Pro
   self->waitingBodyText_.Text(Loc("checkout_opened_in_browser"));
   self->ReportCardPayment(/*paySheet=*/false);
-  self->balance_.StartConfirmationPolling();
+  self->balance_.StartConfirmationPolling(/*card=*/true);
   self->ShowPage(Page::Waiting);
 }
 
@@ -1672,7 +1683,7 @@ winrt::fire_and_forget UpgradeSheet::OpenEmbedded(std::string clientSecret) {
         // through. (ShowPage(Waiting) also tears the dead webview down.)
         self->waitingBodyText_.Text(Loc("checkout_interrupted_confirming"));
         self->ReportCardPayment(/*paySheet=*/false);
-        self->balance_.StartConfirmationPolling();
+        self->balance_.StartConfirmationPolling(/*card=*/true);
         self->ShowPage(Page::Waiting);
         return;
       }
@@ -1755,7 +1766,7 @@ void UpgradeSheet::HandleCheckoutCallback(std::string const& uri) {
     if (!sessionId.empty()) checkoutSessionId_ = sessionId;
     ReportCardPayment(/*paySheet=*/!checkoutRedirect);
     waitingBodyText_.Text(Loc("processing_payment"));
-    balance_.StartConfirmationPolling();
+    balance_.StartConfirmationPolling(/*card=*/true);
     ShowPage(Page::Waiting);
     return;
   }
@@ -1767,9 +1778,12 @@ void UpgradeSheet::HandleCheckoutCallback(std::string const& uri) {
     purchaseEmitted_ = true;
   }
   ShowPage(Page::Products);
-  // the page's code in this app's words when it knows it, else the page's text
-  const CheckoutFailureText failure = CheckoutFailureTextFor(errorCode, errorMessage);
-  ShowCheckoutError(failure.key.empty() ? H(failure.pageText) : Loc(failure.key));
+  // the page's code in this app's words when it knows it, else whether money
+  // moved, with the page's text under it
+  const CheckoutFailureText failure =
+      CheckoutFailureTextFor(errorCode, errorMessage, /*payPage=*/!checkoutRedirect);
+  ShowCheckoutError(
+      hstring{PaymentRefusalMessage(Localized(failure.key), Widen(failure.pageText))});
 }
 
 void UpgradeSheet::FallBackToHosted() {
@@ -1782,7 +1796,7 @@ void UpgradeSheet::FallBackToHosted() {
   const bool fromPaySheet = paySheetActive_;
   ShowPage(Page::Products);
   if (!fromPaySheet && hostedFallbackTried_) {
-    ShowCheckoutError(Loc("something_went_wrong"));
+    ShowCheckoutError(Loc(kPaymentNotChargedKey));
     return;
   }
   if (!fromPaySheet) hostedFallbackTried_ = true;
@@ -1916,7 +1930,10 @@ void UpgradeSheet::OnBalance(BalanceSnapshot const& snapshot, BalancePollState c
   // a paid crypto invoice waits for Pro exactly as a finished checkout does
   const bool paidInvoice = page_ == Page::Invoice && invoicePaid_;
   if (page_ != Page::Waiting && page_ != Page::TimedOut && !paidInvoice) return;
-  if (snapshot.isPro) {
+  // A paid invoice is credited already and follows Pro. A card payment beside
+  // a plan that already ran waits for its own credit: Pro alone said "Success"
+  // at the first balance read, before anything was confirmed.
+  if (invoicePaid_ ? snapshot.isPro : poll.confirmed) {
     // A Pro-confirming snapshot wins from EITHER page: the timeout screen is
     // "we haven't heard yet", not a terminal state, and the background poll /
     // an activation refresh can still deliver the confirmation after the
@@ -1965,6 +1982,14 @@ void UpgradeSheet::ApplyMethod(std::string const& method) {
   offerLine_.SetCardTermsShown(cardTerms);
   subscribeButton_.Content(winrt::box_value(CtaLabel()));
   cryptoFinePrint_.Visibility(coin ? Visibility::Visible : Visibility::Collapsed);
+  ApplyPlanNote();
+}
+
+void UpgradeSheet::ApplyPlanNote() {
+  if (!planNote_) return;
+  const std::string note = balance_.PlanNote(plans_.Yearly(), !cryptopay::IsCoin(methods_.Method()));
+  planNote_.Text(note.empty() ? hstring{} : Loc(note));
+  planNote_.Visibility(note.empty() ? Visibility::Collapsed : Visibility::Visible);
 }
 
 void UpgradeSheet::ResetPurchaseAffordances() {
@@ -1999,7 +2024,7 @@ void UpgradeSheet::BeginCryptoInvoice() {
   // a coin's purchase, resumed or new, is the newest attempt: an earlier card
   // payment's refusal is no longer the one to show
   cardRefused_ = false;
-  balance_.BeginPurchaseAttempt(/*yearly=*/true);
+  balance_.BeginPurchaseAttempt(/*yearly=*/true, /*card=*/false);
   if (ShowInvoiceInProgress()) return;
   checkingOut_ = true;
   cryptoStarting_ = true;
@@ -2027,7 +2052,7 @@ void UpgradeSheet::BeginCryptoInvoice() {
     invoice_.SetShowing(false);
     EmitPurchase("failed", "crypto_start");
     purchaseEmitted_ = true;
-    ShowCheckoutError(Loc("something_went_wrong"));
+    ShowCheckoutError(Loc(kPaymentNotChargedKey));
     return;
   }
   // the answer may already be on the store
@@ -2083,7 +2108,7 @@ void UpgradeSheet::RefuseCryptoStart(cryptopay::CryptoInvoiceView const& view) {
   if (!view.errorMessage.empty()) {
     LogWarn("crypto invoice: the start failed ({}): {}", view.errorCode, view.errorMessage);
   }
-  const PaymentRefusalText refusal = CryptoInvoiceFailureTextFor(view.errorCode, view.errorMessage);
+  const PaymentRefusalText refusal = CryptoStartFailureTextFor(view.errorCode, view.errorMessage);
   ShowCheckoutError(hstring{PaymentRefusalMessage(Localized(refusal.key), Widen(refusal.detail))});
 }
 

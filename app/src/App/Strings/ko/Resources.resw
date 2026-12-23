@@ -1186,6 +1186,142 @@
     <value>브라우저에서 계속하고 {} 확장 프로그램에서 요청을 승인하세요.</value>
     <comment>Desktop: shown while the browser is open on the wallet page. The argument is the wallet product name (Talisman).</comment>
   </data>
+  <data name="bittensor_convert_action" xml:space="preserve">
+    <value>TAO로 전환</value>
+    <comment>Earnings screen, the payout card: link that opens the Convert SN25α to TAO screen.</comment>
+  </data>
+  <data name="bittensor_convert_balance" xml:space="preserve">
+    <value>이 키의 잔액</value>
+    <comment>Convert SN25α to TAO screen, label before the SN25α this key holds.</comment>
+  </data>
+  <data name="bittensor_convert_body" xml:space="preserve">
+    <value>TAO는 이 키로 그대로 들어옵니다. 보내려면 복구 문구가 들어 있는 Bittensor 지갑을 사용하세요.</value>
+    <comment>Convert SN25α to TAO screen, under the title. The TAO stays on the key in this app, which can't send it.</comment>
+  </data>
+  <data name="bittensor_convert_confirm" xml:space="preserve">
+    <value>전환</value>
+    <comment>Convert SN25α to TAO screen, the button that sends the conversion.</comment>
+  </data>
+  <data name="bittensor_convert_done_body" xml:space="preserve">
+    <value>{0}가 {1}로 전환되었습니다.</value>
+    <comment>Convert SN25α to TAO screen, under bittensor_convert_done_title. Both amounts come with their unit, like 5 SN25α and 0.0208 TAO.</comment>
+  </data>
+  <data name="bittensor_convert_done_title" xml:space="preserve">
+    <value>전환됨</value>
+    <comment>Convert SN25α to TAO screen, title when the conversion is done.</comment>
+  </data>
+  <data name="bittensor_convert_error_amount" xml:space="preserve">
+    <value>1.5처럼 수량을 입력하세요.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount: what was typed isn't a number.</comment>
+  </data>
+  <data name="bittensor_convert_error_amount_high" xml:space="preserve">
+    <value>최대 {}까지 전환할 수 있습니다.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount. The amount comes with its unit, SN25α.</comment>
+  </data>
+  <data name="bittensor_convert_error_amount_low" xml:space="preserve">
+    <value>최소 전환 금액은 약 {}입니다.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount. The amount comes with its unit, SN25α.</comment>
+  </data>
+  <data name="bittensor_convert_error_chain" xml:space="preserve">
+    <value>Bittensor에 연결하지 못했습니다. 1분 후에 다시 시도하세요.</value>
+    <comment>Convert SN25α to TAO screen, an error when Bittensor can't be reached.</comment>
+  </data>
+  <data name="bittensor_convert_error_expired" xml:space="preserve">
+    <value>이 전환은 제때 완료되지 않았고, 이제는 완료될 수 없습니다. 비용은 청구되지 않았습니다.</value>
+    <comment>Convert SN25α to TAO screen, an error under bittensor_convert_failed_title: the time in which the transaction counts is over.</comment>
+  </data>
+  <data name="bittensor_convert_error_failed" xml:space="preserve">
+    <value>Bittensor가 이 전환을 완료하지 못해 아무것도 판매되지 않았습니다. 네트워크 수수료는 그대로 청구되었습니다.</value>
+    <comment>Convert SN25α to TAO screen, an error under bittensor_convert_failed_title. Unlike the other errors, the fee is gone.</comment>
+  </data>
+  <data name="bittensor_convert_error_impact" xml:space="preserve">
+    <value>한 번에 그만큼 전환하면 가격이 너무 많이 움직입니다. 한 번에 더 적게 전환하세요.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount: a sale of this size would lower the price too much.</comment>
+  </data>
+  <data name="bittensor_convert_error_nothing" xml:space="preserve">
+    <value>이 키에는 아직 SN25α가 없습니다.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount.</comment>
+  </data>
+  <data name="bittensor_convert_error_pending" xml:space="preserve">
+    <value>이 키의 다른 거래가 아직 처리 중입니다. 몇 분 후에 다시 시도하세요.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount.</comment>
+  </data>
+  <data name="bittensor_convert_error_price" xml:space="preserve">
+    <value>가격이 변동되어 아무것도 보내지 않았습니다. 새 숫자를 확인하고 다시 시도하세요.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount: the price changed before the conversion was sent.</comment>
+  </data>
+  <data name="bittensor_convert_error_refused" xml:space="preserve">
+    <value>Bittensor가 이 전환을 거부했습니다. 비용은 청구되지 않았습니다.</value>
+    <comment>Convert SN25α to TAO screen, an error under bittensor_convert_failed_title.</comment>
+  </data>
+  <data name="bittensor_convert_error_too_little" xml:space="preserve">
+    <value>이 키의 SN25α가 너무 적어 전환할 수 없습니다. 수수료와 Bittensor의 최소 전환 금액을 충당할 수 있어야 합니다.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount: even everything on the key is too little.</comment>
+  </data>
+  <data name="bittensor_convert_error_update" xml:space="preserve">
+    <value>Bittensor의 전환 방식이 변경되었습니다. 전환하려면 먼저 앱을 업데이트해야 합니다.</value>
+    <comment>Convert SN25α to TAO screen, an error: Bittensor's software changed and this version of the app can't convert.</comment>
+  </data>
+  <data name="bittensor_convert_failed_title" xml:space="preserve">
+    <value>아무것도 전환되지 않음</value>
+    <comment>Convert SN25α to TAO screen, title when nothing was converted. The text under it says why.</comment>
+  </data>
+  <data name="bittensor_convert_fee" xml:space="preserve">
+    <value>네트워크 수수료</value>
+    <comment>Convert SN25α to TAO screen, label before Bittensor's network fee.</comment>
+  </data>
+  <data name="bittensor_convert_fee_in_alpha" xml:space="preserve">
+    <value>이 키에는 수수료로 쓸 TAO가 너무 적어 대신 약 {}를 냅니다.</value>
+    <comment>Convert SN25α to TAO screen, a note under the numbers. The amount comes with its unit, SN25α.</comment>
+  </data>
+  <data name="bittensor_convert_max" xml:space="preserve">
+    <value>최대</value>
+    <comment>Convert SN25α to TAO screen, short button in the amount field that fills in the most that can be converted.</comment>
+  </data>
+  <data name="bittensor_convert_minimum" xml:space="preserve">
+    <value>최소 판매 금액</value>
+    <comment>Convert SN25α to TAO screen, label before the lowest amount of TAO the sale accepts, before a fee paid in TAO. Below it nothing is sold.</comment>
+  </data>
+  <data name="bittensor_convert_price" xml:space="preserve">
+    <value>1 SN25α 가격</value>
+    <comment>Convert SN25α to TAO screen, label before the TAO that one SN25α is worth now.</comment>
+  </data>
+  <data name="bittensor_convert_receive" xml:space="preserve">
+    <value>예상 수령액</value>
+    <comment>Convert SN25α to TAO screen, label before the TAO that should arrive.</comment>
+  </data>
+  <data name="bittensor_convert_remainder" xml:space="preserve">
+    <value>나머지 {}도 전환됩니다. Bittensor는 그렇게 적은 잔액을 유지하지 않기 때문입니다.</value>
+    <comment>Convert SN25α to TAO screen, a note under the numbers: what would be left is so small that Bittensor sells it too. The amount comes with its unit, SN25α.</comment>
+  </data>
+  <data name="bittensor_convert_sending_body" xml:space="preserve">
+    <value>보통 몇 초 정도 걸립니다.</value>
+    <comment>Convert SN25α to TAO screen, under bittensor_convert_sending_title.</comment>
+  </data>
+  <data name="bittensor_convert_sending_title" xml:space="preserve">
+    <value>전환을 보내는 중</value>
+    <comment>Convert SN25α to TAO screen, title while the conversion is being sent.</comment>
+  </data>
+  <data name="bittensor_convert_title" xml:space="preserve">
+    <value>SN25α를 TAO로 전환</value>
+    <comment>Convert SN25α to TAO screen, title.</comment>
+  </data>
+  <data name="bittensor_convert_unknown_body" xml:space="preserve">
+    <value>이 전환의 결과를 확인하지 못했습니다. 다시 전환하기 전에 잔액을 확인하세요.</value>
+    <comment>Convert SN25α to TAO screen, under bittensor_convert_unknown_title.</comment>
+  </data>
+  <data name="bittensor_convert_unknown_title" xml:space="preserve">
+    <value>잔액을 확인하세요</value>
+    <comment>Convert SN25α to TAO screen, title when the app couldn't confirm what a sent conversion did.</comment>
+  </data>
+  <data name="bittensor_convert_waiting_body" xml:space="preserve">
+    <value>전환을 보냈습니다. 보통 1분 정도 걸립니다. 앱을 닫고 나중에 다시 확인해도 됩니다.</value>
+    <comment>Convert SN25α to TAO screen, under bittensor_convert_waiting_title.</comment>
+  </data>
+  <data name="bittensor_convert_waiting_title" xml:space="preserve">
+    <value>Bittensor를 기다리는 중</value>
+    <comment>Convert SN25α to TAO screen, title after sending, until Bittensor has confirmed.</comment>
+  </data>
   <data name="bittensor_error_address_not_in_wallet" xml:space="preserve">
     <value>{} 지갑에 입력한 주소가 없습니다. 지갑에서 해당 계정을 추가 또는 연결하거나, 지갑에 있는 주소를 입력하세요.</value>
     <comment>Bittensor wallet error, on the ur.io wallet card and sign-in, and in the apps when the ur.io bridge page returns address_not_in_wallet: the chosen wallet does not offer the account of the address the user typed (Talisman does not hold it or has not connected it to the site; a WalletConnect wallet connected another account), so nothing was signed. The argument is the wallet product name (Talisman or WalletConnect).</comment>
@@ -1574,6 +1710,10 @@
     <value>수동으로 서명</value>
     <comment>The manual signing option in a Bittensor wallet chooser: on ur.io its own entry, and in the phone apps the line under a wallet that has no way to sign here directly. The user signs a message outside the page or app, for example with the btcli command line tool, and pastes the signature back.</comment>
   </data>
+  <data name="bittensor_manual_copy_command" xml:space="preserve">
+    <value>btcli 명령 복사</value>
+    <comment>Button that copies a full btcli command: in ur.io's manual signing form, and on the Top 200 screen of the one-tap claim in the apps.</comment>
+  </data>
   <data name="bittensor_manual_no_popup" xml:space="preserve">
     <value>여기서는 지갑 창이 열리지 않습니다. 메시지에 직접 서명한 다음 아래에 서명을 붙여 넣으세요.</value>
     <comment>First line of the manual signing form, on ur.io and in the apps' sheet. Support inbox 8167: a user waited for a wallet window that never comes on this path.</comment>
@@ -1691,6 +1831,26 @@
   <data name="build_right_description" xml:space="preserve">
     <value>URnetwork로 올바른 방식으로 인터넷 구축하기</value>
     <comment>Onboarding Carousel</comment>
+  </data>
+  <data name="buy_pro_add_year" xml:space="preserve">
+    <value>1년 추가</value>
+    <comment>A small button beside the plan on the Account screen, for someone whose Pro renews by itself: buys one more year of Pro. The line under it is buy_pro_new_year_note.</comment>
+  </data>
+  <data name="buy_pro_change_to_yearly" xml:space="preserve">
+    <value>연간으로 변경</value>
+    <comment>A small button beside the plan on the Account screen, for someone who pays for Pro by card every month: changes the plan to yearly billing. Also the title of the screen it opens. The line under the button is buy_pro_difference_note.</comment>
+  </data>
+  <data name="buy_pro_difference_note" xml:space="preserve">
+    <value>오늘은 차액만 결제합니다.</value>
+    <comment>The line under the button buy_pro_change_to_yearly: today's payment is the yearly price less what is left of the month already paid for.</comment>
+  </data>
+  <data name="buy_pro_new_plan_note" xml:space="preserve">
+    <value>새 플랜은 현재 이용 기간이 끝나면 시작됩니다.</value>
+    <comment>Under the button that buys the monthly plan by card while paid Pro time is left: charged today, starts later. Beside buy_pro_new_year_note, which is about a year.</comment>
+  </data>
+  <data name="buy_pro_new_year_note" xml:space="preserve">
+    <value>새로운 Pro 1년은 현재 이용 기간이 끝나면 시작됩니다.</value>
+    <comment>The line under buy_pro_add_year, and under crypto_term_renew (Renew) for someone whose Pro ends by itself. A year bought now starts when the time already paid for ends, so no paid day is lost. New year = the year of Pro bought now, never the holiday on January 1.</comment>
   </data>
   <data name="by_default_you_get_10_gib_month_here_s_how_you" xml:space="preserve">
     <value>기본적으로 10 GiB/월을 받습니다. 추가 대역폭을 얻는 방법은 다음과 같습니다:</value>
@@ -1874,7 +2034,7 @@
   </data>
   <data name="claim_unavailable_linux" xml:space="preserve">
     <value>이 기기에서는 아직 받기를 사용할 수 없습니다.</value>
-    <comment>Shown when the device cannot send claims (no gas key on this host).</comment>
+    <comment>Shown when the device cannot send claims (no gas key on this host). Linux and Windows.</comment>
   </data>
   <data name="claim_your_spot" xml:space="preserve">
     <value>자리 확보하기</value>
@@ -2614,7 +2774,7 @@
   </data>
   <data name="crypto_term_renew" xml:space="preserve">
     <value>갱신</value>
-    <comment>Button on the notice that a crypto-paid year of Pro has ended: opens the plan picker to pay for another year.</comment>
+    <comment>Button on the notice that a crypto-paid year of Pro has ended: opens the plan picker to pay for another year. Also a small button beside the plan on the Account screen, for someone whose Pro ends by itself (the line under it: buy_pro_new_year_note).</comment>
   </data>
   <data name="current_api_n" xml:space="preserve">
     <value>현재 API: {}</value>
@@ -4864,6 +5024,10 @@
     <value>지원팀 이메일:</value>
     <comment>Settings: label before the support email address link.</comment>
   </data>
+  <data name="embed_plan_many_proxies" xml:space="preserve">
+    <value>프록시를 많이 운영하시나요? Embed 플랜을 문의하세요: {}</value>
+    <comment>One line under a notice that hosted proxies are becoming part of Pro (hosted_proxies_grace, hosted_proxies_pro_required, pro_features_stopped_grace_message): someone who runs many hosted proxies can ask about the Embed plan, URnetwork's plan for companies. {address} is "ur.io/embed", shown as a link where the screen can; never translate it. It is a request that starts a review, so the line says ask, and names no price and no approval. Never shown in the iPhone, Mac App Store or Android apps, whose stores restrict pointing at other ways to pay. Embed is the plan's name: keep it as it is.</comment>
+  </data>
   <data name="emoji_group_activities" xml:space="preserve">
     <value>활동</value>
     <comment>Emoji keyboard group: sports, games and activities.</comment>
@@ -5264,6 +5428,10 @@
     <value>데이터를 구매하려면 먼저 '연결 해제'를 선택하세요. 그 전에는 결제를 완료할 수 없습니다.</value>
     <comment>Browser extension popup, out-of-balance alert for a Pro account at its plan's data, while the extension holds the browser's traffic: ur.io's data packs (the Buy data button) can't load through URnetwork until the user disconnects, and nothing disconnects for them. Disconnect is the button above this line; name it by its own label (the disconnect key). The free plan's counterpart is insufficient_balance_disconnect_first.</comment>
   </data>
+  <data name="extension_grace" xml:space="preserve">
+    <value>브라우저 확장 프로그램이 Pro 기능으로 바뀝니다. 사용 중인 확장 프로그램은 {}까지 작동합니다.</value>
+    <comment>What ur.io and the browser extension say to an account without Pro that keeps using the extension for a while: the extension is becoming a Pro feature, and it works for this account until {date}. Get Pro is the button beside it. {date} is the date the server sent, formatted in the reader's language; the text never names a date of its own. Keep Pro as it is.</comment>
+  </data>
   <data name="extension_ip_checking" xml:space="preserve">
     <value>IP 확인 중…</value>
     <comment>Browser extension popup, the IP line at its top, while the popup asks which IP address the browser's requests leave from. IP is the IP address.</comment>
@@ -5288,6 +5456,30 @@
     <value>데이터를 사용할 수 있게 되거나 연결을 해제할 때까지 이 브라우저에서 페이지가 로드되지 않습니다.</value>
     <comment>Browser extension popup, out-of-balance alert, and the body of the browser notification for it: the account has no data left, and the extension keeps its proxy set whatever the kill switch says, so pages fail rather than load without URnetwork, until the free refresh, an upgrade or a data pack makes data available, or the user presses Disconnect. The ur.io counterpart is site_out_of_data_browser_held, without its kill switch clause.</comment>
   </data>
+  <data name="extension_payment_not_made" xml:space="preserve">
+    <value>결제하지 않았습니다</value>
+    <comment>Button of the browser extension while it waits for a payment on ur.io: the user says that they did not pay, and the extension offers Pro again. The user speaks.</comment>
+  </data>
+  <data name="extension_pro_finish_on_site" xml:space="preserve">
+    <value>ur.io에서 구매를 완료하세요. 결제가 확인되면 플랜이 여기에서 자동으로 업데이트됩니다.</value>
+    <comment>The Pro step of the browser extension's sign-in, after it opened ur.io in a tab and while nothing is known of the payment. checkout_opened_in_browser says the same in the apps; the extension is in the browser itself, so this one names ur.io. Continue is the button beside it, the way back to that tab. Keep ur.io as it is.</comment>
+  </data>
+  <data name="extension_pro_opens_site" xml:space="preserve">
+    <value>{}에 로그인된 상태로 새 탭에서 ur.io를 엽니다.</value>
+    <comment>The Pro step of the browser extension's sign-in, under its button: what the button does. {name} is the name of the account (network) the extension is signed in to; it can be long. Keep ur.io as it is.</comment>
+  </data>
+  <data name="extension_pro_price_on_site" xml:space="preserve">
+    <value>결제하기 전에 ur.io에서 가격을 확인할 수 있습니다.</value>
+    <comment>The Pro step of the browser extension's sign-in, in place of the terms, when the extension could not read the price: ur.io shows it before anything is paid. Keep ur.io as it is.</comment>
+  </data>
+  <data name="extension_pro_required" xml:space="preserve">
+    <value>브라우저 확장 프로그램은 Pro에 포함된 기능입니다.</value>
+    <comment>What ur.io and the browser extension say to an account that needs Pro to use the extension. Get Pro, or Start free trial where the account can have one, is the button beside it. Shown only when the server says so. Keep Pro as it is.</comment>
+  </data>
+  <data name="extension_pro_trial_cancel" xml:space="preserve">
+    <value>체험이 끝나기 전에 {}에서 취소하면 요금이 청구되지 않습니다.</value>
+    <comment>The Pro step of the browser extension's sign-in, under the terms of a plan that starts with a free trial: where to cancel, and that a trial cancelled before its end costs nothing. {address} is the web address of the subscription page, ur.io/app/subscription, and is a link. No date: the server sends the length of the trial, not its end.</comment>
+  </data>
   <data name="extension_proxy_active_network_unreachable" xml:space="preserve">
     <value>프록시가 활성화되었지만 네트워크에 연결할 수 없습니다.</value>
     <comment>Browser extension popup, note under the button: the browser is set to the extension's proxy, but the popup's own IP check found three times running that requests do not leave through URnetwork.</comment>
@@ -5311,6 +5503,10 @@
   <data name="extension_status_proxy_policy" xml:space="preserve">
     <value>프록시가 정책으로 관리됨</value>
     <comment>Browser extension popup, status line at its foot: the browser's proxy settings are fixed by policy (set by an administrator or an organization), so no extension can set them and URnetwork is not connected. Short; use the word the browser itself uses for its managed settings in the language.</comment>
+  </data>
+  <data name="extension_traffic_direct_now" xml:space="preserve">
+    <value>이 브라우저의 트래픽은 이제 URnetwork 없이 직접 나갑니다.</value>
+    <comment>Browser extension popup, the screen that says the browser extension is part of Pro, second line: only after the extension took its own proxy off because the server refuses it (the end of the 30 days, or Pro that ended). The browser is online on its own connection again, so sites see its real IP address. Say it plainly: this is the one place that tells the person. Keep URnetwork as it is.</comment>
   </data>
   <data name="extension_turn_on_alerts" xml:space="preserve">
     <value>알림 켜기</value>
@@ -5557,6 +5753,22 @@
     <value>게스트 모드</value>
     <comment>Account switcher: the row of the guest account, checked while the app runs in guest mode.</comment>
   </data>
+  <data name="guest_paid_add_sign_in_body" xml:space="preserve">
+    <value>결제하신 내용은 이 기기에 연결되어 있습니다. 기기를 잃어버려도 잃지 않도록 로그인 방법을 추가하세요.</value>
+    <comment>Body of the request a guest sees right after paying, and at each start, until a sign-in is added. A guest has no email or other sign-in, so only this device can open the account. Title and button: add_a_sign_in_method; to put it off: not_now. The last 'it' is what was paid for (Pro or data).</comment>
+  </data>
+  <data name="guest_paid_sign_out_anyway" xml:space="preserve">
+    <value>그래도 로그아웃</value>
+    <comment>Button under guest_paid_sign_out_body: signs out although what was paid for is lost.</comment>
+  </data>
+  <data name="guest_paid_sign_out_body" xml:space="preserve">
+    <value>아직 이 네트워크에 다시 로그인할 수 없으므로 결제하신 내용을 잃게 됩니다. 먼저 로그인 방법을 추가하세요.</value>
+    <comment>Under guest_paid_sign_out_title. This network = the reader's own account. Method = email, Google, Apple or a wallet.</comment>
+  </data>
+  <data name="guest_paid_sign_out_title" xml:space="preserve">
+    <value>로그아웃하고 결제하신 내용을 잃으시겠습니까?</value>
+    <comment>Title of the question a guest who has paid sees before signing out (no sign-in method yet, so nobody can get back in). A question; the buttons are the add sign-in method button and Sign out anyway.</comment>
+  </data>
   <data name="hash_count" xml:space="preserve">
     <value>#{}</value>
   </data>
@@ -5594,6 +5806,22 @@
   <data name="host_count.other" xml:space="preserve">
     <value>호스트 {}개</value>
     <comment>A label that shows the number of hosts for a split rule. The argument is the number of hosts.</comment>
+  </data>
+  <data name="hosted_proxies" xml:space="preserve">
+    <value>호스팅 프록시</value>
+    <comment>Title of the notice about hosted proxies on the app's main screen and above the device list, which lists the network's hosted proxies: the body is hosted_proxies_grace or hosted_proxies_pro_required. A hosted proxy is a proxy that runs on URnetwork's servers.</comment>
+  </data>
+  <data name="hosted_proxies_grace" xml:space="preserve">
+    <value>호스팅 프록시가 Pro 기능으로 바뀝니다. 사용 중인 프록시는 {}까지 작동합니다.</value>
+    <comment>What a surface says about hosted proxies to an account without Pro that keeps its hosted proxy for a while: hosted proxies are becoming a Pro feature, and the account's own one works until {date}. Get Pro is the button beside it. {date} is the date the server sent, formatted by the app in the reader's language; the text never names a date of its own. Keep Pro as it is.</comment>
+  </data>
+  <data name="hosted_proxies_pro_required" xml:space="preserve">
+    <value>호스팅 프록시는 Pro에 포함된 기능입니다.</value>
+    <comment>What every surface says about hosted proxies to an account that needs Pro for one: the notice's body, the note of the settings row that leads to them, and ur.io's Proxies page. Get Pro is the button beside it. Shown only when the server says so. Keep Pro as it is.</comment>
+  </data>
+  <data name="hosted_proxies_pro_required_message" xml:space="preserve">
+    <value>호스팅 프록시는 Pro에 포함된 기능입니다. 다시 사용하려면 업그레이드하세요.</value>
+    <comment>Body of the notice, titled hosted_proxies, for an account without Pro whose hosted proxies stopped working because hosted proxies are part of Pro. Get Pro is the button beside it. Them is hosted proxies in general: the text must not promise that the same proxy is still there. The first sentence is hosted_proxies_pro_required's. Keep Pro as it is.</comment>
   </data>
   <data name="hosted_proxy_smtp_warning_message" xml:space="preserve">
     <value>호스팅 프록시는 메일 서버끼리 메일을 전달할 때 쓰는 SMTP 포트 25를 차단합니다. {0}에 이 네트워크의 호스팅 프록시가 이 차단에 걸렸습니다. 이것은 경고이며, 네트워크는 정지되지 않았습니다. 이 차단은 포트 번호만 확인하며, 저희는 이 경고의 시간만 보관합니다. 호스팅 프록시를 통해 이메일을 보내려면 이메일 제공업체의 제출 포트(587 또는 465)나 이메일 서비스를 사용하세요. {1} 전에 이렇게 변경해 주세요.</value>
@@ -6922,7 +7150,7 @@
   </data>
   <data name="not_now" xml:space="preserve">
     <value>나중에</value>
-    <comment>macOS button that dismisses the prompt to enable the VPN system extension for now. Also the dismiss button of the apps' welcome-back sheet and auto-connect offer.</comment>
+    <comment>macOS button that dismisses the prompt to enable the VPN system extension for now. Also the dismiss button of the apps' welcome-back sheet and auto-connect offer, and puts off the request to add a sign-in after a payment (guest_paid_add_sign_in_body).</comment>
   </data>
   <data name="notification_channel_data_plan_alerts" xml:space="preserve">
     <value>데이터 및 플랜 알림</value>
@@ -7048,6 +7276,10 @@
     <value>브라우저에서 지갑을 여는 중…</value>
     <comment>Status shown while the wallet-connect bridge opens the user's wallet in a browser.</comment>
   </data>
+  <data name="opens_ur_io_in_browser" xml:space="preserve">
+    <value>브라우저에서 ur.io를 엽니다.</value>
+    <comment>Muted note under the Use on a TV, console or router settings row (use_on_tv_console_router) once hosted proxies are part of Pro: the row leaves the app for ur.io. It names no plan, since a store app must not send a reader to a purchase outside the store. The first sentence of use_on_tv_console_router_note, which stands before then.</comment>
+  </data>
   <data name="or" xml:space="preserve">
     <value>또는</value>
     <comment>Referring to the two options 'Get started' *or* 'Login with Apple'</comment>
@@ -7059,6 +7291,22 @@
   <data name="other_plan_cancel" xml:space="preserve">
     <value>다른 플랜 해지</value>
     <comment>Button under other_plan_renews_*: opens the page where the other Pro plan (App Store, Google Play, card or Gamma) is canceled.</comment>
+  </data>
+  <data name="other_plan_card_renewal_off" xml:space="preserve">
+    <value>카드 결제가 확인되었습니다. 다른 Pro 플랜의 자동 갱신을 껐으므로 해당 플랜의 요금이 다시 청구되지 않습니다.</value>
+    <comment>Banner in the plan card after a payment by card was credited, for someone who already paid for Pro another way. We turned off the automatic renewal of that other plan ourselves, so nothing is left to do. 'It' is the other plan. Keep Pro as is.</comment>
+  </data>
+  <data name="other_plan_card_renews_apple" xml:space="preserve">
+    <value>Pro 결제가 두 개 활성화되어 있습니다. 카드 결제는 확인되었지만 App Store 플랜은 계속 갱신됩니다. 요금이 다시 청구되지 않도록 해지하세요.</value>
+    <comment>Banner in the plan card after a payment by card was credited, for someone who already paid for Pro another way. The other plan was bought in the App Store and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep App Store and Pro as they are.</comment>
+  </data>
+  <data name="other_plan_card_renews_gamma" xml:space="preserve">
+    <value>Pro 결제가 두 개 활성화되어 있습니다. 카드 결제는 확인되었지만 Gamma 결제 플랜은 계속 갱신됩니다. 요금이 다시 청구되지 않도록 해지하세요.</value>
+    <comment>Banner in the plan card after a payment by card was credited, for someone who already paid for Pro another way. The other plan is paid with Gamma, a Bittensor payment feature, and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep Gamma and Pro as they are.</comment>
+  </data>
+  <data name="other_plan_card_renews_google" xml:space="preserve">
+    <value>Pro 결제가 두 개 활성화되어 있습니다. 카드 결제는 확인되었지만 Google Play 플랜은 계속 갱신됩니다. 요금이 다시 청구되지 않도록 해지하세요.</value>
+    <comment>Banner in the plan card after a payment by card was credited, for someone who already paid for Pro another way. The other plan was bought in Google Play and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep Google Play and Pro as they are.</comment>
   </data>
   <data name="other_plan_renewal_off" xml:space="preserve">
     <value>암호화폐 결제가 확인되었습니다. 다른 Pro 플랜의 자동 갱신을 껐으므로 해당 플랜의 요금이 다시 청구되지 않습니다.</value>
@@ -7193,6 +7441,10 @@
     <value>지금 결제를 확인하고 있습니다. 요금제가 자동으로 업데이트되니 아무것도 하지 않으셔도 됩니다.</value>
     <comment>Body of the post-purchase overlay while the server has not yet confirmed the subscription. Replaces the optimistic 'You're premium.' claim until currentSubscription actually confirms.</comment>
   </data>
+  <data name="payment_failed_not_charged" xml:space="preserve">
+    <value>결제가 완료되지 않았으며 청구된 금액은 없습니다. 다시 시도하거나 다른 방법으로 결제하세요.</value>
+    <comment>Shown where a payment for Pro or for data was tried and certainly failed: the card was declined, the buyer closed the payment, or the payment was never sent. No money was taken. Didn't go through = failed. The ways to pay are still on the screen.</comment>
+  </data>
   <data name="payment_failed_pay_with_crypto" xml:space="preserve">
     <value>암호화폐로 결제</value>
     <comment>Button on the payment failed notice (payment_failed_trial_notice): opens the app's crypto payment, to pay with a coin instead of the card. Crypto = cryptocurrency; name no coin.</comment>
@@ -7205,9 +7457,9 @@
     <value>무료 체험이 종료되었지만 첫 결제가 처리되지 않았습니다. Pro를 계속 이용하려면 결제를 다시 시도하세요.</value>
     <comment>In-app notice while the first payment after a free trial has failed (a declined card, for example) and the store is retrying it. Its actions are payment_failed_retry and payment_failed_pay_with_crypto. A failed renewal of a paid plan shows payment_past_due_notice instead. "Free trial" is the plan's state, as in offer_timeline_trial_starts. Keep Pro (the plan's name) unchanged. Didn't go through = failed.</comment>
   </data>
-  <data name="payment_not_completed" xml:space="preserve">
-    <value>결제를 완료할 수 없습니다.</value>
-    <comment>Shown in the payment-problem dialog when the Stripe payment sheet reports a failure. The sheet's own error detail is appended by the caller.</comment>
+  <data name="payment_outcome_unknown" xml:space="preserve">
+    <value>결제가 완료되었는지 확인할 수 없습니다. 다시 결제하기 전에 몇 분 후 플랜을 확인하세요.</value>
+    <comment>Shown where a payment for Pro or for data was sent and its outcome is not known: the app got no answer. Money may have been taken, so the reader checks the plan before paying again. Plan = Free or Pro, on the Account screen.</comment>
   </data>
   <data name="payment_past_due_notice" xml:space="preserve">
     <value>UR Pro 결제가 처리되지 않았습니다. Pro를 계속 이용하려면 결제 수단을 업데이트하세요.</value>
@@ -7284,6 +7536,26 @@
   <data name="plan_billed_yearly_price_for_country" xml:space="preserve">
     <value>연 1회 청구 · {} 가격</value>
     <comment>Plan picker on the regional price tier: the line under the yearly price instead of a per-month equivalent; the placeholder is the storefront country's name.</comment>
+  </data>
+  <data name="plan_change_bank_confirm" xml:space="preserve">
+    <value>은행에서 이 결제를 확인하려고 합니다. 브라우저에서 완료한 후 여기로 돌아오세요.</value>
+    <comment>Shown on the screen Change to yearly after Pay, when the buyer's bank asks for a confirmation (3-D Secure). The bank's page opens in the browser at the same moment. Here = this app, or this page.</comment>
+  </data>
+  <data name="plan_change_credit" xml:space="preserve">
+    <value>이번 달의 사용하지 않은 일수에 대해 {}을(를) 뺐습니다.</value>
+    <comment>The second line of the screen Change to yearly: how much less is paid today, because the month already paid for has days left. {amount} is that reduction, with its currency (for example $3.33). Your month = the current month of the monthly plan.</comment>
+  </data>
+  <data name="plan_change_pay" xml:space="preserve">
+    <value>{} 결제</value>
+    <comment>The button of the screen Change to yearly. {amount} is what the card is charged today, with its currency (for example $36.67), the same as in plan_change_to_pay_today.</comment>
+  </data>
+  <data name="plan_change_to_pay_today" xml:space="preserve">
+    <value>오늘 결제할 금액: {}</value>
+    <comment>The first line of the screen Change to yearly (title: buy_pro_change_to_yearly). {amount} is what the card is charged today, with its currency (for example $36.67).</comment>
+  </data>
+  <data name="plan_change_year_ends" xml:space="preserve">
+    <value>1년 기간은 {0}에 끝나며, 이후 연 {1}에 갱신됩니다.</value>
+    <comment>The third line of the screen Change to yearly. {date} is the day the year being bought ends (for example Dec 22, 2027), and {price} the yearly price charged then, with its currency. Your year = the year of Pro being bought.</comment>
   </data>
   <data name="plan_monthly_equivalent_line" xml:space="preserve">
     <value>≈ {}/월 · 연 1회 청구</value>
@@ -7421,6 +7693,10 @@
     <value>UR Pro는 매달 10 TiB, 품질 등급 제공자, WireGuard·OpenVPN·SOCKS 프로필, 더 많은 호스팅 프록시를 추가로 제공합니다.</value>
     <comment>The benefits line on every Get Pro sheet: what UR Pro adds over the free plan, under the Get Pro title (android, apple, windows, linux and ur.io /app; owner 2026-12-21), and Android Settings' tooltip on Pro; replaces unlock_supporter_tooltip, whose claims were not true. The out-of-data notice keeps its own line (out_of_data_free_body). 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through; 'profiles' are the WireGuard, OpenVPN and SOCKS connection profiles a Pro user creates on ur.io; 'more hosted proxies' than the free plan allows. Keep UR Pro, TiB, WireGuard, OpenVPN and SOCKS as they are. No superlatives, no added claims.</comment>
   </data>
+  <data name="pro_benefits_with_extension" xml:space="preserve">
+    <value>UR Pro는 매달 10 TiB, 품질 등급 제공자, 브라우저 확장 프로그램, 호스팅 프록시(HTTPS·SOCKS·WireGuard·OpenVPN)를 추가로 제공합니다.</value>
+    <comment>The benefits line on every Get Pro sheet once hosted proxies are part of Pro, in place of pro_benefits_tooltip: the free plan then has no hosted proxy and no browser extension, so the line says both are what UR Pro adds. HTTPS, SOCKS, WireGuard and OpenVPN are the kinds of hosted proxy. 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through. Keep UR Pro, TiB, HTTPS, SOCKS, WireGuard and OpenVPN as they are. No superlatives, no added claims.</comment>
+  </data>
   <data name="pro_ending_body" xml:space="preserve">
     <value>자동으로 갱신되지 않습니다. Pro를 계속 이용하려면 갱신하세요.</value>
     <comment>Body of the Pro-ending banner (pro_ending_title), beside its Renew button (crypto_term_renew). 'It' is the year of Pro, which does not renew automatically. Keep Pro as is.</comment>
@@ -7440,6 +7716,10 @@
   <data name="pro_features_stopped" xml:space="preserve">
     <value>SOCKS, WireGuard, OpenVPN이 더 이상 작동하지 않습니다</value>
     <comment>Title of a notice on the app's main screen and above the list of proxies (the device list, ur.io's Proxies page), shown once the free plan no longer includes SOCKS, WireGuard and OpenVPN: the account is not on Pro, and its hosted proxies stopped accepting SOCKS, WireGuard and OpenVPN connections. pro_features_stopped_message is the body. Keep SOCKS, WireGuard and OpenVPN as they are.</comment>
+  </data>
+  <data name="pro_features_stopped_grace_message" xml:space="preserve">
+    <value>SOCKS, WireGuard, OpenVPN은 Pro에 포함된 기능이므로 이제 프록시에서 작동하지 않습니다. HTTP와 HTTPS도 Pro 기능으로 바뀌며 {}까지 작동합니다. 모두 계속 사용하려면 업그레이드하세요. WireGuard가 다시 연결되기까지 최대 30분이 걸릴 수 있으며, OpenVPN 기기는 다시 연결해야 합니다.</value>
+    <comment>Body under pro_features_stopped while hosted proxies are becoming a Pro feature: SOCKS, WireGuard and OpenVPN already stopped on the account's hosted proxies, and HTTP and HTTPS, which still work, stop at {date}. Upgrading to Pro turns the first back on and keeps the others. Get Pro is the button beside it. {date} is the date the server sent, formatted by the app in the reader's language. The first and the last sentence are pro_features_stopped_message's. Keep SOCKS, WireGuard, OpenVPN, HTTP, HTTPS and Pro as they are.</comment>
   </data>
   <data name="pro_features_stopped_message" xml:space="preserve">
     <value>SOCKS, WireGuard, OpenVPN은 Pro에 포함된 기능이므로 이제 프록시에서 작동하지 않습니다. HTTP와 HTTPS는 계속 작동합니다. 다시 사용하려면 업그레이드하세요. WireGuard가 다시 연결되기까지 최대 30분이 걸릴 수 있으며, OpenVPN 기기는 다시 연결해야 합니다.</value>
@@ -9214,6 +9494,14 @@
     <value>확장 프로그램이 설치되어 있지만 로그아웃 상태입니다. 연결하려면 내 네트워크로 설정하세요.</value>
     <comment>Connect: extension logged-out alert body</comment>
   </data>
+  <data name="site_connect_free_app_body" xml:space="preserve">
+    <value>URnetwork 앱은 무료이며 이 기기 전체에 적용됩니다. 앱을 설치하고 이 계정으로 로그인하면 연결할 수 있습니다.</value>
+    <comment>Connect card, blocker and onboarding step on ur.io, and the browser extension's Pro step, under site_connect_free_app_title: the URnetwork app is free to use and covers every app on the device, where the extension covers one browser. Keep URnetwork as it is.</comment>
+  </data>
+  <data name="site_connect_free_app_title" xml:space="preserve">
+    <value>무료 앱으로 연결</value>
+    <comment>Connect card and blocker on ur.io, and the browser extension's Pro step: the title when the browser extension needs Pro and the account has none. The URnetwork app connects on the free plan; site_connect_free_app_body is the body.</comment>
+  </data>
   <data name="site_connect_ready" xml:space="preserve">
     <value>연결 준비 완료</value>
     <comment>Connect: disconnected status line</comment>
@@ -9285,6 +9573,10 @@
   <data name="site_payment_error_network" xml:space="preserve">
     <value>연결할 수 없습니다. 인터넷 연결을 확인한 후 다시 시도하세요.</value>
     <comment>A call that got no answer (offline, timed out, or blocked by the network). ur.io: the pay page (/app/pay-sheet), the Pro upgrade sheet, and the sign-in verify step. Apps: the sign-in verify step, when the code was not checked because the call got no answer (the sdk's VerifyRefusalKindForError unreachable).</comment>
+  </data>
+  <data name="site_payment_error_outcome_unknown" xml:space="preserve">
+    <value>결제가 시작되었는지 확인할 수 없습니다. 청구된 금액이 없으므로 다시 시도할 수 있습니다.</value>
+    <comment>The apps' and ur.io's payment screens (the Pro upgrade sheet, onboarding, the offer, the free trial, data packs, Buy data, the gift card start): a keyed checkout, order or invoice start ended without an answer (the sdk's outcome_unknown or in_progress). The session or order it may have opened was never shown, so nobody can pay it: nothing was charged, and a new attempt is safe.</comment>
   </data>
   <data name="site_payment_error_plan_unavailable" xml:space="preserve">
     <value>이 요금제는 현재 이용할 수 없습니다. 나중에 다시 시도하세요.</value>
@@ -10158,10 +10450,6 @@
     <value>피드백 감사합니다!</value>
     <comment>Confirmation shown after feedback is sent.</comment>
   </data>
-  <data name="the_purchase_could_not_be_completed" xml:space="preserve">
-    <value>구매를 완료할 수 없습니다. 다시 시도하세요.</value>
-    <comment>Shown inline in the upgrade flow when a StoreKit purchase attempt throws (Shared/ViewModels/AppStoreSubscriptionManager.swift). Every purchase failure is shown to the user — a payment error they cannot see is one they will hit again. User cancellation is not an error and never shows this.</comment>
-  </data>
   <data name="there_was_an_error_logging_in" xml:space="preserve">
     <value>로그인 중 오류가 발생했습니다</value>
     <comment>Used in Authenticate/LoginInitial/LoginInitialView.swift.</comment>
@@ -10198,12 +10486,296 @@
     <comment>Badge text for the head mining spot.</comment>
   </data>
   <data name="top200_bound_detail" xml:space="preserve">
-    <value>에미션은 coldkey로 직접 지급됩니다. 바인딩은 에포크마다 갱신됩니다.</value>
+    <value>에미션은 coldkey로 직접 지급됩니다. 바인딩은 최대 12에포크 동안 유효하며, 그 후에는 갱신해야 합니다.</value>
     <comment>Detail under the bound status.</comment>
   </data>
   <data name="top200_bound_status" xml:space="preserve">
     <value>UID {0} · 순위 #{1}</value>
     <comment>Status row once bound.</comment>
+  </data>
+  <data name="top200_claim_again_body" xml:space="preserve">
+    <value>다른 채굴자의 등록이 내 등록을 대체했습니다. 다시 확보하면 등록 비용을 또 내야 하며, 환불되지 않습니다.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_again_title, above the Claim your spot button.</comment>
+  </data>
+  <data name="top200_claim_again_title" xml:space="preserve">
+    <value>자리를 잃었습니다</value>
+    <comment>Top 200 screen of the one-tap claim, title when another registration replaced the network's.</comment>
+  </data>
+  <data name="top200_claim_choosing_body" xml:space="preserve">
+    <value>자리를 확보한 뒤 약 12시간이 걸립니다. 기기들이 응답하면 URnetwork가 IP 프리픽스마다 하나씩 고릅니다. 마무리하려면 그 후에 앱을 다시 여세요.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_choosing_title. An IP prefix is a block of internet addresses; use the term of leaderboard_protocol_explainer. No button.</comment>
+  </data>
+  <data name="top200_claim_choosing_title" xml:space="preserve">
+    <value>기기를 고르는 중</value>
+    <comment>Top 200 screen of the one-tap claim, title while URnetwork chooses the network's devices for the spot.</comment>
+  </data>
+  <data name="top200_claim_convert_all_body" xml:space="preserve">
+    <value>등록에는 TAO가 필요한데, SN25α 잔액이 너무 적어 일부만 전환할 수 없습니다. 앱이 {0} 전부를 약 {1}로 전환하게 됩니다. 등록에 그 일부를 쓰고, 나머지는 키에 남습니다. 또는 아래 주소로 약 {2} TAO를 보낸 다음 이 화면을 다시 여세요.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_convert_all_title. sold is the whole SN25α balance and received the TAO it gives, both with their unit; amount is the TAO to send instead, without unit. The key's address with a copy button follows.</comment>
+  </data>
+  <data name="top200_claim_convert_all_confirm" xml:space="preserve">
+    <value>모두 전환하고 자리 확보</value>
+    <comment>Top 200 screen of the one-tap claim, button under top200_claim_convert_all_body: converts the whole SN25α balance and goes on with the claim.</comment>
+  </data>
+  <data name="top200_claim_convert_all_title" xml:space="preserve">
+    <value>SN25α를 모두 전환할까요?</value>
+    <comment>Top 200 screen of the one-tap claim, title when the key's SN25α balance is so small that only all of it can be converted. A question; the button is top200_claim_convert_all_confirm.</comment>
+  </data>
+  <data name="top200_claim_converting_body" xml:space="preserve">
+    <value>이것으로 등록 비용을 냅니다. 남은 TAO는 키에 그대로 있습니다.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_converting_title. No button.</comment>
+  </data>
+  <data name="top200_claim_converting_title" xml:space="preserve">
+    <value>SN25α를 TAO로 전환하는 중</value>
+    <comment>Top 200 screen of the one-tap claim, title while SN25α is being converted to pay the registration cost.</comment>
+  </data>
+  <data name="top200_claim_cost_body" xml:space="preserve">
+    <value>지금은 등록 비용이 평소보다 높습니다. 보통 몇 시간 안에 내려가며, 앱이 열려 있는 동안 자동으로 계속 진행됩니다.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_cost_title. No button.</comment>
+  </data>
+  <data name="top200_claim_cost_title" xml:space="preserve">
+    <value>비용이 낮아지길 기다리는 중</value>
+    <comment>Top 200 screen of the one-tap claim, title while the registration cost is unusually high.</comment>
+  </data>
+  <data name="top200_claim_device_in" xml:space="preserve">
+    <value>이 기기는 자리에 들어 있으므로 풀에는 없습니다.</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: it's in the spot. The pool is the provider pool.</comment>
+  </data>
+  <data name="top200_claim_device_joining" xml:space="preserve">
+    <value>이 기기는 이 시각에 자리에 들어갑니다: {}. 그때까지는 풀에 남아 있습니다.</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: it signed, and joins the spot when the next epoch starts. The date has a time too. Don't promise earnings.</comment>
+  </data>
+  <data name="top200_claim_device_left" xml:space="preserve">
+    <value>이 기기는 자리에서 나갔습니다. 이 시각에 풀로 돌아갑니다: {}.</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: it left, and is back in the pool from the date.</comment>
+  </data>
+  <data name="top200_claim_device_left_now" xml:space="preserve">
+    <value>이 기기는 자리에서 나갔습니다. 풀에 있습니다.</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: it left and is in the pool now.</comment>
+  </data>
+  <data name="top200_claim_device_stopped" xml:space="preserve">
+    <value>네트워크의 지급 키 또는 자리의 키가 변경되어 이 기기가 서명을 중지했습니다. 직접 변경했다면 다시 참여시키세요.</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: a key it knows changed, so it signs nothing until the user allows it.</comment>
+  </data>
+  <data name="top200_claim_devices_body" xml:space="preserve">
+    <value>서명됨: {1}개 중 {0}개. 각 기기는 온라인인 동안 자동으로 서명합니다.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_devices_title. Two counts: devices that signed, and devices that were picked. Written so that neither count needs a plural form.</comment>
+  </data>
+  <data name="top200_claim_devices_title" xml:space="preserve">
+    <value>기기가 서명하는 중</value>
+    <comment>Top 200 screen of the one-tap claim, title while the picked devices sign, each by itself.</comment>
+  </data>
+  <data name="top200_claim_done_body.other" xml:space="preserve">
+    <value>기기 {}대가 들어 있습니다.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_done_title: how many devices are in the spot. The count selects the plural form.</comment>
+  </data>
+  <data name="top200_claim_done_renew" xml:space="preserve">
+    <value>이 기기에서 일주일에 한 번 이상 앱을 열면 자동으로 갱신됩니다.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_done_body.</comment>
+  </data>
+  <data name="top200_claim_done_title" xml:space="preserve">
+    <value>자리를 확보했습니다</value>
+    <comment>Top 200 screen of the one-tap claim, title when the spot is claimed.</comment>
+  </data>
+  <data name="top200_claim_elsewhere_body" xml:space="preserve">
+    <value>이 자리의 키는 네트워크의 다른 기기에 있습니다. 자리가 계속 갱신되도록 그 기기에서 일주일에 한 번 이상 앱을 여세요.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_elsewhere_title. No button.</comment>
+  </data>
+  <data name="top200_claim_elsewhere_title" xml:space="preserve">
+    <value>다른 기기에서 확보됨</value>
+    <comment>Top 200 screen of the one-tap claim, title when another device of the network holds the spot's key.</comment>
+  </data>
+  <data name="top200_claim_error_chain" xml:space="preserve">
+    <value>Bittensor에서 이 단계를 마치지 못했습니다. 앱이 자동으로 다시 시도합니다.</value>
+    <comment>Top 200 screen of the one-tap claim, an error: a step on Bittensor failed.</comment>
+  </data>
+  <data name="top200_claim_error_closed" xml:space="preserve">
+    <value>지금은 Bittensor가 등록을 받지 않아 등록 비용이 지불되지 않았습니다. 나중에 다시 시도하세요.</value>
+    <comment>Top 200 screen of the one-tap claim, an error: Bittensor takes no registrations now.</comment>
+  </data>
+  <data name="top200_claim_error_list" xml:space="preserve">
+    <value>기기 목록이 이 기기의 확인을 통과하지 못해 아무것도 서명되지 않았습니다. 앱이 자동으로 다시 시도합니다.</value>
+    <comment>Top 200 screen of the one-tap claim, an error: the list of picked devices failed the checks on this device.</comment>
+  </data>
+  <data name="top200_claim_error_no_store" xml:space="preserve">
+    <value>이 기기에는 자리의 키를 보관할 보안 저장소가 없습니다. 네트워크의 다른 기기에서 확보하세요.</value>
+    <comment>Top 200 screen of the one-tap claim, an error: this device can't keep a key safely.</comment>
+  </data>
+  <data name="top200_claim_error_old_key" xml:space="preserve">
+    <value>이 자리는 이전 지급 키에 속하므로 새 키로 등록할 수 없습니다. 등록 비용은 지불되지 않았습니다.</value>
+    <comment>Top 200 screen of the one-tap claim, an error after the payout key changed.</comment>
+  </data>
+  <data name="top200_claim_error_refused" xml:space="preserve">
+    <value>URnetwork가 이 키의 승인을 받아들이지 않았습니다. 다시 시도하세요.</value>
+    <comment>Top 200 screen of the one-tap claim, an error: URnetwork refused the approval that the payout key signed.</comment>
+  </data>
+  <data name="top200_claim_error_server" xml:space="preserve">
+    <value>URnetwork와 이 단계를 마치지 못했습니다. 앱이 자동으로 다시 시도합니다.</value>
+    <comment>Top 200 screen of the one-tap claim, an error: URnetwork wasn't reached, or the sign-in changed.</comment>
+  </data>
+  <data name="top200_claim_error_top_up" xml:space="preserve">
+    <value>지금은 URnetwork가 등록 비용을 부담할 수 없습니다. 나중에 다시 시도하세요.</value>
+    <comment>Top 200 screen of the one-tap claim, an error: URnetwork doesn't cover the registration cost now.</comment>
+  </data>
+  <data name="top200_claim_failed_title" xml:space="preserve">
+    <value>문제가 발생했습니다</value>
+    <comment>Top 200 screen of the one-tap claim, title of every error. The text under it says what happened.</comment>
+  </data>
+  <data name="top200_claim_funds_body" xml:space="preserve">
+    <value>등록하려면 지급 키에 약 {} TAO가 더 필요합니다. 아래 주소로 보낸 다음 다시 시도하세요.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_funds_title, above the address and its copy button. The amount is a number, like 0.0006. The button is Try again.</comment>
+  </data>
+  <data name="top200_claim_funds_title" xml:space="preserve">
+    <value>TAO가 부족합니다</value>
+    <comment>Top 200 screen of the one-tap claim, title when the payout key can't pay the registration cost.</comment>
+  </data>
+  <data name="top200_claim_leave" xml:space="preserve">
+    <value>이 기기 빼기</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: link that takes only this device out of the spot, after a confirmation.</comment>
+  </data>
+  <data name="top200_claim_leave_body" xml:space="preserve">
+    <value>다음 에포크가 시작되면({}) 이 기기는 자리에서 나와 풀에 있게 됩니다. 다른 기기는 자리에 남습니다.</value>
+    <comment>Top 200 screen of the one-tap claim, the confirmation before this device leaves the spot. It is this device. The date has a time too.</comment>
+  </data>
+  <data name="top200_claim_leave_confirm" xml:space="preserve">
+    <value>빼기</value>
+    <comment>Top 200 screen of the one-tap claim, the confirmation's button. It is this device.</comment>
+  </data>
+  <data name="top200_claim_leave_failed" xml:space="preserve">
+    <value>이 기기를 아직 빼지 못했습니다. 새로운 서명은 하지 않습니다. 다시 시도하세요.</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: leaving didn't finish.</comment>
+  </data>
+  <data name="top200_claim_leave_title" xml:space="preserve">
+    <value>이 기기를 뺄까요?</value>
+    <comment>Top 200 screen of the one-tap claim, title of the confirmation before this device leaves the spot.</comment>
+  </data>
+  <data name="top200_claim_needs_device_online" xml:space="preserve">
+    <value>아직 자리에 들어갈 수 있는 기기가 없습니다. 최신 URnetwork가 설치된 기기에서 제공을 켜고 온라인 상태로 두세요. 준비된 기기가 생길 때까지 등록 비용은 지불되지 않습니다.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_needs_device_title when no providing device was seen.</comment>
+  </data>
+  <data name="top200_claim_needs_device_stopped" xml:space="preserve">
+    <value>지급 키 또는 자리의 키가 변경되어 기기들이 서명을 중지했습니다. 직접 변경했다면 각 기기의 앱에서 그 기기를 다시 참여시키세요. 준비된 기기가 생길 때까지 등록 비용은 지불되지 않습니다.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_needs_device_title when the devices stopped signing because the network's payout key or the spot's key changed. Joining again is top200_claim_rejoin.</comment>
+  </data>
+  <data name="top200_claim_needs_device_title" xml:space="preserve">
+    <value>아직 준비된 기기 없음</value>
+    <comment>Top 200 screen of the one-tap claim, title while no device of the network can join the spot. No button.</comment>
+  </data>
+  <data name="top200_claim_needs_device_update" xml:space="preserve">
+    <value>아직 자리에 들어갈 수 있는 기기가 없습니다. 제공 중인 기기에서 URnetwork를 업데이트하고 온라인 상태로 두세요. 준비된 기기가 생길 때까지 등록 비용은 지불되지 않습니다.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_needs_device_title when the network's devices run an older version.</comment>
+  </data>
+  <data name="top200_claim_new_key_body" xml:space="preserve">
+    <value>네트워크의 지급 키가 변경되었습니다. 한 번 탭하면 새 키로 이 자리를 유지할 수 있습니다. 자리에서 얻는 수익은 계속 이전 키로 들어갑니다.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_new_key_title. The spot goes on paying the key that registered it.</comment>
+  </data>
+  <data name="top200_claim_new_key_title" xml:space="preserve">
+    <value>새 지급 키를 승인하세요</value>
+    <comment>Top 200 screen of the one-tap claim, title when the network's payout key changed while it has a spot. The button is Continue.</comment>
+  </data>
+  <data name="top200_claim_no_payout_body" xml:space="preserve">
+    <value>자리에는 지급 키가 필요하지만, 내 네트워크에는 아직 없습니다.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_no_payout_title. The payout key is the Bittensor key the network is paid to.</comment>
+  </data>
+  <data name="top200_claim_no_payout_title" xml:space="preserve">
+    <value>먼저 지급을 설정하세요</value>
+    <comment>Top 200 screen of the one-tap claim, title when the network has no payout key. The button is bittensor_key_set_up.</comment>
+  </data>
+  <data name="top200_claim_not_yet_body" xml:space="preserve">
+    <value>네트워크가 측정되고 있고 Top 200에 들 것으로 예상되는 동안 자리를 확보할 수 있습니다. 리더보드에서 현재 위치를 볼 수 있습니다.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_not_yet_title. The button opens the Protocol leaderboard.</comment>
+  </data>
+  <data name="top200_claim_not_yet_title" xml:space="preserve">
+    <value>아직 확보할 수 없음</value>
+    <comment>Top 200 screen of the one-tap claim, title when the network isn't measured, or isn't projected in the top 200.</comment>
+  </data>
+  <data name="top200_claim_open" xml:space="preserve">
+    <value>내 자리 보기</value>
+    <comment>Earnings Top 200 tile, once a spot is claimed: link that opens the Top 200 screen.</comment>
+  </data>
+  <data name="top200_claim_owner_body" xml:space="preserve">
+    <value>네트워크 소유자만 자리를 확보할 수 있습니다. 본인이 소유자라면 소유자로 로그인하세요.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_owner_title. No button.</comment>
+  </data>
+  <data name="top200_claim_owner_title" xml:space="preserve">
+    <value>네트워크 소유자에게 요청하세요</value>
+    <comment>Top 200 screen of the one-tap claim, title for someone who isn't the network's owner. Four words or fewer in English; keep it short.</comment>
+  </data>
+  <data name="top200_claim_publishing_body" xml:space="preserve">
+    <value>선택된 기기 목록을 Bittensor에 기록하고 있습니다. 자동으로 계속 진행됩니다.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_publishing_title. No button.</comment>
+  </data>
+  <data name="top200_claim_publishing_title" xml:space="preserve">
+    <value>기기를 게시하는 중</value>
+    <comment>Top 200 screen of the one-tap claim, title while the list of picked devices is being recorded.</comment>
+  </data>
+  <data name="top200_claim_ready_body" xml:space="preserve">
+    <value>한 번 탭하면 전체 네트워크의 자리를 확보합니다. 점수를 높이는 기기는 URnetwork가 고릅니다. 선택된 기기는 자리가 시작될 때 풀에서 나가고, 나머지는 풀에 남습니다. 마무리하려면 하루 이상 지난 뒤 앱을 다시 여세요.</value>
+    <comment>Top 200 screen of the one-tap claim and the Earnings Top 200 tile, above the Claim your spot button: what the tap does. The pool is the provider pool (sn_ledger_provider_pool). Don't promise earnings.</comment>
+  </data>
+  <data name="top200_claim_ready_cost" xml:space="preserve">
+    <value>등록에는 소량의 TAO가 들며 환불되지 않습니다. 키에 TAO가 너무 적으면 앱이 그 키의 SN25α 일부를 전환하거나, URnetwork가 비용을 한 번 부담할 수도 있습니다. 앱은 SN25α를 모두 전환하기 전에 먼저 묻습니다.</value>
+    <comment>Top 200 screen of the one-tap claim and the Earnings Top 200 tile, above the button, when the payout key is on this device: what the tap may spend. A small SN25α balance can be converted completely. Keep may: URnetwork doesn't always cover the cost.</comment>
+  </data>
+  <data name="top200_claim_ready_cost_wallet" xml:space="preserve">
+    <value>등록에는 소량의 TAO가 들며 환불되지 않습니다. 지갑에서 메시지 하나에 서명한 다음, 컴퓨터에서 btcli 명령 하나를 실행하게 됩니다.</value>
+    <comment>Top 200 screen of the one-tap claim and the Earnings Top 200 tile, above the button, when the payout key is in the user's own wallet. btcli is a command-line tool and keeps its name.</comment>
+  </data>
+  <data name="top200_claim_registering_body" xml:space="preserve">
+    <value>Bittensor가 확인하고 있습니다. 보통 1분 정도 걸립니다.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_registering_title. No button.</comment>
+  </data>
+  <data name="top200_claim_registering_title" xml:space="preserve">
+    <value>자리를 등록하는 중</value>
+    <comment>Top 200 screen of the one-tap claim, title while the registration is being confirmed.</comment>
+  </data>
+  <data name="top200_claim_rejoin" xml:space="preserve">
+    <value>다시 참여시키기</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: link that lets the device take part in the spot again. It is this device.</comment>
+  </data>
+  <data name="top200_claim_reminder_body" xml:space="preserve">
+    <value>다음 단계를 위해 이 기기에서 URnetwork를 여세요.</value>
+    <comment>Text of the one local notification about a Top 200 claim that waits for this device.</comment>
+  </data>
+  <data name="top200_claim_reminder_title" xml:space="preserve">
+    <value>Top 200 자리 확보 계속하기</value>
+    <comment>Title of the one local notification about a Top 200 claim that waits for this device.</comment>
+  </data>
+  <data name="top200_claim_still_to_update.other" xml:space="preserve">
+    <value>기기 {}대는 아직 선택할 수 없습니다. 업데이트가 필요할 수 있습니다.</value>
+    <comment>Top 200 screen of the one-tap claim, a line under any state: devices of the network that can't be picked for the spot. The count selects the plural form.</comment>
+  </data>
+  <data name="top200_claim_top_up_body" xml:space="preserve">
+    <value>URnetwork가 등록 비용을 부담하고 있습니다. 최대 1시간이 걸릴 수 있습니다.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_top_up_title. No button.</comment>
+  </data>
+  <data name="top200_claim_top_up_title" xml:space="preserve">
+    <value>TAO를 기다리는 중</value>
+    <comment>Top 200 screen of the one-tap claim, title while the TAO that URnetwork sent for the registration is on its way.</comment>
+  </data>
+  <data name="top200_claim_wallet_register_body" xml:space="preserve">
+    <value>지급 키가 들어 있는 컴퓨터에서 이 btcli 명령을 실행하세요. 약 {} TAO가 들며 환불되지 않습니다. 등록되면 앱이 자동으로 계속 진행합니다.</value>
+    <comment>Top 200 screen of the one-tap claim, above the btcli command and its copy button. The amount is a number, like 0.0006.</comment>
+  </data>
+  <data name="top200_claim_wallet_register_title" xml:space="preserve">
+    <value>컴퓨터에서 등록하세요</value>
+    <comment>Top 200 screen of the one-tap claim, title when the user has to run a btcli command on a computer.</comment>
+  </data>
+  <data name="top200_claim_wallet_sign_body" xml:space="preserve">
+    <value>지급 키가 들어 있는 지갑으로 메시지 하나에 서명하세요. 자리에 사용할 이 기기의 키를 승인하는 것이며, 자금은 이동하지 않습니다.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_wallet_sign_title. The button opens the list of wallets.</comment>
+  </data>
+  <data name="top200_claim_wallet_sign_title" xml:space="preserve">
+    <value>지갑에서 승인하세요</value>
+    <comment>Top 200 screen of the one-tap claim, title when the user's own wallet has to sign one message.</comment>
+  </data>
+  <data name="top200_claim_window_body" xml:space="preserve">
+    <value>이 시각 이후에 앱을 열면 자동으로 계속 진행됩니다: {}. 더 일찍 등록하면 시작하기 전에 자리를 잃을 수 있습니다. 등록 비용은 아직 지불되지 않았습니다.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_window_title. The date has a time too, in the user's format.</comment>
+  </data>
+  <data name="top200_claim_window_title" xml:space="preserve">
+    <value>등록은 나중에 열립니다</value>
+    <comment>Top 200 screen of the one-tap claim, title while it's too early in the epoch to register.</comment>
   </data>
   <data name="top200_demotion_warning" xml:space="preserve">
     <value>점수가 탈락 기준에 가깝습니다. 자리를 지키려면 라우팅 가능한 IP를 추가하세요.</value>

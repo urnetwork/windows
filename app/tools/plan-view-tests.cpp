@@ -5,7 +5,9 @@
 // the server had answered and after a failed read alike. Now Pro and Free are
 // the server's answer (Pro also by the stored jwt's claim before it answers),
 // and an unknown plan reads Loading, or Something went wrong with Try again
-// once a read failed, with no upgrade; and the balance figures under it show
+// once a read failed. The upgrade shows for every plan but Pro, an unknown one
+// too: a slow or failed read never keeps anyone from paying (owner, 2026-12-22).
+// And the balance figures under it show
 // their state, Loading or Something went wrong, until a snapshot has landed,
 // never "0 B" (monitor alert 213). The decision itself
 // (SubscriptionProTracker) is the sdk's, tested there. Run on any host with a
@@ -65,30 +67,35 @@ void TestAPayingNetworkWhoseReadFailsIsNeverFree() {
   Check(PlanValueKey(failedPlanView, false) != "free", "a failed read is never shown as Free");
   Check(PlanValueKey(failedPlanView, false) == "something_went_wrong", "it says the read failed");
   Check(OffersRetry(failedPlanView, false), "with Try again");
-  Check(!OffersUpgrade(failedPlanView, false), "and no upgrade");
+  Check(OffersUpgrade(failedPlanView, false), "and the upgrade: a failed read never hides it");
 
   const PlanView loadingPlanView = PlanViewFor("unknown", false);
   Check(PlanValueKey(loadingPlanView, false) == "loading", "a read on its way says Loading");
   Check(!OffersRetry(loadingPlanView, false), "with nothing to retry yet");
-  Check(!OffersUpgrade(loadingPlanView, false), "and no upgrade");
+  Check(OffersUpgrade(loadingPlanView, false), "and the upgrade: buying never waits for a read");
 }
 
-// Pro and Free as the server answered: the upgrade only for Free.
+// Pro and Free as the server answered: the card's own upgrade is for Free;
+// what someone with Pro can buy is the quiet button (SubscriptionState.h).
 void TestTheServersAnswer() {
   Check(PlanValueKey(PlanView::Pro, false) == "supporter", "Pro");
-  Check(!OffersUpgrade(PlanView::Pro, false), "Pro has nothing to buy");
+  Check(!OffersUpgrade(PlanView::Pro, false), "Pro has no Get Pro");
   Check(!OffersRetry(PlanView::Pro, false), "Pro has nothing to retry");
   Check(PlanValueKey(PlanView::Free, false) == "free", "Free, once the server says so");
   Check(OffersUpgrade(PlanView::Free, false), "Free offers the upgrade");
   Check(!OffersRetry(PlanView::Free, false), "Free has nothing to retry");
 }
 
-// A guest network reads Guest, with neither the upgrade nor Try again.
+// A guest network reads Guest, with no Try again. Where the server refuses its
+// payment there is no upgrade either: it creates an account first. A guest that
+// can pay has the upgrade as anyone does (GuestConversion.h GuestSignsInFirst).
 void TestAGuest() {
   for (const PlanView planView :
        {PlanView::Pro, PlanView::Free, PlanView::Loading, PlanView::Failed}) {
     Check(PlanValueKey(planView, true) == "guest", "a guest reads Guest whatever the plan");
-    Check(!OffersUpgrade(planView, true), "a guest creates an account first");
+    Check(!OffersUpgrade(planView, /*signsInFirst=*/true), "a guest the server refuses creates an account first");
+    Check(OffersUpgrade(planView, /*signsInFirst=*/false) == (planView != PlanView::Pro),
+          "one that can pay has the upgrade, whatever the read did");
     Check(!OffersRetry(planView, true), "a guest's card has no Try again");
   }
 }

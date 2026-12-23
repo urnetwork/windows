@@ -39,18 +39,36 @@ func TestBalanceStoreReadsTheServersTrial(t *testing.T) {
 	requireCryptoPayOrder(t, "SubscriptionBalanceStore::FetchStripeTrial", body("void SubscriptionBalanceStore::FetchStripeTrial("),
 		"if(trialRead_||trialLoading_||!sdk_.IsLoggedIn())return;",
 		`sdk_.api().stripePrices(""`,
-		"if(generation!=generation_)return;",
+		"if(generation!=generation_||read!=trialSerial_)return;",
 		"trialRead_=true;",
 		"constint64_ttrialDays=urnet::stripeYearlyTrialDays(result);",
 		"snapshot_.tier.yearlyTrialDays=trialDays;",
 		"Publish();")
+	// A payment changes the server's answer: a card year bought while time
+	// already paid for runs is charged today. The balance's paid_time_end says
+	// that there was one, and the prices are read again; the app never works the
+	// trial out itself, and an answer from before it is dropped.
+	requireCryptoPay(t, "SubscriptionBalanceStore::FetchStripeTrial", body("void SubscriptionBalanceStore::FetchStripeTrial("),
+		"constuint64_tread=++trialSerial_;",
+		"if(generation!=generation_||read!=trialSerial_)return;")
+	requireCryptoPayOrder(t, "SubscriptionBalanceStore::ReadTrialAgainAfterAPayment",
+		body("void SubscriptionBalanceStore::ReadTrialAgainAfterAPayment("),
+		"constboolchanged=paidTimeEnd_&&*paidTimeEnd_!=end;",
+		"paidTimeEnd_=end;",
+		"if(!changed)return;",
+		"++trialSerial_;",
+		"trialLoading_=false;",
+		"trialRead_=false;",
+		"FetchStripeTrial();")
+	requireCryptoPay(t, "SubscriptionBalanceStore::Apply", body("void SubscriptionBalanceStore::Apply("),
+		"ReadTrialAgainAfterAPayment(result.paid_time_end);")
 	requireCryptoPayOrder(t, "SubscriptionBalanceStore::Fetch", body("void SubscriptionBalanceStore::Fetch("),
 		"if(!sdk_.IsLoggedIn())return;",
 		"constuint64_tread=readGate_.Begin();if(read==0)return;",
 		"FetchStripeTrial();",
 		"sdk_.api().subscriptionBalanceForStorefront(")
 	for _, signature := range []string{"void SubscriptionBalanceStore::Start(", "void SubscriptionBalanceStore::Stop("} {
-		requireCryptoPay(t, signature, body(signature), "trialLoading_=false;trialRead_=false;")
+		requireCryptoPay(t, signature, body(signature), "trialLoading_=false;trialRead_=false;paidTimeEnd_.reset();")
 	}
 }
 

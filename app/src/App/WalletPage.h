@@ -42,6 +42,7 @@
 #include <winrt/Microsoft.UI.Xaml.Media.Animation.h>
 #include <winrt/Microsoft.UI.Xaml.Shapes.h>
 
+#include "BittensorConvertSheet.h"
 #include "BittensorKeySheets.h"
 #include "BittensorWalletDialogs.h"
 #include "EarningsSheets.h"
@@ -50,6 +51,7 @@
 #include "ProviderStatusPresentation.h"
 #include "SnConsentPresentation.h"
 #include "SnPayoutPresentation.h"
+#include "Top200ClaimSheet.h"
 #include "Top200SignSheet.h"
 #include "WalletDisconnectFlow.h"
 
@@ -154,6 +156,8 @@ class WalletPage {
   // the payout consent's button beside it: Sign with wallet, or Change wallet
   void OnSignConsent(winrt::Windows::Foundation::IInspectable const&,
                      winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
+  // the tile's Claim your spot: the one tap, when the tile shows what it says
+  // and costs, and the Top 200 screen either way
   void OnClaimTop200(winrt::Windows::Foundation::IInspectable const&,
                      winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   // the Top 200 card's Sign fleet binding (eligible and bound): the sign sheet
@@ -164,6 +168,13 @@ class WalletPage {
   // through MainWindow::HandleTop200SignLink whatever the Top 200 card shows; it
   // only fills the box, never signs. Dropped while another sheet is open.
   winrt::fire_and_forget ShowTop200Sign(std::string prefill, bool linkInvalid);
+  // The Top 200 screen (Top200ClaimSheet.h), from the tile, the board or the
+  // notification; opening it claims nothing. Dropped while another sheet is open.
+  winrt::fire_and_forget ShowTop200Claim();
+  // The claim changed (Top200Claim.h): the tile's texts and the open screen.
+  void ReadTop200Claim();
+  // The window came to the front: a conversion under way is looked at again.
+  void OnWindowActivated();
   void OpenProtocolSite();  // the "Learn more" link beside the wallet note
   void OnEarningsTableChanged(
       winrt::Microsoft::UI::Xaml::Controls::SelectorBar const&,
@@ -189,7 +200,8 @@ class WalletPage {
   void OpenKeyScreenWhenReady();
   // The window lost focus or stopped presenting: the words hide.
   void OnWindowDeactivated();
-  // The window is hiding to the tray: the Key screen closes, whatever its step.
+  // The window is hiding to the tray: the Key screen and the Top 200 screen
+  // close, whatever their step.
   void CloseKeyScreenForHide();
 
   // ---- the boards ------------------------------------------------------------
@@ -438,8 +450,8 @@ class WalletPage {
   void ApplyConsentChallenge(uint32_t generation, std::string const& walletId,
                              std::optional<urnet::SnNetworkConsentChallengeResult> const& result,
                              std::optional<std::string> const& err);
-  // `code` is the refusal's (the session's, or the SDK error that starts with
-  // one); `error` its localized text.
+  // `code` is the session's refusal code, never the SDK's text; `error` its
+  // localized text.
   void ApplyConsentSigned(uint32_t generation, snconsent::Challenge const& challenge, bool ok,
                           std::string const& address, std::string const& signature,
                           std::string const& message, std::string const& code,
@@ -488,6 +500,23 @@ class WalletPage {
   // the key offer the consent sheet starts with, or none (BittensorWalletDialogs.h)
   pages::WalletKeyOffer KeyOfferForConsent(bool offerKey);
   winrt::fire_and_forget ShowKeySheet();
+  // Convert to TAO, the card's link: its sheet, whose controller lives as long.
+  winrt::fire_and_forget ShowConvertSheet();
+  // ---- the one-tap Top 200 claim (Top200Claim.h)
+  // The tile's own part of it: the claim's texts over the button, or the link.
+  void ApplyTop200Claim();
+  // Whether the sdk has a reader of the claim here: the tile, the open screen.
+  void ReconcileTop200Showing();
+  // Where the screen's button leads once it has closed.
+  void GoToTop200Step(Top200ClaimSheet::Next next);
+  // The approval of the spot's key in a wallet: the chooser, the bridge, and the
+  // screen again while the wallet is waited for.
+  void StartTop200WalletSign();
+  void AskTop200Wallet(std::string const& walletId, std::string const& message,
+                       std::string const& coldkeySs58);
+  void ApplyTop200Signed(uint32_t generation, bool ok, std::string const& signature,
+                         std::string const& error);
+  void EndTop200WalletSign(winrt::hstring const& failure);
   // The one reminder (the sdk's Reminder), on each Earnings read.
   void ApplyKeyReminder();
   void PostKeyReminder();
@@ -754,6 +783,7 @@ class WalletPage {
   Flow connectFlow_;
   Flow rankingFlow_;
   Flow consentFlow_;  // the consent signing's three steps, one watchdog each
+  Flow top200Flow_;   // the wallet's approval of the spot's key
 
   std::shared_ptr<urnw::ClaimAlphaSheet> claimSheet_;
   std::shared_ptr<urnw::ClaimLedgerSheet> v2ClaimSheet_;
@@ -869,6 +899,18 @@ class WalletPage {
   std::shared_ptr<urnw::EmojiTagSheet> emojiSheet_;
   // the Top 200 sign sheet while it is open
   std::shared_ptr<urnw::Top200SignSheet> top200SignSheet_;
+  // the Top 200 screen while it is open, and the claim as the tile last drew it
+  std::shared_ptr<urnw::Top200ClaimSheet> top200ClaimSheet_;
+  std::optional<top200claim::Snapshot> top200Drawn_;
+  bool top200Offered_ = false;  // the tile says Claim your spot
+  bool top200Claimed_ = false;  // the tile shows a claimed fleet
+  std::string top200TileWarning_;
+  // what the screen says of the wallet's part: a signature waited for, or why
+  // there is none
+  winrt::hstring top200WalletWaiting_;
+  winrt::hstring top200WalletFailure_;
+  // Convert to TAO while it is open
+  std::shared_ptr<urnw::BittensorConvertSheet> convertSheet_;
 
   // pane C's block (BuildPointsNetworkHost)
   winrt::Microsoft::UI::Xaml::Controls::TextBlock pointsGroupMeta_{nullptr};

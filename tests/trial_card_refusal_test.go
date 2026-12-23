@@ -91,7 +91,7 @@ func TestUpgradeSheetRefusedCardGoesBackToTheProducts(t *testing.T) {
 	requireCryptoPayOrder(t, "UpgradeSheet::HandleCheckoutCallback", callback,
 		"if(complete){if(cardRefused_)return;",
 		"ReportCardPayment(!checkoutRedirect);",
-		"balance_.StartConfirmationPolling();",
+		"balance_.StartConfirmationPolling(true);",
 		"ShowPage(Page::Waiting);")
 
 	build := trialCardSheetBody(t, "void UpgradeSheet::Build(")
@@ -118,7 +118,7 @@ func TestUpgradeSheetRefusedCardGoesBackToTheProducts(t *testing.T) {
 	requireCryptoPayOrder(t, "UpgradeSheet::BeginCheckout", begin,
 		"if(checkingOut_||!sdk_.IsLoggedIn())return;",
 		"cardPaymentReported_=false;",
-		"cardAttempt_=balance_.BeginPurchaseAttempt(plans_.Yearly());",
+		"cardAttempt_=balance_.BeginPurchaseAttempt(plans_.Yearly(),true);",
 		"cardRefused_=false;",
 		"checkoutErrorText_.Visibility(Visibility::Collapsed);")
 }
@@ -131,7 +131,7 @@ func TestUpgradeSheetRefusedCardGoesBackToTheProducts(t *testing.T) {
 func TestUpgradeSheetCardRefusalNeverFallsThrough(t *testing.T) {
 	sheet := trialCardSheetBody(t, "void UpgradeSheet::RequestPaymentSheet(")
 	requireCryptoPayOrder(t, "UpgradeSheet::RequestPaymentSheet", sheet,
-		"PaymentRefusalEndsAttempt(refusalCode)?std::optional<PaymentRefusalText>(PaymentRefusalTextFor(*result->error,\"something_went_wrong\")):std::nullopt;",
+		"PaymentRefusalEndsAttempt(refusalCode)?std::optional<PaymentRefusalText>(PaymentRefusalTextFor(*result->error,kPaymentNotChargedKey)):std::nullopt;",
 		"self->RefuseForGuest();return;}",
 		"if(endsAttempt){self->RefuseCardAtStage(refusalCode,*endsAttempt);return;}",
 		"if(clientSecret.empty()||publishableKey.empty()||payUrl.empty()){self->RequestSession(true);return;}",

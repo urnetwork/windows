@@ -48,7 +48,7 @@ func TestManageSubscriptionOnlyForStripe(t *testing.T) {
 		},
 		"CryptoPayViews.cpp": {
 			`state.giftRow.Child(MakeText(Loc("gift_does_not_renew")`,
-			"Show(state.giftRow, !balance.guest && ShowsGiftDoesNotRenew(balance.subscriptionStoreFamily));",
+			"Show(state.giftRow, buys && ShowsGiftDoesNotRenew(balance.subscriptionStoreFamily));",
 		},
 		"SettingsPage.cpp": {
 			"manageSubscription_.Visibility(Visibility::Collapsed)",

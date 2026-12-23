@@ -39,8 +39,8 @@ func TestCheckoutBridgeErrorCodes(t *testing.T) {
 	callback := functionBody(sheets, "void UpgradeSheet::HandleCheckoutCallback(")
 	for _, want := range []string{
 		"errorCode = redirect->ErrorCode;",
-		"CheckoutFailureTextFor(errorCode, errorMessage)",
-		"failure.key.empty() ? H(failure.pageText) : Loc(failure.key)",
+		"CheckoutFailureTextFor(errorCode, errorMessage, /*payPage=*/!checkoutRedirect)",
+		"PaymentRefusalMessage(Localized(failure.key), Widen(failure.pageText))",
 	} {
 		if !strings.Contains(callback, want) {
 			t.Errorf("BalanceSheets.cpp HandleCheckoutCallback: missing %s", want)
@@ -50,12 +50,15 @@ func TestCheckoutBridgeErrorCodes(t *testing.T) {
 		t.Error("App.vcxproj does not list CheckoutBridgeError.h")
 	}
 
-	// the two strings are translated in every language
+	// the strings are translated in every language
 	entries, err := os.ReadDir(filepath.Join(appDir, "Strings"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, name := range []string{"checkout_error_unavailable", "checkout_error_payment_form_unavailable"} {
+	for _, name := range []string{
+		"checkout_error_unavailable", "checkout_error_payment_form_unavailable",
+		"payment_failed_not_charged", "payment_outcome_unknown", "site_payment_error_outcome_unknown",
+	} {
 		englishValue := ReswValue(t, root, "en", name)
 		if englishValue == "" {
 			t.Errorf("en/Resources.resw has no %s", name)

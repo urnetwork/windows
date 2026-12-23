@@ -1052,6 +1052,8 @@ winrt::Windows::Foundation::IAsyncOperation<bool> ConfirmReplacePayoutWallet(
 
 winrt::fire_and_forget RequestSignOut(winrt::com_ptr<winrt::URnetwork::implementation::MainWindow> window,
                                       std::function<void()> signOut) {
+  // what a guest paid for would be lost with the sign-out
+  if (window && !co_await window->MaySignOut()) co_return;
   std::string networkId;
   if (auto jwt = Sdk().ParsedJwt(); jwt && jwt->NetworkId) networkId = *jwt->NetworkId;
   // a sign-out with no unsaved key asks nothing, as it always did

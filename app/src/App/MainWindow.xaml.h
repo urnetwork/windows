@@ -31,6 +31,7 @@
 #include "Onboarding.h"
 #include "ProCelebration.h"
 #include "ProFeaturesNotice.h"
+#include "PlanChangeSheet.h"
 #include "ProductUpdatesPromptSheet.h"
 #include "Protocol.h"
 #include "ReferralsPage.h"
@@ -171,10 +172,14 @@ struct MainWindow : MainWindowT<MainWindow> {
   void SetClientLimitNotice(std::optional<urnw::clientlimit::Notice> notice);
   // The Pro features notice (AppController, ProFeaturesNotice.h) -> the
   // ProFeaturesNotice InfoBar: the network's hosted proxies hold SOCKS or
-  // WireGuard without Pro. `prompt` is the sdk's MainPrompt, "" for none (or
-  // dismissed): its words, Get Pro, Manage devices and Close. Re-renders only
-  // on a change.
-  void SetProFeaturesNotice(std::string const& prompt);
+  // WireGuard without Pro, or hosted proxies as a whole need Pro, now or from a
+  // date. `notice` is the sdk's MainPrompt, "" for none (or dismissed), and that
+  // date: its words, the Embed plan's line, Get Pro, Manage devices and Close.
+  // Re-renders only on a change.
+  void SetProFeaturesNotice(urnw::profeatures::Notice const& notice);
+  // What the server reports of hosted proxies (AppController) -> the Settings
+  // row that leads to them.
+  void SetHostedProxies(urnw::profeatures::HostedProxies const& hostedProxies);
   // The account sign-in notice (AppController, AuthLogoutNotice.h) -> the
   // AccountSignInNotice InfoBar above every destination: the account's own
   // sign-in was refused while this device stays signed in and connected.
@@ -399,6 +404,13 @@ struct MainWindow : MainWindowT<MainWindow> {
   // upgrade (hosted checkout) + redeem, as ContentDialogs
   void OnOpenUpgrade(winrt::Windows::Foundation::IInspectable const&,
                      winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
+  // the quiet button beside the plan of someone with Pro: one more year, or a
+  // monthly plan changed to yearly (SubscriptionState.h BuyProActionFor)
+  void OnBuyMorePro(winrt::Windows::Foundation::IInspectable const&,
+                    winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
+  // a guest's "Create an account": the in-place conversion alone
+  void OnCreateAccount(winrt::Windows::Foundation::IInspectable const&,
+                       winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   void OnOpenRedeem(winrt::Windows::Foundation::IInspectable const&,
                     winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);
   // "About your data" (DataInfoSheet), from the Account usage card's info button
@@ -555,6 +567,11 @@ struct MainWindow : MainWindowT<MainWindow> {
   // Sign out and Delete account, and the key reminder's notification. Dropped
   // while signed out. Public: AppController invokes it.
   void OpenEarningsKeyScreen();
+  // Earnings with the Top 200 screen: the claim's notification. Dropped while
+  // signed out. Public: AppController invokes it.
+  void OpenTop200Claim();
+  // The claim changed (Top200Claim.h). Public: AppController invokes it.
+  void OnTop200ClaimChanged();
   // Account's plan pane, with no page up in its place: the trial reminder's
   // notification. Dropped while signed out. Public: AppController invokes it.
   void OpenAccountPlan();
@@ -568,7 +585,16 @@ struct MainWindow : MainWindowT<MainWindow> {
   // on the yearly plan with a coin selected (UpgradeSheet::CreateForCrypto),
   // nothing started until its button. Public: SettingsPage, which builds the
   // notice, invokes it.
-  winrt::fire_and_forget ShowCryptoPayment();
+  winrt::fire_and_forget ShowCryptoPayment(
+      std::string entryPoint = URNET_PAYWALL_ENTRY_POINT_PAYMENT_FAILED);
+  // Before a sign-out the user asks for: true when it may go on, which it may
+  // at once unless it would lose what a guest paid for
+  // (SubscriptionBalanceStore::AsksBeforeSignOut). That guest is asked, and
+  // signs out only by "Sign out anyway"; the first button adds a sign-in, and
+  // closing the question leaves them signed in. An account that was deleted, or
+  // a session another device ended, asks nothing.
+  // Public: the Sessions page and btkeysheets::RequestSignOut ask it.
+  winrt::Windows::Foundation::IAsyncOperation<bool> MaySignOut();
   // ---- the in-app re-engagement's welcome back (WelcomeBackSheet.h) ----
   // The welcome back at this start: the sdk is asked (GetWelcomeBack) and its
   // sheet shown when it has one. False when it could not ask yet (signed out,
@@ -694,9 +720,14 @@ struct MainWindow : MainWindowT<MainWindow> {
   winrt::Microsoft::UI::Xaml::Controls::Button clientLimitManage_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Button clientLimitRetry_{nullptr};
   // The Pro features notice's one writer (SetProFeaturesNotice): title,
-  // message, open. The sdk's MainPrompt it shows.
+  // message, the Embed plan's line, open. The sdk's MainPrompt it shows, with
+  // the date it names.
   void ApplyProFeaturesNotice();
-  std::string proFeaturesPrompt_;
+  urnw::profeatures::Notice proFeaturesNotice_;
+  winrt::Microsoft::UI::Xaml::Controls::HyperlinkButton proFeaturesEmbedPlan_{nullptr};
+  // what the server reports of hosted proxies, applied again to the Settings
+  // rows ApplyStrings builds
+  urnw::profeatures::HostedProxies hostedProxies_;
   // The account sign-in notice's one writer (SetAccountSignInNotice): its
   // words, open and shown, or closed and collapsed.
   void ApplyAccountSignInNotice();
@@ -738,9 +769,10 @@ struct MainWindow : MainWindowT<MainWindow> {
   // A free network's way to Pro when its data is out (the out-of-balance
   // banner's Get Pro, the connect button's upgrade action) or low (the low
   // data notice's Get Pro): the welcome offer's page while the offer can be
-  // redeemed, the offer issued from out_of_data first when the network never
-  // had one, the regular trial (the upgrade sheet) otherwise; a guest converts
-  // first. `blockedConnect`: a start connect the balance refused, whose trial
+  // redeemed, the regular trial (the upgrade sheet) otherwise; a guest converts
+  // first. A network that never had the offer has it issued from out_of_data
+  // meanwhile, and its price lands on the open plans: the tap never waits.
+  // `blockedConnect`: a start connect the balance refused, whose trial
   // sheet says when the free data refreshes. `upsellTap`: the out-of-data
   // notice's own action, sent as upsell.out_of_data.tapped.
   void OpenOutOfDataUpsell(bool blockedConnect, bool upsellTap);
@@ -748,11 +780,8 @@ struct MainWindow : MainWindowT<MainWindow> {
   // for this opening
   void ShowOutOfDataTrial(bool blockedConnect);
   // POST /onboarding/offer/issue from out_of_data, once a session, answered or
-  // not; then the banner's shown event, and the upsell asked for meanwhile
+  // not; then the banner's shown event
   void IssueOutOfDataOffer();
-  // that upsell waits on the answer at most planalerts::kOfferIssueWaitMillis
-  // from the ask (P2), then opens the trial (offerIssueWaitTimer_)
-  void WaitForOfferIssue();
   // the upsell's trial for an opening: its tapped event, then the sheet
   void OpenOutOfDataTrial(bool blockedConnect, bool upsellTap);
   // the welcome offer can be redeemed now (planalerts::OfferEligible)
@@ -768,16 +797,8 @@ struct MainWindow : MainWindowT<MainWindow> {
   // first, says so in BuyDataNotice, and opens the page once nothing is up or
   // at the cap (planalerts::BuyDataOpensNow, polled by buyDataTimer_).
   void BuyData();
-  struct OutOfDataOpening {
-    bool blockedConnect = false;
-    bool upsellTap = false;
-  };
   bool outOfDataUpsellShown_ = false;
   bool outOfDataIssuing_ = false;
-  // the upsell asked for while the offer's issue was in flight
-  std::optional<OutOfDataOpening> outOfDataOpenAfterIssue_;
-  // how long that upsell waits on the issue's answer before the trial
-  winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer offerIssueWaitTimer_{nullptr};
   // ---- the data and plan alerts' notices (DataPlanAlerts.h, D4) ----
   // The DataLowNotice and ProEndingNotice InfoBars' one writer: their words,
   // open and shown, or closed and collapsed, from the balance and each one's
@@ -799,6 +820,26 @@ struct MainWindow : MainWindowT<MainWindow> {
   // (GuestUpgradeContinuation).
   void DivertGuestToConversion(std::function<void()> checkout);
   urnw::GuestUpgradeContinuation guestUpgrade_;
+  // This network adds a sign-in before it pays: a guest whose payment the
+  // server refuses (GuestConversion.h). Every other guest pays first.
+  bool SignsInFirst() const {
+    return urnw::GuestSignsInFirst(balance_.guest, balance_.guestCanPay);
+  }
+  // Change to yearly (PlanChangeSheet.h), in the single-sheet gate. The
+  // balance is read again once it has closed.
+  winrt::fire_and_forget ShowPlanChange();
+  std::shared_ptr<urnw::PlanChangeSheet> planChangeSheet_;
+  // A guest that has paid is asked to add a sign-in: right after the payment
+  // and at every start until one is added (the sdk's request, in
+  // subscriptionState.asksGuestSignIn). As soon as no other sheet, no
+  // onboarding and no celebration holds the window.
+  void OfferGuestSignIn();
+  winrt::fire_and_forget ShowGuestSignIn();
+  // Its button: the conversion, on the code of an email or phone added before
+  // whose code was never entered.
+  void OpenGuestSignIn();
+  // tries the request again while something else holds the window
+  winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer guestSignInRetry_{nullptr};
   winrt::fire_and_forget ShowRedeemSheet();
   winrt::fire_and_forget ShowDataInfoSheet();
   // ---- the in-app re-engagement's welcome back (WelcomeBackSheet.h) ----

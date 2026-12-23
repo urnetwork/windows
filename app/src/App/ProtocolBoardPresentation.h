@@ -951,7 +951,7 @@ struct Tile {
   std::string about;      // what the rank is
   // binding open: the existing claim flow, unchanged
   bool claimButton = false;  // "Claim your spot" (unclaimed)
-  bool signButton = false;   // "Sign fleet binding" (bindings renew per epoch)
+  bool signButton = false;   // "Sign fleet binding" (a binding lasts up to 12 epochs)
   std::string warning;       // the claim prompt's warning, under the buttons
   // binding closed: a note instead of the button, and nothing to sign
   std::string soonTitle;

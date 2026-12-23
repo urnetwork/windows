@@ -67,7 +67,9 @@ func TestPlanCardsCarryNoBadge(t *testing.T) {
 
 // What UR Pro adds is on the Get Pro sheet, whatever opened it (owner,
 // 2026-12-21): the benefits sentence every Get Pro sheet uses
-// (pro_benefits_tooltip, "Longer, with hosted proxies"), under the title and
+// (pro_benefits_tooltip, "Longer, with hosted proxies", or, once the server
+// reports hosted proxies as part of Pro, pro_benefits_with_extension:
+// ProFeaturesNotice.h BenefitsKey), under the title and
 // before the plans, a blocked connect's refresh line after it. The connect
 // page's out-of-data notice keeps its own approved line
 // (out_of_data_free_body).
@@ -77,7 +79,7 @@ func TestGetProSheetSaysWhatProAdds(t *testing.T) {
 	requireCryptoPayOrder(t, "UpgradeSheet::Build", build,
 		`autoproTitle=MakeText(Loc("get_pro"),28,colors::TextBrush(),true);`,
 		"productsPanel_.Children().Append(proTitle);",
-		`autobenefits=MakeText(Loc("pro_benefits_tooltip"),14,colors::MutedBrush(),true);`,
+		`autobenefits=MakeText(Loc(profeatures::BenefitsKey(pages::HostedProxiesPartOfPro())),14,colors::MutedBrush(),true);`,
 		"productsPanel_.Children().Append(benefits);",
 		"if(freeRefresh_){",
 		"autoplans=plans_.Build();")
@@ -111,7 +113,7 @@ func TestGetProSheetSaysWhatProAdds(t *testing.T) {
 // The funnel's entry points (sdk client_events_paywall.go): each surface that
 // opens the Get Pro sheet names where it was opened from. The past due
 // notice's Pay with crypto is payment_failed, as apple's and android's notices
-// send it; the device list's Get Pro is its Pro features notice's, so it is a
+// send it, and the Account button's year in a coin a get_pro; the device list's Get Pro is its Pro features notice's, so it is a
 // proxy_protocol gate, not the client limit.
 func TestPaywallEntryPointsFollowTheSchema(t *testing.T) {
 	window := StripComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
@@ -119,8 +121,11 @@ func TestPaywallEntryPointsFollowTheSchema(t *testing.T) {
 		"winrt::fire_and_forget MainWindow::ShowCryptoPayment("))
 	requireCryptoPayOrder(t, "MainWindow::ShowCryptoPayment", crypto,
 		"urnw::UpgradeSheet::CreateForCrypto(",
-		`if(Sdk().eventsReady()){Sdk().events().PaywallShown(URNET_PAYWALL_ENTRY_POINT_PAYMENT_FAILED,"",self->balance_.offer.active);}`,
+		`if(Sdk().eventsReady()){Sdk().events().PaywallShown(entryPoint,"",self->balance_.offer.active);}`,
 		"co_awaitself->upgradeSheet_->Dialog().ShowAsync();")
+
+	requireCryptoPay(t, "MainWindow.xaml.h", cryptoPayCode(ReadAppSource(t, "MainWindow.xaml.h")),
+		"ShowCryptoPayment(std::stringentryPoint=URNET_PAYWALL_ENTRY_POINT_PAYMENT_FAILED);")
 
 	code := cryptoPayCode(window)
 	requireCryptoPayOrder(t, "MainWindow client limit notice", code,

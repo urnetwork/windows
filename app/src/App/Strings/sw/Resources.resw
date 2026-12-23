@@ -1202,6 +1202,142 @@
     <value>Endelea kwenye kivinjari chako na uidhinishe ombi kwenye kiendelezi cha {}.</value>
     <comment>Desktop: shown while the browser is open on the wallet page. The argument is the wallet product name (Talisman).</comment>
   </data>
+  <data name="bittensor_convert_action" xml:space="preserve">
+    <value>Badilisha kuwa TAO</value>
+    <comment>Earnings screen, the payout card: link that opens the Convert SN25α to TAO screen.</comment>
+  </data>
+  <data name="bittensor_convert_balance" xml:space="preserve">
+    <value>Kwenye ufunguo huu</value>
+    <comment>Convert SN25α to TAO screen, label before the SN25α this key holds.</comment>
+  </data>
+  <data name="bittensor_convert_body" xml:space="preserve">
+    <value>TAO hufika kwenye ufunguo huu huu. Ili kuituma, tumia pochi ya Bittensor yenye kifungu chako cha urejeshaji.</value>
+    <comment>Convert SN25α to TAO screen, under the title. The TAO stays on the key in this app, which can't send it.</comment>
+  </data>
+  <data name="bittensor_convert_confirm" xml:space="preserve">
+    <value>Badilisha</value>
+    <comment>Convert SN25α to TAO screen, the button that sends the conversion.</comment>
+  </data>
+  <data name="bittensor_convert_done_body" xml:space="preserve">
+    <value>{0} zimekuwa {1}.</value>
+    <comment>Convert SN25α to TAO screen, under bittensor_convert_done_title. Both amounts come with their unit, like 5 SN25α and 0.0208 TAO.</comment>
+  </data>
+  <data name="bittensor_convert_done_title" xml:space="preserve">
+    <value>Imebadilishwa</value>
+    <comment>Convert SN25α to TAO screen, title when the conversion is done.</comment>
+  </data>
+  <data name="bittensor_convert_error_amount" xml:space="preserve">
+    <value>Weka kiasi, kama 1.5.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount: what was typed isn't a number.</comment>
+  </data>
+  <data name="bittensor_convert_error_amount_high" xml:space="preserve">
+    <value>Unaweza kubadilisha hadi {}.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount. The amount comes with its unit, SN25α.</comment>
+  </data>
+  <data name="bittensor_convert_error_amount_low" xml:space="preserve">
+    <value>Ubadilishaji mdogo zaidi ni takriban {}.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount. The amount comes with its unit, SN25α.</comment>
+  </data>
+  <data name="bittensor_convert_error_chain" xml:space="preserve">
+    <value>Imeshindwa kufikia Bittensor. Jaribu tena baada ya dakika moja.</value>
+    <comment>Convert SN25α to TAO screen, an error when Bittensor can't be reached.</comment>
+  </data>
+  <data name="bittensor_convert_error_expired" xml:space="preserve">
+    <value>Ubadilishaji huu haukukamilika kwa wakati, na sasa hauwezi tena. Hakuna kilichotozwa.</value>
+    <comment>Convert SN25α to TAO screen, an error under bittensor_convert_failed_title: the time in which the transaction counts is over.</comment>
+  </data>
+  <data name="bittensor_convert_error_failed" xml:space="preserve">
+    <value>Bittensor haikuweza kukamilisha ubadilishaji huu, kwa hivyo hakuna kilichouzwa. Ada ya mtandao bado ilitozwa.</value>
+    <comment>Convert SN25α to TAO screen, an error under bittensor_convert_failed_title. Unlike the other errors, the fee is gone.</comment>
+  </data>
+  <data name="bittensor_convert_error_impact" xml:space="preserve">
+    <value>Kiasi hicho kwa mara moja kingesogeza bei kupita kiasi. Badilisha kidogo kwa kila mara.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount: a sale of this size would lower the price too much.</comment>
+  </data>
+  <data name="bittensor_convert_error_nothing" xml:space="preserve">
+    <value>Bado hakuna SN25α kwenye ufunguo huu.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount.</comment>
+  </data>
+  <data name="bittensor_convert_error_pending" xml:space="preserve">
+    <value>Muamala mwingine kutoka kwa ufunguo huu bado uko njiani. Jaribu tena baada ya dakika chache.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount.</comment>
+  </data>
+  <data name="bittensor_convert_error_price" xml:space="preserve">
+    <value>Bei imebadilika, kwa hivyo hakuna kilichotumwa. Angalia nambari mpya kisha ujaribu tena.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount: the price changed before the conversion was sent.</comment>
+  </data>
+  <data name="bittensor_convert_error_refused" xml:space="preserve">
+    <value>Bittensor imekataa ubadilishaji huu. Hakuna kilichotozwa.</value>
+    <comment>Convert SN25α to TAO screen, an error under bittensor_convert_failed_title.</comment>
+  </data>
+  <data name="bittensor_convert_error_too_little" xml:space="preserve">
+    <value>Ufunguo huu una SN25α kidogo mno za kubadilisha. Lazima zitoshe ada na ubadilishaji mdogo zaidi wa Bittensor.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount: even everything on the key is too little.</comment>
+  </data>
+  <data name="bittensor_convert_error_update" xml:space="preserve">
+    <value>Bittensor imebadilisha jinsi ubadilishaji unavyofanya kazi. Programu inahitaji sasisho kabla ya kuweza kubadilisha.</value>
+    <comment>Convert SN25α to TAO screen, an error: Bittensor's software changed and this version of the app can't convert.</comment>
+  </data>
+  <data name="bittensor_convert_failed_title" xml:space="preserve">
+    <value>Hakuna kilichobadilishwa</value>
+    <comment>Convert SN25α to TAO screen, title when nothing was converted. The text under it says why.</comment>
+  </data>
+  <data name="bittensor_convert_fee" xml:space="preserve">
+    <value>Ada ya mtandao</value>
+    <comment>Convert SN25α to TAO screen, label before Bittensor's network fee.</comment>
+  </data>
+  <data name="bittensor_convert_fee_in_alpha" xml:space="preserve">
+    <value>Ufunguo huu una TAO kidogo mno kwa ada, kwa hivyo unalipa takriban {} badala yake.</value>
+    <comment>Convert SN25α to TAO screen, a note under the numbers. The amount comes with its unit, SN25α.</comment>
+  </data>
+  <data name="bittensor_convert_max" xml:space="preserve">
+    <value>Juu zaidi</value>
+    <comment>Convert SN25α to TAO screen, short button in the amount field that fills in the most that can be converted.</comment>
+  </data>
+  <data name="bittensor_convert_minimum" xml:space="preserve">
+    <value>Itauzwa kwa angalau</value>
+    <comment>Convert SN25α to TAO screen, label before the lowest amount of TAO the sale accepts, before a fee paid in TAO. Below it nothing is sold.</comment>
+  </data>
+  <data name="bittensor_convert_price" xml:space="preserve">
+    <value>Bei ya SN25α 1</value>
+    <comment>Convert SN25α to TAO screen, label before the TAO that one SN25α is worth now.</comment>
+  </data>
+  <data name="bittensor_convert_receive" xml:space="preserve">
+    <value>Utapata takriban</value>
+    <comment>Convert SN25α to TAO screen, label before the TAO that should arrive.</comment>
+  </data>
+  <data name="bittensor_convert_remainder" xml:space="preserve">
+    <value>{} zinazobaki pia zitabadilishwa, kwa sababu Bittensor haiweki salio dogo kama hilo.</value>
+    <comment>Convert SN25α to TAO screen, a note under the numbers: what would be left is so small that Bittensor sells it too. The amount comes with its unit, SN25α.</comment>
+  </data>
+  <data name="bittensor_convert_sending_body" xml:space="preserve">
+    <value>Kwa kawaida hii huchukua sekunde chache.</value>
+    <comment>Convert SN25α to TAO screen, under bittensor_convert_sending_title.</comment>
+  </data>
+  <data name="bittensor_convert_sending_title" xml:space="preserve">
+    <value>Inatuma ubadilishaji wako</value>
+    <comment>Convert SN25α to TAO screen, title while the conversion is being sent.</comment>
+  </data>
+  <data name="bittensor_convert_title" xml:space="preserve">
+    <value>Badilisha SN25α kuwa TAO</value>
+    <comment>Convert SN25α to TAO screen, title.</comment>
+  </data>
+  <data name="bittensor_convert_unknown_body" xml:space="preserve">
+    <value>Hatukuweza kuthibitisha matokeo ya ubadilishaji huu. Angalia salio lako kabla ya kubadilisha tena.</value>
+    <comment>Convert SN25α to TAO screen, under bittensor_convert_unknown_title.</comment>
+  </data>
+  <data name="bittensor_convert_unknown_title" xml:space="preserve">
+    <value>Angalia salio lako</value>
+    <comment>Convert SN25α to TAO screen, title when the app couldn't confirm what a sent conversion did.</comment>
+  </data>
+  <data name="bittensor_convert_waiting_body" xml:space="preserve">
+    <value>Ubadilishaji wako umetumwa. Kwa kawaida huchukua takriban dakika moja. Unaweza kufunga programu na kutazama tena baadaye.</value>
+    <comment>Convert SN25α to TAO screen, under bittensor_convert_waiting_title.</comment>
+  </data>
+  <data name="bittensor_convert_waiting_title" xml:space="preserve">
+    <value>Inasubiri Bittensor</value>
+    <comment>Convert SN25α to TAO screen, title after sending, until Bittensor has confirmed.</comment>
+  </data>
   <data name="bittensor_error_address_not_in_wallet" xml:space="preserve">
     <value>Pochi yako ya {} haina anwani uliyoweka. Ongeza au unganisha akaunti hiyo kwenye pochi, au weka anwani iliyomo kwenye pochi hiyo.</value>
     <comment>Bittensor wallet error, on the ur.io wallet card and sign-in, and in the apps when the ur.io bridge page returns address_not_in_wallet: the chosen wallet does not offer the account of the address the user typed (Talisman does not hold it or has not connected it to the site; a WalletConnect wallet connected another account), so nothing was signed. The argument is the wallet product name (Talisman or WalletConnect).</comment>
@@ -1590,6 +1726,10 @@
     <value>Saini mwenyewe</value>
     <comment>The manual signing option in a Bittensor wallet chooser: on ur.io its own entry, and in the phone apps the line under a wallet that has no way to sign here directly. The user signs a message outside the page or app, for example with the btcli command line tool, and pastes the signature back.</comment>
   </data>
+  <data name="bittensor_manual_copy_command" xml:space="preserve">
+    <value>Nakili amri ya btcli</value>
+    <comment>Button that copies a full btcli command: in ur.io's manual signing form, and on the Top 200 screen of the one-tap claim in the apps.</comment>
+  </data>
   <data name="bittensor_manual_no_popup" xml:space="preserve">
     <value>Hakuna dirisha la pochi litakalofunguka hapa. Unasaini ujumbe mwenyewe, kisha ubandike saini hapa chini.</value>
     <comment>First line of the manual signing form, on ur.io and in the apps' sheet. Support inbox 8167: a user waited for a wallet window that never comes on this path.</comment>
@@ -1707,6 +1847,26 @@ kwa njia sahihi</value>
   <data name="build_right_description" xml:space="preserve">
     <value>Jenga mtandao kwa njia sahihi ukitumia URnetwork</value>
     <comment>Onboarding Carousel</comment>
+  </data>
+  <data name="buy_pro_add_year" xml:space="preserve">
+    <value>Ongeza mwaka mmoja</value>
+    <comment>A small button beside the plan on the Account screen, for someone whose Pro renews by itself: buys one more year of Pro. The line under it is buy_pro_new_year_note.</comment>
+  </data>
+  <data name="buy_pro_change_to_yearly" xml:space="preserve">
+    <value>Badilisha kuwa wa mwaka</value>
+    <comment>A small button beside the plan on the Account screen, for someone who pays for Pro by card every month: changes the plan to yearly billing. Also the title of the screen it opens. The line under the button is buy_pro_difference_note.</comment>
+  </data>
+  <data name="buy_pro_difference_note" xml:space="preserve">
+    <value>Leo unalipa tofauti tu.</value>
+    <comment>The line under the button buy_pro_change_to_yearly: today's payment is the yearly price less what is left of the month already paid for.</comment>
+  </data>
+  <data name="buy_pro_new_plan_note" xml:space="preserve">
+    <value>Mpango wako mpya unaanza muda wako wa sasa unapoisha.</value>
+    <comment>Under the button that buys the monthly plan by card while paid Pro time is left: charged today, starts later. Beside buy_pro_new_year_note, which is about a year.</comment>
+  </data>
+  <data name="buy_pro_new_year_note" xml:space="preserve">
+    <value>Mwaka wako mpya wa Pro unaanza muda wako wa sasa unapoisha.</value>
+    <comment>The line under buy_pro_add_year, and under crypto_term_renew (Renew) for someone whose Pro ends by itself. A year bought now starts when the time already paid for ends, so no paid day is lost. New year = the year of Pro bought now, never the holiday on January 1.</comment>
   </data>
   <data name="by_default_you_get_10_gib_month_here_s_how_you" xml:space="preserve">
     <value>Kwa chaguo-msingi, unapata 10 GiB/mwezi. Hivi ndivyo unaweza kupata upana wa ziada wa bendi:</value>
@@ -1890,7 +2050,7 @@ kwa njia sahihi</value>
   </data>
   <data name="claim_unavailable_linux" xml:space="preserve">
     <value>Kudai bado hakupatikani kwenye kifaa hiki.</value>
-    <comment>Shown when the device cannot send claims (no gas key on this host).</comment>
+    <comment>Shown when the device cannot send claims (no gas key on this host). Linux and Windows.</comment>
   </data>
   <data name="claim_your_spot" xml:space="preserve">
     <value>Pata nafasi yako</value>
@@ -2642,7 +2802,7 @@ kwa njia sahihi</value>
   </data>
   <data name="crypto_term_renew" xml:space="preserve">
     <value>Sasisha</value>
-    <comment>Button on the notice that a crypto-paid year of Pro has ended: opens the plan picker to pay for another year.</comment>
+    <comment>Button on the notice that a crypto-paid year of Pro has ended: opens the plan picker to pay for another year. Also a small button beside the plan on the Account screen, for someone whose Pro ends by itself (the line under it: buy_pro_new_year_note).</comment>
   </data>
   <data name="current_api_n" xml:space="preserve">
     <value>API ya sasa: {}</value>
@@ -4900,6 +5060,10 @@ kwa njia sahihi</value>
     <value>Tuma barua pepe kwa usaidizi kupitia</value>
     <comment>Settings: label before the support email address link.</comment>
   </data>
+  <data name="embed_plan_many_proxies" xml:space="preserve">
+    <value>Unaendesha proksi nyingi? Uliza kuhusu mpango wa Embed: {}</value>
+    <comment>One line under a notice that hosted proxies are becoming part of Pro (hosted_proxies_grace, hosted_proxies_pro_required, pro_features_stopped_grace_message): someone who runs many hosted proxies can ask about the Embed plan, URnetwork's plan for companies. {address} is "ur.io/embed", shown as a link where the screen can; never translate it. It is a request that starts a review, so the line says ask, and names no price and no approval. Never shown in the iPhone, Mac App Store or Android apps, whose stores restrict pointing at other ways to pay. Embed is the plan's name: keep it as it is.</comment>
+  </data>
   <data name="emoji_group_activities" xml:space="preserve">
     <value>Shughuli</value>
     <comment>Emoji keyboard group: sports, games and activities.</comment>
@@ -5300,6 +5464,10 @@ kwa njia sahihi</value>
     <value>Ili kununua data, chagua kwanza "Tenganisha". Malipo hayawezi kukamilika kabla ya hapo.</value>
     <comment>Browser extension popup, out-of-balance alert for a Pro account at its plan's data, while the extension holds the browser's traffic: ur.io's data packs (the Buy data button) can't load through URnetwork until the user disconnects, and nothing disconnects for them. Disconnect is the button above this line; name it by its own label (the disconnect key). The free plan's counterpart is insufficient_balance_disconnect_first.</comment>
   </data>
+  <data name="extension_grace" xml:space="preserve">
+    <value>Kiendelezi cha kivinjari kinahamia Pro. Chako kinafanya kazi hadi {}.</value>
+    <comment>What ur.io and the browser extension say to an account without Pro that keeps using the extension for a while: the extension is becoming a Pro feature, and it works for this account until {date}. Get Pro is the button beside it. {date} is the date the server sent, formatted in the reader's language; the text never names a date of its own. Keep Pro as it is.</comment>
+  </data>
   <data name="extension_ip_checking" xml:space="preserve">
     <value>Inakagua IP…</value>
     <comment>Browser extension popup, the IP line at its top, while the popup asks which IP address the browser's requests leave from. IP is the IP address.</comment>
@@ -5324,6 +5492,30 @@ kwa njia sahihi</value>
     <value>Kurasa hazitapakia katika kivinjari hiki hadi data ipatikane au utenganishe.</value>
     <comment>Browser extension popup, out-of-balance alert, and the body of the browser notification for it: the account has no data left, and the extension keeps its proxy set whatever the kill switch says, so pages fail rather than load without URnetwork, until the free refresh, an upgrade or a data pack makes data available, or the user presses Disconnect. The ur.io counterpart is site_out_of_data_browser_held, without its kill switch clause.</comment>
   </data>
+  <data name="extension_payment_not_made" xml:space="preserve">
+    <value>Sijalipa</value>
+    <comment>Button of the browser extension while it waits for a payment on ur.io: the user says that they did not pay, and the extension offers Pro again. The user speaks.</comment>
+  </data>
+  <data name="extension_pro_finish_on_site" xml:space="preserve">
+    <value>Kamilisha ununuzi wako kwenye ur.io. Mpango wako utasasishwa hapa kiotomatiki mara malipo yatakapothibitishwa.</value>
+    <comment>The Pro step of the browser extension's sign-in, after it opened ur.io in a tab and while nothing is known of the payment. checkout_opened_in_browser says the same in the apps; the extension is in the browser itself, so this one names ur.io. Continue is the button beside it, the way back to that tab. Keep ur.io as it is.</comment>
+  </data>
+  <data name="extension_pro_opens_site" xml:space="preserve">
+    <value>Hufungua ur.io kwenye kichupo kipya, ukiwa umeingia kwenye {}.</value>
+    <comment>The Pro step of the browser extension's sign-in, under its button: what the button does. {name} is the name of the account (network) the extension is signed in to; it can be long. Keep ur.io as it is.</comment>
+  </data>
+  <data name="extension_pro_price_on_site" xml:space="preserve">
+    <value>Utaona bei kwenye ur.io kabla ya kulipa.</value>
+    <comment>The Pro step of the browser extension's sign-in, in place of the terms, when the extension could not read the price: ur.io shows it before anything is paid. Keep ur.io as it is.</comment>
+  </data>
+  <data name="extension_pro_required" xml:space="preserve">
+    <value>Kiendelezi cha kivinjari ni sehemu ya Pro.</value>
+    <comment>What ur.io and the browser extension say to an account that needs Pro to use the extension. Get Pro, or Start free trial where the account can have one, is the button beside it. Shown only when the server says so. Keep Pro as it is.</comment>
+  </data>
+  <data name="extension_pro_trial_cancel" xml:space="preserve">
+    <value>Ghairi kwenye {} kabla ya jaribio kuisha na hutatozwa chochote.</value>
+    <comment>The Pro step of the browser extension's sign-in, under the terms of a plan that starts with a free trial: where to cancel, and that a trial cancelled before its end costs nothing. {address} is the web address of the subscription page, ur.io/app/subscription, and is a link. No date: the server sends the length of the trial, not its end.</comment>
+  </data>
   <data name="extension_proxy_active_network_unreachable" xml:space="preserve">
     <value>Proksi inatumika lakini mtandao haufikiki.</value>
     <comment>Browser extension popup, note under the button: the browser is set to the extension's proxy, but the popup's own IP check found three times running that requests do not leave through URnetwork.</comment>
@@ -5347,6 +5539,10 @@ kwa njia sahihi</value>
   <data name="extension_status_proxy_policy" xml:space="preserve">
     <value>Proksi inasimamiwa na sera</value>
     <comment>Browser extension popup, status line at its foot: the browser's proxy settings are fixed by policy (set by an administrator or an organization), so no extension can set them and URnetwork is not connected. Short; use the word the browser itself uses for its managed settings in the language.</comment>
+  </data>
+  <data name="extension_traffic_direct_now" xml:space="preserve">
+    <value>Data ya kivinjari hiki sasa inatoka moja kwa moja, bila URnetwork.</value>
+    <comment>Browser extension popup, the screen that says the browser extension is part of Pro, second line: only after the extension took its own proxy off because the server refuses it (the end of the 30 days, or Pro that ended). The browser is online on its own connection again, so sites see its real IP address. Say it plainly: this is the one place that tells the person. Keep URnetwork as it is.</comment>
   </data>
   <data name="extension_turn_on_alerts" xml:space="preserve">
     <value>Washa arifa</value>
@@ -5601,6 +5797,22 @@ kwa njia sahihi</value>
     <value>Hali ya mgeni</value>
     <comment>Account switcher: the row of the guest account, checked while the app runs in guest mode.</comment>
   </data>
+  <data name="guest_paid_add_sign_in_body" xml:space="preserve">
+    <value>Ulicholipia kimeunganishwa na kifaa hiki. Ongeza njia ya kuingia ili usikipoteze ukipoteza kifaa.</value>
+    <comment>Body of the request a guest sees right after paying, and at each start, until a sign-in is added. A guest has no email or other sign-in, so only this device can open the account. Title and button: add_a_sign_in_method; to put it off: not_now. The last 'it' is what was paid for (Pro or data).</comment>
+  </data>
+  <data name="guest_paid_sign_out_anyway" xml:space="preserve">
+    <value>Toka hata hivyo</value>
+    <comment>Button under guest_paid_sign_out_body: signs out although what was paid for is lost.</comment>
+  </data>
+  <data name="guest_paid_sign_out_body" xml:space="preserve">
+    <value>Bado huwezi kuingia tena kwenye mtandao huu, kwa hiyo utapoteza ulicholipia. Ongeza njia ya kuingia kwanza.</value>
+    <comment>Under guest_paid_sign_out_title. This network = the reader's own account. Method = email, Google, Apple or a wallet.</comment>
+  </data>
+  <data name="guest_paid_sign_out_title" xml:space="preserve">
+    <value>Utoke na upoteze ulicholipia?</value>
+    <comment>Title of the question a guest who has paid sees before signing out (no sign-in method yet, so nobody can get back in). A question; the buttons are the add sign-in method button and Sign out anyway.</comment>
+  </data>
   <data name="hash_count" xml:space="preserve">
     <value>#{}</value>
   </data>
@@ -5642,6 +5854,22 @@ kwa njia sahihi</value>
   <data name="host_count.other" xml:space="preserve">
     <value>{} vikoa</value>
     <comment>A label that shows the number of hosts for a split rule. The argument is the number of hosts.</comment>
+  </data>
+  <data name="hosted_proxies" xml:space="preserve">
+    <value>Proksi zilizopangishwa</value>
+    <comment>Title of the notice about hosted proxies on the app's main screen and above the device list, which lists the network's hosted proxies: the body is hosted_proxies_grace or hosted_proxies_pro_required. A hosted proxy is a proxy that runs on URnetwork's servers.</comment>
+  </data>
+  <data name="hosted_proxies_grace" xml:space="preserve">
+    <value>Proksi zilizopangishwa zinahamia Pro. Yako inafanya kazi hadi {}.</value>
+    <comment>What a surface says about hosted proxies to an account without Pro that keeps its hosted proxy for a while: hosted proxies are becoming a Pro feature, and the account's own one works until {date}. Get Pro is the button beside it. {date} is the date the server sent, formatted by the app in the reader's language; the text never names a date of its own. Keep Pro as it is.</comment>
+  </data>
+  <data name="hosted_proxies_pro_required" xml:space="preserve">
+    <value>Proksi zilizopangishwa ni sehemu ya Pro.</value>
+    <comment>What every surface says about hosted proxies to an account that needs Pro for one: the notice's body, the note of the settings row that leads to them, and ur.io's Proxies page. Get Pro is the button beside it. Shown only when the server says so. Keep Pro as it is.</comment>
+  </data>
+  <data name="hosted_proxies_pro_required_message" xml:space="preserve">
+    <value>Proksi zilizopangishwa ni sehemu ya Pro. Pandisha daraja ili kuzitumia tena.</value>
+    <comment>Body of the notice, titled hosted_proxies, for an account without Pro whose hosted proxies stopped working because hosted proxies are part of Pro. Get Pro is the button beside it. Them is hosted proxies in general: the text must not promise that the same proxy is still there. The first sentence is hosted_proxies_pro_required's. Keep Pro as it is.</comment>
   </data>
   <data name="hosted_proxy_smtp_warning_message" xml:space="preserve">
     <value>Proksi zilizopangishwa huzuia mlango wa SMTP 25, mlango ambao seva za barua pepe hutumia kupelekeana barua. Tarehe {0}, proksi iliyopangishwa kwenye mtandao huu ilikutana na kizuizi hiki. Hili ni onyo: mtandao wako haujasimamishwa. Kizuizi hiki hukagua namba ya mlango pekee, na tunahifadhi muda wa onyo hili pekee. Ili kutuma barua pepe kupitia proksi iliyopangishwa, tumia mlango wa kutuma wa mtoa huduma wako wa barua pepe (587 au 465) au huduma ya barua pepe. Tafadhali fanya mabadiliko hayo kabla ya {1}.</value>
@@ -6998,7 +7226,7 @@ kutumia ili kuthibitisha utambulisho wako.</value>
   </data>
   <data name="not_now" xml:space="preserve">
     <value>Si sasa</value>
-    <comment>macOS button that dismisses the prompt to enable the VPN system extension for now. Also the dismiss button of the apps' welcome-back sheet and auto-connect offer.</comment>
+    <comment>macOS button that dismisses the prompt to enable the VPN system extension for now. Also the dismiss button of the apps' welcome-back sheet and auto-connect offer, and puts off the request to add a sign-in after a payment (guest_paid_add_sign_in_body).</comment>
   </data>
   <data name="notification_channel_data_plan_alerts" xml:space="preserve">
     <value>Arifa za data na mpango</value>
@@ -7128,6 +7356,10 @@ kutumia ili kuthibitisha utambulisho wako.</value>
     <value>Inafungua pochi yako kwenye kivinjari…</value>
     <comment>Status shown while the wallet-connect bridge opens the user's wallet in a browser.</comment>
   </data>
+  <data name="opens_ur_io_in_browser" xml:space="preserve">
+    <value>Hufungua ur.io kwenye kivinjari chako.</value>
+    <comment>Muted note under the Use on a TV, console or router settings row (use_on_tv_console_router) once hosted proxies are part of Pro: the row leaves the app for ur.io. It names no plan, since a store app must not send a reader to a purchase outside the store. The first sentence of use_on_tv_console_router_note, which stands before then.</comment>
+  </data>
   <data name="or" xml:space="preserve">
     <value>au</value>
     <comment>Referring to the two options 'Get started' *or* 'Login with Apple'</comment>
@@ -7139,6 +7371,22 @@ kutumia ili kuthibitisha utambulisho wako.</value>
   <data name="other_plan_cancel" xml:space="preserve">
     <value>Ghairi mpango mwingine</value>
     <comment>Button under other_plan_renews_*: opens the page where the other Pro plan (App Store, Google Play, card or Gamma) is canceled.</comment>
+  </data>
+  <data name="other_plan_card_renewal_off" xml:space="preserve">
+    <value>Malipo yako ya kadi yamefika. Tumezima usasishaji wa mpango wako mwingine wa Pro, kwa hivyo hutatozwa tena kwa mpango huo.</value>
+    <comment>Banner in the plan card after a payment by card was credited, for someone who already paid for Pro another way. We turned off the automatic renewal of that other plan ourselves, so nothing is left to do. 'It' is the other plan. Keep Pro as is.</comment>
+  </data>
+  <data name="other_plan_card_renews_apple" xml:space="preserve">
+    <value>Una malipo mawili yanayoendelea ya Pro. Malipo yako ya kadi yamefika, lakini mpango wako wa App Store bado unasasishwa. Ughairi ili usitozwe tena.</value>
+    <comment>Banner in the plan card after a payment by card was credited, for someone who already paid for Pro another way. The other plan was bought in the App Store and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep App Store and Pro as they are.</comment>
+  </data>
+  <data name="other_plan_card_renews_gamma" xml:space="preserve">
+    <value>Una malipo mawili yanayoendelea ya Pro. Malipo yako ya kadi yamefika, lakini mpango wako wa Gamma bado unasasishwa. Ughairi ili usitozwe tena.</value>
+    <comment>Banner in the plan card after a payment by card was credited, for someone who already paid for Pro another way. The other plan is paid with Gamma, a Bittensor payment feature, and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep Gamma and Pro as they are.</comment>
+  </data>
+  <data name="other_plan_card_renews_google" xml:space="preserve">
+    <value>Una malipo mawili yanayoendelea ya Pro. Malipo yako ya kadi yamefika, lakini mpango wako wa Google Play bado unasasishwa. Ughairi ili usitozwe tena.</value>
+    <comment>Banner in the plan card after a payment by card was credited, for someone who already paid for Pro another way. The other plan was bought in Google Play and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep Google Play and Pro as they are.</comment>
   </data>
   <data name="other_plan_renewal_off" xml:space="preserve">
     <value>Malipo yako ya sarafu za kidijitali yamefika. Tumezima usasishaji wa mpango wako mwingine wa Pro, kwa hivyo hutatozwa tena kwa mpango huo.</value>
@@ -7273,6 +7521,10 @@ inayoendeshwa kwenye vifaa vya jamii katika nchi nyingi.</value>
     <value>Tunathibitisha malipo yako sasa. Mpango wako utasasishwa kiotomatiki — huhitaji kufanya chochote.</value>
     <comment>Body of the post-purchase overlay while the server has not yet confirmed the subscription. Replaces the optimistic 'You're premium.' claim until currentSubscription actually confirms.</comment>
   </data>
+  <data name="payment_failed_not_charged" xml:space="preserve">
+    <value>Malipo yako hayakufanikiwa, na hujatozwa chochote. Jaribu tena, au lipa kwa njia nyingine.</value>
+    <comment>Shown where a payment for Pro or for data was tried and certainly failed: the card was declined, the buyer closed the payment, or the payment was never sent. No money was taken. Didn't go through = failed. The ways to pay are still on the screen.</comment>
+  </data>
   <data name="payment_failed_pay_with_crypto" xml:space="preserve">
     <value>Lipa kwa sarafu za kidijitali</value>
     <comment>Button on the payment failed notice (payment_failed_trial_notice): opens the app's crypto payment, to pay with a coin instead of the card. Crypto = cryptocurrency; name no coin.</comment>
@@ -7285,9 +7537,9 @@ inayoendeshwa kwenye vifaa vya jamii katika nchi nyingi.</value>
     <value>Jaribio lako la bila malipo limeisha, lakini malipo ya kwanza hayakufanikiwa. Jaribu kulipa tena ili kuendelea na Pro.</value>
     <comment>In-app notice while the first payment after a free trial has failed (a declined card, for example) and the store is retrying it. Its actions are payment_failed_retry and payment_failed_pay_with_crypto. A failed renewal of a paid plan shows payment_past_due_notice instead. "Free trial" is the plan's state, as in offer_timeline_trial_starts. Keep Pro (the plan's name) unchanged. Didn't go through = failed.</comment>
   </data>
-  <data name="payment_not_completed" xml:space="preserve">
-    <value>Malipo yako hayakuweza kukamilishwa.</value>
-    <comment>Shown in the payment-problem dialog when the Stripe payment sheet reports a failure. The sheet's own error detail is appended by the caller.</comment>
+  <data name="payment_outcome_unknown" xml:space="preserve">
+    <value>Hatukuweza kujua kama malipo yako yalifanikiwa. Angalia mpango wako baada ya dakika chache kabla ya kulipa tena.</value>
+    <comment>Shown where a payment for Pro or for data was sent and its outcome is not known: the app got no answer. Money may have been taken, so the reader checks the plan before paying again. Plan = Free or Pro, on the Account screen.</comment>
   </data>
   <data name="payment_past_due_notice" xml:space="preserve">
     <value>Malipo yako ya UR Pro hayakufanikiwa. Sasisha njia yako ya malipo ili kuendelea na Pro.</value>
@@ -7364,6 +7616,26 @@ inayoendeshwa kwenye vifaa vya jamii katika nchi nyingi.</value>
   <data name="plan_billed_yearly_price_for_country" xml:space="preserve">
     <value>Hulipwa mara moja kwa mwaka · bei ya {}</value>
     <comment>Plan picker on the regional price tier: the line under the yearly price instead of a per-month equivalent; the placeholder is the storefront country's name.</comment>
+  </data>
+  <data name="plan_change_bank_confirm" xml:space="preserve">
+    <value>Benki yako inataka kuthibitisha malipo haya. Kamilisha kwenye kivinjari, kisha urudi hapa.</value>
+    <comment>Shown on the screen Change to yearly after Pay, when the buyer's bank asks for a confirmation (3-D Secure). The bank's page opens in the browser at the same moment. Here = this app, or this page.</comment>
+  </data>
+  <data name="plan_change_credit" xml:space="preserve">
+    <value>Tumepunguza {} kwa siku ambazo hazijatumika za mwezi wako.</value>
+    <comment>The second line of the screen Change to yearly: how much less is paid today, because the month already paid for has days left. {amount} is that reduction, with its currency (for example $3.33). Your month = the current month of the monthly plan.</comment>
+  </data>
+  <data name="plan_change_pay" xml:space="preserve">
+    <value>Lipa {}</value>
+    <comment>The button of the screen Change to yearly. {amount} is what the card is charged today, with its currency (for example $36.67), the same as in plan_change_to_pay_today.</comment>
+  </data>
+  <data name="plan_change_to_pay_today" xml:space="preserve">
+    <value>Ya kulipa leo: {}</value>
+    <comment>The first line of the screen Change to yearly (title: buy_pro_change_to_yearly). {amount} is what the card is charged today, with its currency (for example $36.67).</comment>
+  </data>
+  <data name="plan_change_year_ends" xml:space="preserve">
+    <value>Mwaka wako unaisha tarehe {0}, kisha unasasishwa kwa {1} kwa mwaka.</value>
+    <comment>The third line of the screen Change to yearly. {date} is the day the year being bought ends (for example Dec 22, 2027), and {price} the yearly price charged then, with its currency. Your year = the year of Pro being bought.</comment>
   </data>
   <data name="plan_monthly_equivalent_line" xml:space="preserve">
     <value>≈ {}/mwezi · hulipwa mara moja kwa mwaka</value>
@@ -7509,6 +7781,10 @@ inayoendeshwa kwenye vifaa vya jamii katika nchi nyingi.</value>
     <value>UR Pro inaongeza 10 TiB kwa mwezi, daraja la ubora la watoa huduma, wasifu wa WireGuard, OpenVPN na SOCKS, na proksi zaidi zilizopangishwa.</value>
     <comment>The benefits line on every Get Pro sheet: what UR Pro adds over the free plan, under the Get Pro title (android, apple, windows, linux and ur.io /app; owner 2026-12-21), and Android Settings' tooltip on Pro; replaces unlock_supporter_tooltip, whose claims were not true. The out-of-data notice keeps its own line (out_of_data_free_body). 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through; 'profiles' are the WireGuard, OpenVPN and SOCKS connection profiles a Pro user creates on ur.io; 'more hosted proxies' than the free plan allows. Keep UR Pro, TiB, WireGuard, OpenVPN and SOCKS as they are. No superlatives, no added claims.</comment>
   </data>
+  <data name="pro_benefits_with_extension" xml:space="preserve">
+    <value>UR Pro inaongeza 10 TiB kwa mwezi, daraja la ubora la watoa huduma, kiendelezi cha kivinjari na proksi zilizopangishwa: HTTPS, SOCKS, WireGuard na OpenVPN.</value>
+    <comment>The benefits line on every Get Pro sheet once hosted proxies are part of Pro, in place of pro_benefits_tooltip: the free plan then has no hosted proxy and no browser extension, so the line says both are what UR Pro adds. HTTPS, SOCKS, WireGuard and OpenVPN are the kinds of hosted proxy. 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through. Keep UR Pro, TiB, HTTPS, SOCKS, WireGuard and OpenVPN as they are. No superlatives, no added claims.</comment>
+  </data>
   <data name="pro_ending_body" xml:space="preserve">
     <value>Hausasishwi wenyewe. Sasisha ili uendelee na Pro.</value>
     <comment>Body of the Pro-ending banner (pro_ending_title), beside its Renew button (crypto_term_renew). 'It' is the year of Pro, which does not renew automatically. Keep Pro as is.</comment>
@@ -7528,6 +7804,10 @@ inayoendeshwa kwenye vifaa vya jamii katika nchi nyingi.</value>
   <data name="pro_features_stopped" xml:space="preserve">
     <value>SOCKS, WireGuard na OpenVPN zimeacha kufanya kazi</value>
     <comment>Title of a notice on the app's main screen and above the list of proxies (the device list, ur.io's Proxies page), shown once the free plan no longer includes SOCKS, WireGuard and OpenVPN: the account is not on Pro, and its hosted proxies stopped accepting SOCKS, WireGuard and OpenVPN connections. pro_features_stopped_message is the body. Keep SOCKS, WireGuard and OpenVPN as they are.</comment>
+  </data>
+  <data name="pro_features_stopped_grace_message" xml:space="preserve">
+    <value>SOCKS, WireGuard na OpenVPN ni sehemu ya Pro, kwa hiyo hazifanyi kazi tena kwenye proksi zako. HTTP na HTTPS pia zinahamia Pro: zinafanya kazi hadi {}. Pandisha daraja ili uendelee kuzitumia zote. WireGuard inaweza kuchukua hadi dakika 30 kuunganika tena, na vifaa vya OpenVPN vinahitaji kuunganishwa upya.</value>
+    <comment>Body under pro_features_stopped while hosted proxies are becoming a Pro feature: SOCKS, WireGuard and OpenVPN already stopped on the account's hosted proxies, and HTTP and HTTPS, which still work, stop at {date}. Upgrading to Pro turns the first back on and keeps the others. Get Pro is the button beside it. {date} is the date the server sent, formatted by the app in the reader's language. The first and the last sentence are pro_features_stopped_message's. Keep SOCKS, WireGuard, OpenVPN, HTTP, HTTPS and Pro as they are.</comment>
   </data>
   <data name="pro_features_stopped_message" xml:space="preserve">
     <value>SOCKS, WireGuard na OpenVPN ni sehemu ya Pro, kwa hiyo hazifanyi kazi tena kwenye proksi zako. HTTP na HTTPS bado zinafanya kazi. Pandisha daraja ili kuziwasha tena. WireGuard inaweza kuchukua hadi dakika 30 kuunganika tena, na vifaa vya OpenVPN vinahitaji kuunganishwa upya.</value>
@@ -9346,6 +9626,14 @@ maudhui ya dunia</value>
     <value>Kiendelezi kimesakinishwa lakini hakijaingia. Kisanidi na mtandao wako ili kuunganisha.</value>
     <comment>Connect: extension logged-out alert body</comment>
   </data>
+  <data name="site_connect_free_app_body" xml:space="preserve">
+    <value>Programu ya URnetwork ni ya bila malipo, na inahudumia kifaa hiki chote. Isakinishe na uingie kwenye akaunti hii ili kuunganisha.</value>
+    <comment>Connect card, blocker and onboarding step on ur.io, and the browser extension's Pro step, under site_connect_free_app_title: the URnetwork app is free to use and covers every app on the device, where the extension covers one browser. Keep URnetwork as it is.</comment>
+  </data>
+  <data name="site_connect_free_app_title" xml:space="preserve">
+    <value>Unganisha kwa programu ya bila malipo</value>
+    <comment>Connect card and blocker on ur.io, and the browser extension's Pro step: the title when the browser extension needs Pro and the account has none. The URnetwork app connects on the free plan; site_connect_free_app_body is the body.</comment>
+  </data>
   <data name="site_connect_ready" xml:space="preserve">
     <value>Tayari kuunganisha</value>
     <comment>Connect: disconnected status line</comment>
@@ -9417,6 +9705,10 @@ maudhui ya dunia</value>
   <data name="site_payment_error_network" xml:space="preserve">
     <value>Imeshindwa kuunganisha. Angalia muunganisho wako wa intaneti kisha ujaribu tena.</value>
     <comment>A call that got no answer (offline, timed out, or blocked by the network). ur.io: the pay page (/app/pay-sheet), the Pro upgrade sheet, and the sign-in verify step. Apps: the sign-in verify step, when the code was not checked because the call got no answer (the sdk's VerifyRefusalKindForError unreachable).</comment>
+  </data>
+  <data name="site_payment_error_outcome_unknown" xml:space="preserve">
+    <value>Hatukuweza kuthibitisha kuwa malipo yalianza. Hujatozwa chochote, kwa hivyo unaweza kujaribu tena.</value>
+    <comment>The apps' and ur.io's payment screens (the Pro upgrade sheet, onboarding, the offer, the free trial, data packs, Buy data, the gift card start): a keyed checkout, order or invoice start ended without an answer (the sdk's outcome_unknown or in_progress). The session or order it may have opened was never shown, so nobody can pay it: nothing was charged, and a new attempt is safe.</comment>
   </data>
   <data name="site_payment_error_plan_unavailable" xml:space="preserve">
     <value>Mpango huu haupatikani kwa sasa. Jaribu tena baadaye.</value>
@@ -10306,10 +10598,6 @@ kama inavyopaswa kuwa.</value>
     <value>Asante kwa maoni yako!</value>
     <comment>Confirmation shown after feedback is sent.</comment>
   </data>
-  <data name="the_purchase_could_not_be_completed" xml:space="preserve">
-    <value>Ununuzi haukuweza kukamilishwa. Tafadhali jaribu tena.</value>
-    <comment>Shown inline in the upgrade flow when a StoreKit purchase attempt throws (Shared/ViewModels/AppStoreSubscriptionManager.swift). Every purchase failure is shown to the user — a payment error they cannot see is one they will hit again. User cancellation is not an error and never shows this.</comment>
-  </data>
   <data name="there_was_an_error_logging_in" xml:space="preserve">
     <value>Hitilafu imetokea wakati wa kuingia</value>
     <comment>Used in Authenticate/LoginInitial/LoginInitialView.swift.</comment>
@@ -10346,12 +10634,304 @@ kama inavyopaswa kuwa.</value>
     <comment>Badge text for the head mining spot.</comment>
   </data>
   <data name="top200_bound_detail" xml:space="preserve">
-    <value>Utoaji hulipwa moja kwa moja kwenye coldkey yako. Ufungaji husasishwa kila kipindi.</value>
+    <value>Utoaji hulipwa moja kwa moja kwenye coldkey yako. Ufungaji mmoja hudumu hadi vipindi 12, kisha lazima usasishwe.</value>
     <comment>Detail under the bound status.</comment>
   </data>
   <data name="top200_bound_status" xml:space="preserve">
     <value>UID {0} · nafasi #{1}</value>
     <comment>Status row once bound.</comment>
+  </data>
+  <data name="top200_claim_again_body" xml:space="preserve">
+    <value>Usajili wa mchimbaji mwingine umechukua mahali pa wako. Kupata nafasi tena kunamaanisha kulipa gharama ya usajili tena, na hairudishwi.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_again_title, above the Claim your spot button.</comment>
+  </data>
+  <data name="top200_claim_again_title" xml:space="preserve">
+    <value>Umepoteza nafasi yako</value>
+    <comment>Top 200 screen of the one-tap claim, title when another registration replaced the network's.</comment>
+  </data>
+  <data name="top200_claim_choosing_body" xml:space="preserve">
+    <value>Hii huchukua takriban saa 12 baada ya kupata nafasi. Vifaa vyako huripoti, kisha URnetwork huchagua kimoja kwa kila kiambishi awali cha IP. Fungua programu tena baada ya hapo ili kumaliza.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_choosing_title. An IP prefix is a block of internet addresses; use the term of leaderboard_protocol_explainer. No button.</comment>
+  </data>
+  <data name="top200_claim_choosing_title" xml:space="preserve">
+    <value>Inachagua vifaa vyako</value>
+    <comment>Top 200 screen of the one-tap claim, title while URnetwork chooses the network's devices for the spot.</comment>
+  </data>
+  <data name="top200_claim_convert_all_body" xml:space="preserve">
+    <value>Usajili unahitaji TAO, na salio lako la SN25α ni dogo mno kubadilisha sehemu tu. Programu ingebadilisha zote, {0}, kuwa takriban {1}. Usajili hutumia sehemu yake, na zinazobaki hukaa kwenye ufunguo wako. Au tuma takriban TAO {2} kwa anwani iliyo hapa chini, kisha ufungue skrini hii tena.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_convert_all_title. sold is the whole SN25α balance and received the TAO it gives, both with their unit; amount is the TAO to send instead, without unit. The key's address with a copy button follows.</comment>
+  </data>
+  <data name="top200_claim_convert_all_confirm" xml:space="preserve">
+    <value>Badilisha zote na upate nafasi</value>
+    <comment>Top 200 screen of the one-tap claim, button under top200_claim_convert_all_body: converts the whole SN25α balance and goes on with the claim.</comment>
+  </data>
+  <data name="top200_claim_convert_all_title" xml:space="preserve">
+    <value>Ubadilishe SN25α yako yote?</value>
+    <comment>Top 200 screen of the one-tap claim, title when the key's SN25α balance is so small that only all of it can be converted. A question; the button is top200_claim_convert_all_confirm.</comment>
+  </data>
+  <data name="top200_claim_converting_body" xml:space="preserve">
+    <value>Hii hulipa gharama ya usajili. TAO yoyote inayobaki hukaa kwenye ufunguo wako.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_converting_title. No button.</comment>
+  </data>
+  <data name="top200_claim_converting_title" xml:space="preserve">
+    <value>Inabadilisha SN25α kuwa TAO</value>
+    <comment>Top 200 screen of the one-tap claim, title while SN25α is being converted to pay the registration cost.</comment>
+  </data>
+  <data name="top200_claim_cost_body" xml:space="preserve">
+    <value>Usajili unagharimu zaidi ya kawaida kwa sasa. Kwa kawaida gharama hushuka ndani ya saa chache, na programu huendelea yenyewe ikiwa imefunguliwa.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_cost_title. No button.</comment>
+  </data>
+  <data name="top200_claim_cost_title" xml:space="preserve">
+    <value>Inasubiri gharama ya chini</value>
+    <comment>Top 200 screen of the one-tap claim, title while the registration cost is unusually high.</comment>
+  </data>
+  <data name="top200_claim_device_in" xml:space="preserve">
+    <value>Kifaa hiki kimo kwenye nafasi, kwa hivyo hakimo kwenye kundi.</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: it's in the spot. The pool is the provider pool.</comment>
+  </data>
+  <data name="top200_claim_device_joining" xml:space="preserve">
+    <value>Kifaa hiki kitajiunga na nafasi wakati huu: {}. Hadi wakati huo kitabaki kwenye kundi.</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: it signed, and joins the spot when the next epoch starts. The date has a time too. Don't promise earnings.</comment>
+  </data>
+  <data name="top200_claim_device_left" xml:space="preserve">
+    <value>Kifaa hiki kimetoka kwenye nafasi. Kitarudi kwenye kundi wakati huu: {}.</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: it left, and is back in the pool from the date.</comment>
+  </data>
+  <data name="top200_claim_device_left_now" xml:space="preserve">
+    <value>Kifaa hiki kimetoka kwenye nafasi. Kimo kwenye kundi.</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: it left and is in the pool now.</comment>
+  </data>
+  <data name="top200_claim_device_stopped" xml:space="preserve">
+    <value>Ufunguo wa malipo wa mtandao wako au ufunguo wa nafasi umebadilika, kwa hivyo kifaa hiki kimeacha kutia sahihi. Kama wewe ndiye uliyeubadilisha, kiruhusu kijiunge tena.</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: a key it knows changed, so it signs nothing until the user allows it.</comment>
+  </data>
+  <data name="top200_claim_devices_body" xml:space="preserve">
+    <value>Vimetia sahihi: {0} kati ya {1}. Kila kifaa hutia sahihi chenyewe kikiwa mtandaoni.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_devices_title. Two counts: devices that signed, and devices that were picked. Written so that neither count needs a plural form.</comment>
+  </data>
+  <data name="top200_claim_devices_title" xml:space="preserve">
+    <value>Vifaa vyako vinatia sahihi</value>
+    <comment>Top 200 screen of the one-tap claim, title while the picked devices sign, each by itself.</comment>
+  </data>
+  <data name="top200_claim_done_body.one" xml:space="preserve">
+    <value>Kifaa {} kimo ndani yake.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_done_title: how many devices are in the spot. The count selects the plural form.</comment>
+  </data>
+  <data name="top200_claim_done_body.other" xml:space="preserve">
+    <value>Vifaa {} vimo ndani yake.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_done_title: how many devices are in the spot. The count selects the plural form.</comment>
+  </data>
+  <data name="top200_claim_done_renew" xml:space="preserve">
+    <value>Hujisasisha yenyewe ukifungua programu kwenye kifaa hiki angalau mara moja kwa wiki.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_done_body.</comment>
+  </data>
+  <data name="top200_claim_done_title" xml:space="preserve">
+    <value>Umepata nafasi yako</value>
+    <comment>Top 200 screen of the one-tap claim, title when the spot is claimed.</comment>
+  </data>
+  <data name="top200_claim_elsewhere_body" xml:space="preserve">
+    <value>Ufunguo wa nafasi hii uko kwenye kifaa kingine katika mtandao wako. Fungua programu huko angalau mara moja kwa wiki ili nafasi iendelee kusasishwa.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_elsewhere_title. No button.</comment>
+  </data>
+  <data name="top200_claim_elsewhere_title" xml:space="preserve">
+    <value>Imepatikana kwenye kifaa kingine</value>
+    <comment>Top 200 screen of the one-tap claim, title when another device of the network holds the spot's key.</comment>
+  </data>
+  <data name="top200_claim_error_chain" xml:space="preserve">
+    <value>Imeshindwa kumaliza hatua hii kwenye Bittensor. Programu hujaribu tena yenyewe.</value>
+    <comment>Top 200 screen of the one-tap claim, an error: a step on Bittensor failed.</comment>
+  </data>
+  <data name="top200_claim_error_closed" xml:space="preserve">
+    <value>Bittensor haipokei usajili kwa sasa, kwa hivyo gharama ya usajili haikulipwa. Jaribu tena baadaye.</value>
+    <comment>Top 200 screen of the one-tap claim, an error: Bittensor takes no registrations now.</comment>
+  </data>
+  <data name="top200_claim_error_list" xml:space="preserve">
+    <value>Orodha ya vifaa haikupita ukaguzi wa kifaa hiki, kwa hivyo hakuna kilichotiwa sahihi. Programu hujaribu tena yenyewe.</value>
+    <comment>Top 200 screen of the one-tap claim, an error: the list of picked devices failed the checks on this device.</comment>
+  </data>
+  <data name="top200_claim_error_no_store" xml:space="preserve">
+    <value>Kifaa hiki hakina hifadhi salama ya ufunguo wa nafasi. Pata nafasi kwenye kifaa kingine katika mtandao wako.</value>
+    <comment>Top 200 screen of the one-tap claim, an error: this device can't keep a key safely.</comment>
+  </data>
+  <data name="top200_claim_error_old_key" xml:space="preserve">
+    <value>Nafasi hii ni ya ufunguo wako wa awali wa malipo, kwa hivyo ufunguo mpya hauwezi kuisajili. Gharama ya usajili haikulipwa.</value>
+    <comment>Top 200 screen of the one-tap claim, an error after the payout key changed.</comment>
+  </data>
+  <data name="top200_claim_error_refused" xml:space="preserve">
+    <value>URnetwork haikukubali idhini ya ufunguo huu. Jaribu tena.</value>
+    <comment>Top 200 screen of the one-tap claim, an error: URnetwork refused the approval that the payout key signed.</comment>
+  </data>
+  <data name="top200_claim_error_server" xml:space="preserve">
+    <value>Imeshindwa kumaliza hatua hii na URnetwork. Programu hujaribu tena yenyewe.</value>
+    <comment>Top 200 screen of the one-tap claim, an error: URnetwork wasn't reached, or the sign-in changed.</comment>
+  </data>
+  <data name="top200_claim_error_top_up" xml:space="preserve">
+    <value>URnetwork haiwezi kulipia gharama ya usajili kwa sasa. Jaribu tena baadaye.</value>
+    <comment>Top 200 screen of the one-tap claim, an error: URnetwork doesn't cover the registration cost now.</comment>
+  </data>
+  <data name="top200_claim_failed_title" xml:space="preserve">
+    <value>Hitilafu imetokea</value>
+    <comment>Top 200 screen of the one-tap claim, title of every error. The text under it says what happened.</comment>
+  </data>
+  <data name="top200_claim_funds_body" xml:space="preserve">
+    <value>Ufunguo wako wa malipo unahitaji takriban TAO {} zaidi ili kusajili. Zitume kwa anwani iliyo hapa chini, kisha ujaribu tena.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_funds_title, above the address and its copy button. The amount is a number, like 0.0006. The button is Try again.</comment>
+  </data>
+  <data name="top200_claim_funds_title" xml:space="preserve">
+    <value>TAO haitoshi</value>
+    <comment>Top 200 screen of the one-tap claim, title when the payout key can't pay the registration cost.</comment>
+  </data>
+  <data name="top200_claim_leave" xml:space="preserve">
+    <value>Toa kifaa hiki</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: link that takes only this device out of the spot, after a confirmation.</comment>
+  </data>
+  <data name="top200_claim_leave_body" xml:space="preserve">
+    <value>Kipindi kijacho kitakapoanza ({}), kitakuwa nje ya nafasi na ndani ya kundi. Vifaa vyako vingine vitabaki kwenye nafasi.</value>
+    <comment>Top 200 screen of the one-tap claim, the confirmation before this device leaves the spot. It is this device. The date has a time too.</comment>
+  </data>
+  <data name="top200_claim_leave_confirm" xml:space="preserve">
+    <value>Kitoe</value>
+    <comment>Top 200 screen of the one-tap claim, the confirmation's button. It is this device.</comment>
+  </data>
+  <data name="top200_claim_leave_failed" xml:space="preserve">
+    <value>Bado imeshindwa kutoa kifaa hiki. Hakitatia sahihi chochote kipya. Jaribu tena.</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: leaving didn't finish.</comment>
+  </data>
+  <data name="top200_claim_leave_title" xml:space="preserve">
+    <value>Utoe kifaa hiki?</value>
+    <comment>Top 200 screen of the one-tap claim, title of the confirmation before this device leaves the spot.</comment>
+  </data>
+  <data name="top200_claim_needs_device_online" xml:space="preserve">
+    <value>Hakuna kifaa chako kinachoweza kujiunga na nafasi bado. Washa utoaji huduma kwenye kifaa chenye URnetwork mpya zaidi, na ukiache mtandaoni. Gharama ya usajili hailipwi hadi kimoja kiwe tayari.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_needs_device_title when no providing device was seen.</comment>
+  </data>
+  <data name="top200_claim_needs_device_stopped" xml:space="preserve">
+    <value>Ufunguo wako wa malipo au ufunguo wa nafasi umebadilika, kwa hivyo vifaa vyako vimeacha kutia sahihi. Kama wewe ndiye uliyeubadilisha, ruhusu kila kifaa kijiunge tena, katika programu kwenye kifaa hicho. Gharama ya usajili hailipwi hadi kimoja kiwe tayari.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_needs_device_title when the devices stopped signing because the network's payout key or the spot's key changed. Joining again is top200_claim_rejoin.</comment>
+  </data>
+  <data name="top200_claim_needs_device_title" xml:space="preserve">
+    <value>Bado hakuna kifaa kilicho tayari</value>
+    <comment>Top 200 screen of the one-tap claim, title while no device of the network can join the spot. No button.</comment>
+  </data>
+  <data name="top200_claim_needs_device_update" xml:space="preserve">
+    <value>Hakuna kifaa chako kinachoweza kujiunga na nafasi bado. Sasisha URnetwork kwenye kifaa kinachotoa huduma, na ukiache mtandaoni. Gharama ya usajili hailipwi hadi kimoja kiwe tayari.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_needs_device_title when the network's devices run an older version.</comment>
+  </data>
+  <data name="top200_claim_new_key_body" xml:space="preserve">
+    <value>Ufunguo wa malipo wa mtandao wako umebadilika. Mguso mmoja huruhusu ufunguo mpya kuendeleza nafasi hii. Chochote ambacho nafasi inapata bado huenda kwa ufunguo wa awali.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_new_key_title. The spot goes on paying the key that registered it.</comment>
+  </data>
+  <data name="top200_claim_new_key_title" xml:space="preserve">
+    <value>Idhinisha ufunguo mpya wa malipo</value>
+    <comment>Top 200 screen of the one-tap claim, title when the network's payout key changed while it has a spot. The button is Continue.</comment>
+  </data>
+  <data name="top200_claim_no_payout_body" xml:space="preserve">
+    <value>Nafasi inahitaji ufunguo wa malipo, na mtandao wako bado hauna.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_no_payout_title. The payout key is the Bittensor key the network is paid to.</comment>
+  </data>
+  <data name="top200_claim_no_payout_title" xml:space="preserve">
+    <value>Sanidi malipo kwanza</value>
+    <comment>Top 200 screen of the one-tap claim, title when the network has no payout key. The button is bittensor_key_set_up.</comment>
+  </data>
+  <data name="top200_claim_not_yet_body" xml:space="preserve">
+    <value>Unaweza kupata nafasi wakati mtandao wako unapimwa na unakadiriwa kuwa katika Top 200. Ubao wa wanaoongoza unaonyesha ulipo.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_not_yet_title. The button opens the Protocol leaderboard.</comment>
+  </data>
+  <data name="top200_claim_not_yet_title" xml:space="preserve">
+    <value>Bado haiwezekani</value>
+    <comment>Top 200 screen of the one-tap claim, title when the network isn't measured, or isn't projected in the top 200.</comment>
+  </data>
+  <data name="top200_claim_open" xml:space="preserve">
+    <value>Tazama nafasi yako</value>
+    <comment>Earnings Top 200 tile, once a spot is claimed: link that opens the Top 200 screen.</comment>
+  </data>
+  <data name="top200_claim_owner_body" xml:space="preserve">
+    <value>Mmiliki wa mtandao pekee ndiye anayeweza kupata nafasi. Kama ni wewe, ingia kama mmiliki.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_owner_title. No button.</comment>
+  </data>
+  <data name="top200_claim_owner_title" xml:space="preserve">
+    <value>Muulize mmiliki wa mtandao</value>
+    <comment>Top 200 screen of the one-tap claim, title for someone who isn't the network's owner. Four words or fewer in English; keep it short.</comment>
+  </data>
+  <data name="top200_claim_publishing_body" xml:space="preserve">
+    <value>Orodha ya vifaa vilivyochaguliwa inarekodiwa kwenye Bittensor. Hii huendelea yenyewe.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_publishing_title. No button.</comment>
+  </data>
+  <data name="top200_claim_publishing_title" xml:space="preserve">
+    <value>Inachapisha vifaa vyako</value>
+    <comment>Top 200 screen of the one-tap claim, title while the list of picked devices is being recorded.</comment>
+  </data>
+  <data name="top200_claim_ready_body" xml:space="preserve">
+    <value>Mguso mmoja hupata nafasi kwa mtandao wako wote. URnetwork huchagua vifaa vinavyoongeza alama. Vifaa hivyo hutoka kwenye kundi nafasi inapoanza, na vingine hubaki humo. Fungua programu tena baada ya siku moja au zaidi ili kumaliza.</value>
+    <comment>Top 200 screen of the one-tap claim and the Earnings Top 200 tile, above the Claim your spot button: what the tap does. The pool is the provider pool (sn_ledger_provider_pool). Don't promise earnings.</comment>
+  </data>
+  <data name="top200_claim_ready_cost" xml:space="preserve">
+    <value>Usajili hugharimu TAO kidogo na hazirudishwi. Ikiwa ufunguo wako una TAO kidogo mno, programu hubadilisha sehemu ya SN25α yake, au huenda URnetwork ikalipia gharama mara moja. Programu huuliza kabla ya kubadilisha SN25α yako yote.</value>
+    <comment>Top 200 screen of the one-tap claim and the Earnings Top 200 tile, above the button, when the payout key is on this device: what the tap may spend. A small SN25α balance can be converted completely. Keep may: URnetwork doesn't always cover the cost.</comment>
+  </data>
+  <data name="top200_claim_ready_cost_wallet" xml:space="preserve">
+    <value>Usajili hugharimu TAO kidogo na hazirudishwi. Utatia sahihi ujumbe mmoja kwenye pochi yako, kisha utaendesha amri moja ya btcli kwenye kompyuta.</value>
+    <comment>Top 200 screen of the one-tap claim and the Earnings Top 200 tile, above the button, when the payout key is in the user's own wallet. btcli is a command-line tool and keeps its name.</comment>
+  </data>
+  <data name="top200_claim_registering_body" xml:space="preserve">
+    <value>Bittensor inaithibitisha. Kwa kawaida hii huchukua takriban dakika moja.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_registering_title. No button.</comment>
+  </data>
+  <data name="top200_claim_registering_title" xml:space="preserve">
+    <value>Inasajili nafasi yako</value>
+    <comment>Top 200 screen of the one-tap claim, title while the registration is being confirmed.</comment>
+  </data>
+  <data name="top200_claim_rejoin" xml:space="preserve">
+    <value>Kiruhusu kijiunge tena</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: link that lets the device take part in the spot again. It is this device.</comment>
+  </data>
+  <data name="top200_claim_reminder_body" xml:space="preserve">
+    <value>Fungua URnetwork kwenye kifaa hiki kwa hatua inayofuata.</value>
+    <comment>Text of the one local notification about a Top 200 claim that waits for this device.</comment>
+  </data>
+  <data name="top200_claim_reminder_title" xml:space="preserve">
+    <value>Endelea na nafasi ya Top 200</value>
+    <comment>Title of the one local notification about a Top 200 claim that waits for this device.</comment>
+  </data>
+  <data name="top200_claim_still_to_update.one" xml:space="preserve">
+    <value>Kifaa {} bado hakiwezi kuchaguliwa. Huenda kinahitaji sasisho.</value>
+    <comment>Top 200 screen of the one-tap claim, a line under any state: devices of the network that can't be picked for the spot. The count selects the plural form.</comment>
+  </data>
+  <data name="top200_claim_still_to_update.other" xml:space="preserve">
+    <value>Vifaa {} bado haviwezi kuchaguliwa. Huenda vinahitaji sasisho.</value>
+    <comment>Top 200 screen of the one-tap claim, a line under any state: devices of the network that can't be picked for the spot. The count selects the plural form.</comment>
+  </data>
+  <data name="top200_claim_top_up_body" xml:space="preserve">
+    <value>URnetwork inalipia gharama ya usajili. Hii inaweza kuchukua hadi saa moja.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_top_up_title. No button.</comment>
+  </data>
+  <data name="top200_claim_top_up_title" xml:space="preserve">
+    <value>Inasubiri TAO</value>
+    <comment>Top 200 screen of the one-tap claim, title while the TAO that URnetwork sent for the registration is on its way.</comment>
+  </data>
+  <data name="top200_claim_wallet_register_body" xml:space="preserve">
+    <value>Endesha amri hii ya btcli kwenye kompyuta iliyo na ufunguo wako wa malipo. Inagharimu takriban TAO {}, ambazo hazirudishwi. Programu huendelea yenyewe baada ya usajili.</value>
+    <comment>Top 200 screen of the one-tap claim, above the btcli command and its copy button. The amount is a number, like 0.0006.</comment>
+  </data>
+  <data name="top200_claim_wallet_register_title" xml:space="preserve">
+    <value>Sajili kutoka kwenye kompyuta</value>
+    <comment>Top 200 screen of the one-tap claim, title when the user has to run a btcli command on a computer.</comment>
+  </data>
+  <data name="top200_claim_wallet_sign_body" xml:space="preserve">
+    <value>Tia sahihi ujumbe mmoja kwa pochi iliyo na ufunguo wako wa malipo. Hii huidhinisha ufunguo wa kifaa hiki kwa nafasi hiyo na haihamishi fedha zozote.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_wallet_sign_title. The button opens the list of wallets.</comment>
+  </data>
+  <data name="top200_claim_wallet_sign_title" xml:space="preserve">
+    <value>Idhinisha kwenye pochi yako</value>
+    <comment>Top 200 screen of the one-tap claim, title when the user's own wallet has to sign one message.</comment>
+  </data>
+  <data name="top200_claim_window_body" xml:space="preserve">
+    <value>Fungua programu baada ya wakati huu na itaendelea yenyewe: {}. Kusajili mapema zaidi kunaweza kupoteza nafasi kabla haijaanza. Gharama ya usajili bado haijalipwa.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_window_title. The date has a time too, in the user's format.</comment>
+  </data>
+  <data name="top200_claim_window_title" xml:space="preserve">
+    <value>Usajili utafunguliwa baadaye</value>
+    <comment>Top 200 screen of the one-tap claim, title while it's too early in the epoch to register.</comment>
   </data>
   <data name="top200_demotion_warning" xml:space="preserve">
     <value>Alama zako ziko karibu na kizingiti cha kuondolewa. Ongeza IP zinazoweza kupitishwa ili kubaki na nafasi.</value>

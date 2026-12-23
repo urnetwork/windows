@@ -34,6 +34,10 @@ var subscriptionStateKeys = []string{
 	"other_plan_renews_google",
 	"other_plan_renews_card",
 	"other_plan_renews_gamma",
+	"other_plan_card_renewal_off",
+	"other_plan_card_renews_apple",
+	"other_plan_card_renews_google",
+	"other_plan_card_renews_gamma",
 	"other_plan_cancel",
 	"trial_status_then_yearly",
 	"trial_status_then_monthly",
@@ -74,7 +78,7 @@ func TestSubscriptionStateIsInTheProject(t *testing.T) {
 // The tracker's structs are named in one place, SubscriptionStateSdk.h, so a
 // change in the generated wrapper is a change there alone.
 func TestSubscriptionStateSdkIsReadInOnePlace(t *testing.T) {
-	structs := regexp.MustCompile(`urnet::(SubscriptionState|PaymentFailedNotice|OtherPlanNotice|TrialStatus|TrialReminderPlan|TrialReminder)\b`)
+	structs := regexp.MustCompile(`urnet::(SubscriptionState|PaymentFailedNotice|OtherPlanNotice|TrialStatus|TrialReminderPlan|TrialReminder|BuyProOffer|PlanChangeState)\b`)
 	for name, source := range appSourceFiles(t, ".cpp", ".h") {
 		if name == "SubscriptionStateSdk.h" {
 			continue
@@ -226,12 +230,12 @@ func TestOtherPlanNoticeWords(t *testing.T) {
 // The notice's Pay with crypto opens the upgrade sheet's products with a coin
 // selected, which buys the year: the one this device paid with last while the
 // row offers it, else the one the sdk's tab choice picks. It starts nothing
-// until the buy button, and a guest goes to the conversion first, as for every
-// purchase.
+// until the buy button, and a guest the server refuses goes to the conversion
+// first, as for every purchase.
 func TestPayWithCryptoWiring(t *testing.T) {
 	window := StripComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
 	show := DefinitionBody(t, "MainWindow.xaml.cpp", window, "winrt::fire_and_forget MainWindow::ShowCryptoPayment(")
-	if !strings.Contains(show, "if (balance_.guest)") || !strings.Contains(show, "DivertGuestToConversion(") {
+	if !strings.Contains(show, "if (SignsInFirst())") || !strings.Contains(show, "DivertGuestToConversion(") {
 		t.Error("MainWindow::ShowCryptoPayment: a guest is not diverted to the conversion")
 	}
 	requireCryptoPayOrder(t, "MainWindow::ShowCryptoPayment", cryptoPayCode(show),

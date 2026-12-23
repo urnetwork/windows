@@ -60,6 +60,8 @@ struct Snapshot {
   // the network's Pro features in use, from the same proxies list: its
   // ProFeatures.Prompt, "" for none (ProFeaturesNotice.h words it)
   std::string proFeaturesPrompt;
+  // the date that prompt's words name, unix epoch milliseconds; 0 for none
+  int64_t hostedProxiesEndMillis = 0;
   // a hosted proxy of the network tried to send email over SMTP port 25: the
   // sdk shows the warning (ManageDevicesSnapshot.SmtpWarning.Show), with its
   // times in unix epoch milliseconds: the warning, from when another try

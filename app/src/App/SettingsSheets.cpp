@@ -2096,10 +2096,11 @@ void WalletDisconnectSheet::Render() {
 
 std::shared_ptr<GuestConversionSheet> GuestConversionSheet::Create(
     XamlRoot const& root, SdkHost& sdk, SubscriptionBalanceStore& balance,
-    std::function<void()> onDone) {
+    std::function<void()> onDone, std::string const& codeUserAuth) {
   auto sheet =
       std::shared_ptr<GuestConversionSheet>(new GuestConversionSheet(sdk, std::move(onDone)));
   sheet->Build(root, balance);
+  sheet->conversion_->ResumeCode(codeUserAuth);
   return sheet;
 }
 

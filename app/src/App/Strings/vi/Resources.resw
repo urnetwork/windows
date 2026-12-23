@@ -1186,6 +1186,142 @@
     <value>Tiếp tục trong trình duyệt và phê duyệt yêu cầu trong tiện ích {}.</value>
     <comment>Desktop: shown while the browser is open on the wallet page. The argument is the wallet product name (Talisman).</comment>
   </data>
+  <data name="bittensor_convert_action" xml:space="preserve">
+    <value>Chuyển đổi sang TAO</value>
+    <comment>Earnings screen, the payout card: link that opens the Convert SN25α to TAO screen.</comment>
+  </data>
+  <data name="bittensor_convert_balance" xml:space="preserve">
+    <value>Trên khóa này</value>
+    <comment>Convert SN25α to TAO screen, label before the SN25α this key holds.</comment>
+  </data>
+  <data name="bittensor_convert_body" xml:space="preserve">
+    <value>TAO sẽ về chính khóa này. Để gửi đi, hãy dùng ví Bittensor với cụm từ sao lưu của bạn.</value>
+    <comment>Convert SN25α to TAO screen, under the title. The TAO stays on the key in this app, which can't send it.</comment>
+  </data>
+  <data name="bittensor_convert_confirm" xml:space="preserve">
+    <value>Chuyển đổi</value>
+    <comment>Convert SN25α to TAO screen, the button that sends the conversion.</comment>
+  </data>
+  <data name="bittensor_convert_done_body" xml:space="preserve">
+    <value>{0} đã thành {1}.</value>
+    <comment>Convert SN25α to TAO screen, under bittensor_convert_done_title. Both amounts come with their unit, like 5 SN25α and 0.0208 TAO.</comment>
+  </data>
+  <data name="bittensor_convert_done_title" xml:space="preserve">
+    <value>Đã chuyển đổi</value>
+    <comment>Convert SN25α to TAO screen, title when the conversion is done.</comment>
+  </data>
+  <data name="bittensor_convert_error_amount" xml:space="preserve">
+    <value>Nhập một số lượng, ví dụ 1.5.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount: what was typed isn't a number.</comment>
+  </data>
+  <data name="bittensor_convert_error_amount_high" xml:space="preserve">
+    <value>Bạn có thể chuyển đổi tối đa {}.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount. The amount comes with its unit, SN25α.</comment>
+  </data>
+  <data name="bittensor_convert_error_amount_low" xml:space="preserve">
+    <value>Mức chuyển đổi nhỏ nhất là khoảng {}.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount. The amount comes with its unit, SN25α.</comment>
+  </data>
+  <data name="bittensor_convert_error_chain" xml:space="preserve">
+    <value>Không thể kết nối với Bittensor. Hãy thử lại sau một phút.</value>
+    <comment>Convert SN25α to TAO screen, an error when Bittensor can't be reached.</comment>
+  </data>
+  <data name="bittensor_convert_error_expired" xml:space="preserve">
+    <value>Lần chuyển đổi này không hoàn tất kịp thời và giờ không thể hoàn tất nữa. Không có khoản nào bị trừ.</value>
+    <comment>Convert SN25α to TAO screen, an error under bittensor_convert_failed_title: the time in which the transaction counts is over.</comment>
+  </data>
+  <data name="bittensor_convert_error_failed" xml:space="preserve">
+    <value>Bittensor không thể hoàn tất lần chuyển đổi này nên không có gì được bán. Phí mạng vẫn bị trừ.</value>
+    <comment>Convert SN25α to TAO screen, an error under bittensor_convert_failed_title. Unlike the other errors, the fee is gone.</comment>
+  </data>
+  <data name="bittensor_convert_error_impact" xml:space="preserve">
+    <value>Chuyển đổi nhiều như vậy một lúc sẽ làm giá thay đổi quá nhiều. Hãy chuyển đổi ít hơn mỗi lần.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount: a sale of this size would lower the price too much.</comment>
+  </data>
+  <data name="bittensor_convert_error_nothing" xml:space="preserve">
+    <value>Chưa có SN25α trên khóa này.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount.</comment>
+  </data>
+  <data name="bittensor_convert_error_pending" xml:space="preserve">
+    <value>Một giao dịch khác từ khóa này vẫn đang được xử lý. Hãy thử lại sau vài phút.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount.</comment>
+  </data>
+  <data name="bittensor_convert_error_price" xml:space="preserve">
+    <value>Giá đã thay đổi nên không có gì được gửi. Hãy kiểm tra các con số mới và thử lại.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount: the price changed before the conversion was sent.</comment>
+  </data>
+  <data name="bittensor_convert_error_refused" xml:space="preserve">
+    <value>Bittensor đã từ chối lần chuyển đổi này. Không có khoản nào bị trừ.</value>
+    <comment>Convert SN25α to TAO screen, an error under bittensor_convert_failed_title.</comment>
+  </data>
+  <data name="bittensor_convert_error_too_little" xml:space="preserve">
+    <value>Khóa này có quá ít SN25α để chuyển đổi. Số đó phải đủ cho phí và mức chuyển đổi nhỏ nhất của Bittensor.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount: even everything on the key is too little.</comment>
+  </data>
+  <data name="bittensor_convert_error_update" xml:space="preserve">
+    <value>Bittensor đã thay đổi cách chuyển đổi. Ứng dụng cần được cập nhật trước khi có thể chuyển đổi.</value>
+    <comment>Convert SN25α to TAO screen, an error: Bittensor's software changed and this version of the app can't convert.</comment>
+  </data>
+  <data name="bittensor_convert_failed_title" xml:space="preserve">
+    <value>Chưa có gì được chuyển đổi</value>
+    <comment>Convert SN25α to TAO screen, title when nothing was converted. The text under it says why.</comment>
+  </data>
+  <data name="bittensor_convert_fee" xml:space="preserve">
+    <value>Phí mạng</value>
+    <comment>Convert SN25α to TAO screen, label before Bittensor's network fee.</comment>
+  </data>
+  <data name="bittensor_convert_fee_in_alpha" xml:space="preserve">
+    <value>Khóa này có quá ít TAO để trả phí nên trả khoảng {} thay thế.</value>
+    <comment>Convert SN25α to TAO screen, a note under the numbers. The amount comes with its unit, SN25α.</comment>
+  </data>
+  <data name="bittensor_convert_max" xml:space="preserve">
+    <value>Tối đa</value>
+    <comment>Convert SN25α to TAO screen, short button in the amount field that fills in the most that can be converted.</comment>
+  </data>
+  <data name="bittensor_convert_minimum" xml:space="preserve">
+    <value>Bán với giá ít nhất</value>
+    <comment>Convert SN25α to TAO screen, label before the lowest amount of TAO the sale accepts, before a fee paid in TAO. Below it nothing is sold.</comment>
+  </data>
+  <data name="bittensor_convert_price" xml:space="preserve">
+    <value>Giá của 1 SN25α</value>
+    <comment>Convert SN25α to TAO screen, label before the TAO that one SN25α is worth now.</comment>
+  </data>
+  <data name="bittensor_convert_receive" xml:space="preserve">
+    <value>Bạn nhận khoảng</value>
+    <comment>Convert SN25α to TAO screen, label before the TAO that should arrive.</comment>
+  </data>
+  <data name="bittensor_convert_remainder" xml:space="preserve">
+    <value>Phần còn lại {} cũng được chuyển đổi, vì Bittensor không giữ số dư nhỏ như vậy.</value>
+    <comment>Convert SN25α to TAO screen, a note under the numbers: what would be left is so small that Bittensor sells it too. The amount comes with its unit, SN25α.</comment>
+  </data>
+  <data name="bittensor_convert_sending_body" xml:space="preserve">
+    <value>Việc này thường mất vài giây.</value>
+    <comment>Convert SN25α to TAO screen, under bittensor_convert_sending_title.</comment>
+  </data>
+  <data name="bittensor_convert_sending_title" xml:space="preserve">
+    <value>Đang gửi lệnh chuyển đổi</value>
+    <comment>Convert SN25α to TAO screen, title while the conversion is being sent.</comment>
+  </data>
+  <data name="bittensor_convert_title" xml:space="preserve">
+    <value>Chuyển đổi SN25α sang TAO</value>
+    <comment>Convert SN25α to TAO screen, title.</comment>
+  </data>
+  <data name="bittensor_convert_unknown_body" xml:space="preserve">
+    <value>Chúng tôi không thể xác nhận kết quả của lần chuyển đổi này. Hãy kiểm tra số dư trước khi chuyển đổi lại.</value>
+    <comment>Convert SN25α to TAO screen, under bittensor_convert_unknown_title.</comment>
+  </data>
+  <data name="bittensor_convert_unknown_title" xml:space="preserve">
+    <value>Kiểm tra số dư của bạn</value>
+    <comment>Convert SN25α to TAO screen, title when the app couldn't confirm what a sent conversion did.</comment>
+  </data>
+  <data name="bittensor_convert_waiting_body" xml:space="preserve">
+    <value>Lệnh chuyển đổi của bạn đã được gửi. Việc này thường mất khoảng một phút. Bạn có thể đóng ứng dụng và xem lại sau.</value>
+    <comment>Convert SN25α to TAO screen, under bittensor_convert_waiting_title.</comment>
+  </data>
+  <data name="bittensor_convert_waiting_title" xml:space="preserve">
+    <value>Đang chờ Bittensor</value>
+    <comment>Convert SN25α to TAO screen, title after sending, until Bittensor has confirmed.</comment>
+  </data>
   <data name="bittensor_error_address_not_in_wallet" xml:space="preserve">
     <value>Ví {} của bạn không có địa chỉ bạn đã nhập. Hãy thêm hoặc kết nối tài khoản đó trong ví, hoặc nhập một địa chỉ có trong ví.</value>
     <comment>Bittensor wallet error, on the ur.io wallet card and sign-in, and in the apps when the ur.io bridge page returns address_not_in_wallet: the chosen wallet does not offer the account of the address the user typed (Talisman does not hold it or has not connected it to the site; a WalletConnect wallet connected another account), so nothing was signed. The argument is the wallet product name (Talisman or WalletConnect).</comment>
@@ -1574,6 +1710,10 @@
     <value>Ký thủ công</value>
     <comment>The manual signing option in a Bittensor wallet chooser: on ur.io its own entry, and in the phone apps the line under a wallet that has no way to sign here directly. The user signs a message outside the page or app, for example with the btcli command line tool, and pastes the signature back.</comment>
   </data>
+  <data name="bittensor_manual_copy_command" xml:space="preserve">
+    <value>Sao chép lệnh btcli</value>
+    <comment>Button that copies a full btcli command: in ur.io's manual signing form, and on the Top 200 screen of the one-tap claim in the apps.</comment>
+  </data>
   <data name="bittensor_manual_no_popup" xml:space="preserve">
     <value>Không có cửa sổ ví nào mở ra ở đây. Bạn tự ký tin nhắn, rồi dán chữ ký vào bên dưới.</value>
     <comment>First line of the manual signing form, on ur.io and in the apps' sheet. Support inbox 8167: a user waited for a wallet window that never comes on this path.</comment>
@@ -1691,6 +1831,26 @@ cách đúng đắn</value>
   <data name="build_right_description" xml:space="preserve">
     <value>Xây dựng internet theo cách đúng đắn cùng URnetwork</value>
     <comment>Onboarding Carousel</comment>
+  </data>
+  <data name="buy_pro_add_year" xml:space="preserve">
+    <value>Thêm một năm</value>
+    <comment>A small button beside the plan on the Account screen, for someone whose Pro renews by itself: buys one more year of Pro. The line under it is buy_pro_new_year_note.</comment>
+  </data>
+  <data name="buy_pro_change_to_yearly" xml:space="preserve">
+    <value>Đổi sang hằng năm</value>
+    <comment>A small button beside the plan on the Account screen, for someone who pays for Pro by card every month: changes the plan to yearly billing. Also the title of the screen it opens. The line under the button is buy_pro_difference_note.</comment>
+  </data>
+  <data name="buy_pro_difference_note" xml:space="preserve">
+    <value>Hôm nay bạn chỉ trả phần chênh lệch.</value>
+    <comment>The line under the button buy_pro_change_to_yearly: today's payment is the yearly price less what is left of the month already paid for.</comment>
+  </data>
+  <data name="buy_pro_new_plan_note" xml:space="preserve">
+    <value>Gói mới của bạn bắt đầu khi thời hạn hiện tại kết thúc.</value>
+    <comment>Under the button that buys the monthly plan by card while paid Pro time is left: charged today, starts later. Beside buy_pro_new_year_note, which is about a year.</comment>
+  </data>
+  <data name="buy_pro_new_year_note" xml:space="preserve">
+    <value>Năm Pro mới của bạn bắt đầu khi thời hạn hiện tại kết thúc.</value>
+    <comment>The line under buy_pro_add_year, and under crypto_term_renew (Renew) for someone whose Pro ends by itself. A year bought now starts when the time already paid for ends, so no paid day is lost. New year = the year of Pro bought now, never the holiday on January 1.</comment>
   </data>
   <data name="by_default_you_get_10_gib_month_here_s_how_you" xml:space="preserve">
     <value>Mặc định bạn nhận được 10 GiB/tháng. Đây là cách bạn có thể kiếm thêm băng thông:</value>
@@ -1874,7 +2034,7 @@ cách đúng đắn</value>
   </data>
   <data name="claim_unavailable_linux" xml:space="preserve">
     <value>Thiết bị này chưa thể nhận.</value>
-    <comment>Shown when the device cannot send claims (no gas key on this host).</comment>
+    <comment>Shown when the device cannot send claims (no gas key on this host). Linux and Windows.</comment>
   </data>
   <data name="claim_your_spot" xml:space="preserve">
     <value>Giành chỗ của bạn</value>
@@ -2614,7 +2774,7 @@ cách đúng đắn</value>
   </data>
   <data name="crypto_term_renew" xml:space="preserve">
     <value>Gia hạn</value>
-    <comment>Button on the notice that a crypto-paid year of Pro has ended: opens the plan picker to pay for another year.</comment>
+    <comment>Button on the notice that a crypto-paid year of Pro has ended: opens the plan picker to pay for another year. Also a small button beside the plan on the Account screen, for someone whose Pro ends by itself (the line under it: buy_pro_new_year_note).</comment>
   </data>
   <data name="current_api_n" xml:space="preserve">
     <value>API hiện tại: {}</value>
@@ -4864,6 +5024,10 @@ cách đúng đắn</value>
     <value>Gửi email cho bộ phận hỗ trợ tại</value>
     <comment>Settings: label before the support email address link.</comment>
   </data>
+  <data name="embed_plan_many_proxies" xml:space="preserve">
+    <value>Bạn đang chạy nhiều proxy? Hãy hỏi về gói Embed: {}</value>
+    <comment>One line under a notice that hosted proxies are becoming part of Pro (hosted_proxies_grace, hosted_proxies_pro_required, pro_features_stopped_grace_message): someone who runs many hosted proxies can ask about the Embed plan, URnetwork's plan for companies. {address} is "ur.io/embed", shown as a link where the screen can; never translate it. It is a request that starts a review, so the line says ask, and names no price and no approval. Never shown in the iPhone, Mac App Store or Android apps, whose stores restrict pointing at other ways to pay. Embed is the plan's name: keep it as it is.</comment>
+  </data>
   <data name="emoji_group_activities" xml:space="preserve">
     <value>Hoạt động</value>
     <comment>Emoji keyboard group: sports, games and activities.</comment>
@@ -5264,6 +5428,10 @@ cách đúng đắn</value>
     <value>Để mua dữ liệu, trước tiên hãy chọn “Ngắt kết nối”. Cho đến lúc đó, thanh toán sẽ không thể hoàn tất.</value>
     <comment>Browser extension popup, out-of-balance alert for a Pro account at its plan's data, while the extension holds the browser's traffic: ur.io's data packs (the Buy data button) can't load through URnetwork until the user disconnects, and nothing disconnects for them. Disconnect is the button above this line; name it by its own label (the disconnect key). The free plan's counterpart is insufficient_balance_disconnect_first.</comment>
   </data>
+  <data name="extension_grace" xml:space="preserve">
+    <value>Tiện ích mở rộng trình duyệt sẽ chuyển sang gói Pro. Tiện ích của bạn hoạt động đến {}.</value>
+    <comment>What ur.io and the browser extension say to an account without Pro that keeps using the extension for a while: the extension is becoming a Pro feature, and it works for this account until {date}. Get Pro is the button beside it. {date} is the date the server sent, formatted in the reader's language; the text never names a date of its own. Keep Pro as it is.</comment>
+  </data>
   <data name="extension_ip_checking" xml:space="preserve">
     <value>Đang kiểm tra IP…</value>
     <comment>Browser extension popup, the IP line at its top, while the popup asks which IP address the browser's requests leave from. IP is the IP address.</comment>
@@ -5288,6 +5456,30 @@ cách đúng đắn</value>
     <value>Các trang sẽ không tải trong trình duyệt này cho đến khi có dữ liệu hoặc bạn ngắt kết nối.</value>
     <comment>Browser extension popup, out-of-balance alert, and the body of the browser notification for it: the account has no data left, and the extension keeps its proxy set whatever the kill switch says, so pages fail rather than load without URnetwork, until the free refresh, an upgrade or a data pack makes data available, or the user presses Disconnect. The ur.io counterpart is site_out_of_data_browser_held, without its kill switch clause.</comment>
   </data>
+  <data name="extension_payment_not_made" xml:space="preserve">
+    <value>Tôi chưa thanh toán</value>
+    <comment>Button of the browser extension while it waits for a payment on ur.io: the user says that they did not pay, and the extension offers Pro again. The user speaks.</comment>
+  </data>
+  <data name="extension_pro_finish_on_site" xml:space="preserve">
+    <value>Hoàn tất giao dịch mua trên ur.io. Kế hoạch của bạn sẽ tự động cập nhật tại đây sau khi thanh toán được xác nhận.</value>
+    <comment>The Pro step of the browser extension's sign-in, after it opened ur.io in a tab and while nothing is known of the payment. checkout_opened_in_browser says the same in the apps; the extension is in the browser itself, so this one names ur.io. Continue is the button beside it, the way back to that tab. Keep ur.io as it is.</comment>
+  </data>
+  <data name="extension_pro_opens_site" xml:space="preserve">
+    <value>Mở ur.io trong thẻ mới, đã đăng nhập vào {}.</value>
+    <comment>The Pro step of the browser extension's sign-in, under its button: what the button does. {name} is the name of the account (network) the extension is signed in to; it can be long. Keep ur.io as it is.</comment>
+  </data>
+  <data name="extension_pro_price_on_site" xml:space="preserve">
+    <value>Bạn sẽ thấy giá trên ur.io trước khi thanh toán.</value>
+    <comment>The Pro step of the browser extension's sign-in, in place of the terms, when the extension could not read the price: ur.io shows it before anything is paid. Keep ur.io as it is.</comment>
+  </data>
+  <data name="extension_pro_required" xml:space="preserve">
+    <value>Tiện ích mở rộng trình duyệt thuộc gói Pro.</value>
+    <comment>What ur.io and the browser extension say to an account that needs Pro to use the extension. Get Pro, or Start free trial where the account can have one, is the button beside it. Shown only when the server says so. Keep Pro as it is.</comment>
+  </data>
+  <data name="extension_pro_trial_cancel" xml:space="preserve">
+    <value>Hủy tại {} trước khi thời gian dùng thử kết thúc và bạn sẽ không bị tính phí.</value>
+    <comment>The Pro step of the browser extension's sign-in, under the terms of a plan that starts with a free trial: where to cancel, and that a trial cancelled before its end costs nothing. {address} is the web address of the subscription page, ur.io/app/subscription, and is a link. No date: the server sends the length of the trial, not its end.</comment>
+  </data>
   <data name="extension_proxy_active_network_unreachable" xml:space="preserve">
     <value>Proxy đang hoạt động nhưng không thể kết nối tới mạng.</value>
     <comment>Browser extension popup, note under the button: the browser is set to the extension's proxy, but the popup's own IP check found three times running that requests do not leave through URnetwork.</comment>
@@ -5311,6 +5503,10 @@ cách đúng đắn</value>
   <data name="extension_status_proxy_policy" xml:space="preserve">
     <value>Proxy do chính sách quản lý</value>
     <comment>Browser extension popup, status line at its foot: the browser's proxy settings are fixed by policy (set by an administrator or an organization), so no extension can set them and URnetwork is not connected. Short; use the word the browser itself uses for its managed settings in the language.</comment>
+  </data>
+  <data name="extension_traffic_direct_now" xml:space="preserve">
+    <value>Lưu lượng của trình duyệt này hiện đi ra trực tiếp, không qua URnetwork.</value>
+    <comment>Browser extension popup, the screen that says the browser extension is part of Pro, second line: only after the extension took its own proxy off because the server refuses it (the end of the 30 days, or Pro that ended). The browser is online on its own connection again, so sites see its real IP address. Say it plainly: this is the one place that tells the person. Keep URnetwork as it is.</comment>
   </data>
   <data name="extension_turn_on_alerts" xml:space="preserve">
     <value>Bật thông báo</value>
@@ -5557,6 +5753,22 @@ cách đúng đắn</value>
     <value>Chế độ khách</value>
     <comment>Account switcher: the row of the guest account, checked while the app runs in guest mode.</comment>
   </data>
+  <data name="guest_paid_add_sign_in_body" xml:space="preserve">
+    <value>Những gì bạn đã thanh toán được gắn với thiết bị này. Hãy thêm phương thức đăng nhập để không mất chúng nếu bạn mất thiết bị.</value>
+    <comment>Body of the request a guest sees right after paying, and at each start, until a sign-in is added. A guest has no email or other sign-in, so only this device can open the account. Title and button: add_a_sign_in_method; to put it off: not_now. The last 'it' is what was paid for (Pro or data).</comment>
+  </data>
+  <data name="guest_paid_sign_out_anyway" xml:space="preserve">
+    <value>Vẫn đăng xuất</value>
+    <comment>Button under guest_paid_sign_out_body: signs out although what was paid for is lost.</comment>
+  </data>
+  <data name="guest_paid_sign_out_body" xml:space="preserve">
+    <value>Bạn chưa thể đăng nhập lại vào mạng này, nên bạn sẽ mất những gì đã thanh toán. Hãy thêm phương thức đăng nhập trước.</value>
+    <comment>Under guest_paid_sign_out_title. This network = the reader's own account. Method = email, Google, Apple or a wallet.</comment>
+  </data>
+  <data name="guest_paid_sign_out_title" xml:space="preserve">
+    <value>Đăng xuất và mất những gì bạn đã thanh toán?</value>
+    <comment>Title of the question a guest who has paid sees before signing out (no sign-in method yet, so nobody can get back in). A question; the buttons are the add sign-in method button and Sign out anyway.</comment>
+  </data>
   <data name="hash_count" xml:space="preserve">
     <value>#{}</value>
   </data>
@@ -5594,6 +5806,22 @@ cách đúng đắn</value>
   <data name="host_count.other" xml:space="preserve">
     <value>{} máy chủ</value>
     <comment>A label that shows the number of hosts for a split rule. The argument is the number of hosts.</comment>
+  </data>
+  <data name="hosted_proxies" xml:space="preserve">
+    <value>Proxy được lưu trữ</value>
+    <comment>Title of the notice about hosted proxies on the app's main screen and above the device list, which lists the network's hosted proxies: the body is hosted_proxies_grace or hosted_proxies_pro_required. A hosted proxy is a proxy that runs on URnetwork's servers.</comment>
+  </data>
+  <data name="hosted_proxies_grace" xml:space="preserve">
+    <value>Proxy được lưu trữ sẽ chuyển sang gói Pro. Proxy của bạn hoạt động đến {}.</value>
+    <comment>What a surface says about hosted proxies to an account without Pro that keeps its hosted proxy for a while: hosted proxies are becoming a Pro feature, and the account's own one works until {date}. Get Pro is the button beside it. {date} is the date the server sent, formatted by the app in the reader's language; the text never names a date of its own. Keep Pro as it is.</comment>
+  </data>
+  <data name="hosted_proxies_pro_required" xml:space="preserve">
+    <value>Proxy được lưu trữ thuộc gói Pro.</value>
+    <comment>What every surface says about hosted proxies to an account that needs Pro for one: the notice's body, the note of the settings row that leads to them, and ur.io's Proxies page. Get Pro is the button beside it. Shown only when the server says so. Keep Pro as it is.</comment>
+  </data>
+  <data name="hosted_proxies_pro_required_message" xml:space="preserve">
+    <value>Proxy được lưu trữ thuộc gói Pro. Hãy nâng cấp để dùng lại.</value>
+    <comment>Body of the notice, titled hosted_proxies, for an account without Pro whose hosted proxies stopped working because hosted proxies are part of Pro. Get Pro is the button beside it. Them is hosted proxies in general: the text must not promise that the same proxy is still there. The first sentence is hosted_proxies_pro_required's. Keep Pro as it is.</comment>
   </data>
   <data name="hosted_proxy_smtp_warning_message" xml:space="preserve">
     <value>Proxy được lưu trữ chặn cổng SMTP 25, cổng mà các máy chủ thư dùng để chuyển thư cho nhau. Vào {0}, một proxy được lưu trữ trong mạng này đã gặp phải lệnh chặn này. Đây là cảnh báo: mạng của bạn không bị tạm ngưng. Lệnh chặn chỉ kiểm tra số cổng, và chúng tôi chỉ lưu thời điểm của cảnh báo này. Để gửi email qua proxy được lưu trữ, hãy dùng cổng gửi thư của nhà cung cấp email của bạn (587 hoặc 465) hoặc một dịch vụ email. Hãy thực hiện thay đổi đó trước {1}.</value>
@@ -6923,7 +7151,7 @@ Nhận thưởng bằng cách tạo mạng!</value>
   </data>
   <data name="not_now" xml:space="preserve">
     <value>Để sau</value>
-    <comment>macOS button that dismisses the prompt to enable the VPN system extension for now. Also the dismiss button of the apps' welcome-back sheet and auto-connect offer.</comment>
+    <comment>macOS button that dismisses the prompt to enable the VPN system extension for now. Also the dismiss button of the apps' welcome-back sheet and auto-connect offer, and puts off the request to add a sign-in after a payment (guest_paid_add_sign_in_body).</comment>
   </data>
   <data name="notification_channel_data_plan_alerts" xml:space="preserve">
     <value>Cảnh báo dữ liệu và gói</value>
@@ -7049,6 +7277,10 @@ Nhận thưởng bằng cách tạo mạng!</value>
     <value>Đang mở ví của bạn trong trình duyệt…</value>
     <comment>Status shown while the wallet-connect bridge opens the user's wallet in a browser.</comment>
   </data>
+  <data name="opens_ur_io_in_browser" xml:space="preserve">
+    <value>Mở ur.io trong trình duyệt của bạn.</value>
+    <comment>Muted note under the Use on a TV, console or router settings row (use_on_tv_console_router) once hosted proxies are part of Pro: the row leaves the app for ur.io. It names no plan, since a store app must not send a reader to a purchase outside the store. The first sentence of use_on_tv_console_router_note, which stands before then.</comment>
+  </data>
   <data name="or" xml:space="preserve">
     <value>hoặc</value>
     <comment>Referring to the two options 'Get started' *or* 'Login with Apple'</comment>
@@ -7060,6 +7292,22 @@ Nhận thưởng bằng cách tạo mạng!</value>
   <data name="other_plan_cancel" xml:space="preserve">
     <value>Hủy gói còn lại</value>
     <comment>Button under other_plan_renews_*: opens the page where the other Pro plan (App Store, Google Play, card or Gamma) is canceled.</comment>
+  </data>
+  <data name="other_plan_card_renewal_off" xml:space="preserve">
+    <value>Khoản thanh toán bằng thẻ của bạn đã đến. Chúng tôi đã tắt gia hạn gói Pro còn lại của bạn nên bạn sẽ không bị tính phí cho gói đó nữa.</value>
+    <comment>Banner in the plan card after a payment by card was credited, for someone who already paid for Pro another way. We turned off the automatic renewal of that other plan ourselves, so nothing is left to do. 'It' is the other plan. Keep Pro as is.</comment>
+  </data>
+  <data name="other_plan_card_renews_apple" xml:space="preserve">
+    <value>Bạn có hai khoản thanh toán Pro đang hoạt động. Khoản thanh toán bằng thẻ của bạn đã đến, nhưng gói App Store của bạn vẫn tự gia hạn. Hãy hủy gói đó để không bị tính phí lần nữa.</value>
+    <comment>Banner in the plan card after a payment by card was credited, for someone who already paid for Pro another way. The other plan was bought in the App Store and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep App Store and Pro as they are.</comment>
+  </data>
+  <data name="other_plan_card_renews_gamma" xml:space="preserve">
+    <value>Bạn có hai khoản thanh toán Pro đang hoạt động. Khoản thanh toán bằng thẻ của bạn đã đến, nhưng gói Gamma của bạn vẫn tự gia hạn. Hãy hủy gói đó để không bị tính phí lần nữa.</value>
+    <comment>Banner in the plan card after a payment by card was credited, for someone who already paid for Pro another way. The other plan is paid with Gamma, a Bittensor payment feature, and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep Gamma and Pro as they are.</comment>
+  </data>
+  <data name="other_plan_card_renews_google" xml:space="preserve">
+    <value>Bạn có hai khoản thanh toán Pro đang hoạt động. Khoản thanh toán bằng thẻ của bạn đã đến, nhưng gói Google Play của bạn vẫn tự gia hạn. Hãy hủy gói đó để không bị tính phí lần nữa.</value>
+    <comment>Banner in the plan card after a payment by card was credited, for someone who already paid for Pro another way. The other plan was bought in Google Play and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep Google Play and Pro as they are.</comment>
   </data>
   <data name="other_plan_renewal_off" xml:space="preserve">
     <value>Khoản thanh toán bằng tiền mã hóa của bạn đã đến. Chúng tôi đã tắt gia hạn gói Pro còn lại của bạn nên bạn sẽ không bị tính phí cho gói đó nữa.</value>
@@ -7194,6 +7442,10 @@ chạy trên thiết bị của cộng đồng tại nhiều quốc gia.</value>
     <value>Chúng tôi đang xác nhận thanh toán của bạn. Gói của bạn sẽ tự động cập nhật — bạn không cần làm gì cả.</value>
     <comment>Body of the post-purchase overlay while the server has not yet confirmed the subscription. Replaces the optimistic 'You're premium.' claim until currentSubscription actually confirms.</comment>
   </data>
+  <data name="payment_failed_not_charged" xml:space="preserve">
+    <value>Khoản thanh toán của bạn không thành công và bạn chưa bị tính phí. Hãy thử lại hoặc thanh toán bằng cách khác.</value>
+    <comment>Shown where a payment for Pro or for data was tried and certainly failed: the card was declined, the buyer closed the payment, or the payment was never sent. No money was taken. Didn't go through = failed. The ways to pay are still on the screen.</comment>
+  </data>
   <data name="payment_failed_pay_with_crypto" xml:space="preserve">
     <value>Thanh toán bằng tiền mã hóa</value>
     <comment>Button on the payment failed notice (payment_failed_trial_notice): opens the app's crypto payment, to pay with a coin instead of the card. Crypto = cryptocurrency; name no coin.</comment>
@@ -7206,9 +7458,9 @@ chạy trên thiết bị của cộng đồng tại nhiều quốc gia.</value>
     <value>Thời gian dùng thử miễn phí của bạn đã kết thúc, nhưng khoản thanh toán đầu tiên không thành công. Hãy thử thanh toán lại để giữ Pro.</value>
     <comment>In-app notice while the first payment after a free trial has failed (a declined card, for example) and the store is retrying it. Its actions are payment_failed_retry and payment_failed_pay_with_crypto. A failed renewal of a paid plan shows payment_past_due_notice instead. "Free trial" is the plan's state, as in offer_timeline_trial_starts. Keep Pro (the plan's name) unchanged. Didn't go through = failed.</comment>
   </data>
-  <data name="payment_not_completed" xml:space="preserve">
-    <value>Không thể hoàn tất thanh toán của bạn.</value>
-    <comment>Shown in the payment-problem dialog when the Stripe payment sheet reports a failure. The sheet's own error detail is appended by the caller.</comment>
+  <data name="payment_outcome_unknown" xml:space="preserve">
+    <value>Chúng tôi không xác định được khoản thanh toán của bạn có thành công hay không. Hãy kiểm tra gói của bạn sau vài phút trước khi thanh toán lại.</value>
+    <comment>Shown where a payment for Pro or for data was sent and its outcome is not known: the app got no answer. Money may have been taken, so the reader checks the plan before paying again. Plan = Free or Pro, on the Account screen.</comment>
   </data>
   <data name="payment_past_due_notice" xml:space="preserve">
     <value>Thanh toán UR Pro của bạn không thành công. Hãy cập nhật phương thức thanh toán để giữ Pro.</value>
@@ -7285,6 +7537,26 @@ chạy trên thiết bị của cộng đồng tại nhiều quốc gia.</value>
   <data name="plan_billed_yearly_price_for_country" xml:space="preserve">
     <value>Thanh toán mỗi năm một lần · giá cho {}</value>
     <comment>Plan picker on the regional price tier: the line under the yearly price instead of a per-month equivalent; the placeholder is the storefront country's name.</comment>
+  </data>
+  <data name="plan_change_bank_confirm" xml:space="preserve">
+    <value>Ngân hàng của bạn muốn xác nhận khoản thanh toán này. Hãy hoàn tất trong trình duyệt, rồi quay lại đây.</value>
+    <comment>Shown on the screen Change to yearly after Pay, when the buyer's bank asks for a confirmation (3-D Secure). The bank's page opens in the browser at the same moment. Here = this app, or this page.</comment>
+  </data>
+  <data name="plan_change_credit" xml:space="preserve">
+    <value>Chúng tôi đã trừ {} cho những ngày chưa dùng trong tháng của bạn.</value>
+    <comment>The second line of the screen Change to yearly: how much less is paid today, because the month already paid for has days left. {amount} is that reduction, with its currency (for example $3.33). Your month = the current month of the monthly plan.</comment>
+  </data>
+  <data name="plan_change_pay" xml:space="preserve">
+    <value>Thanh toán {}</value>
+    <comment>The button of the screen Change to yearly. {amount} is what the card is charged today, with its currency (for example $36.67), the same as in plan_change_to_pay_today.</comment>
+  </data>
+  <data name="plan_change_to_pay_today" xml:space="preserve">
+    <value>Số tiền trả hôm nay: {}</value>
+    <comment>The first line of the screen Change to yearly (title: buy_pro_change_to_yearly). {amount} is what the card is charged today, with its currency (for example $36.67).</comment>
+  </data>
+  <data name="plan_change_year_ends" xml:space="preserve">
+    <value>Năm của bạn kết thúc vào {0}, sau đó gia hạn với giá {1} mỗi năm.</value>
+    <comment>The third line of the screen Change to yearly. {date} is the day the year being bought ends (for example Dec 22, 2027), and {price} the yearly price charged then, with its currency. Your year = the year of Pro being bought.</comment>
   </data>
   <data name="plan_monthly_equivalent_line" xml:space="preserve">
     <value>≈ {}/tháng · thanh toán mỗi năm một lần</value>
@@ -7422,6 +7694,10 @@ chạy trên thiết bị của cộng đồng tại nhiều quốc gia.</value>
     <value>UR Pro bổ sung 10 TiB mỗi tháng, bậc chất lượng của nhà cung cấp, hồ sơ WireGuard, OpenVPN và SOCKS, cùng nhiều proxy được lưu trữ hơn.</value>
     <comment>The benefits line on every Get Pro sheet: what UR Pro adds over the free plan, under the Get Pro title (android, apple, windows, linux and ur.io /app; owner 2026-12-21), and Android Settings' tooltip on Pro; replaces unlock_supporter_tooltip, whose claims were not true. The out-of-data notice keeps its own line (out_of_data_free_body). 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through; 'profiles' are the WireGuard, OpenVPN and SOCKS connection profiles a Pro user creates on ur.io; 'more hosted proxies' than the free plan allows. Keep UR Pro, TiB, WireGuard, OpenVPN and SOCKS as they are. No superlatives, no added claims.</comment>
   </data>
+  <data name="pro_benefits_with_extension" xml:space="preserve">
+    <value>UR Pro bổ sung 10 TiB mỗi tháng, bậc chất lượng của nhà cung cấp, tiện ích mở rộng trình duyệt và proxy được lưu trữ: HTTPS, SOCKS, WireGuard và OpenVPN.</value>
+    <comment>The benefits line on every Get Pro sheet once hosted proxies are part of Pro, in place of pro_benefits_tooltip: the free plan then has no hosted proxy and no browser extension, so the line says both are what UR Pro adds. HTTPS, SOCKS, WireGuard and OpenVPN are the kinds of hosted proxy. 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through. Keep UR Pro, TiB, HTTPS, SOCKS, WireGuard and OpenVPN as they are. No superlatives, no added claims.</comment>
+  </data>
   <data name="pro_ending_body" xml:space="preserve">
     <value>Gói này không tự gia hạn. Hãy gia hạn để tiếp tục dùng Pro.</value>
     <comment>Body of the Pro-ending banner (pro_ending_title), beside its Renew button (crypto_term_renew). 'It' is the year of Pro, which does not renew automatically. Keep Pro as is.</comment>
@@ -7441,6 +7717,10 @@ chạy trên thiết bị của cộng đồng tại nhiều quốc gia.</value>
   <data name="pro_features_stopped" xml:space="preserve">
     <value>SOCKS, WireGuard và OpenVPN đã ngừng hoạt động</value>
     <comment>Title of a notice on the app's main screen and above the list of proxies (the device list, ur.io's Proxies page), shown once the free plan no longer includes SOCKS, WireGuard and OpenVPN: the account is not on Pro, and its hosted proxies stopped accepting SOCKS, WireGuard and OpenVPN connections. pro_features_stopped_message is the body. Keep SOCKS, WireGuard and OpenVPN as they are.</comment>
+  </data>
+  <data name="pro_features_stopped_grace_message" xml:space="preserve">
+    <value>SOCKS, WireGuard và OpenVPN thuộc gói Pro nên không còn hoạt động trên proxy của bạn. HTTP và HTTPS cũng sẽ chuyển sang gói Pro: chúng hoạt động đến {}. Hãy nâng cấp để tiếp tục dùng tất cả. WireGuard có thể mất tới 30 phút để kết nối lại, còn các thiết bị OpenVPN cần được kết nối lại.</value>
+    <comment>Body under pro_features_stopped while hosted proxies are becoming a Pro feature: SOCKS, WireGuard and OpenVPN already stopped on the account's hosted proxies, and HTTP and HTTPS, which still work, stop at {date}. Upgrading to Pro turns the first back on and keeps the others. Get Pro is the button beside it. {date} is the date the server sent, formatted by the app in the reader's language. The first and the last sentence are pro_features_stopped_message's. Keep SOCKS, WireGuard, OpenVPN, HTTP, HTTPS and Pro as they are.</comment>
   </data>
   <data name="pro_features_stopped_message" xml:space="preserve">
     <value>SOCKS, WireGuard và OpenVPN thuộc gói Pro nên không còn hoạt động trên proxy của bạn. HTTP và HTTPS vẫn hoạt động. Hãy nâng cấp để bật lại. WireGuard có thể mất tới 30 phút để kết nối lại, còn các thiết bị OpenVPN cần được kết nối lại.</value>
@@ -9215,6 +9495,14 @@ nội dung thế giới</value>
     <value>Tiện ích mở rộng đã được cài đặt nhưng chưa đăng nhập. Hãy thiết lập với mạng của bạn để kết nối.</value>
     <comment>Connect: extension logged-out alert body</comment>
   </data>
+  <data name="site_connect_free_app_body" xml:space="preserve">
+    <value>Ứng dụng URnetwork miễn phí và bao phủ toàn bộ thiết bị này. Cài đặt ứng dụng và đăng nhập vào tài khoản này để kết nối.</value>
+    <comment>Connect card, blocker and onboarding step on ur.io, and the browser extension's Pro step, under site_connect_free_app_title: the URnetwork app is free to use and covers every app on the device, where the extension covers one browser. Keep URnetwork as it is.</comment>
+  </data>
+  <data name="site_connect_free_app_title" xml:space="preserve">
+    <value>Kết nối bằng ứng dụng miễn phí</value>
+    <comment>Connect card and blocker on ur.io, and the browser extension's Pro step: the title when the browser extension needs Pro and the account has none. The URnetwork app connects on the free plan; site_connect_free_app_body is the body.</comment>
+  </data>
   <data name="site_connect_ready" xml:space="preserve">
     <value>Sẵn sàng kết nối</value>
     <comment>Connect: disconnected status line</comment>
@@ -9286,6 +9574,10 @@ nội dung thế giới</value>
   <data name="site_payment_error_network" xml:space="preserve">
     <value>Không thể kết nối. Kiểm tra kết nối internet của bạn rồi thử lại.</value>
     <comment>A call that got no answer (offline, timed out, or blocked by the network). ur.io: the pay page (/app/pay-sheet), the Pro upgrade sheet, and the sign-in verify step. Apps: the sign-in verify step, when the code was not checked because the call got no answer (the sdk's VerifyRefusalKindForError unreachable).</comment>
+  </data>
+  <data name="site_payment_error_outcome_unknown" xml:space="preserve">
+    <value>Chúng tôi không thể xác nhận rằng quá trình thanh toán đã bắt đầu. Bạn chưa bị tính phí, nên bạn có thể thử lại.</value>
+    <comment>The apps' and ur.io's payment screens (the Pro upgrade sheet, onboarding, the offer, the free trial, data packs, Buy data, the gift card start): a keyed checkout, order or invoice start ended without an answer (the sdk's outcome_unknown or in_progress). The session or order it may have opened was never shown, so nobody can pay it: nothing was charged, and a new attempt is safe.</comment>
   </data>
   <data name="site_payment_error_plan_unavailable" xml:space="preserve">
     <value>Gói này hiện không khả dụng. Hãy thử lại sau.</value>
@@ -10159,10 +10451,6 @@ như nó vốn phải thế.</value>
     <value>Cảm ơn phản hồi của bạn!</value>
     <comment>Confirmation shown after feedback is sent.</comment>
   </data>
-  <data name="the_purchase_could_not_be_completed" xml:space="preserve">
-    <value>Không thể hoàn tất giao dịch mua. Vui lòng thử lại.</value>
-    <comment>Shown inline in the upgrade flow when a StoreKit purchase attempt throws (Shared/ViewModels/AppStoreSubscriptionManager.swift). Every purchase failure is shown to the user — a payment error they cannot see is one they will hit again. User cancellation is not an error and never shows this.</comment>
-  </data>
   <data name="there_was_an_error_logging_in" xml:space="preserve">
     <value>Đã xảy ra lỗi khi đăng nhập</value>
     <comment>Used in Authenticate/LoginInitial/LoginInitialView.swift.</comment>
@@ -10199,12 +10487,296 @@ như nó vốn phải thế.</value>
     <comment>Badge text for the head mining spot.</comment>
   </data>
   <data name="top200_bound_detail" xml:space="preserve">
-    <value>Phần phát hành được trả trực tiếp vào coldkey của bạn. Các liên kết được gia hạn mỗi epoch.</value>
+    <value>Phần phát hành được trả trực tiếp vào coldkey của bạn. Một liên kết kéo dài tối đa 12 epoch, sau đó phải được gia hạn.</value>
     <comment>Detail under the bound status.</comment>
   </data>
   <data name="top200_bound_status" xml:space="preserve">
     <value>UID {0} · hạng #{1}</value>
     <comment>Status row once bound.</comment>
+  </data>
+  <data name="top200_claim_again_body" xml:space="preserve">
+    <value>Lượt đăng ký của một thợ đào khác đã thay thế lượt của bạn. Giành chỗ lại nghĩa là trả chi phí đăng ký thêm lần nữa, và khoản này không được hoàn lại.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_again_title, above the Claim your spot button.</comment>
+  </data>
+  <data name="top200_claim_again_title" xml:space="preserve">
+    <value>Bạn đã mất chỗ</value>
+    <comment>Top 200 screen of the one-tap claim, title when another registration replaced the network's.</comment>
+  </data>
+  <data name="top200_claim_choosing_body" xml:space="preserve">
+    <value>Việc này mất khoảng 12 giờ sau khi bạn giành chỗ. Các thiết bị của bạn báo danh, rồi URnetwork chọn một thiết bị cho mỗi tiền tố IP. Sau đó hãy mở lại ứng dụng để hoàn tất.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_choosing_title. An IP prefix is a block of internet addresses; use the term of leaderboard_protocol_explainer. No button.</comment>
+  </data>
+  <data name="top200_claim_choosing_title" xml:space="preserve">
+    <value>Đang chọn thiết bị của bạn</value>
+    <comment>Top 200 screen of the one-tap claim, title while URnetwork chooses the network's devices for the spot.</comment>
+  </data>
+  <data name="top200_claim_convert_all_body" xml:space="preserve">
+    <value>Việc đăng ký cần TAO, và số dư SN25α của bạn quá nhỏ để chỉ chuyển đổi một phần. Ứng dụng sẽ phải chuyển đổi toàn bộ {0} thành khoảng {1}. Việc đăng ký dùng một phần, phần còn lại vẫn ở trên khóa của bạn. Hoặc gửi khoảng {2} TAO đến địa chỉ bên dưới rồi mở lại màn hình này.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_convert_all_title. sold is the whole SN25α balance and received the TAO it gives, both with their unit; amount is the TAO to send instead, without unit. The key's address with a copy button follows.</comment>
+  </data>
+  <data name="top200_claim_convert_all_confirm" xml:space="preserve">
+    <value>Chuyển đổi toàn bộ và giành chỗ</value>
+    <comment>Top 200 screen of the one-tap claim, button under top200_claim_convert_all_body: converts the whole SN25α balance and goes on with the claim.</comment>
+  </data>
+  <data name="top200_claim_convert_all_title" xml:space="preserve">
+    <value>Chuyển đổi toàn bộ SN25α?</value>
+    <comment>Top 200 screen of the one-tap claim, title when the key's SN25α balance is so small that only all of it can be converted. A question; the button is top200_claim_convert_all_confirm.</comment>
+  </data>
+  <data name="top200_claim_converting_body" xml:space="preserve">
+    <value>Khoản này trả chi phí đăng ký. Phần TAO còn lại vẫn ở trên khóa của bạn.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_converting_title. No button.</comment>
+  </data>
+  <data name="top200_claim_converting_title" xml:space="preserve">
+    <value>Đang chuyển đổi SN25α sang TAO</value>
+    <comment>Top 200 screen of the one-tap claim, title while SN25α is being converted to pay the registration cost.</comment>
+  </data>
+  <data name="top200_claim_cost_body" xml:space="preserve">
+    <value>Việc đăng ký hiện tốn hơn bình thường. Chi phí thường giảm trong vài giờ, và ứng dụng tự tiếp tục khi đang mở.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_cost_title. No button.</comment>
+  </data>
+  <data name="top200_claim_cost_title" xml:space="preserve">
+    <value>Đang chờ chi phí thấp hơn</value>
+    <comment>Top 200 screen of the one-tap claim, title while the registration cost is unusually high.</comment>
+  </data>
+  <data name="top200_claim_device_in" xml:space="preserve">
+    <value>Thiết bị này đang ở trong chỗ nên không ở trong pool.</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: it's in the spot. The pool is the provider pool.</comment>
+  </data>
+  <data name="top200_claim_device_joining" xml:space="preserve">
+    <value>Thiết bị này vào chỗ vào thời điểm này: {}. Cho đến lúc đó, thiết bị vẫn ở trong pool.</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: it signed, and joins the spot when the next epoch starts. The date has a time too. Don't promise earnings.</comment>
+  </data>
+  <data name="top200_claim_device_left" xml:space="preserve">
+    <value>Thiết bị này đã rời chỗ. Thiết bị trở lại pool vào thời điểm này: {}.</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: it left, and is back in the pool from the date.</comment>
+  </data>
+  <data name="top200_claim_device_left_now" xml:space="preserve">
+    <value>Thiết bị này đã rời chỗ. Thiết bị đang ở trong pool.</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: it left and is in the pool now.</comment>
+  </data>
+  <data name="top200_claim_device_stopped" xml:space="preserve">
+    <value>Khóa thanh toán của mạng bạn hoặc khóa của chỗ đã thay đổi nên thiết bị này ngừng ký. Nếu chính bạn đã thay đổi, hãy cho thiết bị tham gia lại.</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: a key it knows changed, so it signs nothing until the user allows it.</comment>
+  </data>
+  <data name="top200_claim_devices_body" xml:space="preserve">
+    <value>Đã ký: {0} trên {1}. Mỗi thiết bị tự ký khi đang trực tuyến.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_devices_title. Two counts: devices that signed, and devices that were picked. Written so that neither count needs a plural form.</comment>
+  </data>
+  <data name="top200_claim_devices_title" xml:space="preserve">
+    <value>Thiết bị của bạn đang ký</value>
+    <comment>Top 200 screen of the one-tap claim, title while the picked devices sign, each by itself.</comment>
+  </data>
+  <data name="top200_claim_done_body.other" xml:space="preserve">
+    <value>{} thiết bị đang ở trong đó.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_done_title: how many devices are in the spot. The count selects the plural form.</comment>
+  </data>
+  <data name="top200_claim_done_renew" xml:space="preserve">
+    <value>Chỗ tự gia hạn nếu bạn mở ứng dụng trên thiết bị này ít nhất mỗi tuần một lần.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_done_body.</comment>
+  </data>
+  <data name="top200_claim_done_title" xml:space="preserve">
+    <value>Bạn đã giành được chỗ</value>
+    <comment>Top 200 screen of the one-tap claim, title when the spot is claimed.</comment>
+  </data>
+  <data name="top200_claim_elsewhere_body" xml:space="preserve">
+    <value>Khóa của chỗ này nằm trên một thiết bị khác trong mạng của bạn. Hãy mở ứng dụng ở đó ít nhất mỗi tuần một lần để chỗ tiếp tục được gia hạn.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_elsewhere_title. No button.</comment>
+  </data>
+  <data name="top200_claim_elsewhere_title" xml:space="preserve">
+    <value>Đã giành trên thiết bị khác</value>
+    <comment>Top 200 screen of the one-tap claim, title when another device of the network holds the spot's key.</comment>
+  </data>
+  <data name="top200_claim_error_chain" xml:space="preserve">
+    <value>Không thể hoàn tất bước này trên Bittensor. Ứng dụng tự thử lại.</value>
+    <comment>Top 200 screen of the one-tap claim, an error: a step on Bittensor failed.</comment>
+  </data>
+  <data name="top200_claim_error_closed" xml:space="preserve">
+    <value>Bittensor hiện không nhận đăng ký nên chi phí đăng ký chưa được trả. Hãy thử lại sau.</value>
+    <comment>Top 200 screen of the one-tap claim, an error: Bittensor takes no registrations now.</comment>
+  </data>
+  <data name="top200_claim_error_list" xml:space="preserve">
+    <value>Danh sách thiết bị không vượt qua các bước kiểm tra của thiết bị này nên không có gì được ký. Ứng dụng tự thử lại.</value>
+    <comment>Top 200 screen of the one-tap claim, an error: the list of picked devices failed the checks on this device.</comment>
+  </data>
+  <data name="top200_claim_error_no_store" xml:space="preserve">
+    <value>Thiết bị này không có bộ nhớ an toàn cho khóa của chỗ. Hãy giành chỗ trên một thiết bị khác trong mạng của bạn.</value>
+    <comment>Top 200 screen of the one-tap claim, an error: this device can't keep a key safely.</comment>
+  </data>
+  <data name="top200_claim_error_old_key" xml:space="preserve">
+    <value>Chỗ này thuộc về khóa thanh toán trước đó của bạn nên khóa mới không thể đăng ký chỗ này. Chi phí đăng ký chưa được trả.</value>
+    <comment>Top 200 screen of the one-tap claim, an error after the payout key changed.</comment>
+  </data>
+  <data name="top200_claim_error_refused" xml:space="preserve">
+    <value>URnetwork không chấp nhận phê duyệt của khóa này. Hãy thử lại.</value>
+    <comment>Top 200 screen of the one-tap claim, an error: URnetwork refused the approval that the payout key signed.</comment>
+  </data>
+  <data name="top200_claim_error_server" xml:space="preserve">
+    <value>Không thể hoàn tất bước này với URnetwork. Ứng dụng tự thử lại.</value>
+    <comment>Top 200 screen of the one-tap claim, an error: URnetwork wasn't reached, or the sign-in changed.</comment>
+  </data>
+  <data name="top200_claim_error_top_up" xml:space="preserve">
+    <value>URnetwork hiện không thể trả chi phí đăng ký. Hãy thử lại sau.</value>
+    <comment>Top 200 screen of the one-tap claim, an error: URnetwork doesn't cover the registration cost now.</comment>
+  </data>
+  <data name="top200_claim_failed_title" xml:space="preserve">
+    <value>Đã xảy ra lỗi</value>
+    <comment>Top 200 screen of the one-tap claim, title of every error. The text under it says what happened.</comment>
+  </data>
+  <data name="top200_claim_funds_body" xml:space="preserve">
+    <value>Khóa thanh toán của bạn cần thêm khoảng {} TAO để đăng ký. Hãy gửi đến địa chỉ bên dưới rồi thử lại.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_funds_title, above the address and its copy button. The amount is a number, like 0.0006. The button is Try again.</comment>
+  </data>
+  <data name="top200_claim_funds_title" xml:space="preserve">
+    <value>Không đủ TAO</value>
+    <comment>Top 200 screen of the one-tap claim, title when the payout key can't pay the registration cost.</comment>
+  </data>
+  <data name="top200_claim_leave" xml:space="preserve">
+    <value>Đưa thiết bị này ra</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: link that takes only this device out of the spot, after a confirmation.</comment>
+  </data>
+  <data name="top200_claim_leave_body" xml:space="preserve">
+    <value>Khi epoch tiếp theo bắt đầu ({}), thiết bị sẽ ra khỏi chỗ và ở trong pool. Các thiết bị khác của bạn vẫn ở trong chỗ.</value>
+    <comment>Top 200 screen of the one-tap claim, the confirmation before this device leaves the spot. It is this device. The date has a time too.</comment>
+  </data>
+  <data name="top200_claim_leave_confirm" xml:space="preserve">
+    <value>Đưa ra</value>
+    <comment>Top 200 screen of the one-tap claim, the confirmation's button. It is this device.</comment>
+  </data>
+  <data name="top200_claim_leave_failed" xml:space="preserve">
+    <value>Chưa thể đưa thiết bị này ra. Thiết bị sẽ không ký thêm gì mới. Hãy thử lại.</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: leaving didn't finish.</comment>
+  </data>
+  <data name="top200_claim_leave_title" xml:space="preserve">
+    <value>Đưa thiết bị này ra?</value>
+    <comment>Top 200 screen of the one-tap claim, title of the confirmation before this device leaves the spot.</comment>
+  </data>
+  <data name="top200_claim_needs_device_online" xml:space="preserve">
+    <value>Chưa có thiết bị nào của bạn có thể vào chỗ. Hãy bật tính năng cung cấp trên một thiết bị có URnetwork mới nhất và giữ thiết bị trực tuyến. Chi phí đăng ký chỉ được trả khi có một thiết bị sẵn sàng.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_needs_device_title when no providing device was seen.</comment>
+  </data>
+  <data name="top200_claim_needs_device_stopped" xml:space="preserve">
+    <value>Khóa thanh toán của bạn hoặc khóa của chỗ đã thay đổi nên các thiết bị của bạn ngừng ký. Nếu chính bạn đã thay đổi, hãy cho từng thiết bị tham gia lại, trong ứng dụng trên thiết bị đó. Chi phí đăng ký chỉ được trả khi có một thiết bị sẵn sàng.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_needs_device_title when the devices stopped signing because the network's payout key or the spot's key changed. Joining again is top200_claim_rejoin.</comment>
+  </data>
+  <data name="top200_claim_needs_device_title" xml:space="preserve">
+    <value>Chưa có thiết bị sẵn sàng</value>
+    <comment>Top 200 screen of the one-tap claim, title while no device of the network can join the spot. No button.</comment>
+  </data>
+  <data name="top200_claim_needs_device_update" xml:space="preserve">
+    <value>Chưa có thiết bị nào của bạn có thể vào chỗ. Hãy cập nhật URnetwork trên một thiết bị đang cung cấp và giữ thiết bị trực tuyến. Chi phí đăng ký chỉ được trả khi có một thiết bị sẵn sàng.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_needs_device_title when the network's devices run an older version.</comment>
+  </data>
+  <data name="top200_claim_new_key_body" xml:space="preserve">
+    <value>Khóa thanh toán của mạng bạn đã thay đổi. Một lần chạm cho phép khóa mới duy trì chỗ này. Mọi khoản chỗ này kiếm được vẫn chuyển đến khóa trước đó.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_new_key_title. The spot goes on paying the key that registered it.</comment>
+  </data>
+  <data name="top200_claim_new_key_title" xml:space="preserve">
+    <value>Phê duyệt khóa thanh toán mới</value>
+    <comment>Top 200 screen of the one-tap claim, title when the network's payout key changed while it has a spot. The button is Continue.</comment>
+  </data>
+  <data name="top200_claim_no_payout_body" xml:space="preserve">
+    <value>Một chỗ cần có khóa thanh toán, và mạng của bạn chưa có khóa nào.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_no_payout_title. The payout key is the Bittensor key the network is paid to.</comment>
+  </data>
+  <data name="top200_claim_no_payout_title" xml:space="preserve">
+    <value>Thiết lập thanh toán trước</value>
+    <comment>Top 200 screen of the one-tap claim, title when the network has no payout key. The button is bittensor_key_set_up.</comment>
+  </data>
+  <data name="top200_claim_not_yet_body" xml:space="preserve">
+    <value>Bạn có thể giành chỗ khi mạng của bạn đang được đo và dự kiến nằm trong Top 200. Bảng xếp hạng cho biết mạng đang ở đâu.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_not_yet_title. The button opens the Protocol leaderboard.</comment>
+  </data>
+  <data name="top200_claim_not_yet_title" xml:space="preserve">
+    <value>Chưa thể giành chỗ</value>
+    <comment>Top 200 screen of the one-tap claim, title when the network isn't measured, or isn't projected in the top 200.</comment>
+  </data>
+  <data name="top200_claim_open" xml:space="preserve">
+    <value>Xem chỗ của bạn</value>
+    <comment>Earnings Top 200 tile, once a spot is claimed: link that opens the Top 200 screen.</comment>
+  </data>
+  <data name="top200_claim_owner_body" xml:space="preserve">
+    <value>Chỉ chủ sở hữu mạng mới có thể giành chỗ. Nếu đó là bạn, hãy đăng nhập với tư cách chủ sở hữu.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_owner_title. No button.</comment>
+  </data>
+  <data name="top200_claim_owner_title" xml:space="preserve">
+    <value>Hãy hỏi chủ sở hữu mạng</value>
+    <comment>Top 200 screen of the one-tap claim, title for someone who isn't the network's owner. Four words or fewer in English; keep it short.</comment>
+  </data>
+  <data name="top200_claim_publishing_body" xml:space="preserve">
+    <value>Danh sách thiết bị được chọn đang được ghi lên Bittensor. Việc này tự tiếp tục.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_publishing_title. No button.</comment>
+  </data>
+  <data name="top200_claim_publishing_title" xml:space="preserve">
+    <value>Đang công bố thiết bị của bạn</value>
+    <comment>Top 200 screen of the one-tap claim, title while the list of picked devices is being recorded.</comment>
+  </data>
+  <data name="top200_claim_ready_body" xml:space="preserve">
+    <value>Một lần chạm sẽ giành chỗ cho toàn bộ mạng của bạn. URnetwork chọn những thiết bị giúp tăng điểm. Chúng rời pool khi chỗ bắt đầu, các thiết bị còn lại vẫn ở trong đó. Hãy mở lại ứng dụng sau một ngày hoặc lâu hơn để hoàn tất.</value>
+    <comment>Top 200 screen of the one-tap claim and the Earnings Top 200 tile, above the Claim your spot button: what the tap does. The pool is the provider pool (sn_ledger_provider_pool). Don't promise earnings.</comment>
+  </data>
+  <data name="top200_claim_ready_cost" xml:space="preserve">
+    <value>Việc đăng ký tốn một ít TAO và không được hoàn lại. Nếu khóa của bạn có quá ít TAO, ứng dụng chuyển đổi một phần SN25α của khóa, hoặc có thể URnetwork sẽ trả chi phí này một lần. Ứng dụng sẽ hỏi trước khi chuyển đổi toàn bộ SN25α của bạn.</value>
+    <comment>Top 200 screen of the one-tap claim and the Earnings Top 200 tile, above the button, when the payout key is on this device: what the tap may spend. A small SN25α balance can be converted completely. Keep may: URnetwork doesn't always cover the cost.</comment>
+  </data>
+  <data name="top200_claim_ready_cost_wallet" xml:space="preserve">
+    <value>Việc đăng ký tốn một ít TAO và không được hoàn lại. Bạn sẽ ký một thông điệp trong ví, sau đó chạy một lệnh btcli trên máy tính.</value>
+    <comment>Top 200 screen of the one-tap claim and the Earnings Top 200 tile, above the button, when the payout key is in the user's own wallet. btcli is a command-line tool and keeps its name.</comment>
+  </data>
+  <data name="top200_claim_registering_body" xml:space="preserve">
+    <value>Bittensor đang xác nhận. Việc này thường mất khoảng một phút.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_registering_title. No button.</comment>
+  </data>
+  <data name="top200_claim_registering_title" xml:space="preserve">
+    <value>Đang đăng ký chỗ của bạn</value>
+    <comment>Top 200 screen of the one-tap claim, title while the registration is being confirmed.</comment>
+  </data>
+  <data name="top200_claim_rejoin" xml:space="preserve">
+    <value>Cho tham gia lại</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: link that lets the device take part in the spot again. It is this device.</comment>
+  </data>
+  <data name="top200_claim_reminder_body" xml:space="preserve">
+    <value>Mở URnetwork trên thiết bị này để thực hiện bước tiếp theo.</value>
+    <comment>Text of the one local notification about a Top 200 claim that waits for this device.</comment>
+  </data>
+  <data name="top200_claim_reminder_title" xml:space="preserve">
+    <value>Tiếp tục giành chỗ Top 200</value>
+    <comment>Title of the one local notification about a Top 200 claim that waits for this device.</comment>
+  </data>
+  <data name="top200_claim_still_to_update.other" xml:space="preserve">
+    <value>{} thiết bị chưa thể được chọn. Có thể cần cập nhật.</value>
+    <comment>Top 200 screen of the one-tap claim, a line under any state: devices of the network that can't be picked for the spot. The count selects the plural form.</comment>
+  </data>
+  <data name="top200_claim_top_up_body" xml:space="preserve">
+    <value>URnetwork đang trả chi phí đăng ký. Việc này có thể mất đến một giờ.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_top_up_title. No button.</comment>
+  </data>
+  <data name="top200_claim_top_up_title" xml:space="preserve">
+    <value>Đang chờ TAO</value>
+    <comment>Top 200 screen of the one-tap claim, title while the TAO that URnetwork sent for the registration is on its way.</comment>
+  </data>
+  <data name="top200_claim_wallet_register_body" xml:space="preserve">
+    <value>Chạy lệnh btcli này trên máy tính chứa khóa thanh toán của bạn. Lệnh tốn khoảng {} TAO, không được hoàn lại. Ứng dụng tự tiếp tục sau khi đăng ký xong.</value>
+    <comment>Top 200 screen of the one-tap claim, above the btcli command and its copy button. The amount is a number, like 0.0006.</comment>
+  </data>
+  <data name="top200_claim_wallet_register_title" xml:space="preserve">
+    <value>Đăng ký từ máy tính</value>
+    <comment>Top 200 screen of the one-tap claim, title when the user has to run a btcli command on a computer.</comment>
+  </data>
+  <data name="top200_claim_wallet_sign_body" xml:space="preserve">
+    <value>Ký một thông điệp bằng ví chứa khóa thanh toán của bạn. Việc này phê duyệt khóa của thiết bị này cho chỗ đó và không chuyển bất kỳ khoản tiền nào.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_wallet_sign_title. The button opens the list of wallets.</comment>
+  </data>
+  <data name="top200_claim_wallet_sign_title" xml:space="preserve">
+    <value>Phê duyệt trong ví</value>
+    <comment>Top 200 screen of the one-tap claim, title when the user's own wallet has to sign one message.</comment>
+  </data>
+  <data name="top200_claim_window_body" xml:space="preserve">
+    <value>Hãy mở ứng dụng sau thời điểm này và ứng dụng sẽ tự tiếp tục: {}. Đăng ký sớm hơn có thể làm mất chỗ trước khi chỗ bắt đầu. Chi phí đăng ký chưa được trả.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_window_title. The date has a time too, in the user's format.</comment>
+  </data>
+  <data name="top200_claim_window_title" xml:space="preserve">
+    <value>Đăng ký sẽ mở sau</value>
+    <comment>Top 200 screen of the one-tap claim, title while it's too early in the epoch to register.</comment>
   </data>
   <data name="top200_demotion_warning" xml:space="preserve">
     <value>Điểm của bạn đang gần ngưỡng loại. Hãy thêm IP có thể định tuyến để giữ chỗ.</value>
