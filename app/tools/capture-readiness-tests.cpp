@@ -1,5 +1,11 @@
 // Deterministic regression tests for the production capture transaction.
 // All machine effects are injected; this executable never changes networking.
+//
+// Capture at Connect (owner rule, 2026-12-16; connect/CODESTYLE.md "Connected
+// apps hold traffic until a provider is available"): the transaction runs with
+// no provider proven, and proof only moves the session's report to Up. These
+// cases used to pin the opposite (2026-09-21: an unproven start must not touch
+// the machine); that design let the traffic out in the clear while preparing.
 // SPDX-License-Identifier: MPL-2.0
 #include "CaptureReadiness.h"
 #include "ConnectionHealth.h"
@@ -65,45 +71,89 @@ struct Machine {
     firewall = killSwitch ? "armed" : "off";
   }
 
-  CaptureResult Run(CaptureReadiness& readiness, CaptureTicket ticket) {
-    return ApplyCapture(readiness, ticket,
+  CaptureResult Run(CaptureReadiness& readiness) {
+    return ApplyCapture(readiness,
         [&](CaptureStage stage) { return Apply(stage); }, [&] { Rollback(); });
   }
 
   void CheckNative() const {
-    Check(!routes && dns == "native", "pending/failed capture changed native route or DNS");
+    Check(!routes && dns == "native", "cancelled/failed capture changed native route or DNS");
     Check(firewall == (killSwitch ? "armed" : "off"), "wrong rollback firewall policy");
+  }
+
+  void CheckCaptured() const {
+    Check(pump && routes && dns == "192.0.2.53" && firewall == "connected",
+          "capture did not commit all effects");
+    Check(stages == std::vector<CaptureStage>{CaptureStage::Prepare, CaptureStage::Firewall,
+          CaptureStage::Network, CaptureStage::Connected},
+          "capture effects ran out of order");
   }
 };
 
-void TestBootstrapAndEmptyWindowPreserveNativeNetwork() {
-  CaptureReadiness readiness;
-  Machine machine;
-  Check(!readiness.Ready(), "RPC/adapter construction is not provider proof");
-  Check(machine.Run(readiness, {}) == CaptureResult::Waiting, "blocked bootstrap captured");
-  Qualify(readiness, 1, 0, 0);
-  Check(!readiness.Ready(), "no providers became ready");
-  Qualify(readiness, 1, 1, 0);
-  Check(!readiness.Ready(), "discovered/Added alone became ready");
-  Check(machine.stages.empty(), "an unproven start touched machine configuration");
-  machine.CheckNative();
+// The defect (2026-12-16): a fresh connect returned Preparing with no routes and
+// waited for a proven provider, so the user's traffic took the ordinary route
+// meanwhile, kill switch on or off. Connect captures with nothing proven.
+void TestConnectCapturesWithNoProvider() {
+  for (bool killSwitch : {false, true}) {
+    CaptureReadiness readiness;
+    Machine machine;
+    machine.killSwitch = killSwitch;
+    machine.firewall = killSwitch ? "armed" : "off";
+    Check(!readiness.Ready(), "RPC/adapter construction is not provider proof");
+    Check(machine.Run(readiness) == CaptureResult::Active,
+          "connect did not capture without a proven provider");
+    machine.CheckCaptured();
+    // proof is still what reports Up, and still needs a usable provider
+    Qualify(readiness, 1, 0, 0);
+    Check(!readiness.Ready(), "no providers became ready");
+    Qualify(readiness, 1, 1, 0);
+    Check(!readiness.Ready(), "discovered/Added alone became ready");
+  }
 }
 
-void TestQualifiedPartialWindowActivatesPumpBeforeCapture() {
+void TestQualifiedPartialWindowReportsUpOnce() {
   CaptureReadiness readiness;
   Machine machine;
+  Check(machine.Run(readiness) == CaptureResult::Active, "connect did not capture");
   // Pool MinSatisfied and IPv6 availability are deliberately not prerequisites:
   // a single usable IPv4 provider is sufficient even while both are false.
   Qualify(readiness, 4, 1, 1);
   Check(readiness.Ready().has_value(), "a usable provider in a partial window was rejected");
-  Check(machine.Run(readiness, *readiness.Ready()) == CaptureResult::Active,
-        "proved provider did not activate");
-  Check(machine.stages == std::vector<CaptureStage>{CaptureStage::Prepare,
-        CaptureStage::Firewall, CaptureStage::Network, CaptureStage::Connected},
-        "activation effects ran out of order");
-  Check(machine.pump && machine.routes && machine.dns == "192.0.2.53" &&
-        machine.firewall == "connected", "capture did not commit all effects");
-  Check(!readiness.Ready(), "committed capture can activate twice");
+  Check(readiness.Commit(*readiness.Ready()), "proved provider did not report Up");
+  Check(!readiness.Ready(), "a session reported Up can be reported Up twice");
+  machine.CheckCaptured();
+  Check(machine.rollbackCount == 0, "the proof touched the machine");
+}
+
+// Health churn while the capture goes in is not a reason to give the machine
+// back: proof now gates only the report of Up.
+void TestProofChurnDuringCaptureKeepsTheCapture() {
+  for (auto changedAt : {CaptureStage::Prepare, CaptureStage::Firewall,
+                         CaptureStage::Network, CaptureStage::Connected}) {
+    CaptureReadiness readiness;
+    Machine machine;
+    Qualify(readiness);
+    machine.after = [&](CaptureStage stage) {
+      if (stage == changedAt) {
+        readiness.Invalidate(2);
+        readiness.NetworkChanged(5000);
+      }
+    };
+    Check(machine.Run(readiness) == CaptureResult::Active,
+          "a destination or network change during capture rolled the capture back");
+    Check(machine.rollbackCount == 0, "proof churn rolled the machine back");
+    machine.CheckCaptured();
+  }
+}
+
+void TestCancelledBeforeConnectTouchesNothing() {
+  CaptureReadiness readiness;
+  Machine machine;
+  readiness.Cancel();
+  Check(machine.Run(readiness) == CaptureResult::Cancelled, "a cancelled connect captured");
+  Check(machine.stages.empty() && machine.rollbackCount == 0,
+        "a connect cancelled before it began touched the machine");
+  machine.CheckNative();
 }
 
 void TestOnlyUsableExitProofCounts() {
@@ -122,22 +172,21 @@ void TestOnlyUsableExitProofCounts() {
         "negative proof age qualified before the first network event");
 }
 
-void TestKillSwitchPendingAndFailureRemainProtected() {
+// A capture that fails is a failed start: the kill switch decides the gap
+// (armed with it on, off without), never a half-captured machine.
+void TestKillSwitchDecidesAFailedStart() {
   for (bool killSwitch : {false, true}) {
     CaptureReadiness readiness;
     Machine machine;
     machine.killSwitch = killSwitch;
     machine.firewall = killSwitch ? "armed" : "off";
-    Check(machine.Run(readiness, {}) == CaptureResult::Waiting, "unproven capture ran");
-    machine.CheckNative();
-    Qualify(readiness);
     machine.after = [](CaptureStage stage) {
       if (stage == CaptureStage::Network) throw std::runtime_error("synthetic DNS failure");
     };
     bool threw = false;
-    try { machine.Run(readiness, *readiness.Ready()); }
+    try { machine.Run(readiness); }
     catch (const std::runtime_error&) { threw = true; }
-    Check(threw && machine.rollbackCount == 1, "partial activation failure was not rolled back");
+    Check(threw && machine.rollbackCount == 1, "partial capture failure was not rolled back");
     machine.CheckNative();
   }
 }
@@ -177,26 +226,27 @@ void TestHealthChurnCannotReviveAnOldTicket() {
   Check(!readiness.Current(recovered), "negative then positive samples revived old permission");
 }
 
-void TestCancellationAndReplacementAtEveryCaptureStage() {
-  for (bool stop : {false, true}) {
+// A Stop or Disconnect published while the capture goes in rolls it back,
+// whichever step it lands after.
+void TestCancellationAtEveryCaptureStage() {
+  for (bool killSwitch : {false, true}) {
     for (auto changedAt : {CaptureStage::Prepare, CaptureStage::Firewall,
                            CaptureStage::Network, CaptureStage::Connected}) {
       CaptureReadiness readiness;
       Machine machine;
-      Qualify(readiness);
-      const auto ticket = *readiness.Ready();
+      machine.killSwitch = killSwitch;
+      machine.firewall = killSwitch ? "armed" : "off";
       machine.after = [&](CaptureStage stage) {
-        if (stage == changedAt) {
-          if (stop) readiness.Cancel();
-          else readiness.Invalidate(2);
-        }
+        if (stage == changedAt) readiness.Cancel();
       };
-      Check(machine.Run(readiness, ticket) == CaptureResult::Waiting,
-            "superseded/cancelled transaction committed capture");
-      Check(machine.rollbackCount == 1, "superseded transaction did not roll back");
+      Check(machine.Run(readiness) == CaptureResult::Cancelled,
+            "a cancelled capture committed");
+      Check(!machine.stages.empty() && machine.stages.back() == changedAt,
+            "a cancelled capture kept applying steps");
+      Check(machine.rollbackCount == 1, "a cancelled capture did not roll back");
       machine.CheckNative();
       Qualify(readiness, 2);
-      Check(readiness.Ready().has_value() != stop, "cancellation was reversible or new proof refused");
+      Check(!readiness.Ready().has_value(), "cancellation was reversible");
     }
   }
 }
@@ -207,10 +257,9 @@ void TestPartialFailureAndHaltAtEveryCaptureStage() {
     for (bool throws : {false, true}) {
       CaptureReadiness readiness;
       Machine machine;
-      Qualify(readiness);
       bool caught = false;
       try {
-        const auto result = ApplyCapture(readiness, *readiness.Ready(),
+        const auto result = ApplyCapture(readiness,
             [&](CaptureStage stage) {
               machine.Apply(stage);
               if (stage != failAt) return true;
@@ -327,22 +376,75 @@ void TestPrivacySafeWaitingDiagnostics() {
         "suspended time was diagnosed as a stall");
 }
 
-void TestSuspendedActivationCannotCommitAnExpiredTicket() {
+// The report of Up cannot ride a ticket from before a suspension: a resumed
+// sampler issues a new one rather than renewing it. The capture was never
+// waiting on it.
+void TestSuspendedReportCannotCommitAnExpiredTicket() {
   int64_t now = 1000;
   CaptureReadiness readiness([&] { return now; });
+  Machine machine;
+  Check(machine.Run(readiness) == CaptureResult::Active, "connect did not capture");
   Qualify(readiness);
   const auto ticket = *readiness.Ready();
-  Machine machine;
-  machine.after = [&](CaptureStage stage) {
-    if (stage == CaptureStage::Network) {
-      now += kCapture.freshnessMillis + 1000;  // suspended between the route write and final commit
-      Qualify(readiness);  // a resumed sampler cannot renew the already-issued ticket
-    }
-  };
-  Check(machine.Run(readiness, ticket) == CaptureResult::Waiting,
-        "activation used a ticket from before a suspension");
-  machine.CheckNative();
-  Check(readiness.Ready().has_value(), "fresh sample cannot retry expired activation");
+  now += kCapture.freshnessMillis + 1000;  // suspended between the proof and its report
+  Qualify(readiness);  // a resumed sampler cannot renew the already-issued ticket
+  Check(!readiness.Commit(ticket), "the report of Up used a ticket from before a suspension");
+  Check(readiness.Ready().has_value() && readiness.Commit(*readiness.Ready()),
+        "a fresh sample cannot report Up");
+  machine.CheckCaptured();
+}
+
+// Captured packets wait for the device's destination (DestinationGate): the
+// pump drops what it reads until the device reports one, so a device with no
+// destination never sends a captured packet through its local route.
+struct Pump {
+  DestinationGate gate;
+  int delivered = 0;
+  int held = 0;
+  void Read(int packets) {
+    if (gate.Open()) delivered += packets;
+    else held += packets;
+  }
+};
+
+void TestCapturedPacketsWaitForTheDestination() {
+  Pump pump;
+  pump.Read(8);
+  Check(pump.delivered == 0 && pump.held == 8,
+        "the gate started open: captured packets reached a device with no destination");
+  pump.gate.Level(false);
+  pump.Read(8);
+  Check(pump.delivered == 0, "a device that reports no destination was handed packets");
+  pump.gate.Changed(true);
+  pump.Read(8);
+  Check(pump.delivered == 8, "the destination callback did not open the gate");
+  pump.gate.Level(false);
+  pump.Read(8);
+  Check(pump.delivered == 16, "a level read overwrote a newer destination callback");
+  pump.gate.Changed(false);
+  pump.Read(8);
+  Check(pump.delivered == 16 && pump.held == 24, "a removed destination did not close the gate");
+
+  Pump early;
+  early.gate.Level(true);
+  early.Read(4);
+  Check(early.delivered == 4, "a destination already set before the pump began was ignored");
+
+  // The callback can arrive while the level read is in flight, on another
+  // thread: the level read returns afterwards, older than the callback.
+  Pump raced;
+  std::barrier barrier(2);
+  std::thread callback([&] {
+    barrier.arrive_and_wait();
+    raced.gate.Changed(true);
+    barrier.arrive_and_wait();
+  });
+  barrier.arrive_and_wait();
+  barrier.arrive_and_wait();
+  raced.gate.Level(false);  // read before the callback, returned after it
+  callback.join();
+  raced.Read(4);
+  Check(raced.delivered == 4, "a level read overwrote a newer destination callback");
 }
 
 void TestNetworkEventSurvivesWatcherReplacement() {
@@ -407,9 +509,8 @@ void TestNetworkEventSurvivesWatcherReplacement() {
       {.proven = true, .probeAgeSeconds = 0}, now, session->ProofSinceMillis(), kCapture);
   session->CompleteSample(session->BeginSample(), window, window, fresh ? 1 : 0);
   Check(session->Ready().has_value(), "fresh post-change provider proof could not recover");
-  Machine machine;
-  Check(machine.Run(*session, *session->Ready()) == CaptureResult::Active,
-        "fresh proof after watcher replacement could not activate capture");
+  Check(session->Commit(*session->Ready()),
+        "fresh proof after watcher replacement could not report Up");
 }
 
 void TestOldNetworkCallbackCannotNotifyReplacementSession() {
@@ -462,24 +563,27 @@ void TestServiceFailureClampsAStaleProvenProviderGrid() {
 
 int main() {
   try {
-    TestBootstrapAndEmptyWindowPreserveNativeNetwork();
-    TestQualifiedPartialWindowActivatesPumpBeforeCapture();
+    TestConnectCapturesWithNoProvider();
+    TestQualifiedPartialWindowReportsUpOnce();
+    TestProofChurnDuringCaptureKeepsTheCapture();
+    TestCancelledBeforeConnectTouchesNothing();
     TestOnlyUsableExitProofCounts();
-    TestKillSwitchPendingAndFailureRemainProtected();
+    TestKillSwitchDecidesAFailedStart();
     TestStaleAndAmbiguousDestinationSamplesRevokeProof();
     TestHealthChurnCannotReviveAnOldTicket();
-    TestCancellationAndReplacementAtEveryCaptureStage();
+    TestCancellationAtEveryCaptureStage();
     TestPartialFailureAndHaltAtEveryCaptureStage();
     TestStopDuringBlockedSampleAndOldSessionCallback();
     TestNetworkChangeAndResumeRequireFreshProof();
     TestStallBarrierHoldsProofWithoutANetworkChange();
     TestNonDefaultCaptureSettingsAreHonoured();
     TestPrivacySafeWaitingDiagnostics();
-    TestSuspendedActivationCannotCommitAnExpiredTicket();
+    TestSuspendedReportCannotCommitAnExpiredTicket();
+    TestCapturedPacketsWaitForTheDestination();
     TestNetworkEventSurvivesWatcherReplacement();
     TestOldNetworkCallbackCannotNotifyReplacementSession();
     TestServiceFailureClampsAStaleProvenProviderGrid();
-    std::cout << "17 capture lifecycle tests passed\n";
+    std::cout << "20 capture lifecycle tests passed\n";
     return 0;
   } catch (const std::exception& error) {
     std::cerr << "capture lifecycle failure: " << error.what() << '\n';

@@ -91,6 +91,10 @@ inline constexpr const char* ToString(State s) {
 // cannot advertise a tunnel after activation failed while the control pipe lives.
 struct CaptureSignals {
   bool serviceConnected = false;
+  // The service is starting or Preparing: since capture at Connect (owner rule,
+  // 2026-12-16) Preparing is a captured session holding its traffic for its
+  // first proven provider, so it reads as connecting, finding providers or
+  // failed, never as connected.
   bool preparing = false;
   bool active = false;
   bool failed = false;

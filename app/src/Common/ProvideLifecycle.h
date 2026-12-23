@@ -129,10 +129,12 @@ struct ServiceProviderState {
   // DeviceLocal is the provider, under the same identity.
   bool tunnelSession = false;
   // A firewall policy is in force with no tunnel session: the kill switch's
-  // armed floor after an unexpected drop. Armed permits this service's own
-  // image so a reconnect can resolve and dial, and a provider would leave
-  // through that permit; the floor stays the only thing in force until the
-  // user reconnects or lifts it.
+  // armed floor (lockdown) or a floor held for a reconnect. NOT a refusal
+  // (owner decision, 2026-12-16: providing keeps working under lockdown): the
+  // user's own traffic stays blocked, and this service's provider traffic
+  // leaves through Armed's permit for its own image, as its operator-service
+  // calls do. Kept so the reply's facts can say it. It used to refuse: "the
+  // floor stays the only thing in force until the user reconnects or lifts it".
   bool firewallInForce = false;
   // An abandoned teardown still holds a DeviceLocal under this identity
   // (StopBudget.h SweepAbandonedTeardowns).
@@ -145,6 +147,8 @@ enum class ProviderRefusal {
   None,
   ModeDoesNotProvide,
   TunnelSession,
+  // No longer returned (providing keeps working under lockdown, owner,
+  // 2026-12-16); kept so an older peer's reason still has a name.
   KillSwitchArmed,
   DeviceStillHeld,
   RestartPending,
@@ -156,7 +160,6 @@ constexpr ProviderRefusal ProviderStartRefusal(ControlMode mode,
                                                const ServiceProviderState& state) {
   if (!ProviderRuns(mode, /*connected=*/false)) return ProviderRefusal::ModeDoesNotProvide;
   if (state.tunnelSession) return ProviderRefusal::TunnelSession;
-  if (state.firewallInForce) return ProviderRefusal::KillSwitchArmed;
   if (state.deviceStillHeld) return ProviderRefusal::DeviceStillHeld;
   if (state.restartPending) return ProviderRefusal::RestartPending;
   return ProviderRefusal::None;
@@ -299,8 +302,9 @@ struct SessionStopFacts {
   bool disconnect = false;
   // The device's own provide control mode.
   ControlMode mode = ControlMode::Unknown;
-  // After the machine is given back. The kill switch's armed floor outlasts a
-  // failsafe stop only, but the rule is ProviderStartRefusal's either way.
+  // After the machine is given back: lockdown's armed floor, for a disconnect
+  // with the kill switch on. The rule is ProviderStartRefusal's, which no
+  // longer refuses it (providing keeps working under lockdown).
   bool firewallInForce = false;
   // Another DeviceLocal under this identity is still held by an abandoned
   // teardown.
@@ -355,13 +359,10 @@ constexpr DisconnectedStep DisconnectedProviderStep(std::string_view controlMode
   if (!ProviderRuns(ControlModeFrom(controlMode), /*connected=*/false)) {
     return facts.providerRunning ? DisconnectedStep::Stop : DisconnectedStep::None;
   }
-  // The armed floor stays the only thing in force until the user reconnects or
-  // lifts it (the service refuses a start there as well). A provider found
-  // running under it is stopped rather than left to leave through the
-  // service's own permit.
-  if (facts.killSwitchArmed) {
-    return facts.providerRunning ? DisconnectedStep::Stop : DisconnectedStep::None;
-  }
+  // The kill switch's armed floor (lockdown) does not stop providing (owner
+  // decision, 2026-12-16): the user's own traffic stays blocked, and the
+  // provider's leaves through the floor's permit for the service's image. It
+  // used to: a provider found under the floor was stopped.
   return DisconnectedStep::Start;
 }
 

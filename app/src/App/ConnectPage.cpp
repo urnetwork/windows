@@ -625,6 +625,7 @@ urnw::gesture::ServiceFacts ConnectPage::CurrentServiceFacts() const {
   f.mode = w_.statusSessionMode();
   f.wfpState = w_.statusWfpState();
   f.stopReason = w_.statusStopReason();
+  f.heldForReconnect = w_.statusHeldForReconnect();
   f.state = connected_ ? urnw::proto::TunnelState::Up
                        : urnw::proto::TunnelState::Stopped;
   return f;
@@ -1221,6 +1222,17 @@ void ConnectPage::ApplyConnectStatus() {
       // switch doing exactly what it says — and "Disconnected" describes it
       // about as well as it described the captured state above. It is also the
       // headline the tray tooltip has always used; the two now agree.
+      // ...AND THE FLOOR HELD FOR A RECONNECT is not the kill switch's block
+      // (owner rule, 2026-12-16): the service or this app tore the session
+      // down by itself and the user is still connected. It is a connect in
+      // progress, in the words the page already has for one.
+      if (w_.statusHeldForReconnect()) {
+        text = Loc("connecting_status_indicator");
+        // the sdk's tone for the connecting state it is
+        dot = DotForTone(urnet::connectDotToneFor("CONNECTING", statusNotice));
+        heroConnection = urnw::ConnectCanvas::State::Connecting;
+        break;
+      }
       if (w_.statusWfpState() == "armed") {
         text = Adv("conn_blocked_kill_switch", L"Blocked — kill switch on");
         dot = urnw::colors::kUrCoral;
@@ -1270,11 +1282,28 @@ void ConnectPage::ApplyConnectStatus() {
   // the fails-closed guarantee is only true while the service reports a
   // firewall policy in force; wfp_state == "off" over a live tunnel (a failed
   // or unelevated install) must not be described as protection.
+  //
+  // THE WAITING STATE (owner rule, 2026-12-16: a connected app holds its
+  // traffic until a provider is available, and tells the user it is waiting
+  // for one). The service captures at Connect, so a session still Preparing,
+  // its routes installed and no provider proven yet, holds the traffic too:
+  // the same line says so, keyed off the routes the service reports rather
+  // than off Up alone. While the sdk still says Connecting the headline is the
+  // wait; the line joins it once providers are being found, the connection has
+  // degraded, or the attempt failed. The service never turns such a session off
+  // for carrying nothing; it reconnects, and only Disconnect ends it.
+  //
+  // And a teardown the service or this app began by itself (a wedged sdk, a new
+  // credential) keeps the floor while the session reconnects, kill switch on or
+  // off (held_for_reconnect, owner rule 2026-12-16): the headline says
+  // connecting and the same line says the traffic is blocked, not exposed, from
+  // the first moment, with Disconnect on the button.
+  const bool heldForReconnect = w_.statusHeldForReconnect();
   {
     std::wstring held;
-    if (connected_ &&
+    if ((connected_ || captured || heldForReconnect) &&
         (render == Health::Evaluating || render == Health::Degraded ||
-         render == Health::Failed)) {
+         render == Health::Failed || heldForReconnect)) {
       if (w_.statusWfpState() != "off") {
         held = AdvW("conn_traffic_blocked",
                     L"No working provider right now — your traffic is blocked, "
@@ -1287,12 +1316,13 @@ void ConnectPage::ApplyConnectStatus() {
                     L"some traffic may bypass it. Disconnect to go back to "
                     L"your normal connection.");
       }
-      // #41 THE PRE-EMPTIVE HALF. The service will turn this tunnel off by
-      // itself if nothing gets through, and a teardown nobody was warned about
-      // reads as a crash however good the explanation afterwards is. Appended to
-      // the existing line rather than shown as a second surface, because it is
-      // the same subject: this is what happens next if the state above does not
-      // change.
+      // #41 THE PRE-EMPTIVE HALF. The service turns this tunnel off by itself
+      // only when its sdk stops answering (the one failsafe verdict whose
+      // action is still a teardown; no exit or nothing coming back holds and
+      // reconnects), and a teardown nobody was warned about reads as a crash
+      // however good the explanation afterwards is. Appended to the existing
+      // line rather than shown as a second surface, because it is the same
+      // subject: this is what happens next if the state above does not change.
       if (w_.statusFailsafeArmed()) {
         held += L" ";
         held += AdvW("conn_failsafe_armed",

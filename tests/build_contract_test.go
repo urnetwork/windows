@@ -591,12 +591,6 @@ func TestTunnelCleanupDiagnosticsDoNotCertifyKernelState(t *testing.T) {
 			},
 		},
 		{
-			prefix: `LogInfo("tunnel: stage=capture outcome=superseded`,
-			required: []string{
-				"routes=false dns=false", "facts=ownership", "os_state=unverified",
-			},
-		},
-		{
 			prefix: `LogInfo("tunnel: stopped,`,
 			required: []string{
 				"route_dns_cleanup={}", `hadRoutes ? "attempted" : "not-owned"`,
@@ -612,10 +606,12 @@ func TestTunnelCleanupDiagnosticsDoNotCertifyKernelState(t *testing.T) {
 			},
 		},
 		{
+			// A self-initiated teardown holds the floor, kill switch on or off
+			// (owner rule, 2026-12-16); it used to name both kill-switch outcomes.
 			prefix: `LogWarn("tunnel: the failsafe teardown`,
 			required: []string{
 				"cleanup=attempted", "facts=ownership", "os_state=unverified",
-				"Armed was requested", "firewall removal was requested",
+				"The floor was requested (Armed), kill switch on or off",
 			},
 		},
 		{

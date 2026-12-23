@@ -646,13 +646,15 @@ func TestLocalRoutesFirewallConfigIsTheControllers(t *testing.T) {
 	}
 }
 
-// A policy and the capture routes exist only around a session: the firewall
-// is applied only from the session's paths (a start, the bring-up, the
-// teardown, the kill switch toggled over a live tunnel, the connecting
-// watchdog), and NetworkConfig, which installs the routes, is built only by
-// the bring-up. So with the kill switch off and no tunnel, while only
-// providing (TestProvideWiringProviderTouchesNoMachineState) and before a
-// sign-in, the machine's network is untouched.
+// A policy and the capture routes exist only around a session or the kill
+// switch: the firewall is applied only from the session's paths (a start, the
+// bring-up, the teardown, the kill switch toggled, the connecting watchdog, a
+// self-initiated teardown's lock-free floor) and from the kept kill switch at
+// service start (lockdown, owner decision 2026-12-16), and NetworkConfig, which
+// installs the routes, is built only by the bring-up. So with the kill switch
+// off and no tunnel, while only providing
+// (TestProvideWiringProviderTouchesNoMachineState) and before a sign-in, the
+// machine's network is untouched.
 func TestLocalRoutesNothingIsInstalledOutsideASession(t *testing.T) {
 	source := tunnelControllerSource(t)
 	definition := regexp.MustCompile(`(?m)^(?:[^\s/#][^\n;]*?)?TunnelController::(~?[A-Za-z]+)\(`)
@@ -672,9 +674,12 @@ func TestLocalRoutesNothingIsInstalledOutsideASession(t *testing.T) {
 	want := map[string][]string{
 		"ArmConnectingWatchdogLocked": {"Armed"},
 		"StartLocked":                 {"Connecting"},
-		"BringUpTunnelLocked":         {"Connecting", "Connected", "Connecting"},
-		"RevertMachineStateLocked":    {"Off", "Armed", "Armed", "Off"},
-		"SetKillSwitch":               {"Off", "Connected"},
+		"BringUpTunnelLocked":         {"Connecting", "Connected"},
+		"RevertMachineStateLocked":    {"Off", "Armed", "Armed", "Armed", "Armed", "Off"},
+		"HoldFloorOnEscape":           {"Armed"},
+		"RestoreKillSwitchFloor":      {"Armed"},
+		"ReleaseOrphanedHold":         {"Armed", "Off"},
+		"SetKillSwitch":               {"Off", "Armed", "Connected"},
 	}
 	for name, states := range callers {
 		if !slices.Equal(states, want[name]) {

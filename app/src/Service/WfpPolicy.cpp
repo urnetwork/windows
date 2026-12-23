@@ -8,7 +8,10 @@
 
 #include <array>
 #include <cstring>
+#include <optional>
+#include <string_view>
 
+#include "Ids.h"  // kServiceName: the persistent provider names its service
 #include "Log.h"
 #include "NetPolicy.h"
 #include "Strings.h"
@@ -29,9 +32,10 @@ namespace {
 // {6D2B1C40-9E77-4B58-8F5A-1C0E9D3A7B10}
 constexpr GUID kProviderGuid = {
     0x6d2b1c40, 0x9e77, 0x4b58, {0x8f, 0x5a, 0x1c, 0x0e, 0x9d, 0x3a, 0x7b, 0x10}};
-// {6D2B1C41-9E77-4B58-8F5A-1C0E9D3A7B10} — the persistent provider. NOTHING in
-// this build ever adds it; the purge knows it so a future build's leftovers, or
-// a hand-installed lockdown, can still be cleaned by an older binary.
+// {6D2B1C41-9E77-4B58-8F5A-1C0E9D3A7B10} — the persistent provider: the
+// persistent floor's (ApplyPersistentFloor), with the kill switch on. Older
+// builds never added it but already purged it by this key, so a floor this
+// build leaves can be cleaned by any of them.
 constexpr GUID kPersistentProviderGuid = {
     0x6d2b1c41, 0x9e77, 0x4b58, {0x8f, 0x5a, 0x1c, 0x0e, 0x9d, 0x3a, 0x7b, 0x10}};
 // {6D2B1C42-...} baseline sublayer, {..43} dns sublayer, {..44} persistent.
@@ -41,6 +45,9 @@ constexpr GUID kSublayerDnsGuid = {
     0x6d2b1c43, 0x9e77, 0x4b58, {0x8f, 0x5a, 0x1c, 0x0e, 0x9d, 0x3a, 0x7b, 0x10}};
 constexpr GUID kSublayerPersistentGuid = {
     0x6d2b1c44, 0x9e77, 0x4b58, {0x8f, 0x5a, 0x1c, 0x0e, 0x9d, 0x3a, 0x7b, 0x10}};
+// {6D2B1C45-...} the persistent floor's DNS sublayer.
+constexpr GUID kSublayerPersistentDnsGuid = {
+    0x6d2b1c45, 0x9e77, 0x4b58, {0x8f, 0x5a, 0x1c, 0x0e, 0x9d, 0x3a, 0x7b, 0x10}};
 
 std::string GuidText(const GUID& g) {
   return std::format(
@@ -53,6 +60,10 @@ bool IsOurProvider(const GUID* key) {
   if (!key) return false;
   return ::IsEqualGUID(*key, kProviderGuid) ||
          ::IsEqualGUID(*key, kPersistentProviderGuid);
+}
+
+bool IsPersistentProvider(const GUID* key) {
+  return key != nullptr && ::IsEqualGUID(*key, kPersistentProviderGuid);
 }
 
 // --- protocol numbers, in the one place they are written -------------------
@@ -850,23 +861,35 @@ bool IsDnsPort53Block(const WfpFilterSpec& f) {
 }
 
 // ---------------------------------------------------------------------------
-std::vector<WfpFilterSpec> BuildPersistentFilterSet() {
-  // Four boot-time + four persistent unconditional blocks, plus a loopback
-  // permit Mullvad's equivalent set does not have (blocking loopback between
-  // boot and the daemon starting breaks local databases, dev servers and IPC in
-  // ways that look like our bug, and the exposure window is seconds).
-  //
-  // Returned for review and for the purge to recognise. NOT INSTALLED — see the
-  // header. WfpPolicy has no method that adds these.
-  std::vector<WfpFilterSpec> f;
-  for (WfpLayer l : {WfpLayer::ConnectV4, WfpLayer::ConnectV6,
-                     WfpLayer::RecvAcceptV4, WfpLayer::RecvAcceptV6}) {
-    f.push_back(Spec("urnetwork-persistent-permit-loopback", l,
-                     WfpSublayer::Persistent, false, kWeightMax,
-                     {CondLoopback()}));
-    f.push_back(Spec("urnetwork-persistent-block-all", l,
-                     WfpSublayer::Persistent, true, kWeightMax));
+std::vector<WfpFilterSpec> BuildPersistentFilterSet(WfpState state, const WfpConfig& cfg) {
+  if (state == WfpState::Off) return {};
+  // Connected's shape only while connected; Armed's otherwise. Connecting is
+  // Armed plus filter 9b, the machine-wide host-DNS permit, and a floor that
+  // outlives the process must never carry that: nothing would close it.
+  const WfpState shape = state == WfpState::Connected ? WfpState::Connected : WfpState::Armed;
+  std::vector<WfpFilterSpec> f = BuildFilterSet(shape, cfg);
+  bool v6FloorOut = false;
+  bool v6FloorIn = false;
+  for (auto& spec : f) {
+    if (spec.block && spec.conditions.empty() && spec.layer == WfpLayer::ConnectV6)
+      v6FloorOut = true;
+    if (spec.block && spec.conditions.empty() && spec.layer == WfpLayer::RecvAcceptV6)
+      v6FloorIn = true;
+    constexpr std::string_view kPrefix = "urnetwork-";
+    if (spec.name.starts_with(kPrefix))
+      spec.name = "urnetwork-persistent-" + spec.name.substr(kPrefix.size());
+    spec.sublayer = spec.sublayer == WfpSublayer::Dns ? WfpSublayer::PersistentDns
+                                                       : WfpSublayer::Persistent;
   }
+  // The IPv6 floor always. A connected v4-only tunnel leaves host IPv6 on the
+  // physical network in the live policy; once the process is gone there is no
+  // tunnel for that to describe, and the floor's job is to block.
+  if (!v6FloorOut)
+    f.push_back(Spec("urnetwork-persistent-block-all-v6-out", WfpLayer::ConnectV6,
+                     WfpSublayer::Persistent, true, kWeightMin));
+  if (!v6FloorIn)
+    f.push_back(Spec("urnetwork-persistent-block-all-v6-in", WfpLayer::RecvAcceptV6,
+                     WfpSublayer::Persistent, true, kWeightMin));
   return f;
 }
 
@@ -890,6 +913,7 @@ const GUID& SublayerGuid(WfpSublayer s) {
     case WfpSublayer::Baseline: return kSublayerBaselineGuid;
     case WfpSublayer::Dns: return kSublayerDnsGuid;
     case WfpSublayer::Persistent: return kSublayerPersistentGuid;
+    case WfpSublayer::PersistentDns: return kSublayerPersistentDnsGuid;
   }
   return kSublayerBaselineGuid;
 }
@@ -1016,12 +1040,11 @@ bool BuildConditions(const WfpFilterSpec& spec, CondStore& store,
 
 std::vector<std::string> WfpPolicy::ObjectGuidsText() {
   return {"provider " + GuidText(kProviderGuid),
-          "provider(persistent, never installed) " +
-              GuidText(kPersistentProviderGuid),
+          "provider(persistent floor, kill switch on) " + GuidText(kPersistentProviderGuid),
           "sublayer(baseline) " + GuidText(kSublayerBaselineGuid),
           "sublayer(dns) " + GuidText(kSublayerDnsGuid),
-          "sublayer(persistent, never installed) " +
-              GuidText(kSublayerPersistentGuid)};
+          "sublayer(persistent floor) " + GuidText(kSublayerPersistentGuid),
+          "sublayer(persistent floor dns) " + GuidText(kSublayerPersistentDnsGuid)};
 }
 
 WfpPolicy::~WfpPolicy() {
@@ -1343,7 +1366,270 @@ void WfpPolicy::RevertLocked() {
   LogInfo("wfp: policy off ({} filters removed with the session)", n);
 }
 
-int WfpPolicy::SweepOrphanedObjects(bool remove) {
+// --- the persistent floor ----------------------------------------------------
+namespace {
+
+// A STANDARD session: persistent objects cannot be added from a dynamic one,
+// and must not belong to one.
+HANDLE OpenStandardEngine(std::string& error) {
+  FWPM_SESSION0 session{};
+  std::wstring name = L"URnetwork kill switch floor";
+  session.displayData.name = name.data();
+  HANDLE engine = nullptr;
+  const DWORD err =
+      ::FwpmEngineOpen0(nullptr, RPC_C_AUTHN_DEFAULT, nullptr, &session, &engine);
+  if (err != ERROR_SUCCESS) {
+    error = std::format("FwpmEngineOpen0(persistent floor) failed: {:#x}", err);
+    return nullptr;
+  }
+  return engine;
+}
+
+// The persistent floor's filters in the engine now. Collected before any
+// transaction that deletes them: an object cannot be deleted while the
+// enumeration that produced it is open.
+std::vector<UINT64> PersistentFilterIds(HANDLE engine) {
+  std::vector<UINT64> ids;
+  HANDLE en = nullptr;
+  if (::FwpmFilterCreateEnumHandle0(engine, nullptr, &en) != ERROR_SUCCESS) return ids;
+  for (;;) {
+    FWPM_FILTER0** entries = nullptr;
+    UINT32 count = 0;
+    if (::FwpmFilterEnum0(engine, en, 256, &entries, &count) != ERROR_SUCCESS) break;
+    if (count == 0) {
+      if (entries) ::FwpmFreeMemory0(reinterpret_cast<void**>(&entries));
+      break;
+    }
+    for (UINT32 i = 0; i < count; ++i) {
+      if (entries[i] && IsPersistentProvider(entries[i]->providerKey))
+        ids.push_back(entries[i]->filterId);
+    }
+    ::FwpmFreeMemory0(reinterpret_cast<void**>(&entries));
+    if (count < 256) break;
+  }
+  ::FwpmFilterDestroyEnumHandle0(engine, en);
+  return ids;
+}
+
+bool SublayerPresent(HANDLE engine, const GUID& key) {
+  FWPM_SUBLAYER0* sub = nullptr;
+  if (::FwpmSubLayerGetByKey0(engine, &key, &sub) != ERROR_SUCCESS || !sub) return false;
+  ::FwpmFreeMemory0(reinterpret_cast<void**>(&sub));
+  return true;
+}
+
+// The persistent provider's flags, or nullopt when it is not installed.
+std::optional<UINT32> PersistentProviderFlags(HANDLE engine) {
+  FWPM_PROVIDER0* provider = nullptr;
+  if (::FwpmProviderGetByKey0(engine, &kPersistentProviderGuid, &provider) != ERROR_SUCCESS ||
+      !provider)
+    return std::nullopt;
+  const UINT32 flags = provider->flags;
+  ::FwpmFreeMemory0(reinterpret_cast<void**>(&provider));
+  return flags;
+}
+
+}  // namespace
+
+bool WfpPolicy::PersistentFloorInstalled() const {
+  std::scoped_lock lock(mutex_);
+  return persistentFloor_;
+}
+
+bool WfpPolicy::ApplyPersistentFloor(WfpState state, const WfpConfig& cfg) {
+  std::scoped_lock lock(mutex_);
+  lastError_.clear();
+  const std::vector<WfpFilterSpec> specs = BuildPersistentFilterSet(state, cfg);
+  if (specs.empty()) {
+    lastError_ = "there is no persistent floor for the off state";
+    return false;
+  }
+  // Never a floor that would block our own service: a machine blocked with no
+  // way for urnetworkd to reach the platform is the stuck state this exists
+  // never to produce.
+  if (cfg.service_image_path.empty()) {
+    lastError_ = "no service image path: refusing a persistent floor that would block urnetworkd";
+    LogError("wfp: {}", lastError_);
+    return false;
+  }
+  HANDLE engine = OpenStandardEngine(lastError_);
+  if (!engine) {
+    LogError("wfp: {} — no persistent floor: the kill switch holds only while "
+             "urnetworkd runs",
+             lastError_);
+    return false;
+  }
+  const std::vector<UINT64> previous = PersistentFilterIds(engine);
+  const auto fail = [&](std::string why) {
+    lastError_ = std::move(why);
+    LogError("wfp: persistent floor: {} — the previous floor stays as it was", lastError_);
+    ::FwpmTransactionAbort0(engine);
+    ::FwpmEngineClose0(engine);
+    return false;
+  };
+  DWORD err = ::FwpmTransactionBegin0(engine, 0);
+  if (err != ERROR_SUCCESS) {
+    lastError_ = std::format("FwpmTransactionBegin0(persistent floor) failed: {:#x}", err);
+    LogError("wfp: {}", lastError_);
+    ::FwpmEngineClose0(engine);
+    return false;
+  }
+
+  // THE SERVICE NAME IS THE LAST WAY BACK. BFE enables a persistent provider's
+  // objects at boot only when the service it names exists and starts
+  // automatically, so a machine whose urnetworkd was deleted without the purge
+  // gets its network back at the next reboot. (The live policy's provider
+  // names no service, for the reason given in OpenEngine.)
+  FWPM_PROVIDER0 provider{};
+  provider.providerKey = kPersistentProviderGuid;
+  std::wstring providerName = L"URnetwork kill switch";
+  std::wstring providerDesc =
+      L"URnetwork kill switch floor: blocks traffic while urnetworkd is not running";
+  std::wstring serviceName = ids::kServiceName;
+  provider.displayData.name = providerName.data();
+  provider.displayData.description = providerDesc.data();
+  provider.flags = FWPM_PROVIDER_FLAG_PERSISTENT;
+  provider.serviceName = serviceName.data();
+  err = ::FwpmProviderAdd0(engine, &provider, nullptr);
+  if (err != ERROR_SUCCESS && err != FWP_E_ALREADY_EXISTS)
+    return fail(std::format("FwpmProviderAdd0(persistent) failed: {:#x}", err));
+
+  struct { const GUID* key; const wchar_t* name; UINT16 weight; } subs[] = {
+      {&kSublayerPersistentGuid, L"URnetwork kill switch floor", 0xFFFD},
+      {&kSublayerPersistentDnsGuid, L"URnetwork kill switch floor DNS", 0xFFFC},
+  };
+  for (const auto& sl : subs) {
+    FWPM_SUBLAYER0 sub{};
+    sub.subLayerKey = *sl.key;
+    std::wstring n = sl.name;
+    sub.displayData.name = n.data();
+    sub.providerKey = const_cast<GUID*>(&kPersistentProviderGuid);
+    sub.flags = FWPM_SUBLAYER_FLAG_PERSISTENT;
+    sub.weight = sl.weight;
+    err = ::FwpmSubLayerAdd0(engine, &sub, nullptr);
+    if (err != ERROR_SUCCESS && err != FWP_E_ALREADY_EXISTS)
+      return fail(std::format("FwpmSubLayerAdd0({}) failed: {:#x}", Narrow(sl.name), err));
+  }
+
+  // The swap is one transaction, as the live policy's is: no instant with two
+  // floors or none.
+  for (UINT64 id : previous) {
+    const DWORD del = ::FwpmFilterDeleteById0(engine, id);
+    if (del != ERROR_SUCCESS && del != FWP_E_FILTER_NOT_FOUND)
+      return fail(std::format("FwpmFilterDeleteById0({}) failed: {:#x}", id, del));
+  }
+  for (const auto& spec : specs) {
+    CondStore store;
+    std::vector<FWPM_FILTER_CONDITION0> conds;
+    std::string error;
+    if (!BuildConditions(spec, store, conds, error))
+      return fail(std::format("building '{}': {}", spec.name, error));
+    std::wstring name = Widen(spec.name);
+    FWPM_FILTER0 filter{};
+    filter.displayData.name = name.data();
+    filter.flags = FWPM_FILTER_FLAG_PERSISTENT;
+    filter.layerKey = LayerGuid(spec.layer);
+    filter.subLayerKey = SublayerGuid(spec.sublayer);
+    filter.providerKey = const_cast<GUID*>(&kPersistentProviderGuid);
+    filter.weight.type = FWP_UINT8;
+    filter.weight.uint8 = spec.weight;
+    filter.action.type = spec.block ? FWP_ACTION_BLOCK : FWP_ACTION_PERMIT;
+    filter.numFilterConditions = static_cast<UINT32>(conds.size());
+    filter.filterCondition = conds.empty() ? nullptr : conds.data();
+    UINT64 id = 0;
+    err = ::FwpmFilterAdd0(engine, &filter, nullptr, &id);
+    if (err != ERROR_SUCCESS)
+      return fail(std::format("FwpmFilterAdd0('{}') failed: {:#x}", spec.name, err));
+  }
+  err = ::FwpmTransactionCommit0(engine);
+  if (err != ERROR_SUCCESS) {
+    lastError_ = std::format("FwpmTransactionCommit0(persistent floor) failed: {:#x}", err);
+    LogError("wfp: {} — the previous floor stays as it was", lastError_);
+    ::FwpmEngineClose0(engine);
+    return false;
+  }
+
+  // Read back, as the live provider is: a disabled provider protects nothing,
+  // and believing otherwise would be the silent failure this file refuses.
+  const std::optional<UINT32> flags = PersistentProviderFlags(engine);
+  ::FwpmEngineClose0(engine);
+  persistentFloor_ = true;
+  if (!flags || (*flags & FWPM_PROVIDER_FLAG_DISABLED)) {
+    lastError_ = "BFE reports the persistent provider missing or DISABLED";
+    LogError("wfp: {} (flags {:#x}): the persistent floor does NOT hold if urnetworkd "
+             "dies. Is urnetworkd installed as an auto-start service?",
+             lastError_, flags.value_or(0));
+    return false;
+  }
+  LogInfo("wfp: persistent floor in force ({} shape, {} filters, tun_luid={:#x}): "
+          "the kill switch holds while urnetworkd is not running, across a crash, "
+          "a kill, an upgrade and a reboot",
+          state == WfpState::Connected ? "connected" : "armed", specs.size(), cfg.tun_luid);
+  return true;
+}
+
+bool WfpPolicy::RemovePersistentFloor() {
+  std::scoped_lock lock(mutex_);
+  HANDLE engine = OpenStandardEngine(lastError_);
+  if (!engine) {
+    LogError("wfp: {} — cannot remove the persistent floor", lastError_);
+    return false;
+  }
+  const std::vector<UINT64> ids = PersistentFilterIds(engine);
+  bool ok = true;
+  if (!ids.empty()) {
+    if (::FwpmTransactionBegin0(engine, 0) != ERROR_SUCCESS) {
+      ok = false;
+    } else {
+      for (UINT64 id : ids) {
+        const DWORD del = ::FwpmFilterDeleteById0(engine, id);
+        if (del != ERROR_SUCCESS && del != FWP_E_FILTER_NOT_FOUND) {
+          ok = false;
+          lastError_ = std::format("FwpmFilterDeleteById0({}) failed: {:#x}", id, del);
+          break;
+        }
+      }
+      if (ok && ::FwpmTransactionCommit0(engine) != ERROR_SUCCESS) ok = false;
+      if (!ok) ::FwpmTransactionAbort0(engine);
+    }
+  }
+  // Then the containers, each only if present, so a missing one cannot spoil
+  // the transaction.
+  if (ok && ::FwpmTransactionBegin0(engine, 0) == ERROR_SUCCESS) {
+    for (const GUID* key : {&kSublayerPersistentDnsGuid, &kSublayerPersistentGuid}) {
+      if (SublayerPresent(engine, *key)) ::FwpmSubLayerDeleteByKey0(engine, key);
+    }
+    if (PersistentProviderFlags(engine)) ::FwpmProviderDeleteByKey0(engine, &kPersistentProviderGuid);
+    if (::FwpmTransactionCommit0(engine) != ERROR_SUCCESS) ok = false;
+  }
+  ::FwpmEngineClose0(engine);
+  if (!ok) {
+    LogError("wfp: removing the persistent floor failed ({}); it stays in force. "
+             "`urnetworkd revert` from an elevated prompt removes it.",
+             lastError_.empty() ? "transaction failed" : lastError_);
+    return false;
+  }
+  persistentFloor_ = false;
+  if (!ids.empty())
+    LogInfo("wfp: persistent floor removed ({} filters): nothing of ours outlives "
+            "urnetworkd now",
+            ids.size());
+  return true;
+}
+
+int WfpPolicy::CountPersistentFloor() {
+  std::string error;
+  HANDLE engine = OpenStandardEngine(error);
+  if (!engine) return -1;
+  int count = static_cast<int>(PersistentFilterIds(engine).size());
+  for (const GUID* key : {&kSublayerPersistentGuid, &kSublayerPersistentDnsGuid})
+    if (SublayerPresent(engine, *key)) ++count;
+  if (PersistentProviderFlags(engine)) ++count;
+  ::FwpmEngineClose0(engine);
+  return count;
+}
+
+int WfpPolicy::SweepOrphanedObjects(bool remove, bool keepPersistentFloor) {
   // A STANDARD (non-dynamic) session: we are deleting objects that belong to a
   // process that is gone, not registering any of our own.
   HANDLE engine = nullptr;
@@ -1378,7 +1664,8 @@ int WfpPolicy::SweepOrphanedObjects(bool remove) {
         break;
       }
       for (UINT32 i = 0; i < count; ++i) {
-        if (entries[i] && IsOurProvider(entries[i]->providerKey))
+        if (entries[i] && IsOurProvider(entries[i]->providerKey) &&
+            !(keepPersistentFloor && IsPersistentProvider(entries[i]->providerKey)))
           filterIds.push_back(entries[i]->filterId);
       }
       ::FwpmFreeMemory0(reinterpret_cast<void**>(&entries));
@@ -1399,7 +1686,8 @@ int WfpPolicy::SweepOrphanedObjects(bool remove) {
         break;
       }
       for (UINT32 i = 0; i < count; ++i) {
-        if (entries[i] && IsOurProvider(entries[i]->providerKey))
+        if (entries[i] && IsOurProvider(entries[i]->providerKey) &&
+            !(keepPersistentFloor && IsPersistentProvider(entries[i]->providerKey)))
           sublayerKeys.push_back(entries[i]->subLayerKey);
       }
       ::FwpmFreeMemory0(reinterpret_cast<void**>(&entries));
@@ -1420,7 +1708,8 @@ int WfpPolicy::SweepOrphanedObjects(bool remove) {
         break;
       }
       for (UINT32 i = 0; i < count; ++i) {
-        if (entries[i] && IsOurProvider(&entries[i]->providerKey))
+        if (entries[i] && IsOurProvider(&entries[i]->providerKey) &&
+            !(keepPersistentFloor && IsPersistentProvider(&entries[i]->providerKey)))
           providerKeys.push_back(entries[i]->providerKey);
       }
       ::FwpmFreeMemory0(reinterpret_cast<void**>(&entries));
@@ -1429,6 +1718,13 @@ int WfpPolicy::SweepOrphanedObjects(bool remove) {
     ::FwpmProviderDestroyEnumHandle0(engine, en);
   }
 
+  if (keepPersistentFloor) {
+    const int kept = static_cast<int>(PersistentFilterIds(engine).size());
+    if (kept > 0)
+      LogInfo("wfp: the kill switch's persistent floor held while urnetworkd was not "
+              "running ({} filters); keeping it, the kill switch is on",
+              kept);
+  }
   const int found = static_cast<int>(filterIds.size() + sublayerKeys.size() +
                                      providerKeys.size());
   if (found == 0) {
@@ -1448,12 +1744,12 @@ int WfpPolicy::SweepOrphanedObjects(bool remove) {
     return found;
   }
 
-  // With a dynamic session there should never be anything here. Finding
-  // something means an older build installed static or persistent objects, or
-  // somebody hand-installed a lockdown — the case this path exists for.
+  // The live policy's dynamic session leaves nothing. What is here is the
+  // kill switch's persistent floor (purged: the switch is off, or this is a
+  // revert), or static state an older build or a hand-installed lockdown left.
   LogWarn("wfp: {} leftover filter-engine object(s) from a previous run "
-          "({} filters, {} sublayers, {} providers) — a dynamic session should "
-          "leave none, so this was static or persistent state. Purging.",
+          "({} filters, {} sublayers, {} providers): the kill switch's persistent "
+          "floor or other static state. Purging.",
           found, filterIds.size(), sublayerKeys.size(), providerKeys.size());
 
   if (::FwpmTransactionBegin0(engine, 0) == ERROR_SUCCESS) {

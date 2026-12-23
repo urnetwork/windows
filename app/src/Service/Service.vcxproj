@@ -73,6 +73,7 @@
     <ClInclude Include="InstallVerb.h" />
     <ClInclude Include="TunnelController.h" />
     <ClInclude Include="DeadTunnelVerdict.h" />
+    <ClInclude Include="TeardownPolicy.h" />
     <ClInclude Include="TunnelWatchdog.h" />
     <ClInclude Include="TunnelWatchdogSettings.h" />
     <ClInclude Include="NetworkChangeNotify.h" />

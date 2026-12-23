@@ -187,7 +187,7 @@ void TestReply() {
   const Reply busyBack = nlohmann::json::parse(DumpForWire(nlohmann::json(busy))).get<Reply>();
   Check(!busyBack.ok && busyBack.reset_busy && !busyBack.reset, "reply: reset_busy round-trips");
   Check(!older.reset_busy, "reply: a service too old for the verb is not busy");
-  Check(kProtocolVersion == 4, "wire: no protocol bump for the verb and its fields");
+  Check(kProtocolVersion == 5, "wire: no protocol bump for the verb and its fields");  // 5 is capture at Connect, not this verb
 }
 
 // (e2) the one re-send a busy service is owed: owed on a busy answer, due at

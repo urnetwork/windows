@@ -248,7 +248,7 @@ func TestSlowInternetSdkHostWiring(t *testing.T) {
 	}
 	requireNone(t, "SdkHost.cpp", host, "presentationSubs_.push_back(device_->addTransportDelayChangeListener")
 
-	teardown := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::TeardownSessionLocked(bool stopTunnel) {")
+	teardown := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::TeardownSessionLocked(bool stopTunnel, bool hold) {")
 	quitRequireSequence(t, "SdkHost::TeardownSessionLocked", teardown,
 		regexp.QuoteMeta("EndTransportDelay();"), regexp.QuoteMeta("subs_.clear();"))
 	for _, signature := range []string{"SdkHost::~SdkHost(", "void SdkHost::QuitInOrder("} {

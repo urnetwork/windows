@@ -485,12 +485,15 @@ void TestTrafficLineStrings() {
   Check(Same(AlertTitleKey(true), "data_limit_reached"), "strings: the data limit's title");
 }
 
-// The defect: a session that starts out of balance sits in Preparing, with no
+// The defect: a session that starts out of balance sat in Preparing, with no
 // routes and no policy, and both surfaces told the user their traffic was held in
-// the tunnel. The same decision serves both, so neither can say it now.
+// the tunnel. The same decision serves both, so neither can say it now. Since
+// capture at Connect (owner rule, 2026-12-16) a preparing session has its
+// routes; a session that reports none (a version-4 service, or a capture that
+// failed) is the case left, and the words still follow the routes.
 void TestSessionThatNeverCapturedIsNotToldItIsHeld() {
   const bool sessionUp = true;
-  const bool routesInstalled = false;  // Preparing: no provider proof, no capture
+  const bool routesInstalled = false;  // no capture reported
   const bool firewallInForce = false;  // the kill switch is off
   FakeSinks sinks;
   GateNoticeTracker tracker;

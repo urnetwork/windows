@@ -929,9 +929,22 @@ bool SdkHost::Initialize() {
       // failsafe's "it never reconnects" — and the pass ends with the provider
       // reconcile: providing resumes without a tunnel unless the kill switch's
       // armed floor holds the machine, which the reconcile respects.
+      //
+      // THE SERVICE HOLDS THE FLOOR FOR IT NOW (owner rule, 2026-12-16:
+      // "Restarts the app starts on its own keep traffic held"). A failsafe
+      // teardown keeps this machine's traffic blocked, kill switch on or off,
+      // and says so (held_for_reconnect); the user never ended the session, so
+      // this app reconnects it rather than leaving the machine blocked. That
+      // replaces the failsafe's "it never reconnects" for this case: the old
+      // drop let the traffic out (kill switch off), so there was nothing to
+      // come back for.
       if (proto::IsFailsafeStop(st.stop_reason) && proto::IsSessionLive(before) &&
           !proto::IsSessionLive(st.state) && st.state != proto::TunnelState::Starting) {
-        EnsureSession("unexpected drop", /*automaticRecovery=*/true);
+        if (st.held_for_reconnect) {
+          ReconnectHeldSession("reconnect after the service held a failsafe teardown");
+        } else {
+          EnsureSession("unexpected drop", /*automaticRecovery=*/true);
+        }
       }
     });
     service_.SetDisconnectHandler([this] { OnServiceDisconnected(); });
@@ -2813,16 +2826,27 @@ void SdkHost::RegisterNetworkClient(const std::string& byJwt,
   // A sign-out that begins after this moves the epoch: the callback then
   // installs nothing for an account the user signed out of.
   bool signedOutBeforeDispatch = false;
+  // A connected tunnel this registration tore down by itself: held for the
+  // reconnect that follows a successful registration.
+  bool reconnectAfterRegistration = false;
   {
     // A new network jwt invalidates a running session (guest upgrade, verify
     // after an upgrade): tear the device + tunnel down so the registration
     // below rebuilds them under the new auth (linux SdkHost parity). Fresh
     // sign-ins have no device and skip this.
+    //
+    // A RESTART THIS APP BEGINS BY ITSELF (owner rule, 2026-12-16: "Restarts
+    // the app starts on its own keep traffic held"). With the user connected,
+    // the stop asks the service to hold the floor, kill switch on or off, and
+    // the session is reconnected once the new credential is installed. A
+    // registration that fails leaves the floor held, and the user's Disconnect
+    // lifts it.
     std::scoped_lock lock(mutex_);
     signedOutBeforeDispatch = signOutRun_.Epoch() != signOutEpoch;
     if (!signedOutBeforeDispatch && device_) {
+      reconnectAfterRegistration = UserConnectedTunnelLocked();
       try {
-        TeardownSessionLocked();
+        TeardownSessionLocked(/*stopTunnel=*/true, /*hold=*/reconnectAfterRegistration);
       } catch (const std::exception& e) {
         LogWarn("sdkhost: pre-registration teardown failed: {}", e.what());
       }
@@ -2842,13 +2866,19 @@ void SdkHost::RegisterNetworkClient(const std::string& byJwt,
   args.description = DeviceDescription();
   args.device_spec = DeviceSpec();
 
-  AuthNetworkClientWithLocale(args, [this, byJwt, done, signOutEpoch](
+  AuthNetworkClientWithLocale(args, [this, byJwt, done, signOutEpoch, reconnectAfterRegistration](
                                         std::optional<urnet::AuthNetworkClientResult> result,
                                         std::optional<std::string> err) {
-    const auto complete = [this, byJwt, done, signOutEpoch](AuthResult r) {
+    const auto complete = [this, byJwt, done, signOutEpoch,
+                           reconnectAfterRegistration](AuthResult r) {
       if (!SetRegistrationAuthState(signOutEpoch, r.ok ? AuthState::LoggedIn : AuthState::Error,
                                    RelayErrorOf(r))) {
         r = AuthResult{false, false, "signed out while this sign-in registered"};
+      } else if (r.ok && reconnectAfterRegistration) {
+        // the session this registration tore down, held meanwhile: back up
+        // under the new credential (D8 forbids a start a sign-in invents, not
+        // the continuation of one the user never ended)
+        ReconnectHeldSession("reconnect after a new credential");
       } else if (r.ok) {
         RequestProviderReconcile("signed in");
       } else {
@@ -4258,6 +4288,9 @@ void SdkHost::AdoptServiceFacts(const proto::TunnelStatus& st) {
   // two: this process cannot observe it, and inferring it from a mode flag is
   // what let the app report a captured machine as disconnected.
   lastServiceRoutesInstalled_.store(st.routes_installed);
+  lastServiceHeldForReconnect_.store(st.held_for_reconnect);
+  // A tunnel up again ends the held reconnects' backoff.
+  if (st.state == proto::TunnelState::Up) heldReconnectAttempt_.store(0);
   // ...and the provider-only device, which only the service holds: what the
   // provide indicator shows while there is no session (FillProviderOnlyStats).
   const bool providerWasRunning = serviceProviderRunning_.exchange(st.provider_running);
@@ -4268,8 +4301,9 @@ void SdkHost::AdoptServiceFacts(const proto::TunnelStatus& st) {
   // started or stopped is that loop's to show or take off now, not next tick.
   if (!st.provider_running) serviceProviderClients_.store(-1);
   if (providerWasRunning != st.provider_running) KickProviderOnlyStats();
-  // Bind this process's SDK during bootstrap, before the service installs
-  // routes. The connected route flag keeps that binding through activation.
+  // Bind this process's SDK whenever the service reports a tunnel session:
+  // Preparing carries the routes since capture at Connect (protocol 5), and the
+  // route flag keeps the binding through Up.
   const bool bindEgress = st.routes_installed ||
                          st.state == proto::TunnelState::Preparing;
   ApplySdkEgressBind(bindEgress ? st.egress_index4 : 0,
@@ -4952,6 +4986,8 @@ void SdkHost::OnServiceDisconnected() {
   // window is open, because no further push is coming from anywhere.
   lastServiceDnsApplied_.store(false);
   lastServiceRoutesInstalled_.store(false);
+  // the floor died with the process too (a known gap: WfpPolicy.h)
+  lastServiceHeldForReconnect_.store(false);
   lastServiceState_.store(proto::TunnelState::Stopped);
   // The provider-only device lived in that process too, so nothing provides
   // now. The service-reconnect watchdog's recovery pass re-reads the service
@@ -5118,12 +5154,16 @@ bool SdkHost::BootstrapSession(const char* reason, bool attachOnly) {
     // restarted — and a hello is the first word with it either way.
     PushNetworkCountry("the service answered hello");
 
+    // Capture at Connect (owner rule, 2026-12-16): an older service answers a
+    // start with Preparing and nothing captured, so the user's traffic would go
+    // out in the clear while this app showed a connect in progress. Refused
+    // before any start, as the version-4 gate before it was.
     if (requestedMode_ == proto::StartMode::Tunnel &&
-        hello.protocol_version < proto::kFirstDeferredCaptureVersion) {
+        hello.protocol_version < proto::kFirstCaptureAtConnectVersion) {
       bootstrapServiceRetryable_ = true;
       bootstrapError_ = "the running service must be updated before connecting "
-                        "(provider readiness requires control protocol v4)";
-      LogError("sdkhost: stage=bootstrap protocol={} deferred_capture=unsupported",
+                        "(holding traffic from connect requires control protocol v5)";
+      LogError("sdkhost: stage=bootstrap protocol={} capture_at_connect=unsupported",
                hello.protocol_version);
       return false;
     }
@@ -5572,6 +5612,11 @@ bool SdkHost::BootstrapSession(const char* reason, bool attachOnly) {
     }));
     subs_.push_back(device_->addConnectLocationChangeListener(
         [this](std::optional<urnet::ConnectLocation> location) {
+          // what a held reconnect returns to (ReconnectHeldSession)
+          if (location) {
+            std::scoped_lock lock(selectedLocationMutex_);
+            lastConnectLocation_ = location;
+          }
           if (!onTunnel_) return;
           onTunnel_(SessionStatus(location.has_value()));
         }));
@@ -6031,8 +6076,11 @@ void SdkHost::ClampCaptureStats(LiveStats& stats) const {
   const auto state = lastServiceState_.load();
   const health::CaptureSignals capture{
       .serviceConnected = service_.IsConnected(),
+      // a floor held for a reconnect is a connect in progress too (owner
+      // rule, 2026-12-16: the user never ended the session)
       .preparing = !stats.rpcOnly && (state == proto::TunnelState::Preparing ||
-                                     state == proto::TunnelState::Starting),
+                                     state == proto::TunnelState::Starting ||
+                                     lastServiceHeldForReconnect_.load()),
       .active = !stats.rpcOnly && state == proto::TunnelState::Up &&
                 lastServiceRoutesInstalled_.load() && lastServiceDnsApplied_.load(),
       .failed = state == proto::TunnelState::Error};
@@ -10131,6 +10179,41 @@ void SdkHost::EnsureSession(const char* reason, bool automaticRecovery) {
   RequestSession(std::move(r));
 }
 
+bool SdkHost::UserConnectedTunnelLocked() const {
+  return !userDisconnected_.load() && sessionMode_.load() == proto::StartMode::Tunnel &&
+         proto::IsSessionLive(lastServiceState_.load());
+}
+
+void SdkHost::ReconnectHeldSession(const char* reason) {
+  // The user's last word was Disconnect: their stop lifts the floor, and
+  // nothing comes back.
+  if (userDisconnected_.load()) {
+    LogInfo("sdkhost: '{}' not run: the user disconnected", reason);
+    return;
+  }
+  std::optional<urnet::ConnectLocation> location;
+  {
+    std::scoped_lock lock(selectedLocationMutex_);
+    location = lastConnectLocation_;
+  }
+  SessionRequest r;
+  if (location && !IsBestAvailableSelected(location)) {
+    r.kind = ConnectKind::Location;
+    r.location = std::move(location);
+  } else {
+    r.kind = ConnectKind::BestAvailable;
+  }
+  r.reason = reason;
+  r.automaticRecovery = true;
+  const std::size_t attempt = heldReconnectAttempt_.fetch_add(1);
+  const auto delay = recovery::ServiceRetryDelay(attempt);
+  r.notBefore = std::chrono::steady_clock::now() + delay;
+  LogInfo("sdkhost: '{}': the service holds this machine's traffic; reconnecting in "
+          "{}s (attempt {})",
+          reason, static_cast<long long>(delay.count()), attempt + 1);
+  RequestSession(std::move(r));
+}
+
 // ---- the session worker ----------------------------------------------------
 
 void SdkHost::RequestSession(SessionRequest request) {
@@ -10308,6 +10391,7 @@ void SdkHost::SessionWorkerLoop() {
       facts.routesInstalled = svc.routes_installed;
       facts.wfpState = svc.wfp_state;
       facts.stopReason = svc.stop_reason;
+      facts.heldForReconnect = svc.held_for_reconnect;
       if (facts.known) AdoptServiceFacts(svc);
 
       gesture::AppFacts app;
@@ -11076,8 +11160,11 @@ SdkHost::RpcSyncState SdkHost::CheckSessionSync(std::uint64_t generation,
   try {
     // A reattached tunnel may still be carrying traffic for other processes;
     // never destroy it merely because adoption failed. A fresh session belongs
-    // to this process and is stopped because it cannot be controlled safely.
-    TeardownSessionLocked(/*stopTunnel=*/!reattached);
+    // to this process and is stopped because it cannot be controlled safely,
+    // by this app, with the user still connected: the stop holds the floor,
+    // kill switch on or off (owner rule, 2026-12-16), until the user presses
+    // Connect again or Disconnect.
+    TeardownSessionLocked(/*stopTunnel=*/!reattached, /*hold=*/!reattached);
   } catch (const std::exception& e) {
     LogError("sdkhost: teardown of the refused rpc session failed: {}", e.what());
   }
@@ -11362,7 +11449,7 @@ void SdkHost::StopPresentationWorker() {
   if (presentationWorker_.joinable()) presentationWorker_.join();
 }
 
-void SdkHost::TeardownSessionLocked(bool stopTunnel) {
+void SdkHost::TeardownSessionLocked(bool stopTunnel, bool hold) {
   // FIRST, AND THIS ORDER IS THE POINT. Session teardown only: stop the tunnel
   // but keep the service-persisted device identity (key material). The identity
   // is device-scoped, not session-scoped — RegisterNetworkClient's
@@ -11377,7 +11464,7 @@ void SdkHost::TeardownSessionLocked(bool stopTunnel) {
   // indefinitely. A DeviceRemote::close() that wedges must not be able to hold
   // this machine's routes hostage.
   if (stopTunnel && service_.IsConnected()) {
-    service_.StopTunnel();
+    service_.StopTunnel(nullptr, hold);
   }
   // D4: with the control channel gone, close the DEVICE first. Its close
   // cancels the rpc transport, which turns every courtesy unsubscribe below —
@@ -11540,6 +11627,12 @@ void SdkHost::Logout() {
     pendingRequested_ = false;
   }
   pendingCv_.notify_all();
+  // The account's last destination goes with it: a held reconnect never
+  // returns another account's place (ReconnectHeldSession).
+  {
+    std::scoped_lock lock(selectedLocationMutex_);
+    lastConnectLocation_.reset();
+  }
   // A sign-in the client limit refused is forgotten with the account: its
   // device list never runs it again. So is one whose client step failed.
   {
