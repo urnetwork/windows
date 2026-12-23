@@ -65,8 +65,14 @@ class RunScreen final : public Screen {
                                .send = [this] { OnRun([](const RunController& c) { c.send(); }); }}),
         talk_(page().root(), thread_.root(), composer_.root(),
               [this] {
-                head_.SetRoom(talk_.width(), talk_.low());
-                if (std::exchange(low_, talk_.low()) != low_) DrawFoot();
+                const bool low = talk_.low();
+                const bool isShort = talk_.isShort();
+                head_.SetRoom(talk_.width(), low);
+                if (std::exchange(low_, low) != low) {
+                  DrawWork();
+                  DrawFoot();
+                }
+                if (std::exchange(short_, isShort) != isShort) DrawLead();
               }),
         sheet_([this](const std::string& sheet) { return PartsOf(sheet); },
                [this](const std::string& sheet) { OnSheetLeft(sheet); }) {
@@ -397,13 +403,13 @@ class RunScreen final : public Screen {
 
   void DrawWork() {
     const bool has = view_.plan && !agentId_.empty() && view_.plan->status;
-    work_.Show(has ? &*view_.plan->status : nullptr);
+    work_.Show(has ? &*view_.plan->status : nullptr, low_);
   }
 
   void DrawLead() {
     std::vector<kit::Item> items;
     if (const auto* deadline = Of(view_.deadline)) {
-      AddDeadline(items, *deadline, view_.thread && view_.thread->running, acts_);
+      AddDeadline(items, *deadline, view_.thread && view_.thread->running, short_, acts_);
     }
     talk_.ShowLead(std::move(items));
   }
@@ -886,6 +892,7 @@ class RunScreen final : public Screen {
   bool gave_ = false;
   // the window leaves no room for more than what is read
   bool low_ = false;
+  bool short_ = false;
   std::string disclosing_;
   // the card whose time the person changes, and the time so far
   std::optional<urnet::SidecarRunCard> changing_;

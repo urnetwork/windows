@@ -3,6 +3,7 @@
 
 #include "Sidecar/Areas/Bot/Conversation.h"
 
+#include <algorithm>
 #include <utility>
 
 namespace urnw::sidecar::bot {
@@ -13,29 +14,39 @@ using winrt::Windows::Foundation::IInspectable;
 
 namespace {
 
+// of what stands under a card, with the space between them
+constexpr double kMoreInView = 20;
+
 controls::RowDefinition RowOf(xaml::GridUnitType unit) {
   controls::RowDefinition row;
   row.Height(xaml::GridLengthHelper::FromValueAndType(1, unit));
   return row;
 }
 
+// Another child for `place`, which lets go of the one it has first: an element has one
+// parent.
+void Put(const controls::Border& place, const xaml::UIElement& child) {
+  if (place.Child() != child) place.Child(child);
+}
+
 }  // namespace
 
 Conversation::Conversation(const kit::FrameworkElement& page, const kit::FrameworkElement& thread,
                            const kit::FrameworkElement& composer, std::function<void()> resized)
-    : page_(page), resized_(std::move(resized)), composer_(composer) {
+    : page_(page), resized_(std::move(resized)), cards_([this] { Fit(); }), composer_(composer) {
   for (const auto unit : {xaml::GridUnitType::Auto, xaml::GridUnitType::Star, xaml::GridUnitType::Auto}) {
     root_.RowDefinitions().Append(RowOf(unit));
   }
   controls::StackPanel top;
-  top.Children().Append(over_);
+  top.Children().Append(overTop_);
   top.Children().Append(leadOver_);
   leadOver_.Padding(xaml::ThicknessHelper::FromLengths(0, kTight, 0, 0));
 
   controls::StackPanel waits;
   waits.Spacing(12);
-  waits.Children().Append(leadWaiting_);
   waits.Children().Append(cards_.root());
+  waits.Children().Append(leadWaiting_);
+  waits.Children().Append(overWaiting_);
   waiting_.Content(waits);
   footView_.Content(foot_->root());
   for (const auto& view : {waiting_, footView_}) {
@@ -50,9 +61,8 @@ Conversation::Conversation(const kit::FrameworkElement& page, const kit::Framewo
   bottom.Children().Append(composer_);
 
   // at the width the thread's rows have
-  const auto place = [this](const kit::FrameworkElement& element, int row, double below) {
+  const auto place = [this](const controls::Border& side, const kit::FrameworkElement& element, int row, double below) {
     element.MaxWidth(kReadableWidth);
-    controls::Border side;
     side.Padding(xaml::ThicknessHelper::FromLengths(kEdge, 0, kEdge, below));
     side.Child(element);
     controls::Grid::SetRow(side, row);
@@ -61,28 +71,28 @@ Conversation::Conversation(const kit::FrameworkElement& page, const kit::Framewo
   controls::Grid::SetRow(thread, 1);
   root_.Children().Append(thread);
   // the rows end short of what stands over them
-  place(top, 0, kTight);
-  place(bottom, 2, kEdge);
-  leadOver_.Child(lead_->root());
+  place(topSide_, top, 0, kTight);
+  place(controls::Border(), bottom, 2, kEdge);
   ShowLead({});
   ShowWaiting({});
   ShowFoot({});
+  for (const kit::FrameworkElement& part : {kit::FrameworkElement(topSide_), kit::FrameworkElement(footView_), composer_}) {
+    part.SizeChanged(Living([this](const IInspectable&, const xaml::SizeChangedEventArgs&) { Fit(); }));
+  }
   page_.SizeChanged(Living([this](const IInspectable&, const xaml::SizeChangedEventArgs&) { Resize(); }));
 }
 
 void Conversation::ShowLead(std::vector<kit::Item> items) {
   hasLead_ = !items.empty();
   lead_->Show(std::move(items));
-  SetShown(leadOver_, hasLead_ && !low_);
-  SetShown(leadWaiting_, hasLead_ && low_);
-  SetShown(waiting_, hasCards_ || (hasLead_ && low_));
+  Place();
 }
 
 void Conversation::ShowWaiting(const std::vector<WaitingCard>& cards) {
   hasCards_ = !cards.empty();
+  hasMoreCards_ = 1 < cards.size();
   cards_.Show(cards);
-  SetShown(waiting_, hasCards_ || (hasLead_ && low_));
-  Fit();
+  Place();
 }
 
 void Conversation::ShowFoot(std::vector<kit::Item> items) {
@@ -97,27 +107,49 @@ void Conversation::ShowComposer(bool shows) { SetShown(composer_, shows); }
 
 void Conversation::Resize() {
   width_ = page_.ActualWidth();
-  const bool low = page_.ActualHeight() < kLowHeight;
-  if (std::exchange(low_, low) != low) {
-    leadOver_.Child(nullptr);
-    leadWaiting_.Child(nullptr);
-    (low ? leadWaiting_ : leadOver_).Child(lead_->root());
-    SetShown(leadOver_, hasLead_ && !low);
-    SetShown(leadWaiting_, hasLead_ && low);
-    SetShown(waiting_, hasCards_ || (hasLead_ && low));
-  }
-  Fit();
+  const double room = RoomFor(page_.ActualHeight());
+  short_ = room < kShortHeight;
+  low_ = room < kLowHeight;
+  Place();
   if (resized_) resized_();
 }
 
-// What waits on the person has the larger share, and neither has more than it needs.
+// In a low window the lead stands over the field. Where a decision waits there, it has
+// the room: what is over the thread goes under it too, a turn of the wheel or a press of
+// Tab away.
+void Conversation::Place() {
+  const bool under = low_ && hasCards_;
+  const kit::FrameworkElement lead = lead_->root();
+  Put(low_ ? leadOver_ : leadWaiting_, nullptr);
+  Put(low_ ? leadWaiting_ : leadOver_, lead);
+  Put(under ? overTop_ : overWaiting_, nullptr);
+  Put(under ? overWaiting_ : overTop_, over_);
+  SetShown(leadOver_, hasLead_ && !low_);
+  SetShown(leadWaiting_, hasLead_ && low_);
+  SetShown(overWaiting_, under);
+  SetShown(waiting_, hasCards_ || (hasLead_ && low_));
+  Fit();
+}
+
+// What waits on the person has the larger share, and neither has more than it needs. Two
+// lines of the thread stay in view, unless a card had no room for its buttons then.
 void Conversation::Fit() {
-  const bool waits = hasCards_ || (hasLead_ && low_);
-  const double height = page_.ActualHeight();
+  const double page = page_.ActualHeight();
   // it has no size before it stands in the window
-  if (height <= 0) return;
-  waiting_.MaxHeight(height * (hasFoot_ ? 0.35 : 0.5));
-  footView_.MaxHeight(height * (waits ? 0.2 : 0.4));
+  if (page <= 0) return;
+  const bool waits = hasCards_ || (hasLead_ && low_);
+  footView_.MaxHeight(page * (waits ? 0.2 : 0.4));
+
+  const auto takes = [](const kit::FrameworkElement& part) {
+    return part.Visibility() == xaml::Visibility::Visible ? part.ActualHeight() + kTight : 0;
+  };
+  const double left =
+      root_.ActualHeight() - topSide_.ActualHeight() - takes(footView_) - takes(composer_) - kEdge - LinesHigh(2);
+  // the edge of what stands under a card is seen under it
+  const double more = hasMoreCards_ || (low_ && hasCards_) ? kMoreInView : 0;
+  const double most = std::max(std::min(page * (low_ ? 1 : hasFoot_ ? 0.35 : 0.5), left), cards_.least() + more);
+  waiting_.MaxHeight(most);
+  cards_.SetRoom(most - more);
 }
 
 void OneSheet::Show(const kit::FrameworkElement& over, const ScreenContext& context, const std::string& wanted) {

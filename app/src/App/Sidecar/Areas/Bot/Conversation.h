@@ -32,8 +32,9 @@ class Conversation : private Lives {
   kit::FrameworkElement root() const { return root_; }
   // Over the thread, in this order.
   void AddOver(const kit::FrameworkElement& element) { over_.Children().Append(element); }
-  // What heads the run under those, such as its deadline; where the window is low it
-  // stands among what waits.
+  // What heads the run under those, such as its deadline. In a low window it stands over
+  // the field, and where something waits there, both it and what is over the thread stand
+  // under that.
   void ShowLead(std::vector<kit::Item> items);
   void ShowWaiting(const std::vector<WaitingCard>& cards);
   // The lines between what waits and what is typed. Both take a share of the page and
@@ -41,31 +42,41 @@ class Conversation : private Lives {
   void ShowFoot(std::vector<kit::Item> items);
   void ShowComposer(bool shows);
 
-  // Under this the head, the deadline and what is typed leave no room to read.
+  // The window is too low for the head, the deadline and what is typed together, by the
+  // person's text size too.
   bool low() const { return low_; }
+  // Not that low, and still without room for a card and its actions over the thread.
+  bool isShort() const { return short_; }
   double width() const { return width_; }
 
  private:
   void Resize();
+  void Place();
   void Fit();
 
   const kit::FrameworkElement page_;
   const std::function<void()> resized_;
   winrt::Microsoft::UI::Xaml::Controls::Grid root_;
+  // what stands over the thread: over_ and the lead, each where Place puts it
+  winrt::Microsoft::UI::Xaml::Controls::Border topSide_;
   winrt::Microsoft::UI::Xaml::Controls::StackPanel over_;
+  winrt::Microsoft::UI::Xaml::Controls::Border overTop_;
   winrt::Microsoft::UI::Xaml::Controls::Border leadOver_;
   const std::shared_ptr<kit::Column> lead_ = kit::Column::MakeHead();
   bool hasLead_ = false;
   winrt::Microsoft::UI::Xaml::Controls::ScrollViewer waiting_;
   winrt::Microsoft::UI::Xaml::Controls::Border leadWaiting_;
+  winrt::Microsoft::UI::Xaml::Controls::Border overWaiting_;
   WaitingCards cards_;
   bool hasCards_ = false;
+  bool hasMoreCards_ = false;
   winrt::Microsoft::UI::Xaml::Controls::ScrollViewer footView_;
   const std::shared_ptr<kit::Column> foot_ = kit::Column::MakeHead();
   bool hasFoot_ = false;
   const kit::FrameworkElement composer_;
   double width_ = 0;
   bool low_ = false;
+  bool short_ = false;
 };
 
 // The one sheet a screen shows of those it has. What is wanted is the snapshot's to
