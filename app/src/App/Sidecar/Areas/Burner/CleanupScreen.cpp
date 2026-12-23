@@ -133,15 +133,17 @@ class CleanupScreen final : public ControllerScreen<Cleanup, CleanupSnapshot> {
     }
     // what the sender is known by, where it is not its name
     const std::string id = card.key.substr(card.key.find(':') + 1);
+    const hstring kind = WordsOf(SenderKindKey(card.kind));
     std::vector<hstring> reasons;
     for (const std::string& reason : ValuesOf(card.reason_ids)) {
       const hstring words = WordsOf(SenderReasonKey(reason));
-      if (std::find(reasons.begin(), reasons.end(), words) == reasons.end()) reasons.push_back(words);
+      // what the line over it says already is not said again
+      if (words != kind && std::find(reasons.begin(), reasons.end(), words) == reasons.end()) reasons.push_back(words);
     }
     std::vector<kit::Row> rows{{.key = "sender",
                                 .title = name,
                                 .supporting = FactsLine({id == card.name ? hstring{} : AddressText(id),
-                                                         WordsOf(SenderKindKey(card.kind)),
+                                                         kind,
                                                          card.verified ? Loc("burner_cleanup_verified") : hstring{}})},
                                {.key = "stats",
                                 .title = Say("burner_cleanup_stats", std::wstring{CountText(card.message_count)},

@@ -124,7 +124,7 @@ std::string MailList(const std::string& read, const std::string& more = {}) {
          more + "}";
 }
 
-std::string Message(const std::string& more) {
+std::string Message(const std::string& more, const std::string& last = R"({"block":2,"text":"Dana"})") {
   return With(
       R"("id":"m2","message":{"id":"m2","sender_name":"Dana Lee","sender_address":"dana@example.com",
     "sender_initial":"D","sender_color":3,"subject":"Saturday, and the tickets for the early train","time_millis":)" +
@@ -133,7 +133,7 @@ std::string Message(const std::string& more) {
     "content":{"parts":[
       {"block":0,"text":"Shall we take the early train? I can bring the tickets."},
       {"block":1,"text":"The times are on "},{"block":1,"text":"the station's page","url":"https://trains.example/times?day=saturday","host":"trains.example"},{"block":1,"text":", and the café opens at seven."},
-      {"block":2,"text":"Dana"}],
+      )" + last + R"(],
       "headers":[{"name":"From","value":"Dana Lee <dana@example.com>"},{"name":"To","value":"sam@lee.ur.xyz"},{"name":"Message-ID","value":"<4f2a@example.com>"}]},
     "file_count":2,"file_byte_count":1240000,"file_list":)" +
       List(2) + R"(,"files":[
@@ -225,7 +225,7 @@ const char* const kCalendars = R"("calendar_read":{"state":"content","stale":"no
 
 std::string SenderCards() {
   return R"("cards":[
-      {"key":"list:news.example","name":"News Example","kind":"list","verified":true,"message_count":42,"opened_count":1,
+      {"key":"list:news.example","name":"News Example","kind":"list","verified":true,"message_count":42,"opened_count":0,
        "subjects":["This week, number 42","This week, number 41","Our prices change in January"],
        "reason_ids":["mailing_list","never_opened"],"choice":"unsubscribe_block","primary":"unsubscribe_block"},
       {"key":"address:win@prize.example","name":"Prize Office","kind":"spam","message_count":7,"opened_count":0,
@@ -433,7 +433,9 @@ void AddPreviews(Areas& areas) {
   add("message", message, PreviewMessage, Message({}));
   add("message-code", message, PreviewMessage,
       Message(
-          R"(,"code":"418302","code_text":"418 302","category":"p4k2.lee.ur.xyz","category_name":"shop.example","can_block_sender":true)"));
+          R"(,"code":"418302","code_text":"418 302","category":"p4k2.lee.ur.xyz","category_name":"shop.example","can_block_sender":true)",
+          // a code on a line of its own, and a line that reads from the right
+          R"({"block":2,"text":"418 302"},{"block":3,"text":"شكرًا، دانا"})"));
   add("message-spam", message, PreviewMessage,
       Message(
           R"(,"in_spam":true,"spam_reason":"filter","spam_percent":97,"can_block_sender":true)"));

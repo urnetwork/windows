@@ -309,8 +309,7 @@ class MessageScreen final : public ControllerScreen<Mail, MailSnapshot> {
     for (const auto& part : ValuesOf(content_->parts)) {
       // the blocks come in their order
       if (!block || part.block != last) {
-        block = kit::MakeText(L"KitBodyTextStyle");
-        block.IsTextSelectionEnabled(true);
+        block = kit::MakeText(L"BurnerMessageTextStyle");
         text_.Children().Append(block);
       }
       last = part.block;
