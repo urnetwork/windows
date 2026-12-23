@@ -609,6 +609,7 @@ bool SidecarShell::ShowDialog(const controls::ContentDialog& dialog) {
 
 winrt::fire_and_forget SidecarShell::RunDialog(controls::ContentDialog dialog) {
   const auto self = shared_from_this();
+  if (callbacks_.sheetOpen()) co_return;  // only one ContentDialog can show at a time
   callbacks_.setSheetOpen(true);
   try {
     co_await dialog.ShowAsync();
