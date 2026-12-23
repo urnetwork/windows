@@ -217,6 +217,9 @@ struct Actions {
   // a decision that is the person's alone, such as Deny and Approve: each is an outlined
   // button, so none is pushed on them, and where they don't fit each is as wide as the card
   bool equal = false;
+  // where there is little height: only the first stands and the others are in the menu.
+  // Never for answers; those that are `equal` don't fold
+  bool folded = false;
 };
 
 struct Search {

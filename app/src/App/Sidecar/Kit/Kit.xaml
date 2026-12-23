@@ -621,7 +621,8 @@
 
     <!-- ===== buttons ===== -->
     <!-- Off, a button has a quiet fill under words that can still be read. One that is
-         words or a glyph alone has no fill then either. -->
+         words or a glyph alone has no fill then either. Words wider than the button's
+         room go on in a next line. -->
     <ControlTemplate x:Key="KitButtonTemplate" TargetType="Button">
         <Grid x:Name="Root"
               Background="{TemplateBinding Background}"
@@ -640,6 +641,7 @@
                               FontFamily="{TemplateBinding FontFamily}"
                               FontSize="{TemplateBinding FontSize}"
                               FontWeight="{TemplateBinding FontWeight}"
+                              TextWrapping="Wrap"
                               HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
                               VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
                               AutomationProperties.AccessibilityView="Raw" />
@@ -685,6 +687,7 @@
                               FontFamily="{TemplateBinding FontFamily}"
                               FontSize="{TemplateBinding FontSize}"
                               FontWeight="{TemplateBinding FontWeight}"
+                              TextWrapping="Wrap"
                               HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
                               VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
                               AutomationProperties.AccessibilityView="Raw" />
