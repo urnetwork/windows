@@ -143,9 +143,9 @@ class ExitsScreen final : public ControllerScreen<Controller, Snapshot> {
 
 // ---- previews ------------------------------------------------------------------
 
-Way SampleWay(const char* key, const char* kind, const char* target, const char* refusedBy = "") {
+Way SampleWay(const char* id, const char* kind, const char* target, const char* refusedBy = "") {
   Way way;
-  way.key = key;
+  way.key = id;
   way.kind = kind;
   way.target = target;
   way.refused_by = refusedBy;

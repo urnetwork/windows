@@ -519,9 +519,9 @@ Snapshot SampleJoined(const char* state) {
   if (join.state != urnet::SidecarSessionJoinLive) return snapshot;
   SampleRows(snapshot.join_list, snapshot.join_rows,
              urnet::SidecarSessionJoinRowList{{"j1", 1, true}, {"j2", 1, false}, {"j3", 1, true}});
-  const auto text = [](const char* key, const char* words) {
+  const auto text = [](const char* row, const char* words) {
     urnet::SidecarTextEdit edit;
-    edit.key = key;
+    edit.key = row;
     edit.text = words;
     return edit;
   };

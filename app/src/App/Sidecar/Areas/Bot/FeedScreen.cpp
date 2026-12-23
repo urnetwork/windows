@@ -509,9 +509,9 @@ urnet::SidecarFeedAgent SampleAgent(const char* name, const char* state, const c
   return agent;
 }
 
-FeedRow SampleItem(const char* key, const char* kind, const char* agent, const char* text, int64_t minutes) {
+FeedRow SampleItem(const char* id, const char* kind, const char* agent, const char* text, int64_t minutes) {
   FeedRow row;
-  row.key = key;
+  row.key = id;
   row.version = 1;
   row.kind = kind;
   row.agent_name = agent;

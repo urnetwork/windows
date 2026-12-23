@@ -89,8 +89,8 @@ class RunPage {
 
   // Why it waits or ended as it did, and what can't be done from here.
   void AddNotes(std::vector<kit::Item>& items) const {
-    const auto note = [&items](const char* key, const hstring& text) {
-      if (!text.empty()) items.push_back({.key = key, .part = kit::Note{text}});
+    const auto note = [&items](const char* row, const hstring& text) {
+      if (!text.empty()) items.push_back({.key = row, .part = kit::Note{text}});
     };
     const bool ended = Ended();
     if (run_.state == urnet::SidecarAttachedQueued && 0 < run_.position) {

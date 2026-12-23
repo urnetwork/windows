@@ -633,7 +633,7 @@ std::shared_ptr<const settings::PrivacySnapshot> Secrets(bool preview) {
   secrets->version = secrets->now.Version = 1;
   secrets->now.Run = kRun;
   urnet::SidecarPrivacyRow token;
-  token.Key = "s1";
+  token.Key = "secret-1";
   token.Kind = "GitHub token";
   token.KindClass = "vendor";
   token.Tail = "x7Qa";
@@ -648,7 +648,7 @@ std::shared_ptr<const settings::PrivacySnapshot> Secrets(bool preview) {
   sent.Rotate = true;
   token.Caveats = urnet::SidecarPrivacyCaveatList{sent};
   urnet::SidecarPrivacyRow password;
-  password.Key = "s2";
+  password.Key = "secret-2";
   password.KindClass = "rule";
   password.MaskedContext = "PGPASSWORD=\u2022\u2022\u2022\u2022 psql -h db.example.com login";
   password.Place = "Terminal";
