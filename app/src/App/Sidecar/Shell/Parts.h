@@ -36,8 +36,9 @@ class FootedBody {
  public:
   explicit FootedBody(const kit::FrameworkElement& scrolls);
   kit::FrameworkElement root() const { return root_; }
-  // Null for none.
-  void SetFoot(const kit::FrameworkElement& foot);
+  // Null for none. `overButtons`: words about the page's buttons, which stand under it and
+  // bring the room between.
+  void SetFoot(const kit::FrameworkElement& foot, bool overButtons = false);
 
  private:
   winrt::Microsoft::UI::Xaml::Controls::Grid root_;

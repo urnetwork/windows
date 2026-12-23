@@ -77,7 +77,7 @@ class ItemPage : public std::enable_shared_from_this<ItemPage> {
   }
   void ShowWarning() {
     const bool goesOn = 0 < column_->root().as<controls::ScrollViewer>().ScrollableHeight();
-    body_.SetFoot(goesOn && !warning_.Text().empty() ? kit::FrameworkElement(warning_) : nullptr);
+    body_.SetFoot(goesOn && !warning_.Text().empty() ? kit::FrameworkElement(warning_) : nullptr, true);
   }
 
   // the rest of it is in the page
