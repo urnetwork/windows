@@ -532,6 +532,7 @@ void WorkerCases() {
       });
     }
     done.wait();
+    Check(workers.Stop(60'000), "strand: nothing is left running");
     bool ordered = static_cast<int>(order.size()) == kTaskCount;
     for (int i = 0; ordered && i < kTaskCount; ++i) ordered = order[static_cast<size_t>(i)] == i;
     Check(ordered && !overlapped, "strand: every task runs once, in order, one at a time");
@@ -550,7 +551,8 @@ void WorkerCases() {
     other([&] { otherRan.count_down(); });
     otherRan.wait();
     release.count_down();
-    Check(true, "strand: another strand runs beside a slow one");
+    // the slow task leaves the latches before they go
+    Check(workers.Stop(60'000), "strand: another strand runs beside a slow one");
   }
   {
     // a task that throws ends neither its strand nor the app
