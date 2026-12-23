@@ -357,8 +357,9 @@ class SessionsScreen final : public ListScreen<Controller, Snapshot, Session> {
                           : hstring{}}),
                  // the device stays where the line has no room for both; under its heading
                  // yesterday needs no day
-                 .ifRoom = session.period == urnet::SidecarSessionPeriodYesterday ? HourText(session.last_millis)
-                                                                                  : AgoText(session.last_millis),
+                 .ifRoom = FactsLine({session.period == urnet::SidecarSessionPeriodYesterday
+                                          ? HourText(session.last_millis)
+                                          : AgoText(session.last_millis)}),
                  .selected = shown_ && shown_->join && shown_->join->key == session.key};
     const auto choose = [this, key = session.key, version = session.version] {
       Act([key, version](const Controller& c) { c.choose(key, version); });

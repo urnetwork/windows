@@ -33,6 +33,10 @@ hstring DurationText(int64_t seconds);
 // The same of a wait, in seconds under a minute and else in whole minutes.
 hstring WaitText(int64_t millis);
 hstring MinutesText(int64_t minutes);
+// "Waited 4 min for an approval", by the id of what is waited for.
+hstring WaitedWords(const std::string& cause, int64_t millis);
+// The same of a wait that goes on. "" for 0.
+hstring WaitedSinceWords(const std::string& cause, int64_t startedAtMillis);
 // "3:40 PM". "" for 0.
 hstring HourText(int64_t atMillis);
 // The same, with its day where that is not today.
@@ -51,8 +55,8 @@ hstring SessionName(const std::string& label, const std::string& key);
 hstring DeviceName(const std::string& name);
 // Why a session can't go on or be shown; `other` for an id without words.
 hstring SessionErrorWords(const std::string& errorId, const hstring& other);
-// How a model's answer was protected, from its attestation's label. "" for not known.
-hstring ModelSeenWords(const std::string& label);
+// Who sees what is sent to a model. "" for not known.
+hstring ModelSeenWords(const std::string& seen);
 hstring NoticeWords(const urnet::SidecarBotRunNotice& notice);
 bool IsFailedNotice(const std::string& id);
 // Why the chosen model can't be sent to. "" where it can.

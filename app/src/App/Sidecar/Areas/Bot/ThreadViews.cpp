@@ -420,7 +420,7 @@ namespace {
 
 // After each answer: how its model was seen, what it cost and what the run did.
 std::vector<QuietLine> LinesOf(const urnet::SidecarThreadStatusView& status) {
-  return {{FactsLine({NameText(status.model), ModelSeenWords(status.label),
+  return {{FactsLine({NameText(status.model), EvidenceWords(status.label),
                       0 < status.nano_usd ? Say("bot_run_cost_answer", PriceIn(status.nano_usd)) : hstring{},
                       0 < status.run_nano_usd ? Say("bot_run_cost_run", PriceIn(status.run_nano_usd)) : hstring{},
                       0 < status.mentor_count ? Say("amp_mentor_count", CountIn(status.mentor_count)) : hstring{},
@@ -619,12 +619,41 @@ hstring NameOf(const std::vector<kit::Item>& items) {
 
 class ThreadRowView::LinesPart final : public Part {
  public:
-  kit::FrameworkElement root() const override { return lines_.root(); }
-  void Set(const ThreadRow& row, const ListText&, bool) override { lines_.Show(LinesOf(row)); }
+  explicit LinesPart(const ThreadLinks& links) : links_(links) {
+    press_.Style(kit::StyleOf(L"KitRowButtonStyle"));
+    press_.MinHeight(0);
+    press_.Padding(xaml::ThicknessHelper::FromUniformLength(0));
+    press_.Click(Living([this](const auto&, const auto&) {
+      const std::string callId = callId_;
+      if (links_.call) links_.call(callId);
+    }));
+    root_.Child(lines_.root());
+  }
+  kit::FrameworkElement root() const override { return root_; }
+  void Set(const ThreadRow& row, const ListText&, bool) override {
+    lines_.Show(LinesOf(row));
+    // what the run waited for leads to the card of its call, while that is here
+    const bool waited = row.gone.empty() && row.line && row.line->what == urnet::SidecarThreadLineWaited;
+    callId_ = waited && links_.hasCall && links_.hasCall(row.line->detail) ? row.line->detail : std::string();
+    if (const bool leads = !callId_.empty(); leads != leads_) {
+      leads_ = leads;
+      root_.Child(nullptr);
+      press_.Content(nullptr);
+      if (leads_) press_.Content(lines_.root());
+      root_.Child(leads_ ? kit::FrameworkElement{press_} : lines_.root());
+    }
+    xaml::Automation::AutomationProperties::SetName(press_, lines_.Name());
+  }
   hstring Name() const override { return lines_.Name(); }
+  bool Focus() override { return leads_ && press_.Focus(xaml::FocusState::Programmatic); }
 
  private:
+  const ThreadLinks& links_;
+  controls::Border root_;
+  controls::Button press_;
   QuietLines lines_;
+  std::string callId_;
+  bool leads_ = false;
 };
 
 class ThreadRowView::ItemsPart final : public Part {
@@ -667,7 +696,7 @@ std::unique_ptr<ThreadRowView::Part> ThreadRowView::MakePart(Form form) const {
     case Form::Call:
       return std::make_unique<CallPart>(links_);
     case Form::Lines:
-      return std::make_unique<LinesPart>();
+      return std::make_unique<LinesPart>(links_);
     case Form::Parts:
       return std::make_unique<ItemsPart>(links_);
     case Form::Text:

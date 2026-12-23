@@ -63,7 +63,8 @@ class RunPage {
       items.push_back({.key = "prompt-" + run_.prompt->id,
                        .part = kit::Attention{.title = PromptTitle(run_),
                                               .command = NameText(run_.prompt->text),
-                                              .actions = PromptActions(run_, ask_)}});
+                                              .actions = PromptActions(run_, ask_),
+                                              .equal = true}});
       AddSaid(items, "prompt-failed", PromptFailure(run_), kit::Tone::Danger);
     }
     items.push_back(TextCard("task", {NameText(run_.task)}));

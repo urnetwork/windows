@@ -301,8 +301,15 @@ void WorkBar::Show(const urnet::SidecarWorkStatus* status) {
   } else {
     AddNote(lines, "work-words", FactsLine({progress, activity}));
   }
+  // what it waits for, and for how long already
+  std::vector<hstring> spoken{progress, activity};
+  for (const auto& wait : ValuesOf(status->waits)) {
+    spoken.push_back(WaitedSinceWords(wait.cause, wait.started_at_millis));
+    AddNote(lines, "wait-" + wait.key, spoken.back());
+  }
   lines_->Show(std::move(lines));
-  xaml::Automation::AutomationProperties::SetName(button_, FactsLine({progress, activity, Loc("bot_work_open_plan")}));
+  spoken.push_back(Loc("bot_work_open_plan"));
+  xaml::Automation::AutomationProperties::SetName(button_, FactsLine(spoken));
 }
 
 void AddDeadline(std::vector<kit::Item>& items, const urnet::SidecarRunDeadlineSnapshot& deadline, bool running,
@@ -412,11 +419,9 @@ WaitingCard ApprovalCard(const urnet::SidecarAgentApproval& approval, const RunC
                              approvals([id, version, decision](const auto& c) { c.decide(id, version, decision); });
                            },
                        .enabled = idle,
-                       .busy = approval.deciding_id == decision,
-                       .plain = decision == std::string_view(urnet::SidecarDecisionDeny)};
+                       .busy = approval.deciding_id == decision};
   };
   std::vector<kit::Action> actions;
-  // Deny first, as words, and Approve is the button after it
   if (detail.can_deny) actions.push_back(decision("bot_run_deny", urnet::SidecarDecisionDeny));
   if (detail.can_approve) actions.push_back(decision("bot_run_approve", urnet::SidecarDecisionApprove));
   // who may decide it where this device may not, or what came of the last decision
@@ -430,7 +435,7 @@ WaitingCard ApprovalCard(const urnet::SidecarAgentApproval& approval, const RunC
   } else if (actions.empty()) {
     AddNote(items, key + "-elsewhere", Loc("bot_run_approval_elsewhere"));
   }
-  items.push_back({.key = key + "-acts", .part = kit::Actions{std::move(actions)}});
+  items.push_back({.key = key + "-acts", .part = kit::Actions{.actions = std::move(actions), .equal = true}});
   return card;
 }
 
@@ -536,10 +541,10 @@ WaitingCard RequestCard(const urnet::SidecarRunRequest& request, const RunCardAc
     if (request.can_cancel) actions.actions = {cancel};
   } else if (request.kind == urnet::SidecarRunRequestConfirm) {
     // No first, as an approval has Deny
+    actions.equal = true;
     actions.actions = {{.label = Loc("no"),
                         .run = act([key](const Controller& c) { c.confirm(key, false); }),
-                        .enabled = enabled,
-                        .plain = true},
+                        .enabled = enabled},
                        {.label = Loc("yes"),
                         .run = act([key](const Controller& c) { c.confirm(key, true); }),
                         .enabled = enabled}};

@@ -36,8 +36,7 @@ kit::Action Decide(const Run& run, const AsksAttached& ask, bool allow) {
                 ask([key, prompt, allow](const Controller& c) { c.answer(key, prompt, allow); });
               },
           .enabled = run.prompt->can_answer,
-          .busy = run.sending == (allow ? urnet::SidecarAttachedActAllow : urnet::SidecarAttachedActDeny),
-          .plain = !allow};
+          .busy = run.sending == (allow ? urnet::SidecarAttachedActAllow : urnet::SidecarAttachedActDeny)};
 }
 
 // ---- the sheet ----
@@ -153,7 +152,7 @@ WaitingCard PromptCard(const Run& run, const AsksAttached& ask) {
   WaitingCard card{.key = key, .title = PromptTitle(run)};
   card.items.push_back({.key = key + "-text", .part = kit::Words{NameText(run.prompt->text), kit::WordsUse::Code}});
   AddSaid(card.items, key + "-failed", PromptFailure(run), kit::Tone::Danger);
-  card.items.push_back({.key = key + "-acts", .part = kit::Actions{PromptActions(run, ask)}});
+  card.items.push_back({.key = key + "-acts", .part = kit::Actions{.actions = PromptActions(run, ask), .equal = true}});
   return card;
 }
 

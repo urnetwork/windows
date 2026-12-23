@@ -3,6 +3,7 @@
 
 #include "Sidecar/Areas/Bot/BotWords.h"
 
+#include <algorithm>
 #include <chrono>
 #include <string_view>
 
@@ -130,6 +131,26 @@ hstring WaitText(int64_t millis) {
   return DurationText(seconds < kMinute ? seconds : seconds / kMinute * kMinute);
 }
 
+hstring WaitedWords(const std::string& cause, int64_t millis) {
+  // a sentence for each: what is waited for can't be put into one in every language
+  const char* key = cause == "person"     ? "bot_waited_person"
+                    : cause == "approval" ? "bot_waited_approval"
+                    : cause == "job"      ? "bot_waited_job"
+                    : cause == "agent"    ? "bot_waited_agent"
+                    : cause == "provider" ? "bot_waited_provider"
+                    : cause == "store"    ? "bot_waited_store"
+                    : cause == "session"  ? "bot_waited_session"
+                    : cause == "device"   ? "bot_waited_device"
+                    : cause == "key"      ? "bot_waited_key"
+                    : cause == "host"     ? "bot_waited_host"
+                                          : "bot_waited_other";
+  return Say(key, InSentence(WaitText(millis)));
+}
+
+hstring WaitedSinceWords(const std::string& cause, int64_t startedAtMillis) {
+  return startedAtMillis <= 0 ? hstring{} : WaitedWords(cause, std::max<int64_t>(NowMillis() - startedAtMillis, 0));
+}
+
 hstring MinutesText(int64_t minutes) { return DurationText(minutes * kMinute); }
 
 hstring HourText(int64_t atMillis) { return atMillis <= 0 ? hstring{} : hstring{TimeOfDay(atMillis)}; }
@@ -204,11 +225,11 @@ hstring SessionErrorWords(const std::string& errorId, const hstring& other) {
   return other;
 }
 
-hstring ModelSeenWords(const std::string& label) {
-  if (label == "local" || label == urnet::SidecarBotModelSeenDevice) return Loc("bot_run_badge_local");
-  if (label == "A1" || label == "A2" || label == urnet::SidecarBotModelSeenTee) return Loc("bot_run_badge_tee");
-  if (label == "AP") return Loc("bot_run_badge_provider");
-  if (label == "none") return Loc("bot_run_badge_none");
+hstring ModelSeenWords(const std::string& seen) {
+  if (seen == urnet::SidecarBotModelSeenDevice) return Loc("bot_run_badge_local");
+  if (seen == urnet::SidecarBotModelSeenTee) return Loc("bot_run_badge_tee");
+  if (seen == urnet::SidecarBotModelSeenTrusted) return Loc("bot_run_badge_provider");
+  if (seen == urnet::SidecarBotModelSeenProvider) return Loc("bot_run_badge_none");
   return {};
 }
 
@@ -268,7 +289,8 @@ hstring LineWords(const urnet::SidecarThreadLineView& line) {
   if (what == urnet::SidecarThreadLineAborted) return Loc("bot_run_stopped");
   if (what == urnet::SidecarThreadLineProblem) return Loc("bot_run_problem_reported");
   if (what == urnet::SidecarThreadLineWaited) {
-    return Say("bot_wait_waited", InSentence(WaitText(line.first)), InSentence(line.text));
+    // for what isn't said while the line only has the core's own English for it
+    return WaitedWords({}, line.first);
   }
   if (what == urnet::SidecarThreadLineFailed) return Loc("bot_run_run_failed");
   if (what == urnet::SidecarThreadLineRetrying) {

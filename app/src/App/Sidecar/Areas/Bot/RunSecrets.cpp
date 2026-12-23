@@ -28,7 +28,7 @@ bool Asks(const Found& found) { return found.CanKeep; }
 template <class Copies>
 void AddCopies(std::vector<hstring>& lines, const Copies& copies) {
   for (const auto& copy : copies) {
-    lines.push_back(FactsLine({NameText(copy.Provider), NameText(copy.Model), NameText(copy.Label), AgoText(copy.AtMs)}));
+    lines.push_back(FactsLine({NameText(copy.Provider), NameText(copy.Model), EvidenceWords(copy.Label), AgoText(copy.AtMs)}));
     if (copy.Rotate || copy.Possible) lines.push_back(Loc("private_sent"));
   }
 }

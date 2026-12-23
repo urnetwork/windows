@@ -41,7 +41,8 @@ class ThreadList : private Lives {
     std::function<void()> goToNewest;
   };
 
-  // `name` says what the list is to a screen reader. `links.fold` is this list's own.
+  // `name` says what the list is to a screen reader. `links.fold`, `hasCall` and `call` are
+  // this list's own.
   ThreadList(const hstring& name, Asks asks, ThreadLinks links);
   ThreadList(const ThreadList&) = delete;
   ThreadList& operator=(const ThreadList&) = delete;
@@ -66,6 +67,8 @@ class ThreadList : private Lives {
 
  private:
   void Fold(const std::string& key);
+  // The key of the row with this call's card, "" while there is none.
+  std::string RowOfCall(const std::string& callId) const;
   void ShowNewest();
 
   const Asks asks_;

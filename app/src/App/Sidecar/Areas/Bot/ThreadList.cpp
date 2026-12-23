@@ -25,6 +25,10 @@ ThreadList::ThreadList(const hstring& name, Asks asks, ThreadLinks links)
     : asks_(std::move(asks)), links_(std::move(links)) {
   LoadLook();
   links_.fold = [this](const std::string& key) { Fold(key); };
+  links_.hasCall = [this](const std::string& callId) { return !RowOfCall(callId).empty(); };
+  links_.call = [this](const std::string& callId) {
+    if (const std::string key = RowOfCall(callId); !key.empty()) list_->GoTo(key);
+  };
   list_ = kit::WindowedList::Make(
       NewestAt::End,
       {.makeRow =
@@ -90,6 +94,14 @@ void ThreadList::Clear() {
 void ThreadList::Fold(const std::string& key) {
   if (!open_.insert(key).second) open_.erase(key);
   list_->RedrawRow(key);
+}
+
+std::string ThreadList::RowOfCall(const std::string& callId) const {
+  if (callId.empty()) return {};
+  for (const auto& row : rows_.rows()) {
+    if (row->tool && row->tool->call_id == callId) return row->key;
+  }
+  return {};
 }
 
 void ThreadList::ShowNewest() { SetShown(newest_, !atNewest_ && kNewestHeight <= root_.ActualHeight()); }

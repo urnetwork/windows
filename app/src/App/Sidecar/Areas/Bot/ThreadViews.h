@@ -41,6 +41,9 @@ struct ThreadLinks {
   winrt::Microsoft::UI::Xaml::Controls::Primitives::FlyoutBase menu{nullptr};
   // unfolds the row, or folds it again
   std::function<void(const std::string& rowKey)> fold;
+  // whether the card of a call is among the rows, and the way to it
+  std::function<bool(const std::string& callId)> hasCall;
+  std::function<void(const std::string& callId)> call;
 };
 
 // A row's element. It draws one row after another, and keeps the form of the last for

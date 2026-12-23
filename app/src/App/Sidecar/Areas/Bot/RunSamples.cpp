@@ -273,7 +273,7 @@ std::shared_ptr<const urnet::SidecarLeftOpenSnapshot> LeftOpen(bool amber) {
   return Said(std::move(open));
 }
 
-std::shared_ptr<const urnet::SidecarPlanSnapshot> WorkOf() {
+std::shared_ptr<const urnet::SidecarPlanSnapshot> WorkOf(const std::string& waitsFor = {}) {
   urnet::SidecarWorkStatus status;
   status.state = urnet::SidecarWorkRun;
   status.goal = "Sign-in keeps working when a device's clock is wrong";
@@ -287,6 +287,12 @@ std::shared_ptr<const urnet::SidecarPlanSnapshot> WorkOf() {
                      {urnet::SidecarWorkStepTodo, 0}, {urnet::SidecarWorkStepTodo, 0}};
   status.activity = urnet::SidecarWorkActivityWorking;
   status.activity_text = "Running go test";
+  if (!waitsFor.empty()) {
+    status.activity = urnet::SidecarWorkActivityWaiting;
+    status.activity_text.clear();
+    status.time_left_seconds = 0;
+    status.waits = {{"wait-1", waitsFor, "", InMinutes(-4)}};
+  }
   urnet::SidecarPlanSnapshot plan;
   plan.version = 1;
   plan.agent = kAgent;
@@ -464,6 +470,7 @@ RunSample Approval() {
   approvals.approvals = {approval};
   approvals.waiting_count = approvals.decidable_count = 1;
   sample.view.approvals = Said(std::move(approvals));
+  sample.view.plan = WorkOf("approval");
   return sample;
 }
 
@@ -579,6 +586,7 @@ RunSample Kinds() {
   std::vector<RowText> rows = Talk();
   rows.push_back(Plan(20));
   rows.push_back(Tool(21, "bash", "make integration", urnet::SidecarThreadToolRunning, "starting postgres\nstarting login"));
+  rows.back().first.tool->call_id = "call-21";
   rows.push_back(Decided(22, "approved"));
   rows.push_back(Decided(23, "denied"));
   rows.push_back(Line(24, urnet::SidecarThreadLineCompacted, "", 182'310, 24'000));
@@ -587,6 +595,10 @@ RunSample Kinds() {
   RowText cut = Line(31, urnet::SidecarThreadLinePlanCut, "Keep the session on a laptop that was asleep");
   cut.first.line->detail = "The first pass would miss the deadline with it: the check of the clock comes first.";
   rows.push_back(std::move(cut));
+  // it leads to the card of the call that it waited for
+  RowText waited = Line(32, urnet::SidecarThreadLineWaited, "", 4 * 60'000);
+  waited.first.line->detail = "call-21";
+  rows.push_back(std::move(waited));
   rows.push_back(Gone(27));
   rows.push_back(Review(28));
   rows.push_back(Answer(29, "Laptops stay signed in overnight. The check allows for a clock that is up to 5 minutes off."));
