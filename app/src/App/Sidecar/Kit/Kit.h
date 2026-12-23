@@ -127,6 +127,9 @@ struct Row {
   // the title is a password, a code or a record: each of its letters is told from the
   // others
   bool code = false;
+  // the title is what the person decides by: a price, an answer to choose, a line that
+  // is accepted. It takes as many lines as it needs
+  bool whole = false;
   // at most one line's facts (JoinFacts); it wraps and is never cut
   hstring supporting;
   // only for text someone else wrote, such as a message's first line
