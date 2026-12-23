@@ -3,15 +3,10 @@
 
 #include "Sidecar/Areas/Support/SupportComposer.h"
 
-#include <algorithm>
 #include <utility>
 #include <vector>
 
-#include <winrt/Microsoft.UI.Input.h>
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
-#include <winrt/Microsoft.UI.Xaml.Input.h>
-#include <winrt/Windows.System.h>
-#include <winrt/Windows.UI.Core.h>
 
 #include "PageContext.h"
 #include "Sidecar/Kit/FlowPanel.h"
@@ -34,8 +29,6 @@ using Snapshot = urnet::SidecarSupportSnapshot;
 constexpr double kTight = 8;
 constexpr double kReadableWidth = 720;
 constexpr double kControlHeight = 36;
-// lines of the field's text before it scrolls, each 20 high with 14 round them
-constexpr int kFieldLines = 6;
 constexpr wchar_t kGlyphAttach[] = L"\uE723";
 constexpr wchar_t kGlyphRemove[] = L"\uE711";
 
@@ -60,7 +53,10 @@ SupportComposer::SupportComposer(Acts acts)
     : acts_(std::move(acts)),
       banner_({.label = Loc("retry"), .run = [this] { acts_.refresh(); }}),
       noNotice_({.label = Loc("retry"), .run = [this] { acts_.refresh(); }}),
-      notice_({.label = Loc("support_read_more"), .run = [this] { acts_.notice(); }}) {
+      notice_({.label = Loc("support_read_more"), .run = [this] { acts_.notice(); }}),
+      field_(Loc("support_write"), L"support-write",
+             {.edited = [this](std::string draft) { acts_.draft(std::move(draft)); },
+              .entered = [this] { acts_.send(); }}) {
   root_.Spacing(kTight);
   root_.MaxWidth(kReadableWidth);
 
@@ -71,31 +67,6 @@ SupportComposer::SupportComposer(Acts acts)
 
   attach_ = MakeIconButton(kGlyphAttach, Loc("support_attach_title"), [this] { acts_.attach(); });
   attach_.VerticalAlignment(xaml::VerticalAlignment::Bottom);
-
-  const hstring write = Loc("support_write");
-  text_.Style(kit::StyleOf(L"KitFieldTextStyle"));
-  text_.HorizontalAlignment(xaml::HorizontalAlignment::Stretch);
-  // the frame shows the focus, and the text stands in the middle of one line
-  text_.Resources().Insert(winrt::box_value(L"TextControlBorderThemeThicknessFocused"),
-                           winrt::box_value(xaml::ThicknessHelper::FromUniformLength(0)));
-  text_.Padding(xaml::ThicknessHelper::FromLengths(0, 7, 0, 7));
-  text_.AcceptsReturn(true);
-  text_.TextWrapping(xaml::TextWrapping::Wrap);
-  text_.MaxHeight(kFieldLines * 20.0 * std::max(1.0, kit::TextScale()) + 14);
-  controls::ScrollViewer::SetVerticalScrollBarVisibility(text_, controls::ScrollBarVisibility::Auto);
-  text_.PlaceholderText(write);
-  xaml::Automation::AutomationProperties::SetName(text_, write);
-  xaml::Automation::AutomationProperties::SetAutomationId(text_, L"sidecar.support-write");
-  text_.TextChanged(Living([this](const auto&, const auto&) { OnText(); }));
-  text_.TextCompositionStarted(Living([this](const auto&, const auto&) { composing_ = true; }));
-  text_.TextCompositionEnded(Living([this](const auto&, const auto&) { composing_ = false; }));
-  // before the field makes a new line of it
-  text_.PreviewKeyDown(
-      Living([this](const auto&, const xaml::Input::KeyRoutedEventArgs& args) { OnKey(args); }));
-  text_.GotFocus(Living([this](const auto&, const auto&) { ShowEdge(true); }));
-  text_.LostFocus(Living([this](const auto&, const auto&) { ShowEdge(false); }));
-  frame_.Child(text_);
-  ShowEdge(false);
 
   firstWords_ = kit::MakeText(L"KitBodyMutedTextStyle");
   firstWords_.TextTrimming(xaml::TextTrimming::CharacterEllipsis);
@@ -119,7 +90,7 @@ SupportComposer::SupportComposer(Acts acts)
   line_.ColumnDefinitions().Append(ColumnOf(xaml::GridUnitType::Star));
   line_.ColumnDefinitions().Append(ColumnOf(xaml::GridUnitType::Auto));
   PutAt(line_, attach_, 0);
-  PutAt(line_, frame_, 1);
+  PutAt(line_, field_.root(), 1);
   PutAt(line_, first_, 1);
   PutAt(line_, sendPlace_, 2);
 
@@ -161,14 +132,13 @@ void SupportComposer::Show(const Snapshot& snapshot) {
   line_.Opacity(waits ? 0 : 1);
   line_.IsHitTestVisible(!waits);
   SetShown(first_, asksFirst);
-  SetShown(frame_, !asksFirst);
+  SetShown(field_.root(), !asksFirst);
   SetShown(attach_, !asksFirst);
   SetShown(sendPlace_, !asksFirst);
-  const std::string draft = Draft();
+  const std::string draft = field_.Text();
   firstWords_.Text(draft.empty() ? Loc("support_write") : winrt::to_hstring(draft.substr(0, draft.find('\n'))));
-  // disabled, the field would let the keyboard go
-  text_.IsReadOnly(snapshot.sending || waits);
-  text_.IsTabStop(!waits);
+  field_.SetReadOnly(snapshot.sending || waits);
+  field_.SetTabStop(!waits);
   attach_.IsEnabled(!snapshot.sending && !waits);
   canSend_ = snapshot.can_send && !snapshot.sending;
   send_.IsEnabled(canSend_);
@@ -181,7 +151,7 @@ void SupportComposer::Show(const Snapshot& snapshot) {
   // page was drawn again
   if (replyTo_ != snapshot.reply_entry) {
     replyTo_ = snapshot.reply_entry;
-    if (!replyTo_.empty() && !asksFirst) text_.Focus(xaml::FocusState::Programmatic);
+    if (!replyTo_.empty() && !asksFirst) field_.Focus();
   }
 }
 
@@ -256,43 +226,6 @@ void SupportComposer::SetAway(bool away) {
 void SupportComposer::ShowNewest() {
   SetShown(newest_, away_ && 0 < unread_);
   if (0 < unread_) newest_.Content(winrt::box_value(SayCount("support_unread", unread_, Widen(FormatLocalCount(unread_)))));
-}
-
-std::string SupportComposer::Draft() const { return kit::WithLineFeeds(winrt::to_string(text_.Text())); }
-
-void SupportComposer::SetDraft(const std::string& draft) {
-  if (Draft() == draft) return;
-  told_ = draft;
-  text_.Text(winrt::to_hstring(draft));
-  text_.Select(static_cast<int32_t>(text_.Text().size()), 0);
-}
-
-void SupportComposer::OnText() {
-  // the event comes a turn after the text: what this wrote itself is no edit
-  const std::string draft = Draft();
-  if (draft == told_) return;
-  told_ = draft;
-  acts_.draft(draft);
-}
-
-// Enter sends and Shift+Enter breaks the line, as a desktop's messages do. An input
-// method's own Enter is its own.
-void SupportComposer::OnKey(const xaml::Input::KeyRoutedEventArgs& args) {
-  using winrt::Windows::System::VirtualKey;
-  if (args.Key() != VirtualKey::Enter || composing_) return;
-  const auto shift = winrt::Microsoft::UI::Input::InputKeyboardSource::GetKeyStateForCurrentThread(VirtualKey::Shift);
-  if ((shift & winrt::Windows::UI::Core::CoreVirtualKeyStates::Down) ==
-      winrt::Windows::UI::Core::CoreVirtualKeyStates::Down) {
-    return;
-  }
-  args.Handled(true);
-  // the sdk decides whether there is a message to send: its last answer may be of the
-  // letter before
-  if (!text_.IsReadOnly() && !Draft().empty()) acts_.send();
-}
-
-void SupportComposer::ShowEdge(bool focused) {
-  frame_.Style(kit::StyleOf(focused ? L"KitFieldFrameFocusedStyle" : L"KitFieldFrameStyle"));
 }
 
 }  // namespace urnw::sidecar::support

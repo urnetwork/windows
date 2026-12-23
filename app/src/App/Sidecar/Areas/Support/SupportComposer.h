@@ -17,6 +17,7 @@
 #include <winrt/Microsoft.UI.Xaml.Controls.h>
 
 #include "Sidecar/Areas/Support/SupportParts.h"
+#include "Sidecar/Shell/MessageField.h"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::support {
@@ -43,18 +44,13 @@ class SupportComposer {
   // Whether the newest message is out of sight.
   void SetAway(bool away);
   // The draft in the field is the sdk's again: of another controller, or sent.
-  void SetDraft(const std::string& draft);
+  void SetDraft(const std::string& draft) { field_.SetText(draft); }
 
  private:
-  std::string Draft() const;
   void ShowFailure(const urnet::SidecarSupportSnapshot& snapshot);
   void ShowTags(const urnet::SidecarSupportSnapshot& snapshot);
   void ShowNewest();
-  void OnText();
-  void OnKey(const winrt::Microsoft::UI::Xaml::Input::KeyRoutedEventArgs& args);
-  void ShowEdge(bool focused);
-  // A handler that does nothing once this is gone: a text's change is told a turn
-  // later.
+  // A handler that does nothing once this is gone.
   template <class Handler>
   auto Living(Handler handler) const {
     return [alive = std::weak_ptr<bool>(alive_), handler = std::move(handler)](const auto&... args) {
@@ -76,8 +72,7 @@ class SupportComposer {
   winrt::Microsoft::UI::Xaml::Controls::Panel tags_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Grid line_;
   winrt::Microsoft::UI::Xaml::Controls::Button attach_{nullptr};
-  winrt::Microsoft::UI::Xaml::Controls::Border frame_;
-  winrt::Microsoft::UI::Xaml::Controls::TextBox text_;
+  MessageField field_;
   winrt::Microsoft::UI::Xaml::Controls::Button first_;
   winrt::Microsoft::UI::Xaml::Controls::TextBlock firstWords_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Grid sendPlace_;
@@ -86,11 +81,7 @@ class SupportComposer {
 
   bool away_ = false;
   bool canSend_ = false;
-  // an input method has words the person has not settled on
-  bool composing_ = false;
   int64_t unread_ = 0;
-  // the draft the controller has
-  std::string told_;
   std::string replyTo_;
   std::string tagsShown_;
 };

@@ -301,9 +301,9 @@ bool LooksSame(const Action& a, const Action& b) {
 }
 
 bool LooksSame(const Row& a, const Row& b) {
-  return a.key == b.key && a.title == b.title && a.code == b.code && a.supporting == b.supporting &&
-         a.supportingLines == b.supportingLines && a.glyph == b.glyph && a.selected == b.selected &&
-         a.enabled == b.enabled && static_cast<bool>(a.press) == static_cast<bool>(b.press) &&
+  return a.key == b.key && a.title == b.title && a.code == b.code && a.whole == b.whole &&
+         a.supporting == b.supporting && a.supportingLines == b.supportingLines && a.glyph == b.glyph &&
+         a.selected == b.selected && a.enabled == b.enabled && static_cast<bool>(a.press) == static_cast<bool>(b.press) &&
          a.end.kind == b.end.kind && a.end.text == b.end.text && a.end.dot == b.end.dot && a.end.tone == b.end.tone &&
          a.end.on == b.end.on && a.end.spoken == b.end.spoken &&
          std::equal(a.end.actions.begin(), a.end.actions.end(), b.end.actions.begin(), b.end.actions.end(),
@@ -717,8 +717,8 @@ class RowView : public std::enable_shared_from_this<RowView> {
   }
 
   void ShowWords() {
-    // a code is never cut
-    const int titleLines = row_.code ? 0 : TitleLines(TextScale());
+    // a code is never cut, nor what the person decides by
+    const int titleLines = row_.code || row_.whole ? 0 : TitleLines(TextScale());
     title_.MaxLines(titleLines);
     title_.TextWrapping(titleLines == 1 ? xaml::TextWrapping::NoWrap : xaml::TextWrapping::Wrap);
     if (titleStyle_ != TitleStyleKey()) {
@@ -2091,6 +2091,9 @@ Page::Page()
   bar_.VerticalAlignment(VerticalAlignment::Center);
   PutAt(header, back_, 0, 0);
   PutAt(header, title_, 0, 1);
+  head_ = Border();
+  SetShown(head_, false);
+  PutAt(header, head_, 0, 1);
   PutAt(header, bar_, 0, 2);
   body_ = Border();
   foot_ = Border();
@@ -2106,6 +2109,12 @@ Page::Page()
 }
 
 void Page::SetTitle(const hstring& title) { SetText(title_, title); }
+
+void Page::SetHead(const FrameworkElement& head) {
+  if (head_.Child() != head) head_.Child(head);
+  SetShown(head_, static_cast<bool>(head));
+  SetShown(title_, !head);
+}
 
 void Page::SetBack(std::function<void()> back) {
   SetShown(back_, static_cast<bool>(back));
