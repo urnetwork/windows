@@ -116,6 +116,7 @@ void SubscriptionBalanceStore::Start() {
   timedOut_ = false;
   trialLoading_ = false;
   trialRead_ = false;
+  stripePrices_.reset();
   paidTimeEnd_.reset();
   detailsLoading_ = false;
   detailsReadAtMillis_.reset();
@@ -159,6 +160,7 @@ void SubscriptionBalanceStore::Stop() {
   if (readDeadlineTimer_) readDeadlineTimer_.Stop();
   trialLoading_ = false;
   trialRead_ = false;
+  stripePrices_.reset();
   paidTimeEnd_.reset();
   detailsLoading_ = false;
   detailsReadAtMillis_.reset();
@@ -507,7 +509,7 @@ void SubscriptionBalanceStore::FetchStripeTrial() {
       "", [this, queue, generation, read](std::optional<urnet::StripePricesResult> result,
                                           std::optional<std::string> err) {
         // sdk callback thread: only marshal
-        queue.TryEnqueue([this, generation, read, result = std::move(result), err = std::move(err)] {
+        queue.TryEnqueue([this, generation, read, result = std::move(result), err = std::move(err)]() mutable {
           // a logout superseded this read, or a payment came after it
           if (generation != generation_ || read != trialSerial_) return;
           trialLoading_ = false;
@@ -517,11 +519,9 @@ void SubscriptionBalanceStore::FetchStripeTrial() {
           }
           trialRead_ = true;
           // the sdk's reading: 0 (no trial words) for refused prices or none
-          const int64_t trialDays = urnet::stripeYearlyTrialDays(result);
-          const std::string trialNoteKey = urnet::stripeTrialNoteKey(result);
-          if (trialDays == snapshot_.tier.yearlyTrialDays && trialNoteKey == snapshot_.tier.trialNoteKey) return;
-          snapshot_.tier.yearlyTrialDays = trialDays;
-          snapshot_.tier.trialNoteKey = trialNoteKey;
+          snapshot_.tier.yearlyTrialDays = urnet::stripeYearlyTrialDays(result);
+          snapshot_.tier.trialNoteKey = urnet::stripeTrialNoteKey(result);
+          stripePrices_ = std::move(result);
           Publish();
         });
       });
@@ -752,6 +752,10 @@ std::string SubscriptionBalanceStore::PlanNote(bool yearly, bool card) const {
     LogWarn("balance: the plan's line did not read: {}", e.what());
     return std::string();
   }
+}
+
+std::string SubscriptionBalanceStore::SkipTrialButtonFor(bool yearly, bool card) const {
+  return urnet::stripeSkipTrialButton(stripePrices_, PlanName(yearly), card);
 }
 
 bool SubscriptionBalanceStore::AsksBeforeSignOut() const {

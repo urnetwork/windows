@@ -61,6 +61,19 @@ func TestTrialQuestionWiring(t *testing.T) {
 	}
 }
 
+// The question's other way is the sdk's, and only while it is asked.
+func TestTrialQuestionOtherWay(t *testing.T) {
+	requireCryptoPay(t, "UpgradeSheet::Build", trialCardSheetBody(t, "void UpgradeSheet::Build("),
+		"!trialquestion::OtherWayKeyFor(self->trialView_).empty()){self->trialQuestion_->takeOtherWay();}")
+	requireCryptoPayOrder(t, "UpgradeSheet::RenderTrialQuestion", trialCardSheetBody(t, "void UpgradeSheet::RenderTrialQuestion("),
+		"otherWay=trialquestion::OtherWayKeyFor(trialView_);",
+		"trialOtherWayButton_.Content(winrt::box_value(Loc(otherWay)));",
+		"trialOtherWayButton_.Visibility(otherWay.empty()?Visibility::Collapsed:Visibility::Visible);")
+	reader := cryptoPayCode(StripComments(ReadAppSource(t, "SubscriptionStateSdk.h")))
+	requireCryptoPayOrder(t, "TrialQuestionFromSdk", reader,
+		"view.otherWayKey=state->other_way_key;", "view.skipTrial=state->skip_trial;")
+}
+
 // A yes that is paid waits for its plan like a finished checkout, as a purchase
 // without free days; another plan says that nothing was charged; an answered
 // question isn't asked again by the next Get Pro.
@@ -77,6 +90,11 @@ func TestTrialQuestionEnds(t *testing.T) {
 		"ShowPage(Page::Waiting);",
 		"casetrialquestion::End::OtherPlan:EndTrialQuestion();",
 		`ShowCheckoutError(Loc("site_payment_error_already_subscribed"));`,
+		// the other way is a new purchase by card, the yearly plan's
+		"casetrialquestion::End::Checkout:{constboolskipTrial=trialView_.skipTrial;EndTrialQuestion();ShowPage(Page::Products);",
+		"plans_.Select(true);",
+		"methods_.Select(cryptopay::kMethodCard);",
+		"BeginCheckout(skipTrial);return;}",
 		"ShowPage(Page::TrialQuestion);",
 		"RenderTrialQuestion();",
 		"if(!trialquestion::Open(trialView_))balance_.ClearCardRefusal();",
@@ -103,7 +121,7 @@ func TestTheTrialsRuleIsOnThePlanSurfaces(t *testing.T) {
 		"offerTrialNote_.Visibility(cardTerms&&!balance_.tier.trialNoteKey.empty()?Visibility::Visible:Visibility::Collapsed);")
 	root := RepositoryRoot(t)
 	for key, want := range map[string]string{
-		"trial_rule_note":         "One free trial per account and per card.",
+		"trial_rule_note":         "The free trial needs a card. One free trial per account and per card.",
 		"trial_used_account_note": "This account already had its free trial.",
 		"checkout_error_trial_used_card": "This card already had a free trial, so nothing was charged. " +
 			"Try again to subscribe without the free days.",

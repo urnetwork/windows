@@ -31,6 +31,7 @@ inline constexpr std::string_view kPhaseConfirm = "confirm";
 inline constexpr std::string_view kPhaseSubscribed = "subscribed";
 inline constexpr std::string_view kPhaseOtherPlan = "other_plan";
 inline constexpr std::string_view kPhaseClosed = "closed";
+inline constexpr std::string_view kPhaseCheckout = "checkout";
 
 inline constexpr std::string_view kNotNowKey = "not_now";
 inline constexpr std::string_view kYearTermsKey = "plan_terms_yearly_billed_today";
@@ -47,8 +48,11 @@ struct TrialQuestionView {
   std::optional<Amount> amountDue;
   // what each later year costs
   std::optional<Amount> renewPrice;
+  std::string otherWayKey;
   // the page of the bank's confirmation
   std::string confirmUrl;
+  // of the new purchase (kPhaseCheckout): it is paid at once, without the trial
+  bool skipTrial = false;
 
   bool operator==(const TrialQuestionView&) const = default;
 };
@@ -115,6 +119,17 @@ inline Command CommandFor(const TrialQuestionView& view) {
 // Both buttons wait while an answer is on its way, so one click pays once.
 inline bool ButtonsEnabled(const TrialQuestionView& view) { return Open(view) && !Answering(view); }
 
+// The button between the payment's and Not now, a new purchase by card: for a way
+// to pay that was no card, the free trial with one; once the saved way to pay
+// couldn't be charged, any other. "" for none, and while an answer is on its way.
+inline std::string OtherWayKeyFor(const TrialQuestionView& view) {
+  if (view.phase != kPhaseAsking) return std::string();
+  for (const std::string_view key : {"trial_start_with_card", "crypto_invoice_pay_another_way"}) {
+    if (view.otherWayKey == key) return view.otherWayKey;
+  }
+  return std::string();
+}
+
 // The dialog has a Close of its own once nothing is asked any more, and while
 // the bank confirms; Not now is the way out of the question.
 inline bool ShowsClose(const TrialQuestionView& view) {
@@ -132,11 +147,14 @@ enum class End {
   Subscribed,
   // another plan pays for the account by now, and nothing was charged
   OtherPlan,
+  // the question was left for a new purchase by card
+  Checkout,
 };
 
 inline End EndFor(const TrialQuestionView& view) {
   if (view.phase == kPhaseSubscribed) return End::Subscribed;
   if (view.phase == kPhaseOtherPlan) return End::OtherPlan;
+  if (view.phase == kPhaseCheckout) return End::Checkout;
   return End::Stay;
 }
 

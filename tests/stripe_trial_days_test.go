@@ -41,10 +41,8 @@ func TestBalanceStoreReadsTheServersTrial(t *testing.T) {
 		`sdk_.api().stripePrices(""`,
 		"if(generation!=generation_||read!=trialSerial_)return;",
 		"trialRead_=true;",
-		"constint64_ttrialDays=urnet::stripeYearlyTrialDays(result);",
-		"conststd::stringtrialNoteKey=urnet::stripeTrialNoteKey(result);",
-		"snapshot_.tier.yearlyTrialDays=trialDays;",
-		"snapshot_.tier.trialNoteKey=trialNoteKey;",
+		"snapshot_.tier.yearlyTrialDays=urnet::stripeYearlyTrialDays(result);",
+		"snapshot_.tier.trialNoteKey=urnet::stripeTrialNoteKey(result);",
 		"Publish();")
 	// A payment changes the server's answer: a card year bought while time
 	// already paid for runs is charged today. The balance's paid_time_end says
@@ -71,7 +69,7 @@ func TestBalanceStoreReadsTheServersTrial(t *testing.T) {
 		"FetchStripeTrial();",
 		"sdk_.api().subscriptionBalanceForStorefront(")
 	for _, signature := range []string{"void SubscriptionBalanceStore::Start(", "void SubscriptionBalanceStore::Stop("} {
-		requireCryptoPay(t, signature, body(signature), "trialLoading_=false;trialRead_=false;paidTimeEnd_.reset();")
+		requireCryptoPay(t, signature, body(signature), "trialLoading_=false;trialRead_=false;stripePrices_.reset();paidTimeEnd_.reset();")
 	}
 }
 
@@ -92,7 +90,7 @@ func TestPlanSurfacesDrawTheTiersTrial(t *testing.T) {
 		"constint64_ttrialDays=tier.yearlyTrialDays;trialDays_=trialDays;",
 		`reminderDay_.Text(hstring{Format("offer_timeline_day",trialDays-kReminderDaysBeforeCharge)});`,
 		`chargeDay_.Text(hstring{Format("offer_timeline_day",trialDays)});`,
-		`terms_.Text(0<trialDays?hstring{PluralFormat("offer_terms_first_year",trialDays,trialDays,first,regular)}:hstring{Format("plan_terms_first_year_billed_today",first,regular)});`,
+		`terms_.Text(0<trialDays?hstring{PluralFormat("offer_terms_first_year",trialDays,trialDays,first,regular)}:PaidTodayTerms(page));`,
 		"SetCardTermsShown(cardTermsShown_);")
 	requireCryptoPay(t, "OfferLines::SetCardTermsShown", cardBody("void OfferLines::SetCardTermsShown("),
 		"cardTermsShown_&&0<trialDays_?Visibility::Visible:Visibility::Collapsed;")
@@ -126,7 +124,9 @@ func TestOfferTermsWithoutATrial(t *testing.T) {
 		return cryptoPayCode(DefinitionBody(t, "OfferCard.cpp", card, signature))
 	}
 	requireCryptoPay(t, "OfferLines::Update", cardBody("void OfferLines::Update("),
-		`:hstring{Format("plan_terms_first_year_billed_today",first,regular)});`)
+		`trialDays,trialDays,first,regular)}:PaidTodayTerms(page));`)
+	requireCryptoPay(t, "PaidTodayTerms", cardBody("hstring PaidTodayTerms("),
+		`returnhstring{Format("plan_terms_first_year_billed_today",first,std::wstring{Money(page.renewal,page.currency)})};`)
 	requireCryptoPayOrder(t, "OfferLines::SetCardTermsShown", cardBody("void OfferLines::SetCardTermsShown("),
 		"constVisibilityvisibility=cardTermsShown_?Visibility::Visible:Visibility::Collapsed;",
 		"constVisibilitytimelineVisibility=cardTermsShown_&&0<trialDays_?Visibility::Visible:Visibility::Collapsed;",

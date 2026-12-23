@@ -7578,6 +7578,10 @@
     <value>{}/ปี</value>
     <comment>Yearly plan card label: the store-formatted price per year.</comment>
   </data>
+  <data name="plan_skip_trial_pay_now" xml:space="preserve">
+    <value>ข้ามการทดลองใช้และชำระเงินตอนนี้</value>
+    <comment>Second button of the plan screen, under start_free_trial, for the yearly plan paid by card: the first year is charged now, without the free trial. plan_terms_yearly_billed_today or plan_terms_first_year_billed_today stands below it.</comment>
+  </data>
   <data name="plan_terms_first_year_billed_today" xml:space="preserve">
     <value>เรียกเก็บ {0} วันนี้สำหรับปีแรก จากนั้น {1}/ปี ยกเลิกได้ทุกเมื่อ</value>
     <comment>Price line of the yearly plan without a free trial, with the welcome offer on the first year. {first_year_price} is paid today and {yearly_price} is what each later year costs; both are formatted prices, for example $30 and $40.</comment>
@@ -9299,6 +9303,10 @@
   <data name="sign_in_with_seedphrase" xml:space="preserve">
     <value>ลงชื่อเข้าใช้ด้วยวลีกู้คืน</value>
   </data>
+  <data name="sign_in_with_urnetwork" xml:space="preserve">
+    <value>เข้าสู่ระบบด้วย {logo}</value>
+    <comment>The official Sign in with URnetwork button on the browser extension's sign-in screen. {logo} is where the button draws the URnetwork logo; a screen reader hears URnetwork there. Keep {logo} exactly once and never write the name in letters. The words are those of sign_in_with_google.</comment>
+  </data>
   <data name="sign_in_with_x" xml:space="preserve">
     <value>เข้าสู่ระบบด้วย X</value>
     <comment>Sign-in screen and the add sign-in method sheet: the Sign in with X button.</comment>
@@ -11011,8 +11019,12 @@
     <comment>Title of the local notification the app sends 2 days before a free trial ends (on by default; the Settings switch settings_trial_reminder turns it off, and on Android it is posted to the notification_channel_trial_reminders channel). "Free trial" is the plan's state, as in offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. The body is trial_reminder_body_yearly, trial_reminder_body_monthly or trial_reminder_body.</comment>
   </data>
   <data name="trial_rule_note" xml:space="preserve">
-    <value>ทดลองใช้ฟรีได้หนึ่งครั้งต่อบัญชีและต่อบัตร</value>
-    <comment>Small line under the free trial on the plan screen.</comment>
+    <value>การทดลองใช้ฟรีต้องใช้บัตร ทดลองใช้ฟรีได้หนึ่งครั้งต่อบัญชีและต่อบัตร</value>
+    <comment>Small line under the free trial on the plan screen: another way to pay, for example Klarna, starts no trial. The first sentence is trial_needs_card_title as a statement.</comment>
+  </data>
+  <data name="trial_start_with_card" xml:space="preserve">
+    <value>เริ่มทดลองใช้ฟรีด้วยบัตร</value>
+    <comment>Second button of the question trial_needs_card_title, between plan_change_pay and not_now: opens the card form again to start the free trial, this time with a card.</comment>
   </data>
   <data name="trial_status_no_renew" xml:space="preserve">
     <value>ช่วงทดลองใช้ฟรีสิ้นสุดในวันที่ {} แพ็กเกจของคุณจะไม่ต่ออายุ คุณจึงจะไม่ถูกเรียกเก็บเงิน</value>

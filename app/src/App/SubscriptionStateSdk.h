@@ -147,7 +147,9 @@ inline trialquestion::TrialQuestionView TrialQuestionFromSdk(const std::optional
   view.termsKey = state->terms_key;
   view.amountDue = PlanChangeAmountFromSdk(state->amount_due);
   view.renewPrice = PlanChangeAmountFromSdk(state->renew_price);
+  view.otherWayKey = state->other_way_key;
   view.confirmUrl = state->confirm_url;
+  view.skipTrial = state->skip_trial;
   return view;
 }
 

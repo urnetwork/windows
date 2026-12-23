@@ -348,7 +348,7 @@ void Onboarding::IssueOffer() {
       });
 }
 
-void Onboarding::StartCheckout(bool yearly) {
+void Onboarding::StartCheckout(bool yearly, bool skipTrial) {
   // a coin buys the year (the welcome offer while it is active): no monthly
   const std::string method = method_;
   const bool coin = cryptopay::IsCoin(method);
@@ -356,7 +356,7 @@ void Onboarding::StartCheckout(bool yearly) {
     // the method's store: stripe for Card, the coin's otherwise (§6.1 Events)
     Sdk().events().OfferCtaTapped(PlanName(true), cryptopay::MethodEventStore(method));
   }
-  if (actions_.startCheckout) actions_.startCheckout(yearly || coin, method);
+  if (actions_.startCheckout) actions_.startCheckout(yearly || coin, method, skipTrial && !coin);
 }
 
 // ---- the payment method (crypto-pay §6.1) -------------------------------------
@@ -410,9 +410,19 @@ void Onboarding::ApplyMethod(std::string const& method) {
   }
   ApplyPlanCta(plans_.Yearly());
   ApplyOfferCta();
+  ApplySkipTrial();
   const Visibility coinOnly = coin ? Visibility::Visible : Visibility::Collapsed;
   if (welcomeFinePrint_) welcomeFinePrint_.Visibility(coinOnly);
   if (offerFinePrint_) offerFinePrint_.Visibility(coinOnly);
+}
+
+void Onboarding::ApplySkipTrial() {
+  const bool card = !cryptopay::IsCoin(method_);
+  // the plan page's picker shows the holdout no offer (ApplyPrices)
+  OfferView pickerOffer = balance_.offer;
+  pickerOffer.active = offerEnabled_ && balance_.offer.active;
+  welcomeSkipTrial_.Update(Balance().SkipTrialButtonFor(plans_.Yearly(), card), balance_.tier, pickerOffer);
+  offerSkipTrial_.Update(Balance().SkipTrialButtonFor(true, card), balance_.tier, balance_.offer);
 }
 
 void Onboarding::ApplyOfferCta() {
@@ -1008,6 +1018,7 @@ StackPanel Onboarding::BuildWelcome() {
         Sdk().events().OfferCardTapped(PlanName(true));
       }
       self->ApplyPlanCta(yearly);
+      self->ApplySkipTrial();
     }
   };
 
@@ -1040,6 +1051,14 @@ StackPanel Onboarding::BuildWelcome() {
   welcomeFinePrint_.Margin(Thickness{0, 8, 0, 0});
   welcomeFinePrint_.Visibility(Visibility::Collapsed);
   page.Children().Append(welcomeFinePrint_);
+
+  // the year paid at once, without its trial
+  auto skipTrial = welcomeSkipTrial_.Build();
+  skipTrial.Margin(Thickness{0, 16, 0, 0});
+  page.Children().Append(skipTrial);
+  welcomeSkipTrial_.onClick = [weak = weak_from_this()] {
+    if (auto self = weak.lock()) self->StartCheckout(true, /*skipTrial=*/true);
+  };
 
   // the other ways in, as quiet links at the bottom: the screen is about
   // starting the free trial
@@ -1339,6 +1358,14 @@ StackPanel Onboarding::BuildOffer() {
   offerFinePrint_.Margin(Thickness{0, 8, 0, 0});
   offerFinePrint_.Visibility(Visibility::Collapsed);
   page.Children().Append(offerFinePrint_);
+
+  // the year paid at once, without its trial
+  auto skipTrial = offerSkipTrial_.Build();
+  skipTrial.Margin(Thickness{0, 16, 0, 0});
+  page.Children().Append(skipTrial);
+  offerSkipTrial_.onClick = [weak = weak_from_this()] {
+    if (auto self = weak.lock()) self->StartCheckout(true, /*skipTrial=*/true);
+  };
 
   auto keepFree = MakeTextButton(Loc("continue_with_free_plan"), colors::MutedBrush());
   keepFree.HorizontalAlignment(HorizontalAlignment::Center);

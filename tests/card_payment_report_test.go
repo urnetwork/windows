@@ -175,7 +175,7 @@ func TestUpgradeSheetShowsAKeptRefusalWhenGetProOpens(t *testing.T) {
 	requireCryptoPayOrder(t, "UpgradeSheet::CreateForCheckout", checkout,
 		"autosheet=Make(root,sdk,balance,invoice,false);",
 		"balance.ClearCardRefusal();",
-		"sheet->BeginCheckout();")
+		"sheet->BeginCheckout(skipTrial);")
 	invoice := trialCardSheetBody(t, "std::shared_ptr<UpgradeSheet> UpgradeSheet::CreateForInvoice(")
 	requireCryptoPayOrder(t, "UpgradeSheet::CreateForInvoice", invoice,
 		"autosheet=Make(root,sdk,balance,invoice,false);",

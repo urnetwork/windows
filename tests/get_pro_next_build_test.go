@@ -232,7 +232,10 @@ func TestOfferPageWithoutAnOffer(t *testing.T) {
 		"conststd::wstringfirst=std::wstring{Money(page.firstCharge,page.currency)};",
 		"consthstringdeadline=page.offer?OfferDeadlineText(offer):hstring{};",
 		`if(page.offer){terms_.Text(`,
-		`}else{terms_.Text(0<trialDays?hstring{PluralFormat("plan_terms_yearly",trialDays,trialDays,first)}:hstring{Format("plan_terms_yearly_billed_today",first)});}`)
+		`}else{terms_.Text(0<trialDays?hstring{PluralFormat("plan_terms_yearly",trialDays,trialDays,first)}:PaidTodayTerms(page));}`)
+	requireCryptoPay(t, "PaidTodayTerms", cryptoPayCode(DefinitionBody(t, "OfferCard.cpp", card, "hstring PaidTodayTerms(")),
+		"conststd::wstringfirst=std::wstring{Money(page.firstCharge,page.currency)};",
+		`if(!page.offer)returnhstring{Format("plan_terms_yearly_billed_today",first)};`)
 
 	store := StripComments(ReadAppSource(t, "SubscriptionBalance.cpp"))
 	apply := cryptoPayCode(DefinitionBody(t, "SubscriptionBalance.cpp", store,

@@ -39,11 +39,15 @@ struct PlanCardTexts {
   bool yearlySecondaryRenews = false;
   winrt::hstring yearlyEquivalent;  // "≈ $3.34/month · billed once a year" or ""
   winrt::hstring yearlyTrial;       // "Includes 14 day free trial", "" with no trial
-  winrt::hstring trialNote;         // "One free trial per account and per card.", "" for none
+  winrt::hstring trialNote;         // "The free trial needs a card. ...", "" for none
   winrt::hstring monthlyPrice;      // "$5/month"
   winrt::hstring monthlyLine;       // "Billed monthly · cancel anytime"
 };
 PlanCardTexts ComposePlanCardTexts(const PriceTierView& tier, const OfferView& offer);
+
+// The terms of a yearly plan by card that is charged today, for the price a page
+// shows (OfferPageFor): with the welcome offer its first year, then the renewal.
+winrt::hstring PaidTodayTerms(const OfferPage& page);
 
 // The offer's deadline as the store's sentence, in the user's locale and
 // local time zone ("" when the offer has no usable expiry).

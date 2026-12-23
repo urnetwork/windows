@@ -1301,6 +1301,7 @@ plan_change_year_ends
 plan_monthly_equivalent_line
 plan_price_per_month
 plan_price_per_year
+plan_skip_trial_pay_now
 plan_terms_first_year_billed_today
 plan_terms_yearly
 plan_terms_yearly_billed_today
@@ -1900,6 +1901,7 @@ trial_reminder_body_monthly
 trial_reminder_body_yearly
 trial_reminder_title
 trial_rule_note
+trial_start_with_card
 trial_status_no_renew
 trial_status_renews
 trial_status_then_monthly

@@ -138,6 +138,13 @@ PlanCardTexts ComposePlanCardTexts(const PriceTierView& tier, const OfferView& o
   return texts;
 }
 
+hstring PaidTodayTerms(const OfferPage& page) {
+  const std::wstring first = std::wstring{Money(page.firstCharge, page.currency)};
+  if (!page.offer) return hstring{Format("plan_terms_yearly_billed_today", first)};
+  return hstring{Format("plan_terms_first_year_billed_today", first,
+                        std::wstring{Money(page.renewal, page.currency)})};
+}
+
 hstring OfferDeadlineText(const OfferView& offer) {
   if (offer.expiresAt.empty()) return hstring{};
   const auto when = ParseRfc3339(offer.expiresAt);
@@ -228,10 +235,10 @@ void OfferLines::Update(const OfferView& offer, const PriceTierView& tier) {
   if (page.offer) {
     terms_.Text(0 < trialDays
                     ? hstring{PluralFormat("offer_terms_first_year", trialDays, trialDays, first, regular)}
-                    : hstring{Format("plan_terms_first_year_billed_today", first, regular)});
+                    : PaidTodayTerms(page));
   } else {
     terms_.Text(0 < trialDays ? hstring{PluralFormat("plan_terms_yearly", trialDays, trialDays, first)}
-                              : hstring{Format("plan_terms_yearly_billed_today", first)});
+                              : PaidTodayTerms(page));
   }
   // the timeline only while there is a trial to describe
   SetCardTermsShown(cardTermsShown_);

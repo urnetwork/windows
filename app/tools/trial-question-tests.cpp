@@ -81,12 +81,29 @@ void Buttons() {
         "answering: both buttons wait");
   Check(CommandFor(At(kPhaseConfirm)) == Command::Confirm && ButtonsEnabled(At(kPhaseConfirm)),
         "at the bank: the button opens its page again, and never pays twice");
-  for (const std::string_view phase : {kPhaseNone, kPhaseSubscribed, kPhaseOtherPlan, kPhaseClosed}) {
+  for (const std::string_view phase : {kPhaseNone, kPhaseSubscribed, kPhaseOtherPlan, kPhaseClosed, kPhaseCheckout}) {
     Check(CommandFor(At(phase)) == Command::None && !ButtonsEnabled(At(phase)), std::string("no buttons: ") + std::string(phase));
   }
   TrialQuestionView noAmount = At(kPhaseAsking);
   noAmount.amountDue.reset();
   Check(CommandFor(noAmount) == Command::None, "no amount: nothing to say yes to");
+}
+
+// Someone whose way to pay was no card can still have the trial, with a card, and
+// someone whose saved way to pay couldn't be charged can pay another way. The
+// question had only the same payment again and Not now.
+void TheOtherWay() {
+  TrialQuestionView view = At(kPhaseAsking);
+  Check(OtherWayKeyFor(view).empty(), "a card that had its trial: no other way");
+  view.otherWayKey = "a_later_way";
+  Check(OtherWayKeyFor(view).empty(), "no words for a way: no button");
+  for (const std::string key : {"trial_start_with_card", "crypto_invoice_pay_another_way"}) {
+    view.phase = std::string(kPhaseAsking);
+    view.otherWayKey = key;
+    Check(OtherWayKeyFor(view) == key, key);
+    view.phase = std::string(kPhaseAnswering);
+    Check(OtherWayKeyFor(view).empty(), key + " waits while an answer is on its way");
+  }
 }
 
 // Not now is the way out of the question; closing the sheet while it is asked is
@@ -96,7 +113,7 @@ void Closing() {
   Check(ShowsClose(At(kPhaseConfirm)) && ShowsClose(At(kPhaseClosed)), "at the bank, or over: Close");
   Check(ClosingSaysNo(At(kPhaseAsking)), "no answer is a no");
   for (const std::string_view phase :
-       {kPhaseNone, kPhaseAnswering, kPhaseConfirm, kPhaseSubscribed, kPhaseOtherPlan, kPhaseClosed}) {
+       {kPhaseNone, kPhaseAnswering, kPhaseConfirm, kPhaseSubscribed, kPhaseOtherPlan, kPhaseClosed, kPhaseCheckout}) {
     Check(!ClosingSaysNo(At(phase)), std::string("takes nothing back: ") + std::string(phase));
   }
 }
@@ -104,6 +121,7 @@ void Closing() {
 void Ending() {
   Check(EndFor(At(kPhaseSubscribed)) == End::Subscribed, "paid");
   Check(EndFor(At(kPhaseOtherPlan)) == End::OtherPlan, "another plan by now");
+  Check(EndFor(At(kPhaseCheckout)) == End::Checkout, "left for a new purchase by card");
   for (const std::string_view phase : {kPhaseNone, kPhaseAsking, kPhaseAnswering, kPhaseConfirm, kPhaseClosed}) {
     Check(EndFor(At(phase)) == End::Stay, std::string("stays: ") + std::string(phase));
   }
@@ -127,6 +145,7 @@ int main() {
   Words();
   TheTerms();
   Buttons();
+  TheOtherWay();
   Closing();
   Ending();
   TheBanksPage();

@@ -20,6 +20,7 @@
 #include "BalanceCodeRedeem.h"
 #include "SdkHost.h"
 #include "PlanPicker.h"
+#include "SkipTrialButton.h"
 #include "OfferCard.h"
 #include "SubscriptionBalance.h"
 #include "TrialQuestion.h"
@@ -160,14 +161,15 @@ class UpgradeSheet : public std::enable_shared_from_this<UpgradeSheet> {
  public:
   // The sheet with the purchase already started for the plan and the payment
   // method an onboarding page picked (the sheet's own products page would only
-  // ask again): Card starts the checkout for `yearly`; a coin the server lists
+  // ask again): Card starts the checkout for `yearly` (with `skipTrial`, charged
+  // now, without the year's free trial); a coin the server lists
   // opens its invoice instead (crypto-pay §6.3), for the yearly plan, or the
   // welcome offer while it is active. The products page stands behind either
   // for a refusal or Pay another way.
   static std::shared_ptr<UpgradeSheet> CreateForCheckout(
       winrt::Microsoft::UI::Xaml::XamlRoot const& root, SdkHost& sdk,
       SubscriptionBalanceStore& balance, CryptoInvoiceStore& invoice, bool yearly,
-      std::string const& method = cryptopay::kMethodCard);
+      std::string const& method = cryptopay::kMethodCard, bool skipTrial = false);
 
   // The sheet on the crypto invoice the store holds (the Account page's
   // "Payment in progress" row, after a resume), its products page behind it.
@@ -251,7 +253,8 @@ class UpgradeSheet : public std::enable_shared_from_this<UpgradeSheet> {
   enum class Page { Products, Checkout, Waiting, Success, TimedOut, Invoice, TrialQuestion };
 
   void Build(winrt::Microsoft::UI::Xaml::XamlRoot const& root);
-  void BeginCheckout();
+  // `skipTrial`: the yearly plan is charged now, without its free trial.
+  void BeginCheckout(bool skipTrial = false);
   // ---- crypto (crypto-pay CONTRACT §6) ----
   // The method row from the balance's coins (cryptopay::PaymentTabsFor),
   // keeping the selection, or the device's remembered method until one is
@@ -263,6 +266,8 @@ class UpgradeSheet : public std::enable_shared_from_this<UpgradeSheet> {
   // The line under the button for the chosen plan and method: it starts when
   // the time already paid for ends (SubscriptionBalanceStore::PlanNote).
   void ApplyPlanNote();
+  // The second button, for the chosen plan and method.
+  void ApplySkipTrial();
   // The button's words for the method and plan: Card's trial or subscribe
   // (Try again after the card was refused), a coin's "Pay with {method}".
   winrt::hstring CtaLabel() const;
@@ -389,6 +394,7 @@ class UpgradeSheet : public std::enable_shared_from_this<UpgradeSheet> {
   winrt::Microsoft::UI::Xaml::Controls::TextBlock trialTerms_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::ProgressRing trialRing_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Button trialPayButton_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::Button trialOtherWayButton_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Button trialNotNowButton_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock checkoutErrorText_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock waitingBodyText_{nullptr};
@@ -448,7 +454,8 @@ class UpgradeSheet : public std::enable_shared_from_this<UpgradeSheet> {
   std::optional<urnet::Sub> trialQuestionSub_;
   trialquestion::TrialQuestionView trialView_;
   std::string trialSubscriptionId_;  // the question's, for the purchase event
-  bool withoutTrial_ = false;        // the attempt is a yes: it has no free days
+  bool withoutTrial_ = false;        // the attempt has no free days: it skips them, or is a yes
+  bool skipTrial_ = false;           // what this attempt's checkouts ask of the server
   bool opened_ = false;          // the dialog is open (Opened)
   bool announceAtOpen_ = false;  // a refusal shown before the dialog opened
 
@@ -458,6 +465,7 @@ class UpgradeSheet : public std::enable_shared_from_this<UpgradeSheet> {
   // then, when the row starts on the device's remembered method
   std::string wantedMethod_;
   winrt::Microsoft::UI::Xaml::Controls::TextBlock planNote_{nullptr};
+  SkipTrialButton skipTrialButton_;
   winrt::Microsoft::UI::Xaml::Controls::TextBlock cryptoFinePrint_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::StackPanel invoicePanel_{nullptr};
   CryptoInvoicePanel invoiceView_;  // the Invoice page's content
