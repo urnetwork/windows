@@ -3,7 +3,6 @@
 package tests
 
 import (
-	"os"
 	"os/exec"
 	"path/filepath"
 	"regexp"
@@ -250,11 +249,10 @@ func TestControlDohMatchesTheSdkHeader(t *testing.T) {
 	if dir == "" {
 		t.Skip("no urnetwork_sdk.hpp with the bootstrap DoH servers (set URNETWORK_SDK_INCLUDE)")
 	}
-	data, err := os.ReadFile(filepath.Join(dir, "urnetwork_sdk.hpp"))
+	header, err := readSdkHeader(dir)
 	if err != nil {
 		t.Fatal(err)
 	}
-	header := string(data)
 	presentation := readAppSource(t, "ExtenderPresentation.h")
 	for name, id := range map[string]string{
 		"ControlDohErrorUrlInvalid":    "control_doh_error_url_invalid",
