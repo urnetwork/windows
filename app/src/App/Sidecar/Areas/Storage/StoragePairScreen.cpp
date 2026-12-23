@@ -159,10 +159,10 @@ Snapshot Sample() {
   snapshot.read = SampleRead("content");
   snapshot.can_pair = true;
   urnet::SidecarStoragePairingRowList rows;
-  const auto add = [&rows](const char* key, const char* group, const char* name, const char* state,
+  const auto add = [&rows](const char* row, const char* group, const char* name, const char* state,
                            const char* action) -> Device& {
     Device device;
-    device.key = key;
+    device.key = row;
     device.group_id = group;
     device.device_name = name;
     device.state_id = state;

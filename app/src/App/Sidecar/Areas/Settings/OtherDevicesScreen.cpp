@@ -283,9 +283,9 @@ Snapshot Sample() {
   Snapshot snapshot;
   snapshot.read = SampleRead("content");
   urnet::SidecarOtherDeviceRowList rows;
-  const auto add = [&rows](const char* key, const char* name, const char* state, bool can) {
+  const auto add = [&rows](const char* row, const char* name, const char* state, bool can) {
     Device device;
-    device.key = key;
+    device.key = row;
     device.name = name;
     device.state_id = state;
     device.can_revoke = can;

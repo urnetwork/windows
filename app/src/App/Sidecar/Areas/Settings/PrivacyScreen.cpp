@@ -54,8 +54,8 @@ class PrivacyScreen final : public ControllerScreen<Controller, Snapshot> {
   // What is still to be done, in full: an earlier copy is never said to be gone.
   void AddNotices(std::vector<kit::Item>& items) {
     const Reading& now = shown_->now;
-    const auto add = [&items](bool shown, const char* key, const hstring& text) {
-      if (shown) items.push_back({.key = key, .part = kit::Note{text}});
+    const auto add = [&items](bool shown, const char* part, const hstring& text) {
+      if (shown) items.push_back({.key = part, .part = kit::Note{text}});
     };
     add(now.DeviceOnly, "local", Loc("private_local"));
     add(now.RewritePending, "copies-pending", Loc("private_copies"));
@@ -255,7 +255,7 @@ Snapshot Sample() {
   }
   snapshot.now.Entries = std::move(found);
   Found saved;
-  saved.Key = "s0";
+  saved.Key = std::string("s0");
   saved.Label = "Registry password";
   saved.Destination = "registry.example.com";
   saved.FirstSeenMs = 1'766'000'000'000;
