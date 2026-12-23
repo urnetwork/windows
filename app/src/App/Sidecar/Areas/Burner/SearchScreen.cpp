@@ -18,6 +18,9 @@
 #include "Sidecar/Areas/Burner/MailRow.h"
 
 namespace urnw::sidecar::burner {
+
+using pages::Loc;
+
 namespace {
 
 using Search = urnet::SidecarMailSearchViewController;

@@ -22,6 +22,9 @@
 #include "Strings.h"
 
 namespace urnw::sidecar::burner {
+
+using pages::Loc;
+
 namespace {
 
 namespace xaml = winrt::Microsoft::UI::Xaml;
@@ -257,15 +260,6 @@ class ComposeScreen final : public ControllerScreen<Compose, ComposeSnapshot> {
                                           const int64_t number = text_.Typed(text);
                                           Act([text, number](const Compose& compose) { compose.setText(text, number); });
                                         }}});
-    if (held_.offers_send_when_approved) {
-      items.push_back(
-          {.key = "approved",
-           .part = kit::Group{{{.key = "send-when-approved",
-                                .title = Loc("burner_send_when_approved"),
-                                .end = kit::End::Switch(held_.send_when_approved, [this](bool on) {
-                                  Act([on](const Compose& compose) { compose.setSendWhenApproved(on); });
-                                })}}}});
-    }
     if (held_.leaves_files) items.push_back({.key = "files", .part = kit::Note{Loc("burner_files_stay")}});
     items.push_back({.key = "keeps", .part = kit::Note{Loc("burner_keeps_draft")}});
     page_->Show(std::move(items));
@@ -349,6 +343,16 @@ class ComposeScreen final : public ControllerScreen<Compose, ComposeSnapshot> {
                                                             .glyph = kGlyphDiscard})
                               : std::nullopt);
     std::vector<kit::Action> menu;
+    // the person's choice for this device: what waits for their approval goes out as they
+    // give it
+    if (held_.state == urnet::SidecarMailComposeStateForm && held_.offers_send_when_approved) {
+      menu.push_back({.label = Loc("burner_send_when_approved"),
+                      .run =
+                          [this, on = held_.send_when_approved] {
+                            Act([on](const Compose& compose) { compose.setSendWhenApproved(!on); });
+                          },
+                      .checked = held_.send_when_approved});
+    }
     // only its line in the Outbox goes, and it stays sent
     if (held_.sent) menu.push_back({.label = Loc("burner_remove_outbox"), .run = [this] { Leave(); }});
     page().SetMenu(std::move(menu));

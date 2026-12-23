@@ -19,6 +19,9 @@
 #include "Strings.h"
 
 namespace urnw::sidecar::burner {
+
+using pages::Loc;
+
 namespace {
 
 using Home = urnet::SidecarBurnerHomeViewController;

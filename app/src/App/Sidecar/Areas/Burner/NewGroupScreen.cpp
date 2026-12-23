@@ -14,6 +14,9 @@
 #include "Sidecar/Areas/Burner/PeoplePicker.h"
 
 namespace urnw::sidecar::burner {
+
+using pages::Loc;
+
 namespace {
 
 using NewGroup = urnet::SidecarNewGroupViewController;

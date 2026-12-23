@@ -12,6 +12,8 @@
 
 namespace urnw::sidecar::burner {
 
+using pages::Loc;
+
 namespace xaml = winrt::Microsoft::UI::Xaml;
 namespace controls = xaml::Controls;
 namespace automation = xaml::Automation;

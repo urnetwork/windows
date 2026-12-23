@@ -19,6 +19,9 @@
 #include "Sidecar/Areas/Burner/MailRow.h"
 
 namespace urnw::sidecar::burner {
+
+using pages::Loc;
+
 namespace {
 
 using Category = urnet::SidecarMailCategoryViewController;

@@ -16,6 +16,9 @@
 #include "Sidecar/Shell/Links.h"
 
 namespace urnw::sidecar::burner {
+
+using pages::Loc;
+
 namespace {
 
 using RecordsMail = urnet::SidecarMailRecordsViewController;

@@ -8,6 +8,9 @@
 #include "PageContext.h"
 
 namespace urnw::sidecar::burner {
+
+using pages::Loc;
+
 namespace {
 
 const char* PartialKey(std::string_view) { return "burner_group_partial"; }

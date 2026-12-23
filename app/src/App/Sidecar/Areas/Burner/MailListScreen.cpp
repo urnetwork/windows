@@ -15,6 +15,9 @@
 #include "Sidecar/Kit/WindowedList.h"
 
 namespace urnw::sidecar::burner {
+
+using pages::Loc;
+
 namespace {
 
 namespace xaml = winrt::Microsoft::UI::Xaml;

@@ -13,6 +13,9 @@
 #include "Sidecar/Areas/Burner/BurnerScreens.h"
 
 namespace urnw::sidecar::burner {
+
+using pages::Loc;
+
 namespace {
 
 using Tools = urnet::SidecarMailToolsViewController;

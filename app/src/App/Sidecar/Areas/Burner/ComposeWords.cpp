@@ -11,6 +11,9 @@
 #include "StatsFormat.h"
 
 namespace urnw::sidecar::burner {
+
+using pages::Loc;
+
 namespace {
 
 std::wstring DelayText(int64_t hours, int64_t minutes) {
