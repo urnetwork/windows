@@ -70,8 +70,6 @@ constexpr double kReadableWidth = 640;
 // the width from which a pane shows the groups of a longer list all open
 constexpr double kWidePane = 600;
 constexpr double kSegmentGap = 2;
-// a switch, without the words that Windows can put beside it
-constexpr double kSwitchWidth = 44;
 constexpr std::chrono::milliseconds kPulse{850};
 
 constexpr const wchar_t* kGlyphBack = L"\xE72B";
@@ -773,13 +771,7 @@ class RowView : public std::enable_shared_from_this<RowView> {
     }
     if (check_) check_.Opacity(end.on ? 1 : 0);
     ShowAside(end);
-    ShowSlots();
     ended_ = true;
-  }
-
-  // What is empty takes no room, so every end stands at the same edge.
-  void ShowSlots() {
-    for (const Grid& slot : {beside_, mark_, asideHost_}) kit::SetShown(slot, 0 < slot.Children().Size());
   }
 
   void MakeEnd(const End& end) {
@@ -817,12 +809,7 @@ class RowView : public std::enable_shared_from_this<RowView> {
         // its template is 154 wide, words or none: without this the switch stands far from the row's end
         shown.Width(kSwitchWidth);
         HideFromReader(shown);
-        // its room for words beside the track is not used, and it keeps it
-        shown.HorizontalAlignment(HorizontalAlignment::Left);
-        Grid track;
-        track.Width(kSwitchWidth);
-        track.Children().Append(shown);
-        mark_.Children().Append(track);
+        mark_.Children().Append(shown);
         shownSwitch_ = shown;
         break;
       }
@@ -917,7 +904,6 @@ class RowView : public std::enable_shared_from_this<RowView> {
     isUnder_ = under;
     (under ? beside_ : under_).Children().Clear();
     (under ? under_ : beside_).Children().Append(endWords_);
-    ShowSlots();
   }
 
   Row row_;
