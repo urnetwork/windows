@@ -7,7 +7,6 @@
 #include <atomic>
 #include <chrono>
 #include <optional>
-#include <tuple>
 #include <utility>
 
 #include <winrt/Microsoft.UI.Dispatching.h>
