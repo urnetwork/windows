@@ -843,10 +843,6 @@
     <value>Hợp nhất</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. Merge</comment>
   </data>
-  <data name="agent_prefs_minutes" xml:space="preserve">
-    <value>phút</value>
-    <comment>Android T34, Agents settings for instructions, personal defaults and open work. minutes</comment>
-  </data>
   <data name="agent_prefs_moved" xml:space="preserve">
     <value>Mục này đã được thay đổi trên thiết bị khác. Đây là giá trị hiện tại.</value>
     <comment>Settings &gt; Agents (T72 in DESIGN-UI.md), where a person sets what the runs of their AI agents do where nothing else says: after a change that was not kept, because the setting was changed on another device first. The page now shows what it is.</comment>
@@ -870,10 +866,6 @@
   <data name="agent_prefs_standing" xml:space="preserve">
     <value>Hoàn tất không cần hỏi</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. Finish without asking</comment>
-  </data>
-  <data name="agent_prefs_time" xml:space="preserve">
-    <value>Giờ địa phương (HH:mm)</value>
-    <comment>Android T34, Agents settings for instructions, personal defaults and open work. Local time (HH:mm)</comment>
   </data>
   <data name="agent_prefs_unavailable" xml:space="preserve">
     <value>Không thể xác minh cài đặt. Hãy tải lại trước khi thay đổi.</value>
@@ -1560,10 +1552,6 @@
     <value>Không thể xác nhận yêu cầu. Hãy kiểm tra phiên trước khi thử lại.</value>
     <comment>A task sent from Bot to an attached session on a device. Failed.</comment>
   </data>
-  <data name="attached_left_open" xml:space="preserve">
-    <value>Còn mở</value>
-    <comment>A task sent from Bot to an attached session on a device. Left open.</comment>
-  </data>
   <data name="attached_no_session" xml:space="preserve">
     <value>Không có phiên mở cho mô hình này.</value>
     <comment>A task sent from Bot to an attached session on a device. No session.</comment>
@@ -1571,6 +1559,10 @@
   <data name="attached_no_stop" xml:space="preserve">
     <value>Không thể dừng từ đây</value>
     <comment>A task sent from Bot to an attached session on a device. No stop.</comment>
+  </data>
+  <data name="attached_none" xml:space="preserve">
+    <value>Chưa có gì được gửi đến phiên đang mở.</value>
+    <comment>The runs in harnesses open on the person’s other sessions (T19 to T22 in DESIGN-UI.md).</comment>
   </data>
   <data name="attached_position" xml:space="preserve">
     <value>Vị trí {}</value>
@@ -2410,10 +2402,6 @@
     <value>Chạy trên</value>
     <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. The heading on an agent's card over the device or client it runs on, its harness and its model.</comment>
   </data>
-  <data name="bot_agent_started_at" xml:space="preserve">
-    <value>Bắt đầu {}</value>
-    <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. On an agent's card: when it started; time is relative, such as "5 min. ago".</comment>
-  </data>
   <data name="bot_agent_started_by_at" xml:space="preserve">
     <value>{0} đã bắt đầu {1}</value>
     <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. On an agent's card: the agent name started it, and when; time is relative, such as "5 min. ago".</comment>
@@ -2514,6 +2502,10 @@
     <value>Cần bạn phê duyệt</value>
     <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. On an agent's request in the feed that waits for the person to approve or deny it.</comment>
   </data>
+  <data name="bot_agents_no_match" xml:space="preserve">
+    <value>Không có gì khớp ở đây.</value>
+    <comment>The agents’ feed (T5, T6).</comment>
+  </data>
   <data name="bot_agents_none_active" xml:space="preserve">
     <value>Không có tác tử nào đang hoạt động</value>
     <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. In place of the row of agents at the top when none is active.</comment>
@@ -2525,6 +2517,14 @@
   <data name="bot_agents_not_sent_to" xml:space="preserve">
     <value>Chưa gửi tới {}</value>
     <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. A line over the message box when the message reached some of the agents it named but not these; names is a comma-separated list of agent names.</comment>
+  </data>
+  <data name="bot_agents_search" xml:space="preserve">
+    <value>Tìm tác tử và tin nhắn</value>
+    <comment>The agents’ feed (T5, T6).</comment>
+  </data>
+  <data name="bot_agents_send_unsure" xml:space="preserve">
+    <value>Tin nhắn của bạn có thể đã đến. Hãy tìm nó ở đây trước khi gửi lại.</value>
+    <comment>The agents’ feed (T5, T6).</comment>
   </data>
   <data name="bot_agents_show_all" xml:space="preserve">
     <value>Hiện tất cả</value>
@@ -2609,6 +2609,10 @@
   <data name="bot_deadline_move_back" xml:space="preserve">
     <value>Chuyển lại</value>
     <comment>The Bot tab shows the run's deadline. Restore this step to the first pass.</comment>
+  </data>
+  <data name="bot_deadline_move_up" xml:space="preserve">
+    <value>Chuyển lên</value>
+    <comment>Bot T25 and T33. Put a later step of the run's plan before the one above it. A button on the step's row.</comment>
   </data>
   <data name="bot_deadline_none" xml:space="preserve">
     <value>Không có hạn</value>
@@ -2770,10 +2774,6 @@
     <value>Bản của bạn</value>
     <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. The heading over the member's own version of a file, beside "Theirs".</comment>
   </data>
-  <data name="bot_harness_measured" xml:space="preserve">
-    <value>Đã đo</value>
-    <comment>The benchmark measured this model and selected its harness strength.</comment>
-  </data>
   <data name="bot_harness_strength_explanation" xml:space="preserve">
     <value>Thêm cấu trúc cho mô hình nhỏ, giảm cấu trúc cho mô hình mạnh.</value>
     <comment>Explains why models have different amounts of structure in the Bot run and model picker.</comment>
@@ -2781,10 +2781,6 @@
   <data name="bot_harness_strong" xml:space="preserve">
     <value>Môi trường thực thi mạnh</value>
     <comment>The Bot run and model picker. A strong harness gives a model more structure.</comment>
-  </data>
-  <data name="bot_harness_unmeasured" xml:space="preserve">
-    <value>Chưa đo</value>
-    <comment>The bench has not yet measured this model, so its harness uses the default strength.</comment>
   </data>
   <data name="bot_harness_weak" xml:space="preserve">
     <value>Môi trường thực thi yếu</value>
@@ -2798,17 +2794,13 @@
     <value>Tạo harness từ xa</value>
     <comment>Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. The button that opens Create remote harness (T3), and that screen's title.</comment>
   </data>
-  <data name="bot_harnesses_create_line" xml:space="preserve">
-    <value>Một harness trong enclave, trên máy và nhà cung cấp bạn chọn, tính giá theo giờ.</value>
-    <comment>Android Bot Create remote harness (T3 in DESIGN-UI.md), coming: one line on what it will make. A harness is where agents run; keep it as in models_harnesses. An enclave is a secure, attested machine; keep it as in coming_bot_line.</comment>
-  </data>
-  <data name="bot_harnesses_enclaves" xml:space="preserve">
-    <value>Các enclave của bạn</value>
-    <comment>Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. A row that is coming: the harnesses in the person's enclaves.</comment>
-  </data>
   <data name="bot_harnesses_key_confirm" xml:space="preserve">
     <value>Đăng ký khóa SSH</value>
     <comment>Android Bot T2. Explicit one-time confirmation for this SSH key.</comment>
+  </data>
+  <data name="bot_harnesses_key_failed" xml:space="preserve">
+    <value>Chưa đăng ký được khóa SSH. Hãy thử lại.</value>
+    <comment>Harnesses (T2).</comment>
   </data>
   <data name="bot_harnesses_key_fingerprint" xml:space="preserve">
     <value>Vân tay SHA-256</value>
@@ -2826,17 +2818,21 @@
     <value>Dùng cho kết nối đi tới môi trường từ xa. Việc đăng ký không cấp quyền truy cập các thiết bị khác.</value>
     <comment>Android Bot T2. Outbound Harness SSH purpose and limits of registration.</comment>
   </data>
+  <data name="bot_harnesses_no_match" xml:space="preserve">
+    <value>Không có harness nào khớp.</value>
+    <comment>Harnesses (T2).</comment>
+  </data>
   <data name="bot_harnesses_not_ready" xml:space="preserve">
     <value>Chưa sẵn sàng</value>
     <comment>Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. This device's harness is not open (the run screen opens it).</comment>
   </data>
-  <data name="bot_harnesses_others_line" xml:space="preserve">
-    <value>Từng harness cùng trạng thái và tác tử của nó, và việc chuyển sang harness đó.</value>
-    <comment>Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Under bot_harnesses_enclaves, beside Coming soon: what the row will show.</comment>
-  </data>
   <data name="bot_harnesses_ready" xml:space="preserve">
     <value>Sẵn sàng</value>
     <comment>Android Bot Harnesses (T2 in DESIGN-UI.md): this device's harness is open and no agent is at work. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses.</comment>
+  </data>
+  <data name="bot_harnesses_search" xml:space="preserve">
+    <value>Tìm harness và tác tử</value>
+    <comment>Harnesses (T2).</comment>
   </data>
   <data name="bot_harnesses_title" xml:space="preserve">
     <value>Harness</value>
@@ -2866,9 +2862,17 @@
     <value>Câu trả lời của bạn chưa được ghi nhận</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A red line above the message field: the person's answer to the agent's question did not go through; the system's reason shows below it.</comment>
   </data>
+  <data name="bot_run_approval_changed" xml:space="preserve">
+    <value>Việc này sẽ làm đã thay đổi nên cần hỏi lại.</value>
+    <comment>The Bot’s run (T1): over a request that asks again.</comment>
+  </data>
   <data name="bot_run_approval_closed" xml:space="preserve">
     <value>Không còn chờ nữa</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. On an approval card that ended without a decision here: it expired or was cancelled.</comment>
+  </data>
+  <data name="bot_run_approval_cut" xml:space="preserve">
+    <value>Đây chưa phải toàn bộ yêu cầu.</value>
+    <comment>The Bot’s run (T1): over a request that is not shown whole, which can’t be approved.</comment>
   </data>
   <data name="bot_run_approval_elsewhere" xml:space="preserve">
     <value>Hãy quyết định trên một thiết bị khác của bạn, bằng khóa hiện diện hoặc bằng ur approve. Lần chạy sẽ chờ đến lúc đó.</value>
@@ -2890,6 +2894,10 @@
     <value>Được phê duyệt tự động bởi bước kiểm tra của thiết bị này</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. On an approval card once decided: this device's own safety check let it through, not a person.</comment>
   </data>
+  <data name="bot_run_ask" xml:space="preserve">
+    <value>Bạn muốn làm gì?</value>
+    <comment>The Bot’s run (T1): an empty run.</comment>
+  </data>
   <data name="bot_run_badge_local" xml:space="preserve">
     <value>trên thiết bị này</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Part of the line under each of the agent's answers, after the AI model's name: the model ran on this device, so nothing left it. Also read aloud for the phone icon on the model pill.</comment>
@@ -2906,17 +2914,17 @@
     <value>trong TEE</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Part of the line under each of the agent's answers, after the AI model's name: the model ran in a TEE (a trusted execution environment, a sealed part of the server's processor) whose proof the app checked. TEE stays as written. Also read aloud for the shield icon on the model pill.</comment>
   </data>
+  <data name="bot_run_carries_on" xml:space="preserve">
+    <value>Trong lúc đó tác tử vẫn tiếp tục.</value>
+    <comment>The Bot’s run (T1).</comment>
+  </data>
   <data name="bot_run_compact" xml:space="preserve">
     <value>Thu gọn</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. The button on the compact sheet: compacts the session now.</comment>
   </data>
-  <data name="bot_run_compact_auto" xml:space="preserve">
-    <value>Tính năng tự động thu gọn ở mức {}% sắp có</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A faint line on the compact sheet: compacting on its own once the context is that full is not available yet. {percent} is a whole number, such as 90.</comment>
-  </data>
   <data name="bot_run_compact_context" xml:space="preserve">
     <value>Ngữ cảnh đang dùng: {0}/{1} token</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. On the compact sheet: how many tokens (the units an AI model reads) the session's context holds, of how many the model can hold. {used} and {window} are numbers.</comment>
+    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. On the compact sheet: how many tokens (the units an AI model reads) the session's context holds, of how many the model can hold. {used} and {window} are numbers as the language writes them, such as 119,000.</comment>
   </data>
   <data name="bot_run_compact_failed" xml:space="preserve">
     <value>Ngữ cảnh chưa được thu gọn</value>
@@ -2925,6 +2933,14 @@
   <data name="bot_run_compact_focus" xml:space="preserve">
     <value>Điều cần giữ trọng tâm (không bắt buộc)</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. The placeholder of the field on the compact sheet: what the summary should keep, in the person's words. Optional.</comment>
+  </data>
+  <data name="bot_run_compact_kept" xml:space="preserve">
+    <value>Toàn bộ phiên được giữ lại.</value>
+    <comment>The Bot’s run (T1).</comment>
+  </data>
+  <data name="bot_run_compact_nothing" xml:space="preserve">
+    <value>Không có gì để rút gọn</value>
+    <comment>The Bot’s run (T1).</comment>
   </data>
   <data name="bot_run_compact_title" xml:space="preserve">
     <value>Thu gọn phiên này</value>
@@ -2950,10 +2966,6 @@
     <value>lần chạy này {}</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Part of the line under each of the agent's answers: what the whole run has cost so far. {amount} is a US dollar amount such as $0.04, already formatted.</comment>
   </data>
-  <data name="bot_run_decide_failed" xml:space="preserve">
-    <value>Quyết định của bạn chưa được ghi nhận</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A red line above the message field: the person's Approve or Deny did not go through; the system's reason shows below it.</comment>
-  </data>
   <data name="bot_run_denied" xml:space="preserve">
     <value>Đã từ chối</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. On an approval card once decided: a person refused it.</comment>
@@ -2966,10 +2978,6 @@
     <value>{} giây</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Beside a finished tool call: how long it took, in seconds, such as 2.1 s. {seconds} is the number, already written with one decimal.</comment>
   </data>
-  <data name="bot_run_empty" xml:space="preserve">
-    <value>Hãy yêu cầu làm việc gì đó trên thiết bị này. Công việc của tác tử hiện ở đây khi đang diễn ra.</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Shown in the empty run before the person's first message.</comment>
-  </data>
   <data name="bot_run_ended" xml:space="preserve">
     <value>Phiên này đã kết thúc khi ứng dụng chuyển xuống nền. Tin nhắn mới sẽ bắt đầu phiên mới.</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A line at the end of the run: the app went to the background, which ends the agents on this device, so the session ended there. The person's next message starts a new session.</comment>
@@ -2981,6 +2989,22 @@
   <data name="bot_run_exposed" xml:space="preserve">
     <value>Có thể bị lộ</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A heading on the notice's sheet, above what could be exposed when the person goes ahead.</comment>
+  </data>
+  <data name="bot_run_gone_away" xml:space="preserve">
+    <value>Phần này nằm trên thiết bị hiện không kết nối được.</value>
+    <comment>The Bot’s run (T1): in place of older text.</comment>
+  </data>
+  <data name="bot_run_gone_erased" xml:space="preserve">
+    <value>Phần này đã bị xóa.</value>
+    <comment>The Bot’s run (T1): in place of older text.</comment>
+  </data>
+  <data name="bot_run_gone_expired" xml:space="preserve">
+    <value>Phần này không còn được lưu.</value>
+    <comment>The Bot’s run (T1): in place of older text.</comment>
+  </data>
+  <data name="bot_run_gone_invalid" xml:space="preserve">
+    <value>Không đọc được phần này.</value>
+    <comment>The Bot’s run (T1): in place of older text.</comment>
   </data>
   <data name="bot_run_model_failed" xml:space="preserve">
     <value>Mô hình chưa thay đổi</value>
@@ -2997,6 +3021,10 @@
   <data name="bot_run_new_session" xml:space="preserve">
     <value>Phiên mới</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. The session pill before the person's first message: the next message starts a new session with an agent.</comment>
+  </data>
+  <data name="bot_run_newest" xml:space="preserve">
+    <value>Đến phần mới nhất</value>
+    <comment>The Bot’s run (T1).</comment>
   </data>
   <data name="bot_run_next_model" xml:space="preserve">
     <value>Phiên tiếp theo sẽ bắt đầu với {}</value>
@@ -3022,9 +3050,13 @@
     <value>Không thể chuẩn bị thiết bị này để chạy tác tử</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. When the app could not get this device ready to run agents; the reason, in the system's words, shows below it, then a Try again button.</comment>
   </data>
-  <data name="bot_run_opening" xml:space="preserve">
-    <value>Đang chuẩn bị thiết bị này…</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. While the screen first opens: the app gets this device ready to run agents.</comment>
+  <data name="bot_run_output" xml:space="preserve">
+    <value>Kết quả</value>
+    <comment>The Bot’s run (T1): the title of a tool’s whole output.</comment>
+  </data>
+  <data name="bot_run_output_start" xml:space="preserve">
+    <value>Từ đầu</value>
+    <comment>The Bot’s run (T1): reads the output from its start.</comment>
   </data>
   <data name="bot_run_placeholder" xml:space="preserve">
     <value>Nhắn cho tác tử</value>
@@ -3110,6 +3142,14 @@
     <value>Thiết bị này</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. The first pill above the run: where the agents run, this phone or tablet.</comment>
   </data>
+  <data name="bot_run_too_long" xml:space="preserve">
+    <value>Tin nhắn này quá dài để gửi.</value>
+    <comment>The Bot’s run (T1).</comment>
+  </data>
+  <data name="bot_run_tool_background" xml:space="preserve">
+    <value>Trong nền</value>
+    <comment>The Bot’s run (T1): the state of a tool that runs on while the agent works.</comment>
+  </data>
   <data name="bot_run_tool_failed" xml:space="preserve">
     <value>Thất bại</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Read aloud for the cross on a tool call's card: the tool ended on an error.</comment>
@@ -3146,13 +3186,13 @@
     <value>Các lần chạy</value>
     <comment>Heading for the Bot tab area for agent runs.</comment>
   </data>
-  <data name="bot_sessions_agent" xml:space="preserve">
-    <value>Tác nhân {}</value>
-    <comment>Android Bot Sessions (T9 in DESIGN-UI.md). Agent detail for a session result. {agent} is the reported agent name or its identifier.</comment>
-  </data>
   <data name="bot_sessions_another_device" xml:space="preserve">
     <value>Thiết bị khác</value>
     <comment>Android Bot Sessions (T9 in DESIGN-UI.md), opened from the session pill of the Bot's run screen: every session newest first, each naming its agent and where it last ran, with Switch, Compact on the current one and New session. Where a session last ran: one of the person's other devices (the other case reads This device).</comment>
+  </data>
+  <data name="bot_sessions_context_used" xml:space="preserve">
+    <value>Đã dùng {} ngữ cảnh</value>
+    <comment>The Bot tab's Sessions list (T9 in DESIGN-UI.md): the row of the session that is open now, among short facts between middle dots, after "Current". How full the session's context is, as the share of what its model can hold. Shown only once it is nearly full. {share} is a percentage as the language writes it, such as 90%.</comment>
   </data>
   <data name="bot_sessions_current" xml:space="preserve">
     <value>Hiện tại</value>
@@ -3198,13 +3238,13 @@
     <value>Hoạt động gần nhất: {}</value>
     <comment>Android Bot Sessions (T9 in DESIGN-UI.md). Last activity detail for a session result. {time} is a localized date and time.</comment>
   </data>
+  <data name="bot_sessions_leave" xml:space="preserve">
+    <value>Rời khỏi</value>
+    <comment>Bot T9. Stop watching a session that runs on another device, which goes on there. A button in the bar over its conversation.</comment>
+  </data>
   <data name="bot_sessions_list_failed" xml:space="preserve">
     <value>Không thể đọc các phiên.</value>
     <comment>Android Bot Sessions (T9 in DESIGN-UI.md), opened from the session pill of the Bot's run screen: every session newest first, each naming its agent and where it last ran, with Switch, Compact on the current one and New session. Shown when the sessions could not be read, beside Retry.</comment>
-  </data>
-  <data name="bot_sessions_loading" xml:space="preserve">
-    <value>Đang tìm kiếm phiên</value>
-    <comment>Android Bot Sessions (T9 in DESIGN-UI.md). Accessibility announcement while a submitted session search is running.</comment>
   </data>
   <data name="bot_sessions_no_harness" xml:space="preserve">
     <value>Các phiên sẽ hiện ở đây khi thiết bị này sẵn sàng chạy tác tử.</value>
@@ -3222,10 +3262,6 @@
     <value>Quyền truy cập lịch sử phiên đã bị từ chối.</value>
     <comment>Android Bot Sessions (T9 in DESIGN-UI.md). The borrowed history reader refused this request.</comment>
   </data>
-  <data name="bot_sessions_returned_matches" xml:space="preserve">
-    <value>Kết quả tìm được: {}</value>
-    <comment>Android Bot Sessions (T9 in DESIGN-UI.md). The returned session result count, even when the search was incomplete.</comment>
-  </data>
   <data name="bot_sessions_run_id" xml:space="preserve">
     <value>Phiên {}</value>
     <comment>Android Bot Sessions (T9 in DESIGN-UI.md). First line and accessible identifier for a session result. {id} is its stable run identifier.</comment>
@@ -3238,10 +3274,6 @@
     <value>Tìm kiếm phiên</value>
     <comment>Android Bot Sessions (T9 in DESIGN-UI.md). Label of the field for searching locally held bot session text.</comment>
   </data>
-  <data name="bot_sessions_search_prompt" xml:space="preserve">
-    <value>Tìm kiếm lịch sử phiên trên thiết bị này.</value>
-    <comment>Android Bot Sessions (T9 in DESIGN-UI.md). Explanation above the search field.</comment>
-  </data>
   <data name="bot_sessions_switch" xml:space="preserve">
     <value>Chuyển</value>
     <comment>Android Bot Sessions (T9 in DESIGN-UI.md), opened from the session pill of the Bot's run screen: every session newest first, each naming its agent and where it last ran, with Switch, Compact on the current one and New session. The action on a session's row: this device's harness moves into that session.</comment>
@@ -3249,6 +3281,10 @@
   <data name="bot_sessions_switch_action" xml:space="preserve">
     <value>Chuyển thiết bị này sang phiên</value>
     <comment>Android Bot Switch (T10 in DESIGN-UI.md): a sheet over Sessions before this device's harness picks up a session that ran elsewhere or earlier. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. The sheet's button: this device's harness takes the session up.</comment>
+  </data>
+  <data name="bot_sessions_switch_context" xml:space="preserve">
+    <value>Một phần của phiên này không thể chuyển sang, nên không thể tiếp tục ở đây.</value>
+    <comment>Sessions, and going on with one here (T9, T10).</comment>
   </data>
   <data name="bot_sessions_switch_cut" xml:space="preserve">
     <value>Một phần lịch sử không được lưu trên thiết bị này, nên phiên tiếp tục mà không có phần đó.</value>
@@ -3261,6 +3297,10 @@
   <data name="bot_sessions_switch_from" xml:space="preserve">
     <value>Từ</value>
     <comment>Android Bot Switch (T10 in DESIGN-UI.md): a sheet over Sessions before this device's harness picks up a session that ran elsewhere or earlier. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. A field's label: where the session last ran (This device or Another device, then its agent).</comment>
+  </data>
+  <data name="bot_sessions_switch_held" xml:space="preserve">
+    <value>Một thiết bị khác đang dùng phiên này.</value>
+    <comment>Sessions, and going on with one here (T9, T10).</comment>
   </data>
   <data name="bot_sessions_switch_limited" xml:space="preserve">
     <value>Phiên này chứa dữ liệu hạn chế sử dụng, nên tiếp tục với nhãn hạn chế sử dụng.</value>
@@ -3282,9 +3322,13 @@
     <value>Phiên này dùng {}, mô hình mà thiết bị này không chạy được. Hãy chọn một mô hình thiết bị này được dùng.</value>
     <comment>Android Bot Switch (T10 in DESIGN-UI.md): a sheet over Sessions before this device's harness picks up a session that ran elsewhere or earlier. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Shown when the session's model can't run on this device. {model} is a model's name, such as gemma-4-12b, never translated.</comment>
   </data>
-  <data name="bot_sessions_switch_planning" xml:space="preserve">
-    <value>Đang đọc phiên…</value>
-    <comment>Android Bot Switch (T10 in DESIGN-UI.md): a sheet over Sessions before this device's harness picks up a session that ran elsewhere or earlier. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Shown while what a Switch would take is read.</comment>
+  <data name="bot_sessions_switch_not_found" xml:space="preserve">
+    <value>Phiên này không có trên thiết bị này.</value>
+    <comment>Sessions, and going on with one here (T9, T10).</comment>
+  </data>
+  <data name="bot_sessions_switch_not_held" xml:space="preserve">
+    <value>Phần cuối của phiên này không có trên thiết bị này, nên không thể tiếp tục ở đây.</value>
+    <comment>Sessions, and going on with one here (T9, T10).</comment>
   </data>
   <data name="bot_sessions_switch_private" xml:space="preserve">
     <value>Phiên này chứa dữ liệu riêng tư, nên tiếp tục với nhãn riêng tư.</value>
@@ -3314,29 +3358,233 @@
     <value>Luôn áp dụng cho kho này</value>
     <comment>Bot thread review (T35 through T37). Always for this repository. Open a preview before changing the selected work, answering a question or resolving a reported problem.</comment>
   </data>
+  <data name="bot_thr_backlog" xml:space="preserve">
+    <value>Việc cũ hơn trong {}</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_blocked_answer" xml:space="preserve">
+    <value>Trước tiên hãy chọn hoặc viết câu trả lời.</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_blocked_busy" xml:space="preserve">
+    <value>Lượt chạy của mục này không mở ở đây hoặc đang làm việc.</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_blocked_harness" xml:space="preserve">
+    <value>Không có harness nào dùng sidecar đang mở trên {}.</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_blocked_practice" xml:space="preserve">
+    <value>Chọn cách hoàn tất công việc của kho này.</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_blocked_session" xml:space="preserve">
+    <value>Lượt chạy của mục này không mở trên thiết bị này.</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_branches" xml:space="preserve">
+    <value>Nhánh</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): a heading over git branches.</comment>
+  </data>
+  <data name="bot_thr_change_deleted" xml:space="preserve">
+    <value>Đã xóa</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): a file’s state in git.</comment>
+  </data>
+  <data name="bot_thr_change_partly" xml:space="preserve">
+    <value>Đưa vào vùng chờ một phần</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): a file’s state in git.</comment>
+  </data>
+  <data name="bot_thr_change_staged" xml:space="preserve">
+    <value>Đã đưa vào vùng chờ</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): a file’s state in git.</comment>
+  </data>
+  <data name="bot_thr_change_unstaged" xml:space="preserve">
+    <value>Chưa đưa vào vùng chờ</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): a file’s state in git.</comment>
+  </data>
+  <data name="bot_thr_change_untracked" xml:space="preserve">
+    <value>Chưa theo dõi</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): a file’s state in git.</comment>
+  </data>
+  <data name="bot_thr_changed" xml:space="preserve">
+    <value>Nội dung đã thay đổi kể từ khi hiển thị và chưa làm gì cả. Hãy đọc lại.</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
   <data name="bot_thr_close_pull" xml:space="preserve">
     <value>Đóng cả yêu cầu kéo</value>
     <comment>Bot thread review (T35 through T37). Close the pull request too. Open a preview before changing the selected work, answering a question or resolving a reported problem.</comment>
+  </data>
+  <data name="bot_thr_closed" xml:space="preserve">
+    <value>Mới đóng gần đây</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): a group.</comment>
+  </data>
+  <data name="bot_thr_commit_files" xml:space="preserve">
+    <value>Tệp sẽ commit</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_commits" xml:space="preserve">
+    <value>Commit</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): a heading over git commits.</comment>
+  </data>
+  <data name="bot_thr_conflicts" xml:space="preserve">
+    <value>Xung đột</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_done_drop" xml:space="preserve">
+    <value>Đã bỏ: {}</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_done_finish" xml:space="preserve">
+    <value>Đã hoàn tất: {}</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_done_restore" xml:space="preserve">
+    <value>Đã khôi phục: {}</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
   </data>
   <data name="bot_thr_drop" xml:space="preserve">
     <value>Bỏ</value>
     <comment>Bot thread review (T35 through T37). Drop. Open a preview before changing the selected work, answering a question or resolving a reported problem.</comment>
   </data>
+  <data name="bot_thr_dropped" xml:space="preserve">
+    <value>Đã bỏ</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): a group.</comment>
+  </data>
   <data name="bot_thr_editor" xml:space="preserve">
     <value>Mở trình soạn thảo</value>
     <comment>Bot thread review (T35 through T37). Open editor. Open a preview before changing the selected work, answering a question or resolving a reported problem.</comment>
+  </data>
+  <data name="bot_thr_effect_check" xml:space="preserve">
+    <value>Kiểm tra</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): a check that runs, with its command.</comment>
+  </data>
+  <data name="bot_thr_effect_command" xml:space="preserve">
+    <value>Lệnh</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): a command that runs.</comment>
+  </data>
+  <data name="bot_thr_effect_commit" xml:space="preserve">
+    <value>Commit</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): one git commit that a drop archives.</comment>
+  </data>
+  <data name="bot_thr_effect_commit_file" xml:space="preserve">
+    <value>Sẽ được commit</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_effect_ignored" xml:space="preserve">
+    <value>Bị bỏ qua, không lưu trữ</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_effect_other" xml:space="preserve">
+    <value>Lời của bạn</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): the person’s own words, which a finish follows.</comment>
+  </data>
+  <data name="bot_thr_effect_stash" xml:space="preserve">
+    <value>Stash</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): one git stash that a drop archives.</comment>
+  </data>
+  <data name="bot_thr_files" xml:space="preserve">
+    <value>Tệp</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
   </data>
   <data name="bot_thr_finish" xml:space="preserve">
     <value>Hoàn tất</value>
     <comment>Bot thread review (T35 through T37). Finish. Open a preview before changing the selected work, answering a question or resolving a reported problem.</comment>
   </data>
+  <data name="bot_thr_finishing" xml:space="preserve">
+    <value>Đang hoàn tất</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
   <data name="bot_thr_fixed" xml:space="preserve">
     <value>Đã sửa</value>
     <comment>Bot thread review (T35 through T37). Mark a reported problem fixed after review.</comment>
   </data>
+  <data name="bot_thr_folder" xml:space="preserve">
+    <value>Thư mục</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_goes_on" xml:space="preserve">
+    <value>Tiếp tục với</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): the title of what a question’s run goes on with.</comment>
+  </data>
+  <data name="bot_thr_gone" xml:space="preserve">
+    <value>Mục này không còn mở.</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_ignored" xml:space="preserve">
+    <value>Tệp bị bỏ qua, không lưu trữ</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_lost" xml:space="preserve">
+    <value>Nhánh hoặc thư mục không còn nữa</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
   <data name="bot_thr_merge" xml:space="preserve">
     <value>Hợp nhất và đẩy</value>
     <comment>Bot thread review (T35 through T37). Merge and push. Open a preview before changing the selected work, answering a question or resolving a reported problem.</comment>
+  </data>
+  <data name="bot_thr_note_archive_bytes" xml:space="preserve">
+    <value>Bản lưu trữ chiếm {}.</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_note_archived" xml:space="preserve">
+    <value>Lưu trữ trong {0} ngày, trừ tệp bị bỏ qua. Chỉ {1} mới khôi phục được.</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_note_continue" xml:space="preserve">
+    <value>Lượt chạy tiếp tục với: {}</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_note_fixed" xml:space="preserve">
+    <value>Đánh dấu là đã sửa. Số lượt chạy đã báo cáo: {}.</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_note_pull_closes" xml:space="preserve">
+    <value>Sau đó bạn được hỏi có đóng pull request {} không. Khôi phục không thể mở lại nó.</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_note_pull_dropped" xml:space="preserve">
+    <value>Chỉ bỏ mục này, không bỏ nhánh hay tệp nào. Bạn có thể khôi phục trong {} ngày.</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_note_pull_left" xml:space="preserve">
+    <value>Pull request {} vẫn mở.</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_note_pull_open" xml:space="preserve">
+    <value>Pull request vẫn mở. Hãy đóng nó trên máy chủ của nó.</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_note_question_dropped" xml:space="preserve">
+    <value>Câu hỏi bị bỏ và lượt chạy của nó không tiếp tục. Bạn có thể khôi phục trong {} ngày.</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_note_reopened" xml:space="preserve">
+    <value>Mở lại.</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_note_reopened_pull" xml:space="preserve">
+    <value>Mở lại. Pull request vẫn giữ nguyên trên máy chủ của nó.</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_note_restores" xml:space="preserve">
+    <value>Trở lại trên {}, không đè lên việc khác.</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_note_standing" xml:space="preserve">
+    <value>{} hoàn tất mà không hỏi.</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_note_stands" xml:space="preserve">
+    <value>Đã tiếp tục với: {}</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_note_waits" xml:space="preserve">
+    <value>{} thực hiện việc này và hỏi ở đó trước.</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_offline" xml:space="preserve">
+    <value>Bạn đang ngoại tuyến. Chưa làm gì cả.</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
   </data>
   <data name="bot_thr_one_repository" xml:space="preserve">
     <value>Trước hết hãy chọn phương thức cho mỗi kho</value>
@@ -3345,6 +3593,10 @@
   <data name="bot_thr_open.other" xml:space="preserve">
     <value>{} đang mở</value>
     <comment>Bot thread review (T35 through T37). Number of distinct open items, including questions and reported problems.</comment>
+  </data>
+  <data name="bot_thr_others" xml:space="preserve">
+    <value>Đang chờ người khác</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): a group.</comment>
   </data>
   <data name="bot_thr_privacy" xml:space="preserve">
     <value>Quyền riêng tư</value>
@@ -3366,6 +3618,10 @@
     <value>Dùng đề xuất</value>
     <comment>Bot thread review (T35 through T37). Use recommendation. Open a preview before changing the selected work, answering a question or resolving a reported problem.</comment>
   </data>
+  <data name="bot_thr_refused" xml:space="preserve">
+    <value>Không thực hiện được. Hãy đọc lại.</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
   <data name="bot_thr_reply" xml:space="preserve">
     <value>Trả lời</value>
     <comment>Bot thread review (T35 through T37). Enter the full proposed answer to a question.</comment>
@@ -3382,6 +3638,42 @@
     <value>Xem lại</value>
     <comment>Bot thread review (T35 through T37). Read the whole proposed answer before confirming.</comment>
   </data>
+  <data name="bot_thr_review_search" xml:space="preserve">
+    <value>Tìm trong bản xem trước này</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_search" xml:space="preserve">
+    <value>Tìm trong những việc còn mở</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_stashes" xml:space="preserve">
+    <value>Stash</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): a heading over git stashes.</comment>
+  </data>
+  <data name="bot_thr_step_after" xml:space="preserve">
+    <value>Sau khi {} được hợp nhất</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_step_conflict" xml:space="preserve">
+    <value>Xung đột cần xử lý</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_step_merge" xml:space="preserve">
+    <value>Hợp nhất {0} vào {1}</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_step_pull" xml:space="preserve">
+    <value>Pull request từ {0} vào {1}</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_step_push" xml:space="preserve">
+    <value>Hợp nhất {0} vào {1}, rồi đẩy lên {2}</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_step_update" xml:space="preserve">
+    <value>Được cập nhật trước</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
   <data name="bot_thr_title" xml:space="preserve">
     <value>Còn mở</value>
     <comment>Bot thread review (T35 through T37). Left open. Open a preview before changing the selected work, answering a question or resolving a reported problem.</comment>
@@ -3394,21 +3686,29 @@
     <value>{} chưa hợp nhất</value>
     <comment>Open thread indicator beside the balance. Count each open thread once, even when several runs reported a single problem.</comment>
   </data>
+  <data name="bot_thr_unsure" xml:space="preserve">
+    <value>Không có phản hồi, nên việc này có thể đã xong. Hãy xem danh sách trước khi thử lại.</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_until" xml:space="preserve">
+    <value>Đến {}</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
   <data name="bot_thr_untrusted" xml:space="preserve">
     <value>Nội dung không đáng tin cậy</value>
     <comment>Bot thread review (T35 through T37). Untrusted content. Open a preview before changing the selected work, answering a question or resolving a reported problem.</comment>
   </data>
+  <data name="bot_thr_waiting" xml:space="preserve">
+    <value>Đang chờ bạn</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): a group.</comment>
+  </data>
+  <data name="bot_thr_why" xml:space="preserve">
+    <value>Vì sao còn mở</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): the title of why something is still open.</comment>
+  </data>
   <data name="bot_thr_zero" xml:space="preserve">
     <value>Không còn mục nào</value>
     <comment>Open thread indicator beside the balance. The verified review is empty.</comment>
-  </data>
-  <data name="bot_wait_holds_agent" xml:space="preserve">
-    <value>Tác nhân</value>
-    <comment>The Bot tab shows the run's waits on the terminal and plan screens. A wait holds this agent.</comment>
-  </data>
-  <data name="bot_wait_holds_call" xml:space="preserve">
-    <value>Lệnh gọi</value>
-    <comment>The Bot tab shows the run's waits on the terminal and plan screens. A wait is holding this tool call.</comment>
   </data>
   <data name="bot_wait_holds_run" xml:space="preserve">
     <value>Lượt chạy</value>
@@ -3430,73 +3730,25 @@
     <value>Đã chờ {1} trong {0}</value>
     <comment>The Bot tab shows the run's waits on the terminal and plan screens. A wait lasted at least two minutes. The target includes the call identifier.</comment>
   </data>
-  <data name="bot_wait_waiting_on_you" xml:space="preserve">
-    <value>Đang chờ bạn ({})</value>
-    <comment>The Bot tab shows the run's waits on the terminal and plan screens. Count of personal approvals or questions while other work continues.</comment>
-  </data>
-  <data name="bot_work_active_ago" xml:space="preserve">
-    <value>hoạt động {}</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. Beside the busy dot of an idle agent: when it last worked. {when} is the phone's own words for how long ago, as "5 minutes ago".</comment>
-  </data>
   <data name="bot_work_added.other" xml:space="preserve">
     <value>đã thêm {}</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. How many steps the agent added to its plan: on a plan card's title ("1 added") and on the plan screen, where the total grew.</comment>
-  </data>
-  <data name="bot_work_agents_running.other" xml:space="preserve">
-    <value>{} tác tử đang chạy</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The bar's words when no goal is reported: how many of the session's agents still run.</comment>
-  </data>
-  <data name="bot_work_batch" xml:space="preserve">
-    <value>{0}: {1}/{2}</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The step working through a long list, by its title as the agent wrote it ({step}), and how many of the list's items are finished: "Sort mail: 34 of 120".</comment>
   </data>
   <data name="bot_work_blocked.other" xml:space="preserve">
     <value>{} bị chặn</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. A plan card's title: how many steps became blocked (each waits on something) in this change.</comment>
   </data>
-  <data name="bot_work_done_24h.other" xml:space="preserve">
-    <value>{} xong trong 24 giờ</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The bar's words for a goal with no end: how many steps it finished in the last 24 hours.</comment>
-  </data>
-  <data name="bot_work_done_count.other" xml:space="preserve">
-    <value>{} xong</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. A plan card's title: how many steps this change finished, as "2 done".</comment>
-  </data>
-  <data name="bot_work_ended_at" xml:space="preserve">
-    <value>Đã kết thúc ở {0}/{1}</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The run ended with steps left open: {done} of its {total} steps finished.</comment>
-  </data>
   <data name="bot_work_failed.other" xml:space="preserve">
     <value>{} thất bại</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. How many steps (or a step's items) failed: "1 failed", in the bar's words and a plan card's title.</comment>
-  </data>
-  <data name="bot_work_failed_at" xml:space="preserve">
-    <value>Thất bại ở {0}/{1}</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The run ended on an error with {done} of its {total} steps finished.</comment>
   </data>
   <data name="bot_work_final_unknown" xml:space="preserve">
     <value>Không rõ lần chạy này đã kết thúc thế nào</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The agent's run ended, but how it ended (done, stopped, failed) isn't known.</comment>
   </data>
-  <data name="bot_work_group" xml:space="preserve">
-    <value>{0} ({1})</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. On the plan screen on a phone, a folded group of steps: their state ({state}, as "Done") and how many ({count}).</comment>
-  </data>
   <data name="bot_work_hours_left.other" xml:space="preserve">
     <value>còn khoảng {} giờ</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The bar's guess of the time left past an hour, rounded, always "about": "about 2 h left".</comment>
-  </data>
-  <data name="bot_work_idle" xml:space="preserve">
-    <value>Rảnh</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. Beside the busy dot: the agent has nothing to do for now.</comment>
-  </data>
-  <data name="bot_work_last_observed" xml:space="preserve">
-    <value>Lần cuối thấy: {}</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. On the plan screen, the bar's words ({progress}, as "12 of 20") when they are the last the app saw, not live.</comment>
-  </data>
-  <data name="bot_work_loading" xml:space="preserve">
-    <value>Đang tải kế hoạch…</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. Spoken while the bar under the session's name loads.</comment>
   </data>
   <data name="bot_work_minutes_left.other" xml:space="preserve">
     <value>còn khoảng {} phút</value>
@@ -3510,10 +3762,6 @@
     <value>Mục tiêu mới</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. A plan card's title when the agent sets out a new goal; the goal follows in the agent's words.</comment>
   </data>
-  <data name="bot_work_no_goal" xml:space="preserve">
-    <value>Không có mục tiêu</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The agent reported no goal, so the bar has nothing to measure.</comment>
-  </data>
   <data name="bot_work_no_goal_reported" xml:space="preserve">
     <value>Không có mục tiêu nào được báo cáo</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The plan screen's heading when the agent reported no goal.</comment>
@@ -3522,14 +3770,6 @@
     <value>{0}/{1}</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. How far along: {done} steps finished of {total} in all, as "12 of 20".</comment>
   </data>
-  <data name="bot_work_offline" xml:space="preserve">
-    <value>Ngoại tuyến</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. Beside the busy dot: the device running the agent can't be reached.</comment>
-  </data>
-  <data name="bot_work_open.other" xml:space="preserve">
-    <value>{} đang mở</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The bar's words for a goal with no end (as "answer support mail as it comes in"): how many of its steps are open.</comment>
-  </data>
   <data name="bot_work_open_plan" xml:space="preserve">
     <value>Mở kế hoạch</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. What tapping the bar or a plan card does, read aloud: it opens the plan screen.</comment>
@@ -3537,10 +3777,6 @@
   <data name="bot_work_plan_updated" xml:space="preserve">
     <value>Đã cập nhật kế hoạch</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. A plan card's title when a step's title, note, count or place changed, or a step left the plan, and no step changed state.</comment>
-  </data>
-  <data name="bot_work_progress_unavailable" xml:space="preserve">
-    <value>Không có thông tin tiến độ</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. On the plan screen, where the plan shows but its progress numbers can't be read.</comment>
   </data>
   <data name="bot_work_reported" xml:space="preserve">
     <value>Do chương trình báo cáo</value>
@@ -3577,10 +3813,6 @@
   <data name="bot_work_step_todo" xml:space="preserve">
     <value>Cần làm</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. A step's state: not started.</comment>
-  </data>
-  <data name="bot_work_stopped_at" xml:space="preserve">
-    <value>Đã dừng ở {0}/{1}</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The person stopped the run with {done} of its {total} steps finished.</comment>
   </data>
   <data name="bot_work_unavailable" xml:space="preserve">
     <value>Hiện không xem được kế hoạch</value>
@@ -3654,10 +3886,6 @@
     <value>Đã liệt kê</value>
     <comment>Android Account Bridge BR1 status for an endpoint that this device publishes in its list.</comment>
   </data>
-  <data name="bridge_listening_port" xml:space="preserve">
-    <value>Cổng đang lắng nghe</value>
-    <comment>Heading and filter for a published TCP or UDP listener on a device.</comment>
-  </data>
   <data name="bridge_live_updates" xml:space="preserve">
     <value>Cập nhật trực tiếp</value>
     <comment>Account Bridge. Review the listeners publishing disclosure for live updates.</comment>
@@ -3690,6 +3918,10 @@
     <value>Ở đây chỉ có thiết bị của bạn.</value>
     <comment>Bridge (BR1). This device holds the lists of the person's own devices, not those of the whole team.</comment>
   </data>
+  <data name="bridge_part_unsaved" xml:space="preserve">
+    <value>Chưa lưu</value>
+    <comment>Bridge, a site’s sign-in (BR5): beside a part of a save, such as its routes, that is not saved. The other parts say Saved.</comment>
+  </data>
   <data name="bridge_port_label" xml:space="preserve">
     <value>Nhãn cổng</value>
     <comment>Account Bridge endpoint and device controls. Port label</comment>
@@ -3706,14 +3938,6 @@
     <value>Có thể truy cập</value>
     <comment>Android Account Bridge BR1, a status label for an endpoint reachable from this device.</comment>
   </data>
-  <data name="bridge_reload_list" xml:space="preserve">
-    <value>Tải lại danh sách</value>
-    <comment>Android Account Bridge BR1, the button that reloads the existing listener list.</comment>
-  </data>
-  <data name="bridge_replace_label" xml:space="preserve">
-    <value>Thay cả hai tùy chọn</value>
-    <comment>Account Bridge endpoint and device controls. Replace both settings</comment>
-  </data>
   <data name="bridge_request_unavailable" xml:space="preserve">
     <value>Không thể yêu cầu quyền truy cập điểm cuối này.</value>
     <comment>Account Bridge endpoint and device controls. Access requests for this endpoint are unavailable.</comment>
@@ -3725,10 +3949,6 @@
   <data name="bridge_rule_added" xml:space="preserve">
     <value>Đã thêm quy tắc.</value>
     <comment>Bridge, a blocked endpoint (BR4). After the rule was added.</comment>
-  </data>
-  <data name="bridge_rule_coming" xml:space="preserve">
-    <value>Sắp có thể thêm quy tắc này.</value>
-    <comment>Account Bridge endpoint and device controls. Adding this rule is coming soon.</comment>
   </data>
   <data name="bridge_rule_none" xml:space="preserve">
     <value>Không có quy tắc đơn lẻ nào mở được.</value>
@@ -3778,10 +3998,6 @@
     <value>Loại dịch vụ DNS-SD</value>
     <comment>Account Bridge endpoint and device controls. DNS-SD service type</comment>
   </data>
-  <data name="bridge_stop_live_updates" xml:space="preserve">
-    <value>Dừng cập nhật trực tiếp</value>
-    <comment>Account Bridge. End live updates for the visible Bridge screen.</comment>
-  </data>
   <data name="bridge_tagged_device" xml:space="preserve">
     <value>Thiết bị được gắn thẻ</value>
     <comment>Android Account Bridge BR1 ownership label for a network device admitted with tags.</comment>
@@ -3813,10 +4029,6 @@
   <data name="bridge_visitor_grant" xml:space="preserve">
     <value>Xem lại và lưu đăng nhập để yêu cầu phê duyệt đường dẫn mới.</value>
     <comment>Android Bridge BR5. Review and save sign-in to request approval for the new routes.</comment>
-  </data>
-  <data name="bridge_visitor_invitations" xml:space="preserve">
-    <value>Email được mời, mỗi dòng một địa chỉ</value>
-    <comment>Android Bridge BR5. Invited emails, one per line</comment>
   </data>
   <data name="bridge_visitor_invited" xml:space="preserve">
     <value>Tài khoản được mời</value>
@@ -6244,10 +6456,6 @@ cách đúng đắn</value>
     <value>AWS sẽ thấy thiết bị này kết nối với từng khu vực để đo thời gian khứ hồi.</value>
     <comment>Cloud region costs and local compute savings on the device. AP is the platform assurance label.</comment>
   </data>
-  <data name="cloud_region_disk" xml:space="preserve">
-    <value>Đĩa (GiB)</value>
-    <comment>Cloud region costs and local compute savings on the device. AP is the platform assurance label.</comment>
-  </data>
   <data name="cloud_region_holder" xml:space="preserve">
     <value>AP · AWS. AWS và người kiểm soát tài khoản AWS này có thể thay đổi nội dung máy khởi động mà thiết bị của bạn không phát hiện được.</value>
     <comment>Cloud region costs and local compute savings on the device. AP is the platform assurance label.</comment>
@@ -6291,10 +6499,6 @@ cách đúng đắn</value>
   <data name="cloud_setup_entry_line" xml:space="preserve">
     <value>Một trình lập chỉ mục hoặc enclave trong tài khoản Google Cloud hoặc AWS của bạn, tính phí ở đó.</value>
     <comment>Burner's indexer setup (B10 in DESIGN-UI.md): under In your own cloud, what it makes and who bills it. Google Cloud and AWS are product names.</comment>
-  </data>
-  <data name="cloud_setup_next_coming" xml:space="preserve">
-    <value>Đăng nhập và tạo máy từ ứng dụng này sẽ sớm có.</value>
-    <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. Under the cloud cards: the wizard's next steps are not in the app yet.</comment>
   </data>
   <data name="cloud_setup_not_here" xml:space="preserve">
     <value>Hiện không thể thiết lập đám mây của riêng bạn trên thiết bị này.</value>
@@ -6448,62 +6652,6 @@ cách đúng đắn</value>
     <value>{} enclave sẽ dừng nếu hết số dư</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under a low balance: {count} enclaves (private servers the network runs) would stop if the balance runs out.</comment>
   </data>
-  <data name="compute_auto_renew" xml:space="preserve">
-    <value>Tự động nạp</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A switch's title: top the balance up automatically when it runs low.</comment>
-  </data>
-  <data name="compute_auto_renew_below" xml:space="preserve">
-    <value>Nạp khi số dư dưới</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A field's label on the auto-renew sheet: the balance, in US dollars, under which a top-up buys more credit.</comment>
-  </data>
-  <data name="compute_auto_renew_charges" xml:space="preserve">
-    <value>Mỗi lần nạp sẽ trừ vào thẻ đã lưu cho tính năng tự động nạp.</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. At the top of the auto-renew sheet: what a top-up charges.</comment>
-  </data>
-  <data name="compute_auto_renew_failed" xml:space="preserve">
-    <value>Tự động nạp chưa thay đổi. Hãy thử lại.</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Where turning auto-renew on or off, or ending the monthly plan, didn't take.</comment>
-  </data>
-  <data name="compute_auto_renew_limit" xml:space="preserve">
-    <value>Tối đa mỗi tháng</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A field's label on the auto-renew sheet: the most, in US dollars, top-ups charge in a calendar month.</comment>
-  </data>
-  <data name="compute_auto_renew_off_authentication" xml:space="preserve">
-    <value>Tự động nạp đã dừng: chủ thẻ cần xác nhận khoản thanh toán.</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the auto-renew switch: it turned itself off because the card's bank asks its owner to confirm the charge.</comment>
-  </data>
-  <data name="compute_auto_renew_off_failed" xml:space="preserve">
-    <value>Tự động nạp đã dừng: lần nạp gần nhất thất bại.</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the auto-renew switch: it turned itself off because a top-up failed.</comment>
-  </data>
-  <data name="compute_auto_renew_off_payer_left" xml:space="preserve">
-    <value>Tự động nạp đã dừng: người trả tiền đã rời mạng.</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the auto-renew switch: it turned itself off because the member whose card paid left the network.</comment>
-  </data>
-  <data name="compute_auto_renew_pack" xml:space="preserve">
-    <value>Mỗi lần nạp thêm</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A field's label on the auto-renew sheet: the credit, in whole US dollars, each top-up buys.</comment>
-  </data>
-  <data name="compute_auto_renew_range" xml:space="preserve">
-    <value>Từ {0} đến {1}</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under a field on the auto-renew sheet: the amounts it takes, from {min} to {max}, each a dollar amount such as "$0.01" or "$10,000.00".</comment>
-  </data>
-  <data name="compute_auto_renew_range_whole" xml:space="preserve">
-    <value>Đô la chẵn, từ {0} đến {1}</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the top-up's field on the auto-renew sheet: it takes whole dollars from {min} to {max}, each a dollar amount such as "$1" or "$500".</comment>
-  </data>
-  <data name="compute_auto_renew_refused_amounts" xml:space="preserve">
-    <value>Các số tiền này không được chấp nhận. Hãy kiểm tra rồi thử lại.</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. On the auto-renew sheet: the network refused the amounts typed.</comment>
-  </data>
-  <data name="compute_auto_renew_stop_monthly" xml:space="preserve">
-    <value>Kết thúc gói hằng tháng</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button: end the monthly plan.</comment>
-  </data>
-  <data name="compute_auto_renew_threshold" xml:space="preserve">
-    <value>Nạp {0} khi số dư xuống dưới {1}, tối đa {2} mỗi tháng</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the auto-renew switch: {pack} is what each top-up buys, {below} the balance that starts one, {limit} the most it charges in a month; each a dollar amount such as "$20.00".</comment>
-  </data>
   <data name="compute_auto_renew_turn_on" xml:space="preserve">
     <value>Bật</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button on the auto-renew sheet while auto-renew is off: turn it on at these amounts.</comment>
@@ -6536,10 +6684,6 @@ cách đúng đắn</value>
     <value>Theo mô hình</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A heading: the spend split by AI model.</comment>
   </data>
-  <data name="compute_by_service" xml:space="preserve">
-    <value>Theo dịch vụ</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A heading: the spend split by service.</comment>
-  </data>
   <data name="compute_charge_asked" xml:space="preserve">
     <value>Mô hình được yêu cầu là {}</value>
     <comment>The compute balance page (T7 in DESIGN-UI.md): beside a charge for a model's answer, where another model answered than the one that was asked. {model} is the asked model's name.</comment>
@@ -6552,22 +6696,6 @@ cách đúng đắn</value>
     <value>{0}: {1}</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Read aloud for one bar of the daily spend chart: the day ({day}, as the locale writes a date: "Dec 8, 2026" in English) and its amount ({amount}, as "$4.10").</comment>
   </data>
-  <data name="compute_checkout_card_required" xml:space="preserve">
-    <value>Để bật tự động nạp, hãy mua tín dụng khi đã bật tùy chọn này: thẻ bạn dùng để thanh toán sẽ được lưu cho việc đó.</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. On the Add credit sheet, opened because auto-renew could not turn on without a saved card.</comment>
-  </data>
-  <data name="compute_checkout_card_required_change" xml:space="preserve">
-    <value>Tự động nạp đang trừ vào thẻ của thành viên khác. Để thay đổi, hãy mua tín dụng khi bật tự động nạp: thẻ của bạn sẽ được lưu thay thế.</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. On the Add credit sheet, opened because auto-renew's amounts could not change: only the member whose card it charges may change them.</comment>
-  </data>
-  <data name="compute_checkout_failed" xml:space="preserve">
-    <value>Không mở được trang thanh toán. Hãy thử lại.</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. On the Add credit sheet when the payment page could not be opened.</comment>
-  </data>
-  <data name="compute_checkout_opens" xml:space="preserve">
-    <value>Trang thanh toán mở trong trình duyệt. Số dư sẽ cập nhật ở đây khi bạn quay lại.</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. At the foot of the Add credit sheet.</comment>
-  </data>
   <data name="compute_checkout_threshold" xml:space="preserve">
     <value>Bật tự động nạp với lần mua này</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A switch on the Add credit sheet: the purchase also turns on auto-renew.</comment>
@@ -6579,10 +6707,6 @@ cách đúng đắn</value>
   <data name="compute_cloud_partly_checked" xml:space="preserve">
     <value>Thiết bị của bạn kiểm tra báo cáo của chip và firmware. Google bảo đảm cho phần còn lại mà nó khởi động.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside the price of the person's own Google Cloud account: which part of the machine their devices can verify, and which part Google vouches for.</comment>
-  </data>
-  <data name="compute_cloud_price_unavailable" xml:space="preserve">
-    <value>Không có giá cho các dịch vụ đám mây đã kết nối của bạn.</value>
-    <comment>The verified prices for a person's connected cloud accounts cannot be displayed. This does not block opening the cloud setup wizard.</comment>
   </data>
   <data name="compute_credits_lowered" xml:space="preserve">
     <value>Mỗi lần đồng tiền này chỉ thanh toán được tối đa {}.</value>
@@ -6688,17 +6812,9 @@ cách đúng đắn</value>
     <value>Thanh toán qua App Store: hãy thay đổi hoặc kết thúc ở đó.</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the monthly plan's line: it is billed through Apple's App Store (keep the name as is), where its person changes or ends it.</comment>
   </data>
-  <data name="compute_monthly_change_coming" xml:space="preserve">
-    <value>Chưa thể thay đổi số tiền hằng tháng.</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the monthly plan's line: its monthly amount cannot be changed yet.</comment>
-  </data>
   <data name="compute_monthly_google_play" xml:space="preserve">
     <value>Thanh toán qua Google Play: hãy thay đổi hoặc kết thúc ở đó.</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the monthly plan's line: it is billed through Google Play (keep the name as is), where its person changes or ends it.</comment>
-  </data>
-  <data name="compute_monthly_plan" xml:space="preserve">
-    <value>Gói hằng tháng: {} mỗi tháng</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the auto-renew switch: the monthly plan is on; {amount} is a dollar amount such as "$25.00".</comment>
   </data>
   <data name="compute_monthly_stripe" xml:space="preserve">
     <value>Tính phí qua thẻ trên ur.io: thay đổi hoặc kết thúc tại đó.</value>
@@ -6707,10 +6823,6 @@ cách đúng đắn</value>
   <data name="compute_next_spent" xml:space="preserve">
     <value>Bạn đã dùng hết {0} tín dụng điện toán của tháng này. {1} có {2} mỗi tháng.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the month's compute credits are used up. {now} is their number, {plan} is the next larger plan's name, such as Compute Pro, and {next} is how many credits it has.</comment>
-  </data>
-  <data name="compute_no_charge" xml:space="preserve">
-    <value>Tải trang web, lịch và dịch vụ đã kết nối: miễn phí.</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the services: what agents do that costs nothing.</comment>
   </data>
   <data name="compute_no_charges" xml:space="preserve">
     <value>Chưa chi tiêu gì.</value>
@@ -6723,14 +6835,6 @@ cách đúng đắn</value>
   <data name="compute_other_renews" xml:space="preserve">
     <value>{0} vẫn gia hạn vào {1}</value>
     <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a new plan was paid for, a row for the older plan that another store will still bill. {plan} is the older plan's name and {date} the day it bills again, already formatted. The line under it says which store. Tapping opens that store's page.</comment>
-  </data>
-  <data name="compute_packs_monthly" xml:space="preserve">
-    <value>Hoặc hằng tháng</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A heading on the Add credit sheet over the monthly plans, after the one-time packs.</comment>
-  </data>
-  <data name="compute_packs_none" xml:space="preserve">
-    <value>Hiện không có gì được bán.</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. On the Add credit sheet when nothing is offered.</comment>
   </data>
   <data name="compute_pay_added" xml:space="preserve">
     <value>Đã thanh toán. Đã nạp {} tín dụng.</value>
@@ -7100,10 +7204,6 @@ cách đúng đắn</value>
     <value>Thiết lập Burner để dùng địa chỉ trên các thiết bị của bạn</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). Set up Burner to use your address on your devices</comment>
   </data>
-  <data name="compute_tier_bytes" xml:space="preserve">
-    <value>{} B</value>
-    <comment>Exact reserved storage size in bytes. The count already includes localized digit grouping.</comment>
-  </data>
   <data name="compute_tier_cache" xml:space="preserve">
     <value>Đã lưu đệm {0} · Đã ghi {1} token vào bộ nhớ đệm</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). Cached the first value · the second value tokens written to cache</comment>
@@ -7200,10 +7300,6 @@ cách đúng đắn</value>
     <value>Mọi gói đều có định tuyến IP, biên TLS, tên miền riêng, thư và môi trường kết nối.</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). All plans include IP routing, TLS edge, custom domains, mail and connected harnesses.</comment>
   </data>
-  <data name="compute_tier_storage" xml:space="preserve">
-    <value>Dành trước để lưu trữ · {} tín dụng</value>
-    <comment>Compute plans, balance and storage (T7 and T63–T68). Reserved for storage retention · the first value credits</comment>
-  </data>
   <data name="compute_tier_suggest" xml:space="preserve">
     <value>Chạy thư suốt ngày đêm và dùng mô hình lớn hơn</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). Run your mail around the clock and use bigger models</comment>
@@ -7227,10 +7323,6 @@ cách đúng đắn</value>
   <data name="compute_window_days" xml:space="preserve">
     <value>{0} – {1}, theo ngày UTC</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. The 7 days the spend covers, counted as UTC days: {first} and {last} are the phone's own words for two dates.</comment>
-  </data>
-  <data name="compute_window_local" xml:space="preserve">
-    <value>Từ {0} đến {1} theo giờ của bạn</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. The same 7 UTC days' start and end in the phone's time zone: {start} and {end} are a date with a time.</comment>
   </data>
   <data name="compute_window_month" xml:space="preserve">
     <value>30 ngày qua</value>
@@ -7419,10 +7511,6 @@ cách đúng đắn</value>
   <data name="connected_apps_forget_effect" xml:space="preserve">
     <value>Xóa thông tin đăng nhập đã lưu và mọi quyền thanh toán dữ liệu cho trang web này.</value>
     <comment>Android Connected apps A5. Remove the saved sign-in and all data payment authorizations for this site.</comment>
-  </data>
-  <data name="connected_apps_loading" xml:space="preserve">
-    <value>Đang tải ứng dụng đã kết nối</value>
-    <comment>Accessibility announcement while Account's Connected apps screen (A5) loads the current person's sites.</comment>
   </data>
   <data name="connected_apps_month_usage" xml:space="preserve">
     <value>{0} dữ liệu đã trả phí trong {1}</value>
@@ -8292,9 +8380,17 @@ cách đúng đắn</value>
     <value>Người đánh giá · 1 lần kiểm tra</value>
     <comment>Independent AI review of a result before delivery, in a private run. The cost line is for one check.</comment>
   </data>
+  <data name="delivery_review_criterion" xml:space="preserve">
+    <value>Điều đã được kiểm tra</value>
+    <comment>T70 and T71 in DESIGN-UI.md: why the independent reviewer refused what an AI agent wants to send. A short label over the criterion the reviewer judged by, which it wrote itself, as a statement or a question, such as "The tests pass".</comment>
+  </data>
   <data name="delivery_review_dont_send" xml:space="preserve">
     <value>Không gửi</value>
     <comment>Deny one delivery held after a failed independent review.</comment>
+  </data>
+  <data name="delivery_review_evidence" xml:space="preserve">
+    <value>Căn cứ</value>
+    <comment>T70 and T71 in DESIGN-UI.md: why the independent reviewer refused what an AI agent wants to send. A short label over the evidence that the finding rests on, such as a file and line, a source, or a command and its output.</comment>
   </data>
   <data name="delivery_review_failed" xml:space="preserve">
     <value>Không đạt yêu cầu đánh giá</value>
@@ -11089,14 +11185,6 @@ cách đúng đắn</value>
     <value>Đã bật tín dụng AI</value>
     <comment>Android account plans and the Google AI connection screen. AI credits on</comment>
   </data>
-  <data name="google_plan_disconnect" xml:space="preserve">
-    <value>Máy tính này vẫn đăng nhập. Để đăng xuất, hãy dùng Antigravity trên máy.</value>
-    <comment>Android account plans and the Google AI connection screen. This computer stays signed in. To sign out, use Antigravity on the computer.</comment>
-  </data>
-  <data name="google_plan_enclave_disconnect" xml:space="preserve">
-    <value>Xóa thông tin đăng nhập gói khỏi vùng bảo mật.</value>
-    <comment>Android account plans and the Google AI connection screen. This removes the plan’s login from the enclave.</comment>
-  </data>
   <data name="google_plan_footer" xml:space="preserve">
     <value>Google AI chạy trong Antigravity của Google. sidecar không thấy thông tin đăng nhập Google của bạn.</value>
     <comment>Android account plans and the Google AI connection screen. Google AI runs in Google’s own Antigravity. sidecar never sees your Google login.</comment>
@@ -12344,10 +12432,6 @@ gặp lại bạn</value>
     <value>{} hiện không khả dụng. Lệnh gọi không bao giờ đi bằng đường khác: hãy chọn một đường.</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. When the way the person chose, {way} (such as "office, an exit of your network"), is away: calls wait for it and never leave another way; the person picks one, the app never does.</comment>
   </data>
-  <data name="models_exits_coming" xml:space="preserve">
-    <value>Bạn sẽ chọn được khi ứng dụng này có thể liệt kê các đường mà mạng của bạn cho phép.</value>
-    <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under a Coming soon label in the sheet, with nothing to press yet: the app cannot list the ways the person's network allows, so it offers none to pick.</comment>
-  </data>
   <data name="models_exits_device" xml:space="preserve">
     <value>Thiết bị này</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. A way: the calls leave from this phone itself.</comment>
@@ -12416,22 +12500,6 @@ gặp lại bạn</value>
     <value>bên nắm giữ ẩn danh</value>
     <comment>Settings for the model picker and where computing is permitted. TEE means trusted execution environment. Holder means the organization in physical possession of a machine.</comment>
   </data>
-  <data name="models_mode_all" xml:space="preserve">
-    <value>Tất cả</value>
-    <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A segment of the list's filter: every kind of model.</comment>
-  </data>
-  <data name="models_mode_direct" xml:space="preserve">
-    <value>Trực tiếp</value>
-    <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A segment of the list's filter: models a provider runs outside a TEE.</comment>
-  </data>
-  <data name="models_mode_local" xml:space="preserve">
-    <value>Cục bộ</value>
-    <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A segment of the list's filter: models that run on this phone.</comment>
-  </data>
-  <data name="models_mode_tee" xml:space="preserve">
-    <value>TEE</value>
-    <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A segment of the list's filter: models in a trusted execution environment.</comment>
-  </data>
   <data name="models_not_allowed" xml:space="preserve">
     <value>Không được phép</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Under a model the allowed models or TEE only leave out.</comment>
@@ -12476,10 +12544,6 @@ gặp lại bạn</value>
     <value>Hiện không truy cập được tệp của mô hình.</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where a download stopped because the model's files could not be reached.</comment>
   </data>
-  <data name="models_recommended" xml:space="preserve">
-    <value>Đề xuất cho điện thoại này</value>
-    <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A small label on the local model the sdk recommends for this phone.</comment>
-  </data>
   <data name="models_remove_failed" xml:space="preserve">
     <value>Chưa xóa được mô hình. Hãy thử lại.</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where removing a local model's files didn't take.</comment>
@@ -12504,10 +12568,6 @@ gặp lại bạn</value>
     <value>Chỉ trên máy do công ty có tên cụ thể nắm giữ</value>
     <comment>Settings for the model picker and where computing is permitted. TEE means trusted execution environment. Holder means the organization in physical possession of a machine.</comment>
   </data>
-  <data name="models_residency_home" xml:space="preserve">
-    <value>Quốc gia của tôi</value>
-    <comment>Settings for the model picker and where computing is permitted. TEE means trusted execution environment. Holder means the organization in physical possession of a machine.</comment>
-  </data>
   <data name="models_residency_line" xml:space="preserve">
     <value>Các hạn chế loại trừ bên nắm giữ ẩn danh và nhà cung cấp không có TEE. Lời người bán về vị trí máy của họ không bao giờ được coi là bằng chứng.</value>
     <comment>Settings for the model picker and where computing is permitted. TEE means trusted execution environment. Holder means the organization in physical possession of a machine.</comment>
@@ -12520,29 +12580,9 @@ gặp lại bạn</value>
     <value>Tắt các mô hình của {}: chúng không chạy trong TEE.</value>
     <comment>Settings &gt; Models (T49 and T62 in DESIGN-UI.md), where a person sets which AI models do their work and where those may run: under a rule for where models may run: whose models it turns off, because they don't run in a trusted execution environment (TEE). {providers} is one or more company names.</comment>
   </data>
-  <data name="models_section_direct" xml:space="preserve">
-    <value>Trực tiếp · không trong TEE</value>
-    <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A section heading over models a provider runs outside a TEE.</comment>
-  </data>
-  <data name="models_section_local" xml:space="preserve">
-    <value>Cục bộ · trên điện thoại này · miễn phí</value>
-    <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A section heading over local models.</comment>
-  </data>
-  <data name="models_section_plan" xml:space="preserve">
-    <value>Gói {} của bạn</value>
-    <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. A section heading over the models of the person's own plan at {name}, ChatGPT or Grok (product names): no price, since the person's plan pays.</comment>
-  </data>
-  <data name="models_section_tee" xml:space="preserve">
-    <value>TEE · trên phần cứng của nhà cung cấp</value>
-    <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A section heading over TEE models.</comment>
-  </data>
   <data name="models_seller_prices.other" xml:space="preserve">
     <value>Từ {0} vào / {1} ra mỗi triệu token tại {2} người bán đã xác minh</value>
     <comment>The model page (T48 in DESIGN-UI.md), under the switch "Any verified seller": {input} for the text the model reads and {output} for the text it writes, each a dollar amount such as "$0.03", is what the seller with the lowest price asks for a million tokens. {count} is how many verified sellers offer the model now, never fewer than 2.</comment>
-  </data>
-  <data name="models_serving_unmeasured" xml:space="preserve">
-    <value>Mã phục vụ đã đo: không</value>
-    <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Under a TEE model: its provider did not publish a measurement of the code that serves it.</comment>
   </data>
   <data name="models_speed.other" xml:space="preserve">
     <value>Khoảng {0} token mỗi giây trên {1}</value>
@@ -12568,10 +12608,6 @@ gặp lại bạn</value>
     <value>Chế độ Chỉ TEE đang bật</value>
     <comment>Reason an attached session cannot receive a task. TEE means trusted execution environment.</comment>
   </data>
-  <data name="models_tee_only_line" xml:space="preserve">
-    <value>Các mô hình từ xa chỉ chạy trong TEE.</value>
-    <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Under the TEE only switch.</comment>
-  </data>
   <data name="models_tee_only_scope" xml:space="preserve">
     <value>Chỉ các mô hình trên thiết bị của bạn và trong phần cứng đã xác minh mới đọc công việc qua sidecar. Hệ thống không dùng các gói đăng ký của bạn hay gửi tác vụ cho công cụ lập trình của bạn. Các công cụ này chỉ nhận tệp và thư qua ur khi gọi mô hình qua ur. Các tác nhân sẽ xin phép trước khi viết cho bộ phận hỗ trợ.</value>
     <comment>Privacy explanation below the TEE only switch on T4 and T49. Plans are personal model subscriptions. Harnesses are coding tools such as Claude Code or Codex. Keep sidecar and ur as product names.</comment>
@@ -12591,10 +12627,6 @@ gặp lại bạn</value>
   <data name="models_unsigned" xml:space="preserve">
     <value>Không có nguồn đã ký nào bảo chứng</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Under a model no signed catalog source vouches for.</comment>
-  </data>
-  <data name="models_web_search_coming" xml:space="preserve">
-    <value>Tìm kiếm web sẽ hiện ở đây khi ứng dụng này có thể liệt kê nó.</value>
-    <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Under a Web search row with nothing to press yet: the sdk does not list it for this app.</comment>
   </data>
   <data name="monthly" xml:space="preserve">
     <value>Hằng tháng</value>
@@ -12713,37 +12745,13 @@ gặp lại bạn</value>
 Nhận thưởng bằng cách tạo mạng!</value>
     <comment>Call to action</comment>
   </data>
-  <data name="network_disclosures_access" xml:space="preserve">
-    <value>Hiện không có quyền truy cập thông báo của mạng. Chủ sở hữu hoặc quản trị viên cần thiết bị có thể phê duyệt thay đổi.</value>
-    <comment>Android Settings, signed network disclosure review. Network disclosures are unavailable. An owner or admin needs a device that can approve changes.</comment>
-  </data>
   <data name="network_disclosures_ack" xml:space="preserve">
     <value>Xác nhận thay mặt mạng này</value>
     <comment>Android Settings, signed network disclosure review. Acknowledge for this network</comment>
   </data>
-  <data name="network_disclosures_empty" xml:space="preserve">
-    <value>Không có thông báo của mạng.</value>
-    <comment>Android Settings, signed network disclosure review. No network disclosures.</comment>
-  </data>
-  <data name="network_disclosures_policy" xml:space="preserve">
-    <value>Chính sách {0} · Bản sửa đổi {1} · {2}</value>
-    <comment>Android Settings, signed network disclosure review. Policy {policy} · Revision {revision} · {locale}</comment>
-  </data>
-  <data name="network_disclosures_refused" xml:space="preserve">
-    <value>Xác nhận bị từ chối. Hãy tải lại để xem chính sách hiện tại.</value>
-    <comment>Android Settings, signed network disclosure review. Acknowledgment declined. Reload to review the current policy.</comment>
-  </data>
-  <data name="network_disclosures_saved" xml:space="preserve">
-    <value>Đã lưu xác nhận của mạng.</value>
-    <comment>Android Settings, signed network disclosure review. Network acknowledgment saved.</comment>
-  </data>
   <data name="network_disclosures_title" xml:space="preserve">
     <value>Thông báo của mạng</value>
     <comment>Android Settings, signed network disclosure review. Network disclosures</comment>
-  </data>
-  <data name="network_disclosures_uncertain" xml:space="preserve">
-    <value>Xác nhận có thể đã được lưu. Hãy tải lại và kiểm tra trước khi thử lại.</value>
-    <comment>Android Settings, signed network disclosure review. The acknowledgment may have been saved. Reload to check before trying again.</comment>
   </data>
   <data name="network_earnings" xml:space="preserve">
     <value>Thu nhập mạng</value>
@@ -13133,10 +13141,6 @@ Nhận thưởng bằng cách tạo mạng!</value>
     <value>Cần một quản trị viên khác phê duyệt. Cho đến lúc đó, thiết bị sẽ bị tạm dừng và không nhận dữ liệu mới.</value>
     <comment>Android Settings L18 device review guidance. Another admin must approve. Until then the device would be paused and receive nothing new.</comment>
   </data>
-  <data name="other_device_commit_coming" xml:space="preserve">
-    <value>Bạn sẽ sớm có thể thu hồi quyền truy cập của thiết bị từ màn hình này.</value>
-    <comment>Android Settings L18 other-device revocation review. Revoking a device from this screen is coming soon.</comment>
-  </data>
   <data name="other_device_compromise" xml:space="preserve">
     <value>Có thể ai đó đã dùng thiết bị</value>
     <comment>Android Settings L18 other-device revocation review. Someone may have used it</comment>
@@ -13160,10 +13164,6 @@ Nhận thưởng bằng cách tạo mạng!</value>
   <data name="other_device_done" xml:space="preserve">
     <value>{} không còn quyền truy cập.</value>
     <comment>Settings &gt; Other devices: the device was revoked. {name} is the device</comment>
-  </data>
-  <data name="other_device_earlier" xml:space="preserve">
-    <value>Vị trí trước đó trong nhật ký (không bắt buộc)</value>
-    <comment>Android Settings L18 other-device revocation review. Earlier log position (optional)</comment>
   </data>
   <data name="other_device_inactive" xml:space="preserve">
     <value>Không hoạt động</value>
@@ -13209,10 +13209,6 @@ Nhận thưởng bằng cách tạo mạng!</value>
     <value>Cần xác minh sự hiện diện, nhưng thiết bị này không có khóa cho việc đó. Hãy dùng thiết bị khác.</value>
     <comment>Settings &gt; Other devices: the revocation asks for a check of presence, and this device has no key for it</comment>
   </data>
-  <data name="other_device_no_presence" xml:space="preserve">
-    <value>Không kiểm tra sự hiện diện. Các khóa đã đăng ký vẫn có hiệu lực.</value>
-    <comment>Android Settings L18 other-device revocation review. No presence check. Registered keys stay in place.</comment>
-  </data>
   <data name="other_device_park" xml:space="preserve">
     <value>Tạm dừng cho đến khi được xác nhận</value>
     <comment>Android Settings L18 other-device revocation review. Paused until confirmed</comment>
@@ -13228,10 +13224,6 @@ Nhận thưởng bằng cách tạo mạng!</value>
   <data name="other_device_plan_failed" xml:space="preserve">
     <value>Không tải thêm được.</value>
     <comment>Settings &gt; Other devices: more of what the revocation does could not be read</comment>
-  </data>
-  <data name="other_device_presence" xml:space="preserve">
-    <value>Cần xác minh sự hiện diện của bạn. Hãy bỏ chọn những khóa bảo mật bạn vẫn giữ.</value>
-    <comment>Android Settings L18 other-device revocation review. Presence check required. Uncheck any security key you still have.</comment>
   </data>
   <data name="other_device_presence_required" xml:space="preserve">
     <value>Cần xác minh sự hiện diện của bạn</value>
@@ -13252,10 +13244,6 @@ Nhận thưởng bằng cách tạo mạng!</value>
   <data name="other_device_revoked" xml:space="preserve">
     <value>Đã thu hồi quyền truy cập</value>
     <comment>Android Settings L18 other-device revocation review. Revoked</comment>
-  </data>
-  <data name="other_device_selection" xml:space="preserve">
-    <value>Các khóa đã chọn để xóa</value>
-    <comment>Android Settings L18. Heading in the final read-only review of selected keys.</comment>
   </data>
   <data name="other_device_sending" xml:space="preserve">
     <value>Đã ký. Việc thu hồi {} vẫn đang được gửi.</value>
@@ -13484,10 +13472,6 @@ Nhận thưởng bằng cách tạo mạng!</value>
   <data name="overrun_unread" xml:space="preserve">
     <value>Không đọc được các nhà cung cấp.</value>
     <comment>The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: in place of the list of providers, which couldn't be read. A Retry button is beside it.</comment>
-  </data>
-  <data name="overrun_yours" xml:space="preserve">
-    <value>Ngân sách của bạn</value>
-    <comment>Android Model providers and the charge summary on Compute balance. Your budget</comment>
   </data>
   <data name="paid_in_usdc_on_solana" xml:space="preserve">
     <value>Thanh toán bằng USDC trên Solana.</value>
@@ -13866,10 +13850,6 @@ chạy trên thiết bị của cộng đồng tại nhiều quốc gia.</value>
     <value>Luôn chờ</value>
     <comment>The Bot run's card when the person's ChatGPT or Grok plan reached its limit (T23 in DESIGN-UI.md): the run stopped, and the person picks wait, a local model, or a paid model with its price; nothing runs or is charged until they pick. ChatGPT and Grok are product names. A checkbox: make waiting the person's standing answer to a plan's limit (never a paid model).</comment>
   </data>
-  <data name="plan_limit_local" xml:space="preserve">
-    <value>Tiếp tục với {} trên thiết bị này</value>
-    <comment>The Bot run's card when the person's ChatGPT or Grok plan reached its limit (T23 in DESIGN-UI.md): the run stopped, and the person picks wait, a local model, or a paid model with its price; nothing runs or is charged until they pick. ChatGPT and Grok are product names. A choice's button: the run carries on with the local model {model} (a model's name, such as "Gemma 3 4B") on this phone, free.</comment>
-  </data>
   <data name="plan_limit_nothing_yet" xml:space="preserve">
     <value>Không có gì chạy và không bị tính phí cho đến khi bạn chọn.</value>
     <comment>The Bot run's card when the person's ChatGPT or Grok plan reached its limit (T23 in DESIGN-UI.md): the run stopped, and the person picks wait, a local model, or a paid model with its price; nothing runs or is charged until they pick. ChatGPT and Grok are product names. Under the reset time: nothing happens until the person picks.</comment>
@@ -14034,10 +14014,6 @@ chạy trên thiết bị của cộng đồng tại nhiều quốc gia.</value>
     <value>Không đọc được các gói của bạn.</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. When the plans could not be read; a Retry button follows.</comment>
   </data>
-  <data name="plans_gateway_none" xml:space="preserve">
-    <value>Chưa ứng dụng nào khác được dùng gói này. Bạn có thể cho phép trong mục Gói trên máy tính.</value>
-    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Under that heading when no computer allows another app: off at first, and where to allow one (Plans is this screen's name on the computer).</comment>
-  </data>
   <data name="plans_gateway_recorded" xml:space="preserve">
     <value>URnetwork lưu một bản sao đầy đủ, được mã hóa của các lệnh gọi này trong két của riêng bạn.</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. After that warning (owner decision QD-1770): the calls another app makes through the plan are recorded whole, encrypted, in the person's own vault, the store of their own records.</comment>
@@ -14053,10 +14029,6 @@ chạy trên thiết bị của cộng đồng tại nhiều quốc gia.</value>
   <data name="plans_gateway_warning" xml:space="preserve">
     <value>{} cấp lần đăng nhập này cho một ứng dụng và có thể chặn tài khoản của bạn nếu dùng nó trong ứng dụng khác.</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Shown when a computer allowed another app: the company {company} (OpenAI or xAI, company names) gives this login to one app, and may block the account for using it in another.</comment>
-  </data>
-  <data name="plans_gateway_where" xml:space="preserve">
-    <value>Mỗi công tắc được lưu trên máy tính của nó. Hãy thay đổi ở đó.</value>
-    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Under the rows: each computer keeps its own switch, so this phone shows them and cannot change them.</comment>
   </data>
   <data name="plans_grok_notice" xml:space="preserve">
     <value>Trang của xAI sẽ ghi Grok Build, không phải URnetwork. xAI chưa phê duyệt URnetwork và có thể chặn việc này hoặc tạm ngưng tài khoản Grok của bạn.</value>
@@ -14194,6 +14166,10 @@ chạy trên thiết bị của cộng đồng tại nhiều quốc gia.</value>
     <value>Thêm khóa trên thiết bị này để xác nhận phê duyệt bằng cách xác minh danh tính của bạn?</value>
     <comment>Confirmation shown before the platform asks to create an approval key on this device.</comment>
   </data>
+  <data name="private_commits" xml:space="preserve">
+    <value>Commit không thay đổi. Nếu văn bản này nằm trong một commit, hãy đổi mật khẩu hoặc khóa.</value>
+    <comment>Redacting a password, key or other text (T39, Settings &gt; Privacy): beside Redact before the person decides, and after it is redacted. A commit is a git commit, whose history a redaction never rewrites.</comment>
+  </data>
   <data name="private_context" xml:space="preserve">
     <value>Ngữ cảnh</value>
     <comment>Settings &gt; Privacy, one secret: the label before the words around it, with the secret masked</comment>
@@ -14217,6 +14193,26 @@ chạy trên thiết bị của cộng đồng tại nhiều quốc gia.</value>
   <data name="private_dns_strict_notice" xml:space="preserve">
     <value>DNS riêng tư được đặt thành {}. Android gửi truy vấn trực tiếp đến đó thay vì qua URnetwork. Nếu các trang web ngừng tải, hãy đặt DNS riêng tư thành Tự động.</value>
     <comment>Muted notice on the connect screen shown while connected when Android Private DNS is set to a strict hostname, which sends DoT lookups outside the tunnel. %1$s is the configured DNS provider host.</comment>
+  </data>
+  <data name="private_ended" xml:space="preserve">
+    <value>Chưa gửi gì cả</value>
+    <comment>Secrets found in a run and private input for an agent (T38 to T42): the title over why a private input ended.</comment>
+  </data>
+  <data name="private_ended_check" xml:space="preserve">
+    <value>Kiểm tra trên thiết bị này không thành công. Tác tử của bạn có thể hỏi lại.</value>
+    <comment>Secrets found in a run and private input for an agent (T38 to T42).</comment>
+  </data>
+  <data name="private_ended_late" xml:space="preserve">
+    <value>Yêu cầu đã hết hạn. Tác tử của bạn có thể hỏi lại.</value>
+    <comment>Secrets found in a run and private input for an agent (T38 to T42).</comment>
+  </data>
+  <data name="private_ended_run" xml:space="preserve">
+    <value>Lượt chạy đã kết thúc hoặc điều nó yêu cầu đã thay đổi.</value>
+    <comment>Secrets found in a run and private input for an agent (T38 to T42).</comment>
+  </data>
+  <data name="private_ends" xml:space="preserve">
+    <value>kết thúc bằng {}</value>
+    <comment>Secrets found in a run and private input for an agent (T38 to T42): after a token’s kind: its last characters.</comment>
   </data>
   <data name="private_ends_with" xml:space="preserve">
     <value>Kết thúc bằng</value>
@@ -14286,6 +14282,10 @@ chạy trên thiết bị của cộng đồng tại nhiều quốc gia.</value>
     <value>Tác nhân yêu cầu bạn nhập thông tin riêng tư</value>
     <comment>Android privacy settings and secure prompts. The prompt text.</comment>
   </data>
+  <data name="private_prompt_agent" xml:space="preserve">
+    <value>Tác tử {0} của bạn yêu cầu: {1}</value>
+    <comment>Secrets found in a run and private input for an agent (T38 to T42).</comment>
+  </data>
   <data name="private_questions" xml:space="preserve">
     <value>Xem xét thông tin bí mật mới ({})</value>
     <comment>Android privacy settings and secure prompts. The questions text.</comment>
@@ -14317,6 +14317,10 @@ chạy trên thiết bị của cộng đồng tại nhiều quốc gia.</value>
   <data name="private_rescan" xml:space="preserve">
     <value>Đang kiểm tra lịch sử cũ trên thiết bị này.</value>
     <comment>An older detector requires a scan of already held entries.</comment>
+  </data>
+  <data name="private_run_questions.other" xml:space="preserve">
+    <value>{0} thông tin bí mật mới trong lượt chạy {1}: che khỏi lịch sử?</value>
+    <comment>Secrets found in a run and private input for an agent (T38 to T42): one line in the run, which opens to a question for each.</comment>
   </data>
   <data name="private_save" xml:space="preserve">
     <value>Lưu vào kho của tôi</value>
@@ -14466,10 +14470,6 @@ chạy trên thiết bị của cộng đồng tại nhiều quốc gia.</value>
     <value>{} tác nhân đang chạy</value>
     <comment>Android Programs (T13 in DESIGN-UI.md). Number of agents running, when the selected run affirmatively has no goal.</comment>
   </data>
-  <data name="program_status_attention_requests.other" xml:space="preserve">
-    <value>Cần bạn xử lý, {} yêu cầu</value>
-    <comment>Android Programs (T13 in DESIGN-UI.md). Accessible label giving the number of outstanding human requests.</comment>
-  </data>
   <data name="program_status_completed" xml:space="preserve">
     <value>Đã hoàn thành</value>
     <comment>Android Programs (T13 in DESIGN-UI.md). Confirmed completed program run. A status label.</comment>
@@ -14534,10 +14534,6 @@ chạy trên thiết bị của cộng đồng tại nhiều quốc gia.</value>
     <value>{0} trên {1}</value>
     <comment>Android Programs (T13 in DESIGN-UI.md). A finite progress count. {finished} and {total} are localized numbers.</comment>
   </data>
-  <data name="program_status_progress_label" xml:space="preserve">
-    <value>Tiến độ: {}</value>
-    <comment>Android Programs (T13 in DESIGN-UI.md). Spoken progress introduction. {progress} is the localized progress and its available counts.</comment>
-  </data>
   <data name="program_status_progress_unavailable" xml:space="preserve">
     <value>Không có thông tin tiến độ</value>
     <comment>Android Programs (T13 in DESIGN-UI.md). Progress is unavailable, though activity or attention may be known.</comment>
@@ -14545,10 +14541,6 @@ chạy trên thiết bị của cộng đồng tại nhiều quốc gia.</value>
   <data name="program_status_recent_steps" xml:space="preserve">
     <value>Đã xong trong {1} giờ: {0}</value>
     <comment>Android Programs (T13 in DESIGN-UI.md). Number of finished steps in the last {hours} hours. Both placeholders are localized numbers.</comment>
-  </data>
-  <data name="program_status_steps_done.other" xml:space="preserve">
-    <value>Đã xong {0} trên {1} bước</value>
-    <comment>Android Programs (T13 in DESIGN-UI.md). Accessible finite step count. {finished} is already localized. {total} selects the plural form of steps.</comment>
   </data>
   <data name="program_status_stopped" xml:space="preserve">
     <value>Đã dừng</value>
@@ -14770,6 +14762,10 @@ chạy trên thiết bị của cộng đồng tại nhiều quốc gia.</value>
     <value>Mục tiêu</value>
     <comment>Android Programs, T13 through T18. Goal</comment>
   </data>
+  <data name="programs_graph" xml:space="preserve">
+    <value>Hiện sơ đồ</value>
+    <comment>A program's page on a phone. The button beside "Agents": opens a drawing of the program's agents, a box each, with a line for who starts whom and who sends whom messages.</comment>
+  </data>
   <data name="programs_group_needs_you" xml:space="preserve">
     <value>Cần bạn xử lý</value>
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over the programs in the list that wait for the member.</comment>
@@ -14826,10 +14822,6 @@ chạy trên thiết bị của cộng đồng tại nhiều quốc gia.</value>
     <value>Đầu vào</value>
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over the values a program asks for before it runs, such as a repository or a language.</comment>
   </data>
-  <data name="programs_launches" xml:space="preserve">
-    <value>{0} khởi chạy {1}</value>
-    <comment>Android Programs, T13 through T18. {from} launches {to} {from} is the source agent and {to} the target agent.</comment>
-  </data>
   <data name="programs_left_out" xml:space="preserve">
     <value>Không được đưa vào</value>
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over what was not put into a program file that is being saved or shared, such as passwords.</comment>
@@ -14849,10 +14841,6 @@ chạy trên thiết bị của cộng đồng tại nhiều quốc gia.</value>
   <data name="programs_merge" xml:space="preserve">
     <value>Hợp nhất và đẩy</value>
     <comment>Android Programs T18, standing thread approval. Merge and push</comment>
-  </data>
-  <data name="programs_messages" xml:space="preserve">
-    <value>{0} nhắn tin cho {1}</value>
-    <comment>Android Programs, T13 through T18. {from} messages {to} {from} is the source agent and {to} the target agent.</comment>
   </data>
   <data name="programs_model_on_plan" xml:space="preserve">
     <value>{} sẽ chạy bằng gói cá nhân</value>
@@ -15221,10 +15209,6 @@ chạy trên thiết bị của cộng đồng tại nhiều quốc gia.</value>
   <data name="programs_template" xml:space="preserve">
     <value>Mỗi yêu cầu hợp nhất cần một lần nhấn. Không đẩy trực tiếp lên main.</value>
     <comment>Android Programs, T13 through T18. Each pull request needs a tap. No direct push to main.</comment>
-  </data>
-  <data name="programs_template_changed" xml:space="preserve">
-    <value>Đã sửa từ {}</value>
-    <comment>Android T14 template provenance. {template} is the original template name and version.</comment>
   </data>
   <data name="programs_template_name" xml:space="preserve">
     <value>Mẫu</value>
@@ -16228,6 +16212,10 @@ chạy trên thiết bị của cộng đồng tại nhiều quốc gia.</value>
     <value>Tìm quốc gia, khu vực và thành phố</value>
     <comment>Placeholder of the search field on the Excluded exit locations screen, which finds countries, regions (such as US states) and cities to exclude.</comment>
   </data>
+  <data name="search_none_found" xml:space="preserve">
+    <value>Không có gì khớp với “{}”.</value>
+    <comment>A search in one of the app's lists found nothing: the member's files, the skills an AI agent can use, or the items of a step of its plan. The words that were searched.</comment>
+  </data>
   <data name="search_placeholder" xml:space="preserve">
     <value>Tìm kiếm tất cả vị trí</value>
     <comment>Locations List</comment>
@@ -16693,17 +16681,9 @@ nội dung thế giới</value>
     <value>Chấp nhận thiết bị</value>
     <comment>Account Settings, pending approvals for the enrolled device. Device admission</comment>
   </data>
-  <data name="settings_approval_channel" xml:space="preserve">
-    <value>Kênh ký</value>
-    <comment>Account Settings, pending approvals for the enrolled device. Signing channel</comment>
-  </data>
   <data name="settings_approval_id" xml:space="preserve">
     <value>Mã phê duyệt</value>
     <comment>Account Settings, pending approvals for the enrolled device. Approval ID</comment>
-  </data>
-  <data name="settings_approval_position" xml:space="preserve">
-    <value>Vị trí trong nhật ký</value>
-    <comment>Account Settings, pending approvals for the enrolled device. Log position</comment>
   </data>
   <data name="settings_approval_proposal" xml:space="preserve">
     <value>Mã đề xuất</value>
@@ -16713,53 +16693,21 @@ nội dung thế giới</value>
     <value>Số lần sử dụng</value>
     <comment>Account Settings, pending approvals for the enrolled device. Number of uses</comment>
   </data>
-  <data name="settings_approvals_authority" xml:space="preserve">
-    <value>Phê duyệt của cơ quan có thẩm quyền</value>
-    <comment>Pending approvals for the verified member. Authority approvals</comment>
-  </data>
   <data name="settings_approvals_changed" xml:space="preserve">
     <value>Mục đã thay đổi hoặc không thể xác minh. Hãy kiểm tra danh sách hiện tại.</value>
     <comment>Account Settings, pending approvals for the enrolled device. The item changed or could not be verified. Review the current list.</comment>
-  </data>
-  <data name="settings_approvals_confirm" xml:space="preserve">
-    <value>Xác nhận quyết định này?</value>
-    <comment>Account Settings, pending approvals for the enrolled device. Confirm this decision?</comment>
-  </data>
-  <data name="settings_approvals_details_unavailable" xml:space="preserve">
-    <value>Không thể xem chi tiết xét duyệt.</value>
-    <comment>Pending approvals for the verified member. Review details are unavailable.</comment>
-  </data>
-  <data name="settings_approvals_directory_unavailable" xml:space="preserve">
-    <value>Không thể xem phê duyệt từ thư mục.</value>
-    <comment>Pending approvals for the verified member. Directory approvals are unavailable.</comment>
   </data>
   <data name="settings_approvals_empty" xml:space="preserve">
     <value>Không có gì chờ bạn phê duyệt.</value>
     <comment>Settings &gt; Pending approvals: nothing waits for the person</comment>
   </data>
-  <data name="settings_approvals_no_directory" xml:space="preserve">
-    <value>Mạng này không có thư mục đang hoạt động.</value>
-    <comment>Pending approvals for the verified member. No active directory in this network.</comment>
-  </data>
   <data name="settings_approvals_presence" xml:space="preserve">
     <value>Yêu cầu này cần thiết bị có khóa xác minh sự hiện diện.</value>
     <comment>Account Settings, pending approvals for the enrolled device. This request needs a device with a presence key.</comment>
   </data>
-  <data name="settings_approvals_read_only" xml:space="preserve">
-    <value>Bạn chỉ có thể xem mục này tại đây.</value>
-    <comment>Account Settings, pending approvals for the enrolled device. This item can only be viewed here.</comment>
-  </data>
-  <data name="settings_approvals_record_unavailable" xml:space="preserve">
-    <value>Không thể xem phê duyệt từ sổ ghi.</value>
-    <comment>Pending approvals for the verified member. Record approvals are unavailable.</comment>
-  </data>
   <data name="settings_approvals_recorded" xml:space="preserve">
     <value>Đã ghi nhận quyết định</value>
     <comment>Account Settings, pending approvals for the enrolled device. Decision recorded</comment>
-  </data>
-  <data name="settings_auto_approval_acknowledged" xml:space="preserve">
-    <value>Đã xác nhận đọc thông báo phiên bản {}.</value>
-    <comment>The local settings snapshot confirms the exact current disclosure version.</comment>
   </data>
   <data name="settings_auto_approval_ask" xml:space="preserve">
     <value>Luôn hỏi</value>
@@ -16768,14 +16716,6 @@ nội dung thế giới</value>
   <data name="settings_auto_approval_check_result" xml:space="preserve">
     <value>Kiểm tra tuỳ chọn hiện tại để biết thay đổi đã được lưu hay chưa.</value>
     <comment>A save returned an error and may have committed. The person must check the preference; Android never automatically retries it.</comment>
-  </data>
-  <data name="settings_auto_approval_new" xml:space="preserve">
-    <value>Tuỳ chọn mới</value>
-    <comment>Heading for the proposed automatic approval preference before a confirmed save.</comment>
-  </data>
-  <data name="settings_auto_approval_preference" xml:space="preserve">
-    <value>Tuỳ chọn hiện tại</value>
-    <comment>Label above the mode reported in the current settings snapshot.</comment>
   </data>
   <data name="settings_auto_approval_read_only" xml:space="preserve">
     <value>Tuỳ chọn này ở chế độ chỉ đọc.</value>
@@ -16796,10 +16736,6 @@ nội dung thế giới</value>
   <data name="settings_auto_approval_title" xml:space="preserve">
     <value>Phê duyệt tự động</value>
     <comment>Android Settings screen for automatic approvals on this device.</comment>
-  </data>
-  <data name="settings_auto_approval_unacknowledged" xml:space="preserve">
-    <value>Chưa xác nhận đọc thông báo phiên bản {}.</value>
-    <comment>The local settings snapshot has no acknowledgment for this exact current disclosure version.</comment>
   </data>
   <data name="settings_calendar_all_day" xml:space="preserve">
     <value>Cả ngày</value>
@@ -16829,10 +16765,6 @@ nội dung thế giới</value>
     <value>Kết thúc</value>
     <comment>Account Settings, native calendar write approval card. End</comment>
   </data>
-  <data name="settings_calendar_event" xml:space="preserve">
-    <value>Sự kiện {0} · {1} · {2}</value>
-    <comment>Account Settings, native calendar write approval card. Event {index} · {operation} · {title}</comment>
-  </data>
   <data name="settings_calendar_event_id" xml:space="preserve">
     <value>Mã sự kiện</value>
     <comment>Account Settings, native calendar write approval card. Event ID</comment>
@@ -16857,17 +16789,9 @@ nội dung thế giới</value>
     <value>Lặp lại</value>
     <comment>Account Settings, native calendar write approval card. Recurrence</comment>
   </data>
-  <data name="settings_calendar_requested" xml:space="preserve">
-    <value>Giá trị được yêu cầu</value>
-    <comment>Account Settings, native calendar write approval card. Requested values</comment>
-  </data>
   <data name="settings_calendar_revision" xml:space="preserve">
     <value>Bản sửa đổi dự kiến</value>
     <comment>Account Settings, native calendar write approval card. Expected revision</comment>
-  </data>
-  <data name="settings_calendar_selection_preview" xml:space="preserve">
-    <value>Xem trước lựa chọn. Các lựa chọn này không phê duyệt hay thay đổi sự kiện.</value>
-    <comment>Shown before the calendar event switches in Settings while native submission is unavailable.</comment>
   </data>
   <data name="settings_calendar_sender" xml:space="preserve">
     <value>Người gửi được đọc trên thiết bị này</value>
@@ -16901,10 +16825,6 @@ nội dung thế giới</value>
     <value>Thông báo cho tôi khi dữ liệu miễn phí hôm nay sắp hết, hoặc khi một năm Pro sắp kết thúc.</value>
     <comment>Under the Data and plan alerts switch (settings_data_plan_alerts) in Settings: what the notifications are. The switch controls only the notifications; the banners show either way. Keep Pro as is.</comment>
   </data>
-  <data name="settings_disclosure_acknowledged" xml:space="preserve">
-    <value>Phiên bản đã xác nhận: {}</value>
-    <comment>Status of the recorded personal acknowledgment and whether it covers current use. Acknowledged version: {version}</comment>
-  </data>
   <data name="settings_disclosure_changed" xml:space="preserve">
     <value>Nội dung đã cập nhật</value>
     <comment>Account Settings, signed policy disclosures acknowledged by this person. Updated text</comment>
@@ -16916,10 +16836,6 @@ nội dung thế giới</value>
   <data name="settings_disclosure_unacknowledged" xml:space="preserve">
     <value>Cần xác nhận phiên bản hiện tại</value>
     <comment>Status of the recorded personal acknowledgment and whether it covers current use. Current version needs acknowledgment</comment>
-  </data>
-  <data name="settings_disclosures_partial" xml:space="preserve">
-    <value>Không thể xem trạng thái của một số thông báo.</value>
-    <comment>Account Settings, signed policy disclosures acknowledged by this person. Some disclosure statuses are unavailable.</comment>
   </data>
   <data name="settings_group_approvals" xml:space="preserve">
     <value>Phê duyệt</value>
@@ -16944,10 +16860,6 @@ nội dung thế giới</value>
   <data name="settings_keep_running_own_ur" xml:space="preserve">
     <value>ur mà bạn tự cài đặt giữ cho nó tiếp tục chạy.</value>
     <comment>Settings on Windows, Linux and the Mac, in the System group under "Launch URnetwork on system startup". A switch that keeps the sidecar, the part that runs programs and receives mail on this computer, running while the app is closed. The line under the label when the switch is on and cannot be changed here: the person installed ur, URnetwork's command-line program, themselves, and it already keeps this running. "ur" is the program's name and stays as it is.</comment>
-  </data>
-  <data name="settings_no_personal_disclosures" xml:space="preserve">
-    <value>Không có thông báo cá nhân.</value>
-    <comment>Account Settings, signed policy disclosures acknowledged by this person. No personal disclosures.</comment>
   </data>
   <data name="settings_pending_approvals" xml:space="preserve">
     <value>Phê duyệt đang chờ</value>
@@ -17851,10 +17763,6 @@ nội dung thế giới</value>
     <value>Trò chuyện</value>
     <comment>Android personal skill review, talk.</comment>
   </data>
-  <data name="skills_terms" xml:space="preserve">
-    <value>Xem lại giấy phép đã thay đổi</value>
-    <comment>Android personal skill review, terms.</comment>
-  </data>
   <data name="skills_update_available" xml:space="preserve">
     <value>Có bản cập nhật</value>
     <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A badge on an imported skill: a newer version can be read and installed.</comment>
@@ -18647,6 +18555,10 @@ như nó vốn phải thế.</value>
     <value>Không thể thực hiện việc chuyển này từ thiết bị này</value>
     <comment>Moving storage: this device may not run the move</comment>
   </data>
+  <data name="storage_move_not_on_phone" xml:space="preserve">
+    <value>Điện thoại này chưa thể chuyển bộ nhớ của nó. Bộ nhớ vẫn ở trên điện thoại này.</value>
+    <comment>Moving storage (ST7) on a phone, whose storage can’t be moved yet by it or by another device. The second sentence is about that storage.</comment>
+  </data>
   <data name="storage_move_now" xml:space="preserve">
     <value>Đang chuyển {}</value>
     <comment>Moving storage: {name} is what is being copied now</comment>
@@ -18791,10 +18703,6 @@ như nó vốn phải thế.</value>
     <value>Đang chờ thiết bị kia</value>
     <comment>Account › Storage › Paired devices (ST18). Waiting for the other device</comment>
   </data>
-  <data name="storage_pair_wants" xml:space="preserve">
-    <value>{} muốn ghép đôi với thiết bị này.</value>
-    <comment>Account › Storage › Paired devices (ST18). {device} wants to pair with this device.</comment>
-  </data>
   <data name="storage_part_cache" xml:space="preserve">
     <value>Bản sao trên thiết bị này</value>
     <comment>Account &gt; Storage: the row for the copies this device keeps of what another device stores</comment>
@@ -18834,10 +18742,6 @@ như nó vốn phải thế.</value>
   <data name="storage_store_cap" xml:space="preserve">
     <value>Thiết bị này giữ {0}, giới hạn {1}</value>
     <comment>Account › Storage (ST3, ST4 in DESIGN-UI.md): this device holds the network's store, {size}, under a cap of {cap} (sizes such as 1.2 GB and 50 GB) the person set.</comment>
-  </data>
-  <data name="storage_store_cap_none" xml:space="preserve">
-    <value>Thiết bị này giữ {}, không giới hạn</value>
-    <comment>Account › Storage (ST3, ST4 in DESIGN-UI.md): this device holds the network's store, {size} (such as 1.2 GB), and has no cap, so it uses what the disk has.</comment>
   </data>
   <data name="storage_sync_offline" xml:space="preserve">
     <value>{} đang ngoại tuyến</value>
@@ -19359,10 +19263,6 @@ như nó vốn phải thế.</value>
     <value>Khóa này không thêm được thiết bị nữa. Thiết bị đã thêm vẫn giữ nguyên.</value>
     <comment>Team. Under the question whether to revoke an auth key.</comment>
   </data>
-  <data name="team_auth_key_options" xml:space="preserve">
-    <value>Tên khóa, vai trò, dải địa chỉ, số lần dùng, thời hạn, thẻ và thiết bị tạm thời</value>
-    <comment>Android Team TM4 unavailable auth key settings</comment>
-  </data>
   <data name="team_auth_keys" xml:space="preserve">
     <value>Khóa xác thực</value>
     <comment>Android Account and Team: Auth keys section; status appears on the next line.</comment>
@@ -19394,10 +19294,6 @@ như nó vốn phải thế.</value>
   <data name="team_create_storage" xml:space="preserve">
     <value>Với gói Community, mỗi thiết bị vẫn dùng bộ nhớ riêng cho đến khi chuyển xong sang bộ lưu trữ được lưu trữ trên máy chủ của Team.</value>
     <comment>Account Team (A4): the per-device storage move from Community to Team.</comment>
-  </data>
-  <data name="team_create_upgrade" xml:space="preserve">
-    <value>Nâng cấp lên Team</value>
-    <comment>Account Team (A4): disabled upgrade button until a store-backed Team purchase is available.</comment>
   </data>
   <data name="team_custom_domain" xml:space="preserve">
     <value>Tên miền tùy chỉnh</value>
@@ -19435,10 +19331,6 @@ như nó vốn phải thế.</value>
     <value>Chưa tìm thấy bản ghi DNS</value>
     <comment>Team, domains (TM9). The domain's DNS records were not found yet.</comment>
   </data>
-  <data name="team_domain_options" xml:space="preserve">
-    <value>Thêm, xác minh hoặc xóa tên miền và xem bản ghi DNS TXT của tên miền</value>
-    <comment>Android Team TM9 unavailable DNS verification and domain controls</comment>
-  </data>
   <data name="team_domain_records_unread" xml:space="preserve">
     <value>Không đọc được bản ghi DNS của tên miền này.</value>
     <comment>Team, domains (TM9). The DNS records this domain needs could not be read.</comment>
@@ -19463,13 +19355,41 @@ như nó vốn phải thế.</value>
     <value>Nhà cung cấp danh tính</value>
     <comment>Android Team TM2 and TM8 identity provider</comment>
   </data>
-  <data name="team_idp_options" xml:space="preserve">
-    <value>Đăng nhập OIDC, mã thông báo SCIM, thay đổi thư mục và vai trò nhóm</value>
-    <comment>Android Team TM8 unavailable identity and directory settings</comment>
-  </data>
   <data name="team_invite_email" xml:space="preserve">
-    <value>Mời qua email</value>
-    <comment>Android Team TM2 email invitation method</comment>
+    <value>Mời một người</value>
+    <comment>Team, Add to the team (TM2): makes an invitation for one person’s email address. The app gives the invitation to whoever makes it, who sends it. The app sends no email.</comment>
+  </data>
+  <data name="team_invite_send" xml:space="preserve">
+    <value>Bạn tự gửi lời mời. Thiết bị đầu tiên của người đó chờ phê duyệt.</value>
+    <comment>Team, inviting someone (TM2), under the form. No email is sent: the app gives the invitation to the person who makes it.</comment>
+  </data>
+  <data name="team_join" xml:space="preserve">
+    <value>Tham gia nhóm</value>
+    <comment>Team (TM2, A4): the page where an invited person joins a team, and the row that opens it.</comment>
+  </data>
+  <data name="team_join_as" xml:space="preserve">
+    <value>Bạn tham gia với tên</value>
+    <comment>Join a team (TM2): over the email address the person is signed in with, which the invitation has to be for.</comment>
+  </data>
+  <data name="team_join_done" xml:space="preserve">
+    <value>Bạn đã vào nhóm. Thiết bị này có quyền truy cập khi có người trong nhóm phê duyệt.</value>
+    <comment>Join a team (TM2): once the person has joined. Opening the team signs this device in to it, and there it waits for approval.</comment>
+  </data>
+  <data name="team_join_invalid" xml:space="preserve">
+    <value>Đây không phải là lời mời vào nhóm.</value>
+    <comment>Join a team (TM2): under the field, for text that holds no invitation.</comment>
+  </data>
+  <data name="team_join_invitation" xml:space="preserve">
+    <value>Lời mời</value>
+    <comment>Join a team (TM2): the field for the invitation a person was sent, its link or its text.</comment>
+  </data>
+  <data name="team_join_no_address" xml:space="preserve">
+    <value>Lời mời dành cho một địa chỉ email, nhưng lần đăng nhập này không có email. Hãy thêm email vào tài khoản trước.</value>
+    <comment>Join a team (TM2): for a sign-in with no email address, such as a wallet or a guest.</comment>
+  </data>
+  <data name="team_join_open" xml:space="preserve">
+    <value>Mở nhóm</value>
+    <comment>Join a team (TM2): goes to the team the person joined, which signs this device in to it.</comment>
   </data>
   <data name="team_key_ephemeral" xml:space="preserve">
     <value>Thiết bị tạm thời</value>
@@ -19515,17 +19435,9 @@ như nó vốn phải thế.</value>
     <value>Mã thành viên</value>
     <comment>Team People (TM1): label for a member's identifier in the Team directory when their email address is missing.</comment>
   </data>
-  <data name="team_people_no_more" xml:space="preserve">
-    <value>Không còn thành viên nào</value>
-    <comment>Team People (TM1): empty state after reading a later page of the Team member directory; the Previous button still works.</comment>
-  </data>
   <data name="team_people_pending" xml:space="preserve">
     <value>Đang chờ phê duyệt</value>
     <comment>Team People (TM1): status for a Team member who is still pending admission.</comment>
-  </data>
-  <data name="team_people_previous" xml:space="preserve">
-    <value>Trang trước</value>
-    <comment>Team People (TM1): button to read the previous page of the Team member directory again.</comment>
   </data>
   <data name="team_people_role_admin" xml:space="preserve">
     <value>Quản trị viên</value>
@@ -19575,17 +19487,9 @@ như nó vốn phải thế.</value>
     <value>Bạn</value>
     <comment>Team People (TM1): label on the Team directory row for the signed-in member.</comment>
   </data>
-  <data name="team_plan_info" xml:space="preserve">
-    <value>Giới thiệu về gói Team</value>
-    <comment>Account Team (A4): neutral title for Team plan information when the current network kind is unknown.</comment>
-  </data>
   <data name="team_plan_services" xml:space="preserve">
     <value>Lên kế hoạch cùng chúng tôi</value>
     <comment>Team overview (TM1): the Owner/Admin link to professional deployment and migration services on ur.io.</comment>
-  </data>
-  <data name="team_preapproved_keys" xml:space="preserve">
-    <value>Khóa được phê duyệt trước hiện không khả dụng.</value>
-    <comment>Android Team TM4 refusal of pre-approved keys</comment>
   </data>
   <data name="team_provider_connect" xml:space="preserve">
     <value>Kết nối nhà cung cấp</value>
@@ -19699,6 +19603,10 @@ như nó vốn phải thế.</value>
     <value>Mạng này giờ là một nhóm. Hãy đăng nhập lại để xem thành viên và cài đặt.</value>
     <comment>Team (TM1). The network became a team after this device signed in, so its sign-in names no member.</comment>
   </data>
+  <data name="team_switch_effect" xml:space="preserve">
+    <value>Thao tác này sẽ đăng xuất bạn khỏi {} trên thiết bị này. Bạn có thể chuyển lại.</value>
+    <comment>Team (A3): what going to another of the person’s networks does here. {network} is the name of the one that is open now.</comment>
+  </data>
   <data name="team_sync" xml:space="preserve">
     <value>Đồng bộ danh bạ</value>
     <comment>Team, identity provider (TM8). The company directory that adds and removes people by itself (SCIM).</comment>
@@ -19744,8 +19652,8 @@ như nó vốn phải thế.</value>
     <comment>Team waiting for approval (TM3): the device whose request is open no longer waits. Someone may have approved it elsewhere.</comment>
   </data>
   <data name="team_wait_leave" xml:space="preserve">
-    <value>Không nhận ra thiết bị? Cứ để đó. Thiết bị không có quyền truy cập cho đến khi có người phê duyệt.</value>
-    <comment>Team, waiting devices (TM3). Over the list: what to do with a device the person doesn't know. There is no way to refuse one.</comment>
+    <value>Chưa thể từ chối thiết bị. Nếu bạn không nhận ra thiết bị này, cứ để đó. Thiết bị không có quyền truy cập cho đến khi có người phê duyệt.</value>
+    <comment>Team, a waiting device’s request (TM3), under the check of its safety number. No app can refuse a device yet, and this one line says so.</comment>
   </data>
   <data name="team_wait_no_number" xml:space="preserve">
     <value>Chưa có số an toàn nên chưa có gì để so sánh.</value>
@@ -19758,14 +19666,6 @@ như nó vốn phải thế.</value>
   <data name="team_wait_other" xml:space="preserve">
     <value>Chủ sở hữu, quản trị viên hoặc quản trị viên CNTT phải phê duyệt thiết bị này.</value>
     <comment>Team, waiting devices (TM3). Who can approve a device that this person can't.</comment>
-  </data>
-  <data name="team_wait_refresh" xml:space="preserve">
-    <value>Làm mới</value>
-    <comment>Team waiting for approval (TM3): read the waiting admissions again.</comment>
-  </data>
-  <data name="team_wait_refuse" xml:space="preserve">
-    <value>Từ chối</value>
-    <comment>Team waiting for approval (TM3): deny this device admission.</comment>
   </data>
   <data name="team_webhook_add" xml:space="preserve">
     <value>Thêm webhook</value>
@@ -19786,14 +19686,6 @@ như nó vốn phải thế.</value>
   <data name="templates" xml:space="preserve">
     <value>Mẫu</value>
     <comment>Android Programs gallery and install review. Templates.</comment>
-  </data>
-  <data name="templates_action_rate" xml:space="preserve">
-    <value>Đã sửa và hợp nhất</value>
-    <comment>Android Programs private checks and evaluation report. Fixed and merged.</comment>
-  </data>
-  <data name="templates_after" xml:space="preserve">
-    <value>Sau</value>
-    <comment>Android Programs gallery and install review. After.</comment>
   </data>
   <data name="templates_agents" xml:space="preserve">
     <value>Bản nháp: cách các tác nhân làm việc</value>
@@ -19919,10 +19811,6 @@ như nó vốn phải thế.</value>
     <value>Ngôn ngữ</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The label of a row: the programming languages a ready made program works with.</comment>
   </data>
-  <data name="templates_left" xml:space="preserve">
-    <value>Còn lại</value>
-    <comment>Android Programs private checks and evaluation report. Remaining.</comment>
-  </data>
   <data name="templates_margin" xml:space="preserve">
     <value>Biên dự kiến</value>
     <comment>Android Programs private checks and evaluation report. Planned margin.</comment>
@@ -20031,14 +19919,6 @@ như nó vốn phải thế.</value>
     <value>Tiếp tục</value>
     <comment>Android Programs private checks and evaluation report. Resume.</comment>
   </data>
-  <data name="templates_review_hold" xml:space="preserve">
-    <value>Khoản giữ cho hai lần kiểm tra mỗi lượt chạy</value>
-    <comment>Android Programs private checks and evaluation report. Reserved for two checks per run.</comment>
-  </data>
-  <data name="templates_runner" xml:space="preserve">
-    <value>Môi trường chạy</value>
-    <comment>Android Programs gallery and install review. Runner.</comment>
-  </data>
   <data name="templates_runner_reviewer" xml:space="preserve">
     <value>Người đánh giá {}</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The heading of one of several AI reviewers, by number.</comment>
@@ -20047,17 +19927,9 @@ như nó vốn phải thế.</value>
     <value>Số lần chạy đã đo</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The label of a row: how many runs a measurement is based on.</comment>
   </data>
-  <data name="templates_same_family" xml:space="preserve">
-    <value>Bên đánh giá và bên thực hiện dùng cùng một họ mô hình.</value>
-    <comment>Android Programs private checks and evaluation report. The reviewer and worker use the same model family..</comment>
-  </data>
   <data name="templates_signed" xml:space="preserve">
     <value>Từ URnetwork, được ký cùng bản phát hành này</value>
     <comment>Android Programs gallery and install review. From URnetwork, signed with this release.</comment>
-  </data>
-  <data name="templates_slowest" xml:space="preserve">
-    <value>Kiểm thử chậm nhất</value>
-    <comment>Android Programs private checks and evaluation report. Slowest tests.</comment>
   </data>
   <data name="templates_spread" xml:space="preserve">
     <value>Độ phân tán cách diễn đạt</value>
@@ -20070,10 +19942,6 @@ như nó vốn phải thế.</value>
   <data name="templates_unavailable" xml:space="preserve">
     <value>Không có sẵn</value>
     <comment>Android Programs gallery and install review. Unavailable.</comment>
-  </data>
-  <data name="templates_uncertain" xml:space="preserve">
-    <value>Không phát hiện khác biệt</value>
-    <comment>Android Programs private checks and evaluation report. No detectable difference.</comment>
   </data>
   <data name="templates_unsupported" xml:space="preserve">
     <value>Không hỗ trợ</value>

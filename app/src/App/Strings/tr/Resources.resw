@@ -851,10 +851,6 @@
     <value>Birleştir</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. Merge</comment>
   </data>
-  <data name="agent_prefs_minutes" xml:space="preserve">
-    <value>dakika</value>
-    <comment>Android T34, Agents settings for instructions, personal defaults and open work. minutes</comment>
-  </data>
   <data name="agent_prefs_moved" xml:space="preserve">
     <value>Bu, başka bir cihazda değiştirildi. Şu anki hali burada.</value>
     <comment>Settings &gt; Agents (T72 in DESIGN-UI.md), where a person sets what the runs of their AI agents do where nothing else says: after a change that was not kept, because the setting was changed on another device first. The page now shows what it is.</comment>
@@ -878,10 +874,6 @@
   <data name="agent_prefs_standing" xml:space="preserve">
     <value>Sormadan bitir</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. Finish without asking</comment>
-  </data>
-  <data name="agent_prefs_time" xml:space="preserve">
-    <value>Yerel saat (HH:mm)</value>
-    <comment>Android T34, Agents settings for instructions, personal defaults and open work. Local time (HH:mm)</comment>
   </data>
   <data name="agent_prefs_unavailable" xml:space="preserve">
     <value>Ayarlar doğrulanamadı. Değiştirmeden önce yeniden yükleyin.</value>
@@ -1576,10 +1568,6 @@
     <value>İstek doğrulanamadı. Yeniden denemeden önce oturumu kontrol edin.</value>
     <comment>A task sent from Bot to an attached session on a device. Failed.</comment>
   </data>
-  <data name="attached_left_open" xml:space="preserve">
-    <value>Açık kalanlar</value>
-    <comment>A task sent from Bot to an attached session on a device. Left open.</comment>
-  </data>
   <data name="attached_no_session" xml:space="preserve">
     <value>Bu model için açık oturum yok.</value>
     <comment>A task sent from Bot to an attached session on a device. No session.</comment>
@@ -1587,6 +1575,10 @@
   <data name="attached_no_stop" xml:space="preserve">
     <value>Buradan durdurulamaz</value>
     <comment>A task sent from Bot to an attached session on a device. No stop.</comment>
+  </data>
+  <data name="attached_none" xml:space="preserve">
+    <value>Açık bir oturuma henüz bir şey gönderilmedi.</value>
+    <comment>The runs in harnesses open on the person’s other sessions (T19 to T22 in DESIGN-UI.md).</comment>
   </data>
   <data name="attached_position" xml:space="preserve">
     <value>Sıra {}</value>
@@ -2430,10 +2422,6 @@
     <value>Çalıştığı yer</value>
     <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. The heading on an agent's card over the device or client it runs on, its harness and its model.</comment>
   </data>
-  <data name="bot_agent_started_at" xml:space="preserve">
-    <value>{} başlatıldı</value>
-    <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. On an agent's card: when it started; time is relative, such as "5 min. ago".</comment>
-  </data>
   <data name="bot_agent_started_by_at" xml:space="preserve">
     <value>{1} {0} tarafından başlatıldı</value>
     <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. On an agent's card: the agent name started it, and when; time is relative, such as "5 min. ago".</comment>
@@ -2546,6 +2534,10 @@
     <value>Onayınız gerekiyor</value>
     <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. On an agent's request in the feed that waits for the person to approve or deny it.</comment>
   </data>
+  <data name="bot_agents_no_match" xml:space="preserve">
+    <value>Burada eşleşen yok.</value>
+    <comment>The agents’ feed (T5, T6).</comment>
+  </data>
   <data name="bot_agents_none_active" xml:space="preserve">
     <value>Etkin ajan yok</value>
     <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. In place of the row of agents at the top when none is active.</comment>
@@ -2557,6 +2549,14 @@
   <data name="bot_agents_not_sent_to" xml:space="preserve">
     <value>Gönderilemedi: {}</value>
     <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. A line over the message box when the message reached some of the agents it named but not these; names is a comma-separated list of agent names.</comment>
+  </data>
+  <data name="bot_agents_search" xml:space="preserve">
+    <value>Ajan ve mesaj ara</value>
+    <comment>The agents’ feed (T5, T6).</comment>
+  </data>
+  <data name="bot_agents_send_unsure" xml:space="preserve">
+    <value>Mesajınız ulaşmış olabilir. Yeniden göndermeden önce burada arayın.</value>
+    <comment>The agents’ feed (T5, T6).</comment>
   </data>
   <data name="bot_agents_show_all" xml:space="preserve">
     <value>Tümünü göster</value>
@@ -2641,6 +2641,10 @@
   <data name="bot_deadline_move_back" xml:space="preserve">
     <value>Geri taşı</value>
     <comment>The Bot tab shows the run's deadline. Restore this step to the first pass.</comment>
+  </data>
+  <data name="bot_deadline_move_up" xml:space="preserve">
+    <value>Yukarı taşı</value>
+    <comment>Bot T25 and T33. Put a later step of the run's plan before the one above it. A button on the step's row.</comment>
   </data>
   <data name="bot_deadline_none" xml:space="preserve">
     <value>Son tarih yok</value>
@@ -2802,10 +2806,6 @@
     <value>Sizin sürümünüz</value>
     <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. The heading over the member's own version of a file, beside "Theirs".</comment>
   </data>
-  <data name="bot_harness_measured" xml:space="preserve">
-    <value>Ölçüldü</value>
-    <comment>The benchmark measured this model and selected its harness strength.</comment>
-  </data>
   <data name="bot_harness_strength_explanation" xml:space="preserve">
     <value>Küçük modeller için daha fazla, güçlü modeller için daha az yapı.</value>
     <comment>Explains why models have different amounts of structure in the Bot run and model picker.</comment>
@@ -2813,10 +2813,6 @@
   <data name="bot_harness_strong" xml:space="preserve">
     <value>Güçlü çalıştırma ortamı</value>
     <comment>The Bot run and model picker. A strong harness gives a model more structure.</comment>
-  </data>
-  <data name="bot_harness_unmeasured" xml:space="preserve">
-    <value>Henüz ölçülmedi</value>
-    <comment>The bench has not yet measured this model, so its harness uses the default strength.</comment>
   </data>
   <data name="bot_harness_weak" xml:space="preserve">
     <value>Zayıf çalıştırma ortamı</value>
@@ -2834,17 +2830,13 @@
     <value>Uzak harness oluştur</value>
     <comment>Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. The button that opens Create remote harness (T3), and that screen's title.</comment>
   </data>
-  <data name="bot_harnesses_create_line" xml:space="preserve">
-    <value>Seçtiğiniz makinede ve sağlayıcıda, bir enklav içinde çalışan, saatlik ücretli bir harness.</value>
-    <comment>Android Bot Create remote harness (T3 in DESIGN-UI.md), coming: one line on what it will make. A harness is where agents run; keep it as in models_harnesses. An enclave is a secure, attested machine; keep it as in coming_bot_line.</comment>
-  </data>
-  <data name="bot_harnesses_enclaves" xml:space="preserve">
-    <value>Enklavlarınız</value>
-    <comment>Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. A row that is coming: the harnesses in the person's enclaves.</comment>
-  </data>
   <data name="bot_harnesses_key_confirm" xml:space="preserve">
     <value>SSH anahtarını kaydet</value>
     <comment>Android Bot T2. Explicit one-time confirmation for this SSH key.</comment>
+  </data>
+  <data name="bot_harnesses_key_failed" xml:space="preserve">
+    <value>SSH anahtarı kaydedilmedi. Tekrar deneyin.</value>
+    <comment>Harnesses (T2).</comment>
   </data>
   <data name="bot_harnesses_key_fingerprint" xml:space="preserve">
     <value>SHA-256 parmak izi</value>
@@ -2862,17 +2854,21 @@
     <value>Uzak ortamlara giden bağlantılar için kullanılır. Kayıt, diğer cihazlara erişim izni vermez.</value>
     <comment>Android Bot T2. Outbound Harness SSH purpose and limits of registration.</comment>
   </data>
+  <data name="bot_harnesses_no_match" xml:space="preserve">
+    <value>Eşleşen harness yok.</value>
+    <comment>Harnesses (T2).</comment>
+  </data>
   <data name="bot_harnesses_not_ready" xml:space="preserve">
     <value>Hazır değil</value>
     <comment>Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. This device's harness is not open (the run screen opens it).</comment>
   </data>
-  <data name="bot_harnesses_others_line" xml:space="preserve">
-    <value>Her harness'in durumu ve ajanları, ve ona geçiş.</value>
-    <comment>Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Under bot_harnesses_enclaves, beside Coming soon: what the row will show.</comment>
-  </data>
   <data name="bot_harnesses_ready" xml:space="preserve">
     <value>Hazır</value>
     <comment>Android Bot Harnesses (T2 in DESIGN-UI.md): this device's harness is open and no agent is at work. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses.</comment>
+  </data>
+  <data name="bot_harnesses_search" xml:space="preserve">
+    <value>Harness ve ajan ara</value>
+    <comment>Harnesses (T2).</comment>
   </data>
   <data name="bot_harnesses_title" xml:space="preserve">
     <value>Harness'ler</value>
@@ -2902,9 +2898,17 @@
     <value>Yanıtınız alınmadı</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A red line above the message field: the person's answer to the agent's question did not go through; the system's reason shows below it.</comment>
   </data>
+  <data name="bot_run_approval_changed" xml:space="preserve">
+    <value>Bunun yapacağı şey değişti, bu yüzden yeniden soruyor.</value>
+    <comment>The Bot’s run (T1): over a request that asks again.</comment>
+  </data>
   <data name="bot_run_approval_closed" xml:space="preserve">
     <value>Artık beklemiyor</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. On an approval card that ended without a decision here: it expired or was cancelled.</comment>
+  </data>
+  <data name="bot_run_approval_cut" xml:space="preserve">
+    <value>Bu, isteğin tamamı değil.</value>
+    <comment>The Bot’s run (T1): over a request that is not shown whole, which can’t be approved.</comment>
   </data>
   <data name="bot_run_approval_elsewhere" xml:space="preserve">
     <value>Diğer cihazlarınızdan birinde, bir varlık anahtarıyla ya da ur approve ile karar verin. Çalıştırma o zamana kadar bekler.</value>
@@ -2926,6 +2930,10 @@
     <value>Bu cihazın denetimi tarafından otomatik olarak onaylandı</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. On an approval card once decided: this device's own safety check let it through, not a person.</comment>
   </data>
+  <data name="bot_run_ask" xml:space="preserve">
+    <value>Ne yapmak istersiniz?</value>
+    <comment>The Bot’s run (T1): an empty run.</comment>
+  </data>
   <data name="bot_run_badge_local" xml:space="preserve">
     <value>bu cihazda</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Part of the line under each of the agent's answers, after the AI model's name: the model ran on this device, so nothing left it. Also read aloud for the phone icon on the model pill.</comment>
@@ -2942,17 +2950,17 @@
     <value>bir TEE içinde</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Part of the line under each of the agent's answers, after the AI model's name: the model ran in a TEE (a trusted execution environment, a sealed part of the server's processor) whose proof the app checked. TEE stays as written. Also read aloud for the shield icon on the model pill.</comment>
   </data>
+  <data name="bot_run_carries_on" xml:space="preserve">
+    <value>Ajan bu arada çalışmaya devam ediyor.</value>
+    <comment>The Bot’s run (T1).</comment>
+  </data>
   <data name="bot_run_compact" xml:space="preserve">
     <value>Sıkıştır</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. The button on the compact sheet: compacts the session now.</comment>
   </data>
-  <data name="bot_run_compact_auto" xml:space="preserve">
-    <value>%{} doluluğunda otomatik sıkıştırma yakında geliyor</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A faint line on the compact sheet: compacting on its own once the context is that full is not available yet. {percent} is a whole number, such as 90.</comment>
-  </data>
   <data name="bot_run_compact_context" xml:space="preserve">
     <value>Kullanılan bağlam: {1} belirteçten {0}</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. On the compact sheet: how many tokens (the units an AI model reads) the session's context holds, of how many the model can hold. {used} and {window} are numbers.</comment>
+    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. On the compact sheet: how many tokens (the units an AI model reads) the session's context holds, of how many the model can hold. {used} and {window} are numbers as the language writes them, such as 119,000.</comment>
   </data>
   <data name="bot_run_compact_failed" xml:space="preserve">
     <value>Bağlam sıkıştırılmadı</value>
@@ -2961,6 +2969,14 @@
   <data name="bot_run_compact_focus" xml:space="preserve">
     <value>Odakta tutulacak konu (isteğe bağlı)</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. The placeholder of the field on the compact sheet: what the summary should keep, in the person's words. Optional.</comment>
+  </data>
+  <data name="bot_run_compact_kept" xml:space="preserve">
+    <value>Oturumun tamamı saklanır.</value>
+    <comment>The Bot’s run (T1).</comment>
+  </data>
+  <data name="bot_run_compact_nothing" xml:space="preserve">
+    <value>Sıkıştırılacak bir şey yok</value>
+    <comment>The Bot’s run (T1).</comment>
   </data>
   <data name="bot_run_compact_title" xml:space="preserve">
     <value>Bu oturumu sıkıştır</value>
@@ -2986,10 +3002,6 @@
     <value>bu çalıştırma {}</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Part of the line under each of the agent's answers: what the whole run has cost so far. {amount} is a US dollar amount such as $0.04, already formatted.</comment>
   </data>
-  <data name="bot_run_decide_failed" xml:space="preserve">
-    <value>Kararınız alınmadı</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A red line above the message field: the person's Approve or Deny did not go through; the system's reason shows below it.</comment>
-  </data>
   <data name="bot_run_denied" xml:space="preserve">
     <value>Reddedildi</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. On an approval card once decided: a person refused it.</comment>
@@ -3002,10 +3014,6 @@
     <value>{} sn</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Beside a finished tool call: how long it took, in seconds, such as 2.1 s. {seconds} is the number, already written with one decimal.</comment>
   </data>
-  <data name="bot_run_empty" xml:space="preserve">
-    <value>Bu cihazda yapılmasını istediğiniz bir şey isteyin. Ajanın çalışması gerçekleştikçe burada görünür.</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Shown in the empty run before the person's first message.</comment>
-  </data>
   <data name="bot_run_ended" xml:space="preserve">
     <value>Uygulama arka plana geçtiğinde bu oturum sona erdi. Yeni bir mesaj yeni bir oturum başlatır.</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A line at the end of the run: the app went to the background, which ends the agents on this device, so the session ended there. The person's next message starts a new session.</comment>
@@ -3017,6 +3025,22 @@
   <data name="bot_run_exposed" xml:space="preserve">
     <value>Açığa çıkabilir</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A heading on the notice's sheet, above what could be exposed when the person goes ahead.</comment>
+  </data>
+  <data name="bot_run_gone_away" xml:space="preserve">
+    <value>Bu bölüm şu anda ulaşılamayan bir cihazda.</value>
+    <comment>The Bot’s run (T1): in place of older text.</comment>
+  </data>
+  <data name="bot_run_gone_erased" xml:space="preserve">
+    <value>Bu bölüm silindi.</value>
+    <comment>The Bot’s run (T1): in place of older text.</comment>
+  </data>
+  <data name="bot_run_gone_expired" xml:space="preserve">
+    <value>Bu bölüm artık saklanmıyor.</value>
+    <comment>The Bot’s run (T1): in place of older text.</comment>
+  </data>
+  <data name="bot_run_gone_invalid" xml:space="preserve">
+    <value>Bu bölüm okunamıyor.</value>
+    <comment>The Bot’s run (T1): in place of older text.</comment>
   </data>
   <data name="bot_run_model_failed" xml:space="preserve">
     <value>Model değişmedi</value>
@@ -3033,6 +3057,10 @@
   <data name="bot_run_new_session" xml:space="preserve">
     <value>Yeni oturum</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. The session pill before the person's first message: the next message starts a new session with an agent.</comment>
+  </data>
+  <data name="bot_run_newest" xml:space="preserve">
+    <value>En yeniye git</value>
+    <comment>The Bot’s run (T1).</comment>
   </data>
   <data name="bot_run_next_model" xml:space="preserve">
     <value>Sonraki oturum {} ile başlar</value>
@@ -3058,9 +3086,13 @@
     <value>Bu cihaz ajan çalıştırmaya hazırlanamadı</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. When the app could not get this device ready to run agents; the reason, in the system's words, shows below it, then a Try again button.</comment>
   </data>
-  <data name="bot_run_opening" xml:space="preserve">
-    <value>Bu cihaz hazırlanıyor…</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. While the screen first opens: the app gets this device ready to run agents.</comment>
+  <data name="bot_run_output" xml:space="preserve">
+    <value>Çıktı</value>
+    <comment>The Bot’s run (T1): the title of a tool’s whole output.</comment>
+  </data>
+  <data name="bot_run_output_start" xml:space="preserve">
+    <value>Baştan</value>
+    <comment>The Bot’s run (T1): reads the output from its start.</comment>
   </data>
   <data name="bot_run_placeholder" xml:space="preserve">
     <value>Ajana mesaj yazın</value>
@@ -3146,6 +3178,14 @@
     <value>Bu cihaz</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. The first pill above the run: where the agents run, this phone or tablet.</comment>
   </data>
+  <data name="bot_run_too_long" xml:space="preserve">
+    <value>Bu mesaj gönderilemeyecek kadar uzun.</value>
+    <comment>The Bot’s run (T1).</comment>
+  </data>
+  <data name="bot_run_tool_background" xml:space="preserve">
+    <value>Arka planda</value>
+    <comment>The Bot’s run (T1): the state of a tool that runs on while the agent works.</comment>
+  </data>
   <data name="bot_run_tool_failed" xml:space="preserve">
     <value>Başarısız</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Read aloud for the cross on a tool call's card: the tool ended on an error.</comment>
@@ -3182,13 +3222,13 @@
     <value>Çalıştırmalar</value>
     <comment>Heading for the Bot tab area for agent runs.</comment>
   </data>
-  <data name="bot_sessions_agent" xml:space="preserve">
-    <value>Aracı {}</value>
-    <comment>Android Bot Sessions (T9 in DESIGN-UI.md). Agent detail for a session result. {agent} is the reported agent name or its identifier.</comment>
-  </data>
   <data name="bot_sessions_another_device" xml:space="preserve">
     <value>Başka bir cihaz</value>
     <comment>Android Bot Sessions (T9 in DESIGN-UI.md), opened from the session pill of the Bot's run screen: every session newest first, each naming its agent and where it last ran, with Switch, Compact on the current one and New session. Where a session last ran: one of the person's other devices (the other case reads This device).</comment>
+  </data>
+  <data name="bot_sessions_context_used" xml:space="preserve">
+    <value>Bağlamının {} kadarı kullanılıyor</value>
+    <comment>The Bot tab's Sessions list (T9 in DESIGN-UI.md): the row of the session that is open now, among short facts between middle dots, after "Current". How full the session's context is, as the share of what its model can hold. Shown only once it is nearly full. {share} is a percentage as the language writes it, such as 90%.</comment>
   </data>
   <data name="bot_sessions_current" xml:space="preserve">
     <value>Geçerli</value>
@@ -3234,13 +3274,13 @@
     <value>Son etkinlik: {}</value>
     <comment>Android Bot Sessions (T9 in DESIGN-UI.md). Last activity detail for a session result. {time} is a localized date and time.</comment>
   </data>
+  <data name="bot_sessions_leave" xml:space="preserve">
+    <value>Ayrıl</value>
+    <comment>Bot T9. Stop watching a session that runs on another device, which goes on there. A button in the bar over its conversation.</comment>
+  </data>
   <data name="bot_sessions_list_failed" xml:space="preserve">
     <value>Oturumlar okunamadı.</value>
     <comment>Android Bot Sessions (T9 in DESIGN-UI.md), opened from the session pill of the Bot's run screen: every session newest first, each naming its agent and where it last ran, with Switch, Compact on the current one and New session. Shown when the sessions could not be read, beside Retry.</comment>
-  </data>
-  <data name="bot_sessions_loading" xml:space="preserve">
-    <value>Oturumlar aranıyor</value>
-    <comment>Android Bot Sessions (T9 in DESIGN-UI.md). Accessibility announcement while a submitted session search is running.</comment>
   </data>
   <data name="bot_sessions_no_harness" xml:space="preserve">
     <value>Bu cihaz ajan çalıştırmaya hazır olduğunda oturumlar burada görünür.</value>
@@ -3258,10 +3298,6 @@
     <value>Oturum geçmişine erişim reddedildi.</value>
     <comment>Android Bot Sessions (T9 in DESIGN-UI.md). The borrowed history reader refused this request.</comment>
   </data>
-  <data name="bot_sessions_returned_matches" xml:space="preserve">
-    <value>Bulunan eşleşmeler: {}</value>
-    <comment>Android Bot Sessions (T9 in DESIGN-UI.md). The returned session result count, even when the search was incomplete.</comment>
-  </data>
   <data name="bot_sessions_run_id" xml:space="preserve">
     <value>Oturum {}</value>
     <comment>Android Bot Sessions (T9 in DESIGN-UI.md). First line and accessible identifier for a session result. {id} is its stable run identifier.</comment>
@@ -3274,10 +3310,6 @@
     <value>Oturumları ara</value>
     <comment>Android Bot Sessions (T9 in DESIGN-UI.md). Label of the field for searching locally held bot session text.</comment>
   </data>
-  <data name="bot_sessions_search_prompt" xml:space="preserve">
-    <value>Bu cihazdaki oturum geçmişinde arama yapın.</value>
-    <comment>Android Bot Sessions (T9 in DESIGN-UI.md). Explanation above the search field.</comment>
-  </data>
   <data name="bot_sessions_switch" xml:space="preserve">
     <value>Geç</value>
     <comment>Android Bot Sessions (T9 in DESIGN-UI.md), opened from the session pill of the Bot's run screen: every session newest first, each naming its agent and where it last ran, with Switch, Compact on the current one and New session. The action on a session's row: this device's harness moves into that session.</comment>
@@ -3285,6 +3317,10 @@
   <data name="bot_sessions_switch_action" xml:space="preserve">
     <value>Bu cihazı bu oturuma geçir</value>
     <comment>Android Bot Switch (T10 in DESIGN-UI.md): a sheet over Sessions before this device's harness picks up a session that ran elsewhere or earlier. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. The sheet's button: this device's harness takes the session up.</comment>
+  </data>
+  <data name="bot_sessions_switch_context" xml:space="preserve">
+    <value>Bu oturumun bir kısmı taşınamadığı için burada sürdürülemez.</value>
+    <comment>Sessions, and going on with one here (T9, T10).</comment>
   </data>
   <data name="bot_sessions_switch_cut" xml:space="preserve">
     <value>Geçmişinin bir kısmı bu cihazda tutulmuyor, bu yüzden o kısım olmadan devam eder.</value>
@@ -3297,6 +3333,10 @@
   <data name="bot_sessions_switch_from" xml:space="preserve">
     <value>Nereden</value>
     <comment>Android Bot Switch (T10 in DESIGN-UI.md): a sheet over Sessions before this device's harness picks up a session that ran elsewhere or earlier. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. A field's label: where the session last ran (This device or Another device, then its agent).</comment>
+  </data>
+  <data name="bot_sessions_switch_held" xml:space="preserve">
+    <value>Bu oturumu şu anda başka bir cihaz kullanıyor.</value>
+    <comment>Sessions, and going on with one here (T9, T10).</comment>
   </data>
   <data name="bot_sessions_switch_limited" xml:space="preserve">
     <value>Sınırlı kullanımlı veriler içeriyor, bu yüzden sınırlı kullanım olarak işaretli devam eder.</value>
@@ -3318,9 +3358,13 @@
     <value>{} kullanıyordu ve bu cihaz bu modeli çalıştıramaz. Bu cihazın kullanabileceği bir model seçin.</value>
     <comment>Android Bot Switch (T10 in DESIGN-UI.md): a sheet over Sessions before this device's harness picks up a session that ran elsewhere or earlier. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Shown when the session's model can't run on this device. {model} is a model's name, such as gemma-4-12b, never translated.</comment>
   </data>
-  <data name="bot_sessions_switch_planning" xml:space="preserve">
-    <value>Oturum okunuyor…</value>
-    <comment>Android Bot Switch (T10 in DESIGN-UI.md): a sheet over Sessions before this device's harness picks up a session that ran elsewhere or earlier. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Shown while what a Switch would take is read.</comment>
+  <data name="bot_sessions_switch_not_found" xml:space="preserve">
+    <value>Bu oturum bu cihazda değil.</value>
+    <comment>Sessions, and going on with one here (T9, T10).</comment>
+  </data>
+  <data name="bot_sessions_switch_not_held" xml:space="preserve">
+    <value>Bu oturumun sonu bu cihazda olmadığı için burada sürdürülemez.</value>
+    <comment>Sessions, and going on with one here (T9, T10).</comment>
   </data>
   <data name="bot_sessions_switch_private" xml:space="preserve">
     <value>Gizli veriler içeriyor, bu yüzden gizli olarak işaretli devam eder.</value>
@@ -3350,29 +3394,233 @@
     <value>Bu depo için her zaman</value>
     <comment>Bot thread review (T35 through T37). Always for this repository. Open a preview before changing the selected work, answering a question or resolving a reported problem.</comment>
   </data>
+  <data name="bot_thr_backlog" xml:space="preserve">
+    <value>{} içindeki eski işler</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_blocked_answer" xml:space="preserve">
+    <value>Önce bir yanıt seçin veya yazın.</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_blocked_busy" xml:space="preserve">
+    <value>Çalışması burada açık değil veya şu anda çalışıyor.</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_blocked_harness" xml:space="preserve">
+    <value>{} üzerinde sidecar kullanan açık bir harness yok.</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_blocked_practice" xml:space="preserve">
+    <value>Bu deponun işinin nasıl bitirileceğini seçin.</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_blocked_session" xml:space="preserve">
+    <value>Çalışması bu cihazda açık değil.</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_branches" xml:space="preserve">
+    <value>Dallar</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): a heading over git branches.</comment>
+  </data>
+  <data name="bot_thr_change_deleted" xml:space="preserve">
+    <value>Silindi</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): a file’s state in git.</comment>
+  </data>
+  <data name="bot_thr_change_partly" xml:space="preserve">
+    <value>Kısmen hazırlandı</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): a file’s state in git.</comment>
+  </data>
+  <data name="bot_thr_change_staged" xml:space="preserve">
+    <value>Hazırlandı</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): a file’s state in git.</comment>
+  </data>
+  <data name="bot_thr_change_unstaged" xml:space="preserve">
+    <value>Hazırlanmadı</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): a file’s state in git.</comment>
+  </data>
+  <data name="bot_thr_change_untracked" xml:space="preserve">
+    <value>İzlenmiyor</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): a file’s state in git.</comment>
+  </data>
+  <data name="bot_thr_changed" xml:space="preserve">
+    <value>Gösterildiğinden beri değişti ve hiçbir şey yapılmadı. Yeniden okuyun.</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
   <data name="bot_thr_close_pull" xml:space="preserve">
     <value>Çekme isteğini de kapat</value>
     <comment>Bot thread review (T35 through T37). Close the pull request too. Open a preview before changing the selected work, answering a question or resolving a reported problem.</comment>
+  </data>
+  <data name="bot_thr_closed" xml:space="preserve">
+    <value>Son kapananlar</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): a group.</comment>
+  </data>
+  <data name="bot_thr_commit_files" xml:space="preserve">
+    <value>Commit edilecek dosyalar</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_commits" xml:space="preserve">
+    <value>Commit’ler</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): a heading over git commits.</comment>
+  </data>
+  <data name="bot_thr_conflicts" xml:space="preserve">
+    <value>Çakışmalar</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_done_drop" xml:space="preserve">
+    <value>Bırakıldı: {}</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_done_finish" xml:space="preserve">
+    <value>Bitti: {}</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_done_restore" xml:space="preserve">
+    <value>Geri yüklendi: {}</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
   </data>
   <data name="bot_thr_drop" xml:space="preserve">
     <value>Vazgeç</value>
     <comment>Bot thread review (T35 through T37). Drop. Open a preview before changing the selected work, answering a question or resolving a reported problem.</comment>
   </data>
+  <data name="bot_thr_dropped" xml:space="preserve">
+    <value>Bırakılanlar</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): a group.</comment>
+  </data>
   <data name="bot_thr_editor" xml:space="preserve">
     <value>Düzenleyiciyi aç</value>
     <comment>Bot thread review (T35 through T37). Open editor. Open a preview before changing the selected work, answering a question or resolving a reported problem.</comment>
+  </data>
+  <data name="bot_thr_effect_check" xml:space="preserve">
+    <value>Denetim</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): a check that runs, with its command.</comment>
+  </data>
+  <data name="bot_thr_effect_command" xml:space="preserve">
+    <value>Komut</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): a command that runs.</comment>
+  </data>
+  <data name="bot_thr_effect_commit" xml:space="preserve">
+    <value>Commit</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): one git commit that a drop archives.</comment>
+  </data>
+  <data name="bot_thr_effect_commit_file" xml:space="preserve">
+    <value>Commit edilecek</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_effect_ignored" xml:space="preserve">
+    <value>Yok sayıldı, arşivlenmez</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_effect_other" xml:space="preserve">
+    <value>Sizin sözleriniz</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): the person’s own words, which a finish follows.</comment>
+  </data>
+  <data name="bot_thr_effect_stash" xml:space="preserve">
+    <value>Stash</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): one git stash that a drop archives.</comment>
+  </data>
+  <data name="bot_thr_files" xml:space="preserve">
+    <value>Dosyalar</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
   </data>
   <data name="bot_thr_finish" xml:space="preserve">
     <value>Bitir</value>
     <comment>Bot thread review (T35 through T37). Finish. Open a preview before changing the selected work, answering a question or resolving a reported problem.</comment>
   </data>
+  <data name="bot_thr_finishing" xml:space="preserve">
+    <value>Bitiriliyor</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
   <data name="bot_thr_fixed" xml:space="preserve">
     <value>Düzeltildi</value>
     <comment>Bot thread review (T35 through T37). Mark a reported problem fixed after review.</comment>
   </data>
+  <data name="bot_thr_folder" xml:space="preserve">
+    <value>Klasör</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_goes_on" xml:space="preserve">
+    <value>Şununla sürüyor</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): the title of what a question’s run goes on with.</comment>
+  </data>
+  <data name="bot_thr_gone" xml:space="preserve">
+    <value>Bu artık açık değil.</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_ignored" xml:space="preserve">
+    <value>Yok sayılan dosyalar, arşivlenmez</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_lost" xml:space="preserve">
+    <value>Dalı veya klasörü artık yok</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
   <data name="bot_thr_merge" xml:space="preserve">
     <value>Birleştir ve gönder</value>
     <comment>Bot thread review (T35 through T37). Merge and push. Open a preview before changing the selected work, answering a question or resolving a reported problem.</comment>
+  </data>
+  <data name="bot_thr_note_archive_bytes" xml:space="preserve">
+    <value>Arşiv {} yer kaplar.</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_note_archived" xml:space="preserve">
+    <value>Yok sayılan dosyalar dışında {0} gün arşivlenir. Yalnızca {1} geri yükleyebilir.</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_note_continue" xml:space="preserve">
+    <value>Çalışma şununla sürüyor: {}</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_note_fixed" xml:space="preserve">
+    <value>Düzeltildi olarak işaretler. Bildiren çalışmalar: {}.</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_note_pull_closes" xml:space="preserve">
+    <value>Ardından pull request {} kapatılsın mı diye sorulur. Geri yükleme onu yeniden açamaz.</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_note_pull_dropped" xml:space="preserve">
+    <value>Yalnızca bu kaydı bırakır, hiçbir dalı veya dosyayı değil. {} gün boyunca geri yükleyebilirsiniz.</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_note_pull_left" xml:space="preserve">
+    <value>Pull request {} açık kalır.</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_note_pull_open" xml:space="preserve">
+    <value>Pull request açık kalır. Onu sunucusunda kapatın.</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_note_question_dropped" xml:space="preserve">
+    <value>Soru bırakılır ve çalışması sürmez. {} gün boyunca geri yükleyebilirsiniz.</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_note_reopened" xml:space="preserve">
+    <value>Yeniden açar.</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_note_reopened_pull" xml:space="preserve">
+    <value>Yeniden açar. Pull request sunucusunda olduğu gibi kalır.</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_note_restores" xml:space="preserve">
+    <value>{} üzerine, başka bir işin üstüne yazmadan döner.</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_note_standing" xml:space="preserve">
+    <value>{} sormadan bitirir.</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_note_stands" xml:space="preserve">
+    <value>Zaten şununla sürüyor: {}</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_note_waits" xml:space="preserve">
+    <value>Bunu {} yapar ve önce orada sorar.</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_offline" xml:space="preserve">
+    <value>Çevrimdışısınız. Hiçbir şey yapılmadı.</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
   </data>
   <data name="bot_thr_one_repository" xml:space="preserve">
     <value>Önce her depo için bir yöntem seçin</value>
@@ -3385,6 +3633,10 @@
   <data name="bot_thr_open.other" xml:space="preserve">
     <value>{} açık</value>
     <comment>Bot thread review (T35 through T37). Number of distinct open items, including questions and reported problems.</comment>
+  </data>
+  <data name="bot_thr_others" xml:space="preserve">
+    <value>Başkalarını bekliyor</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): a group.</comment>
   </data>
   <data name="bot_thr_privacy" xml:space="preserve">
     <value>Gizlilik</value>
@@ -3414,6 +3666,10 @@
     <value>Öneriyi kullan</value>
     <comment>Bot thread review (T35 through T37). Use recommendation. Open a preview before changing the selected work, answering a question or resolving a reported problem.</comment>
   </data>
+  <data name="bot_thr_refused" xml:space="preserve">
+    <value>Bu yapılamadı. Yeniden okuyun.</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
   <data name="bot_thr_reply" xml:space="preserve">
     <value>Yanıtla</value>
     <comment>Bot thread review (T35 through T37). Enter the full proposed answer to a question.</comment>
@@ -3429,6 +3685,42 @@
   <data name="bot_thr_review" xml:space="preserve">
     <value>İncele</value>
     <comment>Bot thread review (T35 through T37). Read the whole proposed answer before confirming.</comment>
+  </data>
+  <data name="bot_thr_review_search" xml:space="preserve">
+    <value>Bu incelemede ara</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_search" xml:space="preserve">
+    <value>Açık kalanlarda ara</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_stashes" xml:space="preserve">
+    <value>Stash’ler</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): a heading over git stashes.</comment>
+  </data>
+  <data name="bot_thr_step_after" xml:space="preserve">
+    <value>{} birleştirildikten sonra</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_step_conflict" xml:space="preserve">
+    <value>Çözülecek çakışma</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_step_merge" xml:space="preserve">
+    <value>{0} dalını {1} ile birleştir</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_step_pull" xml:space="preserve">
+    <value>{0} dalından {1} dalına pull request</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_step_push" xml:space="preserve">
+    <value>{0} dalını {1} ile birleştir, sonra {2} konumuna gönder</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_step_update" xml:space="preserve">
+    <value>Önce güncellenir</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
   </data>
   <data name="bot_thr_title" xml:space="preserve">
     <value>Açık kalanlar</value>
@@ -3446,21 +3738,29 @@
     <value>Birleştirilmemiş {}</value>
     <comment>Open thread indicator beside the balance. Count each open thread once, even when several runs reported a single problem.</comment>
   </data>
+  <data name="bot_thr_unsure" xml:space="preserve">
+    <value>Yanıt gelmedi, yani yapılmış olabilir. Yeniden denemeden önce listeye bakın.</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_until" xml:space="preserve">
+    <value>{} tarihine kadar</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
   <data name="bot_thr_untrusted" xml:space="preserve">
     <value>Güvenilmeyen içerik</value>
     <comment>Bot thread review (T35 through T37). Untrusted content. Open a preview before changing the selected work, answering a question or resolving a reported problem.</comment>
   </data>
+  <data name="bot_thr_waiting" xml:space="preserve">
+    <value>Sizi bekliyor</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): a group.</comment>
+  </data>
+  <data name="bot_thr_why" xml:space="preserve">
+    <value>Neden açık</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): the title of why something is still open.</comment>
+  </data>
   <data name="bot_thr_zero" xml:space="preserve">
     <value>Bekleyen iş yok</value>
     <comment>Open thread indicator beside the balance. The verified review is empty.</comment>
-  </data>
-  <data name="bot_wait_holds_agent" xml:space="preserve">
-    <value>Aracı</value>
-    <comment>The Bot tab shows the run's waits on the terminal and plan screens. A wait holds this agent.</comment>
-  </data>
-  <data name="bot_wait_holds_call" xml:space="preserve">
-    <value>Çağrı</value>
-    <comment>The Bot tab shows the run's waits on the terminal and plan screens. A wait is holding this tool call.</comment>
   </data>
   <data name="bot_wait_holds_run" xml:space="preserve">
     <value>Çalıştırma</value>
@@ -3482,14 +3782,6 @@
     <value>{1} için {0} beklendi</value>
     <comment>The Bot tab shows the run's waits on the terminal and plan screens. A wait lasted at least two minutes. The target includes the call identifier.</comment>
   </data>
-  <data name="bot_wait_waiting_on_you" xml:space="preserve">
-    <value>Sizi bekleyenler ({})</value>
-    <comment>The Bot tab shows the run's waits on the terminal and plan screens. Count of personal approvals or questions while other work continues.</comment>
-  </data>
-  <data name="bot_work_active_ago" xml:space="preserve">
-    <value>{} etkindi</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. Beside the busy dot of an idle agent: when it last worked. {when} is the phone's own words for how long ago, as "5 minutes ago".</comment>
-  </data>
   <data name="bot_work_added.one" xml:space="preserve">
     <value>{} eklendi</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. How many steps the agent added to its plan: on a plan card's title ("1 added") and on the plan screen, where the total grew.</comment>
@@ -3497,18 +3789,6 @@
   <data name="bot_work_added.other" xml:space="preserve">
     <value>{} eklendi</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. How many steps the agent added to its plan: on a plan card's title ("1 added") and on the plan screen, where the total grew.</comment>
-  </data>
-  <data name="bot_work_agents_running.one" xml:space="preserve">
-    <value>{} ajan çalışıyor</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The bar's words when no goal is reported: how many of the session's agents still run.</comment>
-  </data>
-  <data name="bot_work_agents_running.other" xml:space="preserve">
-    <value>{} ajan çalışıyor</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The bar's words when no goal is reported: how many of the session's agents still run.</comment>
-  </data>
-  <data name="bot_work_batch" xml:space="preserve">
-    <value>{0}: {1}/{2}</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The step working through a long list, by its title as the agent wrote it ({step}), and how many of the list's items are finished: "Sort mail: 34 of 120".</comment>
   </data>
   <data name="bot_work_blocked.one" xml:space="preserve">
     <value>{} engellendi</value>
@@ -3518,26 +3798,6 @@
     <value>{} engellendi</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. A plan card's title: how many steps became blocked (each waits on something) in this change.</comment>
   </data>
-  <data name="bot_work_done_24h.one" xml:space="preserve">
-    <value>24 saatte {} tamamlandı</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The bar's words for a goal with no end: how many steps it finished in the last 24 hours.</comment>
-  </data>
-  <data name="bot_work_done_24h.other" xml:space="preserve">
-    <value>24 saatte {} tamamlandı</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The bar's words for a goal with no end: how many steps it finished in the last 24 hours.</comment>
-  </data>
-  <data name="bot_work_done_count.one" xml:space="preserve">
-    <value>{} tamamlandı</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. A plan card's title: how many steps this change finished, as "2 done".</comment>
-  </data>
-  <data name="bot_work_done_count.other" xml:space="preserve">
-    <value>{} tamamlandı</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. A plan card's title: how many steps this change finished, as "2 done".</comment>
-  </data>
-  <data name="bot_work_ended_at" xml:space="preserve">
-    <value>{0}/{1} noktasında sona erdi</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The run ended with steps left open: {done} of its {total} steps finished.</comment>
-  </data>
   <data name="bot_work_failed.one" xml:space="preserve">
     <value>{} başarısız</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. How many steps (or a step's items) failed: "1 failed", in the bar's words and a plan card's title.</comment>
@@ -3546,17 +3806,9 @@
     <value>{} başarısız</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. How many steps (or a step's items) failed: "1 failed", in the bar's words and a plan card's title.</comment>
   </data>
-  <data name="bot_work_failed_at" xml:space="preserve">
-    <value>{0}/{1} noktasında başarısız oldu</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The run ended on an error with {done} of its {total} steps finished.</comment>
-  </data>
   <data name="bot_work_final_unknown" xml:space="preserve">
     <value>Bu çalıştırmanın nasıl bittiği bilinmiyor</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The agent's run ended, but how it ended (done, stopped, failed) isn't known.</comment>
-  </data>
-  <data name="bot_work_group" xml:space="preserve">
-    <value>{0} ({1})</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. On the plan screen on a phone, a folded group of steps: their state ({state}, as "Done") and how many ({count}).</comment>
   </data>
   <data name="bot_work_hours_left.one" xml:space="preserve">
     <value>yaklaşık {} sa kaldı</value>
@@ -3565,18 +3817,6 @@
   <data name="bot_work_hours_left.other" xml:space="preserve">
     <value>yaklaşık {} sa kaldı</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The bar's guess of the time left past an hour, rounded, always "about": "about 2 h left".</comment>
-  </data>
-  <data name="bot_work_idle" xml:space="preserve">
-    <value>Boşta</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. Beside the busy dot: the agent has nothing to do for now.</comment>
-  </data>
-  <data name="bot_work_last_observed" xml:space="preserve">
-    <value>Son görülen: {}</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. On the plan screen, the bar's words ({progress}, as "12 of 20") when they are the last the app saw, not live.</comment>
-  </data>
-  <data name="bot_work_loading" xml:space="preserve">
-    <value>Plan yükleniyor…</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. Spoken while the bar under the session's name loads.</comment>
   </data>
   <data name="bot_work_minutes_left.one" xml:space="preserve">
     <value>yaklaşık {} dk kaldı</value>
@@ -3594,10 +3834,6 @@
     <value>Yeni hedef</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. A plan card's title when the agent sets out a new goal; the goal follows in the agent's words.</comment>
   </data>
-  <data name="bot_work_no_goal" xml:space="preserve">
-    <value>Hedef yok</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The agent reported no goal, so the bar has nothing to measure.</comment>
-  </data>
   <data name="bot_work_no_goal_reported" xml:space="preserve">
     <value>Bildirilen hedef yok</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The plan screen's heading when the agent reported no goal.</comment>
@@ -3606,18 +3842,6 @@
     <value>{0}/{1}</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. How far along: {done} steps finished of {total} in all, as "12 of 20".</comment>
   </data>
-  <data name="bot_work_offline" xml:space="preserve">
-    <value>Çevrimdışı</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. Beside the busy dot: the device running the agent can't be reached.</comment>
-  </data>
-  <data name="bot_work_open.one" xml:space="preserve">
-    <value>{} açık</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The bar's words for a goal with no end (as "answer support mail as it comes in"): how many of its steps are open.</comment>
-  </data>
-  <data name="bot_work_open.other" xml:space="preserve">
-    <value>{} açık</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The bar's words for a goal with no end (as "answer support mail as it comes in"): how many of its steps are open.</comment>
-  </data>
   <data name="bot_work_open_plan" xml:space="preserve">
     <value>Planı aç</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. What tapping the bar or a plan card does, read aloud: it opens the plan screen.</comment>
@@ -3625,10 +3849,6 @@
   <data name="bot_work_plan_updated" xml:space="preserve">
     <value>Plan güncellendi</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. A plan card's title when a step's title, note, count or place changed, or a step left the plan, and no step changed state.</comment>
-  </data>
-  <data name="bot_work_progress_unavailable" xml:space="preserve">
-    <value>İlerleme kullanılamıyor</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. On the plan screen, where the plan shows but its progress numbers can't be read.</comment>
   </data>
   <data name="bot_work_reported" xml:space="preserve">
     <value>Program tarafından bildirildi</value>
@@ -3669,10 +3889,6 @@
   <data name="bot_work_step_todo" xml:space="preserve">
     <value>Yapılacak</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. A step's state: not started.</comment>
-  </data>
-  <data name="bot_work_stopped_at" xml:space="preserve">
-    <value>{0}/{1} noktasında durduruldu</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The person stopped the run with {done} of its {total} steps finished.</comment>
   </data>
   <data name="bot_work_unavailable" xml:space="preserve">
     <value>Plan şu anda kullanılamıyor</value>
@@ -3746,10 +3962,6 @@
     <value>Listelendi</value>
     <comment>Android Account Bridge BR1 status for an endpoint that this device publishes in its list.</comment>
   </data>
-  <data name="bridge_listening_port" xml:space="preserve">
-    <value>Dinleme bağlantı noktası</value>
-    <comment>Heading and filter for a published TCP or UDP listener on a device.</comment>
-  </data>
   <data name="bridge_live_updates" xml:space="preserve">
     <value>Canlı güncellemeler</value>
     <comment>Account Bridge. Review the listeners publishing disclosure for live updates.</comment>
@@ -3782,6 +3994,10 @@
     <value>Burada yalnızca kendi cihazlarınız listelenir.</value>
     <comment>Bridge (BR1). This device holds the lists of the person's own devices, not those of the whole team.</comment>
   </data>
+  <data name="bridge_part_unsaved" xml:space="preserve">
+    <value>Kaydedilmedi</value>
+    <comment>Bridge, a site’s sign-in (BR5): beside a part of a save, such as its routes, that is not saved. The other parts say Saved.</comment>
+  </data>
   <data name="bridge_port_label" xml:space="preserve">
     <value>Bağlantı noktası etiketi</value>
     <comment>Account Bridge endpoint and device controls. Port label</comment>
@@ -3798,14 +4014,6 @@
     <value>Erişilebilir</value>
     <comment>Android Account Bridge BR1, a status label for an endpoint reachable from this device.</comment>
   </data>
-  <data name="bridge_reload_list" xml:space="preserve">
-    <value>Listeyi yeniden yükle</value>
-    <comment>Android Account Bridge BR1, the button that reloads the existing listener list.</comment>
-  </data>
-  <data name="bridge_replace_label" xml:space="preserve">
-    <value>Her iki ayarı değiştir</value>
-    <comment>Account Bridge endpoint and device controls. Replace both settings</comment>
-  </data>
   <data name="bridge_request_unavailable" xml:space="preserve">
     <value>Bu uç nokta için erişim isteği gönderilemiyor.</value>
     <comment>Account Bridge endpoint and device controls. Access requests for this endpoint are unavailable.</comment>
@@ -3817,10 +4025,6 @@
   <data name="bridge_rule_added" xml:space="preserve">
     <value>Kural eklendi.</value>
     <comment>Bridge, a blocked endpoint (BR4). After the rule was added.</comment>
-  </data>
-  <data name="bridge_rule_coming" xml:space="preserve">
-    <value>Bu kural yakında eklenebilecek.</value>
-    <comment>Account Bridge endpoint and device controls. Adding this rule is coming soon.</comment>
   </data>
   <data name="bridge_rule_none" xml:space="preserve">
     <value>Tek bir kural bunu açmaz.</value>
@@ -3870,10 +4074,6 @@
     <value>DNS-SD hizmet türü</value>
     <comment>Account Bridge endpoint and device controls. DNS-SD service type</comment>
   </data>
-  <data name="bridge_stop_live_updates" xml:space="preserve">
-    <value>Canlı güncellemeleri durdur</value>
-    <comment>Account Bridge. End live updates for the visible Bridge screen.</comment>
-  </data>
   <data name="bridge_tagged_device" xml:space="preserve">
     <value>Etiketli cihaz</value>
     <comment>Android Account Bridge BR1 ownership label for a network device admitted with tags.</comment>
@@ -3905,10 +4105,6 @@
   <data name="bridge_visitor_grant" xml:space="preserve">
     <value>Yeni yollar için onay istemek üzere oturum açmayı inceleyip kaydedin.</value>
     <comment>Android Bridge BR5. Review and save sign-in to request approval for the new routes.</comment>
-  </data>
-  <data name="bridge_visitor_invitations" xml:space="preserve">
-    <value>Davet edilen e-postalar, her satırda bir adres</value>
-    <comment>Android Bridge BR5. Invited emails, one per line</comment>
   </data>
   <data name="bridge_visitor_invited" xml:space="preserve">
     <value>Davet edilen hesaplar</value>
@@ -6360,10 +6556,6 @@ inşa edin</value>
     <value>AWS, gidiş dönüş süresini ölçmek için bu cihazın her bölgeye bağlandığını görür.</value>
     <comment>Cloud region costs and local compute savings on the device. AP is the platform assurance label.</comment>
   </data>
-  <data name="cloud_region_disk" xml:space="preserve">
-    <value>Disk (GiB)</value>
-    <comment>Cloud region costs and local compute savings on the device. AP is the platform assurance label.</comment>
-  </data>
   <data name="cloud_region_holder" xml:space="preserve">
     <value>AP · AWS. AWS ve bu AWS hesabını yöneten kişi, cihazlarınız fark etmeden makinenin başlattığı yazılımı değiştirebilir.</value>
     <comment>Cloud region costs and local compute savings on the device. AP is the platform assurance label.</comment>
@@ -6407,10 +6599,6 @@ inşa edin</value>
   <data name="cloud_setup_entry_line" xml:space="preserve">
     <value>Google Cloud veya AWS hesabınızda bir dizinleyici ya da enklav; faturası orada kesilir.</value>
     <comment>Burner's indexer setup (B10 in DESIGN-UI.md): under In your own cloud, what it makes and who bills it. Google Cloud and AWS are product names.</comment>
-  </data>
-  <data name="cloud_setup_next_coming" xml:space="preserve">
-    <value>Bu uygulamadan oturum açma ve makineyi oluşturma yakında geliyor.</value>
-    <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. Under the cloud cards: the wizard's next steps are not in the app yet.</comment>
   </data>
   <data name="cloud_setup_not_here" xml:space="preserve">
     <value>Kendi bulutunuzu kurmak şu anda bu cihazda kullanılamıyor.</value>
@@ -6568,62 +6756,6 @@ inşa edin</value>
     <value>Bakiye biterse {} enclave durur</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under a low balance: {count} enclaves (private servers the network runs) would stop if the balance runs out.</comment>
   </data>
-  <data name="compute_auto_renew" xml:space="preserve">
-    <value>Otomatik yükleme</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A switch's title: top the balance up automatically when it runs low.</comment>
-  </data>
-  <data name="compute_auto_renew_below" xml:space="preserve">
-    <value>Bakiye bu tutarın altına düşünce yükle</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A field's label on the auto-renew sheet: the balance, in US dollars, under which a top-up buys more credit.</comment>
-  </data>
-  <data name="compute_auto_renew_charges" xml:space="preserve">
-    <value>Her yükleme, otomatik yükleme için kaydedilen karttan tahsil edilir.</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. At the top of the auto-renew sheet: what a top-up charges.</comment>
-  </data>
-  <data name="compute_auto_renew_failed" xml:space="preserve">
-    <value>Otomatik yükleme değişmedi. Tekrar dene.</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Where turning auto-renew on or off, or ending the monthly plan, didn't take.</comment>
-  </data>
-  <data name="compute_auto_renew_limit" xml:space="preserve">
-    <value>Ayda en fazla</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A field's label on the auto-renew sheet: the most, in US dollars, top-ups charge in a calendar month.</comment>
-  </data>
-  <data name="compute_auto_renew_off_authentication" xml:space="preserve">
-    <value>Otomatik yükleme durdu: kart sahibinin ödemeyi onaylaması gerekiyor.</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the auto-renew switch: it turned itself off because the card's bank asks its owner to confirm the charge.</comment>
-  </data>
-  <data name="compute_auto_renew_off_failed" xml:space="preserve">
-    <value>Otomatik yükleme durdu: son yükleme başarısız oldu.</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the auto-renew switch: it turned itself off because a top-up failed.</comment>
-  </data>
-  <data name="compute_auto_renew_off_payer_left" xml:space="preserve">
-    <value>Otomatik yükleme durdu: ödemeyi yapan kişi ağdan ayrıldı.</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the auto-renew switch: it turned itself off because the member whose card paid left the network.</comment>
-  </data>
-  <data name="compute_auto_renew_pack" xml:space="preserve">
-    <value>Her yüklemede eklenen</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A field's label on the auto-renew sheet: the credit, in whole US dollars, each top-up buys.</comment>
-  </data>
-  <data name="compute_auto_renew_range" xml:space="preserve">
-    <value>{0} ile {1} arası</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under a field on the auto-renew sheet: the amounts it takes, from {min} to {max}, each a dollar amount such as "$0.01" or "$10,000.00".</comment>
-  </data>
-  <data name="compute_auto_renew_range_whole" xml:space="preserve">
-    <value>Tam dolar, {0} ile {1} arası</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the top-up's field on the auto-renew sheet: it takes whole dollars from {min} to {max}, each a dollar amount such as "$1" or "$500".</comment>
-  </data>
-  <data name="compute_auto_renew_refused_amounts" xml:space="preserve">
-    <value>Bu tutarlar kabul edilmedi. Kontrol edip tekrar dene.</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. On the auto-renew sheet: the network refused the amounts typed.</comment>
-  </data>
-  <data name="compute_auto_renew_stop_monthly" xml:space="preserve">
-    <value>Aylık planı sonlandır</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button: end the monthly plan.</comment>
-  </data>
-  <data name="compute_auto_renew_threshold" xml:space="preserve">
-    <value>Bakiye {1} altına düşünce {0} ekler, ayda en fazla {2}</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the auto-renew switch: {pack} is what each top-up buys, {below} the balance that starts one, {limit} the most it charges in a month; each a dollar amount such as "$20.00".</comment>
-  </data>
   <data name="compute_auto_renew_turn_on" xml:space="preserve">
     <value>Aç</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button on the auto-renew sheet while auto-renew is off: turn it on at these amounts.</comment>
@@ -6656,10 +6788,6 @@ inşa edin</value>
     <value>Modele göre</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A heading: the spend split by AI model.</comment>
   </data>
-  <data name="compute_by_service" xml:space="preserve">
-    <value>Hizmete göre</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A heading: the spend split by service.</comment>
-  </data>
   <data name="compute_charge_asked" xml:space="preserve">
     <value>İstenen model {}</value>
     <comment>The compute balance page (T7 in DESIGN-UI.md): beside a charge for a model's answer, where another model answered than the one that was asked. {model} is the asked model's name.</comment>
@@ -6672,22 +6800,6 @@ inşa edin</value>
     <value>{0}: {1}</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Read aloud for one bar of the daily spend chart: the day ({day}, as the locale writes a date: "Dec 8, 2026" in English) and its amount ({amount}, as "$4.10").</comment>
   </data>
-  <data name="compute_checkout_card_required" xml:space="preserve">
-    <value>Otomatik yüklemeyi açmak için açıkken kredi satın alın: ödeme yaptığınız kart bunun için kaydedilir.</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. On the Add credit sheet, opened because auto-renew could not turn on without a saved card.</comment>
-  </data>
-  <data name="compute_checkout_card_required_change" xml:space="preserve">
-    <value>Otomatik yükleme başka bir üyenin kartından tahsil ediliyor. Değiştirmek için otomatik yükleme açıkken kredi satın al: bunun yerine senin kartın kaydedilir.</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. On the Add credit sheet, opened because auto-renew's amounts could not change: only the member whose card it charges may change them.</comment>
-  </data>
-  <data name="compute_checkout_failed" xml:space="preserve">
-    <value>Ödeme açılmadı. Tekrar dene.</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. On the Add credit sheet when the payment page could not be opened.</comment>
-  </data>
-  <data name="compute_checkout_opens" xml:space="preserve">
-    <value>Ödeme tarayıcınızda açılır. Geri döndüğünüzde bakiye burada güncellenir.</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. At the foot of the Add credit sheet.</comment>
-  </data>
   <data name="compute_checkout_threshold" xml:space="preserve">
     <value>Bu satın alımla otomatik yüklemeyi aç</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A switch on the Add credit sheet: the purchase also turns on auto-renew.</comment>
@@ -6699,10 +6811,6 @@ inşa edin</value>
   <data name="compute_cloud_partly_checked" xml:space="preserve">
     <value>Çipinin raporunu ve donanım yazılımını cihazlarınız denetler. Başlattığı diğer her şeye Google kefil olur.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside the price of the person's own Google Cloud account: which part of the machine their devices can verify, and which part Google vouches for.</comment>
-  </data>
-  <data name="compute_cloud_price_unavailable" xml:space="preserve">
-    <value>Bağlı bulut hizmetlerinizin fiyatları kullanılamıyor.</value>
-    <comment>The verified prices for a person's connected cloud accounts cannot be displayed. This does not block opening the cloud setup wizard.</comment>
   </data>
   <data name="compute_credits_lowered" xml:space="preserve">
     <value>Bu para birimi tek seferde en fazla {} öder.</value>
@@ -6812,17 +6920,9 @@ inşa edin</value>
     <value>App Store üzerinden faturalandırılıyor: orada değiştir veya sonlandır.</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the monthly plan's line: it is billed through Apple's App Store (keep the name as is), where its person changes or ends it.</comment>
   </data>
-  <data name="compute_monthly_change_coming" xml:space="preserve">
-    <value>Aylık tutarı değiştirmek henüz mümkün değil.</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the monthly plan's line: its monthly amount cannot be changed yet.</comment>
-  </data>
   <data name="compute_monthly_google_play" xml:space="preserve">
     <value>Google Play üzerinden faturalandırılıyor: orada değiştir veya sonlandır.</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the monthly plan's line: it is billed through Google Play (keep the name as is), where its person changes or ends it.</comment>
-  </data>
-  <data name="compute_monthly_plan" xml:space="preserve">
-    <value>Aylık plan: ayda {}</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the auto-renew switch: the monthly plan is on; {amount} is a dollar amount such as "$25.00".</comment>
   </data>
   <data name="compute_monthly_stripe" xml:space="preserve">
     <value>ur.io üzerinden kartla faturalandırılıyor: orada değiştirin veya sonlandırın.</value>
@@ -6831,10 +6931,6 @@ inşa edin</value>
   <data name="compute_next_spent" xml:space="preserve">
     <value>Bu ayın {0} işlem kredisini kullandınız. {1} her ay {2} kredi verir.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the month's compute credits are used up. {now} is their number, {plan} is the next larger plan's name, such as Compute Pro, and {next} is how many credits it has.</comment>
-  </data>
-  <data name="compute_no_charge" xml:space="preserve">
-    <value>Web getirme, takvimler ve bağlı hizmetler: ücretsiz.</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the services: what agents do that costs nothing.</comment>
   </data>
   <data name="compute_no_charges" xml:space="preserve">
     <value>Henüz harcama yok.</value>
@@ -6847,14 +6943,6 @@ inşa edin</value>
   <data name="compute_other_renews" xml:space="preserve">
     <value>{0} hâlâ {1} tarihinde yenilenecek</value>
     <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a new plan was paid for, a row for the older plan that another store will still bill. {plan} is the older plan's name and {date} the day it bills again, already formatted. The line under it says which store. Tapping opens that store's page.</comment>
-  </data>
-  <data name="compute_packs_monthly" xml:space="preserve">
-    <value>Ya da her ay</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A heading on the Add credit sheet over the monthly plans, after the one-time packs.</comment>
-  </data>
-  <data name="compute_packs_none" xml:space="preserve">
-    <value>Şu anda satışta bir şey yok.</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. On the Add credit sheet when nothing is offered.</comment>
   </data>
   <data name="compute_pay_added" xml:space="preserve">
     <value>Ödendi. {} kredi eklendi.</value>
@@ -7232,10 +7320,6 @@ inşa edin</value>
     <value>Adresini cihazlarında kullanmak için Burner’ı ayarla</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). Set up Burner to use your address on your devices</comment>
   </data>
-  <data name="compute_tier_bytes" xml:space="preserve">
-    <value>{} B</value>
-    <comment>Exact reserved storage size in bytes. The count already includes localized digit grouping.</comment>
-  </data>
   <data name="compute_tier_cache" xml:space="preserve">
     <value>Önbellekte {0} · Önbelleğe {1} belirteç yazıldı</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). Cached the first value · the second value tokens written to cache</comment>
@@ -7332,10 +7416,6 @@ inşa edin</value>
     <value>Tüm planlara IP yönlendirme, TLS uç noktası, özel alan adları, posta ve bağlı ortamlar dahildir.</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). All plans include IP routing, TLS edge, custom domains, mail and connected harnesses.</comment>
   </data>
-  <data name="compute_tier_storage" xml:space="preserve">
-    <value>Depolama için ayrılan · {} kredi</value>
-    <comment>Compute plans, balance and storage (T7 and T63–T68). Reserved for storage retention · the first value credits</comment>
-  </data>
   <data name="compute_tier_suggest" xml:space="preserve">
     <value>Postanı gün boyu çalıştır ve daha büyük modeller kullan</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). Run your mail around the clock and use bigger models</comment>
@@ -7359,10 +7439,6 @@ inşa edin</value>
   <data name="compute_window_days" xml:space="preserve">
     <value>{0} – {1}, UTC günleri</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. The 7 days the spend covers, counted as UTC days: {first} and {last} are the phone's own words for two dates.</comment>
-  </data>
-  <data name="compute_window_local" xml:space="preserve">
-    <value>Yerel saatle {0} – {1}</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. The same 7 UTC days' start and end in the phone's time zone: {start} and {end} are a date with a time.</comment>
   </data>
   <data name="compute_window_month" xml:space="preserve">
     <value>Son 30 gün</value>
@@ -7551,10 +7627,6 @@ inşa edin</value>
   <data name="connected_apps_forget_effect" xml:space="preserve">
     <value>Bu site için kaydedilen oturumu ve tüm veri ödeme yetkilerini kaldırın.</value>
     <comment>Android Connected apps A5. Remove the saved sign-in and all data payment authorizations for this site.</comment>
-  </data>
-  <data name="connected_apps_loading" xml:space="preserve">
-    <value>Bağlı uygulamalar yükleniyor</value>
-    <comment>Accessibility announcement while Account's Connected apps screen (A5) loads the current person's sites.</comment>
   </data>
   <data name="connected_apps_month_usage" xml:space="preserve">
     <value>{1} döneminde ödenen veri: {0}</value>
@@ -8432,9 +8504,17 @@ inşa edin</value>
     <value>İnceleyen · 1 kontrol</value>
     <comment>Independent AI review of a result before delivery, in a private run. The cost line is for one check.</comment>
   </data>
+  <data name="delivery_review_criterion" xml:space="preserve">
+    <value>Kontrol edilen</value>
+    <comment>T70 and T71 in DESIGN-UI.md: why the independent reviewer refused what an AI agent wants to send. A short label over the criterion the reviewer judged by, which it wrote itself, as a statement or a question, such as "The tests pass".</comment>
+  </data>
   <data name="delivery_review_dont_send" xml:space="preserve">
     <value>Gönderme</value>
     <comment>Deny one delivery held after a failed independent review.</comment>
+  </data>
+  <data name="delivery_review_evidence" xml:space="preserve">
+    <value>Dayanağı</value>
+    <comment>T70 and T71 in DESIGN-UI.md: why the independent reviewer refused what an AI agent wants to send. A short label over the evidence that the finding rests on, such as a file and line, a source, or a command and its output.</comment>
   </data>
   <data name="delivery_review_failed" xml:space="preserve">
     <value>İncelemeden geçmedi</value>
@@ -11241,14 +11321,6 @@ inşa edin</value>
     <value>Yapay zekâ kredileri açık</value>
     <comment>Android account plans and the Google AI connection screen. AI credits on</comment>
   </data>
-  <data name="google_plan_disconnect" xml:space="preserve">
-    <value>Bu bilgisayarda oturum açık kalır. Çıkmak için bilgisayarda Antigravity’yi kullanın.</value>
-    <comment>Android account plans and the Google AI connection screen. This computer stays signed in. To sign out, use Antigravity on the computer.</comment>
-  </data>
-  <data name="google_plan_enclave_disconnect" xml:space="preserve">
-    <value>Plan oturumunu güvenli alandan siler.</value>
-    <comment>Android account plans and the Google AI connection screen. This removes the plan’s login from the enclave.</comment>
-  </data>
   <data name="google_plan_footer" xml:space="preserve">
     <value>Google AI, Google’ın kendi Antigravity uygulamasında çalışır. sidecar Google oturum bilgilerinizi asla görmez.</value>
     <comment>Android account plans and the Google AI connection screen. Google AI runs in Google’s own Antigravity. sidecar never sees your Google login.</comment>
@@ -12532,10 +12604,6 @@ size gönderdiğimiz kodu girin.</value>
     <value>{} şu anda erişilemiyor. Çağrılar asla başka bir yoldan çıkmaz: birini seçin.</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. When the way the person chose, {way} (such as "office, an exit of your network"), is away: calls wait for it and never leave another way; the person picks one, the app never does.</comment>
   </data>
-  <data name="models_exits_coming" xml:space="preserve">
-    <value>Bu uygulama ağınızın izin verdiği yolları listeleyebildiğinde seçim yapabileceksiniz.</value>
-    <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under a Coming soon label in the sheet, with nothing to press yet: the app cannot list the ways the person's network allows, so it offers none to pick.</comment>
-  </data>
   <data name="models_exits_device" xml:space="preserve">
     <value>Bu cihaz</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. A way: the calls leave from this phone itself.</comment>
@@ -12604,22 +12672,6 @@ size gönderdiğimiz kodu girin.</value>
     <value>anonim makine sahibi</value>
     <comment>Settings for the model picker and where computing is permitted. TEE means trusted execution environment. Holder means the organization in physical possession of a machine.</comment>
   </data>
-  <data name="models_mode_all" xml:space="preserve">
-    <value>Tümü</value>
-    <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A segment of the list's filter: every kind of model.</comment>
-  </data>
-  <data name="models_mode_direct" xml:space="preserve">
-    <value>Doğrudan</value>
-    <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A segment of the list's filter: models a provider runs outside a TEE.</comment>
-  </data>
-  <data name="models_mode_local" xml:space="preserve">
-    <value>Yerel</value>
-    <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A segment of the list's filter: models that run on this phone.</comment>
-  </data>
-  <data name="models_mode_tee" xml:space="preserve">
-    <value>TEE</value>
-    <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A segment of the list's filter: models in a trusted execution environment.</comment>
-  </data>
   <data name="models_not_allowed" xml:space="preserve">
     <value>İzin verilmiyor</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Under a model the allowed models or TEE only leave out.</comment>
@@ -12664,10 +12716,6 @@ size gönderdiğimiz kodu girin.</value>
     <value>Modelin dosyalarına şu anda ulaşılamıyor.</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where a download stopped because the model's files could not be reached.</comment>
   </data>
-  <data name="models_recommended" xml:space="preserve">
-    <value>Bu telefon için önerilir</value>
-    <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A small label on the local model the sdk recommends for this phone.</comment>
-  </data>
   <data name="models_remove_failed" xml:space="preserve">
     <value>Model kaldırılamadı. Tekrar dene.</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where removing a local model's files didn't take.</comment>
@@ -12692,10 +12740,6 @@ size gönderdiğimiz kodu girin.</value>
     <value>Yalnızca adı belirtilen bir şirketin elindeki makinelerde</value>
     <comment>Settings for the model picker and where computing is permitted. TEE means trusted execution environment. Holder means the organization in physical possession of a machine.</comment>
   </data>
-  <data name="models_residency_home" xml:space="preserve">
-    <value>Ülkem</value>
-    <comment>Settings for the model picker and where computing is permitted. TEE means trusted execution environment. Holder means the organization in physical possession of a machine.</comment>
-  </data>
   <data name="models_residency_line" xml:space="preserve">
     <value>Kısıtlamalar anonim makine sahiplerini ve TEE bulunmayan sağlayıcıları dışlar. Satıcının makinelerinin konumuna dair kendi beyanı asla kanıt sayılmaz.</value>
     <comment>Settings for the model picker and where computing is permitted. TEE means trusted execution environment. Holder means the organization in physical possession of a machine.</comment>
@@ -12708,22 +12752,6 @@ size gönderdiğimiz kodu girin.</value>
     <value>{} modellerini kapatır: bir TEE içinde çalışmıyorlar.</value>
     <comment>Settings &gt; Models (T49 and T62 in DESIGN-UI.md), where a person sets which AI models do their work and where those may run: under a rule for where models may run: whose models it turns off, because they don't run in a trusted execution environment (TEE). {providers} is one or more company names.</comment>
   </data>
-  <data name="models_section_direct" xml:space="preserve">
-    <value>Doğrudan · TEE dışında</value>
-    <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A section heading over models a provider runs outside a TEE.</comment>
-  </data>
-  <data name="models_section_local" xml:space="preserve">
-    <value>Yerel · bu telefonda · ücretsiz</value>
-    <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A section heading over local models.</comment>
-  </data>
-  <data name="models_section_plan" xml:space="preserve">
-    <value>{} planınız</value>
-    <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. A section heading over the models of the person's own plan at {name}, ChatGPT or Grok (product names): no price, since the person's plan pays.</comment>
-  </data>
-  <data name="models_section_tee" xml:space="preserve">
-    <value>TEE · sağlayıcının donanımında</value>
-    <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A section heading over TEE models.</comment>
-  </data>
   <data name="models_seller_prices.one" xml:space="preserve">
     <value>Doğrulanmış {2} satıcıda milyon token başına {0} girdi / {1} çıktı fiyatından başlayarak</value>
     <comment>The model page (T48 in DESIGN-UI.md), under the switch "Any verified seller": {input} for the text the model reads and {output} for the text it writes, each a dollar amount such as "$0.03", is what the seller with the lowest price asks for a million tokens. {count} is how many verified sellers offer the model now, never fewer than 2.</comment>
@@ -12731,10 +12759,6 @@ size gönderdiğimiz kodu girin.</value>
   <data name="models_seller_prices.other" xml:space="preserve">
     <value>Doğrulanmış {2} satıcıda milyon token başına {0} girdi / {1} çıktı fiyatından başlayarak</value>
     <comment>The model page (T48 in DESIGN-UI.md), under the switch "Any verified seller": {input} for the text the model reads and {output} for the text it writes, each a dollar amount such as "$0.03", is what the seller with the lowest price asks for a million tokens. {count} is how many verified sellers offer the model now, never fewer than 2.</comment>
-  </data>
-  <data name="models_serving_unmeasured" xml:space="preserve">
-    <value>Sunum kodu ölçüldü: hayır</value>
-    <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Under a TEE model: its provider did not publish a measurement of the code that serves it.</comment>
   </data>
   <data name="models_speed.one" xml:space="preserve">
     <value>{1} üzerinde saniyede yaklaşık {0} token</value>
@@ -12764,10 +12788,6 @@ size gönderdiğimiz kodu girin.</value>
     <value>Yalnızca TEE açık</value>
     <comment>Reason an attached session cannot receive a task. TEE means trusted execution environment.</comment>
   </data>
-  <data name="models_tee_only_line" xml:space="preserve">
-    <value>Uzak modeller yalnızca bir TEE içinde çalışır.</value>
-    <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Under the TEE only switch.</comment>
-  </data>
   <data name="models_tee_only_scope" xml:space="preserve">
     <value>Yalnızca cihazlarınızdaki ve doğrulanmış donanımdaki modeller çalışmanızı sidecar üzerinden okur. Abonelikleriniz kullanılmaz. Kodlama araçlarınıza görev gönderilmez. Dosyalarınızı ve e-postalarınızı ur üzerinden yalnızca modelleri ur üzerinden çağırdıklarında alırlar. Aracılarınız desteğe yazmadan önce izin ister.</value>
     <comment>Privacy explanation below the TEE only switch on T4 and T49. Plans are personal model subscriptions. Harnesses are coding tools such as Claude Code or Codex. Keep sidecar and ur as product names.</comment>
@@ -12787,10 +12807,6 @@ size gönderdiğimiz kodu girin.</value>
   <data name="models_unsigned" xml:space="preserve">
     <value>İmzalı bir kaynak tarafından onaylanmadı</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Under a model no signed catalog source vouches for.</comment>
-  </data>
-  <data name="models_web_search_coming" xml:space="preserve">
-    <value>Bu uygulama listeleyebildiğinde web araması burada görünür.</value>
-    <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Under a Web search row with nothing to press yet: the sdk does not list it for this app.</comment>
   </data>
   <data name="monthly" xml:space="preserve">
     <value>Aylık</value>
@@ -12909,37 +12925,13 @@ size gönderdiğimiz kodu girin.</value>
 Bir ağ oluşturarak bonusunuzu alın!</value>
     <comment>Call to action</comment>
   </data>
-  <data name="network_disclosures_access" xml:space="preserve">
-    <value>Ağ bildirimleri kullanılamıyor. Ağ sahibi veya yönetici, değişiklikleri onaylayabilen bir cihaz kullanmalıdır.</value>
-    <comment>Android Settings, signed network disclosure review. Network disclosures are unavailable. An owner or admin needs a device that can approve changes.</comment>
-  </data>
   <data name="network_disclosures_ack" xml:space="preserve">
     <value>Bu ağ adına onayla</value>
     <comment>Android Settings, signed network disclosure review. Acknowledge for this network</comment>
   </data>
-  <data name="network_disclosures_empty" xml:space="preserve">
-    <value>Ağ bildirimi yok.</value>
-    <comment>Android Settings, signed network disclosure review. No network disclosures.</comment>
-  </data>
-  <data name="network_disclosures_policy" xml:space="preserve">
-    <value>İlke {0} · Düzeltme {1} · {2}</value>
-    <comment>Android Settings, signed network disclosure review. Policy {policy} · Revision {revision} · {locale}</comment>
-  </data>
-  <data name="network_disclosures_refused" xml:space="preserve">
-    <value>Onay reddedildi. Güncel ilkeyi incelemek için yeniden yükleyin.</value>
-    <comment>Android Settings, signed network disclosure review. Acknowledgment declined. Reload to review the current policy.</comment>
-  </data>
-  <data name="network_disclosures_saved" xml:space="preserve">
-    <value>Ağ onayı kaydedildi.</value>
-    <comment>Android Settings, signed network disclosure review. Network acknowledgment saved.</comment>
-  </data>
   <data name="network_disclosures_title" xml:space="preserve">
     <value>Ağ bildirimleri</value>
     <comment>Android Settings, signed network disclosure review. Network disclosures</comment>
-  </data>
-  <data name="network_disclosures_uncertain" xml:space="preserve">
-    <value>Onay kaydedilmiş olabilir. Tekrar denemeden önce yeniden yükleyip kontrol edin.</value>
-    <comment>Android Settings, signed network disclosure review. The acknowledgment may have been saved. Reload to check before trying again.</comment>
   </data>
   <data name="network_earnings" xml:space="preserve">
     <value>Ağ kazançları</value>
@@ -13345,10 +13337,6 @@ Bir ağ oluşturarak bonusunuzu alın!</value>
     <value>Başka bir yöneticinin onayı gerekir. O zamana kadar cihaz duraklatılır ve yeni veri almaz.</value>
     <comment>Android Settings L18 device review guidance. Another admin must approve. Until then the device would be paused and receive nothing new.</comment>
   </data>
-  <data name="other_device_commit_coming" xml:space="preserve">
-    <value>Yakında bu ekrandan bir cihazın erişimini iptal edebileceksiniz.</value>
-    <comment>Android Settings L18 other-device revocation review. Revoking a device from this screen is coming soon.</comment>
-  </data>
   <data name="other_device_compromise" xml:space="preserve">
     <value>Birisi cihazı kullanmış olabilir</value>
     <comment>Android Settings L18 other-device revocation review. Someone may have used it</comment>
@@ -13372,10 +13360,6 @@ Bir ağ oluşturarak bonusunuzu alın!</value>
   <data name="other_device_done" xml:space="preserve">
     <value>{} artık erişemiyor.</value>
     <comment>Settings &gt; Other devices: the device was revoked. {name} is the device</comment>
-  </data>
-  <data name="other_device_earlier" xml:space="preserve">
-    <value>Günlükte daha eski bir konum (isteğe bağlı)</value>
-    <comment>Android Settings L18 other-device revocation review. Earlier log position (optional)</comment>
   </data>
   <data name="other_device_inactive" xml:space="preserve">
     <value>Etkin değil</value>
@@ -13421,10 +13405,6 @@ Bir ağ oluşturarak bonusunuzu alın!</value>
     <value>Fiziksel varlığınız doğrulanmalı, ancak bu cihazda bunun için bir anahtar yok. Başka bir cihaz kullanın.</value>
     <comment>Settings &gt; Other devices: the revocation asks for a check of presence, and this device has no key for it</comment>
   </data>
-  <data name="other_device_no_presence" xml:space="preserve">
-    <value>Fiziksel varlık doğrulanmaz. Kayıtlı anahtarlar geçerliliğini korur.</value>
-    <comment>Android Settings L18 other-device revocation review. No presence check. Registered keys stay in place.</comment>
-  </data>
   <data name="other_device_park" xml:space="preserve">
     <value>Onaylanana kadar duraklatılır</value>
     <comment>Android Settings L18 other-device revocation review. Paused until confirmed</comment>
@@ -13440,10 +13420,6 @@ Bir ağ oluşturarak bonusunuzu alın!</value>
   <data name="other_device_plan_failed" xml:space="preserve">
     <value>Daha fazlası yüklenemedi.</value>
     <comment>Settings &gt; Other devices: more of what the revocation does could not be read</comment>
-  </data>
-  <data name="other_device_presence" xml:space="preserve">
-    <value>Fiziksel varlığınız doğrulanmalıdır. Hâlâ elinizde olan güvenlik anahtarlarının işaretini kaldırın.</value>
-    <comment>Android Settings L18 other-device revocation review. Presence check required. Uncheck any security key you still have.</comment>
   </data>
   <data name="other_device_presence_required" xml:space="preserve">
     <value>Fiziksel varlığınız doğrulanmalıdır</value>
@@ -13464,10 +13440,6 @@ Bir ağ oluşturarak bonusunuzu alın!</value>
   <data name="other_device_revoked" xml:space="preserve">
     <value>Erişim iptal edildi</value>
     <comment>Android Settings L18 other-device revocation review. Revoked</comment>
-  </data>
-  <data name="other_device_selection" xml:space="preserve">
-    <value>Kaldırılmak üzere seçilen anahtarlar</value>
-    <comment>Android Settings L18. Heading in the final read-only review of selected keys.</comment>
   </data>
   <data name="other_device_sending" xml:space="preserve">
     <value>İmzalandı. {} için iptal hâlâ gönderiliyor.</value>
@@ -13696,10 +13668,6 @@ Bir ağ oluşturarak bonusunuzu alın!</value>
   <data name="overrun_unread" xml:space="preserve">
     <value>Sağlayıcılar okunamadı.</value>
     <comment>The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: in place of the list of providers, which couldn't be read. A Retry button is beside it.</comment>
-  </data>
-  <data name="overrun_yours" xml:space="preserve">
-    <value>Bütçeniz</value>
-    <comment>Android Model providers and the charge summary on Compute balance. Your budget</comment>
   </data>
   <data name="paid_in_usdc_on_solana" xml:space="preserve">
     <value>Solana üzerinde USDC ile ödenir.</value>
@@ -14082,10 +14050,6 @@ merkeziyetsiz bir giriş ve çıkış protokolüne dayanır.</value>
     <value>Her zaman bekle</value>
     <comment>The Bot run's card when the person's ChatGPT or Grok plan reached its limit (T23 in DESIGN-UI.md): the run stopped, and the person picks wait, a local model, or a paid model with its price; nothing runs or is charged until they pick. ChatGPT and Grok are product names. A checkbox: make waiting the person's standing answer to a plan's limit (never a paid model).</comment>
   </data>
-  <data name="plan_limit_local" xml:space="preserve">
-    <value>Bu cihazda {} ile devam et</value>
-    <comment>The Bot run's card when the person's ChatGPT or Grok plan reached its limit (T23 in DESIGN-UI.md): the run stopped, and the person picks wait, a local model, or a paid model with its price; nothing runs or is charged until they pick. ChatGPT and Grok are product names. A choice's button: the run carries on with the local model {model} (a model's name, such as "Gemma 3 4B") on this phone, free.</comment>
-  </data>
   <data name="plan_limit_nothing_yet" xml:space="preserve">
     <value>Siz seçene kadar hiçbir şey çalışmaz ve ücret alınmaz.</value>
     <comment>The Bot run's card when the person's ChatGPT or Grok plan reached its limit (T23 in DESIGN-UI.md): the run stopped, and the person picks wait, a local model, or a paid model with its price; nothing runs or is charged until they pick. ChatGPT and Grok are product names. Under the reset time: nothing happens until the person picks.</comment>
@@ -14254,10 +14218,6 @@ merkeziyetsiz bir giriş ve çıkış protokolüne dayanır.</value>
     <value>Planlarınız okunamadı.</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. When the plans could not be read; a Retry button follows.</comment>
   </data>
-  <data name="plans_gateway_none" xml:space="preserve">
-    <value>Başka hiçbir uygulama bunu kullanamaz. Bilgisayarınızda Planlar bölümünden birine izin verebilirsiniz.</value>
-    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Under that heading when no computer allows another app: off at first, and where to allow one (Plans is this screen's name on the computer).</comment>
-  </data>
   <data name="plans_gateway_recorded" xml:space="preserve">
     <value>URnetwork bu çağrıların tam ve şifreli bir kopyasını kendi kasanızda tutar.</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. After that warning (owner decision QD-1770): the calls another app makes through the plan are recorded whole, encrypted, in the person's own vault, the store of their own records.</comment>
@@ -14273,10 +14233,6 @@ merkeziyetsiz bir giriş ve çıkış protokolüne dayanır.</value>
   <data name="plans_gateway_warning" xml:space="preserve">
     <value>{} bu oturumu tek bir uygulamaya verir ve başka bir uygulamada kullanırsanız hesabınızı engelleyebilir.</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Shown when a computer allowed another app: the company {company} (OpenAI or xAI, company names) gives this login to one app, and may block the account for using it in another.</comment>
-  </data>
-  <data name="plans_gateway_where" xml:space="preserve">
-    <value>Her anahtar kendi bilgisayarında saklanır. Orada değiştirin.</value>
-    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Under the rows: each computer keeps its own switch, so this phone shows them and cannot change them.</comment>
   </data>
   <data name="plans_grok_notice" xml:space="preserve">
     <value>xAI'ın sayfasında URnetwork değil, Grok Build yazacak. xAI, URnetwork'ü onaylamadı ve bunu engelleyebilir ya da Grok hesabınızı askıya alabilir.</value>
@@ -14418,6 +14374,10 @@ merkeziyetsiz bir giriş ve çıkış protokolüne dayanır.</value>
     <value>Kimliğinizi doğrulayarak onayları kesinleştirmek için bu cihaza bir anahtar eklensin mi?</value>
     <comment>Confirmation shown before the platform asks to create an approval key on this device.</comment>
   </data>
+  <data name="private_commits" xml:space="preserve">
+    <value>Commit’ler değişmez. Bu metin bir commit’te varsa parolayı veya anahtarı değiştirin.</value>
+    <comment>Redacting a password, key or other text (T39, Settings &gt; Privacy): beside Redact before the person decides, and after it is redacted. A commit is a git commit, whose history a redaction never rewrites.</comment>
+  </data>
   <data name="private_context" xml:space="preserve">
     <value>Bağlam</value>
     <comment>Settings &gt; Privacy, one secret: the label before the words around it, with the secret masked</comment>
@@ -14441,6 +14401,26 @@ merkeziyetsiz bir giriş ve çıkış protokolüne dayanır.</value>
   <data name="private_dns_strict_notice" xml:space="preserve">
     <value>Özel DNS, {} olarak ayarlanmış. Android, sorguları URnetwork üzerinden değil doğrudan oraya gönderir. Siteler yüklenmemeye başlarsa Özel DNS'i Otomatik olarak ayarlayın.</value>
     <comment>Muted notice on the connect screen shown while connected when Android Private DNS is set to a strict hostname, which sends DoT lookups outside the tunnel. %1$s is the configured DNS provider host.</comment>
+  </data>
+  <data name="private_ended" xml:space="preserve">
+    <value>Hiçbir şey gönderilmedi</value>
+    <comment>Secrets found in a run and private input for an agent (T38 to T42): the title over why a private input ended.</comment>
+  </data>
+  <data name="private_ended_check" xml:space="preserve">
+    <value>Bu cihazdaki doğrulama başarısız oldu. Ajanınız yeniden isteyebilir.</value>
+    <comment>Secrets found in a run and private input for an agent (T38 to T42).</comment>
+  </data>
+  <data name="private_ended_late" xml:space="preserve">
+    <value>İsteğin süresi doldu. Ajanınız yeniden isteyebilir.</value>
+    <comment>Secrets found in a run and private input for an agent (T38 to T42).</comment>
+  </data>
+  <data name="private_ended_run" xml:space="preserve">
+    <value>Çalıştırma bitti veya istediği şey değişti.</value>
+    <comment>Secrets found in a run and private input for an agent (T38 to T42).</comment>
+  </data>
+  <data name="private_ends" xml:space="preserve">
+    <value>sonu {}</value>
+    <comment>Secrets found in a run and private input for an agent (T38 to T42): after a token’s kind: its last characters.</comment>
   </data>
   <data name="private_ends_with" xml:space="preserve">
     <value>Sonu</value>
@@ -14510,6 +14490,10 @@ merkeziyetsiz bir giriş ve çıkış protokolüne dayanır.</value>
     <value>Aracınız özel bilgi istiyor</value>
     <comment>Android privacy settings and secure prompts. The prompt text.</comment>
   </data>
+  <data name="private_prompt_agent" xml:space="preserve">
+    <value>{0} adlı ajanınız şunu istiyor: {1}</value>
+    <comment>Secrets found in a run and private input for an agent (T38 to T42).</comment>
+  </data>
   <data name="private_questions" xml:space="preserve">
     <value>Yeni gizli bilgileri incele ({})</value>
     <comment>Android privacy settings and secure prompts. The questions text.</comment>
@@ -14541,6 +14525,14 @@ merkeziyetsiz bir giriş ve çıkış protokolüne dayanır.</value>
   <data name="private_rescan" xml:space="preserve">
     <value>Bu cihazdaki eski geçmiş kontrol ediliyor.</value>
     <comment>An older detector requires a scan of already held entries.</comment>
+  </data>
+  <data name="private_run_questions.one" xml:space="preserve">
+    <value>{1} çalıştırmasında {0} yeni gizli bilgi: geçmişten gizlensin mi?</value>
+    <comment>Secrets found in a run and private input for an agent (T38 to T42): one line in the run, which opens to a question for each.</comment>
+  </data>
+  <data name="private_run_questions.other" xml:space="preserve">
+    <value>{1} çalıştırmasında {0} yeni gizli bilgi: geçmişten gizlensin mi?</value>
+    <comment>Secrets found in a run and private input for an agent (T38 to T42): one line in the run, which opens to a question for each.</comment>
   </data>
   <data name="private_save" xml:space="preserve">
     <value>Kasama kaydet</value>
@@ -14694,14 +14686,6 @@ merkeziyetsiz bir giriş ve çıkış protokolüne dayanır.</value>
     <value>{} aracı çalışıyor</value>
     <comment>Android Programs (T13 in DESIGN-UI.md). Number of agents running, when the selected run affirmatively has no goal.</comment>
   </data>
-  <data name="program_status_attention_requests.one" xml:space="preserve">
-    <value>İlginiz gerekiyor, {} istek</value>
-    <comment>Android Programs (T13 in DESIGN-UI.md). Accessible label giving the number of outstanding human requests.</comment>
-  </data>
-  <data name="program_status_attention_requests.other" xml:space="preserve">
-    <value>İlginiz gerekiyor, {} istek</value>
-    <comment>Android Programs (T13 in DESIGN-UI.md). Accessible label giving the number of outstanding human requests.</comment>
-  </data>
   <data name="program_status_completed" xml:space="preserve">
     <value>Tamamlandı</value>
     <comment>Android Programs (T13 in DESIGN-UI.md). Confirmed completed program run. A status label.</comment>
@@ -14770,10 +14754,6 @@ merkeziyetsiz bir giriş ve çıkış protokolüne dayanır.</value>
     <value>{1} içinden {0}</value>
     <comment>Android Programs (T13 in DESIGN-UI.md). A finite progress count. {finished} and {total} are localized numbers.</comment>
   </data>
-  <data name="program_status_progress_label" xml:space="preserve">
-    <value>İlerleme: {}</value>
-    <comment>Android Programs (T13 in DESIGN-UI.md). Spoken progress introduction. {progress} is the localized progress and its available counts.</comment>
-  </data>
   <data name="program_status_progress_unavailable" xml:space="preserve">
     <value>İlerleme kullanılamıyor</value>
     <comment>Android Programs (T13 in DESIGN-UI.md). Progress is unavailable, though activity or attention may be known.</comment>
@@ -14781,14 +14761,6 @@ merkeziyetsiz bir giriş ve çıkış protokolüne dayanır.</value>
   <data name="program_status_recent_steps" xml:space="preserve">
     <value>{1} saatte tamamlanan: {0}</value>
     <comment>Android Programs (T13 in DESIGN-UI.md). Number of finished steps in the last {hours} hours. Both placeholders are localized numbers.</comment>
-  </data>
-  <data name="program_status_steps_done.one" xml:space="preserve">
-    <value>{1} adımdan {0} tamamlandı</value>
-    <comment>Android Programs (T13 in DESIGN-UI.md). Accessible finite step count. {finished} is already localized. {total} selects the plural form of steps.</comment>
-  </data>
-  <data name="program_status_steps_done.other" xml:space="preserve">
-    <value>{1} adımdan {0} tamamlandı</value>
-    <comment>Android Programs (T13 in DESIGN-UI.md). Accessible finite step count. {finished} is already localized. {total} selects the plural form of steps.</comment>
   </data>
   <data name="program_status_stopped" xml:space="preserve">
     <value>Durduruldu</value>
@@ -15022,6 +14994,10 @@ merkeziyetsiz bir giriş ve çıkış protokolüne dayanır.</value>
     <value>Hedef</value>
     <comment>Android Programs, T13 through T18. Goal</comment>
   </data>
+  <data name="programs_graph" xml:space="preserve">
+    <value>Şemayı göster</value>
+    <comment>A program's page on a phone. The button beside "Agents": opens a drawing of the program's agents, a box each, with a line for who starts whom and who sends whom messages.</comment>
+  </data>
   <data name="programs_group_needs_you" xml:space="preserve">
     <value>Sizi bekleyenler</value>
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over the programs in the list that wait for the member.</comment>
@@ -15082,10 +15058,6 @@ merkeziyetsiz bir giriş ve çıkış protokolüne dayanır.</value>
     <value>Girdiler</value>
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over the values a program asks for before it runs, such as a repository or a language.</comment>
   </data>
-  <data name="programs_launches" xml:space="preserve">
-    <value>{0}, {1} aracısını başlatır</value>
-    <comment>Android Programs, T13 through T18. {from} launches {to} {from} is the source agent and {to} the target agent.</comment>
-  </data>
   <data name="programs_left_out" xml:space="preserve">
     <value>Dahil edilmeyenler</value>
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over what was not put into a program file that is being saved or shared, such as passwords.</comment>
@@ -15105,10 +15077,6 @@ merkeziyetsiz bir giriş ve çıkış protokolüne dayanır.</value>
   <data name="programs_merge" xml:space="preserve">
     <value>Birleştir ve gönder</value>
     <comment>Android Programs T18, standing thread approval. Merge and push</comment>
-  </data>
-  <data name="programs_messages" xml:space="preserve">
-    <value>{0}, {1} aracısına ileti gönderir</value>
-    <comment>Android Programs, T13 through T18. {from} messages {to} {from} is the source agent and {to} the target agent.</comment>
   </data>
   <data name="programs_model_on_plan" xml:space="preserve">
     <value>{} kişisel bir abonelikle çalışırdı</value>
@@ -15481,10 +15449,6 @@ merkeziyetsiz bir giriş ve çıkış protokolüne dayanır.</value>
   <data name="programs_template" xml:space="preserve">
     <value>Her çekme isteği için dokunmanız gerekir. main dalına doğrudan gönderim yoktur.</value>
     <comment>Android Programs, T13 through T18. Each pull request needs a tap. No direct push to main.</comment>
-  </data>
-  <data name="programs_template_changed" xml:space="preserve">
-    <value>{} üzerinden değiştirildi</value>
-    <comment>Android T14 template provenance. {template} is the original template name and version.</comment>
   </data>
   <data name="programs_template_name" xml:space="preserve">
     <value>Şablon</value>
@@ -16524,6 +16488,10 @@ merkeziyetsiz bir giriş ve çıkış protokolüne dayanır.</value>
     <value>Ülke, bölge ve şehir ara</value>
     <comment>Placeholder of the search field on the Excluded exit locations screen, which finds countries, regions (such as US states) and cities to exclude.</comment>
   </data>
+  <data name="search_none_found" xml:space="preserve">
+    <value>“{}” ile eşleşen bir şey yok.</value>
+    <comment>A search in one of the app's lists found nothing: the member's files, the skills an AI agent can use, or the items of a step of its plan. The words that were searched.</comment>
+  </data>
   <data name="search_placeholder" xml:space="preserve">
     <value>Tüm konumlarda ara</value>
     <comment>Locations List</comment>
@@ -16993,17 +16961,9 @@ içeriğine erişin</value>
     <value>Cihaz kabulü</value>
     <comment>Account Settings, pending approvals for the enrolled device. Device admission</comment>
   </data>
-  <data name="settings_approval_channel" xml:space="preserve">
-    <value>İmza kanalı</value>
-    <comment>Account Settings, pending approvals for the enrolled device. Signing channel</comment>
-  </data>
   <data name="settings_approval_id" xml:space="preserve">
     <value>Onay kimliği</value>
     <comment>Account Settings, pending approvals for the enrolled device. Approval ID</comment>
-  </data>
-  <data name="settings_approval_position" xml:space="preserve">
-    <value>Günlük konumu</value>
-    <comment>Account Settings, pending approvals for the enrolled device. Log position</comment>
   </data>
   <data name="settings_approval_proposal" xml:space="preserve">
     <value>Öneri kimliği</value>
@@ -17013,53 +16973,21 @@ içeriğine erişin</value>
     <value>Kullanım sayısı</value>
     <comment>Account Settings, pending approvals for the enrolled device. Number of uses</comment>
   </data>
-  <data name="settings_approvals_authority" xml:space="preserve">
-    <value>Yetkili merci onayları</value>
-    <comment>Pending approvals for the verified member. Authority approvals</comment>
-  </data>
   <data name="settings_approvals_changed" xml:space="preserve">
     <value>Öğe değişti veya doğrulanamadı. Güncel listeyi gözden geçirin.</value>
     <comment>Account Settings, pending approvals for the enrolled device. The item changed or could not be verified. Review the current list.</comment>
-  </data>
-  <data name="settings_approvals_confirm" xml:space="preserve">
-    <value>Bu karar onaylansın mı?</value>
-    <comment>Account Settings, pending approvals for the enrolled device. Confirm this decision?</comment>
-  </data>
-  <data name="settings_approvals_details_unavailable" xml:space="preserve">
-    <value>İnceleme ayrıntıları kullanılamıyor.</value>
-    <comment>Pending approvals for the verified member. Review details are unavailable.</comment>
-  </data>
-  <data name="settings_approvals_directory_unavailable" xml:space="preserve">
-    <value>Dizin onayları kullanılamıyor.</value>
-    <comment>Pending approvals for the verified member. Directory approvals are unavailable.</comment>
   </data>
   <data name="settings_approvals_empty" xml:space="preserve">
     <value>Onayınızı bekleyen bir şey yok.</value>
     <comment>Settings &gt; Pending approvals: nothing waits for the person</comment>
   </data>
-  <data name="settings_approvals_no_directory" xml:space="preserve">
-    <value>Bu ağda etkin dizin yok.</value>
-    <comment>Pending approvals for the verified member. No active directory in this network.</comment>
-  </data>
   <data name="settings_approvals_presence" xml:space="preserve">
     <value>Bu istek için kullanıcı varlığı anahtarı olan bir cihaz gerekir.</value>
     <comment>Account Settings, pending approvals for the enrolled device. This request needs a device with a presence key.</comment>
   </data>
-  <data name="settings_approvals_read_only" xml:space="preserve">
-    <value>Bu öğe burada yalnızca görüntülenebilir.</value>
-    <comment>Account Settings, pending approvals for the enrolled device. This item can only be viewed here.</comment>
-  </data>
-  <data name="settings_approvals_record_unavailable" xml:space="preserve">
-    <value>Kayıt onayları kullanılamıyor.</value>
-    <comment>Pending approvals for the verified member. Record approvals are unavailable.</comment>
-  </data>
   <data name="settings_approvals_recorded" xml:space="preserve">
     <value>Karar kaydedildi</value>
     <comment>Account Settings, pending approvals for the enrolled device. Decision recorded</comment>
-  </data>
-  <data name="settings_auto_approval_acknowledged" xml:space="preserve">
-    <value>Bildirimin {} sürümünün okunduğu doğrulandı.</value>
-    <comment>The local settings snapshot confirms the exact current disclosure version.</comment>
   </data>
   <data name="settings_auto_approval_ask" xml:space="preserve">
     <value>Her seferinde sor</value>
@@ -17068,14 +16996,6 @@ içeriğine erişin</value>
   <data name="settings_auto_approval_check_result" xml:space="preserve">
     <value>Değişikliğin kaydedilip kaydedilmediğini görmek için geçerli tercihi kontrol edin.</value>
     <comment>A save returned an error and may have committed. The person must check the preference; Android never automatically retries it.</comment>
-  </data>
-  <data name="settings_auto_approval_new" xml:space="preserve">
-    <value>Yeni tercih</value>
-    <comment>Heading for the proposed automatic approval preference before a confirmed save.</comment>
-  </data>
-  <data name="settings_auto_approval_preference" xml:space="preserve">
-    <value>Geçerli tercih</value>
-    <comment>Label above the mode reported in the current settings snapshot.</comment>
   </data>
   <data name="settings_auto_approval_read_only" xml:space="preserve">
     <value>Bu tercih salt okunurdur.</value>
@@ -17096,10 +17016,6 @@ içeriğine erişin</value>
   <data name="settings_auto_approval_title" xml:space="preserve">
     <value>Otomatik onaylar</value>
     <comment>Android Settings screen for automatic approvals on this device.</comment>
-  </data>
-  <data name="settings_auto_approval_unacknowledged" xml:space="preserve">
-    <value>Bildirimin {} sürümünün okunduğu henüz doğrulanmadı.</value>
-    <comment>The local settings snapshot has no acknowledgment for this exact current disclosure version.</comment>
   </data>
   <data name="settings_calendar_all_day" xml:space="preserve">
     <value>Tüm gün</value>
@@ -17129,10 +17045,6 @@ içeriğine erişin</value>
     <value>Bitiş</value>
     <comment>Account Settings, native calendar write approval card. End</comment>
   </data>
-  <data name="settings_calendar_event" xml:space="preserve">
-    <value>Etkinlik {0} · {1} · {2}</value>
-    <comment>Account Settings, native calendar write approval card. Event {index} · {operation} · {title}</comment>
-  </data>
   <data name="settings_calendar_event_id" xml:space="preserve">
     <value>Etkinlik kimliği</value>
     <comment>Account Settings, native calendar write approval card. Event ID</comment>
@@ -17157,17 +17069,9 @@ içeriğine erişin</value>
     <value>Yinelenme</value>
     <comment>Account Settings, native calendar write approval card. Recurrence</comment>
   </data>
-  <data name="settings_calendar_requested" xml:space="preserve">
-    <value>İstenen değerler</value>
-    <comment>Account Settings, native calendar write approval card. Requested values</comment>
-  </data>
   <data name="settings_calendar_revision" xml:space="preserve">
     <value>Beklenen sürüm</value>
     <comment>Account Settings, native calendar write approval card. Expected revision</comment>
-  </data>
-  <data name="settings_calendar_selection_preview" xml:space="preserve">
-    <value>Seçim önizlemesi. Bu seçimler etkinlikleri onaylamaz veya değiştirmez.</value>
-    <comment>Shown before the calendar event switches in Settings while native submission is unavailable.</comment>
   </data>
   <data name="settings_calendar_sender" xml:space="preserve">
     <value>Bu cihazda okunan gönderen</value>
@@ -17201,10 +17105,6 @@ içeriğine erişin</value>
     <value>Bugünkü ücretsiz veri neredeyse bittiğinde veya bir Pro yılı sona ermek üzereyken bana bildir.</value>
     <comment>Under the Data and plan alerts switch (settings_data_plan_alerts) in Settings: what the notifications are. The switch controls only the notifications; the banners show either way. Keep Pro as is.</comment>
   </data>
-  <data name="settings_disclosure_acknowledged" xml:space="preserve">
-    <value>Onaylanan sürüm: {}</value>
-    <comment>Status of the recorded personal acknowledgment and whether it covers current use. Acknowledged version: {version}</comment>
-  </data>
   <data name="settings_disclosure_changed" xml:space="preserve">
     <value>Güncellenen metin</value>
     <comment>Account Settings, signed policy disclosures acknowledged by this person. Updated text</comment>
@@ -17216,10 +17116,6 @@ içeriğine erişin</value>
   <data name="settings_disclosure_unacknowledged" xml:space="preserve">
     <value>Geçerli sürümün onaylanması gerekiyor</value>
     <comment>Status of the recorded personal acknowledgment and whether it covers current use. Current version needs acknowledgment</comment>
-  </data>
-  <data name="settings_disclosures_partial" xml:space="preserve">
-    <value>Bazı bilgilendirmelerin durumu kullanılamıyor.</value>
-    <comment>Account Settings, signed policy disclosures acknowledged by this person. Some disclosure statuses are unavailable.</comment>
   </data>
   <data name="settings_group_approvals" xml:space="preserve">
     <value>Onaylar</value>
@@ -17244,10 +17140,6 @@ içeriğine erişin</value>
   <data name="settings_keep_running_own_ur" xml:space="preserve">
     <value>Kendi yüklediğiniz ur bunu çalışır durumda tutuyor.</value>
     <comment>Settings on Windows, Linux and the Mac, in the System group under "Launch URnetwork on system startup". A switch that keeps the sidecar, the part that runs programs and receives mail on this computer, running while the app is closed. The line under the label when the switch is on and cannot be changed here: the person installed ur, URnetwork's command-line program, themselves, and it already keeps this running. "ur" is the program's name and stays as it is.</comment>
-  </data>
-  <data name="settings_no_personal_disclosures" xml:space="preserve">
-    <value>Kişisel bilgilendirme yok.</value>
-    <comment>Account Settings, signed policy disclosures acknowledged by this person. No personal disclosures.</comment>
   </data>
   <data name="settings_pending_approvals" xml:space="preserve">
     <value>Bekleyen onaylar</value>
@@ -18155,10 +18047,6 @@ içeriğine erişin</value>
     <value>Sohbet et</value>
     <comment>Android personal skill review, talk.</comment>
   </data>
-  <data name="skills_terms" xml:space="preserve">
-    <value>Değişen lisansı incele</value>
-    <comment>Android personal skill review, terms.</comment>
-  </data>
   <data name="skills_update_available" xml:space="preserve">
     <value>Güncelleme mevcut</value>
     <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A badge on an imported skill: a newer version can be read and installed.</comment>
@@ -18967,6 +18855,10 @@ bir internete adım atın.</value>
     <value>Bu taşıma bu cihazdan yapılamaz</value>
     <comment>Moving storage: this device may not run the move</comment>
   </data>
+  <data name="storage_move_not_on_phone" xml:space="preserve">
+    <value>Bu telefon depolamasını henüz taşıyamıyor. Depolama bu telefonda kalır.</value>
+    <comment>Moving storage (ST7) on a phone, whose storage can’t be moved yet by it or by another device. The second sentence is about that storage.</comment>
+  </data>
   <data name="storage_move_now" xml:space="preserve">
     <value>{} taşınıyor</value>
     <comment>Moving storage: {name} is what is being copied now</comment>
@@ -19111,10 +19003,6 @@ bir internete adım atın.</value>
     <value>Diğer cihaz bekleniyor</value>
     <comment>Account › Storage › Paired devices (ST18). Waiting for the other device</comment>
   </data>
-  <data name="storage_pair_wants" xml:space="preserve">
-    <value>{} bu cihazla eşleşmek istiyor.</value>
-    <comment>Account › Storage › Paired devices (ST18). {device} wants to pair with this device.</comment>
-  </data>
   <data name="storage_part_cache" xml:space="preserve">
     <value>Bu cihazdaki kopyalar</value>
     <comment>Account &gt; Storage: the row for the copies this device keeps of what another device stores</comment>
@@ -19154,10 +19042,6 @@ bir internete adım atın.</value>
   <data name="storage_store_cap" xml:space="preserve">
     <value>Bu cihaz {0} tutuyor, sınır {1}</value>
     <comment>Account › Storage (ST3, ST4 in DESIGN-UI.md): this device holds the network's store, {size}, under a cap of {cap} (sizes such as 1.2 GB and 50 GB) the person set.</comment>
-  </data>
-  <data name="storage_store_cap_none" xml:space="preserve">
-    <value>Bu cihaz {} tutuyor, sınır yok</value>
-    <comment>Account › Storage (ST3, ST4 in DESIGN-UI.md): this device holds the network's store, {size} (such as 1.2 GB), and has no cap, so it uses what the disk has.</comment>
   </data>
   <data name="storage_sync_offline" xml:space="preserve">
     <value>{} çevrimdışı</value>
@@ -19711,10 +19595,6 @@ bir internete adım atın.</value>
     <value>Artık cihaz ekleyemez. Eklenmiş cihazlar kalır.</value>
     <comment>Team. Under the question whether to revoke an auth key.</comment>
   </data>
-  <data name="team_auth_key_options" xml:space="preserve">
-    <value>Anahtar adı, rol, adres aralığı, kullanım sayısı, süre sonu, etiketler ve geçici cihazlar</value>
-    <comment>Android Team TM4 unavailable auth key settings</comment>
-  </data>
   <data name="team_auth_keys" xml:space="preserve">
     <value>Kimlik doğrulama anahtarları</value>
     <comment>Android Account and Team: Auth keys section; status appears on the next line.</comment>
@@ -19746,10 +19626,6 @@ bir internete adım atın.</value>
   <data name="team_create_storage" xml:space="preserve">
     <value>Community planında her cihaz, Team’in barındırılan depolamasına taşınması tamamlanana kadar kendi depolamasını kullanır.</value>
     <comment>Account Team (A4): the per-device storage move from Community to Team.</comment>
-  </data>
-  <data name="team_create_upgrade" xml:space="preserve">
-    <value>Team planına yükselt</value>
-    <comment>Account Team (A4): disabled upgrade button until a store-backed Team purchase is available.</comment>
   </data>
   <data name="team_custom_domain" xml:space="preserve">
     <value>Özel alan adı</value>
@@ -19787,10 +19663,6 @@ bir internete adım atın.</value>
     <value>DNS kayıtları henüz bulunamadı</value>
     <comment>Team, domains (TM9). The domain's DNS records were not found yet.</comment>
   </data>
-  <data name="team_domain_options" xml:space="preserve">
-    <value>Alan adı ekleme, doğrulama veya kaldırma ve DNS TXT kaydını görüntüleme</value>
-    <comment>Android Team TM9 unavailable DNS verification and domain controls</comment>
-  </data>
   <data name="team_domain_records_unread" xml:space="preserve">
     <value>DNS kayıtları okunamadı.</value>
     <comment>Team, domains (TM9). The DNS records this domain needs could not be read.</comment>
@@ -19815,13 +19687,41 @@ bir internete adım atın.</value>
     <value>Kimlik sağlayıcısı</value>
     <comment>Android Team TM2 and TM8 identity provider</comment>
   </data>
-  <data name="team_idp_options" xml:space="preserve">
-    <value>OIDC ile oturum açma, SCIM belirteçleri, dizin değişiklikleri ve grup rolleri</value>
-    <comment>Android Team TM8 unavailable identity and directory settings</comment>
-  </data>
   <data name="team_invite_email" xml:space="preserve">
-    <value>E-postayla davet et</value>
-    <comment>Android Team TM2 email invitation method</comment>
+    <value>Birini davet et</value>
+    <comment>Team, Add to the team (TM2): makes an invitation for one person’s email address. The app gives the invitation to whoever makes it, who sends it. The app sends no email.</comment>
+  </data>
+  <data name="team_invite_send" xml:space="preserve">
+    <value>Daveti siz gönderirsiniz. Kişinin ilk cihazı onay bekler.</value>
+    <comment>Team, inviting someone (TM2), under the form. No email is sent: the app gives the invitation to the person who makes it.</comment>
+  </data>
+  <data name="team_join" xml:space="preserve">
+    <value>Bir ekibe katıl</value>
+    <comment>Team (TM2, A4): the page where an invited person joins a team, and the row that opens it.</comment>
+  </data>
+  <data name="team_join_as" xml:space="preserve">
+    <value>Şu hesapla katılırsınız</value>
+    <comment>Join a team (TM2): over the email address the person is signed in with, which the invitation has to be for.</comment>
+  </data>
+  <data name="team_join_done" xml:space="preserve">
+    <value>Ekiptesiniz. Ekipten biri onayladığında bu cihaz erişim kazanır.</value>
+    <comment>Join a team (TM2): once the person has joined. Opening the team signs this device in to it, and there it waits for approval.</comment>
+  </data>
+  <data name="team_join_invalid" xml:space="preserve">
+    <value>Bu, bir ekip daveti değil.</value>
+    <comment>Join a team (TM2): under the field, for text that holds no invitation.</comment>
+  </data>
+  <data name="team_join_invitation" xml:space="preserve">
+    <value>Davet</value>
+    <comment>Join a team (TM2): the field for the invitation a person was sent, its link or its text.</comment>
+  </data>
+  <data name="team_join_no_address" xml:space="preserve">
+    <value>Davet bir e-posta adresi içindir ve bu oturumun e-postası yok. Önce hesabınıza bir adres ekleyin.</value>
+    <comment>Join a team (TM2): for a sign-in with no email address, such as a wallet or a guest.</comment>
+  </data>
+  <data name="team_join_open" xml:space="preserve">
+    <value>Ekibi aç</value>
+    <comment>Join a team (TM2): goes to the team the person joined, which signs this device in to it.</comment>
   </data>
   <data name="team_key_ephemeral" xml:space="preserve">
     <value>Geçici cihazlar</value>
@@ -19867,17 +19767,9 @@ bir internete adım atın.</value>
     <value>Üye kimliği</value>
     <comment>Team People (TM1): label for a member's identifier in the Team directory when their email address is missing.</comment>
   </data>
-  <data name="team_people_no_more" xml:space="preserve">
-    <value>Başka kişi yok</value>
-    <comment>Team People (TM1): empty state after reading a later page of the Team member directory; the Previous button still works.</comment>
-  </data>
   <data name="team_people_pending" xml:space="preserve">
     <value>Onay bekliyor</value>
     <comment>Team People (TM1): status for a Team member who is still pending admission.</comment>
-  </data>
-  <data name="team_people_previous" xml:space="preserve">
-    <value>Önceki</value>
-    <comment>Team People (TM1): button to read the previous page of the Team member directory again.</comment>
   </data>
   <data name="team_people_role_admin" xml:space="preserve">
     <value>Yönetici</value>
@@ -19927,17 +19819,9 @@ bir internete adım atın.</value>
     <value>Siz</value>
     <comment>Team People (TM1): label on the Team directory row for the signed-in member.</comment>
   </data>
-  <data name="team_plan_info" xml:space="preserve">
-    <value>Team planı hakkında</value>
-    <comment>Account Team (A4): neutral title for Team plan information when the current network kind is unknown.</comment>
-  </data>
   <data name="team_plan_services" xml:space="preserve">
     <value>Bizimle planlayın</value>
     <comment>Team overview (TM1): the Owner/Admin link to professional deployment and migration services on ur.io.</comment>
-  </data>
-  <data name="team_preapproved_keys" xml:space="preserve">
-    <value>Önceden onaylanmış anahtarlar kullanılamıyor.</value>
-    <comment>Android Team TM4 refusal of pre-approved keys</comment>
   </data>
   <data name="team_provider_connect" xml:space="preserve">
     <value>Sağlayıcı bağla</value>
@@ -20051,6 +19935,10 @@ bir internete adım atın.</value>
     <value>Bu ağ artık bir ekip. Kişilerini ve ayarlarını görmek için yeniden oturum açın.</value>
     <comment>Team (TM1). The network became a team after this device signed in, so its sign-in names no member.</comment>
   </data>
+  <data name="team_switch_effect" xml:space="preserve">
+    <value>Bu işlem, bu cihazda {} oturumunuzu kapatır. Geri geçebilirsiniz.</value>
+    <comment>Team (A3): what going to another of the person’s networks does here. {network} is the name of the one that is open now.</comment>
+  </data>
   <data name="team_sync" xml:space="preserve">
     <value>Dizin eşitleme</value>
     <comment>Team, identity provider (TM8). The company directory that adds and removes people by itself (SCIM).</comment>
@@ -20096,8 +19984,8 @@ bir internete adım atın.</value>
     <comment>Team waiting for approval (TM3): the device whose request is open no longer waits. Someone may have approved it elsewhere.</comment>
   </data>
   <data name="team_wait_leave" xml:space="preserve">
-    <value>Bir cihazı tanımıyor musunuz? Burada bırakın. Biri onaylayana kadar erişemez.</value>
-    <comment>Team, waiting devices (TM3). Over the list: what to do with a device the person doesn't know. There is no way to refuse one.</comment>
+    <value>Bir cihazı henüz reddedemezsiniz. Bunu tanımıyorsanız olduğu gibi bırakın. Biri onaylayana kadar erişemez.</value>
+    <comment>Team, a waiting device’s request (TM3), under the check of its safety number. No app can refuse a device yet, and this one line says so.</comment>
   </data>
   <data name="team_wait_no_number" xml:space="preserve">
     <value>Henüz güvenlik numarası yok, bu yüzden karşılaştırılacak bir şey yok.</value>
@@ -20110,14 +19998,6 @@ bir internete adım atın.</value>
   <data name="team_wait_other" xml:space="preserve">
     <value>Bu cihazı bir sahip, yönetici veya BT yöneticisi onaylamalı.</value>
     <comment>Team, waiting devices (TM3). Who can approve a device that this person can't.</comment>
-  </data>
-  <data name="team_wait_refresh" xml:space="preserve">
-    <value>Yenile</value>
-    <comment>Team waiting for approval (TM3): read the waiting admissions again.</comment>
-  </data>
-  <data name="team_wait_refuse" xml:space="preserve">
-    <value>Reddet</value>
-    <comment>Team waiting for approval (TM3): deny this device admission.</comment>
   </data>
   <data name="team_webhook_add" xml:space="preserve">
     <value>Web kancası ekle</value>
@@ -20138,14 +20018,6 @@ bir internete adım atın.</value>
   <data name="templates" xml:space="preserve">
     <value>Şablonlar</value>
     <comment>Android Programs gallery and install review. Templates.</comment>
-  </data>
-  <data name="templates_action_rate" xml:space="preserve">
-    <value>Düzeltilip birleştirildi</value>
-    <comment>Android Programs private checks and evaluation report. Fixed and merged.</comment>
-  </data>
-  <data name="templates_after" xml:space="preserve">
-    <value>Sonrası</value>
-    <comment>Android Programs gallery and install review. After.</comment>
   </data>
   <data name="templates_agents" xml:space="preserve">
     <value>Taslak: aracıların çalışma şekli</value>
@@ -20271,10 +20143,6 @@ bir internete adım atın.</value>
     <value>Diller</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The label of a row: the programming languages a ready made program works with.</comment>
   </data>
-  <data name="templates_left" xml:space="preserve">
-    <value>Kalan</value>
-    <comment>Android Programs private checks and evaluation report. Remaining.</comment>
-  </data>
   <data name="templates_margin" xml:space="preserve">
     <value>Planlanan marj</value>
     <comment>Android Programs private checks and evaluation report. Planned margin.</comment>
@@ -20383,14 +20251,6 @@ bir internete adım atın.</value>
     <value>Sürdür</value>
     <comment>Android Programs private checks and evaluation report. Resume.</comment>
   </data>
-  <data name="templates_review_hold" xml:space="preserve">
-    <value>Her çalıştırmada iki kontrol için ayrılan tutar</value>
-    <comment>Android Programs private checks and evaluation report. Reserved for two checks per run.</comment>
-  </data>
-  <data name="templates_runner" xml:space="preserve">
-    <value>Çalışma ortamı</value>
-    <comment>Android Programs gallery and install review. Runner.</comment>
-  </data>
   <data name="templates_runner_reviewer" xml:space="preserve">
     <value>İnceleyen {}</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The heading of one of several AI reviewers, by number.</comment>
@@ -20399,17 +20259,9 @@ bir internete adım atın.</value>
     <value>Ölçülen çalıştırmalar</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The label of a row: how many runs a measurement is based on.</comment>
   </data>
-  <data name="templates_same_family" xml:space="preserve">
-    <value>İnceleyen ve çalıştıran aynı model ailesini kullanıyor.</value>
-    <comment>Android Programs private checks and evaluation report. The reviewer and worker use the same model family..</comment>
-  </data>
   <data name="templates_signed" xml:space="preserve">
     <value>URnetwork tarafından bu sürümle birlikte imzalandı</value>
     <comment>Android Programs gallery and install review. From URnetwork, signed with this release.</comment>
-  </data>
-  <data name="templates_slowest" xml:space="preserve">
-    <value>En yavaş testler</value>
-    <comment>Android Programs private checks and evaluation report. Slowest tests.</comment>
   </data>
   <data name="templates_spread" xml:space="preserve">
     <value>İfade farklılığı</value>
@@ -20422,10 +20274,6 @@ bir internete adım atın.</value>
   <data name="templates_unavailable" xml:space="preserve">
     <value>Kullanılamıyor</value>
     <comment>Android Programs gallery and install review. Unavailable.</comment>
-  </data>
-  <data name="templates_uncertain" xml:space="preserve">
-    <value>Saptanabilir fark yok</value>
-    <comment>Android Programs private checks and evaluation report. No detectable difference.</comment>
   </data>
   <data name="templates_unsupported" xml:space="preserve">
     <value>Desteklenmiyor</value>
