@@ -66,8 +66,7 @@ struct Action {
   // on its way: it keeps its size and takes no second press
   bool busy = false;
   // of a sheet or a page's foot, though it stands alone or first: not the filled button.
-  // Back in a sheet, or an answer that only says no. Among a card's Actions it is always
-  // text, and the first that isn't plain is the button: Deny, then Approve
+  // Back in a sheet, or an answer that only says no
   bool plain = false;
   // a Segoe Fluent Icons glyph: the action of a page's bar is this picture, and its
   // label the name and the tooltip
@@ -188,6 +187,8 @@ struct Attention {
   // shown exactly and whole, "" for none
   hstring command;
   std::vector<Action> actions;
+  // as in Actions
+  bool equal = false;
 };
 
 struct ProgressLines {
@@ -208,11 +209,14 @@ struct Strip {
 };
 
 // Actions on a card or a page: two in view at its start, the rest in a menu at its end.
-// The first that isn't plain is the button, and with `primary` the page's one filled
-// button. They stand one under the other where their words don't fit.
+// The first is the button, and with `primary` the page's one filled button. They stand one
+// under the other where their words don't fit.
 struct Actions {
   std::vector<Action> actions;
   bool primary = false;
+  // a decision that is the person's alone, such as Deny and Approve: each is an outlined
+  // button, so none is pushed on them, and where they don't fit each is as wide as the card
+  bool equal = false;
 };
 
 struct Search {

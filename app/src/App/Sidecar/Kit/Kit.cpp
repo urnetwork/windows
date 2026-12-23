@@ -553,15 +553,15 @@ class ActionBar {
 
   const Grid& root() const { return root_; }
 
-  void Show(const std::vector<Action>& actions, Weight weight) {
-    if (!actions_.Set(actions)) return;
+  // `first` is the weight of the first; the others are text, unless all are `equal`.
+  void Show(const std::vector<Action>& actions, Weight first, bool equal) {
+    const bool sameForm = std::exchange(equal_, equal) == equal;
+    if (!actions_.Set(actions) && sameForm) return;
     const std::vector<Action> live = actions_.Live();
     const auto rest = live.begin() + ActionsShown(static_cast<int>(live.size()));
-    const auto button = std::find_if(live.begin(), rest, [](const Action& action) { return !action.plain; });
     std::vector<FrameworkElement> buttons;
     for (auto action = live.begin(); action != rest; ++action) {
-      buttons.push_back(MakeButton(*action, action == button ? weight : Weight::Text));
-      buttons.back().HorizontalAlignment(HorizontalAlignment::Left);
+      buttons.push_back(MakeButton(*action, equal ? Weight::Secondary : action == live.begin() ? first : Weight::Text));
     }
     // where one went, the focus stays by name: Enter meant for Deny must not approve
     const bool sameCount = bar_.Children().Size() == buttons.size();
@@ -582,6 +582,10 @@ class ActionBar {
     const double room = root_.ActualWidth() - (menu_.Children().Size() == 0 ? 0 : kIconButton + kTight);
     const bool under = 0 < root_.ActualWidth() && room < width + kTight * (bar_.Children().Size() - 1.0);
     bar_.Orientation(under ? controls::Orientation::Vertical : controls::Orientation::Horizontal);
+    for (const xaml::UIElement& button : bar_.Children()) {
+      button.as<FrameworkElement>().HorizontalAlignment(under && equal_ ? HorizontalAlignment::Stretch
+                                                                        : HorizontalAlignment::Left);
+    }
   }
 
   Grid root_;
@@ -589,6 +593,7 @@ class ActionBar {
   Grid menu_;
   FrameworkElement::SizeChanged_revoker sized_;
   LiveActions actions_;
+  bool equal_ = false;
 };
 
 hstring StaleLine(const ReadView& view) {
@@ -1256,7 +1261,7 @@ class AttentionView final : public ItemView {
     SetShown(text_, !part.text.empty());
     SetText(command_, part.command);
     SetShown(well_, !part.command.empty());
-    bar_.Show(part.actions, Weight::Secondary);
+    bar_.Show(part.actions, Weight::Secondary, part.equal);
     SetShown(bar_.root(), !part.actions.empty());
   }
 
@@ -1378,7 +1383,7 @@ class ActionsView final : public ItemView {
   FrameworkElement root() const override { return bar_.root(); }
   void Show(const Item& item, const Pane&) override {
     const auto& part = std::get<Actions>(item.part);
-    bar_.Show(part.actions, part.primary ? Weight::Primary : Weight::Secondary);
+    bar_.Show(part.actions, part.primary ? Weight::Primary : Weight::Secondary, part.equal);
   }
 
  private:
