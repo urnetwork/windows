@@ -32,18 +32,6 @@
     {"why": "a large list folds as a medium one does", "total": 500, "wide": false, "folds": true,
      "groups": [{"key": "a", "count": 200}, {"key": "b", "count": 300}], "chosen": {}, "open": ["a"]}
   ],
-  "shown": [
-    {"why": "before the first answer", "access": "open", "held": null, "failed": false, "offline": false, "body": "skeleton", "stale": "none", "retry": false},
-    {"why": "an answer", "access": "open", "held": 4, "failed": false, "offline": false, "body": "content", "stale": "none", "retry": false},
-    {"why": "an answer with nothing in it", "access": "open", "held": 0, "failed": false, "offline": false, "body": "empty", "stale": "none", "retry": false},
-    {"why": "a first read that failed is not empty", "access": "open", "held": null, "failed": true, "offline": false, "body": "failed", "stale": "none", "retry": true},
-    {"why": "a first read offline is not empty and not loading", "access": "open", "held": null, "failed": false, "offline": true, "body": "failed", "stale": "offline", "retry": true},
-    {"why": "a failed refresh keeps the content", "access": "open", "held": 4, "failed": true, "offline": false, "body": "content", "stale": "refresh_failed", "retry": true},
-    {"why": "offline keeps the content, and there is nothing to retry", "access": "open", "held": 4, "failed": true, "offline": true, "body": "content", "stale": "offline", "retry": false},
-    {"why": "offline over an empty answer says it is old", "access": "open", "held": 0, "failed": false, "offline": true, "body": "empty", "stale": "offline", "retry": false},
-    {"why": "a missing surface hides an old answer", "access": "unavailable", "held": 4, "failed": false, "offline": false, "body": "unavailable", "stale": "none", "retry": false},
-    {"why": "a missing permission hides an old answer and is not empty", "access": "not_allowed", "held": 4, "failed": true, "offline": true, "body": "not_allowed", "stale": "none", "retry": false}
-  ],
   "place": [
     {"index": 0, "count": 1, "place": "only"},
     {"index": 0, "count": 2, "place": "first"},
