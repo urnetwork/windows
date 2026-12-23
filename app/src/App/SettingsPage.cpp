@@ -310,6 +310,9 @@ void SettingsPage::BuildSections() {
   auto about = w_.SettingsAboutHost();
   BuildGeneralSection(general);
   BuildConnectionsSection(general);
+  sidecarRows_ = StackPanel();
+  general.Children().Append(sidecarRows_);
+  ShowSidecarRows(std::move(sidecarGroups_));
   BuildDeviceSection(device);
   BuildIdentitySection(device);
   BuildAdvancedSection(device);
@@ -553,6 +556,28 @@ void SettingsPage::BuildGeneralSection(Panel const& host) {
 void SettingsPage::ShowSurveyRow(bool shown) {
   surveyRowShown_ = shown;
   if (surveyRow_) surveyRow_.Visibility(shown ? Visibility::Visible : Visibility::Collapsed);
+}
+
+void SettingsPage::ShowSidecarRows(std::vector<urnw::sidecar::SettingsGroup> groups) {
+  const bool built = sidecarRows_ != nullptr;
+  // the same rows again would drop the focus
+  if (built && sidecarRows_.Children().Size() != 0 && sidecarGroups_ == groups) return;
+  sidecarGroups_ = std::move(groups);
+  if (!built) return;
+  sidecarRows_.Children().Clear();
+  const bool inPane = rows::PaneMode();
+  rows::SetPaneMode(true);
+  for (const urnw::sidecar::SettingsGroup& group : sidecarGroups_) {
+    Heading(sidecarRows_, group.title, hstring{});
+    auto card = Card(sidecarRows_);
+    for (const urnw::sidecar::SettingsRow& row : group.rows) {
+      TextBlock unused{nullptr};
+      NavRow(card, row.title, unused).Click([this, screen = row.screen](auto const&, auto const&) {
+        w_.OpenSidecarSetting(screen);
+      });
+    }
+  }
+  rows::SetPaneMode(inPane);
 }
 
 // Appearance (owner, 2026-12-07): Dark, Light or Auto in the app's segmented

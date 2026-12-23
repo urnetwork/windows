@@ -537,6 +537,7 @@ void SidecarShell::ShowPreview(const std::string& name) {
     areas_.AddScreen("preview", preview.detail);
     routes.push_back({"preview", ""});
   }
+  if (!preview.open.empty()) routes.push_back({preview.open, ""});
   OnHost();
   Follow(preview.section, std::move(routes));
 }
@@ -551,6 +552,8 @@ void SidecarShell::OnHost() {
     for (const Opened& opened : place.opened) opened.screen->OnHost();
   }
 }
+
+std::vector<SettingsGroup> SidecarShell::SettingsGroups() const { return SettingsGroupsOf(Snapshot(), areas_); }
 
 void SidecarShell::ShowBadges() {
   const auto& tabs = Snapshot().tabs;

@@ -313,6 +313,31 @@ void AddPreviews(Areas& areas) {
   bar.screen_id = "storage";
   shell.shell.bar = std::move(bar);
   areas.AddPreview("shell", std::move(shell));
+
+  // today's Settings with the sidecar's rows
+  Areas::Preview settings{.section = Section::Account, .open = "settings"};
+  settings.shell.open = true;
+  settings.shell.settings_rows.emplace();
+  for (const auto& [group, id] : std::initializer_list<std::pair<const char*, const char*>>{
+           {"approvals", "pending_approvals"},
+           {"approvals", "automatic_approvals"},
+           {"approvals", "model_providers"},
+           {"privacy", "privacy"},
+           {"privacy", "disclosures"},
+           {"devices", "other_devices"},
+           {"devices", "connected_services"},
+           {"devices", "calendars"},
+           {"agents", "agents"},
+           {"agents", "models"},
+           {"agents", "memory"},
+           {"agents", "default_mentor"}}) {
+    urnet::SidecarShellRow row;
+    row.id = id;
+    row.group_id = group;
+    row.enabled = true;
+    settings.shell.settings_rows->push_back(std::move(row));
+  }
+  areas.AddPreview("settings", std::move(settings));
 }
 
 }  // namespace urnw::sidecar

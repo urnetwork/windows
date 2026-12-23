@@ -1,0 +1,350 @@
+// Pending approvals: what waits for this device's decision, and one of them whole.
+// What it does stands before its decisions, which stay in view under it.
+//
+// SPDX-License-Identifier: MPL-2.0
+#include "pch.h"
+
+#include "Sidecar/Areas/Settings/ApprovalWords.h"
+#include "Sidecar/Areas/Settings/Settings.h"
+#include "Sidecar/Shell/TextCard.h"
+
+namespace urnw::sidecar::settings {
+namespace {
+
+using Controller = urnet::SidecarApprovalsViewController;
+using Snapshot = urnet::SidecarApprovalsSnapshot;
+using Item = urnet::SidecarApprovalRow;
+using Detail = urnet::SidecarApprovalDetail;
+using Field = urnet::SidecarApprovalField;
+using kit::hstring;
+
+// The lines, each that changes something with what it replaces. An item's proposal is
+// an id, and stands with the other ids.
+void AddFields(kit::Facts& facts, const std::optional<urnet::SidecarApprovalFieldList>& fields, bool proposal) {
+  for (const Field& field : ValuesOf(fields)) {
+    if ((field.label_id == urnet::SidecarApprovalFieldProposal) != proposal) continue;
+    hstring value = ApprovalFieldText(field.label_id, field.text);
+    if (field.changes) {
+      value = value + L"\n" + Loc("settings_calendar_before") + L": " + ApprovalFieldText(field.label_id, field.before);
+    }
+    facts.facts.push_back({ApprovalFieldLabel(field.label_id), value});
+  }
+}
+
+kit::Facts AboutOf(const Detail& detail) {
+  kit::Facts about;
+  const auto add = [&about](const hstring& label, const hstring& value) {
+    if (!value.empty()) about.facts.push_back({label, value});
+  };
+  add(Loc("approval_field_act"), UnnamedApprovalAct(detail.kind_id, detail.action_id));
+  add(Loc("device"), NameText(detail.device_name));
+  add(Loc("approval_field_raised"), AgoText(detail.at_millis));
+  if (detail.template_ || 1 < detail.use_count) {
+    add(Loc("settings_approval_uses"), winrt::to_hstring(detail.use_count));
+  }
+  if (detail.asks_presence) add(Loc("approval_field_confirm"), Loc("other_device_presence_required"));
+  AddFields(about, detail.fields, false);
+  return about;
+}
+
+// An id tells a person nothing, and says to support which item it was.
+kit::Facts IdsOf(const Detail& detail) {
+  kit::Facts ids;
+  const auto add = [&ids](const hstring& label, const std::string& id) {
+    if (!id.empty()) ids.facts.push_back({label, winrt::to_hstring(id)});
+  };
+  add(Loc("settings_approval_id"), detail.approval_id);
+  add(Loc("approval_field_device_id"), detail.device_id);
+  add(Loc("team_people_member_id"), detail.member_id);
+  AddFields(ids, detail.fields, true);
+  return ids;
+}
+
+class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
+ public:
+  explicit ApprovalsScreen(const ScreenContext& context)
+      : ListScreen(context, Loc("settings_pending_approvals"), Loc("approvals_failed"),
+                   {.row = [this](const Item& item) { return RowOf(item); }},
+                   {.atNewest = [this](bool at) { Act([at](const Controller& c) { c.setAtNewest(at); }); }}) {
+    Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openApprovalsViewController(api); });
+  }
+
+ protected:
+  void Draw(const Snapshot* snapshot) override {
+    std::vector<kit::Item> head;
+    if (snapshot) AddOutcome(head, *snapshot);
+    head.push_back(ReadItem(snapshot, {.empty = std::wstring(Loc("settings_approvals_empty")),
+                                       .failed = std::wstring(Loc("approvals_failed"))}));
+    ShowList(snapshot, std::move(head));
+    if (snapshot && snapshot->detail) {
+      ShowDetail(*snapshot, *snapshot->detail);
+    } else {
+      page().SetFoot({});
+      CloseInner();
+    }
+  }
+
+ private:
+  kit::Row RowOf(const Item& item) {
+    return {.key = item.key,
+            .title = ApprovalTitle(item.kind_id, item.action_id),
+            .supporting = FactsLine({UnnamedApprovalAct(item.kind_id, item.action_id), NameText(item.device_name),
+                                     AgoText(item.at_millis),
+                                     item.refused ? Loc("approval_refused_here") : hstring{}}),
+            .end = kit::End::Go(),
+            .press = [this, key = item.key] { Act([key](const Controller& c) { c.open(key); }); }};
+  }
+
+  void AddOutcome(std::vector<kit::Item>& items, const Snapshot& snapshot) {
+    const hstring outcome = ApprovalOutcome(snapshot.outcome_id, snapshot.outcome_text, snapshot.closed_id);
+    if (outcome.empty()) return;
+    items.push_back(
+        MessageItem("outcome", outcome,
+                    kit::Action{.label = Loc("dismiss"),
+                                .run = [this] { Act([](const Controller& c) { c.dismissOutcome(); }); }}));
+  }
+
+  void ShowDetail(const Snapshot& snapshot, const Detail& detail) {
+    const std::string& deciding = snapshot.deciding_id;
+    const bool idle = deciding.empty();
+    OpenInner(ApprovalTitle(detail.kind_id, detail.action_id),
+              [this] { Act([](const Controller& c) { c.closeDetail(); }); });
+    std::vector<kit::Item> items;
+    AddOutcome(items, snapshot);
+    if (!detail.refused_text.empty()) {
+      items.push_back(MessageItem("refused", winrt::to_hstring(detail.refused_text)));
+    }
+    items.push_back({.key = "about", .part = AboutOf(detail)});
+    if (!detail.safety_number.empty()) {
+      items.push_back({.key = "safety-title", .part = kit::SectionTitle{Loc("team_wait_number")}});
+      items.push_back({.key = "safety",
+                       .part = kit::Words{winrt::to_hstring(detail.safety_number), kit::WordsUse::Code}});
+    }
+    if (detail.asks_compare) {
+      items.push_back(
+          {.key = "compare",
+           .part = kit::Group{{{.key = "compared",
+                                .title = Loc("team_wait_compare"),
+                                .end = kit::End::Switch(detail.compared,
+                                                        [this, version = detail.version](bool on) {
+                                                          Act([version, on](const Controller& c) {
+                                                            c.setCompared(version, on);
+                                                          });
+                                                        }),
+                                .enabled = idle}}}});
+    }
+    const hstring text = NameText(detail.text);
+    if (!text.empty()) items.push_back(TextCard("text", {text}));
+    const auto& flags = ValuesOf(detail.flags);
+    for (size_t i = 0; i < flags.size(); ++i) {
+      items.push_back({.key = "flag-" + std::to_string(i), .part = kit::Note{winrt::to_hstring(flags[i])}});
+    }
+    AddEvents(items, detail, idle);
+    AddWorkers(items, detail);
+    kit::Facts ids = IdsOf(detail);
+    if (!ids.facts.empty()) {
+      items.push_back({.key = "ids-title", .part = kit::SectionTitle{Loc("approval_for_support")}});
+      items.push_back({.key = "ids", .part = std::move(ids)});
+    }
+    ShowInner(std::move(items));
+    ShowDecisions(detail, deciding);
+  }
+
+  // A calendar write's events, each with the switch that says whether it goes.
+  void AddEvents(std::vector<kit::Item>& items, const Detail& detail, bool idle) {
+    const auto& events = ValuesOf(detail.events);
+    const bool choose = detail.offers_approve && 1 < events.size();
+    for (const auto& event : events) {
+      const std::string key = "event-" + std::to_string(event.index);
+      kit::Row row{.key = key,
+                   .title = event.title.empty() ? Loc("none") : NameText(event.title),
+                   .supporting = ApprovalOperation(event.operation_id)};
+      if (choose) {
+        row.enabled = idle;
+        row.end = kit::End::Switch(event.on, [this, index = event.index](bool on) {
+          Act([index, on](const Controller& c) { c.setEventOn(index, on); });
+        });
+      }
+      items.push_back({.key = key, .part = kit::Group{{std::move(row)}}});
+      kit::Facts facts;
+      AddFields(facts, event.fields, false);
+      items.push_back({.key = key + "-facts", .part = std::move(facts)});
+      const auto& flags = ValuesOf(event.flags);
+      for (size_t i = 0; i < flags.size(); ++i) {
+        items.push_back({.key = key + "-flag-" + std::to_string(i), .part = kit::Note{winrt::to_hstring(flags[i])}});
+      }
+    }
+  }
+
+  void AddWorkers(std::vector<kit::Item>& items, const Detail& detail) {
+    std::vector<kit::Row> rows;
+    for (const auto& worker : ValuesOf(detail.workers)) {
+      rows.push_back({.key = worker.device_id,
+                      .title = winrt::to_hstring(worker.device_id),
+                      .supporting = FactsLine(
+                          {Say("approval_device_added", InSentence(AgoText(worker.admitted_at_millis))),
+                           worker.changed_at_millis != 0
+                               ? Say("bot_sessions_last_active", InSentence(AgoText(worker.changed_at_millis)))
+                               : hstring{}})});
+    }
+    if (rows.empty()) return;
+    items.push_back({.key = "workers-title", .part = kit::SectionTitle{Loc("approval_old_devices")}});
+    items.push_back({.key = "workers", .part = kit::Group{std::move(rows)}});
+  }
+
+  void Decide(int64_t version, const char* decision) {
+    // the version goes with it, so a decision is of what the person read
+    Act([version, decision](const Controller& c) { c.decide(version, decision); });
+  }
+
+  void ShowDecisions(const Detail& detail, const std::string& deciding) {
+    const bool idle = deciding.empty();
+    const int64_t version = detail.version;
+    const kit::Action deny{.label = Loc("bot_run_deny"),
+                           .run = [this, version] { Decide(version, urnet::SidecarDecisionDeny); },
+                           .enabled = detail.can_deny && idle,
+                           .busy = deciding == urnet::SidecarDecisionDeny};
+    const kit::Action approve{.label = Loc("bot_run_approve"),
+                              .run = [this, version] { Decide(version, urnet::SidecarDecisionApprove); },
+                              .enabled = detail.can_approve && idle,
+                              .busy = deciding == urnet::SidecarDecisionApprove};
+    const kit::Action revoke{.label = Loc("agent_prefs_revoke"),
+                             .run = [this, version] { AskRevoke(version); },
+                             .danger = true,
+                             .enabled = idle,
+                             .busy = deciding == urnet::SidecarDecisionRevoke};
+    // the first is the page's filled one
+    std::vector<kit::Action> buttons;
+    if (detail.can_revoke) {
+      buttons.push_back(revoke);
+    } else if (detail.offers_approve) {
+      buttons.push_back(approve);
+    }
+    if (detail.can_deny) {
+      buttons.push_back(deny);
+    } else if (detail.can_revoke && detail.offers_approve) {
+      buttons.push_back(approve);
+    }
+    page().SetFoot(std::move(buttons));
+  }
+
+  void AskRevoke(int64_t version) {
+    Ask({.title = Loc("approval_revoke_title"),
+         .text = Loc("other_device_lost_effect"),
+         .action = {.label = Loc("agent_prefs_revoke"),
+                    .run = [this, version] { Decide(version, urnet::SidecarDecisionRevoke); },
+                    .danger = true}});
+  }
+};
+
+// ---- previews ------------------------------------------------------------------
+
+Snapshot Sample(int count) {
+  Snapshot snapshot;
+  snapshot.read = SampleRead("content");
+  urnet::SidecarApprovalRowList rows;
+  const std::pair<const char*, const char*> items[] = {{"request", "mail_send"},
+                                                       {"request", "calendar_write"},
+                                                       {"admission", ""},
+                                                       {"request", "something_new"},
+                                                       {"recovery_window", ""}};
+  for (int i = 0; i < count; ++i) {
+    Item item;
+    item.key = std::to_string(i);
+    item.kind_id = items[i % 5].first;
+    item.action_id = items[i % 5].second;
+    item.device_name = i % 2 == 0 ? "studio" : "sam-phone";
+    item.at_millis = 1'766'000'000'000;
+    item.refused = i % 7 == 3;
+    rows.push_back(item);
+  }
+  SampleRows(snapshot.list, snapshot.rows, std::move(rows));
+  return snapshot;
+}
+
+Detail SampleDetail(const char* kind, const char* action) {
+  Detail detail;
+  detail.version = 1;
+  detail.key = "0";
+  detail.kind_id = kind;
+  detail.action_id = action;
+  detail.approval_id = "0e61c1f2-7f3a-4a53-9a7e-2b8f6f1b6a10";
+  detail.device_name = "studio";
+  detail.at_millis = 1'766'000'000'000;
+  detail.use_count = 1;
+  detail.can_deny = detail.offers_approve = detail.can_approve = true;
+  return detail;
+}
+
+Field SampleField(const char* label, const char* text, const char* before = "", bool changes = false) {
+  Field field;
+  field.label_id = label;
+  field.text = text;
+  field.before = before;
+  field.changes = changes;
+  return field;
+}
+
+void AddSamples(Areas& areas) {
+  const auto add = [&areas](const char* name, const Snapshot& sample) {
+    areas.AddPreview(name, {.section = Section::Account, .detail = MakesSample<ApprovalsScreen>(sample)});
+  };
+  add("approvals", Sample(5));
+  add("approvals-many", Sample(400));
+  Snapshot none;
+  none.read = SampleRead("empty");
+  add("approvals-none", none);
+
+  Snapshot mail = Sample(5);
+  mail.detail = SampleDetail("request", "mail_send");
+  mail.detail->text =
+      "Send mail\nTo: billing@example.com\nSubject: Invoice 4417\n\nHello, please find the invoice for November "
+      "attached. It is due in 30 days.";
+  mail.detail->flags = urnet::StringList{"This text came from outside your network."};
+  add("approval", mail);
+
+  Snapshot calendar = Sample(5);
+  calendar.detail = SampleDetail("request", "calendar_write");
+  calendar.detail->asks_presence = true;
+  urnet::SidecarApprovalEventList events;
+  for (int i = 0; i < 2; ++i) {
+    urnet::SidecarApprovalEvent event;
+    event.index = i;
+    event.on = i == 0;
+    event.operation_id = i == 0 ? "add" : "change";
+    event.title = i == 0 ? "Planning" : "Dentist";
+    event.fields = urnet::SidecarApprovalFieldList{
+        SampleField(urnet::SidecarApprovalFieldStart, "2027-01-04 10:00", "2027-01-04 09:00", i == 1),
+        SampleField(urnet::SidecarApprovalFieldAllDay, "false"),
+        SampleField(urnet::SidecarApprovalFieldAttendees, "")};
+    events.push_back(event);
+  }
+  calendar.detail->events = events;
+  add("approval-calendar", calendar);
+
+  Snapshot admission = Sample(5);
+  admission.detail = SampleDetail("admission", "");
+  admission.detail->safety_number = "04271 55830 19962 70418\n88105 32764 90031 45527\n61390 07745 22816 53904";
+  admission.detail->asks_compare = true;
+  admission.detail->can_approve = false;
+  admission.detail->device_id = "a81f27c0-88f1-4a4f-9c5e-4a1f0c6bb0e4";
+  add("approval-admission", admission);
+
+  Snapshot revoke = Sample(5);
+  revoke.detail = SampleDetail("recovery_unseen", "");
+  revoke.detail->can_revoke = true;
+  revoke.detail->offers_approve = false;
+  revoke.outcome_id = "refused";
+  add("approval-revoke", revoke);
+}
+
+}  // namespace
+
+void AddApprovals(Areas& areas) {
+  areas.AddScreen("pending_approvals", MakesScreen<ApprovalsScreen>());
+  // the sdk's name for where the menu's and a notification's "Needs you" lands
+  areas.AddScreen("needs_you", MakesScreen<ApprovalsScreen>());
+  AddSamples(areas);
+}
+
+}  // namespace urnw::sidecar::settings

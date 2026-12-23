@@ -844,6 +844,25 @@
     <ClInclude Include="Sidecar\Areas\Storage\CapChoices.h" />
     <ClInclude Include="Sidecar\Areas\Storage\Storage.h" />
   </ItemGroup>
+  <ItemGroup Label="Sidecar Settings">
+    <ClCompile Include="Sidecar\Areas\Settings\ApprovalWords.cpp" />
+    <ClCompile Include="Sidecar\Areas\Settings\ApprovalsScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Settings\AutoApprovalsScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Settings\ConnectionsScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Settings\DisclosureText.cpp" />
+    <ClCompile Include="Sidecar\Areas\Settings\DisclosuresScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Settings\HeldTime.cpp" />
+    <ClCompile Include="Sidecar\Areas\Settings\MemoryScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Settings\OtherDevicesScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Settings\PrivacyScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Settings\SettingsArea.cpp" />
+    <ClCompile Include="Sidecar\Areas\Settings\SettingsRows.cpp" />
+    <ClInclude Include="Sidecar\Areas\Settings\ApprovalWords.h" />
+    <ClInclude Include="Sidecar\Areas\Settings\DisclosureText.h" />
+    <ClInclude Include="Sidecar\Areas\Settings\HeldTime.h" />
+    <ClInclude Include="Sidecar\Areas\Settings\Settings.h" />
+    <ClInclude Include="Sidecar\Areas\Settings\SettingsRows.h" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Common\Common.vcxproj">

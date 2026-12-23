@@ -1,0 +1,172 @@
+// Automatic approvals: whether this device's check may approve for the person, and what
+// it approved. Turning it on shows its disclosure whole first.
+//
+// SPDX-License-Identifier: MPL-2.0
+#include "pch.h"
+
+#include "Sidecar/Areas/Settings/ApprovalWords.h"
+#include "Sidecar/Areas/Settings/DisclosureText.h"
+#include "Sidecar/Areas/Settings/Settings.h"
+
+namespace urnw::sidecar::settings {
+namespace {
+
+using Controller = urnet::SidecarAutoApprovalsViewController;
+using Snapshot = urnet::SidecarAutoApprovalsSnapshot;
+using Approved = urnet::SidecarAutoApprovalRow;
+using kit::hstring;
+
+hstring Notice(const std::string& id) {
+  if (id.empty()) return {};
+  return id == urnet::SidecarAutoApprovalsNoticeChanged ? Loc("settings_auto_approval_review_changed")
+                                                        : Loc("settings_auto_approval_check_result");
+}
+
+kit::Row RowOf(const Approved& approved) {
+  const std::string kind = urnet::SidecarApprovalKindRequest;
+  return {.key = approved.key,
+          .title = ApprovalTitle(kind, approved.action_id),
+          .supporting = FactsLine({UnnamedApprovalAct(kind, approved.action_id), AgoText(approved.at_millis),
+                                   NameText(approved.device_name), NameText(approved.review_text)})};
+}
+
+class AutoApprovalsScreen final : public ListScreen<Controller, Snapshot, Approved> {
+ public:
+  explicit AutoApprovalsScreen(const ScreenContext& context)
+      : ListScreen(context, Loc("settings_auto_approval_title"), Loc("auto_approvals_history_failed"),
+                   {.row = RowOf}) {
+    Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+      return sidecar.openAutoApprovalsViewController(api);
+    });
+  }
+
+ protected:
+  void Draw(const Snapshot* snapshot) override {
+    std::vector<kit::Item> head;
+    const hstring notice = snapshot ? Notice(snapshot->notice_id) : hstring{};
+    if (!notice.empty()) {
+      head.push_back(
+          MessageItem("notice", notice, kit::Action{.label = Loc("dismiss"), .run = [this] {
+                                                      Act([](const Controller& c) { c.dismissNotice(); });
+                                                    }}));
+    }
+    head.push_back(ReadItem(snapshot, {.failed = std::wstring(Loc("auto_approvals_failed"))}));
+    if (snapshot && HasContent(*snapshot)) {
+      AddModes(head, *snapshot);
+      AddHistory(head, *snapshot);
+    }
+    list().ShowHead(std::move(head));
+    if (snapshot) list().Show(snapshot->history, snapshot->rows);
+    if (snapshot && snapshot->review && snapshot->review->disclosure) {
+      ShowReview(*snapshot->review, snapshot->saving);
+    } else {
+      page().SetFoot({});
+      CloseInner();
+    }
+  }
+
+ private:
+  void AddModes(std::vector<kit::Item>& head, const Snapshot& snapshot) {
+    // the choice moves with the person's press, before its change is saved
+    const std::string& mode = snapshot.changing_to_id.empty() ? snapshot.mode_id : snapshot.changing_to_id;
+    const auto row = [&](const char* id, const hstring& title, const hstring& line, bool enabled) {
+      return kit::Row{.key = id,
+                      .title = title,
+                      .supporting = line,
+                      .end = kit::End::Choice(mode == id),
+                      .enabled = snapshot.can_change && enabled,
+                      .press = [this, id] { Act([id](const Controller& c) { c.setMode(id); }); }};
+    };
+    head.push_back(
+        {.key = "modes",
+         .part = kit::Group{{row(urnet::SidecarAutoApprovalAsk, Loc("settings_auto_approval_ask"),
+                                 Loc("auto_approvals_ask_detail"), true),
+                             row(urnet::SidecarAutoApprovalAuto, Loc("auto"),
+                                 snapshot.auto_offered ? Loc("auto_approvals_auto_detail")
+                                                       : Loc("auto_approvals_not_offered"),
+                                 snapshot.auto_offered)}}});
+    if (snapshot.network_refuses) {
+      head.push_back({.key = "refuses", .part = kit::Note{Loc("auto_approvals_network_refuses")}});
+    }
+  }
+
+  void AddHistory(std::vector<kit::Item>& head, const Snapshot& snapshot) {
+    head.push_back({.key = "history-title", .part = kit::SectionTitle{Loc("auto_approvals_history")}});
+    if (0 < snapshot.today_count) {
+      head.push_back(
+          {.key = "today", .part = kit::Note{Say("auto_approvals_today", std::to_wstring(snapshot.today_count))}});
+    }
+    head.push_back(PartReadItem("history-read", snapshot.history_read,
+                                {.empty = std::wstring(Loc("auto_approvals_none")),
+                                 .failed = std::wstring(Loc("auto_approvals_history_failed"))}));
+    if (snapshot.history_read && snapshot.history_read->state == urnet::SidecarReadContent &&
+        !snapshot.history_complete) {
+      head.push_back({.key = "partial", .part = kit::Note{Loc("auto_approvals_history_partial")}});
+    }
+  }
+
+  void ShowReview(const urnet::SidecarAutoApprovalReview& review, bool saving) {
+    OpenInner(Loc("auto_approvals_turn_on"), [this] { Act([](const Controller& c) { c.cancelReview(); }); });
+    std::vector<kit::Item> items;
+    if (!review.can_save) items.push_back({.key = "first", .part = kit::Note{Loc("auto_approvals_read_first")}});
+    AddDisclosure(items, *review.disclosure);
+    ShowInner(std::move(items));
+    if (review.can_save) {
+      page().SetFoot({{.label = Loc("compute_auto_renew_turn_on"),
+                       .run =
+                           [this, version = review.version] {
+                             Act([version](const Controller& c) { c.save(version); });
+                           },
+                       .busy = saving}});
+    } else {
+      page().SetFoot({{.label = Loc("settings_auto_approval_review"), .run = [this, id = review.disclosure->id] {
+                         this->context().open({"disclosures", id});
+                       }}});
+    }
+  }
+};
+
+Snapshot Sample(int count) {
+  Snapshot snapshot;
+  snapshot.read = SampleRead("content");
+  snapshot.mode_id = 0 < count ? urnet::SidecarAutoApprovalAuto : urnet::SidecarAutoApprovalAsk;
+  snapshot.auto_offered = true;
+  snapshot.can_change = true;
+  snapshot.today_count = 0 < count ? 3 : 0;
+  snapshot.history_read = SampleRead(0 < count ? "content" : "empty");
+  urnet::SidecarAutoApprovalRowList rows;
+  for (int i = 0; i < count; ++i) {
+    Approved approved;
+    approved.key = std::to_string(i);
+    approved.action_id = i % 2 == 0 ? "mail_send" : "fetch_unlisted_url";
+    approved.at_millis = 1'766'000'000'000;
+    approved.device_name = "studio";
+    rows.push_back(approved);
+  }
+  SampleRows(snapshot.history, snapshot.rows, std::move(rows));
+  return snapshot;
+}
+
+}  // namespace
+
+void AddAutoApprovals(Areas& areas) {
+  areas.AddScreen("automatic_approvals", MakesScreen<AutoApprovalsScreen>());
+  const auto add = [&areas](const char* name, const Snapshot& sample) {
+    areas.AddPreview(name, {.section = Section::Account, .detail = MakesSample<AutoApprovalsScreen>(sample)});
+  };
+  add("automatic", Sample(30));
+  add("automatic-ask", Sample(0));
+  Snapshot off = Sample(0);
+  off.auto_offered = false;
+  off.network_refuses = true;
+  off.notice_id = urnet::SidecarAutoApprovalsNoticeChanged;
+  add("automatic-off", off);
+  Snapshot review = Sample(0);
+  review.changing_to_id = urnet::SidecarAutoApprovalAuto;
+  review.review = urnet::SidecarAutoApprovalReview{};
+  review.review->disclosure = SampleDisclosure();
+  review.review->can_save = true;
+  add("automatic-review", review);
+}
+
+}  // namespace urnw::sidecar::settings
