@@ -31,7 +31,7 @@ using InboxRow = urnet::SidecarBurnerInboxRow;
 using CategoryRow = urnet::SidecarBurnerCategoryRow;
 
 constexpr const wchar_t* kGlyphSearch = L"\xE721";
-constexpr const wchar_t* kGlyphWrite = L"\xE70F";
+constexpr const wchar_t* kGlyphSettings = L"\xE713";
 
 hstring InboxTitle(const InboxRow& row) {
   if (row.kind == urnet::SidecarMailInboxAll) return Loc("burner_all_inboxes");
@@ -79,7 +79,11 @@ bool IsHomes(const Route& route) {
 
 class HomeScreen final : public ControllerScreen<Home, HomeSnapshot> {
  public:
-  explicit HomeScreen(const ScreenContext& context) : ControllerScreen(context, Loc(InfoFor(Section::Burner).titleKey)) { LoadLook(); }
+  explicit HomeScreen(const ScreenContext& context) : ControllerScreen(context, Loc(InfoFor(Section::Burner).titleKey)) {
+    LoadLook();
+    page().SetAction(kit::Action{
+        .label = Loc("burner_settings"), .run = [this] { Go({place::kRecords}); }, .glyph = kGlyphSettings});
+  }
 
   void Connect() {
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openBurnerHomeViewController(api); });
@@ -116,10 +120,9 @@ class HomeScreen final : public ControllerScreen<Home, HomeSnapshot> {
     }
     if (writes_ != (snapshot && snapshot->can_write)) {
       writes_ = !writes_;
-      page().SetAction(writes_ ? std::optional<kit::Action>(kit::Action{.label = Loc("burner_new_message"),
-                                                                       .run = [this] { Go({place::kCompose}); },
-                                                                       .glyph = kGlyphWrite})
-                               : std::nullopt);
+      page().SetFoot(writes_ ? std::vector<kit::Action>{{.label = Loc("burner_new_message"),
+                                                        .run = [this] { Go({place::kCompose}); }}}
+                             : std::vector<kit::Action>{});
     }
     Redraw();
     DrawNewInbox();
@@ -134,13 +137,6 @@ class HomeScreen final : public ControllerScreen<Home, HomeSnapshot> {
   void DrawRecords(const RecordsSnapshot* snapshot) {
     needCount_ = snapshot ? snapshot->need_count : 0;
     canTurnOn_ = snapshot && snapshot->can_turn_on;
-    const bool has = snapshot != nullptr;
-    if (hasRecords_ != has) {
-      hasRecords_ = has;
-      page().SetMenu(has ? std::vector<kit::Action>{{.label = Loc("burner_records_title"),
-                                                    .run = [this] { Go({place::kRecords}); }}}
-                         : std::vector<kit::Action>{});
-    }
     Redraw();
   }
 
@@ -453,7 +449,6 @@ class HomeScreen final : public ControllerScreen<Home, HomeSnapshot> {
   HeldList<CategoryRow> burned_;
   int64_t outboxCount_ = 0;
   std::string outboxState_;
-  bool hasRecords_ = false;
   bool canTurnOn_ = false;
   int64_t needCount_ = 0;
   bool writes_ = false;
