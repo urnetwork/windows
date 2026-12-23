@@ -127,16 +127,30 @@ void TestUnknownIds() {
 }
 
 // The time today and under Yesterday, the weekday while it names one day, else the date.
+// The table of plan/inventory/burner.md M0.5, with each moment's day in its own zone.
 void TestWhen() {
-  CHECK(WhenShown("", 0) == When::Time);
-  CHECK(WhenShown("", 1) == When::Weekday);
-  CHECK(WhenShown("", 6) == When::Weekday);
-  CHECK(WhenShown("", 7) == When::Date);
-  CHECK(WhenShown("", -1) == When::Date);
-  CHECK(WhenShown("today", 0) == When::Time);
-  CHECK(WhenShown("yesterday", 1) == When::Time);
-  CHECK(WhenShown("week", 3) == When::Weekday);
-  CHECK(WhenShown("2026-11", 30) == When::Date);
+  using namespace std::chrono_literals;
+  using Day = std::chrono::year_month_day;
+  constexpr Day kNow = 2026y / 12 / 23;
+  const auto shown = [](Day now, Day mail, std::string_view day) { return WhenShown(day, DaysBetween(mail, now)); };
+  CHECK(shown(kNow, kNow, "") == When::Time);
+  CHECK(shown(kNow, 2026y / 12 / 24, "") == When::Time);  // a clock ahead
+  CHECK(shown(kNow, 2026y / 12 / 22, "") == When::Weekday);
+  CHECK(shown(kNow, 2026y / 12 / 17, "") == When::Weekday);
+  CHECK(shown(kNow, 2026y / 12 / 16, "") == When::Date);
+  CHECK(shown(kNow, 2025y / 12 / 23, "") == When::Date);
+  CHECK(shown(2026y / 12 / 22, 2026y / 12 / 22, "") == When::Time);
+  CHECK(shown(2026y / 3 / 8, 2026y / 3 / 2, "") == When::Weekday);  // over a change of the clock
+  CHECK(shown(2026y / 3 / 8, 2026y / 3 / 1, "") == When::Date);
+  CHECK(shown(kNow, kNow, "today") == When::Time);
+  CHECK(shown(kNow, 2026y / 12 / 22, "yesterday") == When::Time);
+  CHECK(shown(kNow, 2026y / 12 / 20, "week") == When::Weekday);
+  CHECK(shown(kNow, 2026y / 12 / 2, "2026-12") == When::Date);
+  CHECK(shown(kNow, 2025y / 11 / 2, "2025-11") == When::Date);
+  // the heading's day counts, not one worked out again
+  CHECK(shown(kNow, 2026y / 12 / 22, "today") == When::Time);
+  CHECK(shown(kNow, 2026y / 12 / 16, "week") == When::Weekday);
+  CHECK(shown(kNow, 2026y / 12 / 22, "2026-12") == When::Date);
 }
 
 // Nothing to say has no words.

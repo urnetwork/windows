@@ -9,6 +9,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <string>
@@ -70,12 +71,20 @@ inline std::string PartOf(const std::string& argument, size_t index) {
 
 enum class When { Time, Weekday, Date };
 
-// What a row says of its moment: the time for one of today, or under the heading
-// Yesterday; the weekday within a week, while it means one day alone; else the date. `day`
-// is the heading it stands under, "" for none, and `daysAgo` counts the person's own days.
+// The days of the calendar from `past` to `now`, below 0 for a day to come.
+inline int64_t DaysBetween(std::chrono::year_month_day past, std::chrono::year_month_day now) {
+  return (std::chrono::sys_days{now} - std::chrono::sys_days{past}).count();
+}
+
+// What a row says of its moment (plan/inventory/burner.md M0.5). Under a heading, which
+// says the day, the time for Today and Yesterday, the weekday for This week, else the
+// date. With no heading, "", the time for today, which a clock ahead reads as too, the
+// weekday for the six days before it, else the date. `daysAgo` counts the person's days.
 inline When WhenShown(std::string_view day, int64_t daysAgo) {
-  if (day == "today" || day == "yesterday" || daysAgo == 0) return When::Time;
-  return 0 < daysAgo && daysAgo < 7 ? When::Weekday : When::Date;
+  if (day == "today" || day == "yesterday") return When::Time;
+  if (day == "week") return When::Weekday;
+  if (!day.empty()) return When::Date;
+  return daysAgo <= 0 ? When::Time : daysAgo < 7 ? When::Weekday : When::Date;
 }
 
 // ---- text the person types -----------------------------------------------------

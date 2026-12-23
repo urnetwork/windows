@@ -64,15 +64,13 @@ bool LocalSystemTime(int64_t millis, SYSTEMTIME& local) {
 
 // How many of the person's days before today `local` was; below 0 for one to come.
 int64_t DaysAgo(const SYSTEMTIME& local) {
-  const auto dayOf = [](SYSTEMTIME time) {
-    time.wHour = time.wMinute = time.wSecond = time.wMilliseconds = 0;
-    FILETIME file{};
-    ::SystemTimeToFileTime(&time, &file);
-    return (static_cast<int64_t>(file.dwHighDateTime) << 32 | file.dwLowDateTime) / 864'000'000'000;
+  const auto dayOf = [](const SYSTEMTIME& time) {
+    return std::chrono::year_month_day{std::chrono::year{time.wYear}, std::chrono::month{time.wMonth},
+                                       std::chrono::day{time.wDay}};
   };
   SYSTEMTIME now{};
   ::GetLocalTime(&now);
-  return dayOf(now) - dayOf(local);
+  return DaysBetween(dayOf(local), dayOf(now));
 }
 
 std::wstring ReceiverName(const std::string& name) {
