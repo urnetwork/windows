@@ -137,7 +137,7 @@ void TestNothingToSay() {
   CHECK(!IndexerErrorKey(""));
   // a mode that is not known says nothing of how events are approved
   CHECK(!EventsModeKey(""));
-  CHECK(!EventsModeKey(kNew));
+  CHECK(!EventsModeKey("new_state"));
 }
 
 void TestWords() {
