@@ -3042,6 +3042,10 @@
     <value>בתוך TEE</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Part of the line under each of the agent's answers, after the AI model's name: the model ran in a TEE (a trusted execution environment, a sealed part of the server's processor) whose proof the app checked. TEE stays as written. Also read aloud for the shield icon on the model pill.</comment>
   </data>
+  <data name="bot_run_badge_tee_holder" xml:space="preserve">
+    <value>בתוך TEE, המחזיק ידוע</value>
+    <comment>What protects a secret where it goes or went (T42 and the page of a redacted value under Settings, Privacy, in DESIGN-UI.md), one of the facts in a line such as “Example provider · in a TEE, holder known”. Like bot_run_badge_tee, and also known: which organization physically holds the machine (holder as in models_holder, its opposite). TEE stays as written. Lower case where the language allows it, no full stop.</comment>
+  </data>
   <data name="bot_run_carries_on" xml:space="preserve">
     <value>בינתיים הסוכן ממשיך לעבוד.</value>
     <comment>The Bot’s run (T1).</comment>
@@ -3950,9 +3954,49 @@
     <value>מושהה</value>
     <comment>The Bot tab shows the run's waits on the terminal and plan screens. An action is parked until the person answers.</comment>
   </data>
-  <data name="bot_wait_waited" xml:space="preserve">
-    <value>המתין {0} עבור {1}</value>
-    <comment>The Bot tab shows the run's waits on the terminal and plan screens. A wait lasted at least two minutes. The target includes the call identifier.</comment>
+  <data name="bot_waited_agent" xml:space="preserve">
+    <value>המתין {} לסוכן אחר</value>
+    <comment>The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits for another AI agent. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.</comment>
+  </data>
+  <data name="bot_waited_approval" xml:space="preserve">
+    <value>המתין {} לאישור</value>
+    <comment>The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits for somebody’s approval of an action. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.</comment>
+  </data>
+  <data name="bot_waited_device" xml:space="preserve">
+    <value>המתין {} למכשיר</value>
+    <comment>The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits for one of the person’s devices. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.</comment>
+  </data>
+  <data name="bot_waited_host" xml:space="preserve">
+    <value>המתין {} למחשב עמוס</value>
+    <comment>The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits because the computer it should run on is busy. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.</comment>
+  </data>
+  <data name="bot_waited_job" xml:space="preserve">
+    <value>המתין {} לפקודה</value>
+    <comment>The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits for a command or a check to end. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.</comment>
+  </data>
+  <data name="bot_waited_key" xml:space="preserve">
+    <value>המתין {} לעבודה אחרת</value>
+    <comment>The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits because other work changes the same thing. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.</comment>
+  </data>
+  <data name="bot_waited_other" xml:space="preserve">
+    <value>המתין {}</value>
+    <comment>The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits, and this version of the app doesn’t know for what. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.</comment>
+  </data>
+  <data name="bot_waited_person" xml:space="preserve">
+    <value>המתין {} לך</value>
+    <comment>The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits for the person who reads this: an answer, a choice or a sign-in. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.</comment>
+  </data>
+  <data name="bot_waited_provider" xml:space="preserve">
+    <value>המתין {} למודל או לשירות</value>
+    <comment>The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits for an AI model or an online service. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.</comment>
+  </data>
+  <data name="bot_waited_session" xml:space="preserve">
+    <value>המתין {} לסשן אחר</value>
+    <comment>The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits for another session of an AI agent. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.</comment>
+  </data>
+  <data name="bot_waited_store" xml:space="preserve">
+    <value>המתין {} לאחסון</value>
+    <comment>The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits for the place where the network’s files are kept. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.</comment>
   </data>
   <data name="bot_work_added.one" xml:space="preserve">
     <value>{} נוסף</value>
@@ -14929,6 +14973,18 @@
   <data name="private_dns_strict_notice" xml:space="preserve">
     <value>DNS פרטי מוגדר ל-{}. Android שולח את הבקשות ישירות לשם במקום דרך URnetwork. אם אתרים מפסיקים להיטען, הגדירו את ה-DNS הפרטי לאוטומטי.</value>
     <comment>Muted notice on the connect screen shown while connected when Android Private DNS is set to a strict hostname, which sends DoT lookups outside the tunnel. %1$s is the configured DNS provider host.</comment>
+  </data>
+  <data name="private_egress_direct" xml:space="preserve">
+    <value>מתחבר לאינטרנט ישירות</value>
+    <comment>The dialog in which a person types a password that an AI agent asked for (T42 in DESIGN-UI.md), one of the facts about the cloud machine it goes to, in a line such as “Example provider · in a TEE · reaches the internet directly”. The machine reaches the internet directly, without URnetwork, so the sites it talks to see the machine’s own address. Lower case where the language allows it, no full stop.</comment>
+  </data>
+  <data name="private_egress_network" xml:space="preserve">
+    <value>מתחבר לאינטרנט דרך URnetwork</value>
+    <comment>The dialog in which a person types a password that an AI agent asked for (T42 in DESIGN-UI.md), one of the facts about the cloud machine it goes to, in a line such as “Example provider · in a TEE · reaches the internet through URnetwork”. The machine reaches the internet through URnetwork. Lower case where the language allows it, no full stop.</comment>
+  </data>
+  <data name="private_egress_none" xml:space="preserve">
+    <value>ללא גישה לאינטרנט</value>
+    <comment>The dialog in which a person types a password that an AI agent asked for (T42 in DESIGN-UI.md), one of the facts about the cloud machine it goes to, in a line such as “Example provider · in a TEE · no internet access”. The machine can’t reach the internet at all, only the person’s own devices. Lower case where the language allows it, no full stop.</comment>
   </data>
   <data name="private_ended" xml:space="preserve">
     <value>לא נשלח דבר</value>

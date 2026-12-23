@@ -570,6 +570,7 @@ bot_run_badge_local
 bot_run_badge_none
 bot_run_badge_provider
 bot_run_badge_tee
+bot_run_badge_tee_holder
 bot_run_carries_on
 bot_run_compact
 bot_run_compact_context
@@ -773,7 +774,17 @@ bot_thr_zero
 bot_wait_holds_run
 bot_wait_holds_session
 bot_wait_parked
-bot_wait_waited
+bot_waited_agent
+bot_waited_approval
+bot_waited_device
+bot_waited_host
+bot_waited_job
+bot_waited_key
+bot_waited_other
+bot_waited_person
+bot_waited_provider
+bot_waited_session
+bot_waited_store
 bot_work_added
 bot_work_blocked
 bot_work_failed
@@ -2005,6 +2016,9 @@ private_context
 private_copies
 private_counts
 private_decision
+private_egress_direct
+private_egress_network
+private_egress_none
 private_ends
 private_ends_with
 private_erase
