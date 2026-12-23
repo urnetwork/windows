@@ -477,6 +477,7 @@ checkout_error_unavailable
 checkout_interrupted_confirming
 checkout_opened_in_browser
 choose_image_file
+choose_photo
 cities
 claim
 claim_across_epochs

@@ -31,9 +31,9 @@ constexpr int kThumbnailSize = 72;
 constexpr int kPictureSize = 480;
 constexpr wchar_t kGlyphRemove[] = L"\uE711";
 
-void AddWords(std::vector<kit::Item>& items, const char* key, const hstring& text,
+void AddWords(std::vector<kit::Item>& items, const char* part, const hstring& text,
               kit::WordsUse use = kit::WordsUse::Body) {
-  items.push_back({.key = key, .part = kit::Words{text, use}});
+  items.push_back({.key = part, .part = kit::Words{text, use}});
 }
 
 // Each picture as it will be sent, small: a press shows it whole.

@@ -156,12 +156,12 @@ Snapshot Sample() {
   Snapshot snapshot;
   snapshot.read = SampleRead("content");
   urnet::SidecarDisclosureRowList rows;
-  const auto add = [&rows](const char* key, const char* group, const char* label, const char* summary,
+  const auto add = [&rows](const char* id, const char* group, const char* label, const char* summary,
                            const char* standing, bool changed) {
     Service service;
-    service.key = key;
+    service.key = id;
     service.group_id = group;
-    service.disclosure_id = key;
+    service.disclosure_id = id;
     service.label_text = label;
     service.summary = summary;
     service.standing_id = standing;

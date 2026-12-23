@@ -14,12 +14,12 @@ using pages::Loc;
 
 namespace {
 
-void AddLines(std::vector<kit::Item>& items, const char* key, const std::vector<std::string>& texts) {
+void AddLines(std::vector<kit::Item>& items, const char* part, const std::vector<std::string>& texts) {
   std::vector<hstring> lines;
   for (const std::string& text : texts) {
     if (!text.empty()) lines.push_back(winrt::to_hstring(text));
   }
-  if (!lines.empty()) items.push_back(TextCard(key, std::move(lines)));
+  if (!lines.empty()) items.push_back(TextCard(part, std::move(lines)));
 }
 
 }  // namespace

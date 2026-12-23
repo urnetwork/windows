@@ -130,8 +130,8 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
               [this] { Act([](const Controller& c) { c.dismissNotice(); }); });
   }
 
-  kit::Item Unread(const char* key, const hstring& words) {
-    kit::Item item = MessageItem(key, words);
+  kit::Item Unread(const char* part, const hstring& words) {
+    kit::Item item = MessageItem(part, words);
     auto& read = std::get<kit::Read>(item.part);
     read.view.canRetry = true;
     read.retry = [this] { Refresh(); };
