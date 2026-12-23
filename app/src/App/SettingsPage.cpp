@@ -558,6 +558,17 @@ void SettingsPage::ShowSurveyRow(bool shown) {
   if (surveyRow_) surveyRow_.Visibility(shown ? Visibility::Visible : Visibility::Collapsed);
 }
 
+void SettingsPage::ShowUpdateRow() {
+  // Deferred: the page may have been shown this tick and has no layout yet. Of the
+  // two rows the one in the folded-away place moves nothing.
+  auto queue = w_.DispatcherQueue();
+  if (!queue) return;
+  queue.TryEnqueue([row = updateStateValue_, fold = updateStateValueFold_] {
+    if (row) row.StartBringIntoView();
+    if (fold) fold.StartBringIntoView();
+  });
+}
+
 void SettingsPage::ShowSidecarRows(std::vector<urnw::sidecar::SettingsGroup> groups) {
   const bool built = sidecarRows_ != nullptr;
   // the same rows again would drop the focus

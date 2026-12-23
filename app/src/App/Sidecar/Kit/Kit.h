@@ -461,6 +461,16 @@ bool Copy(const hstring& text, bool secret = false);
 double TextScale();
 // "Offline · Updated 3 hr. ago"
 hstring StaleLine(const ReadView& view);
+// The nought of the digits the app writes its numbers in: '0', U+0660 in most Arabic,
+// U+06F0 in Persian. A page has one kind, so every number goes through these functions,
+// MoneyText or Shell/Words.h, never through to_wstring alone.
+char32_t LanguageZero();
+// The numbers of `text` in those digits.
+hstring OwnDigits(std::string_view text);
+// "1,204"
+hstring CountText(int64_t count);
+// Whether the app's language is written from right to left.
+bool ReadsFromRight();
 // The amount in the person's language, rounded for its use (KitRules.h MoneyFor).
 hstring MoneyText(int64_t nanoUsd, MoneyForm form);
 

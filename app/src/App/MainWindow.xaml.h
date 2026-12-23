@@ -138,6 +138,8 @@ struct MainWindow : MainWindowT<MainWindow> {
   void CloseApiKeys();
   // The feedback page, from Settings' Rate URnetwork.
   void OpenSurvey();
+  // Looks for a newer release, on Settings at the row that says what it finds.
+  void CheckForUpdate();
   // Settings' sidecar rows: opens the page of one, over Settings.
   void OpenSidecarSetting(std::string const& screen);
   // The Licenses page: shown in place of the Settings panes the same way (no

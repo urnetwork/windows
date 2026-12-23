@@ -15,7 +15,6 @@
 #include "PageContext.h"
 #include "Sidecar/Areas/Burner/BurnerParts.h"
 #include "Sidecar/Areas/Burner/BurnerScreens.h"
-#include "StatsFormat.h"
 #include "UrColors.h"
 
 namespace urnw::sidecar::burner {
@@ -265,7 +264,7 @@ class MessageScreen final : public ControllerScreen<Mail, MailSnapshot> {
     address_.Text(name.empty() ? hstring{} : address);
     address_.Visibility(name.empty() ? xaml::Visibility::Collapsed : xaml::Visibility::Visible);
     landed_.Text(FactsLine({Say("burner_to", InSentence(message.address)),
-                            winrt::to_hstring(FormatLocalDateTime(message.time_millis))}));
+                            DateTimeText(message.time_millis)}));
     const hstring category = AddressText(message.category_name.empty() ? message.category : message.category_name);
     category_.Visibility(message.category.empty() ? xaml::Visibility::Collapsed : xaml::Visibility::Visible);
     category_.Content(winrt::box_value(category));

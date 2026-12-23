@@ -608,10 +608,37 @@ hstring StaleLine(const ReadView& view) {
   if (0 < view.updatedAtMillis) {
     const auto now = std::chrono::duration_cast<std::chrono::milliseconds>(
         std::chrono::system_clock::now().time_since_epoch());
-    facts.push_back(
-        Narrow(Format("widget_updated_ago", Widen(RelativeTime(view.updatedAtMillis, now.count())))));
+    const hstring ago = OwnDigits(RelativeTime(view.updatedAtMillis, now.count()));
+    facts.push_back(Narrow(Format("widget_updated_ago", std::wstring{ago})));
   }
-  return winrt::to_hstring(JoinFacts(facts));
+  return winrt::to_hstring(JoinFacts(facts, LanguageZero()));
+}
+
+char32_t LanguageZero() {
+  // asked of the system's own number: Arabic has Latin digits in some countries
+  static const char32_t zero = [] {
+    winrt::Windows::Globalization::NumberFormatting::DecimalFormatter formatter;
+    formatter.FractionDigits(0);
+    const hstring none = formatter.FormatInt(0);
+    const hstring one = formatter.FormatInt(1);
+    const bool digits = none.size() == 1 && one.size() == 1 && one[0] == none[0] + 1;
+    return digits ? static_cast<char32_t>(none[0]) : U'0';
+  }();
+  return zero;
+}
+
+hstring OwnDigits(std::string_view text) { return winrt::to_hstring(InDigits(text, LanguageZero())); }
+
+hstring CountText(int64_t count) { return OwnDigits(FormatLocalCount(count)); }
+
+bool ReadsFromRight() {
+  static const bool fromRight = [] {
+    DWORD layout = 0;
+    ::GetLocaleInfoEx(Widen(PrimaryLanguage()).c_str(), LOCALE_IREADINGLAYOUT | LOCALE_RETURN_NUMBER,
+                      reinterpret_cast<wchar_t*>(&layout), sizeof(layout) / sizeof(wchar_t));
+    return layout == 1;
+  }();
+  return fromRight;
 }
 
 hstring MoneyText(int64_t nanoUsd, MoneyForm form) {
@@ -621,7 +648,8 @@ hstring MoneyText(int64_t nanoUsd, MoneyForm form) {
   formatter.IsGrouped(true);
   // a double carries 15 digits: every nano-dollar of a sum under $1,000,000
   const std::wstring amount{formatter.FormatDouble(static_cast<double>(money.nanoUsd) / 1e9)};
-  return hstring{Widen(money.bound) + amount};
+  const std::wstring text = Widen(money.bound) + amount;
+  return ReadsFromRight() ? winrt::to_hstring(MarkedDollars(Narrow(text))) : hstring{text};
 }
 
 // ---- a row ---------------------------------------------------------------------
@@ -1849,7 +1877,7 @@ class SectionsView final : public ItemView {
       const bool isOpen = open_.contains(group.key);
       SetShown(part.root, 0 < infos[i].count);
       part.root.Margin(ThicknessHelper::FromLengths(0, i == 0 ? 0 : kTight, 0, 0));
-      const hstring count = winrt::to_hstring(FormatLocalCount(infos[i].count));
+      const hstring count = CountText(infos[i].count);
       SetText(part.title, group.title);
       SetText(part.count, count);
       // a short list needs no numbers: its rows are all here
@@ -2385,6 +2413,8 @@ controls::ContentDialog MakeDialog(const xaml::XamlRoot& root, const hstring& ti
   controls::ContentDialog dialog;
   dialog.XamlRoot(root);
   theme::Track(dialog);
+  // it stands beside the shell in the window, and takes no direction from it
+  if (ReadsFromRight()) dialog.FlowDirection(xaml::FlowDirection::RightToLeft);
   dialog.Title(winrt::box_value(title));
   dialog.CloseButtonStyle(StyleOf(ButtonStyleKey(Weight::Secondary, false)));
   // Windows fills a default button with its own accent, whatever style it was given; and

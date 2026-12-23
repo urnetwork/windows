@@ -3,6 +3,10 @@
 package tests
 
 import (
+	"io/fs"
+	"os"
+	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -17,6 +21,18 @@ func TestSidecarHostWiring(t *testing.T) {
 	host := stripComments(readAppSource(t, "Sidecar/Host/SidecarHost.cpp"))
 	provideRequireOrder(t, "SidecarHost::End", definitionBody(t, "SidecarHost.cpp", host, "bool SidecarHost::End() {"),
 		"gate_.SetSignIn(std::nullopt);", "workers_.Stop(settings_.endWaitMillis)")
+
+	// each of the daemon's actions with a button does something when it is pressed
+	words := stripComments(readAppSource(t, "Sidecar/Core/StateWords.h"))
+	buttons := definitionBody(t, "StateWords.h", words, "inline const char* DaemonActionKey(std::string_view action) {")
+	do := definitionBody(t, "SidecarHost.cpp", host, "void SidecarHost::Do(const std::string& actionId) {")
+	actions := regexp.MustCompile(`action == ("\w+")`).FindAllStringSubmatch(buttons, -1)
+	if len(actions) < 5 {
+		t.Errorf("DaemonActionKey: found %d actions with a button, expected 5 or more", len(actions))
+	}
+	for _, action := range actions {
+		provideRequire(t, "SidecarHost::Do", do, "actionId == "+action[1])
+	}
 
 	sdkHost := sdkHostSource(t)
 	for signature, open := range map[string]string{
@@ -70,6 +86,12 @@ func TestSidecarShellWiring(t *testing.T) {
 		definitionBody(t, "SettingsPage.cpp", stripComments(readAppSource(t, "SettingsPage.cpp")),
 			"void SettingsPage::BuildGeneralSection("),
 		"w_.OpenSurvey();", "ShowSurveyRow(surveyRowShown_);")
+	// in Arabic and Persian the shell mirrors the navigation, and gives it back as it was
+	shell := stripComments(readAppSource(t, "Sidecar/Shell/SidecarShell.cpp"))
+	provideRequire(t, "SidecarShell::Build", definitionBody(t, "SidecarShell.cpp", shell, "void SidecarShell::Build() {"),
+		"frame_.nav.FlowDirection(", "frame_.destinations.FlowDirection(xaml::FlowDirection::LeftToRight);")
+	provideRequire(t, "SidecarShell::End", definitionBody(t, "SidecarShell.cpp", shell, "std::string SidecarShell::End() {"),
+		"part.ClearValue(xaml::FrameworkElement::FlowDirectionProperty());")
 	// a destination is opened by its tag, so that it opens in either navigation
 	for _, direct := range []string{"HomeNav().SelectedItem(ConnectNavItem())", "HomeNav().SelectedItem(WalletNavItem())",
 		"HomeNav().SelectedItem(AccountNavItem())", "HomeNav().SelectedItem(SupportNavItem())",
@@ -207,4 +229,37 @@ func TestSidecarSaysCopiedOnlyWhenItIs(t *testing.T) {
 	provideRequire(t, "RecordsScreen.cpp", stripComments(readAppSource(t, "Sidecar/Areas/Burner/RecordsScreen.cpp")),
 		`copiedStep_ == step.record ? Loc("burner_records_guided_done")`,
 		"if (Copy(winrt::to_hstring(record), true)) copiedStep_ = record;")
+}
+
+// A page has one kind of digits: a number or a time that is shown goes through the
+// kit's OwnDigits, CountText and MoneyText or Shell/Words.h, not from the shipped
+// pages' functions, whose digits are Latin in every language, into a text.
+func TestSidecarNumbersHaveTheLanguagesDigits(t *testing.T) {
+	root := filepath.Join(repositoryRoot(t), "app", "src", "App", "Sidecar")
+	shown := regexp.MustCompile(`(?:to_hstring|Widen|InSentence)\((?:urnw::)?(?:FormatLocal\w+|RelativeTime|Format\w*Compact)\(`)
+	if !shown.MatchString("winrt::to_hstring(FormatLocalCount(count))") || shown.MatchString("OwnDigits(FormatLocalCount(count))") {
+		t.Fatal("the pattern does not tell a shown number from one in the language's digits")
+	}
+	files := 0
+	err := filepath.WalkDir(root, func(path string, entry fs.DirEntry, err error) error {
+		if err != nil || entry.IsDir() || filepath.Ext(path) != ".cpp" && filepath.Ext(path) != ".h" {
+			return err
+		}
+		files++
+		source, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		for _, use := range shown.FindAllString(stripComments(string(source)), -1) {
+			t.Errorf("%s: %s...) shows Latin digits in every language", filepath.Base(path), use)
+		}
+		return nil
+	})
+	if err != nil || files < 40 {
+		t.Fatalf("read %d of the sidecar's files: %v", files, err)
+	}
+	kit := stripComments(readAppSource(t, "Sidecar/Kit/Kit.cpp"))
+	provideRequire(t, "StaleLine", definitionBody(t, "Kit.cpp", kit, "hstring StaleLine(const ReadView& view) {"), "LanguageZero()")
+	provideRequire(t, "FactsLine", definitionBody(t, "Words.cpp", stripComments(readAppSource(t, "Sidecar/Shell/Words.cpp")),
+		"kit::hstring FactsLine(const std::vector<kit::hstring>& facts) {"), "LanguageZero()")
 }

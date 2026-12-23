@@ -23,18 +23,6 @@ std::wstring Isolated(std::wstring_view words) {
   return words.empty() ? std::wstring() : L"\x2068" + std::wstring(words) + L"\x2069";
 }
 
-// Whether the app's language is written from right to left.
-bool ReadsFromRight() {
-  static const bool fromRight = [] {
-    DWORD layout = 0;
-    const std::wstring language{winrt::to_hstring(PrimaryLanguage())};
-    ::GetLocaleInfoEx(language.c_str(), LOCALE_IREADINGLAYOUT | LOCALE_RETURN_NUMBER,
-                      reinterpret_cast<wchar_t*>(&layout), sizeof(layout) / sizeof(wchar_t));
-    return layout == 1;
-  }();
-  return fromRight;
-}
-
 }  // namespace
 
 kit::hstring NameText(std::string_view name) {
@@ -58,11 +46,15 @@ kit::hstring AgoText(int64_t atMillis) {
   const int64_t now = std::chrono::duration_cast<std::chrono::milliseconds>(
                           std::chrono::system_clock::now().time_since_epoch())
                           .count();
-  return winrt::to_hstring(RelativeTime(std::min(atMillis, now), now));
+  return kit::OwnDigits(RelativeTime(std::min(atMillis, now), now));
 }
 
 kit::hstring DayText(int64_t atMillis) {
-  return atMillis <= 0 ? kit::hstring{} : winrt::to_hstring(FormatLocalDate(atMillis));
+  return atMillis <= 0 ? kit::hstring{} : kit::OwnDigits(FormatLocalDate(atMillis));
+}
+
+kit::hstring DateTimeText(int64_t atMillis) {
+  return atMillis <= 0 ? kit::hstring{} : kit::OwnDigits(FormatLocalDateTime(atMillis));
 }
 
 kit::hstring EvidenceWords(const std::string& label, bool alone) {
@@ -73,14 +65,9 @@ kit::hstring EvidenceWords(const std::string& label, bool alone) {
 kit::hstring FactsLine(const std::vector<kit::hstring>& facts) {
   std::vector<std::string> narrow;
   narrow.reserve(facts.size());
-  if (!ReadsFromRight()) {
-    for (const kit::hstring& fact : facts) narrow.push_back(winrt::to_string(fact));
-    return winrt::to_hstring(kit::JoinFacts(narrow));
-  }
   for (const kit::hstring& fact : facts) narrow.push_back(winrt::to_string(Isolated(fact)));
-  const std::string line = kit::JoinFacts(narrow);
-  // U+200F: what is isolated doesn't say which way the line itself reads
-  return line.empty() ? kit::hstring{} : kit::hstring{L"\x200F" + std::wstring(winrt::to_hstring(line))};
+  const kit::hstring line = winrt::to_hstring(kit::JoinFacts(narrow, kit::LanguageZero()));
+  return kit::hstring{kit::Directed(std::wstring{line}, kit::ReadsFromRight())};
 }
 
 }  // namespace urnw::sidecar

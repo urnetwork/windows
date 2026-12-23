@@ -97,7 +97,7 @@ class AutoApprovalsScreen final : public ListScreen<Controller, Snapshot, Approv
     head.push_back({.key = "history-title", .part = kit::SectionTitle{Loc("auto_approvals_history")}});
     if (0 < snapshot.today_count) {
       head.push_back(
-          {.key = "today", .part = kit::Note{Say("auto_approvals_today", std::to_wstring(snapshot.today_count))}});
+          {.key = "today", .part = kit::Note{Say("auto_approvals_today", snapshot.today_count)}});
     }
     head.push_back(PartReadItem("history-read", snapshot.history_read,
                                 {.empty = std::wstring(Loc("auto_approvals_none")),

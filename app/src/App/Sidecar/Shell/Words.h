@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <string>
 #include <string_view>
+#include <type_traits>
 #include <vector>
 
 #include "Localization.h"
@@ -14,16 +15,30 @@
 
 namespace urnw::sidecar {
 
-// A key's sentence with `args` in it, which are wide strings or numbers.
+using kit::CountText;
+
+// What goes into a sentence: a whole number as a count, words as they are.
+template <class Arg>
+decltype(auto) Written(const Arg& arg) {
+  if constexpr (std::is_integral_v<Arg>) {
+    return std::wstring{CountText(static_cast<int64_t>(arg))};
+  } else {
+    return (arg);
+  }
+}
+
+// A key's sentence with `args` in it, which are wide strings or whole numbers. It reads
+// in the app's direction whatever it begins with, so one that may begin with a name in
+// other letters comes from here too, not from Loc: "AWS ..." in Persian.
 template <class... Args>
 kit::hstring Say(std::string_view key, const Args&... args) {
-  return kit::hstring{Format(key, args...)};
+  return kit::hstring{kit::Directed(Format(key, Written(args)...), kit::ReadsFromRight())};
 }
 // The same in the form `count` takes; the sentence's first argument is the first of
 // `args`, so give the count there too where the sentence says it.
 template <class... Args>
 kit::hstring SayCount(std::string_view key, int64_t count, const Args&... args) {
-  return kit::hstring{PluralFormat(key, count, args...)};
+  return kit::hstring{kit::Directed(PluralFormat(key, count, Written(args)...), kit::ReadsFromRight())};
 }
 
 // A name another device, person or service gave, as text to show.
@@ -40,12 +55,15 @@ std::wstring SizeInSentence(int64_t byteCount);
 kit::hstring AgoText(int64_t atMillis);
 // The day a thing ends or began. "" for 0.
 kit::hstring DayText(int64_t atMillis);
+// That day and its time, for what has to be exact. "" for 0.
+kit::hstring DateTimeText(int64_t atMillis);
 
 // How a model's answer was protected, from its attestation's label (Core/Evidence.h).
 kit::hstring EvidenceWords(const std::string& label, bool alone = false);
 
-// "Mail · 12.4 GB": those that say something. In a right-to-left language each keeps to
-// itself, or a Latin name would take the time beside it apart.
+// "Mail · 12.4 GB": those that say something, with what the language's digits allow
+// between them (KitRules.h FactsDivider). Each keeps to itself, or a name in other
+// letters would take the time beside it apart.
 kit::hstring FactsLine(const std::vector<kit::hstring>& facts);
 
 }  // namespace urnw::sidecar

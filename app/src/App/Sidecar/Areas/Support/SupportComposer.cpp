@@ -12,7 +12,6 @@
 #include "Sidecar/Kit/FlowPanel.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/Words.h"
-#include "StatsFormat.h"
 #include "Strings.h"
 
 namespace urnw::sidecar::support {
@@ -191,7 +190,7 @@ void SupportComposer::ShowFailure(const Snapshot& snapshot) {
   hstring more;
   if (!line.empty()) {
     more = snapshot.retry_at_millis != 0
-               ? Say("support_retry_at", InSentence(FormatLocalDateTime(snapshot.retry_at_millis)))
+               ? Say("support_retry_at", InSentence(DateTimeText(snapshot.retry_at_millis)))
                : NameText(snapshot.refusal_detail);
   }
   failure_.Show(line);
@@ -246,7 +245,7 @@ void SupportComposer::SetAway(bool away) {
 
 void SupportComposer::ShowNewest() {
   SetShown(newest_, away_ && 0 < unread_);
-  if (0 < unread_) newest_.Content(winrt::box_value(SayCount("support_unread", unread_, Widen(FormatLocalCount(unread_)))));
+  if (0 < unread_) newest_.Content(winrt::box_value(SayCount("support_unread", unread_, unread_)));
 }
 
 }  // namespace urnw::sidecar::support

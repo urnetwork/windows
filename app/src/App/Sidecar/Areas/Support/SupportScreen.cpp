@@ -198,7 +198,7 @@ class SupportScreen final : public ControllerScreen<Controller, Snapshot> {
              {urnet::SidecarSupportStatusClosed, counts.closed_count}}) {
       if (count <= 0) continue;
       filters.filters.push_back(
-          {status, StatusWords(status) + L" " + winrt::to_hstring(count), shown_->filter_status_id == status});
+          {status, StatusWords(status) + L" " + CountText(count), shown_->filter_status_id == status});
     }
     if (filters.filters.empty()) return;
     filters.toggled = [this](const std::string& status, bool on) {

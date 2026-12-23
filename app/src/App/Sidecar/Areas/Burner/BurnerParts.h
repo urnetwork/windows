@@ -45,7 +45,7 @@ kit::Tone ToneOf(Shade shade);
 // An address or a domain, which runs left to right in every language.
 hstring AddressText(std::string_view address);
 
-hstring CountText(int64_t count);
+using kit::CountText;
 // "999+"
 hstring UnreadText(const urnet::SidecarMailCount& unread);
 // The unread count as a row's end, and as it is read out. `zero` says whether none is

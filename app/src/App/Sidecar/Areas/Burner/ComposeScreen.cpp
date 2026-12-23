@@ -18,7 +18,6 @@
 #include "Sidecar/Areas/Burner/ComposeWords.h"
 #include "Sidecar/Core/KeyedViews.h"
 #include "Sidecar/Kit/FlowPanel.h"
-#include "StatsFormat.h"
 #include "Strings.h"
 
 namespace urnw::sidecar::burner {
@@ -210,8 +209,8 @@ class ComposeScreen final : public ControllerScreen<Compose, ComposeSnapshot> {
     const std::wstring sender{NameText(quote.sender_name.empty() ? quote.sender_address : quote.sender_name)};
     const std::string line =
         winrt::to_string(quote.kind == urnet::SidecarMailComposeForward
-                             ? Loc("burner_forwarded_line")
-                             : Say("burner_quote_line", Widen(FormatLocalDateTime(quote.time_millis)), sender));
+                             ? std::wstring{Loc("burner_forwarded_line")}
+                             : Format("burner_quote_line", std::wstring{DateTimeText(quote.time_millis)}, sender));
     if (quoted_ == line) return;
     quoted_ = line;
     Act([line](const Compose& compose) { compose.setQuoteLine(line); });

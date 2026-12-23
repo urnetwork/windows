@@ -98,9 +98,11 @@ inline const char* DaemonWordsKey(std::string_view reason, std::string_view acti
 }
 
 // The key of the daemon's action as a button, or null where the person does it
-// elsewhere (an update, an install, a sign-in, an unlock) and the line above says so.
+// elsewhere (an install, a sign-in, an unlock) and the line above says so. An older ur
+// is updated elsewhere too, and Retry then looks at once.
 inline const char* DaemonActionKey(std::string_view action) {
-  if (action == "retry") return "retry";
+  if (action == "retry" || action == "update_ur") return "retry";
+  if (action == "update_app") return "dev_check_updates";
   if (action == "pair") return "ur_set_up_computer";
   if (action == "restart") return "ur_restart";
   return nullptr;

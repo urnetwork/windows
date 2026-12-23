@@ -6,7 +6,6 @@
 #include <charconv>
 
 #include "PageContext.h"
-#include "StatsFormat.h"
 
 namespace urnw::sidecar::settings {
 
@@ -113,7 +112,7 @@ hstring ApprovalFieldText(const std::string& label, const std::string& text) {
     int64_t millis = 0;
     const char* end = text.data() + text.size();
     const auto read = std::from_chars(text.data(), end, millis);
-    if (read.ec == std::errc{} && read.ptr == end) return winrt::to_hstring(FormatLocalDateTime(millis));
+    if (read.ec == std::errc{} && read.ptr == end) return DateTimeText(millis);
   }
   return text.empty() ? Loc("none") : NameText(text);
 }

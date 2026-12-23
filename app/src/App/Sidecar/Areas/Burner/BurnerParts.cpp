@@ -16,7 +16,6 @@
 
 #include "Localization.h"
 #include "Log.h"
-#include "StatsFormat.h"
 #include "Strings.h"
 #include "UrComponents.h"
 
@@ -112,8 +111,6 @@ hstring AddressText(std::string_view address) {
   return address.empty() ? hstring{} : hstring{InSentence(address)};
 }
 
-hstring CountText(int64_t count) { return winrt::to_hstring(FormatLocalCount(count)); }
-
 hstring UnreadText(const urnet::SidecarMailCount& unread) {
   return unread.more ? CountText(unread.count) + L"+" : CountText(unread.count);
 }
@@ -141,7 +138,7 @@ hstring MailDayText(const std::string& day) {
   if (!::GetDateFormatEx(LOCALE_NAME_USER_DEFAULT, DATE_YEARMONTH, &time, nullptr, text, 128, nullptr)) {
     return winrt::to_hstring(day);
   }
-  return hstring{text};
+  return kit::OwnDigits(winrt::to_string(text));
 }
 
 hstring MailTime(int64_t millis, const std::string& day) {
@@ -150,7 +147,9 @@ hstring MailTime(int64_t millis, const std::string& day) {
   if (!LocalSystemTime(millis, local)) return {};
   switch (WhenShown(day, DaysAgo(local))) {
     case When::Time:
-      if (::GetTimeFormatEx(LOCALE_NAME_USER_DEFAULT, TIME_NOSECONDS, &local, nullptr, text, 128)) return hstring{text};
+      if (::GetTimeFormatEx(LOCALE_NAME_USER_DEFAULT, TIME_NOSECONDS, &local, nullptr, text, 128)) {
+        return kit::OwnDigits(winrt::to_string(text));
+      }
       break;
     case When::Weekday:
       if (::GetDateFormatEx(LOCALE_NAME_USER_DEFAULT, 0, &local, L"ddd", text, 128, nullptr)) return hstring{text};
@@ -158,13 +157,13 @@ hstring MailTime(int64_t millis, const std::string& day) {
     case When::Date:
       break;
   }
-  return winrt::to_hstring(FormatLocalDate(millis));
+  return DayText(millis);
 }
 
 hstring MomentText(int64_t millis) {
   SYSTEMTIME local{};
   const bool today = LocalSystemTime(millis, local) && DaysAgo(local) == 0;
-  return today ? MailTime(millis, "today") : winrt::to_hstring(FormatLocalDateTime(millis));
+  return today ? MailTime(millis, "today") : DateTimeText(millis);
 }
 
 hstring MailSizeText(const std::optional<urnet::SidecarMailSize>& size) {
