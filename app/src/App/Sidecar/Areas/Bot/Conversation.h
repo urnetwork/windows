@@ -36,8 +36,9 @@ class Conversation : private Lives {
   // stands among what waits.
   void ShowLead(std::vector<kit::Item> items);
   void ShowWaiting(const std::vector<WaitingCard>& cards);
-  // The lines between what waits and what is typed.
-  void ShowFoot(std::vector<kit::Item> items) { foot_->Show(std::move(items)); }
+  // The lines between what waits and what is typed. Both take a share of the page and
+  // scroll in it, so what is typed stays in sight in a low window or with large text.
+  void ShowFoot(std::vector<kit::Item> items);
   void ShowComposer(bool shows);
 
   // Under this the head, the deadline and what is typed leave no room to read.
@@ -46,6 +47,7 @@ class Conversation : private Lives {
 
  private:
   void Resize();
+  void Fit();
 
   const kit::FrameworkElement page_;
   const std::function<void()> resized_;
@@ -58,7 +60,9 @@ class Conversation : private Lives {
   winrt::Microsoft::UI::Xaml::Controls::Border leadWaiting_;
   WaitingCards cards_;
   bool hasCards_ = false;
+  winrt::Microsoft::UI::Xaml::Controls::ScrollViewer footView_;
   const std::shared_ptr<kit::Column> foot_ = kit::Column::MakeHead();
+  bool hasFoot_ = false;
   const kit::FrameworkElement composer_;
   double width_ = 0;
   bool low_ = false;

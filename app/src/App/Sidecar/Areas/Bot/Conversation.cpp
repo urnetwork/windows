@@ -37,13 +37,16 @@ Conversation::Conversation(const kit::FrameworkElement& page, const kit::Framewo
   waits.Children().Append(leadWaiting_);
   waits.Children().Append(cards_.root());
   waiting_.Content(waits);
-  waiting_.VerticalScrollBarVisibility(controls::ScrollBarVisibility::Auto);
-  waiting_.HorizontalScrollMode(controls::ScrollMode::Disabled);
+  footView_.Content(foot_->root());
+  for (const auto& view : {waiting_, footView_}) {
+    view.VerticalScrollBarVisibility(controls::ScrollBarVisibility::Auto);
+    view.HorizontalScrollMode(controls::ScrollMode::Disabled);
+  }
 
   controls::StackPanel bottom;
   bottom.Spacing(kTight);
   bottom.Children().Append(waiting_);
-  bottom.Children().Append(foot_->root());
+  bottom.Children().Append(footView_);
   bottom.Children().Append(composer_);
 
   // at the width the thread's rows have
@@ -62,6 +65,7 @@ Conversation::Conversation(const kit::FrameworkElement& page, const kit::Framewo
   leadOver_.Child(lead_->root());
   ShowLead({});
   ShowWaiting({});
+  ShowFoot({});
   page_.SizeChanged(Living([this](const IInspectable&, const xaml::SizeChangedEventArgs&) { Resize(); }));
 }
 
@@ -77,15 +81,22 @@ void Conversation::ShowWaiting(const std::vector<WaitingCard>& cards) {
   hasCards_ = !cards.empty();
   cards_.Show(cards);
   SetShown(waiting_, hasCards_ || (hasLead_ && low_));
+  Fit();
+}
+
+void Conversation::ShowFoot(std::vector<kit::Item> items) {
+  hasFoot_ = !items.empty();
+  // it stands before its lines do, or a screen reader isn't told of a new one
+  SetShown(footView_, hasFoot_);
+  foot_->Show(std::move(items));
+  Fit();
 }
 
 void Conversation::ShowComposer(bool shows) { SetShown(composer_, shows); }
 
 void Conversation::Resize() {
   width_ = page_.ActualWidth();
-  const double height = page_.ActualHeight();
-  waiting_.MaxHeight(height / 2);
-  const bool low = height < kLowHeight;
+  const bool low = page_.ActualHeight() < kLowHeight;
   if (std::exchange(low_, low) != low) {
     leadOver_.Child(nullptr);
     leadWaiting_.Child(nullptr);
@@ -94,7 +105,18 @@ void Conversation::Resize() {
     SetShown(leadWaiting_, hasLead_ && low);
     SetShown(waiting_, hasCards_ || (hasLead_ && low));
   }
+  Fit();
   if (resized_) resized_();
+}
+
+// What waits on the person has the larger share, and neither has more than it needs.
+void Conversation::Fit() {
+  const bool waits = hasCards_ || (hasLead_ && low_);
+  const double height = page_.ActualHeight();
+  // it has no size before it stands in the window
+  if (height <= 0) return;
+  waiting_.MaxHeight(height * (hasFoot_ ? 0.35 : 0.5));
+  footView_.MaxHeight(height * (waits ? 0.2 : 0.4));
 }
 
 void OneSheet::Show(const kit::FrameworkElement& over, const ScreenContext& context, const std::string& wanted) {

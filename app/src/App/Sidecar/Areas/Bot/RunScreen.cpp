@@ -580,7 +580,7 @@ class RunScreen final : public Screen {
                                  .supporting = CommandWords(command),
                                  .press = [this, command] { Command(command); }});
       }
-      items.push_back({.key = "commands", .part = std::move(commands)});
+      if (!commands.rows.empty()) items.push_back({.key = "commands", .part = std::move(commands)});
       if (0 < view_.run->draft_over_byte_count) {
         items.push_back({.key = "too-long", .part = kit::Note{Loc("bot_run_too_long")}});
       }
