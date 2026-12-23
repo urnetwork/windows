@@ -162,6 +162,7 @@ class MailToolsScreen final : public ControllerScreen<Tools, ToolsSnapshot> {
     items.push_back({.key = "events",
                      .part = kit::Group{{{.key = "automatic_approvals",
                                           .title = Loc("burner_mail_tools_events"),
+                                          .supporting = WordsOf(EventsModeKey(snapshot.events_mode_id)),
                                           .end = kit::End::Go(),
                                           .press = [this] {
                                             context().follow(Section::Account, {{"settings"}, {"automatic_approvals"}});

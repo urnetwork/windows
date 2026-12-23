@@ -41,11 +41,16 @@ class CategoryScreen final : public ControllerScreen<Category, CategorySnapshot>
   }
 
   void Connect() {
-    Open([label = PartOf(route().argument, 0)](const urnet::Sidecar& sidecar, const urnet::Api& api) {
-      Category category = sidecar.openMailCategoryViewController(api);
-      if (category) category.showCategory(label);
-      return category;
-    });
+    Open(
+        [label = PartOf(route().argument, 0)](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+          Category category = sidecar.openMailCategoryViewController(api);
+          if (category) category.showCategory(label);
+          return category;
+        },
+        [](const Category& category) {
+          const Zone zone = LocalZone();
+          category.setTimeZone(zone.name, zone.offsetSeconds);
+        });
   }
   // The text a preview shows of a secret, which no controller gives it.
   void ShowSecret(const hstring& text) { secret_ = drawnPassword_ = text; }
@@ -171,8 +176,18 @@ class CategoryScreen final : public ControllerScreen<Category, CategorySnapshot>
                                              Act([query](const Category& category) { category.searchLogins(query); });
                                            }}});
     }
-    // a card for each site: its secrets and what is open of them are its own
-    for (const auto& login : logins_.rows()) {
+    // a card for each site: its secrets and what is open of them are its own. Many stand
+    // under when they last changed.
+    const auto& logins = logins_.rows();
+    const std::vector<std::string> days = DaysOfRows(ValuesOf(held_.login_days), logins.size());
+    for (size_t i = 0; i < logins.size(); ++i) {
+      const auto& login = logins[i];
+      if (!days[i].empty() && (i == 0 || days[i] != days[i - 1])) {
+        items.push_back({.key = "day:" + days[i],
+                         .part = kit::SectionTitle{.text = days[i] == urnet::SidecarMailLoginArchived
+                                                               ? Loc("burner_category_burned")
+                                                               : MailDayText(days[i])}});
+      }
       items.push_back({.key = "login:" + login->key, .part = kit::Group{LoginRows(*login)}});
     }
     AddMore(items, "logins-more", logins_.end(),
@@ -229,6 +244,9 @@ class CategoryScreen final : public ControllerScreen<Category, CategorySnapshot>
     Act([key](const Category& category) { category.openLoginForm(key); });
   }
 
+  bool AsksHere(const std::string& login, std::string_view secret) const {
+    return held_.unlock && held_.unlock->entry_id == login && held_.unlock->secret == secret;
+  }
   bool Reveals(const std::string& login, std::string_view secret) const {
     return held_.reveal && held_.reveal->entry_id == login && held_.reveal->secret == secret;
   }
@@ -241,6 +259,13 @@ class CategoryScreen final : public ControllerScreen<Category, CategorySnapshot>
     const std::string key = secret + ":" + login;
     kit::Row row{.key = key, .title = name};
     const auto toggle = [this, login, secret] { Toggle(login, secret); };
+    if (AsksHere(login, secret)) {
+      // `ur` asks for the unlock on this computer. An ask of the app's is one it can't put.
+      row.supporting = Loc("sidecar_state_unavailable");
+      row.enabled = false;
+      rows.push_back(std::move(row));
+      return;
+    }
     if (!Reveals(login, secret)) {
       row.end = kit::End::Act({.label = Loc("burner_category_show"), .run = toggle});
       rows.push_back(std::move(row));
@@ -364,6 +389,10 @@ class CategoryScreen final : public ControllerScreen<Category, CategorySnapshot>
     const bool added = form.entry_id.empty();
     if (!added && !form.notes) {
       notes_.reset();
+      if (AsksHere(form.entry_id, urnet::SidecarMailSecretNotes)) {
+        items.push_back(MessageItem("notes-unavailable", Loc("sidecar_state_unavailable")));
+        return;
+      }
       items.push_back(
           {.key = "edit-notes", .part = kit::Actions{{{.label = Loc("burner_category_edit_notes"), .run = show}}}});
       return;
@@ -456,10 +485,12 @@ class CategoryScreen final : public ControllerScreen<Category, CategorySnapshot>
     ReadWords words;
     words.failed = Localized("load_failed");
     ReadView view = ViewOf(rotation.drawn, words);
-    if (view.body == ReadBody::Content && drawnPassword_.empty()) view = ReadView{};
+    // one that was sent keeps its outcome over a page that went, and not its password
+    const bool gone = view.body == ReadBody::Content && !rotation.has_password;
+    if (!gone && view.body == ReadBody::Content && drawnPassword_.empty()) view = ReadView{};
     items.push_back(
         {.key = "read", .part = kit::Read{.view = view, .skeletonRowCount = 1, .retry = redraw, .inCard = true}});
-    if (view.body == ReadBody::Content) {
+    if (!gone && view.body == ReadBody::Content) {
       std::vector<kit::Row> rows;
       rows.push_back({.key = "new-password",
                       .title = drawnPassword_,
@@ -470,7 +501,20 @@ class CategoryScreen final : public ControllerScreen<Category, CategorySnapshot>
       }
       items.push_back({.key = "drawn", .part = kit::Group{std::move(rows)}});
     }
-    if (rotation.can_draw) {
+    if (rotation.can_draw && !rules_) {
+      // most sites take the one drawn first
+      items.push_back({.key = "change-rules",
+                       .part = kit::Actions{{{.label = Loc("burner_password_rules"), .run = [this] {
+                                                rules_ = true;
+                                                if (held_.password_rotation) DrawPasswordRotation(*held_.password_rotation);
+                                              }}}}});
+    } else if (rotation.can_draw) {
+      kit::Filters lengths{.toggled = [this](const std::string& key, bool) { SetLength(std::stoi(key)); }};
+      for (const int length : {12, 16, 24, 32}) {
+        lengths.filters.push_back({std::to_string(length), CountText(length), rotation.length == length});
+      }
+      items.push_back({.key = "length-title", .part = kit::Note{Loc("burner_password_length")}});
+      items.push_back({.key = "length", .part = std::move(lengths)});
       items.push_back({.key = "rules",
                        .part = kit::Filters{.filters = {{"capital", Loc("burner_password_capitals"), rotation.capital},
                                                         {"digits", Loc("burner_password_numbers"), rotation.digits},
@@ -497,6 +541,14 @@ class CategoryScreen final : public ControllerScreen<Category, CategorySnapshot>
     sheet_.Show(root(), context(), Loc("burner_category_rotate_password"), std::move(items), std::move(action), close);
   }
 
+  void SetLength(int length) {
+    if (!held_.password_rotation) return;
+    const urnet::SidecarMailPasswordRotation& now = *held_.password_rotation;
+    Act([length, capital = now.capital, digits = now.digits, symbols = now.symbols](const Category& category) {
+      category.setPasswordRules(length, capital, digits, symbols);
+    });
+  }
+
   void SetRule(const std::string& key, bool on) {
     if (!held_.password_rotation) return;
     const urnet::SidecarMailPasswordRotation& now = *held_.password_rotation;
@@ -509,7 +561,8 @@ class CategoryScreen final : public ControllerScreen<Category, CategorySnapshot>
   // The password drawn, asked for once for each.
   void ReadPassword() {
     const auto& rotation = held_.password_rotation;
-    if (!rotation || !rotation->drawn || rotation->drawn->state != urnet::SidecarReadContent) {
+    if (!rotation) rules_ = false;
+    if (!rotation || !rotation->has_password) {
       if (drawNumber_) drawnPassword_ = {};
       drawNumber_.reset();
       return;
@@ -555,6 +608,8 @@ class CategoryScreen final : public ControllerScreen<Category, CategorySnapshot>
   // the password that Rotate password drew
   hstring drawnPassword_;
   std::optional<int64_t> drawNumber_;
+  // the person is changing how it is drawn
+  bool rules_ = false;
   // the notes of the login whose form is open, once the person asked for them
   std::optional<hstring> notes_;
 

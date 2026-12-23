@@ -837,6 +837,7 @@
     <ClCompile Include="Sidecar\Areas\Burner\GroupScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\HomeScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\IndexerScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Burner\InboxEdit.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\MailListScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\MailRow.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\MailToolsScreen.cpp" />
@@ -852,6 +853,7 @@
     <ClInclude Include="Sidecar\Areas\Burner\BurnerRules.h" />
     <ClInclude Include="Sidecar\Areas\Burner\BurnerScreens.h" />
     <ClInclude Include="Sidecar\Areas\Burner\ComposeWords.h" />
+    <ClInclude Include="Sidecar\Areas\Burner\InboxEdit.h" />
     <ClInclude Include="Sidecar\Areas\Burner\MailRow.h" />
     <ClInclude Include="Sidecar\Areas\Burner\PeoplePicker.h" />
   </ItemGroup>

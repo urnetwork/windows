@@ -167,7 +167,7 @@ void MailRow::Show(const urnet::SidecarMailRow& row, const std::string& day, kit
 
   SetShown(code_.root(), !row.code.empty());
   if (!row.code.empty()) code_.Show(row.code, row.code_text);
-  const bool offers = !row.spam_reason.empty() && acts_->notSpam;
+  const bool offers = row.can_not_spam && acts_->notSpam;
   SetShown(notSpam_, offers);
   const bool under = offers || !row.code.empty();
   SetShown(actions_, under);

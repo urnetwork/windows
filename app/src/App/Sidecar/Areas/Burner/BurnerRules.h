@@ -366,6 +366,16 @@ inline const char* UnsubscribeFailureKey(std::string_view failureId) {
   return "burner_cleanup_unsafe";
 }
 
+// ---- mail tools (B18) ----------------------------------------------------------
+
+// How the events found in mail are approved (SidecarAutoApproval*); null while it is
+// not known.
+inline const char* EventsModeKey(std::string_view modeId) {
+  if (modeId == "ask") return "settings_auto_approval_ask";
+  if (modeId == "auto") return "auto";
+  return nullptr;
+}
+
 // ---- mail records (B21, B22) ---------------------------------------------------
 
 inline const char* RecordsRefusalKey(std::string_view errorId) {
