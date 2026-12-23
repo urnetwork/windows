@@ -357,7 +357,9 @@ func TestCryptoPayViewsWiring(t *testing.T) {
 		"if(line.key.empty())returnstd::wstring();",
 		"returnPaymentLabel(line.key,line.english);")
 	requireCryptoPay(t, "PaymentMethodRow::Build", body("StackPanel PaymentMethodRow::Build("),
-		`automation::AutomationProperties::SetName(state.bar,Loc("pay_method_label"));`,
+		`automation::AutomationProperties::SetName(state.lines,Loc("pay_method_label"));`,
+		`automation::AutomationProperties::SetAutomationId(state.lines,L"acceptance.upgrade.payment-method");`)
+	requireCryptoPay(t, "PaymentMethodRow::AddTab", body("void PaymentMethodRow::AddTab("),
 		"if(!self||self->applying)return;")
 }
 
@@ -1038,11 +1040,11 @@ func TestCryptoPayStrings(t *testing.T) {
 }
 
 // The row lays out the sdk's tabs after Card (mmm/BTCPAY.md §17.6): each tab
-// labelled by the sdk's key, More coins with its coins' marks each its own
-// with space between them and its coins named for a screen reader, a list of
-// those coins under the bar while it is chosen, each with the sdk's network
-// line; an unavailable coin or tab cannot be chosen and greys its label, never
-// its mark; a tap on a tab takes the sdk's coin for it, asked with the coin
+// labelled by the sdk's key, More coins with its coins named for a screen
+// reader, a list of those coins under the tabs while it is chosen, each with
+// its mark and the sdk's network line; an unavailable coin or tab cannot be
+// chosen and greys its label, never a mark; a tap on a tab takes the sdk's
+// coin for it, asked with the coin
 // chosen last in that tab (kept per tab, so a choice in another tab does not
 // replace it) and the remembered method; and the selection's tab is the sdk's
 // tab id.
@@ -1054,20 +1056,13 @@ func TestCryptoPayMoreCoinsRowWiring(t *testing.T) {
 	rebuild := body("void PaymentMethodRow::Rebuild(")
 	requireCryptoPayOrder(t, "PaymentMethodRow::Rebuild", rebuild,
 		"if(cryptopay::MethodRowShows(state.tabs)){",
-		"card.Text(hstring{PaymentMethodName(cryptopay::kMethodCard)});",
+		"AddTab(shared,Tab{RadioButton(),hstring{PaymentMethodName(cryptopay::kMethodCard)}},",
 		"for(cryptopay::PaymentTabViewconst&tab:state.tabs){",
 		"consthstringtabName{PaymentLabel(tab.labelKey,tab.label)};",
-		// a coin's tab that cannot be paid with now: greyed (disabled content
-		// is decoration, kDecoration), with the note
-		"if(!tab.available&&!cryptopay::TabOpensCoins(tab)){",
-		"lines.Children().Append(MakeText(tabName,14,colors::DecorationBrush()));",
-		`lines.Children().Append(MakeText(Loc("pay_method_unavailable"),11,colors::MutedBrush()));`,
-		"item.Child(lines);",
-		"item.Text(tabName);",
+		"constboolnoted=!tab.available&&!cryptopay::TabOpensCoins(tab);",
+		"AddTab(shared,Tab{button,tabName,noted,tab.available},",
+		"automation::AutomationProperties::SetName(button,tabName);",
 		"if(cryptopay::TabOpensCoins(tab)){",
-		"marks.Spacing(8);",
-		"for(std::stringconst&iconKey:tab.iconKeys){if(PathIconmark=CoinMark(iconKey,kTabMarkSize))marks.Children().Append(mark);}",
-		"if(0<marks.Children().Size())item.Child(marks);",
 		`Format("pay_method_more_coins_a11y",Widen(cryptopay::JoinNames(names)))`,
 		// the list, titled with the tab's name
 		"state.coinsPanel.Children().Append(MakeText(tabName,12,colors::MutedBrush()));",
@@ -1078,18 +1073,28 @@ func TestCryptoPayMoreCoinsRowWiring(t *testing.T) {
 		`consthstringunavailable=Loc("pay_method_unavailable");`,
 		"choice.IsEnabled(state.enabled&&coin.available);",
 		"self->selected=asset;self->lastChosen.Choose(self->tabs,asset);",
-		"item.IsEnabled(tab.available);")
-	// a mark is never dimmed, and the onboarding's two rows never share a
-	// radio group
-	for _, gone := range []string{"Opacity(", "GroupName("} {
+		"LayTabs(state);")
+	// a mark is never dimmed, the onboarding's two rows never share a radio
+	// group, and a tab is its words alone: the marks cost the longer languages
+	// their last tab
+	for _, gone := range []string{"Opacity(", "GroupName(", "tab.iconKeys"} {
 		if strings.Contains(rebuild, gone) {
-			t.Errorf("PaymentMethodRow::Rebuild calls %s", gone)
+			t.Errorf("PaymentMethodRow::Rebuild has %s", gone)
 		}
 	}
-	requireCryptoPayOrder(t, "PaymentMethodRow::Build", body("StackPanel PaymentMethodRow::Build("),
+	requireCryptoPayOrder(t, "PaymentMethodRow::AddTab", body("void PaymentMethodRow::AddTab("),
+		`button.Style(rows::Lookup(L"UrTabStyle"));`,
+		// a coin's tab that cannot be paid with now: greyed (disabled content
+		// is decoration, kDecoration), with the note
+		"if(added.noted){",
+		"words.Children().Append(MakeText(added.label,button.FontSize(),colors::DecorationBrush()));",
+		`words.Children().Append(MakeText(Loc("pay_method_unavailable"),kTabNoteSize,colors::MutedBrush()));`,
+		"button.Content(winrt::box_value(added.label));",
+		"button.IsEnabled(shared->enabled&&added.available);",
 		"method=cryptopay::TabCoinFor(tab,self->lastChosen.In(tab.id),self->remembered);",
-		"self->selected=method;self->lastChosen.Choose(self->tabs,method);",
-		"state.root.Children().Append(state.coinsPanel);")
+		"self->selected=method;self->lastChosen.Choose(self->tabs,method);")
+	requireCryptoPay(t, "PaymentMethodRow::SetEnabled", body("void PaymentMethodRow::SetEnabled("),
+		"for(Tabconst&tab:state_->items)tab.button.IsEnabled(enabled&&tab.available);")
 	// every selection counts as the coin chosen last in its tab, a
 	// programmatic one too (the remembered method, the onboarding's shared
 	// choice), and what the row was given is the remembered method
@@ -1108,7 +1113,7 @@ func TestCryptoPayMoreCoinsRowWiring(t *testing.T) {
 	}
 	requireCryptoPayOrder(t, "PaymentMethodRow::Apply", body("void PaymentMethodRow::Apply("),
 		"conststd::stringtabId=cryptopay::TabIdFor(state.selected);",
-		"if(segment<state.items.size())state.bar.SelectedItem(state.items[segment]);",
+		"state.items[index].button.IsChecked(index==chosen);",
 		"coin.button.IsChecked(coin.asset==state.selected);",
 		"state.coinsPanel.Visibility(coins?Visibility::Visible:Visibility::Collapsed);")
 
@@ -1130,6 +1135,35 @@ func TestCryptoPayMoreCoinsRowWiring(t *testing.T) {
 	if !strings.Contains(components, `Data='F1 " +`) {
 		t.Error("kit::MakeRowPathIcon no longer prefixes the path data with F1: XAML fills even-odd by default")
 	}
+}
+
+// No way to pay is cut or left out: the row lays its tabs on the lines they
+// need at its width, and lays them again when the width changes. And none is
+// chosen by the keyboard's focus passing the row: a SelectorBar without a
+// choice takes its first item as it gets the focus, so the lines are radio
+// buttons, which a focus leaves alone.
+func TestCryptoPayTabsWrap(t *testing.T) {
+	views := StripComments(ReadAppSource(t, "CryptoPayViews.cpp"))
+	body := func(signature string) string {
+		return cryptoPayCode(DefinitionBody(t, "CryptoPayViews.cpp", views, signature))
+	}
+	if strings.Contains(views, "SelectorBar") {
+		t.Error("CryptoPayViews.cpp has a SelectorBar: it cuts the tabs it has no room for")
+	}
+	requireCryptoPayOrder(t, "PaymentMethodRow::Build", body("StackPanel PaymentMethodRow::Build("),
+		"state.root.SizeChanged(", "self->room=args.NewSize().Width;", "LayTabs(*self);",
+		"state.root.Children().Append(state.coinsPanel);")
+	requireCryptoPayOrder(t, "PaymentMethodRow::LayTabs", body("void PaymentMethodRow::LayTabs("),
+		`if(tab.noted)words=std::max(words,TabTextWidth(tab.button,Loc("pay_method_unavailable"),kTabNoteSize));`,
+		"widths.push_back(padding.Left+words+padding.Right);",
+		"cryptopay::TabLineStarts(widths,state.room-kTabLineSlack);",
+		"if(starts==state.lineStarts)return;",
+		"line.as<StackPanel>().Children().Clear();",
+		"panel.Children().Append(state.items[index].button);")
+	// every tab is counted over all the lines
+	requireCryptoPay(t, "PaymentMethodRow::Rebuild", body("void PaymentMethodRow::Rebuild("),
+		"SetPositionInSet(state.items[index].button,static_cast<int32_t>(index+1));",
+		"SetSizeOfSet(state.items[index].button,static_cast<int32_t>(state.items.size()));")
 }
 
 // One plain path of an svg (CryptoPayPresentation.h SvgPathData's rules): its

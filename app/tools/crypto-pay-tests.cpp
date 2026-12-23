@@ -1708,8 +1708,24 @@ void CelebrationHold() {
   Check(signedOut.PlayOnPro(false), "celebration: a later purchase without a code plays at once");
 }
 
+// The lines of the payment tabs: every tab is on one, in order, and none is
+// wider than the room unless a single tab is.
+void TabLines() {
+  using Starts = std::vector<size_t>;
+  const std::vector<double> widths = {53, 124, 62, 73, 98};  // Card … More coins, 410 in all
+  Check(TabLineStarts(widths, 432) == Starts{0}, "tab lines: all of them where they fit");
+  Check(TabLineStarts(widths, 410) == Starts{0}, "tab lines: a line may be full");
+  Check(TabLineStarts(widths, 409) == Starts({0, 4}), "tab lines: the last one goes on under the first");
+  Check(TabLineStarts(widths, 200) == Starts({0, 2, 4}), "tab lines: as many lines as they need");
+  Check(TabLineStarts(widths, 60) == Starts({0, 1, 2, 3, 4}), "tab lines: a tab wider than the room still shows");
+  Check(TabLineStarts(widths, 0) == Starts{0} && TabLineStarts(widths, -8) == Starts{0},
+        "tab lines: one before the width is known");
+  Check(TabLineStarts({}, 432).empty(), "tab lines: none without tabs");
+}
+
 int main() {
   MethodRow();
+  TabLines();
   PlanCardCopy();
   InvoiceWords();
   UriGate();
