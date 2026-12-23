@@ -241,7 +241,7 @@ Areas::Factory Make() {
 void AddPreviews(Areas& areas) {
   areas.AddPreview("kit", {.section = Section::Bot, .first = Make<KitPreview>(), .detail = Make<ControlsPreview>()});
   areas.AddPreview("controls", {.section = Section::Bot, .first = Make<ControlsPreview>(), .detail = Make<KitPreview>()});
-  areas.AddPreview("reads", {.section = Section::Bot, .first = Make<ReadsPreview>()});
+  areas.AddPreview("reads", {.section = Section::Bot, .first = Make<ReadsPreview>(), .detail = Make<ListPreview>()});
   areas.AddPreview("list", {.section = Section::Bot, .first = Make<ListPreview>(), .detail = Make<ReadsPreview>()});
 
   Areas::Preview shell{.section = Section::Account, .first = [](const ScreenContext& context) {

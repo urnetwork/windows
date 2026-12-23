@@ -1139,6 +1139,8 @@ class SearchView final : public ItemView {
     box_.HorizontalAlignment(HorizontalAlignment::Stretch);
     box_.Resources().Insert(winrt::box_value(L"TextControlBorderThemeThicknessFocused"),
                             winrt::box_value(ThicknessHelper::FromUniformLength(0)));
+    // the template keeps 32 for the text and starts it at the top
+    box_.Padding(ThicknessHelper::FromLengths(0, 7, 0, 7));
     FontIcon glyph;
     glyph.Style(StyleOf(L"KitSearchIconStyle"));
     Grid line;
@@ -1615,7 +1617,11 @@ void Column::Build() {
   scroller_.HorizontalScrollMode(controls::ScrollMode::Disabled);
   scroller_.HorizontalScrollBarVisibility(controls::ScrollBarVisibility::Disabled);
   scroller_.VerticalScrollBarVisibility(controls::ScrollBarVisibility::Auto);
-  scroller_.Content(panel_);
+  // a scroller centres a capped child by the width it asked for, not the one it was
+  // given: a wide pane showed it off to the side. The grid fills, and centres it
+  Grid whole;
+  whole.Children().Append(panel_);
+  scroller_.Content(whole);
   scroller_.SizeChanged([weak = weak_from_this()](const IInspectable&, const xaml::SizeChangedEventArgs& args) {
     const auto self = weak.lock();
     if (!self) return;
