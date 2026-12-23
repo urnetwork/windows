@@ -7,7 +7,9 @@
 //     explicit StorageScreen(const ScreenContext& context)
 //         : Screen(context, Loc("account_storage")) {
 //       storage_ = &Hold<urnet::SidecarStorageViewController, urnet::SidecarStorageSnapshot>(
-//           [](const urnet::Sidecar& sidecar) { return sidecar.openStorageViewController(); },
+//           [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+//             return sidecar.openStorageViewController(api);
+//           },
 //           [this](const urnet::SidecarStorageSnapshot* snapshot) { Draw(snapshot); });
 //     }
 //   };
@@ -27,6 +29,7 @@
 #include <functional>
 #include <memory>
 #include <optional>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -38,6 +41,14 @@
 #include "Sidecar/Shell/Areas.h"
 
 namespace urnw::sidecar {
+
+// The person's time zone, for a controller that groups by day. On any thread.
+struct Zone {
+  // IANA's, as in "Europe/Berlin"
+  std::string name;
+  int64_t offsetSeconds = 0;
+};
+Zone LocalZone();
 
 class Screen : public std::enable_shared_from_this<Screen> {
  public:
@@ -57,8 +68,8 @@ class Screen : public std::enable_shared_from_this<Screen> {
   void OnHost();
   // It was opened: the keyboard and a screen reader start here.
   void TakeFocus() { page_.FocusTitle(); }
-  // On a section's first screen: the screen open beside it or over it, whose row it
-  // marks.
+  // On a section's first screen: what was opened from it, beside it or over it, whose
+  // row it marks. It stays that while another screen is open over that one.
   virtual void OnDetail(const std::optional<Route>& detail) { (void)detail; }
   // Back closed `closed`: the row it was opened from takes the focus. A row's key is
   // the route's argument, or its screen where that is empty.
@@ -85,15 +96,35 @@ class Screen : public std::enable_shared_from_this<Screen> {
   void Ask(kit::Question question);
 
   // ---- its data ----
-  // `draw` gets each snapshot, or null where there is no controller to be had.
+  // `open` gets the sidecar and the signed-in member's Api, off the UI thread. `draw`
+  // gets each snapshot, or null where there is no controller to be had. `beforeStart`
+  // runs off the UI thread each time the screen comes into sight, for what a
+  // controller is told anew, as for LocalZone().
   template <class Controller, class Snapshot>
-  ControllerHolder<Controller, Snapshot>& Hold(std::function<Controller(const urnet::Sidecar&)> open,
-                                               std::function<void(const Snapshot*)> draw) {
+  ControllerHolder<Controller, Snapshot>& Hold(
+      std::function<Controller(const urnet::Sidecar&, const urnet::Api&)> open,
+      std::function<void(const Snapshot*)> draw, std::function<void(const Controller&)> beforeStart = {}) {
     auto held = std::make_unique<Held<Controller, Snapshot>>(host().MakeLoops(), std::move(open),
-                                                             std::move(draw));
+                                                             std::move(draw), std::move(beforeStart));
     ControllerHolder<Controller, Snapshot>& holder = held->holder;
     held->SetShown(shown_);
-    held->Attach(host().sidecar());
+    held->Attach(host().attached());
+    held_.push_back(std::move(held));
+    return holder;
+  }
+  // For a controller that is there without a sidecar: `open` gets the Api alone, and
+  // the controller's attachSidecar is told of the sidecar as it comes and goes.
+  template <class Controller, class Snapshot>
+  ControllerHolder<Controller, Snapshot>& HoldWithoutSidecar(std::function<Controller(const urnet::Api&)> open,
+                                                             std::function<void(const Snapshot*)> draw) {
+    auto held = std::make_unique<HeldWithoutSidecar<Controller, Snapshot>>(host().MakeLoops(), std::move(draw));
+    ControllerHolder<Controller, Snapshot>& holder = held->holder;
+    holder.SetShown(shown_);
+    holder.Open([openApi = host().ApiOpener(), open = std::move(open)] {
+      const urnet::Api api = openApi();
+      return api ? open(api) : Controller{};
+    });
+    held->Attach(host().attached());
     held_.push_back(std::move(held));
     return holder;
   }
@@ -107,27 +138,49 @@ class Screen : public std::enable_shared_from_this<Screen> {
  private:
   struct HeldBase {
     virtual ~HeldBase() = default;
-    virtual void Attach(const std::shared_ptr<const urnet::Sidecar>& sidecar) = 0;
+    virtual void Attach(const std::shared_ptr<const Attached>& attached) = 0;
     virtual void SetShown(bool shown) = 0;
   };
   template <class Controller, class Snapshot>
   struct Held final : HeldBase {
-    Held(Loops loops, std::function<Controller(const urnet::Sidecar&)> opener,
-         std::function<void(const Snapshot*)> draw)
+    using Opener = std::function<Controller(const urnet::Sidecar&, const urnet::Api&)>;
+
+    Held(Loops loops, Opener opener, std::function<void(const Snapshot*)> draw,
+         std::function<void(const Controller&)> beforeStart)
         : open(std::move(opener)),
-          holder(std::move(loops), [draw = std::move(draw)](const std::shared_ptr<const Snapshot>& snapshot) {
-            draw(snapshot.get());
-          }) {}
-    void Attach(const std::shared_ptr<const urnet::Sidecar>& sidecar) override {
-      if (sidecar) {
-        holder.Open([sidecar, open = open] { return open(*sidecar); });
+          holder(
+              std::move(loops),
+              [draw = std::move(draw)](const std::shared_ptr<const Snapshot>& snapshot) { draw(snapshot.get()); },
+              std::move(beforeStart)) {}
+    void Attach(const std::shared_ptr<const Attached>& attached) override {
+      if (attached) {
+        holder.Open([attached, open = open] { return open(attached->sidecar, *attached->api); });
       } else {
         holder.Close();
       }
     }
     void SetShown(bool shown) override { holder.SetShown(shown); }
 
-    const std::function<Controller(const urnet::Sidecar&)> open;
+    const Opener open;
+    ControllerHolder<Controller, Snapshot> holder;
+  };
+
+  template <class Controller, class Snapshot>
+  struct HeldWithoutSidecar final : HeldBase {
+    HeldWithoutSidecar(Loops loops, std::function<void(const Snapshot*)> draw)
+        : holder(std::move(loops),
+                 [draw = std::move(draw)](const std::shared_ptr<const Snapshot>& snapshot) { draw(snapshot.get()); }) {}
+    void Attach(const std::shared_ptr<const Attached>& attached) override {
+      holder.Act([attached](const Controller& controller) {
+        if (attached) {
+          controller.attachSidecar(attached->sidecar);
+        } else {
+          controller.attachSidecar(urnet::Sidecar{});
+        }
+      });
+    }
+    void SetShown(bool shown) override { holder.SetShown(shown); }
+
     ControllerHolder<Controller, Snapshot> holder;
   };
 

@@ -25,14 +25,14 @@ DesktopDaemon::View DesktopDaemon::getSnapshot() const {
   view.actionErrorId = snapshot->action_error;
   view.generation = snapshot->generation;
   if (view.state != "ready" && view.state != "reconnecting") {
-    sidecar_.reset();
-  } else if (!sidecar_ || generation_ != view.generation) {
+    attached_.reset();
+  } else if (!attached_ || generation_ != view.generation) {
     // gone again between the two calls: the change that took it brings a snapshot
     urnet::Sidecar sidecar = daemon_.getSidecar();
-    sidecar_ = sidecar ? std::make_shared<const urnet::Sidecar>(std::move(sidecar)) : nullptr;
+    attached_ = sidecar ? std::make_shared<const Attached>(Attached{std::move(sidecar), api_}) : nullptr;
     generation_ = view.generation;
   }
-  view.sidecar = sidecar_;
+  view.sidecar = attached_;
   return view;
 }
 
@@ -42,10 +42,9 @@ SidecarHost::SidecarHost(const SidecarHostSettings& settings, Callbacks callback
       workers_(settings.workers),
       gate_(MakeLoops(),
             {.openShell = callbacks_.openShell,
-             .connection = {.open = [open = callbacks_.openDaemon](
-                                        uint64_t signIn) { return DesktopDaemon(open(signIn)); },
-                            .tellForeground = [](const urnet::Sidecar& sidecar,
-                                                 bool foreground) { sidecar.setForeground(foreground); },
+             .connection = {.open = callbacks_.openDaemon,
+                            .tellForeground = [](const Attached& attached,
+                                                 bool foreground) { attached.sidecar.setForeground(foreground); },
                             .attached = callbacks_.bindDevice,
                             .onChanged = {}},
              .onChanged = callbacks_.onChanged}) {}
@@ -68,6 +67,10 @@ void SidecarHost::Do(const std::string& actionId) {
   } else if (actionId == "pair") {
     gate_.connection().Act([](const DesktopDaemon& daemon) { daemon.pair(); });
   }
+}
+
+std::function<urnet::Api()> SidecarHost::ApiOpener() const {
+  return [open = callbacks_.openApi, signIn = signIn()] { return open && signIn ? open(*signIn) : urnet::Api{}; };
 }
 
 Loops SidecarHost::MakeLoops() const {

@@ -3,12 +3,16 @@
 
 #include "Sidecar/Shell/Screen.h"
 
+#include "ClientEvents.h"
 #include "PageContext.h"
+#include "ReengageInApp.h"
 #include "Sidecar/Core/StateWords.h"
 
 namespace urnw::sidecar {
 
 using pages::Loc;
+
+Zone LocalZone() { return {LocalTimeZoneId(), ReengageUtcOffsetSeconds()}; }
 
 Screen::Screen(const ScreenContext& context, const kit::hstring& title)
     : context_(context), column_(kit::Column::Make()), hostState_(kit::Column::Make()) {
@@ -31,7 +35,7 @@ void Screen::SetShown(bool shown) {
 void Screen::OnHost() {
   if (generation_ != host().generation()) {
     generation_ = host().generation();
-    for (const auto& held : held_) held->Attach(host().sidecar());
+    for (const auto& held : held_) held->Attach(host().attached());
   }
   ShowHostState();
   OnShell();
@@ -59,7 +63,7 @@ void Screen::Ask(kit::Question question) {
 }
 
 void Screen::ShowHostState() {
-  const bool covered = needsSidecar_ && !host().sidecar();
+  const bool covered = needsSidecar_ && !host().attached();
   if (covered) {
     hostState_->Show(HostStateItems(host(), [this] {
       Ask({.title = Loc("ur_restart_title"),

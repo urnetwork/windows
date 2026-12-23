@@ -351,7 +351,7 @@ void SidecarShell::Show() {
     }
     if (!panes.hasDetailPane && list) screen = std::exchange(list, nullptr);
   }
-  if (place.first) place.first->OnDetail(panes.detail);
+  if (place.first) place.first->OnDetail(navigator_.Chosen());
 
   // an element has one place: out of the old one first
   if (listScreen_ != list) listHost_.Child(nullptr);

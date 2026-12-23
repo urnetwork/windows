@@ -35,15 +35,26 @@ struct SidecarHostSettings {
 
 SidecarHostSettings DefaultSidecarHostSettings();
 
+// What a screen's controller opens on: the daemon's sidecar, and the signed-in
+// member's Api with it. The sidecar is the daemon's: never close it.
+struct Attached {
+  urnet::Sidecar sidecar;
+  std::shared_ptr<const urnet::Api> api;
+
+  // for a call that takes the sidecar alone
+  operator const urnet::Sidecar&() const { return sidecar; }
+};
+
 // The sdk's SidecarDaemon as a ControllerHolder takes it: it has no start or stop
 // of its own, and each snapshot comes with its Sidecar. The Sidecar is the
 // daemon's; nothing here closes it.
 class DesktopDaemon {
  public:
-  using View = DaemonView<urnet::Sidecar>;
+  using View = DaemonView<Attached>;
 
   DesktopDaemon() = default;
-  explicit DesktopDaemon(urnet::SidecarDaemon daemon) : daemon_(std::move(daemon)) {}
+  DesktopDaemon(urnet::SidecarDaemon daemon, urnet::Api api)
+      : daemon_(std::move(daemon)), api_(std::make_shared<const urnet::Api>(std::move(api))) {}
   explicit operator bool() const { return static_cast<bool>(daemon_); }
 
   auto addListener(std::function<void()> listener) const {
@@ -60,9 +71,10 @@ class DesktopDaemon {
 
  private:
   urnet::SidecarDaemon daemon_;
+  std::shared_ptr<const urnet::Api> api_;
   // the sidecar given last, so the same one stays the same pointer
   mutable int64_t generation_ = 0;
-  mutable std::shared_ptr<const urnet::Sidecar> sidecar_;
+  mutable std::shared_ptr<const Attached> attached_;
 };
 
 class SidecarHost {
@@ -75,7 +87,10 @@ class SidecarHost {
     std::function<urnet::SidecarShellViewController(uint64_t signIn)> openShell;
     // SdkHost::OpenSidecarDaemon, off the UI thread: empty where the sign-in has
     // passed meanwhile
-    std::function<urnet::SidecarDaemon(uint64_t signIn)> openDaemon;
+    std::function<DesktopDaemon(uint64_t signIn)> openDaemon;
+    // SdkHost::OpenMemberApi, off the UI thread: empty where the sign-in has passed
+    // meanwhile
+    std::function<urnet::Api(uint64_t signIn)> openApi;
     // SdkHost::BindForwardingDevice, off the UI thread
     std::function<void(const urnet::Sidecar&)> bindDevice;
     // the shell, or where the daemon stands, changed
@@ -89,8 +104,8 @@ class SidecarHost {
   SidecarHost& operator=(const SidecarHost&) = delete;
 
   // What the sdk's shell controller last said: the tabs with their badges, the rows
-  // of Account and Settings, the areas, the migration bar. The closed gate until it
-  // has said more.
+  // of Settings, the areas, the migration bar. The closed gate until it has said
+  // more.
   const urnet::SidecarShellSnapshot& shell() const { return gate_.shell(); }
   bool isOpen() const { return gate_.isOpen(); }
 
@@ -108,10 +123,14 @@ class SidecarHost {
   // others the person does elsewhere, and this does nothing for them.
   void Do(const std::string& actionId);
 
-  // The open sidecar, or null: gate closed, signed out, or none here. Its owner is
-  // the daemon: never close it.
-  std::shared_ptr<const urnet::Sidecar> sidecar() const { return gate_.connection().sidecar(); }
+  // The open sidecar with the member's Api, or null: gate closed, signed out, or none
+  // here.
+  const std::shared_ptr<const Attached>& attached() const { return gate_.connection().sidecar(); }
   uint64_t generation() const { return gate_.connection().generation(); }
+
+  // The signed-in member's Api, for a controller that is there without a sidecar. The
+  // answer is called off the UI thread, and is empty once the sign-in has passed.
+  std::function<urnet::Api()> ApiOpener() const;
 
   // For one ControllerHolder: a strand of its own, and the UI thread.
   Loops MakeLoops() const;
@@ -125,7 +144,7 @@ class SidecarHost {
   const SidecarHostSettings settings_;
   const Callbacks callbacks_;
   Workers workers_;
-  Gate<urnet::SidecarShellViewController, urnet::SidecarShellSnapshot, DesktopDaemon, urnet::Sidecar> gate_;
+  Gate<urnet::SidecarShellViewController, urnet::SidecarShellSnapshot, DesktopDaemon, Attached> gate_;
 };
 
 }  // namespace urnw::sidecar

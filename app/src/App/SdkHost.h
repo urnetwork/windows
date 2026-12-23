@@ -17,6 +17,7 @@
 #include <string>
 #include <thread>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 #include "AddSignIn.h"
@@ -1925,9 +1926,13 @@ class SdkHost {
   urnet::SidecarShellViewController OpenSidecarShell(std::uint64_t epoch);
   // This computer's `ur daemon` for the sign-in of `epoch`: the sdk starts one
   // where none runs, so this is called only behind the sidecar's gate. Empty where
-  // the sign-in has passed meanwhile. These three take mutex_, which a session pass
-  // holds through its rpcs: never on the UI thread. The caller closes it.
-  urnet::SidecarDaemon OpenSidecarDaemon(std::uint64_t epoch);
+  // the sign-in has passed meanwhile. These four take mutex_, which a session pass
+  // holds through its rpcs: never on the UI thread. The caller closes it. With it
+  // the member's Api, which the sidecar's controllers open on too.
+  std::pair<urnet::SidecarDaemon, urnet::Api> OpenSidecarDaemon(std::uint64_t epoch);
+  // The Api of the sign-in of `epoch`, for the sidecar controllers that need no
+  // daemon. Empty where the sign-in has passed meanwhile.
+  urnet::Api OpenMemberApi(std::uint64_t epoch);
   // Gives the sidecar the session's device, whose service forwards for it; without
   // a session this does nothing, and SetSidecarDeviceHandler says when there is one.
   void BindForwardingDevice(const urnet::Sidecar& sidecar);

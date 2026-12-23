@@ -4606,13 +4606,21 @@ urnet::SidecarShellViewController SdkHost::OpenSidecarShell(std::uint64_t epoch)
   return shell;
 }
 
-urnet::SidecarDaemon SdkHost::OpenSidecarDaemon(std::uint64_t epoch) {
+urnet::Api SdkHost::OpenMemberApi(std::uint64_t epoch) {
+  std::scoped_lock lock(mutex_);
+  if (!AuthEventIsCurrent(epoch) || !IsLoggedIn() || !networkSpace_) return {};
+  return networkSpace_->getApi();
+}
+
+std::pair<urnet::SidecarDaemon, urnet::Api> SdkHost::OpenSidecarDaemon(std::uint64_t epoch) {
   std::scoped_lock lock(mutex_);
   if (!AuthEventIsCurrent(epoch) || !IsLoggedIn() || !networkSpace_ || !asyncLocalState_) return {};
   // no presence signer: Windows has none yet, and the daemon refuses what needs
   // one in its own words. It returns at once and asks the daemon on its own thread
-  return networkSpace_->getApi().openSidecarDaemon(asyncLocalState_->getLocalState(), {},
-                                                   urnet::defaultSidecarDaemonSettings());
+  urnet::Api api = networkSpace_->getApi();
+  urnet::SidecarDaemon daemon =
+      api.openSidecarDaemon(asyncLocalState_->getLocalState(), {}, urnet::defaultSidecarDaemonSettings());
+  return {std::move(daemon), std::move(api)};
 }
 
 void SdkHost::BindForwardingDevice(const urnet::Sidecar& sidecar) {

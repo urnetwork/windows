@@ -728,7 +728,12 @@ sidecar::SidecarHost::Callbacks AppController::SidecarCallbacks() {
             return uiThread_.TryEnqueue([task = std::move(task)] { task(); });
           },
       .openShell = [this](std::uint64_t epoch) { return sdk_.OpenSidecarShell(epoch); },
-      .openDaemon = [this](std::uint64_t epoch) { return sdk_.OpenSidecarDaemon(epoch); },
+      .openDaemon =
+          [this](std::uint64_t epoch) {
+            auto [daemon, api] = sdk_.OpenSidecarDaemon(epoch);
+            return sidecar::DesktopDaemon(std::move(daemon), std::move(api));
+          },
+      .openApi = [this](std::uint64_t epoch) { return sdk_.OpenMemberApi(epoch); },
       .bindDevice = [this](const urnet::Sidecar& sidecar) { sdk_.BindForwardingDevice(sidecar); },
       .onChanged =
           [this] {
@@ -743,7 +748,9 @@ std::shared_ptr<const urnet::Sidecar> AppController::CurrentSidecar() const {
   // a sign-out that another sign-in overtook reports nothing: until the new one
   // is heard here, the sidecar held is the last person's
   if (!signIn || !sdk_.AuthEventIsCurrent(*signIn) || !sdk_.IsLoggedIn()) return nullptr;
-  return sidecar_.sidecar();
+  const auto& attached = sidecar_.attached();
+  if (!attached) return nullptr;
+  return {attached, &attached->sidecar};
 }
 
 void AppController::OnAuthInvalid(const std::string& cause) {
