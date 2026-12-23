@@ -36,11 +36,11 @@ bool IsHere(const std::optional<Place>& place) {
   return place && place->name.empty() && place->store_id == urnet::SidecarStorageStoreIsland;
 }
 
-hstring MoveName(const Move& move) {
-  if (!move.to) return PlaceName(move.from);
-  if (IsHere(move.from)) return Say("storage_move_from_here", PlaceInSentence(move.to));
-  if (IsHere(move.to)) return Say("storage_move_to_here", PlaceInSentence(move.from));
-  return Say("storage_move_from_to", PlaceInSentence(move.from), PlaceInSentence(move.to));
+hstring MoveName(const std::optional<Place>& from, const std::optional<Place>& to) {
+  if (!to) return PlaceName(from);
+  if (IsHere(from)) return Say("storage_move_from_here", PlaceInSentence(to));
+  if (IsHere(to)) return Say("storage_move_to_here", PlaceInSentence(from));
+  return Say("storage_move_from_to", PlaceInSentence(from), PlaceInSentence(to));
 }
 
 hstring MovedWords(const Move& move) {
@@ -265,7 +265,7 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
     for (const auto& each : *shown_->moves) {
       rows.push_back(
           {.key = each.key,
-           .title = MoveName(each),
+           .title = MoveName(each.from, each.to),
            .supporting = SizeText(each.byte_count),
            .end = kit::End::Choice(move() && each.key == move()->key),
            .press = [this, key = each.key] { Act([key](const Controller& c) { c.choose(key); }); }});
