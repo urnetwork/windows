@@ -1505,13 +1505,16 @@ func TestAppPrefsSavesDoNotLoseEachOther(t *testing.T) {
 	}
 	t.Logf("%s", output)
 
-	// the control: the saves without the lock are caught losing a key
+	// the control: the saves without the lock are caught, by the read between
+	// another's read and write or by one of a file half written
 	unlocked := []string{}
 	for _, definition := range definitions {
 		unlocked = append(unlocked, strings.ReplaceAll(definition, "std::scoped_lock lock(AppPrefsLock());", ""))
 	}
 	output, err = run(unlocked)
-	if err == nil || !strings.Contains(output, "a save read the preferences while another save was between its read and its write") {
+	caught := strings.Contains(output, "a save read the preferences while another save was between its read and its write") ||
+		strings.Contains(output, "json.exception.parse_error")
+	if err == nil || !caught {
 		t.Errorf("saves without the lock were not caught: %v\n%s", err, output)
 	}
 }
