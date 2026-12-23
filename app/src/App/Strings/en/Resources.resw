@@ -1910,11 +1910,11 @@
     <comment>DRAFT (G13, owner approval pending). The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app's beta banner: the link to the account's beta links.</comment>
   </data>
   <data name="beta_app_bot_explainer" xml:space="preserve">
-    <value>You need to be in the beta to turn on Bot. Request the beta and we'll add you from the waitlist; we add people every day.</value>
+    <value>You need to be in the beta to turn on Bot. Request the beta and we’ll add you from the waitlist; we add people every day.</value>
     <comment>DRAFT (G13, owner approval pending). The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Bot selected, and a beta build's Bot tab, for an account not in the beta: the explainer, over Request beta.</comment>
   </data>
   <data name="beta_app_bot_guest" xml:space="preserve">
-    <value>You need to be in the beta to turn on Bot, and guest accounts can't join. Create an account, then request the beta.</value>
+    <value>You need to be in the beta to turn on Bot, and guest accounts can’t join. Create an account, then request the beta.</value>
     <comment>DRAFT (G13, owner approval pending). The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Bot selected, and a beta build's Bot tab, for an account not in the beta, signed in as a guest: the explainer, over a Create an account button.</comment>
   </data>
   <data name="beta_app_bot_title" xml:space="preserve">
@@ -1922,15 +1922,15 @@
     <comment>DRAFT (G13, owner approval pending). The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Bot selected, and a beta build's Bot tab, for an account not in the beta: the explainer's title.</comment>
   </data>
   <data name="beta_app_bot_waiting" xml:space="preserve">
-    <value>You're on the waitlist. Your place: {0} of {1}. We add people every day, and Bot turns on here when you're in.</value>
+    <value>You’re on the waitlist. Your place: {0} of {1}. We add people every day, and Bot turns on here when you’re in.</value>
     <comment>DRAFT (G13, owner approval pending). The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Bot selected, and a beta build's Bot tab, for an account not in the beta, while the account waits: the explainer. {position} is this account's place in line and {waiting} the number of people waiting, both live counts from the server, already formatted by the app with the reader's digit grouping. The middle sentence is the owner-set short form of the place in line (the beta handoff's section 5).</comment>
   </data>
   <data name="beta_app_burner_explainer" xml:space="preserve">
-    <value>You need to be in the beta to turn on Burner. Request the beta and we'll add you from the waitlist; we add people every day.</value>
+    <value>You need to be in the beta to turn on Burner. Request the beta and we’ll add you from the waitlist; we add people every day.</value>
     <comment>DRAFT (G13, owner approval pending). The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Burner selected, and a beta build's Burner tab, for an account not in the beta: the explainer, over Request beta.</comment>
   </data>
   <data name="beta_app_burner_guest" xml:space="preserve">
-    <value>You need to be in the beta to turn on Burner, and guest accounts can't join. Create an account, then request the beta.</value>
+    <value>You need to be in the beta to turn on Burner, and guest accounts can’t join. Create an account, then request the beta.</value>
     <comment>DRAFT (G13, owner approval pending). The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Burner selected, and a beta build's Burner tab, for an account not in the beta, signed in as a guest: the explainer, over a Create an account button.</comment>
   </data>
   <data name="beta_app_burner_title" xml:space="preserve">
@@ -1938,15 +1938,15 @@
     <comment>DRAFT (G13, owner approval pending). The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Burner selected, and a beta build's Burner tab, for an account not in the beta: the explainer's title.</comment>
   </data>
   <data name="beta_app_burner_waiting" xml:space="preserve">
-    <value>You're on the waitlist. Your place: {0} of {1}. We add people every day, and Burner turns on here when you're in.</value>
+    <value>You’re on the waitlist. Your place: {0} of {1}. We add people every day, and Burner turns on here when you’re in.</value>
     <comment>DRAFT (G13, owner approval pending). The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Burner selected, and a beta build's Burner tab, for an account not in the beta, while the account waits: the explainer. {position} is this account's place in line and {waiting} the number of people waiting, both live counts from the server, already formatted by the app with the reader's digit grouping. The middle sentence is the owner-set short form of the place in line (the beta handoff's section 5).</comment>
   </data>
   <data name="beta_card_bot_line" xml:space="preserve">
-    <value>A private bot that remembers, on local models or models in a TEE, with every agent's work in view.</value>
+    <value>A private bot that remembers, on local models or models in a TEE, with every agent’s work in view.</value>
     <comment>DRAFT (G13, owner approval pending). The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card, beside the name Bot: what Bot is. A TEE is a trusted execution environment, a sealed machine.</comment>
   </data>
   <data name="beta_card_burner_line" xml:space="preserve">
-    <value>Encrypted email whose mail server runs on your own device. Fully searchable, a fresh address for every site, and a password manager that keeps each one's login.</value>
+    <value>Encrypted email whose mail server runs on your own device. Fully searchable, a fresh address for every site, and a password manager that keeps each one’s login.</value>
     <comment>DRAFT (G13, owner approval pending). The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card, beside the name Burner: what Burner is.</comment>
   </data>
   <data name="beta_card_lead" xml:space="preserve">
@@ -1958,35 +1958,35 @@
     <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card's channel line: how beta builds reach people. TestFlight, iPhone, iPad, Mac, Google Play and Android are product names; "the web" is ur.io/app's beta mode in a browser. The owner's wording, word for word (SB-4, 2026-12-16), approved for translation; gen/beta-strings.test.mjs pins the English.</comment>
   </data>
   <data name="beta_guest" xml:space="preserve">
-    <value>You're signed in as a guest. Guest accounts can't join the beta, because the beta stays with your account across devices. Create an account with an email, a phone, Apple, Google or a wallet, then request the beta.</value>
+    <value>You’re signed in as a guest. Guest accounts can’t join the beta, because the beta stays with your account across devices. Create an account with an email, a phone, Apple, Google or a wallet, then request the beta.</value>
     <comment>DRAFT (G13, owner approval pending). The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a guest account, under Join the beta, over a Create an account button. Apple and Google are sign-in methods.</comment>
   </data>
   <data name="beta_honesty_line" xml:space="preserve">
-    <value>Burner and Bot are new and haven't been audited yet. Cure53's November 2026 audit covered URnetwork's connect protocol, data plane, session encryption and peer identity, with 9 findings fixed and verified.</value>
+    <value>Burner and Bot are new and haven’t been audited yet. Cure53’s November 2026 audit covered URnetwork’s connect protocol, data plane, session encryption and peer identity, with 9 findings fixed and verified.</value>
     <comment>DRAFT (G13, owner approval pending). The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The honesty line at the foot of the beta card and of the Burner and Bot pages, until Burner and Bot are audited. Cure53 is an audit firm; the line names its audit only by what it covered.</comment>
   </data>
   <data name="beta_how_people_get_in.zero" xml:space="preserve">
-    <value>We add people from the waitlist every day, {} a day, in the order they asked, with a small share picked at random. The beta is free. Getting in doesn't depend on your plan, a payment or inviting anyone.</value>
+    <value>We add people from the waitlist every day, {} a day, in the order they asked, with a small share picked at random. The beta is free. Getting in doesn’t depend on your plan, a payment or inviting anyone.</value>
     <comment>DRAFT (G13, owner approval pending). The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card, under How people get in: the rule for who gets in. {count} is how many people the daily job lets in each day, from the server's configuration, never typed into the copy.</comment>
   </data>
   <data name="beta_how_people_get_in.one" xml:space="preserve">
-    <value>We add people from the waitlist every day, {} a day, in the order they asked, with a small share picked at random. The beta is free. Getting in doesn't depend on your plan, a payment or inviting anyone.</value>
+    <value>We add people from the waitlist every day, {} a day, in the order they asked, with a small share picked at random. The beta is free. Getting in doesn’t depend on your plan, a payment or inviting anyone.</value>
     <comment>DRAFT (G13, owner approval pending). The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card, under How people get in: the rule for who gets in. {count} is how many people the daily job lets in each day, from the server's configuration, never typed into the copy.</comment>
   </data>
   <data name="beta_how_people_get_in.two" xml:space="preserve">
-    <value>We add people from the waitlist every day, {} a day, in the order they asked, with a small share picked at random. The beta is free. Getting in doesn't depend on your plan, a payment or inviting anyone.</value>
+    <value>We add people from the waitlist every day, {} a day, in the order they asked, with a small share picked at random. The beta is free. Getting in doesn’t depend on your plan, a payment or inviting anyone.</value>
     <comment>DRAFT (G13, owner approval pending). The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card, under How people get in: the rule for who gets in. {count} is how many people the daily job lets in each day, from the server's configuration, never typed into the copy.</comment>
   </data>
   <data name="beta_how_people_get_in.few" xml:space="preserve">
-    <value>We add people from the waitlist every day, {} a day, in the order they asked, with a small share picked at random. The beta is free. Getting in doesn't depend on your plan, a payment or inviting anyone.</value>
+    <value>We add people from the waitlist every day, {} a day, in the order they asked, with a small share picked at random. The beta is free. Getting in doesn’t depend on your plan, a payment or inviting anyone.</value>
     <comment>DRAFT (G13, owner approval pending). The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card, under How people get in: the rule for who gets in. {count} is how many people the daily job lets in each day, from the server's configuration, never typed into the copy.</comment>
   </data>
   <data name="beta_how_people_get_in.many" xml:space="preserve">
-    <value>We add people from the waitlist every day, {} a day, in the order they asked, with a small share picked at random. The beta is free. Getting in doesn't depend on your plan, a payment or inviting anyone.</value>
+    <value>We add people from the waitlist every day, {} a day, in the order they asked, with a small share picked at random. The beta is free. Getting in doesn’t depend on your plan, a payment or inviting anyone.</value>
     <comment>DRAFT (G13, owner approval pending). The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card, under How people get in: the rule for who gets in. {count} is how many people the daily job lets in each day, from the server's configuration, never typed into the copy.</comment>
   </data>
   <data name="beta_how_people_get_in.other" xml:space="preserve">
-    <value>We add people from the waitlist every day, {} a day, in the order they asked, with a small share picked at random. The beta is free. Getting in doesn't depend on your plan, a payment or inviting anyone.</value>
+    <value>We add people from the waitlist every day, {} a day, in the order they asked, with a small share picked at random. The beta is free. Getting in doesn’t depend on your plan, a payment or inviting anyone.</value>
     <comment>DRAFT (G13, owner approval pending). The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card, under How people get in: the rule for who gets in. {count} is how many people the daily job lets in each day, from the server's configuration, never typed into the copy.</comment>
   </data>
   <data name="beta_how_title" xml:space="preserve">
@@ -2026,7 +2026,7 @@
     <comment>DRAFT (G13, owner approval pending). The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member, under the platform rows: Pro stays as it is, and a purchase in a TestFlight build is a test that charges and unlocks nothing (the app's test_purchases_in_test_builds_don_t_unlock_pro).</comment>
   </data>
   <data name="beta_in_title" xml:space="preserve">
-    <value>You're in the beta</value>
+    <value>You’re in the beta</value>
     <comment>DRAFT (G13, owner approval pending). The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card and Account › Beta once the account is in the beta: the title.</comment>
   </data>
   <data name="beta_in_web_how" xml:space="preserve">
@@ -2074,7 +2074,7 @@
     <comment>DRAFT (G13, owner approval pending). The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. A pause reason, inserted as {reason} into beta_paused: adding is paused while Apple or Google reviews a new beta build.</comment>
   </data>
   <data name="beta_paused" xml:space="preserve">
-    <value>We've paused adding people to the beta {}. You stay on the waitlist, and adding starts again once that's done.</value>
+    <value>We’ve paused adding people to the beta {}. You stay on the waitlist, and adding starts again once that’s done.</value>
     <comment>DRAFT (G13, owner approval pending). The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card while adding people is paused, in place of the waiting line. {reason} is one of three clauses chosen with the pause: beta_pause_reason_capacity, beta_pause_reason_fixing or beta_pause_reason_review ("while we add capacity"); translate those clauses to fit this sentence.</comment>
   </data>
   <data name="beta_place_bar_front" xml:space="preserve">
@@ -2162,11 +2162,11 @@
     <comment>DRAFT (G13, owner approval pending). The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card while the account waits: the day the account asked to join. {date} is that calendar day, already formatted by the app in the reader's date format, inserted as is.</comment>
   </data>
   <data name="beta_waiting_body" xml:space="preserve">
-    <value>We add people every day. When you're in, this card shows your beta links, and the apps and ur.io/app turn on Burner and Bot.</value>
+    <value>We add people every day. When you’re in, this card shows your beta links, and the apps and ur.io/app turn on Burner and Bot.</value>
     <comment>DRAFT (G13, owner approval pending). The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card while the account waits: the line under the title. Nobody is emailed or notified when they get in; the card and the apps show it the next time they read the account.</comment>
   </data>
   <data name="beta_waiting_title" xml:space="preserve">
-    <value>You're on the waitlist</value>
+    <value>You’re on the waitlist</value>
     <comment>DRAFT (G13, owner approval pending). The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card and Account › Beta while the account waits: the title.</comment>
   </data>
   <data name="bittensor" xml:space="preserve">
@@ -3042,7 +3042,7 @@
     <comment>The Bot tab shows the run's deadline. Combined processor usage across the authorized hosts.</comment>
   </data>
   <data name="bot_deadline_cut" xml:space="preserve">
-    <value>Cut {} → later</value>
+    <value>{} moved to later</value>
     <comment>The Bot tab shows the run's deadline. A step moved out of the first pass because it did not fit.</comment>
   </data>
   <data name="bot_deadline_datetime" xml:space="preserve">
@@ -3361,6 +3361,22 @@
     <value>Your answer wasn’t taken</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A red line above the message field: the person's answer to the agent's question did not go through; the system's reason shows below it.</comment>
   </data>
+  <data name="bot_run_answer_on_more" xml:space="preserve">
+    <value>Answer on {0}, {1} or another of your devices</value>
+    <comment>The Bot tab (T1 and T8 in DESIGN-UI.md): on the card of an approval that an AI agent waits for and that this device may not give: where the person can give it. It must not suggest that those devices are switched on. More than three can: {first} and {second} are the names of two of them, and the others are not named.</comment>
+  </data>
+  <data name="bot_run_answer_on_one" xml:space="preserve">
+    <value>Answer on {}</value>
+    <comment>The Bot tab (T1 and T8 in DESIGN-UI.md): on the card of an approval that an AI agent waits for and that this device may not give: where the person can give it. It must not suggest that those devices are switched on. {device} is the name of the person’s only other device that can.</comment>
+  </data>
+  <data name="bot_run_answer_on_three" xml:space="preserve">
+    <value>Answer on {0}, {1} or {2}</value>
+    <comment>The Bot tab (T1 and T8 in DESIGN-UI.md): on the card of an approval that an AI agent waits for and that this device may not give: where the person can give it. It must not suggest that those devices are switched on. {first}, {second} and {third} are the names of the three devices that can; any one is enough.</comment>
+  </data>
+  <data name="bot_run_answer_on_two" xml:space="preserve">
+    <value>Answer on {0} or {1}</value>
+    <comment>The Bot tab (T1 and T8 in DESIGN-UI.md): on the card of an approval that an AI agent waits for and that this device may not give: where the person can give it. It must not suggest that those devices are switched on. {first} and {second} are the names of the two devices that can; either is enough.</comment>
+  </data>
   <data name="bot_run_approval_changed" xml:space="preserve">
     <value>What this does changed, so it asks again.</value>
     <comment>The Bot’s run (T1): over a request that asks again.</comment>
@@ -3505,6 +3521,10 @@
     <value>This part can’t be read.</value>
     <comment>The Bot’s run (T1): in place of older text.</comment>
   </data>
+  <data name="bot_run_incomplete" xml:space="preserve">
+    <value>Earlier messages aren’t here yet</value>
+    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent work to do and watches it happen, like a terminal. A quiet line at the top of a run's text on a device that has not received all of it yet: earlier messages exist and are still on their way. "Here" is this device.</comment>
+  </data>
   <data name="bot_run_model_failed" xml:space="preserve">
     <value>The model didn’t change</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A red line above the message field: the session's AI model could not be changed; the system's reason shows below it.</comment>
@@ -3516,6 +3536,38 @@
   <data name="bot_run_models_title" xml:space="preserve">
     <value>Model</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. The title of the sheet that lists the AI models the person may choose for the session.</comment>
+  </data>
+  <data name="bot_run_needs_approval" xml:space="preserve">
+    <value>Waits for your approval.</value>
+    <comment>The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that has not been carried out yet, while the agent goes on with other work: what the step waits for: the person’s approval, which stands on its own card.</comment>
+  </data>
+  <data name="bot_run_needs_confirmation" xml:space="preserve">
+    <value>Waits for your confirmation.</value>
+    <comment>The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that has not been carried out yet, while the agent goes on with other work: what the step waits for: a yes or no in a dialog.</comment>
+  </data>
+  <data name="bot_run_needs_connection" xml:space="preserve">
+    <value>Waits until you connect a service.</value>
+    <comment>The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that has not been carried out yet, while the agent goes on with other work: what the step waits for: the person has to connect one of their accounts at a service, such as a calendar.</comment>
+  </data>
+  <data name="bot_run_needs_disclosure" xml:space="preserve">
+    <value>Waits until you have read a disclosure.</value>
+    <comment>The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that has not been carried out yet, while the agent goes on with other work: what the step waits for: the person has to read a disclosure (a statement of what a service gets to see) and accept it.</comment>
+  </data>
+  <data name="bot_run_needs_file" xml:space="preserve">
+    <value>Waits until you finish editing {}.</value>
+    <comment>The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that has not been carried out yet, while the agent goes on with other work: what the step waits for: the person has that file open and is editing it. {path} is the file’s path.</comment>
+  </data>
+  <data name="bot_run_needs_private_input" xml:space="preserve">
+    <value>Waits until you enter something private.</value>
+    <comment>The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that has not been carried out yet, while the agent goes on with other work: what the step waits for: a secret such as a password, which the person types into a dialog of its own (T42).</comment>
+  </data>
+  <data name="bot_run_needs_private_input_not_here" xml:space="preserve">
+    <value>The agent needed something private from you, and the device it runs on can’t ask for it safely.</value>
+    <comment>The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that was not carried out: it needed a secret such as a password from the person, and the device that runs the agent has no protected dialog for it, or no way to check that it is the person (no screen lock, fingerprint or passkey).</comment>
+  </data>
+  <data name="bot_run_needs_private_input_on" xml:space="preserve">
+    <value>Waits until you enter something private on {}.</value>
+    <comment>The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that has not been carried out yet, while the agent goes on with other work: what the step waits for: a secret such as a password, which the person can type only on the device that runs the agent, and this session is shown on another one. {device} is that device’s name.</comment>
   </data>
   <data name="bot_run_new_session" xml:space="preserve">
     <value>New session</value>
@@ -3685,6 +3737,14 @@
     <value>Runs</value>
     <comment>Heading for the Bot tab area for agent runs.</comment>
   </data>
+  <data name="bot_session_files_elsewhere" xml:space="preserve">
+    <value>The files of this session are on {}. Open them there.</value>
+    <comment>The Bot tab’s session page (T9 in DESIGN-UI.md) in a desktop app: the person joined a session that an AI agent runs on another of their devices. Its files, changes and editor are not offered here, because only that device has them. {device} is that device’s name, as the person gave it.</comment>
+  </data>
+  <data name="bot_session_files_elsewhere_unnamed" xml:space="preserve">
+    <value>The files of this session are on the other device. Open them there.</value>
+    <comment>The Bot tab’s session page (T9 in DESIGN-UI.md) in a desktop app: the person joined a session that an AI agent runs on another of their devices. Its files, changes and editor are not offered here, because only that device has them. Shown where that device’s name is not known.</comment>
+  </data>
   <data name="bot_sessions_another_device" xml:space="preserve">
     <value>Another device</value>
     <comment>Android Bot Sessions (T9 in DESIGN-UI.md), opened from the session pill of the Bot's run screen: every session newest first, each naming its agent and where it last ran, with Switch, Compact on the current one and New session. Where a session last ran: one of the person's other devices (the other case reads This device).</comment>
@@ -3812,6 +3872,10 @@
   <data name="bot_sessions_switch_live" xml:space="preserve">
     <value>Its agent is still at work, so it can’t be switched into until it stops.</value>
     <comment>Android Bot Switch (T10 in DESIGN-UI.md): a sheet over Sessions before this device's harness picks up a session that ran elsewhere or earlier. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Switch is refused while the session's agent is still at work; joining it is not built yet.</comment>
+  </data>
+  <data name="bot_sessions_switch_live_on" xml:space="preserve">
+    <value>Working on {}. You can switch once it’s idle.</value>
+    <comment>The Bot tab’s sheet before a session that ran on another device goes on here (T10 in DESIGN-UI.md): Switch is off, because the session’s AI agent is at work now on that device. {device} is its name, as the person gave it. Idle means that the agent has finished what it does.</comment>
   </data>
   <data name="bot_sessions_switch_live_unknown" xml:space="preserve">
     <value>Whether its agent is still at work couldn’t be read, so it can’t be switched into now.</value>
@@ -6328,7 +6392,7 @@ right way</value>
     <comment>Android mail setup for a verified domain. Weak mode lets URnetwork authorize its own CA account for this host.</comment>
   </data>
   <data name="burner_records_policy_disclosure" xml:space="preserve">
-    <value>Weak mode points this host into URnetwork's zone by CNAME. CAA discovery follows the CNAME, so URnetwork could publish a CAA record there admitting its own certificate authority account and obtain certificates for this host.</value>
+    <value>Weak mode points this host into URnetwork’s zone by CNAME. CAA discovery follows the CNAME, so URnetwork could publish a CAA record there admitting its own certificate authority account and obtain certificates for this host.</value>
     <comment>Android mail setup for a verified domain. Weak mode lets URnetwork authorize its own CA account for this host.</comment>
   </data>
   <data name="burner_records_policy_note" xml:space="preserve">
@@ -7156,7 +7220,7 @@ right way</value>
     <comment>Cloud setup: what the app keeps on this device afterwards. A disclosure: keep every part.</comment>
   </data>
   <data name="cloud_kind_agents_enclave" xml:space="preserve">
-    <value>An agents' enclave for you</value>
+    <value>An agents’ enclave for you</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. A line on a cloud's card naming what it can make here: an enclave where this person's AI agents run (keep enclave as in bot_harnesses_enclaves).</comment>
   </data>
   <data name="cloud_kind_indexer" xml:space="preserve">
@@ -7164,7 +7228,7 @@ right way</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. A line on a cloud's card naming what it can make here: an indexer, a standard VM that keeps the network's mail, search and storage (keep the word as in burner_indexer).</comment>
   </data>
   <data name="cloud_kind_indexer_enclave" xml:space="preserve">
-    <value>The network's indexer enclave</value>
+    <value>The network’s indexer enclave</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. A line on a cloud's card naming what it can make here: the network's indexer enclave, a confidential VM doing an indexer's work (keep enclave as in bot_harnesses_enclaves).</comment>
   </data>
   <data name="cloud_label_sev_google" xml:space="preserve">
@@ -7331,8 +7395,12 @@ right way</value>
     <value>An indexer or an enclave in your Google Cloud or AWS account, billed there.</value>
     <comment>Burner's indexer setup (B10 in DESIGN-UI.md): under In your own cloud, what it makes and who bills it. Google Cloud and AWS are product names.</comment>
   </data>
+  <data name="cloud_setup_in_app" xml:space="preserve">
+    <value>Set up your own cloud in the URnetwork app on your phone or computer.</value>
+    <comment>On ur.io in a browser, where the cloud setup wizard (CL1 in DESIGN-UI.md) can’t run: beside In your own cloud, in place of a button, on the screen that creates a machine for an AI agent (T3) and in Burner’s indexer setup (B10). “Your own cloud” is the person’s own Google Cloud project or AWS account. URnetwork is the product’s name.</comment>
+  </data>
   <data name="cloud_setup_not_here" xml:space="preserve">
-    <value>Setting up your own cloud isn't available on this device right now.</value>
+    <value>Setting up your own cloud isn’t available on this device right now.</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. Shown, with Try again, when this device's signed-in member cannot read the clouds right now (the app is signed in to another network, or this device's enrollment changed).</comment>
   </data>
   <data name="cloud_setup_title" xml:space="preserve">
@@ -7340,7 +7408,7 @@ right way</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. The screen's title.</comment>
   </data>
   <data name="cloud_setup_unavailable" xml:space="preserve">
-    <value>The clouds couldn't be read.</value>
+    <value>The clouds couldn’t be read.</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. Shown when the app could not read which clouds it can set up, with Try again.</comment>
   </data>
   <data name="cloud_sign_in_here" xml:space="preserve">
@@ -8246,6 +8314,10 @@ right way</value>
   <data name="compute_window_week" xml:space="preserve">
     <value>Last 7 days</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A segment of a two-way switch over the spend: the last 7 days.</comment>
+  </data>
+  <data name="confirm_with_passkey" xml:space="preserve">
+    <value>Confirm with your passkey</value>
+    <comment>On ur.io in a browser: the button that the person presses to confirm with their passkey, so that the browser may send what they just agreed to, an approval that an AI agent asked for (Bot, T1) or something private they typed for it (T42). It comes after the first button, Approve or Send. The browser’s own passkey window opens next. A passkey is the sign-in credential kept by the device or a security key; use the word your language’s browsers use.</comment>
   </data>
   <data name="conn_blocked_kill_switch" xml:space="preserve">
     <value>Blocked — kill switch on</value>
@@ -13392,7 +13464,7 @@ sent you to verify your identity.</value>
     <comment>The migration bar's button during a move (ST1 in DESIGN-UI.md): opens the move's progress.</comment>
   </data>
   <data name="migration_bar_outside" xml:space="preserve">
-    <value>{} isn't in your network's current store yet</value>
+    <value>{} isn’t in your network’s current store yet</value>
     <comment>The migration bar (ST1 in DESIGN-UI.md) when the app knows only how much content ({size}, such as 1.2 GB) is outside the network's current store, not yet which repos. The bar's button, Move, opens the migration wizard.</comment>
   </data>
   <data name="migration_bar_review" xml:space="preserve">
@@ -13404,27 +13476,27 @@ sent you to verify your identity.</value>
     <comment>The migration bar (ST1 in DESIGN-UI.md) in quieter words, for a repo the person chose to skip in the migration wizard: the repo {repo} still lives only on the device {source}. The bar's button, Review, opens it.</comment>
   </data>
   <data name="migration_bar_waiting.zero" xml:space="preserve">
-    <value>{0} repos, {1} on {2} aren't on {3} yet</value>
+    <value>{0} repos, {1} on {2} aren’t on {3} yet</value>
     <comment>The migration bar (ST1 in DESIGN-UI.md), one line above every tab while this device holds content outside its network's current store: {count} repos holding {size} on the device {source} have not moved to the store's holder {destination} yet. The bar's button, Move, opens the migration wizard.</comment>
   </data>
   <data name="migration_bar_waiting.one" xml:space="preserve">
-    <value>{0} repo, {1} on {2} isn't on {3} yet</value>
+    <value>{0} repo, {1} on {2} isn’t on {3} yet</value>
     <comment>The migration bar (ST1 in DESIGN-UI.md), one line above every tab while this device holds content outside its network's current store: {count} repos holding {size} on the device {source} have not moved to the store's holder {destination} yet. The bar's button, Move, opens the migration wizard.</comment>
   </data>
   <data name="migration_bar_waiting.two" xml:space="preserve">
-    <value>{0} repos, {1} on {2} aren't on {3} yet</value>
+    <value>{0} repos, {1} on {2} aren’t on {3} yet</value>
     <comment>The migration bar (ST1 in DESIGN-UI.md), one line above every tab while this device holds content outside its network's current store: {count} repos holding {size} on the device {source} have not moved to the store's holder {destination} yet. The bar's button, Move, opens the migration wizard.</comment>
   </data>
   <data name="migration_bar_waiting.few" xml:space="preserve">
-    <value>{0} repos, {1} on {2} aren't on {3} yet</value>
+    <value>{0} repos, {1} on {2} aren’t on {3} yet</value>
     <comment>The migration bar (ST1 in DESIGN-UI.md), one line above every tab while this device holds content outside its network's current store: {count} repos holding {size} on the device {source} have not moved to the store's holder {destination} yet. The bar's button, Move, opens the migration wizard.</comment>
   </data>
   <data name="migration_bar_waiting.many" xml:space="preserve">
-    <value>{0} repos, {1} on {2} aren't on {3} yet</value>
+    <value>{0} repos, {1} on {2} aren’t on {3} yet</value>
     <comment>The migration bar (ST1 in DESIGN-UI.md), one line above every tab while this device holds content outside its network's current store: {count} repos holding {size} on the device {source} have not moved to the store's holder {destination} yet. The bar's button, Move, opens the migration wizard.</comment>
   </data>
   <data name="migration_bar_waiting.other" xml:space="preserve">
-    <value>{0} repos, {1} on {2} aren't on {3} yet</value>
+    <value>{0} repos, {1} on {2} aren’t on {3} yet</value>
     <comment>The migration bar (ST1 in DESIGN-UI.md), one line above every tab while this device holds content outside its network's current store: {count} repos holding {size} on the device {source} have not moved to the store's holder {destination} yet. The bar's button, Move, opens the migration wizard.</comment>
   </data>
   <data name="minutes_ago_abbrev" xml:space="preserve">
@@ -15426,7 +15498,7 @@ run on community devices in a large selection of countries.</value>
     <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: for an enclave (a private server) that is stopped, so nothing can be done on it.</comment>
   </data>
   <data name="plans_failed" xml:space="preserve">
-    <value>Your plans couldn't be read.</value>
+    <value>Your plans couldn’t be read.</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. When the plans could not be read; a Retry button follows.</comment>
   </data>
   <data name="plans_gateway_recorded" xml:space="preserve">
@@ -15446,7 +15518,7 @@ run on community devices in a large selection of countries.</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Shown when a computer allowed another app: the company {company} (OpenAI or xAI, company names) gives this login to one app, and may block the account for using it in another.</comment>
   </data>
   <data name="plans_grok_notice" xml:space="preserve">
-    <value>xAI's page will say Grok Build, not URnetwork. xAI hasn't approved URnetwork, and may block this or suspend your Grok account.</value>
+    <value>xAI’s page will say Grok Build, not URnetwork. xAI hasn’t approved URnetwork, and may block this or suspend your Grok account.</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Shown before anything else when the person connects Grok, in the design's exact words: xAI's sign-in page names xAI's own app, Grok Build, and xAI has not approved URnetwork. Grok, Grok Build, xAI and URnetwork are names.</comment>
   </data>
   <data name="plans_limit_reached" xml:space="preserve">
@@ -15458,11 +15530,11 @@ run on community devices in a large selection of countries.</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line: the company's usage limit was reached, and resets at {time} (a time, such as "3:30 PM", or a day and a time, in the person's own format).</comment>
   </data>
   <data name="plans_off" xml:space="preserve">
-    <value>Your network's policy turned this plan off.</value>
+    <value>Your network’s policy turned this plan off.</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line: the network's signed policy turned the plan off; its login is kept and unused.</comment>
   </data>
   <data name="plans_refused" xml:space="preserve">
-    <value>{}: that didn't work</value>
+    <value>{}: that didn’t work</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. The title of the note when an act on the plan {name} (ChatGPT or Grok) did not take; the reason follows under it in the words the app's core gave.</comment>
   </data>
   <data name="plans_rejected" xml:space="preserve">
@@ -15604,6 +15676,34 @@ run on community devices in a large selection of countries.</value>
     <value>Add a key on this device to confirm approvals by verifying your identity?</value>
     <comment>Confirmation shown before the platform asks to create an approval key on this device.</comment>
   </data>
+  <data name="private_address_http" xml:space="preserve">
+    <value>This address isn’t encrypted. What you type could be read on the way.</value>
+    <comment>The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a warning under the address that the secret would be sent to: the connection is not encrypted.</comment>
+  </data>
+  <data name="private_address_letters" xml:space="preserve">
+    <value>This address has letters that can pass for others. Check it letter by letter.</value>
+    <comment>The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a warning under the address that the secret would be sent to: it has letters of another alphabet that can look the same as ordinary ones.</comment>
+  </data>
+  <data name="private_address_lookalike" xml:space="preserve">
+    <value>This address looks like a well-known name, but it’s spelled differently.</value>
+    <comment>The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a warning under the address that the secret would be sent to: it is spelled almost like a well-known name, with a digit or another letter in it (paypa1 for paypal).</comment>
+  </data>
+  <data name="private_address_number" xml:space="preserve">
+    <value>This address is a number, not a name. Make sure you know where it goes.</value>
+    <comment>The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a warning under the address that the secret would be sent to: it is a raw IP address, a number, where a site normally has a name.</comment>
+  </data>
+  <data name="private_address_unreadable" xml:space="preserve">
+    <value>This address can’t be read. Make sure you know where it goes.</value>
+    <comment>The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a warning under the address that the secret would be sent to: what stands there is no address that this device can read.</comment>
+  </data>
+  <data name="private_call_length" xml:space="preserve">
+    <value>Characters: {}</value>
+    <comment>The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a quiet line under the exact command or request that the agent wants to run, when it is too long to be seen whole and scrolls. {count} is how many characters it has, so the person knows there is more to read.</comment>
+  </data>
+  <data name="private_cannot_answer" xml:space="preserve">
+    <value>This device can’t check that it’s you, so it can’t answer.</value>
+    <comment>The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): shown in place of the field where this device has no way to check that the person is there (no screen lock, fingerprint or passkey). The only button beside it is Cancel.</comment>
+  </data>
   <data name="private_commits" xml:space="preserve">
     <value>Commits aren’t changed. If this text is in one, change the password or key.</value>
     <comment>Redacting a password, key or other text (T39, Settings &gt; Privacy): beside Redact before the person decides, and after it is redacted. A commit is a git commit, whose history a redaction never rewrites.</comment>
@@ -15704,9 +15804,17 @@ run on community devices in a large selection of countries.</value>
     <value>Only on this device</value>
     <comment>Android privacy settings and secure prompts. The local text.</comment>
   </data>
+  <data name="private_more_waiting" xml:space="preserve">
+    <value>{} more waiting</value>
+    <comment>The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a quiet line at its end while other requests like it wait their turn. {count} is how many wait behind the one that is shown.</comment>
+  </data>
   <data name="private_network" xml:space="preserve">
     <value>Private Network</value>
     <comment>Network name when privacy is enabled</comment>
+  </data>
+  <data name="private_no_matches" xml:space="preserve">
+    <value>Nothing matches.</value>
+    <comment>Settings &gt; Privacy (T40, T41): the search over a long list of redacted values or of saved secrets finds none.</comment>
   </data>
   <data name="private_none" xml:space="preserve">
     <value>No saved decisions.</value>
@@ -15749,7 +15857,7 @@ run on community devices in a large selection of countries.</value>
     <comment>Android privacy settings and secure prompts. The redacted text.</comment>
   </data>
   <data name="private_repository" xml:space="preserve">
-    <value>Also in a file's name in {}. The name will stay the same.</value>
+    <value>Also in a file’s name in {}. The name will stay the same.</value>
     <comment>A redaction also affects a file name. The repository URL is safe to show. Omit the file name.</comment>
   </data>
   <data name="private_rescan" xml:space="preserve">
@@ -18768,11 +18876,11 @@ world's content</value>
     <comment>Tray menu item that brings the app window back to the front.</comment>
   </data>
   <data name="sidecar_state_enroll_refused" xml:space="preserve">
-    <value>Couldn't set this up on this device</value>
+    <value>Couldn’t set this up on this device</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. Joining the network from this device was refused; the service's own message is shown beneath it. "this" is the screen's feature.</comment>
   </data>
   <data name="sidecar_state_keystore_failed" xml:space="preserve">
-    <value>This device's keys for this network can't be opened</value>
+    <value>This device’s keys for this network can’t be opened</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. The device is unlocked but its secure storage would not open the sidecar's keys for the network.</comment>
   </data>
   <data name="sidecar_state_keystore_lost" xml:space="preserve">
@@ -18804,7 +18912,7 @@ world's content</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. The sidecar is connected and working.</comment>
   </data>
   <data name="sidecar_state_open_failed" xml:space="preserve">
-    <value>Couldn't start on this device</value>
+    <value>Couldn’t start on this device</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. The sidecar could not start on this device; the cause is shown beneath it.</comment>
   </data>
   <data name="sidecar_state_paused" xml:space="preserve">
@@ -18832,7 +18940,7 @@ world's content</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. The sidecar is starting on this device.</comment>
   </data>
   <data name="sidecar_state_store_failed" xml:space="preserve">
-    <value>Some of what this device saved can't be read. Trying again…</value>
+    <value>Some of what this device saved can’t be read. Trying again…</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. A file the sidecar saved on this device is damaged, so it cannot connect; it tries again later.</comment>
   </data>
   <data name="sidecar_state_unavailable" xml:space="preserve">
@@ -18842,6 +18950,30 @@ world's content</value>
   <data name="sidecar_state_unenrolled" xml:space="preserve">
     <value>Not set up on this device</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. The sidecar is not joined to the network on this device, for a reason the app has no other words for.</comment>
+  </data>
+  <data name="sidecar_thread_link_denied" xml:space="preserve">
+    <value>This device may not open sessions on {}.</value>
+    <comment>A session of an agent on another device or in an enclave (T9 in DESIGN-UI.md), opened as the full conversation: the sentence under its bar where this device has no permission to attach to agents there. {device} is the name of that device or enclave.</comment>
+  </data>
+  <data name="sidecar_thread_link_ended" xml:space="preserve">
+    <value>This session has ended on {}.</value>
+    <comment>A session of an agent on another device or in an enclave (T9 in DESIGN-UI.md), opened as the full conversation: the sentence under its bar where the other side has the session no more; what this device has of it is shown below. {device} is the name of that device or enclave.</comment>
+  </data>
+  <data name="sidecar_thread_link_not_answering" xml:space="preserve">
+    <value>{} isn’t answering.</value>
+    <comment>A session of an agent on another device or in an enclave (T9 in DESIGN-UI.md), opened as the full conversation: the sentence under its bar while the other device or the enclave cannot be reached; Try again stands beside it. {device} is the name of that device or enclave.</comment>
+  </data>
+  <data name="sidecar_thread_link_older" xml:space="preserve">
+    <value>Update URnetwork on {} to open this session here.</value>
+    <comment>A session of an agent on another device or in an enclave (T9 in DESIGN-UI.md), opened as the full conversation: the sentence under its bar where the other device runs a version that is too old to show the session. {device} is the name of that device or enclave.</comment>
+  </data>
+  <data name="sidecar_thread_link_stopped" xml:space="preserve">
+    <value>{} is stopped.</value>
+    <comment>A session of an agent on another device or in an enclave (T9 in DESIGN-UI.md), opened as the full conversation: the sentence under its bar where the person stopped the enclave. {device} is the name of that device or enclave.</comment>
+  </data>
+  <data name="sidecar_thread_link_stopped_credit" xml:space="preserve">
+    <value>{} is stopped until credit is added.</value>
+    <comment>A session of an agent on another device or in an enclave (T9 in DESIGN-UI.md), opened as the full conversation: the sentence under its bar where the enclave stands still because the network has no compute credit left. {device} is the name of that device or enclave.</comment>
   </data>
   <data name="sign_in" xml:space="preserve">
     <value>Sign in</value>
@@ -22150,11 +22282,11 @@ as it should be.</value>
     <comment>Account &gt; Storage: a change was sent and no answer came; what is shown is read again</comment>
   </data>
   <data name="storage_act_refused" xml:space="preserve">
-    <value>That change didn't go through.</value>
+    <value>That change didn’t go through.</value>
     <comment>Account › Storage (ST3, ST4 in DESIGN-UI.md): a change the person made (such as a cap or the backup switch) was refused, and the app gave no words of its own for why.</comment>
   </data>
   <data name="storage_backup_line" xml:space="preserve">
-    <value>The backup holds sealed copies only, with Google, and the keys go with it only if your phone's backup carries them.</value>
+    <value>The backup holds sealed copies only, with Google, and the keys go with it only if your phone’s backup carries them.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md), under the switch that puts this phone's storage in its operating-system backup with Google: the backup holds only sealed (encrypted) copies, and the keys that open them go with it only if the phone's own backup carries them. Google is a company name.</comment>
   </data>
   <data name="storage_backup_not_yet" xml:space="preserve">
@@ -22162,15 +22294,15 @@ as it should be.</value>
     <comment>Account &gt; Storage, under "Include in this phone's backup" when it is on and the phone's backup does not hold the storage yet</comment>
   </data>
   <data name="storage_backup_switch" xml:space="preserve">
-    <value>Include in this phone's backup</value>
+    <value>Include in this phone’s backup</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): a switch, on by default, for whether the storage this phone holds goes into the phone's own operating-system backup.</comment>
   </data>
   <data name="storage_cache_cap" xml:space="preserve">
-    <value>This device's cache: {0} of {1}</value>
+    <value>This device’s cache: {0} of {1}</value>
     <comment>Account › Storage (ST3, ST4 in DESIGN-UI.md): another device holds the network's store; this device keeps a cache of it, {size} of its cap {cap} (sizes such as 400 MB and 2 GB).</comment>
   </data>
   <data name="storage_cache_cap_none" xml:space="preserve">
-    <value>This device's cache: {}, with no cap</value>
+    <value>This device’s cache: {}, with no cap</value>
     <comment>Account › Storage (ST3, ST4 in DESIGN-UI.md): another device holds the network's store; this device keeps a cache of it, {size} (such as 400 MB), with no cap.</comment>
   </data>
   <data name="storage_cap" xml:space="preserve">
@@ -22246,11 +22378,11 @@ as it should be.</value>
     <comment>Moving storage, under "Skip", when it stays on the device the app runs on; storage_clash_skip_means is the same with a name</comment>
   </data>
   <data name="storage_cloud_vm_memory_aws" xml:space="preserve">
-    <value>AWS can read that VM's memory, as any rented server's, while what it stores stays sealed.</value>
+    <value>AWS can read that VM’s memory, as any rented server’s, while what it stores stays sealed.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md), under the line naming the person's AWS VM that holds their data: what AWS can and cannot see. AWS is a product name.</comment>
   </data>
   <data name="storage_cloud_vm_memory_gcp" xml:space="preserve">
-    <value>Google Cloud can read that VM's memory, as any rented server's, while what it stores stays sealed.</value>
+    <value>Google Cloud can read that VM’s memory, as any rented server’s, while what it stores stays sealed.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md), under the line naming the person's Google Cloud VM that holds their data: what Google Cloud can and cannot see. Google Cloud is a product name.</comment>
   </data>
   <data name="storage_devices_own" xml:space="preserve">
@@ -22258,15 +22390,15 @@ as it should be.</value>
     <comment>Account &gt; Storage, when the person's devices each keep their own storage and can be paired</comment>
   </data>
   <data name="storage_enclave_cloud_aws" xml:space="preserve">
-    <value>Your data lives on your confidential VM in AWS account {}. It's sealed: Amazon sees its sizes and timing, never what's in it.</value>
+    <value>Your data lives on your confidential VM in AWS account {}. It’s sealed: Amazon sees its sizes and timing, never what’s in it.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on a confidential VM (a sealed machine) in the person's own AWS account {account}. AWS and Amazon are product and company names.</comment>
   </data>
   <data name="storage_enclave_cloud_gcp" xml:space="preserve">
-    <value>Your data lives on your confidential VM in Google Cloud project {}. It's sealed: Google sees its sizes and timing, never what's in it.</value>
+    <value>Your data lives on your confidential VM in Google Cloud project {}. It’s sealed: Google sees its sizes and timing, never what’s in it.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on a confidential VM (a sealed machine) in the person's own Google Cloud project {account}. Google Cloud and Google are product and company names.</comment>
   </data>
   <data name="storage_enclave_provider" xml:space="preserve">
-    <value>Your data lives on your indexer enclave, on its disk at {}. It's sealed: {} sees its sizes and timing, never what's in it.</value>
+    <value>Your data lives on your indexer enclave, on its disk at {}. It’s sealed: {} sees its sizes and timing, never what’s in it.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on an indexer enclave, a sealed confidential machine, rented from the compute provider {provider} (a company name, such as Hippius).</comment>
   </data>
   <data name="storage_ends_on" xml:space="preserve">
@@ -22590,7 +22722,7 @@ as it should be.</value>
     <comment>Account &gt; Storage: the row for the storage this device holds</comment>
   </data>
   <data name="storage_part_unread" xml:space="preserve">
-    <value>Part of your storage couldn't be read.</value>
+    <value>Part of your storage couldn’t be read.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): part of what the screen shows (such as the migrations or the paired devices) could not be read; the reason follows in the app's own words.</comment>
   </data>
   <data name="storage_repo_checked" xml:space="preserve">
@@ -22674,7 +22806,7 @@ as it should be.</value>
     <comment>Android Storage sync status (ST2 in DESIGN-UI.md). The named storage holder is reachable, and {count} changes are waiting to reach it.</comment>
   </data>
   <data name="storage_unread" xml:space="preserve">
-    <value>Your storage couldn't be read.</value>
+    <value>Your storage couldn’t be read.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): the app could not read where the network's data lives. A Retry button follows.</comment>
   </data>
   <data name="storage_used_now" xml:space="preserve">
@@ -22682,7 +22814,7 @@ as it should be.</value>
     <comment>Account &gt; Storage, storage cap: how much this device's storage uses now</comment>
   </data>
   <data name="storage_where_devices" xml:space="preserve">
-    <value>Your data lives on your devices, and in your phone's encrypted backup with Apple or Google if backup is on.</value>
+    <value>Your data lives on your devices, and in your phone’s encrypted backup with Apple or Google if backup is on.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md) on the free Community plan with no store indexer: where the network's data lives, in plain words. Apple and Google are company names.</comment>
   </data>
   <data name="storage_where_devices_only" xml:space="preserve">

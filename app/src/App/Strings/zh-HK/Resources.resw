@@ -2862,6 +2862,22 @@
     <value>你的回答未被接納</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A red line above the message field: the person's answer to the agent's question did not go through; the system's reason shows below it.</comment>
   </data>
+  <data name="bot_run_answer_on_more" xml:space="preserve">
+    <value>請在 {0}、{1} 或你的其他裝置上回答</value>
+    <comment>The Bot tab (T1 and T8 in DESIGN-UI.md): on the card of an approval that an AI agent waits for and that this device may not give: where the person can give it. It must not suggest that those devices are switched on. More than three can: {first} and {second} are the names of two of them, and the others are not named.</comment>
+  </data>
+  <data name="bot_run_answer_on_one" xml:space="preserve">
+    <value>請在 {} 上回答</value>
+    <comment>The Bot tab (T1 and T8 in DESIGN-UI.md): on the card of an approval that an AI agent waits for and that this device may not give: where the person can give it. It must not suggest that those devices are switched on. {device} is the name of the person’s only other device that can.</comment>
+  </data>
+  <data name="bot_run_answer_on_three" xml:space="preserve">
+    <value>請在 {0}、{1} 或 {2} 上回答</value>
+    <comment>The Bot tab (T1 and T8 in DESIGN-UI.md): on the card of an approval that an AI agent waits for and that this device may not give: where the person can give it. It must not suggest that those devices are switched on. {first}, {second} and {third} are the names of the three devices that can; any one is enough.</comment>
+  </data>
+  <data name="bot_run_answer_on_two" xml:space="preserve">
+    <value>請在 {0} 或 {1} 上回答</value>
+    <comment>The Bot tab (T1 and T8 in DESIGN-UI.md): on the card of an approval that an AI agent waits for and that this device may not give: where the person can give it. It must not suggest that those devices are switched on. {first} and {second} are the names of the two devices that can; either is enough.</comment>
+  </data>
   <data name="bot_run_approval_changed" xml:space="preserve">
     <value>這項操作的內容已改變，因此再次詢問。</value>
     <comment>The Bot’s run (T1): over a request that asks again.</comment>
@@ -3006,6 +3022,10 @@
     <value>無法讀取這部分。</value>
     <comment>The Bot’s run (T1): in place of older text.</comment>
   </data>
+  <data name="bot_run_incomplete" xml:space="preserve">
+    <value>較早的訊息尚未到達這裡</value>
+    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent work to do and watches it happen, like a terminal. A quiet line at the top of a run's text on a device that has not received all of it yet: earlier messages exist and are still on their way. "Here" is this device.</comment>
+  </data>
   <data name="bot_run_model_failed" xml:space="preserve">
     <value>模型未有更改</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A red line above the message field: the session's AI model could not be changed; the system's reason shows below it.</comment>
@@ -3017,6 +3037,38 @@
   <data name="bot_run_models_title" xml:space="preserve">
     <value>模型</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. The title of the sheet that lists the AI models the person may choose for the session.</comment>
+  </data>
+  <data name="bot_run_needs_approval" xml:space="preserve">
+    <value>正在等待你的批准。</value>
+    <comment>The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that has not been carried out yet, while the agent goes on with other work: what the step waits for: the person’s approval, which stands on its own card.</comment>
+  </data>
+  <data name="bot_run_needs_confirmation" xml:space="preserve">
+    <value>正在等待你的確認。</value>
+    <comment>The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that has not been carried out yet, while the agent goes on with other work: what the step waits for: a yes or no in a dialog.</comment>
+  </data>
+  <data name="bot_run_needs_connection" xml:space="preserve">
+    <value>正在等待你連接一項服務。</value>
+    <comment>The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that has not been carried out yet, while the agent goes on with other work: what the step waits for: the person has to connect one of their accounts at a service, such as a calendar.</comment>
+  </data>
+  <data name="bot_run_needs_disclosure" xml:space="preserve">
+    <value>正在等待你閱讀一份披露說明。</value>
+    <comment>The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that has not been carried out yet, while the agent goes on with other work: what the step waits for: the person has to read a disclosure (a statement of what a service gets to see) and accept it.</comment>
+  </data>
+  <data name="bot_run_needs_file" xml:space="preserve">
+    <value>正在等待你完成編輯 {}。</value>
+    <comment>The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that has not been carried out yet, while the agent goes on with other work: what the step waits for: the person has that file open and is editing it. {path} is the file’s path.</comment>
+  </data>
+  <data name="bot_run_needs_private_input" xml:space="preserve">
+    <value>正在等待你輸入私密資料。</value>
+    <comment>The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that has not been carried out yet, while the agent goes on with other work: what the step waits for: a secret such as a password, which the person types into a dialog of its own (T42).</comment>
+  </data>
+  <data name="bot_run_needs_private_input_not_here" xml:space="preserve">
+    <value>智能體需要你提供私密資料，但它所運行的裝置無法安全地向你索取。</value>
+    <comment>The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that was not carried out: it needed a secret such as a password from the person, and the device that runs the agent has no protected dialog for it, or no way to check that it is the person (no screen lock, fingerprint or passkey).</comment>
+  </data>
+  <data name="bot_run_needs_private_input_on" xml:space="preserve">
+    <value>正在等待你在 {} 上輸入私密資料。</value>
+    <comment>The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that has not been carried out yet, while the agent goes on with other work: what the step waits for: a secret such as a password, which the person can type only on the device that runs the agent, and this session is shown on another one. {device} is that device’s name.</comment>
   </data>
   <data name="bot_run_new_session" xml:space="preserve">
     <value>新工作階段</value>
@@ -3186,6 +3238,14 @@
     <value>執行</value>
     <comment>Heading for the Bot tab area for agent runs.</comment>
   </data>
+  <data name="bot_session_files_elsewhere" xml:space="preserve">
+    <value>此工作階段的檔案在 {} 上。請在該裝置上開啟。</value>
+    <comment>The Bot tab’s session page (T9 in DESIGN-UI.md) in a desktop app: the person joined a session that an AI agent runs on another of their devices. Its files, changes and editor are not offered here, because only that device has them. {device} is that device’s name, as the person gave it.</comment>
+  </data>
+  <data name="bot_session_files_elsewhere_unnamed" xml:space="preserve">
+    <value>此工作階段的檔案在另一部裝置上。請在該裝置上開啟。</value>
+    <comment>The Bot tab’s session page (T9 in DESIGN-UI.md) in a desktop app: the person joined a session that an AI agent runs on another of their devices. Its files, changes and editor are not offered here, because only that device has them. Shown where that device’s name is not known.</comment>
+  </data>
   <data name="bot_sessions_another_device" xml:space="preserve">
     <value>其他裝置</value>
     <comment>Android Bot Sessions (T9 in DESIGN-UI.md), opened from the session pill of the Bot's run screen: every session newest first, each naming its agent and where it last ran, with Switch, Compact on the current one and New session. Where a session last ran: one of the person's other devices (the other case reads This device).</comment>
@@ -3313,6 +3373,10 @@
   <data name="bot_sessions_switch_live" xml:space="preserve">
     <value>它的智能體仍在工作，因此在其停止前無法切換至它。</value>
     <comment>Android Bot Switch (T10 in DESIGN-UI.md): a sheet over Sessions before this device's harness picks up a session that ran elsewhere or earlier. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Switch is refused while the session's agent is still at work; joining it is not built yet.</comment>
+  </data>
+  <data name="bot_sessions_switch_live_on" xml:space="preserve">
+    <value>正在 {} 上工作。閒置後即可切換。</value>
+    <comment>The Bot tab’s sheet before a session that ran on another device goes on here (T10 in DESIGN-UI.md): Switch is off, because the session’s AI agent is at work now on that device. {device} is its name, as the person gave it. Idle means that the agent has finished what it does.</comment>
   </data>
   <data name="bot_sessions_switch_live_unknown" xml:space="preserve">
     <value>無法讀取它的智能體是否仍在工作，因此現在無法切換至它。</value>
@@ -6500,6 +6564,10 @@
     <value>在你的 Google Cloud 或 AWS 帳戶中運行的索引器或飛地，費用由其直接收取。</value>
     <comment>Burner's indexer setup (B10 in DESIGN-UI.md): under In your own cloud, what it makes and who bills it. Google Cloud and AWS are product names.</comment>
   </data>
+  <data name="cloud_setup_in_app" xml:space="preserve">
+    <value>請在手機或電腦上的 URnetwork 應用程式中設定你自己的雲端。</value>
+    <comment>On ur.io in a browser, where the cloud setup wizard (CL1 in DESIGN-UI.md) can’t run: beside In your own cloud, in place of a button, on the screen that creates a machine for an AI agent (T3) and in Burner’s indexer setup (B10). “Your own cloud” is the person’s own Google Cloud project or AWS account. URnetwork is the product’s name.</comment>
+  </data>
   <data name="cloud_setup_not_here" xml:space="preserve">
     <value>目前無法在此裝置上設定你自己的雲端。</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. Shown, with Try again, when this device's signed-in member cannot read the clouds right now (the app is signed in to another network, or this device's enrollment changed).</comment>
@@ -7331,6 +7399,10 @@
   <data name="compute_window_week" xml:space="preserve">
     <value>過去 7 日</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A segment of a two-way switch over the spend: the last 7 days.</comment>
+  </data>
+  <data name="confirm_with_passkey" xml:space="preserve">
+    <value>使用你的通行密鑰確認</value>
+    <comment>On ur.io in a browser: the button that the person presses to confirm with their passkey, so that the browser may send what they just agreed to, an approval that an AI agent asked for (Bot, T1) or something private they typed for it (T42). It comes after the first button, Approve or Send. The browser’s own passkey window opens next. A passkey is the sign-in credential kept by the device or a security key; use the word your language’s browsers use.</comment>
   </data>
   <data name="conn_blocked_kill_switch" xml:space="preserve">
     <value>已封鎖 — 斷線開關已開啟</value>
@@ -14166,6 +14238,34 @@
     <value>要在此裝置新增金鑰，透過驗證身份確認審批嗎？</value>
     <comment>Confirmation shown before the platform asks to create an approval key on this device.</comment>
   </data>
+  <data name="private_address_http" xml:space="preserve">
+    <value>此地址未加密。你輸入的內容可能在途中被他人讀取。</value>
+    <comment>The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a warning under the address that the secret would be sent to: the connection is not encrypted.</comment>
+  </data>
+  <data name="private_address_letters" xml:space="preserve">
+    <value>此地址含有可能與其他字母相似的字母。請逐個字母核對。</value>
+    <comment>The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a warning under the address that the secret would be sent to: it has letters of another alphabet that can look the same as ordinary ones.</comment>
+  </data>
+  <data name="private_address_lookalike" xml:space="preserve">
+    <value>此地址看似一個知名名稱，但拼寫不同。</value>
+    <comment>The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a warning under the address that the secret would be sent to: it is spelled almost like a well-known name, with a digit or another letter in it (paypa1 for paypal).</comment>
+  </data>
+  <data name="private_address_number" xml:space="preserve">
+    <value>此地址是數字，不是名稱。請確認你知道它通往哪裡。</value>
+    <comment>The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a warning under the address that the secret would be sent to: it is a raw IP address, a number, where a site normally has a name.</comment>
+  </data>
+  <data name="private_address_unreadable" xml:space="preserve">
+    <value>無法讀取此地址。請確認你知道它通往哪裡。</value>
+    <comment>The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a warning under the address that the secret would be sent to: what stands there is no address that this device can read.</comment>
+  </data>
+  <data name="private_call_length" xml:space="preserve">
+    <value>字元數：{}</value>
+    <comment>The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a quiet line under the exact command or request that the agent wants to run, when it is too long to be seen whole and scrolls. {count} is how many characters it has, so the person knows there is more to read.</comment>
+  </data>
+  <data name="private_cannot_answer" xml:space="preserve">
+    <value>此裝置無法確認是你本人，因此無法回答。</value>
+    <comment>The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): shown in place of the field where this device has no way to check that the person is there (no screen lock, fingerprint or passkey). The only button beside it is Cancel.</comment>
+  </data>
   <data name="private_commits" xml:space="preserve">
     <value>Git 提交不會更改。如果其中包含此文字，請更改密碼或金鑰。</value>
     <comment>Redacting a password, key or other text (T39, Settings &gt; Privacy): beside Redact before the person decides, and after it is redacted. A commit is a git commit, whose history a redaction never rewrites.</comment>
@@ -14266,9 +14366,17 @@
     <value>只限此裝置</value>
     <comment>Android privacy settings and secure prompts. The local text.</comment>
   </data>
+  <data name="private_more_waiting" xml:space="preserve">
+    <value>還有 {} 個在等待</value>
+    <comment>The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a quiet line at its end while other requests like it wait their turn. {count} is how many wait behind the one that is shown.</comment>
+  </data>
   <data name="private_network" xml:space="preserve">
     <value>私人網絡</value>
     <comment>Network name when privacy is enabled</comment>
+  </data>
+  <data name="private_no_matches" xml:space="preserve">
+    <value>沒有符合的項目。</value>
+    <comment>Settings &gt; Privacy (T40, T41): the search over a long list of redacted values or of saved secrets finds none.</comment>
   </data>
   <data name="private_none" xml:space="preserve">
     <value>沒有已儲存的決定。</value>
@@ -17024,6 +17132,30 @@
   <data name="sidecar_state_unenrolled" xml:space="preserve">
     <value>尚未在此裝置上設定</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. The sidecar is not joined to the network on this device, for a reason the app has no other words for.</comment>
+  </data>
+  <data name="sidecar_thread_link_denied" xml:space="preserve">
+    <value>此裝置無權開啟 {} 上的工作階段。</value>
+    <comment>A session of an agent on another device or in an enclave (T9 in DESIGN-UI.md), opened as the full conversation: the sentence under its bar where this device has no permission to attach to agents there. {device} is the name of that device or enclave.</comment>
+  </data>
+  <data name="sidecar_thread_link_ended" xml:space="preserve">
+    <value>此工作階段已在 {} 上結束。</value>
+    <comment>A session of an agent on another device or in an enclave (T9 in DESIGN-UI.md), opened as the full conversation: the sentence under its bar where the other side has the session no more; what this device has of it is shown below. {device} is the name of that device or enclave.</comment>
+  </data>
+  <data name="sidecar_thread_link_not_answering" xml:space="preserve">
+    <value>{} 沒有回應。</value>
+    <comment>A session of an agent on another device or in an enclave (T9 in DESIGN-UI.md), opened as the full conversation: the sentence under its bar while the other device or the enclave cannot be reached; Try again stands beside it. {device} is the name of that device or enclave.</comment>
+  </data>
+  <data name="sidecar_thread_link_older" xml:space="preserve">
+    <value>請更新 {} 上的 URnetwork，以便在此開啟這個工作階段。</value>
+    <comment>A session of an agent on another device or in an enclave (T9 in DESIGN-UI.md), opened as the full conversation: the sentence under its bar where the other device runs a version that is too old to show the session. {device} is the name of that device or enclave.</comment>
+  </data>
+  <data name="sidecar_thread_link_stopped" xml:space="preserve">
+    <value>{} 已停止。</value>
+    <comment>A session of an agent on another device or in an enclave (T9 in DESIGN-UI.md), opened as the full conversation: the sentence under its bar where the person stopped the enclave. {device} is the name of that device or enclave.</comment>
+  </data>
+  <data name="sidecar_thread_link_stopped_credit" xml:space="preserve">
+    <value>在增值之前，{} 會維持停止。</value>
+    <comment>A session of an agent on another device or in an enclave (T9 in DESIGN-UI.md), opened as the full conversation: the sentence under its bar where the enclave stands still because the network has no compute credit left. {device} is the name of that device or enclave.</comment>
   </data>
   <data name="sign_in" xml:space="preserve">
     <value>登入</value>

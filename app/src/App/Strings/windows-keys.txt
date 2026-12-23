@@ -592,6 +592,7 @@ bot_run_gone_away
 bot_run_gone_erased
 bot_run_gone_expired
 bot_run_gone_invalid
+bot_run_incomplete
 bot_run_model_failed
 bot_run_models_title
 bot_run_new_session
@@ -636,6 +637,8 @@ bot_run_unknown_model
 bot_run_untrusted_text
 bot_run_waiting_to_go
 bot_runs
+bot_session_files_elsewhere
+bot_session_files_elsewhere_unnamed
 bot_sessions_another_device
 bot_sessions_context_used
 bot_sessions_current

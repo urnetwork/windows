@@ -2898,6 +2898,22 @@
     <value>La tua risposta non è stata registrata</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A red line above the message field: the person's answer to the agent's question did not go through; the system's reason shows below it.</comment>
   </data>
+  <data name="bot_run_answer_on_more" xml:space="preserve">
+    <value>Rispondi su {0}, {1} o un altro dei tuoi dispositivi</value>
+    <comment>The Bot tab (T1 and T8 in DESIGN-UI.md): on the card of an approval that an AI agent waits for and that this device may not give: where the person can give it. It must not suggest that those devices are switched on. More than three can: {first} and {second} are the names of two of them, and the others are not named.</comment>
+  </data>
+  <data name="bot_run_answer_on_one" xml:space="preserve">
+    <value>Rispondi su {}</value>
+    <comment>The Bot tab (T1 and T8 in DESIGN-UI.md): on the card of an approval that an AI agent waits for and that this device may not give: where the person can give it. It must not suggest that those devices are switched on. {device} is the name of the person’s only other device that can.</comment>
+  </data>
+  <data name="bot_run_answer_on_three" xml:space="preserve">
+    <value>Rispondi su {0}, {1} o {2}</value>
+    <comment>The Bot tab (T1 and T8 in DESIGN-UI.md): on the card of an approval that an AI agent waits for and that this device may not give: where the person can give it. It must not suggest that those devices are switched on. {first}, {second} and {third} are the names of the three devices that can; any one is enough.</comment>
+  </data>
+  <data name="bot_run_answer_on_two" xml:space="preserve">
+    <value>Rispondi su {0} o su {1}</value>
+    <comment>The Bot tab (T1 and T8 in DESIGN-UI.md): on the card of an approval that an AI agent waits for and that this device may not give: where the person can give it. It must not suggest that those devices are switched on. {first} and {second} are the names of the two devices that can; either is enough.</comment>
+  </data>
   <data name="bot_run_approval_changed" xml:space="preserve">
     <value>Quello che fa è cambiato, quindi lo chiede di nuovo.</value>
     <comment>The Bot’s run (T1): over a request that asks again.</comment>
@@ -3042,6 +3058,10 @@
     <value>Questa parte non può essere letta.</value>
     <comment>The Bot’s run (T1): in place of older text.</comment>
   </data>
+  <data name="bot_run_incomplete" xml:space="preserve">
+    <value>I messaggi precedenti non sono ancora qui</value>
+    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent work to do and watches it happen, like a terminal. A quiet line at the top of a run's text on a device that has not received all of it yet: earlier messages exist and are still on their way. "Here" is this device.</comment>
+  </data>
   <data name="bot_run_model_failed" xml:space="preserve">
     <value>Il modello non è cambiato</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A red line above the message field: the session's AI model could not be changed; the system's reason shows below it.</comment>
@@ -3053,6 +3073,38 @@
   <data name="bot_run_models_title" xml:space="preserve">
     <value>Modello</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. The title of the sheet that lists the AI models the person may choose for the session.</comment>
+  </data>
+  <data name="bot_run_needs_approval" xml:space="preserve">
+    <value>In attesa della tua approvazione.</value>
+    <comment>The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that has not been carried out yet, while the agent goes on with other work: what the step waits for: the person’s approval, which stands on its own card.</comment>
+  </data>
+  <data name="bot_run_needs_confirmation" xml:space="preserve">
+    <value>In attesa della tua conferma.</value>
+    <comment>The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that has not been carried out yet, while the agent goes on with other work: what the step waits for: a yes or no in a dialog.</comment>
+  </data>
+  <data name="bot_run_needs_connection" xml:space="preserve">
+    <value>Attende che tu colleghi un servizio.</value>
+    <comment>The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that has not been carried out yet, while the agent goes on with other work: what the step waits for: the person has to connect one of their accounts at a service, such as a calendar.</comment>
+  </data>
+  <data name="bot_run_needs_disclosure" xml:space="preserve">
+    <value>Attende che tu legga un’informativa.</value>
+    <comment>The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that has not been carried out yet, while the agent goes on with other work: what the step waits for: the person has to read a disclosure (a statement of what a service gets to see) and accept it.</comment>
+  </data>
+  <data name="bot_run_needs_file" xml:space="preserve">
+    <value>Attende che tu finisca di modificare {}.</value>
+    <comment>The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that has not been carried out yet, while the agent goes on with other work: what the step waits for: the person has that file open and is editing it. {path} is the file’s path.</comment>
+  </data>
+  <data name="bot_run_needs_private_input" xml:space="preserve">
+    <value>Attende che tu inserisca qualcosa di riservato.</value>
+    <comment>The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that has not been carried out yet, while the agent goes on with other work: what the step waits for: a secret such as a password, which the person types into a dialog of its own (T42).</comment>
+  </data>
+  <data name="bot_run_needs_private_input_not_here" xml:space="preserve">
+    <value>L’agente aveva bisogno di qualcosa di riservato da te e il dispositivo su cui è in esecuzione non può chiederlo in modo sicuro.</value>
+    <comment>The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that was not carried out: it needed a secret such as a password from the person, and the device that runs the agent has no protected dialog for it, or no way to check that it is the person (no screen lock, fingerprint or passkey).</comment>
+  </data>
+  <data name="bot_run_needs_private_input_on" xml:space="preserve">
+    <value>Attende che tu inserisca qualcosa di riservato su {}.</value>
+    <comment>The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that has not been carried out yet, while the agent goes on with other work: what the step waits for: a secret such as a password, which the person can type only on the device that runs the agent, and this session is shown on another one. {device} is that device’s name.</comment>
   </data>
   <data name="bot_run_new_session" xml:space="preserve">
     <value>Nuova sessione</value>
@@ -3222,6 +3274,14 @@
     <value>Esecuzioni</value>
     <comment>Heading for the Bot tab area for agent runs.</comment>
   </data>
+  <data name="bot_session_files_elsewhere" xml:space="preserve">
+    <value>I file di questa sessione si trovano su {}. Aprili da lì.</value>
+    <comment>The Bot tab’s session page (T9 in DESIGN-UI.md) in a desktop app: the person joined a session that an AI agent runs on another of their devices. Its files, changes and editor are not offered here, because only that device has them. {device} is that device’s name, as the person gave it.</comment>
+  </data>
+  <data name="bot_session_files_elsewhere_unnamed" xml:space="preserve">
+    <value>I file di questa sessione si trovano sull’altro dispositivo. Aprili da lì.</value>
+    <comment>The Bot tab’s session page (T9 in DESIGN-UI.md) in a desktop app: the person joined a session that an AI agent runs on another of their devices. Its files, changes and editor are not offered here, because only that device has them. Shown where that device’s name is not known.</comment>
+  </data>
   <data name="bot_sessions_another_device" xml:space="preserve">
     <value>Un altro dispositivo</value>
     <comment>Android Bot Sessions (T9 in DESIGN-UI.md), opened from the session pill of the Bot's run screen: every session newest first, each naming its agent and where it last ran, with Switch, Compact on the current one and New session. Where a session last ran: one of the person's other devices (the other case reads This device).</comment>
@@ -3349,6 +3409,10 @@
   <data name="bot_sessions_switch_live" xml:space="preserve">
     <value>Il suo agente sta ancora lavorando, quindi non puoi passarci finché non si ferma.</value>
     <comment>Android Bot Switch (T10 in DESIGN-UI.md): a sheet over Sessions before this device's harness picks up a session that ran elsewhere or earlier. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Switch is refused while the session's agent is still at work; joining it is not built yet.</comment>
+  </data>
+  <data name="bot_sessions_switch_live_on" xml:space="preserve">
+    <value>È al lavoro su {}. Potrai passarci quando sarà inattiva.</value>
+    <comment>The Bot tab’s sheet before a session that ran on another device goes on here (T10 in DESIGN-UI.md): Switch is off, because the session’s AI agent is at work now on that device. {device} is its name, as the person gave it. Idle means that the agent has finished what it does.</comment>
   </data>
   <data name="bot_sessions_switch_live_unknown" xml:space="preserve">
     <value>Non è stato possibile sapere se il suo agente sta ancora lavorando, quindi ora non puoi passarci.</value>
@@ -6425,7 +6489,7 @@ modo giusto</value>
     <comment>Cloud setup: what the app keeps on this device afterwards. A disclosure: keep every part.</comment>
   </data>
   <data name="cloud_kind_agents_enclave" xml:space="preserve">
-    <value>Un'enclave di agenti per te</value>
+    <value>Un’enclave di agenti per te</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. A line on a cloud's card naming what it can make here: an enclave where this person's AI agents run (keep enclave as in bot_harnesses_enclaves).</comment>
   </data>
   <data name="cloud_kind_indexer" xml:space="preserve">
@@ -6433,7 +6497,7 @@ modo giusto</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. A line on a cloud's card naming what it can make here: an indexer, a standard VM that keeps the network's mail, search and storage (keep the word as in burner_indexer).</comment>
   </data>
   <data name="cloud_kind_indexer_enclave" xml:space="preserve">
-    <value>L'enclave di indicizzazione della rete</value>
+    <value>L’enclave di indicizzazione della rete</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. A line on a cloud's card naming what it can make here: the network's indexer enclave, a confidential VM doing an indexer's work (keep enclave as in bot_harnesses_enclaves).</comment>
   </data>
   <data name="cloud_label_sev_google" xml:space="preserve">
@@ -6597,8 +6661,12 @@ modo giusto</value>
     <comment>Burner's indexer setup (B10 in DESIGN-UI.md): the row that opens the cloud setup wizard (CL1), to make an indexer or an enclave in the person's own Google Cloud or AWS account.</comment>
   </data>
   <data name="cloud_setup_entry_line" xml:space="preserve">
-    <value>Un indicizzatore o un'enclave nel tuo account Google Cloud o AWS, fatturati lì.</value>
+    <value>Un indicizzatore o un’enclave nel tuo account Google Cloud o AWS, fatturati lì.</value>
     <comment>Burner's indexer setup (B10 in DESIGN-UI.md): under In your own cloud, what it makes and who bills it. Google Cloud and AWS are product names.</comment>
+  </data>
+  <data name="cloud_setup_in_app" xml:space="preserve">
+    <value>Configura il tuo cloud nell’app URnetwork sul telefono o sul computer.</value>
+    <comment>On ur.io in a browser, where the cloud setup wizard (CL1 in DESIGN-UI.md) can’t run: beside In your own cloud, in place of a button, on the screen that creates a machine for an AI agent (T3) and in Burner’s indexer setup (B10). “Your own cloud” is the person’s own Google Cloud project or AWS account. URnetwork is the product’s name.</comment>
   </data>
   <data name="cloud_setup_not_here" xml:space="preserve">
     <value>La configurazione del tuo cloud non è disponibile su questo dispositivo in questo momento.</value>
@@ -7447,6 +7515,10 @@ modo giusto</value>
   <data name="compute_window_week" xml:space="preserve">
     <value>Ultimi 7 giorni</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A segment of a two-way switch over the spend: the last 7 days.</comment>
+  </data>
+  <data name="confirm_with_passkey" xml:space="preserve">
+    <value>Conferma con la tua passkey</value>
+    <comment>On ur.io in a browser: the button that the person presses to confirm with their passkey, so that the browser may send what they just agreed to, an approval that an AI agent asked for (Bot, T1) or something private they typed for it (T42). It comes after the first button, Approve or Send. The browser’s own passkey window opens next. A passkey is the sign-in credential kept by the device or a security key; use the word your language’s browsers use.</comment>
   </data>
   <data name="conn_blocked_kill_switch" xml:space="preserve">
     <value>Bloccato — Kill switch attivo</value>
@@ -12393,7 +12465,7 @@ ti abbiamo inviato per verificare la tua identità.</value>
     <comment>The migration bar's button during a move (ST1 in DESIGN-UI.md): opens the move's progress.</comment>
   </data>
   <data name="migration_bar_outside" xml:space="preserve">
-    <value>{} non sono ancora nell'archivio attuale della tua rete</value>
+    <value>{} non sono ancora nell’archivio attuale della tua rete</value>
     <comment>The migration bar (ST1 in DESIGN-UI.md) when the app knows only how much content ({size}, such as 1.2 GB) is outside the network's current store, not yet which repos. The bar's button, Move, opens the migration wizard.</comment>
   </data>
   <data name="migration_bar_review" xml:space="preserve">
@@ -14374,6 +14446,34 @@ eseguito sui dispositivi della community in un'ampia scelta di paesi.</value>
     <value>Aggiungere una chiave su questo dispositivo per confermare le approvazioni verificando la tua identità?</value>
     <comment>Confirmation shown before the platform asks to create an approval key on this device.</comment>
   </data>
+  <data name="private_address_http" xml:space="preserve">
+    <value>Questo indirizzo non è cifrato. Quello che scrivi potrebbe essere letto lungo il percorso.</value>
+    <comment>The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a warning under the address that the secret would be sent to: the connection is not encrypted.</comment>
+  </data>
+  <data name="private_address_letters" xml:space="preserve">
+    <value>Questo indirizzo ha lettere che possono sembrare altre. Controllalo lettera per lettera.</value>
+    <comment>The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a warning under the address that the secret would be sent to: it has letters of another alphabet that can look the same as ordinary ones.</comment>
+  </data>
+  <data name="private_address_lookalike" xml:space="preserve">
+    <value>Questo indirizzo somiglia a un nome noto, ma è scritto in modo diverso.</value>
+    <comment>The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a warning under the address that the secret would be sent to: it is spelled almost like a well-known name, with a digit or another letter in it (paypa1 for paypal).</comment>
+  </data>
+  <data name="private_address_number" xml:space="preserve">
+    <value>Questo indirizzo è un numero, non un nome. Assicurati di sapere dove porta.</value>
+    <comment>The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a warning under the address that the secret would be sent to: it is a raw IP address, a number, where a site normally has a name.</comment>
+  </data>
+  <data name="private_address_unreadable" xml:space="preserve">
+    <value>Questo indirizzo non è leggibile. Assicurati di sapere dove porta.</value>
+    <comment>The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a warning under the address that the secret would be sent to: what stands there is no address that this device can read.</comment>
+  </data>
+  <data name="private_call_length" xml:space="preserve">
+    <value>Caratteri: {}</value>
+    <comment>The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a quiet line under the exact command or request that the agent wants to run, when it is too long to be seen whole and scrolls. {count} is how many characters it has, so the person knows there is more to read.</comment>
+  </data>
+  <data name="private_cannot_answer" xml:space="preserve">
+    <value>Questo dispositivo non può verificare che sei tu, quindi non può rispondere.</value>
+    <comment>The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): shown in place of the field where this device has no way to check that the person is there (no screen lock, fingerprint or passkey). The only button beside it is Cancel.</comment>
+  </data>
   <data name="private_commits" xml:space="preserve">
     <value>I commit non vengono modificati. Se questo testo è in uno di essi, cambia la password o la chiave.</value>
     <comment>Redacting a password, key or other text (T39, Settings &gt; Privacy): beside Redact before the person decides, and after it is redacted. A commit is a git commit, whose history a redaction never rewrites.</comment>
@@ -14474,9 +14574,17 @@ eseguito sui dispositivi della community in un'ampia scelta di paesi.</value>
     <value>Solo su questo dispositivo</value>
     <comment>Android privacy settings and secure prompts. The local text.</comment>
   </data>
+  <data name="private_more_waiting" xml:space="preserve">
+    <value>Altre in attesa: {}</value>
+    <comment>The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a quiet line at its end while other requests like it wait their turn. {count} is how many wait behind the one that is shown.</comment>
+  </data>
   <data name="private_network" xml:space="preserve">
     <value>Rete privata</value>
     <comment>Network name when privacy is enabled</comment>
+  </data>
+  <data name="private_no_matches" xml:space="preserve">
+    <value>Nessuna corrispondenza.</value>
+    <comment>Settings &gt; Privacy (T40, T41): the search over a long list of redacted values or of saved secrets finds none.</comment>
   </data>
   <data name="private_none" xml:space="preserve">
     <value>Nessuna decisione salvata.</value>
@@ -17309,6 +17417,30 @@ contenuti del mondo</value>
     <value>Non configurato su questo dispositivo</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. The sidecar is not joined to the network on this device, for a reason the app has no other words for.</comment>
   </data>
+  <data name="sidecar_thread_link_denied" xml:space="preserve">
+    <value>Questo dispositivo non può aprire sessioni su {}.</value>
+    <comment>A session of an agent on another device or in an enclave (T9 in DESIGN-UI.md), opened as the full conversation: the sentence under its bar where this device has no permission to attach to agents there. {device} is the name of that device or enclave.</comment>
+  </data>
+  <data name="sidecar_thread_link_ended" xml:space="preserve">
+    <value>Questa sessione è terminata su {}.</value>
+    <comment>A session of an agent on another device or in an enclave (T9 in DESIGN-UI.md), opened as the full conversation: the sentence under its bar where the other side has the session no more; what this device has of it is shown below. {device} is the name of that device or enclave.</comment>
+  </data>
+  <data name="sidecar_thread_link_not_answering" xml:space="preserve">
+    <value>{} non risponde.</value>
+    <comment>A session of an agent on another device or in an enclave (T9 in DESIGN-UI.md), opened as the full conversation: the sentence under its bar while the other device or the enclave cannot be reached; Try again stands beside it. {device} is the name of that device or enclave.</comment>
+  </data>
+  <data name="sidecar_thread_link_older" xml:space="preserve">
+    <value>Aggiorna URnetwork su {} per aprire qui questa sessione.</value>
+    <comment>A session of an agent on another device or in an enclave (T9 in DESIGN-UI.md), opened as the full conversation: the sentence under its bar where the other device runs a version that is too old to show the session. {device} is the name of that device or enclave.</comment>
+  </data>
+  <data name="sidecar_thread_link_stopped" xml:space="preserve">
+    <value>{} non è in esecuzione.</value>
+    <comment>A session of an agent on another device or in an enclave (T9 in DESIGN-UI.md), opened as the full conversation: the sentence under its bar where the person stopped the enclave. {device} is the name of that device or enclave.</comment>
+  </data>
+  <data name="sidecar_thread_link_stopped_credit" xml:space="preserve">
+    <value>{} non è in esecuzione finché non si aggiunge credito.</value>
+    <comment>A session of an agent on another device or in an enclave (T9 in DESIGN-UI.md), opened as the full conversation: the sentence under its bar where the enclave stands still because the network has no compute credit left. {device} is the name of that device or enclave.</comment>
+  </data>
   <data name="sign_in" xml:space="preserve">
     <value>Accedi</value>
     <comment>Used in Authenticate/LoginInitial/LoginInitialView.swift.</comment>
@@ -18700,7 +18832,7 @@ come dovrebbe essere.</value>
     <comment>Account &gt; Storage, when the person's devices each keep their own storage and can be paired</comment>
   </data>
   <data name="storage_enclave_cloud_aws" xml:space="preserve">
-    <value>I tuoi dati si trovano sulla tua VM riservata nell'account AWS {}. Sono sigillati: Amazon ne vede dimensioni e tempi, mai il contenuto.</value>
+    <value>I tuoi dati si trovano sulla tua VM riservata nell’account AWS {}. Sono sigillati: Amazon ne vede dimensioni e tempi, mai il contenuto.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on a confidential VM (a sealed machine) in the person's own AWS account {account}. AWS and Amazon are product and company names.</comment>
   </data>
   <data name="storage_enclave_cloud_gcp" xml:space="preserve">
@@ -18920,7 +19052,7 @@ come dovrebbe essere.</value>
     <comment>Moving storage: the title over several moves, one of which is shown</comment>
   </data>
   <data name="storage_on_cloud_vm_aws" xml:space="preserve">
-    <value>Su {0}, la tua VM nell'account AWS {1}</value>
+    <value>Su {0}, la tua VM nell’account AWS {1}</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on {holder}, a virtual machine the person runs in their own AWS account {account}. AWS is a product name.</comment>
   </data>
   <data name="storage_on_cloud_vm_gcp" xml:space="preserve">
@@ -18932,7 +19064,7 @@ come dovrebbe essere.</value>
     <comment>Account &gt; Storage: where it is, a sealed cloud machine that keeps it</comment>
   </data>
   <data name="storage_on_indexer" xml:space="preserve">
-    <value>Su {}, il tuo indicizzatore dell'archivio</value>
+    <value>Su {}, il tuo indicizzatore dell’archivio</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on {holder}, an always-on device of the person's that they chose as the store indexer.</comment>
   </data>
   <data name="storage_on_this_device" xml:space="preserve">
