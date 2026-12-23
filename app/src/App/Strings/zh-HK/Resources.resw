@@ -791,9 +791,17 @@
     <value>每週未完成工作摘要</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. Weekly digest of what’s left open</comment>
   </data>
+  <data name="agent_prefs_digest_day" xml:space="preserve">
+    <value>日</value>
+    <comment>Settings › Agents (T72 in DESIGN-UI.md): the label of the day of the week on which the weekly digest is sent, with the day (Monday) as its value.</comment>
+  </data>
   <data name="agent_prefs_digest_help" xml:space="preserve">
     <value>只包括上次摘要以來的變更。</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. Only changes since the last digest are included.</comment>
+  </data>
+  <data name="agent_prefs_digest_time" xml:space="preserve">
+    <value>時間</value>
+    <comment>Settings › Agents (T72 in DESIGN-UI.md): the label of the time of day at which the weekly digest is sent, with the time as its value.</comment>
   </data>
   <data name="agent_prefs_explanation" xml:space="preserve">
     <value>每次執行都由你的指示開始。指示和偏好設定會傳送至該次執行標示的模型。代理亦會讀取儲存庫的 AGENTS.md，但只信任來自你自己裝置或無污染執行的版本。</value>
@@ -843,10 +851,6 @@
     <value>合併</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. Merge</comment>
   </data>
-  <data name="agent_prefs_minutes" xml:space="preserve">
-    <value>分鐘</value>
-    <comment>Android T34, Agents settings for instructions, personal defaults and open work. minutes</comment>
-  </data>
   <data name="agent_prefs_moved" xml:space="preserve">
     <value>此項已在另一部裝置上更改。這是現在的設定。</value>
     <comment>Settings &gt; Agents (T72 in DESIGN-UI.md), where a person sets what the runs of their AI agents do where nothing else says: after a change that was not kept, because the setting was changed on another device first. The page now shows what it is.</comment>
@@ -870,10 +874,6 @@
   <data name="agent_prefs_standing" xml:space="preserve">
     <value>無需詢問即可完成</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. Finish without asking</comment>
-  </data>
-  <data name="agent_prefs_time" xml:space="preserve">
-    <value>本地時間 (HH:mm)</value>
-    <comment>Android T34, Agents settings for instructions, personal defaults and open work. Local time (HH:mm)</comment>
   </data>
   <data name="agent_prefs_unavailable" xml:space="preserve">
     <value>無法驗證設定。變更前請重新載入。</value>
@@ -1560,10 +1560,6 @@
     <value>無法確認要求。請先檢查工作階段再重試。</value>
     <comment>A task sent from Bot to an attached session on a device. Failed.</comment>
   </data>
-  <data name="attached_left_open" xml:space="preserve">
-    <value>尚未完成</value>
-    <comment>A task sent from Bot to an attached session on a device. Left open.</comment>
-  </data>
   <data name="attached_no_session" xml:space="preserve">
     <value>此模型沒有已開啟的工作階段。</value>
     <comment>A task sent from Bot to an attached session on a device. No session.</comment>
@@ -1571,6 +1567,10 @@
   <data name="attached_no_stop" xml:space="preserve">
     <value>無法從這裡停止</value>
     <comment>A task sent from Bot to an attached session on a device. No stop.</comment>
+  </data>
+  <data name="attached_none" xml:space="preserve">
+    <value>尚未傳送任何內容到已開啟的工作階段。</value>
+    <comment>The runs in harnesses open on the person’s other sessions (T19 to T22 in DESIGN-UI.md).</comment>
   </data>
   <data name="attached_position" xml:space="preserve">
     <value>第 {} 位</value>
@@ -2410,10 +2410,6 @@
     <value>執行於</value>
     <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. The heading on an agent's card over the device or client it runs on, its harness and its model.</comment>
   </data>
-  <data name="bot_agent_started_at" xml:space="preserve">
-    <value>{}啟動</value>
-    <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. On an agent's card: when it started; time is relative, such as "5 min. ago".</comment>
-  </data>
   <data name="bot_agent_started_by_at" xml:space="preserve">
     <value>由 {0} 在{1}啟動</value>
     <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. On an agent's card: the agent name started it, and when; time is relative, such as "5 min. ago".</comment>
@@ -2514,6 +2510,10 @@
     <value>需要你的批准</value>
     <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. On an agent's request in the feed that waits for the person to approve or deny it.</comment>
   </data>
+  <data name="bot_agents_no_match" xml:space="preserve">
+    <value>這裏沒有相符的內容。</value>
+    <comment>The agents’ feed (T5, T6).</comment>
+  </data>
   <data name="bot_agents_none_active" xml:space="preserve">
     <value>沒有活躍的智能體</value>
     <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. In place of the row of agents at the top when none is active.</comment>
@@ -2525,6 +2525,14 @@
   <data name="bot_agents_not_sent_to" xml:space="preserve">
     <value>未傳送給 {}</value>
     <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. A line over the message box when the message reached some of the agents it named but not these; names is a comma-separated list of agent names.</comment>
+  </data>
+  <data name="bot_agents_search" xml:space="preserve">
+    <value>搜尋智能體和訊息</value>
+    <comment>The agents’ feed (T5, T6).</comment>
+  </data>
+  <data name="bot_agents_send_unsure" xml:space="preserve">
+    <value>你的訊息可能已送達。再次傳送前，請先在這裏查看。</value>
+    <comment>The agents’ feed (T5, T6).</comment>
   </data>
   <data name="bot_agents_show_all" xml:space="preserve">
     <value>顯示全部</value>
@@ -2609,6 +2617,10 @@
   <data name="bot_deadline_move_back" xml:space="preserve">
     <value>移回</value>
     <comment>The Bot tab shows the run's deadline. Restore this step to the first pass.</comment>
+  </data>
+  <data name="bot_deadline_move_up" xml:space="preserve">
+    <value>上移</value>
+    <comment>Bot T25 and T33. Put a later step of the run's plan before the one above it. A button on the step's row.</comment>
   </data>
   <data name="bot_deadline_none" xml:space="preserve">
     <value>沒有截止時間</value>
@@ -2770,10 +2782,6 @@
     <value>你的版本</value>
     <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. The heading over the member's own version of a file, beside "Theirs".</comment>
   </data>
-  <data name="bot_harness_measured" xml:space="preserve">
-    <value>已量度</value>
-    <comment>The benchmark measured this model and selected its harness strength.</comment>
-  </data>
   <data name="bot_harness_strength_explanation" xml:space="preserve">
     <value>為較小的模型提供更多結構，為強大的模型提供較少結構。</value>
     <comment>Explains why models have different amounts of structure in the Bot run and model picker.</comment>
@@ -2781,10 +2789,6 @@
   <data name="bot_harness_strong" xml:space="preserve">
     <value>強執行框架</value>
     <comment>The Bot run and model picker. A strong harness gives a model more structure.</comment>
-  </data>
-  <data name="bot_harness_unmeasured" xml:space="preserve">
-    <value>尚未量度</value>
-    <comment>The bench has not yet measured this model, so its harness uses the default strength.</comment>
   </data>
   <data name="bot_harness_weak" xml:space="preserve">
     <value>弱執行框架</value>
@@ -2798,17 +2802,13 @@
     <value>建立遠端 harness</value>
     <comment>Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. The button that opens Create remote harness (T3), and that screen's title.</comment>
   </data>
-  <data name="bot_harnesses_create_line" xml:space="preserve">
-    <value>在飛地中執行的 harness，使用你選擇的機器和供應商，按小時計價。</value>
-    <comment>Android Bot Create remote harness (T3 in DESIGN-UI.md), coming: one line on what it will make. A harness is where agents run; keep it as in models_harnesses. An enclave is a secure, attested machine; keep it as in coming_bot_line.</comment>
-  </data>
-  <data name="bot_harnesses_enclaves" xml:space="preserve">
-    <value>你的飛地</value>
-    <comment>Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. A row that is coming: the harnesses in the person's enclaves.</comment>
-  </data>
   <data name="bot_harnesses_key_confirm" xml:space="preserve">
     <value>註冊 SSH 金鑰</value>
     <comment>Android Bot T2. Explicit one-time confirmation for this SSH key.</comment>
+  </data>
+  <data name="bot_harnesses_key_failed" xml:space="preserve">
+    <value>SSH 金鑰未能註冊。請再試一次。</value>
+    <comment>Harnesses (T2).</comment>
   </data>
   <data name="bot_harnesses_key_fingerprint" xml:space="preserve">
     <value>SHA-256 指紋</value>
@@ -2826,17 +2826,21 @@
     <value>用於連線到遠端執行環境。註冊不會授予其他裝置的存取權。</value>
     <comment>Android Bot T2. Outbound Harness SSH purpose and limits of registration.</comment>
   </data>
+  <data name="bot_harnesses_no_match" xml:space="preserve">
+    <value>沒有相符的 harness。</value>
+    <comment>Harnesses (T2).</comment>
+  </data>
   <data name="bot_harnesses_not_ready" xml:space="preserve">
     <value>未就緒</value>
     <comment>Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. This device's harness is not open (the run screen opens it).</comment>
   </data>
-  <data name="bot_harnesses_others_line" xml:space="preserve">
-    <value>每個 harness 的狀態和智能體，以及切換至它。</value>
-    <comment>Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Under bot_harnesses_enclaves, beside Coming soon: what the row will show.</comment>
-  </data>
   <data name="bot_harnesses_ready" xml:space="preserve">
     <value>就緒</value>
     <comment>Android Bot Harnesses (T2 in DESIGN-UI.md): this device's harness is open and no agent is at work. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses.</comment>
+  </data>
+  <data name="bot_harnesses_search" xml:space="preserve">
+    <value>搜尋 harness 和智能體</value>
+    <comment>Harnesses (T2).</comment>
   </data>
   <data name="bot_harnesses_title" xml:space="preserve">
     <value>Harness</value>
@@ -2854,6 +2858,10 @@
     <value>計劃</value>
     <comment>Android Bot Programs (T13 in DESIGN-UI.md), opened from the programs pill of the Bot's run screen; coming until the app can list programs. A program is a set of agents with a goal and a schedule; keep it as in bot_agent_program. The pill's label and the screen's title.</comment>
   </data>
+  <data name="bot_question_answer_by" xml:space="preserve">
+    <value>請在 {} 前回答</value>
+    <comment>The Bot tab, a question that an AI agent asks the person (T32 in DESIGN-UI.md): the quiet line under it says until when the agent waits for the answer; after that it goes on with what it recommends, or stops. {time} is a time of the day as the device writes it, such as “4:30 AM”, with the date before it where that isn’t today, such as “Dec 8, 2026 1:20 PM”, so the sentence has to read right before either.</comment>
+  </data>
   <data name="bot_run_agents_active" xml:space="preserve">
     <value>活躍的智能體：{}</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Read aloud for the agents pill, which shows only a number: how many of the person's agents are active now. {count} is the number.</comment>
@@ -2866,9 +2874,33 @@
     <value>你的回答未被接納</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A red line above the message field: the person's answer to the agent's question did not go through; the system's reason shows below it.</comment>
   </data>
+  <data name="bot_run_answer_on_more" xml:space="preserve">
+    <value>請在 {0}、{1} 或你的其他裝置上回答</value>
+    <comment>The Bot tab (T1 and T8 in DESIGN-UI.md): on the card of an approval that an AI agent waits for and that this device may not give: where the person can give it. It must not suggest that those devices are switched on. More than three can: {first} and {second} are the names of two of them, and the others are not named.</comment>
+  </data>
+  <data name="bot_run_answer_on_one" xml:space="preserve">
+    <value>請在 {} 上回答</value>
+    <comment>The Bot tab (T1 and T8 in DESIGN-UI.md): on the card of an approval that an AI agent waits for and that this device may not give: where the person can give it. It must not suggest that those devices are switched on. {device} is the name of the person’s only other device that can.</comment>
+  </data>
+  <data name="bot_run_answer_on_three" xml:space="preserve">
+    <value>請在 {0}、{1} 或 {2} 上回答</value>
+    <comment>The Bot tab (T1 and T8 in DESIGN-UI.md): on the card of an approval that an AI agent waits for and that this device may not give: where the person can give it. It must not suggest that those devices are switched on. {first}, {second} and {third} are the names of the three devices that can; any one is enough.</comment>
+  </data>
+  <data name="bot_run_answer_on_two" xml:space="preserve">
+    <value>請在 {0} 或 {1} 上回答</value>
+    <comment>The Bot tab (T1 and T8 in DESIGN-UI.md): on the card of an approval that an AI agent waits for and that this device may not give: where the person can give it. It must not suggest that those devices are switched on. {first} and {second} are the names of the two devices that can; either is enough.</comment>
+  </data>
+  <data name="bot_run_approval_changed" xml:space="preserve">
+    <value>這項操作的內容已改變，因此再次詢問。</value>
+    <comment>The Bot’s run (T1): over a request that asks again.</comment>
+  </data>
   <data name="bot_run_approval_closed" xml:space="preserve">
     <value>已不再等待</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. On an approval card that ended without a decision here: it expired or was cancelled.</comment>
+  </data>
+  <data name="bot_run_approval_cut" xml:space="preserve">
+    <value>這不是完整的要求。</value>
+    <comment>The Bot’s run (T1): over a request that is not shown whole, which can’t be approved.</comment>
   </data>
   <data name="bot_run_approval_elsewhere" xml:space="preserve">
     <value>請在你的其他裝置上、用在場密鑰或用 ur approve 作決定。在此之前執行會等待。</value>
@@ -2890,6 +2922,10 @@
     <value>已由此裝置的檢查自動批准</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. On an approval card once decided: this device's own safety check let it through, not a person.</comment>
   </data>
+  <data name="bot_run_ask" xml:space="preserve">
+    <value>你想做甚麼？</value>
+    <comment>The Bot’s run (T1): an empty run.</comment>
+  </data>
   <data name="bot_run_badge_local" xml:space="preserve">
     <value>在此裝置上</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Part of the line under each of the agent's answers, after the AI model's name: the model ran on this device, so nothing left it. Also read aloud for the phone icon on the model pill.</comment>
@@ -2906,17 +2942,21 @@
     <value>在 TEE 中</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Part of the line under each of the agent's answers, after the AI model's name: the model ran in a TEE (a trusted execution environment, a sealed part of the server's processor) whose proof the app checked. TEE stays as written. Also read aloud for the shield icon on the model pill.</comment>
   </data>
+  <data name="bot_run_badge_tee_holder" xml:space="preserve">
+    <value>在 TEE 中，持有者已知</value>
+    <comment>What protects a secret where it goes or went (T42 and the page of a redacted value under Settings, Privacy, in DESIGN-UI.md), one of the facts in a line such as “Example provider · in a TEE, holder known”. Like bot_run_badge_tee, and also known: which organization physically holds the machine (holder as in models_holder, its opposite). TEE stays as written. Lower case where the language allows it, no full stop.</comment>
+  </data>
+  <data name="bot_run_carries_on" xml:space="preserve">
+    <value>智能體同時會繼續工作。</value>
+    <comment>The Bot’s run (T1).</comment>
+  </data>
   <data name="bot_run_compact" xml:space="preserve">
     <value>壓縮</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. The button on the compact sheet: compacts the session now.</comment>
   </data>
-  <data name="bot_run_compact_auto" xml:space="preserve">
-    <value>{}% 時自動壓縮即將推出</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A faint line on the compact sheet: compacting on its own once the context is that full is not available yet. {percent} is a whole number, such as 90.</comment>
-  </data>
   <data name="bot_run_compact_context" xml:space="preserve">
     <value>已用上下文：{0} / {1} 個詞元</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. On the compact sheet: how many tokens (the units an AI model reads) the session's context holds, of how many the model can hold. {used} and {window} are numbers.</comment>
+    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. On the compact sheet: how many tokens (the units an AI model reads) the session's context holds, of how many the model can hold. {used} and {window} are numbers as the language writes them, such as 119,000.</comment>
   </data>
   <data name="bot_run_compact_failed" xml:space="preserve">
     <value>上下文未壓縮</value>
@@ -2925,6 +2965,14 @@
   <data name="bot_run_compact_focus" xml:space="preserve">
     <value>需要保留的重點（可選）</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. The placeholder of the field on the compact sheet: what the summary should keep, in the person's words. Optional.</comment>
+  </data>
+  <data name="bot_run_compact_kept" xml:space="preserve">
+    <value>完整的工作階段會保留。</value>
+    <comment>The Bot’s run (T1).</comment>
+  </data>
+  <data name="bot_run_compact_nothing" xml:space="preserve">
+    <value>沒有內容需要壓縮</value>
+    <comment>The Bot’s run (T1).</comment>
   </data>
   <data name="bot_run_compact_title" xml:space="preserve">
     <value>壓縮此工作階段</value>
@@ -2950,10 +2998,6 @@
     <value>本次執行 {}</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Part of the line under each of the agent's answers: what the whole run has cost so far. {amount} is a US dollar amount such as $0.04, already formatted.</comment>
   </data>
-  <data name="bot_run_decide_failed" xml:space="preserve">
-    <value>你的決定未被接納</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A red line above the message field: the person's Approve or Deny did not go through; the system's reason shows below it.</comment>
-  </data>
   <data name="bot_run_denied" xml:space="preserve">
     <value>已拒絕</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. On an approval card once decided: a person refused it.</comment>
@@ -2965,10 +3009,6 @@
   <data name="bot_run_duration" xml:space="preserve">
     <value>{} 秒</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Beside a finished tool call: how long it took, in seconds, such as 2.1 s. {seconds} is the number, already written with one decimal.</comment>
-  </data>
-  <data name="bot_run_empty" xml:space="preserve">
-    <value>請讓它在此裝置上完成某件事。智能體的工作會在進行時顯示於此。</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Shown in the empty run before the person's first message.</comment>
   </data>
   <data name="bot_run_ended" xml:space="preserve">
     <value>應用程式轉入背景時此工作階段已結束。傳送新訊息會開始新的工作階段。</value>
@@ -2982,6 +3022,26 @@
     <value>可能會外洩</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A heading on the notice's sheet, above what could be exposed when the person goes ahead.</comment>
   </data>
+  <data name="bot_run_gone_away" xml:space="preserve">
+    <value>這部分在目前無法連線的裝置上。</value>
+    <comment>The Bot’s run (T1): in place of older text.</comment>
+  </data>
+  <data name="bot_run_gone_erased" xml:space="preserve">
+    <value>這部分已刪除。</value>
+    <comment>The Bot’s run (T1): in place of older text.</comment>
+  </data>
+  <data name="bot_run_gone_expired" xml:space="preserve">
+    <value>這部分已不再保留。</value>
+    <comment>The Bot’s run (T1): in place of older text.</comment>
+  </data>
+  <data name="bot_run_gone_invalid" xml:space="preserve">
+    <value>無法讀取這部分。</value>
+    <comment>The Bot’s run (T1): in place of older text.</comment>
+  </data>
+  <data name="bot_run_incomplete" xml:space="preserve">
+    <value>較早的訊息尚未到達這裡</value>
+    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent work to do and watches it happen, like a terminal. A quiet line at the top of a run's text on a device that has not received all of it yet: earlier messages exist and are still on their way. "Here" is this device.</comment>
+  </data>
   <data name="bot_run_model_failed" xml:space="preserve">
     <value>模型未有更改</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A red line above the message field: the session's AI model could not be changed; the system's reason shows below it.</comment>
@@ -2994,9 +3054,45 @@
     <value>模型</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. The title of the sheet that lists the AI models the person may choose for the session.</comment>
   </data>
+  <data name="bot_run_needs_approval" xml:space="preserve">
+    <value>正在等待你的批准。</value>
+    <comment>The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that has not been carried out yet, while the agent goes on with other work: what the step waits for: the person’s approval, which stands on its own card.</comment>
+  </data>
+  <data name="bot_run_needs_confirmation" xml:space="preserve">
+    <value>正在等待你的確認。</value>
+    <comment>The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that has not been carried out yet, while the agent goes on with other work: what the step waits for: a yes or no in a dialog.</comment>
+  </data>
+  <data name="bot_run_needs_connection" xml:space="preserve">
+    <value>正在等待你連接一項服務。</value>
+    <comment>The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that has not been carried out yet, while the agent goes on with other work: what the step waits for: the person has to connect one of their accounts at a service, such as a calendar.</comment>
+  </data>
+  <data name="bot_run_needs_disclosure" xml:space="preserve">
+    <value>正在等待你閱讀一份披露說明。</value>
+    <comment>The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that has not been carried out yet, while the agent goes on with other work: what the step waits for: the person has to read a disclosure (a statement of what a service gets to see) and accept it.</comment>
+  </data>
+  <data name="bot_run_needs_file" xml:space="preserve">
+    <value>正在等待你完成編輯 {}。</value>
+    <comment>The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that has not been carried out yet, while the agent goes on with other work: what the step waits for: the person has that file open and is editing it. {path} is the file’s path.</comment>
+  </data>
+  <data name="bot_run_needs_private_input" xml:space="preserve">
+    <value>正在等待你輸入私密資料。</value>
+    <comment>The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that has not been carried out yet, while the agent goes on with other work: what the step waits for: a secret such as a password, which the person types into a dialog of its own (T42).</comment>
+  </data>
+  <data name="bot_run_needs_private_input_not_here" xml:space="preserve">
+    <value>智能體需要你提供私密資料，但它所運行的裝置無法安全地向你索取。</value>
+    <comment>The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that was not carried out: it needed a secret such as a password from the person, and the device that runs the agent has no protected dialog for it, or no way to check that it is the person (no screen lock, fingerprint or passkey).</comment>
+  </data>
+  <data name="bot_run_needs_private_input_on" xml:space="preserve">
+    <value>正在等待你在 {} 上輸入私密資料。</value>
+    <comment>The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that has not been carried out yet, while the agent goes on with other work: what the step waits for: a secret such as a password, which the person can type only on the device that runs the agent, and this session is shown on another one. {device} is that device’s name.</comment>
+  </data>
   <data name="bot_run_new_session" xml:space="preserve">
     <value>新工作階段</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. The session pill before the person's first message: the next message starts a new session with an agent.</comment>
+  </data>
+  <data name="bot_run_newest" xml:space="preserve">
+    <value>前往最新</value>
+    <comment>The Bot’s run (T1).</comment>
   </data>
   <data name="bot_run_next_model" xml:space="preserve">
     <value>下一個工作階段將使用 {}</value>
@@ -3022,9 +3118,13 @@
     <value>未能讓此裝置準備好執行智能體</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. When the app could not get this device ready to run agents; the reason, in the system's words, shows below it, then a Try again button.</comment>
   </data>
-  <data name="bot_run_opening" xml:space="preserve">
-    <value>正在準備此裝置…</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. While the screen first opens: the app gets this device ready to run agents.</comment>
+  <data name="bot_run_output" xml:space="preserve">
+    <value>輸出</value>
+    <comment>The Bot’s run (T1): the title of a tool’s whole output.</comment>
+  </data>
+  <data name="bot_run_output_start" xml:space="preserve">
+    <value>從頭開始</value>
+    <comment>The Bot’s run (T1): reads the output from its start.</comment>
   </data>
   <data name="bot_run_placeholder" xml:space="preserve">
     <value>傳訊息給智能體</value>
@@ -3110,6 +3210,14 @@
     <value>此裝置</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. The first pill above the run: where the agents run, this phone or tablet.</comment>
   </data>
+  <data name="bot_run_too_long" xml:space="preserve">
+    <value>這則訊息太長，無法傳送。</value>
+    <comment>The Bot’s run (T1).</comment>
+  </data>
+  <data name="bot_run_tool_background" xml:space="preserve">
+    <value>在背景執行</value>
+    <comment>The Bot’s run (T1): the state of a tool that runs on while the agent works.</comment>
+  </data>
   <data name="bot_run_tool_failed" xml:space="preserve">
     <value>失敗</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Read aloud for the cross on a tool call's card: the tool ended on an error.</comment>
@@ -3146,13 +3254,21 @@
     <value>執行</value>
     <comment>Heading for the Bot tab area for agent runs.</comment>
   </data>
-  <data name="bot_sessions_agent" xml:space="preserve">
-    <value>代理程式 {}</value>
-    <comment>Android Bot Sessions (T9 in DESIGN-UI.md). Agent detail for a session result. {agent} is the reported agent name or its identifier.</comment>
+  <data name="bot_session_files_elsewhere" xml:space="preserve">
+    <value>此工作階段的檔案在 {} 上。請在該裝置上開啟。</value>
+    <comment>The Bot tab’s session page (T9 in DESIGN-UI.md) in a desktop app: the person joined a session that an AI agent runs on another of their devices. Its files, changes and editor are not offered here, because only that device has them. {device} is that device’s name, as the person gave it.</comment>
+  </data>
+  <data name="bot_session_files_elsewhere_unnamed" xml:space="preserve">
+    <value>此工作階段的檔案在另一部裝置上。請在該裝置上開啟。</value>
+    <comment>The Bot tab’s session page (T9 in DESIGN-UI.md) in a desktop app: the person joined a session that an AI agent runs on another of their devices. Its files, changes and editor are not offered here, because only that device has them. Shown where that device’s name is not known.</comment>
   </data>
   <data name="bot_sessions_another_device" xml:space="preserve">
     <value>其他裝置</value>
     <comment>Android Bot Sessions (T9 in DESIGN-UI.md), opened from the session pill of the Bot's run screen: every session newest first, each naming its agent and where it last ran, with Switch, Compact on the current one and New session. Where a session last ran: one of the person's other devices (the other case reads This device).</comment>
+  </data>
+  <data name="bot_sessions_context_used" xml:space="preserve">
+    <value>已用 {} 的上下文</value>
+    <comment>The Bot tab's Sessions list (T9 in DESIGN-UI.md): the row of the session that is open now, among short facts between middle dots, after "Current". How full the session's context is, as the share of what its model can hold. Shown only once it is nearly full. {share} is a percentage as the language writes it, such as 90%.</comment>
   </data>
   <data name="bot_sessions_current" xml:space="preserve">
     <value>目前</value>
@@ -3198,13 +3314,13 @@
     <value>上次活動：{}</value>
     <comment>Android Bot Sessions (T9 in DESIGN-UI.md). Last activity detail for a session result. {time} is a localized date and time.</comment>
   </data>
+  <data name="bot_sessions_leave" xml:space="preserve">
+    <value>離開</value>
+    <comment>Bot T9. Stop watching a session that runs on another device, which goes on there. A button in the bar over its conversation.</comment>
+  </data>
   <data name="bot_sessions_list_failed" xml:space="preserve">
     <value>無法讀取工作階段。</value>
     <comment>Android Bot Sessions (T9 in DESIGN-UI.md), opened from the session pill of the Bot's run screen: every session newest first, each naming its agent and where it last ran, with Switch, Compact on the current one and New session. Shown when the sessions could not be read, beside Retry.</comment>
-  </data>
-  <data name="bot_sessions_loading" xml:space="preserve">
-    <value>正在搜尋工作階段</value>
-    <comment>Android Bot Sessions (T9 in DESIGN-UI.md). Accessibility announcement while a submitted session search is running.</comment>
   </data>
   <data name="bot_sessions_no_harness" xml:space="preserve">
     <value>此裝置準備好執行智能體後，工作階段會在這裡顯示。</value>
@@ -3222,10 +3338,6 @@
     <value>存取工作階段記錄的要求遭拒。</value>
     <comment>Android Bot Sessions (T9 in DESIGN-UI.md). The borrowed history reader refused this request.</comment>
   </data>
-  <data name="bot_sessions_returned_matches" xml:space="preserve">
-    <value>傳回的相符項目：{}</value>
-    <comment>Android Bot Sessions (T9 in DESIGN-UI.md). The returned session result count, even when the search was incomplete.</comment>
-  </data>
   <data name="bot_sessions_run_id" xml:space="preserve">
     <value>工作階段 {}</value>
     <comment>Android Bot Sessions (T9 in DESIGN-UI.md). First line and accessible identifier for a session result. {id} is its stable run identifier.</comment>
@@ -3238,10 +3350,6 @@
     <value>搜尋工作階段</value>
     <comment>Android Bot Sessions (T9 in DESIGN-UI.md). Label of the field for searching locally held bot session text.</comment>
   </data>
-  <data name="bot_sessions_search_prompt" xml:space="preserve">
-    <value>搜尋此裝置上的工作階段記錄。</value>
-    <comment>Android Bot Sessions (T9 in DESIGN-UI.md). Explanation above the search field.</comment>
-  </data>
   <data name="bot_sessions_switch" xml:space="preserve">
     <value>切換</value>
     <comment>Android Bot Sessions (T9 in DESIGN-UI.md), opened from the session pill of the Bot's run screen: every session newest first, each naming its agent and where it last ran, with Switch, Compact on the current one and New session. The action on a session's row: this device's harness moves into that session.</comment>
@@ -3249,6 +3357,10 @@
   <data name="bot_sessions_switch_action" xml:space="preserve">
     <value>將此裝置切換至它</value>
     <comment>Android Bot Switch (T10 in DESIGN-UI.md): a sheet over Sessions before this device's harness picks up a session that ran elsewhere or earlier. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. The sheet's button: this device's harness takes the session up.</comment>
+  </data>
+  <data name="bot_sessions_switch_context" xml:space="preserve">
+    <value>這個工作階段有部分無法帶過來，因此不能在這裏繼續。</value>
+    <comment>Sessions, and going on with one here (T9, T10).</comment>
   </data>
   <data name="bot_sessions_switch_cut" xml:space="preserve">
     <value>它的部分記錄不在此裝置上，因此會在缺少該部分的情況下繼續。</value>
@@ -3262,6 +3374,10 @@
     <value>來自</value>
     <comment>Android Bot Switch (T10 in DESIGN-UI.md): a sheet over Sessions before this device's harness picks up a session that ran elsewhere or earlier. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. A field's label: where the session last ran (This device or Another device, then its agent).</comment>
   </data>
+  <data name="bot_sessions_switch_held" xml:space="preserve">
+    <value>另一部裝置正在使用這個工作階段。</value>
+    <comment>Sessions, and going on with one here (T9, T10).</comment>
+  </data>
   <data name="bot_sessions_switch_limited" xml:space="preserve">
     <value>它包含限制使用的資料，因此會帶着「限制使用」標記繼續。</value>
     <comment>Android Bot Switch (T10 in DESIGN-UI.md): a sheet over Sessions before this device's harness picks up a session that ran elsewhere or earlier. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. What carries over: the session holds data under limited use (data a provider lets agents use only in limited ways), so it keeps that mark.</comment>
@@ -3274,6 +3390,10 @@
     <value>它的智能體仍在工作，因此在其停止前無法切換至它。</value>
     <comment>Android Bot Switch (T10 in DESIGN-UI.md): a sheet over Sessions before this device's harness picks up a session that ran elsewhere or earlier. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Switch is refused while the session's agent is still at work; joining it is not built yet.</comment>
   </data>
+  <data name="bot_sessions_switch_live_on" xml:space="preserve">
+    <value>正在 {} 上工作。閒置後即可切換。</value>
+    <comment>The Bot tab’s sheet before a session that ran on another device goes on here (T10 in DESIGN-UI.md): Switch is off, because the session’s AI agent is at work now on that device. {device} is its name, as the person gave it. Idle means that the agent has finished what it does.</comment>
+  </data>
   <data name="bot_sessions_switch_live_unknown" xml:space="preserve">
     <value>無法讀取它的智能體是否仍在工作，因此現在無法切換至它。</value>
     <comment>Android Bot Switch (T10 in DESIGN-UI.md): a sheet over Sessions before this device's harness picks up a session that ran elsewhere or earlier. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Switch is refused because whether the session's agent is at work could not be read.</comment>
@@ -3282,9 +3402,13 @@
     <value>它使用的是 {}，此裝置無法執行。請選擇此裝置可以使用的模型。</value>
     <comment>Android Bot Switch (T10 in DESIGN-UI.md): a sheet over Sessions before this device's harness picks up a session that ran elsewhere or earlier. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Shown when the session's model can't run on this device. {model} is a model's name, such as gemma-4-12b, never translated.</comment>
   </data>
-  <data name="bot_sessions_switch_planning" xml:space="preserve">
-    <value>正在讀取工作階段…</value>
-    <comment>Android Bot Switch (T10 in DESIGN-UI.md): a sheet over Sessions before this device's harness picks up a session that ran elsewhere or earlier. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Shown while what a Switch would take is read.</comment>
+  <data name="bot_sessions_switch_not_found" xml:space="preserve">
+    <value>這個工作階段不在這部裝置上。</value>
+    <comment>Sessions, and going on with one here (T9, T10).</comment>
+  </data>
+  <data name="bot_sessions_switch_not_held" xml:space="preserve">
+    <value>這個工作階段的結尾不在這部裝置上，因此不能在這裏繼續。</value>
+    <comment>Sessions, and going on with one here (T9, T10).</comment>
   </data>
   <data name="bot_sessions_switch_private" xml:space="preserve">
     <value>它包含保密資料，因此會帶着「保密」標記繼續。</value>
@@ -3314,37 +3438,245 @@
     <value>一律對此儲存庫使用</value>
     <comment>Bot thread review (T35 through T37). Always for this repository. Open a preview before changing the selected work, answering a question or resolving a reported problem.</comment>
   </data>
+  <data name="bot_thr_backlog" xml:space="preserve">
+    <value>{} 中較舊的工作</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_blocked_answer" xml:space="preserve">
+    <value>請先選擇或輸入答案。</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_blocked_busy" xml:space="preserve">
+    <value>它的執行不在這裏開啟，或正在工作。</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_blocked_harness" xml:space="preserve">
+    <value>{} 上沒有開啟附有 sidecar 的 harness。</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_blocked_practice" xml:space="preserve">
+    <value>請選擇如何完成這個儲存庫的工作。</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_blocked_session" xml:space="preserve">
+    <value>它的執行沒有在這部裝置上開啟。</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_branches" xml:space="preserve">
+    <value>分支</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): a heading over git branches.</comment>
+  </data>
+  <data name="bot_thr_change_deleted" xml:space="preserve">
+    <value>已刪除</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): a file’s state in git.</comment>
+  </data>
+  <data name="bot_thr_change_partly" xml:space="preserve">
+    <value>部分已暫存</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): a file’s state in git.</comment>
+  </data>
+  <data name="bot_thr_change_staged" xml:space="preserve">
+    <value>已暫存</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): a file’s state in git.</comment>
+  </data>
+  <data name="bot_thr_change_unstaged" xml:space="preserve">
+    <value>未暫存</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): a file’s state in git.</comment>
+  </data>
+  <data name="bot_thr_change_untracked" xml:space="preserve">
+    <value>未追蹤</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): a file’s state in git.</comment>
+  </data>
+  <data name="bot_thr_changed" xml:space="preserve">
+    <value>顯示後內容已改變，因此沒有執行任何操作。請再看一次。</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
   <data name="bot_thr_close_pull" xml:space="preserve">
     <value>同時關閉提取要求</value>
     <comment>Bot thread review (T35 through T37). Close the pull request too. Open a preview before changing the selected work, answering a question or resolving a reported problem.</comment>
+  </data>
+  <data name="bot_thr_closed" xml:space="preserve">
+    <value>最近關閉</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): a group.</comment>
+  </data>
+  <data name="bot_thr_commit_files" xml:space="preserve">
+    <value>要提交的檔案</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_commits" xml:space="preserve">
+    <value>提交</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): a heading over git commits.</comment>
+  </data>
+  <data name="bot_thr_conflicts" xml:space="preserve">
+    <value>衝突</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_done_drop" xml:space="preserve">
+    <value>已捨棄：{}</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_done_finish" xml:space="preserve">
+    <value>已完成：{}</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_done_restore" xml:space="preserve">
+    <value>已還原：{}</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
   </data>
   <data name="bot_thr_drop" xml:space="preserve">
     <value>捨棄</value>
     <comment>Bot thread review (T35 through T37). Drop. Open a preview before changing the selected work, answering a question or resolving a reported problem.</comment>
   </data>
+  <data name="bot_thr_dropped" xml:space="preserve">
+    <value>已捨棄</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): a group.</comment>
+  </data>
   <data name="bot_thr_editor" xml:space="preserve">
     <value>開啟編輯器</value>
     <comment>Bot thread review (T35 through T37). Open editor. Open a preview before changing the selected work, answering a question or resolving a reported problem.</comment>
+  </data>
+  <data name="bot_thr_effect_check" xml:space="preserve">
+    <value>檢查</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): a check that runs, with its command.</comment>
+  </data>
+  <data name="bot_thr_effect_command" xml:space="preserve">
+    <value>指令</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): a command that runs.</comment>
+  </data>
+  <data name="bot_thr_effect_commit" xml:space="preserve">
+    <value>提交</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): one git commit that a drop archives.</comment>
+  </data>
+  <data name="bot_thr_effect_commit_file" xml:space="preserve">
+    <value>將會提交</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_effect_ignored" xml:space="preserve">
+    <value>已忽略，不會封存</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_effect_other" xml:space="preserve">
+    <value>你的文字</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): the person’s own words, which a finish follows.</comment>
+  </data>
+  <data name="bot_thr_effect_stash" xml:space="preserve">
+    <value>Stash</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): one git stash that a drop archives.</comment>
+  </data>
+  <data name="bot_thr_files" xml:space="preserve">
+    <value>檔案</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
   </data>
   <data name="bot_thr_finish" xml:space="preserve">
     <value>完成</value>
     <comment>Bot thread review (T35 through T37). Finish. Open a preview before changing the selected work, answering a question or resolving a reported problem.</comment>
   </data>
+  <data name="bot_thr_finishing" xml:space="preserve">
+    <value>正在完成</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
   <data name="bot_thr_fixed" xml:space="preserve">
     <value>已修正</value>
     <comment>Bot thread review (T35 through T37). Mark a reported problem fixed after review.</comment>
   </data>
+  <data name="bot_thr_folder" xml:space="preserve">
+    <value>資料夾</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_goes_on" xml:space="preserve">
+    <value>以此繼續</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): the title of what a question’s run goes on with.</comment>
+  </data>
+  <data name="bot_thr_gone" xml:space="preserve">
+    <value>這項已不再開啟。</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_ignored" xml:space="preserve">
+    <value>已忽略的檔案，不會封存</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_lost" xml:space="preserve">
+    <value>它的分支或資料夾已不存在</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
   <data name="bot_thr_merge" xml:space="preserve">
     <value>合併並推送</value>
     <comment>Bot thread review (T35 through T37). Merge and push. Open a preview before changing the selected work, answering a question or resolving a reported problem.</comment>
+  </data>
+  <data name="bot_thr_note_archive_bytes" xml:space="preserve">
+    <value>封存檔佔用 {}。</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_note_archived" xml:space="preserve">
+    <value>封存 {0} 天，已忽略的檔案除外。只有 {1} 可以還原。</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_note_continue" xml:space="preserve">
+    <value>執行會以此繼續：{}</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_note_fixed" xml:space="preserve">
+    <value>標示為已修正。回報此問題的執行：{} 次。</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_note_pull_closes" xml:space="preserve">
+    <value>之後會請你關閉提取要求 {}。還原無法重新開啟它。</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_note_pull_dropped" xml:space="preserve">
+    <value>只捨棄這個項目，不涉及分支或檔案。你可以在 {} 天內還原。</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_note_pull_left" xml:space="preserve">
+    <value>提取要求 {} 會維持開啟。</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_note_pull_open" xml:space="preserve">
+    <value>提取要求會維持開啟。請在其代管網站關閉。</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_note_question_dropped" xml:space="preserve">
+    <value>問題會捨棄，其執行不會繼續。你可以在 {} 天內還原。</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_note_reopened" xml:space="preserve">
+    <value>重新開啟。</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_note_reopened_pull" xml:space="preserve">
+    <value>重新開啟。其提取要求在代管網站上維持不變。</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_note_restores" xml:space="preserve">
+    <value>會在 {} 還原，不會覆蓋其他工作。</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_note_standing" xml:space="preserve">
+    <value>{} 會直接完成而不詢問。</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_note_stands" xml:space="preserve">
+    <value>已經以此繼續：{}</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_note_waits" xml:space="preserve">
+    <value>{} 會執行，並先在那裏詢問。</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_offline" xml:space="preserve">
+    <value>你已離線。沒有執行任何操作。</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
   </data>
   <data name="bot_thr_one_repository" xml:space="preserve">
     <value>請先為每個儲存庫選擇方式</value>
     <comment>Bot thread review (T35 through T37). Choose a practice in each repository first. Open a preview before changing the selected work, answering a question or resolving a reported problem.</comment>
   </data>
   <data name="bot_thr_open.other" xml:space="preserve">
-    <value>{} 項未完成</value>
-    <comment>Bot thread review (T35 through T37). Number of distinct open items, including questions and reported problems.</comment>
+    <value>{} 項待查看</value>
+    <comment>The Bot tab’s run screen (T1 in DESIGN-UI.md): the last pill over an AI agent’s run, a count of all that is left for the person to look at: questions, work that isn’t merged and problems the agent reported. It stands where the parts by name (“1 question · 3 unmerged · 1 problem”) don’t fit on one line, so keep it short. {count} is a whole number, never zero.</comment>
+  </data>
+  <data name="bot_thr_others" xml:space="preserve">
+    <value>等待其他人</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): a group.</comment>
   </data>
   <data name="bot_thr_privacy" xml:space="preserve">
     <value>私隱</value>
@@ -3366,6 +3698,10 @@
     <value>採用建議</value>
     <comment>Bot thread review (T35 through T37). Use recommendation. Open a preview before changing the selected work, answering a question or resolving a reported problem.</comment>
   </data>
+  <data name="bot_thr_refused" xml:space="preserve">
+    <value>無法執行。請再看一次。</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
   <data name="bot_thr_reply" xml:space="preserve">
     <value>回覆</value>
     <comment>Bot thread review (T35 through T37). Enter the full proposed answer to a question.</comment>
@@ -3382,6 +3718,42 @@
     <value>檢查</value>
     <comment>Bot thread review (T35 through T37). Read the whole proposed answer before confirming.</comment>
   </data>
+  <data name="bot_thr_review_search" xml:space="preserve">
+    <value>在這次檢視中搜尋</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_search" xml:space="preserve">
+    <value>搜尋未完成事項</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_stashes" xml:space="preserve">
+    <value>Stash</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): a heading over git stashes.</comment>
+  </data>
+  <data name="bot_thr_step_after" xml:space="preserve">
+    <value>{} 合併後</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_step_conflict" xml:space="preserve">
+    <value>有待解決的衝突</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_step_merge" xml:space="preserve">
+    <value>將 {0} 合併到 {1}</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_step_pull" xml:space="preserve">
+    <value>從 {0} 到 {1} 的提取要求</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_step_push" xml:space="preserve">
+    <value>將 {0} 合併到 {1}，然後推送到 {2}</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_step_update" xml:space="preserve">
+    <value>先更新至最新</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
   <data name="bot_thr_title" xml:space="preserve">
     <value>未完成事項</value>
     <comment>Bot thread review (T35 through T37). Left open. Open a preview before changing the selected work, answering a question or resolving a reported problem.</comment>
@@ -3394,21 +3766,29 @@
     <value>{} 項未合併</value>
     <comment>Open thread indicator beside the balance. Count each open thread once, even when several runs reported a single problem.</comment>
   </data>
+  <data name="bot_thr_unsure" xml:space="preserve">
+    <value>沒有收到回應，因此可能已經完成。再試之前請先查看清單。</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_until" xml:space="preserve">
+    <value>直到 {}</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
   <data name="bot_thr_untrusted" xml:space="preserve">
     <value>不受信任的內容</value>
     <comment>Bot thread review (T35 through T37). Untrusted content. Open a preview before changing the selected work, answering a question or resolving a reported problem.</comment>
   </data>
+  <data name="bot_thr_waiting" xml:space="preserve">
+    <value>等待你處理</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): a group.</comment>
+  </data>
+  <data name="bot_thr_why" xml:space="preserve">
+    <value>為何仍未完成</value>
+    <comment>What the Bot left open, and finishing or dropping it (T35 to T37): the title of why something is still open.</comment>
+  </data>
   <data name="bot_thr_zero" xml:space="preserve">
     <value>沒有未完成事項</value>
     <comment>Open thread indicator beside the balance. The verified review is empty.</comment>
-  </data>
-  <data name="bot_wait_holds_agent" xml:space="preserve">
-    <value>代理程式</value>
-    <comment>The Bot tab shows the run's waits on the terminal and plan screens. A wait holds this agent.</comment>
-  </data>
-  <data name="bot_wait_holds_call" xml:space="preserve">
-    <value>呼叫</value>
-    <comment>The Bot tab shows the run's waits on the terminal and plan screens. A wait is holding this tool call.</comment>
   </data>
   <data name="bot_wait_holds_run" xml:space="preserve">
     <value>執行</value>
@@ -3426,77 +3806,69 @@
     <value>已暫停</value>
     <comment>The Bot tab shows the run's waits on the terminal and plan screens. An action is parked until the person answers.</comment>
   </data>
-  <data name="bot_wait_waited" xml:space="preserve">
-    <value>等候{1}用了{0}</value>
-    <comment>The Bot tab shows the run's waits on the terminal and plan screens. A wait lasted at least two minutes. The target includes the call identifier.</comment>
+  <data name="bot_waited_agent" xml:space="preserve">
+    <value>等候其他代理程式用了{}</value>
+    <comment>The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits for another AI agent. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.</comment>
   </data>
-  <data name="bot_wait_waiting_on_you" xml:space="preserve">
-    <value>等你處理（{}）</value>
-    <comment>The Bot tab shows the run's waits on the terminal and plan screens. Count of personal approvals or questions while other work continues.</comment>
+  <data name="bot_waited_approval" xml:space="preserve">
+    <value>等候批准用了{}</value>
+    <comment>The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits for somebody’s approval of an action. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.</comment>
   </data>
-  <data name="bot_work_active_ago" xml:space="preserve">
-    <value>{}活躍</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. Beside the busy dot of an idle agent: when it last worked. {when} is the phone's own words for how long ago, as "5 minutes ago".</comment>
+  <data name="bot_waited_device" xml:space="preserve">
+    <value>等候裝置用了{}</value>
+    <comment>The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits for one of the person’s devices. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.</comment>
+  </data>
+  <data name="bot_waited_host" xml:space="preserve">
+    <value>等候繁忙的電腦用了{}</value>
+    <comment>The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits because the computer it should run on is busy. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.</comment>
+  </data>
+  <data name="bot_waited_job" xml:space="preserve">
+    <value>等候指令用了{}</value>
+    <comment>The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits for a command or a check to end. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.</comment>
+  </data>
+  <data name="bot_waited_key" xml:space="preserve">
+    <value>等候其他工作用了{}</value>
+    <comment>The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits because other work changes the same thing. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.</comment>
+  </data>
+  <data name="bot_waited_other" xml:space="preserve">
+    <value>等候了{}</value>
+    <comment>The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits, and this version of the app doesn’t know for what. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.</comment>
+  </data>
+  <data name="bot_waited_person" xml:space="preserve">
+    <value>等候你用了{}</value>
+    <comment>The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits for the person who reads this: an answer, a choice or a sign-in. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.</comment>
+  </data>
+  <data name="bot_waited_provider" xml:space="preserve">
+    <value>等候模型或服務用了{}</value>
+    <comment>The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits for an AI model or an online service. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.</comment>
+  </data>
+  <data name="bot_waited_session" xml:space="preserve">
+    <value>等候其他工作階段用了{}</value>
+    <comment>The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits for another session of an AI agent. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.</comment>
+  </data>
+  <data name="bot_waited_store" xml:space="preserve">
+    <value>等候儲存空間用了{}</value>
+    <comment>The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits for the place where the network’s files are kept. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.</comment>
   </data>
   <data name="bot_work_added.other" xml:space="preserve">
     <value>新增 {} 項</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. How many steps the agent added to its plan: on a plan card's title ("1 added") and on the plan screen, where the total grew.</comment>
   </data>
-  <data name="bot_work_agents_running.other" xml:space="preserve">
-    <value>{} 個智能體正在運行</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The bar's words when no goal is reported: how many of the session's agents still run.</comment>
-  </data>
-  <data name="bot_work_batch" xml:space="preserve">
-    <value>{0}：{1}/{2}</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The step working through a long list, by its title as the agent wrote it ({step}), and how many of the list's items are finished: "Sort mail: 34 of 120".</comment>
-  </data>
   <data name="bot_work_blocked.other" xml:space="preserve">
     <value>{} 項受阻</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. A plan card's title: how many steps became blocked (each waits on something) in this change.</comment>
-  </data>
-  <data name="bot_work_done_24h.other" xml:space="preserve">
-    <value>24 小時內完成 {} 項</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The bar's words for a goal with no end: how many steps it finished in the last 24 hours.</comment>
-  </data>
-  <data name="bot_work_done_count.other" xml:space="preserve">
-    <value>完成 {} 項</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. A plan card's title: how many steps this change finished, as "2 done".</comment>
-  </data>
-  <data name="bot_work_ended_at" xml:space="preserve">
-    <value>在 {0}/{1} 處結束</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The run ended with steps left open: {done} of its {total} steps finished.</comment>
   </data>
   <data name="bot_work_failed.other" xml:space="preserve">
     <value>{} 個失敗</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. How many steps (or a step's items) failed: "1 failed", in the bar's words and a plan card's title.</comment>
   </data>
-  <data name="bot_work_failed_at" xml:space="preserve">
-    <value>在 {0}/{1} 處失敗</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The run ended on an error with {done} of its {total} steps finished.</comment>
-  </data>
   <data name="bot_work_final_unknown" xml:space="preserve">
     <value>不清楚這次運行是如何結束的</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The agent's run ended, but how it ended (done, stopped, failed) isn't known.</comment>
   </data>
-  <data name="bot_work_group" xml:space="preserve">
-    <value>{0}（{1}）</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. On the plan screen on a phone, a folded group of steps: their state ({state}, as "Done") and how many ({count}).</comment>
-  </data>
   <data name="bot_work_hours_left.other" xml:space="preserve">
     <value>大約還剩 {} 小時</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The bar's guess of the time left past an hour, rounded, always "about": "about 2 h left".</comment>
-  </data>
-  <data name="bot_work_idle" xml:space="preserve">
-    <value>閒置</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. Beside the busy dot: the agent has nothing to do for now.</comment>
-  </data>
-  <data name="bot_work_last_observed" xml:space="preserve">
-    <value>最後看到：{}</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. On the plan screen, the bar's words ({progress}, as "12 of 20") when they are the last the app saw, not live.</comment>
-  </data>
-  <data name="bot_work_loading" xml:space="preserve">
-    <value>正在載入計劃…</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. Spoken while the bar under the session's name loads.</comment>
   </data>
   <data name="bot_work_minutes_left.other" xml:space="preserve">
     <value>大約還剩 {} 分鐘</value>
@@ -3510,10 +3882,6 @@
     <value>新目標</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. A plan card's title when the agent sets out a new goal; the goal follows in the agent's words.</comment>
   </data>
-  <data name="bot_work_no_goal" xml:space="preserve">
-    <value>沒有目標</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The agent reported no goal, so the bar has nothing to measure.</comment>
-  </data>
   <data name="bot_work_no_goal_reported" xml:space="preserve">
     <value>未報告目標</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The plan screen's heading when the agent reported no goal.</comment>
@@ -3522,13 +3890,13 @@
     <value>{0}/{1}</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. How far along: {done} steps finished of {total} in all, as "12 of 20".</comment>
   </data>
-  <data name="bot_work_offline" xml:space="preserve">
-    <value>離線</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. Beside the busy dot: the device running the agent can't be reached.</comment>
+  <data name="bot_work_on_device" xml:space="preserve">
+    <value>如果此工作階段有計劃，計劃在 {} 上。</value>
+    <comment>The Bot tab, a session that an AI agent runs on another of the person’s devices and that they joined from here (T9 and T26 in DESIGN-UI.md): one quiet line where the plan’s progress would stand. A plan here is the agent’s list of steps toward a goal, not a paid plan. The plan is only on that device, and this app can’t know whether there is one, so it says “any”. {device} is that device’s name, as the person gave it.</comment>
   </data>
-  <data name="bot_work_open.other" xml:space="preserve">
-    <value>{} 項未完成</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The bar's words for a goal with no end (as "answer support mail as it comes in"): how many of its steps are open.</comment>
+  <data name="bot_work_on_other_device" xml:space="preserve">
+    <value>如果此工作階段有計劃，計劃在另一部裝置上。</value>
+    <comment>The Bot tab, a session that an AI agent runs on another of the person’s devices and that they joined from here (T9 and T26 in DESIGN-UI.md): one quiet line where the plan’s progress would stand. A plan here is the agent’s list of steps toward a goal, not a paid plan. The plan is only on that device, and this app can’t know whether there is one, so it says “any”. Shown where that device’s name is not known.</comment>
   </data>
   <data name="bot_work_open_plan" xml:space="preserve">
     <value>打開計劃</value>
@@ -3537,10 +3905,6 @@
   <data name="bot_work_plan_updated" xml:space="preserve">
     <value>計劃已更新</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. A plan card's title when a step's title, note, count or place changed, or a step left the plan, and no step changed state.</comment>
-  </data>
-  <data name="bot_work_progress_unavailable" xml:space="preserve">
-    <value>無法顯示進度</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. On the plan screen, where the plan shows but its progress numbers can't be read.</comment>
   </data>
   <data name="bot_work_reported" xml:space="preserve">
     <value>由程式報告</value>
@@ -3577,10 +3941,6 @@
   <data name="bot_work_step_todo" xml:space="preserve">
     <value>待辦</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. A step's state: not started.</comment>
-  </data>
-  <data name="bot_work_stopped_at" xml:space="preserve">
-    <value>在 {0}/{1} 處停止</value>
-    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The person stopped the run with {done} of its {total} steps finished.</comment>
   </data>
   <data name="bot_work_unavailable" xml:space="preserve">
     <value>計劃暫時無法使用</value>
@@ -3654,10 +4014,6 @@
     <value>已列出</value>
     <comment>Android Account Bridge BR1 status for an endpoint that this device publishes in its list.</comment>
   </data>
-  <data name="bridge_listening_port" xml:space="preserve">
-    <value>監聽連接埠</value>
-    <comment>Heading and filter for a published TCP or UDP listener on a device.</comment>
-  </data>
   <data name="bridge_live_updates" xml:space="preserve">
     <value>即時更新</value>
     <comment>Account Bridge. Review the listeners publishing disclosure for live updates.</comment>
@@ -3690,6 +4046,10 @@
     <value>此處僅列出你自己的裝置。</value>
     <comment>Bridge (BR1). This device holds the lists of the person's own devices, not those of the whole team.</comment>
   </data>
+  <data name="bridge_part_unsaved" xml:space="preserve">
+    <value>未儲存</value>
+    <comment>Bridge, a site’s sign-in (BR5): beside a part of a save, such as its routes, that is not saved. The other parts say Saved.</comment>
+  </data>
   <data name="bridge_port_label" xml:space="preserve">
     <value>連接埠標籤</value>
     <comment>Account Bridge endpoint and device controls. Port label</comment>
@@ -3706,14 +4066,6 @@
     <value>可存取</value>
     <comment>Android Account Bridge BR1, a status label for an endpoint reachable from this device.</comment>
   </data>
-  <data name="bridge_reload_list" xml:space="preserve">
-    <value>重新載入清單</value>
-    <comment>Android Account Bridge BR1, the button that reloads the existing listener list.</comment>
-  </data>
-  <data name="bridge_replace_label" xml:space="preserve">
-    <value>取代兩項設定</value>
-    <comment>Account Bridge endpoint and device controls. Replace both settings</comment>
-  </data>
   <data name="bridge_request_unavailable" xml:space="preserve">
     <value>無法要求存取此端點。</value>
     <comment>Account Bridge endpoint and device controls. Access requests for this endpoint are unavailable.</comment>
@@ -3725,10 +4077,6 @@
   <data name="bridge_rule_added" xml:space="preserve">
     <value>已新增規則。</value>
     <comment>Bridge, a blocked endpoint (BR4). After the rule was added.</comment>
-  </data>
-  <data name="bridge_rule_coming" xml:space="preserve">
-    <value>即將支援新增此規則。</value>
-    <comment>Account Bridge endpoint and device controls. Adding this rule is coming soon.</comment>
   </data>
   <data name="bridge_rule_none" xml:space="preserve">
     <value>沒有單一規則可開放存取。</value>
@@ -3778,10 +4126,6 @@
     <value>DNS-SD 服務類型</value>
     <comment>Account Bridge endpoint and device controls. DNS-SD service type</comment>
   </data>
-  <data name="bridge_stop_live_updates" xml:space="preserve">
-    <value>停止即時更新</value>
-    <comment>Account Bridge. End live updates for the visible Bridge screen.</comment>
-  </data>
   <data name="bridge_tagged_device" xml:space="preserve">
     <value>有標籤的裝置</value>
     <comment>Android Account Bridge BR1 ownership label for a network device admitted with tags.</comment>
@@ -3813,10 +4157,6 @@
   <data name="bridge_visitor_grant" xml:space="preserve">
     <value>請檢查並儲存登入設定，以申請批准新路由。</value>
     <comment>Android Bridge BR5. Review and save sign-in to request approval for the new routes.</comment>
-  </data>
-  <data name="bridge_visitor_invitations" xml:space="preserve">
-    <value>受邀電郵地址，每行一個</value>
-    <comment>Android Bridge BR5. Invited emails, one per line</comment>
   </data>
   <data name="bridge_visitor_invited" xml:space="preserve">
     <value>受邀帳戶</value>
@@ -4159,10 +4499,6 @@
   <data name="burner_choose_from" xml:space="preserve">
     <value>選擇地址</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. In the From field while none of the person's several addresses is chosen. A tap lists them.</comment>
-  </data>
-  <data name="burner_choose_place" xml:space="preserve">
-    <value>選擇收件匣或類別</value>
-    <comment>Burner, a product name, is the app's private email and password manager. In a wide window, in the empty column beside Burner's home, while nothing in the home is chosen. A tap on an inbox or a category in the home opens it there.</comment>
   </data>
   <data name="burner_cleanup_approval" xml:space="preserve">
     <value>未獲批准</value>
@@ -6244,10 +6580,6 @@
     <value>此裝置會連接各個區域以量度往返時間，AWS 會看到這些連線。</value>
     <comment>Cloud region costs and local compute savings on the device. AP is the platform assurance label.</comment>
   </data>
-  <data name="cloud_region_disk" xml:space="preserve">
-    <value>磁碟（GiB）</value>
-    <comment>Cloud region costs and local compute savings on the device. AP is the platform assurance label.</comment>
-  </data>
   <data name="cloud_region_holder" xml:space="preserve">
     <value>AP · AWS。AWS 和此 AWS 帳戶的控制者可以更改機器啟動時載入的內容，而不被你的裝置察覺。</value>
     <comment>Cloud region costs and local compute savings on the device. AP is the platform assurance label.</comment>
@@ -6292,9 +6624,9 @@
     <value>在你的 Google Cloud 或 AWS 帳戶中運行的索引器或飛地，費用由其直接收取。</value>
     <comment>Burner's indexer setup (B10 in DESIGN-UI.md): under In your own cloud, what it makes and who bills it. Google Cloud and AWS are product names.</comment>
   </data>
-  <data name="cloud_setup_next_coming" xml:space="preserve">
-    <value>從此應用程式登入並建立機器的功能即將推出。</value>
-    <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. Under the cloud cards: the wizard's next steps are not in the app yet.</comment>
+  <data name="cloud_setup_in_app" xml:space="preserve">
+    <value>請在手機或電腦上的 URnetwork 應用程式中設定你自己的雲端。</value>
+    <comment>On ur.io in a browser, where the cloud setup wizard (CL1 in DESIGN-UI.md) can’t run: beside In your own cloud, in place of a button, on the screen that creates a machine for an AI agent (T3) and in Burner’s indexer setup (B10). “Your own cloud” is the person’s own Google Cloud project or AWS account. URnetwork is the product’s name.</comment>
   </data>
   <data name="cloud_setup_not_here" xml:space="preserve">
     <value>目前無法在此裝置上設定你自己的雲端。</value>
@@ -6448,62 +6780,6 @@
     <value>餘額用盡時將停止 {} 個隔離區</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under a low balance: {count} enclaves (private servers the network runs) would stop if the balance runs out.</comment>
   </data>
-  <data name="compute_auto_renew" xml:space="preserve">
-    <value>自動增值</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A switch's title: top the balance up automatically when it runs low.</comment>
-  </data>
-  <data name="compute_auto_renew_below" xml:space="preserve">
-    <value>餘額低於此金額時增值</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A field's label on the auto-renew sheet: the balance, in US dollars, under which a top-up buys more credit.</comment>
-  </data>
-  <data name="compute_auto_renew_charges" xml:space="preserve">
-    <value>每次增值都會從為自動增值儲存的卡扣款。</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. At the top of the auto-renew sheet: what a top-up charges.</comment>
-  </data>
-  <data name="compute_auto_renew_failed" xml:space="preserve">
-    <value>自動增值未有更改。請再試一次。</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Where turning auto-renew on or off, or ending the monthly plan, didn't take.</comment>
-  </data>
-  <data name="compute_auto_renew_limit" xml:space="preserve">
-    <value>每月上限</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A field's label on the auto-renew sheet: the most, in US dollars, top-ups charge in a calendar month.</comment>
-  </data>
-  <data name="compute_auto_renew_off_authentication" xml:space="preserve">
-    <value>自動增值已停止：需要持卡人確認扣款。</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the auto-renew switch: it turned itself off because the card's bank asks its owner to confirm the charge.</comment>
-  </data>
-  <data name="compute_auto_renew_off_failed" xml:space="preserve">
-    <value>自動增值已停止：上一次增值失敗。</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the auto-renew switch: it turned itself off because a top-up failed.</comment>
-  </data>
-  <data name="compute_auto_renew_off_payer_left" xml:space="preserve">
-    <value>自動增值已停止：付款人已離開此網絡。</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the auto-renew switch: it turned itself off because the member whose card paid left the network.</comment>
-  </data>
-  <data name="compute_auto_renew_pack" xml:space="preserve">
-    <value>每次增值金額</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A field's label on the auto-renew sheet: the credit, in whole US dollars, each top-up buys.</comment>
-  </data>
-  <data name="compute_auto_renew_range" xml:space="preserve">
-    <value>{0} 至 {1}</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under a field on the auto-renew sheet: the amounts it takes, from {min} to {max}, each a dollar amount such as "$0.01" or "$10,000.00".</comment>
-  </data>
-  <data name="compute_auto_renew_range_whole" xml:space="preserve">
-    <value>整數美元，{0} 至 {1}</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the top-up's field on the auto-renew sheet: it takes whole dollars from {min} to {max}, each a dollar amount such as "$1" or "$500".</comment>
-  </data>
-  <data name="compute_auto_renew_refused_amounts" xml:space="preserve">
-    <value>這些金額未被接受。請檢查後再試一次。</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. On the auto-renew sheet: the network refused the amounts typed.</comment>
-  </data>
-  <data name="compute_auto_renew_stop_monthly" xml:space="preserve">
-    <value>結束月費計劃</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button: end the monthly plan.</comment>
-  </data>
-  <data name="compute_auto_renew_threshold" xml:space="preserve">
-    <value>餘額低於 {1} 時增值 {0}，每月最多 {2}</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the auto-renew switch: {pack} is what each top-up buys, {below} the balance that starts one, {limit} the most it charges in a month; each a dollar amount such as "$20.00".</comment>
-  </data>
   <data name="compute_auto_renew_turn_on" xml:space="preserve">
     <value>開啟</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button on the auto-renew sheet while auto-renew is off: turn it on at these amounts.</comment>
@@ -6536,10 +6812,6 @@
     <value>按模型</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A heading: the spend split by AI model.</comment>
   </data>
-  <data name="compute_by_service" xml:space="preserve">
-    <value>按服務</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A heading: the spend split by service.</comment>
-  </data>
   <data name="compute_charge_asked" xml:space="preserve">
     <value>要求的模型是 {}</value>
     <comment>The compute balance page (T7 in DESIGN-UI.md): beside a charge for a model's answer, where another model answered than the one that was asked. {model} is the asked model's name.</comment>
@@ -6551,22 +6823,6 @@
   <data name="compute_chart_day" xml:space="preserve">
     <value>{0}：{1}</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Read aloud for one bar of the daily spend chart: the day ({day}, as the locale writes a date: "Dec 8, 2026" in English) and its amount ({amount}, as "$4.10").</comment>
-  </data>
-  <data name="compute_checkout_card_required" xml:space="preserve">
-    <value>要開啟自動增值，請在開啟此選項時購買額度：付款所用的卡會被儲存作自動增值之用。</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. On the Add credit sheet, opened because auto-renew could not turn on without a saved card.</comment>
-  </data>
-  <data name="compute_checkout_card_required_change" xml:space="preserve">
-    <value>自動增值目前從另一位成員的卡扣款。如要更改，請在開啟自動增值時購買額度：屆時會改為儲存你的卡。</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. On the Add credit sheet, opened because auto-renew's amounts could not change: only the member whose card it charges may change them.</comment>
-  </data>
-  <data name="compute_checkout_failed" xml:space="preserve">
-    <value>未能開啟結帳頁面。請再試一次。</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. On the Add credit sheet when the payment page could not be opened.</comment>
-  </data>
-  <data name="compute_checkout_opens" xml:space="preserve">
-    <value>結帳頁面會在瀏覽器中開啟。你返回後，餘額會在此更新。</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. At the foot of the Add credit sheet.</comment>
   </data>
   <data name="compute_checkout_threshold" xml:space="preserve">
     <value>購買時開啟自動增值</value>
@@ -6580,13 +6836,29 @@
     <value>你的裝置會檢查其晶片的報告和韌體。它啟動的其餘部分由 Google 擔保。</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside the price of the person's own Google Cloud account: which part of the machine their devices can verify, and which part Google vouches for.</comment>
   </data>
-  <data name="compute_cloud_price_unavailable" xml:space="preserve">
-    <value>無法取得已連接雲端服務的價格。</value>
-    <comment>The verified prices for a person's connected cloud accounts cannot be displayed. This does not block opening the cloud setup wizard.</comment>
-  </data>
   <data name="compute_credits_lowered" xml:space="preserve">
     <value>使用此幣種每次最多可支付 {}。</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a coin was chosen to pay for credit with, and the amount was lowered to the most a coin may pay at once.</comment>
+  </data>
+  <data name="compute_for_enclaves" xml:space="preserve">
+    <value>用於隔離區</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: enclaves, private servers the network runs for its agents.</comment>
+  </data>
+  <data name="compute_for_models" xml:space="preserve">
+    <value>用於模型</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: AI models.</comment>
+  </data>
+  <data name="compute_for_named" xml:space="preserve">
+    <value>用於 {}</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: the enclave by the name the person gave it, such as mail-indexer.</comment>
+  </data>
+  <data name="compute_for_storage" xml:space="preserve">
+    <value>用於儲存</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: storage of the network's files.</comment>
+  </data>
+  <data name="compute_for_web_search" xml:space="preserve">
+    <value>用於網頁搜尋</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: web search.</comment>
   </data>
   <data name="compute_held" xml:space="preserve">
     <value>為進行中的工作預留</value>
@@ -6611,6 +6883,10 @@
   <data name="compute_inference_models.other" xml:space="preserve">
     <value>本地模型免費 · {} 個遠端模型</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the inference service: models on the phone cost nothing, and {count} models run by providers were charged in the window.</comment>
+  </data>
+  <data name="compute_launch_already_running" xml:space="preserve">
+    <value>已在執行</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the heading over the enclaves that run now, above the choices for one more.</comment>
   </data>
   <data name="compute_launch_changed" xml:space="preserve">
     <value>賣家的條款已變更。請確認後繼續。</value>
@@ -6656,6 +6932,18 @@
     <value>賣家</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the title over the sellers of machines to choose from, and the label of the chosen seller.</comment>
   </data>
+  <data name="compute_launch_start" xml:space="preserve">
+    <value>啟動</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the button that starts the enclave with the terms shown. A verb.</comment>
+  </data>
+  <data name="compute_launch_start_again" xml:space="preserve">
+    <value>啟動已停止的</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the heading over stopped enclaves of the network, one of which can be started again in place of a new one.</comment>
+  </data>
+  <data name="compute_launch_start_reserve" xml:space="preserve">
+    <value>啟動並預留 {}</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the button that starts the enclave with the terms shown and sets this amount of the balance aside for it, once. Verbs.</comment>
+  </data>
   <data name="compute_launch_started" xml:space="preserve">
     <value>{} 正在啟動。</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: an enclave was started. {name} is its name.</comment>
@@ -6688,17 +6976,9 @@
     <value>經 App Store 收費：請在該處更改或結束。</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the monthly plan's line: it is billed through Apple's App Store (keep the name as is), where its person changes or ends it.</comment>
   </data>
-  <data name="compute_monthly_change_coming" xml:space="preserve">
-    <value>暫時未能更改每月金額。</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the monthly plan's line: its monthly amount cannot be changed yet.</comment>
-  </data>
   <data name="compute_monthly_google_play" xml:space="preserve">
     <value>經 Google Play 收費：請在該處更改或結束。</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the monthly plan's line: it is billed through Google Play (keep the name as is), where its person changes or ends it.</comment>
-  </data>
-  <data name="compute_monthly_plan" xml:space="preserve">
-    <value>月費計劃：每月 {}</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the auto-renew switch: the monthly plan is on; {amount} is a dollar amount such as "$25.00".</comment>
   </data>
   <data name="compute_monthly_stripe" xml:space="preserve">
     <value>透過 ur.io 以信用卡或扣賬卡計費：請在該處更改或終止。</value>
@@ -6707,10 +6987,6 @@
   <data name="compute_next_spent" xml:space="preserve">
     <value>你已用完本月的 {0} 個運算點數。{1} 每月有 {2} 個。</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the month's compute credits are used up. {now} is their number, {plan} is the next larger plan's name, such as Compute Pro, and {next} is how many credits it has.</comment>
-  </data>
-  <data name="compute_no_charge" xml:space="preserve">
-    <value>網頁擷取、日曆及已連接的服務：免費。</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the services: what agents do that costs nothing.</comment>
   </data>
   <data name="compute_no_charges" xml:space="preserve">
     <value>尚未有花費。</value>
@@ -6724,14 +7000,6 @@
     <value>{0} 仍會在 {1} 續訂</value>
     <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a new plan was paid for, a row for the older plan that another store will still bill. {plan} is the older plan's name and {date} the day it bills again, already formatted. The line under it says which store. Tapping opens that store's page.</comment>
   </data>
-  <data name="compute_packs_monthly" xml:space="preserve">
-    <value>或按月</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A heading on the Add credit sheet over the monthly plans, after the one-time packs.</comment>
-  </data>
-  <data name="compute_packs_none" xml:space="preserve">
-    <value>目前沒有可購買的項目。</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. On the Add credit sheet when nothing is offered.</comment>
-  </data>
   <data name="compute_pay_added" xml:space="preserve">
     <value>已付款。已增值 {}。</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a payment for credit finished. {amount} is money, such as $25.</comment>
@@ -6739,6 +7007,30 @@
   <data name="compute_pay_adding" xml:space="preserve">
     <value>已付款。入賬可能需要幾分鐘。</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the payment was taken, and what was bought is not in the balance yet.</comment>
+  </data>
+  <data name="compute_pay_again" xml:space="preserve">
+    <value>再次付款</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a row under a payment that took money, or may have, and didn't go through: the person chooses to buy a second time. The next screen has the price and asks once more.</comment>
+  </data>
+  <data name="compute_pay_again_from" xml:space="preserve">
+    <value>{} 起可以再次付款。</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: under the line that says we can't tell yet whether the person was charged. Until then the store or the bank may still be sending the first payment, so another can't be made. {time} is a time of the day, already formatted.</comment>
+  </data>
+  <data name="compute_pay_again_note" xml:space="preserve">
+    <value>這是第二次付款，不會撤銷第一次。</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the second line of the Pay again row: paying now takes money a second time, and does not take the first payment back.</comment>
+  </data>
+  <data name="compute_pay_check" xml:space="preserve">
+    <value>再次檢查</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a quiet button after a payment that isn't confirmed yet. It only reads whether the payment went through, and never pays.</comment>
+  </data>
+  <data name="compute_pay_check_failed" xml:space="preserve">
+    <value>暫時無法檢查，請稍後再試。</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside Check again, where whether the payment went through could not be read just now. It says nothing of the payment itself.</comment>
+  </data>
+  <data name="compute_pay_close_page" xml:space="preserve">
+    <value>如果瀏覽器中仍開着付款頁面，請將其關閉。在那裏付款會再次扣款。</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: under the line that a payment went through, when the person had opened a second payment page before the first payment was heard of. That page can still take money, and the app can’t close it.</comment>
   </data>
   <data name="compute_pay_daily_limit" xml:space="preserve">
     <value>此網絡今天無法再增值。請明天再試。</value>
@@ -6763,6 +7055,10 @@
   <data name="compute_pay_no_browser" xml:space="preserve">
     <value>沒有開啟瀏覽器。請複製連結，在任何裝置上付款。</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the payment page couldn't be opened. A button under it copies its link.</comment>
+  </data>
+  <data name="compute_pay_no_second_charge" xml:space="preserve">
+    <value>不會再次扣款。</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside Check again, after the person paid: that button only looks, so pressing it takes no more money.</comment>
   </data>
   <data name="compute_pay_not_charged" xml:space="preserve">
     <value>沒有扣款。</value>
@@ -6820,6 +7116,10 @@
     <value>目前仍無法確定有沒有扣款。如已扣款，這裏會自動顯示，請先等候，不要再次付款。</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the answer to a payment was lost, so it isn't known whether money was taken.</comment>
   </data>
+  <data name="compute_pay_unknown_still" xml:space="preserve">
+    <value>仍然無法確定有沒有扣款。再次付款前，請先在應用程式商店或銀行查看。</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: some minutes after the answer to a payment was lost: it still isn't known whether money was taken. The person can now pay again, and their own store or bank is the only one that can say.</comment>
+  </data>
   <data name="compute_pay_waiting_store" xml:space="preserve">
     <value>商店仍在處理這宗購買。完成後會在這裏顯示，請勿重複購買。</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the app store hasn't finished the purchase, for example because a parent must approve it.</comment>
@@ -6852,6 +7152,10 @@
     <value>每月費用</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of what storing files costs a month.</comment>
   </data>
+  <data name="compute_plan_no_price" xml:space="preserve">
+    <value>目前無法顯示價格</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: in a plan’s row, in the place of its price a month, when the service couldn’t say the price. The plan isn’t free, and it can’t be bought until there is a price. No period at the end: other facts can stand beside it.</comment>
+  </data>
   <data name="compute_plan_not_here" xml:space="preserve">
     <value>此裝置上不出售該計劃。</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: this version of the app has no way to sell the plan.</comment>
@@ -6880,9 +7184,9 @@
     <value>運算計劃</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the title of the sheet with the compute plans.</comment>
   </data>
-  <data name="compute_promo" xml:space="preserve">
-    <value>推廣額度（不可用於網頁搜尋）</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Beside an amount: free credit from a promotion code, which can't pay for web search.</comment>
+  <data name="compute_promo_part" xml:space="preserve">
+    <value>其中 {} 為推廣額度，不可用於網頁搜尋。</value>
+    <comment>The compute balance page and the compute plan sheets (T7 and T63 to T67 in DESIGN-UI.md): under the balance's amounts: how much of the balance shown is free credit from a promotion code, which can't pay for web search. It is a part of the balance, not an amount beside it.</comment>
   </data>
   <data name="compute_redeem_balance_cap" xml:space="preserve">
     <value>餘額已達上限，無法再增值。</value>
@@ -7072,6 +7376,10 @@
     <value>這些檔案僅供讀取。如要將檔案移至本機獨立儲存空間，請在電腦上執行 {}。</value>
     <comment>The suspended storage notice offers the existing local storage migration wizard. The command placeholder is a literal command to run on the user's computer.</comment>
   </data>
+  <data name="compute_storage_reserve" xml:space="preserve">
+    <value>為保留儲存資料而預留</value>
+    <comment>The compute balance page and the compute plan sheets (T7 and T63 to T67 in DESIGN-UI.md): the label of the amount set aside, beside the enclaves' reserves, for the time that stored files may be kept after they are deleted or after the balance ran out.</comment>
+  </data>
   <data name="compute_takes_over_app_store" xml:space="preserve">
     <value>{0} 截至 {1} 的剩餘日數會加到此計劃中。購買後，請在 App Store 停止其續訂。</value>
     <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: above the Continue button, when the network's current plan is billed through the App Store, which only the person can end. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.</comment>
@@ -7099,10 +7407,6 @@
   <data name="compute_tier_burner" xml:space="preserve">
     <value>設定 Burner，在各部裝置上使用你的地址</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). Set up Burner to use your address on your devices</comment>
-  </data>
-  <data name="compute_tier_bytes" xml:space="preserve">
-    <value>{} B</value>
-    <comment>Exact reserved storage size in bytes. The count already includes localized digit grouping.</comment>
   </data>
   <data name="compute_tier_cache" xml:space="preserve">
     <value>已快取 {0} · 寫入快取 {1} 個詞元</value>
@@ -7189,8 +7493,8 @@
     <comment>Compute plans, balance and storage (T7 and T63–T68). Reserved until the first value · the second value</comment>
   </data>
   <data name="compute_tier_retention" xml:space="preserve">
-    <value>預留費用可讓檔案在 30 日內保持可用。</value>
-    <comment>Compute plans, balance and storage (T7 and T63–T68). The reserve keeps stored files available for 30 days.</comment>
+    <value>已儲存的檔案在你刪除後或餘額用完後，最多可能保留 30 天。這筆費用會預先留出，並隨儲存量減少而退回。</value>
+    <comment>The compute balance page and the compute plan sheets (T7 and T63 to T67 in DESIGN-UI.md): why an amount is set aside for storage (COMPUTE §48.11). It is one month of what is stored, held once and returned as less is stored, and is not the monthly cost, which is charged beside it.</comment>
   </data>
   <data name="compute_tier_return" xml:space="preserve">
     <value>預留費用只供此安全區使用。提早停止時會退回餘額。</value>
@@ -7199,10 +7503,6 @@
   <data name="compute_tier_shared" xml:space="preserve">
     <value>所有計劃均包括 IP 路由、TLS 邊緣、自訂網域、郵件及已連接的執行環境。</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). All plans include IP routing, TLS edge, custom domains, mail and connected harnesses.</comment>
-  </data>
-  <data name="compute_tier_storage" xml:space="preserve">
-    <value>為保留檔案預留 · {} 點</value>
-    <comment>Compute plans, balance and storage (T7 and T63–T68). Reserved for storage retention · the first value credits</comment>
   </data>
   <data name="compute_tier_suggest" xml:space="preserve">
     <value>全日運行郵件服務並使用更大的模型</value>
@@ -7228,10 +7528,6 @@
     <value>{0} – {1}（UTC 日期）</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. The 7 days the spend covers, counted as UTC days: {first} and {last} are the phone's own words for two dates.</comment>
   </data>
-  <data name="compute_window_local" xml:space="preserve">
-    <value>本地時間 {0} 至 {1}</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. The same 7 UTC days' start and end in the phone's time zone: {start} and {end} are a date with a time.</comment>
-  </data>
   <data name="compute_window_month" xml:space="preserve">
     <value>過去 30 日</value>
     <comment>The Bot tab's compute balance screen (T30 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A segment of a two-way switch over the spend: the last 30 days.</comment>
@@ -7239,6 +7535,10 @@
   <data name="compute_window_week" xml:space="preserve">
     <value>過去 7 日</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A segment of a two-way switch over the spend: the last 7 days.</comment>
+  </data>
+  <data name="confirm_with_passkey" xml:space="preserve">
+    <value>使用你的通行密鑰確認</value>
+    <comment>On ur.io in a browser: the button that the person presses to confirm with their passkey, so that the browser may send what they just agreed to, an approval that an AI agent asked for (Bot, T1) or something private they typed for it (T42). It comes after the first button, Approve or Send. The browser’s own passkey window opens next. A passkey is the sign-in credential kept by the device or a security key; use the word your language’s browsers use.</comment>
   </data>
   <data name="conn_blocked_kill_switch" xml:space="preserve">
     <value>已封鎖 — 斷線開關已開啟</value>
@@ -7419,10 +7719,6 @@
   <data name="connected_apps_forget_effect" xml:space="preserve">
     <value>移除此網站已儲存的登入資料和所有數據付款授權。</value>
     <comment>Android Connected apps A5. Remove the saved sign-in and all data payment authorizations for this site.</comment>
-  </data>
-  <data name="connected_apps_loading" xml:space="preserve">
-    <value>正在載入已連接的應用程式</value>
-    <comment>Accessibility announcement while Account's Connected apps screen (A5) loads the current person's sites.</comment>
   </data>
   <data name="connected_apps_month_usage" xml:space="preserve">
     <value>{1}的已付費流量為 {0}</value>
@@ -8292,9 +8588,17 @@
     <value>審核者 · 1 次檢查</value>
     <comment>Independent AI review of a result before delivery, in a private run. The cost line is for one check.</comment>
   </data>
+  <data name="delivery_review_criterion" xml:space="preserve">
+    <value>檢查的內容</value>
+    <comment>T70 and T71 in DESIGN-UI.md: why the independent reviewer refused what an AI agent wants to send. A short label over the criterion the reviewer judged by, which it wrote itself, as a statement or a question, such as "The tests pass".</comment>
+  </data>
   <data name="delivery_review_dont_send" xml:space="preserve">
     <value>不發送</value>
     <comment>Deny one delivery held after a failed independent review.</comment>
+  </data>
+  <data name="delivery_review_evidence" xml:space="preserve">
+    <value>依據</value>
+    <comment>T70 and T71 in DESIGN-UI.md: why the independent reviewer refused what an AI agent wants to send. A short label over the evidence that the finding rests on, such as a file and line, a source, or a command and its output.</comment>
   </data>
   <data name="delivery_review_failed" xml:space="preserve">
     <value>未通過審核</value>
@@ -11089,14 +11393,6 @@
     <value>AI 點數已開啟</value>
     <comment>Android account plans and the Google AI connection screen. AI credits on</comment>
   </data>
-  <data name="google_plan_disconnect" xml:space="preserve">
-    <value>此電腦仍會保持登入。請在電腦的 Antigravity 中登出。</value>
-    <comment>Android account plans and the Google AI connection screen. This computer stays signed in. To sign out, use Antigravity on the computer.</comment>
-  </data>
-  <data name="google_plan_enclave_disconnect" xml:space="preserve">
-    <value>這將移除安全區內該計劃的登入資料。</value>
-    <comment>Android account plans and the Google AI connection screen. This removes the plan’s login from the enclave.</comment>
-  </data>
   <data name="google_plan_footer" xml:space="preserve">
     <value>Google AI 在 Google 自己的 Antigravity 中執行。sidecar 無法看到你的 Google 登入資料。</value>
     <comment>Android account plans and the Google AI connection screen. Google AI runs in Google’s own Antigravity. sidecar never sees your Google login.</comment>
@@ -12344,10 +12640,6 @@
     <value>{} 目前無法使用。呼叫絕不會經由其他方式發出：請選擇一種。</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. When the way the person chose, {way} (such as "office, an exit of your network"), is away: calls wait for it and never leave another way; the person picks one, the app never does.</comment>
   </data>
-  <data name="models_exits_coming" xml:space="preserve">
-    <value>當此應用程式可以列出你的網絡允許的方式後，即可選擇。</value>
-    <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under a Coming soon label in the sheet, with nothing to press yet: the app cannot list the ways the person's network allows, so it offers none to pick.</comment>
-  </data>
   <data name="models_exits_device" xml:space="preserve">
     <value>此裝置</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. A way: the calls leave from this phone itself.</comment>
@@ -12416,22 +12708,6 @@
     <value>匿名持有者</value>
     <comment>Settings for the model picker and where computing is permitted. TEE means trusted execution environment. Holder means the organization in physical possession of a machine.</comment>
   </data>
-  <data name="models_mode_all" xml:space="preserve">
-    <value>全部</value>
-    <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A segment of the list's filter: every kind of model.</comment>
-  </data>
-  <data name="models_mode_direct" xml:space="preserve">
-    <value>直連</value>
-    <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A segment of the list's filter: models a provider runs outside a TEE.</comment>
-  </data>
-  <data name="models_mode_local" xml:space="preserve">
-    <value>本地</value>
-    <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A segment of the list's filter: models that run on this phone.</comment>
-  </data>
-  <data name="models_mode_tee" xml:space="preserve">
-    <value>TEE</value>
-    <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A segment of the list's filter: models in a trusted execution environment.</comment>
-  </data>
   <data name="models_not_allowed" xml:space="preserve">
     <value>不允許</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Under a model the allowed models or TEE only leave out.</comment>
@@ -12476,10 +12752,6 @@
     <value>目前無法存取此模型的檔案。</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where a download stopped because the model's files could not be reached.</comment>
   </data>
-  <data name="models_recommended" xml:space="preserve">
-    <value>建議用於此手機</value>
-    <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A small label on the local model the sdk recommends for this phone.</comment>
-  </data>
   <data name="models_remove_failed" xml:space="preserve">
     <value>未能移除模型。請再試一次。</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where removing a local model's files didn't take.</comment>
@@ -12504,10 +12776,6 @@
     <value>僅限由具名公司持有的機器</value>
     <comment>Settings for the model picker and where computing is permitted. TEE means trusted execution environment. Holder means the organization in physical possession of a machine.</comment>
   </data>
-  <data name="models_residency_home" xml:space="preserve">
-    <value>我的國家或地區</value>
-    <comment>Settings for the model picker and where computing is permitted. TEE means trusted execution environment. Holder means the organization in physical possession of a machine.</comment>
-  </data>
   <data name="models_residency_line" xml:space="preserve">
     <value>限制會排除匿名持有者及沒有 TEE 的供應商。賣家自行聲稱的機器位置一律不能作為證據。</value>
     <comment>Settings for the model picker and where computing is permitted. TEE means trusted execution environment. Holder means the organization in physical possession of a machine.</comment>
@@ -12520,29 +12788,9 @@
     <value>關閉 {} 的模型：它們不在 TEE 中執行。</value>
     <comment>Settings &gt; Models (T49 and T62 in DESIGN-UI.md), where a person sets which AI models do their work and where those may run: under a rule for where models may run: whose models it turns off, because they don't run in a trusted execution environment (TEE). {providers} is one or more company names.</comment>
   </data>
-  <data name="models_section_direct" xml:space="preserve">
-    <value>直連 · 不在 TEE 中</value>
-    <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A section heading over models a provider runs outside a TEE.</comment>
-  </data>
-  <data name="models_section_local" xml:space="preserve">
-    <value>本地 · 在此手機上 · 免費</value>
-    <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A section heading over local models.</comment>
-  </data>
-  <data name="models_section_plan" xml:space="preserve">
-    <value>你的 {} 計劃</value>
-    <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. A section heading over the models of the person's own plan at {name}, ChatGPT or Grok (product names): no price, since the person's plan pays.</comment>
-  </data>
-  <data name="models_section_tee" xml:space="preserve">
-    <value>TEE · 在提供者的硬件上</value>
-    <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A section heading over TEE models.</comment>
-  </data>
   <data name="models_seller_prices.other" xml:space="preserve">
     <value>{2} 家已驗證的賣家，每百萬 token 輸入 {0} / 輸出 {1} 起</value>
     <comment>The model page (T48 in DESIGN-UI.md), under the switch "Any verified seller": {input} for the text the model reads and {output} for the text it writes, each a dollar amount such as "$0.03", is what the seller with the lowest price asks for a million tokens. {count} is how many verified sellers offer the model now, never fewer than 2.</comment>
-  </data>
-  <data name="models_serving_unmeasured" xml:space="preserve">
-    <value>服務程式碼已量度：否</value>
-    <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Under a TEE model: its provider did not publish a measurement of the code that serves it.</comment>
   </data>
   <data name="models_speed.other" xml:space="preserve">
     <value>在 {1} 上每秒約 {0} 個 token</value>
@@ -12568,10 +12816,6 @@
     <value>「僅限 TEE」已開啟</value>
     <comment>Reason an attached session cannot receive a task. TEE means trusted execution environment.</comment>
   </data>
-  <data name="models_tee_only_line" xml:space="preserve">
-    <value>遠端模型僅在 TEE 中運行。</value>
-    <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Under the TEE only switch.</comment>
-  </data>
   <data name="models_tee_only_scope" xml:space="preserve">
     <value>只有你裝置和已驗證硬件上的模型能透過 sidecar 讀取你的工作內容。系統不會使用你的訂閱，也不會向你自己的編程工具傳送任務。只有透過 ur 呼叫模型時，這些工具才能透過 ur 取得你的檔案和郵件。代理程式在聯絡支援團隊之前會先徵求你的同意。</value>
     <comment>Privacy explanation below the TEE only switch on T4 and T49. Plans are personal model subscriptions. Harnesses are coding tools such as Claude Code or Codex. Keep sidecar and ur as product names.</comment>
@@ -12591,10 +12835,6 @@
   <data name="models_unsigned" xml:space="preserve">
     <value>沒有已簽署來源為其擔保</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Under a model no signed catalog source vouches for.</comment>
-  </data>
-  <data name="models_web_search_coming" xml:space="preserve">
-    <value>當此應用程式可以列出網頁搜尋時，它會在這裡顯示。</value>
-    <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Under a Web search row with nothing to press yet: the sdk does not list it for this app.</comment>
   </data>
   <data name="monthly" xml:space="preserve">
     <value>按月</value>
@@ -12713,37 +12953,13 @@
 創建網絡即可領取你的獎勵！</value>
     <comment>Call to action</comment>
   </data>
-  <data name="network_disclosures_access" xml:space="preserve">
-    <value>無法查看網絡披露事項。擁有人或管理員須使用可批准變更的裝置。</value>
-    <comment>Android Settings, signed network disclosure review. Network disclosures are unavailable. An owner or admin needs a device that can approve changes.</comment>
-  </data>
   <data name="network_disclosures_ack" xml:space="preserve">
     <value>代表此網絡確認</value>
     <comment>Android Settings, signed network disclosure review. Acknowledge for this network</comment>
   </data>
-  <data name="network_disclosures_empty" xml:space="preserve">
-    <value>沒有網絡披露事項。</value>
-    <comment>Android Settings, signed network disclosure review. No network disclosures.</comment>
-  </data>
-  <data name="network_disclosures_policy" xml:space="preserve">
-    <value>政策 {0} · 修訂版 {1} · {2}</value>
-    <comment>Android Settings, signed network disclosure review. Policy {policy} · Revision {revision} · {locale}</comment>
-  </data>
-  <data name="network_disclosures_refused" xml:space="preserve">
-    <value>確認已被拒絕。請重新載入以查看現行政策。</value>
-    <comment>Android Settings, signed network disclosure review. Acknowledgment declined. Reload to review the current policy.</comment>
-  </data>
-  <data name="network_disclosures_saved" xml:space="preserve">
-    <value>已儲存網絡確認。</value>
-    <comment>Android Settings, signed network disclosure review. Network acknowledgment saved.</comment>
-  </data>
   <data name="network_disclosures_title" xml:space="preserve">
     <value>網絡披露事項</value>
     <comment>Android Settings, signed network disclosure review. Network disclosures</comment>
-  </data>
-  <data name="network_disclosures_uncertain" xml:space="preserve">
-    <value>確認可能已儲存。請先重新載入並檢查，再決定是否重試。</value>
-    <comment>Android Settings, signed network disclosure review. The acknowledgment may have been saved. Reload to check before trying again.</comment>
   </data>
   <data name="network_earnings" xml:space="preserve">
     <value>網絡收益</value>
@@ -13133,10 +13349,6 @@
     <value>需要其他管理員批准。在此之前，裝置將會暫停，無法接收新資料。</value>
     <comment>Android Settings L18 device review guidance. Another admin must approve. Until then the device would be paused and receive nothing new.</comment>
   </data>
-  <data name="other_device_commit_coming" xml:space="preserve">
-    <value>即將支援在此畫面撤銷裝置的存取權。</value>
-    <comment>Android Settings L18 other-device revocation review. Revoking a device from this screen is coming soon.</comment>
-  </data>
   <data name="other_device_compromise" xml:space="preserve">
     <value>可能有人用過這部裝置</value>
     <comment>Android Settings L18 other-device revocation review. Someone may have used it</comment>
@@ -13160,10 +13372,6 @@
   <data name="other_device_done" xml:space="preserve">
     <value>{} 已沒有存取權限。</value>
     <comment>Settings &gt; Other devices: the device was revoked. {name} is the device</comment>
-  </data>
-  <data name="other_device_earlier" xml:space="preserve">
-    <value>較早的記錄位置（可選）</value>
-    <comment>Android Settings L18 other-device revocation review. Earlier log position (optional)</comment>
   </data>
   <data name="other_device_inactive" xml:space="preserve">
     <value>不活躍</value>
@@ -13209,10 +13417,6 @@
     <value>需要驗證本人在場，但此裝置沒有相應的密鑰。請使用其他裝置。</value>
     <comment>Settings &gt; Other devices: the revocation asks for a check of presence, and this device has no key for it</comment>
   </data>
-  <data name="other_device_no_presence" xml:space="preserve">
-    <value>不會驗證本人在場。已登記的密鑰仍然有效。</value>
-    <comment>Android Settings L18 other-device revocation review. No presence check. Registered keys stay in place.</comment>
-  </data>
   <data name="other_device_park" xml:space="preserve">
     <value>暫停，直至確認</value>
     <comment>Android Settings L18 other-device revocation review. Paused until confirmed</comment>
@@ -13228,10 +13432,6 @@
   <data name="other_device_plan_failed" xml:space="preserve">
     <value>無法載入更多。</value>
     <comment>Settings &gt; Other devices: more of what the revocation does could not be read</comment>
-  </data>
-  <data name="other_device_presence" xml:space="preserve">
-    <value>需要驗證本人在場。請取消勾選仍在你手上的保安密鑰。</value>
-    <comment>Android Settings L18 other-device revocation review. Presence check required. Uncheck any security key you still have.</comment>
   </data>
   <data name="other_device_presence_required" xml:space="preserve">
     <value>需要驗證本人在場</value>
@@ -13252,10 +13452,6 @@
   <data name="other_device_revoked" xml:space="preserve">
     <value>已撤銷存取權</value>
     <comment>Android Settings L18 other-device revocation review. Revoked</comment>
-  </data>
-  <data name="other_device_selection" xml:space="preserve">
-    <value>已選擇要移除的密鑰</value>
-    <comment>Android Settings L18. Heading in the final read-only review of selected keys.</comment>
   </data>
   <data name="other_device_sending" xml:space="preserve">
     <value>已簽署。撤銷 {} 的要求仍在傳送。</value>
@@ -13485,10 +13681,6 @@
     <value>無法讀取供應商。</value>
     <comment>The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: in place of the list of providers, which couldn't be read. A Retry button is beside it.</comment>
   </data>
-  <data name="overrun_yours" xml:space="preserve">
-    <value>你的預算</value>
-    <comment>Android Model providers and the charge summary on Compute balance. Your budget</comment>
-  </data>
   <data name="paid_in_usdc_on_solana" xml:space="preserve">
     <value>使用 Solana 上的 USDC 付款。</value>
     <comment>The one USDC mention: the Solana subscription payment note.</comment>
@@ -13639,8 +13831,8 @@
     <comment>Sign-up pages: the marketing opt-out switch shown at collection, on by default.</comment>
   </data>
   <data name="picker_alternates" xml:space="preserve">
-    <value>其他模型</value>
-    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over other models that can stand in for this one.</comment>
+    <value>此模型的其他供應商</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over the other companies that run the same model, which its calls may go to too.</comment>
   </data>
   <data name="picker_build" xml:space="preserve">
     <value>大型開發</value>
@@ -13866,10 +14058,6 @@
     <value>總是等待</value>
     <comment>The Bot run's card when the person's ChatGPT or Grok plan reached its limit (T23 in DESIGN-UI.md): the run stopped, and the person picks wait, a local model, or a paid model with its price; nothing runs or is charged until they pick. ChatGPT and Grok are product names. A checkbox: make waiting the person's standing answer to a plan's limit (never a paid model).</comment>
   </data>
-  <data name="plan_limit_local" xml:space="preserve">
-    <value>在此裝置上使用 {} 繼續</value>
-    <comment>The Bot run's card when the person's ChatGPT or Grok plan reached its limit (T23 in DESIGN-UI.md): the run stopped, and the person picks wait, a local model, or a paid model with its price; nothing runs or is charged until they pick. ChatGPT and Grok are product names. A choice's button: the run carries on with the local model {model} (a model's name, such as "Gemma 3 4B") on this phone, free.</comment>
-  </data>
   <data name="plan_limit_nothing_yet" xml:space="preserve">
     <value>在你選擇之前，不會執行任何內容，也不會收取任何費用。</value>
     <comment>The Bot run's card when the person's ChatGPT or Grok plan reached its limit (T23 in DESIGN-UI.md): the run stopped, and the person picks wait, a local model, or a paid model with its price; nothing runs or is charged until they pick. ChatGPT and Grok are product names. Under the reset time: nothing happens until the person picks.</comment>
@@ -14034,10 +14222,6 @@
     <value>無法讀取你的計劃。</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. When the plans could not be read; a Retry button follows.</comment>
   </data>
-  <data name="plans_gateway_none" xml:space="preserve">
-    <value>其他應用程式都不能使用它。你可以在電腦上的「計劃」中允許某個應用程式。</value>
-    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Under that heading when no computer allows another app: off at first, and where to allow one (Plans is this screen's name on the computer).</comment>
-  </data>
   <data name="plans_gateway_recorded" xml:space="preserve">
     <value>URnetwork 會在你自己的保險庫中保存這些呼叫的完整加密副本。</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. After that warning (owner decision QD-1770): the calls another app makes through the plan are recorded whole, encrypted, in the person's own vault, the store of their own records.</comment>
@@ -14053,10 +14237,6 @@
   <data name="plans_gateway_warning" xml:space="preserve">
     <value>{} 只把此登入提供給一個應用程式，若在其他應用程式中使用，可能會封鎖你的帳戶。</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Shown when a computer allowed another app: the company {company} (OpenAI or xAI, company names) gives this login to one app, and may block the account for using it in another.</comment>
-  </data>
-  <data name="plans_gateway_where" xml:space="preserve">
-    <value>每個開關都儲存在各自的電腦上。請在那部電腦上更改。</value>
-    <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Under the rows: each computer keeps its own switch, so this phone shows them and cannot change them.</comment>
   </data>
   <data name="plans_grok_notice" xml:space="preserve">
     <value>xAI 的頁面會顯示 Grok Build，而不是 URnetwork。xAI 尚未批准 URnetwork，可能會阻止此操作或暫停你的 Grok 帳戶。</value>
@@ -14194,6 +14374,38 @@
     <value>要在此裝置新增金鑰，透過驗證身份確認審批嗎？</value>
     <comment>Confirmation shown before the platform asks to create an approval key on this device.</comment>
   </data>
+  <data name="private_address_http" xml:space="preserve">
+    <value>此地址未加密。你輸入的內容可能在途中被他人讀取。</value>
+    <comment>The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a warning under the address that the secret would be sent to: the connection is not encrypted.</comment>
+  </data>
+  <data name="private_address_letters" xml:space="preserve">
+    <value>此地址含有可能與其他字母相似的字母。請逐個字母核對。</value>
+    <comment>The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a warning under the address that the secret would be sent to: it has letters of another alphabet that can look the same as ordinary ones.</comment>
+  </data>
+  <data name="private_address_lookalike" xml:space="preserve">
+    <value>此地址看似一個知名名稱，但拼寫不同。</value>
+    <comment>The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a warning under the address that the secret would be sent to: it is spelled almost like a well-known name, with a digit or another letter in it (paypa1 for paypal).</comment>
+  </data>
+  <data name="private_address_number" xml:space="preserve">
+    <value>此地址是數字，不是名稱。請確認你知道它通往哪裡。</value>
+    <comment>The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a warning under the address that the secret would be sent to: it is a raw IP address, a number, where a site normally has a name.</comment>
+  </data>
+  <data name="private_address_unreadable" xml:space="preserve">
+    <value>無法讀取此地址。請確認你知道它通往哪裡。</value>
+    <comment>The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a warning under the address that the secret would be sent to: what stands there is no address that this device can read.</comment>
+  </data>
+  <data name="private_call_length" xml:space="preserve">
+    <value>字元數：{}</value>
+    <comment>The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a quiet line under the exact command or request that the agent wants to run, when it is too long to be seen whole and scrolls. {count} is how many characters it has, so the person knows there is more to read.</comment>
+  </data>
+  <data name="private_cannot_answer" xml:space="preserve">
+    <value>此裝置無法確認是你本人，因此無法回答。</value>
+    <comment>The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): shown in place of the field where this device has no way to check that the person is there (no screen lock, fingerprint or passkey). The only button beside it is Cancel.</comment>
+  </data>
+  <data name="private_commits" xml:space="preserve">
+    <value>Git 提交不會更改。如果其中包含此文字，請更改密碼或金鑰。</value>
+    <comment>Redacting a password, key or other text (T39, Settings &gt; Privacy): beside Redact before the person decides, and after it is redacted. A commit is a git commit, whose history a redaction never rewrites.</comment>
+  </data>
   <data name="private_context" xml:space="preserve">
     <value>上下文</value>
     <comment>Settings &gt; Privacy, one secret: the label before the words around it, with the secret masked</comment>
@@ -14217,6 +14429,38 @@
   <data name="private_dns_strict_notice" xml:space="preserve">
     <value>私人 DNS 已設定為 {}。Android 會直接向其傳送查詢，而不經過 URnetwork。如果網站無法載入，請將私人 DNS 設定為「自動」。</value>
     <comment>Muted notice on the connect screen shown while connected when Android Private DNS is set to a strict hostname, which sends DoT lookups outside the tunnel. %1$s is the configured DNS provider host.</comment>
+  </data>
+  <data name="private_egress_direct" xml:space="preserve">
+    <value>直接連接互聯網</value>
+    <comment>The dialog in which a person types a password that an AI agent asked for (T42 in DESIGN-UI.md), one of the facts about the cloud machine it goes to, in a line such as “Example provider · in a TEE · reaches the internet directly”. The machine reaches the internet directly, without URnetwork, so the sites it talks to see the machine’s own address. Lower case where the language allows it, no full stop.</comment>
+  </data>
+  <data name="private_egress_network" xml:space="preserve">
+    <value>透過 URnetwork 連接互聯網</value>
+    <comment>The dialog in which a person types a password that an AI agent asked for (T42 in DESIGN-UI.md), one of the facts about the cloud machine it goes to, in a line such as “Example provider · in a TEE · reaches the internet through URnetwork”. The machine reaches the internet through URnetwork. Lower case where the language allows it, no full stop.</comment>
+  </data>
+  <data name="private_egress_none" xml:space="preserve">
+    <value>無法存取互聯網</value>
+    <comment>The dialog in which a person types a password that an AI agent asked for (T42 in DESIGN-UI.md), one of the facts about the cloud machine it goes to, in a line such as “Example provider · in a TEE · no internet access”. The machine can’t reach the internet at all, only the person’s own devices. Lower case where the language allows it, no full stop.</comment>
+  </data>
+  <data name="private_ended" xml:space="preserve">
+    <value>沒有傳送任何內容</value>
+    <comment>Secrets found in a run and private input for an agent (T38 to T42): the title over why a private input ended.</comment>
+  </data>
+  <data name="private_ended_check" xml:space="preserve">
+    <value>這部裝置上的驗證未通過。你的代理程式可以再次要求。</value>
+    <comment>Secrets found in a run and private input for an agent (T38 to T42).</comment>
+  </data>
+  <data name="private_ended_late" xml:space="preserve">
+    <value>要求已逾時。你的代理程式可以再次要求。</value>
+    <comment>Secrets found in a run and private input for an agent (T38 to T42).</comment>
+  </data>
+  <data name="private_ended_run" xml:space="preserve">
+    <value>執行已結束，或其要求的內容已改變。</value>
+    <comment>Secrets found in a run and private input for an agent (T38 to T42).</comment>
+  </data>
+  <data name="private_ends" xml:space="preserve">
+    <value>結尾為 {}</value>
+    <comment>Secrets found in a run and private input for an agent (T38 to T42): after a token’s kind: its last characters.</comment>
   </data>
   <data name="private_ends_with" xml:space="preserve">
     <value>結尾</value>
@@ -14270,9 +14514,17 @@
     <value>只限此裝置</value>
     <comment>Android privacy settings and secure prompts. The local text.</comment>
   </data>
+  <data name="private_more_waiting" xml:space="preserve">
+    <value>還有 {} 個在等待</value>
+    <comment>The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a quiet line at its end while other requests like it wait their turn. {count} is how many wait behind the one that is shown.</comment>
+  </data>
   <data name="private_network" xml:space="preserve">
     <value>私人網絡</value>
     <comment>Network name when privacy is enabled</comment>
+  </data>
+  <data name="private_no_matches" xml:space="preserve">
+    <value>沒有符合的項目。</value>
+    <comment>Settings &gt; Privacy (T40, T41): the search over a long list of redacted values or of saved secrets finds none.</comment>
   </data>
   <data name="private_none" xml:space="preserve">
     <value>沒有已儲存的決定。</value>
@@ -14285,6 +14537,10 @@
   <data name="private_prompt" xml:space="preserve">
     <value>你的代理程式要求輸入私人資料</value>
     <comment>Android privacy settings and secure prompts. The prompt text.</comment>
+  </data>
+  <data name="private_prompt_agent" xml:space="preserve">
+    <value>你的代理程式 {0} 要求：{1}</value>
+    <comment>Secrets found in a run and private input for an agent (T38 to T42).</comment>
   </data>
   <data name="private_questions" xml:space="preserve">
     <value>查看新機密資料（{}）</value>
@@ -14317,6 +14573,10 @@
   <data name="private_rescan" xml:space="preserve">
     <value>正在檢查此裝置的過往記錄。</value>
     <comment>An older detector requires a scan of already held entries.</comment>
+  </data>
+  <data name="private_run_questions.other" xml:space="preserve">
+    <value>執行 {1} 中有 {0} 項新的機密資料：要從記錄中遮蓋嗎？</value>
+    <comment>Secrets found in a run and private input for an agent (T38 to T42): one line in the run, which opens to a question for each.</comment>
   </data>
   <data name="private_save" xml:space="preserve">
     <value>儲存到我的保險庫</value>
@@ -14466,10 +14726,6 @@
     <value>{} 個代理程式正在執行</value>
     <comment>Android Programs (T13 in DESIGN-UI.md). Number of agents running, when the selected run affirmatively has no goal.</comment>
   </data>
-  <data name="program_status_attention_requests.other" xml:space="preserve">
-    <value>有 {} 個要求需要你處理</value>
-    <comment>Android Programs (T13 in DESIGN-UI.md). Accessible label giving the number of outstanding human requests.</comment>
-  </data>
   <data name="program_status_completed" xml:space="preserve">
     <value>已完成</value>
     <comment>Android Programs (T13 in DESIGN-UI.md). Confirmed completed program run. A status label.</comment>
@@ -14534,10 +14790,6 @@
     <value>{0}/{1}</value>
     <comment>Android Programs (T13 in DESIGN-UI.md). A finite progress count. {finished} and {total} are localized numbers.</comment>
   </data>
-  <data name="program_status_progress_label" xml:space="preserve">
-    <value>進度：{}</value>
-    <comment>Android Programs (T13 in DESIGN-UI.md). Spoken progress introduction. {progress} is the localized progress and its available counts.</comment>
-  </data>
   <data name="program_status_progress_unavailable" xml:space="preserve">
     <value>進度無法使用</value>
     <comment>Android Programs (T13 in DESIGN-UI.md). Progress is unavailable, though activity or attention may be known.</comment>
@@ -14545,10 +14797,6 @@
   <data name="program_status_recent_steps" xml:space="preserve">
     <value>{1} 小時內完成：{0}</value>
     <comment>Android Programs (T13 in DESIGN-UI.md). Number of finished steps in the last {hours} hours. Both placeholders are localized numbers.</comment>
-  </data>
-  <data name="program_status_steps_done.other" xml:space="preserve">
-    <value>已完成 {0} 步，共 {1} 步</value>
-    <comment>Android Programs (T13 in DESIGN-UI.md). Accessible finite step count. {finished} is already localized. {total} selects the plural form of steps.</comment>
   </data>
   <data name="program_status_stopped" xml:space="preserve">
     <value>已停止</value>
@@ -14770,6 +15018,10 @@
     <value>目標</value>
     <comment>Android Programs, T13 through T18. Goal</comment>
   </data>
+  <data name="programs_graph" xml:space="preserve">
+    <value>顯示關係圖</value>
+    <comment>A program's page on a phone. The button beside "Agents": opens a drawing of the program's agents, a box each, with a line for who starts whom and who sends whom messages.</comment>
+  </data>
   <data name="programs_group_needs_you" xml:space="preserve">
     <value>需要你處理</value>
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over the programs in the list that wait for the member.</comment>
@@ -14826,10 +15078,6 @@
     <value>輸入</value>
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over the values a program asks for before it runs, such as a repository or a language.</comment>
   </data>
-  <data name="programs_launches" xml:space="preserve">
-    <value>{0} 啟動 {1}</value>
-    <comment>Android Programs, T13 through T18. {from} launches {to} {from} is the source agent and {to} the target agent.</comment>
-  </data>
   <data name="programs_left_out" xml:space="preserve">
     <value>沒有包括的內容</value>
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over what was not put into a program file that is being saved or shared, such as passwords.</comment>
@@ -14849,10 +15097,6 @@
   <data name="programs_merge" xml:space="preserve">
     <value>合併並推送</value>
     <comment>Android Programs T18, standing thread approval. Merge and push</comment>
-  </data>
-  <data name="programs_messages" xml:space="preserve">
-    <value>{0} 向 {1} 傳送訊息</value>
-    <comment>Android Programs, T13 through T18. {from} messages {to} {from} is the source agent and {to} the target agent.</comment>
   </data>
   <data name="programs_model_on_plan" xml:space="preserve">
     <value>{} 將使用個人計劃執行</value>
@@ -15221,10 +15465,6 @@
   <data name="programs_template" xml:space="preserve">
     <value>每個提取要求都需要點按。不會直接推送至 main。</value>
     <comment>Android Programs, T13 through T18. Each pull request needs a tap. No direct push to main.</comment>
-  </data>
-  <data name="programs_template_changed" xml:space="preserve">
-    <value>從 {} 修改</value>
-    <comment>Android T14 template provenance. {template} is the original template name and version.</comment>
   </data>
   <data name="programs_template_name" xml:space="preserve">
     <value>範本</value>
@@ -16228,6 +16468,10 @@
     <value>搜尋國家、地區和城市</value>
     <comment>Placeholder of the search field on the Excluded exit locations screen, which finds countries, regions (such as US states) and cities to exclude.</comment>
   </data>
+  <data name="search_none_found" xml:space="preserve">
+    <value>沒有符合「{}」的內容。</value>
+    <comment>A search in one of the app's lists found nothing: the member's files, the skills an AI agent can use, or the items of a step of its plan. The words that were searched.</comment>
+  </data>
   <data name="search_placeholder" xml:space="preserve">
     <value>搜尋所有位置</value>
     <comment>Locations List</comment>
@@ -16693,17 +16937,9 @@
     <value>裝置准入</value>
     <comment>Account Settings, pending approvals for the enrolled device. Device admission</comment>
   </data>
-  <data name="settings_approval_channel" xml:space="preserve">
-    <value>簽署渠道</value>
-    <comment>Account Settings, pending approvals for the enrolled device. Signing channel</comment>
-  </data>
   <data name="settings_approval_id" xml:space="preserve">
     <value>審批 ID</value>
     <comment>Account Settings, pending approvals for the enrolled device. Approval ID</comment>
-  </data>
-  <data name="settings_approval_position" xml:space="preserve">
-    <value>記錄位置</value>
-    <comment>Account Settings, pending approvals for the enrolled device. Log position</comment>
   </data>
   <data name="settings_approval_proposal" xml:space="preserve">
     <value>提案 ID</value>
@@ -16713,53 +16949,21 @@
     <value>使用次數</value>
     <comment>Account Settings, pending approvals for the enrolled device. Number of uses</comment>
   </data>
-  <data name="settings_approvals_authority" xml:space="preserve">
-    <value>授權機構審批</value>
-    <comment>Pending approvals for the verified member. Authority approvals</comment>
-  </data>
   <data name="settings_approvals_changed" xml:space="preserve">
     <value>項目已變更或無法驗證。請檢視目前清單。</value>
     <comment>Account Settings, pending approvals for the enrolled device. The item changed or could not be verified. Review the current list.</comment>
-  </data>
-  <data name="settings_approvals_confirm" xml:space="preserve">
-    <value>確認此決定？</value>
-    <comment>Account Settings, pending approvals for the enrolled device. Confirm this decision?</comment>
-  </data>
-  <data name="settings_approvals_details_unavailable" xml:space="preserve">
-    <value>審核詳情暫時無法使用。</value>
-    <comment>Pending approvals for the verified member. Review details are unavailable.</comment>
-  </data>
-  <data name="settings_approvals_directory_unavailable" xml:space="preserve">
-    <value>目錄中的審批暫時無法使用。</value>
-    <comment>Pending approvals for the verified member. Directory approvals are unavailable.</comment>
   </data>
   <data name="settings_approvals_empty" xml:space="preserve">
     <value>沒有等待你審批的項目。</value>
     <comment>Settings &gt; Pending approvals: nothing waits for the person</comment>
   </data>
-  <data name="settings_approvals_no_directory" xml:space="preserve">
-    <value>此網絡沒有啟用的目錄。</value>
-    <comment>Pending approvals for the verified member. No active directory in this network.</comment>
-  </data>
   <data name="settings_approvals_presence" xml:space="preserve">
     <value>此請求需要配備在場驗證密鑰的裝置。</value>
     <comment>Account Settings, pending approvals for the enrolled device. This request needs a device with a presence key.</comment>
   </data>
-  <data name="settings_approvals_read_only" xml:space="preserve">
-    <value>此項目在這裡僅供檢視。</value>
-    <comment>Account Settings, pending approvals for the enrolled device. This item can only be viewed here.</comment>
-  </data>
-  <data name="settings_approvals_record_unavailable" xml:space="preserve">
-    <value>記錄中的審批暫時無法使用。</value>
-    <comment>Pending approvals for the verified member. Record approvals are unavailable.</comment>
-  </data>
   <data name="settings_approvals_recorded" xml:space="preserve">
     <value>已記錄決定</value>
     <comment>Account Settings, pending approvals for the enrolled device. Decision recorded</comment>
-  </data>
-  <data name="settings_auto_approval_acknowledged" xml:space="preserve">
-    <value>已確認閱讀第 {} 版披露說明。</value>
-    <comment>The local settings snapshot confirms the exact current disclosure version.</comment>
   </data>
   <data name="settings_auto_approval_ask" xml:space="preserve">
     <value>每次詢問</value>
@@ -16768,14 +16972,6 @@
   <data name="settings_auto_approval_check_result" xml:space="preserve">
     <value>請檢查目前的偏好設定，確認變更是否已儲存。</value>
     <comment>A save returned an error and may have committed. The person must check the preference; Android never automatically retries it.</comment>
-  </data>
-  <data name="settings_auto_approval_new" xml:space="preserve">
-    <value>新偏好設定</value>
-    <comment>Heading for the proposed automatic approval preference before a confirmed save.</comment>
-  </data>
-  <data name="settings_auto_approval_preference" xml:space="preserve">
-    <value>目前偏好設定</value>
-    <comment>Label above the mode reported in the current settings snapshot.</comment>
   </data>
   <data name="settings_auto_approval_read_only" xml:space="preserve">
     <value>此偏好設定為唯讀。</value>
@@ -16796,10 +16992,6 @@
   <data name="settings_auto_approval_title" xml:space="preserve">
     <value>自動批准</value>
     <comment>Android Settings screen for automatic approvals on this device.</comment>
-  </data>
-  <data name="settings_auto_approval_unacknowledged" xml:space="preserve">
-    <value>尚未確認閱讀第 {} 版披露說明。</value>
-    <comment>The local settings snapshot has no acknowledgment for this exact current disclosure version.</comment>
   </data>
   <data name="settings_calendar_all_day" xml:space="preserve">
     <value>全日</value>
@@ -16829,10 +17021,6 @@
     <value>結束</value>
     <comment>Account Settings, native calendar write approval card. End</comment>
   </data>
-  <data name="settings_calendar_event" xml:space="preserve">
-    <value>日程 {0} · {1} · {2}</value>
-    <comment>Account Settings, native calendar write approval card. Event {index} · {operation} · {title}</comment>
-  </data>
   <data name="settings_calendar_event_id" xml:space="preserve">
     <value>日程 ID</value>
     <comment>Account Settings, native calendar write approval card. Event ID</comment>
@@ -16857,17 +17045,9 @@
     <value>重複</value>
     <comment>Account Settings, native calendar write approval card. Recurrence</comment>
   </data>
-  <data name="settings_calendar_requested" xml:space="preserve">
-    <value>要求的值</value>
-    <comment>Account Settings, native calendar write approval card. Requested values</comment>
-  </data>
   <data name="settings_calendar_revision" xml:space="preserve">
     <value>預期修訂版本</value>
     <comment>Account Settings, native calendar write approval card. Expected revision</comment>
-  </data>
-  <data name="settings_calendar_selection_preview" xml:space="preserve">
-    <value>預覽選擇。這些選擇不會批准或變更日程。</value>
-    <comment>Shown before the calendar event switches in Settings while native submission is unavailable.</comment>
   </data>
   <data name="settings_calendar_sender" xml:space="preserve">
     <value>在此裝置讀取的寄件者</value>
@@ -16901,10 +17081,6 @@
     <value>在今日的免費數據即將用完，或一年的 Pro 即將結束時通知我。</value>
     <comment>Under the Data and plan alerts switch (settings_data_plan_alerts) in Settings: what the notifications are. The switch controls only the notifications; the banners show either way. Keep Pro as is.</comment>
   </data>
-  <data name="settings_disclosure_acknowledged" xml:space="preserve">
-    <value>已確認的版本：{}</value>
-    <comment>Status of the recorded personal acknowledgment and whether it covers current use. Acknowledged version: {version}</comment>
-  </data>
   <data name="settings_disclosure_changed" xml:space="preserve">
     <value>文字已更新</value>
     <comment>Account Settings, signed policy disclosures acknowledged by this person. Updated text</comment>
@@ -16916,10 +17092,6 @@
   <data name="settings_disclosure_unacknowledged" xml:space="preserve">
     <value>需要確認目前版本</value>
     <comment>Status of the recorded personal acknowledgment and whether it covers current use. Current version needs acknowledgment</comment>
-  </data>
-  <data name="settings_disclosures_partial" xml:space="preserve">
-    <value>部分披露說明的狀態無法使用。</value>
-    <comment>Account Settings, signed policy disclosures acknowledged by this person. Some disclosure statuses are unavailable.</comment>
   </data>
   <data name="settings_group_approvals" xml:space="preserve">
     <value>審批</value>
@@ -16944,10 +17116,6 @@
   <data name="settings_keep_running_own_ur" xml:space="preserve">
     <value>你自行安裝的 ur 使其保持運行。</value>
     <comment>Settings on Windows, Linux and the Mac, in the System group under "Launch URnetwork on system startup". A switch that keeps the sidecar, the part that runs programs and receives mail on this computer, running while the app is closed. The line under the label when the switch is on and cannot be changed here: the person installed ur, URnetwork's command-line program, themselves, and it already keeps this running. "ur" is the program's name and stays as it is.</comment>
-  </data>
-  <data name="settings_no_personal_disclosures" xml:space="preserve">
-    <value>沒有個人披露說明。</value>
-    <comment>Account Settings, signed policy disclosures acknowledged by this person. No personal disclosures.</comment>
   </data>
   <data name="settings_pending_approvals" xml:space="preserve">
     <value>待審批請求</value>
@@ -17112,6 +17280,30 @@
   <data name="sidecar_state_unenrolled" xml:space="preserve">
     <value>尚未在此裝置上設定</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. The sidecar is not joined to the network on this device, for a reason the app has no other words for.</comment>
+  </data>
+  <data name="sidecar_thread_link_denied" xml:space="preserve">
+    <value>此裝置無權開啟 {} 上的工作階段。</value>
+    <comment>A session of an agent on another device or in an enclave (T9 in DESIGN-UI.md), opened as the full conversation: the sentence under its bar where this device has no permission to attach to agents there. {device} is the name of that device or enclave.</comment>
+  </data>
+  <data name="sidecar_thread_link_ended" xml:space="preserve">
+    <value>此工作階段已在 {} 上結束。</value>
+    <comment>A session of an agent on another device or in an enclave (T9 in DESIGN-UI.md), opened as the full conversation: the sentence under its bar where the other side has the session no more; what this device has of it is shown below. {device} is the name of that device or enclave.</comment>
+  </data>
+  <data name="sidecar_thread_link_not_answering" xml:space="preserve">
+    <value>{} 沒有回應。</value>
+    <comment>A session of an agent on another device or in an enclave (T9 in DESIGN-UI.md), opened as the full conversation: the sentence under its bar while the other device or the enclave cannot be reached; Try again stands beside it. {device} is the name of that device or enclave.</comment>
+  </data>
+  <data name="sidecar_thread_link_older" xml:space="preserve">
+    <value>請更新 {} 上的 URnetwork，以便在此開啟這個工作階段。</value>
+    <comment>A session of an agent on another device or in an enclave (T9 in DESIGN-UI.md), opened as the full conversation: the sentence under its bar where the other device runs a version that is too old to show the session. {device} is the name of that device or enclave.</comment>
+  </data>
+  <data name="sidecar_thread_link_stopped" xml:space="preserve">
+    <value>{} 已停止。</value>
+    <comment>A session of an agent on another device or in an enclave (T9 in DESIGN-UI.md), opened as the full conversation: the sentence under its bar where the person stopped the enclave. {device} is the name of that device or enclave.</comment>
+  </data>
+  <data name="sidecar_thread_link_stopped_credit" xml:space="preserve">
+    <value>在增值之前，{} 會維持停止。</value>
+    <comment>A session of an agent on another device or in an enclave (T9 in DESIGN-UI.md), opened as the full conversation: the sentence under its bar where the enclave stands still because the network has no compute credit left. {device} is the name of that device or enclave.</comment>
   </data>
   <data name="sign_in" xml:space="preserve">
     <value>登入</value>
@@ -17850,10 +18042,6 @@
   <data name="skills_talk" xml:space="preserve">
     <value>對話</value>
     <comment>Android personal skill review, talk.</comment>
-  </data>
-  <data name="skills_terms" xml:space="preserve">
-    <value>檢視變更後的授權條款</value>
-    <comment>Android personal skill review, terms.</comment>
   </data>
   <data name="skills_update_available" xml:space="preserve">
     <value>有可用更新</value>
@@ -18815,10 +19003,6 @@
     <value>正在等候另一部裝置</value>
     <comment>Account › Storage › Paired devices (ST18). Waiting for the other device</comment>
   </data>
-  <data name="storage_pair_wants" xml:space="preserve">
-    <value>{} 想與此裝置配對。</value>
-    <comment>Account › Storage › Paired devices (ST18). {device} wants to pair with this device.</comment>
-  </data>
   <data name="storage_part_cache" xml:space="preserve">
     <value>此裝置上的副本</value>
     <comment>Account &gt; Storage: the row for the copies this device keeps of what another device stores</comment>
@@ -18858,10 +19042,6 @@
   <data name="storage_store_cap" xml:space="preserve">
     <value>此裝置保存 {0}，上限為 {1}</value>
     <comment>Account › Storage (ST3, ST4 in DESIGN-UI.md): this device holds the network's store, {size}, under a cap of {cap} (sizes such as 1.2 GB and 50 GB) the person set.</comment>
-  </data>
-  <data name="storage_store_cap_none" xml:space="preserve">
-    <value>此裝置保存 {}，無上限</value>
-    <comment>Account › Storage (ST3, ST4 in DESIGN-UI.md): this device holds the network's store, {size} (such as 1.2 GB), and has no cap, so it uses what the disk has.</comment>
   </data>
   <data name="storage_sync_offline" xml:space="preserve">
     <value>{} 離線</value>
@@ -19383,10 +19563,6 @@
     <value>它不能再加入裝置。已加入的裝置會保留。</value>
     <comment>Team. Under the question whether to revoke an auth key.</comment>
   </data>
-  <data name="team_auth_key_options" xml:space="preserve">
-    <value>密鑰名稱、角色、位址範圍、使用次數、有效期、標籤及臨時裝置</value>
-    <comment>Android Team TM4 unavailable auth key settings</comment>
-  </data>
   <data name="team_auth_keys" xml:space="preserve">
     <value>驗證金鑰</value>
     <comment>Android Account and Team: Auth keys section; status appears on the next line.</comment>
@@ -19418,10 +19594,6 @@
   <data name="team_create_storage" xml:space="preserve">
     <value>使用 Community 計劃時，每部裝置會繼續使用自己的儲存空間，直至完成遷移至 Team 託管儲存空間。</value>
     <comment>Account Team (A4): the per-device storage move from Community to Team.</comment>
-  </data>
-  <data name="team_create_upgrade" xml:space="preserve">
-    <value>升級至 Team</value>
-    <comment>Account Team (A4): disabled upgrade button until a store-backed Team purchase is available.</comment>
   </data>
   <data name="team_custom_domain" xml:space="preserve">
     <value>自訂網域</value>
@@ -19459,10 +19631,6 @@
     <value>尚未找到 DNS 記錄</value>
     <comment>Team, domains (TM9). The domain's DNS records were not found yet.</comment>
   </data>
-  <data name="team_domain_options" xml:space="preserve">
-    <value>新增、驗證或移除網域，並查看其 DNS TXT 記錄</value>
-    <comment>Android Team TM9 unavailable DNS verification and domain controls</comment>
-  </data>
   <data name="team_domain_records_unread" xml:space="preserve">
     <value>無法讀取其 DNS 記錄。</value>
     <comment>Team, domains (TM9). The DNS records this domain needs could not be read.</comment>
@@ -19487,13 +19655,41 @@
     <value>身分提供者</value>
     <comment>Android Team TM2 and TM8 identity provider</comment>
   </data>
-  <data name="team_idp_options" xml:space="preserve">
-    <value>OIDC 登入、SCIM 權杖、目錄變更及群組角色</value>
-    <comment>Android Team TM8 unavailable identity and directory settings</comment>
-  </data>
   <data name="team_invite_email" xml:space="preserve">
-    <value>透過電郵邀請</value>
-    <comment>Android Team TM2 email invitation method</comment>
+    <value>邀請一個人</value>
+    <comment>Team, Add to the team (TM2): makes an invitation for one person’s email address. The app gives the invitation to whoever makes it, who sends it. The app sends no email.</comment>
+  </data>
+  <data name="team_invite_send" xml:space="preserve">
+    <value>邀請由你自己傳送。對方的第一部裝置需要等候批准。</value>
+    <comment>Team, inviting someone (TM2), under the form. No email is sent: the app gives the invitation to the person who makes it.</comment>
+  </data>
+  <data name="team_join" xml:space="preserve">
+    <value>加入團隊</value>
+    <comment>Team (TM2, A4): the page where an invited person joins a team, and the row that opens it.</comment>
+  </data>
+  <data name="team_join_as" xml:space="preserve">
+    <value>你將以此身分加入</value>
+    <comment>Join a team (TM2): over the email address the person is signed in with, which the invitation has to be for.</comment>
+  </data>
+  <data name="team_join_done" xml:space="preserve">
+    <value>你已加入團隊。團隊中有人批准後，此裝置即可存取。</value>
+    <comment>Join a team (TM2): once the person has joined. Opening the team signs this device in to it, and there it waits for approval.</comment>
+  </data>
+  <data name="team_join_invalid" xml:space="preserve">
+    <value>這不是團隊邀請。</value>
+    <comment>Join a team (TM2): under the field, for text that holds no invitation.</comment>
+  </data>
+  <data name="team_join_invitation" xml:space="preserve">
+    <value>邀請</value>
+    <comment>Join a team (TM2): the field for the invitation a person was sent, its link or its text.</comment>
+  </data>
+  <data name="team_join_no_address" xml:space="preserve">
+    <value>邀請是發給電郵地址的，而此登入方式沒有電郵。請先在帳戶中加入一個。</value>
+    <comment>Join a team (TM2): for a sign-in with no email address, such as a wallet or a guest.</comment>
+  </data>
+  <data name="team_join_open" xml:space="preserve">
+    <value>開啟團隊</value>
+    <comment>Join a team (TM2): goes to the team the person joined, which signs this device in to it.</comment>
   </data>
   <data name="team_key_ephemeral" xml:space="preserve">
     <value>臨時裝置</value>
@@ -19539,17 +19735,9 @@
     <value>成員 ID</value>
     <comment>Team People (TM1): label for a member's identifier in the Team directory when their email address is missing.</comment>
   </data>
-  <data name="team_people_no_more" xml:space="preserve">
-    <value>沒有更多人員</value>
-    <comment>Team People (TM1): empty state after reading a later page of the Team member directory; the Previous button still works.</comment>
-  </data>
   <data name="team_people_pending" xml:space="preserve">
     <value>待批准</value>
     <comment>Team People (TM1): status for a Team member who is still pending admission.</comment>
-  </data>
-  <data name="team_people_previous" xml:space="preserve">
-    <value>上一頁</value>
-    <comment>Team People (TM1): button to read the previous page of the Team member directory again.</comment>
   </data>
   <data name="team_people_role_admin" xml:space="preserve">
     <value>管理員</value>
@@ -19599,17 +19787,9 @@
     <value>你</value>
     <comment>Team People (TM1): label on the Team directory row for the signed-in member.</comment>
   </data>
-  <data name="team_plan_info" xml:space="preserve">
-    <value>關於 Team 計劃</value>
-    <comment>Account Team (A4): neutral title for Team plan information when the current network kind is unknown.</comment>
-  </data>
   <data name="team_plan_services" xml:space="preserve">
     <value>與我們一起規劃</value>
     <comment>Team overview (TM1): the Owner/Admin link to professional deployment and migration services on ur.io.</comment>
-  </data>
-  <data name="team_preapproved_keys" xml:space="preserve">
-    <value>預先批准的密鑰暫不可用。</value>
-    <comment>Android Team TM4 refusal of pre-approved keys</comment>
   </data>
   <data name="team_provider_connect" xml:space="preserve">
     <value>連接提供者</value>
@@ -19723,6 +19903,10 @@
     <value>此網絡現已成為團隊。請重新登入以查看其成員和設定。</value>
     <comment>Team (TM1). The network became a team after this device signed in, so its sign-in names no member.</comment>
   </data>
+  <data name="team_switch_effect" xml:space="preserve">
+    <value>這會在此裝置上登出 {}。你可以再切換回來。</value>
+    <comment>Team (A3): what going to another of the person’s networks does here. {network} is the name of the one that is open now.</comment>
+  </data>
   <data name="team_sync" xml:space="preserve">
     <value>目錄同步</value>
     <comment>Team, identity provider (TM8). The company directory that adds and removes people by itself (SCIM).</comment>
@@ -19768,8 +19952,8 @@
     <comment>Team waiting for approval (TM3): the device whose request is open no longer waits. Someone may have approved it elsewhere.</comment>
   </data>
   <data name="team_wait_leave" xml:space="preserve">
-    <value>不認識某部裝置？留在這裡即可。獲批准前，它沒有存取權。</value>
-    <comment>Team, waiting devices (TM3). Over the list: what to do with a device the person doesn't know. There is no way to refuse one.</comment>
+    <value>目前仍未能拒絕裝置。如果不認識這部裝置，留著即可。獲批准前，它沒有存取權。</value>
+    <comment>Team, a waiting device’s request (TM3), under the check of its safety number. No app can refuse a device yet, and this one line says so.</comment>
   </data>
   <data name="team_wait_no_number" xml:space="preserve">
     <value>尚無安全碼，因此無法比較。</value>
@@ -19782,14 +19966,6 @@
   <data name="team_wait_other" xml:space="preserve">
     <value>此裝置需要由擁有人、管理員或資訊科技管理員批准。</value>
     <comment>Team, waiting devices (TM3). Who can approve a device that this person can't.</comment>
-  </data>
-  <data name="team_wait_refresh" xml:space="preserve">
-    <value>重新整理</value>
-    <comment>Team waiting for approval (TM3): read the waiting admissions again.</comment>
-  </data>
-  <data name="team_wait_refuse" xml:space="preserve">
-    <value>拒絕</value>
-    <comment>Team waiting for approval (TM3): deny this device admission.</comment>
   </data>
   <data name="team_webhook_add" xml:space="preserve">
     <value>新增 Webhook</value>
@@ -19810,14 +19986,6 @@
   <data name="templates" xml:space="preserve">
     <value>範本</value>
     <comment>Android Programs gallery and install review. Templates.</comment>
-  </data>
-  <data name="templates_action_rate" xml:space="preserve">
-    <value>已修正並合併</value>
-    <comment>Android Programs private checks and evaluation report. Fixed and merged.</comment>
-  </data>
-  <data name="templates_after" xml:space="preserve">
-    <value>更改後</value>
-    <comment>Android Programs gallery and install review. After.</comment>
   </data>
   <data name="templates_agents" xml:space="preserve">
     <value>草稿：代理的工作方式</value>
@@ -19943,10 +20111,6 @@
     <value>語言</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The label of a row: the programming languages a ready made program works with.</comment>
   </data>
-  <data name="templates_left" xml:space="preserve">
-    <value>剩餘</value>
-    <comment>Android Programs private checks and evaluation report. Remaining.</comment>
-  </data>
   <data name="templates_margin" xml:space="preserve">
     <value>預設邊界</value>
     <comment>Android Programs private checks and evaluation report. Planned margin.</comment>
@@ -20055,14 +20219,6 @@
     <value>恢復</value>
     <comment>Android Programs private checks and evaluation report. Resume.</comment>
   </data>
-  <data name="templates_review_hold" xml:space="preserve">
-    <value>每次執行預留兩次檢查的費用</value>
-    <comment>Android Programs private checks and evaluation report. Reserved for two checks per run.</comment>
-  </data>
-  <data name="templates_runner" xml:space="preserve">
-    <value>執行環境</value>
-    <comment>Android Programs gallery and install review. Runner.</comment>
-  </data>
   <data name="templates_runner_reviewer" xml:space="preserve">
     <value>審核者 {}</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The heading of one of several AI reviewers, by number.</comment>
@@ -20071,17 +20227,9 @@
     <value>量度的執行次數</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The label of a row: how many runs a measurement is based on.</comment>
   </data>
-  <data name="templates_same_family" xml:space="preserve">
-    <value>審查方和執行方使用同一系列的模型。</value>
-    <comment>Android Programs private checks and evaluation report. The reviewer and worker use the same model family..</comment>
-  </data>
   <data name="templates_signed" xml:space="preserve">
     <value>由 URnetwork 提供，隨此版本一併簽署</value>
     <comment>Android Programs gallery and install review. From URnetwork, signed with this release.</comment>
-  </data>
-  <data name="templates_slowest" xml:space="preserve">
-    <value>最慢的測試</value>
-    <comment>Android Programs private checks and evaluation report. Slowest tests.</comment>
   </data>
   <data name="templates_spread" xml:space="preserve">
     <value>措辭間的差異</value>
@@ -20094,10 +20242,6 @@
   <data name="templates_unavailable" xml:space="preserve">
     <value>無法使用</value>
     <comment>Android Programs gallery and install review. Unavailable.</comment>
-  </data>
-  <data name="templates_uncertain" xml:space="preserve">
-    <value>未偵測到差異</value>
-    <comment>Android Programs private checks and evaluation report. No detectable difference.</comment>
   </data>
   <data name="templates_unsupported" xml:space="preserve">
     <value>不支援</value>

@@ -734,7 +734,12 @@ sidecar::SidecarHost::Callbacks AppController::SidecarCallbacks() {
             return sidecar::DesktopDaemon(std::move(daemon), std::move(api));
           },
       .openApi = [this](std::uint64_t epoch) { return sdk_.OpenMemberApi(epoch); },
-      .bindDevice = [this](const urnet::Sidecar& sidecar) { sdk_.BindForwardingDevice(sidecar); },
+      .bindDevice =
+          [this](const urnet::Sidecar& sidecar) {
+            // the disclosures in the person's language, which SdkHost read at the start
+            sidecar.setDisclosureLocale(PrimaryLanguage());
+            sdk_.BindForwardingDevice(sidecar);
+          },
       .updateApp =
           [this] {
             if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>())

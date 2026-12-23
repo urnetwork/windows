@@ -58,6 +58,9 @@ kit::hstring DayText(int64_t atMillis);
 // That day and its time, for what has to be exact. "" for 0.
 kit::hstring DateTimeText(int64_t atMillis);
 
+// How a model's answer was protected, from its attestation's label (Core/Evidence.h).
+kit::hstring EvidenceWords(const std::string& label, bool alone = false);
+
 // "Mail · 12.4 GB": those that say something, with what the language's digits allow
 // between them (KitRules.h FactsDivider). Each keeps to itself, or a name in other
 // letters would take the time beside it apart.

@@ -123,16 +123,14 @@ class SupportScreen final : public ControllerScreen<Controller, Snapshot> {
     body_.RowDefinitions().Append(controls::RowDefinition());
     body_.RowDefinitions().Append(foot);
     head_ = kit::Column::MakeHead();
-    controls::Border over;
-    over.Padding(xaml::ThicknessHelper::FromLengths(kEdge, 0, kEdge, 0));
-    over.Child(head_->root());
+    headPlace_.Child(head_->root());
     list_.view().StandAtFoot();
     controls::Grid::SetRow(list_.root(), 1);
     composerPlace_.Padding(xaml::ThicknessHelper::FromLengths(kEdge, 8, kEdge, kEdge));
     composerPlace_.Child(composer_.root());
     composerPlace_.Visibility(xaml::Visibility::Collapsed);
     controls::Grid::SetRow(composerPlace_, 2);
-    body_.Children().Append(over);
+    body_.Children().Append(headPlace_);
     body_.Children().Append(list_.root());
     body_.Children().Append(composerPlace_);
     bodySized_ = body_.SizeChanged(winrt::auto_revoke, [this](const auto&, const xaml::SizeChangedEventArgs& args) {
@@ -147,7 +145,7 @@ class SupportScreen final : public ControllerScreen<Controller, Snapshot> {
     std::vector<kit::Item> items;
     if (!shown_) {
       items.push_back(ReadItem(nullptr, {.failed = std::wstring(Loc("load_failed"))}));
-      head_->Show(std::move(items));
+      DrawHead(std::move(items));
       return;
     }
     const Snapshot& now = *shown_;
@@ -177,7 +175,14 @@ class SupportScreen final : public ControllerScreen<Controller, Snapshot> {
                                                                      : Loc("support_empty_line")),
                                       .failed = std::wstring(Loc("load_failed"))}));
     }
+    DrawHead(std::move(items));
+  }
+
+  // As far under the title as any page's first part. The conversation alone goes up to
+  // the title.
+  void DrawHead(std::vector<kit::Item> items) {
     head_->Show(std::move(items));
+    headPlace_.Padding(xaml::ThicknessHelper::FromLengths(kEdge, head_->empty() ? 0 : kEdge, kEdge, 0));
   }
 
   // The states items stand at, each with how many.
@@ -414,9 +419,7 @@ class SupportScreen final : public ControllerScreen<Controller, Snapshot> {
       noticeAsked_ = wanted == "notice" && !shown_->notice->acknowledged;
     }
     if (wanted == "notice") TellNoticeOpened(*shown_->notice);
-    SheetParts parts = PartsOf(wanted);
-    sheet_.Show(root(), context(), parts.title, std::move(parts.items), std::move(parts.action),
-                [this, wanted] { OnSheetLeft(wanted); });
+    sheet_.Show(root(), context(), PartsOf(wanted), [this, wanted] { OnSheetLeft(wanted); });
   }
 
   // The person closed it, or another dialog stood in its place.
@@ -496,6 +499,7 @@ class SupportScreen final : public ControllerScreen<Controller, Snapshot> {
   std::optional<Snapshot> shown_;  // without its rows
   controls::Grid body_;
   xaml::FrameworkElement::SizeChanged_revoker bodySized_;
+  controls::Border headPlace_;
   std::shared_ptr<kit::Column> head_;
   RowList<Message> list_;
   controls::Border composerPlace_;

@@ -8,6 +8,8 @@
 
 #include <winrt/Windows.Globalization.NumberFormatting.h>
 
+#include "Localization.h"
+#include "Sidecar/Core/Evidence.h"
 #include "Sidecar/Core/StoredSize.h"
 #include "StatsFormat.h"
 #include "UrComponents.h"
@@ -53,6 +55,11 @@ kit::hstring DayText(int64_t atMillis) {
 
 kit::hstring DateTimeText(int64_t atMillis) {
   return atMillis <= 0 ? kit::hstring{} : kit::OwnDigits(FormatLocalDateTime(atMillis));
+}
+
+kit::hstring EvidenceWords(const std::string& label, bool alone) {
+  const std::string_view key = EvidenceKey(label, alone);
+  return key.empty() ? NameText(label) : kit::hstring{Localized(key)};
 }
 
 kit::hstring FactsLine(const std::vector<kit::hstring>& facts) {

@@ -388,6 +388,12 @@ std::shared_ptr<Screen> SidecarShell::FirstOf(Section section) {
   return place.first;
 }
 
+std::shared_ptr<Screen> SidecarShell::SideOf(Section section) {
+  Place& place = places_[static_cast<size_t>(section)];
+  if (!place.side) place.side = ScreenFor({std::string(InfoFor(section).side), ""});
+  return place.side;
+}
+
 void SidecarShell::Show() {
   if (ended_) return;
   const Panes panes = navigator_.Current();
@@ -405,9 +411,19 @@ void SidecarShell::Show() {
   if (panes.section == Section::Connect && !panes.detail) {
     destination = {"connect", ""};
   } else {
-    if (panes.showsFirst) list = FirstOf(panes.section);
+    if (panes.showsSide) {
+      // the first is made in any case: what stands over it may act on it
+      screen = FirstOf(panes.section);
+      list = SideOf(panes.section);
+    } else if (panes.showsFirst) {
+      list = FirstOf(panes.section);
+    }
     if (panes.detail && IsAppPage(panes.detail->screen)) {
       destination = *panes.detail;
+      screen.reset();
+    } else if (panes.detail && panes.detail->screen == info.side) {
+      // the same one as beside: what is typed in it stays when the window's width changes
+      screen = SideOf(panes.section);
     } else if (panes.detail) {
       const auto found = std::find_if(place.opened.begin(), place.opened.end(),
                                       [&](const Opened& opened) { return opened.route == *panes.detail; });
@@ -421,6 +437,7 @@ void SidecarShell::Show() {
     if (!panes.hasDetailPane && list) screen = std::exchange(list, nullptr);
   }
   if (place.first) place.first->OnDetail(navigator_.Chosen());
+  if (place.side) place.side->OnDetail(navigator_.Chosen());
 
   // an element has one place: out of the old one first
   if (listScreen_ != list) listHost_.Child(nullptr);
@@ -498,19 +515,21 @@ void SidecarShell::Back() {
   if (!closed) return;
   Show();
   const std::shared_ptr<Screen> now = detailScreen_ ? detailScreen_ : listScreen_;
-  if (now && !now->FocusRow(*closed)) now->TakeFocus();
+  if (!now || now->FocusRow(*closed)) return;
+  // a row of the side screen's
+  if (navigator_.Current().showsSide && listScreen_->FocusRow(*closed)) return;
+  now->TakeFocus();
 }
 
 void SidecarShell::OpenFrom(const Route& from, Route route) {
+  const bool toSide = navigator_.Current().showsSide && route.screen == InfoFor(navigator_.section()).side;
   if (IsAppPage(route.screen) && navigator_.section() != Section::Account) {
     navigator_.FollowAppPage(std::move(route));
-  } else if (from.screen == InfoFor(navigator_.section()).first) {
-    navigator_.OpenFromFirst(std::move(route));
   } else {
-    navigator_.Open(std::move(route));
+    navigator_.OpenFrom(from, std::move(route));
   }
   Show();
-  if (detailScreen_) detailScreen_->TakeFocus();
+  if (const std::shared_ptr<Screen> opened = toSide ? listScreen_ : detailScreen_) opened->TakeFocus();
 }
 
 void SidecarShell::OpenDestination(const std::string& tag) {
@@ -561,6 +580,7 @@ void SidecarShell::ShowPreview(const std::string& name) {
   preview_ = preview.shell;
   std::vector<Route> routes;
   if (preview.first) areas_.AddScreen(std::string(InfoFor(preview.section).first), preview.first);
+  if (preview.side) areas_.AddScreen(std::string(InfoFor(preview.section).side), preview.side);
   if (preview.detail) {
     areas_.AddScreen("preview", preview.detail);
     routes.push_back({"preview", ""});
@@ -577,6 +597,7 @@ void SidecarShell::OnHost() {
   migrationBar_->Show(Snapshot().bar.value_or(urnet::SidecarShellBar{}));
   for (Place& place : places_) {
     if (place.first) place.first->OnHost();
+    if (place.side) place.side->OnHost();
     for (const Opened& opened : place.opened) opened.screen->OnHost();
   }
 }

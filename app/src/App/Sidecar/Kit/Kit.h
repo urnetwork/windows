@@ -137,6 +137,9 @@ struct Row {
   hstring supporting;
   // only for text someone else wrote, such as a message's first line
   int supportingLines = 0;
+  // a last fact of that line, drawn only where the whole line fits: when it was. A
+  // screen reader always says it
+  hstring ifRoom;
   // a Segoe Fluent Icons glyph before the title, "" for none
   hstring glyph;
   End end;
@@ -184,6 +187,8 @@ struct Attention {
   // shown exactly and whole, "" for none
   hstring command;
   std::vector<Action> actions;
+  // as in Actions
+  bool equal = false;
 };
 
 struct ProgressLines {
@@ -203,11 +208,15 @@ struct Strip {
   std::vector<StripState> states;
 };
 
-// Actions on a card or a page: two in view, the rest in a menu. The first is the
-// button, unless `primary` makes it the page's one filled button.
+// Actions on a card or a page: two in view at its start, the rest in a menu at its end.
+// The first is the button, and with `primary` the page's one filled button. They stand one
+// under the other where their words don't fit.
 struct Actions {
   std::vector<Action> actions;
   bool primary = false;
+  // a decision that is the person's alone, such as Deny and Approve: each is an outlined
+  // button, so none is pushed on them, and where they don't fit each is as wide as the card
+  bool equal = false;
 };
 
 struct Search {
@@ -355,6 +364,8 @@ class Column : public std::enable_shared_from_this<Column> {
   static std::shared_ptr<Column> MakeHead();
   FrameworkElement root() const;
   void Show(std::vector<Item> items);
+  // Whether nothing of what it was given is drawn, as a read that is done.
+  bool empty() const { return items_.empty(); }
   // Marks the row whose page is open beside the list, and no other. "" for none.
   void Mark(const std::string& rowKey);
   // Gives the row the keyboard's focus, as Back does with the row a page was

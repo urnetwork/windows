@@ -1,0 +1,126 @@
+// SPDX-License-Identifier: MPL-2.0
+#include "pch.h"
+
+#include "Sidecar/Areas/Bot/SwitchSheet.h"
+
+#include <utility>
+
+namespace urnw::sidecar::bot {
+
+namespace {
+
+// `model` opens the choice of another model.
+SheetParts SwitchSheet(const urnet::SidecarSessionSwitch& switching, const AsksSessions& ask,
+                       std::function<void()> model) {
+  const std::string& state = switching.state;
+  const bool sending = state == urnet::SidecarSessionSwitchSending;
+  SheetParts sheet{
+      .title = Say("bot_sessions_switch_title", InSentence(SessionName(switching.label, switching.key)))};
+  if (state == urnet::SidecarSessionSwitchFinding || state == urnet::SidecarSessionSwitchPlanning) {
+    sheet.items.push_back({.key = "reading", .part = kit::Read{.view = {.body = ReadBody::Loading}}});
+    return sheet;
+  }
+  if (state == urnet::SidecarSessionSwitchRefused) {
+    sheet.items.push_back(
+        MessageItem("refused", SessionErrorWords(switching.error_id, Loc("bot_sessions_switch_failed"))));
+    return sheet;
+  }
+  const hstring here = Loc("bot_run_this_device");
+  if (state == urnet::SidecarSessionSwitchFailed) {
+    AddSaid(sheet.items, "failed", SessionErrorWords(switching.error_id, Loc("bot_run_start_failed")),
+            kit::Tone::Danger);
+  }
+  sheet.items.push_back(
+      {.key = "where",
+       .part = kit::Facts{{{Loc("bot_sessions_switch_from"), switching.here ? here : DeviceName(switching.device_name)},
+                           {Loc("bot_sessions_switch_to"), here}}}});
+  sheet.items.push_back({.key = "model",
+                         .part = kit::Group{{{.key = "model",
+                                              .title = Loc("bot_run_models_title"),
+                                              .supporting = NameText(switching.model),
+                                              .end = kit::End::Go(),
+                                              .enabled = !sending,
+                                              .press = std::move(model)}}}});
+  std::vector<hstring> lines{Loc("bot_sessions_switch_line")};
+  if (!switching.old_model_here) {
+    lines.push_back(Say("bot_sessions_switch_model_elsewhere", InSentence(switching.old_model)));
+  }
+  if (switching.tainted) lines.push_back(Loc("bot_sessions_switch_tainted"));
+  if (switching.private_) lines.push_back(Loc("bot_sessions_switch_private"));
+  if (switching.limited_use) lines.push_back(Loc("bot_sessions_switch_limited"));
+  if (switching.cut) lines.push_back(Loc("bot_sessions_switch_cut"));
+  for (size_t i = 0; i < lines.size(); ++i) {
+    sheet.items.push_back({.key = "line-" + std::to_string(i), .part = kit::Note{lines[i]}});
+  }
+  sheet.action = {.label = Loc("bot_sessions_switch_action"),
+                  .run =
+                      [ask, plan = switching.plan] {
+                        ask([plan](const urnet::SidecarSessionsViewController& c) { c.confirmSwitch(plan); });
+                      },
+                  .enabled = switching.can_switch,
+                  .busy = sending};
+  return sheet;
+}
+
+}  // namespace
+
+SwitchSlot::SwitchSlot(kit::FrameworkElement over, const ScreenContext& context, AsksSessions ask)
+    : over_(std::move(over)),
+      context_(context),
+      ask_(std::move(ask)),
+      sheet_([this](const std::string&) { return SwitchSheet(*switching_, ask_, [this] { PickModel(); }); },
+             [this](const std::string&) {
+               ask_([](const urnet::SidecarSessionsViewController& c) { c.dismissSwitch(); });
+             }) {}
+
+void SwitchSlot::Show(const std::optional<urnet::SidecarSessionSwitch>& switching) {
+  switching_ = switching;
+  Draw();
+}
+
+bool SwitchSlot::Return() {
+  if (!std::exchange(picking_, false)) return false;
+  Draw();
+  return true;
+}
+
+void SwitchSlot::Draw() { sheet_.Show(over_, context_, switching_ && !picking_ ? "switch" : ""); }
+
+void SwitchSlot::PickModel() {
+  picking_ = true;
+  Draw();
+  context_.open({"T4", "switch"});
+}
+
+RunOpener::RunOpener(kit::FrameworkElement over, const ScreenContext& context, std::shared_ptr<RunLink> link,
+                     Holds holds)
+    : context_(context),
+      link_(std::move(link)),
+      holds_(std::move(holds)),
+      slot_(std::move(over), context, [this](std::function<void(const urnet::SidecarSessionsViewController&)> act) {
+        if (holder_) holder_->Act(std::move(act));
+      }) {}
+
+void RunOpener::Open(const std::string& runId, const std::string& label) {
+  if (runId.empty()) return;
+  if (!holder_) {
+    holder_ = &holds_(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openSessionsViewController(api); },
+        [this](const urnet::SidecarSessionsSnapshot* snapshot) { Draw(snapshot); });
+  }
+  holder_->Act([runId, label](const urnet::SidecarSessionsViewController& c) { c.openRun(runId, label); });
+}
+
+void RunOpener::Draw(const urnet::SidecarSessionsSnapshot* snapshot) {
+  slot_.Show(snapshot ? snapshot->switching : std::nullopt);
+  if (!snapshot || snapshot->open_agent_id.empty()) return;
+  holder_->Act([](const urnet::SidecarSessionsViewController& c) { c.openTaken(); });
+  GoToSession(context_, *link_, snapshot->open_agent_id);
+}
+
+void GoToSession(const ScreenContext& context, RunLink& link, const std::string& agentId) {
+  link.Select(agentId);
+  context.follow(Section::Bot, {});
+}
+
+}  // namespace urnw::sidecar::bot

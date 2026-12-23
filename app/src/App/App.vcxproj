@@ -784,6 +784,7 @@
     <ClInclude Include="Sidecar\Core\ReadState.h" />
     <ClInclude Include="Sidecar\Core\CodeLines.h" />
     <ClInclude Include="Sidecar\Core\StateWords.h" />
+    <ClInclude Include="Sidecar\Core\Evidence.h" />
     <ClInclude Include="Sidecar\Core\StoredSize.h" />
     <ClInclude Include="Sidecar\Core\Strand.h" />
   </ItemGroup>
@@ -814,6 +815,7 @@
     <ClCompile Include="Sidecar\Shell\Previews.cpp" />
     <ClCompile Include="Sidecar\Shell\Screen.cpp" />
     <ClCompile Include="Sidecar\Shell\SidecarShell.cpp" />
+    <ClCompile Include="Sidecar\Shell\TimeItem.cpp" />
     <ClCompile Include="Sidecar\Shell\Words.cpp" />
     <ClInclude Include="Sidecar\Shell\AccountList.h" />
     <ClInclude Include="Sidecar\Shell\Areas.h" />
@@ -827,13 +829,69 @@
     <ClInclude Include="Sidecar\Shell\Screen.h" />
     <ClInclude Include="Sidecar\Shell\SidecarShell.h" />
     <ClInclude Include="Sidecar\Shell\TextCard.h" />
+    <ClInclude Include="Sidecar\Shell\TimeItem.h" />
     <ClInclude Include="Sidecar\Shell\Words.h" />
   </ItemGroup>
   <ItemGroup Label="Sidecar Burner">
     <ClCompile Include="Sidecar\Areas\Burner\BurnerArea.cpp" />
   </ItemGroup>
   <ItemGroup Label="Sidecar Bot">
+    <ClCompile Include="Sidecar\Areas\Bot\AgentParts.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\AgentScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\AgentStrip.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\AttachedParts.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\AttachedScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\BotArea.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\BotParts.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\BotWords.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\Composer.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\Conversation.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\EnclaveSheet.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\ExitsScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\FeedScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\HarnessesScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\InstructionsScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\LeftOpenReview.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\LeftOpenScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\RunCards.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\RunHead.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\RunSamples.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\RunScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\RunSecrets.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\RunSheets.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\SessionsScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\SwitchSheet.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\ThreadList.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\ThreadViews.cpp" />
+    <ClInclude Include="Sidecar\Areas\Bot\AgentParts.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\AgentScreen.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\AgentStrip.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\AttachedParts.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\AttachedScreen.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\BotParts.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\BotWords.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\Composer.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\Conversation.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\EnclaveSheet.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\ExitsScreen.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\FeedScreen.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\HarnessesScreen.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\InstructionsScreen.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\LeftOpenReview.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\LeftOpenScreen.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\RunCards.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\RunHead.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\RunLink.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\RunSamples.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\RunScreen.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\RunSecrets.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\RunSheets.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\SessionsScreen.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\SwitchSheet.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\ThreadList.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\ThreadRows.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\ThreadViews.h" />
+    <Page Include="Sidecar\Areas\Bot\Bot.xaml"><SubType>Designer</SubType></Page>
   </ItemGroup>
   <ItemGroup Label="Sidecar Support">
     <ClCompile Include="Sidecar\Areas\Support\SupportComposer.cpp" />
@@ -868,7 +926,6 @@
     <ClCompile Include="Sidecar\Areas\Settings\ConnectionsScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\DisclosureText.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\DisclosuresScreen.cpp" />
-    <ClCompile Include="Sidecar\Areas\Settings\HeldTime.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\MemoryScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\OtherDevicesScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\PrivacyScreen.cpp" />
@@ -876,7 +933,7 @@
     <ClCompile Include="Sidecar\Areas\Settings\SettingsRows.cpp" />
     <ClInclude Include="Sidecar\Areas\Settings\ApprovalWords.h" />
     <ClInclude Include="Sidecar\Areas\Settings\DisclosureText.h" />
-    <ClInclude Include="Sidecar\Areas\Settings\HeldTime.h" />
+    <ClInclude Include="Sidecar\Areas\Settings\PrivacyReading.h" />
     <ClInclude Include="Sidecar\Areas\Settings\Settings.h" />
     <ClInclude Include="Sidecar\Areas\Settings\SettingsRows.h" />
   </ItemGroup>

@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the Bot's run draws that the kit has no part for: the person's words among an
+     agent's, a call's name, the lines of a diff, the pills under a run's head and the
+     way back to its newest row. Everything else is Kit.xaml's. It is merged into the
+     app's resources with the Bot's first screen (LoadLook, BotParts.h).
+
+     SPDX-License-Identifier: MPL-2.0 -->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- ===== the thread ===== -->
+    <Style x:Key="BotPromptMarkStyle" TargetType="TextBlock" BasedOn="{StaticResource KitActionTextStyle}">
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Width" Value="16" />
+    </Style>
+    <Style x:Key="BotPromptTextStyle" TargetType="TextBlock" BasedOn="{StaticResource KitBodyTextStyle}">
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style x:Key="BotCallNameStyle" TargetType="TextBlock" BasedOn="{StaticResource KitActionTextStyle}">
+        <Setter Property="FontFamily" Value="Consolas" />
+    </Style>
+    <!-- not selectable: it stands in the button that opens the call -->
+    <Style x:Key="BotCallTextStyle" TargetType="TextBlock" BasedOn="{StaticResource KitBodyTextStyle}">
+        <Setter Property="FontFamily" Value="Consolas" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style x:Key="BotOutputTextStyle" TargetType="TextBlock" BasedOn="{StaticResource KitCodeTextStyle}">
+        <Setter Property="Foreground" Value="{ThemeResource KitMutedBrush}" />
+    </Style>
+    <!-- a line's own + or - says the same as its colour -->
+    <Style x:Key="BotDiffAddedStyle" TargetType="TextBlock" BasedOn="{StaticResource BotOutputTextStyle}">
+        <Setter Property="Foreground" Value="{ThemeResource KitGoodBrush}" />
+    </Style>
+    <Style x:Key="BotDiffRemovedStyle" TargetType="TextBlock" BasedOn="{StaticResource BotOutputTextStyle}">
+        <Setter Property="Foreground" Value="{ThemeResource KitDangerBrush}" />
+    </Style>
+    <Style x:Key="BotNewestButtonStyle" TargetType="Button" BasedOn="{StaticResource KitIconButtonStyle}">
+        <Setter Property="Background" Value="{ThemeResource KitCardBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource KitOutlineBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="18" />
+    </Style>
+
+    <!-- ===== an agent in the feed's strip ===== -->
+    <Style x:Key="BotAgentStyle" TargetType="Button" BasedOn="{StaticResource KitTextButtonStyle}">
+        <Setter Property="Background" Value="{ThemeResource KitCardBrush}" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="MinHeight" Value="48" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="MaxWidth" Value="240" />
+        <Setter Property="Padding" Value="12,8" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+    </Style>
+    <Style x:Key="BotAgentNameStyle" TargetType="TextBlock" BasedOn="{StaticResource KitBodyTextStyle}">
+        <Setter Property="TextWrapping" Value="NoWrap" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style x:Key="BotAgentFactsStyle" TargetType="TextBlock" BasedOn="{StaticResource KitDetailTextStyle}">
+        <Setter Property="TextWrapping" Value="NoWrap" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+
+    <!-- ===== the pills ===== -->
+    <Style x:Key="BotPillStyle" TargetType="Button" BasedOn="{StaticResource KitTextButtonStyle}">
+        <Setter Property="BorderBrush" Value="{ThemeResource KitOutlineBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="MinWidth" Value="0" />
+    </Style>
+    <Style x:Key="BotPillTextStyle" TargetType="TextBlock" BasedOn="{StaticResource KitDetailStrongTextStyle}">
+        <Setter Property="TextWrapping" Value="NoWrap" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style x:Key="BotPillWaitingTextStyle" TargetType="TextBlock" BasedOn="{StaticResource BotPillTextStyle}">
+        <Setter Property="Foreground" Value="{ThemeResource KitCautionBrush}" />
+    </Style>
+    <Style x:Key="BotPillGlyphStyle" TargetType="FontIcon">
+        <Setter Property="FontFamily" Value="{StaticResource UrIconFontFamily}" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="Foreground" Value="{ThemeResource KitTextBrush}" />
+    </Style>
+    <Style x:Key="BotPillWaitingGlyphStyle" TargetType="FontIcon" BasedOn="{StaticResource BotPillGlyphStyle}">
+        <Setter Property="Foreground" Value="{ThemeResource KitCautionBrush}" />
+    </Style>
+</ResourceDictionary>

@@ -1,0 +1,82 @@
+// SPDX-License-Identifier: MPL-2.0
+#include "pch.h"
+
+#include "Sidecar/Areas/Bot/Composer.h"
+
+#include <utility>
+
+#include <winrt/Microsoft.UI.Xaml.Automation.h>
+
+namespace urnw::sidecar::bot {
+
+namespace xaml = winrt::Microsoft::UI::Xaml;
+namespace controls = xaml::Controls;
+using xaml::Automation::AutomationProperties;
+
+namespace {
+
+constexpr double kControlHeight = 36;
+
+controls::ColumnDefinition ColumnOf(xaml::GridUnitType unit) {
+  controls::ColumnDefinition column;
+  column.Width(xaml::GridLengthHelper::FromValueAndType(1, unit));
+  return column;
+}
+
+void PutAt(const controls::Grid& grid, const kit::FrameworkElement& element, int column) {
+  controls::Grid::SetColumn(element, column);
+  grid.Children().Append(element);
+}
+
+}  // namespace
+
+Composer::Composer(const hstring& automationId, Acts acts)
+    : acts_(std::move(acts)), field_({}, automationId, {.edited = acts_.edited, .entered = acts_.send}) {
+  line_.ColumnSpacing(kTight);
+  line_.MinHeight(kControlHeight);
+  line_.ColumnDefinitions().Append(ColumnOf(xaml::GridUnitType::Star));
+  line_.ColumnDefinitions().Append(ColumnOf(xaml::GridUnitType::Auto));
+  line_.ColumnDefinitions().Append(ColumnOf(xaml::GridUnitType::Auto));
+  send_ = kit::MakeButton({.label = Loc("send"), .run = [this] { acts_.send(); }}, kit::Weight::Primary);
+  sending_.Width(16);
+  sending_.Height(16);
+  controls::Grid sendPlace;
+  sendPlace.VerticalAlignment(xaml::VerticalAlignment::Bottom);
+  sendPlace.Children().Append(send_);
+  sendPlace.Children().Append(sending_);
+  more_.VerticalAlignment(xaml::VerticalAlignment::Bottom);
+  PutAt(line_, field_.root(), 0);
+  PutAt(line_, sendPlace, 1);
+  PutAt(line_, more_, 2);
+}
+
+void Composer::Show(State state) {
+  field_.SetName(state.name);
+  field_.SetReadOnly(state.sending);
+  const hstring sendName = state.sendName.empty() ? Loc("send") : state.sendName;
+  if (AutomationProperties::GetName(send_) != sendName) {
+    AutomationProperties::SetName(send_, sendName);
+    controls::ToolTipService::SetToolTip(send_, winrt::box_value(sendName));
+    AutomationProperties::SetName(sending_, sendName);
+  }
+  send_.IsEnabled(state.canSend && !state.sending);
+  // the word stays, unseen, so the button keeps its size
+  send_.Opacity(state.sending ? 0 : 1);
+  sending_.IsActive(state.sending);
+  SetShown(sending_, state.sending);
+
+  std::wstring shown;
+  for (const kit::Action& action : state.more) shown += action.label + (action.enabled ? L"\n" : L" off\n");
+  if (std::exchange(moreShown_, shown) == shown) return;
+  SetShown(more_, !state.more.empty());
+  if (state.more.empty()) {
+    more_.Child(nullptr);
+    return;
+  }
+  const controls::Button menu = kit::MakeMenuButton(std::move(state.more));
+  AutomationProperties::SetName(menu, state.moreName);
+  controls::ToolTipService::SetToolTip(menu, winrt::box_value(state.moreName));
+  more_.Child(menu);
+}
+
+}  // namespace urnw::sidecar::bot

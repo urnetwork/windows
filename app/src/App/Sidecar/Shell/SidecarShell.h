@@ -98,9 +98,11 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
     Route route;
     std::shared_ptr<Screen> screen;
   };
-  // One section's screens: its list once shown, and those open over it.
+  // One section's screens: its list once shown, the one that stands beside it, and those
+  // open over it.
   struct Place {
     std::shared_ptr<Screen> first;
+    std::shared_ptr<Screen> side;
     std::vector<Opened> opened;
   };
 
@@ -121,6 +123,7 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
   void OpenFrom(const Route& from, Route route);
   std::shared_ptr<Screen> ScreenFor(const Route& route);
   std::shared_ptr<Screen> FirstOf(Section section);
+  std::shared_ptr<Screen> SideOf(Section section);
   void Show();
   void ShowBadges();
   const urnet::SidecarShellSnapshot& Snapshot() const { return preview_ ? *preview_ : host_.shell(); }
