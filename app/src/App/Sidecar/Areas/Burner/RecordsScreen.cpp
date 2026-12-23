@@ -5,7 +5,6 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "pch.h"
 
-#include <set>
 #include <string>
 #include <utility>
 #include <vector>
@@ -412,7 +411,6 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
   void DrawSheet() {
     const int open = held_.fix ? 1 : held_.copy ? 2 : record_ ? 3 : 0;
     if (std::exchange(open_, open) != open) sheet_.Close();
-    if (open != 1) left_.clear();
     if (open == 1) DrawFix(*held_.fix);
     if (open == 2) DrawCopy(*held_.copy);
     if (open == 3) DrawRecord(*record_);
@@ -464,13 +462,9 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
     part.retry = [this] { Act([](const RecordsMail& mail) { mail.openFix(); }); };
     const bool shown = part.view.body == ReadBody::Content;
     items.push_back(std::move(read));
-    const Record* key = nullptr;
-    for (const Record& record : ValuesOf(fix.replacements)) {
-      if (!key && !left_.count(record.key)) key = &record;
-    }
     kit::Action action;
-    if (shown && key) {
-      action = AddKeyStep(items, fix, *key);
+    if (shown && fix.step == urnet::SidecarMailFixStepKey && fix.key) {
+      action = AddKeyStep(items, fix, *fix.key);
     } else if (shown) {
       action = AddChanges(items, fix);
     }
@@ -479,15 +473,21 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
   }
 
   kit::Action AddKeyStep(std::vector<kit::Item>& items, const urnet::SidecarMailFix& fix, const Record& key) {
+    if (1 < fix.key_count) {
+      items.push_back({.key = "key-step",
+                       .part = kit::Note{Say("burner_records_key_step", std::wstring{CountText(fix.key_number)},
+                                             std::wstring{CountText(fix.key_count)})}});
+    }
     items.push_back({.key = "key",
                      .part = kit::Attention{.title = PurposeText(key.purpose_id).first,
                                             .text = Loc("burner_records_replace"),
                                             .command = winrt::to_hstring(JoinParts({key.owner, key.want})),
                                             .actions = {{.label = Loc("not_now"),
                                                          .run =
-                                                             [this, id = key.key] {
-                                                               left_.insert(id);
-                                                               DrawSheet();
+                                                             [this, fixId = fix.id, id = key.key] {
+                                                               Act([fixId, id](const RecordsMail& mail) {
+                                                                 mail.skipKey(fixId, id);
+                                                               });
                                                              },
                                                          .enabled = !IsBusy()}}}});
     const bool running = IsBusy() && held_.act == urnet::SidecarMailRecordsActReplace;
@@ -496,7 +496,7 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
                 [this, fixId = fix.id, id = key.key] {
                   Act([fixId, id](const RecordsMail& mail) { mail.replaceKey(fixId, id); });
                 },
-            .enabled = running || !IsBusy(),
+            .enabled = running || (fix.can_replace && !IsBusy()),
             .busy = running};
   }
 
@@ -553,8 +553,6 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
   // the person's choices on the page, until they ask for the change
   bool withDelivery_ = false;
   bool byUs_ = false;
-  // the keys Fix leaves as they are
-  std::set<std::string> left_;
   // the record whose sheet is open
   std::optional<Record> record_;
   int open_ = 0;

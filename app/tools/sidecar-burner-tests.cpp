@@ -135,9 +135,14 @@ void TestNothingToSay() {
   CHECK(!UnsubscribeFailureKey(""));
   CHECK(!PolicyHoldKey(""));
   CHECK(!IndexerErrorKey(""));
+  // a mode that is not known says nothing of how events are approved
+  CHECK(!EventsModeKey(""));
+  CHECK(!EventsModeKey(kNew));
 }
 
 void TestWords() {
+  CHECK(Is(EventsModeKey("ask"), "settings_auto_approval_ask"));
+  CHECK(Is(EventsModeKey("auto"), "auto"));
   CHECK(Is(AddressResult("refused", "MAIL_NO_MAILBOX").key, "burner_create_no_mailbox"));
   CHECK(Is(AddressResult("refused", "another").key, "burner_create_refused"));
   // a failed change that Undo made is not the change that failed

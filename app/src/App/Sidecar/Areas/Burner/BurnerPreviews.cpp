@@ -7,6 +7,7 @@
 #include "pch.h"
 
 #include <ctime>
+#include <functional>
 #include <string>
 #include <utility>
 
@@ -314,7 +315,7 @@ std::string Found(const std::string& more) {
               Ago(60 * 24 * 40) + "}]" + more);
 }
 
-using Preview = ScreenPtr (*)(const ScreenContext&, const std::string&);
+using Preview = std::function<ScreenPtr(const ScreenContext& context, const std::string& snapshot)>;
 
 }  // namespace
 
@@ -367,30 +368,48 @@ void AddPreviews(Areas& areas) {
   };
   const Route all{place::kAllInboxes};
   const Route inbox{place::kInbox, "sam@lee.ur.xyz"};
-  add("mail", all, PreviewMailList, MailList(R"({"state":"content","stale":"none"})"));
-  add("mail-loading", all, PreviewMailList, Only(kReading));
-  add("mail-empty", inbox, PreviewMailList,
+  const auto drawMail = [](const ScreenContext& context, const std::string& snapshot) {
+    return PreviewMailList(context, snapshot);
+  };
+  add("mail", all, drawMail, MailList(R"({"state":"content","stale":"none"})"));
+  add("mail-loading", all, drawMail, Only(kReading));
+  add("mail-empty", inbox, drawMail,
       R"({"version":1,"place":"inbox","address":"sam@lee.ur.xyz","name":"sam@lee.ur.xyz","receives":true,"folder":"inbox","read":)" +
           std::string(kEmpty) + "}");
-  add("mail-failed", inbox, PreviewMailList, Only(kFailed));
-  add("mail-offline", all, PreviewMailList,
+  add("mail-failed", inbox, drawMail, Only(kFailed));
+  add("mail-offline", all, drawMail,
       MailList(
           R"({"state":"content","stale":"offline","can_retry":true,"updated_at_millis":)" +
               Ago(190) + "}",
           R"(,"receiver":{"mode":"paired","name":"sam-laptop","online":false,"offline_since_millis":)" +
               Ago(190) + "}"));
-  add("mail-notice", all, PreviewMailList,
+  add("mail-notice", all, drawMail,
       MailList(R"({"state":"content","stale":"none"})",
                R"(,"notice":{"number":1,"change":"archive","state":"done","can_undo":true})"));
-  add("mail-spam", all, PreviewMailList,
+  add("mail-spam", all, drawMail,
       With(R"("place":"all","folder":"spam","list":)" + List(2) + R"(,"rows":[)" +
            MailRowOf(1, "Prize Office", "You have won", "Send us your details today.", 50,
                      R"(,"spam_reason":"verdict","spam_percent":97)") +
            "," +
            MailRowOf(2, "Bank Example", "Your account", "Sign in here to keep it.", 90,
-                     R"(,"spam_reason":"sender_check")") +
+                     R"(,"spam_reason":"sender_check","can_not_spam":true)") +
            R"(],"days":[{"day":"today","count":2}])"));
-  add("mail-elsewhere", all, PreviewMailList,
+  const std::string news =
+      With(R"("place":"inbox","address":"news@lee.ur.xyz","name":"Newsletters","receives":true,"folder":"inbox","can_edit_inbox":true,"list":)" +
+           List(1) + R"(,"rows":[)" + MailRowOf(5, "Newsletter 5", "This week, number 5", "Five things to read.", 90) +
+           R"(],"days":[{"day":"today","count":1}])");
+  const auto edits = [](const std::string& more) {
+    return [more](const ScreenContext& context, const std::string& snapshot) {
+      return PreviewMailList(
+          context, snapshot,
+          With(R"("address":"news@lee.ur.xyz","kind":"own","name":"Newsletters","fill_number":1,"in_all_inboxes":true,"can_edit":true,"can_delete":true,"only":true)" +
+               more));
+    };
+  };
+  add("inbox-edit", {place::kInbox, "news@lee.ur.xyz"}, edits({}), news);
+  add("inbox-edit-failed", {place::kInbox, "news@lee.ur.xyz"},
+      edits(R"(,"can_save":true,"act":"save","task":{"state":"unknown"})"), news);
+  add("mail-elsewhere", all, drawMail,
       R"({"version":1,"place":"all","read":{"state":"unavailable","stale":"none"},"receiver":{"mode":"elsewhere","name":"sam-laptop","can_pair":true,"can_store_indexer":true}})");
 
   const Route message{place::kMessage, "m2"};
@@ -462,6 +481,13 @@ void AddPreviews(Areas& areas) {
   add("category-rotate", category, drawCategory,
       Category(
           R"(,"address_rotation":{"can_rotate":true,"previous_address":"shop@p4k2.lee.ur.xyz"})"));
+  add(
+      "category-password", category,
+      [](const ScreenContext& context, const std::string& snapshot) {
+        return PreviewCategory(context, snapshot, "Vq7-mTz2_kR9xLw4!pHs8Ncd");
+      },
+      Category(
+          R"(,"password_rotation":{"entry_id":"e1","name":"Shop","drawn":{"state":"content","stale":"none"},"has_password":true,"draw_number":0,"can_draw":true,"can_rotate":true,"length":24,"capital":true,"digits":true,"symbols":true})"));
   add("category-loading", category, drawCategory, Only(kReading));
   add("category-failed", category, drawCategory, Only(kFailed));
 
@@ -489,7 +515,7 @@ void AddPreviews(Areas& areas) {
 
   const Route tools{place::kMailTools, "sam@lee.ur.xyz"};
   add("tools", tools, PreviewMailTools,
-      Tools(R"("cleanup_read":{"state":"content","stale":"none"},"cleanup_count":12,)" +
+      Tools(R"("cleanup_read":{"state":"content","stale":"none"},"cleanup_count":12,"events_mode_id":"ask",)" +
             std::string(kCalendars)));
   add("tools-counting", tools, PreviewMailTools,
       Tools(
@@ -548,13 +574,12 @@ void AddPreviews(Areas& areas) {
   add("records-fix-key", domain, PreviewRecords,
       DomainPage(
           {},
-          R"(,"fix":{"read":{"state":"content","stale":"none"},"id":"x1","can_apply":true,"replacements":[
-      {"key":"dkim","version":1,"purpose_id":"signing","state_id":"unexpected","owner":"sam._domainkey.example.com","type":"TXT","want":"v=DKIM1; k=ed25519; p=c2FtcGxlLWtleS1vbmU="}],
-    "changes":[]})"));
+          R"(,"fix":{"read":{"state":"content","stale":"none"},"id":"x1","step":"key","key_number":1,"key_count":2,"can_replace":true,"key":
+      {"key":"dkim","version":1,"purpose_id":"signing","state_id":"unexpected","owner":"sam._domainkey.example.com","type":"TXT","want":"v=DKIM1; k=ed25519; p=c2FtcGxlLWtleS1vbmU="}})"));
   add("records-fix", domain, PreviewRecords,
       DomainPage(
           {},
-          R"(,"fix":{"read":{"state":"content","stale":"none"},"id":"x1","can_apply":true,"changes":[
+          R"(,"fix":{"read":{"state":"content","stale":"none"},"id":"x1","step":"changes","can_apply":true,"changes":[
       {"key":"spf","version":1,"purpose_id":"sender_checks","state_id":"missing","owner":"example.com","type":"TXT","want":"v=spf1 include:lee.ur.xyz -all","have":"v=spf1 -all"}]})"));
   add("records-copy", domain, PreviewRecords,
       DomainPage(

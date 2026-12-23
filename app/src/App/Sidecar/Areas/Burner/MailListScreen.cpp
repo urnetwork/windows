@@ -11,6 +11,7 @@
 #include "PageContext.h"
 #include "Sidecar/Areas/Burner/BurnerParts.h"
 #include "Sidecar/Areas/Burner/BurnerScreens.h"
+#include "Sidecar/Areas/Burner/InboxEdit.h"
 #include "Sidecar/Areas/Burner/MailRow.h"
 #include "Sidecar/Kit/WindowedList.h"
 
@@ -93,6 +94,19 @@ class MailListScreen final : public ControllerScreen<Mail, MailSnapshot> {
     further_.HorizontalAlignment(xaml::HorizontalAlignment::Stretch);
     further_.MaxWidth(kReadableWidth);
 
+    edit_ = std::make_unique<InboxEditSheet>(
+        root(), this->context(),
+        InboxEditSheet::Acts{.act =
+                                 [this](std::function<void(const InboxEdit&)> act) {
+                                   if (editing_) editing_->Act(std::move(act));
+                                 },
+                             .closed =
+                                 [this](bool deleted) {
+                                   if (editing_) editing_->Close();
+                                   // the list went with its address
+                                   if (deleted) this->context().back();
+                                 }});
+
     body_ = std::make_unique<FootedBody>(list_->root());
     SetBody(body_->root());
   }
@@ -132,6 +146,12 @@ class MailListScreen final : public ControllerScreen<Mail, MailSnapshot> {
     };
   }
 
+  // Edit inbox as a preview wrote it, with no controller behind it.
+  void ShowEdit(const InboxEditSnapshot& sample) {
+    edit_->Open();
+    edit_->Draw(&sample);
+  }
+
   bool FocusRow(const Route& closed) override {
     return closed.screen == place::kMessage ? list_->Focus(closed.argument) : Screen::FocusRow(closed);
   }
@@ -143,7 +163,7 @@ class MailListScreen final : public ControllerScreen<Mail, MailSnapshot> {
     chip_ = now.chip;
     if (!now.name.empty() && route().screen != place::kAllInboxes) SetTitle(AddressText(now.name));
     const ReadView view = ViewOf(snapshot ? snapshot->read : std::nullopt, WordsFor(now));
-    DrawBar(snapshot && (!now.read || now.read->state != urnet::SidecarReadUnavailable));
+    DrawBar(snapshot && (!now.read || now.read->state != urnet::SidecarReadUnavailable), now.can_edit_inbox);
     list_->ShowHead(Head(now, view, snapshot != nullptr));
     if (snapshot) ShowRows(now, view.body == ReadBody::Content);
 
@@ -179,7 +199,7 @@ class MailListScreen final : public ControllerScreen<Mail, MailSnapshot> {
     return JoinParts({first, "", PartOf(route().argument, 1)});
   }
 
-  void DrawBar(bool available) {
+  void DrawBar(bool available, bool edits) {
     // a message from a category's address is the category's own page's to offer
     const bool writes = available && route().screen != place::kCategoryInbox;
     page().SetAction(writes ? std::optional<kit::Action>(kit::Action{
@@ -192,6 +212,7 @@ class MailListScreen final : public ControllerScreen<Mail, MailSnapshot> {
                                   .glyph = kGlyphWrite})
                             : std::nullopt);
     std::vector<kit::Action> menu;
+    if (edits) menu.push_back({.label = Loc("burner_edit_inbox"), .run = [this] { EditInbox(); }});
     if (manages_) {
       menu.push_back({.label = Loc("burner_mail_tools"),
                       .run = [this] { context().open({place::kMailTools, route().argument}); }});
@@ -230,37 +251,59 @@ class MailListScreen final : public ControllerScreen<Mail, MailSnapshot> {
     return items;
   }
 
-  // The folders of one list, or the addresses that All inboxes can be narrowed to.
+  // The folders of one list, and the addresses that All inboxes or a category whose
+  // address was rotated can be narrowed to.
   void AddPicker(std::vector<kit::Item>& items, const MailSnapshot& now) {
-    kit::Filters picker;
     if (route().screen != place::kAllInboxes) {
+      kit::Filters folders{.toggled = [this](const std::string& key, bool) { PickFolder(key); }};
       for (const char* folder : kFolders) {
         // the trash stands with them while it shows
         if (std::string_view(folder) == urnet::SidecarMailFolderTrash && folder_ != folder) continue;
-        picker.filters.push_back({folder, WordsOf(FolderKey(folder)), folder_ == folder});
+        folders.filters.push_back({folder, WordsOf(FolderKey(folder)), folder_ == folder});
       }
-    } else {
-      const auto& chips = ValuesOf(now.chips);
-      if (chips.empty()) return;
-      picker.filters.push_back({"", Loc("burner_all"), chip_.empty()});
-      for (const auto& chip : chips) {
-        picker.filters.push_back({chip.address, AddressText(chip.name), chip_ == chip.address});
-      }
+      items.push_back({.key = "folders", .part = std::move(folders)});
     }
-    picker.toggled = [this](const std::string& key, bool) { Pick(key); };
-    items.push_back({.key = "picker", .part = std::move(picker)});
+    const auto& chips = ValuesOf(now.chips);
+    if (chips.empty()) return;
+    kit::Filters addresses{.toggled = [this](const std::string& key, bool) { PickAddress(key); }};
+    addresses.filters.push_back({"", Loc("burner_all"), chip_.empty()});
+    for (const auto& chip : chips) {
+      addresses.filters.push_back({chip.address, AddressText(chip.name), chip_ == chip.address});
+    }
+    items.push_back({.key = "addresses", .part = std::move(addresses)});
   }
 
-  void Pick(const std::string& key) {
+  void PickAddress(const std::string& key) {
     list_->GoToNewest();
-    if (route().screen == place::kAllInboxes) {
-      Act([address = key == chip_ ? std::string() : key](const Mail& mail) { mail.narrow(address); });
-    } else if (key == folder_) {
-      // the one that shows goes back to its newest mail
-      Act([](const Mail& mail) { mail.goToNewest(); });
-    } else {
+    Act([address = key == chip_ ? std::string() : key](const Mail& mail) { mail.narrow(address); });
+  }
+
+  void PickFolder(const std::string& key) {
+    if (key != folder_) {
       ShowFolder(key);
+      return;
     }
+    // the one that shows goes back to its newest mail
+    list_->GoToNewest();
+    Act([](const Mail& mail) { mail.goToNewest(); });
+  }
+
+  // Edit inbox (B9), over the list. Each time it opens anew, with nothing typed before.
+  void EditInbox() {
+    const auto open = [address = PartOf(route().argument, 0)](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+      InboxEdit edit = sidecar.openMailInboxEditViewController(api);
+      if (edit) edit.showInbox(address);
+      return edit;
+    };
+    if (editing_) {
+      const auto attached = host().attached();
+      if (!attached) return;
+      editing_->Open([attached, open] { return open(attached->sidecar, *attached->api); });
+    } else {
+      editing_ = &Hold<InboxEdit, InboxEditSnapshot>(
+          open, [this](const InboxEditSnapshot* snapshot) { edit_->Draw(snapshot); });
+    }
+    edit_->Open();
   }
 
   void ShowFolder(const std::string& folder) {
@@ -315,6 +358,9 @@ class MailListScreen final : public ControllerScreen<Mail, MailSnapshot> {
   controls::Button further_{nullptr};
   // the list, over the notice or the button that looks further
   std::unique_ptr<FootedBody> body_;
+
+  std::unique_ptr<InboxEditSheet> edit_;
+  ControllerHolder<InboxEdit, InboxEditSnapshot>* editing_ = nullptr;
 };
 
 }  // namespace
@@ -325,9 +371,10 @@ ScreenPtr MakeMailList(const ScreenContext& context, const SharedPtr& shared) {
   return screen;
 }
 
-ScreenPtr PreviewMailList(const ScreenContext& context, const std::string& mail) {
+ScreenPtr PreviewMailList(const ScreenContext& context, const std::string& mail, const std::string& edit) {
   auto screen = std::make_shared<MailListScreen>(context, nullptr);
   screen->ShowSample(SnapshotOf<MailSnapshot>(mail).value_or(MailSnapshot{}));
+  if (const auto inbox = SnapshotOf<InboxEditSnapshot>(edit)) screen->ShowEdit(*inbox);
   return screen;
 }
 

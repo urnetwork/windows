@@ -62,7 +62,7 @@ void AddPreviews(Areas& areas);
 // Each draws a snapshot a preview wrote, as JSON, without a controller.
 ScreenPtr PreviewHome(const ScreenContext& context, const std::string& home, const std::string& outbox,
                       const std::string& records);
-ScreenPtr PreviewMailList(const ScreenContext& context, const std::string& mail);
+ScreenPtr PreviewMailList(const ScreenContext& context, const std::string& mail, const std::string& edit = {});
 ScreenPtr PreviewMessage(const ScreenContext& context, const std::string& message);
 ScreenPtr PreviewCompose(const ScreenContext& context, const std::string& compose);
 ScreenPtr PreviewOutbox(const ScreenContext& context, const std::string& outbox);
