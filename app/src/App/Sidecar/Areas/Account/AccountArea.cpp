@@ -5,11 +5,12 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "pch.h"
 
+#include "Sidecar/Areas/Account/Account.h"
 #include "Sidecar/Shell/Areas.h"
 
 namespace urnw::sidecar {
 
-// None yet: until one is added its route says it isn't available.
-void AddAccount(Areas&) {}
+// Until a page is added its route says it isn't available.
+void AddAccount(Areas& areas) { account::AddConnectedApps(areas); }
 
 }  // namespace urnw::sidecar

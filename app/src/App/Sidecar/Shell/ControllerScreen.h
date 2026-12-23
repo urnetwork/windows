@@ -142,8 +142,25 @@ class ListScreen : public ControllerScreen<Controller, Snapshot> {
 
  private:
   Asks WithLoads(Asks asks) {
-    asks.loadOlder = [this] { this->Act([](const Controller& c) { c.loadOlder(); }); };
-    asks.loadNewer = [this] { this->Act([](const Controller& c) { c.loadNewer(); }); };
+    // a list that isn't in the order of time says more and earlier for the same ends
+    asks.loadOlder = [this] {
+      this->Act([](const Controller& c) {
+        if constexpr (requires { c.loadOlder(); }) {
+          c.loadOlder();
+        } else {
+          c.loadMore();
+        }
+      });
+    };
+    asks.loadNewer = [this] {
+      this->Act([](const Controller& c) {
+        if constexpr (requires { c.loadNewer(); }) {
+          c.loadNewer();
+        } else {
+          c.loadEarlier();
+        }
+      });
+    };
     return asks;
   }
 
