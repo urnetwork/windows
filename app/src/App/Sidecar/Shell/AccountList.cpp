@@ -69,7 +69,7 @@ kit::hstring ValueOf(const urnet::SidecarAccountRow& row) {
 AccountList::AccountList(const ScreenContext& context) : Screen(context, Loc("account")) {
   ShowsWithoutSidecar();
   controller_ = &HoldWithoutSidecar<urnet::SidecarAccountRowsViewController, urnet::SidecarAccountRowsSnapshot>(
-      [](const urnet::Api& api) { return api.openSidecarAccountRowsViewController("windows"); },
+      [](const urnet::Api& api) { return api.openSidecarAccountRowsViewController(urnet::SidecarAccountAppWindows); },
       [this](const urnet::SidecarAccountRowsSnapshot* snapshot) {
         rows_ = snapshot ? *snapshot : urnet::SidecarAccountRowsSnapshot{};
         Draw();
