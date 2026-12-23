@@ -4703,10 +4703,6 @@ right way</value>
     <value>All inboxes</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The row, and the screen, with every inbox's and group's mail in one list.</comment>
   </data>
-  <data name="burner_all_inboxes_line" xml:space="preserve">
-    <value>Every inbox and group. Categories keep their own.</value>
-    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A category is one throwaway email address made for one use, with the logins of the sites that use it. The line under All inboxes. Their mail is not in it.</comment>
-  </data>
   <data name="burner_approval_creates" xml:space="preserve">
     <value>Approving creates this address.</value>
     <comment>Burner address form. The requested personal email address will be created once it is approved. Only shown on devices supporting automatic completion.</comment>
@@ -4859,10 +4855,6 @@ right way</value>
     <value>Category created</value>
     <comment>Burner categories (B6 and B8 in DESIGN-UI.md). The label or status reads Category created</comment>
   </data>
-  <data name="burner_category_earlier_addresses" xml:space="preserve">
-    <value>Earlier addresses</value>
-    <comment>Burner categories (B14 in DESIGN-UI.md). The label or status reads Earlier addresses</comment>
-  </data>
   <data name="burner_category_edit_login" xml:space="preserve">
     <value>Edit login</value>
     <comment>Burner categories (B6 in DESIGN-UI.md). The label or status reads Edit login</comment>
@@ -4874,10 +4866,6 @@ right way</value>
   <data name="burner_category_login_unavailable" xml:space="preserve">
     <value>Login isn’t available.</value>
     <comment>Burner categories (B6 and B8 in DESIGN-UI.md). The label or status reads Login isn’t available.</comment>
-  </data>
-  <data name="burner_category_notes" xml:space="preserve">
-    <value>Category notes</value>
-    <comment>Burner categories (B6 in DESIGN-UI.md). The label or status reads Category notes</comment>
   </data>
   <data name="burner_category_open" xml:space="preserve">
     <value>Open category</value>
@@ -5187,21 +5175,9 @@ right way</value>
     <value>Code</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A category is one throwaway email address made for one use, with the logins of the sites that use it. A tag on one that makes one-time sign-in codes, and the label of a copied code.</comment>
   </data>
-  <data name="burner_coming_category_reply" xml:space="preserve">
-    <value>Replying from a category’s own address.</value>
-    <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. In place of the form, under the words Coming soon, when the person answers an email that came to a category: an address made for one site or purpose (burner_category). One line on what it will do.</comment>
-  </data>
-  <data name="burner_coming_indexer_line" xml:space="preserve">
-    <value>What your indexer is doing, and how to set one up.</value>
-    <comment>A Burner screen that is not built yet, under the words Coming soon: one line on what it will do. The indexer is an always-on device that receives the network's mail while the app is closed.</comment>
-  </data>
   <data name="burner_coming_new_category_line" xml:space="preserve">
     <value>A fresh address for a site, with a login of its own.</value>
     <comment>A Burner screen that is not built yet, under the words Coming soon: one line on what it will do. A category is one throwaway email address made for one use, with the logins of the sites that use it.</comment>
-  </data>
-  <data name="burner_compose_attachments" xml:space="preserve">
-    <value>Attachments</value>
-    <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. A row for files sent with the email, which are not built yet. Beside it stand the words Coming soon.</comment>
   </data>
   <data name="burner_consent_copy" xml:space="preserve">
     <value>Copy records</value>
@@ -5215,17 +5191,9 @@ right way</value>
     <value>Include the MX record for incoming mail</value>
     <comment>Draft Android Burner consent text for email owners. Preserve all placeholders.</comment>
   </data>
-  <data name="burner_consent_setup" xml:space="preserve">
-    <value>Set up mail for {}</value>
-    <comment>Draft Android Burner consent text for email owners. Preserve all placeholders.</comment>
-  </data>
   <data name="burner_copy_code" xml:space="preserve">
     <value>Copy code</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. What a screen reader says a tap on a one-time code does, and the button beside a code in an open email.</comment>
-  </data>
-  <data name="burner_create_admin_line" xml:space="preserve">
-    <value>{} stays, for your network’s own notices.</value>
-    <comment>The Burner tab before the person has an email address of their own (B2 in DESIGN-UI.md): a card that asks them to make one. After the line about choosing a name, for people who see the network's own address. The placeholder is that address, admin@, which the app gives.</comment>
   </data>
   <data name="burner_create_button" xml:space="preserve">
     <value>Create address</value>
@@ -5290,6 +5258,10 @@ right way</value>
   <data name="burner_done_trash" xml:space="preserve">
     <value>Moved to Trash</value>
     <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The bar that shows for a few seconds after the person changed an email. It was put in the trash.</comment>
+  </data>
+  <data name="burner_edit_inbox" xml:space="preserve">
+    <value>Edit inbox</value>
+    <comment>Burner, a product name, is the app's private email and password manager. An inbox is one of the person's email addresses. A menu item over its mail, and the title of the sheet it opens: the inbox's name, whether All inboxes shows its mail, and Delete address.</comment>
   </data>
   <data name="burner_edit_message" xml:space="preserve">
     <value>Edit message</value>
@@ -5371,10 +5343,6 @@ right way</value>
     <value>Create group</value>
     <comment>Burner groups (B15 and B16 in DESIGN-UI.md). The label or status reads Create group</comment>
   </data>
-  <data name="burner_group_create_invite" xml:space="preserve">
-    <value>Create invitation</value>
-    <comment>Burner groups (B17 in DESIGN-UI.md). The label or status reads Create invitation</comment>
-  </data>
   <data name="burner_group_create_team_to_add_people" xml:space="preserve">
     <value>Create a team to add people</value>
     <comment>Owner guidance for a personal network in the Burner group people picker (B15 and B17).</comment>
@@ -5395,17 +5363,9 @@ right way</value>
     <value>Group deleted</value>
     <comment>Burner groups (B15 and B16 in DESIGN-UI.md). The label or status reads Group deleted</comment>
   </data>
-  <data name="burner_group_if_personal" xml:space="preserve">
-    <value>If this is a personal network</value>
-    <comment>Conditional heading for personal-network guidance when the signed-in network type is uncertain (B15 and B17).</comment>
-  </data>
   <data name="burner_group_invite" xml:space="preserve">
     <value>Invite someone new</value>
     <comment>Burner groups (B17 in DESIGN-UI.md). The label or status reads Invite someone new</comment>
-  </data>
-  <data name="burner_group_invite_code" xml:space="preserve">
-    <value>Invitation code</value>
-    <comment>Burner groups (B17 in DESIGN-UI.md). The label or status reads Invitation code</comment>
   </data>
   <data name="burner_group_invite_line" xml:space="preserve">
     <value>They join the network first. Then you can add them to this group.</value>
@@ -5535,6 +5495,18 @@ right way</value>
     <value>One of your agents</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The line under the address of one of the person's AI agents.</comment>
   </data>
+  <data name="burner_inbox_delete" xml:space="preserve">
+    <value>Delete address</value>
+    <comment>Burner, a product name, is the app's private email and password manager. A button that deletes one of the person's email addresses, and the title and the button of the question before it.</comment>
+  </data>
+  <data name="burner_inbox_delete_line" xml:space="preserve">
+    <value>New mail to {} will be refused. The mail you already have stays.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. The question before one of the person's email addresses is deleted. The placeholder is that address.</comment>
+  </data>
+  <data name="burner_inbox_delete_only" xml:space="preserve">
+    <value>This is your only address.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Part of the question before the person deletes an email address, where they have no other.</comment>
+  </data>
   <data name="burner_inbox_in_all" xml:space="preserve">
     <value>Show in All inboxes</value>
     <comment>The Burner tab's sheet for adding another email address (B9 in DESIGN-UI.md). A row with Coming soon beside it: whether the inbox's mail is in the All inboxes list.</comment>
@@ -5546,10 +5518,6 @@ right way</value>
   <data name="burner_inbox_name" xml:space="preserve">
     <value>Name in Burner</value>
     <comment>The Burner tab's sheet for adding another email address (B9 in DESIGN-UI.md). A row with Coming soon beside it: what the app calls the inbox, apart from its address.</comment>
-  </data>
-  <data name="burner_inbox_notify" xml:space="preserve">
-    <value>Notify me</value>
-    <comment>The Burner tab's sheet for adding another email address (B9 in DESIGN-UI.md). A row with Coming soon beside it: notifications for the inbox's new mail.</comment>
   </data>
   <data name="burner_inbox_settings_failed" xml:space="preserve">
     <value>Inbox created. Its settings weren’t saved.</value>
@@ -5767,25 +5735,17 @@ right way</value>
     <value>Mail isn’t on for this network yet</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Shown in place of everything while the network has no mail.</comment>
   </data>
-  <data name="burner_mail_off_line" xml:space="preserve">
-    <value>Turning it on from the app is coming soon.</value>
-    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The second line while the network has no mail: the app cannot turn it on yet.</comment>
-  </data>
   <data name="burner_mail_tools" xml:space="preserve">
     <value>Mail tools</value>
     <comment>Title of the mail tools screen and its More menu item in a verified Burner inbox or group (Android B18).</comment>
-  </data>
-  <data name="burner_mail_tools_auto_report" xml:space="preserve">
-    <value>Automatic spam reporting</value>
-    <comment>A Coming soon row in Burner Mail tools (Android B18) for automatically reporting detected spam.</comment>
   </data>
   <data name="burner_mail_tools_checking_access" xml:space="preserve">
     <value>Checking access to mail tools</value>
     <comment>Screen-reader status while Burner verifies that the selected inbox can open Mail tools (Android B18).</comment>
   </data>
   <data name="burner_mail_tools_events" xml:space="preserve">
-    <value>Add events from mail to your calendar automatically or ask first</value>
-    <comment>A Coming soon row in Burner Mail tools (Android B18) for adding events found in email to the linked calendar, automatically or after asking the person.</comment>
+    <value>Add events from mail</value>
+    <comment>Burner, a product name, is the app's private email and password manager. A row in the mail tools of an inbox. An agent can add events that it finds in email to the person's calendar; after it stands whether it asks every time or does so automatically.</comment>
   </data>
   <data name="burner_mail_tools_unsubscribe" xml:space="preserve">
     <value>One-tap unsubscribe</value>
@@ -5830,10 +5790,6 @@ right way</value>
   <data name="burner_new_inbox" xml:space="preserve">
     <value>New inbox</value>
     <comment>The Burner tab's sheet for adding another email address (B9 in DESIGN-UI.md). The sheet's title.</comment>
-  </data>
-  <data name="burner_new_inbox_line" xml:space="preserve">
-    <value>A second address on your network, for mail you want kept apart.</value>
-    <comment>The Burner tab's sheet for adding another email address (B9 in DESIGN-UI.md). Under the title.</comment>
   </data>
   <data name="burner_new_message" xml:space="preserve">
     <value>New message</value>
@@ -5899,10 +5855,6 @@ right way</value>
     <value>Older message</value>
     <comment>One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. What a screen reader says of the arrow that opens the email below this one in the list.</comment>
   </data>
-  <data name="burner_other_devices" xml:space="preserve">
-    <value>Read mail from another of your devices</value>
-    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A row with Coming soon beside it: reading the mail that another of the person's devices receives.</comment>
-  </data>
   <data name="burner_outbox" xml:space="preserve">
     <value>Outbox</value>
     <comment>The Outbox of the Burner tab, in the five-tab app: emails the person wrote and that are not all gone yet. Burner, a product name, is the app's private email and password manager. Its name: a row on Burner's first screen, and the title of its own.</comment>
@@ -5959,9 +5911,17 @@ right way</value>
     <value>Capitals</value>
     <comment>Burner, a product name, is the app's private email and password manager. Beside a new random password, a switch for the kind of characters it is made of, along with small letters. Capital letters.</comment>
   </data>
+  <data name="burner_password_length" xml:space="preserve">
+    <value>Length</value>
+    <comment>Burner, a product name, is the app's private email and password manager. The title over a choice of how many characters a password that the app draws has: 12, 16, 24 or 32.</comment>
+  </data>
   <data name="burner_password_numbers" xml:space="preserve">
     <value>Numbers</value>
     <comment>Burner, a product name, is the app's private email and password manager. Beside a new random password, a switch for the kind of characters it is made of, along with small letters. Digits.</comment>
+  </data>
+  <data name="burner_password_rules" xml:space="preserve">
+    <value>Change the rules</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Under a new password that the app drew for a login. A button that opens what it is made of: its length, and whether it has capitals, numbers and symbols.</comment>
   </data>
   <data name="burner_password_symbols" xml:space="preserve">
     <value>Symbols</value>
@@ -6191,6 +6151,10 @@ right way</value>
     <value>Policy held at {}</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
   </data>
+  <data name="burner_records_key_step" xml:space="preserve">
+    <value>Key {0} of {1}</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Fix, which repairs the network's email records, asks about signing keys one at a time, before the other changes. Which key this is, and how many there are.</comment>
+  </data>
   <data name="burner_records_manage" xml:space="preserve">
     <value>Manage for me</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
@@ -6207,10 +6171,6 @@ right way</value>
     <value>Missing</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
   </data>
-  <data name="burner_records_mx_action" xml:space="preserve">
-    <value>MX · {}</value>
-    <comment>MX is the DNS record type. The action is the localized Copy label. Preserve the DNS record name MX in every locale.</comment>
-  </data>
   <data name="burner_records_note" xml:space="preserve">
     <value>No action needed</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
@@ -6220,8 +6180,8 @@ right way</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
   </data>
   <data name="burner_records_only" xml:space="preserve">
-    <value>Only the records below will change. Tap each for the old and new values.</value>
-    <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
+    <value>Only these records will change.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Fix, which repairs the network's email records. The line over the records that it is about to change, each shown whole.</comment>
   </data>
   <data name="burner_records_ours" xml:space="preserve">
     <value>We’re fixing this. Nothing for you to do.</value>
@@ -6315,10 +6275,6 @@ right way</value>
     <value>{0} unsigned emails from {1} in the last 30 days</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
   </data>
-  <data name="burner_records_uses" xml:space="preserve">
-    <value>Mail addresses, published web names and sign-in routing</value>
-    <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
-  </data>
   <data name="burner_records_wait" xml:space="preserve">
     <value>A record can take an hour to appear everywhere.</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
@@ -6378,10 +6334,6 @@ right way</value>
   <data name="burner_search_all" xml:space="preserve">
     <value>Search all inboxes</value>
     <comment>A list of mail in the Burner tab (B3 and B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The search row over All inboxes. A tap opens search.</comment>
-  </data>
-  <data name="burner_search_any_time" xml:space="preserve">
-    <value>Any time</value>
-    <comment>Burner search (B5 in DESIGN-UI.md). Search dates with no range restriction.</comment>
   </data>
   <data name="burner_search_close_match" xml:space="preserve">
     <value>Close match</value>
@@ -6499,6 +6451,10 @@ right way</value>
     <value>Verified by {}</value>
     <comment>Burner search (B5 in DESIGN-UI.md). The named indexer verified a search hit.</comment>
   </data>
+  <data name="burner_secrets_in_app" xml:space="preserve">
+    <value>Passwords can’t be shown on ur.io yet. Open this login in the app.</value>
+    <comment>Burner on ur.io (B5 and B6 in DESIGN-UI.md), above a category's logins: a login is a site's user name and password that Burner keeps. The website lists them but never shows a password, a note or a one-time code; the URnetwork app does.</comment>
+  </data>
   <data name="burner_send" xml:space="preserve">
     <value>Send</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. The button that sends the email.</comment>
@@ -6518,6 +6474,10 @@ right way</value>
   <data name="burner_sent_from" xml:space="preserve">
     <value>from {}</value>
     <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. Under the email's subject. The placeholder is the person's own address it went out from.</comment>
+  </data>
+  <data name="burner_settings" xml:space="preserve">
+    <value>Burner settings</value>
+    <comment>Burner, a product name, is the app's private email and password manager. The title of Burner's own settings, and what a screen reader calls the gear that opens them: whether email is on, the indexer, the mail tools, and the email records of each domain. Burner is a name and stays as it is.</comment>
   </data>
   <data name="burner_sites.zero" xml:space="preserve">
     <value>{} sites</value>
@@ -6550,14 +6510,6 @@ right way</value>
   <data name="burner_spam_filter_plain" xml:space="preserve">
     <value>Your filter</value>
     <comment>The Spam folder of an inbox in the Burner tab (B20 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Why an email is there: the person's own spam filter.</comment>
-  </data>
-  <data name="burner_spam_model" xml:space="preserve">
-    <value>Spam detection by a model you choose</value>
-    <comment>The Spam folder of an inbox in the Burner tab (B20 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A feature that is not built yet, with Coming soon beside it: an AI model the person chooses says what is spam.</comment>
-  </data>
-  <data name="burner_spam_reports" xml:space="preserve">
-    <value>Spam reports</value>
-    <comment>The Spam folder of an inbox in the Burner tab (B20 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A feature that is not built yet, with Coming soon beside it: telling URnetwork of spam, and seeing what was told.</comment>
   </data>
   <data name="burner_spam_sender" xml:space="preserve">
     <value>Sender check failed</value>
@@ -6598,10 +6550,6 @@ right way</value>
   <data name="burner_subject" xml:space="preserve">
     <value>Subject</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. The name of the field with the email's subject.</comment>
-  </data>
-  <data name="burner_sync_status" xml:space="preserve">
-    <value>Sync status</value>
-    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A row with Coming soon beside it: whether changes still wait to reach the network's storage.</comment>
   </data>
   <data name="burner_text_full" xml:space="preserve">
     <value>That’s too long for one message. What you just added wasn’t kept.</value>
@@ -7831,6 +7779,10 @@ right way</value>
     <value>The store is still finishing this purchase. It shows here once it's done, so don't buy it again.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the app store hasn't finished the purchase, for example because a parent must approve it.</comment>
   </data>
+  <data name="compute_paygo_state" xml:space="preserve">
+    <value>Adding {0} as you use it · {1} of {2} this month</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time the balance runs low. {block} is that amount, {added} is what was charged so this month, and {cap} is the most it may charge in a month, each a dollar amount such as "$5.00".</comment>
+  </data>
   <data name="compute_per_month" xml:space="preserve">
     <value>{} a month</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button on the Add credit sheet: a monthly plan of {amount}, a dollar amount such as "$25.00".</comment>
@@ -7874,6 +7826,10 @@ right way</value>
   <data name="compute_plans_failed" xml:space="preserve">
     <value>The plans couldn't be read.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the list of plans couldn't be read. A Retry button is beside it.</comment>
+  </data>
+  <data name="compute_plans_include" xml:space="preserve">
+    <value>Each includes Pro and your mail enclave all month.</value>
+    <comment>The plan sheet (T63 in DESIGN-UI.md): one line above the three compute plans to choose from, for what every one of them includes. Pro is UR Pro, the plan without compute. The mail enclave is the protected computer that indexes the person's mail.</comment>
   </data>
   <data name="compute_plans_title" xml:space="preserve">
     <value>Compute plans</value>
@@ -13887,6 +13843,30 @@ sent you to verify your identity.</value>
     <value>TEE · on the provider's hardware</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A section heading over TEE models.</comment>
   </data>
+  <data name="models_seller_prices.zero" xml:space="preserve">
+    <value>From {0} in / {1} out per M at {2} verified sellers</value>
+    <comment>The model page (T48 in DESIGN-UI.md), under the switch "Any verified seller": {input} for the text the model reads and {output} for the text it writes, each a dollar amount such as "$0.03", is what the seller with the lowest price asks for a million tokens. {count} is how many verified sellers offer the model now, never fewer than 2.</comment>
+  </data>
+  <data name="models_seller_prices.one" xml:space="preserve">
+    <value>From {0} in / {1} out per M at {2} verified seller</value>
+    <comment>The model page (T48 in DESIGN-UI.md), under the switch "Any verified seller": {input} for the text the model reads and {output} for the text it writes, each a dollar amount such as "$0.03", is what the seller with the lowest price asks for a million tokens. {count} is how many verified sellers offer the model now, never fewer than 2.</comment>
+  </data>
+  <data name="models_seller_prices.two" xml:space="preserve">
+    <value>From {0} in / {1} out per M at {2} verified sellers</value>
+    <comment>The model page (T48 in DESIGN-UI.md), under the switch "Any verified seller": {input} for the text the model reads and {output} for the text it writes, each a dollar amount such as "$0.03", is what the seller with the lowest price asks for a million tokens. {count} is how many verified sellers offer the model now, never fewer than 2.</comment>
+  </data>
+  <data name="models_seller_prices.few" xml:space="preserve">
+    <value>From {0} in / {1} out per M at {2} verified sellers</value>
+    <comment>The model page (T48 in DESIGN-UI.md), under the switch "Any verified seller": {input} for the text the model reads and {output} for the text it writes, each a dollar amount such as "$0.03", is what the seller with the lowest price asks for a million tokens. {count} is how many verified sellers offer the model now, never fewer than 2.</comment>
+  </data>
+  <data name="models_seller_prices.many" xml:space="preserve">
+    <value>From {0} in / {1} out per M at {2} verified sellers</value>
+    <comment>The model page (T48 in DESIGN-UI.md), under the switch "Any verified seller": {input} for the text the model reads and {output} for the text it writes, each a dollar amount such as "$0.03", is what the seller with the lowest price asks for a million tokens. {count} is how many verified sellers offer the model now, never fewer than 2.</comment>
+  </data>
+  <data name="models_seller_prices.other" xml:space="preserve">
+    <value>From {0} in / {1} out per M at {2} verified sellers</value>
+    <comment>The model page (T48 in DESIGN-UI.md), under the switch "Any verified seller": {input} for the text the model reads and {output} for the text it writes, each a dollar amount such as "$0.03", is what the seller with the lowest price asks for a million tokens. {count} is how many verified sellers offer the model now, never fewer than 2.</comment>
+  </data>
   <data name="models_serving_unmeasured" xml:space="preserve">
     <value>Serving code measured: no</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Under a TEE model: its provider did not publish a measurement of the code that serves it.</comment>
@@ -13914,6 +13894,10 @@ sent you to verify your identity.</value>
   <data name="models_speed.other" xml:space="preserve">
     <value>About {0} tokens a second on {1}</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Beside a local model's size: about {rate} tokens of text a second, as measured on {device}, a phone's name such as "Pixel 9".</comment>
+  </data>
+  <data name="models_team_rule" xml:space="preserve">
+    <value>Your team's rule</value>
+    <comment>Where models may run (T62 in DESIGN-UI.md): the title above the rule that the person's team set, shown greyed above the person's own. It names nobody, since who set it isn't known.</comment>
   </data>
   <data name="models_team_tee_floor" xml:space="preserve">
     <value>Your team allows models in a TEE or on your device</value>
