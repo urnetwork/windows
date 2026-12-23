@@ -1,0 +1,115 @@
+// SPDX-License-Identifier: MPL-2.0
+#include "pch.h"
+
+#include "Sidecar/Shell/Parts.h"
+
+#include <utility>
+
+#include <winrt/Microsoft.UI.Xaml.Automation.Peers.h>
+#include <winrt/Microsoft.UI.Xaml.Automation.h>
+
+namespace urnw::sidecar {
+
+namespace xaml = winrt::Microsoft::UI::Xaml;
+namespace controls = xaml::Controls;
+namespace peers = xaml::Automation::Peers;
+
+namespace {
+
+constexpr double kEdge = 16;
+
+const wchar_t* ToneStyleKey(kit::Tone tone) {
+  switch (tone) {
+    case kit::Tone::Info:
+      return L"KitChipInfoTextStyle";
+    case kit::Tone::Good:
+      return L"KitChipGoodTextStyle";
+    case kit::Tone::Caution:
+      return L"KitChipCautionTextStyle";
+    case kit::Tone::Danger:
+      return L"KitChipDangerTextStyle";
+    case kit::Tone::Neutral:
+      break;
+  }
+  return L"KitDetailTextStyle";
+}
+
+}  // namespace
+
+void Announce(const kit::FrameworkElement& element) {
+  xaml::Automation::AutomationProperties::SetLiveSetting(element, peers::AutomationLiveSetting::Polite);
+  if (const auto peer = peers::FrameworkElementAutomationPeer::FromElement(element)) {
+    peer.RaiseAutomationEvent(peers::AutomationEvents::LiveRegionChanged);
+  }
+}
+
+void AddSaid(std::vector<kit::Item>& items, const std::string& key, const kit::hstring& text, kit::Tone tone) {
+  if (text.empty()) return;
+  items.push_back({.key = key,
+                   .part = kit::Custom{.make = [] { return kit::MakeText(L"KitDetailTextStyle"); },
+                                       .update = [text, tone](const kit::FrameworkElement& element) {
+                                         const auto line = element.as<controls::TextBlock>();
+                                         line.Style(kit::StyleOf(ToneStyleKey(tone)));
+                                         line.TextWrapping(xaml::TextWrapping::Wrap);
+                                         if (line.Text() == text) return;
+                                         line.Text(text);
+                                         Announce(line);
+                                       }}});
+}
+
+FootedBody::FootedBody(const kit::FrameworkElement& scrolls) {
+  controls::RowDefinition foot;
+  foot.Height(xaml::GridLengthHelper::Auto());
+  root_.RowDefinitions().Append(controls::RowDefinition());
+  root_.RowDefinitions().Append(foot);
+  root_.Children().Append(scrolls);
+  foot_.Padding(xaml::ThicknessHelper::FromUniformLength(kEdge));
+  foot_.Visibility(xaml::Visibility::Collapsed);
+  controls::Grid::SetRow(foot_, 1);
+  root_.Children().Append(foot_);
+}
+
+void FootedBody::SetFoot(const kit::FrameworkElement& foot) {
+  if (foot_.Child() != foot) foot_.Child(foot);
+  foot_.Visibility(foot ? xaml::Visibility::Visible : xaml::Visibility::Collapsed);
+}
+
+void SheetSlot::Show(const kit::FrameworkElement& over, const ScreenContext& context, const kit::hstring& title,
+                     std::vector<kit::Item> items, kit::Action action, std::function<void()> left) {
+  if (sheet_) {
+    column_->Show(std::move(items));
+    sheet_->SetAction(std::move(action));
+    return;
+  }
+  // where the screen is not in the window yet, the next snapshot opens it
+  const xaml::XamlRoot root = over.XamlRoot();
+  if (!root) return;
+  left_ = std::move(left);
+  column_ = kit::Column::Make(kit::Surface::Sheet);
+  column_->Show(std::move(items));
+  const int64_t number = *number_;
+  sheet_ = kit::Sheet::Make(root, title, column_, std::move(action),
+                            [this, alive = std::weak_ptr<int64_t>(number_), number] {
+                              if (alive.lock()) Left(number);
+                            });
+  if (!context.show(sheet_->dialog())) Left(number);
+}
+
+void SheetSlot::Close() {
+  if (!sheet_) return;
+  ++*number_;
+  left_ = nullptr;
+  column_ = nullptr;
+  std::exchange(sheet_, nullptr)->Close();
+}
+
+void SheetSlot::Left(int64_t number) {
+  if (!sheet_ || number != *number_) return;
+  ++*number_;
+  sheet_ = nullptr;
+  column_ = nullptr;
+  const std::function<void()> left = std::exchange(left_, nullptr);
+  if (left) left();
+}
+
+}  // namespace urnw::sidecar

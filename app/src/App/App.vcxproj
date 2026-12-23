@@ -804,6 +804,7 @@
     <ClCompile Include="Sidecar\Shell\AccountList.cpp" />
     <ClCompile Include="Sidecar\Shell\Areas.cpp" />
     <ClCompile Include="Sidecar\Shell\MigrationBar.cpp" />
+    <ClCompile Include="Sidecar\Shell\Parts.cpp" />
     <ClCompile Include="Sidecar\Shell\Pickers.cpp" />
     <ClCompile Include="Sidecar\Shell\Previews.cpp" />
     <ClCompile Include="Sidecar\Shell\Screen.cpp" />
@@ -813,6 +814,7 @@
     <ClInclude Include="Sidecar\Shell\Areas.h" />
     <ClInclude Include="Sidecar\Shell\ControllerScreen.h" />
     <ClInclude Include="Sidecar\Shell\MigrationBar.h" />
+    <ClInclude Include="Sidecar\Shell\Parts.h" />
     <ClInclude Include="Sidecar\Shell\Pickers.h" />
     <ClInclude Include="Sidecar\Shell\RowList.h" />
     <ClInclude Include="Sidecar\Shell\Screen.h" />
