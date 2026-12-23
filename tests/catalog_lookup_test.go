@@ -60,6 +60,8 @@ var catalogLookupFunctionKinds = map[string]catalogLookupKind{
 	"Loc":           catalogLookupPlain,
 	"LocBox":        catalogLookupPlain,
 	"Localized":     catalogLookupPlain,
+	"Say":           catalogLookupPlain, // the sidecar's Format and PluralFormat (Shell/Words.h)
+	"SayCount":      catalogLookupPlural,
 	"Format":        catalogLookupPlain,
 	"Plural":        catalogLookupPlural,
 	"PluralRaw":     catalogLookupPlural,
@@ -232,10 +234,12 @@ var catalogRetiredTaggedKeyReasons = map[string]string{
 // their keys, each with the area that adds them. The store has them before the
 // screens. A prefix goes with the last screen that needed it.
 var catalogComingKeyPrefixReasons = map[string]string{
-	"compute_": "Bot's compute pages and plan sheets (app/src/App/Sidecar/Areas/Bot)",
-	"models_":  "Bot's model picker (app/src/App/Sidecar/Areas/Bot)",
-	"overrun_": "Bot's overrun page (app/src/App/Sidecar/Areas/Bot)",
-	"picker_":  "Bot's model picker (app/src/App/Sidecar/Areas/Bot)",
+	"agent_prefs_": "Settings, Agents (app/src/App/Sidecar/Areas/Bot)",
+	"compute_":     "Bot's compute pages and plan sheets (app/src/App/Sidecar/Areas/Bot)",
+	"models_":      "Bot's model picker (app/src/App/Sidecar/Areas/Bot)",
+	"overrun_":     "Bot's overrun page (app/src/App/Sidecar/Areas/Bot)",
+	"picker_":      "Bot's model picker (app/src/App/Sidecar/Areas/Bot)",
+	"plans_":       "Account, Plans (app/src/App/Sidecar/Areas/Account)",
 }
 
 // The prefix of catalogComingKeyPrefixReasons `key` starts with, "" for none.

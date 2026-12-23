@@ -855,6 +855,10 @@
     <value>minutos</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. minutes</comment>
   </data>
+  <data name="agent_prefs_moved" xml:space="preserve">
+    <value>Esto se ha cambiado en otro dispositivo. Así está ahora.</value>
+    <comment>Settings &gt; Agents (T72 in DESIGN-UI.md), where a person sets what the runs of their AI agents do where nothing else says: after a change that was not kept, because the setting was changed on another device first. The page now shows what it is.</comment>
+  </data>
   <data name="agent_prefs_no_folders" xml:space="preserve">
     <value>No se pueden verificar más carpetas para esta cuenta.</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. No other folders can be verified for this account.</comment>
@@ -867,6 +871,10 @@
     <value>Revocar</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. Revoke</comment>
   </data>
+  <data name="agent_prefs_saved" xml:space="preserve">
+    <value>Cambio guardado</value>
+    <comment>Settings &gt; Agents (T72 in DESIGN-UI.md), where a person sets what the runs of their AI agents do where nothing else says: for a few seconds after a setting was changed, with an Undo button beside it.</comment>
+  </data>
   <data name="agent_prefs_standing" xml:space="preserve">
     <value>Finalizar sin preguntar</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. Finish without asking</comment>
@@ -878,6 +886,10 @@
   <data name="agent_prefs_unavailable" xml:space="preserve">
     <value>No se pudieron verificar estos ajustes. Vuelve a cargarlos antes de hacer cambios.</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. These settings couldn’t be verified. Reload them before making changes.</comment>
+  </data>
+  <data name="agent_prefs_update" xml:space="preserve">
+    <value>Actualiza la app para cambiar esto.</value>
+    <comment>Settings &gt; Agents (T72 in DESIGN-UI.md), where a person sets what the runs of their AI agents do where nothing else says: in place of the choices of a setting that was made with a newer version of the app, which this one doesn't know.</comment>
   </data>
   <data name="all_the_content_in_the_world_from_urnetwork" xml:space="preserve">
     <value>Todo el contenido del mundo desde URnetwork</value>
@@ -1016,6 +1028,10 @@
   <data name="amp_no_mentor" xml:space="preserve">
     <value>Sin mentor</value>
     <comment>The Bot tab's models page and Settings &gt; Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. A choice: no mentor model is used.</comment>
+  </data>
+  <data name="amp_none_found" xml:space="preserve">
+    <value>Nada de lo recordado coincide con «{}».</value>
+    <comment>Settings &gt; Memory (T30 in DESIGN-UI.md): what the member's AI agents remember from checked runs, as a searchable list. The search found nothing. The words that were searched.</comment>
   </data>
   <data name="amp_nothing_remembered" xml:space="preserve">
     <value>Aún no recuerda nada</value>
@@ -4064,10 +4080,6 @@ de la manera correcta</value>
     <value>Todas las bandejas</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The row, and the screen, with every inbox's and group's mail in one list.</comment>
   </data>
-  <data name="burner_all_inboxes_line" xml:space="preserve">
-    <value>Todas las bandejas y grupos. Las categorías tienen las suyas.</value>
-    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A category is one throwaway email address made for one use, with the logins of the sites that use it. The line under All inboxes. Their mail is not in it.</comment>
-  </data>
   <data name="burner_approval_creates" xml:space="preserve">
     <value>Al aprobar, se creará esta dirección.</value>
     <comment>Burner address form. The requested personal email address will be created once it is approved. Only shown on devices supporting automatic completion.</comment>
@@ -4188,10 +4200,6 @@ de la manera correcta</value>
     <value>Categoría creada</value>
     <comment>Burner categories (B6 and B8 in DESIGN-UI.md). The label or status reads Category created</comment>
   </data>
-  <data name="burner_category_earlier_addresses" xml:space="preserve">
-    <value>Direcciones anteriores</value>
-    <comment>Burner categories (B14 in DESIGN-UI.md). The label or status reads Earlier addresses</comment>
-  </data>
   <data name="burner_category_edit_login" xml:space="preserve">
     <value>Editar datos de acceso</value>
     <comment>Burner categories (B6 in DESIGN-UI.md). The label or status reads Edit login</comment>
@@ -4203,10 +4211,6 @@ de la manera correcta</value>
   <data name="burner_category_login_unavailable" xml:space="preserve">
     <value>Los datos de acceso no están disponibles.</value>
     <comment>Burner categories (B6 and B8 in DESIGN-UI.md). The label or status reads Login isn’t available.</comment>
-  </data>
-  <data name="burner_category_notes" xml:space="preserve">
-    <value>Notas de la categoría</value>
-    <comment>Burner categories (B6 in DESIGN-UI.md). The label or status reads Category notes</comment>
   </data>
   <data name="burner_category_open" xml:space="preserve">
     <value>Abrir categoría</value>
@@ -4327,6 +4331,10 @@ de la manera correcta</value>
   <data name="burner_choose_from" xml:space="preserve">
     <value>Elige una dirección</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. In the From field while none of the person's several addresses is chosen. A tap lists them.</comment>
+  </data>
+  <data name="burner_choose_place" xml:space="preserve">
+    <value>Elige una bandeja o una categoría</value>
+    <comment>Burner, a product name, is the app's private email and password manager. In a wide window, in the empty column beside Burner's home, while nothing in the home is chosen. A tap on an inbox or a category in the home opens it there.</comment>
   </data>
   <data name="burner_cleanup_approval" xml:space="preserve">
     <value>No se concedió la aprobación</value>
@@ -4512,21 +4520,9 @@ de la manera correcta</value>
     <value>Código</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A category is one throwaway email address made for one use, with the logins of the sites that use it. A tag on one that makes one-time sign-in codes, and the label of a copied code.</comment>
   </data>
-  <data name="burner_coming_category_reply" xml:space="preserve">
-    <value>Responder desde la dirección propia de una categoría.</value>
-    <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. In place of the form, under the words Coming soon, when the person answers an email that came to a category: an address made for one site or purpose (burner_category). One line on what it will do.</comment>
-  </data>
-  <data name="burner_coming_indexer_line" xml:space="preserve">
-    <value>Qué hace tu indexador y cómo configurar uno.</value>
-    <comment>A Burner screen that is not built yet, under the words Coming soon: one line on what it will do. The indexer is an always-on device that receives the network's mail while the app is closed.</comment>
-  </data>
   <data name="burner_coming_new_category_line" xml:space="preserve">
     <value>Una dirección nueva para un sitio, con su propio inicio de sesión.</value>
     <comment>A Burner screen that is not built yet, under the words Coming soon: one line on what it will do. A category is one throwaway email address made for one use, with the logins of the sites that use it.</comment>
-  </data>
-  <data name="burner_compose_attachments" xml:space="preserve">
-    <value>Archivos adjuntos</value>
-    <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. A row for files sent with the email, which are not built yet. Beside it stand the words Coming soon.</comment>
   </data>
   <data name="burner_consent_copy" xml:space="preserve">
     <value>Copiar registros</value>
@@ -4540,17 +4536,9 @@ de la manera correcta</value>
     <value>Incluir el registro MX del correo entrante</value>
     <comment>Draft Android Burner consent text for email owners. Preserve all placeholders.</comment>
   </data>
-  <data name="burner_consent_setup" xml:space="preserve">
-    <value>Configurar el correo de {}</value>
-    <comment>Draft Android Burner consent text for email owners. Preserve all placeholders.</comment>
-  </data>
   <data name="burner_copy_code" xml:space="preserve">
     <value>Copiar código</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. What a screen reader says a tap on a one-time code does, and the button beside a code in an open email.</comment>
-  </data>
-  <data name="burner_create_admin_line" xml:space="preserve">
-    <value>{} se queda para los avisos de tu red.</value>
-    <comment>The Burner tab before the person has an email address of their own (B2 in DESIGN-UI.md): a card that asks them to make one. After the line about choosing a name, for people who see the network's own address. The placeholder is that address, admin@, which the app gives.</comment>
   </data>
   <data name="burner_create_button" xml:space="preserve">
     <value>Crear dirección</value>
@@ -4615,6 +4603,10 @@ de la manera correcta</value>
   <data name="burner_done_trash" xml:space="preserve">
     <value>Movido a la papelera</value>
     <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The bar that shows for a few seconds after the person changed an email. It was put in the trash.</comment>
+  </data>
+  <data name="burner_edit_inbox" xml:space="preserve">
+    <value>Editar bandeja de entrada</value>
+    <comment>Burner, a product name, is the app's private email and password manager. An inbox is one of the person's email addresses. A menu item over its mail, and the title of the sheet it opens: the inbox's name, whether All inboxes shows its mail, and Delete address.</comment>
   </data>
   <data name="burner_edit_message" xml:space="preserve">
     <value>Editar mensaje</value>
@@ -4696,10 +4688,6 @@ de la manera correcta</value>
     <value>Crear grupo</value>
     <comment>Burner groups (B15 and B16 in DESIGN-UI.md). The label or status reads Create group</comment>
   </data>
-  <data name="burner_group_create_invite" xml:space="preserve">
-    <value>Crear invitación</value>
-    <comment>Burner groups (B17 in DESIGN-UI.md). The label or status reads Create invitation</comment>
-  </data>
   <data name="burner_group_create_team_to_add_people" xml:space="preserve">
     <value>Crea un equipo para añadir personas</value>
     <comment>Owner guidance for a personal network in the Burner group people picker (B15 and B17).</comment>
@@ -4720,17 +4708,9 @@ de la manera correcta</value>
     <value>Grupo eliminado</value>
     <comment>Burner groups (B15 and B16 in DESIGN-UI.md). The label or status reads Group deleted</comment>
   </data>
-  <data name="burner_group_if_personal" xml:space="preserve">
-    <value>Si esta es una red personal</value>
-    <comment>Conditional heading for personal-network guidance when the signed-in network type is uncertain (B15 and B17).</comment>
-  </data>
   <data name="burner_group_invite" xml:space="preserve">
     <value>Invitar a alguien nuevo</value>
     <comment>Burner groups (B17 in DESIGN-UI.md). The label or status reads Invite someone new</comment>
-  </data>
-  <data name="burner_group_invite_code" xml:space="preserve">
-    <value>Código de invitación</value>
-    <comment>Burner groups (B17 in DESIGN-UI.md). The label or status reads Invitation code</comment>
   </data>
   <data name="burner_group_invite_line" xml:space="preserve">
     <value>Primero se une a la red. Después puedes añadirlo a este grupo.</value>
@@ -4785,8 +4765,8 @@ de la manera correcta</value>
     <comment>Burner group (B16 in DESIGN-UI.md). The one line under the question whether to remove a person from a mail group: after it they can no longer read the group's shared inbox.</comment>
   </data>
   <data name="burner_group_remove_person_accessibility" xml:space="preserve">
-    <value>Quitar a %1$s del grupo</value>
-    <comment>TalkBack label for removing the named member from a Burner group (B16 in DESIGN-UI.md). The placeholder is the member's name, address, or ID.</comment>
+    <value>Quitar a {} del grupo</value>
+    <comment>What a screen reader says of the menu of, and the question before, removing the named member from a Burner group (B16 in DESIGN-UI.md). The placeholder is the member's name, address, or ID.</comment>
   </data>
   <data name="burner_group_team_status_unavailable" xml:space="preserve">
     <value>Estado del equipo no disponible</value>
@@ -4828,6 +4808,18 @@ de la manera correcta</value>
     <value>Uno de tus agentes</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The line under the address of one of the person's AI agents.</comment>
   </data>
+  <data name="burner_inbox_delete" xml:space="preserve">
+    <value>Eliminar dirección</value>
+    <comment>Burner, a product name, is the app's private email and password manager. A button that deletes one of the person's email addresses, and the title and the button of the question before it.</comment>
+  </data>
+  <data name="burner_inbox_delete_line" xml:space="preserve">
+    <value>El correo nuevo a {} se rechazará. El que ya tienes se conserva.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. The question before one of the person's email addresses is deleted. The placeholder is that address.</comment>
+  </data>
+  <data name="burner_inbox_delete_only" xml:space="preserve">
+    <value>Es tu única dirección.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Part of the question before the person deletes an email address, where they have no other.</comment>
+  </data>
   <data name="burner_inbox_in_all" xml:space="preserve">
     <value>Mostrar en Todas las bandejas</value>
     <comment>The Burner tab's sheet for adding another email address (B9 in DESIGN-UI.md). A row with Coming soon beside it: whether the inbox's mail is in the All inboxes list.</comment>
@@ -4839,10 +4831,6 @@ de la manera correcta</value>
   <data name="burner_inbox_name" xml:space="preserve">
     <value>Nombre en Burner</value>
     <comment>The Burner tab's sheet for adding another email address (B9 in DESIGN-UI.md). A row with Coming soon beside it: what the app calls the inbox, apart from its address.</comment>
-  </data>
-  <data name="burner_inbox_notify" xml:space="preserve">
-    <value>Avisarme</value>
-    <comment>The Burner tab's sheet for adding another email address (B9 in DESIGN-UI.md). A row with Coming soon beside it: notifications for the inbox's new mail.</comment>
   </data>
   <data name="burner_inbox_settings_failed" xml:space="preserve">
     <value>Bandeja de entrada creada. No se guardaron sus ajustes.</value>
@@ -5060,25 +5048,17 @@ de la manera correcta</value>
     <value>El correo aún no está activado en esta red</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Shown in place of everything while the network has no mail.</comment>
   </data>
-  <data name="burner_mail_off_line" xml:space="preserve">
-    <value>Pronto podrás activarlo desde la app.</value>
-    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The second line while the network has no mail: the app cannot turn it on yet.</comment>
-  </data>
   <data name="burner_mail_tools" xml:space="preserve">
     <value>Herramientas de correo</value>
     <comment>Title of the mail tools screen and its More menu item in a verified Burner inbox or group (Android B18).</comment>
-  </data>
-  <data name="burner_mail_tools_auto_report" xml:space="preserve">
-    <value>Denuncia automática de spam</value>
-    <comment>A Coming soon row in Burner Mail tools (Android B18) for automatically reporting detected spam.</comment>
   </data>
   <data name="burner_mail_tools_checking_access" xml:space="preserve">
     <value>Comprobando el acceso a las herramientas de correo</value>
     <comment>Screen-reader status while Burner verifies that the selected inbox can open Mail tools (Android B18).</comment>
   </data>
   <data name="burner_mail_tools_events" xml:space="preserve">
-    <value>Añadir eventos del correo al calendario automáticamente o preguntar antes</value>
-    <comment>A Coming soon row in Burner Mail tools (Android B18) for adding events found in email to the linked calendar, automatically or after asking the person.</comment>
+    <value>Añadir eventos del correo</value>
+    <comment>Burner, a product name, is the app's private email and password manager. A row in the mail tools of an inbox. An agent can add events that it finds in email to the person's calendar; after it stands whether it asks every time or does so automatically.</comment>
   </data>
   <data name="burner_mail_tools_unsubscribe" xml:space="preserve">
     <value>Cancelar la suscripción con un toque</value>
@@ -5123,10 +5103,6 @@ de la manera correcta</value>
   <data name="burner_new_inbox" xml:space="preserve">
     <value>Bandeja nueva</value>
     <comment>The Burner tab's sheet for adding another email address (B9 in DESIGN-UI.md). The sheet's title.</comment>
-  </data>
-  <data name="burner_new_inbox_line" xml:space="preserve">
-    <value>Una segunda dirección en tu red para el correo que quieras tener aparte.</value>
-    <comment>The Burner tab's sheet for adding another email address (B9 in DESIGN-UI.md). Under the title.</comment>
   </data>
   <data name="burner_new_message" xml:space="preserve">
     <value>Mensaje nuevo</value>
@@ -5192,10 +5168,6 @@ de la manera correcta</value>
     <value>Mensaje más antiguo</value>
     <comment>One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. What a screen reader says of the arrow that opens the email below this one in the list.</comment>
   </data>
-  <data name="burner_other_devices" xml:space="preserve">
-    <value>Leer el correo de otro de tus dispositivos</value>
-    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A row with Coming soon beside it: reading the mail that another of the person's devices receives.</comment>
-  </data>
   <data name="burner_outbox" xml:space="preserve">
     <value>Bandeja de salida</value>
     <comment>The Outbox of the Burner tab, in the five-tab app: emails the person wrote and that are not all gone yet. Burner, a product name, is the app's private email and password manager. Its name: a row on Burner's first screen, and the title of its own.</comment>
@@ -5252,9 +5224,17 @@ de la manera correcta</value>
     <value>Mayúsculas</value>
     <comment>Burner, a product name, is the app's private email and password manager. Beside a new random password, a switch for the kind of characters it is made of, along with small letters. Capital letters.</comment>
   </data>
+  <data name="burner_password_length" xml:space="preserve">
+    <value>Longitud</value>
+    <comment>Burner, a product name, is the app's private email and password manager. The title over a choice of how many characters a password that the app draws has: 12, 16, 24 or 32.</comment>
+  </data>
   <data name="burner_password_numbers" xml:space="preserve">
     <value>Números</value>
     <comment>Burner, a product name, is the app's private email and password manager. Beside a new random password, a switch for the kind of characters it is made of, along with small letters. Digits.</comment>
+  </data>
+  <data name="burner_password_rules" xml:space="preserve">
+    <value>Cambiar las reglas</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Under a new password that the app drew for a login. A button that opens what it is made of: its length, and whether it has capitals, numbers and symbols.</comment>
   </data>
   <data name="burner_password_symbols" xml:space="preserve">
     <value>Símbolos</value>
@@ -5484,6 +5464,10 @@ de la manera correcta</value>
     <value>Se mantiene la política en {}</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
   </data>
+  <data name="burner_records_key_step" xml:space="preserve">
+    <value>Clave {0} de {1}</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Fix, which repairs the network's email records, asks about signing keys one at a time, before the other changes. Which key this is, and how many there are.</comment>
+  </data>
   <data name="burner_records_manage" xml:space="preserve">
     <value>Gestionar por mí</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
@@ -5500,10 +5484,6 @@ de la manera correcta</value>
     <value>Falta</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
   </data>
-  <data name="burner_records_mx_action" xml:space="preserve">
-    <value>MX · {}</value>
-    <comment>MX is the DNS record type. The action is the localized Copy label. Preserve the DNS record name MX in every locale.</comment>
-  </data>
   <data name="burner_records_note" xml:space="preserve">
     <value>No se requiere ninguna acción</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
@@ -5513,8 +5493,8 @@ de la manera correcta</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
   </data>
   <data name="burner_records_only" xml:space="preserve">
-    <value>Solo cambiarán estos registros. Toca cada uno para ver los valores anterior y nuevo.</value>
-    <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
+    <value>Solo cambiarán estos registros.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Fix, which repairs the network's email records. The line over the records that it is about to change, each shown whole.</comment>
   </data>
   <data name="burner_records_ours" xml:space="preserve">
     <value>Lo estamos solucionando. No tienes que hacer nada.</value>
@@ -5608,10 +5588,6 @@ de la manera correcta</value>
     <value>{0} correos sin firmar de {1} en los últimos 30 días</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
   </data>
-  <data name="burner_records_uses" xml:space="preserve">
-    <value>Direcciones de correo, nombres web publicados y enrutamiento de inicio de sesión</value>
-    <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
-  </data>
   <data name="burner_records_wait" xml:space="preserve">
     <value>Un registro puede tardar una hora en aparecer en todas partes.</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
@@ -5671,10 +5647,6 @@ de la manera correcta</value>
   <data name="burner_search_all" xml:space="preserve">
     <value>Buscar en todas las bandejas</value>
     <comment>A list of mail in the Burner tab (B3 and B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The search row over All inboxes. A tap opens search.</comment>
-  </data>
-  <data name="burner_search_any_time" xml:space="preserve">
-    <value>Cualquier fecha</value>
-    <comment>Burner search (B5 in DESIGN-UI.md). Search dates with no range restriction.</comment>
   </data>
   <data name="burner_search_close_match" xml:space="preserve">
     <value>Coincidencia cercana</value>
@@ -5792,6 +5764,10 @@ de la manera correcta</value>
     <value>Verificado por {}</value>
     <comment>Burner search (B5 in DESIGN-UI.md). The named indexer verified a search hit.</comment>
   </data>
+  <data name="burner_secrets_in_app" xml:space="preserve">
+    <value>Las contraseñas aún no se pueden mostrar en ur.io. Abre estos datos de acceso en la app.</value>
+    <comment>Burner on ur.io (B5 and B6 in DESIGN-UI.md), above a category's logins: a login is a site's user name and password that Burner keeps. The website lists them but never shows a password, a note or a one-time code; the URnetwork app does.</comment>
+  </data>
   <data name="burner_send" xml:space="preserve">
     <value>Enviar</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. The button that sends the email.</comment>
@@ -5812,6 +5788,10 @@ de la manera correcta</value>
     <value>desde {}</value>
     <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. Under the email's subject. The placeholder is the person's own address it went out from.</comment>
   </data>
+  <data name="burner_settings" xml:space="preserve">
+    <value>Ajustes de Burner</value>
+    <comment>Burner, a product name, is the app's private email and password manager. The title of Burner's own settings, and what a screen reader calls the gear that opens them: whether email is on, the indexer, the mail tools, and the email records of each domain. Burner is a name and stays as it is.</comment>
+  </data>
   <data name="burner_sites.one" xml:space="preserve">
     <value>{} sitio</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A category is one throwaway email address made for one use, with the logins of the sites that use it. How many sites use one, on its row.</comment>
@@ -5827,14 +5807,6 @@ de la manera correcta</value>
   <data name="burner_spam_filter_plain" xml:space="preserve">
     <value>Tu filtro</value>
     <comment>The Spam folder of an inbox in the Burner tab (B20 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Why an email is there: the person's own spam filter.</comment>
-  </data>
-  <data name="burner_spam_model" xml:space="preserve">
-    <value>Detección de spam con el modelo que elijas</value>
-    <comment>The Spam folder of an inbox in the Burner tab (B20 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A feature that is not built yet, with Coming soon beside it: an AI model the person chooses says what is spam.</comment>
-  </data>
-  <data name="burner_spam_reports" xml:space="preserve">
-    <value>Informes de spam</value>
-    <comment>The Spam folder of an inbox in the Burner tab (B20 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A feature that is not built yet, with Coming soon beside it: telling URnetwork of spam, and seeing what was told.</comment>
   </data>
   <data name="burner_spam_sender" xml:space="preserve">
     <value>Falló la comprobación del remitente</value>
@@ -5875,10 +5847,6 @@ de la manera correcta</value>
   <data name="burner_subject" xml:space="preserve">
     <value>Asunto</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. The name of the field with the email's subject.</comment>
-  </data>
-  <data name="burner_sync_status" xml:space="preserve">
-    <value>Estado de sincronización</value>
-    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A row with Coming soon beside it: whether changes still wait to reach the network's storage.</comment>
   </data>
   <data name="burner_text_full" xml:space="preserve">
     <value>Es demasiado largo para un mensaje. Lo que acabas de añadir no se guardó.</value>
@@ -6413,7 +6381,7 @@ de la manera correcta</value>
     <comment>Cloud setup, over the Create button: the cloud's list-price estimate. price is money, cloud the cloud's name.</comment>
   </data>
   <data name="cloud_price_billed_to" xml:space="preserve">
-    <value>Unos {0} al mes a los precios de lista de {1}, facturados por {1} a {3}. El tráfico se cobra aparte.</value>
+    <value>Unos {0} al mes a los precios de lista de {1}, facturados por {1} a {2}. El tráfico se cobra aparte.</value>
     <comment>Cloud setup, over the Create button: the cloud's list-price estimate and the project it is billed to. price is money, cloud the cloud's name, account the project's name.</comment>
   </data>
   <data name="cloud_price_needs_region" xml:space="preserve">
@@ -6892,9 +6860,21 @@ de la manera correcta</value>
     <value>No se pudieron leer los precios de los vendedores.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the prices of the sellers of machines couldn't be read.</comment>
   </data>
+  <data name="compute_limit_from" xml:space="preserve">
+    <value>Podrás añadir más crédito a partir de {}.</value>
+    <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after an amount of credit was refused because the network bought the most it may in a day; {time} is a date and time, already formatted.</comment>
+  </data>
+  <data name="compute_limit_up_to" xml:space="preserve">
+    <value>Eso supera el límite de esta red. Ahora puedes añadir hasta {}.</value>
+    <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after an amount of credit that is over a limit was refused; {amount}, such as $40, is the most that works now and is already filled in.</comment>
+  </data>
   <data name="compute_local_wait_saving" xml:space="preserve">
     <value>Ahorro por esperar en este dispositivo</value>
     <comment>Cloud region costs and local compute savings on the device. AP is the platform assurance label.</comment>
+  </data>
+  <data name="compute_manage_failed" xml:space="preserve">
+    <value>La página no se ha abierto. Inténtalo de nuevo.</value>
+    <comment>Compute balance (T7 and T63 in DESIGN-UI.md), after a compute plan is paid for while an older subscription still renews in another store: when the store's page of subscriptions could not be opened.</comment>
   </data>
   <data name="compute_may_not_buy" xml:space="preserve">
     <value>Solo un propietario o un administrador de facturación puede añadir crédito.</value>
@@ -6931,6 +6911,14 @@ de la manera correcta</value>
   <data name="compute_no_charges" xml:space="preserve">
     <value>Aún no se ha gastado nada.</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the all-time total before anything was ever charged.</comment>
+  </data>
+  <data name="compute_other_off" xml:space="preserve">
+    <value>{0} no se renovará. Sus días pagados se añaden a {1}.</value>
+    <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a new plan was paid for, a line for the older plan of another store. {plan} is the older plan's name and {current} the new one's.</comment>
+  </data>
+  <data name="compute_other_renews" xml:space="preserve">
+    <value>{0} todavía se renueva el {1}</value>
+    <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a new plan was paid for, a row for the older plan that another store will still bill. {plan} is the older plan's name and {date} the day it bills again, already formatted. The line under it says which store. Tapping opens that store's page.</comment>
   </data>
   <data name="compute_packs_monthly" xml:space="preserve">
     <value>O cada mes</value>
@@ -7032,6 +7020,10 @@ de la manera correcta</value>
     <value>La tienda aún está terminando esta compra. Aparecerá aquí cuando acabe, así que no la repitas.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the app store hasn't finished the purchase, for example because a parent must approve it.</comment>
   </data>
+  <data name="compute_paygo_state" xml:space="preserve">
+    <value>Se añaden {0} a medida que lo usas · {1} de {2} este mes</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time the balance runs low. {block} is that amount, {added} is what was charged so this month, and {cap} is the most it may charge in a month, each a dollar amount such as "$5.00".</comment>
+  </data>
   <data name="compute_per_month" xml:space="preserve">
     <value>{} al mes</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button on the Add credit sheet: a monthly plan of {amount}, a dollar amount such as "$25.00".</comment>
@@ -7039,6 +7031,10 @@ de la manera correcta</value>
   <data name="compute_plan_change_there" xml:space="preserve">
     <value>Tu plan se cobra en otro sitio, así que cámbialo allí.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the plan is billed by another store than this device buys in.</comment>
+  </data>
+  <data name="compute_plan_includes_pro" xml:space="preserve">
+    <value>{} incluye Pro, así que puedes cancelarlo allí.</value>
+    <comment>Compute balance (T7 and T63 in DESIGN-UI.md), after a compute plan is paid for while an older subscription still renews in another store: under a line that says which store still renews the older Pro subscription and when. {plan} is the compute plan's name, such as Compute Mini. Tapping opens that store's page.</comment>
   </data>
   <data name="compute_plan_kept" xml:space="preserve">
     <value>Reservado para conservarlo</value>
@@ -7071,6 +7067,10 @@ de la manera correcta</value>
   <data name="compute_plans_failed" xml:space="preserve">
     <value>No se pudieron leer los planes.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the list of plans couldn't be read. A Retry button is beside it.</comment>
+  </data>
+  <data name="compute_plans_include" xml:space="preserve">
+    <value>Cada uno incluye Pro y tu enclave de correo todo el mes.</value>
+    <comment>The plan sheet (T63 in DESIGN-UI.md): one line above the three compute plans to choose from, for what every one of them includes. Pro is UR Pro, the plan without compute. The mail enclave is the protected computer that indexes the person's mail.</comment>
   </data>
   <data name="compute_plans_title" xml:space="preserve">
     <value>Planes de cómputo</value>
@@ -7275,6 +7275,22 @@ de la manera correcta</value>
   <data name="compute_storage_move_files" xml:space="preserve">
     <value>Estos archivos son de solo lectura. Para moverlos a islas de almacenamiento locales, ejecuta {} en tu ordenador.</value>
     <comment>The suspended storage notice offers the existing local storage migration wizard. The command placeholder is a literal command to run on the user's computer.</comment>
+  </data>
+  <data name="compute_takes_over_app_store" xml:space="preserve">
+    <value>Los días de {0} hasta el {1} se añaden a este plan. Después de comprar, cancela su renovación en el App Store.</value>
+    <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: above the Continue button, when the network's current plan is billed through the App Store, which only the person can end. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.</comment>
+  </data>
+  <data name="compute_takes_over_ended" xml:space="preserve">
+    <value>Los días de {0} hasta el {1} se añaden a este plan.</value>
+    <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: above the Continue button, when the network's current plan in another store doesn't renew any more. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.</comment>
+  </data>
+  <data name="compute_takes_over_google_play" xml:space="preserve">
+    <value>{0} en Google Play no se renovará y sus días hasta el {1} se añaden a este plan.</value>
+    <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: one line above the Continue button, when the network's current plan is billed through Google Play and the person buys another plan here. {plan} is the current plan's name, such as Compute Mini, and {date} the last day it is paid for, already formatted.</comment>
+  </data>
+  <data name="compute_takes_over_stripe" xml:space="preserve">
+    <value>{0}, cobrado con tarjeta en ur.io, no se renovará y sus días hasta el {1} se añaden a este plan.</value>
+    <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: one line above the Continue button, when the network's current plan is billed by card on ur.io and the person buys another plan in a store. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.</comment>
   </data>
   <data name="compute_tier_ask" xml:space="preserve">
     <value>Preguntar al administrador</value>
@@ -12362,7 +12378,7 @@ enviamos para verificar tu identidad.</value>
   </data>
   <data name="migration_bar_countdown" xml:space="preserve">
     <value>El almacenamiento en {0} termina {1}</value>
-    <comment>The migration bar (ST1 and ST17 in DESIGN-UI.md) once the balance that pays for the network's storage at a compute provider has run out: the storage on {holder}, the provider's name, is deleted {when}, a relative time the system writes, such as "in 6 days". The bar's button, Move, opens the migration wizard.</comment>
+    <comment>The migration bar (ST1 and ST17 in DESIGN-UI.md) once the balance that pays for the network's storage at a compute provider has run out: the storage on {holder}, the provider's name, is deleted {when}: a relative time the system writes, such as "in 6 days", or on Linux the date, "Jan 3, 2027". The bar's button, Move, opens the migration wizard.</comment>
   </data>
   <data name="migration_bar_move" xml:space="preserve">
     <value>Mover</value>
@@ -12544,6 +12560,10 @@ enviamos para verificar tu identidad.</value>
     <value>Caché más duradera cuando compense</value>
     <comment>Settings for the model picker and where computing is permitted. TEE means trusted execution environment. Holder means the organization in physical possession of a machine.</comment>
   </data>
+  <data name="models_cache_share" xml:space="preserve">
+    <value>Leído de la caché en los últimos 30 días</value>
+    <comment>Settings &gt; Models (T49 and T62 in DESIGN-UI.md), where a person sets which AI models do their work and where those may run: under a model's name, beside a percentage: the part of what it read in the last 30 days that came from the provider's cache.</comment>
+  </data>
   <data name="models_change_failed" xml:space="preserve">
     <value>No se guardó el cambio. Inténtalo de nuevo.</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where a change to the default model, TEE only or the allowed models didn't take.</comment>
@@ -12680,6 +12700,10 @@ enviamos para verificar tu identidad.</value>
     <value>Descargado en parte</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Under a local model whose download stopped part way.</comment>
   </data>
+  <data name="models_picks_title" xml:space="preserve">
+    <value>Para cada tipo de tarea</value>
+    <comment>Settings &gt; Models (T49 and T62 in DESIGN-UI.md), where a person sets which AI models do their work and where those may run: the title over the types of task, such as Chat and Big builds, each with the model that runs it.</comment>
+  </data>
   <data name="models_price" xml:space="preserve">
     <value>Entrada {0} · Salida {1} por millón de tokens</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A remote model's price: {input} for the text it reads and {output} for the text it writes, each a dollar amount such as "$0.60".</comment>
@@ -12748,6 +12772,14 @@ enviamos para verificar tu identidad.</value>
     <value>Las restricciones excluyen a los titulares anónimos y a los proveedores sin TEE. La palabra del vendedor sobre la ubicación de sus equipos nunca cuenta como prueba.</value>
     <comment>Settings for the model picker and where computing is permitted. TEE means trusted execution environment. Holder means the organization in physical possession of a machine.</comment>
   </data>
+  <data name="models_residency_off_holder" xml:space="preserve">
+    <value>Desactiva los modelos de {}: no se nombra ninguna empresa que tenga sus máquinas.</value>
+    <comment>Settings &gt; Models (T49 and T62 in DESIGN-UI.md), where a person sets which AI models do their work and where those may run: under a rule for where models may run: whose models it turns off, because no company is named as holding the machines. {providers} is one or more company names.</comment>
+  </data>
+  <data name="models_residency_off_tee" xml:space="preserve">
+    <value>Desactiva los modelos de {}: no se ejecutan en un TEE.</value>
+    <comment>Settings &gt; Models (T49 and T62 in DESIGN-UI.md), where a person sets which AI models do their work and where those may run: under a rule for where models may run: whose models it turns off, because they don't run in a trusted execution environment (TEE). {providers} is one or more company names.</comment>
+  </data>
   <data name="models_section_direct" xml:space="preserve">
     <value>Directos · fuera de un TEE</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A section heading over models a provider runs outside a TEE.</comment>
@@ -12764,6 +12796,14 @@ enviamos para verificar tu identidad.</value>
     <value>TEE · en el hardware del proveedor</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A section heading over TEE models.</comment>
   </data>
+  <data name="models_seller_prices.one" xml:space="preserve">
+    <value>Desde {0} de entrada / {1} de salida por millón de tokens en {2} vendedor verificado</value>
+    <comment>The model page (T48 in DESIGN-UI.md), under the switch "Any verified seller": {input} for the text the model reads and {output} for the text it writes, each a dollar amount such as "$0.03", is what the seller with the lowest price asks for a million tokens. {count} is how many verified sellers offer the model now, never fewer than 2.</comment>
+  </data>
+  <data name="models_seller_prices.other" xml:space="preserve">
+    <value>Desde {0} de entrada / {1} de salida por millón de tokens en {2} vendedores verificados</value>
+    <comment>The model page (T48 in DESIGN-UI.md), under the switch "Any verified seller": {input} for the text the model reads and {output} for the text it writes, each a dollar amount such as "$0.03", is what the seller with the lowest price asks for a million tokens. {count} is how many verified sellers offer the model now, never fewer than 2.</comment>
+  </data>
   <data name="models_serving_unmeasured" xml:space="preserve">
     <value>Código de servicio medido: no</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Under a TEE model: its provider did not publish a measurement of the code that serves it.</comment>
@@ -12775,6 +12815,10 @@ enviamos para verificar tu identidad.</value>
   <data name="models_speed.other" xml:space="preserve">
     <value>Unos {0} tokens por segundo en {1}</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Beside a local model's size: about {rate} tokens of text a second, as measured on {device}, a phone's name such as "Pixel 9".</comment>
+  </data>
+  <data name="models_team_rule" xml:space="preserve">
+    <value>La regla de tu equipo</value>
+    <comment>Where models may run (T62 in DESIGN-UI.md): the title above the rule that the person's team set, shown greyed above the person's own. It names nobody, since who set it isn't known.</comment>
   </data>
   <data name="models_team_tee_floor" xml:space="preserve">
     <value>Tu equipo permite modelos en un TEE o en tu dispositivo</value>
@@ -14225,6 +14269,10 @@ que se ejecuta en dispositivos de la comunidad en una amplia selección de país
     <value>Conectar</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's button: sign in to the plan's account, which starts with what the person must read.</comment>
   </data>
+  <data name="plans_connect_computer" xml:space="preserve">
+    <value>Conéctalo en uno de tus ordenadores. Esta app aún no puede abrir su inicio de sesión.</value>
+    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: under a plan that this app can't sign in to, because the company's sign-in page can't return to it.</comment>
+  </data>
   <data name="plans_continue_to" xml:space="preserve">
     <value>Continuar en {}</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. The button under the plan's disclosure: go on to the sign-in page of {company} (OpenAI or xAI, company names).</comment>
@@ -14244,6 +14292,34 @@ que se ejecuta en dispositivos de la comunidad en una amplia selección de país
   <data name="plans_disconnect_title" xml:space="preserve">
     <value>¿Desconectar {}?</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. The question before Disconnect: the plan {name} (ChatGPT or Grok, product names).</comment>
+  </data>
+  <data name="plans_error_closed" xml:space="preserve">
+    <value>La página de {} se cerró antes de terminar el inicio de sesión.</value>
+    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after a sign-in whose page was closed before it was done. {company} is the company's name, such as OpenAI.</comment>
+  </data>
+  <data name="plans_error_code" xml:space="preserve">
+    <value>Ese no es un código de Google. Cópialo otra vez.</value>
+    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after a person sent something that isn't a code of the kind Google shows after signing in.</comment>
+  </data>
+  <data name="plans_error_denied" xml:space="preserve">
+    <value>El inicio de sesión se ha rechazado en {}.</value>
+    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after a sign-in that was refused on the company's own page. {company} is the company's name, such as OpenAI.</comment>
+  </data>
+  <data name="plans_error_expired" xml:space="preserve">
+    <value>El inicio de sesión ha caducado. Conecta de nuevo.</value>
+    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after a sign-in that took too long.</comment>
+  </data>
+  <data name="plans_error_no_copy" xml:space="preserve">
+    <value>Solo un dispositivo que tenga este inicio de sesión puede cerrarlo.</value>
+    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after Disconnect on a device that never had the login itself, so it can't tell the company to end it.</comment>
+  </data>
+  <data name="plans_error_not_ended" xml:space="preserve">
+    <value>{} aún conserva este inicio de sesión. Desconecta de nuevo.</value>
+    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after Disconnect, when the company still has the login on record. {company} is the company's name, such as OpenAI.</comment>
+  </data>
+  <data name="plans_error_stopped" xml:space="preserve">
+    <value>Este enclave está detenido.</value>
+    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: for an enclave (a private server) that is stopped, so nothing can be done on it.</comment>
   </data>
   <data name="plans_failed" xml:space="preserve">
     <value>No se pudieron leer tus planes.</value>
@@ -14316,6 +14392,10 @@ que se ejecuta en dispositivos de la comunidad en una amplia selección de país
   <data name="plans_signing_in_browser" xml:space="preserve">
     <value>Termina de iniciar sesión en la página de {}.</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. While the company's sign-in page is open in the browser: the person finishes there, and the app comes back by itself. {company} is OpenAI or xAI (company names).</comment>
+  </data>
+  <data name="plans_wait_limit" xml:space="preserve">
+    <value>Esperar a que se restablezca el límite</value>
+    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: a switch: when the plan's limit is reached, runs wait until it resets, and the person isn't asked each time.</comment>
   </data>
   <data name="plans_waiting_for_copy" xml:space="preserve">
     <value>Esperando a otro de tus dispositivos</value>
@@ -14858,8 +14938,8 @@ que se ejecuta en dispositivos de la comunidad en una amplia selección de país
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Beside a run's budget, when the most it may spend was made smaller than it was, for example "lowered from $5".</comment>
   </data>
   <data name="programs_catch" xml:space="preserve">
-    <value>Recuperar tras desconexión (min)</value>
-    <comment>Android Programs, T13 through T18. Catch up after offline time (min)</comment>
+    <value>Recuperar tras desconexión</value>
+    <comment>Android Programs, T13 through T18. Catch up after offline time</comment>
   </data>
   <data name="programs_cheapest_by" xml:space="preserve">
     <value>Más barato antes del plazo · {0} desde el inicio · unos {1} menos por ejecución</value>
@@ -15149,6 +15229,10 @@ que se ejecuta en dispositivos de la comunidad en una amplia selección de país
     <value>Ningún programa coincide con «{}».</value>
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The search in the list of programs found nothing. The words that were searched.</comment>
   </data>
+  <data name="programs_notify_finish" xml:space="preserve">
+    <value>Avísame cuando termine</value>
+    <comment>A program's page. A switch: tell this person, with a notification, when the program's goal is done or its run stops or fails.</comment>
+  </data>
   <data name="programs_on_time" xml:space="preserve">
     <value>A tiempo</value>
     <comment>Android T18. Use the normal interactive price on a scheduled run.</comment>
@@ -15174,8 +15258,8 @@ que se ejecuta en dispositivos de la comunidad en una amplia selección de país
     <comment>Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. Shown above the list when part of what it reads (agents, spend, schedules) failed, so a program may be missing from a section; a Retry button sits beside it.</comment>
   </data>
   <data name="programs_pause" xml:space="preserve">
-    <value>Esperar aprobación (min)</value>
-    <comment>Android Programs, T13 through T18. Wait for approval (min)</comment>
+    <value>Esperar aprobación</value>
+    <comment>Android Programs, T13 through T18. Wait for approval</comment>
   </data>
   <data name="programs_place_device" xml:space="preserve">
     <value>Otro dispositivo</value>
@@ -15372,6 +15456,10 @@ que se ejecuta en dispositivos de la comunidad en una amplia selección de país
   <data name="programs_schedule" xml:space="preserve">
     <value>Programar</value>
     <comment>Android Programs, T13 through T18. Schedule</comment>
+  </data>
+  <data name="programs_schedule_app_open_only" xml:space="preserve">
+    <value>Esto se ejecuta solo mientras URnetwork está abierto.</value>
+    <comment>A program is a set of AI agents that work on a goal. Under a schedule the person just gave it, on Windows, Linux and the Mac, while the setting "Keep running in the background" is off. A link to that setting follows.</comment>
   </data>
   <data name="programs_schedule_notice" xml:space="preserve">
     <value>Las acciones fuera de la autorización o posteriores a datos no fiables pausan la ejecución y te avisan.</value>
@@ -17212,6 +17300,22 @@ del mundo</value>
   <data name="settings_group_devices" xml:space="preserve">
     <value>Dispositivos y servicios</value>
     <comment>Settings, the sidecar's part: the title over Other devices, Connected services and calendars</comment>
+  </data>
+  <data name="settings_keep_running" xml:space="preserve">
+    <value>Mantener en ejecución en segundo plano</value>
+    <comment>Settings on Windows, Linux and the Mac, in the System group under "Launch URnetwork on system startup". A switch that keeps the sidecar, the part that runs programs and receives mail on this computer, running while the app is closed. The switch's label.</comment>
+  </data>
+  <data name="settings_keep_running_indexer" xml:space="preserve">
+    <value>Este ordenador es el indexador de tu red, así que tiene que seguir en ejecución.</value>
+    <comment>Settings on Windows, Linux and the Mac, in the System group under "Launch URnetwork on system startup". A switch that keeps the sidecar, the part that runs programs and receives mail on this computer, running while the app is closed. The line under the label after the person tried to turn it off and it stayed on. The indexer is the computer that receives and searches the network's mail.</comment>
+  </data>
+  <data name="settings_keep_running_line" xml:space="preserve">
+    <value>Los programas con horario y el correo nuevo no esperan a que abras la app.</value>
+    <comment>Settings on Windows, Linux and the Mac, in the System group under "Launch URnetwork on system startup". A switch that keeps the sidecar, the part that runs programs and receives mail on this computer, running while the app is closed. The line under the label: what it is good for.</comment>
+  </data>
+  <data name="settings_keep_running_own_ur" xml:space="preserve">
+    <value>El ur que instalaste por tu cuenta lo mantiene en ejecución.</value>
+    <comment>Settings on Windows, Linux and the Mac, in the System group under "Launch URnetwork on system startup". A switch that keeps the sidecar, the part that runs programs and receives mail on this computer, running while the app is closed. The line under the label when the switch is on and cannot be changed here: the person installed ur, URnetwork's command-line program, themselves, and it already keeps this running. "ur" is the program's name and stays as it is.</comment>
   </data>
   <data name="settings_no_personal_disclosures" xml:space="preserve">
     <value>No hay avisos personales.</value>
@@ -20255,6 +20359,10 @@ como debería ser.</value>
     <value>Se queda solo en {} hasta que lo muevas o lo borres allí</value>
     <comment>Moving storage, under "Skip": {place} is the device or storage it stays on</comment>
   </data>
+  <data name="storage_clash_skip_means_here" xml:space="preserve">
+    <value>Se queda solo en este dispositivo hasta que lo muevas o lo borres aquí</value>
+    <comment>Moving storage, under "Skip", when it stays on the device the app runs on; storage_clash_skip_means is the same with a name</comment>
+  </data>
   <data name="storage_cloud_vm_memory_aws" xml:space="preserve">
     <value>AWS puede leer la memoria de esa VM, como la de cualquier servidor alquilado, mientras lo que almacena sigue sellado.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md), under the line naming the person's AWS VM that holds their data: what AWS can and cannot see. AWS is a product name.</comment>
@@ -20280,7 +20388,7 @@ como debería ser.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on an indexer enclave, a sealed confidential machine, rented from the compute provider {provider} (a company name, such as Hippius).</comment>
   </data>
   <data name="storage_ends_on" xml:space="preserve">
-    <value>Este almacenamiento termina el {} si no lo mueves</value>
+    <value>Este almacenamiento termina el {} si no lo mueves.</value>
     <comment>Account &gt; Storage: when a provider deletes the storage, or a plan's hosted storage ends, unless it was moved before; {date} is a date</comment>
   </data>
   <data name="storage_export_about" xml:space="preserve">
@@ -20395,13 +20503,25 @@ como debería ser.</value>
     <value>{} hace el traslado. Puedes cerrar esto.</value>
     <comment>Moving storage: {device} is another device of the person's that does the moving</comment>
   </data>
+  <data name="storage_move_done_here" xml:space="preserve">
+    <value>Se movieron {} a este dispositivo</value>
+    <comment>Moving storage, done: {size} is how much moved to the device the app runs on; storage_move_done is the same with a name</comment>
+  </data>
   <data name="storage_move_freeing" xml:space="preserve">
     <value>Liberando {0} en {1}</value>
     <comment>Moving storage: {name} was checked at its destination and is now being removed from {place}</comment>
   </data>
+  <data name="storage_move_freeing_here" xml:space="preserve">
+    <value>Liberando {} en este dispositivo</value>
+    <comment>Moving storage: {name} was checked at its destination and is now being removed from the device the app runs on; storage_move_freeing is the same with a name</comment>
+  </data>
   <data name="storage_move_from_export" xml:space="preserve">
     <value>Una exportación</value>
     <comment>Moving storage: where it comes from, a folder that Export wrote before</comment>
+  </data>
+  <data name="storage_move_from_here" xml:space="preserve">
+    <value>De este dispositivo a {}</value>
+    <comment>Moving storage: one of several moves, from the device the app runs on; {to} is a device or storage; storage_move_from_to is the same with two names</comment>
   </data>
   <data name="storage_move_from_to" xml:space="preserve">
     <value>De {0} a {1}</value>
@@ -20426,6 +20546,10 @@ como debería ser.</value>
   <data name="storage_move_not_here" xml:space="preserve">
     <value>Este traslado no se puede hacer desde este dispositivo</value>
     <comment>Moving storage: this device may not run the move</comment>
+  </data>
+  <data name="storage_move_not_on_phone" xml:space="preserve">
+    <value>Este teléfono todavía no puede trasladar su almacenamiento. Se queda en este teléfono.</value>
+    <comment>Moving storage (ST7) on a phone, whose storage can’t be moved yet by it or by another device. The second sentence is about that storage.</comment>
   </data>
   <data name="storage_move_now" xml:space="preserve">
     <value>Moviendo {}</value>
@@ -20458,6 +20582,10 @@ como debería ser.</value>
   <data name="storage_move_title" xml:space="preserve">
     <value>Mover almacenamiento</value>
     <comment>The page that moves storage from one device or plan to another: its title</comment>
+  </data>
+  <data name="storage_move_to_here" xml:space="preserve">
+    <value>De {} a este dispositivo</value>
+    <comment>Moving storage: one of several moves, to the device the app runs on; {from} is a device or storage; storage_move_from_to is the same with two names</comment>
   </data>
   <data name="storage_move_where" xml:space="preserve">
     <value>Adónde</value>

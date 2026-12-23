@@ -1,0 +1,20 @@
+// The sidecar's pages of Settings (DESIGN-UI.md UI-87).
+//
+// SPDX-License-Identifier: MPL-2.0
+#include "pch.h"
+
+#include "Sidecar/Areas/Settings/Settings.h"
+
+namespace urnw::sidecar {
+
+void AddSettings(Areas& areas) {
+  settings::AddApprovals(areas);
+  settings::AddAutoApprovals(areas);
+  settings::AddDisclosures(areas);
+  settings::AddOtherDevices(areas);
+  settings::AddConnections(areas);
+  settings::AddMemory(areas);
+  settings::AddPrivacy(areas);
+}
+
+}  // namespace urnw::sidecar

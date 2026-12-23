@@ -65,6 +65,9 @@ struct Action {
   bool enabled = true;
   // on its way: it keeps its size and takes no second press
   bool busy = false;
+  // of a sheet or a page's foot, though it stands alone or first: not the filled button.
+  // Back in a sheet, or an answer that only says no
+  bool plain = false;
   // a Segoe Fluent Icons glyph: the action of a page's bar is this picture, and its
   // label the name and the tooltip
   hstring glyph;
@@ -124,6 +127,12 @@ struct Row {
   // stable while the thing is the same; also the automation id, after "sidecar."
   std::string key;
   hstring title;
+  // the title is a password, a code or a record: each of its letters is told from the
+  // others
+  bool code = false;
+  // the title is what the person decides by: a price, an answer to choose, a line that
+  // is accepted. It takes as many lines as it needs
+  bool whole = false;
   // at most one line's facts (JoinFacts); it wraps and is never cut
   hstring supporting;
   // only for text someone else wrote, such as a message's first line
@@ -235,6 +244,8 @@ struct Field {
   std::function<void(std::string text)> edited;
   // Enter, in a field of one line
   std::function<void()> entered;
+  // The person moved on, or the window did: also more than once for the same text.
+  std::function<void()> left;
 };
 
 struct Filter {
@@ -331,6 +342,8 @@ class GroupView {
 std::shared_ptr<RowView> MakeRowView();
 FrameworkElement RootOf(const std::shared_ptr<RowView>& view);
 void ShowRow(const std::shared_ptr<RowView>& view, const Row& row, Place place, int index, int count);
+// All it says, as a screen reader reads it.
+hstring NameOf(const std::shared_ptr<RowView>& view);
 
 // A page's one scrolling column at the readable width. It puts the gaps between
 // its items.
@@ -342,19 +355,23 @@ class Column : public std::enable_shared_from_this<Column> {
   static std::shared_ptr<Column> MakeHead();
   FrameworkElement root() const;
   void Show(std::vector<Item> items);
+  // Marks the row whose page is open beside the list, and no other. "" for none.
+  void Mark(const std::string& rowKey);
   // Gives the row the keyboard's focus, as Back does with the row a page was
-  // opened from.
+  // opened from. A Search and a Field take it by their item's key.
   bool Focus(const std::string& rowKey);
 
  private:
   explicit Column(Surface surface) : surface_(surface) {}
   void Build(bool scrolls);
+  void SetSelected(const std::string& rowKey, bool selected);
   void Layout();
 
   const Surface surface_;
   FrameworkElement root_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::StackPanel panel_{nullptr};
   std::vector<Item> items_;
+  std::string marked_;
   bool wide_ = false;
   KeyedViews<std::shared_ptr<ItemView>> views_;
 };
@@ -366,13 +383,17 @@ class Page {
   Page();
   FrameworkElement root() const { return root_; }
   void SetTitle(const hstring& title);
+  // A head of the screen's own in the title's place, between Back and the actions, such
+  // as a title that opens something. The title is still the page's name to a reader.
+  void SetHead(const FrameworkElement& head);
   // Null hides Back.
   void SetBack(std::function<void()> back);
   void SetAction(std::optional<Action> action);
   void SetMenu(std::vector<Action> actions);
   // What scrolls: a Column's root, a WindowedList's, or a screen's own.
   void SetBody(const FrameworkElement& body);
-  // One, or two side by side: the first is the primary.
+  // One, or two: the first is the primary. The other stands before it, and under it where
+  // their words don't fit side by side, as in every app.
   void SetFoot(std::vector<Action> actions);
   // The body says why there is nothing: the page's actions stand back.
   void SetCovered(bool covered);
@@ -383,6 +404,7 @@ class Page {
   winrt::Microsoft::UI::Xaml::Controls::Grid root_;
   winrt::Microsoft::UI::Xaml::Controls::Button back_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock title_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::Border head_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::StackPanel bar_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Border body_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Border foot_{nullptr};
@@ -394,6 +416,9 @@ class Page {
   std::shared_ptr<LiveActions> footActions_;
   bool barHasAction_ = false;
   bool covered_ = false;
+  // to lay the foot's two buttons out again as its width changes
+  void LayFoot();
+  winrt::Microsoft::UI::Xaml::FrameworkElement::SizeChanged_revoker footSized_;
   void BuildBar();
 };
 

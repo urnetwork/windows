@@ -847,6 +847,10 @@
     <value>분</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. minutes</comment>
   </data>
+  <data name="agent_prefs_moved" xml:space="preserve">
+    <value>다른 기기에서 변경되었습니다. 현재 값을 표시합니다.</value>
+    <comment>Settings &gt; Agents (T72 in DESIGN-UI.md), where a person sets what the runs of their AI agents do where nothing else says: after a change that was not kept, because the setting was changed on another device first. The page now shows what it is.</comment>
+  </data>
   <data name="agent_prefs_no_folders" xml:space="preserve">
     <value>이 계정에서 확인할 수 있는 다른 폴더가 없습니다.</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. No other folders can be verified for this account.</comment>
@@ -859,6 +863,10 @@
     <value>권한 취소</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. Revoke</comment>
   </data>
+  <data name="agent_prefs_saved" xml:space="preserve">
+    <value>변경 사항이 저장됨</value>
+    <comment>Settings &gt; Agents (T72 in DESIGN-UI.md), where a person sets what the runs of their AI agents do where nothing else says: for a few seconds after a setting was changed, with an Undo button beside it.</comment>
+  </data>
   <data name="agent_prefs_standing" xml:space="preserve">
     <value>묻지 않고 완료</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. Finish without asking</comment>
@@ -870,6 +878,10 @@
   <data name="agent_prefs_unavailable" xml:space="preserve">
     <value>설정을 확인할 수 없습니다. 변경하기 전에 새로고침하세요.</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. These settings couldn’t be verified. Reload them before making changes.</comment>
+  </data>
+  <data name="agent_prefs_update" xml:space="preserve">
+    <value>변경하려면 앱을 업데이트하세요.</value>
+    <comment>Settings &gt; Agents (T72 in DESIGN-UI.md), where a person sets what the runs of their AI agents do where nothing else says: in place of the choices of a setting that was made with a newer version of the app, which this one doesn't know.</comment>
   </data>
   <data name="all_the_content_in_the_world_from_urnetwork" xml:space="preserve">
     <value>URnetwork의 전 세계 콘텐츠</value>
@@ -1008,6 +1020,10 @@
   <data name="amp_no_mentor" xml:space="preserve">
     <value>멘토 없음</value>
     <comment>The Bot tab's models page and Settings &gt; Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. A choice: no mentor model is used.</comment>
+  </data>
+  <data name="amp_none_found" xml:space="preserve">
+    <value>‘{}’에 해당하는 기억이 없습니다.</value>
+    <comment>Settings &gt; Memory (T30 in DESIGN-UI.md): what the member's AI agents remember from checked runs, as a searchable list. The search found nothing. The words that were searched.</comment>
   </data>
   <data name="amp_nothing_remembered" xml:space="preserve">
     <value>아직 기억한 내용 없음</value>
@@ -3900,10 +3916,6 @@
     <value>모든 받은편지함</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The row, and the screen, with every inbox's and group's mail in one list.</comment>
   </data>
-  <data name="burner_all_inboxes_line" xml:space="preserve">
-    <value>모든 받은편지함과 그룹. 카테고리는 따로 있습니다.</value>
-    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A category is one throwaway email address made for one use, with the logins of the sites that use it. The line under All inboxes. Their mail is not in it.</comment>
-  </data>
   <data name="burner_approval_creates" xml:space="preserve">
     <value>승인하면 이 주소가 생성됩니다.</value>
     <comment>Burner address form. The requested personal email address will be created once it is approved. Only shown on devices supporting automatic completion.</comment>
@@ -4016,10 +4028,6 @@
     <value>카테고리를 만들었습니다</value>
     <comment>Burner categories (B6 and B8 in DESIGN-UI.md). The label or status reads Category created</comment>
   </data>
-  <data name="burner_category_earlier_addresses" xml:space="preserve">
-    <value>이전 주소</value>
-    <comment>Burner categories (B14 in DESIGN-UI.md). The label or status reads Earlier addresses</comment>
-  </data>
   <data name="burner_category_edit_login" xml:space="preserve">
     <value>로그인 정보 편집</value>
     <comment>Burner categories (B6 in DESIGN-UI.md). The label or status reads Edit login</comment>
@@ -4031,10 +4039,6 @@
   <data name="burner_category_login_unavailable" xml:space="preserve">
     <value>로그인 정보를 사용할 수 없습니다.</value>
     <comment>Burner categories (B6 and B8 in DESIGN-UI.md). The label or status reads Login isn’t available.</comment>
-  </data>
-  <data name="burner_category_notes" xml:space="preserve">
-    <value>카테고리 메모</value>
-    <comment>Burner categories (B6 in DESIGN-UI.md). The label or status reads Category notes</comment>
   </data>
   <data name="burner_category_open" xml:space="preserve">
     <value>카테고리 열기</value>
@@ -4155,6 +4159,10 @@
   <data name="burner_choose_from" xml:space="preserve">
     <value>주소 선택</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. In the From field while none of the person's several addresses is chosen. A tap lists them.</comment>
+  </data>
+  <data name="burner_choose_place" xml:space="preserve">
+    <value>받은편지함 또는 카테고리 선택</value>
+    <comment>Burner, a product name, is the app's private email and password manager. In a wide window, in the empty column beside Burner's home, while nothing in the home is chosen. A tap on an inbox or a category in the home opens it there.</comment>
   </data>
   <data name="burner_cleanup_approval" xml:space="preserve">
     <value>승인되지 않았습니다</value>
@@ -4340,21 +4348,9 @@
     <value>코드</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A category is one throwaway email address made for one use, with the logins of the sites that use it. A tag on one that makes one-time sign-in codes, and the label of a copied code.</comment>
   </data>
-  <data name="burner_coming_category_reply" xml:space="preserve">
-    <value>카테고리의 자체 주소에서 답장하기.</value>
-    <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. In place of the form, under the words Coming soon, when the person answers an email that came to a category: an address made for one site or purpose (burner_category). One line on what it will do.</comment>
-  </data>
-  <data name="burner_coming_indexer_line" xml:space="preserve">
-    <value>인덱서의 상태와 설정 방법을 보여 줍니다.</value>
-    <comment>A Burner screen that is not built yet, under the words Coming soon: one line on what it will do. The indexer is an always-on device that receives the network's mail while the app is closed.</comment>
-  </data>
   <data name="burner_coming_new_category_line" xml:space="preserve">
     <value>사이트마다 새 주소와 로그인 정보를 만듭니다.</value>
     <comment>A Burner screen that is not built yet, under the words Coming soon: one line on what it will do. A category is one throwaway email address made for one use, with the logins of the sites that use it.</comment>
-  </data>
-  <data name="burner_compose_attachments" xml:space="preserve">
-    <value>첨부파일</value>
-    <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. A row for files sent with the email, which are not built yet. Beside it stand the words Coming soon.</comment>
   </data>
   <data name="burner_consent_copy" xml:space="preserve">
     <value>레코드 복사</value>
@@ -4368,17 +4364,9 @@
     <value>수신 메일용 MX 레코드 포함</value>
     <comment>Draft Android Burner consent text for email owners. Preserve all placeholders.</comment>
   </data>
-  <data name="burner_consent_setup" xml:space="preserve">
-    <value>{} 메일 설정</value>
-    <comment>Draft Android Burner consent text for email owners. Preserve all placeholders.</comment>
-  </data>
   <data name="burner_copy_code" xml:space="preserve">
     <value>코드 복사</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. What a screen reader says a tap on a one-time code does, and the button beside a code in an open email.</comment>
-  </data>
-  <data name="burner_create_admin_line" xml:space="preserve">
-    <value>{}는 네트워크 알림용으로 남습니다.</value>
-    <comment>The Burner tab before the person has an email address of their own (B2 in DESIGN-UI.md): a card that asks them to make one. After the line about choosing a name, for people who see the network's own address. The placeholder is that address, admin@, which the app gives.</comment>
   </data>
   <data name="burner_create_button" xml:space="preserve">
     <value>주소 만들기</value>
@@ -4443,6 +4431,10 @@
   <data name="burner_done_trash" xml:space="preserve">
     <value>휴지통으로 옮겼습니다</value>
     <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The bar that shows for a few seconds after the person changed an email. It was put in the trash.</comment>
+  </data>
+  <data name="burner_edit_inbox" xml:space="preserve">
+    <value>받은편지함 편집</value>
+    <comment>Burner, a product name, is the app's private email and password manager. An inbox is one of the person's email addresses. A menu item over its mail, and the title of the sheet it opens: the inbox's name, whether All inboxes shows its mail, and Delete address.</comment>
   </data>
   <data name="burner_edit_message" xml:space="preserve">
     <value>메시지 수정</value>
@@ -4524,10 +4516,6 @@
     <value>그룹 만들기</value>
     <comment>Burner groups (B15 and B16 in DESIGN-UI.md). The label or status reads Create group</comment>
   </data>
-  <data name="burner_group_create_invite" xml:space="preserve">
-    <value>초대 만들기</value>
-    <comment>Burner groups (B17 in DESIGN-UI.md). The label or status reads Create invitation</comment>
-  </data>
   <data name="burner_group_create_team_to_add_people" xml:space="preserve">
     <value>사람을 추가하려면 팀을 만드세요</value>
     <comment>Owner guidance for a personal network in the Burner group people picker (B15 and B17).</comment>
@@ -4548,17 +4536,9 @@
     <value>그룹이 삭제되었습니다</value>
     <comment>Burner groups (B15 and B16 in DESIGN-UI.md). The label or status reads Group deleted</comment>
   </data>
-  <data name="burner_group_if_personal" xml:space="preserve">
-    <value>개인 네트워크인 경우</value>
-    <comment>Conditional heading for personal-network guidance when the signed-in network type is uncertain (B15 and B17).</comment>
-  </data>
   <data name="burner_group_invite" xml:space="preserve">
     <value>새 사람 초대</value>
     <comment>Burner groups (B17 in DESIGN-UI.md). The label or status reads Invite someone new</comment>
-  </data>
-  <data name="burner_group_invite_code" xml:space="preserve">
-    <value>초대 코드</value>
-    <comment>Burner groups (B17 in DESIGN-UI.md). The label or status reads Invitation code</comment>
   </data>
   <data name="burner_group_invite_line" xml:space="preserve">
     <value>상대방이 먼저 네트워크에 가입합니다. 이후 이 그룹에 추가할 수 있습니다.</value>
@@ -4605,8 +4585,8 @@
     <comment>Burner group (B16 in DESIGN-UI.md). The one line under the question whether to remove a person from a mail group: after it they can no longer read the group's shared inbox.</comment>
   </data>
   <data name="burner_group_remove_person_accessibility" xml:space="preserve">
-    <value>그룹에서 %1$s 삭제</value>
-    <comment>TalkBack label for removing the named member from a Burner group (B16 in DESIGN-UI.md). The placeholder is the member's name, address, or ID.</comment>
+    <value>그룹에서 {} 삭제</value>
+    <comment>What a screen reader says of the menu of, and the question before, removing the named member from a Burner group (B16 in DESIGN-UI.md). The placeholder is the member's name, address, or ID.</comment>
   </data>
   <data name="burner_group_team_status_unavailable" xml:space="preserve">
     <value>팀 상태를 확인할 수 없습니다</value>
@@ -4648,6 +4628,18 @@
     <value>내 에이전트 중 하나</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The line under the address of one of the person's AI agents.</comment>
   </data>
+  <data name="burner_inbox_delete" xml:space="preserve">
+    <value>주소 삭제</value>
+    <comment>Burner, a product name, is the app's private email and password manager. A button that deletes one of the person's email addresses, and the title and the button of the question before it.</comment>
+  </data>
+  <data name="burner_inbox_delete_line" xml:space="preserve">
+    <value>{}(으)로 오는 새 메일은 거부됩니다. 이미 받은 메일은 그대로 남습니다.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. The question before one of the person's email addresses is deleted. The placeholder is that address.</comment>
+  </data>
+  <data name="burner_inbox_delete_only" xml:space="preserve">
+    <value>유일한 주소입니다.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Part of the question before the person deletes an email address, where they have no other.</comment>
+  </data>
   <data name="burner_inbox_in_all" xml:space="preserve">
     <value>모든 받은편지함에 표시</value>
     <comment>The Burner tab's sheet for adding another email address (B9 in DESIGN-UI.md). A row with Coming soon beside it: whether the inbox's mail is in the All inboxes list.</comment>
@@ -4659,10 +4651,6 @@
   <data name="burner_inbox_name" xml:space="preserve">
     <value>Burner에서의 이름</value>
     <comment>The Burner tab's sheet for adding another email address (B9 in DESIGN-UI.md). A row with Coming soon beside it: what the app calls the inbox, apart from its address.</comment>
-  </data>
-  <data name="burner_inbox_notify" xml:space="preserve">
-    <value>알림 받기</value>
-    <comment>The Burner tab's sheet for adding another email address (B9 in DESIGN-UI.md). A row with Coming soon beside it: notifications for the inbox's new mail.</comment>
   </data>
   <data name="burner_inbox_settings_failed" xml:space="preserve">
     <value>받은편지함을 만들었습니다. 설정은 저장되지 않았습니다.</value>
@@ -4880,25 +4868,17 @@
     <value>이 네트워크에서 아직 메일이 켜져 있지 않습니다</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Shown in place of everything while the network has no mail.</comment>
   </data>
-  <data name="burner_mail_off_line" xml:space="preserve">
-    <value>앱에서 켜는 기능이 곧 제공됩니다.</value>
-    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The second line while the network has no mail: the app cannot turn it on yet.</comment>
-  </data>
   <data name="burner_mail_tools" xml:space="preserve">
     <value>메일 도구</value>
     <comment>Title of the mail tools screen and its More menu item in a verified Burner inbox or group (Android B18).</comment>
-  </data>
-  <data name="burner_mail_tools_auto_report" xml:space="preserve">
-    <value>스팸 자동 신고</value>
-    <comment>A Coming soon row in Burner Mail tools (Android B18) for automatically reporting detected spam.</comment>
   </data>
   <data name="burner_mail_tools_checking_access" xml:space="preserve">
     <value>메일 도구 접근 권한 확인 중</value>
     <comment>Screen-reader status while Burner verifies that the selected inbox can open Mail tools (Android B18).</comment>
   </data>
   <data name="burner_mail_tools_events" xml:space="preserve">
-    <value>이메일의 일정을 자동으로 또는 먼저 물어본 후 캘린더에 추가</value>
-    <comment>A Coming soon row in Burner Mail tools (Android B18) for adding events found in email to the linked calendar, automatically or after asking the person.</comment>
+    <value>메일에서 일정 추가</value>
+    <comment>Burner, a product name, is the app's private email and password manager. A row in the mail tools of an inbox. An agent can add events that it finds in email to the person's calendar; after it stands whether it asks every time or does so automatically.</comment>
   </data>
   <data name="burner_mail_tools_unsubscribe" xml:space="preserve">
     <value>한 번의 탭으로 구독 취소</value>
@@ -4943,10 +4923,6 @@
   <data name="burner_new_inbox" xml:space="preserve">
     <value>새 받은편지함</value>
     <comment>The Burner tab's sheet for adding another email address (B9 in DESIGN-UI.md). The sheet's title.</comment>
-  </data>
-  <data name="burner_new_inbox_line" xml:space="preserve">
-    <value>따로 두고 싶은 메일을 위한 네트워크의 두 번째 주소입니다.</value>
-    <comment>The Burner tab's sheet for adding another email address (B9 in DESIGN-UI.md). Under the title.</comment>
   </data>
   <data name="burner_new_message" xml:space="preserve">
     <value>새 메시지</value>
@@ -5012,10 +4988,6 @@
     <value>더 오래된 메시지</value>
     <comment>One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. What a screen reader says of the arrow that opens the email below this one in the list.</comment>
   </data>
-  <data name="burner_other_devices" xml:space="preserve">
-    <value>다른 내 기기의 메일 읽기</value>
-    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A row with Coming soon beside it: reading the mail that another of the person's devices receives.</comment>
-  </data>
   <data name="burner_outbox" xml:space="preserve">
     <value>보낼편지함</value>
     <comment>The Outbox of the Burner tab, in the five-tab app: emails the person wrote and that are not all gone yet. Burner, a product name, is the app's private email and password manager. Its name: a row on Burner's first screen, and the title of its own.</comment>
@@ -5072,9 +5044,17 @@
     <value>대문자</value>
     <comment>Burner, a product name, is the app's private email and password manager. Beside a new random password, a switch for the kind of characters it is made of, along with small letters. Capital letters.</comment>
   </data>
+  <data name="burner_password_length" xml:space="preserve">
+    <value>길이</value>
+    <comment>Burner, a product name, is the app's private email and password manager. The title over a choice of how many characters a password that the app draws has: 12, 16, 24 or 32.</comment>
+  </data>
   <data name="burner_password_numbers" xml:space="preserve">
     <value>숫자</value>
     <comment>Burner, a product name, is the app's private email and password manager. Beside a new random password, a switch for the kind of characters it is made of, along with small letters. Digits.</comment>
+  </data>
+  <data name="burner_password_rules" xml:space="preserve">
+    <value>규칙 변경</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Under a new password that the app drew for a login. A button that opens what it is made of: its length, and whether it has capitals, numbers and symbols.</comment>
   </data>
   <data name="burner_password_symbols" xml:space="preserve">
     <value>기호</value>
@@ -5304,6 +5284,10 @@
     <value>정책이 {} 단계로 유지됨</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
   </data>
+  <data name="burner_records_key_step" xml:space="preserve">
+    <value>키 {0}/{1}</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Fix, which repairs the network's email records, asks about signing keys one at a time, before the other changes. Which key this is, and how many there are.</comment>
+  </data>
   <data name="burner_records_manage" xml:space="preserve">
     <value>관리 맡기기</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
@@ -5320,10 +5304,6 @@
     <value>누락됨</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
   </data>
-  <data name="burner_records_mx_action" xml:space="preserve">
-    <value>MX · {}</value>
-    <comment>MX is the DNS record type. The action is the localized Copy label. Preserve the DNS record name MX in every locale.</comment>
-  </data>
   <data name="burner_records_note" xml:space="preserve">
     <value>조치 불필요</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
@@ -5333,8 +5313,8 @@
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
   </data>
   <data name="burner_records_only" xml:space="preserve">
-    <value>아래 레코드만 변경됩니다. 각각 탭해 이전 값과 새 값을 확인하세요.</value>
-    <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
+    <value>이 레코드만 변경됩니다.</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Fix, which repairs the network's email records. The line over the records that it is about to change, each shown whole.</comment>
   </data>
   <data name="burner_records_ours" xml:space="preserve">
     <value>문제를 해결 중입니다. 조치할 필요가 없습니다.</value>
@@ -5428,10 +5408,6 @@
     <value>지난 30일 동안 {1}에서 보낸 서명 없는 메일 {0}개</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
   </data>
-  <data name="burner_records_uses" xml:space="preserve">
-    <value>이메일 주소, 게시한 웹 이름 및 로그인 라우팅</value>
-    <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
-  </data>
   <data name="burner_records_wait" xml:space="preserve">
     <value>레코드가 모든 곳에 표시되기까지 한 시간이 걸릴 수 있습니다.</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
@@ -5491,10 +5467,6 @@
   <data name="burner_search_all" xml:space="preserve">
     <value>모든 받은편지함 검색</value>
     <comment>A list of mail in the Burner tab (B3 and B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The search row over All inboxes. A tap opens search.</comment>
-  </data>
-  <data name="burner_search_any_time" xml:space="preserve">
-    <value>전체 기간</value>
-    <comment>Burner search (B5 in DESIGN-UI.md). Search dates with no range restriction.</comment>
   </data>
   <data name="burner_search_close_match" xml:space="preserve">
     <value>유사한 결과</value>
@@ -5612,6 +5584,10 @@
     <value>{}에서 확인함</value>
     <comment>Burner search (B5 in DESIGN-UI.md). The named indexer verified a search hit.</comment>
   </data>
+  <data name="burner_secrets_in_app" xml:space="preserve">
+    <value>아직 ur.io에서는 비밀번호를 볼 수 없습니다. 앱에서 이 로그인 정보를 여세요.</value>
+    <comment>Burner on ur.io (B5 and B6 in DESIGN-UI.md), above a category's logins: a login is a site's user name and password that Burner keeps. The website lists them but never shows a password, a note or a one-time code; the URnetwork app does.</comment>
+  </data>
   <data name="burner_send" xml:space="preserve">
     <value>보내기</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. The button that sends the email.</comment>
@@ -5632,6 +5608,10 @@
     <value>{}에서</value>
     <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. Under the email's subject. The placeholder is the person's own address it went out from.</comment>
   </data>
+  <data name="burner_settings" xml:space="preserve">
+    <value>Burner 설정</value>
+    <comment>Burner, a product name, is the app's private email and password manager. The title of Burner's own settings, and what a screen reader calls the gear that opens them: whether email is on, the indexer, the mail tools, and the email records of each domain. Burner is a name and stays as it is.</comment>
+  </data>
   <data name="burner_sites.other" xml:space="preserve">
     <value>사이트 {}개</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A category is one throwaway email address made for one use, with the logins of the sites that use it. How many sites use one, on its row.</comment>
@@ -5643,14 +5623,6 @@
   <data name="burner_spam_filter_plain" xml:space="preserve">
     <value>내 필터</value>
     <comment>The Spam folder of an inbox in the Burner tab (B20 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Why an email is there: the person's own spam filter.</comment>
-  </data>
-  <data name="burner_spam_model" xml:space="preserve">
-    <value>선택한 모델로 스팸 감지</value>
-    <comment>The Spam folder of an inbox in the Burner tab (B20 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A feature that is not built yet, with Coming soon beside it: an AI model the person chooses says what is spam.</comment>
-  </data>
-  <data name="burner_spam_reports" xml:space="preserve">
-    <value>스팸 신고</value>
-    <comment>The Spam folder of an inbox in the Burner tab (B20 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A feature that is not built yet, with Coming soon beside it: telling URnetwork of spam, and seeing what was told.</comment>
   </data>
   <data name="burner_spam_sender" xml:space="preserve">
     <value>발신자 확인 실패</value>
@@ -5691,10 +5663,6 @@
   <data name="burner_subject" xml:space="preserve">
     <value>제목</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. The name of the field with the email's subject.</comment>
-  </data>
-  <data name="burner_sync_status" xml:space="preserve">
-    <value>동기화 상태</value>
-    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A row with Coming soon beside it: whether changes still wait to reach the network's storage.</comment>
   </data>
   <data name="burner_text_full" xml:space="preserve">
     <value>메시지 하나로는 너무 깁니다. 방금 추가한 내용은 반영되지 않았습니다.</value>
@@ -6225,7 +6193,7 @@
     <comment>Cloud setup, over the Create button: the cloud's list-price estimate. price is money, cloud the cloud's name.</comment>
   </data>
   <data name="cloud_price_billed_to" xml:space="preserve">
-    <value>{1} 정가 기준 월 약 {0}, {1}에서 {3}에 청구합니다. 트래픽은 별도입니다.</value>
+    <value>{1} 정가 기준 월 약 {0}, {1}에서 {2}에 청구합니다. 트래픽은 별도입니다.</value>
     <comment>Cloud setup, over the Create button: the cloud's list-price estimate and the project it is billed to. price is money, cloud the cloud's name, account the project's name.</comment>
   </data>
   <data name="cloud_price_needs_region" xml:space="preserve">
@@ -6696,9 +6664,21 @@
     <value>판매자의 가격을 읽지 못했습니다.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the prices of the sellers of machines couldn't be read.</comment>
   </data>
+  <data name="compute_limit_from" xml:space="preserve">
+    <value>{}부터 크레딧을 더 추가할 수 있습니다.</value>
+    <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after an amount of credit was refused because the network bought the most it may in a day; {time} is a date and time, already formatted.</comment>
+  </data>
+  <data name="compute_limit_up_to" xml:space="preserve">
+    <value>이 네트워크의 한도를 넘습니다. 지금은 최대 {}까지 추가할 수 있습니다.</value>
+    <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after an amount of credit that is over a limit was refused; {amount}, such as $40, is the most that works now and is already filled in.</comment>
+  </data>
   <data name="compute_local_wait_saving" xml:space="preserve">
     <value>이 기기에서 기다려 절약한 금액</value>
     <comment>Cloud region costs and local compute savings on the device. AP is the platform assurance label.</comment>
+  </data>
+  <data name="compute_manage_failed" xml:space="preserve">
+    <value>페이지가 열리지 않았습니다. 다시 시도하세요.</value>
+    <comment>Compute balance (T7 and T63 in DESIGN-UI.md), after a compute plan is paid for while an older subscription still renews in another store: when the store's page of subscriptions could not be opened.</comment>
   </data>
   <data name="compute_may_not_buy" xml:space="preserve">
     <value>소유자나 결제 관리자만 크레딧을 추가할 수 있습니다.</value>
@@ -6735,6 +6715,14 @@
   <data name="compute_no_charges" xml:space="preserve">
     <value>아직 사용 내역이 없습니다.</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the all-time total before anything was ever charged.</comment>
+  </data>
+  <data name="compute_other_off" xml:space="preserve">
+    <value>{0}은(는) 갱신되지 않습니다. 결제한 날은 {1}에 추가됩니다.</value>
+    <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a new plan was paid for, a line for the older plan of another store. {plan} is the older plan's name and {current} the new one's.</comment>
+  </data>
+  <data name="compute_other_renews" xml:space="preserve">
+    <value>{0}은(는) 여전히 {1}에 갱신됩니다</value>
+    <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a new plan was paid for, a row for the older plan that another store will still bill. {plan} is the older plan's name and {date} the day it bills again, already formatted. The line under it says which store. Tapping opens that store's page.</comment>
   </data>
   <data name="compute_packs_monthly" xml:space="preserve">
     <value>또는 매월</value>
@@ -6836,6 +6824,10 @@
     <value>스토어가 이 구매를 아직 처리하고 있습니다. 끝나면 여기에 표시되니 다시 구매하지 마세요.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the app store hasn't finished the purchase, for example because a parent must approve it.</comment>
   </data>
+  <data name="compute_paygo_state" xml:space="preserve">
+    <value>사용할 때마다 {0}씩 추가 · 이번 달 {2} 중 {1}</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time the balance runs low. {block} is that amount, {added} is what was charged so this month, and {cap} is the most it may charge in a month, each a dollar amount such as "$5.00".</comment>
+  </data>
   <data name="compute_per_month" xml:space="preserve">
     <value>월 {}</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button on the Add credit sheet: a monthly plan of {amount}, a dollar amount such as "$25.00".</comment>
@@ -6843,6 +6835,10 @@
   <data name="compute_plan_change_there" xml:space="preserve">
     <value>요금제가 다른 곳에서 청구되므로 그곳에서 변경하세요.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the plan is billed by another store than this device buys in.</comment>
+  </data>
+  <data name="compute_plan_includes_pro" xml:space="preserve">
+    <value>{}에 Pro가 포함되어 있으므로 해당 스토어에서 취소할 수 있습니다.</value>
+    <comment>Compute balance (T7 and T63 in DESIGN-UI.md), after a compute plan is paid for while an older subscription still renews in another store: under a line that says which store still renews the older Pro subscription and when. {plan} is the compute plan's name, such as Compute Mini. Tapping opens that store's page.</comment>
   </data>
   <data name="compute_plan_kept" xml:space="preserve">
     <value>보관을 위해 따로 둠</value>
@@ -6875,6 +6871,10 @@
   <data name="compute_plans_failed" xml:space="preserve">
     <value>요금제를 읽지 못했습니다.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the list of plans couldn't be read. A Retry button is beside it.</comment>
+  </data>
+  <data name="compute_plans_include" xml:space="preserve">
+    <value>모든 요금제에 한 달 내내 Pro와 메일 엔클레이브가 포함됩니다.</value>
+    <comment>The plan sheet (T63 in DESIGN-UI.md): one line above the three compute plans to choose from, for what every one of them includes. Pro is UR Pro, the plan without compute. The mail enclave is the protected computer that indexes the person's mail.</comment>
   </data>
   <data name="compute_plans_title" xml:space="preserve">
     <value>컴퓨팅 요금제</value>
@@ -7071,6 +7071,22 @@
   <data name="compute_storage_move_files" xml:space="preserve">
     <value>이 파일은 읽기 전용입니다. 독립 로컬 저장소로 옮기려면 컴퓨터에서 {} 명령을 실행하세요.</value>
     <comment>The suspended storage notice offers the existing local storage migration wizard. The command placeholder is a literal command to run on the user's computer.</comment>
+  </data>
+  <data name="compute_takes_over_app_store" xml:space="preserve">
+    <value>{0}의 {1}까지 남은 날이 이 요금제에 추가됩니다. 구매 후 App Store에서 갱신을 종료하세요.</value>
+    <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: above the Continue button, when the network's current plan is billed through the App Store, which only the person can end. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.</comment>
+  </data>
+  <data name="compute_takes_over_ended" xml:space="preserve">
+    <value>{0}의 {1}까지 남은 날이 이 요금제에 추가됩니다.</value>
+    <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: above the Continue button, when the network's current plan in another store doesn't renew any more. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.</comment>
+  </data>
+  <data name="compute_takes_over_google_play" xml:space="preserve">
+    <value>Google Play의 {0}은(는) 갱신되지 않으며 {1}까지의 남은 날이 이 요금제에 추가됩니다.</value>
+    <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: one line above the Continue button, when the network's current plan is billed through Google Play and the person buys another plan here. {plan} is the current plan's name, such as Compute Mini, and {date} the last day it is paid for, already formatted.</comment>
+  </data>
+  <data name="compute_takes_over_stripe" xml:space="preserve">
+    <value>ur.io에서 카드로 결제되는 {0}은(는) 갱신되지 않으며 {1}까지의 남은 날이 이 요금제에 추가됩니다.</value>
+    <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: one line above the Continue button, when the network's current plan is billed by card on ur.io and the person buys another plan in a store. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.</comment>
   </data>
   <data name="compute_tier_ask" xml:space="preserve">
     <value>관리자에게 요청</value>
@@ -12114,7 +12130,7 @@
   </data>
   <data name="migration_bar_countdown" xml:space="preserve">
     <value>{0}의 저장 공간이 {1} 종료됩니다</value>
-    <comment>The migration bar (ST1 and ST17 in DESIGN-UI.md) once the balance that pays for the network's storage at a compute provider has run out: the storage on {holder}, the provider's name, is deleted {when}, a relative time the system writes, such as "in 6 days". The bar's button, Move, opens the migration wizard.</comment>
+    <comment>The migration bar (ST1 and ST17 in DESIGN-UI.md) once the balance that pays for the network's storage at a compute provider has run out: the storage on {holder}, the provider's name, is deleted {when}: a relative time the system writes, such as "in 6 days", or on Linux the date, "Jan 3, 2027". The bar's button, Move, opens the migration wizard.</comment>
   </data>
   <data name="migration_bar_move" xml:space="preserve">
     <value>이동</value>
@@ -12284,6 +12300,10 @@
     <value>비용이 절감될 때 캐시 연장</value>
     <comment>Settings for the model picker and where computing is permitted. TEE means trusted execution environment. Holder means the organization in physical possession of a machine.</comment>
   </data>
+  <data name="models_cache_share" xml:space="preserve">
+    <value>최근 30일 동안 캐시에서 읽음</value>
+    <comment>Settings &gt; Models (T49 and T62 in DESIGN-UI.md), where a person sets which AI models do their work and where those may run: under a model's name, beside a percentage: the part of what it read in the last 30 days that came from the provider's cache.</comment>
+  </data>
   <data name="models_change_failed" xml:space="preserve">
     <value>변경 사항을 저장하지 못했습니다. 다시 시도하세요.</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where a change to the default model, TEE only or the allowed models didn't take.</comment>
@@ -12420,6 +12440,10 @@
     <value>일부 다운로드됨</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Under a local model whose download stopped part way.</comment>
   </data>
+  <data name="models_picks_title" xml:space="preserve">
+    <value>작업 유형별</value>
+    <comment>Settings &gt; Models (T49 and T62 in DESIGN-UI.md), where a person sets which AI models do their work and where those may run: the title over the types of task, such as Chat and Big builds, each with the model that runs it.</comment>
+  </data>
   <data name="models_price" xml:space="preserve">
     <value>입력 {0} · 출력 {1} (100만 토큰당)</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A remote model's price: {input} for the text it reads and {output} for the text it writes, each a dollar amount such as "$0.60".</comment>
@@ -12488,6 +12512,14 @@
     <value>제한을 적용하면 익명 보유자 및 TEE가 없는 제공업체는 제외됩니다. 기기의 위치에 대한 판매자 자신의 주장은 증거로 인정되지 않습니다.</value>
     <comment>Settings for the model picker and where computing is permitted. TEE means trusted execution environment. Holder means the organization in physical possession of a machine.</comment>
   </data>
+  <data name="models_residency_off_holder" xml:space="preserve">
+    <value>{}의 모델을 끕니다. 기기를 보유한 회사가 밝혀지지 않았습니다.</value>
+    <comment>Settings &gt; Models (T49 and T62 in DESIGN-UI.md), where a person sets which AI models do their work and where those may run: under a rule for where models may run: whose models it turns off, because no company is named as holding the machines. {providers} is one or more company names.</comment>
+  </data>
+  <data name="models_residency_off_tee" xml:space="preserve">
+    <value>{}의 모델을 끕니다. TEE에서 실행되지 않습니다.</value>
+    <comment>Settings &gt; Models (T49 and T62 in DESIGN-UI.md), where a person sets which AI models do their work and where those may run: under a rule for where models may run: whose models it turns off, because they don't run in a trusted execution environment (TEE). {providers} is one or more company names.</comment>
+  </data>
   <data name="models_section_direct" xml:space="preserve">
     <value>직접 · TEE 밖</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A section heading over models a provider runs outside a TEE.</comment>
@@ -12504,6 +12536,10 @@
     <value>TEE · 제공업체의 하드웨어에서</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A section heading over TEE models.</comment>
   </data>
+  <data name="models_seller_prices.other" xml:space="preserve">
+    <value>검증된 판매자 {2}곳에서 100만 토큰당 입력 {0} / 출력 {1}부터</value>
+    <comment>The model page (T48 in DESIGN-UI.md), under the switch "Any verified seller": {input} for the text the model reads and {output} for the text it writes, each a dollar amount such as "$0.03", is what the seller with the lowest price asks for a million tokens. {count} is how many verified sellers offer the model now, never fewer than 2.</comment>
+  </data>
   <data name="models_serving_unmeasured" xml:space="preserve">
     <value>서빙 코드 측정: 아니요</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Under a TEE model: its provider did not publish a measurement of the code that serves it.</comment>
@@ -12511,6 +12547,10 @@
   <data name="models_speed.other" xml:space="preserve">
     <value>{1}에서 초당 약 {0}토큰</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Beside a local model's size: about {rate} tokens of text a second, as measured on {device}, a phone's name such as "Pixel 9".</comment>
+  </data>
+  <data name="models_team_rule" xml:space="preserve">
+    <value>팀 규칙</value>
+    <comment>Where models may run (T62 in DESIGN-UI.md): the title above the rule that the person's team set, shown greyed above the person's own. It names nobody, since who set it isn't known.</comment>
   </data>
   <data name="models_team_tee_floor" xml:space="preserve">
     <value>팀에서 TEE 또는 내 기기에서 실행되는 모델을 허용합니다</value>
@@ -13937,6 +13977,10 @@
     <value>연결</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's button: sign in to the plan's account, which starts with what the person must read.</comment>
   </data>
+  <data name="plans_connect_computer" xml:space="preserve">
+    <value>내 컴퓨터에서 연결하세요. 이 앱에서는 아직 로그인을 열 수 없습니다.</value>
+    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: under a plan that this app can't sign in to, because the company's sign-in page can't return to it.</comment>
+  </data>
   <data name="plans_continue_to" xml:space="preserve">
     <value>{}(으)로 계속</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. The button under the plan's disclosure: go on to the sign-in page of {company} (OpenAI or xAI, company names).</comment>
@@ -13956,6 +14000,34 @@
   <data name="plans_disconnect_title" xml:space="preserve">
     <value>{} 연결을 해제할까요?</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. The question before Disconnect: the plan {name} (ChatGPT or Grok, product names).</comment>
+  </data>
+  <data name="plans_error_closed" xml:space="preserve">
+    <value>로그인이 끝나기 전에 {} 페이지가 닫혔습니다.</value>
+    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after a sign-in whose page was closed before it was done. {company} is the company's name, such as OpenAI.</comment>
+  </data>
+  <data name="plans_error_code" xml:space="preserve">
+    <value>Google이 표시하는 코드가 아닙니다. 다시 복사하세요.</value>
+    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after a person sent something that isn't a code of the kind Google shows after signing in.</comment>
+  </data>
+  <data name="plans_error_denied" xml:space="preserve">
+    <value>{}에서 로그인이 거부되었습니다.</value>
+    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after a sign-in that was refused on the company's own page. {company} is the company's name, such as OpenAI.</comment>
+  </data>
+  <data name="plans_error_expired" xml:space="preserve">
+    <value>로그인이 만료되었습니다. 다시 연결하세요.</value>
+    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after a sign-in that took too long.</comment>
+  </data>
+  <data name="plans_error_no_copy" xml:space="preserve">
+    <value>이 로그인을 가진 기기에서만 종료할 수 있습니다.</value>
+    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after Disconnect on a device that never had the login itself, so it can't tell the company to end it.</comment>
+  </data>
+  <data name="plans_error_not_ended" xml:space="preserve">
+    <value>{}에 이 로그인이 아직 남아 있습니다. 다시 연결 해제하세요.</value>
+    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after Disconnect, when the company still has the login on record. {company} is the company's name, such as OpenAI.</comment>
+  </data>
+  <data name="plans_error_stopped" xml:space="preserve">
+    <value>이 엔클레이브는 중지되었습니다.</value>
+    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: for an enclave (a private server) that is stopped, so nothing can be done on it.</comment>
   </data>
   <data name="plans_failed" xml:space="preserve">
     <value>요금제를 읽을 수 없습니다.</value>
@@ -14028,6 +14100,10 @@
   <data name="plans_signing_in_browser" xml:space="preserve">
     <value>{} 페이지에서 로그인을 완료하세요.</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. While the company's sign-in page is open in the browser: the person finishes there, and the app comes back by itself. {company} is OpenAI or xAI (company names).</comment>
+  </data>
+  <data name="plans_wait_limit" xml:space="preserve">
+    <value>한도가 재설정될 때까지 대기</value>
+    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: a switch: when the plan's limit is reached, runs wait until it resets, and the person isn't asked each time.</comment>
   </data>
   <data name="plans_waiting_for_copy" xml:space="preserve">
     <value>다른 기기를 기다리는 중</value>
@@ -14550,8 +14626,8 @@
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Beside a run's budget, when the most it may spend was made smaller than it was, for example "lowered from $5".</comment>
   </data>
   <data name="programs_catch" xml:space="preserve">
-    <value>오프라인 후 실행 유예(분)</value>
-    <comment>Android Programs, T13 through T18. Catch up after offline time (min)</comment>
+    <value>오프라인 후 실행 유예</value>
+    <comment>Android Programs, T13 through T18. Catch up after offline time</comment>
   </data>
   <data name="programs_cheapest_by" xml:space="preserve">
     <value>기한 내 최저가 · 시작 후 {0} · 실행당 약 {1} 절약</value>
@@ -14825,6 +14901,10 @@
     <value>‘{}’에 해당하는 프로그램이 없습니다.</value>
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The search in the list of programs found nothing. The words that were searched.</comment>
   </data>
+  <data name="programs_notify_finish" xml:space="preserve">
+    <value>끝나면 알림</value>
+    <comment>A program's page. A switch: tell this person, with a notification, when the program's goal is done or its run stops or fails.</comment>
+  </data>
   <data name="programs_on_time" xml:space="preserve">
     <value>정시</value>
     <comment>Android T18. Use the normal interactive price on a scheduled run.</comment>
@@ -14850,8 +14930,8 @@
     <comment>Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. Shown above the list when part of what it reads (agents, spend, schedules) failed, so a program may be missing from a section; a Retry button sits beside it.</comment>
   </data>
   <data name="programs_pause" xml:space="preserve">
-    <value>승인 대기(분)</value>
-    <comment>Android Programs, T13 through T18. Wait for approval (min)</comment>
+    <value>승인 대기</value>
+    <comment>Android Programs, T13 through T18. Wait for approval</comment>
   </data>
   <data name="programs_place_device" xml:space="preserve">
     <value>다른 기기</value>
@@ -15044,6 +15124,10 @@
   <data name="programs_schedule" xml:space="preserve">
     <value>예약</value>
     <comment>Android Programs, T13 through T18. Schedule</comment>
+  </data>
+  <data name="programs_schedule_app_open_only" xml:space="preserve">
+    <value>URnetwork가 열려 있는 동안에만 실행됩니다.</value>
+    <comment>A program is a set of AI agents that work on a goal. Under a schedule the person just gave it, on Windows, Linux and the Mac, while the setting "Keep running in the background" is off. A link to that setting follows.</comment>
   </data>
   <data name="programs_schedule_notice" xml:space="preserve">
     <value>승인 범위 밖의 작업이나 신뢰할 수 없는 입력 이후의 작업은 실행을 일시 중지하고 알림을 보냅니다.</value>
@@ -16844,6 +16928,22 @@
     <value>기기 및 서비스</value>
     <comment>Settings, the sidecar's part: the title over Other devices, Connected services and calendars</comment>
   </data>
+  <data name="settings_keep_running" xml:space="preserve">
+    <value>백그라운드에서 계속 실행</value>
+    <comment>Settings on Windows, Linux and the Mac, in the System group under "Launch URnetwork on system startup". A switch that keeps the sidecar, the part that runs programs and receives mail on this computer, running while the app is closed. The switch's label.</comment>
+  </data>
+  <data name="settings_keep_running_indexer" xml:space="preserve">
+    <value>이 컴퓨터는 네트워크의 인덱서이므로 계속 실행되어야 합니다.</value>
+    <comment>Settings on Windows, Linux and the Mac, in the System group under "Launch URnetwork on system startup". A switch that keeps the sidecar, the part that runs programs and receives mail on this computer, running while the app is closed. The line under the label after the person tried to turn it off and it stayed on. The indexer is the computer that receives and searches the network's mail.</comment>
+  </data>
+  <data name="settings_keep_running_line" xml:space="preserve">
+    <value>예약된 프로그램과 새 메일이 앱이 열리기를 기다리지 않습니다.</value>
+    <comment>Settings on Windows, Linux and the Mac, in the System group under "Launch URnetwork on system startup". A switch that keeps the sidecar, the part that runs programs and receives mail on this computer, running while the app is closed. The line under the label: what it is good for.</comment>
+  </data>
+  <data name="settings_keep_running_own_ur" xml:space="preserve">
+    <value>직접 설치한 ur이 계속 실행되도록 합니다.</value>
+    <comment>Settings on Windows, Linux and the Mac, in the System group under "Launch URnetwork on system startup". A switch that keeps the sidecar, the part that runs programs and receives mail on this computer, running while the app is closed. The line under the label when the switch is on and cannot be changed here: the person installed ur, URnetwork's command-line program, themselves, and it already keeps this running. "ur" is the program's name and stays as it is.</comment>
+  </data>
   <data name="settings_no_personal_disclosures" xml:space="preserve">
     <value>개인 고지 사항이 없습니다.</value>
     <comment>Account Settings, signed policy disclosures acknowledged by this person. No personal disclosures.</comment>
@@ -18374,6 +18474,10 @@
     <value>거기서 옮기거나 삭제할 때까지 {}에만 남습니다</value>
     <comment>Moving storage, under "Skip": {place} is the device or storage it stays on</comment>
   </data>
+  <data name="storage_clash_skip_means_here" xml:space="preserve">
+    <value>여기서 옮기거나 삭제할 때까지 이 기기에만 남습니다</value>
+    <comment>Moving storage, under "Skip", when it stays on the device the app runs on; storage_clash_skip_means is the same with a name</comment>
+  </data>
   <data name="storage_cloud_vm_memory_aws" xml:space="preserve">
     <value>AWS는 다른 임대 서버처럼 그 VM의 메모리를 읽을 수 있지만, 저장된 내용은 봉인된 상태로 유지됩니다.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md), under the line naming the person's AWS VM that holds their data: what AWS can and cannot see. AWS is a product name.</comment>
@@ -18399,7 +18503,7 @@
     <comment>Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on an indexer enclave, a sealed confidential machine, rented from the compute provider {provider} (a company name, such as Hippius).</comment>
   </data>
   <data name="storage_ends_on" xml:space="preserve">
-    <value>옮기지 않으면 이 저장소는 {}에 종료됩니다</value>
+    <value>옮기지 않으면 이 저장소는 {}에 종료됩니다.</value>
     <comment>Account &gt; Storage: when a provider deletes the storage, or a plan's hosted storage ends, unless it was moved before; {date} is a date</comment>
   </data>
   <data name="storage_export_about" xml:space="preserve">
@@ -18514,13 +18618,25 @@
     <value>{}에서 옮깁니다. 이 화면은 닫아도 됩니다.</value>
     <comment>Moving storage: {device} is another device of the person's that does the moving</comment>
   </data>
+  <data name="storage_move_done_here" xml:space="preserve">
+    <value>{}을(를) 이 기기로 옮겼습니다</value>
+    <comment>Moving storage, done: {size} is how much moved to the device the app runs on; storage_move_done is the same with a name</comment>
+  </data>
   <data name="storage_move_freeing" xml:space="preserve">
     <value>{1}에서 {0} 비우는 중</value>
     <comment>Moving storage: {name} was checked at its destination and is now being removed from {place}</comment>
   </data>
+  <data name="storage_move_freeing_here" xml:space="preserve">
+    <value>이 기기에서 {} 비우는 중</value>
+    <comment>Moving storage: {name} was checked at its destination and is now being removed from the device the app runs on; storage_move_freeing is the same with a name</comment>
+  </data>
   <data name="storage_move_from_export" xml:space="preserve">
     <value>내보낸 폴더</value>
     <comment>Moving storage: where it comes from, a folder that Export wrote before</comment>
+  </data>
+  <data name="storage_move_from_here" xml:space="preserve">
+    <value>이 기기에서 {}(으)로</value>
+    <comment>Moving storage: one of several moves, from the device the app runs on; {to} is a device or storage; storage_move_from_to is the same with two names</comment>
   </data>
   <data name="storage_move_from_to" xml:space="preserve">
     <value>{0}에서 {1}(으)로</value>
@@ -18545,6 +18661,10 @@
   <data name="storage_move_not_here" xml:space="preserve">
     <value>이 기기에서는 이 이동을 실행할 수 없습니다</value>
     <comment>Moving storage: this device may not run the move</comment>
+  </data>
+  <data name="storage_move_not_on_phone" xml:space="preserve">
+    <value>이 휴대폰은 아직 저장소를 옮길 수 없습니다. 저장소는 이 휴대폰에 그대로 있습니다.</value>
+    <comment>Moving storage (ST7) on a phone, whose storage can’t be moved yet by it or by another device. The second sentence is about that storage.</comment>
   </data>
   <data name="storage_move_now" xml:space="preserve">
     <value>{} 옮기는 중</value>
@@ -18577,6 +18697,10 @@
   <data name="storage_move_title" xml:space="preserve">
     <value>저장소 이동</value>
     <comment>The page that moves storage from one device or plan to another: its title</comment>
+  </data>
+  <data name="storage_move_to_here" xml:space="preserve">
+    <value>{}에서 이 기기로</value>
+    <comment>Moving storage: one of several moves, to the device the app runs on; {from} is a device or storage; storage_move_from_to is the same with two names</comment>
   </data>
   <data name="storage_move_where" xml:space="preserve">
     <value>옮길 곳</value>

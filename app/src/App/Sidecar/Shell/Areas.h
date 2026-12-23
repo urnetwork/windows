@@ -71,10 +71,18 @@ class Areas {
     Factory first;
     // open beside it, or over it; empty for none
     Factory detail;
+    // or the route that is, such as one of the app's own pages
+    std::string open;
     // the tabs' badges and the migration bar
     urnet::SidecarShellSnapshot shell;
   };
   void AddPreview(const std::string& name, Preview preview) { previews_[name] = std::move(preview); }
+  // The list of the previews of `section` that bring none.
+  void SetPreviewList(Section section, const Factory& first) {
+    for (auto& [name, preview] : previews_) {
+      if (preview.section == section && !preview.first) preview.first = first;
+    }
+  }
   const Preview* FindPreview(const std::string& name) const {
     const auto found = previews_.find(name);
     return found == previews_.end() ? nullptr : &found->second;
@@ -94,6 +102,8 @@ void AddBot(Areas& areas);
 void AddSupport(Areas& areas);
 void AddAccount(Areas& areas);
 void AddStorage(Areas& areas);
+// The sidecar's pages of Settings, whose routes are the ids of their rows.
+void AddSettings(Areas& areas);
 // The kit's and the shell's own previews.
 void AddPreviews(Areas& areas);
 

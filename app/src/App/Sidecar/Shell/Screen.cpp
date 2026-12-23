@@ -3,13 +3,20 @@
 
 #include "Sidecar/Shell/Screen.h"
 
+#include <winrt/Microsoft.UI.Dispatching.h>
+#include <winrt/Microsoft.UI.Xaml.Input.h>
+#include <winrt/Microsoft.UI.Xaml.Media.h>
+
 #include "ClientEvents.h"
 #include "PageContext.h"
 #include "ReengageInApp.h"
+#include "Sidecar/Core/Navigator.h"
 #include "Sidecar/Core/StateWords.h"
 
 namespace urnw::sidecar {
 
+namespace xaml = winrt::Microsoft::UI::Xaml;
+namespace controls = xaml::Controls;
 using pages::Loc;
 
 Zone LocalZone() { return {LocalTimeZoneId(), ReengageUtcOffsetSeconds()}; }
@@ -17,14 +24,131 @@ Zone LocalZone() { return {LocalTimeZoneId(), ReengageUtcOffsetSeconds()}; }
 Screen::Screen(const ScreenContext& context, const kit::hstring& title)
     : context_(context), column_(kit::Column::Make()), hostState_(kit::Column::Make()) {
   page_.SetTitle(title);
-  body_ = column_->root();
+  first_.Child(column_->root());
+  line_.Style(kit::StyleOf(L"KitPaneLineStyle"));
+  controls::Grid::SetColumn(line_, 1);
+  root_.ColumnDefinitions().Append(pageColumn_);
+  root_.ColumnDefinitions().Append(innerColumn_);
+  root_.Children().Append(page_.root());
+  root_.Children().Append(line_);
+  sizeChanged_ = root_.SizeChanged(winrt::auto_revoke, [this](const auto&, const xaml::SizeChangedEventArgs& args) {
+    if (args.NewSize().Width != args.PreviousSize().Width) Arrange();
+  });
+  Arrange();
   generation_ = host().generation();
   ShowHostState();
 }
 
 Screen::~Screen() = default;
 
-void Screen::SetCanGoBack(bool can) { page_.SetBack(can ? context_.back : std::function<void()>{}); }
+void Screen::SetCanGoBack(bool can) {
+  canGoBack_ = can;
+  Arrange();
+}
+
+void Screen::Arrange() {
+  const bool open = static_cast<bool>(closeInner_);
+  const PaneSettings settings = PaneSettingsFor(kit::TextScale());
+  const bool both = open && HasTwoPanes(root_.ActualWidth(), settings);
+  // a narrower window hides the list the focus is in
+  const bool hidesFocus = shown_ && open && !both && HoldsFocus(page_.root());
+  const auto star = xaml::GridLengthHelper::FromValueAndType(1, xaml::GridUnitType::Star);
+  const auto none = xaml::GridLengthHelper::FromPixels(0);
+  pageColumn_.Width(both ? xaml::GridLengthHelper::FromPixels(settings.listWidth) : open ? none : star);
+  innerColumn_.Width(open ? star : none);
+  page_.root().Visibility(open && !both ? xaml::Visibility::Collapsed : xaml::Visibility::Visible);
+  line_.Visibility(both ? xaml::Visibility::Visible : xaml::Visibility::Collapsed);
+  // one Back, at the start: it closes what is open first
+  const std::function<void()> back = [weak = weak_from_this(), leave = context_.back] {
+    const auto self = weak.lock();
+    if ((!self || !self->GoBack()) && leave) leave();
+  };
+  page_.SetBack(canGoBack_ || both ? back : std::function<void()>{});
+  innerPage_->SetBack(open && !both ? back : std::function<void()>{});
+  if (hidesFocus) innerPage_->FocusTitle();
+}
+
+bool Screen::Covers() const { return closeInner_ && page_.root().Visibility() == xaml::Visibility::Collapsed; }
+
+void Screen::TakeFocus() { (Covers() ? *innerPage_ : page_).FocusTitle(); }
+
+bool Screen::GoBack() {
+  if (!closeInner_) return false;
+  // its own copy: what it asks may close the page at once
+  const std::function<void()> back = closeInner_;
+  back();
+  return true;
+}
+
+void Screen::OpenInner(const std::string& rowKey, const kit::hstring& title, std::function<void()> back,
+                       const kit::FrameworkElement& body) {
+  const bool opens = !closeInner_;
+  const bool starts = opens || openRow_ != rowKey;
+  if (starts) {
+    if (opens || HoldsFocus(page_.root())) {
+      const auto xamlRoot = root_.XamlRoot();
+      openedFrom_ = xamlRoot ? xaml::Input::FocusManager::GetFocusedElement(xamlRoot).try_as<controls::Control>()
+                             : controls::Control{nullptr};
+    }
+    DropInner();
+    openRow_ = rowKey;
+    controls::Grid::SetColumn(innerPage_->root(), 1);
+    // under the line
+    root_.Children().InsertAt(1, innerPage_->root());
+  }
+  closeInner_ = std::move(back);
+  innerPage_->SetTitle(title);
+  if (body) {
+    Later(std::exchange(innerColumnBody_, nullptr));
+  } else if (!innerColumnBody_) {
+    innerColumnBody_ = kit::Column::Make();
+  }
+  innerPage_->SetBody(body ? body : innerColumnBody_->root());
+  if (!starts) return;
+  Mark(rowKey);
+  Arrange();
+  // beside the list the focus stays on the row: the next one is a key away
+  if (shown_ && Covers()) innerPage_->FocusTitle();
+}
+
+void Screen::ShowInner(std::vector<kit::Item> items) {
+  if (innerColumnBody_) innerColumnBody_->Show(std::move(items));
+}
+
+void Screen::CloseInner() {
+  if (!closeInner_) return;
+  const bool keepsFocus = !Covers() && HoldsFocus(page_.root());
+  closeInner_ = nullptr;
+  openRow_.clear();
+  DropInner();
+  Mark({});
+  Arrange();
+  const auto from = std::exchange(openedFrom_, {}).get();
+  if (!shown_ || keepsFocus) return;
+  if (!from || !from.Focus(xaml::FocusState::Programmatic)) page_.FocusTitle();
+}
+
+void Screen::DropInner() {
+  uint32_t index = 0;
+  if (root_.Children().IndexOf(innerPage_->root(), index)) root_.Children().RemoveAt(index);
+  // a body of the screen's own opens again in another page
+  innerPage_->SetBody(nullptr);
+  Later(std::exchange(innerPage_, std::make_shared<kit::Page>()));
+  Later(std::exchange(innerColumnBody_, nullptr));
+}
+
+// What closes a page may be a button of its own, still in its handler.
+void Screen::Later(std::shared_ptr<void> closed) {
+  if (closed) root_.DispatcherQueue().TryEnqueue([closed = std::move(closed)] {});
+}
+
+bool Screen::HoldsFocus(const kit::FrameworkElement& part) const {
+  const auto xamlRoot = root_.XamlRoot();
+  if (!xamlRoot) return false;
+  auto at = xaml::Input::FocusManager::GetFocusedElement(xamlRoot).try_as<xaml::DependencyObject>();
+  while (at && at != part) at = xaml::Media::VisualTreeHelper::GetParent(at);
+  return static_cast<bool>(at);
+}
 
 void Screen::SetShown(bool shown) {
   if (shown_ == shown) return;
@@ -46,8 +170,7 @@ bool Screen::FocusRow(const Route& closed) {
 }
 
 void Screen::SetBody(const kit::FrameworkElement& body) {
-  body_ = body;
-  ShowHostState();
+  first_.Child(body);
 }
 
 void Screen::ShowsWithoutSidecar() {
@@ -69,6 +192,8 @@ void Screen::Copy(const kit::hstring& text, bool secret) {
 void Screen::ShowHostState() {
   const bool covered = needsSidecar_ && !host().attached();
   if (covered) {
+    // its controller is gone, and nothing would answer its Back
+    CloseInner();
     hostState_->Show(HostStateItems(host(), [this] {
       Ask({.title = Loc("ur_restart_title"),
            .text = Loc("ur_restart_text"),
@@ -78,7 +203,7 @@ void Screen::ShowHostState() {
     }));
   }
   page_.SetCovered(covered);
-  page_.SetBody(covered ? hostState_->root() : body_);
+  page_.SetBody(covered ? hostState_->root() : first_);
 }
 
 std::vector<kit::Item> HostStateItems(SidecarHost& host, std::function<void()> restart) {

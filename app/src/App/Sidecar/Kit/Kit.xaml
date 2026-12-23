@@ -171,6 +171,9 @@
         <Setter Property="Foreground" Value="{ThemeResource KitTextBrush}" />
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
+    <Style x:Key="KitRowCodeTextStyle" TargetType="TextBlock" BasedOn="{StaticResource KitBodyTextStyle}">
+        <Setter Property="FontFamily" Value="Consolas" />
+    </Style>
     <Style x:Key="KitBodyMutedTextStyle" TargetType="TextBlock" BasedOn="{StaticResource UrBodyTextStyle}">
         <Setter Property="Foreground" Value="{ThemeResource KitMutedBrush}" />
         <Setter Property="TextWrapping" Value="Wrap" />
@@ -264,6 +267,13 @@
     <Style x:Key="KitSectionIconStyle" TargetType="FontIcon">
         <Setter Property="FontFamily" Value="{StaticResource UrIconFontFamily}" />
         <Setter Property="FontSize" Value="20" />
+    </Style>
+    <!-- the empty side of a section's first screen -->
+    <Style x:Key="KitEmptyIconStyle" TargetType="FontIcon" BasedOn="{StaticResource KitSectionIconStyle}">
+        <Setter Property="FontSize" Value="48" />
+        <Setter Property="Foreground" Value="{ThemeResource KitFaintBrush}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style x:Key="KitBadgeStyle" TargetType="muxc:InfoBadge">
         <Setter Property="IsTabStop" Value="False" />

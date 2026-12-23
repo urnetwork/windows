@@ -783,6 +783,7 @@
     <ClInclude Include="Sidecar\Core\Posting.h" />
     <ClInclude Include="Sidecar\Core\ReadState.h" />
     <ClInclude Include="Sidecar\Core\StateWords.h" />
+    <ClInclude Include="Sidecar\Core\StoredSize.h" />
     <ClInclude Include="Sidecar\Core\Strand.h" />
   </ItemGroup>
   <ItemGroup Label="Sidecar Host">
@@ -802,15 +803,28 @@
   <ItemGroup Label="Sidecar Shell">
     <ClCompile Include="Sidecar\Shell\AccountList.cpp" />
     <ClCompile Include="Sidecar\Shell\Areas.cpp" />
+    <ClCompile Include="Sidecar\Shell\MessageField.cpp" />
     <ClCompile Include="Sidecar\Shell\MigrationBar.cpp" />
+    <ClCompile Include="Sidecar\Shell\Links.cpp" />
+    <ClCompile Include="Sidecar\Shell\Parts.cpp" />
+    <ClCompile Include="Sidecar\Shell\Pickers.cpp" />
     <ClCompile Include="Sidecar\Shell\Previews.cpp" />
     <ClCompile Include="Sidecar\Shell\Screen.cpp" />
     <ClCompile Include="Sidecar\Shell\SidecarShell.cpp" />
+    <ClCompile Include="Sidecar\Shell\Words.cpp" />
     <ClInclude Include="Sidecar\Shell\AccountList.h" />
     <ClInclude Include="Sidecar\Shell\Areas.h" />
+    <ClInclude Include="Sidecar\Shell\ControllerScreen.h" />
+    <ClInclude Include="Sidecar\Shell\MessageField.h" />
     <ClInclude Include="Sidecar\Shell\MigrationBar.h" />
+    <ClInclude Include="Sidecar\Shell\Links.h" />
+    <ClInclude Include="Sidecar\Shell\Parts.h" />
+    <ClInclude Include="Sidecar\Shell\Pickers.h" />
+    <ClInclude Include="Sidecar\Shell\RowList.h" />
     <ClInclude Include="Sidecar\Shell\Screen.h" />
     <ClInclude Include="Sidecar\Shell\SidecarShell.h" />
+    <ClInclude Include="Sidecar\Shell\TextCard.h" />
+    <ClInclude Include="Sidecar\Shell\Words.h" />
   </ItemGroup>
   <ItemGroup Label="Sidecar Burner">
     <ClCompile Include="Sidecar\Areas\Burner\BurnerArea.cpp" />
@@ -819,13 +833,49 @@
     <ClCompile Include="Sidecar\Areas\Bot\BotArea.cpp" />
   </ItemGroup>
   <ItemGroup Label="Sidecar Support">
-    <ClCompile Include="Sidecar\Areas\Support\SupportArea.cpp" />
+    <ClCompile Include="Sidecar\Areas\Support\SupportComposer.cpp" />
+    <ClCompile Include="Sidecar\Areas\Support\SupportImages.cpp" />
+    <ClCompile Include="Sidecar\Areas\Support\SupportParts.cpp" />
+    <ClCompile Include="Sidecar\Areas\Support\SupportScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Support\SupportSheets.cpp" />
+    <ClCompile Include="Sidecar\Areas\Support\SupportWords.cpp" />
+    <ClInclude Include="Sidecar\Areas\Support\SupportComposer.h" />
+    <ClInclude Include="Sidecar\Areas\Support\SupportImages.h" />
+    <ClInclude Include="Sidecar\Areas\Support\SupportParts.h" />
+    <ClInclude Include="Sidecar\Areas\Support\SupportRules.h" />
+    <ClInclude Include="Sidecar\Areas\Support\SupportSheets.h" />
+    <ClInclude Include="Sidecar\Areas\Support\SupportWords.h" />
+    <Page Include="Sidecar\Areas\Support\Support.xaml"><SubType>Designer</SubType></Page>
   </ItemGroup>
   <ItemGroup Label="Sidecar Account">
     <ClCompile Include="Sidecar\Areas\Account\AccountArea.cpp" />
   </ItemGroup>
   <ItemGroup Label="Sidecar Storage">
     <ClCompile Include="Sidecar\Areas\Storage\StorageArea.cpp" />
+    <ClCompile Include="Sidecar\Areas\Storage\StorageMoveScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Storage\StoragePairScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Storage\StorageScreen.cpp" />
+    <ClInclude Include="Sidecar\Areas\Storage\CapChoices.h" />
+    <ClInclude Include="Sidecar\Areas\Storage\Storage.h" />
+  </ItemGroup>
+  <ItemGroup Label="Sidecar Settings">
+    <ClCompile Include="Sidecar\Areas\Settings\ApprovalWords.cpp" />
+    <ClCompile Include="Sidecar\Areas\Settings\ApprovalsScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Settings\AutoApprovalsScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Settings\ConnectionsScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Settings\DisclosureText.cpp" />
+    <ClCompile Include="Sidecar\Areas\Settings\DisclosuresScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Settings\HeldTime.cpp" />
+    <ClCompile Include="Sidecar\Areas\Settings\MemoryScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Settings\OtherDevicesScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Settings\PrivacyScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Settings\SettingsArea.cpp" />
+    <ClCompile Include="Sidecar\Areas\Settings\SettingsRows.cpp" />
+    <ClInclude Include="Sidecar\Areas\Settings\ApprovalWords.h" />
+    <ClInclude Include="Sidecar\Areas\Settings\DisclosureText.h" />
+    <ClInclude Include="Sidecar\Areas\Settings\HeldTime.h" />
+    <ClInclude Include="Sidecar\Areas\Settings\Settings.h" />
+    <ClInclude Include="Sidecar\Areas\Settings\SettingsRows.h" />
   </ItemGroup>
 
   <ItemGroup>

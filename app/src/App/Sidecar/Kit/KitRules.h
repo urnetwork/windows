@@ -134,6 +134,17 @@ inline Place PlaceOf(int index, int count) {
   return count - 1 <= index ? Place::Last : Place::Middle;
 }
 
+// The place of the row at `index` on its card, where a run of rows of one group is
+// a card. `groupOf` names the group of the row at an index.
+template <class GroupOf>
+Place PlaceOnCard(size_t index, size_t count, GroupOf groupOf) {
+  const bool first = index == 0 || groupOf(index - 1) != groupOf(index);
+  const bool last = count <= index + 1 || groupOf(index + 1) != groupOf(index);
+  if (first && last) return Place::Only;
+  if (first) return Place::First;
+  return last ? Place::Last : Place::Middle;
+}
+
 enum class Block { Title, Card, Note, Other };
 enum class Gap { None, Tight, Block, Section };
 

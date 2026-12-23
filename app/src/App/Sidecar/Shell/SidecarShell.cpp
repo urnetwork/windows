@@ -6,6 +6,7 @@
 #include <algorithm>
 
 #include <winrt/Microsoft.UI.Input.h>
+#include <winrt/Microsoft.UI.Xaml.Automation.Peers.h>
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
 #include <winrt/Microsoft.UI.Xaml.Input.h>
 #include <winrt/Windows.Foundation.Collections.h>
@@ -197,6 +198,16 @@ void SidecarShell::BuildContent() {
   screenHost_.Visibility(xaml::Visibility::Collapsed);
   place(screenHost_, kContentRow, 1, 1);
 
+  emptyPane_ = controls::Grid();
+  emptyPane_.Style(kit::StyleOf(L"KitPageStyle"));
+  emptyPane_.Visibility(xaml::Visibility::Collapsed);
+  emptyIcon_ = controls::FontIcon();
+  emptyIcon_.Style(kit::StyleOf(L"KitEmptyIconStyle"));
+  // it says nothing the tab hasn't
+  automation::AutomationProperties::SetAccessibilityView(emptyIcon_, automation::Peers::AccessibilityView::Raw);
+  emptyPane_.Children().Append(emptyIcon_);
+  place(emptyPane_, kContentRow, 1, 1);
+
   toldBar_ = controls::InfoBar();
   toldBar_.Style(kit::StyleOf(L"UrSnackbarStyle"));
   toldBar_.VerticalAlignment(xaml::VerticalAlignment::Bottom);
@@ -251,9 +262,7 @@ void SidecarShell::BuildKeys() {
     accelerator.Invoked([weak = weak_from_this()](const xaml::Input::KeyboardAccelerator&,
                                                   const xaml::Input::KeyboardAcceleratorInvokedEventArgs& args) {
       const auto self = weak.lock();
-      if (!self || self->ended_ || !self->navigator_.Current().canGoBack) return;
-      args.Handled(true);
-      self->Back();
+      if (self && !self->ended_ && self->GoBack()) args.Handled(true);
     });
     frame_.content.KeyboardAccelerators().Append(accelerator);
   };
@@ -266,7 +275,7 @@ void SidecarShell::BuildKeys() {
         const auto self = weak.lock();
         if (!self || !args.GetCurrentPoint(nullptr).Properties().IsXButton1Pressed()) return;
         args.Handled(true);
-        self->Back();
+        self->GoBack();
       });
 }
 
@@ -294,7 +303,8 @@ std::string SidecarShell::End() {
   const auto children = frame_.content.Children();
   for (const xaml::UIElement& own :
        {migrationBar_->root().as<xaml::UIElement>(), destinationBar_.as<xaml::UIElement>(),
-        listPane_.as<xaml::UIElement>(), screenHost_.as<xaml::UIElement>(), toldBar_.as<xaml::UIElement>()}) {
+        listPane_.as<xaml::UIElement>(), screenHost_.as<xaml::UIElement>(), emptyPane_.as<xaml::UIElement>(),
+        toldBar_.as<xaml::UIElement>()}) {
     uint32_t index = 0;
     if (children.IndexOf(own, index)) children.RemoveAt(index);
   }
@@ -422,6 +432,9 @@ void SidecarShell::Show() {
   listColumn_.Width(xaml::GridLengthHelper::FromPixels(dockedWidth_));
   listPane_.Visibility(list ? xaml::Visibility::Visible : xaml::Visibility::Collapsed);
   screenHost_.Visibility(screen ? xaml::Visibility::Visible : xaml::Visibility::Collapsed);
+  const bool empty = panes.hasDetailPane && !screen && destination.screen.empty();
+  emptyIcon_.Glyph(hstring(std::wstring(1, info.glyph)));
+  emptyPane_.Visibility(empty ? xaml::Visibility::Visible : xaml::Visibility::Collapsed);
   destinationBar_.Visibility(!destination.screen.empty() && panes.canGoBack ? xaml::Visibility::Visible
                                                                             : xaml::Visibility::Collapsed);
   if (!(destination == destination_)) {
@@ -456,6 +469,15 @@ void SidecarShell::Tell(const hstring& line) {
 void SidecarShell::Press(Section section) {
   navigator_.Select(section);
   Show();
+}
+
+bool SidecarShell::GoBack() {
+  for (const std::shared_ptr<Screen>& screen : {detailScreen_, listScreen_}) {
+    if (screen && screen->GoBack()) return true;
+  }
+  if (!navigator_.Current().canGoBack) return false;
+  Back();
+  return true;
 }
 
 void SidecarShell::Back() {
@@ -530,6 +552,7 @@ void SidecarShell::ShowPreview(const std::string& name) {
     areas_.AddScreen("preview", preview.detail);
     routes.push_back({"preview", ""});
   }
+  if (!preview.open.empty()) routes.push_back({preview.open, ""});
   OnHost();
   Follow(preview.section, std::move(routes));
 }
@@ -544,6 +567,8 @@ void SidecarShell::OnHost() {
     for (const Opened& opened : place.opened) opened.screen->OnHost();
   }
 }
+
+std::vector<SettingsGroup> SidecarShell::SettingsGroups() const { return SettingsGroupsOf(Snapshot(), areas_); }
 
 void SidecarShell::ShowBadges() {
   const auto& tabs = Snapshot().tabs;
