@@ -5980,6 +5980,10 @@
     <value>Проверено устройством {}</value>
     <comment>Burner search (B5 in DESIGN-UI.md). The named indexer verified a search hit.</comment>
   </data>
+  <data name="burner_secrets_in_app" xml:space="preserve">
+    <value>На ur.io пока нельзя показать пароли. Откройте эти данные для входа в приложении.</value>
+    <comment>Burner on ur.io (B5 and B6 in DESIGN-UI.md), above a category's logins: a login is a site's user name and password that Burner keeps. The website lists them but never shows a password, a note or a one-time code; the URnetwork app does.</comment>
+  </data>
   <data name="burner_send" xml:space="preserve">
     <value>Отправить</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. The button that sends the email.</comment>
@@ -7264,6 +7268,10 @@
     <value>Магазин ещё завершает эту покупку. Она появится здесь, когда всё будет готово, поэтому не покупайте снова.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the app store hasn't finished the purchase, for example because a parent must approve it.</comment>
   </data>
+  <data name="compute_paygo_state" xml:space="preserve">
+    <value>По мере использования добавляется {0} · {1} из {2} в этом месяце</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time the balance runs low. {block} is that amount, {added} is what was charged so this month, and {cap} is the most it may charge in a month, each a dollar amount such as "$5.00".</comment>
+  </data>
   <data name="compute_per_month" xml:space="preserve">
     <value>{} в месяц</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button on the Add credit sheet: a monthly plan of {amount}, a dollar amount such as "$25.00".</comment>
@@ -7307,6 +7315,10 @@
   <data name="compute_plans_failed" xml:space="preserve">
     <value>Не удалось прочитать планы.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the list of plans couldn't be read. A Retry button is beside it.</comment>
+  </data>
+  <data name="compute_plans_include" xml:space="preserve">
+    <value>Каждый включает Pro и почтовый анклав на весь месяц.</value>
+    <comment>The plan sheet (T63 in DESIGN-UI.md): one line above the three compute plans to choose from, for what every one of them includes. Pro is UR Pro, the plan without compute. The mail enclave is the protected computer that indexes the person's mail.</comment>
   </data>
   <data name="compute_plans_title" xml:space="preserve">
     <value>Планы вычислений</value>
@@ -13160,6 +13172,22 @@
     <value>TEE · на оборудовании провайдера</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A section heading over TEE models.</comment>
   </data>
+  <data name="models_seller_prices.one" xml:space="preserve">
+    <value>От {0} за ввод / {1} за вывод за миллион токенов у {2} проверенного продавца</value>
+    <comment>The model page (T48 in DESIGN-UI.md), under the switch "Any verified seller": {input} for the text the model reads and {output} for the text it writes, each a dollar amount such as "$0.03", is what the seller with the lowest price asks for a million tokens. {count} is how many verified sellers offer the model now, never fewer than 2.</comment>
+  </data>
+  <data name="models_seller_prices.few" xml:space="preserve">
+    <value>От {0} за ввод / {1} за вывод за миллион токенов у {2} проверенных продавцов</value>
+    <comment>The model page (T48 in DESIGN-UI.md), under the switch "Any verified seller": {input} for the text the model reads and {output} for the text it writes, each a dollar amount such as "$0.03", is what the seller with the lowest price asks for a million tokens. {count} is how many verified sellers offer the model now, never fewer than 2.</comment>
+  </data>
+  <data name="models_seller_prices.many" xml:space="preserve">
+    <value>От {0} за ввод / {1} за вывод за миллион токенов у {2} проверенных продавцов</value>
+    <comment>The model page (T48 in DESIGN-UI.md), under the switch "Any verified seller": {input} for the text the model reads and {output} for the text it writes, each a dollar amount such as "$0.03", is what the seller with the lowest price asks for a million tokens. {count} is how many verified sellers offer the model now, never fewer than 2.</comment>
+  </data>
+  <data name="models_seller_prices.other" xml:space="preserve">
+    <value>От {0} за ввод / {1} за вывод за миллион токенов у {2} проверенного продавца</value>
+    <comment>The model page (T48 in DESIGN-UI.md), under the switch "Any verified seller": {input} for the text the model reads and {output} for the text it writes, each a dollar amount such as "$0.03", is what the seller with the lowest price asks for a million tokens. {count} is how many verified sellers offer the model now, never fewer than 2.</comment>
+  </data>
   <data name="models_serving_unmeasured" xml:space="preserve">
     <value>Код обслуживания измерен: нет</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Under a TEE model: its provider did not publish a measurement of the code that serves it.</comment>
@@ -13179,6 +13207,10 @@
   <data name="models_speed.other" xml:space="preserve">
     <value>Около {0} токена в секунду на {1}</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Beside a local model's size: about {rate} tokens of text a second, as measured on {device}, a phone's name such as "Pixel 9".</comment>
+  </data>
+  <data name="models_team_rule" xml:space="preserve">
+    <value>Правило вашей команды</value>
+    <comment>Where models may run (T62 in DESIGN-UI.md): the title above the rule that the person's team set, shown greyed above the person's own. It names nobody, since who set it isn't known.</comment>
   </data>
   <data name="models_team_tee_floor" xml:space="preserve">
     <value>Ваша команда разрешает модели в TEE или на вашем устройстве</value>
