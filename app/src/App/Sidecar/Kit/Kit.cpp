@@ -297,7 +297,7 @@ controls::MenuFlyout MakeMenu(const std::vector<Action>& actions, size_t from) {
 
 bool LooksSame(const Action& a, const Action& b) {
   return a.label == b.label && a.danger == b.danger && a.enabled == b.enabled && a.busy == b.busy &&
-         a.glyph == b.glyph && a.checked == b.checked;
+         a.plain == b.plain && a.glyph == b.glyph && a.checked == b.checked;
 }
 
 bool LooksSame(const Row& a, const Row& b) {
@@ -310,22 +310,35 @@ bool LooksSame(const Row& a, const Row& b) {
                     [](const Action& x, const Action& y) { return LooksSame(x, y); });
 }
 
-// Puts the buttons `made` in the place of those `host` shows. The keyboard's focus
-// stays at its place among them.
-void Refill(const controls::Panel& host, const std::vector<FrameworkElement>& made) {
+// Where the keyboard's focus goes when buttons are made again: to the button at the
+// same place, or only to the one of the same name.
+enum class Keeps { Place, Name };
+
+// Puts the buttons `made` in the place of those `host` shows, and keeps the keyboard's
+// focus among them.
+void Refill(const controls::Panel& host, const std::vector<FrameworkElement>& made, Keeps keeps = Keeps::Place) {
   const auto children = host.Children();
   uint32_t focusedAt = 0;
+  hstring focused;
   xaml::FocusState focus = xaml::FocusState::Unfocused;
   for (uint32_t i = 0; i < children.Size(); ++i) {
     const auto control = children.GetAt(i).try_as<controls::Control>();
     if (!control || control.FocusState() == xaml::FocusState::Unfocused) continue;
     focusedAt = i;
+    focused = automation::AutomationProperties::GetName(control);
     focus = control.FocusState();
   }
   children.Clear();
   for (const FrameworkElement& element : made) children.Append(element);
   if (focus == xaml::FocusState::Unfocused || made.empty()) return;
   host.UpdateLayout();
+  if (keeps == Keeps::Name) {
+    for (const FrameworkElement& element : made) {
+      const auto same = element.try_as<controls::Control>();
+      if (same && automation::AutomationProperties::GetName(same) == focused) same.Focus(focus);
+    }
+    return;
+  }
   const auto next = made[std::min<size_t>(focusedAt, made.size() - 1)].try_as<controls::Control>();
   if (next) next.Focus(focus);
 }
@@ -2104,6 +2117,11 @@ Page::Page()
   footButtons_ = Grid();
   footButtons_.MaxWidth(kReadableWidth);
   footButtons_.ColumnSpacing(kTight);
+  footButtons_.RowSpacing(kTight);
+  footSized_ = footButtons_.SizeChanged(
+      winrt::auto_revoke, [this](const IInspectable&, const xaml::SizeChangedEventArgs& args) {
+        if (args.PreviousSize().Width != args.NewSize().Width) LayFoot();
+      });
   foot_.Child(footButtons_);
   SetShown(foot_, false);
   PutAt(root_, header, 0, 0);
@@ -2163,17 +2181,41 @@ void Page::SetCovered(bool covered) {
 void Page::SetFoot(std::vector<Action> actions) {
   SetShown(foot_, !covered_ && !actions.empty());
   if (!footActions_->Set(std::move(actions))) return;
-  const std::vector<Action> live = footActions_->Live();
-  footButtons_.ColumnDefinitions().Clear();
+  std::vector<Action> live = footActions_->Live();
+  if (2 < live.size()) live.resize(2);
   std::vector<FrameworkElement> buttons;
-  for (size_t i = 0; i < live.size() && i < 2; ++i) {
-    footButtons_.ColumnDefinitions().Append(ColumnOf(1, GridUnitType::Star));
-    Button button = MakeButton(live[i], i == 0 ? Weight::Primary : Weight::Secondary);
+  for (size_t i = 0; i < live.size(); ++i) {
+    const bool filled = i == 0 && !live[i].plain;
+    Button button = MakeButton(live[i], filled ? Weight::Primary : Weight::Secondary);
     button.HorizontalAlignment(HorizontalAlignment::Stretch);
-    Grid::SetColumn(button, static_cast<int32_t>(i));
-    buttons.push_back(button);
+    // the primary is the last: Tab comes to it after the other
+    buttons.insert(buttons.begin(), button);
   }
-  Refill(footButtons_, buttons);
+  // by name: Enter on a button that went must not press the one in its place
+  Refill(footButtons_, buttons, Keeps::Name);
+  LayFoot();
+}
+
+void Page::LayFoot() {
+  const auto buttons = footButtons_.Children();
+  const double half = (footButtons_.ActualWidth() - kTight) / 2;
+  bool beside = true;
+  for (const xaml::UIElement& button : buttons) {
+    // its padding and edge on both sides
+    const double width =
+        WidthOfText(L"KitBodyTextStyle", automation::AutomationProperties::GetName(button)) + 2 * kEdge;
+    beside = beside && (half <= 0 || width <= half);
+  }
+  const bool stacked = 1 < buttons.Size() && !beside;
+  footButtons_.ColumnDefinitions().Clear();
+  footButtons_.RowDefinitions().Clear();
+  for (uint32_t i = 0; i < buttons.Size(); ++i) {
+    if (stacked) footButtons_.RowDefinitions().Append(RowOf(0, GridUnitType::Auto));
+    if (!stacked) footButtons_.ColumnDefinitions().Append(ColumnOf(1, GridUnitType::Star));
+    const auto button = buttons.GetAt(i).as<FrameworkElement>();
+    Grid::SetRow(button, stacked ? static_cast<int32_t>(buttons.Size() - 1 - i) : 0);
+    Grid::SetColumn(button, stacked ? 0 : static_cast<int32_t>(i));
+  }
 }
 
 void Page::FocusTitle() {
