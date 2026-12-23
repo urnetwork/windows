@@ -591,6 +591,7 @@ class RowView : public std::enable_shared_from_this<RowView> {
   }
 
   const Grid& root() const { return root_; }
+  const hstring& name() const { return name_; }
 
   void Show(const Row& row, kit::Place place, int index, int count) {
     // most rows of a snapshot are as they were
@@ -735,13 +736,13 @@ class RowView : public std::enable_shared_from_this<RowView> {
     const bool endSpoken = row_.end.kind != End::Kind::None && row_.end.kind != End::Kind::Menu;
     hstring end = !endSpoken ? hstring{} : row_.end.spoken.empty() ? row_.end.text : row_.end.spoken;
     if (row_.end.kind == End::Kind::Act && !row_.press && !row_.end.actions.empty()) end = row_.end.actions[0].label;
-    const hstring name = JoinSpoken({row_.title, row_.supporting, end});
+    name_ = JoinSpoken({row_.title, row_.supporting, end});
     if (kind_ == Touch::None) {
       SetName(touch_, {});
-      SetName(title_, name);
+      SetName(title_, name_);
       automation::AutomationProperties::SetAccessibilityView(title_, peers::AccessibilityView::Content);
     } else {
-      SetName(touch_, name);
+      SetName(touch_, name_);
       HideFromReader(title_);
     }
     HideFromReader(supporting_);
@@ -911,6 +912,7 @@ class RowView : public std::enable_shared_from_this<RowView> {
   Grid asideHost_;
   LiveActions aside_;
   std::optional<Drawn> drawn_;
+  hstring name_;
   Touch kind_ = Touch::Unset;
   FrameworkElement touch_{nullptr};
   const wchar_t* styleKey_ = nullptr;
@@ -927,6 +929,7 @@ class RowView : public std::enable_shared_from_this<RowView> {
 
 std::shared_ptr<RowView> MakeRowView() { return std::make_shared<RowView>(); }
 FrameworkElement RootOf(const std::shared_ptr<RowView>& view) { return view->root(); }
+hstring NameOf(const std::shared_ptr<RowView>& view) { return view->name(); }
 void ShowRow(const std::shared_ptr<RowView>& view, const Row& row, Place place, int index, int count) {
   view->Show(row, place, index, count);
 }
@@ -2187,7 +2190,8 @@ controls::ContentDialog MakeSheet(const xaml::XamlRoot& root, const hstring& tit
   dialog.XamlRoot(root);
   theme::Track(dialog);
   dialog.Title(winrt::box_value(title));
-  dialog.CloseButtonText(Loc("cancel"));
+  // a Sheet with an action says Cancel
+  dialog.CloseButtonText(Loc("close"));
   // none: Enter in a field of it must not press Cancel
   dialog.DefaultButton(controls::ContentDialogButton::None);
   dialog.Content(column->root());
@@ -2238,6 +2242,8 @@ std::shared_ptr<Sheet> Sheet::Make(const xaml::XamlRoot& root, const hstring& ti
 void Sheet::SetAction(Action action) {
   action_ = std::move(action);
   dialog_.PrimaryButtonText(action_.label);
+  // nothing is given up where the sheet only shows, or each choice counts at once
+  dialog_.CloseButtonText(Loc(action_.label.empty() ? "close" : "cancel"));
   dialog_.PrimaryButtonStyle(StyleOf(ButtonStyleKey(Weight::Primary, action_.danger)));
   dialog_.IsPrimaryButtonEnabled(action_.enabled && !action_.busy);
   SetShown(working_, action_.busy);

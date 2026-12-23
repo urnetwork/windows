@@ -55,6 +55,7 @@ class KitWindowRow final : public WindowRow {
     ShowRow(row_, rowAt_(at.index), at.onCard, static_cast<int>(at.index), static_cast<int>(at.count));
   }
   bool Focus() override { return card_.Focus(); }
+  hstring Name() const override { return NameOf(row_); }
 
  private:
   const std::function<Row(size_t)> rowAt_;
@@ -165,6 +166,7 @@ void WindowedList::OnLoaded() {
         });
   }
   if (panel_) {
+    if (atFoot_) panel_.VerticalAlignment(xaml::VerticalAlignment::Bottom);
     panel_.SizeChanged([weak = weak_from_this()](const IInspectable&, const xaml::SizeChangedEventArgs&) {
       const auto self = weak.lock();
       if (!self) return;
@@ -193,6 +195,7 @@ void WindowedList::DrawRow(const controls::Primitives::SelectorItem& container, 
   }
   const Drawn& drawn = rows_.entries()[index].view;
   view->Show({index, rows_.entries().size(), drawn.onCard, drawn.title});
+  xaml::Automation::AutomationProperties::SetName(container, view->Name());
 }
 
 std::shared_ptr<WindowRow> WindowedList::ViewOf(size_t index) const {
@@ -202,6 +205,11 @@ std::shared_ptr<WindowRow> WindowedList::ViewOf(size_t index) const {
   const auto host = container ? container.ContentTemplateRoot() : nullptr;
   const auto found = host ? views_.find(winrt::get_abi(host.as<controls::Grid>())) : views_.end();
   return found == views_.end() ? nullptr : found->second;
+}
+
+void WindowedList::StandAtFoot() {
+  atFoot_ = true;
+  if (panel_) panel_.VerticalAlignment(xaml::VerticalAlignment::Bottom);
 }
 
 void WindowedList::RedrawRows() {

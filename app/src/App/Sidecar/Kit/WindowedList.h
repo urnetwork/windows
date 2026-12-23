@@ -58,6 +58,8 @@ class WindowRow {
   virtual void Show(const RowPlace& at) = 0;
   // Takes the keyboard's focus; false for a row with nothing to focus.
   virtual bool Focus() { return false; }
+  // The row as a screen reader lists it. Without one it says the row's number twice.
+  virtual hstring Name() const = 0;
 };
 
 // The part of its group's card a row stands on, and over the first the group's
@@ -121,6 +123,9 @@ class WindowedList : public std::enable_shared_from_this<WindowedList> {
   // keeps its view while its key stays, as in a Column. The person is at the newest
   // row of a list that starts with it while any of these show.
   void ShowHead(std::vector<Item> items);
+  // Rows that don't fill the view stand at its foot, beside the field under a
+  // conversation, and not at its top.
+  void StandAtFoot();
   // Draws the rows in view again: something they show that is in no version changed.
   void RedrawRows();
 
@@ -190,6 +195,7 @@ class WindowedList : public std::enable_shared_from_this<WindowedList> {
   Edge older_;
   Edge newer_;
   bool edgesDrawn_ = false;
+  bool atFoot_ = false;
   bool atNewest_ = true;
 };
 

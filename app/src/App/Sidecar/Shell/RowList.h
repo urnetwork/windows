@@ -32,6 +32,8 @@ class RowList {
  public:
   struct Draws {
     std::function<kit::Row(const RowT&)> row;
+    // rows of the screen's own in the place of the kit's, each drawn with At
+    std::function<std::shared_ptr<kit::WindowRow>()> makeRow;
     // what a run of rows has in common, for a list with a card for each, and the
     // words over that card
     std::function<std::string(const RowT&)> group;
@@ -44,14 +46,15 @@ class RowList {
     std::function<void(const std::vector<std::string>& keys)> inSight;
   };
 
-  // The newest or first row is at the top. `failedLine` stands where rows at an edge
-  // couldn't be read.
-  RowList(const kit::hstring& name, const kit::hstring& failedLine, Draws draws, Asks asks)
+  // `failedLine` stands where rows at an edge couldn't be read.
+  RowList(const kit::hstring& name, const kit::hstring& failedLine, Draws draws, Asks asks,
+          NewestAt newestAt = NewestAt::Start)
       : draws_(std::move(draws)),
-        list_(kit::WindowedList::Make(NewestAt::Start,
-                                      {.makeRow = kit::KitWindowRows([this](size_t index) {
-                                         return draws_.row(*window_.rows()[index]);
-                                       }),
+        list_(kit::WindowedList::Make(newestAt,
+                                      {.makeRow = draws_.makeRow ? draws_.makeRow
+                                                                 : kit::KitWindowRows([this](size_t index) {
+                                                                     return draws_.row(At(index));
+                                                                   }),
                                        .loadOlder = std::move(asks.loadOlder),
                                        .loadNewer = std::move(asks.loadNewer),
                                        .atNewest = std::move(asks.atNewest),
@@ -84,6 +87,7 @@ class RowList {
   // What the rows show beside their own values changed, such as which is acted on.
   void Redraw() { list_->RedrawRows(); }
 
+  const RowT& At(size_t index) const { return *window_.rows()[index]; }
   // The row held under `key`, or null.
   const RowT* Find(const std::string& key) const {
     for (const auto& row : window_.rows()) {
