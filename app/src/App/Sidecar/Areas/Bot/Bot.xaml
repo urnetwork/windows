@@ -42,6 +42,25 @@
         <Setter Property="CornerRadius" Value="18" />
     </Style>
 
+    <!-- ===== an agent in the feed's strip ===== -->
+    <Style x:Key="BotAgentStyle" TargetType="Button" BasedOn="{StaticResource KitTextButtonStyle}">
+        <Setter Property="Background" Value="{ThemeResource KitCardBrush}" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="MinHeight" Value="48" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="MaxWidth" Value="240" />
+        <Setter Property="Padding" Value="12,8" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+    </Style>
+    <Style x:Key="BotAgentNameStyle" TargetType="TextBlock" BasedOn="{StaticResource KitBodyTextStyle}">
+        <Setter Property="TextWrapping" Value="NoWrap" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style x:Key="BotAgentFactsStyle" TargetType="TextBlock" BasedOn="{StaticResource KitDetailTextStyle}">
+        <Setter Property="TextWrapping" Value="NoWrap" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+
     <!-- ===== the pills ===== -->
     <Style x:Key="BotPillStyle" TargetType="Button" BasedOn="{StaticResource KitTextButtonStyle}">
         <Setter Property="BorderBrush" Value="{ThemeResource KitOutlineBrush}" />

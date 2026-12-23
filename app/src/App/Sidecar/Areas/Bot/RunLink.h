@@ -1,4 +1,6 @@
-// How the Bot's other screens act on its run (T1), which alone has the session: go on
+// How the Bot's other screens act on its run and on its agents' feed.
+//
+// The run (T1), which alone has the session: go on
 // with another agent's, compact the one there is, start anew. The run is the section's
 // first screen, so it is there before any of them; what is asked before it is made waits
 // for it. One for each shell, made with the area.
@@ -59,6 +61,28 @@ class RunLink {
   Acts acts_;
   std::function<void(const Acts&)> waits_;
   std::string agentId_;
+};
+
+// Writes to one agent in the feed (T5), wherever that stands: beside, or opened over
+// what asks for it.
+class FeedLink {
+ public:
+  void Attach(std::function<void(const std::string& name)> message) {
+    message_ = std::move(message);
+    if (const std::string name = std::exchange(waits_, {}); !name.empty()) message_(name);
+  }
+  void Detach() { message_ = nullptr; }
+  void Message(const std::string& name) {
+    if (message_) {
+      message_(name);
+    } else {
+      waits_ = name;
+    }
+  }
+
+ private:
+  std::function<void(const std::string& name)> message_;
+  std::string waits_;
 };
 
 }  // namespace urnw::sidecar::bot

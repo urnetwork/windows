@@ -12,6 +12,7 @@
 #include "Sidecar/Areas/Bot/BotParts.h"
 #include "Sidecar/Areas/Bot/Composer.h"
 #include "Sidecar/Areas/Bot/Conversation.h"
+#include "Sidecar/Areas/Bot/FeedScreen.h"
 #include "Sidecar/Areas/Bot/SwitchSheet.h"
 #include "Sidecar/Areas/Bot/ThreadList.h"
 #include "Sidecar/Shell/ControllerScreen.h"
@@ -524,7 +525,7 @@ Areas::Factory MakesSessions(std::shared_ptr<RunLink> link) {
 
 void AddSessionSamples(Areas& areas) {
   const auto add = [&areas](const char* name, const Snapshot& sample) {
-    areas.AddPreview(name, {.section = Section::Bot, .detail = MakesSample<SessionsScreen>(sample)});
+    AddBotPreview(areas, name, {}, MakesSample<SessionsScreen>(sample));
   };
   add("bot.sessions", Sample());
   add("bot.sessions-search", SampleSearch());

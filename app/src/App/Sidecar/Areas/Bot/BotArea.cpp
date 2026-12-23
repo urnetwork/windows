@@ -5,6 +5,9 @@
 
 #include <memory>
 
+#include "Sidecar/Areas/Bot/AgentScreen.h"
+#include "Sidecar/Areas/Bot/FeedScreen.h"
+#include "Sidecar/Areas/Bot/HarnessesScreen.h"
 #include "Sidecar/Areas/Bot/RunSamples.h"
 #include "Sidecar/Areas/Bot/RunScreen.h"
 #include "Sidecar/Areas/Bot/SessionsScreen.h"
@@ -14,8 +17,12 @@ namespace urnw::sidecar {
 
 void AddBot(Areas& areas) {
   const auto link = std::make_shared<bot::RunLink>();
+  const auto feed = std::make_shared<bot::FeedLink>();
   areas.AddScreen("T1", bot::MakesRun(link));
   areas.AddScreen("T9", bot::MakesSessions(link));
+  bot::AddHarnesses(areas);
+  bot::AddAgent(areas, link, feed);
+  bot::AddFeed(areas, link, feed);
   bot::AddRunSamples(areas);
   bot::AddSessionSamples(areas);
 }
