@@ -947,6 +947,10 @@
     <ClCompile Include="Sidecar\Areas\Programs\SavedFile.cpp" />
     <ClCompile Include="Sidecar\Areas\Programs\ScheduleScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Programs\ScheduleTerms.cpp" />
+    <ClCompile Include="Sidecar\Areas\Programs\TemplateParts.cpp" />
+    <ClCompile Include="Sidecar\Areas\Programs\TemplateResultsScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Programs\TemplateSamples.cpp" />
+    <ClCompile Include="Sidecar\Areas\Programs\TemplatesScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Programs\TimeParts.cpp" />
     <ClInclude Include="Sidecar\Areas\Programs\ArchiveParts.h" />
     <ClInclude Include="Sidecar\Areas\Programs\ArchiveScreen.h" />
@@ -963,9 +967,14 @@
     <ClInclude Include="Sidecar\Areas\Programs\ProgramScreen.h" />
     <ClInclude Include="Sidecar\Areas\Programs\ProgramSheets.h" />
     <ClInclude Include="Sidecar\Areas\Programs\ProgramsScreen.h" />
+    <ClInclude Include="Sidecar\Areas\Programs\ReviewerLink.h" />
     <ClInclude Include="Sidecar\Areas\Programs\SavedFile.h" />
     <ClInclude Include="Sidecar\Areas\Programs\ScheduleScreen.h" />
     <ClInclude Include="Sidecar\Areas\Programs\ScheduleTerms.h" />
+    <ClInclude Include="Sidecar\Areas\Programs\TemplateParts.h" />
+    <ClInclude Include="Sidecar\Areas\Programs\TemplateResultsScreen.h" />
+    <ClInclude Include="Sidecar\Areas\Programs\TemplateSamples.h" />
+    <ClInclude Include="Sidecar\Areas\Programs\TemplatesScreen.h" />
     <ClInclude Include="Sidecar\Areas\Programs\TimeParts.h" />
     <Page Include="Sidecar\Areas\Programs\Programs.xaml"><SubType>Designer</SubType></Page>
   </ItemGroup>
