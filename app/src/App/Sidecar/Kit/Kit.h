@@ -137,6 +137,9 @@ struct Row {
   hstring supporting;
   // only for text someone else wrote, such as a message's first line
   int supportingLines = 0;
+  // a last fact of that line, drawn only where the whole line fits: when it was. A
+  // screen reader always says it
+  hstring ifRoom;
   // a Segoe Fluent Icons glyph before the title, "" for none
   hstring glyph;
   End end;
@@ -184,6 +187,8 @@ struct Attention {
   // shown exactly and whole, "" for none
   hstring command;
   std::vector<Action> actions;
+  // as in Actions
+  bool equal = false;
 };
 
 struct ProgressLines {
@@ -203,11 +208,15 @@ struct Strip {
   std::vector<StripState> states;
 };
 
-// Actions on a card or a page: two in view, the rest in a menu. The first is the
-// button, unless `primary` makes it the page's one filled button.
+// Actions on a card or a page: two in view at its start, the rest in a menu at its end.
+// The first is the button, and with `primary` the page's one filled button. They stand one
+// under the other where their words don't fit.
 struct Actions {
   std::vector<Action> actions;
   bool primary = false;
+  // a decision that is the person's alone, such as Deny and Approve: each is an outlined
+  // button, so none is pushed on them, and where they don't fit each is as wide as the card
+  bool equal = false;
 };
 
 struct Search {

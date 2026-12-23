@@ -103,7 +103,11 @@ class ControllerScreen : public Screen {
   }
   void Refresh() {
     Act([](const Controller& controller) {
-      if constexpr (requires { controller.refresh(); }) controller.refresh();
+      if constexpr (requires { controller.refresh(); }) {
+        controller.refresh();
+      } else if constexpr (requires { controller.retry(); }) {
+        controller.retry();
+      }
     });
   }
 

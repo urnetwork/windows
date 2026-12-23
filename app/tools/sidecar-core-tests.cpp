@@ -996,6 +996,9 @@ void NavigatorCases() {
   for (const Section section : kSections) order += std::string(InfoFor(section).id) + " ";
   Check(order == "connect burner bot support account ", "sections: DESIGN-UI.md's five, in order");
   Check(SectionOf("bot") == Section::Bot && !SectionOf("wallet"), "sections: by id");
+  Check(InfoFor(Section::Bot).side == "T5" && InfoFor(Section::Burner).side.empty() &&
+            InfoFor(Section::Account).side.empty(),
+        "sections: the Bot's feed alone stands beside its first screen");
   Check(!HasTwoPanes(679, DefaultPaneSettings()) && HasTwoPanes(680, DefaultPaneSettings()),
         "panes: two where both have their room");
   Check(HasTwoPanes(680, PaneSettingsFor(1)) && !HasTwoPanes(1359, PaneSettingsFor(2)) &&
@@ -1043,6 +1046,80 @@ void NavigatorCases() {
     Check(n.Current().detail == message, "nav: a section is found as it was left");
     n.Select(Section::Burner);
     Check(!n.Current().detail, "nav: pressed again it returns to its first screen");
+  }
+  {
+    // the Bot: the run (T1) with its agents' feed (T5) beside it
+    const Route run{"T1", ""};
+    const Route feed{"T5", ""};
+    const Route sessions{"T9", ""};
+    const Route create{"T2", ""};
+    const Route agent{"T8", "build1"};
+    const Route checker{"T8", "checker"};
+    Navigator n;
+    n.SetTwoPanes(true);
+    n.Select(Section::Bot);
+    Check(n.Current().showsSide && n.Current().showsFirst && n.Current().hasDetailPane && !n.Current().detail &&
+              !n.Current().canGoBack && !n.Chosen(),
+          "side: with nothing open the run stands beside the feed");
+    n.OpenFrom(run, feed);
+    Check(!n.Current().detail && !n.Current().canGoBack && n.Opened(Section::Bot).empty(),
+          "side: the feed is there already");
+    n.OpenFrom(run, create);
+    Check(n.Current().detail == create && !n.Current().showsFirst && n.Current().canGoBack,
+          "side: what the run opens takes the run's place, with a way back");
+    n.OpenFrom(feed, agent);
+    Check(n.Current().detail == agent && n.Chosen() == agent && n.Opened(Section::Bot).size() == 1,
+          "side: a row of the feed takes the place of whatever was open");
+    n.OpenFrom(agent, checker);
+    n.OpenFrom(checker, feed);
+    Check(n.Current().detail == checker && n.Chosen() == agent, "side: the feed opens nothing over an agent");
+    Check(n.Back() == checker && n.Back() == agent && !n.Back() && n.Current().showsFirst,
+          "side: Back until nothing is open leads to the run");
+
+    // narrow, wide and narrow again, with something open
+    n.SetTwoPanes(false);
+    Check(n.Current().showsFirst && !n.Current().showsSide && !n.Current().hasDetailPane,
+          "side: a narrow window shows the run alone");
+    n.OpenFrom(run, feed);
+    Check(n.Current().detail == feed && n.Current().canGoBack && !n.Current().showsFirst,
+          "side: and the feed opens over it");
+    n.SetTwoPanes(true);
+    Check(n.Current().showsSide && n.Current().showsFirst && !n.Current().canGoBack && !n.Back(),
+          "side: wider, the feed goes beside and the run comes back");
+    n.SetTwoPanes(false);
+    Check(n.Current().detail == feed, "side: narrower, the feed is still open");
+    n.OpenFrom(feed, agent);
+    Check(n.Current().detail == agent && n.Opened(Section::Bot).size() == 2,
+          "side: a row of the feed that is open goes over it");
+    n.SetTwoPanes(true);
+    Check(n.Current().detail == agent && n.Current().canGoBack && n.Chosen() == agent,
+          "side: wider, what was opened stays");
+    n.SetTwoPanes(false);
+    n.OpenFrom(agent, checker);
+    n.OpenFrom(checker, feed);
+    Check(n.Current().detail == feed && n.Opened(Section::Bot).size() == 1,
+          "side: a way back to the feed closes what was opened from it");
+    n.OpenFrom(feed, agent);
+    n.SetTwoPanes(true);
+    Check(n.Back() == agent && n.Current().showsFirst && !n.Current().canGoBack, "side: Back closes what was opened");
+    n.SetTwoPanes(false);
+    Check(n.Back() == feed && n.Current().showsFirst && !n.Back(), "side: and then the feed");
+    // a link into the section, and another person
+    n.Follow(Section::Bot, {sessions});
+    n.SetTwoPanes(true);
+    Check(n.Current().detail == sessions && n.Current().showsSide, "side: a link lands beside the feed");
+    n.Select(Section::Bot);
+    Check(!n.Current().detail && n.Current().showsFirst, "side: the section pressed again shows the run");
+    n.Reset();
+    n.Select(Section::Bot);
+    Check(!n.Current().detail && n.Opened(Section::Bot).empty(), "side: another person finds nothing open");
+    // the others are as they were
+    n.Select(Section::Burner);
+    n.OpenFrom({"B1", ""}, category);
+    Check(!n.Current().showsSide && n.Current().showsFirst && n.Current().detail == category && !n.Current().canGoBack,
+          "side: a section without one has its list there");
+    n.OpenFrom(category, message);
+    Check(n.Current().canGoBack && n.Back() == message, "side: and opens as it did");
   }
   {
     Navigator n;

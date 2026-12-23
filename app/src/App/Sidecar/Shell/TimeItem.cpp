@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "pch.h"
 
-#include "Sidecar/Areas/Settings/HeldTime.h"
+#include "Sidecar/Shell/TimeItem.h"
 
 #include <algorithm>
 #include <chrono>
@@ -13,7 +13,7 @@
 #include <winrt/Windows.Globalization.h>
 #include <winrt/Windows.System.UserProfile.h>
 
-namespace urnw::sidecar::settings {
+namespace urnw::sidecar {
 
 namespace xaml = winrt::Microsoft::UI::Xaml;
 namespace controls = xaml::Controls;
@@ -45,7 +45,7 @@ TimeSpan TimeOfDay(int64_t millis) {
   return std::chrono::hours(calendar.Hour()) + std::chrono::minutes(calendar.Minute());
 }
 
-int64_t HeldAt(const DateTime& day, const TimeSpan& time) {
+int64_t MomentOf(const DateTime& day, const TimeSpan& time) {
   const globalization::Calendar calendar = LocalCalendar();
   calendar.SetDateTime(day);
   const auto minutes = std::chrono::duration_cast<std::chrono::minutes>(time).count();
@@ -71,7 +71,7 @@ controls::StackPanel PanelOf(const kit::FrameworkElement& element) {
   return element.as<controls::Border>().Child().as<controls::StackPanel>();
 }
 
-kit::FrameworkElement MakeHeldTime(const std::function<void(int64_t)>& changed) {
+kit::FrameworkElement MakeTime(TimeRange range, const std::function<void(int64_t)>& changed) {
   controls::StackPanel panel;
   panel.Spacing(8);
   panel.Children().Append(kit::MakeText(L"KitBodyTextStyle"));
@@ -82,7 +82,7 @@ kit::FrameworkElement MakeHeldTime(const std::function<void(int64_t)>& changed) 
   clock.HorizontalAlignment(xaml::HorizontalAlignment::Stretch);
   panel.Children().Append(clock);
 
-  const auto report = [weak = winrt::make_weak(panel), changed] {
+  const auto report = [weak = winrt::make_weak(panel), range, changed] {
     const auto panel = weak.get();
     if (!panel) return;
     const auto day = DayOf(panel).Date();
@@ -93,7 +93,8 @@ kit::FrameworkElement MakeHeldTime(const std::function<void(int64_t)>& changed) 
       ClockOf(panel).SelectedTime(IReference<TimeSpan>(TimeSpan::zero()));
       return;
     }
-    changed(std::min(HeldAt(day.Value(), time.Value()), MillisOf(winrt::clock::now())));
+    const int64_t picked = MomentOf(day.Value(), time.Value());
+    changed(range == TimeRange::Past ? std::min(picked, MillisOf(winrt::clock::now())) : picked);
   };
   day.DateChanged([report](const auto&, const auto&) { report(); });
   clock.SelectedTimeChanged([report](const auto&, const auto&) { report(); });
@@ -105,33 +106,37 @@ kit::FrameworkElement MakeHeldTime(const std::function<void(int64_t)>& changed) 
   return card;
 }
 
-void ShowHeldTime(const controls::StackPanel& panel, const kit::hstring& question, int64_t heldAtMillis) {
+void ShowTime(const controls::StackPanel& panel, const kit::hstring& question, int64_t atMillis, TimeRange range) {
   QuestionOf(panel).Text(question);
   const controls::CalendarDatePicker day = DayOf(panel);
   const controls::TimePicker clock = ClockOf(panel);
   xaml::Automation::AutomationProperties::SetName(day, question);
   xaml::Automation::AutomationProperties::SetName(clock, question);
-  day.MaxDate(winrt::clock::now());
-  if (heldAtMillis == 0) return;
-  const DateTime at = TimeOf(heldAtMillis);
-  const TimeSpan time = TimeOfDay(heldAtMillis);
+  if (range == TimeRange::Past) {
+    day.MaxDate(winrt::clock::now());
+  } else {
+    day.MinDate(winrt::clock::now());
+  }
+  if (atMillis == 0) return;
+  const DateTime at = TimeOf(atMillis);
+  const TimeSpan time = TimeOfDay(atMillis);
   // what already shows is left: setting it again would report it as the person's
   const auto shownTime = clock.SelectedTime();
   const auto shownDay = day.Date();
-  if (shownDay && shownTime && HeldAt(shownDay.Value(), shownTime.Value()) == HeldAt(at, time)) return;
+  if (shownDay && shownTime && MomentOf(shownDay.Value(), shownTime.Value()) == MomentOf(at, time)) return;
   if (!shownTime || shownTime.Value() != time) clock.SelectedTime(IReference<TimeSpan>(time));
   day.Date(IReference<DateTime>(at));
 }
 
 }  // namespace
 
-kit::Item HeldTimeItem(std::string key, const kit::hstring& question, int64_t heldAtMillis,
-                       std::function<void(int64_t heldAtMillis)> changed) {
+kit::Item TimeItem(std::string key, const kit::hstring& question, int64_t atMillis, TimeRange range,
+                   std::function<void(int64_t atMillis)> changed) {
   return {.key = std::move(key),
-          .part = kit::Custom{.make = [changed = std::move(changed)] { return MakeHeldTime(changed); },
-                              .update = [question, heldAtMillis](const kit::FrameworkElement& element) {
-                                ShowHeldTime(PanelOf(element), question, heldAtMillis);
+          .part = kit::Custom{.make = [range, changed = std::move(changed)] { return MakeTime(range, changed); },
+                              .update = [question, atMillis, range](const kit::FrameworkElement& element) {
+                                ShowTime(PanelOf(element), question, atMillis, range);
                               }}};
 }
 
-}  // namespace urnw::sidecar::settings
+}  // namespace urnw::sidecar

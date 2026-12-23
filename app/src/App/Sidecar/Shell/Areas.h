@@ -71,6 +71,8 @@ class Areas {
     Factory first;
     // open beside it, or over it; empty for none
     Factory detail;
+    // in the place of the section's side screen (SectionInfo), where it has one
+    Factory side;
     // or the route that is, such as one of the app's own pages
     std::string open;
     // the tabs' badges and the migration bar

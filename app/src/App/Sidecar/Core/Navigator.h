@@ -13,6 +13,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <optional>
@@ -41,6 +42,10 @@ struct SectionInfo {
   bool listDetail;
   // what stands beside the list while nothing is chosen, "" for nothing
   std::string_view rest;
+  // a screen that has a pane of its own where there is room, and the section's first
+  // screen the other one: the agents' feed beside the run. Where there isn't, it opens
+  // like any other. "" for none
+  std::string_view side = "";
 };
 
 inline SectionInfo InfoFor(Section section) {
@@ -50,7 +55,7 @@ inline SectionInfo InfoFor(Section section) {
     case Section::Burner:
       return {"burner", "tab_burner", L'\xECAD', "B1", true, ""};
     case Section::Bot:
-      return {"bot", "tab_bot", L'\xE99A', "T1", true, ""};
+      return {"bot", "tab_bot", L'\xE99A', "T1", true, "", "T5"};
     case Section::Support:
       return {"support", "support", L'\xE8F2', "S1", false, ""};
     case Section::Account:
@@ -124,6 +129,9 @@ struct Panes {
   std::optional<Route> detail;
   // a pane stands ready for the detail
   bool hasDetailPane = false;
+  // beside it stands the section's side screen, and in it the first where nothing is
+  // open
+  bool showsSide = false;
   bool canGoBack = false;
 
   bool operator==(const Panes&) const = default;
@@ -151,8 +159,28 @@ class Navigator {
   // A screen opened from another, in the same section.
   void Open(Route route) {
     std::vector<Route>& stack = StackOf(section_);
+    if (IsSide(route)) {
+      // there is one of it: beside, or where it was opened, or over what is open
+      if (twoPanes_) return;
+      const auto open = std::find_if(stack.begin(), stack.end(), [this](const Route& at) { return IsSide(at); });
+      if (open != stack.end()) {
+        stack.erase(open + 1, stack.end());
+        return;
+      }
+    }
     if (!stack.empty() && stack.back() == route) return;
     stack.push_back(std::move(route));
+  }
+
+  // The same by the screen it was opened from.
+  void OpenFrom(const Route& from, Route route) {
+    // a row of the side screen is as one of the first's: both stand beside what opens
+    const bool fromFirst = from.screen == InfoFor(section_).first || (twoPanes_ && IsSide(from));
+    if (fromFirst && !IsSide(route)) {
+      OpenFromFirst(std::move(route));
+    } else {
+      Open(std::move(route));
+    }
   }
 
   // A link from outside the section: the tray, a notification, another section.
@@ -181,6 +209,8 @@ class Navigator {
   std::optional<Route> Back() {
     if (!Current().canGoBack) return std::nullopt;
     std::vector<Route>& stack = StackOf(section_);
+    // the side screen stands beside: what closes is what was opened over the first
+    while (twoPanes_ && IsSide(stack.back())) stack.pop_back();
     Route closed = std::move(stack.back());
     stack.pop_back();
     return closed;
@@ -192,8 +222,10 @@ class Navigator {
   // What was opened from the section's first screen, under whatever is open over it:
   // the row to mark there. None where nothing is open.
   std::optional<Route> Chosen() const {
-    const std::vector<Route>& stack = stacks_[Index(section_)];
-    return stack.empty() ? Current().detail : stack.front();
+    for (const Route& route : stacks_[Index(section_)]) {
+      if (!IsSide(route)) return route;
+    }
+    return Current().detail;
   }
 
   // Another person, or nobody: every section starts at its first screen.
@@ -207,6 +239,14 @@ class Navigator {
     const SectionInfo info = InfoFor(section_);
     Panes panes;
     panes.section = section_;
+    if (!info.side.empty() && twoPanes_) {
+      const auto open = std::find_if(stack.rbegin(), stack.rend(), [this](const Route& at) { return !IsSide(at); });
+      if (open != stack.rend()) panes.detail = *open;
+      panes.hasDetailPane = panes.showsSide = true;
+      panes.showsFirst = !panes.detail;
+      panes.canGoBack = panes.detail.has_value();
+      return panes;
+    }
     if (!stack.empty()) panes.detail = stack.back();
     if (info.listDetail && twoPanes_) {
       panes.hasDetailPane = true;
@@ -222,6 +262,10 @@ class Navigator {
 
  private:
   static size_t Index(Section section) { return static_cast<size_t>(section); }
+  bool IsSide(const Route& route) const {
+    const std::string_view side = InfoFor(section_).side;
+    return !side.empty() && route.screen == side;
+  }
   std::vector<Route>& StackOf(Section section) { return stacks_[Index(section)]; }
 
   Section section_ = Section::Connect;

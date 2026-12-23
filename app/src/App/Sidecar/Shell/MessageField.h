@@ -35,8 +35,12 @@ class MessageField {
 
   kit::FrameworkElement root() const { return frame_; }
   std::string Text() const;
+  // Where the cursor is in it, in UTF-16 units.
+  int32_t Cursor() const { return text_.SelectionStart(); }
   // The text is the controller's: of another draft, or sent. The cursor goes to its end.
   void SetText(const std::string& text);
+  // The same with the cursor where the controller puts it.
+  void SetText(const std::string& text, int32_t cursor);
   void SetName(const kit::hstring& name);
   // It shows its text and keeps the keyboard, which a disabled one would let go.
   void SetReadOnly(bool readOnly) { text_.IsReadOnly(readOnly); }

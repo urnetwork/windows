@@ -1,0 +1,114 @@
+// SPDX-License-Identifier: MPL-2.0
+#include "pch.h"
+
+#include "Sidecar/Areas/Bot/BotParts.h"
+
+#include <winrt/Windows.Foundation.h>
+
+#include "Sidecar/Shell/Parts.h"
+
+namespace urnw::sidecar::bot {
+
+namespace xaml = winrt::Microsoft::UI::Xaml;
+namespace controls = xaml::Controls;
+using controls::TextBlock;
+
+namespace {
+
+constexpr double kLineSpace = 4;
+
+const wchar_t* StyleKeyOf(const QuietLine& line) {
+  return line.code ? L"BotOutputTextStyle" : ToneStyleKey(line.tone);
+}
+
+}  // namespace
+
+void LoadLook() {
+  static bool loaded = false;
+  if (loaded) return;
+  loaded = true;
+  // its styles stand on the kit's
+  kit::Load();
+  xaml::ResourceDictionary look;
+  look.Source(winrt::Windows::Foundation::Uri(L"ms-appx:///Sidecar/Areas/Bot/Bot.xaml"));
+  xaml::Application::Current().Resources().MergedDictionaries().Append(look);
+}
+
+void SetShown(const xaml::UIElement& element, bool shown) {
+  element.Visibility(shown ? xaml::Visibility::Visible : xaml::Visibility::Collapsed);
+}
+
+void SetWords(const TextBlock& block, const hstring& text) {
+  if (block.Text() != text) block.Text(text);
+  SetShown(block, !text.empty());
+}
+
+void GrowingText::Show(const wchar_t* styleKey, const std::string& key, const ListText& text) {
+  if (styleKey_ != styleKey) {
+    Clear();
+    styleKey_ = styleKey;
+  }
+  const GrowingBlocks::Step step = blocks_.Next(key, text);
+  const auto lines = lines_.Children();
+  if (step.anew) lines.Clear();
+  for (size_t i = 0; i < step.blocks.size(); ++i) {
+    const hstring words = winrt::to_hstring(step.blocks[i]);
+    if (i == 0 && 0 < lines.Size()) {
+      if (words.empty()) continue;
+      const auto last = lines.GetAt(lines.Size() - 1).as<TextBlock>();
+      last.Text(last.Text() + words);
+    } else {
+      lines.Append(kit::MakeText(styleKey, words));
+    }
+  }
+}
+
+void GrowingText::Clear() {
+  lines_.Children().Clear();
+  blocks_ = {};
+}
+
+QuietLines::QuietLines() { lines_.Spacing(kLineSpace); }
+
+void QuietLines::Show(const std::vector<QuietLine>& lines) {
+  const auto views = lines_.Children();
+  while (lines.size() < views.Size()) views.RemoveAtEnd();
+  for (uint32_t i = 0; i < lines.size(); ++i) {
+    const QuietLine& line = lines[i];
+    if (i == views.Size()) views.Append(TextBlock());
+    const auto view = views.GetAt(i).as<TextBlock>();
+    if (shown_.size() <= i || shown_[i].tone != line.tone || shown_[i].code != line.code) {
+      view.Style(kit::StyleOf(StyleKeyOf(line)));
+      view.TextWrapping(xaml::TextWrapping::Wrap);
+    }
+    view.IsTextSelectionEnabled(line.selects);
+    SetWords(view, line.text);
+  }
+  shown_ = lines;
+}
+
+hstring QuietLines::Name() const {
+  std::vector<hstring> texts;
+  for (const QuietLine& line : shown_) texts.push_back(line.text);
+  return FactsLine(texts);
+}
+
+PageAct::PageAct(kit::Page& page) : page_(page) {
+  page_.root().SizeChanged(Living([this](const auto&, const auto&) {
+    const bool low = page_.root().ActualHeight() < kLowHeight;
+    if (std::exchange(low_, low) != low) Place();
+  }));
+}
+
+void PageAct::Show(kit::Action action) {
+  action_ = std::move(action);
+  Place();
+}
+
+void PageAct::Place() {
+  const bool shows = !action_.label.empty();
+  page_.SetAction(shows && low_ ? std::optional(action_) : std::nullopt);
+  page_.SetFoot(shows && !low_ ? std::vector{action_} : std::vector<kit::Action>{});
+}
+
+}  // namespace urnw::sidecar::bot

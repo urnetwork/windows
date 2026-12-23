@@ -1,0 +1,129 @@
+// What stands round a run's thread (T1): how far its work is, its deadline (T33), and
+// what waits on the person: approvals, a delivery that didn't pass its review (T71),
+// what the run asks for (T22, T23, T70) and its agents' questions (T32).
+//
+// What the person decides by is shown whole, before the buttons that decide it.
+//
+// UI thread only.
+//
+// SPDX-License-Identifier: MPL-2.0
+#pragma once
+
+#include <cstdint>
+#include <functional>
+#include <map>
+#include <memory>
+#include <string>
+#include <vector>
+
+#include <winrt/Microsoft.UI.Xaml.Controls.h>
+
+#include "Sidecar/Areas/Bot/BotParts.h"
+#include "Sidecar/Core/KeyedViews.h"
+#include "urnetwork_sdk.hpp"
+
+namespace urnw::sidecar::bot {
+
+// The controllers' own functions, each called where its controller is held.
+struct RunCardActs {
+  std::function<void(std::function<void(const urnet::SidecarRunDeadlineViewController&)>)> deadline;
+  std::function<void(std::function<void(const urnet::SidecarAgentApprovalsViewController&)>)> approvals;
+  std::function<void(std::function<void(const urnet::SidecarDeliveriesViewController&)>)> deliveries;
+  std::function<void(std::function<void(const urnet::SidecarRunRequestsViewController&)>)> requests;
+  std::function<void(std::function<void(const urnet::SidecarRunQuestionsViewController&)>)> questions;
+  // the run's details
+  std::function<void()> details;
+  // another time for the deadline
+  std::function<void()> changeDue;
+  // the whole of what is accepted, of the request `key`
+  std::function<void(const std::string& key)> disclosure;
+};
+
+// Which text of a field came from its controller and not from the person: a controller
+// says back what was typed, and only one that it cleared or restored takes its place.
+class TypedFields {
+ public:
+  struct Fill {
+    hstring text;
+    int64_t number = 0;
+  };
+  // `now` is a snapshot's.
+  Fill Of(const std::string& key, const std::string& now);
+  void Typed(const std::string& key, const std::string& text) { fields_[key].typed = text; }
+
+ private:
+  struct Field {
+    std::string typed;
+    std::string seen;
+    int64_t number = 1;
+  };
+  std::map<std::string, Field> fields_;
+};
+
+// How far along the run is and whether anything works on it now (T26). The whole of it
+// is the button that opens the plan.
+class WorkBar : private Lives {
+ public:
+  explicit WorkBar(std::function<void()> open);
+  kit::FrameworkElement root() const { return button_; }
+  // Nothing for none, and for a run without a goal.
+  void Show(const urnet::SidecarWorkStatus* status);
+
+ private:
+  winrt::Microsoft::UI::Xaml::Controls::Button button_;
+  const std::shared_ptr<kit::Column> lines_ = kit::Column::MakeHead();
+};
+
+// The run's deadline with what the person can do about it, or for a run without one
+// what it understood. Nothing where it has neither.
+void AddDeadline(std::vector<kit::Item>& items, const urnet::SidecarRunDeadlineSnapshot& deadline, bool running,
+                 const RunCardActs& acts);
+
+// One thing that waits on the person: everything they decide by, and last what they can
+// do about it.
+struct WaitingCard {
+  std::string key;
+  hstring title;
+  std::vector<kit::Item> items;
+};
+
+// Those cards one under another, each outlined. One that is still there keeps what is
+// typed in it, and the focus.
+class WaitingCards {
+ public:
+  WaitingCards();
+  kit::FrameworkElement root() const { return panel_; }
+  void Show(const std::vector<WaitingCard>& cards);
+
+ private:
+  struct Card {
+    winrt::Microsoft::UI::Xaml::Controls::Border root;
+    winrt::Microsoft::UI::Xaml::Controls::TextBlock title{nullptr};
+    std::shared_ptr<kit::Column> parts;
+  };
+  winrt::Microsoft::UI::Xaml::Controls::StackPanel panel_;
+  KeyedViews<std::shared_ptr<Card>> cards_;
+};
+
+WaitingCard ApprovalCard(const urnet::SidecarAgentApproval& approval, const RunCardActs& acts);
+// One that this device may not decide: what is asked, and where to decide.
+WaitingCard ApprovalElsewhereCard(const std::string& key, const urnet::SidecarThreadApprovalView& approval);
+// In a run `openRun` is null: it is the run.
+WaitingCard DeliveryCard(const urnet::SidecarDelivery& delivery, const RunCardActs& acts,
+                         std::function<void()> openRun = {});
+WaitingCard RequestCard(const urnet::SidecarRunRequest& request, const RunCardActs& acts, TypedFields& fields);
+// Whether the question still takes an answer; one that doesn't stands in the thread.
+bool WaitsForAnswer(const urnet::SidecarRunQuestion& question);
+// The parts of a question, each with its answers to choose from and a line for the
+// person's own. `named`: the one part's question stands over them already.
+struct QuestionActs {
+  std::function<void(int64_t part, int64_t option, bool chosen)> choose;
+  // "" takes the person's own words back
+  std::function<void(int64_t part, const std::string& text)> other;
+};
+void AddQuestionParts(std::vector<kit::Item>& items, const std::string& key,
+                      const std::vector<urnet::SidecarRunQuestionPart>& parts, bool named, bool enabled,
+                      const QuestionActs& acts, TypedFields& fields);
+WaitingCard QuestionCard(const urnet::SidecarRunQuestion& question, const RunCardActs& acts, TypedFields& fields);
+
+}  // namespace urnw::sidecar::bot

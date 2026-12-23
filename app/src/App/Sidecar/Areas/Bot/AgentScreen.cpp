@@ -1,0 +1,413 @@
+// SPDX-License-Identifier: MPL-2.0
+#include "pch.h"
+
+#include "Sidecar/Areas/Bot/AgentScreen.h"
+
+#include <chrono>
+#include <optional>
+#include <utility>
+
+#include "Sidecar/Areas/Bot/AgentParts.h"
+#include "Sidecar/Areas/Bot/BotParts.h"
+#include "Sidecar/Areas/Bot/Conversation.h"
+#include "Sidecar/Areas/Bot/FeedScreen.h"
+#include "Sidecar/Areas/Bot/SwitchSheet.h"
+#include "Sidecar/Shell/ControllerScreen.h"
+
+namespace urnw::sidecar::bot {
+
+namespace {
+
+using Controller = urnet::SidecarAgentViewController;
+using Snapshot = urnet::SidecarAgentSnapshot;
+
+// What of an agent opens on a page of its own.
+constexpr char kSummaries[] = "summaries";
+constexpr char kThreads[] = "threads";
+constexpr char kChildren[] = "children";
+constexpr char kRuns[] = "runs";
+
+// "Runs (40)", where not all of them are here.
+hstring Counted(const hstring& title, int64_t count, size_t here) {
+  return static_cast<int64_t>(here) < count ? Say("bot_sessions_group_count", std::wstring(title), CountIn(count))
+                                            : title;
+}
+
+class AgentScreen final : public ControllerScreen<Controller, Snapshot> {
+ public:
+  AgentScreen(const ScreenContext& context, std::shared_ptr<RunLink> link, std::shared_ptr<FeedLink> feed)
+      : ControllerScreen(context, NameText(context.route.argument)),
+        name_(context.route.argument),
+        feed_(std::move(feed)),
+        message_(page()),
+        opener_(root(), context, std::move(link),
+                [this](auto open, auto draw) -> RunOpener::Holder& {
+                  return Hold<urnet::SidecarSessionsViewController, urnet::SidecarSessionsSnapshot>(std::move(open),
+                                                                                                   std::move(draw));
+                }),
+        thread_([this](const std::string&) { return ThreadParts(); },
+                [this](const std::string&) { Act([](const Controller& c) { c.closeThread(); }); }) {}
+
+  void OpenController() {
+    Open([name = name_](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+      return sidecar.openAgentViewController(api, name);
+    });
+  }
+  bool FocusRow(const Route& closed) override { return opener_.Return() || ControllerScreen::FocusRow(closed); }
+
+  void ShowPart(const std::string& part) {
+    part_ = part;
+    DrawPart();
+  }
+
+ protected:
+  void Draw(const Snapshot* snapshot) override {
+    shown_ = snapshot ? std::optional(*snapshot) : std::nullopt;
+    const ReadWords words{.empty = std::wstring(Loc("bot_agent_gone")),
+                          .failed = std::wstring(Loc("something_went_wrong")),
+                          .unavailable = std::wstring(Loc("sidecar_state_unavailable")),
+                          .notAllowed = std::wstring(Loc("sidecar_state_unavailable"))};
+    std::vector<kit::Item> items{ReadItem(snapshot, words)};
+    if (shown_ && shown_->facts) {
+      items.push_back({.key = "facts", .part = FactsOf(*shown_->facts)});
+      items.push_back({.key = "parts", .part = PartsOf(*shown_)});
+    }
+    Show(std::move(items));
+    message_.Show(shown_ && shown_->can_message
+                      ? kit::Action{.label = Say("bot_agent_message", InSentence(name_)),
+                                    .run = [this] { Message(); }}
+                      : kit::Action{});
+    DrawPart();
+    thread_.Show(root(), context(), shown_ ? shown_->open_thread_key : std::string());
+  }
+
+ private:
+  void Message() {
+    // its own: opening the feed may close this page
+    const auto feed = feed_;
+    const std::string name = name_;
+    context().open({"T5", ""});
+    feed->Message(name);
+  }
+
+  static kit::Facts FactsOf(const urnet::SidecarAgentFacts& facts) {
+    kit::Facts all;
+    const auto add = [&all](std::string_view label, const hstring& value) {
+      if (!value.empty()) all.facts.push_back({Loc(label), value});
+    };
+    add("bot_agent_status", FactsLine({AgentStateWords(facts.state, facts.retired), UnverifiedWords(facts.trusted)}));
+    add("bot_agent_task", FactsLine({NameText(facts.task), NameText(facts.activity)}));
+    add("bot_agent_runs_on", NameText(facts.host_name));
+    add("bot_agent_model", NameText(facts.model));
+    hstring strength;
+    if (facts.strength == "strong") strength = Loc("bot_harness_strong");
+    if (facts.strength == "weak") strength = Loc("bot_harness_weak");
+    add("bot_agent_harness", FactsLine({NameText(facts.harness), strength}));
+    return all;
+  }
+
+  // Who started it, then a row for each thing it has: how many and the way to them, or
+  // that there are none.
+  kit::Group PartsOf(const Snapshot& now) {
+    const urnet::SidecarAgentFacts& facts = *now.facts;
+    kit::Group group;
+    AddStarted(group, facts);
+
+    const std::vector<urnet::SidecarAgentSummary>& summaries = ValuesOf(now.summaries);
+    kit::Row latest{.key = kSummaries, .title = Loc("bot_agent_summary")};
+    if (summaries.empty()) {
+      latest.supporting = Loc("bot_agent_no_summaries");
+    } else {
+      latest.supporting =
+          summaries.front().withheld ? Loc("bot_agent_summary_withheld") : NameText(summaries.front().text);
+      latest.supportingLines = 2;
+      latest.end = kit::End::Go();
+      latest.press = [this] { ShowPart(kSummaries); };
+    }
+    group.rows.push_back(std::move(latest));
+
+    AddPart(group, kThreads, Loc("bot_agent_threads"), now.thread_count, Loc("bot_agent_no_threads"));
+    if (0 < now.child_count) {
+      AddPart(group, kChildren, Say("bot_agents_started_by", InSentence(name_)), now.child_count, {});
+    }
+    AddRuns(group, now);
+    if (facts.retired) return group;
+    group.rows.push_back({.key = "T69",
+                          .title = Loc("delivery_review_title"),
+                          .end = kit::End::Go(),
+                          .press = [this] { context().open({"T69", name_}); }});
+    // its mentor and its memory are chosen on the session that is open here
+    if (!facts.open_agent_id.empty()) {
+      group.rows.push_back({.key = facts.open_agent_id,
+                            .title = Loc("amp_title"),
+                            .end = kit::End::Go(),
+                            .press = [this, id = facts.open_agent_id] { context().open({"T31", id}); }});
+    }
+    return group;
+  }
+
+  void AddStarted(kit::Group& group, const urnet::SidecarAgentFacts& facts) {
+    const hstring ago = AgoText(facts.started_at_millis);
+    if (!facts.parent_name.empty()) {
+      const std::wstring parent = InSentence(facts.parent_name);
+      group.rows.push_back({.key = facts.parent_name,
+                            .title = ago.empty() ? Say("bot_agents_started_by", parent)
+                                                 : Say("bot_agent_started_by_at", parent, std::wstring(ago)),
+                            .end = kit::End::Go(),
+                            .press = [this, parent = facts.parent_name] { context().open({"T8", parent}); }});
+    } else if (!ago.empty()) {
+      group.rows.push_back({.key = "started", .title = Say("bot_agent_started_by_you_at", std::wstring(ago))});
+    }
+  }
+
+  void AddPart(kit::Group& group, const char* part, const hstring& title, int64_t count, const hstring& none) {
+    kit::Row row{.key = part, .title = title};
+    if (count == 0) {
+      row.supporting = none;
+    } else {
+      row.end = kit::End::Go(hstring{CountIn(count)});
+      row.press = [this, part] { ShowPart(part); };
+    }
+    group.rows.push_back(std::move(row));
+  }
+
+  void AddRuns(kit::Group& group, const Snapshot& now) {
+    const std::string read = now.runs_read ? now.runs_read->state : std::string(urnet::SidecarReadLoading);
+    if (read == urnet::SidecarReadFailed) {
+      group.rows.push_back({.key = kRuns,
+                            .title = Loc("bot_runs"),
+                            .supporting = Loc("something_went_wrong"),
+                            .end = kit::End::Act({.label = Loc("retry"), .run = [this] { Refresh(); }})});
+      return;
+    }
+    // where no harness runs on this device there is nothing its runs could be read through
+    hstring none = Loc("sidecar_state_unavailable");
+    if (read == urnet::SidecarReadLoading) none = Loc("loading");
+    if (read == urnet::SidecarReadContent || read == urnet::SidecarReadEmpty) none = Loc("bot_agent_no_runs");
+    AddPart(group, kRuns, Loc("bot_runs"), now.run_count, none);
+  }
+
+  // ---- the page of one of them ----
+
+  void DrawPart() {
+    if (part_.empty() || !shown_ || !shown_->facts) {
+      part_.clear();
+      CloseInner();
+      return;
+    }
+    const Snapshot& now = *shown_;
+    hstring title;
+    std::vector<kit::Item> items;
+    kit::Group rows;
+    if (part_ == kSummaries) {
+      title = Loc("bot_agent_summary");
+      AddSummaries(items, ValuesOf(now.summaries));
+    } else if (part_ == kThreads) {
+      const auto& threads = ValuesOf(now.threads);
+      title = Counted(Loc("bot_agent_threads"), now.thread_count, threads.size());
+      for (const auto& thread : threads) rows.rows.push_back(RowOf(thread));
+    } else if (part_ == kChildren) {
+      const auto& children = ValuesOf(now.children);
+      title = Counted(Say("bot_agents_started_by", InSentence(name_)), now.child_count, children.size());
+      for (const auto& child : children) rows.rows.push_back(RowOf(child));
+    } else {
+      const auto& runs = ValuesOf(now.runs);
+      title = Counted(Loc("bot_runs"), now.run_count, runs.size());
+      for (const auto& run : runs) rows.rows.push_back(RowOf(run));
+    }
+    items.push_back({.key = "rows", .part = std::move(rows)});
+    OpenInner(part_, title, [this] {
+      part_.clear();
+      CloseInner();
+    });
+    ShowInner(std::move(items));
+  }
+
+  static void AddSummaries(std::vector<kit::Item>& items, const std::vector<urnet::SidecarAgentSummary>& summaries) {
+    for (size_t i = 0; i < summaries.size(); ++i) {
+      const urnet::SidecarAgentSummary& summary = summaries[i];
+      const std::string key = "summary-" + std::to_string(i);
+      items.push_back({.key = key + "-at", .part = kit::Note{AgoText(summary.at_millis)}});
+      items.push_back({.key = key,
+                       .part = kit::Words{summary.withheld ? Loc("bot_agent_summary_withheld") : NameText(summary.text)}});
+    }
+  }
+
+  kit::Row RowOf(const urnet::SidecarAgentThread& thread) {
+    std::vector<hstring> names;
+    if (thread.person) names.push_back(Loc("bot_agents_you"));
+    names.push_back(NamesText(thread.names));
+    std::wstring title;
+    for (const hstring& name : names) {
+      if (name.empty()) continue;
+      if (!title.empty()) title += L", ";
+      title += name;
+    }
+    return {.key = thread.key,
+            .title = hstring{title},
+            .supporting = FactsLine({SayCount("bot_agent_thread_messages", thread.message_count, CountIn(thread.message_count)),
+                                     thread.closed ? Loc("bot_agents_closed") : hstring{}}),
+            .end = kit::End::Value(AgoText(thread.last_millis)),
+            .press = [this, key = thread.key] { Act([key](const Controller& c) { c.openThread(key); }); }};
+  }
+  kit::Row RowOf(const urnet::SidecarFeedAgent& child) {
+    return {.key = child.key,
+            .title = NameText(child.key),
+            .supporting = FactsLine({NameText(child.host_name), NameText(child.task)}),
+            .supportingLines = 1,
+            .end = AgentStatus(child.state, child.retired),
+            .press = [this, name = child.key] { context().open({"T8", name}); }};
+  }
+  kit::Row RowOf(const urnet::SidecarAgentRun& run) {
+    return {.key = run.key,
+            .title = AgoText(run.last_millis),
+            .supporting = FactsLine({NameText(run.model),
+                                     SayCount("bot_agent_run_entries", run.entry_count, CountIn(run.entry_count))}),
+            .end = run.open ? kit::End::Chip(Loc("bot_agent_run_open"), kit::Tone::Info) : kit::End::Go(),
+            .press = [this, id = run.key] { opener_.Open(id, name_); }};
+  }
+
+  SheetParts ThreadParts() {
+    if (shown_->thread) return ThreadSheet(*shown_->thread);
+    SheetParts sheet{.title = Loc("bot_agent_thread")};
+    sheet.items.push_back(PartReadItem("thread", shown_->thread_read,
+                                       {.empty = std::wstring(Loc("bot_agent_no_threads")),
+                                        .failed = std::wstring(Loc("something_went_wrong")),
+                                        .unavailable = std::wstring(Loc("sidecar_state_unavailable")),
+                                        .notAllowed = std::wstring(Loc("sidecar_state_unavailable"))}));
+    return sheet;
+  }
+
+  const std::string name_;
+  const std::shared_ptr<FeedLink> feed_;
+  std::optional<Snapshot> shown_;
+  std::string part_;
+  PageAct message_;
+  RunOpener opener_;
+  // last, so it closes while what it draws still stands
+  OneSheet thread_;
+};
+
+// ---- previews ------------------------------------------------------------------
+
+int64_t Ago(int64_t minutes) {
+  const auto now = std::chrono::system_clock::now().time_since_epoch();
+  return std::chrono::duration_cast<std::chrono::milliseconds>(now).count() - minutes * 60'000;
+}
+
+Snapshot Sample() {
+  Snapshot snapshot;
+  snapshot.version = 1;
+  snapshot.name = "build1";
+  snapshot.read = SampleRead(urnet::SidecarReadContent);
+  urnet::SidecarAgentFacts facts;
+  facts.name = "build1";
+  facts.host_name = "Dana's laptop";
+  facts.harness = "ur";
+  facts.model = "Qwen3.8 27B";
+  facts.strength = "strong";
+  facts.open_agent_id = "a1";
+  facts.state = urnet::SidecarAgentStateWorking;
+  facts.activity = "running go test ./...";
+  facts.task = "Fix the login test that fails when a device wakes from sleep, and prove it with a run of the whole package";
+  facts.trusted = true;
+  facts.started_at_millis = Ago(130);
+  snapshot.facts = facts;
+  snapshot.summaries = {
+      {"The refresh compares wall-clock time. I replaced it with the monotonic clock and every test of the package "
+       "passes; the integration tests are next.",
+       Ago(4), true, false},
+      {"Read the session package. The failing test expects 401 and gets 200 after a sleep.", Ago(38), true, false},
+      {"", Ago(90), false, true}};
+  snapshot.summary_count = 3;
+  urnet::SidecarAgentThread thread;
+  thread.key = "t1";
+  thread.names = {"build1", "checker"};
+  thread.person = true;
+  thread.message_count = 6;
+  thread.last_millis = Ago(12);
+  urnet::SidecarAgentThread closed = thread;
+  closed.key = "t2";
+  closed.person = false;
+  closed.message_count = 2;
+  closed.closed = true;
+  closed.last_millis = Ago(95);
+  snapshot.threads = {thread, closed};
+  snapshot.thread_count = 14;
+  urnet::SidecarFeedAgent child;
+  child.key = "checker";
+  child.host_name = "Dana's laptop";
+  child.task = "Review the diff of session/refresh.go";
+  child.state = urnet::SidecarAgentStateWaiting;
+  child.trusted = true;
+  snapshot.children = {child};
+  snapshot.child_count = 1;
+  snapshot.runs_read = SampleRead(urnet::SidecarReadContent);
+  snapshot.runs = {{"r1", "Qwen3.8 27B", Ago(130), Ago(1), 212, true}, {"r2", "Qwen3.8 27B", Ago(3'000), Ago(2'900), 41, false}};
+  snapshot.run_count = 2;
+  snapshot.can_message = true;
+  return snapshot;
+}
+
+urnet::SidecarFeedRow SampleThread() {
+  urnet::SidecarFeedRow row;
+  row.key = "t1";
+  row.kind = urnet::SidecarFeedKindThread;
+  row.person = true;
+  row.verified = true;
+  row.at_millis = Ago(20);
+  row.to_names = {"build1", "checker"};
+  row.text = "Hold the release until the whole package passes, not only the session tests.";
+  const auto reply = [](const char* key, const char* name, const char* text, int64_t minutes, bool verified) {
+    urnet::SidecarFeedReply value;
+    value.key = key;
+    value.agent_name = name;
+    value.text = text;
+    value.at_millis = Ago(minutes);
+    value.verified = verified;
+    return value;
+  };
+  row.replies = {reply("m1", "build1", "Understood. The package has 212 tests; 3 are left.", 16, true),
+                 reply("m2", "checker", "I read the diff and found nothing that blocks it.", 12, false)};
+  row.reply_count = 5;
+  return row;
+}
+
+Areas::Factory MakesAgent(Snapshot sample, std::string part = {}) {
+  return [sample = std::move(sample), part](const ScreenContext& context) {
+    ScreenContext named = context;
+    named.route = {"T8", "build1"};
+    auto screen = std::make_shared<AgentScreen>(named, std::make_shared<RunLink>(), std::make_shared<FeedLink>());
+    screen->ShowSample(sample);
+    if (!part.empty()) screen->ShowPart(part);
+    return screen;
+  };
+}
+
+}  // namespace
+
+void AddAgent(Areas& areas, std::shared_ptr<RunLink> link, std::shared_ptr<FeedLink> feed) {
+  areas.AddScreen("T8", [link, feed](const ScreenContext& context) {
+    auto screen = std::make_shared<AgentScreen>(context, link, feed);
+    screen->OpenController();
+    return screen;
+  });
+  const auto add = [&areas](const char* name, Areas::Factory detail) {
+    AddBotPreview(areas, name, {}, std::move(detail));
+  };
+  add("bot.agent", MakesAgent(Sample()));
+  add("bot.agent-runs", MakesAgent(Sample(), kRuns));
+  add("bot.agent-threads", MakesAgent(Sample(), kThreads));
+  add("bot.agent-summaries", MakesAgent(Sample(), kSummaries));
+  Snapshot thread = Sample();
+  thread.open_thread_key = "t1";
+  thread.thread_read = SampleRead(urnet::SidecarReadContent);
+  thread.thread = SampleThread();
+  add("bot.agent-thread", MakesAgent(thread));
+  Snapshot gone;
+  gone.version = 1;
+  gone.read = SampleRead(urnet::SidecarReadEmpty);
+  add("bot.agent-gone", MakesAgent(gone));
+}
+
+}  // namespace urnw::sidecar::bot
