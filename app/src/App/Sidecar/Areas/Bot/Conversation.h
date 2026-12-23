@@ -1,0 +1,96 @@
+// The shape of a run (T1), which a session joined from another device takes too (T9):
+// what names it, its thread, what waits on the person, and under that what is typed.
+// What waits scrolls by itself and takes at most half of the window, so what is typed
+// and what it answers stay in view.
+//
+// UI thread only.
+//
+// SPDX-License-Identifier: MPL-2.0
+#pragma once
+
+#include <functional>
+#include <memory>
+#include <string>
+#include <vector>
+
+#include <winrt/Microsoft.UI.Xaml.Controls.h>
+
+#include "Sidecar/Areas/Bot/BotParts.h"
+#include "Sidecar/Areas/Bot/RunCards.h"
+#include "Sidecar/Kit/Kit.h"
+#include "Sidecar/Shell/Parts.h"
+
+namespace urnw::sidecar::bot {
+
+class Conversation : private Lives {
+ public:
+  // `page` is the page it stands in, whose size decides. `resized` runs when that
+  // changed, and once at the start.
+  Conversation(const kit::FrameworkElement& page, const kit::FrameworkElement& thread,
+               const kit::FrameworkElement& composer, std::function<void()> resized);
+
+  kit::FrameworkElement root() const { return root_; }
+  // Over the thread, in this order.
+  void AddOver(const kit::FrameworkElement& element) { over_.Children().Append(element); }
+  // What heads the run under those, such as its deadline; where the window is low it
+  // stands among what waits.
+  void ShowLead(std::vector<kit::Item> items);
+  void ShowWaiting(const std::vector<WaitingCard>& cards);
+  // The lines between what waits and what is typed.
+  void ShowFoot(std::vector<kit::Item> items) { foot_->Show(std::move(items)); }
+  void ShowComposer(bool shows);
+
+  // Under this the head, the deadline and what is typed leave no room to read.
+  bool low() const { return low_; }
+  double width() const { return width_; }
+
+ private:
+  void Resize();
+
+  const kit::FrameworkElement page_;
+  const std::function<void()> resized_;
+  winrt::Microsoft::UI::Xaml::Controls::Grid root_;
+  winrt::Microsoft::UI::Xaml::Controls::StackPanel over_;
+  winrt::Microsoft::UI::Xaml::Controls::Border leadOver_;
+  const std::shared_ptr<kit::Column> lead_ = kit::Column::MakeHead();
+  bool hasLead_ = false;
+  winrt::Microsoft::UI::Xaml::Controls::ScrollViewer waiting_;
+  winrt::Microsoft::UI::Xaml::Controls::Border leadWaiting_;
+  WaitingCards cards_;
+  bool hasCards_ = false;
+  const std::shared_ptr<kit::Column> foot_ = kit::Column::MakeHead();
+  const kit::FrameworkElement composer_;
+  double width_ = 0;
+  bool low_ = false;
+};
+
+// The one sheet a screen shows of those it has. What is wanted is the snapshot's to
+// say, or the person's, and it is said again with each change.
+class OneSheet {
+ public:
+  using Make = std::function<SheetParts(const std::string& sheet)>;
+  // `left` runs when the person closed `sheet`, or when it could not be shown.
+  OneSheet(Make make, std::function<void(const std::string& sheet)> left)
+      : make_(std::move(make)), left_(std::move(left)) {}
+
+  // Opens the one that is wanted, draws the one that is open, and closes one that no
+  // longer is. "" for none.
+  void Show(const kit::FrameworkElement& over, const ScreenContext& context, const std::string& wanted);
+
+ private:
+  const Make make_;
+  const std::function<void(const std::string& sheet)> left_;
+  std::string open_;
+  // the one the person closed last, while the snapshot that says so is still to come
+  std::string closed_;
+  SheetSlot slot_;
+};
+
+// Words that came of an act, with a button that takes them away. A screen reader says
+// them when they come.
+kit::Item NoticeItem(std::string key, const hstring& text, kit::Tone tone, std::function<void()> dismiss);
+
+// One line of the person's own words, cut at its end.
+kit::Item LineItem(std::string key, const hstring& text);
+
+}  // namespace urnw::sidecar::bot

@@ -1,0 +1,669 @@
+// SPDX-License-Identifier: MPL-2.0
+#include "pch.h"
+
+#include "Sidecar/Areas/Bot/RunCards.h"
+
+#include <algorithm>
+#include <array>
+#include <memory>
+#include <optional>
+#include <utility>
+
+#include <winrt/Microsoft.UI.Xaml.Automation.h>
+
+#include "Sidecar/Areas/Settings/ApprovalWords.h"
+#include "Sidecar/Shell/Parts.h"
+#include "Sidecar/Shell/TextCard.h"
+
+namespace urnw::sidecar::bot {
+
+namespace xaml = winrt::Microsoft::UI::Xaml;
+
+namespace {
+
+constexpr int64_t kShortExtensionMinutes = 15;
+constexpr int64_t kLongExtensionMinutes = 60;
+
+kit::Item GroupOf(const std::string& key, std::vector<kit::Row> rows) {
+  return {.key = key, .part = kit::Group{std::move(rows)}};
+}
+
+void AddNote(std::vector<kit::Item>& items, const std::string& key, const hstring& text) {
+  if (!text.empty()) items.push_back({.key = key, .part = kit::Note{text}});
+}
+
+// ---- how far the work is -------------------------------------------------------
+
+hstring OutcomeWord(const std::string& outcome) {
+  if (outcome == urnet::SidecarWorkOutcomeDone) return Loc("program_status_completed");
+  if (outcome == urnet::SidecarWorkOutcomeStopped) return Loc("program_status_stopped");
+  if (outcome == urnet::SidecarWorkOutcomeFailed) return Loc("program_status_failed");
+  if (outcome == urnet::SidecarWorkOutcomeEnded) return Loc("program_status_ended");
+  return {};
+}
+
+// "12 of 20 · 1 failed · about 10 min left", "5 open · 14 done in 24 h", "Stopped at 9
+// of 20".
+hstring ProgressWords(const urnet::SidecarWorkStatus& status) {
+  const hstring outcome = OutcomeWord(status.outcome);
+  if (status.kind == urnet::SidecarWorkKindSteps || status.kind == urnet::SidecarWorkKindCount) {
+    hstring count = Say("program_status_progress_count", CountIn(status.finished), CountIn(status.total));
+    if (!status.unit.empty()) {
+      count = Say("program_status_count_with_unit", std::wstring(count), InSentence(status.unit));
+    }
+    if (status.outcome == urnet::SidecarWorkOutcomeDone) {
+      count = outcome;
+    } else if (!outcome.empty()) {
+      count = Say("program_status_outcome_at_count", std::wstring(outcome), std::wstring(count));
+    }
+    return FactsLine(
+        {count, 0 < status.failed ? Say("program_status_failed_count", CountIn(status.failed)) : hstring{},
+         CountOf("bot_work_added", status.added),
+         outcome.empty() && 0 < status.time_left_seconds
+             ? Say("program_status_time_left", InSentence(DurationText(status.time_left_seconds)))
+             : hstring{}});
+  }
+  if (!outcome.empty()) return outcome;
+  if (status.kind != urnet::SidecarWorkKindOpenEnded) return Loc("program_status_progress_unavailable");
+  const hstring words = FactsLine(
+      {status.has_open ? Say("program_status_open_steps", CountIn(status.open)) : hstring{},
+       status.has_done_24h ? Say("program_status_recent_steps", CountIn(status.done_24h), CountIn(24)) : hstring{}});
+  return words.empty() ? Loc("program_status_no_end") : words;
+}
+
+// "Running go test · 3 running", "Offline · last seen 9 min ago". "" where it isn't
+// known, which is neither idle nor offline.
+hstring ActivityWords(const urnet::SidecarWorkStatus& status) {
+  hstring word;
+  hstring since;
+  const hstring last = AgoText(status.last_active_at_millis);
+  if (status.activity == urnet::SidecarWorkActivityWorking) {
+    word = Loc("program_status_working");
+  } else if (status.activity == urnet::SidecarWorkActivityWaiting) {
+    word = Loc("program_status_waiting");
+  } else if (status.activity == urnet::SidecarWorkActivityIdle) {
+    word = Loc("program_status_idle");
+    if (!last.empty()) since = Say("program_status_active_time", InSentence(last));
+  } else if (status.activity == urnet::SidecarWorkActivityOffline) {
+    word = Loc("program_status_offline");
+    if (!last.empty()) since = Say("bot_work_seen_ago", InSentence(last));
+  } else {
+    return {};
+  }
+  return FactsLine({word, NameText(status.activity_text), since, CountOf("program_status_extra_runs", status.extra_runs)});
+}
+
+std::optional<kit::Progress> ProgressOf(const urnet::SidecarWorkStatus& status) {
+  if (status.bar == urnet::SidecarWorkBarFilled) {
+    return kit::MakeProgress(kit::ProgressForm::Filled, {{status.fraction, status.failed_fraction}});
+  }
+  if (status.bar == urnet::SidecarWorkBarSegments) {
+    std::vector<kit::Part> parts;
+    for (const auto& segment : ValuesOf(status.segments)) {
+      parts.push_back({segment.fraction, segment.state == urnet::SidecarWorkStepFailed ? segment.fraction : 0});
+    }
+    return kit::MakeProgress(kit::ProgressForm::Segments, std::move(parts));
+  }
+  if (status.bar == urnet::SidecarWorkBarStriped) return kit::MakeProgress(kit::ProgressForm::Indefinite, {});
+  return std::nullopt;
+}
+
+// ---- the deadline --------------------------------------------------------------
+
+bool HasDeadline(const urnet::SidecarRunCard& card) {
+  return 0 < card.due_millis || 0 < card.ready_millis || 0 < card.overdue_minutes || card.skeleton_working;
+}
+
+std::vector<kit::Action> DeadlineActions(const urnet::SidecarRunCard& card, bool idle, const RunCardActs& acts) {
+  using Controller = urnet::SidecarRunDeadlineViewController;
+  // the run and the revision that was drawn go with each: another one is refused
+  const std::string run = card.run_id;
+  const int64_t revision = card.revision;
+  const auto act = [&acts](std::function<void(const Controller&)> run) {
+    return [deadline = acts.deadline, run = std::move(run)] { deadline(run); };
+  };
+  const auto extend = [&](int64_t minutes) {
+    return kit::Action{.label = L"+" + MinutesText(minutes),
+                       .run = act([run, revision, minutes](const Controller& c) { c.extend(run, revision, minutes); }),
+                       .enabled = idle};
+  };
+  std::vector<kit::Action> actions;
+  if (card.can_review) {
+    actions.push_back({.label = Loc("bot_deadline_reviewed"),
+                       .run = act([run, revision](const Controller& c) { c.review(run, revision); }),
+                       .enabled = idle});
+  }
+  if (card.can_extend) actions.push_back(extend(kShortExtensionMinutes));
+  if (card.can_stop) {
+    actions.push_back({.label = Loc("bot_deadline_stop"),
+                       .run = act([run, revision](const Controller& c) { c.stopRun(run, revision); }),
+                       .danger = true,
+                       .enabled = idle});
+  }
+  if (card.can_extend) actions.push_back(extend(kLongExtensionMinutes));
+  if (card.can_change_due) {
+    actions.push_back({.label = Loc("change"), .run = acts.changeDue, .enabled = idle});
+    if (0 < card.due_millis) {
+      actions.push_back({.label = Loc("bot_deadline_none"),
+                         .run = act([run, revision](const Controller& c) { c.removeDue(run, revision); }),
+                         .enabled = idle});
+    }
+  }
+  return actions;
+}
+
+// ---- what waits ----------------------------------------------------------------
+
+// Why it was refused: first what the reviewer found, then what was checked and what
+// the finding rests on.
+void AddReasons(std::vector<kit::Item>& items, const std::string& key, const urnet::SidecarDeliveryReview& review) {
+  const hstring severity = SeverityWords(review.severity);
+  if (!severity.empty() || !review.model.empty()) {
+    kit::Row by{.key = key + "-by",
+                .title = Loc("programs_reviewer"),
+                .supporting = NameText(review.model)};
+    if (!severity.empty()) {
+      by.end = kit::End::Chip(severity, review.severity == urnet::SidecarReviewSeverityMinor ? kit::Tone::Caution
+                                                                                             : kit::Tone::Danger);
+    }
+    items.push_back(GroupOf(key + "-by", {by}));
+  }
+  AddFindings(items, key, ValuesOf(review.reasons));
+}
+
+// Every value of what would go out.
+void AddSent(std::vector<kit::Item>& items, const std::string& key, const urnet::SidecarDeliveryReview& review) {
+  if (!review.action_text.empty()) {
+    items.push_back({.key = key + "-sends", .part = kit::Words{NameText(review.action_text), kit::WordsUse::Code}});
+    return;
+  }
+  int number = 0;
+  for (const auto& action : ValuesOf(review.actions)) {
+    const std::string at = key + "-send-" + std::to_string(++number);
+    kit::Facts facts;
+    for (const auto& field : ValuesOf(action.fields)) {
+      if (field.value.empty()) continue;
+      facts.facts.push_back(
+          {field.name == "recipients" ? Loc("programs_recipients") : NameText(field.name), NameText(field.value)});
+    }
+    items.push_back({.key = at, .part = std::move(facts)});
+    std::vector<hstring> texts{NameText(action.subject)};
+    for (const std::string& text : ValuesOf(action.text)) texts.push_back(NameText(text));
+    for (const auto& section : ValuesOf(action.sections)) {
+      std::wstring words{NameText(section.title.empty() ? section.name : section.title)};
+      for (const std::string& line : ValuesOf(section.lines)) words += L"\n" + std::wstring(NameText(line));
+      texts.push_back(hstring{words});
+    }
+    std::erase_if(texts, [](const hstring& text) { return text.empty(); });
+    if (!texts.empty()) items.push_back(TextCard(at + "-text", std::move(texts)));
+  }
+}
+
+// An answer the app has words for; else the program's own.
+hstring ChoiceWords(const urnet::SidecarRunRequestOption& option) {
+  const std::string& choice = option.choice;
+  if (choice == urnet::SidecarRunChoicePaidModel && option.has_price) {
+    return Say("plan_limit_paid", InSentence(option.model), PriceIn(option.input_nano_usd_per_million),
+               PriceIn(option.output_nano_usd_per_million));
+  }
+  if (choice == urnet::SidecarRunChoiceRetry) return Loc("retry");
+  if (choice == urnet::SidecarRunChoiceWaitForReset) return Loc("plan_limit_wait");
+  if (choice == urnet::SidecarRunChoiceStop) return Loc("bot_run_stop");
+  if (choice == urnet::SidecarRunChoiceSteer) return Loc("plan_steer");
+  if (choice == urnet::SidecarRunChoiceSendAnyway) return Loc("delivery_review_send_anyway");
+  return NameText(option.option);
+}
+
+std::vector<kit::Row> ChoiceRows(const urnet::SidecarRunRequest& request,
+                                 const std::vector<urnet::SidecarRunRequestOption>& options, bool enabled,
+                                 const RunCardActs& acts) {
+  std::vector<kit::Row> rows;
+  int number = 0;
+  for (const auto& option : options) {
+    rows.push_back({.key = request.key + "-choice-" + std::to_string(++number),
+                    // chosen by its words, and a paid model by its price
+                    .title = ChoiceWords(option),
+                    .whole = true,
+                    .end = kit::End::Go(),
+                    .enabled = enabled,
+                    .press = [requests = acts.requests, key = request.key, answer = option.option] {
+                      requests([key, answer](const auto& c) { c.choose(key, answer); });
+                    }});
+  }
+  return rows;
+}
+
+// What the run made did not pass its review (T70): why, what would go out, and then
+// what to do with it.
+void AddReviewRequest(std::vector<kit::Item>& items, const urnet::SidecarRunRequest& request, bool enabled,
+                      const RunCardActs& acts) {
+  const std::string& key = request.key;
+  if (request.review) {
+    AddReasons(items, key, *request.review);
+    AddSent(items, key, *request.review);
+  } else {
+    items.push_back({.key = key + "-text", .part = kit::Words{NameText(request.message), kit::WordsUse::Code}});
+  }
+  AddNote(items, key + "-reading", Loc("delivery_review_reading"));
+  // T70's order; one that the app doesn't know stands first, in its own words
+  constexpr std::array<const char*, 3> kOrder{urnet::SidecarRunChoiceSendAnyway, urnet::SidecarRunChoiceRetry,
+                                              urnet::SidecarRunChoiceStop};
+  const auto place = [&kOrder](const urnet::SidecarRunRequestOption& option) {
+    const auto found = std::find_if(kOrder.begin(), kOrder.end(),
+                                    [&option](const char* choice) { return option.choice == choice; });
+    return found == kOrder.end() ? std::ptrdiff_t{-1} : found - kOrder.begin();
+  };
+  std::vector<urnet::SidecarRunRequestOption> options = ValuesOf(request.options);
+  std::stable_sort(options.begin(), options.end(),
+                   [&place](const auto& one, const auto& other) { return place(one) < place(other); });
+  items.push_back(GroupOf(key + "-choices", ChoiceRows(request, options, enabled, acts)));
+}
+
+}  // namespace
+
+TypedFields::Fill TypedFields::Of(const std::string& key, const std::string& now) {
+  Field& field = fields_[key];
+  if (field.seen != now) {
+    field.seen = now;
+    // cleared, as after it was sent, or restored; anything else is behind what is typed
+    if (now != field.typed && (now.empty() || field.typed.empty())) {
+      field.typed = now;
+      ++field.number;
+    }
+  }
+  return {winrt::to_hstring(field.typed), field.number};
+}
+
+WorkBar::WorkBar(std::function<void()> open) {
+  button_.Style(kit::StyleOf(L"KitRowButtonStyle"));
+  button_.CornerRadius(xaml::CornerRadiusHelper::FromUniformRadius(kTight));
+  button_.Padding(xaml::ThicknessHelper::FromLengths(0, 4, 0, 4));
+  button_.Content(lines_->root());
+  xaml::Automation::AutomationProperties::SetAutomationId(button_, L"sidecar.plan");
+  button_.Click(Living([open = std::move(open)](const auto&, const auto&) { open(); }));
+  Show(nullptr);
+}
+
+void WorkBar::Show(const urnet::SidecarWorkStatus* status) {
+  const bool shows =
+      status && status->state == urnet::SidecarWorkRun && status->kind != urnet::SidecarWorkKindNoGoal;
+  SetShown(button_, shows);
+  if (!shows) return;
+  // how it ended says no more of what works on it
+  const hstring activity = status->outcome.empty() ? ActivityWords(*status) : hstring{};
+  const bool works = status->activity == urnet::SidecarWorkActivityWorking;
+  const hstring progress = ProgressWords(*status);
+  std::vector<kit::Item> lines;
+  if (const std::optional<kit::Progress> bar = ProgressOf(*status)) {
+    lines.push_back({.key = "work",
+                     .part = kit::ProgressLines{*bar, works ? progress : FactsLine({progress, activity}),
+                                                works ? activity : hstring{}}});
+  } else {
+    AddNote(lines, "work-words", FactsLine({progress, activity}));
+  }
+  lines_->Show(std::move(lines));
+  xaml::Automation::AutomationProperties::SetName(button_, FactsLine({progress, activity, Loc("bot_work_open_plan")}));
+}
+
+void AddDeadline(std::vector<kit::Item>& items, const urnet::SidecarRunDeadlineSnapshot& deadline, bool running,
+                 const RunCardActs& acts) {
+  if (!deadline.card) return;
+  const urnet::SidecarRunCard& card = *deadline.card;
+  if (!HasDeadline(card)) {
+    if (!running || !card.intent) return;
+    const urnet::SidecarRunIntent& intent = *card.intent;
+    items.push_back(GroupOf("understood", {{.key = "understood",
+                                            .title = Loc("plan_understood"),
+                                            .supporting = NameText(intent.goal.empty() ? intent.ask : intent.goal),
+                                            .supportingLines = 2,
+                                            .end = kit::End::Go(),
+                                            .press = acts.details}}));
+    return;
+  }
+  const bool ready = 0 < card.ready_millis;
+  const bool idle = deadline.act.empty();
+  hstring parts;
+  if (ready && 0 < card.later_count) {
+    parts = Loc("bot_deadline_later") + L" " +
+            Say("bot_work_of", CountIn(card.later_kept_count), CountIn(card.later_count));
+  } else if (!ready && 0 < card.first_count) {
+    parts = Say("bot_work_of", CountIn(card.first_checked_count), CountIn(card.first_count));
+  }
+  items.push_back(GroupOf(
+      "deadline",
+      {{.key = "deadline",
+        .title = DeadlineTitle(card),
+        .whole = true,
+        .supporting = FactsLine(
+            {ready && card.due_millis <= 0 ? hstring{} : DueWords(card),
+             ready ? Say("bot_deadline_delivered", InSentence(ClockText(card.ready_millis))) : hstring{}, parts}),
+        .end = idle ? kit::End::Go() : kit::End::Busy(Loc("loading")),
+        .press = acts.details}}));
+  items.push_back({.key = "deadline-acts", .part = kit::Actions{DeadlineActions(card, idle, acts)}});
+  if (!deadline.failed_act.empty()) {
+    AddSaid(items, "deadline-failed", NotTakenWords(deadline.failed_reason), kit::Tone::Danger);
+  }
+}
+
+WaitingCards::WaitingCards() { panel_.Spacing(12); }
+
+void WaitingCards::Show(const std::vector<WaitingCard>& cards) {
+  cards_.Show(
+      cards, [](const WaitingCard& card) { return card.key; },
+      [](const WaitingCard&) {
+        auto made = std::make_shared<Card>();
+        made->root.Style(kit::StyleOf(L"KitAttentionStyle"));
+        made->title = kit::MakeText(L"KitAttentionTitleTextStyle");
+        // a card that comes is said once
+        made->title.Loaded([](const auto& sender, const auto&) { Announce(sender.template as<kit::FrameworkElement>()); });
+        made->parts = kit::Column::MakeHead();
+        xaml::Controls::StackPanel content;
+        content.Spacing(kTight);
+        content.Children().Append(made->title);
+        content.Children().Append(made->parts->root());
+        made->root.Child(content);
+        return made;
+      },
+      [this](size_t at, const std::shared_ptr<Card>& card) {
+        panel_.Children().InsertAt(static_cast<uint32_t>(at), card->root);
+      },
+      [this](size_t at) { panel_.Children().RemoveAt(static_cast<uint32_t>(at)); });
+  for (size_t i = 0; i < cards.size(); ++i) {
+    const std::shared_ptr<Card>& card = cards_.ViewAt(i);
+    SetWords(card->title, cards[i].title);
+    // the card is one thing to a screen reader, by its title
+    xaml::Automation::AutomationProperties::SetName(card->root, cards[i].title);
+    card->parts->Show(cards[i].items);
+  }
+}
+
+WaitingCard ApprovalCard(const urnet::SidecarAgentApproval& approval, const RunCardActs& acts) {
+  const std::string key = "approval-" + approval.key;
+  WaitingCard card{.key = key, .title = Loc("bot_agents_needs_approval")};
+  if (!approval.detail) return card;
+  const urnet::SidecarApprovalDetail& detail = *approval.detail;
+  std::vector<kit::Item>& items = card.items;
+  AddNote(items, key + "-act", settings::ApprovalActWords(detail.action_id));
+  if (!detail.text.empty()) {
+    items.push_back({.key = key + "-text", .part = kit::Words{NameText(detail.text), kit::WordsUse::Code}});
+  }
+  // the parts of what it does, where it has any beside its text
+  kit::Facts facts;
+  for (const auto& field : ValuesOf(detail.fields)) {
+    hstring value = settings::ApprovalFieldText(field.label_id, field.text);
+    if (field.changes) {
+      value = value + L"\n" + Loc("settings_calendar_before") + L": " +
+              settings::ApprovalFieldText(field.label_id, field.before);
+    }
+    facts.facts.push_back({settings::ApprovalFieldLabel(field.label_id), value});
+  }
+  items.push_back({.key = key + "-facts", .part = std::move(facts)});
+  std::vector<hstring> notes;
+  if (approval.tainted) notes.push_back(Loc("private_outside"));
+  for (const std::string& flag : ValuesOf(detail.flags)) notes.push_back(NameText(flag));
+  AddNote(items, key + "-notes", Paragraphs(notes));
+
+  const bool idle = approval.deciding_id.empty();
+  const auto decision = [&](const char* label, const char* decision) {
+    return kit::Action{.label = Loc(label),
+                       // the version goes with it, so a decision is of what the person read
+                       .run =
+                           [approvals = acts.approvals, id = approval.key, version = approval.version, decision] {
+                             approvals([id, version, decision](const auto& c) { c.decide(id, version, decision); });
+                           },
+                       .enabled = idle,
+                       .busy = approval.deciding_id == decision};
+  };
+  std::vector<kit::Action> actions;
+  if (detail.can_approve) actions.push_back(decision("bot_run_approve", urnet::SidecarDecisionApprove));
+  if (detail.can_deny) actions.push_back(decision("bot_run_deny", urnet::SidecarDecisionDeny));
+  // who may decide it where this device may not, or what came of the last decision
+  const std::string& outcome = approval.outcome_id;
+  if (!outcome.empty()) {
+    const bool failed = outcome == urnet::SidecarApprovalsOutcomeRefused;
+    AddSaid(items, key + "-outcome",
+            failed && !approval.outcome_text.empty() ? NameText(approval.outcome_text)
+                                                     : settings::ApprovalOutcome(outcome, approval.outcome_text, {}),
+            failed ? kit::Tone::Danger : kit::Tone::Neutral);
+  } else if (actions.empty()) {
+    AddNote(items, key + "-elsewhere", Loc("bot_run_approval_elsewhere"));
+  }
+  items.push_back({.key = key + "-acts", .part = kit::Actions{std::move(actions)}});
+  return card;
+}
+
+WaitingCard ApprovalElsewhereCard(const std::string& key, const urnet::SidecarThreadApprovalView& approval) {
+  WaitingCard card{.key = "elsewhere-" + key, .title = Loc("bot_run_approval_title")};
+  card.items.push_back({.key = "text", .part = kit::Words{NameText(approval.text), kit::WordsUse::Code}});
+  AddNote(card.items, "notes", Paragraphs({approval.tainted ? Loc("private_outside") : hstring{},
+                                           approval.parked ? Loc("bot_run_carries_on") : hstring{},
+                                           Loc("bot_run_approval_elsewhere"),
+                                           approval.shortened ? Loc("bot_run_approval_cut") : hstring{}}));
+  return card;
+}
+
+WaitingCard DeliveryCard(const urnet::SidecarDelivery& delivery, const RunCardActs& acts,
+                         std::function<void()> openRun) {
+  using Controller = urnet::SidecarDeliveriesViewController;
+  const std::string& id = delivery.key;
+  const std::string key = "delivery-" + id;
+  const int64_t revision = delivery.revision;
+  WaitingCard card{.key = key, .title = Loc("delivery_review_failed")};
+  std::vector<kit::Item>& items = card.items;
+  if (delivery.review) {
+    AddReasons(items, key, *delivery.review);
+    AddSent(items, key, *delivery.review);
+  } else {
+    items.push_back({.key = key + "-text", .part = kit::Words{NameText(delivery.text), kit::WordsUse::Code}});
+  }
+  if (0 < delivery.expires_at_millis) {
+    AddNote(items, key + "-until", Say("delivery_dropped_at", InSentence(ClockText(delivery.expires_at_millis))));
+  }
+  if (!delivery.problem.empty()) {
+    AddSaid(items, key + "-problem",
+            delivery.problem == urnet::SidecarDeliveryProblemChanged   ? Loc("delivery_changed")
+            : delivery.problem == urnet::SidecarDeliveryProblemOffline ? Loc("load_failed")
+                                                                       : Loc("connected_apps_unconfirmed"),
+            kit::Tone::Danger);
+  }
+  std::vector<kit::Action> actions;
+  actions.push_back({.label = Loc("delivery_review_dont_send"),
+                     .run =
+                         [deliveries = acts.deliveries, id, revision] {
+                           deliveries([id, revision](const Controller& c) { c.refuse(id, revision); });
+                         },
+                     .enabled = delivery.can_refuse && !delivery.acting});
+  actions.push_back({.label = Loc("delivery_review_send_anyway"),
+                     .run =
+                         [deliveries = acts.deliveries, id, revision] {
+                           deliveries([id, revision](const Controller& c) { c.send(id, revision); });
+                         },
+                     .enabled = delivery.can_send && !delivery.acting});
+  if (openRun) actions.push_back({.label = Loc("delivery_review_open"), .run = std::move(openRun)});
+  items.push_back({.key = key + "-acts", .part = kit::Actions{std::move(actions)}});
+  return card;
+}
+
+WaitingCard RequestCard(const urnet::SidecarRunRequest& request, const RunCardActs& acts, TypedFields& fields) {
+  using Controller = urnet::SidecarRunRequestsViewController;
+  const std::string& key = request.key;
+  const bool idle = !request.sending;
+  const bool enabled = request.can_answer && idle;
+  const auto act = [&acts](std::function<void(const Controller&)> run) {
+    return [requests = acts.requests, run = std::move(run)] { requests(run); };
+  };
+  const bool limit = request.purpose == urnet::SidecarRunPurposePlanLimit;
+  const bool review = request.purpose == urnet::SidecarRunPurposeDeliveryReview;
+  WaitingCard card{.key = "request-" + key,
+                   .title = review                  ? Loc("delivery_review_failed")
+                            : limit                 ? Say("plan_limit_title", InSentence(request.plan))
+                            : request.title.empty() ? Loc("bot_run_request_title")
+                                                    : NameText(request.title)};
+  std::vector<kit::Item>& items = card.items;
+  if (review) {
+    AddReviewRequest(items, request, enabled, acts);
+  } else {
+    if (request.untrusted) AddNote(items, key + "-outside", Loc("bot_run_untrusted_text"));
+    if (!request.message.empty()) items.push_back({.key = key + "-text", .part = kit::Words{NameText(request.message)}});
+  }
+  if (limit) {
+    AddNote(items, key + "-reset",
+            (0 < request.reset_millis ? Say("plan_limit_resets", InSentence(ClockText(request.reset_millis)))
+                                      : Loc("plan_limit_resets_unknown")) +
+                L"\n" + Loc("plan_limit_nothing_yet"));
+  }
+
+  const kit::Action cancel{.label = Loc("cancel"),
+                           .run = act([key](const Controller& c) { c.cancel(key); }),
+                           .enabled = request.can_cancel && idle};
+  kit::Actions actions;
+  if (review) {
+    // each of its choices is a row
+  } else if (request.kind == urnet::SidecarRunRequestSelect) {
+    std::vector<kit::Row> rows = ChoiceRows(request, ValuesOf(request.options), enabled, acts);
+    if (request.can_always_wait) {
+      rows.push_back({.key = key + "-always",
+                      .title = Loc("plan_limit_always_wait"),
+                      .whole = true,
+                      .end = kit::End::Switch(request.always_wait, [requests = acts.requests, plan = request.plan](bool on) {
+                        requests([plan, on](const Controller& c) { c.setAlwaysWait(plan, on); });
+                      })});
+    }
+    items.push_back(GroupOf(key + "-choices", std::move(rows)));
+    if (request.always_wait_failed) AddSaid(items, key + "-always-failed", NotTakenWords({}), kit::Tone::Danger);
+    if (request.can_cancel) actions.actions = {cancel};
+  } else if (request.kind == urnet::SidecarRunRequestConfirm) {
+    actions.actions = {{.label = Loc("yes"),
+                        .run = act([key](const Controller& c) { c.confirm(key, true); }),
+                        .enabled = enabled},
+                       {.label = Loc("no"),
+                        .run = act([key](const Controller& c) { c.confirm(key, false); }),
+                        .enabled = enabled}};
+  } else if (request.kind == urnet::SidecarRunRequestInput) {
+    const TypedFields::Fill fill = fields.Of(key, request.text);
+    items.push_back({.key = key + "-field",
+                     .part = kit::Field{.label = Loc("bot_thr_reply"),
+                                        .text = fill.text,
+                                        .fill = fill.number,
+                                        .placeholder = NameText(request.placeholder),
+                                        .enabled = idle,
+                                        .edited =
+                                            [&fields, key, requests = acts.requests](std::string text) {
+                                              fields.Typed(key, text);
+                                              requests([key, text](const Controller& c) { c.setText(key, text); });
+                                            },
+                                        .entered = act([key](const Controller& c) { c.sendText(key); })}});
+    actions.actions = {{.label = Loc("send"),
+                        .run = act([key](const Controller& c) { c.sendText(key); }),
+                        .enabled = enabled},
+                       cancel};
+  } else if (request.kind == urnet::SidecarRunRequestDisclosure) {
+    AddNote(items, key + "-asks", Loc("bot_run_notice_asks"));
+    kit::Action later = cancel;
+    later.label = Loc("bot_run_not_now");
+    actions.actions = {{.label = Loc("bot_run_read_notice"),
+                        .run = [open = acts.disclosure, key] { open(key); },
+                        .enabled = idle},
+                       later};
+  } else {
+    // a connection is made on its own page, and one the app doesn't know is answered
+    // elsewhere
+    AddNote(items, key + "-where", Loc("bot_run_request_elsewhere"));
+    actions.actions = {cancel};
+  }
+  if (!request.failed_reason.empty()) {
+    AddSaid(items, key + "-failed", NotTakenWords(request.failed_reason), kit::Tone::Danger);
+  }
+  items.push_back({.key = key + "-acts", .part = std::move(actions)});
+  return card;
+}
+
+bool WaitsForAnswer(const urnet::SidecarRunQuestion& question) {
+  return question.state == urnet::SidecarRunQuestionWaiting || question.state == urnet::SidecarRunQuestionSending;
+}
+
+WaitingCard QuestionCard(const urnet::SidecarRunQuestion& question, const RunCardActs& acts, TypedFields& fields) {
+  using Controller = urnet::SidecarRunQuestionsViewController;
+  const std::string& key = question.key;
+  const bool idle = question.state != urnet::SidecarRunQuestionSending;
+  const auto& parts = ValuesOf(question.parts);
+  // one question names the card, and several each stand over their answers
+  const bool one = parts.size() == 1;
+  WaitingCard card{.key = "question-" + key, .title = one ? NameText(parts[0].question) : hstring{}};
+  std::vector<kit::Item>& items = card.items;
+  if (question.tainted) AddNote(items, key + "-outside", Loc("bot_run_untrusted_text"));
+  for (size_t at = 0; at < parts.size(); ++at) {
+    const urnet::SidecarRunQuestionPart& part = parts[at];
+    const int64_t number = static_cast<int64_t>(at);
+    const std::string partKey = key + "-" + std::to_string(at);
+    if (one) {
+      AddNote(items, partKey + "-head", NameText(part.header));
+    } else {
+      if (!part.header.empty()) {
+        items.push_back({.key = partKey + "-head", .part = kit::SectionTitle{NameText(part.header)}});
+      }
+      items.push_back({.key = partKey, .part = kit::Words{NameText(part.question)}});
+    }
+    std::vector<kit::Row> rows;
+    for (const auto& option : ValuesOf(part.options)) {
+      const std::string optionKey = partKey + "-" + std::to_string(option.option);
+      rows.push_back({.key = optionKey,
+                      .title = NameText(option.label),
+                      .whole = true,
+                      .supporting = FactsLine(
+                          {option.recommended ? Loc("plan_recommended") : hstring{}, NameText(option.description)}),
+                      .end = kit::End::Choice(option.chosen),
+                      .enabled = idle,
+                      .press = [questions = acts.questions, key, number, chosen = option.option,
+                                on = !(option.chosen && part.multiple)] {
+                        questions([key, number, chosen, on](const Controller& c) { c.choose(key, number, chosen, on); });
+                      }});
+      if (option.preview.empty()) continue;
+      // under the answer it shows, which starts a card of its own again
+      items.push_back(GroupOf(optionKey + "-row", std::move(rows)));
+      rows.clear();
+      items.push_back({.key = optionKey + "-preview", .part = kit::Words{NameText(option.preview), kit::WordsUse::Code}});
+    }
+    if (!rows.empty()) items.push_back(GroupOf(partKey + "-options", std::move(rows)));
+    const std::string fieldKey = partKey + "-other";
+    const TypedFields::Fill fill = fields.Of(fieldKey, part.other);
+    items.push_back({.key = fieldKey,
+                     .part = kit::Field{.label = ValuesOf(part.options).empty() ? Loc("bot_thr_reply") : Loc("plan_other"),
+                                        .text = fill.text,
+                                        .fill = fill.number,
+                                        .enabled = idle,
+                                        .edited = [&fields, fieldKey, questions = acts.questions, key,
+                                                   number](std::string text) {
+                                          fields.Typed(fieldKey, text);
+                                          questions([key, number, text](const Controller& c) {
+                                            c.setOther(key, number, !text.empty(), text);
+                                          });
+                                        }}});
+  }
+  AddNote(items, key + "-until",
+          FactsLine({question.working ? Loc("plan_work_continues") : hstring{}, ClockText(question.deadline_millis)}));
+  if (!question.failed_reason.empty()) {
+    AddSaid(items, key + "-failed", NotTakenWords(question.failed_reason), kit::Tone::Danger);
+  }
+  kit::Actions actions;
+  if (!question.one_tap || question.can_send) {
+    actions.actions.push_back({.label = Loc("send"),
+                               .run =
+                                   [questions = acts.questions, key] {
+                                     questions([key](const Controller& c) { c.send(key); });
+                                   },
+                               .enabled = question.can_send && idle});
+  }
+  if (question.can_send_recommended) {
+    actions.actions.push_back({.label = Loc("plan_use_recommendation"),
+                               .run =
+                                   [questions = acts.questions, key] {
+                                     questions([key](const Controller& c) { c.sendRecommended(key); });
+                                   },
+                               .enabled = idle});
+  }
+  items.push_back({.key = key + "-acts", .part = std::move(actions)});
+  return card;
+}
+
+}  // namespace urnw::sidecar::bot

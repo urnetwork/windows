@@ -1,0 +1,763 @@
+// SPDX-License-Identifier: MPL-2.0
+#include "pch.h"
+
+#include "Sidecar/Areas/Bot/RunScreen.h"
+
+#include <algorithm>
+#include <atomic>
+#include <chrono>
+#include <optional>
+#include <tuple>
+#include <utility>
+
+#include <winrt/Microsoft.UI.Dispatching.h>
+
+#include "Sidecar/Areas/Bot/Composer.h"
+#include "Sidecar/Areas/Bot/Conversation.h"
+#include "Sidecar/Areas/Bot/RunHead.h"
+#include "Sidecar/Areas/Bot/RunSheets.h"
+#include "Sidecar/Areas/Bot/ThreadList.h"
+#include "Sidecar/Shell/Links.h"
+
+namespace urnw::sidecar::bot {
+
+namespace dispatching = winrt::Microsoft::UI::Dispatching;
+
+namespace {
+
+using RunController = urnet::SidecarBotRunViewController;
+using ThreadController = urnet::SidecarSessionThreadViewController;
+
+class RunScreen final : public Screen {
+ public:
+  RunScreen(const ScreenContext& context, std::shared_ptr<RunLink> link)
+      : Screen(context, Loc(InfoFor(Section::Bot).titleKey)),
+        link_(std::move(link)),
+        acts_(Acts()),
+        head_({.sessions = [this] { Go("T9"); },
+               .harnesses = [this] { Go("T2"); },
+               .models = [this] { Go("T4"); },
+               .agents = [this] { Go("T5"); },
+               .balance = [this] { Go("T7"); },
+               .leftOpen = [this] { Go("T35"); }}),
+        work_([this] { Go("T25", ArgumentOf({agentId_, runId_})); }),
+        thread_(Loc(InfoFor(Section::Bot).titleKey),
+                {.loadOlder = [this] { OnThread([](const ThreadController& c) { c.loadOlder(); }); },
+                 .loadNewer = [this] { OnThread([](const ThreadController& c) { c.loadNewer(); }); },
+                 .atNewest = [this](bool at) { OnThread([at](const ThreadController& c) { c.setAtNewest(at); }); },
+                 .goToNewest = [this] { OnThread([](const ThreadController& c) { c.goToNewest(); }); }},
+                {.link = OpenLink,
+                 .output =
+                     [this](const std::string& key) {
+                       OnThread([key](const ThreadController& c) { c.readOutput(key, 0); });
+                     },
+                 .leftOpen = [this](const std::string& key) { Go("T35", ArgumentOf({runId_, agentId_, key})); },
+                 .plan = [this] { Go("T25", ArgumentOf({agentId_, runId_})); },
+                 .model = [this] { Go("T4"); },
+                 .disclosure = [this](const std::string& id) { return DisclosureWords(id); }}),
+        composer_(L"message", {.edited = [this](std::string text) { OnDraft(text); },
+                               .send = [this] { OnRun([](const RunController& c) { c.send(); }); }}),
+        talk_(page().root(), thread_.root(), composer_.root(),
+              [this] { head_.SetRoom(talk_.width(), talk_.low()); }),
+        sheet_([this](const std::string& sheet) { return PartsOf(sheet); },
+               [this](const std::string& sheet) { OnSheetLeft(sheet); }) {
+    page().SetHead(head_.title());
+    talk_.AddOver(head_.line());
+    talk_.AddOver(work_.root());
+    SetBody(talk_.root());
+    Draw();
+  }
+
+  ~RunScreen() override {
+    if (run_) link_->Detach();
+    if (writing_) writing_.Stop();
+  }
+
+  // Opens the controllers. The run's comes first: the harness it opens is the one the
+  // others read, so those that need it wait for its first word (Follow).
+  void Open() {
+    run_ = &Hold<RunController, urnet::SidecarBotRunSnapshot>(
+        [draft = draft_, opened = opened_](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+          RunController controller = sidecar.openBotRunViewController(api, "", false);
+          if (controller) {
+            if (const std::string text = draft->Get(); !text.empty()) controller.setDraft(text);
+          }
+          ++*opened;
+          return controller;
+        },
+        [this](const urnet::SidecarBotRunSnapshot*) {
+          view_.run = run_->snapshot();
+          known_ = true;
+          Follow();
+          Draw();
+          FollowCommands();
+        });
+    approvals_ = &Hold<urnet::SidecarAgentApprovalsViewController, urnet::SidecarAgentApprovalsSnapshot>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+          return sidecar.openAgentApprovalsViewController(api);
+        },
+        [this](const auto*) {
+          view_.approvals = approvals_->snapshot();
+          DrawWaiting();
+        });
+    deliveries_ = &Hold<urnet::SidecarDeliveriesViewController, urnet::SidecarDeliveriesSnapshot>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openDeliveriesViewController(api); },
+        [this](const auto*) {
+          view_.deliveries = deliveries_->snapshot();
+          DrawWaiting();
+        });
+    leftOpen_ = &Hold<urnet::SidecarLeftOpenViewController, urnet::SidecarLeftOpenSnapshot>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openLeftOpenViewController(api); },
+        [this](const auto*) {
+          view_.leftOpen = leftOpen_->snapshot();
+          DrawHead();
+        });
+    shown_ = &Followed<ThreadController, urnet::SidecarThreadSnapshot>([this] { DrawThread(shown_->snapshot()); });
+    deadline_ = &Followed<urnet::SidecarRunDeadlineViewController, urnet::SidecarRunDeadlineSnapshot>([this] {
+      view_.deadline = deadline_->snapshot();
+      DrawLead();
+      DrawSheet();
+    });
+    questions_ = &Followed<urnet::SidecarRunQuestionsViewController, urnet::SidecarRunQuestionsSnapshot>([this] {
+      view_.questions = questions_->snapshot();
+      DrawWaiting();
+    });
+    requests_ = &Followed<urnet::SidecarRunRequestsViewController, urnet::SidecarRunRequestsSnapshot>([this] {
+      const std::string before = DisclosureEdition();
+      view_.requests = requests_->snapshot();
+      // the results of a search show once the words of who saw it are read
+      if (before != DisclosureEdition()) thread_.Redraw();
+      DrawWaiting();
+      DrawSheet();
+    });
+    plan_ = &Followed<urnet::SidecarPlanViewController, urnet::SidecarPlanSnapshot>([this] {
+      view_.plan = plan_->snapshot();
+      DrawWork();
+    });
+    link_->Attach({.select = [this](const std::string& agentId) {
+                     OnRun([agentId](const RunController& c) { c.setAgent(agentId); });
+                   },
+                   .compact = [this] { Command(urnet::SidecarBotCommandCompact); },
+                   .startNew = [this] { Command(urnet::SidecarBotCommandNew); }});
+  }
+
+  void ShowSample(const RunSample& sample) {
+    ShowsWithoutSidecar();
+    known_ = true;
+    view_ = sample.view;
+    TakeSession();
+    if (view_.thread) DrawThread(view_.thread);
+    if (sample.sheet == "details") details_ = true;
+    if (sample.sheet == "disclosure" && view_.requests) disclosing_ = ValuesOf(view_.requests->requests)[0].key;
+    Draw();
+    if (!sample.writes.empty()) Write(sample.writes);
+  }
+
+ private:
+  // ---- the controllers ----
+
+  // One that waits for the harness: it is opened by Follow, never by the screen's frame.
+  template <class Controller, class Snapshot>
+  ControllerHolder<Controller, Snapshot>& Followed(std::function<void()> draw) {
+    return Hold<Controller, Snapshot>([](const urnet::Sidecar&, const urnet::Api&) { return Controller{}; },
+                                      [draw = std::move(draw)](const Snapshot*) { draw(); });
+  }
+  template <class Controller, class Snapshot, class Opener>
+  void OpenNow(ControllerHolder<Controller, Snapshot>& holder, Opener open) {
+    holder.Open([attached = host().attached(), open = std::move(open)]() -> Controller {
+      return open(attached->sidecar, *attached->api);
+    });
+  }
+
+  // The others follow the run: the harness that it opened, and the session it shows.
+  void Follow() {
+    if (!view_.run) {
+      // another harness is on its way, or none
+      openedFor_.reset();
+      TakeSession();
+      return;
+    }
+    if (!host().attached()) return;
+    const uint64_t generation = host().generation();
+    const bool anew = openedFor_ != generation;
+    openedFor_ = generation;
+    if (anew) {
+      OpenNow(*deadline_, [](const urnet::Sidecar& s, const urnet::Api& api) { return s.openRunDeadlineViewController(api); });
+      OpenNow(*questions_, [](const urnet::Sidecar& s, const urnet::Api& api) { return s.openRunQuestionsViewController(api); });
+      OpenNow(*requests_, [](const urnet::Sidecar& s, const urnet::Api& api) { return s.openRunRequestsViewController(api); });
+    }
+    if (!TakeSession() && !anew) return;
+    const auto setAgent = [agent = agentId_](const auto& controller) { controller.setAgent(agent); };
+    deadline_->Act(setAgent);
+    questions_->Act(setAgent);
+    requests_->Act(setAgent);
+    approvals_->Act(setAgent);
+    view_.thread.reset();
+    view_.plan.reset();
+    thread_.Clear();
+    around_ = {};
+    if (agentId_.empty()) {
+      shown_->Close();
+      plan_->Close();
+      return;
+    }
+    OpenNow(*shown_, [agent = agentId_, run = runId_](const urnet::Sidecar& s, const urnet::Api& api) {
+      return s.openSessionThreadViewController(api, agent, run);
+    });
+    OpenNow(*plan_, [agent = agentId_, run = runId_](const urnet::Sidecar& s, const urnet::Api& api) {
+      return s.openRunPlanViewController(api, agent, run);
+    });
+  }
+
+  // Which session shows. True where it is another one than before.
+  bool TakeSession() {
+    const urnet::SidecarBotRunSession* session = Session();
+    const std::string agent = session ? session->agent_id : std::string();
+    const std::string run = session ? session->run_id : std::string();
+    if (agent == agentId_ && run == runId_) return false;
+    agentId_ = agent;
+    runId_ = run;
+    link_->SetAgent(agent);
+    details_ = false;
+    disclosing_.clear();
+    changing_.reset();
+    return true;
+  }
+
+  const urnet::SidecarBotRunSession* Session() const {
+    return view_.run && view_.run->session ? &*view_.run->session : nullptr;
+  }
+  // What a controller says of the session that shows: what it still has of the last one
+  // doesn't count.
+  template <class Snapshot>
+  const Snapshot* Of(const std::shared_ptr<const Snapshot>& snapshot) const {
+    return snapshot && !agentId_.empty() && snapshot->agent_id == agentId_ ? snapshot.get() : nullptr;
+  }
+
+  void OnRun(std::function<void(const RunController&)> act) {
+    if (run_) run_->Act(std::move(act));
+  }
+  void OnThread(std::function<void(const ThreadController&)> act) {
+    if (shown_) shown_->Act(std::move(act));
+  }
+  void Command(const std::string& command) {
+    OnRun([command](const RunController& c) { c.runCommand(command); });
+  }
+
+  RunCardActs Acts() {
+    return {.deadline =
+                [this](std::function<void(const urnet::SidecarRunDeadlineViewController&)> act) {
+                  if (deadline_) deadline_->Act(std::move(act));
+                },
+            .approvals =
+                [this](std::function<void(const urnet::SidecarAgentApprovalsViewController&)> act) {
+                  if (approvals_) approvals_->Act(std::move(act));
+                },
+            .deliveries =
+                [this](std::function<void(const urnet::SidecarDeliveriesViewController&)> act) {
+                  if (deliveries_) deliveries_->Act(std::move(act));
+                },
+            .requests =
+                [this](std::function<void(const urnet::SidecarRunRequestsViewController&)> act) {
+                  if (requests_) requests_->Act(std::move(act));
+                },
+            .questions =
+                [this](std::function<void(const urnet::SidecarRunQuestionsViewController&)> act) {
+                  if (questions_) questions_->Act(std::move(act));
+                },
+            .details =
+                [this] {
+                  details_ = true;
+                  DrawSheet();
+                },
+            .changeDue =
+                [this] {
+                  const urnet::SidecarRunDeadlineSnapshot* deadline = Of(view_.deadline);
+                  if (!deadline || !deadline->card) return;
+                  changing_ = *deadline->card;
+                  const auto now = std::chrono::system_clock::now().time_since_epoch();
+                  dueMillis_ = std::max(changing_->due_millis,
+                                        std::chrono::duration_cast<std::chrono::milliseconds>(now).count());
+                  DrawSheet();
+                },
+            .disclosure =
+                [this](const std::string& key) {
+                  disclosing_ = key;
+                  DrawSheet();
+                }};
+  }
+
+  // ---- drawing ----
+
+  void Draw() {
+    DrawHead();
+    DrawMenu();
+    DrawWork();
+    DrawLead();
+    DrawThreadHead();
+    DrawWaiting();
+    DrawFoot();
+    DrawComposer();
+    DrawSheet();
+  }
+
+  void DrawHead() { head_.Show(view_.run.get(), view_.leftOpen.get()); }
+
+  void DrawMenu() {
+    const bool has = Session() != nullptr;
+    std::vector<kit::Action> menu;
+    if (view_.run) {
+      if (has) {
+        menu.push_back({.label = Loc("bot_run_new_session"), .run = [this] { Command(urnet::SidecarBotCommandNew); }});
+        menu.push_back({.label = Loc("bot_run_compact"), .run = [this] { Command(urnet::SidecarBotCommandCompact); }});
+      }
+      menu.push_back({.label = Loc("bot_programs_title"), .run = [this] { Go("T13"); }});
+      menu.push_back({.label = has ? Loc("burner_details") : Loc("amp_title"), .run = acts_.details});
+      if (has) menu.push_back({.label = Loc("amp_title"), .run = [this] { Go("T31", agentId_); }});
+    }
+    page().SetMenu(std::move(menu));
+  }
+
+  void DrawWork() {
+    const bool has = view_.plan && !agentId_.empty() && view_.plan->status;
+    work_.Show(has ? &*view_.plan->status : nullptr);
+  }
+
+  void DrawLead() {
+    std::vector<kit::Item> items;
+    if (const auto* deadline = Of(view_.deadline)) {
+      AddDeadline(items, *deadline, view_.thread && view_.thread->running, acts_);
+    }
+    talk_.ShowLead(std::move(items));
+  }
+
+  void DrawThread(const std::shared_ptr<const urnet::SidecarThreadSnapshot>& thread) {
+    view_.thread = thread;
+    if (!thread) {
+      thread_.Clear();
+      around_ = {};
+      Draw();
+      return;
+    }
+    thread_.Show(thread->list, thread->rows, thread->texts);
+    // a word that is written leaves the rest of the page alone
+    if (Around now = AroundOf(*thread); around_ != now) {
+      around_ = std::move(now);
+      Draw();
+    }
+  }
+
+  // What of a thread's snapshot is drawn round its rows. A text that crosses whole is
+  // here by its place alone.
+  using Around = std::tuple<std::string, std::string, bool, bool, std::vector<std::string>,
+                            std::vector<std::pair<std::string, int64_t>>, std::string>;
+  static Around AroundOf(const urnet::SidecarThreadSnapshot& thread) {
+    std::vector<std::string> waits = ValuesOf(thread.steering);
+    waits.insert(waits.end(), ValuesOf(thread.follow_up).begin(), ValuesOf(thread.follow_up).end());
+    std::vector<std::pair<std::string, int64_t>> waiting;
+    for (const ThreadRow& row : ValuesOf(thread.waiting)) waiting.emplace_back(row.key, row.version);
+    std::string output;
+    if (thread.output) {
+      output = thread.output->key + "\n" + thread.output->state + "\n" + std::to_string(thread.output->offset) + "\n" +
+               std::to_string(thread.output->next_offset);
+    }
+    return {thread.read ? thread.read->state + "\n" + thread.read->stale : std::string(),
+            thread.follow,
+            thread.running,
+            thread.older_unavailable,
+            std::move(waits),
+            std::move(waiting),
+            std::move(output)};
+  }
+
+  void DrawThreadHead() {
+    std::vector<kit::Item> items;
+    const auto read = [&items](std::string key, const urnet::SidecarReadState& state, const ReadWords& words,
+                               std::function<void()> retry) {
+      items.push_back({.key = std::move(key),
+                       .part = kit::Read{.view = ReadViewOf(state, words, Localized("sidecar_state_unavailable"),
+                                                            Localized("sidecar_state_locked")),
+                                         .retry = std::move(retry)}});
+    };
+    const std::wstring ask{Loc("bot_run_ask")};
+    if (!view_.run) {
+      // before its first word it is on its way, and with none to be had it says so
+      urnet::SidecarReadState state;
+      state.state = known_ ? "unavailable" : "loading";
+      read("run", state, {}, {});
+    } else if (!view_.run->read || view_.run->read->state != urnet::SidecarReadContent) {
+      // what the device can't do is said over a thread that is still here to read
+      read("run", view_.run->read.value_or(urnet::SidecarReadState{}),
+           {.empty = ask, .failed = std::wstring(Loc("bot_run_open_failed"))},
+           [this] { OnRun([](const RunController& c) { c.retry(); }); });
+    } else if (agentId_.empty()) {
+      items.push_back({.key = "ask", .part = kit::Note{Loc("bot_run_ask")}});
+    } else if (!view_.thread) {
+      urnet::SidecarReadState state;
+      state.state = "loading";
+      read("thread", state, {}, {});
+    } else if (view_.thread->read) {
+      read("thread", *view_.thread->read,
+           {.empty = ask,
+            .failed = std::wstring(Loc("something_went_wrong")),
+            .unavailable = std::wstring(Loc("bot_run_gone_away"))},
+           [this] { OnThread([](const ThreadController& c) { c.goToNewest(); }); });
+    }
+    if (view_.thread && view_.thread->older_unavailable) {
+      items.push_back({.key = "trimmed", .part = kit::Note{Loc("bot_run_trimmed")}});
+    }
+    thread_.ShowHead(std::move(items));
+  }
+
+  void DrawWaiting() {
+    std::vector<WaitingCard> cards;
+    std::vector<std::string> decided;
+    if (const auto* approvals = Of(view_.approvals)) {
+      for (const auto& approval : ValuesOf(approvals->approvals)) {
+        decided.push_back(approval.key);
+        cards.push_back(ApprovalCard(approval, acts_));
+      }
+    }
+    if (view_.deliveries && !runId_.empty()) {
+      for (const auto& delivery : ValuesOf(view_.deliveries->deliveries)) {
+        if (delivery.run_id != runId_) continue;
+        decided.push_back(delivery.key);
+        cards.push_back(DeliveryCard(delivery, acts_));
+      }
+    }
+    // what waits for a decision that this device can't make is said, with where it can
+    if (view_.thread) {
+      for (const ThreadRow& row : ValuesOf(view_.thread->waiting)) {
+        if (!row.approval) continue;
+        if (std::find(decided.begin(), decided.end(), row.approval->approval_id) != decided.end()) continue;
+        cards.push_back(ApprovalElsewhereCard(row.key, *row.approval));
+      }
+    }
+    if (const auto* requests = Of(view_.requests)) {
+      for (const auto& request : ValuesOf(requests->requests)) cards.push_back(RequestCard(request, acts_, fields_));
+    }
+    if (const auto* questions = Of(view_.questions)) {
+      for (const auto& question : ValuesOf(questions->questions)) {
+        if (WaitsForAnswer(question)) cards.push_back(QuestionCard(question, acts_, fields_));
+      }
+    }
+    talk_.ShowWaiting(cards);
+  }
+
+  void DrawFoot() {
+    std::vector<kit::Item> items;
+    if (view_.thread && view_.thread->follow == urnet::SidecarThreadReconnecting) {
+      items.push_back({.key = "offline", .part = kit::Note{Loc("sidecar_state_offline")}});
+    }
+    if (view_.run) {
+      const urnet::SidecarBotRunSnapshot& run = *view_.run;
+      if (run.notice) {
+        items.push_back(NoticeItem("notice", NoticeWords(*run.notice),
+                                   IsFailedNotice(run.notice->id) ? kit::Tone::Danger : kit::Tone::Neutral,
+                                   [this] { OnRun([](const RunController& c) { c.dismissNotice(); }); }));
+      }
+      const hstring hold = run.model ? HoldWords(run.model->hold_reason) : hstring{};
+      if (!hold.empty()) {
+        items.push_back({.key = "hold", .part = kit::Note{hold}});
+        if (const std::string& local = run.model->local_model; !local.empty()) {
+          items.push_back({.key = "local",
+                           .part = kit::Group{{{.key = "local-model",
+                                                .title = Loc("bot_run_this_device"),
+                                                .supporting = NameText(local),
+                                                .end = kit::End::Go(),
+                                                .press = [this, local] {
+                                                  OnRun([local](const RunController& c) { c.chooseLocalModel(local); });
+                                                }}}}});
+        }
+      }
+    }
+    if (view_.thread) {
+      int number = 0;
+      for (const std::string& text : std::get<4>(around_)) {
+        items.push_back(LineItem("waits-" + std::to_string(++number), Say("bot_run_waiting_to_go", InSentence(text))));
+      }
+    }
+    if (view_.run) {
+      kit::Group commands;
+      for (const std::string& command : ValuesOf(view_.run->commands)) {
+        commands.rows.push_back({.key = "command-" + command,
+                                 .title = winrt::to_hstring("/" + command),
+                                 .code = true,
+                                 .supporting = CommandWords(command),
+                                 .press = [this, command] { Command(command); }});
+      }
+      items.push_back({.key = "commands", .part = std::move(commands)});
+      if (0 < view_.run->draft_over_byte_count) {
+        items.push_back({.key = "too-long", .part = kit::Note{Loc("bot_run_too_long")}});
+      }
+    }
+    talk_.ShowFoot(std::move(items));
+  }
+
+  void DrawComposer() {
+    talk_.ShowComposer(view_.run != nullptr);
+    if (!view_.run) return;
+    const urnet::SidecarBotRunSnapshot& run = *view_.run;
+    // sent, or taken for a command: the controller's draft takes the place of what was typed
+    const int opened = *opened_;
+    if (std::exchange(draftOf_, opened) != opened) draftVersion_ = 0;
+    if (draftVersion_ < run.draft_version) {
+      draftVersion_ = run.draft_version;
+      draft_->Set(run.draft);
+      composer_.SetText(run.draft);
+    }
+    const urnet::SidecarBotRunSession* session = Session();
+    Composer::State state{
+        .name = session && !session->name.empty() ? Say("bot_run_reply_to", InSentence(session->name))
+                                                  : Loc("bot_run_placeholder"),
+        .sendName = run.can_queue ? Loc("bot_run_steer") : Loc("send"),
+        .canSend = run.can_send,
+        .sending = !run.sending_mode.empty(),
+        .moreName = Loc("more_options")};
+    // a message steers the work under way; the menu has it wait for all of it, and stops the turn
+    if (run.can_queue) {
+      state.more.push_back({.label = Loc("bot_run_queue"),
+                            .run = [this] { OnRun([](const RunController& c) { c.queue(); }); },
+                            .enabled = run.can_send});
+    }
+    if (run.can_stop) {
+      state.more.push_back({.label = Loc("bot_run_stop"),
+                            .run = [this] { OnRun([](const RunController& c) { c.stopTurn(); }); },
+                            .danger = true});
+    }
+    composer_.Show(std::move(state));
+  }
+
+  void OnDraft(const std::string& text) {
+    draft_->Set(text);
+    OnRun([text](const RunController& c) { c.setDraft(text); });
+  }
+
+  // ---- the words of a disclosure ----
+
+  hstring DisclosureWords(const std::string& id) {
+    if (const auto* requests = Of(view_.requests)) {
+      for (const auto& disclosure : ValuesOf(requests->disclosures)) {
+        if (disclosure.id == id) return NameText(disclosure.summary);
+      }
+    }
+    if (requests_) requests_->Act([id](const auto& c) { c.readDisclosure(id); });
+    return {};
+  }
+  std::string DisclosureEdition() const {
+    std::string edition;
+    if (const auto* requests = Of(view_.requests)) {
+      for (const auto& disclosure : ValuesOf(requests->disclosures)) {
+        edition += disclosure.id + "\n" + disclosure.summary + "\n";
+      }
+    }
+    return edition;
+  }
+
+  // ---- the sheets ----
+
+  const urnet::SidecarRunRequest* Disclosing() const {
+    const auto* requests = Of(view_.requests);
+    if (!requests || disclosing_.empty()) return nullptr;
+    for (const auto& request : ValuesOf(requests->requests)) {
+      if (request.key == disclosing_) return &request;
+    }
+    return nullptr;
+  }
+
+  std::string WantedSheet() {
+    if (!view_.run) return {};
+    if (view_.run->compact) return "compact";
+    if (view_.run->model_change) return "model";
+    if (Disclosing()) return "disclosure";
+    const auto* deadline = Of(view_.deadline);
+    // the time is another run's no longer than that one's card shows
+    if (changing_ && (!deadline || !deadline->card || deadline->card->run_id != changing_->run_id)) changing_.reset();
+    if (changing_) return "due";
+    if (view_.thread && view_.thread->output) return "output";
+    return details_ ? "details" : "";
+  }
+
+  void DrawSheet() {
+    const std::string wanted = WantedSheet();
+    if (wanted == "compact" && compacts_ != wanted) *focus_ = view_.run->compact->focus;
+    compacts_ = wanted;
+    sheet_.Show(root(), context(), wanted);
+  }
+
+  SheetParts PartsOf(const std::string& sheet) {
+    const AsksRun ask = [this](std::function<void(const RunController&)> act) { OnRun(std::move(act)); };
+    if (sheet == "compact") return CompactSheet(*view_.run->compact, focus_, ask);
+    if (sheet == "model") return ModelChangeSheet(*view_.run->model_change, ask);
+    if (sheet == "disclosure") return DisclosureSheet(*Disclosing(), acts_);
+    if (sheet == "due") {
+      return DueSheet(*changing_, dueMillis_, [this](int64_t dueMillis) { dueMillis_ = dueMillis; },
+                      [this] {
+                        const urnet::SidecarRunCard card = *std::exchange(changing_, std::nullopt);
+                        acts_.deadline([card, due = dueMillis_](const urnet::SidecarRunDeadlineViewController& c) {
+                          c.setDue(card.run_id, card.revision, due);
+                        });
+                        DrawSheet();
+                      });
+    }
+    if (sheet == "output") {
+      return OutputSheet(*view_.thread->output, [this, key = view_.thread->output->key](int64_t offset) {
+        OnThread([key, offset](const ThreadController& c) { c.readOutput(key, offset); });
+      });
+    }
+    if (const urnet::SidecarBotRunSession* session = Session()) {
+      return DetailsSheet(*session, Of(view_.deadline), acts_);
+    }
+    // a page that opens from the sheet takes its place
+    const auto leaving = [this](std::string screen, std::string argument) {
+      return [this, screen = std::move(screen), argument = std::move(argument)] {
+        details_ = false;
+        DrawSheet();
+        Go(screen, argument);
+      };
+    };
+    return NextSessionSheet(view_.run->next.value_or(urnet::SidecarBotRunNext{}), ask,
+                            {.fallback = leaving("T4", "fallback"), .amplifiers = leaving("T31", {})});
+  }
+
+  void OnSheetLeft(const std::string& sheet) {
+    if (sheet == "compact") {
+      OnRun([](const RunController& c) { c.closeCompact(); });
+    } else if (sheet == "model") {
+      OnRun([](const RunController& c) { c.cancelModel(); });
+    } else if (sheet == "disclosure") {
+      disclosing_.clear();
+    } else if (sheet == "due") {
+      changing_.reset();
+    } else if (sheet == "output") {
+      OnThread([](const ThreadController& c) { c.closeOutput(); });
+    } else {
+      details_ = false;
+    }
+    // what else waits comes when this one is gone
+    DrawSheet();
+  }
+
+  // ---- where it leads ----
+
+  void Go(const std::string& screen, const std::string& argument = {}) { context().open({screen, argument}); }
+
+  // A command that was typed for another page, and a first result that is ready.
+  void FollowCommands() {
+    if (!view_.run) return;
+    if (std::exchange(asksScreen_, view_.run->open.has_value()) != view_.run->open.has_value() && asksScreen_) {
+      const std::string id = view_.run->open->id;
+      const std::string words = view_.run->open->text;
+      OnRun([](const RunController& c) { c.screenOpened(); });
+      if (id == urnet::SidecarBotCommandModel) Go("T4");
+      if (id == urnet::SidecarBotCommandOpen) Go("T9", words);
+      if (id == urnet::SidecarBotCommandSkills) Go("T54", words);
+      if (id == urnet::SidecarBotCommandTemplates) Go("T50", words);
+    }
+    if (const auto& first = view_.run->first_pass; first && firstPassOf_ != first->run_id) {
+      firstPassOf_ = first->run_id;
+      OnRun([agent = first->agent_id, run = first->run_id](const RunController& c) { c.firstPassTold(agent, run); });
+      context().tell(Loc("bot_deadline_ready"));
+    }
+  }
+
+  // ---- a preview's words, as they would come ----
+
+  void Write(const std::string& words) {
+    const auto& rows = ValuesOf(view_.thread->rows);
+    if (rows.empty()) return;
+    writing_ = dispatching::DispatcherQueue::GetForCurrentThread().CreateTimer();
+    writing_.Interval(std::chrono::milliseconds(60));
+    wrote_ = writing_.Tick(winrt::auto_revoke, [this, words, key = rows.back().key,
+                                                drawn = int64_t{0}, at = size_t{0}](const auto&, const auto&) mutable {
+      const size_t end = words.find(' ', at + 1);
+      auto next = std::make_shared<urnet::SidecarThreadSnapshot>(*view_.thread);
+      ++next->version;
+      next->rows.reset();
+      next->list = urnet::SidecarListWindow{};
+      next->list->count = next->list->total_count = static_cast<int64_t>(thread_.count());
+      urnet::SidecarTextEdit edit;
+      edit.key = key;
+      edit.append = true;
+      edit.text = words.substr(at, end == std::string::npos ? end : end - at);
+      next->texts = urnet::SidecarTextEditList{edit};
+      DrawThread(next);
+      at = end;
+      ++drawn;
+      if (at != std::string::npos) return;
+      writing_.Stop();
+      context().tell(winrt::to_hstring(std::to_string(drawn) + " words, " + std::to_string(thread_.drawnCount()) +
+                                       " rows drawn"));
+    });
+    writing_.Start();
+  }
+
+  const std::shared_ptr<RunLink> link_;
+  RunView view_;
+  // the run's controller said something, or that there is none
+  bool known_ = false;
+  std::string agentId_;
+  std::string runId_;
+  std::optional<uint64_t> openedFor_;
+  Around around_;
+
+  const RunCardActs acts_;
+  TypedFields fields_;
+  RunHead head_;
+  WorkBar work_;
+  ThreadList thread_;
+  Composer composer_;
+  Conversation talk_;
+
+  // written here and read on the worker, by the next controller
+  const std::shared_ptr<KeptText> draft_ = std::make_shared<KeptText>();
+  const std::shared_ptr<std::atomic<int>> opened_ = std::make_shared<std::atomic<int>>(0);
+  int draftOf_ = 0;
+  int64_t draftVersion_ = 0;
+
+  bool details_ = false;
+  std::string disclosing_;
+  // the card whose time the person changes, and the time so far
+  std::optional<urnet::SidecarRunCard> changing_;
+  int64_t dueMillis_ = 0;
+  const std::shared_ptr<std::string> focus_ = std::make_shared<std::string>();
+  std::string compacts_;
+  bool asksScreen_ = false;
+  std::string firstPassOf_;
+
+  dispatching::DispatcherQueueTimer writing_{nullptr};
+  dispatching::DispatcherQueueTimer::Tick_revoker wrote_;
+
+  ControllerHolder<RunController, urnet::SidecarBotRunSnapshot>* run_ = nullptr;
+  ControllerHolder<ThreadController, urnet::SidecarThreadSnapshot>* shown_ = nullptr;
+  ControllerHolder<urnet::SidecarRunDeadlineViewController, urnet::SidecarRunDeadlineSnapshot>* deadline_ = nullptr;
+  ControllerHolder<urnet::SidecarRunQuestionsViewController, urnet::SidecarRunQuestionsSnapshot>* questions_ = nullptr;
+  ControllerHolder<urnet::SidecarRunRequestsViewController, urnet::SidecarRunRequestsSnapshot>* requests_ = nullptr;
+  ControllerHolder<urnet::SidecarAgentApprovalsViewController, urnet::SidecarAgentApprovalsSnapshot>* approvals_ =
+      nullptr;
+  ControllerHolder<urnet::SidecarDeliveriesViewController, urnet::SidecarDeliveriesSnapshot>* deliveries_ = nullptr;
+  ControllerHolder<urnet::SidecarPlanViewController, urnet::SidecarPlanSnapshot>* plan_ = nullptr;
+  ControllerHolder<urnet::SidecarLeftOpenViewController, urnet::SidecarLeftOpenSnapshot>* leftOpen_ = nullptr;
+  // last, so it closes while what it draws still stands
+  OneSheet sheet_;
+};
+
+}  // namespace
+
+Areas::Factory MakesRun(std::shared_ptr<RunLink> link) {
+  return [link = std::move(link)](const ScreenContext& context) {
+    auto screen = std::make_shared<RunScreen>(context, link);
+    screen->Open();
+    return screen;
+  };
+}
+
+Areas::Factory MakesRunSample(RunSample sample) {
+  return [sample = std::move(sample)](const ScreenContext& context) {
+    auto screen = std::make_shared<RunScreen>(context, std::make_shared<RunLink>());
+    screen->ShowSample(sample);
+    return screen;
+  };
+}
+
+}  // namespace urnw::sidecar::bot
