@@ -85,7 +85,11 @@ class JoinedSession {
         thread_(Loc("bot_sessions_title"),
                 {.loadOlder = [this] { ask_([](const Controller& c) { c.loadOlderJoined(); }); },
                  .loadNewer = [this] { ask_([](const Controller& c) { c.loadNewerJoined(); }); },
-                 .atNewest = [this](bool at) { ask_([at](const Controller& c) { c.setAtNewestJoined(at); }); },
+                 .atNewest =
+                     [this](bool at) {
+                       if (!at) Know();
+                       ask_([at](const Controller& c) { c.setAtNewestJoined(at); });
+                     },
                  .goToNewest = [this] { ask_([](const Controller& c) { c.setAtNewestJoined(true); }); }},
                 {}),
         composer_(L"joined-message", {.edited = [this](std::string) { ShowComposer(); }, .send = [this] { Send(); }}),
@@ -102,6 +106,7 @@ class JoinedSession {
       // what was typed was for another one
       composer_.SetText({});
       sentCount_ = join.sent_count;
+      known_ = false;
       thread_.Clear();
     }
     join_ = join;
@@ -124,19 +129,29 @@ class JoinedSession {
 
     const bool live = join.state == urnet::SidecarSessionJoinLive;
     std::vector<kit::Item> head;
-    if (live) {
-      head.push_back({.key = "scope", .part = kit::Note{Loc("bot_sessions_join_scope")}});
-    } else if (join.state == urnet::SidecarSessionJoinEnded) {
+    if (join.state == urnet::SidecarSessionJoinEnded) {
       head.push_back(MessageItem("ended", Loc("bot_agents_live_unavailable")));
-    } else {
+    } else if (!live) {
       head.push_back({.key = "reading", .part = kit::Read{.view = {.body = ReadBody::Loading}}});
     }
     thread_.ShowHead(std::move(head));
     talk_.ShowComposer(live);
+    ShowScope();
     ShowComposer();
   }
 
  private:
+  // What can be done here, over the field, until the person did it once: they sent a
+  // prompt, or read back.
+  void ShowScope() {
+    const bool shows = join_.state == urnet::SidecarSessionJoinLive && join_.sent_count <= 0 && !known_;
+    talk_.ShowFoot(shows ? std::vector<kit::Item>{{.key = "scope", .part = kit::Note{Loc("bot_sessions_join_scope")}}}
+                         : std::vector<kit::Item>{});
+  }
+  void Know() {
+    if (std::exchange(known_, true)) return;
+    ShowScope();
+  }
   bool CanSend() const {
     return !join_.sending && composer_.Text().find_first_not_of(" \t\r\n") != std::string::npos;
   }
@@ -153,6 +168,8 @@ class JoinedSession {
   const AsksSessions ask_;
   urnet::SidecarSessionJoin join_;
   int64_t sentCount_ = 0;
+  // what can be done here was read, for the session that is open
+  bool known_ = false;
   controls::TextBlock holder_{nullptr};
   ThreadList thread_;
   Composer composer_;
@@ -313,7 +330,8 @@ class SessionsScreen final : public ListScreen<Controller, Snapshot, Session> {
     hstring where;
     if (!session.holder_device_id.empty()) {
       where = Say("bot_sessions_join_holder", InSentence(DeviceName(session.holder_name)));
-    } else if (session.in_use_here) {
+    } else if (session.in_use_here && !session.current) {
+      // the current one says so already
       where = Loc("bot_sessions_in_use_here");
     } else {
       where = session.here ? Loc("bot_run_this_device") : DeviceName(session.device_name);
@@ -324,13 +342,15 @@ class SessionsScreen final : public ListScreen<Controller, Snapshot, Session> {
                  .supporting = FactsLine(
                      {session.current ? Loc("bot_sessions_current") : hstring{},
                       action == urnet::SidecarSessionActionUnavailable ? Loc("remote_harnesses_state_unknown") : hstring{},
-                      // the current one is in use here
-                      session.current ? hstring{} : where,
+                      where,
                       // how full it is shows once that is a reason to compact
                       session.context_near_full
                           ? Say("bot_sessions_context_used", InSentence(ShareText(session.context_percent)))
-                          : hstring{},
-                      AgoText(session.last_millis)}),
+                          : hstring{}}),
+                 // the device stays where the line has no room for both; under its heading
+                 // yesterday needs no day
+                 .ifRoom = session.period == urnet::SidecarSessionPeriodYesterday ? HourText(session.last_millis)
+                                                                                  : AgoText(session.last_millis),
                  .selected = shown_ && shown_->join && shown_->join->key == session.key};
     const auto choose = [this, key = session.key, version = session.version] {
       Act([key, version](const Controller& c) { c.choose(key, version); });

@@ -62,7 +62,7 @@ class RunPage {
     if (AsksHere(run_)) {
       items.push_back({.key = "prompt-" + run_.prompt->id,
                        .part = kit::Attention{.title = PromptTitle(run_),
-                                              .text = NameText(run_.prompt->text),
+                                              .command = NameText(run_.prompt->text),
                                               .actions = PromptActions(run_, ask_)}});
       AddSaid(items, "prompt-failed", PromptFailure(run_), kit::Tone::Danger);
     }

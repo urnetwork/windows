@@ -29,7 +29,7 @@ kit::Row AttachedRow(const urnet::SidecarAttachedRun& run, std::function<void()>
 
 // Whether its harness's prompt waits for an answer that can be given here.
 bool AsksHere(const urnet::SidecarAttachedRun& run);
-// The prompt as its harness shows it, whole, with Allow and Deny for this once: in T1,
+// The prompt as its harness shows it, whole, with Deny and Allow for this once: in T1,
 // and with the same words on the run's own page.
 WaitingCard PromptCard(const urnet::SidecarAttachedRun& run, const AsksAttached& ask);
 hstring PromptTitle(const urnet::SidecarAttachedRun& run);

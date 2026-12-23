@@ -427,7 +427,7 @@ class RunScreen final : public Screen {
 
   // What of a thread's snapshot is drawn round its rows. A text that crosses whole is
   // here by its place alone.
-  using Around = std::tuple<std::string, std::string, bool, bool, std::vector<std::string>,
+  using Around = std::tuple<std::string, std::string, bool, bool, bool, std::vector<std::string>,
                             std::vector<std::pair<std::string, int64_t>>, std::string>;
   static Around AroundOf(const urnet::SidecarThreadSnapshot& thread) {
     std::vector<std::string> waits = ValuesOf(thread.steering);
@@ -443,6 +443,7 @@ class RunScreen final : public Screen {
             thread.follow,
             thread.running,
             thread.older_unavailable,
+            thread.incomplete,
             std::move(waits),
             std::move(waiting),
             std::move(output)};
@@ -483,6 +484,8 @@ class RunScreen final : public Screen {
     }
     if (view_.thread && view_.thread->older_unavailable) {
       items.push_back({.key = "trimmed", .part = kit::Note{Loc("bot_run_trimmed")}});
+    } else if (view_.thread && view_.thread->incomplete) {
+      items.push_back({.key = "incomplete", .part = kit::Note{Loc("bot_run_incomplete")}});
     }
     thread_.ShowHead(std::move(items));
   }

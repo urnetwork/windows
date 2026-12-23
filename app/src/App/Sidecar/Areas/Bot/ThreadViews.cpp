@@ -452,8 +452,6 @@ std::vector<QuietLine> LinesOf(const urnet::SidecarThreadLineView& line, bool un
   if (what == urnet::SidecarThreadLineCompactFailed || what == urnet::SidecarThreadLineProblem ||
       what == urnet::SidecarThreadLineFailed) {
     lines.push_back({.text = NameText(line.text), .selects = true});
-  } else if (what == urnet::SidecarThreadLinePlanCut) {
-    lines.push_back({.text = NameText(line.detail), .selects = true});
   }
   return lines;
 }
@@ -496,6 +494,20 @@ std::vector<kit::Item> ItemsOf(const urnet::SidecarThreadPlanView& plan, const T
   }
   return {{.key = "plan", .part = std::move(group)}};
 }
+
+// A step that left the first pass, and why, whole: a change of the plan, which it opens.
+std::vector<kit::Item> CutItems(const urnet::SidecarThreadLineView& cut, bool untrusted, const ThreadLinks& links) {
+  return {{.key = "cut",
+           .part = kit::Group{{{.key = "cut",
+                                .title = LineWords(cut),
+                                .whole = true,
+                                .supporting = FactsLine(
+                                    {untrusted ? Loc("bot_run_untrusted_text") : hstring{}, NameText(cut.detail)}),
+                                .end = links.plan ? kit::End::Go() : kit::End{},
+                                .press = links.plan}}}}};
+}
+
+bool IsCut(const ThreadRow& row) { return row.line && row.line->what == urnet::SidecarThreadLinePlanCut; }
 
 // The independent review of a delivery (T69), whole: only the request that waits can be
 // answered.
@@ -576,6 +588,7 @@ std::vector<kit::Item> ItemsOf(const urnet::SidecarThreadResultView& result, con
 
 std::vector<kit::Item> ItemsOf(const ThreadRow& row, const ThreadLinks& links, bool open) {
   if (row.plan) return ItemsOf(*row.plan, links);
+  if (IsCut(row)) return CutItems(*row.line, row.untrusted, links);
   if (row.review) return ItemsOf(*row.review);
   return ItemsOf(*row.result, links, row.key, open);
 }
@@ -642,6 +655,7 @@ bool ThreadRowView::Focus() { return part_ && part_->Focus(); }
 winrt::hstring ThreadRowView::Name() const { return part_ ? part_->Name() : winrt::hstring{}; }
 
 ThreadRowView::Form ThreadRowView::FormOf(const ThreadRow& row) {
+  if (row.gone.empty() && IsCut(row)) return Form::Parts;
   if (!row.gone.empty() || row.status || row.approval || row.request || row.line) return Form::Lines;
   if (row.tool) return Form::Call;
   if (row.plan || row.review || row.result) return Form::Parts;
@@ -670,7 +684,10 @@ void ThreadRowView::Set(const ThreadRow& row, const ListText& text, bool first, 
     part_ = MakePart(form);
     root_.Child(part_->root());
   }
-  root_.Margin(xaml::ThicknessHelper::FromLengths(0, GapOver(row, first), 0, 0));
+  // a line that is drawn as a card stands off as one
+  const double gap = form == Form::Parts && row.line && !first && !row.continues ? DefaultRowGaps().thing
+                                                                                 : GapOver(row, first);
+  root_.Margin(xaml::ThicknessHelper::FromLengths(0, gap, 0, 0));
   part_->Set(row, text, open);
 }
 

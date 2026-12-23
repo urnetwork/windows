@@ -584,6 +584,9 @@ RunSample Kinds() {
   rows.push_back(Line(24, urnet::SidecarThreadLineCompacted, "", 182'310, 24'000));
   rows.push_back(Line(25, urnet::SidecarThreadLineSpawned, "check-desktop"));
   rows.push_back(Line(26, urnet::SidecarThreadLineRetrying, "The model's provider didn't answer", 2, 5));
+  RowText cut = Line(31, urnet::SidecarThreadLinePlanCut, "Keep the session on a laptop that was asleep");
+  cut.first.line->detail = "The first pass would miss the deadline with it: the check of the clock comes first.";
+  rows.push_back(std::move(cut));
   rows.push_back(Gone(27));
   rows.push_back(Review(28));
   rows.push_back(Answer(29, "Laptops stay signed in overnight. The check allows for a clock that is up to 5 minutes off."));

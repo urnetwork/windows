@@ -33,7 +33,9 @@ hstring DurationText(int64_t seconds);
 // The same of a wait, in seconds under a minute and else in whole minutes.
 hstring WaitText(int64_t millis);
 hstring MinutesText(int64_t minutes);
-// "3:40 PM", with its day where that is not today. "" for 0.
+// "3:40 PM". "" for 0.
+hstring HourText(int64_t atMillis);
+// The same, with its day where that is not today.
 hstring ClockText(int64_t atMillis);
 // When the day began that was `daysAgo` before today, by the person's clock.
 int64_t DayStartMillis(int daysAgo);

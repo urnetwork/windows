@@ -36,7 +36,8 @@ kit::Action Decide(const Run& run, const AsksAttached& ask, bool allow) {
                 ask([key, prompt, allow](const Controller& c) { c.answer(key, prompt, allow); });
               },
           .enabled = run.prompt->can_answer,
-          .busy = run.sending == (allow ? urnet::SidecarAttachedActAllow : urnet::SidecarAttachedActDeny)};
+          .busy = run.sending == (allow ? urnet::SidecarAttachedActAllow : urnet::SidecarAttachedActDeny),
+          .plain = !allow};
 }
 
 // ---- the sheet ----
@@ -137,7 +138,7 @@ hstring PromptTitle(const Run& run) {
 }
 
 std::vector<kit::Action> PromptActions(const Run& run, const AsksAttached& ask) {
-  return {Decide(run, ask, true), Decide(run, ask, false)};
+  return {Decide(run, ask, false), Decide(run, ask, true)};
 }
 
 hstring PromptFailure(const Run& run) {
@@ -150,7 +151,7 @@ WaitingCard PromptCard(const Run& run, const AsksAttached& ask) {
   // a newer prompt is another card, with nothing of the last one's
   const std::string key = "prompt-" + run.key + "-" + run.prompt->id;
   WaitingCard card{.key = key, .title = PromptTitle(run)};
-  card.items.push_back({.key = key + "-text", .part = kit::Words{NameText(run.prompt->text)}});
+  card.items.push_back({.key = key + "-text", .part = kit::Words{NameText(run.prompt->text), kit::WordsUse::Code}});
   AddSaid(card.items, key + "-failed", PromptFailure(run), kit::Tone::Danger);
   card.items.push_back({.key = key + "-acts", .part = kit::Actions{PromptActions(run, ask)}});
   return card;

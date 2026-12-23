@@ -132,6 +132,8 @@ hstring WaitText(int64_t millis) {
 
 hstring MinutesText(int64_t minutes) { return DurationText(minutes * kMinute); }
 
+hstring HourText(int64_t atMillis) { return atMillis <= 0 ? hstring{} : hstring{TimeOfDay(atMillis)}; }
+
 hstring ClockText(int64_t atMillis) {
   if (atMillis <= 0) return {};
   const std::wstring time = TimeOfDay(atMillis);

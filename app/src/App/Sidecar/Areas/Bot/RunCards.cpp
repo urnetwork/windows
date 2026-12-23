@@ -412,11 +412,13 @@ WaitingCard ApprovalCard(const urnet::SidecarAgentApproval& approval, const RunC
                              approvals([id, version, decision](const auto& c) { c.decide(id, version, decision); });
                            },
                        .enabled = idle,
-                       .busy = approval.deciding_id == decision};
+                       .busy = approval.deciding_id == decision,
+                       .plain = decision == std::string_view(urnet::SidecarDecisionDeny)};
   };
   std::vector<kit::Action> actions;
-  if (detail.can_approve) actions.push_back(decision("bot_run_approve", urnet::SidecarDecisionApprove));
+  // Deny first, as words, and Approve is the button after it
   if (detail.can_deny) actions.push_back(decision("bot_run_deny", urnet::SidecarDecisionDeny));
+  if (detail.can_approve) actions.push_back(decision("bot_run_approve", urnet::SidecarDecisionApprove));
   // who may decide it where this device may not, or what came of the last decision
   const std::string& outcome = approval.outcome_id;
   if (!outcome.empty()) {
@@ -533,11 +535,13 @@ WaitingCard RequestCard(const urnet::SidecarRunRequest& request, const RunCardAc
     if (request.always_wait_failed) AddSaid(items, key + "-always-failed", NotTakenWords({}), kit::Tone::Danger);
     if (request.can_cancel) actions.actions = {cancel};
   } else if (request.kind == urnet::SidecarRunRequestConfirm) {
-    actions.actions = {{.label = Loc("yes"),
-                        .run = act([key](const Controller& c) { c.confirm(key, true); }),
-                        .enabled = enabled},
-                       {.label = Loc("no"),
+    // No first, as an approval has Deny
+    actions.actions = {{.label = Loc("no"),
                         .run = act([key](const Controller& c) { c.confirm(key, false); }),
+                        .enabled = enabled,
+                        .plain = true},
+                       {.label = Loc("yes"),
+                        .run = act([key](const Controller& c) { c.confirm(key, true); }),
                         .enabled = enabled}};
   } else if (request.kind == urnet::SidecarRunRequestInput) {
     const TypedFields::Fill fill = fields.Of(key, request.text);
