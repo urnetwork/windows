@@ -138,23 +138,24 @@ class CleanupScreen final : public ControllerScreen<Cleanup, CleanupSnapshot> {
       const hstring words = WordsOf(SenderReasonKey(reason));
       if (std::find(reasons.begin(), reasons.end(), words) == reasons.end()) reasons.push_back(words);
     }
-    items.push_back(
-        {.key = "sender",
-         .part = kit::Group{{{.key = "sender",
-                              .title = name,
-                              .supporting = FactsLine({id == card.name ? hstring{} : AddressText(id),
-                                                       WordsOf(SenderKindKey(card.kind)),
-                                                       card.verified ? Loc("burner_cleanup_verified") : hstring{}})},
-                             {.key = "stats",
-                              .title = Say("burner_cleanup_stats", std::wstring{CountText(card.message_count)},
-                                           std::wstring{CountText(card.opened_count)}),
-                              .supporting = FactsLine(reasons)},
-                             {.key = "why", .title = WordsOf(UnsubscribeWhyKey(card.why_id))}}}});
-    std::vector<kit::Row> subjects;
+    std::vector<kit::Row> rows{{.key = "sender",
+                                .title = name,
+                                .supporting = FactsLine({id == card.name ? hstring{} : AddressText(id),
+                                                         WordsOf(SenderKindKey(card.kind)),
+                                                         card.verified ? Loc("burner_cleanup_verified") : hstring{}})},
+                               {.key = "stats",
+                                .title = Say("burner_cleanup_stats", std::wstring{CountText(card.message_count)},
+                                             std::wstring{CountText(card.opened_count)}),
+                                .supporting = FactsLine(reasons)},
+                               {.key = "why", .title = WordsOf(UnsubscribeWhyKey(card.why_id))}};
+    // a few of its subjects, a line each
+    std::wstring subjects;
     for (const std::string& subject : ValuesOf(card.subjects)) {
-      subjects.push_back({.key = "subject:" + std::to_string(subjects.size()), .title = NameText(subject)});
+      if (!subjects.empty()) subjects += L"\n";
+      subjects += NameText(subject);
     }
-    if (!subjects.empty()) items.push_back({.key = "subjects", .part = kit::Group{std::move(subjects)}});
+    if (!subjects.empty()) rows.push_back({.key = "subjects", .title = hstring{subjects}, .whole = true});
+    items.push_back({.key = "sender", .part = kit::Group{std::move(rows)}});
     if (single_) items.push_back({.key = "refusal", .part = kit::Note{Loc("burner_cleanup_refusal")}});
     AddBack(items);
   }

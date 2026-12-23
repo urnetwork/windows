@@ -492,13 +492,15 @@ class CategoryScreen final : public ControllerScreen<Category, CategorySnapshot>
         {.key = "read", .part = kit::Read{.view = view, .skeletonRowCount = 1, .retry = redraw, .inCard = true}});
     if (!gone && view.body == ReadBody::Content) {
       std::vector<kit::Row> rows;
+      kit::Row label{.key = "password", .title = Loc("password_label")};
+      if (rotation.can_draw) {
+        label.end = kit::End::Act({.label = Loc("burner_rotate_another"), .run = redraw});
+      }
+      rows.push_back(std::move(label));
       rows.push_back({.key = "new-password",
                       .title = drawnPassword_,
                       .code = true,
                       .end = CopyEnd(drawnPassword_, true)});
-      if (rotation.can_draw) {
-        rows.push_back({.key = "another", .title = Loc("burner_rotate_another"), .press = redraw});
-      }
       items.push_back({.key = "drawn", .part = kit::Group{std::move(rows)}});
     }
     if (rotation.can_draw && !rules_) {

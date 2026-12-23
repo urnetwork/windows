@@ -94,6 +94,7 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
     held_ = *snapshot;
     domains_.Take(snapshot->domain_list, snapshot->domains);
     if (snapshot->page) records_.Take(snapshot->page->record_list, snapshot->page->records);
+    CopyStep();
     Redraw();
   }
 
@@ -325,7 +326,7 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
                                                   });
                                                 },
                                             .enabled = !IsBusy()}}}});
-    if (!byUs_) AddStep(items, page.step);
+    if (!byUs_ && page.step) AddStep(items, *page.step);
   }
 
   void AskToStop() {
@@ -339,43 +340,48 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
                     .danger = true}});
   }
 
-  // One step up of the policy: exactly what changes, approved once, and its record.
-  void AddStep(std::vector<kit::Item>& items, const std::optional<urnet::SidecarMailPolicyStep>& step) {
-    if (!step) {
-      items.push_back({.key = "step-open",
-                       .part = kit::Actions{{{.label = Loc("burner_records_approve"),
-                                              .run = [this] { Act([](const RecordsMail& mail) { mail.openStep(); }); },
-                                              .enabled = !IsBusy()}}}});
-    } else if (step->loading) {
+  // One step up of the policy, which comes by itself: exactly what changes, approved
+  // once, and its record. Nothing where there is none.
+  void AddStep(std::vector<kit::Item>& items, const urnet::SidecarMailPolicyStep& step) {
+    if (step.none) return;
+    if (step.loading) {
       items.push_back({.key = "step-read", .part = kit::Read{.skeletonRowCount = 1, .inCard = true}});
-    } else if (step->none) {
-      items.push_back({.key = "step-none", .part = kit::Note{Loc("burner_records_reports")}});
-    } else if (!step->record.empty()) {
+    } else if (!step.record.empty()) {
       items.push_back({.key = "step-done",
                        .part = kit::Attention{
                            .title = Loc("burner_records_guided_done"),
-                           .command = winrt::to_hstring(JoinParts({step->owner, step->record})),
-                           .actions = {{.label = Loc("copy"), .run = [this, text = winrt::to_hstring(step->record)] {
-                                          Copy(text);
+                           .command = winrt::to_hstring(JoinParts({step.owner, step.record})),
+                           .actions = {{.label = Loc("copy"), .run = [this, text = winrt::to_hstring(step.record)] {
+                                          Copy(text, true);
                                         }}}}});
     } else {
       const bool copying = held_.act == urnet::SidecarMailRecordsActStep;
       items.push_back(
           {.key = "step",
            .part = kit::Attention{
-               .title = AddressText(step->current) + L" \u2192 " + AddressText(step->next),
-               .text = Loc(step->next == "quarantine" ? "burner_records_guided_quarantine"
+               .title = AddressText(step.current) + L" \u2192 " + AddressText(step.next),
+               .text = Loc(step.next == "quarantine" ? "burner_records_guided_quarantine"
                                                       : "burner_records_guided_reject"),
-               .command = winrt::to_hstring(step->owner),
+               .command = winrt::to_hstring(step.owner),
                .actions = {{.label = Loc("burner_records_guided_approve"),
                             .run =
-                                [this, id = step->id] {
+                                [this, id = step.id] {
+                                  copiesStep_ = true;
                                   Act([id](const RecordsMail& mail) { mail.copyStep(id); });
                                 },
                             .enabled = !IsBusy() && !copying},
-                           {.label = Loc("cancel"),
+                           {.label = Loc("not_now"),
                             .run = [this] { Act([](const RecordsMail& mail) { mail.closeStep(); }); }}}}});
     }
+  }
+
+  // "Approve and copy TXT value" copies it once it comes, and only after that press.
+  void CopyStep() {
+    const bool steps = held_.page && held_.page->step;
+    if (!steps) copiesStep_ = false;
+    if (!copiesStep_ || held_.page->step->record.empty()) return;
+    copiesStep_ = false;
+    Copy(winrt::to_hstring(held_.page->step->record), true);
   }
 
   // ---- the one thing to do, and the sheets ----
@@ -550,6 +556,8 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
   // the person's choices on the page, until they ask for the change
   bool withDelivery_ = false;
   bool byUs_ = false;
+  // the approved value of the policy's step goes to the clipboard when it comes
+  bool copiesStep_ = false;
   // the record whose sheet is open
   std::optional<Record> record_;
   int open_ = 0;
