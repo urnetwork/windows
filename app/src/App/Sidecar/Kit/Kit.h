@@ -380,6 +380,9 @@ class Page {
   Page();
   FrameworkElement root() const { return root_; }
   void SetTitle(const hstring& title);
+  // A head of the screen's own in the title's place, between Back and the actions, such
+  // as a title that opens something. The title is still the page's name to a reader.
+  void SetHead(const FrameworkElement& head);
   // Null hides Back.
   void SetBack(std::function<void()> back);
   void SetAction(std::optional<Action> action);
@@ -397,6 +400,7 @@ class Page {
   winrt::Microsoft::UI::Xaml::Controls::Grid root_;
   winrt::Microsoft::UI::Xaml::Controls::Button back_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock title_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::Border head_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::StackPanel bar_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Border body_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Border foot_{nullptr};

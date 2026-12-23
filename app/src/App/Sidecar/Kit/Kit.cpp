@@ -2082,6 +2082,9 @@ Page::Page()
   bar_.VerticalAlignment(VerticalAlignment::Center);
   PutAt(header, back_, 0, 0);
   PutAt(header, title_, 0, 1);
+  head_ = Border();
+  SetShown(head_, false);
+  PutAt(header, head_, 0, 1);
   PutAt(header, bar_, 0, 2);
   body_ = Border();
   foot_ = Border();
@@ -2097,6 +2100,12 @@ Page::Page()
 }
 
 void Page::SetTitle(const hstring& title) { SetText(title_, title); }
+
+void Page::SetHead(const FrameworkElement& head) {
+  if (head_.Child() != head) head_.Child(head);
+  SetShown(head_, static_cast<bool>(head));
+  SetShown(title_, !head);
+}
 
 void Page::SetBack(std::function<void()> back) {
   SetShown(back_, static_cast<bool>(back));
