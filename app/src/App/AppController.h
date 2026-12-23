@@ -166,6 +166,7 @@ class AppController {
   void ShowWindowImpl(const POINT* anchor);
   // AppWindow.Changed relay: notices a move or resize the user made.
   void OnWindowPlacementChanged();
+  void SavePlacement();
   // Record the rect we just applied ourselves, so the relay can ignore it.
   void NoteAppliedPlacement();
   // Re-read IsIconic into windowMinimized_. Called from Window.VisibilityChanged
@@ -384,6 +385,8 @@ class AppController {
   // once true the anchor stops overriding a position the user picked. See
   // ShowWindowImpl and OnWindowPlacementChanged.
   bool ownPlacement_ = false;
+  // --preview-ui: the window shows written values and saves no placement
+  bool previewUi_ = false;
   // AppWindow.Changed cannot say WHO moved the window, and our own moves raise
   // it too, so a programmatic move is told from a user one two ways:
   //   applyingPlacement_  set around our own moves. AppWindow.Changed is raised

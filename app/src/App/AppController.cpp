@@ -531,7 +531,7 @@ void AppController::Start() {
     placementSaveTimer_.Interval(std::chrono::milliseconds(700));
     placementSaveTimer_.IsRepeating(false);
     placementSaveTimer_.Tick([this](auto const&, auto const&) {
-      if (shell::SaveWindowPlacement(windowHwnd_)) ownPlacement_ = true;
+      SavePlacement();
     });
 
     // The slow-internet dwell's next step (SlowInternet.h): one-shot, armed
@@ -646,7 +646,7 @@ void AppController::Shutdown(lifetime::Ending ending) {
   // reads, so this is bounded — see UpdateChecker::Stop.
   updates_.Stop();
   // ...and quitting is the other
-  if (shell::SaveWindowPlacement(windowHwnd_)) ownPlacement_ = true;
+  SavePlacement();
   // D3: DRAIN THE ASYNC MACHINERY WHILE THE QUEUE STILL DISPATCHES. The
   // tray-quit crash (0xc000027b, CoreMessagingXP, ERROR_INVALID_OPERATION)
   // is what a late completion looks like when it resumes on a DispatcherQueue
@@ -1963,6 +1963,7 @@ void AppController::ShowWindowImpl(const POINT* anchor) {
     // --preview-ui: the signed-in shell with no session, so the screens behind
     // sign-in can be looked at before they are called done (Startup.h).
     if (const std::string preview = PreviewUiDestination(); !preview.empty()) {
+      previewUi_ = true;
       if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>())
         self->EnterPreviewUi(preview);
     }
@@ -2127,12 +2128,18 @@ void AppController::OnWindowPlacementChanged() {
   }
 }
 
+// A preview run saves none: its window may have the size its name asked for.
+void AppController::SavePlacement() {
+  if (previewUi_) return;
+  if (shell::SaveWindowPlacement(windowHwnd_)) ownPlacement_ = true;
+}
+
 void AppController::HideWindow() {
   // Hiding to the tray is one of the two ways this window goes away; record
   // where the user left it before it does. A successful save means there is now
   // a placement worth honouring, so the anchor stops moving the window on the
   // next tray click - within this session as well as across restarts.
-  if (shell::SaveWindowPlacement(windowHwnd_)) ownPlacement_ = true;
+  SavePlacement();
   windowShown_ = false;
   // A sheet may not outlive the surface that feeds it: the window only hides, and
   // a dialog left open would come back on a draft read before the hide, so every

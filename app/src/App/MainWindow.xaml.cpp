@@ -2004,8 +2004,22 @@ void MainWindow::EnterPreviewUi(std::string const& destination) {
   // the sidecar's shell over written values (Sidecar/Shell/Previews.cpp)
   constexpr std::string_view kSidecarPreview = "sidecar.";
   if (destination.starts_with(kSidecarPreview)) {
+    std::string name = destination.substr(kSidecarPreview.size());
+    // how to show it, after its name: ".wide", then ".light". Neither is stored.
+    const auto took = [&name](std::string_view option) {
+      if (!name.ends_with(option)) return false;
+      name.resize(name.size() - option.size());
+      return true;
+    };
+    if (took(".light")) urnw::theme::OnStoredChoice(urnw::appearance::Choice::Light);
+    if (took(".wide")) {
+      // room for a list beside its page
+      const auto window = AppWindow();
+      const double scale = ::GetDpiForWindow(winrt::Microsoft::UI::GetWindowFromWindowId(window.Id())) / 96.0;
+      window.MoveAndResize({0, 0, static_cast<int32_t>(1200 * scale), static_cast<int32_t>(740 * scale)});
+    }
     OpenSidecarShell();
-    sidecarShell_->ShowPreview(destination.substr(kSidecarPreview.size()));
+    sidecarShell_->ShowPreview(name);
     return;
   }
 
