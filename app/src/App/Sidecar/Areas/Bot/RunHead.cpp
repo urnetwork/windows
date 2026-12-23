@@ -1,0 +1,253 @@
+// SPDX-License-Identifier: MPL-2.0
+#include "pch.h"
+
+#include "Sidecar/Areas/Bot/RunHead.h"
+
+#include <algorithm>
+#include <limits>
+#include <utility>
+
+#include <winrt/Microsoft.UI.Xaml.Automation.Peers.h>
+#include <winrt/Microsoft.UI.Xaml.Automation.h>
+
+#include "Sidecar/Core/Navigator.h"
+#include "Sidecar/Shell/Parts.h"
+
+namespace urnw::sidecar::bot {
+
+namespace xaml = winrt::Microsoft::UI::Xaml;
+namespace controls = xaml::Controls;
+using controls::TextBlock;
+using winrt::Windows::Foundation::IInspectable;
+using xaml::Automation::AutomationProperties;
+
+namespace {
+
+constexpr const wchar_t* kGlyphOpen = L"\xE70D";
+// from here on the agents are a number with its word
+constexpr double kWideHead = 600;
+
+controls::ColumnDefinition ColumnOf(xaml::GridUnitType unit) {
+  controls::ColumnDefinition column;
+  column.Width(xaml::GridLengthHelper::FromValueAndType(1, unit));
+  return column;
+}
+
+// How many threads were left, or by what they wait for.
+hstring LeftOpenWords(const urnet::SidecarLeftOpenSnapshot& open, bool byName) {
+  if (open.open_count == 0) return Loc("bot_thr_zero");
+  const hstring all = CountOf("bot_thr_open", open.open_count);
+  if (!byName) return all;
+  const hstring parts = FactsLine({CountOf("bot_thr_questions", open.question_count),
+                                   CountOf("bot_thr_unmerged", open.work_count),
+                                   CountOf("bot_thr_problems", open.problem_count)});
+  return parts.empty() ? all : parts;
+}
+
+}  // namespace
+
+// A short fact with its page behind it, whole unless a name is wider than half the row.
+struct RunHead::Pill {
+  controls::Button button;
+  controls::FontIcon glyph;
+  TextBlock words{nullptr};
+
+  void Show(const hstring& text, const hstring& spoken = {}, bool waits = false) {
+    words.Text(text);
+    words.Style(kit::StyleOf(waits ? L"BotPillWaitingTextStyle" : L"BotPillTextStyle"));
+    glyph.Style(kit::StyleOf(waits ? L"BotPillWaitingGlyphStyle" : L"BotPillGlyphStyle"));
+    const hstring name = spoken.empty() ? text : spoken;
+    AutomationProperties::SetName(button, name);
+    controls::ToolTipService::SetToolTip(button, winrt::box_value(name));
+    SetShown(button, !text.empty());
+  }
+};
+
+std::shared_ptr<RunHead::Pill> RunHead::AddPill(const wchar_t* automationId, std::function<void()> press) {
+  auto pill = std::make_shared<Pill>();
+  pill->words = kit::MakeText(L"BotPillTextStyle");
+  pill->words.VerticalAlignment(xaml::VerticalAlignment::Center);
+  pill->glyph.Glyph(hstring{InfoFor(Section::Bot).glyph});
+  SetShown(pill->glyph, false);
+  controls::StackPanel content;
+  content.Orientation(controls::Orientation::Horizontal);
+  content.Spacing(4);
+  content.Children().Append(pill->glyph);
+  content.Children().Append(pill->words);
+  pill->button.Style(kit::StyleOf(L"BotPillStyle"));
+  pill->button.Content(content);
+  AutomationProperties::SetAutomationId(pill->button, automationId);
+  pill->button.Click(Living([press = std::move(press)](const IInspectable&, const xaml::RoutedEventArgs&) {
+    const std::function<void()> now = press;
+    if (now) now();
+  }));
+  row_.Children().Append(pill->button);
+  return pill;
+}
+
+RunHead::RunHead(Ways ways) : ways_(std::move(ways)) {
+  LoadLook();
+  name_ = kit::MakeText(L"KitTitleTextStyle");
+  name_.TextWrapping(xaml::TextWrapping::NoWrap);
+  name_.TextTrimming(xaml::TextTrimming::CharacterEllipsis);
+  AutomationProperties::SetHeadingLevel(name_, xaml::Automation::Peers::AutomationHeadingLevel::Level1);
+  share_ = kit::MakeText(L"KitDetailTextStyle");
+  share_.VerticalAlignment(xaml::VerticalAlignment::Center);
+  controls::FontIcon chevron;
+  chevron.Style(kit::StyleOf(L"KitChevronStyle"));
+  chevron.Glyph(kGlyphOpen);
+  controls::Grid words;
+  words.ColumnSpacing(kTight);
+  for (const auto unit : {xaml::GridUnitType::Star, xaml::GridUnitType::Auto, xaml::GridUnitType::Auto}) {
+    words.ColumnDefinitions().Append(ColumnOf(unit));
+  }
+  int column = 0;
+  for (const kit::FrameworkElement& part : {kit::FrameworkElement{name_}, kit::FrameworkElement{share_},
+                                            kit::FrameworkElement{chevron}}) {
+    controls::Grid::SetColumn(part, column++);
+    words.Children().Append(part);
+  }
+  session_.Style(kit::StyleOf(L"KitTextButtonStyle"));
+  session_.HorizontalAlignment(xaml::HorizontalAlignment::Left);
+  session_.Content(words);
+  AutomationProperties::SetAutomationId(session_, L"sidecar.sessions");
+  session_.Click(Living([this](const IInspectable&, const xaml::RoutedEventArgs&) {
+    if (ways_.sessions) ways_.sessions();
+  }));
+
+  row_.Orientation(controls::Orientation::Horizontal);
+  row_.Spacing(kTight);
+  scroller_.HorizontalScrollMode(controls::ScrollMode::Enabled);
+  scroller_.HorizontalScrollBarVisibility(controls::ScrollBarVisibility::Hidden);
+  scroller_.VerticalScrollMode(controls::ScrollMode::Disabled);
+  scroller_.VerticalScrollBarVisibility(controls::ScrollBarVisibility::Disabled);
+  scroller_.Content(row_);
+  scroller_.VerticalAlignment(xaml::VerticalAlignment::Center);
+  scroller_.SizeChanged(Living([this](const IInspectable&, const xaml::SizeChangedEventArgs& args) {
+    // its height is the pills' own doing
+    if (args.PreviousSize().Width == args.NewSize().Width) return;
+    SetWidest();
+    ShowLeftOpen();
+  }));
+  harness_ = AddPill(L"sidecar.harnesses", ways_.harnesses);
+  model_ = AddPill(L"sidecar.models", ways_.models);
+  agents_ = AddPill(L"sidecar.agents", ways_.agents);
+  balance_ = AddPill(L"sidecar.balance", ways_.balance);
+  leftOpen_ = AddPill(L"sidecar.left-open", ways_.leftOpen);
+  harness_->Show(Loc("bot_run_this_device"));
+
+  title_.ColumnSpacing(kTight);
+  title_.VerticalAlignment(xaml::VerticalAlignment::Center);
+  title_.ColumnDefinitions().Append(ColumnOf(xaml::GridUnitType::Star));
+  title_.ColumnDefinitions().Append(ColumnOf(xaml::GridUnitType::Auto));
+  title_.Children().Append(session_);
+  line_.Child(scroller_);
+  Show(nullptr, nullptr);
+}
+
+void RunHead::Show(const urnet::SidecarBotRunSnapshot* run, const urnet::SidecarLeftOpenSnapshot* leftOpen) {
+  const urnet::SidecarBotRunSession* session = run && run->session ? &*run->session : nullptr;
+  name_.Text(session && !session->name.empty() ? NameText(session->name) : Loc("bot_run_new_session"));
+  const bool measured = session && 0 < session->context_window;
+  share_.Style(kit::StyleOf(measured && session->context_near_full ? ToneStyleKey(kit::Tone::Caution)
+                                                                   : L"KitDetailTextStyle"));
+  SetWords(share_, measured ? ShareText(session->context_percent) : hstring{});
+  const hstring opens = FactsLine({name_.Text(), share_.Text(), Loc("bot_sessions_title")});
+  AutomationProperties::SetName(session_, opens);
+  controls::ToolTipService::SetToolTip(session_, winrt::box_value(opens));
+
+  const urnet::SidecarBotRunModel* model = run && run->model ? &*run->model : nullptr;
+  model_->Show(model && !model->short_name.empty() ? NameText(model->short_name) : Loc("models_title"),
+               model ? FactsLine({NameText(model->name), ModelSeenWords(model->seen)}) : hstring{});
+  agentCount_ = run && run->has_agent_count ? run->agent_count : -1;
+  agentsWait_ = run && run->agents_wait;
+  ShowAgents();
+  balance_->Show(run && run->has_balance ? kit::MoneyText(run->balance_nano_usd, kit::MoneyForm::Balance) : hstring{});
+  const bool knows = leftOpen && leftOpen->read &&
+                     (leftOpen->read->state == urnet::SidecarReadContent ||
+                      leftOpen->read->state == urnet::SidecarReadEmpty);
+  leftOpenShort_ = knows ? LeftOpenWords(*leftOpen, false) : hstring{};
+  leftOpenLong_ = knows ? LeftOpenWords(*leftOpen, true) : hstring{};
+  leftOpenWaits_ = knows && leftOpen->amber;
+  ShowLeftOpen();
+}
+
+// A number alone says nothing: it has its word where there is room, and the Bot's own
+// mark where there isn't.
+void RunHead::ShowAgents() {
+  SetShown(agents_->glyph, !wide_ && 0 <= agentCount_);
+  if (agentCount_ < 0) {
+    agents_->Show(Loc("support_agents"));
+    return;
+  }
+  const std::wstring count = CountIn(agentCount_);
+  agents_->Show(wide_ ? SayCount("bot_harnesses_agents", agentCount_, count) : hstring{count},
+                Say(agentsWait_ ? "bot_run_agents_waiting" : "bot_run_agents_active", count), agentsWait_);
+}
+
+// By name where every pill of the row is whole on one line with that, else as a number;
+// a screen reader hears the names either way.
+void RunHead::ShowLeftOpen() {
+  leftOpen_->Show(leftOpenLong_, leftOpenLong_, leftOpenWaits_);
+  if (leftOpenLong_ == leftOpenShort_ || FitsWhole()) return;
+  leftOpen_->Show(leftOpenShort_, leftOpenLong_, leftOpenWaits_);
+}
+
+// Whether the pills stand on one line, with none of them cut.
+bool RunHead::FitsWhole() const {
+  constexpr float kAny = std::numeric_limits<float>::infinity();
+  const double room = scroller_.ActualWidth();
+  // before the page has a width there is nothing to fit in
+  if (room <= 0) return false;
+  double width = 0;
+  for (const xaml::UIElement& element : row_.Children()) {
+    const auto button = element.as<controls::Button>();
+    if (button.Visibility() == xaml::Visibility::Collapsed) continue;
+    button.Measure({kAny, kAny});
+    const double takes = button.DesiredSize().Width;
+    // as wide as a pill may be: its words may be cut
+    if (0 < widest_ && widest_ <= takes) return false;
+    width += takes + (width == 0 ? 0 : row_.Spacing());
+  }
+  return width <= room;
+}
+
+void RunHead::SetRoom(double width, bool low) {
+  const bool wide = kWideHead <= width;
+  if (std::exchange(wide_, wide) != wide) {
+    row_.Spacing(wide ? kTight : kTight / 2);
+    const double side = (wide ? 12 : kTight) - 1;
+    for (const auto& pill : {harness_, model_, agents_, balance_, leftOpen_}) {
+      pill->button.Padding(xaml::ThicknessHelper::FromLengths(side, 4, side, 4));
+    }
+    ShowAgents();
+    ShowLeftOpen();
+  }
+  // beside the pills the session has a third of the line
+  session_.MaxWidth(low ? std::max(0.0, width / 3) : std::numeric_limits<double>::infinity());
+  if (std::exchange(low_, low) == low) return;
+  line_.Child(nullptr);
+  if (low) {
+    title_.ColumnDefinitions().GetAt(0).Width(xaml::GridLengthHelper::Auto());
+    title_.ColumnDefinitions().GetAt(1).Width(
+        xaml::GridLengthHelper::FromValueAndType(1, xaml::GridUnitType::Star));
+    controls::Grid::SetColumn(scroller_, 1);
+    title_.Children().Append(scroller_);
+  } else {
+    title_.Children().RemoveAtEnd();
+    title_.ColumnDefinitions().GetAt(0).Width(
+        xaml::GridLengthHelper::FromValueAndType(1, xaml::GridUnitType::Star));
+    title_.ColumnDefinitions().GetAt(1).Width(xaml::GridLengthHelper::Auto());
+    line_.Child(scroller_);
+  }
+  SetShown(line_, !low);
+}
+
+// Only a name wider than half of the row is cut.
+void RunHead::SetWidest() {
+  widest_ = scroller_.ActualWidth() / 2;
+  if (widest_ <= 0) return;
+  for (const auto& pill : {harness_, model_, agents_, balance_, leftOpen_}) pill->button.MaxWidth(widest_);
+}
+
+}  // namespace urnw::sidecar::bot

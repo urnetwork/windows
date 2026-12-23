@@ -23,6 +23,9 @@ namespace urnw::sidecar {
 // Said once to a screen reader, when it is free.
 void Announce(const kit::FrameworkElement& element);
 
+// The style of a quiet line of words in `tone`. It doesn't wrap by itself.
+const wchar_t* ToneStyleKey(kit::Tone tone);
+
 // Words in a tone, which a screen reader says when they change: what came of an act.
 // Nothing for "".
 void AddSaid(std::vector<kit::Item>& items, const std::string& key, const kit::hstring& text, kit::Tone tone);
@@ -39,6 +42,14 @@ class FootedBody {
  private:
   winrt::Microsoft::UI::Xaml::Controls::Grid root_;
   winrt::Microsoft::UI::Xaml::Controls::Border foot_;
+};
+
+// What one sheet shows, for a screen that has several.
+struct SheetParts {
+  kit::hstring title;
+  std::vector<kit::Item> items;
+  // the sheet's button; without a label it has none
+  kit::Action action;
 };
 
 // The sheet of a screen whose controller says what is open over it: a form, a step, a
@@ -58,6 +69,10 @@ class SheetSlot {
   // not after Close.
   void Show(const kit::FrameworkElement& over, const ScreenContext& context, const kit::hstring& title,
             std::vector<kit::Item> items, kit::Action action, std::function<void()> left);
+  void Show(const kit::FrameworkElement& over, const ScreenContext& context, SheetParts parts,
+            std::function<void()> left) {
+    Show(over, context, parts.title, std::move(parts.items), std::move(parts.action), std::move(left));
+  }
   // `then` runs once it is gone, for a dialog that is not the slot's; at once where none
   // is open.
   void Close(std::function<void()> then = {});

@@ -143,6 +143,9 @@ func TestSidecarCoreRejects(t *testing.T) {
 			`return fallback ? fallback : "sidecar_state_online";`, "FAIL words: a_newer_state/"},
 		{"a tab that forgets", "Navigator.h", "if (section == section_) StackOf(section).clear();",
 			"StackOf(section).clear();", "FAIL nav: a section is found as it was left"},
+		{"a feed over itself", "Navigator.h", "if (twoPanes_) return;", "", "FAIL side: the feed is there already"},
+		{"a Back that finds the feed", "Navigator.h", "while (twoPanes_ && IsSide(stack.back())) stack.pop_back();", "",
+			"FAIL side: "},
 	} {
 		t.Run(control.name, func(t *testing.T) {
 			program := sidecarCoreProgram(t, control.header, func(source string) string {

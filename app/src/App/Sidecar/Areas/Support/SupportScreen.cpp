@@ -414,9 +414,7 @@ class SupportScreen final : public ControllerScreen<Controller, Snapshot> {
       noticeAsked_ = wanted == "notice" && !shown_->notice->acknowledged;
     }
     if (wanted == "notice") TellNoticeOpened(*shown_->notice);
-    SheetParts parts = PartsOf(wanted);
-    sheet_.Show(root(), context(), parts.title, std::move(parts.items), std::move(parts.action),
-                [this, wanted] { OnSheetLeft(wanted); });
+    sheet_.Show(root(), context(), PartsOf(wanted), [this, wanted] { OnSheetLeft(wanted); });
   }
 
   // The person closed it, or another dialog stood in its place.

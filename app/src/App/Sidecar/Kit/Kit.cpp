@@ -63,6 +63,8 @@ constexpr double kEdge = 16;
 constexpr double kTight = 8;
 // the least height of a row, for a pointer
 constexpr double kRowHeight = 48;
+// KitIconButtonStyle's
+constexpr double kIconButton = 36;
 // the switch itself, of WinUI's template
 constexpr double kSwitchWidth = 44;
 constexpr double kSection = 24;
@@ -302,7 +304,7 @@ bool LooksSame(const Action& a, const Action& b) {
 
 bool LooksSame(const Row& a, const Row& b) {
   return a.key == b.key && a.title == b.title && a.code == b.code && a.whole == b.whole &&
-         a.supporting == b.supporting && a.supportingLines == b.supportingLines && a.glyph == b.glyph &&
+         a.supporting == b.supporting && a.supportingLines == b.supportingLines && a.ifRoom == b.ifRoom && a.glyph == b.glyph &&
          a.selected == b.selected && a.enabled == b.enabled && static_cast<bool>(a.press) == static_cast<bool>(b.press) &&
          a.end.kind == b.end.kind && a.end.text == b.end.text && a.end.dot == b.end.dot && a.end.tone == b.end.tone &&
          a.end.on == b.end.on && a.end.spoken == b.end.spoken &&
@@ -341,20 +343,6 @@ void Refill(const controls::Panel& host, const std::vector<FrameworkElement>& ma
   }
   const auto next = made[std::min<size_t>(focusedAt, made.size() - 1)].try_as<controls::Control>();
   if (next) next.Focus(focus);
-}
-
-// The first actions as buttons and the rest in a menu, in their order.
-std::vector<FrameworkElement> MakeActionButtons(const std::vector<Action>& actions, Weight first) {
-  std::vector<FrameworkElement> buttons;
-  const size_t shown = static_cast<size_t>(ActionsShown(static_cast<int>(actions.size())));
-  for (size_t i = 0; i < shown; ++i) {
-    buttons.push_back(MakeButton(actions[i], i == 0 ? first : Weight::Text));
-  }
-  if (shown < actions.size()) {
-    buttons.push_back(
-        MakeMenuButton(std::vector<Action>(actions.begin() + static_cast<std::ptrdiff_t>(shown), actions.end())));
-  }
-  return buttons;
 }
 
 void LayAcross(const StackPanel& bar) {
@@ -544,6 +532,70 @@ class LiveActions {
   bool set_ = false;
 };
 
+// A card's actions (Actions): the first as buttons at its start, and the menu with the
+// rest of them at its end.
+class ActionBar {
+ public:
+  ActionBar() {
+    root_.ColumnDefinitions().Append(ColumnOf(1, GridUnitType::Star));
+    root_.ColumnDefinitions().Append(ColumnOf(0, GridUnitType::Auto));
+    LayAcross(bar_);
+    menu_.VerticalAlignment(VerticalAlignment::Top);
+    PutAt(root_, bar_, 0, 0);
+    PutAt(root_, menu_, 0, 1);
+    sized_ = root_.SizeChanged(winrt::auto_revoke, [this](const IInspectable&, const xaml::SizeChangedEventArgs& args) {
+      // the height is this bar's own doing
+      if (args.PreviousSize().Width != args.NewSize().Width) Lay();
+    });
+  }
+  ActionBar(const ActionBar&) = delete;
+  ActionBar& operator=(const ActionBar&) = delete;
+
+  const Grid& root() const { return root_; }
+
+  // `first` is the weight of the first; the others are text, unless all are `equal`.
+  void Show(const std::vector<Action>& actions, Weight first, bool equal) {
+    const bool sameForm = std::exchange(equal_, equal) == equal;
+    if (!actions_.Set(actions) && sameForm) return;
+    const std::vector<Action> live = actions_.Live();
+    const auto rest = live.begin() + ActionsShown(static_cast<int>(live.size()));
+    std::vector<FrameworkElement> buttons;
+    for (auto action = live.begin(); action != rest; ++action) {
+      buttons.push_back(MakeButton(*action, equal ? Weight::Secondary : action == live.begin() ? first : Weight::Text));
+    }
+    // where one went, the focus stays by name: Enter meant for Deny must not approve
+    const bool sameCount = bar_.Children().Size() == buttons.size();
+    Refill(bar_, buttons, sameCount ? Keeps::Place : Keeps::Name);
+    std::vector<FrameworkElement> menu;
+    if (rest != live.end()) menu.push_back(MakeMenuButton(std::vector<Action>(rest, live.end())));
+    Refill(menu_, menu);
+    Lay();
+  }
+
+ private:
+  void Lay() {
+    double width = 0;
+    for (const xaml::UIElement& button : bar_.Children()) {
+      // its padding and edge on both sides
+      width += WidthOfText(L"KitBodyTextStyle", automation::AutomationProperties::GetName(button)) + 2 * kEdge;
+    }
+    const double room = root_.ActualWidth() - (menu_.Children().Size() == 0 ? 0 : kIconButton + kTight);
+    const bool under = 0 < root_.ActualWidth() && room < width + kTight * (bar_.Children().Size() - 1.0);
+    bar_.Orientation(under ? controls::Orientation::Vertical : controls::Orientation::Horizontal);
+    for (const xaml::UIElement& button : bar_.Children()) {
+      button.as<FrameworkElement>().HorizontalAlignment(under && equal_ ? HorizontalAlignment::Stretch
+                                                                        : HorizontalAlignment::Left);
+    }
+  }
+
+  Grid root_;
+  StackPanel bar_;
+  Grid menu_;
+  FrameworkElement::SizeChanged_revoker sized_;
+  LiveActions actions_;
+  bool equal_ = false;
+};
+
 hstring StaleLine(const ReadView& view) {
   std::vector<std::string> facts;
   if (view.stale == Staleness::Offline) facts.push_back(Narrow(Localized("network_menu_offline")));
@@ -611,15 +663,15 @@ class RowView : public std::enable_shared_from_this<RowView> {
     const bool counted = row.end.kind == End::Kind::Choice;
     const Drawn drawn{place, counted ? index : 0, counted ? count : 0, TextScale()};
     const bool same = drawn_ == drawn && LooksSame(row_, row);
-    const End before = std::exchange(row_, row).end;
+    row_ = row;
     drawn_ = drawn;
     aside_.Set(row_.end.actions);
     if (same) return;
     Hold(TouchOf(row));
     ShowWords();
-    ShowEnd(before);
+    ShowEnd();
     ShowPlace(place, index, count);
-    SplitEnd();
+    LaySides();
   }
 
   bool Focus() {
@@ -629,6 +681,16 @@ class RowView : public std::enable_shared_from_this<RowView> {
 
  private:
   enum class Touch { Unset, None, Press, Toggle, Radio };
+  // what an end is made of again for, beside its words
+  struct EndForm {
+    End::Kind kind = End::Kind::None;
+    Dot dot{};
+    Tone tone{};
+    bool isAct = false;
+    bool danger = false;
+
+    bool operator==(const EndForm&) const = default;
+  };
   // what a row's look depends on beside the row
   struct Drawn {
     kit::Place place = kit::Place::Only;
@@ -739,6 +801,9 @@ class RowView : public std::enable_shared_from_this<RowView> {
       title_.Style(StyleOf(titleStyle_));
     }
     SetText(title_, row_.title);
+    // with the last fact once its width is known (LaySides)
+    all_ = row_.ifRoom.empty() ? row_.supporting
+                               : winrt::to_hstring(JoinFacts({Narrow(row_.supporting), Narrow(row_.ifRoom)}));
     SetText(supporting_, row_.supporting);
     supporting_.MaxLines(row_.supportingLines);
     kit::SetShown(supporting_, !row_.supporting.empty());
@@ -748,8 +813,8 @@ class RowView : public std::enable_shared_from_this<RowView> {
     // one stop for a screen reader: the title, what supports it, and the end
     const bool endSpoken = row_.end.kind != End::Kind::None && row_.end.kind != End::Kind::Menu;
     hstring end = !endSpoken ? hstring{} : row_.end.spoken.empty() ? row_.end.text : row_.end.spoken;
-    if (row_.end.kind == End::Kind::Act && !row_.press && !row_.end.actions.empty()) end = row_.end.actions[0].label;
-    name_ = JoinSpoken({row_.title, row_.supporting, end});
+    if (IsAct()) end = row_.end.actions[0].label;
+    name_ = JoinSpoken({row_.title, row_.supporting, row_.ifRoom, end});
     if (kind_ == Touch::None) {
       SetName(touch_, {});
       SetName(title_, name_);
@@ -763,14 +828,28 @@ class RowView : public std::enable_shared_from_this<RowView> {
     automation::AutomationProperties::SetItemStatus(touch_, row_.selected ? Loc("adv_selected") : hstring{});
   }
 
-  void ShowEnd(const End& before) {
+  // The row's one action, which a press anywhere on it does: its end is only its words.
+  bool IsAct() const { return row_.end.kind == End::Kind::Act && !row_.press && !row_.end.actions.empty(); }
+  const hstring& EndText() const { return IsAct() ? row_.end.actions[0].label : row_.end.text; }
+  const wchar_t* EndStyleKey() const {
+    if (!IsAct()) return L"KitDetailTextStyle";
+    return row_.end.actions[0].danger ? L"KitActionDangerTextStyle" : L"KitActionTextStyle";
+  }
+
+  void ShowEnd() {
     const End& end = row_.end;
-    const bool sameKind = ended_ && before.kind == end.kind && before.dot == end.dot && before.tone == end.tone;
-    if (sameKind && words_) {
-      SetText(words_, end.text);
-      kit::SetShown(endWords_, !end.text.empty());
-    }
-    if (!sameKind) {
+    const EndForm form{.kind = end.kind,
+                       .dot = end.dot,
+                       .tone = end.tone,
+                       .isAct = IsAct(),
+                       .danger = IsAct() && end.actions[0].danger};
+    if (endForm_ == form) {
+      if (words_) {
+        SetText(words_, EndText());
+        kit::SetShown(endWords_, !EndText().empty());
+      }
+    } else {
+      endForm_ = form;
       beside_.Children().Clear();
       under_.Children().Clear();
       mark_.Children().Clear();
@@ -784,7 +863,6 @@ class RowView : public std::enable_shared_from_this<RowView> {
     }
     if (check_) check_.Opacity(end.on ? 1 : 0);
     ShowAside(end);
-    ended_ = true;
   }
 
   void MakeEnd(const End& end) {
@@ -826,6 +904,12 @@ class RowView : public std::enable_shared_from_this<RowView> {
         shownSwitch_ = shown;
         break;
       }
+      case End::Kind::Act:
+        // beside a press of the row's own it is a button, at the end (ShowAside)
+        if (!IsAct()) break;
+        words_ = MakeText(EndStyleKey(), EndText());
+        endWords_ = words_;
+        break;
       case End::Kind::Choice: {
         check_ = MakeIcon(L"KitCheckStyle", kGlyphCheck);
         mark_.Children().Append(check_);
@@ -847,7 +931,7 @@ class RowView : public std::enable_shared_from_this<RowView> {
     mark_.Margin(ThicknessHelper::FromLengths(mark_.Children().Size() == 0 ? 0 : 12, 0, 0, 0));
     if (words_) HideFromReader(words_);
     if (endWords_) {
-      kit::SetShown(endWords_, !end.text.empty());
+      kit::SetShown(endWords_, !EndText().empty());
       beside_.Children().Append(endWords_);
       isUnder_ = false;
     }
@@ -864,21 +948,11 @@ class RowView : public std::enable_shared_from_this<RowView> {
       Refill(asideHost_, {MakeMenuButton(aside_.Live())});
       return;
     }
-    if (end.kind != End::Kind::Act || end.actions.empty()) {
+    if (end.kind != End::Kind::Act || end.actions.empty() || IsAct()) {
       asideHost_.Children().Clear();
       return;
     }
-    if (row_.press) {
-      Refill(asideHost_, {MakeButton(aside_.Live()[0], Weight::Text)});
-      return;
-    }
-    // the whole row does it: only its words are here
-    TextBlock words = MakeText(end.actions[0].danger ? L"KitActionDangerTextStyle" : L"KitActionTextStyle",
-                               end.actions[0].label);
-    words.IsHitTestVisible(false);
-    words.Margin(ThicknessHelper::FromLengths(0, 0, 12, 0));
-    HideFromReader(words);
-    Refill(asideHost_, {words});
+    Refill(asideHost_, {MakeButton(aside_.Live()[0], Weight::Text)});
   }
 
   void ShowPlace(kit::Place place, int index, int count) {
@@ -897,26 +971,34 @@ class RowView : public std::enable_shared_from_this<RowView> {
       body_.SizeChanged([weak = weak_from_this()](const IInspectable&, const xaml::SizeChangedEventArgs& args) {
         const auto self = weak.lock();
         // the height is this row's own doing
-        if (self && args.PreviousSize().Width != args.NewSize().Width) self->SplitEnd();
+        if (self && args.PreviousSize().Width != args.NewSize().Width) self->LaySides();
       });
     }
   }
 
-  // An end too long to stand beside the title goes whole under it.
-  void SplitEnd() {
+  // An end too long to stand beside the title goes whole under it, and the line's last
+  // fact shows where there is room for all of it.
+  void LaySides() {
     const double width = body_.ActualWidth();
-    if (!endWords_ || width <= 0) return;
+    if (width <= 0) return;
     const double lead = row_.glyph.empty() ? 0 : 24 + kEdge;
     const double mark = mark_.Children().Size() == 0 ? 0 : mark_.ActualWidth() + 12;
-    const double start = std::max(WidthOfText(TitleStyleKey(), row_.title),
-                                  WidthOfText(L"KitDetailTextStyle", row_.supporting));
-    double end = WidthOfText(L"KitDetailTextStyle", row_.end.text);
-    if (row_.end.kind == End::Kind::Status || row_.end.kind == End::Kind::Chip) end += kEdge;
-    const bool under = SplitFor(start, end, kEdge, width - lead - mark) == Split::Under;
-    if (under == isUnder_) return;
-    isUnder_ = under;
-    (under ? beside_ : under_).Children().Clear();
-    (under ? under_ : beside_).Children().Append(endWords_);
+    double room = width - lead - mark;
+    if (endWords_) {
+      const double start = std::max(WidthOfText(TitleStyleKey(), row_.title),
+                                    WidthOfText(L"KitDetailTextStyle", row_.supporting));
+      double end = WidthOfText(EndStyleKey(), EndText());
+      if (row_.end.kind == End::Kind::Status || row_.end.kind == End::Kind::Chip) end += kEdge;
+      const bool under = SplitFor(start, end, kEdge, room) == Split::Under;
+      if (under != isUnder_) {
+        isUnder_ = under;
+        (under ? beside_ : under_).Children().Clear();
+        (under ? under_ : beside_).Children().Append(endWords_);
+      }
+      if (!under && 0 < end) room -= end + kEdge;
+    }
+    if (row_.ifRoom.empty()) return;
+    SetText(supporting_, WidthOfText(L"KitDetailTextStyle", all_) <= room ? all_ : row_.supporting);
   }
 
   Row row_;
@@ -935,6 +1017,8 @@ class RowView : public std::enable_shared_from_this<RowView> {
   LiveActions aside_;
   std::optional<Drawn> drawn_;
   hstring name_;
+  // the supporting line with the last fact
+  hstring all_;
   Touch kind_ = Touch::Unset;
   FrameworkElement touch_{nullptr};
   const wchar_t* styleKey_ = nullptr;
@@ -944,8 +1028,8 @@ class RowView : public std::enable_shared_from_this<RowView> {
   FrameworkElement endWords_{nullptr};
   controls::ToggleSwitch shownSwitch_{nullptr};
   FontIcon check_{nullptr};
+  std::optional<EndForm> endForm_;
   bool isUnder_ = false;
-  bool ended_ = false;
   bool sized_ = false;
 };
 
@@ -1157,7 +1241,6 @@ class AttentionView final : public ItemView {
  public:
   AttentionView() {
     root_.Style(StyleOf(L"KitAttentionStyle"));
-    LayAcross(bar_);
     StackPanel content;
     content.Spacing(kTight);
     title_ = MakeText(L"KitAttentionTitleTextStyle");
@@ -1165,7 +1248,7 @@ class AttentionView final : public ItemView {
     command_ = MakeText(L"KitCodeTextStyle");
     well_.Style(StyleOf(L"KitCodeStyle"));
     well_.Child(command_);
-    for (const UIElement& element : {UIElement{title_}, UIElement{text_}, UIElement{well_}, UIElement{bar_}}) {
+    for (const UIElement& element : {UIElement{title_}, UIElement{text_}, UIElement{well_}, UIElement{bar_.root()}}) {
       content.Children().Append(element);
     }
     root_.Child(content);
@@ -1178,9 +1261,8 @@ class AttentionView final : public ItemView {
     SetShown(text_, !part.text.empty());
     SetText(command_, part.command);
     SetShown(well_, !part.command.empty());
-    if (!actions_.Set(part.actions)) return;
-    Refill(bar_, MakeActionButtons(actions_.Live(), Weight::Secondary));
-    SetShown(bar_, !part.actions.empty());
+    bar_.Show(part.actions, Weight::Secondary, part.equal);
+    SetShown(bar_.root(), !part.actions.empty());
   }
 
  private:
@@ -1189,8 +1271,7 @@ class AttentionView final : public ItemView {
   TextBlock text_{nullptr};
   Border well_;
   TextBlock command_{nullptr};
-  StackPanel bar_;
-  LiveActions actions_;
+  ActionBar bar_;
 };
 
 class ProgressView final : public ItemView {
@@ -1299,17 +1380,14 @@ class StripView final : public ItemView {
 
 class ActionsView final : public ItemView {
  public:
-  ActionsView() { LayAcross(root_); }
-  FrameworkElement root() const override { return root_; }
+  FrameworkElement root() const override { return bar_.root(); }
   void Show(const Item& item, const Pane&) override {
     const auto& part = std::get<Actions>(item.part);
-    if (!actions_.Set(part.actions)) return;
-    Refill(root_, MakeActionButtons(actions_.Live(), part.primary ? Weight::Primary : Weight::Secondary));
+    bar_.Show(part.actions, part.primary ? Weight::Primary : Weight::Secondary, part.equal);
   }
 
  private:
-  StackPanel root_;
-  LiveActions actions_;
+  ActionBar bar_;
 };
 
 // The frame round a box is the field's edge: the box shows none, nor the line the

@@ -41,7 +41,11 @@ kit::hstring AgoText(int64_t atMillis);
 // The day a thing ends or began. "" for 0.
 kit::hstring DayText(int64_t atMillis);
 
-// "Mail · 12.4 GB": those that say something.
+// How a model's answer was protected, from its attestation's label (Core/Evidence.h).
+kit::hstring EvidenceWords(const std::string& label, bool alone = false);
+
+// "Mail · 12.4 GB": those that say something. In a right-to-left language each keeps to
+// itself, or a Latin name would take the time beside it apart.
 kit::hstring FactsLine(const std::vector<kit::hstring>& facts);
 
 }  // namespace urnw::sidecar
