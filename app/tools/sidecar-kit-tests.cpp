@@ -131,6 +131,7 @@ void Run(const Json& vectors) {
     Check(TitleLines(row.at("font_scale").get<double>()) == row.at("lines").get<int>(),
           "title lines " + row.dump());
   }
+  Check(WithLineFeeds("a\rb\r\nc\n\r") == "a\nb\nc\n\n" && WithLineFeeds("").empty(), "every line's end is one \\n");
   Check(BadgeTextSize(1, true) == 12 && BadgeTextSize(2, true) == 24 && BadgeTextSize(2, false) == 12,
         "a tab's count grows beside the title, not on the icon");
   for (const Json& row : vectors.at("choice")) {

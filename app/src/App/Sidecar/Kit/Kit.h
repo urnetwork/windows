@@ -124,6 +124,9 @@ struct Row {
   // stable while the thing is the same; also the automation id, after "sidecar."
   std::string key;
   hstring title;
+  // the title is a password, a code or a record: each of its letters is told from the
+  // others
+  bool code = false;
   // at most one line's facts (JoinFacts); it wraps and is never cut
   hstring supporting;
   // only for text someone else wrote, such as a message's first line
@@ -217,6 +220,8 @@ struct Field {
   // other time
   hstring text;
   int64_t fill = 0;
+  // after a fill the cursor stands before the text: a reply over what it answers
+  bool startsAbove = false;
   hstring placeholder;
   // stands after what is typed, as an address's domain does; not with `secret`
   hstring suffix;
@@ -233,6 +238,8 @@ struct Field {
   std::function<void(std::string text)> edited;
   // Enter, in a field of one line
   std::function<void()> entered;
+  // The person moved on, or the window did: also more than once for the same text.
+  std::function<void()> left;
 };
 
 struct Filter {

@@ -1,0 +1,70 @@
+// Parts of a sidecar screen over the kit's, which more than one area has: words in a
+// tone that a screen reader hears, what stays in view under what scrolls, and the
+// sheet a controller holds open.
+//
+// UI thread only.
+//
+// SPDX-License-Identifier: MPL-2.0
+#pragma once
+
+#include <cstdint>
+#include <functional>
+#include <memory>
+#include <string>
+#include <vector>
+
+#include <winrt/Microsoft.UI.Xaml.Controls.h>
+
+#include "Sidecar/Kit/Kit.h"
+#include "Sidecar/Shell/Areas.h"
+
+namespace urnw::sidecar {
+
+// Said once to a screen reader, when it is free.
+void Announce(const kit::FrameworkElement& element);
+
+// Words in a tone, which a screen reader says when they change: what came of an act.
+// Nothing for "".
+void AddSaid(std::vector<kit::Item>& items, const std::string& key, const kit::hstring& text, kit::Tone tone);
+
+// What scrolls, with something of the screen's own under it that stays in view: a
+// notice, a message's actions. The screen's body.
+class FootedBody {
+ public:
+  explicit FootedBody(const kit::FrameworkElement& scrolls);
+  kit::FrameworkElement root() const { return root_; }
+  // Null for none.
+  void SetFoot(const kit::FrameworkElement& foot);
+
+ private:
+  winrt::Microsoft::UI::Xaml::Controls::Grid root_;
+  winrt::Microsoft::UI::Xaml::Controls::Border foot_;
+};
+
+// The sheet of a screen whose controller says what is open over it: a form, a step, a
+// list. The snapshot that has it draws it, and the one that no longer has it closes it.
+class SheetSlot {
+ public:
+  SheetSlot() = default;
+  ~SheetSlot() { Close(); }
+  SheetSlot(const SheetSlot&) = delete;
+  SheetSlot& operator=(const SheetSlot&) = delete;
+
+  // Draws the sheet, and opens it where it is not open. An action without a label is no
+  // button. `left` runs when the person closes it, or when it could not be shown, and
+  // not after Close.
+  void Show(const kit::FrameworkElement& over, const ScreenContext& context, const kit::hstring& title,
+            std::vector<kit::Item> items, kit::Action action, std::function<void()> left);
+  void Close();
+
+ private:
+  void Left(int64_t number);
+
+  std::shared_ptr<kit::Sheet> sheet_;
+  std::shared_ptr<kit::Column> column_;
+  std::function<void()> left_;
+  // which sheet it is, and that the slot is there, for a dialog that outlives it
+  const std::shared_ptr<int64_t> number_ = std::make_shared<int64_t>(1);
+};
+
+}  // namespace urnw::sidecar

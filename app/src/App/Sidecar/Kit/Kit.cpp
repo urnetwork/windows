@@ -299,7 +299,7 @@ bool LooksSame(const Action& a, const Action& b) {
 }
 
 bool LooksSame(const Row& a, const Row& b) {
-  return a.key == b.key && a.title == b.title && a.supporting == b.supporting &&
+  return a.key == b.key && a.title == b.title && a.code == b.code && a.supporting == b.supporting &&
          a.supportingLines == b.supportingLines && a.glyph == b.glyph && a.selected == b.selected &&
          a.enabled == b.enabled && static_cast<bool>(a.press) == static_cast<bool>(b.press) &&
          a.end.kind == b.end.kind && a.end.text == b.end.text && a.end.dot == b.end.dot && a.end.tone == b.end.tone &&
@@ -711,13 +711,18 @@ class RowView : public std::enable_shared_from_this<RowView> {
     }
   }
 
+  const wchar_t* TitleStyleKey() const {
+    return row_.code ? L"KitRowCodeTextStyle" : row_.enabled ? L"KitBodyTextStyle" : L"KitBodyMutedTextStyle";
+  }
+
   void ShowWords() {
-    const int titleLines = TitleLines(TextScale());
+    // a code is never cut
+    const int titleLines = row_.code ? 0 : TitleLines(TextScale());
     title_.MaxLines(titleLines);
     title_.TextWrapping(titleLines == 1 ? xaml::TextWrapping::NoWrap : xaml::TextWrapping::Wrap);
-    if (titleEnabled_ != row_.enabled) {
-      titleEnabled_ = row_.enabled;
-      title_.Style(StyleOf(row_.enabled ? L"KitBodyTextStyle" : L"KitBodyMutedTextStyle"));
+    if (titleStyle_ != TitleStyleKey()) {
+      titleStyle_ = TitleStyleKey();
+      title_.Style(StyleOf(titleStyle_));
     }
     SetText(title_, row_.title);
     SetText(supporting_, row_.supporting);
@@ -880,7 +885,7 @@ class RowView : public std::enable_shared_from_this<RowView> {
     if (!endWords_ || width <= 0) return;
     const double lead = row_.glyph.empty() ? 0 : 24 + kEdge;
     const double mark = mark_.Children().Size() == 0 ? 0 : mark_.ActualWidth() + 12;
-    const double start = std::max(WidthOfText(L"KitBodyTextStyle", row_.title),
+    const double start = std::max(WidthOfText(TitleStyleKey(), row_.title),
                                   WidthOfText(L"KitDetailTextStyle", row_.supporting));
     double end = WidthOfText(L"KitDetailTextStyle", row_.end.text);
     if (row_.end.kind == End::Kind::Status || row_.end.kind == End::Kind::Chip) end += kEdge;
@@ -909,7 +914,8 @@ class RowView : public std::enable_shared_from_this<RowView> {
   Touch kind_ = Touch::Unset;
   FrameworkElement touch_{nullptr};
   const wchar_t* styleKey_ = nullptr;
-  bool titleEnabled_ = true;
+  // the title's, by its key
+  const wchar_t* titleStyle_ = nullptr;
   TextBlock words_{nullptr};
   FrameworkElement endWords_{nullptr};
   controls::ToggleSwitch shownSwitch_{nullptr};
@@ -1379,7 +1385,11 @@ class FieldView final : public ItemView {
     PutAt(line, box_, 0, 0);
     frame_.Child(line);
     box_.GotFocus(Living([this](const IInspectable&, const RoutedEventArgs&) { ShowEdge(true); }));
-    box_.LostFocus(Living([this](const IInspectable&, const RoutedEventArgs&) { ShowEdge(false); }));
+    box_.LostFocus(Living([this](const IInspectable&, const RoutedEventArgs&) {
+      ShowEdge(false);
+      const std::function<void()> left = left_;
+      if (left) left();
+    }));
     box_.KeyDown(Living([this](const IInspectable&, const xaml::Input::KeyRoutedEventArgs& args) {
       if (args.Key() != winrt::Windows::System::VirtualKey::Enter || !entered_) return;
       args.Handled(true);
@@ -1401,6 +1411,7 @@ class FieldView final : public ItemView {
     key_ = item.key;
     edited_ = part.edited;
     entered_ = 1 < part.lines ? nullptr : part.entered;
+    left_ = part.left;
     SetText(label_, part.label);
     HideFromReader(label_);
     SetName(box_, part.suffix.empty() ? part.label : JoinSpoken({part.label, part.suffix}));
@@ -1421,7 +1432,7 @@ class FieldView final : public ItemView {
     }
     if (fill_ != part.fill) {
       fill_ = part.fill;
-      Fill(part.text);
+      Fill(part.text, part.startsAbove);
     }
     const bool wrong = part.tone == Tone::Danger && !part.line.empty();
     if (wrong_ != wrong) {
@@ -1448,26 +1459,30 @@ class FieldView final : public ItemView {
  private:
   static double ScaleOfText() { return std::max(1.0, TextScale()); }
 
-  hstring Text() const { return hidden_ ? hidden_.Password() : text_.Text(); }
+  // The platform gives a line's end back as \r: a controller has \n.
+  std::string Text() const {
+    return WithLineFeeds(winrt::to_string(hidden_ ? hidden_.Password() : text_.Text()));
+  }
 
-  void Fill(const hstring& text) {
-    if (Text() == text) return;
-    told_ = text;
+  void Fill(const hstring& text, bool startsAbove) {
+    const std::string wanted = WithLineFeeds(winrt::to_string(text));
+    if (Text() == wanted) return;
+    told_ = wanted;
     if (hidden_) {
       hidden_.Password(text);
     } else {
       text_.Text(text);
-      text_.Select(static_cast<int32_t>(text.size()), 0);
+      text_.Select(startsAbove ? 0 : static_cast<int32_t>(text_.Text().size()), 0);
     }
   }
 
   void OnText() {
     // the event comes a turn after the text: what this wrote itself is no edit
-    const hstring text = Text();
+    const std::string text = Text();
     if (text == told_) return;
     told_ = text;
     const std::function<void(std::string)> edited = edited_;
-    if (edited) edited(winrt::to_string(text));
+    if (edited) edited(text);
   }
 
   void ShowEdge(bool focused) {
@@ -1494,9 +1509,10 @@ class FieldView final : public ItemView {
   std::string key_;
   std::function<void(std::string)> edited_;
   std::function<void()> entered_;
+  std::function<void()> left_;
   std::optional<int64_t> fill_;
   // the text the controller has
-  hstring told_;
+  std::string told_;
   bool wrong_ = false;
   const wchar_t* edgeKey_ = nullptr;
 };
