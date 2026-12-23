@@ -355,16 +355,16 @@ void AddPreviews(Areas& areas) {
     "suffix":"@lee.ur.xyz","check":"taken"},"display_name":"Work","in_all_inboxes":true})");
   AddHome(areas, "home-new-inbox", sheet);
 
-  const auto add = [&areas](const std::string& name, Route route, Preview preview, const std::string& snapshot) {
+  const auto add = [&areas](const std::string& name, const Route& route, Preview preview, const std::string& snapshot) {
+    // a message, what is done with it and a search inside it stand over the inbox
+    const bool inside = route.screen == place::kMessage || route.screen == place::kReply ||
+                        route.screen == place::kBlockSender || route.screen == place::kMailTools;
     areas.AddPreview(
         "burner." + name,
-        {Section::Burner,
-         [](const ScreenContext& context) { return PreviewHome(context, FullHome(), kOutbox, kRecords); },
-         [route = std::move(route), preview, snapshot](const ScreenContext& context) {
-           ScreenContext at = context;
-           at.route = route;
-           return preview(at, snapshot);
-         }});
+        {.section = Section::Burner,
+         .first = [](const ScreenContext& context) { return PreviewHome(context, FullHome(), kOutbox, kRecords); },
+         .detail = [preview, snapshot](const ScreenContext& context) { return preview(context, snapshot); },
+         .at = inside ? std::vector<Route>{{place::kAllInboxes, ""}, route} : std::vector<Route>{route}});
   };
   const Route all{place::kAllInboxes};
   const Route inbox{place::kInbox, "sam@lee.ur.xyz"};
@@ -386,10 +386,10 @@ void AddPreviews(Areas& areas) {
   add("mail-notice", all, drawMail,
       MailList(R"({"state":"content","stale":"none"})",
                R"(,"notice":{"number":1,"change":"archive","state":"done","can_undo":true})"));
-  add("mail-spam", all, drawMail,
-      With(R"("place":"all","folder":"spam","list":)" + List(2) + R"(,"rows":[)" +
+  add("mail-spam", inbox, drawMail,
+      With(R"("place":"inbox","address":"sam@lee.ur.xyz","name":"sam@lee.ur.xyz","receives":true,"can_manage":true,"folder":"spam","list":)" + List(2) + R"(,"rows":[)" +
            MailRowOf(1, "Prize Office", "You have won", "Send us your details today.", 50,
-                     R"(,"spam_reason":"verdict","spam_percent":97)") +
+                     R"(,"spam_reason":"filter","spam_percent":97,"can_not_spam":true)") +
            "," +
            MailRowOf(2, "Bank Example", "Your account", "Sign in here to keep it.", 90,
                      R"(,"spam_reason":"sender_check","can_not_spam":true)") +
@@ -419,7 +419,7 @@ void AddPreviews(Areas& areas) {
           R"(,"code":"418302","code_text":"418 302","category":"p4k2.lee.ur.xyz","category_name":"shop.example","can_block_sender":true)"));
   add("message-spam", message, PreviewMessage,
       Message(
-          R"(,"in_spam":true,"spam_reason":"verdict","spam_percent":97,"can_block_sender":true)"));
+          R"(,"in_spam":true,"spam_reason":"filter","spam_percent":97,"can_block_sender":true)"));
   add("message-loading", message, PreviewMessage, Only(kReading));
   add("message-failed", message, PreviewMessage, Only(kFailed));
 

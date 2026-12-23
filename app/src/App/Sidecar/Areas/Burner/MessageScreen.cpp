@@ -11,6 +11,7 @@
 
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
 #include <winrt/Microsoft.UI.Xaml.Documents.h>
+#include <winrt/Microsoft.UI.Xaml.Markup.h>
 
 #include "PageContext.h"
 #include "Sidecar/Areas/Burner/BurnerParts.h"
@@ -47,6 +48,15 @@ const wchar_t* ActGlyph(std::string_view act) {
   if (act == urnet::SidecarMailChangeFlag || act == urnet::SidecarMailChangeUnflag) return L"\xE7C1";
   // to the inbox, or back to where it was
   return L"\xE8DE";
+}
+
+// A link in the app's own colour, in either theme: as made it has the system's, and
+// a style can't be given to one.
+documents::Hyperlink MakeLink() {
+  return xaml::Markup::XamlReader::Load(
+             L"<Hyperlink xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" "
+             L"Foreground=\"{ThemeResource KitActionBrush}\" />")
+      .as<documents::Hyperlink>();
 }
 
 // What can be done with a message, a picture over its name for each, across the foot.
@@ -312,7 +322,7 @@ class MessageScreen final : public ControllerScreen<Mail, MailSnapshot> {
         block.Inlines().Append(run);
         continue;
       }
-      documents::Hyperlink link;
+      const documents::Hyperlink link = MakeLink();
       link.Inlines().Append(run);
       link.Click([this, url = part.url, host = part.host](const documents::Hyperlink&,
                                                          const documents::HyperlinkClickEventArgs&) {

@@ -1456,9 +1456,11 @@ class FieldView final : public ItemView {
       Fill(part.text, part.startsAbove);
     }
     const bool wrong = part.tone == Tone::Danger && !part.line.empty();
-    if (wrong_ != wrong) {
-      wrong_ = wrong;
-      line_.Style(StyleOf(wrong ? L"KitFieldWrongTextStyle" : L"KitDetailTextStyle"));
+    wrong_ = wrong;
+    if (tone_ != part.tone) {
+      tone_ = part.tone;
+      line_.Style(StyleOf(tone_ == Tone::Neutral ? L"KitDetailTextStyle" : ChipTextStyleKey(tone_)));
+      line_.TextWrapping(xaml::TextWrapping::Wrap);
     }
     const bool newWords = line_.Text() != part.line;
     SetText(line_, part.line);
@@ -1535,6 +1537,8 @@ class FieldView final : public ItemView {
   // the text the controller has
   std::string told_;
   bool wrong_ = false;
+  // of the line under it
+  Tone tone_ = Tone::Neutral;
   const wchar_t* edgeKey_ = nullptr;
 };
 

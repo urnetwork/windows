@@ -75,6 +75,9 @@ class Areas {
     std::string open;
     // the tabs' badges and the migration bar
     urnet::SidecarShellSnapshot shell;
+    // the routes that open `detail`, its own last, so the list marks the row
+    // and Back leads where it does; empty where no row opens it
+    std::vector<Route> at;
   };
   void AddPreview(const std::string& name, Preview preview) { previews_[name] = std::move(preview); }
   // The list of the previews of `section` that bring none.

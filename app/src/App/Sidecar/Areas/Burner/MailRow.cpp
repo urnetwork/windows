@@ -30,6 +30,8 @@ constexpr double kTight = 8;
 // line's words start here, and what is under them too
 constexpr double kWordsStart = 16 + 36 + kGap;
 constexpr double kRadius = 11;
+// between a text button's edge and its words
+constexpr double kTextButtonInset = 11;
 
 void SetShown(const xaml::UIElement& element, bool shown) {
   element.Visibility(shown ? Visibility::Visible : Visibility::Collapsed);
@@ -169,6 +171,8 @@ void MailRow::Show(const urnet::SidecarMailRow& row, const std::string& day, kit
   if (!row.code.empty()) code_.Show(row.code, row.code_text);
   const bool offers = row.can_not_spam && acts_->notSpam;
   SetShown(notSpam_, offers);
+  // its words start where the row's do, and not its edge, which shows only under the pointer
+  notSpam_.Margin(ThicknessHelper::FromLengths(row.code.empty() ? -kTextButtonInset : 0, 0, 0, 0));
   const bool under = offers || !row.code.empty();
   SetShown(actions_, under);
 
