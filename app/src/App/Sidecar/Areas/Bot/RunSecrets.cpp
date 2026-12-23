@@ -121,7 +121,7 @@ SheetParts RedactSheet(const PrivacySnapshot& snapshot, bool busy, const AsksPri
   }
   std::vector<hstring> copies;
   AddCopies(copies, ValuesOf(preview.Caveats));
-  add("sent", LinesOf(copies));
+  add("sent-copies", LinesOf(copies));
   if (snapshot.now.DeviceOnly) add("local", Loc("private_local"));
   add("copies", Loc("private_copies"));
   add("commits", Loc("private_commits"));
