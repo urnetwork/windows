@@ -917,6 +917,14 @@
     <value>멘토 추가</value>
     <comment>Bot amplifier controls and checked run results. Add.</comment>
   </data>
+  <data name="amp_always" xml:space="preserve">
+    <value>항상 켜짐</value>
+    <comment>The Bot tab's models page and Settings &gt; Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. On the model page (Mentor): the mentor is asked for every hard step, not only when the agent asks. The value of a setting.</comment>
+  </data>
+  <data name="amp_ambiguous" xml:space="preserve">
+    <value>검사를 통과하기 전에 여러 번 편집하여 어떤 편집으로 해결되었는지 알 수 없습니다.</value>
+    <comment>The Bot tab's models page and Settings &gt; Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. After a mentor's advice helped a check pass: several edits came before the pass, so no single one can be credited.</comment>
+  </data>
   <data name="amp_attempt" xml:space="preserve">
     <value>시도 {}</value>
     <comment>Bot amplifier controls and checked run results. Attempt.</comment>
@@ -940,6 +948,14 @@
   <data name="amp_erase_all" xml:space="preserve">
     <value>모두 지우기</value>
     <comment>Bot amplifier controls and checked run results. Erase all.</comment>
+  </data>
+  <data name="amp_erase_all_body" xml:space="preserve">
+    <value>에이전트가 이 메모리 없이 시작합니다. 되돌릴 수 없습니다.</value>
+    <comment>The Bot tab's models page and Settings &gt; Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. The body of the question before all of the bot's memory is erased.</comment>
+  </data>
+  <data name="amp_erase_all_title" xml:space="preserve">
+    <value>기억한 내용을 모두 지울까요?</value>
+    <comment>The Bot tab's models page and Settings &gt; Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. The title of the question before all of the bot's memory is erased.</comment>
   </data>
   <data name="amp_failed" xml:space="preserve">
     <value>검사 실패</value>
@@ -969,9 +985,17 @@
     <value>메모리</value>
     <comment>Bot amplifier controls and checked run results. Memory.</comment>
   </data>
+  <data name="amp_memory_changed" xml:space="preserve">
+    <value>연 이후에 내용이 변경되었습니다. 현재 내용은 다음과 같습니다.</value>
+    <comment>The Bot tab's models page and Settings &gt; Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. Settings &gt; Memory: the note changed on another device while the member was editing it. The text below is the new one.</comment>
+  </data>
   <data name="amp_memory_line" xml:space="preserve">
     <value>검사한 실행에서 효과가 있었던 방법을 기억해 다음에 사용합니다.</value>
     <comment>The Bot shows how these amplifiers affect a run. Memory line.</comment>
+  </data>
+  <data name="amp_mentor" xml:space="preserve">
+    <value>멘토</value>
+    <comment>The Bot tab's models page and Settings &gt; Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. The model page's section, and Settings' row, for the mentor: a stronger model that an agent may ask for advice on a hard step.</comment>
   </data>
   <data name="amp_mentor_count" xml:space="preserve">
     <value>멘토 × {}</value>
@@ -980,6 +1004,14 @@
   <data name="amp_mentor_line" xml:space="preserve">
     <value>더 강력한 모델과 연결하세요. 적은 비용으로 에이전트가 막힐 때 돕고 전달 전에 작업을 검사합니다.</value>
     <comment>The Bot shows how these amplifiers affect a run. Mentor line.</comment>
+  </data>
+  <data name="amp_no_mentor" xml:space="preserve">
+    <value>멘토 없음</value>
+    <comment>The Bot tab's models page and Settings &gt; Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. A choice: no mentor model is used.</comment>
+  </data>
+  <data name="amp_nothing_remembered" xml:space="preserve">
+    <value>아직 기억한 내용 없음</value>
+    <comment>The Bot tab's models page and Settings &gt; Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. Settings &gt; Memory when the bot has saved no notes about the member.</comment>
   </data>
   <data name="amp_parallel" xml:space="preserve">
     <value>병렬 시도</value>
@@ -993,6 +1025,10 @@
     <value>환경설정</value>
     <comment>Bot amplifier controls and checked run results. Preference.</comment>
   </data>
+  <data name="amp_projected" xml:space="preserve">
+    <value>{}, 예상</value>
+    <comment>The Bot tab's models page and Settings &gt; Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. A price or a count that is an estimate for the whole month, for example "$12.40, projected".</comment>
+  </data>
   <data name="amp_repair" xml:space="preserve">
     <value>문제와 해결 방법</value>
     <comment>Bot amplifier controls and checked run results. Repair.</comment>
@@ -1005,6 +1041,14 @@
     <value>다른 모델로 다시 시도</value>
     <comment>Bot amplifier controls and checked run results. Retry model.</comment>
   </data>
+  <data name="amp_search" xml:space="preserve">
+    <value>메모리 검색</value>
+    <comment>The Bot tab's models page and Settings &gt; Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. The hint in the field that searches the bot's memory notes.</comment>
+  </data>
+  <data name="amp_text_invalid" xml:space="preserve">
+    <value>너무 길거나 비어 있습니다.</value>
+    <comment>The Bot tab's models page and Settings &gt; Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. Under a memory note's field: the text can't be saved because it is over the size limit or has nothing in it.</comment>
+  </data>
   <data name="amp_title" xml:space="preserve">
     <value>증폭 기능: AI를 더 잘 활용하세요</value>
     <comment>Bot amplifier controls and checked run results. Title.</comment>
@@ -1016,6 +1060,10 @@
   <data name="amp_unchecked" xml:space="preserve">
     <value>검사 안 함</value>
     <comment>Bot amplifier controls and checked run results. Unchecked.</comment>
+  </data>
+  <data name="amp_what_it_remembers" xml:space="preserve">
+    <value>기억하는 내용</value>
+    <comment>The Bot tab's models page and Settings &gt; Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. The page's heading over the notes the bot keeps about the member between sessions.</comment>
   </data>
   <data name="amp_worked" xml:space="preserve">
     <value>효과가 있었던 방법</value>
@@ -1209,6 +1257,258 @@
     <value>Apple 로그인 방법이 추가되었습니다</value>
     <comment>Snackbar message displayed when an Apple sign-in method is added.</comment>
   </data>
+  <data name="approval_act_access_request" xml:space="preserve">
+    <value>접근 요청</value>
+    <comment>A person or agent asks for access to something of this network</comment>
+  </data>
+  <data name="approval_act_agent_config_delete" xml:space="preserve">
+    <value>에이전트 설정 삭제</value>
+    <comment>What an agent asks to do: delete an agent's settings</comment>
+  </data>
+  <data name="approval_act_agent_config_write" xml:space="preserve">
+    <value>에이전트 설정 변경</value>
+    <comment>What an agent asks to do: change an agent's settings</comment>
+  </data>
+  <data name="approval_act_alias_create" xml:space="preserve">
+    <value>이메일 주소 만들기</value>
+    <comment>What an agent asks to do: create an email address</comment>
+  </data>
+  <data name="approval_act_alias_delete" xml:space="preserve">
+    <value>이메일 주소 삭제</value>
+    <comment>What an agent asks to do: delete an email address</comment>
+  </data>
+  <data name="approval_act_calendar_write" xml:space="preserve">
+    <value>캘린더 변경</value>
+    <comment>What an agent asks to do: change a calendar</comment>
+  </data>
+  <data name="approval_act_compute_budget_raise" xml:space="preserve">
+    <value>컴퓨팅 예산 늘리기</value>
+    <comment>What an agent asks to do: raise the limit on what compute may cost</comment>
+  </data>
+  <data name="approval_act_delivery_review" xml:space="preserve">
+    <value>검토에 실패한 뒤 보내기</value>
+    <comment>What an agent asks to do: deliver its work although the automatic review did not pass it</comment>
+  </data>
+  <data name="approval_act_dns_delete" xml:space="preserve">
+    <value>DNS 레코드 삭제</value>
+    <comment>What an agent asks to do: delete a DNS record</comment>
+  </data>
+  <data name="approval_act_dns_set" xml:space="preserve">
+    <value>DNS 레코드 변경</value>
+    <comment>What an agent asks to do: set a DNS record</comment>
+  </data>
+  <data name="approval_act_egress_change" xml:space="preserve">
+    <value>인터넷 접근 변경</value>
+    <comment>What an agent asks to do: change how something may reach the internet</comment>
+  </data>
+  <data name="approval_act_enclave_create" xml:space="preserve">
+    <value>엔클레이브 만들기</value>
+    <comment>What an agent asks to do: create an enclave, a protected computer that runs work</comment>
+  </data>
+  <data name="approval_act_enclave_delete" xml:space="preserve">
+    <value>엔클레이브 삭제</value>
+    <comment>What an agent asks to do: delete an enclave</comment>
+  </data>
+  <data name="approval_act_enclave_egress_direct" xml:space="preserve">
+    <value>엔클레이브에 직접 인터넷 연결</value>
+    <comment>What an agent asks to do: let an enclave reach the internet directly, not through URnetwork</comment>
+  </data>
+  <data name="approval_act_expose" xml:space="preserve">
+    <value>서비스 공개</value>
+    <comment>What an agent asks to do: let others reach a service that runs on a device</comment>
+  </data>
+  <data name="approval_act_fetch_unlisted_url" xml:space="preserve">
+    <value>웹 주소 열기</value>
+    <comment>What an agent asks to do: open a web address that nobody gave it</comment>
+  </data>
+  <data name="approval_act_forward" xml:space="preserve">
+    <value>포트 전달</value>
+    <comment>What an agent asks to do: forward a network port</comment>
+  </data>
+  <data name="approval_act_invite" xml:space="preserve">
+    <value>사람 초대</value>
+    <comment>What an agent asks to do: invite a person to the network</comment>
+  </data>
+  <data name="approval_act_listen" xml:space="preserve">
+    <value>포트 열기</value>
+    <comment>What an agent asks to do: listen on a network port</comment>
+  </data>
+  <data name="approval_act_mail_send" xml:space="preserve">
+    <value>이메일 보내기</value>
+    <comment>What an agent asks to do: send an email</comment>
+  </data>
+  <data name="approval_act_mail_tls_unauthenticated" xml:space="preserve">
+    <value>확인되지 않은 서버로 메일 보내기</value>
+    <comment>What an agent asks to do: send mail to a server whose identity could not be verified</comment>
+  </data>
+  <data name="approval_act_mail_unsubscribe" xml:space="preserve">
+    <value>메일 수신 거부</value>
+    <comment>What an agent asks to do: unsubscribe from a sender's mail</comment>
+  </data>
+  <data name="approval_act_payment" xml:space="preserve">
+    <value>결제하기</value>
+    <comment>What an agent asks to do: make a payment</comment>
+  </data>
+  <data name="approval_act_program_schedule" xml:space="preserve">
+    <value>프로그램 예약</value>
+    <comment>What an agent asks to do: set when a program runs by itself</comment>
+  </data>
+  <data name="approval_act_program_share" xml:space="preserve">
+    <value>프로그램 공유</value>
+    <comment>What an agent asks to do: share a program with others</comment>
+  </data>
+  <data name="approval_act_publish" xml:space="preserve">
+    <value>사이트 게시</value>
+    <comment>What an agent asks to do (approval title): publish a site to the internet</comment>
+  </data>
+  <data name="approval_act_restore" xml:space="preserve">
+    <value>파일 복원</value>
+    <comment>What an agent asks to do: restore files from an earlier version</comment>
+  </data>
+  <data name="approval_act_service_write" xml:space="preserve">
+    <value>연결된 서비스 변경</value>
+    <comment>What an agent asks to do: change something in a connected service</comment>
+  </data>
+  <data name="approval_act_share" xml:space="preserve">
+    <value>접근 공유</value>
+    <comment>What an agent asks to do: share access to something</comment>
+  </data>
+  <data name="approval_act_support_send" xml:space="preserve">
+    <value>지원팀에 보내기</value>
+    <comment>What an agent asks to do: send a message to URnetwork support</comment>
+  </data>
+  <data name="approval_act_tainted_send" xml:space="preserve">
+    <value>외부 콘텐츠를 읽은 뒤 보내기</value>
+    <comment>What an agent asks to do: send something out after it read content from outside, which may have misled it</comment>
+  </data>
+  <data name="approval_act_threads_finish" xml:space="preserve">
+    <value>대화 마치기</value>
+    <comment>What an agent asks to do: mark conversations as finished</comment>
+  </data>
+  <data name="approval_device_added" xml:space="preserve">
+    <value>추가: {}</value>
+    <comment>Pending approvals, an old device: when it was added. {time} is a localized time</comment>
+  </data>
+  <data name="approval_event_add" xml:space="preserve">
+    <value>추가</value>
+    <comment>Pending approvals, a calendar change: the line under an event that is added</comment>
+  </data>
+  <data name="approval_event_change" xml:space="preserve">
+    <value>변경</value>
+    <comment>Pending approvals, a calendar change: the line under an event that is changed</comment>
+  </data>
+  <data name="approval_event_remove" xml:space="preserve">
+    <value>삭제</value>
+    <comment>Pending approvals, a calendar change: the line under an event that is removed</comment>
+  </data>
+  <data name="approval_field_access" xml:space="preserve">
+    <value>접근</value>
+    <comment>Pending approvals, one item: the access that is asked for</comment>
+  </data>
+  <data name="approval_field_act" xml:space="preserve">
+    <value>작업</value>
+    <comment>Pending approvals, one item: the name of an act this version of the app has no words for</comment>
+  </data>
+  <data name="approval_field_confirm" xml:space="preserve">
+    <value>확인</value>
+    <comment>Pending approvals and Other devices: the label before the check of the person's presence that is needed</comment>
+  </data>
+  <data name="approval_field_device_id" xml:space="preserve">
+    <value>기기 ID</value>
+    <comment>Pending approvals, one item: the id of the device, for support</comment>
+  </data>
+  <data name="approval_field_filed_by" xml:space="preserve">
+    <value>요청한 사람</value>
+    <comment>Pending approvals, one item: who asked</comment>
+  </data>
+  <data name="approval_field_for" xml:space="preserve">
+    <value>받는 사람</value>
+    <comment>Pending approvals, one item: the person or agent that the access is for</comment>
+  </data>
+  <data name="approval_field_ports" xml:space="preserve">
+    <value>포트</value>
+    <comment>Pending approvals, one item: the network ports that are asked for</comment>
+  </data>
+  <data name="approval_field_raised" xml:space="preserve">
+    <value>요청 시각</value>
+    <comment>Pending approvals, one item: when it was asked for</comment>
+  </data>
+  <data name="approval_field_reason" xml:space="preserve">
+    <value>이유</value>
+    <comment>Pending approvals and Other devices: why it is asked for, or why a device is taken away</comment>
+  </data>
+  <data name="approval_field_tainted" xml:space="preserve">
+    <value>외부 콘텐츠 읽음</value>
+    <comment>Pending approvals, one item: whether the agent read content from outside, which may have misled it. The value is Yes or No</comment>
+  </data>
+  <data name="approval_field_target" xml:space="preserve">
+    <value>대상</value>
+    <comment>Pending approvals, one item: what the act is on, such as an address or a host</comment>
+  </data>
+  <data name="approval_field_until" xml:space="preserve">
+    <value>기한</value>
+    <comment>Pending approvals, one item: when the access ends, or the recovery can last be refused</comment>
+  </data>
+  <data name="approval_for_support" xml:space="preserve">
+    <value>지원 문의용</value>
+    <comment>Pending approvals, one item: the title over the ids that a person gives to support</comment>
+  </data>
+  <data name="approval_kind_admission_alarm" xml:space="preserve">
+    <value>기기가 추가되었습니다</value>
+    <comment>Pending approvals: a device joined this person's network without asking this device. The person may revoke it</comment>
+  </data>
+  <data name="approval_kind_admissions_near_cap" xml:space="preserve">
+    <value>제거할 오래된 브라우저 기기</value>
+    <comment>Pending approvals: the network holds nearly as many browser devices as it may, so old ones should go</comment>
+  </data>
+  <data name="approval_kind_recovery_rebind" xml:space="preserve">
+    <value>복구 로그인이 변경되었습니다</value>
+    <comment>Pending approvals: the sign-in that can recover this account was changed</comment>
+  </data>
+  <data name="approval_kind_recovery_unseen" xml:space="preserve">
+    <value>복구로 기기가 추가되었습니다</value>
+    <comment>Pending approvals: a device was added by account recovery while this person was away</comment>
+  </data>
+  <data name="approval_kind_recovery_window" xml:space="preserve">
+    <value>복구가 시작되었습니다</value>
+    <comment>Pending approvals: someone started account recovery, and there is time to refuse it</comment>
+  </data>
+  <data name="approval_kind_revocation_proposal" xml:space="preserve">
+    <value>기기 제거에 서명이 필요합니다</value>
+    <comment>Pending approvals: another admin asks for this person's signature to take a device away</comment>
+  </data>
+  <data name="approval_old_devices" xml:space="preserve">
+    <value>제거할 기기</value>
+    <comment>Pending approvals, old browser devices near the network's cap: the title over the devices to remove</comment>
+  </data>
+  <data name="approval_outcome_cosign" xml:space="preserve">
+    <value>서명했습니다. 다른 관리자의 서명도 필요합니다.</value>
+    <comment>Pending approvals: the decision is signed here, and another admin has to sign too</comment>
+  </data>
+  <data name="approval_outcome_not_here" xml:space="preserve">
+    <value>이 기기에서는 결정을 기록할 수 없습니다. 다른 기기를 사용하세요.</value>
+    <comment>Pending approvals: this device cannot record the decision, another can</comment>
+  </data>
+  <data name="approval_outcome_refused" xml:space="preserve">
+    <value>네트워크가 결정을 기록하지 않았습니다.</value>
+    <comment>Pending approvals: the network refused the decision and gave no words for it</comment>
+  </data>
+  <data name="approval_outcome_unknown" xml:space="preserve">
+    <value>결정이 기록되었을 수 있습니다. 다시 시도하기 전에 목록을 확인하세요.</value>
+    <comment>Pending approvals: the answer to a decision was lost, so it may stand. The person must look before trying again</comment>
+  </data>
+  <data name="approval_refused_here" xml:space="preserve">
+    <value>이 기기에서는 승인할 수 없습니다</value>
+    <comment>Pending approvals: a row this device may not approve; another device can</comment>
+  </data>
+  <data name="approval_revoke_title" xml:space="preserve">
+    <value>이 기기의 접근 권한을 취소할까요?</value>
+    <comment>Pending approvals: asks before the device that was just added is revoked</comment>
+  </data>
+  <data name="approvals_failed" xml:space="preserve">
+    <value>승인을 불러올 수 없습니다.</value>
+    <comment>Settings &gt; Pending approvals: the list could not be read</comment>
+  </data>
   <data name="apps" xml:space="preserve">
     <value>앱</value>
     <comment>transfer stats and split rules; Linux: the header over the apps not yet excluded in Settings &gt; Exclude apps from the VPN.</comment>
@@ -1361,6 +1661,54 @@
   <data name="auto" xml:space="preserve">
     <value>자동</value>
     <comment>Call to action</comment>
+  </data>
+  <data name="auto_approvals_ask_detail" xml:space="preserve">
+    <value>요청마다 직접 결정합니다.</value>
+    <comment>Settings &gt; Automatic approvals: under "Ask every time"</comment>
+  </data>
+  <data name="auto_approvals_auto_detail" xml:space="preserve">
+    <value>이 기기의 검사가 일반적인 요청을 대신 승인합니다.</value>
+    <comment>Settings &gt; Automatic approvals: under "Auto". A check by a model on this device answers requests for the person</comment>
+  </data>
+  <data name="auto_approvals_failed" xml:space="preserve">
+    <value>자동 승인을 불러올 수 없습니다.</value>
+    <comment>Settings &gt; Automatic approvals: the setting could not be read</comment>
+  </data>
+  <data name="auto_approvals_history" xml:space="preserve">
+    <value>자동으로 승인됨</value>
+    <comment>Settings &gt; Automatic approvals: the title over what the check approved</comment>
+  </data>
+  <data name="auto_approvals_history_failed" xml:space="preserve">
+    <value>기록을 불러올 수 없습니다.</value>
+    <comment>Settings &gt; Automatic approvals: what the check approved could not be read</comment>
+  </data>
+  <data name="auto_approvals_history_partial" xml:space="preserve">
+    <value>이 기기가 아직 전체 기록을 읽지 않아 더 있을 수 있습니다.</value>
+    <comment>Settings &gt; Automatic approvals: this device has not read all of the record, so the list may miss some</comment>
+  </data>
+  <data name="auto_approvals_network_refuses" xml:space="preserve">
+    <value>네트워크에서 자동 승인을 허용하지 않습니다. 항상 직접 확인합니다.</value>
+    <comment>Settings &gt; Automatic approvals: the network's admins let the check decide nothing, whatever this person chose</comment>
+  </data>
+  <data name="auto_approvals_none" xml:space="preserve">
+    <value>자동으로 승인된 항목이 없습니다.</value>
+    <comment>Settings &gt; Automatic approvals: the check approved nothing yet</comment>
+  </data>
+  <data name="auto_approvals_not_offered" xml:space="preserve">
+    <value>이 네트워크에서는 제공되지 않습니다.</value>
+    <comment>Settings &gt; Automatic approvals: under "Auto" where the network's policy does not have it</comment>
+  </data>
+  <data name="auto_approvals_read_first" xml:space="preserve">
+    <value>먼저 안내문에서 이 내용을 읽고 확인하세요.</value>
+    <comment>Settings &gt; Automatic approvals: before it can be turned on, over the disclosure it needs</comment>
+  </data>
+  <data name="auto_approvals_today" xml:space="preserve">
+    <value>오늘: {}</value>
+    <comment>Settings &gt; Automatic approvals: how many the check approved today. {count} is the number</comment>
+  </data>
+  <data name="auto_approvals_turn_on" xml:space="preserve">
+    <value>자동 승인 켜기</value>
+    <comment>Settings &gt; Automatic approvals: the title of the page that turns them on</comment>
   </data>
   <data name="available" xml:space="preserve">
     <value>사용 가능</value>
@@ -2290,6 +2638,14 @@
     <value>아직 여기에서 편집할 수 없음</value>
     <comment>Bot file editor (T43–T46). Can’t be edited here yet</comment>
   </data>
+  <data name="bot_file_changed" xml:space="preserve">
+    <value>{} 변경됨</value>
+    <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. In a file's details: when it was last changed, for example "Changed 5 minutes ago" or "Changed Dec 3".</comment>
+  </data>
+  <data name="bot_file_changed_by" xml:space="preserve">
+    <value>{0} {1}이(가) 변경함</value>
+    <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. In a file's details: when it was last changed and which agent changed it, for example "Changed 5 minutes ago by Reviewer".</comment>
+  </data>
   <data name="bot_file_conflict" xml:space="preserve">
     <value>편집 중 파일이 변경됨</value>
     <comment>Bot file editor (T43–T46). Changed while you edited</comment>
@@ -2298,17 +2654,45 @@
     <value>내 버전을 사본으로 저장</value>
     <comment>Bot file editor (T43–T46). Save mine as a copy</comment>
   </data>
+  <data name="bot_file_copy_line" xml:space="preserve">
+    <value>내 버전은 옆에 새 파일로 저장됩니다. 다른 버전은 그대로 남습니다.</value>
+    <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. Under the choice "Keep both" when a file was changed by an agent while the member edited it: the member's text is saved as a second file. "Theirs" is the other version.</comment>
+  </data>
+  <data name="bot_file_discard_body" xml:space="preserve">
+    <value>이 파일에서 저장하지 않은 내 변경 사항이 삭제됩니다.</value>
+    <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. The body of the question before the member's unsaved edits of a file are thrown away.</comment>
+  </data>
   <data name="bot_file_draft" xml:space="preserve">
     <value>저장하지 않은 변경 사항이 있습니다</value>
     <comment>Bot file editor (T43–T46). You have unsaved changes</comment>
+  </data>
+  <data name="bot_file_draft_number" xml:space="preserve">
+    <value>내 초안 {}</value>
+    <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. The heading of one of several drafts of a file the member saved, by number.</comment>
   </data>
   <data name="bot_file_export" xml:space="preserve">
     <value>내보내기</value>
     <comment>Bot file editor (T43–T46). Export</comment>
   </data>
+  <data name="bot_file_export_failed" xml:space="preserve">
+    <value>사본이 만들어지지 않았습니다.</value>
+    <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. A copy of the file could not be saved to the place the member chose.</comment>
+  </data>
+  <data name="bot_file_find" xml:space="preserve">
+    <value>이 파일에서 찾기({})</value>
+    <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. The hint in the field that searches inside a file, with the number of matches.</comment>
+  </data>
+  <data name="bot_file_find_offline" xml:space="preserve">
+    <value>해당 기기에 연결할 수 없습니다.</value>
+    <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. Searching or opening a file failed because the device that holds it is offline or unreachable.</comment>
+  </data>
   <data name="bot_file_keep" xml:space="preserve">
     <value>내 버전 유지</value>
     <comment>Bot file editor (T43–T46). Keep mine</comment>
+  </data>
+  <data name="bot_file_keep_line" xml:space="preserve">
+    <value>다른 버전을 내 버전으로 바꿉니다.</value>
+    <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. Under the choice "Keep mine" when a file was changed while the member edited it: the member's text overwrites the other one.</comment>
   </data>
   <data name="bot_file_merged" xml:space="preserve">
     <value>변경 사항 병합됨</value>
@@ -2322,13 +2706,33 @@
     <value>여기에서 해결</value>
     <comment>Bot file editor (T43–T46). Resolve here</comment>
   </data>
+  <data name="bot_file_save_failed" xml:space="preserve">
+    <value>저장되지 않았습니다. 변경 사항은 여기에 그대로 있습니다.</value>
+    <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. Saving a file failed. The edits are still in the editor and nothing is lost.</comment>
+  </data>
   <data name="bot_file_save_now" xml:space="preserve">
     <value>지금 저장</value>
     <comment>Bot file editor (T43–T46). Save now</comment>
   </data>
+  <data name="bot_file_save_offline" xml:space="preserve">
+    <value>저장되지 않음: 해당 기기에 연결할 수 없습니다. 변경 사항은 여기에 그대로 있습니다.</value>
+    <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. Saving a file failed because the device that holds it can't be reached. The edits are still in the editor.</comment>
+  </data>
   <data name="bot_file_take" xml:space="preserve">
     <value>다른 버전 사용</value>
     <comment>Bot file editor (T43–T46). Take theirs</comment>
+  </data>
+  <data name="bot_file_take_line" xml:space="preserve">
+    <value>내 변경 사항이 삭제됩니다.</value>
+    <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. Under the choice "Take theirs" when a file was changed while the member edited it: the member's edits are lost.</comment>
+  </data>
+  <data name="bot_file_theirs" xml:space="preserve">
+    <value>다른 버전</value>
+    <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. The heading over the version of a file that an agent or another device wrote, beside "Yours".</comment>
+  </data>
+  <data name="bot_file_unseen" xml:space="preserve">
+    <value>보이지 않는 문자만 서로 다릅니다.</value>
+    <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. Two versions of a file look the same because they differ only in invisible characters.</comment>
   </data>
   <data name="bot_file_waiting" xml:space="preserve">
     <value>저장 대기 중</value>
@@ -2345,6 +2749,10 @@
   <data name="bot_file_which" xml:space="preserve">
     <value>어떤 파일인가요?</value>
     <comment>Bot file editor (T43–T46). Which file?</comment>
+  </data>
+  <data name="bot_file_yours" xml:space="preserve">
+    <value>내 버전</value>
+    <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. The heading over the member's own version of a file, beside "Theirs".</comment>
   </data>
   <data name="bot_harness_measured" xml:space="preserve">
     <value>측정됨</value>
@@ -5648,6 +6056,82 @@
     <value>AWS 로그인은 AWS 자체 콘솔에서 하며, 이 앱에서는 하지 않습니다.</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. On AWS's card: on AWS the person signs in only in AWS's own web console, never in the app (CL3).</comment>
   </data>
+  <data name="cloud_choose" xml:space="preserve">
+    <value>선택</value>
+    <comment>Cloud setup, where and how big: the region row's value before a region is chosen.</comment>
+  </data>
+  <data name="cloud_cost" xml:space="preserve">
+    <value>비용</value>
+    <comment>A cloud machine's facts: the name beside its estimated cost.</comment>
+  </data>
+  <data name="cloud_cost_month" xml:space="preserve">
+    <value>월 약 {}</value>
+    <comment>A cloud machine's estimated cost. price is a formatted amount of money.</comment>
+  </data>
+  <data name="cloud_delete_ask" xml:space="preserve">
+    <value>이 머신을 삭제할까요?</value>
+    <comment>The title of the confirm before a cloud machine is deleted.</comment>
+  </data>
+  <data name="cloud_delete_made" xml:space="preserve">
+    <value>만든 항목 삭제</value>
+    <comment>After a cloud setup step failed: the button that deletes the machine, disk and network it had made.</comment>
+  </data>
+  <data name="cloud_delete_means" xml:space="preserve">
+    <value>클라우드에 있는 머신과 디스크를 삭제합니다. 되돌릴 수 없습니다.</value>
+    <comment>The body of the confirm before a cloud machine is deleted.</comment>
+  </data>
+  <data name="cloud_delete_store_too" xml:space="preserve">
+    <value>저장소도 삭제</value>
+    <comment>A switch in the confirm before a cloud machine that holds the network's storage is deleted.</comment>
+  </data>
+  <data name="cloud_disk" xml:space="preserve">
+    <value>디스크</value>
+    <comment>Cloud setup and a cloud machine: the row for the size of its disk.</comment>
+  </data>
+  <data name="cloud_error_access_removed" xml:space="preserve">
+    <value>{}에서 이 기기의 액세스 권한이 제거되었습니다. 다시 관리하려면 여기에서 로그인하세요.</value>
+    <comment>A cloud machine this device can no longer manage: its key was removed in the cloud's console. cloud is the cloud's name.</comment>
+  </data>
+  <data name="cloud_error_console" xml:space="preserve">
+    <value>참여한 기기가 만든 머신이 아니어서 승인되지 않았습니다.</value>
+    <comment>Cloud setup stopped: the device that joined did not match the machine that was made.</comment>
+  </data>
+  <data name="cloud_error_denied" xml:space="preserve">
+    <value>이 머신을 거부했습니다.</value>
+    <comment>Cloud setup stopped: the person denied the new machine.</comment>
+  </data>
+  <data name="cloud_error_enroll" xml:space="preserve">
+    <value>머신이 제시간에 네트워크에 참여하지 못했습니다.</value>
+    <comment>Cloud setup stopped: the new machine did not join the network before its invite ran out.</comment>
+  </data>
+  <data name="cloud_error_evidence" xml:space="preserve">
+    <value>실행 내용에 대한 이 기기의 검사를 통과하지 못했습니다. 이 머신은 승인되지 않습니다.</value>
+    <comment>Cloud setup stopped: an enclave's evidence of what it runs did not pass this device's check.</comment>
+  </data>
+  <data name="cloud_error_holds_store" xml:space="preserve">
+    <value>네트워크 저장 공간이 여기에 있습니다. 먼저 옮기거나 내보내세요.</value>
+    <comment>The confirm before a cloud machine is deleted, and a refusal: the network's storage is on it.</comment>
+  </data>
+  <data name="cloud_error_no_browser" xml:space="preserve">
+    <value>로그인하려면 브라우저가 필요하지만 이 기기에는 없습니다.</value>
+    <comment>Cloud setup needs a browser to sign in with, and this device has none.</comment>
+  </data>
+  <data name="cloud_error_not_offered" xml:space="preserve">
+    <value>그곳에서는 이 네트워크에 제공되지 않습니다.</value>
+    <comment>Cloud setup was refused: this kind of machine is not offered to this network there.</comment>
+  </data>
+  <data name="cloud_error_revoke_first" xml:space="preserve">
+    <value>삭제하기 전에 기기에서 이 기기를 해지하세요.</value>
+    <comment>Deleting a cloud machine was refused: its device must be revoked first.</comment>
+  </data>
+  <data name="cloud_error_sign_in" xml:space="preserve">
+    <value>이 기기는 관리하기 위한 로그인이 되어 있지 않습니다.</value>
+    <comment>A cloud machine this device holds no key for: shown over the button Sign in here.</comment>
+  </data>
+  <data name="cloud_google_asks" xml:space="preserve">
+    <value>Google에서 이 앱이 Google Cloud를 관리하도록 허용할지 묻습니다. 앱은 이 권한을 이 기기에서만, 설정이 끝날 때까지만 사용하며 아무것도 보관하지 않습니다. 이후 앱은 설정한 항목을 시작, 중지, 크기 변경 또는 삭제하는 제한된 키만 보유합니다.</value>
+    <comment>Cloud setup, before Google's own sign-in opens: what Google will ask, and what the app does with it. A disclosure: keep every part.</comment>
+  </data>
   <data name="cloud_google_bills" xml:space="preserve">
     <value>Google Cloud가 자체 요금으로 직접 청구합니다. URnetwork를 거치는 것은 없습니다.</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. On Google Cloud's card, word for word from the design: who bills the person.</comment>
@@ -5655,6 +6139,10 @@
   <data name="cloud_google_sign_in_stays" xml:space="preserve">
     <value>Google 로그인은 이 기기에만 남습니다. URnetwork는 이를 볼 수 없습니다.</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. On Google Cloud's card, word for word from the design: the Google sign-in the wizard asks for stays on this device.</comment>
+  </data>
+  <data name="cloud_key_keeps" xml:space="preserve">
+    <value>이 앱이 만드는 것을 시작, 중지, 크기 변경, 삭제하고, 머신의 시작 메시지를 읽고, 내 기기의 액세스를 추가하거나 제거할 수 있는 키입니다. 새 머신을 만드는 것을 포함해 그 밖의 일은 할 수 없습니다. 이 기기의 키체인에 보관됩니다.</value>
+    <comment>Cloud setup: what the app keeps on this device afterwards. A disclosure: keep every part.</comment>
   </data>
   <data name="cloud_kind_agents_enclave" xml:space="preserve">
     <value>나를 위한 에이전트 엔클레이브</value>
@@ -5667,6 +6155,118 @@
   <data name="cloud_kind_indexer_enclave" xml:space="preserve">
     <value>네트워크의 인덱서 엔클레이브</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. A line on a cloud's card naming what it can make here: the network's indexer enclave, a confidential VM doing an indexer's work (keep enclave as in bot_harnesses_enclaves).</comment>
+  </data>
+  <data name="cloud_label_sev_google" xml:space="preserve">
+    <value>AP · Google Cloud. 칩 보고서와 펌웨어는 내 기기가 확인하고, 부팅되는 나머지는 Google이 보증합니다.</value>
+    <comment>An enclave on Google Cloud with AMD SEV-SNP: its label, its holder and what the label means. AP is the label. A disclosure: keep every part.</comment>
+  </data>
+  <data name="cloud_label_tdx" xml:space="preserve">
+    <value>A1 · Google Cloud. 부팅되는 모든 것을 내 기기가 확인합니다.</value>
+    <comment>An enclave on Google Cloud with Intel TDX: its label, its holder and what the label means. A1 is the label. A disclosure: keep every part.</comment>
+  </data>
+  <data name="cloud_machines_none" xml:space="preserve">
+    <value>이 기기가 관리하는 클라우드 머신이 없습니다.</value>
+    <comment>The cloud machines page with none.</comment>
+  </data>
+  <data name="cloud_machines_title" xml:space="preserve">
+    <value>클라우드 머신</value>
+    <comment>The title of the page with the machines in the person's own cloud.</comment>
+  </data>
+  <data name="cloud_machines_unread" xml:space="preserve">
+    <value>클라우드 머신을 읽을 수 없습니다.</value>
+    <comment>The cloud machines page, or one machine's, when it could not be read.</comment>
+  </data>
+  <data name="cloud_make_admit" xml:space="preserve">
+    <value>내 승인</value>
+    <comment>A step of making a cloud machine: the person approves it as a device.</comment>
+  </data>
+  <data name="cloud_make_boot" xml:space="preserve">
+    <value>URnetwork 이미지 시작</value>
+    <comment>A step of making a cloud machine: URnetwork's published image starts on it.</comment>
+  </data>
+  <data name="cloud_make_create" xml:space="preserve">
+    <value>머신, 디스크, 네트워크</value>
+    <comment>A step of making a cloud machine: the machine, its disk and its network are made in the person's account.</comment>
+  </data>
+  <data name="cloud_make_designate" xml:space="preserve">
+    <value>사용 시작</value>
+    <comment>A step of making a cloud machine: it is given what it was made for.</comment>
+  </data>
+  <data name="cloud_make_enroll" xml:space="preserve">
+    <value>네트워크 참여</value>
+    <comment>A step of making a cloud machine: it joins the person's network.</comment>
+  </data>
+  <data name="cloud_make_evidence" xml:space="preserve">
+    <value>실행 내용 확인</value>
+    <comment>A step of making a cloud enclave: this device checks the chip's evidence of what it runs.</comment>
+  </data>
+  <data name="cloud_make_invite" xml:space="preserve">
+    <value>일회용 초대</value>
+    <comment>A step of making a cloud machine: a one-time invite is written for it.</comment>
+  </data>
+  <data name="cloud_making_goes_on" xml:space="preserve">
+    <value>이 페이지를 나가도 설정은 계속됩니다.</value>
+    <comment>Under the steps while a cloud machine is made.</comment>
+  </data>
+  <data name="cloud_notice_deleted" xml:space="preserve">
+    <value>삭제되었습니다.</value>
+    <comment>After a cloud machine, or what a failed setup had made, is deleted.</comment>
+  </data>
+  <data name="cloud_notice_resized" xml:space="preserve">
+    <value>머신의 크기를 변경했습니다.</value>
+    <comment>After a cloud machine's size or disk is changed.</comment>
+  </data>
+  <data name="cloud_notice_signed_in" xml:space="preserve">
+    <value>이제 이 기기에서 관리할 수 있습니다.</value>
+    <comment>After this device signs in to manage a cloud machine made on another device.</comment>
+  </data>
+  <data name="cloud_price_about" xml:space="preserve">
+    <value>{1} 정가 기준 월 약 {0}, {1}에서 청구합니다. 트래픽은 별도입니다.</value>
+    <comment>Cloud setup, over the Create button: the cloud's list-price estimate. price is money, cloud the cloud's name.</comment>
+  </data>
+  <data name="cloud_price_billed_to" xml:space="preserve">
+    <value>{1} 정가 기준 월 약 {0}, {1}에서 {3}에 청구합니다. 트래픽은 별도입니다.</value>
+    <comment>Cloud setup, over the Create button: the cloud's list-price estimate and the project it is billed to. price is money, cloud the cloud's name, account the project's name.</comment>
+  </data>
+  <data name="cloud_price_needs_region" xml:space="preserve">
+    <value>가격을 보려면 리전을 선택하세요.</value>
+    <comment>Cloud setup, over the Create button: no region is chosen yet, so there is no price.</comment>
+  </data>
+  <data name="cloud_price_reading" xml:space="preserve">
+    <value>가격을 읽는 중…</value>
+    <comment>Cloud setup and a machine's resize: the cloud's price is being read.</comment>
+  </data>
+  <data name="cloud_price_unread" xml:space="preserve">
+    <value>가격을 읽을 수 없습니다.</value>
+    <comment>Cloud setup and a machine's resize: the cloud's price could not be read, so nothing can be agreed to.</comment>
+  </data>
+  <data name="cloud_project" xml:space="preserve">
+    <value>프로젝트</value>
+    <comment>Cloud setup and a cloud machine: the Google Cloud project it is in.</comment>
+  </data>
+  <data name="cloud_project_no_billing" xml:space="preserve">
+    <value>결제 계정 없음</value>
+    <comment>A Google Cloud project that can't be chosen, since no billing account pays for it.</comment>
+  </data>
+  <data name="cloud_project_search" xml:space="preserve">
+    <value>프로젝트 검색</value>
+    <comment>The search field over a long list of Google Cloud projects.</comment>
+  </data>
+  <data name="cloud_projects_more" xml:space="preserve">
+    <value>프로젝트가 더 있습니다. 검색해서 찾으세요.</value>
+    <comment>Under a list of Google Cloud projects that shows only the first of them.</comment>
+  </data>
+  <data name="cloud_projects_no_match" xml:space="preserve">
+    <value>일치하는 프로젝트가 없습니다.</value>
+    <comment>A search of Google Cloud projects with no result.</comment>
+  </data>
+  <data name="cloud_projects_none" xml:space="preserve">
+    <value>이 계정에 Google Cloud 프로젝트가 없습니다. Google Cloud에서 만든 다음 다시 로그인하세요.</value>
+    <comment>The person's Google Cloud account has no project to make the machine in.</comment>
+  </data>
+  <data name="cloud_region" xml:space="preserve">
+    <value>리전</value>
+    <comment>Cloud setup and a cloud machine: the cloud region it runs in.</comment>
   </data>
   <data name="cloud_region_compare" xml:space="preserve">
     <value>리전 비교</value>
@@ -5684,9 +6284,33 @@
     <value>AP · AWS. AWS와 이 AWS 계정을 관리하는 사람은 기기에서 감지할 수 없게 머신의 부팅 항목을 바꿀 수 있습니다.</value>
     <comment>Cloud region costs and local compute savings on the device. AP is the platform assurance label.</comment>
   </data>
+  <data name="cloud_region_hour" xml:space="preserve">
+    <value>시간당 {}</value>
+    <comment>A cloud region's list price for the machine. price is a formatted amount of money.</comment>
+  </data>
   <data name="cloud_region_unavailable" xml:space="preserve">
     <value>이 기기에서는 리전별 요금과 응답 시간을 확인할 수 없습니다.</value>
     <comment>Cloud region costs and local compute savings on the device. AP is the platform assurance label.</comment>
+  </data>
+  <data name="cloud_resize" xml:space="preserve">
+    <value>크기 변경</value>
+    <comment>A cloud machine: the row and the button that change its size or disk.</comment>
+  </data>
+  <data name="cloud_resize_ask" xml:space="preserve">
+    <value>이 머신의 크기를 변경할까요?</value>
+    <comment>The title of the confirm before a cloud machine is resized.</comment>
+  </data>
+  <data name="cloud_resize_means" xml:space="preserve">
+    <value>머신이 다시 시작됩니다. 비용은 월 약 {0}이며 {1}에서 청구합니다.</value>
+    <comment>The body of the confirm before a cloud machine is resized. price is the new monthly estimate, cloud the cloud's name.</comment>
+  </data>
+  <data name="cloud_sees_enclave" xml:space="preserve">
+    <value>기밀 VM입니다. 메모리가 암호화되며, 내 기기가 칩의 증거를 확인한 뒤에야 참여를 허용합니다. 디스크에는 봉인된 데이터만 있습니다.</value>
+    <comment>Cloud setup, what to make: what the cloud can see of a confidential machine. A disclosure: keep every part.</comment>
+  </data>
+  <data name="cloud_sees_vm" xml:space="preserve">
+    <value>표준 VM입니다. 임대한 서버와 마찬가지로 {}가 메모리를 읽을 수 있으며, 그 메모리에 메일과 검색용 키가 있습니다. 디스크에는 봉인된 데이터만 있습니다.</value>
+    <comment>Cloud setup, what to make: what the cloud can see of a standard machine. A disclosure: keep every part. cloud is the cloud's name.</comment>
   </data>
   <data name="cloud_setup_empty" xml:space="preserve">
     <value>아직 이 기기에서 설정할 수 있는 클라우드가 없습니다.</value>
@@ -5715,6 +6339,74 @@
   <data name="cloud_setup_unavailable" xml:space="preserve">
     <value>클라우드를 읽을 수 없습니다.</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. Shown when the app could not read which clouds it can set up, with Try again.</comment>
+  </data>
+  <data name="cloud_sign_in_here" xml:space="preserve">
+    <value>여기에서 로그인</value>
+    <comment>A cloud machine: the button that lets this device manage it, by signing in to the cloud on this device.</comment>
+  </data>
+  <data name="cloud_size_cpus" xml:space="preserve">
+    <value>vCPU {}개</value>
+    <comment>A cloud machine's size by its number of virtual processors.</comment>
+  </data>
+  <data name="cloud_state_creating" xml:space="preserve">
+    <value>만드는 중</value>
+    <comment>A cloud machine that is being made: its state, and the setup's title meanwhile.</comment>
+  </data>
+  <data name="cloud_state_deleted" xml:space="preserve">
+    <value>삭제됨</value>
+    <comment>A cloud machine that is gone from the cloud.</comment>
+  </data>
+  <data name="cloud_state_starting" xml:space="preserve">
+    <value>시작 중</value>
+    <comment>A cloud machine that is starting.</comment>
+  </data>
+  <data name="cloud_state_stopping" xml:space="preserve">
+    <value>중지 중</value>
+    <comment>A cloud machine that is stopping.</comment>
+  </data>
+  <data name="cloud_step_account" xml:space="preserve">
+    <value>Google Cloud에 로그인</value>
+    <comment>Cloud setup: the title of the step, and its button, that signs in to Google Cloud.</comment>
+  </data>
+  <data name="cloud_step_kind" xml:space="preserve">
+    <value>만들 항목</value>
+    <comment>Cloud setup: the title of the step that chooses the kind of machine.</comment>
+  </data>
+  <data name="cloud_step_place" xml:space="preserve">
+    <value>위치와 크기</value>
+    <comment>Cloud setup: the title of the step that chooses the region, size and disk.</comment>
+  </data>
+  <data name="cloud_stop_ask" xml:space="preserve">
+    <value>이 머신을 중지할까요?</value>
+    <comment>The title of the confirm before a cloud machine is stopped.</comment>
+  </data>
+  <data name="cloud_stop_means" xml:space="preserve">
+    <value>다시 시작할 때까지 네트워크에서 작동하지 않습니다. {}는 디스크 요금을 계속 청구합니다.</value>
+    <comment>The body of the confirm before a cloud machine is stopped. cloud is the cloud's name.</comment>
+  </data>
+  <data name="cloud_stopped_by" xml:space="preserve">
+    <value>{0}에서 중지함: {1}</value>
+    <comment>A cloud machine the cloud itself stopped, for the reason the cloud gives. cloud is the cloud's name, reason its words.</comment>
+  </data>
+  <data name="cloud_store_line" xml:space="preserve">
+    <value>저장 공간이 이 기기에서 그곳으로 옮겨집니다.</value>
+    <comment>Cloud setup, what to make: what the switch that puts the network's storage on the machine means.</comment>
+  </data>
+  <data name="cloud_store_switch" xml:space="preserve">
+    <value>네트워크 저장 공간 보관</value>
+    <comment>Cloud setup, what to make: a switch that makes the machine hold the network's storage.</comment>
+  </data>
+  <data name="cloud_waits_approval" xml:space="preserve">
+    <value>머신이 승인을 기다리고 있습니다.</value>
+    <comment>Cloud setup: the machine joined and waits for the person to approve it.</comment>
+  </data>
+  <data name="cloud_waits_console" xml:space="preserve">
+    <value>스택을 기다리는 중</value>
+    <comment>Cloud setup on AWS: the app waits for the stack the person approves in the AWS console.</comment>
+  </data>
+  <data name="cloud_waits_console_line" xml:space="preserve">
+    <value>AWS 콘솔에서 승인하세요. 완료되면 출력에서 Return to the app을 여세요.</value>
+    <comment>Cloud setup on AWS, under Waiting for your stack: what to do there. Return to the app is the name of a stack output.</comment>
   </data>
   <data name="code" xml:space="preserve">
     <value>코드</value>
@@ -6800,6 +7492,138 @@
     <value>연결</value>
     <comment>Settings</comment>
   </data>
+  <data name="connections_calendars_go" xml:space="preserve">
+    <value>다음 캘린더도 함께 제거됩니다: {}</value>
+    <comment>Settings &gt; Connected services: ending a connection also removes these calendars. {names} is a list</comment>
+  </data>
+  <data name="connections_changed" xml:space="preserve">
+    <value>이 연결이 변경되었습니다. 다시 확인하세요.</value>
+    <comment>Settings &gt; Connected services: the connection changed after the person confirmed, so nothing was done</comment>
+  </data>
+  <data name="connections_check" xml:space="preserve">
+    <value>이미 처리되었을 수 있습니다. 다시 시도하기 전에 목록을 확인하세요.</value>
+    <comment>Settings &gt; Connected services: the answer to an act was lost, so it may have been done</comment>
+  </data>
+  <data name="connections_connect_title" xml:space="preserve">
+    <value>서비스 연결</value>
+    <comment>Settings &gt; Connected services: the title over the services that can be connected</comment>
+  </data>
+  <data name="connections_connected" xml:space="preserve">
+    <value>{}이(가) 연결되었습니다.</value>
+    <comment>Settings &gt; Connected services: a service was connected. {name} is its label</comment>
+  </data>
+  <data name="connections_direct" xml:space="preserve">
+    <value>직접 연결, 내 IP 주소 사용</value>
+    <comment>Settings &gt; Connected services, one connection: the service sees the person's own network address, since this traffic does not go through URnetwork</comment>
+  </data>
+  <data name="connections_disconnect_body" xml:space="preserve">
+    <value>에이전트가 모든 기기에서 더 이상 사용할 수 없습니다. 서비스의 계정은 그대로 유지됩니다.</value>
+    <comment>Settings &gt; Connected services: what ending a connection does</comment>
+  </data>
+  <data name="connections_disconnect_title" xml:space="preserve">
+    <value>{} 연결을 해제할까요?</value>
+    <comment>Settings &gt; Connected services: asks before a connection is ended. {name} is its label</comment>
+  </data>
+  <data name="connections_disconnected" xml:space="preserve">
+    <value>{} 연결이 해제되었습니다.</value>
+    <comment>Settings &gt; Connected services: a connection was ended. {name} is its label</comment>
+  </data>
+  <data name="connections_elsewhere" xml:space="preserve">
+    <value>다른 기기</value>
+    <comment>Settings &gt; Connected services: the chip on a connection made on another device, which does not work here yet</comment>
+  </data>
+  <data name="connections_elsewhere_detail" xml:space="preserve">
+    <value>다른 기기에서 연결되었습니다. 이 기기에서도 사용하려면 여기에서 로그인하세요.</value>
+    <comment>Settings &gt; Connected services, one connection: it was made on another device</comment>
+  </data>
+  <data name="connections_ending_failed" xml:space="preserve">
+    <value>함께 제거되는 항목을 확인할 수 없습니다. 다시 시도하세요.</value>
+    <comment>Settings &gt; Connected services: what goes with the connection could not be read, so it cannot be ended now</comment>
+  </data>
+  <data name="connections_expired" xml:space="preserve">
+    <value>로그인이 만료되었습니다. 다시 시도하세요.</value>
+    <comment>Settings &gt; Connected services: the sign-in took too long</comment>
+  </data>
+  <data name="connections_failed" xml:space="preserve">
+    <value>연결된 서비스를 불러올 수 없습니다.</value>
+    <comment>Settings &gt; Connected services: they could not be read</comment>
+  </data>
+  <data name="connections_features" xml:space="preserve">
+    <value>에이전트가 할 수 있는 일</value>
+    <comment>Settings &gt; Connected services: the title over what an agent may do with a connection</comment>
+  </data>
+  <data name="connections_features_off" xml:space="preserve">
+    <value>{}이(가) 연결되었지만 선택한 항목 중 일부는 서비스에서 허용하지 않았습니다.</value>
+    <comment>Settings &gt; Connected services: connected, but the service did not allow every feature the person chose. {name} is its label</comment>
+  </data>
+  <data name="connections_max" xml:space="preserve">
+    <value>연결할 수 있는 서비스 수가 최대입니다. 먼저 하나를 해제하세요.</value>
+    <comment>Settings &gt; Connected services: the person has as many connections as they may</comment>
+  </data>
+  <data name="connections_no_browser" xml:space="preserve">
+    <value>이 앱에서는 서비스 로그인을 열 수 없습니다. 다른 기기에서 연결하세요.</value>
+    <comment>Settings &gt; Connected services: this app cannot open the sign-in of a service</comment>
+  </data>
+  <data name="connections_no_services" xml:space="preserve">
+    <value>네트워크에서 연결할 수 있는 서비스가 없습니다.</value>
+    <comment>Settings &gt; Connected services: the network's policy lists no service</comment>
+  </data>
+  <data name="connections_none" xml:space="preserve">
+    <value>연결된 서비스가 없습니다.</value>
+    <comment>Settings &gt; Connected services: nothing is connected</comment>
+  </data>
+  <data name="connections_not_revoked" xml:space="preserve">
+    <value>꺼졌지만 서비스에서 접근 종료를 확인하지 않았습니다. 그래도 여기에서 제거한 뒤 서비스에서 접근 권한을 제거할 수 있습니다.</value>
+    <comment>Settings &gt; Connected services: the agents no longer use the connection, but the service did not confirm that it ended its token. The person can still delete what is kept here</comment>
+  </data>
+  <data name="connections_provider_page" xml:space="preserve">
+    <value>서비스에서 접근 관리</value>
+    <comment>Settings &gt; Connected services: opens the service's own page, where the person removes what it keeps of the connection</comment>
+  </data>
+  <data name="connections_read_first" xml:space="preserve">
+    <value>서비스가 보는 내용을 먼저 읽으세요</value>
+    <comment>Settings &gt; Connected services: the title of the question before a sign-in whose disclosure the person has not read</comment>
+  </data>
+  <data name="connections_read_first_body" xml:space="preserve">
+    <value>이 서비스의 안내문을 확인한 다음 로그인을 계속하세요.</value>
+    <comment>Settings &gt; Connected services: what the person does before the sign-in goes on</comment>
+  </data>
+  <data name="connections_refused" xml:space="preserve">
+    <value>완료하지 못했습니다.</value>
+    <comment>Settings &gt; Connected services: the act was refused and nothing says why</comment>
+  </data>
+  <data name="connections_rejected" xml:space="preserve">
+    <value>종료됨</value>
+    <comment>Settings &gt; Connected services: the chip on a connection the service ended</comment>
+  </data>
+  <data name="connections_rejected_detail" xml:space="preserve">
+    <value>서비스가 이 연결을 종료했습니다. 에이전트가 다시 사용하려면 재연결하세요.</value>
+    <comment>Settings &gt; Connected services, one connection: the service ended it</comment>
+  </data>
+  <data name="connections_remove_anyway" xml:space="preserve">
+    <value>그래도 제거</value>
+    <comment>Settings &gt; Connected services: deletes the connection here although the service did not confirm that its access ended</comment>
+  </data>
+  <data name="connections_service" xml:space="preserve">
+    <value>서비스</value>
+    <comment>Settings &gt; Connected services, one connection: the label before the service's name</comment>
+  </data>
+  <data name="connections_services_failed" xml:space="preserve">
+    <value>사용할 수 있는 서비스를 불러올 수 없습니다.</value>
+    <comment>Settings &gt; Connected services: what can be connected could not be read</comment>
+  </data>
+  <data name="connections_suspended" xml:space="preserve">
+    <value>정지됨</value>
+    <comment>Settings &gt; Connected services: the chip on a connection whose service refuses URnetwork's app</comment>
+  </data>
+  <data name="connections_suspended_detail" xml:space="preserve">
+    <value>서비스가 URnetwork를 더 이상 허용하지 않습니다. 따로 하실 일은 없습니다.</value>
+    <comment>Settings &gt; Connected services, one connection: the service refuses URnetwork's app, and the person can do nothing about it</comment>
+  </data>
+  <data name="connections_use_here" xml:space="preserve">
+    <value>이 기기에서 사용</value>
+    <comment>Settings &gt; Connected services, one connection made on another device: signs in to use it on this one</comment>
+  </data>
   <data name="connectivity_label" xml:space="preserve">
     <value>연결성</value>
     <comment>Settings</comment>
@@ -7431,6 +8255,18 @@
   <data name="delete_account_type_network_name" xml:space="preserve">
     <value>확인하려면 {}을(를) 입력하세요.</value>
     <comment>Delete account dialog: asks the user to type the network name back before the delete button enables. {network} is the account's network name.</comment>
+  </data>
+  <data name="delivery_changed" xml:space="preserve">
+    <value>답변이 도착하기 전에 내용이 변경되었습니다. 다시 읽어 보세요.</value>
+    <comment>The Bot tab's outgoing messages (T71 in DESIGN-UI.md): an email or a pull request an AI agent wrote, which waits for the member's approval. A message or pull request the member was approving changed before the answer arrived, so nothing was sent. The new text is shown.</comment>
+  </data>
+  <data name="delivery_dropped_at" xml:space="preserve">
+    <value>{}까지 답하지 않으면 버려집니다</value>
+    <comment>The Bot tab's outgoing messages (T71 in DESIGN-UI.md): an email or a pull request an AI agent wrote, which waits for the member's approval. On a message or pull request that waits for the member's answer: when it is thrown away without being sent.</comment>
+  </data>
+  <data name="delivery_request" xml:space="preserve">
+    <value>전체 요청</value>
+    <comment>The Bot tab's outgoing messages (T71 in DESIGN-UI.md): an email or a pull request an AI agent wrote, which waits for the member's approval. A row that opens the full text of the request an agent sent out for approval.</comment>
   </data>
   <data name="delivery_review_blocker" xml:space="preserve">
     <value>전달을 막는 문제</value>
@@ -8852,9 +9688,65 @@
     <value>끄려면 스위치를 탭하여 Android의 배터리 최적화 목록을 열고 필터를 '모든 앱'으로 바꾼 다음 URnetwork를 선택하고 '최적화'를 선택하세요.</value>
     <comment>Hint under the Ignore battery optimizations row in builds that can ask for the exemption directly. Once the exemption is on, tapping the row opens Android's system battery optimization list, which by default shows only apps that are not optimized; the quoted labels are Android's own labels for the list filter and the per-app choice.</comment>
   </data>
+  <data name="disclosures_acknowledged" xml:space="preserve">
+    <value>확인함</value>
+    <comment>Settings &gt; Disclosures: the current text is acknowledged</comment>
+  </data>
+  <data name="disclosures_acknowledged_at" xml:space="preserve">
+    <value>확인 시각</value>
+    <comment>Settings &gt; Disclosures, one of them: the label before when it was acknowledged</comment>
+  </data>
+  <data name="disclosures_changed" xml:space="preserve">
+    <value>내용이 변경되었습니다. 확인하기 전에 다시 읽어 주세요.</value>
+    <comment>Settings &gt; Disclosures: the text changed while the person read it, so nothing was acknowledged</comment>
+  </data>
+  <data name="disclosures_check" xml:space="preserve">
+    <value>확인이 저장되었을 수 있습니다. 다시 시도하기 전에 상태를 확인하세요.</value>
+    <comment>Settings &gt; Disclosures: the answer to an acknowledgment was lost, so it may have been saved</comment>
+  </data>
+  <data name="disclosures_empty" xml:space="preserve">
+    <value>안내문이 없습니다.</value>
+    <comment>Settings &gt; Disclosures: the network's policy has none</comment>
+  </data>
+  <data name="disclosures_failed" xml:space="preserve">
+    <value>안내문을 불러올 수 없습니다.</value>
+    <comment>Settings &gt; Disclosures: they could not be read</comment>
+  </data>
+  <data name="disclosures_network_confirm" xml:space="preserve">
+    <value>네트워크 전체를 대신해 확인할까요?</value>
+    <comment>Settings &gt; Disclosures: asks an admin before the acknowledgment for the whole network is signed</comment>
+  </data>
+  <data name="disclosures_network_effect" xml:space="preserve">
+    <value>네트워크 기록에 내 이름으로 남으며 모든 구성원에게 적용됩니다.</value>
+    <comment>Settings &gt; Disclosures: what the acknowledgment for the network does</comment>
+  </data>
+  <data name="disclosures_network_failed" xml:space="preserve">
+    <value>네트워크의 안내문을 불러올 수 없습니다.</value>
+    <comment>Settings &gt; Disclosures: the person's are shown, those of the network could not be read</comment>
+  </data>
+  <data name="disclosures_refused" xml:space="preserve">
+    <value>이 기기에서 보낸 확인이 수락되지 않았습니다.</value>
+    <comment>Settings &gt; Disclosures: this device or person may not give the acknowledgment</comment>
+  </data>
+  <data name="disclosures_standing" xml:space="preserve">
+    <value>상태</value>
+    <comment>Settings &gt; Disclosures, one of them: the label before whether it is acknowledged</comment>
+  </data>
+  <data name="disclosures_standing_unknown" xml:space="preserve">
+    <value>확인할 수 없음</value>
+    <comment>Settings &gt; Disclosures: this device could not read whether it is acknowledged</comment>
+  </data>
   <data name="disclosures_title" xml:space="preserve">
     <value>안내문</value>
     <comment>Settings: the page of what each service can see, for the person and for their network</comment>
+  </data>
+  <data name="disclosures_to_read" xml:space="preserve">
+    <value>읽을 내용</value>
+    <comment>Settings &gt; Disclosures: the chip on one whose current text the person has not acknowledged</comment>
+  </data>
+  <data name="disclosures_yours" xml:space="preserve">
+    <value>나에게 해당</value>
+    <comment>Settings &gt; Disclosures: the title over those that the person acknowledges for themself</comment>
   </data>
   <data name="disconnect" xml:space="preserve">
     <value>연결 해제</value>
@@ -12208,6 +13100,26 @@
     <value>다른 사람이 사용했을 수 있어요</value>
     <comment>Android Settings L18 other-device revocation review. Someone may have used it</comment>
   </data>
+  <data name="other_device_compromise_effect" xml:space="preserve">
+    <value>마지막으로 가지고 있던 때 이후 기기가 한 일도 취소됩니다.</value>
+    <comment>Settings &gt; Other devices: under the reason "Someone may have used it"</comment>
+  </data>
+  <data name="other_device_confirm" xml:space="preserve">
+    <value>{}의 접근 권한을 취소할까요?</value>
+    <comment>Settings &gt; Other devices: asks before a device is revoked. {name} is the device</comment>
+  </data>
+  <data name="other_device_confirm_body" xml:space="preserve">
+    <value>취소할 수 없습니다. 기기를 다시 사용하려면 새로 추가해야 합니다.</value>
+    <comment>Settings &gt; Other devices: what revoking a device means</comment>
+  </data>
+  <data name="other_device_cosign" xml:space="preserve">
+    <value>서명했습니다. 다른 관리자가 서명할 때까지 {}은(는) 일시 중지됩니다.</value>
+    <comment>Settings &gt; Other devices: the revocation is signed here and another admin must sign it. {name} is the device</comment>
+  </data>
+  <data name="other_device_done" xml:space="preserve">
+    <value>{}에는 더 이상 접근 권한이 없습니다.</value>
+    <comment>Settings &gt; Other devices: the device was revoked. {name} is the device</comment>
+  </data>
   <data name="other_device_earlier" xml:space="preserve">
     <value>이전 로그 위치(선택 사항)</value>
     <comment>Android Settings L18 other-device revocation review. Earlier log position (optional)</comment>
@@ -12219,6 +13131,22 @@
   <data name="other_device_key" xml:space="preserve">
     <value>등록된 키</value>
     <comment>Android Settings L18 other-device revocation review. Registered key</comment>
+  </data>
+  <data name="other_device_keys_removed" xml:space="preserve">
+    <value>함께 제거되는 키</value>
+    <comment>Settings &gt; Other devices, the plan: the title over the security keys that go with the device. Each has a switch</comment>
+  </data>
+  <data name="other_device_kind_delegation" xml:space="preserve">
+    <value>부여한 권한</value>
+    <comment>Settings &gt; Other devices, the plan: a line for permission the device had given to another</comment>
+  </data>
+  <data name="other_device_kind_recovery" xml:space="preserve">
+    <value>복구 로그인</value>
+    <comment>Settings &gt; Other devices, the plan: a line for the sign-in that can recover the account</comment>
+  </data>
+  <data name="other_device_kind_share" xml:space="preserve">
+    <value>공유 폴더</value>
+    <comment>Settings &gt; Other devices, the plan: a line for access to a folder that the device had shared</comment>
   </data>
   <data name="other_device_last_held" xml:space="preserve">
     <value>이 기기를 마지막으로 가지고 있던 때는 언제인가요?</value>
@@ -12236,6 +13164,10 @@
     <value>이 기기는 새 데이터를 받거나 사용자를 대신해 작업할 수 없습니다. 이미 내려받은 데이터는 그대로 남습니다.</value>
     <comment>Android Settings L18 other-device revocation review. The device will receive nothing new and cannot act for you. It keeps what it already downloaded.</comment>
   </data>
+  <data name="other_device_no_key_here" xml:space="preserve">
+    <value>사용자 확인이 필요하지만 이 기기에는 키가 없습니다. 다른 기기를 사용하세요.</value>
+    <comment>Settings &gt; Other devices: the revocation asks for a check of presence, and this device has no key for it</comment>
+  </data>
   <data name="other_device_no_presence" xml:space="preserve">
     <value>사용자 확인이 없습니다. 등록된 키는 유지됩니다.</value>
     <comment>Android Settings L18 other-device revocation review. No presence check. Registered keys stay in place.</comment>
@@ -12251,6 +13183,10 @@
   <data name="other_device_pending" xml:space="preserve">
     <value>다른 관리자 승인 대기 중</value>
     <comment>Android Settings L18 other-device revocation review. Waiting for another admin</comment>
+  </data>
+  <data name="other_device_plan_failed" xml:space="preserve">
+    <value>더 불러올 수 없습니다.</value>
+    <comment>Settings &gt; Other devices: more of what the revocation does could not be read</comment>
   </data>
   <data name="other_device_presence" xml:space="preserve">
     <value>사용자 확인이 필요합니다. 아직 가지고 있는 보안 키는 선택을 해제하세요.</value>
@@ -12280,6 +13216,10 @@
     <value>삭제하도록 선택한 키</value>
     <comment>Android Settings L18. Heading in the final read-only review of selected keys.</comment>
   </data>
+  <data name="other_device_sending" xml:space="preserve">
+    <value>서명했습니다. {}의 취소를 보내는 중입니다.</value>
+    <comment>Settings &gt; Other devices: the revocation is signed and on its way to the network. {name} is the device</comment>
+  </data>
   <data name="other_device_signatures" xml:space="preserve">
     <value>필요한 서명 수</value>
     <comment>Android Settings L18 other-device revocation review. Signatures required</comment>
@@ -12296,6 +13236,14 @@
     <value>다른 기기</value>
     <comment>Android Settings L18 other-device revocation review. Other devices</comment>
   </data>
+  <data name="other_device_undone_from" xml:space="preserve">
+    <value>취소 시작 시점</value>
+    <comment>Settings &gt; Other devices, the plan: the label before the time from which the device's acts are undone</comment>
+  </data>
+  <data name="other_device_unknown" xml:space="preserve">
+    <value>응답이 없습니다. 다시 시도하기 전에 목록을 확인하세요.</value>
+    <comment>Settings &gt; Other devices: no answer came to the revocation, so it may stand</comment>
+  </data>
   <data name="other_device_unreachable" xml:space="preserve">
     <value>네트워크에 연결할 수 없어 계획을 확인할 수 없습니다.</value>
     <comment>Android Settings L18 device review guidance. Cannot reach the network to check the plan.</comment>
@@ -12303,6 +13251,10 @@
   <data name="other_device_void" xml:space="preserve">
     <value>작동 중지</value>
     <comment>Android Settings L18 other-device revocation review. Stops working</comment>
+  </data>
+  <data name="other_devices_none" xml:space="preserve">
+    <value>다른 기기가 없습니다.</value>
+    <comment>Settings &gt; Other devices: there is none but this one</comment>
   </data>
   <data name="out_of_data_buy_data" xml:space="preserve">
     <value>데이터 구매</value>
@@ -13165,6 +14117,10 @@
     <value>본인 확인을 거쳐 승인을 확정할 수 있도록 이 기기에 키를 추가할까요?</value>
     <comment>Confirmation shown before the platform asks to create an approval key on this device.</comment>
   </data>
+  <data name="private_context" xml:space="preserve">
+    <value>문맥</value>
+    <comment>Settings &gt; Privacy, one secret: the label before the words around it, with the secret masked</comment>
+  </data>
   <data name="private_copies" xml:space="preserve">
     <value>이전 사본과 내보낸 데이터에 이 값이 남아 있을 수 있습니다.</value>
     <comment>Android privacy settings and secure prompts. The copies text.</comment>
@@ -13173,6 +14129,10 @@
     <value>일치 {0}곳 · 실행 {1}회 · 내보내기 {2}회</value>
     <comment>Android privacy settings and secure prompts. The counts text.</comment>
   </data>
+  <data name="private_decision" xml:space="preserve">
+    <value>결정</value>
+    <comment>Settings &gt; Privacy, one secret: the label before whether it was redacted or kept, and by whom</comment>
+  </data>
   <data name="private_dns_open_settings" xml:space="preserve">
     <value>네트워크 설정 열기</value>
     <comment>Button under the strict Private DNS notice that opens the Android wireless/network settings screen (there is no public Private DNS intent).</comment>
@@ -13180,6 +14140,10 @@
   <data name="private_dns_strict_notice" xml:space="preserve">
     <value>비공개 DNS가 {}(으)로 설정되어 있습니다. Android는 URnetwork를 거치지 않고 그곳으로 직접 조회를 보냅니다. 사이트가 로드되지 않으면 비공개 DNS를 자동으로 설정하세요.</value>
     <comment>Muted notice on the connect screen shown while connected when Android Private DNS is set to a strict hostname, which sends DoT lookups outside the tunnel. %1$s is the configured DNS provider host.</comment>
+  </data>
+  <data name="private_ends_with" xml:space="preserve">
+    <value>끝자리</value>
+    <comment>Settings &gt; Privacy, one secret: the label before its last characters</comment>
   </data>
   <data name="private_erase" xml:space="preserve">
     <value>삭제</value>
@@ -13205,6 +14169,14 @@
     <value>비밀 키</value>
     <comment>Label of the private extender secret field.</comment>
   </data>
+  <data name="private_found_at" xml:space="preserve">
+    <value>발견 시각</value>
+    <comment>Settings &gt; Privacy, one secret: the label before when it was found</comment>
+  </data>
+  <data name="private_found_in" xml:space="preserve">
+    <value>발견 위치</value>
+    <comment>Settings &gt; Privacy, one secret: the label before where it was found</comment>
+  </data>
   <data name="private_incomplete" xml:space="preserve">
     <value>기록의 일부만 확인할 수 있었습니다.</value>
     <comment>Android privacy settings and secure prompts. The incomplete text.</comment>
@@ -13225,6 +14197,10 @@
     <value>프라이빗 네트워크</value>
     <comment>Network name when privacy is enabled</comment>
   </data>
+  <data name="private_none" xml:space="preserve">
+    <value>저장된 결정이 없습니다.</value>
+    <comment>Settings &gt; Privacy (T40): the list of secrets found in runs and what was decided on each is empty</comment>
+  </data>
   <data name="private_outside" xml:space="preserve">
     <value>이 실행에서 외부 콘텐츠를 읽었습니다. 전송 대상을 확인하세요.</value>
     <comment>Android privacy settings and secure prompts. The outside text.</comment>
@@ -13236,6 +14212,10 @@
   <data name="private_questions" xml:space="preserve">
     <value>새 비밀 정보 검토({})</value>
     <comment>Android privacy settings and secure prompts. The questions text.</comment>
+  </data>
+  <data name="private_recipients" xml:space="preserve">
+    <value>보낸 곳</value>
+    <comment>Settings &gt; Privacy, one secret: the title over the services that were sent it</comment>
   </data>
   <data name="private_recommended" xml:space="preserve">
     <value>권장</value>
@@ -13276,6 +14256,14 @@
   <data name="private_saved_check" xml:space="preserve">
     <value>이번 실행에 저장된 비밀 정보를 사용할까요?</value>
     <comment>Android privacy settings and secure prompts. The saved check text.</comment>
+  </data>
+  <data name="private_saved_none" xml:space="preserve">
+    <value>저장된 비밀 정보가 없습니다.</value>
+    <comment>Settings &gt; Privacy (T41): the list of secrets the person saved is empty</comment>
+  </data>
+  <data name="private_secret" xml:space="preserve">
+    <value>비밀 정보</value>
+    <comment>Settings &gt; Privacy: the name of a secret found in a run, where what kind it is is not known</comment>
   </data>
   <data name="private_sent" xml:space="preserve">
     <value>수신자에게 사본이 있을 수 있습니다. 이 비밀 정보를 변경하세요.</value>
@@ -13505,6 +14493,10 @@
     <value>작업 중</value>
     <comment>Android Programs (T13 in DESIGN-UI.md). At least one agent on the selected run is working.</comment>
   </data>
+  <data name="programs_about" xml:space="preserve">
+    <value>정보</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over a program's description, version and publisher.</comment>
+  </data>
   <data name="programs_accept" xml:space="preserve">
     <value>수락</value>
     <comment>Android Programs, T13 through T18. Accept</comment>
@@ -13512,6 +14504,10 @@
   <data name="programs_add" xml:space="preserve">
     <value>프로그램에 추가</value>
     <comment>Android Programs, T13 through T18. Add to programs</comment>
+  </data>
+  <data name="programs_add_branch" xml:space="preserve">
+    <value>브랜치 추가</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A button that adds one more git branch a schedule may push to.</comment>
   </data>
   <data name="programs_allow_finish" xml:space="preserve">
     <value>이 프로그램이 여기에 나열된 브랜치만 완료하도록 허용</value>
@@ -13521,9 +14517,37 @@
     <value>편집기가 기록을 읽도록 허용</value>
     <comment>Android Programs, T13 through T18. Let the editor read history</comment>
   </data>
+  <data name="programs_allowed" xml:space="preserve">
+    <value>실행에 허용되는 작업</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over what a scheduled run may do without asking, such as sending email or opening pull requests, and its spending limits.</comment>
+  </data>
+  <data name="programs_approval_says" xml:space="preserve">
+    <value>승인하는 내용</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over the exact text the member approves by accepting.</comment>
+  </data>
+  <data name="programs_audience" xml:space="preserve">
+    <value>열 수 있는 사람</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program by link: the heading over the choice between the member's own network and anyone with the link.</comment>
+  </data>
+  <data name="programs_bad_branch" xml:space="preserve">
+    <value>저장소 하나와 패턴이 없는 브랜치 이름을 입력하세요.</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Under a field of the schedule form: it needs exactly one code repository and full branch names, with no * patterns.</comment>
+  </data>
+  <data name="programs_bad_name" xml:space="preserve">
+    <value>전체 이름이 아닙니다. 패턴은 허용되지 않습니다.</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Under a field of the schedule form: the name isn't complete, or has a * pattern, which isn't allowed.</comment>
+  </data>
   <data name="programs_branch" xml:space="preserve">
     <value>소스 브랜치</value>
     <comment>Android Programs T18, standing thread approval. Source branch</comment>
+  </data>
+  <data name="programs_budget" xml:space="preserve">
+    <value>예산</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A limit in money for one run. The label of a field and of a row.</comment>
+  </data>
+  <data name="programs_budget_lowered" xml:space="preserve">
+    <value>{}에서 낮아짐</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Beside a run's budget, when the most it may spend was made smaller than it was, for example "lowered from $5".</comment>
   </data>
   <data name="programs_catch" xml:space="preserve">
     <value>오프라인 후 실행 유예(분)</value>
@@ -13533,9 +14557,25 @@
     <value>기한 내 최저가 · 시작 후 {0} · 실행당 약 {1} 절약</value>
     <comment>Android T18. Wait within the approved deadline. The interval starts at actual run start. Amount is the estimated saving in USD.</comment>
   </data>
+  <data name="programs_choose_model" xml:space="preserve">
+    <value>선택</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The value of a row where no model is picked yet. Tapping it opens the list of models.</comment>
+  </data>
   <data name="programs_choose_plan_model" xml:space="preserve">
     <value>내 요금제로 {2}의 {1}에 {0} 사용</value>
     <comment>Android Programs. Consent to use a specific plan model for an agent in a derived program.</comment>
+  </data>
+  <data name="programs_daily" xml:space="preserve">
+    <value>매일</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A choice of how often a program starts: once a day.</comment>
+  </data>
+  <data name="programs_daily_at" xml:space="preserve">
+    <value>매일 {}</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A program's schedule in a line, for example "Daily at 09:00".</comment>
+  </data>
+  <data name="programs_date" xml:space="preserve">
+    <value>날짜</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The label of the field for the day a program starts.</comment>
   </data>
   <data name="programs_day" xml:space="preserve">
     <value>일</value>
@@ -13545,17 +14585,73 @@
     <value>마감 시간</value>
     <comment>Android Programs, T13 through T18. Deadline</comment>
   </data>
+  <data name="programs_deadline_item" xml:space="preserve">
+    <value>항목당 {}</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A program's time limit that applies to every item it works through, for example "2 hours for each item".</comment>
+  </data>
   <data name="programs_derived" xml:space="preserve">
     <value>다른 프로그램에서</value>
     <comment>Android Programs, T13 through T18. From another program</comment>
+  </data>
+  <data name="programs_devices_offline.other" xml:space="preserve">
+    <value>기기 {}대 오프라인</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Under a program's name in the list: how many of the devices that can run it are offline now.</comment>
+  </data>
+  <data name="programs_diff_added" xml:space="preserve">
+    <value>추가됨</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Read by a screen reader before a line that is in the new text only.</comment>
+  </data>
+  <data name="programs_diff_removed" xml:space="preserve">
+    <value>삭제됨</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Read by a screen reader before a line that was in the old text only.</comment>
+  </data>
+  <data name="programs_diff_same.other" xml:space="preserve">
+    <value>동일한 줄 {}개</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. In a before and after view of a text: a folded stretch of lines that are the same in both. Tapping it shows them.</comment>
   </data>
   <data name="programs_discard" xml:space="preserve">
     <value>버리기</value>
     <comment>Android Programs, T13 through T18. Discard</comment>
   </data>
+  <data name="programs_discard_body" xml:space="preserve">
+    <value>모델이 작성한 내용이 사라집니다. 프로그램은 그대로 유지됩니다.</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The body of the question before a model's proposed change to a program is thrown away.</comment>
+  </data>
+  <data name="programs_discard_title" xml:space="preserve">
+    <value>이 제안을 버릴까요?</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The title of the question before a model's proposed change to a program is thrown away.</comment>
+  </data>
   <data name="programs_domains" xml:space="preserve">
     <value>메일 도메인</value>
     <comment>Android Programs, T13 through T18. Mail domains</comment>
+  </data>
+  <data name="programs_dropped_tools" xml:space="preserve">
+    <value>받지 못하는 도구</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over tools that a program asks for and will not get.</comment>
+  </data>
+  <data name="programs_due" xml:space="preserve">
+    <value>마감 시간 있음</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A switch on the schedule form: whether each run must finish by some time.</comment>
+  </data>
+  <data name="programs_due_after" xml:space="preserve">
+    <value>시작하고 {} 후 마감</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A schedule's time limit in a line, for example "Due 2 hours after it starts".</comment>
+  </data>
+  <data name="programs_due_by" xml:space="preserve">
+    <value>마감 시간</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The label of the field for the time a single run must be finished by.</comment>
+  </data>
+  <data name="programs_due_own" xml:space="preserve">
+    <value>프로그램 자체 마감 시간</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A choice: the time limit that the program itself sets.</comment>
+  </data>
+  <data name="programs_due_passed" xml:space="preserve">
+    <value>이미 지난 시간입니다.</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Under a date and time field: the moment is already in the past.</comment>
+  </data>
+  <data name="programs_due_within" xml:space="preserve">
+    <value>시작 후 마감</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The label of the choice of how long after its start a run must be finished.</comment>
   </data>
   <data name="programs_edit" xml:space="preserve">
     <value>편집</value>
@@ -13564,6 +14660,10 @@
   <data name="programs_empty" xml:space="preserve">
     <value>아직 프로그램이 없습니다</value>
     <comment>Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. Shown in place of the list when the person has no program yet.</comment>
+  </data>
+  <data name="programs_every_hours.other" xml:space="preserve">
+    <value>{}시간마다</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A program's schedule in a line: it starts every so many hours. One hour reads "Every hour".</comment>
   </data>
   <data name="programs_export" xml:space="preserve">
     <value>내보내기</value>
@@ -13581,17 +14681,53 @@
     <value>즐겨찾기</value>
     <comment>Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. The spoken name of the star on a program's row that the person marked as a favorite; it is not a button.</comment>
   </data>
+  <data name="programs_file_digest" xml:space="preserve">
+    <value>SHA-256</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The label beside a file's SHA-256 checksum. Keep "SHA-256".</comment>
+  </data>
+  <data name="programs_follows_default" xml:space="preserve">
+    <value>내 기본값을 따름</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A row's value: the program uses the model the member set as the default for everything.</comment>
+  </data>
   <data name="programs_goal" xml:space="preserve">
     <value>목표</value>
     <comment>Android Programs, T13 through T18. Goal</comment>
+  </data>
+  <data name="programs_group_needs_you" xml:space="preserve">
+    <value>확인이 필요합니다</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over the programs in the list that wait for the member.</comment>
+  </data>
+  <data name="programs_group_not_running" xml:space="preserve">
+    <value>실행 중 아님</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over the programs in the list that have no run now.</comment>
+  </data>
+  <data name="programs_hidden_characters.other" xml:space="preserve">
+    <value>보이지 않는 문자 {}개</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A warning in a before and after view, and beside a file: the text holds characters that draw nothing (invisible or control characters), which could hide an instruction.</comment>
+  </data>
+  <data name="programs_hourly" xml:space="preserve">
+    <value>매시간</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A choice of how often a program starts: once an hour.</comment>
+  </data>
+  <data name="programs_how" xml:space="preserve">
+    <value>실행 방식</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over a program's agents, tools and limits.</comment>
   </data>
   <data name="programs_import" xml:space="preserve">
     <value>가져오기</value>
     <comment>Android Programs, T13 through T18. Import</comment>
   </data>
+  <data name="programs_import_file" xml:space="preserve">
+    <value>파일에서 가져오기</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A button that opens a program file someone sent, to read it before it is added.</comment>
+  </data>
   <data name="programs_import_notice" xml:space="preserve">
     <value>지침만 가져옵니다. 기록은 파일에 남습니다. 신뢰와 예약은 꺼진 상태이며 아무것도 시작되지 않습니다.</value>
     <comment>Android Programs, T13 through T18. Import instructions only. History stays in the file. Trust and schedules stay off. Nothing starts.</comment>
+  </data>
+  <data name="programs_import_unreadable" xml:space="preserve">
+    <value>이 파일은 이 버전에서 읽을 수 있는 프로그램이 아닙니다.</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The chosen file is damaged, of another kind, or made by a newer version of the app.</comment>
   </data>
   <data name="programs_imported" xml:space="preserve">
     <value>가져옴</value>
@@ -13601,9 +14737,25 @@
     <value>파일에 기록 포함</value>
     <comment>Android Programs, T13 through T18. Include history in the file</comment>
   </data>
+  <data name="programs_input_date" xml:space="preserve">
+    <value>날짜를 2026-12-31 형식으로 입력하세요.</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Under a date field of a program's inputs: the form the date must have. Keep the example.</comment>
+  </data>
+  <data name="programs_input_unfit" xml:space="preserve">
+    <value>사용할 수 없습니다.</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Under a field of a program's inputs: the value is of the wrong kind or too long.</comment>
+  </data>
+  <data name="programs_inputs" xml:space="preserve">
+    <value>입력값</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over the values a program asks for before it runs, such as a repository or a language.</comment>
+  </data>
   <data name="programs_launches" xml:space="preserve">
     <value>{0}에서 {1} 실행</value>
     <comment>Android Programs, T13 through T18. {from} launches {to} {from} is the source agent and {to} the target agent.</comment>
+  </data>
+  <data name="programs_left_out" xml:space="preserve">
+    <value>제외된 항목</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over what was not put into a program file that is being saved or shared, such as passwords.</comment>
   </data>
   <data name="programs_link_warning" xml:space="preserve">
     <value>링크가 있는 사람은 누구나 설명을 읽을 수 있습니다. 확인된 기기가 링크를 제공하는 동안 로그인한 사용자는 가져올 수 있습니다.</value>
@@ -13625,6 +14777,14 @@
     <value>{0}에서 {1}에게 메시지 전송</value>
     <comment>Android Programs, T13 through T18. {from} messages {to} {from} is the source agent and {to} the target agent.</comment>
   </data>
+  <data name="programs_model_on_plan" xml:space="preserve">
+    <value>{}이(가) 개인 요금제로 실행됩니다</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A review's warning: this model would use the member's own subscription with an AI provider instead of the network's price. The name of the model.</comment>
+  </data>
+  <data name="programs_model_refused" xml:space="preserve">
+    <value>여기서는 {}이(가) 허용되지 않습니다</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A review's error: the member's rules, or the program's, don't allow this model.</comment>
+  </data>
   <data name="programs_month" xml:space="preserve">
     <value>월</value>
     <comment>Android Programs, T13 through T18. Month</comment>
@@ -13633,13 +14793,53 @@
     <value>월별 USD</value>
     <comment>Android Programs, T13 through T18. USD per month</comment>
   </data>
+  <data name="programs_month_under_run" xml:space="preserve">
+    <value>월 예산은 최소 한 번 실행할 수 있는 금액이어야 합니다</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Under the monthly budget of a schedule: it is smaller than the budget of one run, so the program could never start.</comment>
+  </data>
   <data name="programs_narrows" xml:space="preserve">
     <value>기존 승인 범위가 줄어듭니다.</value>
     <comment>Android Programs, T13 through T18. This reduces the existing approval.</comment>
   </data>
+  <data name="programs_new_template" xml:space="preserve">
+    <value>템플릿으로 새로 만들기</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A button that opens the list of ready made programs to start from.</comment>
+  </data>
+  <data name="programs_no_runner" xml:space="preserve">
+    <value>내 기기 중 실행할 수 있는 기기가 없습니다</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A program or a scheduled run has no device that could do its work.</comment>
+  </data>
+  <data name="programs_no_templates" xml:space="preserve">
+    <value>이 릴리스에는 템플릿이 없습니다</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The list of ready made programs is empty in this version of the app.</comment>
+  </data>
+  <data name="programs_node_launches" xml:space="preserve">
+    <value>{} 실행</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A row of a program's plan before it runs: this agent starts another one. The name of the other agent.</comment>
+  </data>
+  <data name="programs_node_messages" xml:space="preserve">
+    <value>{}에게 메시지 전송</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A row of a program's plan before it runs: this agent sends messages to another one. The name of the other agent.</comment>
+  </data>
+  <data name="programs_none_found" xml:space="preserve">
+    <value>‘{}’에 해당하는 프로그램이 없습니다.</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The search in the list of programs found nothing. The words that were searched.</comment>
+  </data>
   <data name="programs_on_time" xml:space="preserve">
     <value>정시</value>
     <comment>Android T18. Use the normal interactive price on a scheduled run.</comment>
+  </data>
+  <data name="programs_once" xml:space="preserve">
+    <value>한 번</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A choice of how often a program starts: a single time.</comment>
+  </data>
+  <data name="programs_once_at" xml:space="preserve">
+    <value>한 번, {0} {1}</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A program's schedule in a line, for example "Once, Dec 31 at 09:00".</comment>
+  </data>
+  <data name="programs_open" xml:space="preserve">
+    <value>프로그램 열기</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A button on a run's report: goes to the page of the program that made it.</comment>
   </data>
   <data name="programs_open_problems" xml:space="preserve">
     <value>미해결 문제</value>
@@ -13665,6 +14865,50 @@
     <value>이 기기</value>
     <comment>Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. On a program's row, where its agents run: this phone or tablet.</comment>
   </data>
+  <data name="programs_plan" xml:space="preserve">
+    <value>계획</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over a program's steps, and the name of the page that shows how far they are. A plan of work, not a paid subscription.</comment>
+  </data>
+  <data name="programs_plan_elsewhere" xml:space="preserve">
+    <value>다른 기기에서 실행하며 항목 이름도 그 기기에 있습니다.</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A list of work items has only numbers and no names, because the names are on the device that runs the program.</comment>
+  </data>
+  <data name="programs_plan_next" xml:space="preserve">
+    <value>다음</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over the steps of a plan that start next.</comment>
+  </data>
+  <data name="programs_plan_no_items" xml:space="preserve">
+    <value>항목 없음</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A step of a plan that goes through a list, and the list is empty.</comment>
+  </data>
+  <data name="programs_plan_now" xml:space="preserve">
+    <value>지금</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over the steps of a plan that are running at this moment.</comment>
+  </data>
+  <data name="programs_plan_omitted" xml:space="preserve">
+    <value>크기 때문에 보고서가 잘렸습니다. 일부 단계가 여기에 없습니다.</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A run's plan was longer than the app may receive, so some steps are missing from this page.</comment>
+  </data>
+  <data name="programs_plan_search" xml:space="preserve">
+    <value>항목 검색</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The hint in the field that searches the items a step of a plan works through.</comment>
+  </data>
+  <data name="programs_plan_skeleton" xml:space="preserve">
+    <value>기본 구조의 일부</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. On a step of a plan: it was written by the program's author, and not added by a model while it ran.</comment>
+  </data>
+  <data name="programs_plan_step" xml:space="preserve">
+    <value>{0}. {1}</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Read by a screen reader for one step of a plan: its name, then its state. Only the order and the stop between them may differ by language.</comment>
+  </data>
+  <data name="programs_plan_steps" xml:space="preserve">
+    <value>단계</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over the steps of a plan.</comment>
+  </data>
+  <data name="programs_profile_tools" xml:space="preserve">
+    <value>에이전트 프로필에서 가져옴</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. In a review: these tools come from the kind of agent the program uses, and not from the program itself.</comment>
+  </data>
   <data name="programs_prompt" xml:space="preserve">
     <value>프롬프트에서</value>
     <comment>Android Programs, T13 through T18. From a prompt</comment>
@@ -13676,6 +14920,10 @@
   <data name="programs_pull_request" xml:space="preserve">
     <value>풀 리퀘스트 업데이트</value>
     <comment>Android Programs T18, standing thread approval. Update the pull request</comment>
+  </data>
+  <data name="programs_reach_unread" xml:space="preserve">
+    <value>이 예약이 지금 사용하고 지출할 수 있는 범위를 읽을 수 없었습니다. 다시 입력하지 않은 항목은 더 이상 허용되지 않습니다.</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Editing a schedule whose present permissions and limits could not be loaded: whatever the member doesn't enter again is switched off.</comment>
   </data>
   <data name="programs_recipients" xml:space="preserve">
     <value>받는 사람</value>
@@ -13697,6 +14945,10 @@
     <value>실행 개선을 끌까요?</value>
     <comment>Program refinement, T14. Turn off refined runs?</comment>
   </data>
+  <data name="programs_refine_plain" xml:space="preserve">
+    <value>다음 실행부터는 일반 실행입니다.</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. After an improvement of a program is turned off: the runs that follow use the program as it was written.</comment>
+  </data>
   <data name="programs_refine_previous_plain" xml:space="preserve">
     <value>이전 일반 실행</value>
     <comment>Program refinement, T14. Previous plain run</comment>
@@ -13708,6 +14960,10 @@
   <data name="programs_refine_scheduled" xml:space="preserve">
     <value>예약된 실행은 승인을 기다립니다.</value>
     <comment>Program refinement, T14. A scheduled run waits for your approval.</comment>
+  </data>
+  <data name="programs_remote" xml:space="preserve">
+    <value>원격 저장소</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The label of a git remote: the address of the repository a run may push to.</comment>
   </data>
   <data name="programs_removed" xml:space="preserve">
     <value>삭제된 비밀 정보</value>
@@ -13725,9 +14981,21 @@
     <value>작업 모델과 같은 계열입니다. 다른 계열은 허용되지 않습니다.</value>
     <comment>Android T18. The reviewer uses the same model family because no other family is eligible.</comment>
   </data>
+  <data name="programs_reviewer" xml:space="preserve">
+    <value>검토자</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A model that checks what agents are about to send out. The label of a row, and the name of the page.</comment>
+  </data>
   <data name="programs_revoke" xml:space="preserve">
     <value>링크 취소</value>
     <comment>Android Programs, T13 through T18. Revoke link</comment>
+  </data>
+  <data name="programs_revoke_body" xml:space="preserve">
+    <value>{}에서 더 이상 제공하지 않습니다. 이미 가져온 사본은 남습니다.</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The body of the question before the link to a shared program stops working. The name of the device that answers the link.</comment>
+  </data>
+  <data name="programs_revoke_title" xml:space="preserve">
+    <value>이 링크를 취소할까요?</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The title of the question before the link to a shared program stops working.</comment>
   </data>
   <data name="programs_row_agents.other" xml:space="preserve">
     <value>에이전트 {1}개 중 {0}개 실행 중</value>
@@ -13745,9 +15013,33 @@
     <value>오늘 {}</value>
     <comment>Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. On a program's row, what its agents cost today. {amount} is a localized amount of money.</comment>
   </data>
+  <data name="programs_run" xml:space="preserve">
+    <value>실행</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A button that starts a program now.</comment>
+  </data>
+  <data name="programs_run_again" xml:space="preserve">
+    <value>다시 실행</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A button that starts the program of a finished run once more.</comment>
+  </data>
   <data name="programs_run_budget" xml:space="preserve">
     <value>실행당 USD</value>
     <comment>Android Programs, T13 through T18. USD per run</comment>
+  </data>
+  <data name="programs_run_untrusted" xml:space="preserve">
+    <value>아직 신뢰하지 않았으므로 모든 외부 작업은 먼저 승인을 요청합니다.</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Before the first run of a program from someone else: every action that reaches outside, such as sending a message, waits for the member's approval.</comment>
+  </data>
+  <data name="programs_runner_temporary" xml:space="preserve">
+    <value>작업이 끝나면 삭제됨</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. About a device that can run a program: a temporary one (an enclave) that is deleted after its work.</comment>
+  </data>
+  <data name="programs_runner_this" xml:space="preserve">
+    <value>앱이 열려 있지 않은 동안에는 실행되지 않음</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. About a device that can run a program: it is this phone or tablet, which can't work while the app is closed.</comment>
+  </data>
+  <data name="programs_saved_file" xml:space="preserve">
+    <value>저장됨, {}</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. After a program's file was saved, or a change was stored: when.</comment>
   </data>
   <data name="programs_schedule" xml:space="preserve">
     <value>예약</value>
@@ -13756,6 +15048,10 @@
   <data name="programs_schedule_notice" xml:space="preserve">
     <value>승인 범위 밖의 작업이나 신뢰할 수 없는 입력 이후의 작업은 실행을 일시 중지하고 알림을 보냅니다.</value>
     <comment>Android Programs, T13 through T18. Actions beyond this approval or after untrusted input pause the run and notify you.</comment>
+  </data>
+  <data name="programs_search" xml:space="preserve">
+    <value>프로그램 검색</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The hint in the field that searches the member's programs.</comment>
   </data>
   <data name="programs_section_favorites" xml:space="preserve">
     <value>즐겨찾기</value>
@@ -13777,13 +15073,61 @@
     <value>예약됨</value>
     <comment>Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. The heading over the programs that start on a schedule.</comment>
   </data>
+  <data name="programs_served_by" xml:space="preserve">
+    <value>제공 기기</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program by link: the heading over the member's devices that answer the link.</comment>
+  </data>
+  <data name="programs_share_anyone" xml:space="preserve">
+    <value>링크가 있는 모든 사람</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program by link: a choice. Everyone who has the link can read and import the program.</comment>
+  </data>
+  <data name="programs_share_none" xml:space="preserve">
+    <value>지금 링크를 제공할 수 있는 기기가 없어 아직 응답하지 않습니다.</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program by link: every device that could answer the link is offline, so opening it shows nothing yet.</comment>
+  </data>
+  <data name="programs_share_not_always" xml:space="preserve">
+    <value>이 기기 중 하나가 온라인인 동안에만 링크가 응답합니다.</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program by link: the listed devices are sometimes offline, and the link doesn't work while all of them are.</comment>
+  </data>
+  <data name="programs_share_unproved" xml:space="preserve">
+    <value>링크를 제공하는 기기의 이름이 아직 증명되지 않았습니다.</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program by link: the device that would answer has not yet proved that its web name belongs to it.</comment>
+  </data>
+  <data name="programs_share_until_indexer" xml:space="preserve">
+    <value>공개 색인에 사본이 생기면 내 기기 없이도 링크가 작동합니다.</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program publicly: today the link answers only while one of the member's devices is online. This says when that ends: once a public list of programs has its own copy.</comment>
+  </data>
   <data name="programs_sites" xml:space="preserve">
     <value>사이트</value>
     <comment>Android Programs, T13 through T18. Sites</comment>
   </data>
+  <data name="programs_size" xml:space="preserve">
+    <value>크기</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A program file's size. The label of a row.</comment>
+  </data>
+  <data name="programs_smaller" xml:space="preserve">
+    <value>목표에 맞춘 더 작은 프로그램</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The name of a function that makes a short version of a big program for one goal the member writes.</comment>
+  </data>
+  <data name="programs_smaller_line" xml:space="preserve">
+    <value>모델이 목표에 필요한 에이전트와 지침을 고릅니다. 먼저 직접 검토하게 됩니다.</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Explains the function "A smaller program for a goal" before the member uses it.</comment>
+  </data>
+  <data name="programs_stays_in_file" xml:space="preserve">
+    <value>파일에 그대로 남음</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. In a review of an imported program: this text is kept in its file and is not used by any agent.</comment>
+  </data>
+  <data name="programs_still_needs" xml:space="preserve">
+    <value>아직 필요함: {}</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Why a program can't start yet: what is still missing, for example "Still needed: GitHub, a repository".</comment>
+  </data>
   <data name="programs_stop_local" xml:space="preserve">
     <value>이 기기에서 실행 중인 에이전트만 중지합니다.</value>
     <comment>Android Programs, T13 through T18. Stop only the agents running on this device.</comment>
+  </data>
+  <data name="programs_stop_title" xml:space="preserve">
+    <value>{}을(를) 중지할까요?</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The title of the question before a running program is stopped. The name of the program.</comment>
   </data>
   <data name="programs_target" xml:space="preserve">
     <value>대상 브랜치</value>
@@ -13797,6 +15141,18 @@
     <value>{}에서 변경됨</value>
     <comment>Android T14 template provenance. {template} is the original template name and version.</comment>
   </data>
+  <data name="programs_template_name" xml:space="preserve">
+    <value>템플릿</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The label of a row: the ready made program this one was made from.</comment>
+  </data>
+  <data name="programs_time" xml:space="preserve">
+    <value>시간</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The label of the field for the time of day a program starts.</comment>
+  </data>
+  <data name="programs_time_other" xml:space="preserve">
+    <value>다른 곳에서 설정한 시간입니다. 바꾸려면 위에서 하나를 선택하세요.</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A schedule has a start time that this form can't show, because it was made elsewhere. The choices above it replace it.</comment>
+  </data>
   <data name="programs_tools" xml:space="preserve">
     <value>도구</value>
     <comment>Android Programs, T13 through T18. Tools</comment>
@@ -13809,9 +15165,41 @@
     <value>모든 지침을 읽으세요. 신뢰한 실행은 내 권한을 사용할 수 있습니다.</value>
     <comment>Android Programs, T13 through T18. Read all instructions. Trusted runs can act with your permissions.</comment>
   </data>
+  <data name="programs_unread_files" xml:space="preserve">
+    <value>어떤 검사로도 읽을 수 없는 파일</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. In a review of an imported program: files, such as pictures or archives, that the safety check can't look into.</comment>
+  </data>
   <data name="programs_unschedule" xml:space="preserve">
     <value>예약 삭제</value>
     <comment>Android Programs, T13 through T18. Remove schedule</comment>
+  </data>
+  <data name="programs_unschedule_body" xml:space="preserve">
+    <value>더 이상 자동으로 시작되지 않습니다. 실행 기록과 파일은 남습니다.</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The body of the question before a program's schedule is removed.</comment>
+  </data>
+  <data name="programs_unschedule_title" xml:space="preserve">
+    <value>{}의 예약을 삭제할까요?</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The title of the question before a program's schedule is removed. The name of the program.</comment>
+  </data>
+  <data name="programs_weekly" xml:space="preserve">
+    <value>매주</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A choice of how often a program starts: once a week.</comment>
+  </data>
+  <data name="programs_weekly_at" xml:space="preserve">
+    <value>매주 {0} {1}</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A program's weekly schedule in a line, for example "Monday at 09:00". The first is the name of a week day.</comment>
+  </data>
+  <data name="programs_when" xml:space="preserve">
+    <value>실행 시점</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over the choice of when a program starts.</comment>
+  </data>
+  <data name="programs_whole" xml:space="preserve">
+    <value>프로그램 전체</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A row that opens a program's complete text.</comment>
+  </data>
+  <data name="programs_widens" xml:space="preserve">
+    <value>새 권한</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over what a new version of a program may do that the old one could not.</comment>
   </data>
   <data name="promoted" xml:space="preserve">
     <value>홍보됨</value>
@@ -14683,9 +16071,21 @@
     <value>다시 시도</value>
     <comment>Retry action label</comment>
   </data>
+  <data name="review_expired" xml:space="preserve">
+    <value>이 검토는 너무 오래되어 처리할 수 없습니다. 다시 검토하세요.</value>
+    <comment>A review the member reads before accepting something in the Bot tab (DESIGN-UI.md): it shows exactly what is accepted. The member read a review of a change and accepted it too late. Nothing was done.</comment>
+  </data>
   <data name="review_our_app" xml:space="preserve">
     <value>저희 앱을 리뷰하시겠어요?</value>
     <comment>Call to action</comment>
+  </data>
+  <data name="review_refused" xml:space="preserve">
+    <value>이대로는 처리할 수 없습니다. 입력한 내용을 확인하세요.</value>
+    <comment>A review the member reads before accepting something in the Bot tab (DESIGN-UI.md): it shows exactly what is accepted. The change was refused because an entered value isn't valid. Nothing was done.</comment>
+  </data>
+  <data name="review_text_unread" xml:space="preserve">
+    <value>이 텍스트를 불러올 수 없습니다. 읽기 전에는 수락할 수 없습니다.</value>
+    <comment>A review the member reads before accepting something in the Bot tab (DESIGN-UI.md): it shows exactly what is accepted. A text the member must agree to could not be loaded, so the button to accept it is off.</comment>
   </data>
   <data name="review_urnetwork" xml:space="preserve">
     <value>URnetwork 리뷰하기</value>
@@ -15249,8 +16649,8 @@
     <comment>Pending approvals for the verified member. Directory approvals are unavailable.</comment>
   </data>
   <data name="settings_approvals_empty" xml:space="preserve">
-    <value>권한 기관에 대기 중인 승인이 없습니다.</value>
-    <comment>Pending approvals for the verified member. No pending authority approvals.</comment>
+    <value>승인을 기다리는 항목이 없습니다.</value>
+    <comment>Settings &gt; Pending approvals: nothing waits for the person</comment>
   </data>
   <data name="settings_approvals_no_directory" xml:space="preserve">
     <value>이 네트워크에는 활성 디렉터리가 없습니다.</value>
@@ -16094,25 +17494,77 @@
     <value>다시 오신 것을 환영합니다: 첫 달 {0}% 할인, {1}까지</value>
     <comment>Upgrade sheet: the win-back offer line while a returning subscriber's offer is active (the monthly plan's first month at a discount). {percent} whole number, {when} a local date and time.</comment>
   </data>
+  <data name="skills_an_hour" xml:space="preserve">
+    <value>시간당 {}</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A price for each hour of use, for example "$0.12 an hour".</comment>
+  </data>
+  <data name="skills_before" xml:space="preserve">
+    <value>이전 {}</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. Beside a new price or value: what it was before, for example "was $5".</comment>
+  </data>
   <data name="skills_binary" xml:space="preserve">
     <value>바이너리 파일</value>
     <comment>Android personal skill review, binary.</comment>
+  </data>
+  <data name="skills_branches" xml:space="preserve">
+    <value>브랜치</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The label of a row of git branch names.</comment>
   </data>
   <data name="skills_cached" xml:space="preserve">
     <value>토큰 100만 개당 캐시된 입력</value>
     <comment>Android personal skill review, cached.</comment>
   </data>
+  <data name="skills_category_data" xml:space="preserve">
+    <value>문서 및 데이터</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A category in the gallery of skills: working with documents, tables and data.</comment>
+  </data>
+  <data name="skills_category_engineering" xml:space="preserve">
+    <value>엔지니어링</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A category in the gallery of skills: software engineering.</comment>
+  </data>
+  <data name="skills_category_media" xml:space="preserve">
+    <value>앱 및 미디어</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A category in the gallery of skills: making apps, pictures, sound and video.</comment>
+  </data>
+  <data name="skills_category_security" xml:space="preserve">
+    <value>인프라 및 보안</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A category in the gallery of skills: servers, networks and computer security.</comment>
+  </data>
+  <data name="skills_category_writing" xml:space="preserve">
+    <value>비즈니스 및 글쓰기</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A category in the gallery of skills: business work and writing texts.</comment>
+  </data>
   <data name="skills_claude" xml:space="preserve">
     <value>Anthropic은 Claude Code에서 이 모델을 지원하지 않습니다. Sidecar는 버전마다 테스트합니다.</value>
     <comment>Android personal skill review, claude.</comment>
+  </data>
+  <data name="skills_commands" xml:space="preserve">
+    <value>명령어</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A kind of thing inside a skill package: commands an agent can be given. A heading.</comment>
+  </data>
+  <data name="skills_commit" xml:space="preserve">
+    <value>버전</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The label of a skill's version, which is a git commit's short name.</comment>
+  </data>
+  <data name="skills_commits" xml:space="preserve">
+    <value>커밋</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The label of the row with the old and the new git commit of an update.</comment>
   </data>
   <data name="skills_copy" xml:space="preserve">
     <value>추천 상태나 사전 선별된 설정 없이 별도의 복사본을 만듭니다. 새 이름을 선택하고 각 권한을 검토하세요. 원본은 그대로 유지됩니다.</value>
     <comment>Android personal skill review, copy.</comment>
   </data>
+  <data name="skills_egress" xml:space="preserve">
+    <value>사용할 수 있는 사이트</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The heading over the web sites a skill's agent may connect to.</comment>
+  </data>
   <data name="skills_featured" xml:space="preserve">
     <value>추천 스킬</value>
     <comment>Android personal skill review, featured.</comment>
+  </data>
+  <data name="skills_field_unfit" xml:space="preserve">
+    <value>이 값은 사용할 수 없습니다.</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. Under a field of a skill's setup: the value is of the wrong kind or too long.</comment>
   </data>
   <data name="skills_folder" xml:space="preserve">
     <value>이번 릴리스에 맞게 선정하고 검토한 버전으로 고정했습니다.</value>
@@ -16121,6 +17573,14 @@
   <data name="skills_get" xml:space="preserve">
     <value>받기</value>
     <comment>Android personal skill review, get.</comment>
+  </data>
+  <data name="skills_harness" xml:space="preserve">
+    <value>에이전트 프로그램</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The label of a row: which AI agent program (Claude Code, Codex and others) a skill is installed into.</comment>
+  </data>
+  <data name="skills_held_back" xml:space="preserve">
+    <value>설치 보류됨</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. In a review of a skill: parts that are not installed because the safety check did not allow them.</comment>
   </data>
   <data name="skills_hour" xml:space="preserve">
     <value>실행 시간당 요금입니다. 중지 중에는 무료입니다.</value>
@@ -16134,13 +17594,45 @@
     <value>가져오기</value>
     <comment>Android personal skill review, import.</comment>
   </data>
+  <data name="skills_imports_failed" xml:space="preserve">
+    <value>가져온 항목을 불러올 수 없습니다.</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The list of the member's imported skills could not be loaded.</comment>
+  </data>
   <data name="skills_intro" xml:space="preserve">
     <value>에이전트용 스킬을 한 번의 탭으로 각각 전용 엔클레이브에 설정하세요.</value>
     <comment>Android personal skill review, intro.</comment>
   </data>
+  <data name="skills_items_off" xml:space="preserve">
+    <value>꺼짐</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The heading over parts of an imported skill that are switched off.</comment>
+  </data>
+  <data name="skills_items_on" xml:space="preserve">
+    <value>켜짐</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The heading over parts of an imported skill that are switched on.</comment>
+  </data>
   <data name="skills_keep" xml:space="preserve">
     <value>유지</value>
     <comment>Android personal skill review, keep.</comment>
+  </data>
+  <data name="skills_kind_hooks" xml:space="preserve">
+    <value>훅</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A kind of thing inside a skill package: hooks, small commands that run by themselves at certain moments. A heading. Usually left in English.</comment>
+  </data>
+  <data name="skills_kind_plugins" xml:space="preserve">
+    <value>플러그인</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A kind of thing inside a skill package: plugins of an agent program. A heading.</comment>
+  </data>
+  <data name="skills_kind_servers" xml:space="preserve">
+    <value>서버</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A kind of thing inside a skill package: tool servers (MCP servers) an agent can use. A heading.</comment>
+  </data>
+  <data name="skills_kind_setup" xml:space="preserve">
+    <value>설정</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A kind of thing inside a skill package: the commands that prepare the machine once. A heading.</comment>
+  </data>
+  <data name="skills_kind_skills" xml:space="preserve">
+    <value>스킬</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A kind of thing inside a skill package, and the name of the gallery: skills, instructions that teach an agent how to do a kind of work. A heading.</comment>
   </data>
   <data name="skills_licence" xml:space="preserve">
     <value>라이선스</value>
@@ -16150,17 +17642,65 @@
     <value>월 한도</value>
     <comment>Android personal skill review, limit.</comment>
   </data>
+  <data name="skills_limit_unfit" xml:space="preserve">
+    <value>현재 한도보다 큰 값을 입력하세요.</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. Under the field that raises the monthly spending limit: the number must be higher than the limit now.</comment>
+  </data>
   <data name="skills_link" xml:space="preserve">
     <value>링크에서 가져오기</value>
     <comment>Android personal skill review, link.</comment>
+  </data>
+  <data name="skills_log" xml:space="preserve">
+    <value>설정 로그</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A row that opens the output of the commands that prepared the machine for a skill.</comment>
+  </data>
+  <data name="skills_mine" xml:space="preserve">
+    <value>내가 가져온 항목</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The heading over the skills the member has imported.</comment>
+  </data>
+  <data name="skills_model_price" xml:space="preserve">
+    <value>입력 {0}, 출력 {1}(100만 토큰당)</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A model's price: the amount for a million tokens sent to it, then for a million it writes, for example "$3 in, $15 out per million tokens".</comment>
+  </data>
+  <data name="skills_none" xml:space="preserve">
+    <value>이 릴리스에는 추천 스킬이 없습니다</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The gallery of skills has no recommended entries in this version of the app.</comment>
+  </data>
+  <data name="skills_open" xml:space="preserve">
+    <value>가져온 항목 열기</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A button on the page after a skill was imported: goes to that import's page.</comment>
   </data>
   <data name="skills_paste" xml:space="preserve">
     <value>저장소, 링크 또는 압축 파일 붙여넣기</value>
     <comment>Android personal skill review, paste.</comment>
   </data>
+  <data name="skills_phase_fetch" xml:space="preserve">
+    <value>파일을 읽는 중</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A step while a skill is being imported: its files are read and checked.</comment>
+  </data>
+  <data name="skills_phase_setup" xml:space="preserve">
+    <value>설정하는 중</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A step while a skill is being imported: the machine is prepared for it.</comment>
+  </data>
+  <data name="skills_phase_snapshot" xml:space="preserve">
+    <value>설정을 저장하는 중</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A step while a skill is being imported: the prepared machine's state is saved, so later runs start fast.</comment>
+  </data>
+  <data name="skills_phase_stopping" xml:space="preserve">
+    <value>중지하는 중</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The state of an enclave (a private cloud machine): it is being stopped.</comment>
+  </data>
+  <data name="skills_phase_waking" xml:space="preserve">
+    <value>시작하는 중</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The state of an enclave (a private cloud machine): it is being started.</comment>
+  </data>
   <data name="skills_pull" xml:space="preserve">
     <value>풀 리퀘스트 열기</value>
     <comment>Android personal skill review, pull.</comment>
+  </data>
+  <data name="skills_raise" xml:space="preserve">
+    <value>이번 달 한도 올리기</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A button that lets the member spend more on enclaves this month.</comment>
   </data>
   <data name="skills_reach" xml:space="preserve">
     <value>가져온 항목의 접근 범위</value>
@@ -16178,6 +17718,14 @@
     <value>실행 중 사용하는 사이트</value>
     <comment>Android personal skill review, runtime.</comment>
   </data>
+  <data name="skills_search" xml:space="preserve">
+    <value>스킬 검색</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The hint in the field that searches the gallery of skills.</comment>
+  </data>
+  <data name="skills_sent" xml:space="preserve">
+    <value>이번 달 전송량</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The label of a row: how much data the member's enclaves have sent out this month.</comment>
+  </data>
   <data name="skills_setup" xml:space="preserve">
     <value>설치 파일 다운로드 사이트</value>
     <comment>Android personal skill review, setup.</comment>
@@ -16194,6 +17742,10 @@
     <value>이번 달 지출</value>
     <comment>Android personal skill review, spent.</comment>
   </data>
+  <data name="skills_swaps" xml:space="preserve">
+    <value>이름이 같은 다른 스킬을 대체함</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. In a review of a skill: the member has another skill of the same name, and this one replaces it.</comment>
+  </data>
   <data name="skills_talk" xml:space="preserve">
     <value>대화</value>
     <comment>Android personal skill review, talk.</comment>
@@ -16201,6 +17753,22 @@
   <data name="skills_terms" xml:space="preserve">
     <value>변경된 라이선스 검토</value>
     <comment>Android personal skill review, terms.</comment>
+  </data>
+  <data name="skills_update_available" xml:space="preserve">
+    <value>업데이트 사용 가능</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A badge on an imported skill: a newer version can be read and installed.</comment>
+  </data>
+  <data name="skills_updated" xml:space="preserve">
+    <value>새 버전으로 실행됩니다.</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. After a skill's update was installed.</comment>
+  </data>
+  <data name="skills_variables" xml:space="preserve">
+    <value>변수</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The heading over the named values (environment variables) a skill asks for.</comment>
+  </data>
+  <data name="skills_what" xml:space="preserve">
+    <value>하는 일</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The heading over a skill's description.</comment>
   </data>
   <data name="skills_withdrawn" xml:space="preserve">
     <value>추천 스킬에서 삭제됨</value>
@@ -16710,6 +18278,10 @@
     <value>아직 처리 중…</value>
     <comment>Progress line beside a spinner, shown once a keyed call (a sign-up, its client step, an email change, a wallet disconnect, a recovery phrase, an API key, a proxy or a gift) has run about 10 s. The call keeps running until the sdk's 60 s deadline, and leaving the screen does not cancel it (owner decision 8).</comment>
   </data>
+  <data name="storage_act_check" xml:space="preserve">
+    <value>변경에 대한 응답이 없습니다. 여기 표시된 내용을 확인하세요.</value>
+    <comment>Account &gt; Storage: a change was sent and no answer came; what is shown is read again</comment>
+  </data>
   <data name="storage_act_refused" xml:space="preserve">
     <value>변경 사항이 적용되지 않았습니다.</value>
     <comment>Account › Storage (ST3, ST4 in DESIGN-UI.md): a change the person made (such as a cap or the backup switch) was refused, and the app gave no words of its own for why.</comment>
@@ -16717,6 +18289,10 @@
   <data name="storage_backup_line" xml:space="preserve">
     <value>Google 백업에는 봉인된 사본만 들어 있으며, 키는 휴대전화 백업에 포함된 경우에만 함께 저장됩니다.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md), under the switch that puts this phone's storage in its operating-system backup with Google: the backup holds only sealed (encrypted) copies, and the keys that open them go with it only if the phone's own backup carries them. Google is a company name.</comment>
+  </data>
+  <data name="storage_backup_not_yet" xml:space="preserve">
+    <value>아직 이 휴대폰의 백업에 포함되지 않았습니다</value>
+    <comment>Account &gt; Storage, under "Include in this phone's backup" when it is on and the phone's backup does not hold the storage yet</comment>
   </data>
   <data name="storage_backup_switch" xml:space="preserve">
     <value>이 휴대전화 백업에 포함</value>
@@ -16730,6 +18306,74 @@
     <value>이 기기의 캐시: {}(한도 없음)</value>
     <comment>Account › Storage (ST3, ST4 in DESIGN-UI.md): another device holds the network's store; this device keeps a cache of it, {size} (such as 400 MB), with no cap.</comment>
   </data>
+  <data name="storage_cap" xml:space="preserve">
+    <value>저장 용량 한도</value>
+    <comment>Account &gt; Storage: the title of the page that sets the most this device may hold</comment>
+  </data>
+  <data name="storage_cap_cache_note" xml:space="preserve">
+    <value>가장 오래전에 사용한 사본부터 지워집니다. 동기화를 기다리거나 오프라인으로 보관한 항목은 지워지지 않습니다.</value>
+    <comment>Account &gt; Storage, storage cap of a device that only keeps copies: what the cap does</comment>
+  </data>
+  <data name="storage_cap_change" xml:space="preserve">
+    <value>한도 변경</value>
+    <comment>Account &gt; Storage: opens the page that sets the storage cap</comment>
+  </data>
+  <data name="storage_cap_lets_go" xml:space="preserve">
+    <value>현재 사용량보다 적으므로 가장 오래전에 사용한 사본이 이 기기에서 지워집니다. 동기화를 기다리거나 오프라인으로 보관한 항목은 남습니다.</value>
+    <comment>Account &gt; Storage, storage cap of a device that only keeps copies: the chosen cap is below what is used</comment>
+  </data>
+  <data name="storage_cap_none" xml:space="preserve">
+    <value>한도 없음</value>
+    <comment>Account &gt; Storage: this device's storage has no cap</comment>
+  </data>
+  <data name="storage_cap_of" xml:space="preserve">
+    <value>한도 {}</value>
+    <comment>Account &gt; Storage: the cap this device's storage has, as "Cap 120 GB"</comment>
+  </data>
+  <data name="storage_cap_refuses" xml:space="preserve">
+    <value>현재 사용량보다 적습니다. 공간이 생길 때까지 새 파일, 메일, 기록이 저장되지 않습니다. 삭제되는 것은 없습니다.</value>
+    <comment>Account &gt; Storage, storage cap of the device that holds the storage: the chosen cap is below what is used</comment>
+  </data>
+  <data name="storage_cap_store_note" xml:space="preserve">
+    <value>한도에 이르면 공간이 생길 때까지 새 파일, 메일, 기록이 저장되지 않습니다. 읽기와 삭제는 계속됩니다.</value>
+    <comment>Account &gt; Storage, storage cap of the device that holds the storage: what the cap does</comment>
+  </data>
+  <data name="storage_clash_changed" xml:space="preserve">
+    <value>양쪽에서 변경되었습니다</value>
+    <comment>Moving storage, a clash: the same repo has changed on both sides</comment>
+  </data>
+  <data name="storage_clash_choice" xml:space="preserve">
+    <value>선택</value>
+    <comment>Moving storage, a clash: the label before "2 of 5", the clashes the person decides one at a time</comment>
+  </data>
+  <data name="storage_clash_keep_both" xml:space="preserve">
+    <value>둘 다 유지</value>
+    <comment>Moving storage, a clash: keeps both repos</comment>
+  </data>
+  <data name="storage_clash_keep_both_as" xml:space="preserve">
+    <value>{}(이)라는 이름으로 옮겨집니다</value>
+    <comment>Moving storage, under "Keep both": {name} is the name the moved repo gets</comment>
+  </data>
+  <data name="storage_clash_mismatch" xml:space="preserve">
+    <value>도착한 내용이 보낸 내용과 다릅니다</value>
+    <comment>Moving storage, a clash: what arrived is not what was sent, so nothing was freed</comment>
+  </data>
+  <data name="storage_clash_name" xml:space="preserve">
+    <value>대상에 같은 이름이 있습니다</value>
+    <comment>Moving storage, a clash: a repo of this name is at the destination already</comment>
+  </data>
+  <data name="storage_clash_no_admin" xml:space="preserve">
+    <value>이 기기는 옮길 수 없습니다</value>
+    <comment>Moving storage, a clash: this device may not move the repo</comment>
+  </data>
+  <data name="storage_clash_singleton" xml:space="preserve">
+    <value>네트워크에는 하나만 둘 수 있습니다</value>
+    <comment>Moving storage, a clash: a network has only one of this repo, such as its settings</comment>
+  </data>
+  <data name="storage_clash_skip_means" xml:space="preserve">
+    <value>거기서 옮기거나 삭제할 때까지 {}에만 남습니다</value>
+    <comment>Moving storage, under "Skip": {place} is the device or storage it stays on</comment>
+  </data>
   <data name="storage_cloud_vm_memory_aws" xml:space="preserve">
     <value>AWS는 다른 임대 서버처럼 그 VM의 메모리를 읽을 수 있지만, 저장된 내용은 봉인된 상태로 유지됩니다.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md), under the line naming the person's AWS VM that holds their data: what AWS can and cannot see. AWS is a product name.</comment>
@@ -16737,6 +18381,10 @@
   <data name="storage_cloud_vm_memory_gcp" xml:space="preserve">
     <value>Google Cloud는 다른 임대 서버처럼 그 VM의 메모리를 읽을 수 있지만, 저장된 내용은 봉인된 상태로 유지됩니다.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md), under the line naming the person's Google Cloud VM that holds their data: what Google Cloud can and cannot see. Google Cloud is a product name.</comment>
+  </data>
+  <data name="storage_devices_own" xml:space="preserve">
+    <value>기기마다 자체 저장소를 둡니다. 페어링하면 서로 접근할 수 있고, 스토어 인덱서를 설정하면 하나의 저장소를 함께 씁니다.</value>
+    <comment>Account &gt; Storage, when the person's devices each keep their own storage and can be paired</comment>
   </data>
   <data name="storage_enclave_cloud_aws" xml:space="preserve">
     <value>데이터는 AWS 계정 {}의 컨피덴셜 VM에 있습니다. 봉인되어 있어 Amazon은 크기와 시점만 볼 수 있고 내용은 볼 수 없습니다.</value>
@@ -16750,13 +18398,193 @@
     <value>데이터는 {}에 있는 인덱서 엔클레이브의 디스크에 있습니다. 봉인되어 있어 {}는 크기와 시점만 볼 수 있고 내용은 볼 수 없습니다.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on an indexer enclave, a sealed confidential machine, rented from the compute provider {provider} (a company name, such as Hippius).</comment>
   </data>
+  <data name="storage_ends_on" xml:space="preserve">
+    <value>옮기지 않으면 이 저장소는 {}에 종료됩니다</value>
+    <comment>Account &gt; Storage: when a provider deletes the storage, or a plan's hosted storage ends, unless it was moved before; {date} is a date</comment>
+  </data>
+  <data name="storage_export_about" xml:space="preserve">
+    <value>선택한 폴더에 네트워크 저장소 전체의 봉인된 사본을 만듭니다. 암호화된 상태로 남아 네트워크의 키로만 열 수 있습니다.</value>
+    <comment>Account &gt; Storage, Export: what it does</comment>
+  </data>
+  <data name="storage_export_choose" xml:space="preserve">
+    <value>폴더 선택</value>
+    <comment>Account &gt; Storage, Export: opens the system's folder picker, and starts the export into it</comment>
+  </data>
+  <data name="storage_export_copying" xml:space="preserve">
+    <value>복사 중</value>
+    <comment>Account &gt; Storage, Export: it runs</comment>
+  </data>
+  <data name="storage_export_done" xml:space="preserve">
+    <value>내보냄 · {}</value>
+    <comment>Account &gt; Storage, Export: it is done; {size} is how much was written</comment>
+  </data>
+  <data name="storage_export_open_app" xml:space="preserve">
+    <value>앱이 열려 있는 동안 진행되고, 다시 열면 이어집니다.</value>
+    <comment>An export or a move that this phone runs itself: it goes on only while the app is open</comment>
+  </data>
+  <data name="storage_export_stopped" xml:space="preserve">
+    <value>내보내기가 중단되었습니다</value>
+    <comment>Account &gt; Storage, Export: it stopped before its end and can go on</comment>
+  </data>
+  <data name="storage_export_waits" xml:space="preserve">
+    <value>{} 기다리는 중</value>
+    <comment>Account &gt; Storage: {device} holds the network's storage and is offline, so an export or a move waits for it</comment>
+  </data>
+  <data name="storage_exporting" xml:space="preserve">
+    <value>복사 중 · {}</value>
+    <comment>Account &gt; Storage, the Export row while it runs; {size} is how much was written so far</comment>
+  </data>
+  <data name="storage_full_body" xml:space="preserve">
+    <value>공간이 생길 때까지 새 파일, 메일, 기록이 그곳에 저장되지 않습니다. 읽기와 삭제는 계속되고, 들어오는 메일은 보낸 쪽에서 기다립니다.</value>
+    <comment>Account &gt; Storage, under "Storage full on nas": what still works</comment>
+  </data>
   <data name="storage_full_on_holder" xml:space="preserve">
     <value>{}의 저장 공간이 가득 찼습니다</value>
     <comment>Storage's notice (ST2 in DESIGN-UI.md): the device {holder} that holds the network's data has reached its storage cap, so new files, mail and history are not saved until there is room.</comment>
   </data>
+  <data name="storage_hosted" xml:space="preserve">
+    <value>호스팅 저장소</value>
+    <comment>Account &gt; Storage: the storage a compute plan or Team keeps for the network</comment>
+  </data>
   <data name="storage_hosted_line" xml:space="preserve">
     <value>Pro와 Team은 내 기기만 읽을 수 있도록 암호화한 저장 공간 사본을 호스팅합니다.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md) on the paid plans: what hosted storage is. Pro and Team are plan names.</comment>
+  </data>
+  <data name="storage_indexer" xml:space="preserve">
+    <value>스토어 인덱서</value>
+    <comment>Account &gt; Storage: the row for the device that keeps one storage for all the person's devices, a feature name</comment>
+  </data>
+  <data name="storage_keys_missing" xml:space="preserve">
+    <value>이 휴대폰의 저장소는 백업에서 돌아왔지만 키는 돌아오지 않았습니다. 복구하면 키가 돌아옵니다. 복구하지 않으면 이 저장소를 읽을 수 없습니다.</value>
+    <comment>Account &gt; Storage, on a phone restored from its backup without its keys</comment>
+  </data>
+  <data name="storage_kind_directory" xml:space="preserve">
+    <value>팀 명부</value>
+    <comment>Moving storage: a repo that holds the team's list of people and devices</comment>
+  </data>
+  <data name="storage_kind_files" xml:space="preserve">
+    <value>파일</value>
+    <comment>Moving storage: a repo of the person's files</comment>
+  </data>
+  <data name="storage_kind_listeners" xml:space="preserve">
+    <value>서비스</value>
+    <comment>Moving storage: a repo that holds the services the network's devices share</comment>
+  </data>
+  <data name="storage_kind_mail" xml:space="preserve">
+    <value>메일</value>
+    <comment>Moving storage: a repo that holds a mailbox</comment>
+  </data>
+  <data name="storage_kind_record" xml:space="preserve">
+    <value>기록</value>
+    <comment>Moving storage: a repo that holds the history of what the network's devices and agents did</comment>
+  </data>
+  <data name="storage_kind_secret" xml:space="preserve">
+    <value>저장된 비밀</value>
+    <comment>Moving storage: a repo that holds a secret the person saved</comment>
+  </data>
+  <data name="storage_merge_addresses" xml:space="preserve">
+    <value>양쪽의 주소. 양쪽에 있는 주소는 대상의 설정을 유지합니다.</value>
+    <comment>Moving storage, under "Merge" for the network's mail addresses</comment>
+  </data>
+  <data name="storage_merge_entries" xml:space="preserve">
+    <value>양쪽의 모든 항목을 시간순으로.</value>
+    <comment>Moving storage, under "Merge" for a history or a list</comment>
+  </data>
+  <data name="storage_merge_files" xml:space="preserve">
+    <value>양쪽의 모든 것. 같은 것을 양쪽에서 바꾼 경우 두 버전을 모두 유지합니다.</value>
+    <comment>Moving storage, under "Merge" for files</comment>
+  </data>
+  <data name="storage_merge_lists" xml:space="preserve">
+    <value>두 목록을 합칩니다.</value>
+    <comment>Moving storage, under "Merge" for the network's shared services</comment>
+  </data>
+  <data name="storage_merge_mail" xml:space="preserve">
+    <value>양쪽의 모든 메시지와 저장된 로그인을 한 번씩.</value>
+    <comment>Moving storage, under "Merge" for a mailbox</comment>
+  </data>
+  <data name="storage_merge_settings" xml:space="preserve">
+    <value>기기 이름, 태그, 접근 규칙을 먼저 검토합니다. 승인된 것만 추가됩니다.</value>
+    <comment>Moving storage, under "Merge" for the network's settings: nothing is changed before a person approves it</comment>
+  </data>
+  <data name="storage_move_done" xml:space="preserve">
+    <value>{0}을(를) {1}(으)로 옮겼습니다</value>
+    <comment>Moving storage, done: {size} is how much moved, {place} is where it is now</comment>
+  </data>
+  <data name="storage_move_done_by" xml:space="preserve">
+    <value>{}에서 옮깁니다. 이 화면은 닫아도 됩니다.</value>
+    <comment>Moving storage: {device} is another device of the person's that does the moving</comment>
+  </data>
+  <data name="storage_move_freeing" xml:space="preserve">
+    <value>{1}에서 {0} 비우는 중</value>
+    <comment>Moving storage: {name} was checked at its destination and is now being removed from {place}</comment>
+  </data>
+  <data name="storage_move_from_export" xml:space="preserve">
+    <value>내보낸 폴더</value>
+    <comment>Moving storage: where it comes from, a folder that Export wrote before</comment>
+  </data>
+  <data name="storage_move_from_to" xml:space="preserve">
+    <value>{0}에서 {1}(으)로</value>
+    <comment>Moving storage: one of several moves; {from} and {to} are devices or storages</comment>
+  </data>
+  <data name="storage_move_kept_until" xml:space="preserve">
+    <value>대상에서 확인될 때까지 모두 그대로 있습니다.</value>
+    <comment>Moving storage, before the person agrees</comment>
+  </data>
+  <data name="storage_move_listed_first" xml:space="preserve">
+    <value>먼저 옮길 항목을 나열합니다. 확인할 것이 있으면 옮기기 전에 묻습니다.</value>
+    <comment>Moving storage, before anything is listed: Move starts it, and it asks again only when something needs a look</comment>
+  </data>
+  <data name="storage_move_no_room" xml:space="preserve">
+    <value>대상에 공간이 충분하지 않습니다</value>
+    <comment>Moving storage: the destination has less room than what moves</comment>
+  </data>
+  <data name="storage_move_none" xml:space="preserve">
+    <value>옮길 것이 없습니다</value>
+    <comment>Moving storage: there is nothing outside the network's storage</comment>
+  </data>
+  <data name="storage_move_not_here" xml:space="preserve">
+    <value>이 기기에서는 이 이동을 실행할 수 없습니다</value>
+    <comment>Moving storage: this device may not run the move</comment>
+  </data>
+  <data name="storage_move_now" xml:space="preserve">
+    <value>{} 옮기는 중</value>
+    <comment>Moving storage: {name} is what is being copied now</comment>
+  </data>
+  <data name="storage_move_pause" xml:space="preserve">
+    <value>일시중지</value>
+    <comment>Moving storage: pauses it, to go on later</comment>
+  </data>
+  <data name="storage_move_readmit" xml:space="preserve">
+    <value>이전 저장소만 허용했던 에이전트와 서버는 다시 허용해야 합니다.</value>
+    <comment>Moving storage, done: agents and servers that only the old storage let in</comment>
+  </data>
+  <data name="storage_move_room" xml:space="preserve">
+    <value>대상의 여유 공간</value>
+    <comment>Moving storage: the label before how much room the destination has</comment>
+  </data>
+  <data name="storage_move_settings" xml:space="preserve">
+    <value>네트워크 설정은 변경할 수 있는 사람을 기다립니다. 나머지는 먼저 옮겨집니다.</value>
+    <comment>Moving storage: the network's settings wait for someone who may change them</comment>
+  </data>
+  <data name="storage_move_size" xml:space="preserve">
+    <value>크기</value>
+    <comment>Moving storage: the label before how much moves</comment>
+  </data>
+  <data name="storage_move_stopped" xml:space="preserve">
+    <value>이동이 중단되었습니다. 잃은 것은 없습니다.</value>
+    <comment>Moving storage: it stopped and can go on</comment>
+  </data>
+  <data name="storage_move_title" xml:space="preserve">
+    <value>저장소 이동</value>
+    <comment>The page that moves storage from one device or plan to another: its title</comment>
+  </data>
+  <data name="storage_move_where" xml:space="preserve">
+    <value>옮길 곳</value>
+    <comment>Moving storage: the title over the places it can go to</comment>
+  </data>
+  <data name="storage_move_which" xml:space="preserve">
+    <value>어느 이동</value>
+    <comment>Moving storage: the title over several moves, one of which is shown</comment>
   </data>
   <data name="storage_on_cloud_vm_aws" xml:space="preserve">
     <value>{0}(AWS 계정 {1}의 VM)에</value>
@@ -16766,6 +18594,10 @@
     <value>{0}(Google Cloud 프로젝트 {1}의 VM)에</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on {holder}, a virtual machine the person runs in their own Google Cloud project {account}. Google Cloud is a product name.</comment>
   </data>
+  <data name="storage_on_enclave" xml:space="preserve">
+    <value>내 저장소 엔클레이브</value>
+    <comment>Account &gt; Storage: where it is, a sealed cloud machine that keeps it</comment>
+  </data>
   <data name="storage_on_indexer" xml:space="preserve">
     <value>{}(저장소 인덱서)에</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on {holder}, an always-on device of the person's that they chose as the store indexer.</comment>
@@ -16773,6 +18605,14 @@
   <data name="storage_on_this_device" xml:space="preserve">
     <value>이 기기에</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): which device holds the network's data: this one.</comment>
+  </data>
+  <data name="storage_pair_act" xml:space="preserve">
+    <value>페어링</value>
+    <comment>Paired devices: asks a device to pair, or accepts that it asked</comment>
+  </data>
+  <data name="storage_pair_asks" xml:space="preserve">
+    <value>페어링을 요청함</value>
+    <comment>Paired devices: under the name of a device that asked to pair</comment>
   </data>
   <data name="storage_pair_check" xml:space="preserve">
     <value>{} 기기에 같은 번호가 표시되는지 확인하세요.</value>
@@ -16782,6 +18622,10 @@
     <value>저장소 인덱서 선택</value>
     <comment>Account › Storage › Paired devices (ST18). Choose a store indexer</comment>
   </data>
+  <data name="storage_pair_compare" xml:space="preserve">
+    <value>비교</value>
+    <comment>Paired devices: opens the number that both devices show, to compare; also that page's title</comment>
+  </data>
   <data name="storage_pair_ended" xml:space="preserve">
     <value>페어링 종료</value>
     <comment>Account › Storage › Paired devices (ST18). Pairing ended</comment>
@@ -16790,6 +18634,10 @@
     <value>페어링된 기기는 서로의 서비스와 에이전트에 접근하고 메일을 받은 기기에서 메일을 읽을 수 있습니다. 저장 공간은 각각 유지됩니다. 두 기기 모두에서 앱을 열어 두세요.</value>
     <comment>Account › Storage › Paired devices (ST18). Paired devices can reach each other’s services and agents and read mail from the receiving device. Each keeps its own storage. Keep the app open on both devices.</comment>
   </data>
+  <data name="storage_pair_mail" xml:space="preserve">
+    <value>메일을 받음</value>
+    <comment>Paired devices: under the name of the device that receives the network's mail</comment>
+  </data>
   <data name="storage_pair_match" xml:space="preserve">
     <value>번호가 일치함</value>
     <comment>Account › Storage › Paired devices (ST18). Numbers match</comment>
@@ -16797,6 +18645,14 @@
   <data name="storage_pair_mismatch" xml:space="preserve">
     <value>일치하지 않음</value>
     <comment>Account › Storage › Paired devices (ST18). Doesn’t match</comment>
+  </data>
+  <data name="storage_pair_nearby" xml:space="preserve">
+    <value>페어링 가능</value>
+    <comment>Paired devices: the title over devices that can be paired with now</comment>
+  </data>
+  <data name="storage_pair_none" xml:space="preserve">
+    <value>페어링된 기기가 아직 없습니다</value>
+    <comment>Paired devices: there are none yet</comment>
   </data>
   <data name="storage_pair_open" xml:space="preserve">
     <value>페어링이 열렸습니다. 기기를 선택하거나 요청을 기다리세요.</value>
@@ -16822,6 +18678,14 @@
     <value>페어링 해제</value>
     <comment>Account › Storage › Paired devices (ST18). Unpair</comment>
   </data>
+  <data name="storage_pair_unpair_body" xml:space="preserve">
+    <value>해제하면 두 기기는 서로의 서비스, 에이전트, 메일에 접근할 수 없습니다. 각자의 저장소는 그대로 있습니다.</value>
+    <comment>Paired devices: what follows from unpairing, before the person confirms</comment>
+  </data>
+  <data name="storage_pair_unpair_title" xml:space="preserve">
+    <value>{} 페어링을 해제할까요?</value>
+    <comment>Paired devices: asks before unpairing {device}</comment>
+  </data>
   <data name="storage_pair_wait" xml:space="preserve">
     <value>다른 기기를 기다리는 중</value>
     <comment>Account › Storage › Paired devices (ST18). Waiting for the other device</comment>
@@ -16830,9 +18694,37 @@
     <value>{} 기기가 이 기기와 페어링을 요청합니다.</value>
     <comment>Account › Storage › Paired devices (ST18). {device} wants to pair with this device.</comment>
   </data>
+  <data name="storage_part_cache" xml:space="preserve">
+    <value>이 기기의 사본</value>
+    <comment>Account &gt; Storage: the row for the copies this device keeps of what another device stores</comment>
+  </data>
+  <data name="storage_part_store" xml:space="preserve">
+    <value>이 기기에 저장됨</value>
+    <comment>Account &gt; Storage: the row for the storage this device holds</comment>
+  </data>
   <data name="storage_part_unread" xml:space="preserve">
     <value>저장 공간의 일부를 읽을 수 없습니다.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): part of what the screen shows (such as the migrations or the paired devices) could not be read; the reason follows in the app's own words.</comment>
+  </data>
+  <data name="storage_repo_checked" xml:space="preserve">
+    <value>확인됨</value>
+    <comment>Moving storage: this item is at its destination, and its old copy is being removed</comment>
+  </data>
+  <data name="storage_repo_elsewhere" xml:space="preserve">
+    <value>다른 기기에서</value>
+    <comment>Moving storage: this device may not move this item, another one can</comment>
+  </data>
+  <data name="storage_repo_moved" xml:space="preserve">
+    <value>옮겨짐</value>
+    <comment>Moving storage: this item has moved</comment>
+  </data>
+  <data name="storage_repo_moving" xml:space="preserve">
+    <value>옮기는 중</value>
+    <comment>Moving storage: this item is being copied now</comment>
+  </data>
+  <data name="storage_repo_stays" xml:space="preserve">
+    <value>그대로 둠</value>
+    <comment>Moving storage: this item stays where it is, as the person chose</comment>
   </data>
   <data name="storage_size_and_room" xml:space="preserve">
     <value>{0} 저장됨 · 디스크 여유 공간 {1}</value>
@@ -16846,6 +18738,10 @@
     <value>이 기기가 {}를 보관합니다(한도 없음)</value>
     <comment>Account › Storage (ST3, ST4 in DESIGN-UI.md): this device holds the network's store, {size} (such as 1.2 GB), and has no cap, so it uses what the disk has.</comment>
   </data>
+  <data name="storage_sync_offline" xml:space="preserve">
+    <value>{} 오프라인</value>
+    <comment>Account &gt; Storage: {holder} is the device that holds the network's storage</comment>
+  </data>
   <data name="storage_sync_offline_waiting.other" xml:space="preserve">
     <value>{0} 기기가 오프라인 상태입니다 · 대기 중인 변경사항 {1}개</value>
     <comment>Android Storage sync status (ST2 in DESIGN-UI.md). The named storage holder is offline and {count} changes are waiting.</comment>
@@ -16858,9 +18754,17 @@
     <value>저장 공간을 읽을 수 없습니다.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): the app could not read where the network's data lives. A Retry button follows.</comment>
   </data>
+  <data name="storage_used_now" xml:space="preserve">
+    <value>현재 {} 사용 중</value>
+    <comment>Account &gt; Storage, storage cap: how much this device's storage uses now</comment>
+  </data>
   <data name="storage_where_devices" xml:space="preserve">
     <value>데이터는 내 기기에 있으며, 백업이 켜져 있으면 Apple 또는 Google에 있는 휴대전화의 암호화된 백업에도 있습니다.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md) on the free Community plan with no store indexer: where the network's data lives, in plain words. Apple and Google are company names.</comment>
+  </data>
+  <data name="storage_where_devices_only" xml:space="preserve">
+    <value>데이터는 내 기기에 있습니다.</value>
+    <comment>Account &gt; Storage, where the data lives when no backup holds it: each device keeps its own</comment>
   </data>
   <data name="store_paywall_pay_crypto" xml:space="preserve">
     <value>ur.io에서 암호화폐로 결제</value>
@@ -16926,6 +18830,10 @@
     <value>지원 번들을 첨부할 수 있음</value>
     <comment>The Support tab's settings for the person's AI agents, which may write to support under their own names. A switch: whether the agents' messages may carry the support bundle (the support_attach_bundle key names it).</comment>
   </data>
+  <data name="support_agents_policy" xml:space="preserve">
+    <value>네트워크 정책에 따라 꺼져 있습니다.</value>
+    <comment>The Support tab (S1), under a switch that lets the person's agents write to support: the network's own policy, which its admin set, keeps it off.</comment>
+  </data>
   <data name="support_agents_write" xml:space="preserve">
     <value>고객 지원에 메시지를 쓸 수 있음</value>
     <comment>The Support tab's settings for the person's AI agents, which may write to support under their own names. A switch: whether the agents may send messages to support.</comment>
@@ -16941,10 +18849,6 @@
   <data name="support_attach_bundle_line" xml:space="preserve">
     <value>최근 앱이 한 일: 코드, 횟수, 시간만 담고 내용은 담지 않습니다</value>
     <comment>The Support tab's sheet for adding to a message (S2 in DESIGN-UI.md), opened by the paperclip. Beneath the support bundle's row: what is in it. Content is the person's or their agents' words, files and addresses.</comment>
-  </data>
-  <data name="support_attach_bundle_reply" xml:space="preserve">
-    <value>새 메시지에만 추가할 수 있습니다. 답장의 번들은 아직 미리 볼 수 없습니다</value>
-    <comment>The Support tab's sheet for adding to a message (S2 in DESIGN-UI.md), opened by the paperclip. Beneath the support bundle's row while the message replies on an item: why it cannot be added there.</comment>
   </data>
   <data name="support_attach_device_logs" xml:space="preserve">
     <value>이 휴대전화의 로그</value>
@@ -16982,9 +18886,45 @@
     <value>#{}을(를) 삭제할까요?</value>
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. The title of the dialog that asks before an item is deleted at support. {entry} is the item's number, such as 100171.</comment>
   </data>
+  <data name="support_discard_failed" xml:space="preserve">
+    <value>메시지를 삭제하지 못했습니다</value>
+    <comment>The Support tab (S1). An error line: a message that was never sent could not be taken off this device.</comment>
+  </data>
+  <data name="support_discard_text" xml:space="preserve">
+    <value>전송되지 않았습니다. 텍스트와 파일이 이 기기에서 제거됩니다.</value>
+    <comment>The Support tab (S1 in DESIGN-UI.md). The dialog that asks before a message that was never sent is taken off this device. Its title is "Discard this message?".</comment>
+  </data>
   <data name="support_empty_line" xml:space="preserve">
     <value>무엇이든 물어보거나, 문제를 알리거나, 로그를 첨부하세요. 답장은 여기에 표시됩니다.</value>
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. Shown while the person has written nothing yet. Logs as in the app's diagnostic logs.</comment>
+  </data>
+  <data name="support_erase" xml:space="preserve">
+    <value>내 기록 지우기</value>
+    <comment>The Support tab (S1). The button that erases the person's own record of a deleted item.</comment>
+  </data>
+  <data name="support_erase_done" xml:space="preserve">
+    <value>#{}에 대한 내 기록을 지웠습니다.</value>
+    <comment>The Support tab (S1). The person's own record of a deleted item is gone. {entry} is the item's number.</comment>
+  </data>
+  <data name="support_erase_failed" xml:space="preserve">
+    <value>#{}에 대한 내 기록을 지우지 못했습니다.</value>
+    <comment>The Support tab (S1). The person's own record of a deleted item could not be erased. {entry} is the item's number.</comment>
+  </data>
+  <data name="support_erase_runs" xml:space="preserve">
+    <value>#{}에 대한 내 기록을 지우는 중…</value>
+    <comment>The Support tab (S1). The person's own record of a deleted item is being erased from their devices. {entry} is the item's number.</comment>
+  </data>
+  <data name="support_erase_team" xml:space="preserve">
+    <value>팀 기록에는 관리자가 지울 때까지 이에 관한 한 줄이 남습니다.</value>
+    <comment>The Support tab (S1). A note under the erasure of a person's own record: their team's record keeps one line that the item existed, until an admin of the team erases it.</comment>
+  </data>
+  <data name="support_erase_text" xml:space="preserve">
+    <value>고객 지원이 #{} 사본을 삭제했습니다. 내 보관함에는 내 기록이 아직 있습니다. 지우면 되돌릴 수 없습니다.</value>
+    <comment>The Support tab (S1). Under "Erase your record too?". {entry} is the item's number, such as 100171.</comment>
+  </data>
+  <data name="support_erase_title" xml:space="preserve">
+    <value>내 기록도 지울까요?</value>
+    <comment>The Support tab (S1). A sheet after an item was deleted at support: it asks whether to erase the person's own record of it too. The record is the copy their own devices keep in their vault.</comment>
   </data>
   <data name="support_exposed" xml:space="preserve">
     <value>노출될 수 있는 것</value>
@@ -17006,9 +18946,9 @@
     <value>#{} 작업</value>
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. Read by a screen reader for the menu button beside an item's number. {entry} is the item's number, such as 100171.</comment>
   </data>
-  <data name="support_keep_editing" xml:space="preserve">
-    <value>계속 수정</value>
-    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. A check on the device found something that looks like a secret in the person's message, and asks before it is sent. The dialog's button that goes back to the message, which is not sent.</comment>
+  <data name="support_no_matches" xml:space="preserve">
+    <value>일치하는 메시지가 없습니다.</value>
+    <comment>The Support tab (S1): the search or the filter over the conversation finds nothing.</comment>
   </data>
   <data name="support_not_open" xml:space="preserve">
     <value>고객 지원이 아직 열리지 않았습니다</value>
@@ -17041,10 +18981,6 @@
   <data name="support_notify_update" xml:space="preserve">
     <value>URnetwork 고객 지원이 #{}을(를) 업데이트했습니다</value>
     <comment>A notification about the Support tab's conversation. It never carries a word of support's reply. Support changed the status of one of the person's items. {entry} is the item's number, such as 100171.</comment>
-  </data>
-  <data name="support_outbox_message" xml:space="preserve">
-    <value>이 기기에 있는 메시지</value>
-    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. Stands for a message that is still on this device and whose words the app no longer has, beside its status.</comment>
   </data>
   <data name="support_preview" xml:space="preserve">
     <value>미리 보기</value>
@@ -17094,9 +19030,21 @@
     <value>#{}에 답장</value>
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. A menu entry on an item, and the label above the message field once it is chosen: the next message continues this item. {entry} is the item's number, such as 100171.</comment>
   </data>
+  <data name="support_retry_at" xml:space="preserve">
+    <value>{}에 다시 보낼 수 있습니다.</value>
+    <comment>The Support tab (S1), under "You’ve sent a lot of messages. Try again later.". {time} is a time of day in the person's own form, such as 3:20 PM.</comment>
+  </data>
   <data name="support_screenshots.other" xml:space="preserve">
     <value>스크린샷 {}장</value>
     <comment>The Support tab's sheet for adding to a message (S2 in DESIGN-UI.md), opened by the paperclip. How many screenshots go with the message, under the Screenshot row and above the message field. {count} is the number.</comment>
+  </data>
+  <data name="support_search" xml:space="preserve">
+    <value>메시지 검색</value>
+    <comment>The Support tab (S1), where a conversation has more than 100 messages: the empty search field, and its name to a screen reader. It searches the messages with support.</comment>
+  </data>
+  <data name="support_secret_file" xml:space="preserve">
+    <value>{}에 있음</value>
+    <comment>The Support tab (S1), in the dialog "This may hold a secret": the scan found it in an attached file. {name} is the file's name.</comment>
   </data>
   <data name="support_secret_text" xml:space="preserve">
     <value>메시지에 비밀번호, 키 또는 코드가 들어 있는 것 같습니다. 고객 지원은 보내는 내용을 모두 읽을 수 있습니다.</value>
@@ -17750,6 +19698,10 @@
     <value>초안: 에이전트의 작업 방식</value>
     <comment>Android Programs private checks and evaluation report. Draft: how the agents work.</comment>
   </data>
+  <data name="templates_all_instructions" xml:space="preserve">
+    <value>모든 지침 읽기</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A row that opens the complete instructions of a program's agents.</comment>
+  </data>
   <data name="templates_baseline" xml:space="preserve">
     <value>기준 상태</value>
     <comment>Android Programs gallery and install review. Baseline.</comment>
@@ -17761,6 +19713,14 @@
   <data name="templates_branch" xml:space="preserve">
     <value>브랜치</value>
     <comment>Android Programs gallery and install review. Branch.</comment>
+  </data>
+  <data name="templates_changed" xml:space="preserve">
+    <value>업데이트로 바뀌는 내용</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The heading over the changes in an update of a ready made program.</comment>
+  </data>
+  <data name="templates_changed_rule" xml:space="preserve">
+    <value>초안으로 바뀌는 내용</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The heading over the changes in a draft of a ready made program.</comment>
   </data>
   <data name="templates_check_changes" xml:space="preserve">
     <value>검사 변경</value>
@@ -17774,6 +19734,10 @@
     <value>혜택 없이 비용 증가</value>
     <comment>Android Programs private checks and evaluation report. Costs more without a benefit.</comment>
   </data>
+  <data name="templates_create_enclave" xml:space="preserve">
+    <value>엔클레이브를 만드는 중</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A state on a template's start page: a private cloud machine is being made for it.</comment>
+  </data>
   <data name="templates_draft_cost" xml:space="preserve">
     <value>실행당 추가 비용</value>
     <comment>Android Programs private checks and evaluation report. Extra cost per run.</comment>
@@ -17781,6 +19745,10 @@
   <data name="templates_draft_hint" xml:space="preserve">
     <value>규칙 변경 초안을 작성할 최첨단 모델을 선택하세요.</value>
     <comment>Android Programs private checks and evaluation report. Choose a frontier model to draft changes to your rules..</comment>
+  </data>
+  <data name="templates_draft_pull" xml:space="preserve">
+    <value>이 문제에 대한 초안 풀 리퀘스트가 열려 있음</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. About a problem a program found: a draft pull request with the fix is open on the code host.</comment>
   </data>
   <data name="templates_draft_settings" xml:space="preserve">
     <value>초안 설정만 변경됩니다. 일정은 그대로 유지되며 지금은 아무것도 실행되지 않습니다.</value>
@@ -17798,13 +19766,33 @@
     <value>평가 보고서</value>
     <comment>Android Programs private checks and evaluation report. Evaluation report.</comment>
   </data>
+  <data name="templates_fast_budget" xml:space="preserve">
+    <value>허용 {}</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. Beside the time the fast tests of a program take: the most time they may take.</comment>
+  </data>
+  <data name="templates_fast_tests" xml:space="preserve">
+    <value>빠른 테스트</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The label of a row: the time a program's quick tests take.</comment>
+  </data>
   <data name="templates_findings" xml:space="preserve">
     <value>발견 사항</value>
     <comment>Android Programs private checks and evaluation report. Findings.</comment>
   </data>
+  <data name="templates_fixed_left" xml:space="preserve">
+    <value>{0}건 수정됨, {1}건 남음</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A run's result: how many problems were fixed and how many are left. Two numbers.</comment>
+  </data>
   <data name="templates_helps" xml:space="preserve">
     <value>도움이 됨</value>
     <comment>Android Programs private checks and evaluation report. Helps.</comment>
+  </data>
+  <data name="templates_holds" xml:space="preserve">
+    <value>브랜치 병합을 막음</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. About a problem a program found: it stops a git branch from being merged.</comment>
+  </data>
+  <data name="templates_how_measured" xml:space="preserve">
+    <value>측정 방법</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A row that opens an explanation of how a program's results were measured.</comment>
   </data>
   <data name="templates_hurts" xml:space="preserve">
     <value>해로움</value>
@@ -17814,6 +19802,10 @@
     <value>설치</value>
     <comment>Android Programs button to install the exact reviewed template.</comment>
   </data>
+  <data name="templates_installed" xml:space="preserve">
+    <value>설치됨</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. On an update of a ready made program: it is installed.</comment>
+  </data>
   <data name="templates_interval" xml:space="preserve">
     <value>95% 구간</value>
     <comment>Android Programs private checks and evaluation report. 95% interval.</comment>
@@ -17821,6 +19813,10 @@
   <data name="templates_kept" xml:space="preserve">
     <value>변경 없음</value>
     <comment>Android Programs gallery and install review. Kept as is.</comment>
+  </data>
+  <data name="templates_languages" xml:space="preserve">
+    <value>언어</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The label of a row: the programming languages a ready made program works with.</comment>
   </data>
   <data name="templates_left" xml:space="preserve">
     <value>남은 항목</value>
@@ -17850,9 +19846,49 @@
     <value>새 파일</value>
     <comment>Android Programs gallery and install review. New file.</comment>
   </data>
+  <data name="templates_new_files" xml:space="preserve">
+    <value>파일</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The heading over the files a new version adds. Files on a computer.</comment>
+  </data>
+  <data name="templates_nine_in_ten" xml:space="preserve">
+    <value>실행 10번 중 9번은 최대 {} 걸림</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. Under the time a program takes: nine of ten runs take this long or less.</comment>
+  </data>
+  <data name="templates_no_checks" xml:space="preserve">
+    <value>이 저장소에 맞는 검사가 없습니다.</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A ready made program can't check this code repository, because none of its checks is made for its languages.</comment>
+  </data>
+  <data name="templates_no_checks_yet" xml:space="preserve">
+    <value>아직 검사가 실행되지 않음</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. About a new repository or rule: the program has not run its checks yet, so there is no result.</comment>
+  </data>
+  <data name="templates_no_model" xml:space="preserve">
+    <value>이 작업에 허용된 모델이 없습니다.</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The member's rules allow no model for the work this program does.</comment>
+  </data>
+  <data name="templates_no_report" xml:space="preserve">
+    <value>이 규칙에 대한 평가가 아직 없음</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. There is no measurement yet of whether this rule helps.</comment>
+  </data>
+  <data name="templates_no_runner" xml:space="preserve">
+    <value>아직 이것을 실행할 엔클레이브가 없습니다.</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The program needs an enclave (a private cloud machine), and the member has none.</comment>
+  </data>
   <data name="templates_not_useful" xml:space="preserve">
     <value>도움이 되지 않음</value>
     <comment>Android Programs private checks and evaluation report. Not useful.</comment>
+  </data>
+  <data name="templates_over" xml:space="preserve">
+    <value>한도 초과</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. Beside a measured time: it is longer than the limit.</comment>
+  </data>
+  <data name="templates_parked" xml:space="preserve">
+    <value>브랜치가 읽히기를 기다리고 있습니다. 그동안 프로그램이나 파일이 변경되었습니다.</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A fix a program made is not merged by itself, because something changed while it worked. The member has to read it.</comment>
+  </data>
+  <data name="templates_pass_all" xml:space="preserve">
+    <value>작업의 {}에서 모든 실행이 통과</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A result of an evaluation: the share of test tasks in which every repeated run succeeded, for example "every run passes in 80% of tasks".</comment>
   </data>
   <data name="templates_pass_rate" xml:space="preserve">
     <value>통과율</value>
@@ -17874,6 +19910,18 @@
     <value>검토 전용</value>
     <comment>Android Programs gallery and install review. Review only.</comment>
   </data>
+  <data name="templates_proposal_only" xml:space="preserve">
+    <value>그 이후 프로그램이 변경되어 이 업데이트는 읽기용 제안입니다. 설치할 수 없습니다.</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The member changed the program after this update was made, so the update can only be read, and not installed over those changes.</comment>
+  </data>
+  <data name="templates_record" xml:space="preserve">
+    <value>최근 {1}건 중 {0}건 수정 및 병합됨, {2}건은 도움이 되지 않음</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A program's record: of its last findings, how many were fixed and merged, and how many the member marked as not useful. Three numbers.</comment>
+  </data>
+  <data name="templates_removes_rule" xml:space="preserve">
+    <value>규칙을 삭제함</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. About an update of a ready made program: it takes one of its rules away.</comment>
+  </data>
   <data name="templates_repo_draft" xml:space="preserve">
     <value>초안: 이 저장소에 필요한 사항</value>
     <comment>Android Programs private checks and evaluation report. Draft: what this repository needs.</comment>
@@ -17889,6 +19937,14 @@
   <data name="templates_runner" xml:space="preserve">
     <value>실행 환경</value>
     <comment>Android Programs gallery and install review. Runner.</comment>
+  </data>
+  <data name="templates_runner_reviewer" xml:space="preserve">
+    <value>검토자 {}</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The heading of one of several AI reviewers, by number.</comment>
+  </data>
+  <data name="templates_runs" xml:space="preserve">
+    <value>측정한 실행 수</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The label of a row: how many runs a measurement is based on.</comment>
   </data>
   <data name="templates_same_family" xml:space="preserve">
     <value>검토자와 작업자가 같은 계열의 모델을 사용합니다.</value>
@@ -17921,6 +19977,26 @@
   <data name="templates_unsupported" xml:space="preserve">
     <value>지원되지 않음</value>
     <comment>Android Programs gallery and install review. Unsupported.</comment>
+  </data>
+  <data name="templates_verdict_none" xml:space="preserve">
+    <value>감지 가능한 차이 없음: 최대 {}퍼센트포인트까지 도움이 되거나 해로울 수 있음</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The result of an evaluation of a rule: the measurement can't tell whether it helps. The number is the largest effect that can't be ruled out, in percentage points.</comment>
+  </data>
+  <data name="templates_verdict_points" xml:space="preserve">
+    <value>{0}: {1}퍼센트포인트</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The result of an evaluation of a rule: what was measured, then the change in percentage points, for example "Fixed: +4 points".</comment>
+  </data>
+  <data name="templates_within" xml:space="preserve">
+    <value>한도 이내</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. Beside a measured time: it is shorter than the limit.</comment>
+  </data>
+  <data name="templates_without_rule" xml:space="preserve">
+    <value>규칙 없음</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The heading over the results of the runs that did not have the rule.</comment>
+  </data>
+  <data name="templates_wordings" xml:space="preserve">
+    <value>규칙 있을 때와 없을 때</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The name of the page, or row, that compares the instructions with the rule and without it.</comment>
   </data>
   <data name="terms_checkbox" xml:space="preserve">
     <value>URnetwork의 {terms_start}이용 약관{terms_end} 및 {privacy_start}개인정보 보호정책{privacy_end}에 동의합니다</value>
@@ -18240,6 +20316,14 @@
   <data name="tunnel_stopped_unexpectedly" xml:space="preserve">
     <value>연결이 중단되었습니다.</value>
     <comment>Connect: notice that the connection stopped on its own.</comment>
+  </data>
+  <data name="turn_off" xml:space="preserve">
+    <value>끄기</value>
+    <comment>A button in the Bot tab (DESIGN-UI.md). A button that switches the thing above it off.</comment>
+  </data>
+  <data name="turn_on" xml:space="preserve">
+    <value>켜기</value>
+    <comment>A button in the Bot tab (DESIGN-UI.md). A button that switches the thing above it on.</comment>
   </data>
   <data name="unclaimed" xml:space="preserve">
     <value>받지 않음</value>

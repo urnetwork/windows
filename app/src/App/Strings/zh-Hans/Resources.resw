@@ -917,6 +917,14 @@
     <value>添加导师</value>
     <comment>Bot amplifier controls and checked run results. Add.</comment>
   </data>
+  <data name="amp_always" xml:space="preserve">
+    <value>始终开启</value>
+    <comment>The Bot tab's models page and Settings &gt; Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. On the model page (Mentor): the mentor is asked for every hard step, not only when the agent asks. The value of a setting.</comment>
+  </data>
+  <data name="amp_ambiguous" xml:space="preserve">
+    <value>检查通过前做过多次修改，因此无法得知是哪一次解决了问题。</value>
+    <comment>The Bot tab's models page and Settings &gt; Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. After a mentor's advice helped a check pass: several edits came before the pass, so no single one can be credited.</comment>
+  </data>
   <data name="amp_attempt" xml:space="preserve">
     <value>第 {} 次尝试</value>
     <comment>Bot amplifier controls and checked run results. Attempt.</comment>
@@ -940,6 +948,14 @@
   <data name="amp_erase_all" xml:space="preserve">
     <value>全部清除</value>
     <comment>Bot amplifier controls and checked run results. Erase all.</comment>
+  </data>
+  <data name="amp_erase_all_body" xml:space="preserve">
+    <value>你的智能体启动时将不再有这些记忆。此操作无法撤销。</value>
+    <comment>The Bot tab's models page and Settings &gt; Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. The body of the question before all of the bot's memory is erased.</comment>
+  </data>
+  <data name="amp_erase_all_title" xml:space="preserve">
+    <value>要清除所有记忆吗？</value>
+    <comment>The Bot tab's models page and Settings &gt; Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. The title of the question before all of the bot's memory is erased.</comment>
   </data>
   <data name="amp_failed" xml:space="preserve">
     <value>检查失败</value>
@@ -969,9 +985,17 @@
     <value>记忆</value>
     <comment>Bot amplifier controls and checked run results. Memory.</comment>
   </data>
+  <data name="amp_memory_changed" xml:space="preserve">
+    <value>自你打开后，内容已更改。以下是现在的内容。</value>
+    <comment>The Bot tab's models page and Settings &gt; Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. Settings &gt; Memory: the note changed on another device while the member was editing it. The text below is the new one.</comment>
+  </data>
   <data name="amp_memory_line" xml:space="preserve">
     <value>记住在已检查的运行中有效的方法，供下次使用。</value>
     <comment>The Bot shows how these amplifiers affect a run. Memory line.</comment>
+  </data>
+  <data name="amp_mentor" xml:space="preserve">
+    <value>导师</value>
+    <comment>The Bot tab's models page and Settings &gt; Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. The model page's section, and Settings' row, for the mentor: a stronger model that an agent may ask for advice on a hard step.</comment>
   </data>
   <data name="amp_mentor_count" xml:space="preserve">
     <value>导师 × {}</value>
@@ -980,6 +1004,14 @@
   <data name="amp_mentor_line" xml:space="preserve">
     <value>搭配一个更强大的模型。它在智能体遇到困难时提供帮助，并在交付前检查工作，只需少量费用。</value>
     <comment>The Bot shows how these amplifiers affect a run. Mentor line.</comment>
+  </data>
+  <data name="amp_no_mentor" xml:space="preserve">
+    <value>不使用导师</value>
+    <comment>The Bot tab's models page and Settings &gt; Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. A choice: no mentor model is used.</comment>
+  </data>
+  <data name="amp_nothing_remembered" xml:space="preserve">
+    <value>还没有记住任何内容</value>
+    <comment>The Bot tab's models page and Settings &gt; Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. Settings &gt; Memory when the bot has saved no notes about the member.</comment>
   </data>
   <data name="amp_parallel" xml:space="preserve">
     <value>并行尝试</value>
@@ -993,6 +1025,10 @@
     <value>偏好设置</value>
     <comment>Bot amplifier controls and checked run results. Preference.</comment>
   </data>
+  <data name="amp_projected" xml:space="preserve">
+    <value>{}（预计）</value>
+    <comment>The Bot tab's models page and Settings &gt; Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. A price or a count that is an estimate for the whole month, for example "$12.40, projected".</comment>
+  </data>
   <data name="amp_repair" xml:space="preserve">
     <value>问题及解决方法</value>
     <comment>Bot amplifier controls and checked run results. Repair.</comment>
@@ -1005,6 +1041,14 @@
     <value>改用其他模型重试</value>
     <comment>Bot amplifier controls and checked run results. Retry model.</comment>
   </data>
+  <data name="amp_search" xml:space="preserve">
+    <value>搜索记忆</value>
+    <comment>The Bot tab's models page and Settings &gt; Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. The hint in the field that searches the bot's memory notes.</comment>
+  </data>
+  <data name="amp_text_invalid" xml:space="preserve">
+    <value>内容过长或为空。</value>
+    <comment>The Bot tab's models page and Settings &gt; Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. Under a memory note's field: the text can't be saved because it is over the size limit or has nothing in it.</comment>
+  </data>
   <data name="amp_title" xml:space="preserve">
     <value>增强功能：充分发挥 AI 的能力</value>
     <comment>Bot amplifier controls and checked run results. Title.</comment>
@@ -1016,6 +1060,10 @@
   <data name="amp_unchecked" xml:space="preserve">
     <value>未检查</value>
     <comment>Bot amplifier controls and checked run results. Unchecked.</comment>
+  </data>
+  <data name="amp_what_it_remembers" xml:space="preserve">
+    <value>记住的内容</value>
+    <comment>The Bot tab's models page and Settings &gt; Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. The page's heading over the notes the bot keeps about the member between sessions.</comment>
   </data>
   <data name="amp_worked" xml:space="preserve">
     <value>有效的方法</value>
@@ -1209,6 +1257,258 @@
     <value>已添加 Apple 登录方式</value>
     <comment>Snackbar message displayed when an Apple sign-in method is added.</comment>
   </data>
+  <data name="approval_act_access_request" xml:space="preserve">
+    <value>访问请求</value>
+    <comment>A person or agent asks for access to something of this network</comment>
+  </data>
+  <data name="approval_act_agent_config_delete" xml:space="preserve">
+    <value>删除智能体设置</value>
+    <comment>What an agent asks to do: delete an agent's settings</comment>
+  </data>
+  <data name="approval_act_agent_config_write" xml:space="preserve">
+    <value>更改智能体设置</value>
+    <comment>What an agent asks to do: change an agent's settings</comment>
+  </data>
+  <data name="approval_act_alias_create" xml:space="preserve">
+    <value>创建邮箱地址</value>
+    <comment>What an agent asks to do: create an email address</comment>
+  </data>
+  <data name="approval_act_alias_delete" xml:space="preserve">
+    <value>删除邮箱地址</value>
+    <comment>What an agent asks to do: delete an email address</comment>
+  </data>
+  <data name="approval_act_calendar_write" xml:space="preserve">
+    <value>更改日历</value>
+    <comment>What an agent asks to do: change a calendar</comment>
+  </data>
+  <data name="approval_act_compute_budget_raise" xml:space="preserve">
+    <value>提高计算预算</value>
+    <comment>What an agent asks to do: raise the limit on what compute may cost</comment>
+  </data>
+  <data name="approval_act_delivery_review" xml:space="preserve">
+    <value>审核未通过仍发送</value>
+    <comment>What an agent asks to do: deliver its work although the automatic review did not pass it</comment>
+  </data>
+  <data name="approval_act_dns_delete" xml:space="preserve">
+    <value>删除 DNS 记录</value>
+    <comment>What an agent asks to do: delete a DNS record</comment>
+  </data>
+  <data name="approval_act_dns_set" xml:space="preserve">
+    <value>更改 DNS 记录</value>
+    <comment>What an agent asks to do: set a DNS record</comment>
+  </data>
+  <data name="approval_act_egress_change" xml:space="preserve">
+    <value>更改互联网访问</value>
+    <comment>What an agent asks to do: change how something may reach the internet</comment>
+  </data>
+  <data name="approval_act_enclave_create" xml:space="preserve">
+    <value>创建飞地</value>
+    <comment>What an agent asks to do: create an enclave, a protected computer that runs work</comment>
+  </data>
+  <data name="approval_act_enclave_delete" xml:space="preserve">
+    <value>删除飞地</value>
+    <comment>What an agent asks to do: delete an enclave</comment>
+  </data>
+  <data name="approval_act_enclave_egress_direct" xml:space="preserve">
+    <value>飞地直连互联网</value>
+    <comment>What an agent asks to do: let an enclave reach the internet directly, not through URnetwork</comment>
+  </data>
+  <data name="approval_act_expose" xml:space="preserve">
+    <value>公开服务</value>
+    <comment>What an agent asks to do: let others reach a service that runs on a device</comment>
+  </data>
+  <data name="approval_act_fetch_unlisted_url" xml:space="preserve">
+    <value>打开网址</value>
+    <comment>What an agent asks to do: open a web address that nobody gave it</comment>
+  </data>
+  <data name="approval_act_forward" xml:space="preserve">
+    <value>转发端口</value>
+    <comment>What an agent asks to do: forward a network port</comment>
+  </data>
+  <data name="approval_act_invite" xml:space="preserve">
+    <value>邀请他人</value>
+    <comment>What an agent asks to do: invite a person to the network</comment>
+  </data>
+  <data name="approval_act_listen" xml:space="preserve">
+    <value>打开端口</value>
+    <comment>What an agent asks to do: listen on a network port</comment>
+  </data>
+  <data name="approval_act_mail_send" xml:space="preserve">
+    <value>发送邮件</value>
+    <comment>What an agent asks to do: send an email</comment>
+  </data>
+  <data name="approval_act_mail_tls_unauthenticated" xml:space="preserve">
+    <value>向未验证的服务器发送邮件</value>
+    <comment>What an agent asks to do: send mail to a server whose identity could not be verified</comment>
+  </data>
+  <data name="approval_act_mail_unsubscribe" xml:space="preserve">
+    <value>退订邮件</value>
+    <comment>What an agent asks to do: unsubscribe from a sender's mail</comment>
+  </data>
+  <data name="approval_act_payment" xml:space="preserve">
+    <value>进行付款</value>
+    <comment>What an agent asks to do: make a payment</comment>
+  </data>
+  <data name="approval_act_program_schedule" xml:space="preserve">
+    <value>安排计划运行时间</value>
+    <comment>What an agent asks to do: set when a program runs by itself</comment>
+  </data>
+  <data name="approval_act_program_share" xml:space="preserve">
+    <value>分享计划</value>
+    <comment>What an agent asks to do: share a program with others</comment>
+  </data>
+  <data name="approval_act_publish" xml:space="preserve">
+    <value>发布网站</value>
+    <comment>What an agent asks to do (approval title): publish a site to the internet</comment>
+  </data>
+  <data name="approval_act_restore" xml:space="preserve">
+    <value>恢复文件</value>
+    <comment>What an agent asks to do: restore files from an earlier version</comment>
+  </data>
+  <data name="approval_act_service_write" xml:space="preserve">
+    <value>更改已连接服务中的内容</value>
+    <comment>What an agent asks to do: change something in a connected service</comment>
+  </data>
+  <data name="approval_act_share" xml:space="preserve">
+    <value>共享访问权限</value>
+    <comment>What an agent asks to do: share access to something</comment>
+  </data>
+  <data name="approval_act_support_send" xml:space="preserve">
+    <value>发送给支持团队</value>
+    <comment>What an agent asks to do: send a message to URnetwork support</comment>
+  </data>
+  <data name="approval_act_tainted_send" xml:space="preserve">
+    <value>读取外部内容后发送</value>
+    <comment>What an agent asks to do: send something out after it read content from outside, which may have misled it</comment>
+  </data>
+  <data name="approval_act_threads_finish" xml:space="preserve">
+    <value>结束会话</value>
+    <comment>What an agent asks to do: mark conversations as finished</comment>
+  </data>
+  <data name="approval_device_added" xml:space="preserve">
+    <value>添加时间：{}</value>
+    <comment>Pending approvals, an old device: when it was added. {time} is a localized time</comment>
+  </data>
+  <data name="approval_event_add" xml:space="preserve">
+    <value>添加</value>
+    <comment>Pending approvals, a calendar change: the line under an event that is added</comment>
+  </data>
+  <data name="approval_event_change" xml:space="preserve">
+    <value>更改</value>
+    <comment>Pending approvals, a calendar change: the line under an event that is changed</comment>
+  </data>
+  <data name="approval_event_remove" xml:space="preserve">
+    <value>移除</value>
+    <comment>Pending approvals, a calendar change: the line under an event that is removed</comment>
+  </data>
+  <data name="approval_field_access" xml:space="preserve">
+    <value>访问权限</value>
+    <comment>Pending approvals, one item: the access that is asked for</comment>
+  </data>
+  <data name="approval_field_act" xml:space="preserve">
+    <value>操作</value>
+    <comment>Pending approvals, one item: the name of an act this version of the app has no words for</comment>
+  </data>
+  <data name="approval_field_confirm" xml:space="preserve">
+    <value>确认</value>
+    <comment>Pending approvals and Other devices: the label before the check of the person's presence that is needed</comment>
+  </data>
+  <data name="approval_field_device_id" xml:space="preserve">
+    <value>设备 ID</value>
+    <comment>Pending approvals, one item: the id of the device, for support</comment>
+  </data>
+  <data name="approval_field_filed_by" xml:space="preserve">
+    <value>请求者</value>
+    <comment>Pending approvals, one item: who asked</comment>
+  </data>
+  <data name="approval_field_for" xml:space="preserve">
+    <value>授予对象</value>
+    <comment>Pending approvals, one item: the person or agent that the access is for</comment>
+  </data>
+  <data name="approval_field_ports" xml:space="preserve">
+    <value>端口</value>
+    <comment>Pending approvals, one item: the network ports that are asked for</comment>
+  </data>
+  <data name="approval_field_raised" xml:space="preserve">
+    <value>请求时间</value>
+    <comment>Pending approvals, one item: when it was asked for</comment>
+  </data>
+  <data name="approval_field_reason" xml:space="preserve">
+    <value>原因</value>
+    <comment>Pending approvals and Other devices: why it is asked for, or why a device is taken away</comment>
+  </data>
+  <data name="approval_field_tainted" xml:space="preserve">
+    <value>读取过外部内容</value>
+    <comment>Pending approvals, one item: whether the agent read content from outside, which may have misled it. The value is Yes or No</comment>
+  </data>
+  <data name="approval_field_target" xml:space="preserve">
+    <value>目标</value>
+    <comment>Pending approvals, one item: what the act is on, such as an address or a host</comment>
+  </data>
+  <data name="approval_field_until" xml:space="preserve">
+    <value>截止时间</value>
+    <comment>Pending approvals, one item: when the access ends, or the recovery can last be refused</comment>
+  </data>
+  <data name="approval_for_support" xml:space="preserve">
+    <value>供支持人员使用</value>
+    <comment>Pending approvals, one item: the title over the ids that a person gives to support</comment>
+  </data>
+  <data name="approval_kind_admission_alarm" xml:space="preserve">
+    <value>已添加一台设备</value>
+    <comment>Pending approvals: a device joined this person's network without asking this device. The person may revoke it</comment>
+  </data>
+  <data name="approval_kind_admissions_near_cap" xml:space="preserve">
+    <value>待移除的旧浏览器设备</value>
+    <comment>Pending approvals: the network holds nearly as many browser devices as it may, so old ones should go</comment>
+  </data>
+  <data name="approval_kind_recovery_rebind" xml:space="preserve">
+    <value>恢复登录方式已更改</value>
+    <comment>Pending approvals: the sign-in that can recover this account was changed</comment>
+  </data>
+  <data name="approval_kind_recovery_unseen" xml:space="preserve">
+    <value>通过恢复添加了设备</value>
+    <comment>Pending approvals: a device was added by account recovery while this person was away</comment>
+  </data>
+  <data name="approval_kind_recovery_window" xml:space="preserve">
+    <value>恢复已开始</value>
+    <comment>Pending approvals: someone started account recovery, and there is time to refuse it</comment>
+  </data>
+  <data name="approval_kind_revocation_proposal" xml:space="preserve">
+    <value>移除设备需要你的签名</value>
+    <comment>Pending approvals: another admin asks for this person's signature to take a device away</comment>
+  </data>
+  <data name="approval_old_devices" xml:space="preserve">
+    <value>待移除的设备</value>
+    <comment>Pending approvals, old browser devices near the network's cap: the title over the devices to remove</comment>
+  </data>
+  <data name="approval_outcome_cosign" xml:space="preserve">
+    <value>已签名，还需要另一位管理员签名。</value>
+    <comment>Pending approvals: the decision is signed here, and another admin has to sign too</comment>
+  </data>
+  <data name="approval_outcome_not_here" xml:space="preserve">
+    <value>此设备无法记录该决定。请使用其他设备。</value>
+    <comment>Pending approvals: this device cannot record the decision, another can</comment>
+  </data>
+  <data name="approval_outcome_refused" xml:space="preserve">
+    <value>网络未记录该决定。</value>
+    <comment>Pending approvals: the network refused the decision and gave no words for it</comment>
+  </data>
+  <data name="approval_outcome_unknown" xml:space="preserve">
+    <value>该决定可能已记录。重试前请先查看列表。</value>
+    <comment>Pending approvals: the answer to a decision was lost, so it may stand. The person must look before trying again</comment>
+  </data>
+  <data name="approval_refused_here" xml:space="preserve">
+    <value>此设备无法批准</value>
+    <comment>Pending approvals: a row this device may not approve; another device can</comment>
+  </data>
+  <data name="approval_revoke_title" xml:space="preserve">
+    <value>撤销此设备的访问权限？</value>
+    <comment>Pending approvals: asks before the device that was just added is revoked</comment>
+  </data>
+  <data name="approvals_failed" xml:space="preserve">
+    <value>无法加载审批。</value>
+    <comment>Settings &gt; Pending approvals: the list could not be read</comment>
+  </data>
   <data name="apps" xml:space="preserve">
     <value>应用</value>
     <comment>transfer stats and split rules; Linux: the header over the apps not yet excluded in Settings &gt; Exclude apps from the VPN.</comment>
@@ -1361,6 +1661,54 @@
   <data name="auto" xml:space="preserve">
     <value>自动</value>
     <comment>Call to action</comment>
+  </data>
+  <data name="auto_approvals_ask_detail" xml:space="preserve">
+    <value>每个请求都由你决定。</value>
+    <comment>Settings &gt; Automatic approvals: under "Ask every time"</comment>
+  </data>
+  <data name="auto_approvals_auto_detail" xml:space="preserve">
+    <value>此设备上的检查会替你批准常规请求。</value>
+    <comment>Settings &gt; Automatic approvals: under "Auto". A check by a model on this device answers requests for the person</comment>
+  </data>
+  <data name="auto_approvals_failed" xml:space="preserve">
+    <value>无法加载自动批准。</value>
+    <comment>Settings &gt; Automatic approvals: the setting could not be read</comment>
+  </data>
+  <data name="auto_approvals_history" xml:space="preserve">
+    <value>已自动批准</value>
+    <comment>Settings &gt; Automatic approvals: the title over what the check approved</comment>
+  </data>
+  <data name="auto_approvals_history_failed" xml:space="preserve">
+    <value>无法加载历史记录。</value>
+    <comment>Settings &gt; Automatic approvals: what the check approved could not be read</comment>
+  </data>
+  <data name="auto_approvals_history_partial" xml:space="preserve">
+    <value>此设备尚未读取全部记录，可能还有更多。</value>
+    <comment>Settings &gt; Automatic approvals: this device has not read all of the record, so the list may miss some</comment>
+  </data>
+  <data name="auto_approvals_network_refuses" xml:space="preserve">
+    <value>你的网络不允许自动批准，每次都会询问你。</value>
+    <comment>Settings &gt; Automatic approvals: the network's admins let the check decide nothing, whatever this person chose</comment>
+  </data>
+  <data name="auto_approvals_none" xml:space="preserve">
+    <value>没有自动批准的内容。</value>
+    <comment>Settings &gt; Automatic approvals: the check approved nothing yet</comment>
+  </data>
+  <data name="auto_approvals_not_offered" xml:space="preserve">
+    <value>此网络未提供。</value>
+    <comment>Settings &gt; Automatic approvals: under "Auto" where the network's policy does not have it</comment>
+  </data>
+  <data name="auto_approvals_read_first" xml:space="preserve">
+    <value>请先在“披露说明”中阅读并确认。</value>
+    <comment>Settings &gt; Automatic approvals: before it can be turned on, over the disclosure it needs</comment>
+  </data>
+  <data name="auto_approvals_today" xml:space="preserve">
+    <value>今天：{}</value>
+    <comment>Settings &gt; Automatic approvals: how many the check approved today. {count} is the number</comment>
+  </data>
+  <data name="auto_approvals_turn_on" xml:space="preserve">
+    <value>开启自动批准</value>
+    <comment>Settings &gt; Automatic approvals: the title of the page that turns them on</comment>
   </data>
   <data name="available" xml:space="preserve">
     <value>可用</value>
@@ -2362,6 +2710,14 @@
     <value>暂时无法在此编辑</value>
     <comment>Bot file editor (T43–T46). Can’t be edited here yet</comment>
   </data>
+  <data name="bot_file_changed" xml:space="preserve">
+    <value>{}更改</value>
+    <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. In a file's details: when it was last changed, for example "Changed 5 minutes ago" or "Changed Dec 3".</comment>
+  </data>
+  <data name="bot_file_changed_by" xml:space="preserve">
+    <value>{1} 更改于 {0}</value>
+    <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. In a file's details: when it was last changed and which agent changed it, for example "Changed 5 minutes ago by Reviewer".</comment>
+  </data>
   <data name="bot_file_conflict" xml:space="preserve">
     <value>编辑时文件已更改</value>
     <comment>Bot file editor (T43–T46). Changed while you edited</comment>
@@ -2370,17 +2726,45 @@
     <value>将我的版本另存为副本</value>
     <comment>Bot file editor (T43–T46). Save mine as a copy</comment>
   </data>
+  <data name="bot_file_copy_line" xml:space="preserve">
+    <value>你的版本会存入旁边的新文件。对方的版本会保留。</value>
+    <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. Under the choice "Keep both" when a file was changed by an agent while the member edited it: the member's text is saved as a second file. "Theirs" is the other version.</comment>
+  </data>
+  <data name="bot_file_discard_body" xml:space="preserve">
+    <value>你对此文件未保存的更改将被删除。</value>
+    <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. The body of the question before the member's unsaved edits of a file are thrown away.</comment>
+  </data>
   <data name="bot_file_draft" xml:space="preserve">
     <value>你有未保存的更改</value>
     <comment>Bot file editor (T43–T46). You have unsaved changes</comment>
+  </data>
+  <data name="bot_file_draft_number" xml:space="preserve">
+    <value>你的草稿 {}</value>
+    <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. The heading of one of several drafts of a file the member saved, by number.</comment>
   </data>
   <data name="bot_file_export" xml:space="preserve">
     <value>导出</value>
     <comment>Bot file editor (T43–T46). Export</comment>
   </data>
+  <data name="bot_file_export_failed" xml:space="preserve">
+    <value>未能创建副本。</value>
+    <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. A copy of the file could not be saved to the place the member chose.</comment>
+  </data>
+  <data name="bot_file_find" xml:space="preserve">
+    <value>在此文件中查找（{}）</value>
+    <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. The hint in the field that searches inside a file, with the number of matches.</comment>
+  </data>
+  <data name="bot_file_find_offline" xml:space="preserve">
+    <value>无法连接到该设备。</value>
+    <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. Searching or opening a file failed because the device that holds it is offline or unreachable.</comment>
+  </data>
   <data name="bot_file_keep" xml:space="preserve">
     <value>保留我的版本</value>
     <comment>Bot file editor (T43–T46). Keep mine</comment>
+  </data>
+  <data name="bot_file_keep_line" xml:space="preserve">
+    <value>用你的版本替换对方的版本。</value>
+    <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. Under the choice "Keep mine" when a file was changed while the member edited it: the member's text overwrites the other one.</comment>
   </data>
   <data name="bot_file_merged" xml:space="preserve">
     <value>已合并更改</value>
@@ -2394,13 +2778,33 @@
     <value>在此解决</value>
     <comment>Bot file editor (T43–T46). Resolve here</comment>
   </data>
+  <data name="bot_file_save_failed" xml:space="preserve">
+    <value>未保存。你的更改保留在此处。</value>
+    <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. Saving a file failed. The edits are still in the editor and nothing is lost.</comment>
+  </data>
   <data name="bot_file_save_now" xml:space="preserve">
     <value>立即保存</value>
     <comment>Bot file editor (T43–T46). Save now</comment>
   </data>
+  <data name="bot_file_save_offline" xml:space="preserve">
+    <value>未保存：无法连接到该设备。你的更改保留在此处。</value>
+    <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. Saving a file failed because the device that holds it can't be reached. The edits are still in the editor.</comment>
+  </data>
   <data name="bot_file_take" xml:space="preserve">
     <value>使用对方的版本</value>
     <comment>Bot file editor (T43–T46). Take theirs</comment>
+  </data>
+  <data name="bot_file_take_line" xml:space="preserve">
+    <value>你的更改将被删除。</value>
+    <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. Under the choice "Take theirs" when a file was changed while the member edited it: the member's edits are lost.</comment>
+  </data>
+  <data name="bot_file_theirs" xml:space="preserve">
+    <value>对方的版本</value>
+    <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. The heading over the version of a file that an agent or another device wrote, beside "Yours".</comment>
+  </data>
+  <data name="bot_file_unseen" xml:space="preserve">
+    <value>两者的差别只在于你看不见的字符。</value>
+    <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. Two versions of a file look the same because they differ only in invisible characters.</comment>
   </data>
   <data name="bot_file_waiting" xml:space="preserve">
     <value>等待保存</value>
@@ -2417,6 +2821,10 @@
   <data name="bot_file_which" xml:space="preserve">
     <value>哪个文件？</value>
     <comment>Bot file editor (T43–T46). Which file?</comment>
+  </data>
+  <data name="bot_file_yours" xml:space="preserve">
+    <value>你的版本</value>
+    <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. The heading over the member's own version of a file, beside "Theirs".</comment>
   </data>
   <data name="bot_harness_measured" xml:space="preserve">
     <value>已测量</value>
@@ -5720,6 +6128,82 @@
     <value>你在 AWS 自己的控制台中登录 AWS，绝不在此应用中登录。</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. On AWS's card: on AWS the person signs in only in AWS's own web console, never in the app (CL3).</comment>
   </data>
+  <data name="cloud_choose" xml:space="preserve">
+    <value>选择</value>
+    <comment>Cloud setup, where and how big: the region row's value before a region is chosen.</comment>
+  </data>
+  <data name="cloud_cost" xml:space="preserve">
+    <value>费用</value>
+    <comment>A cloud machine's facts: the name beside its estimated cost.</comment>
+  </data>
+  <data name="cloud_cost_month" xml:space="preserve">
+    <value>每月约 {}</value>
+    <comment>A cloud machine's estimated cost. price is a formatted amount of money.</comment>
+  </data>
+  <data name="cloud_delete_ask" xml:space="preserve">
+    <value>删除这台机器？</value>
+    <comment>The title of the confirm before a cloud machine is deleted.</comment>
+  </data>
+  <data name="cloud_delete_made" xml:space="preserve">
+    <value>删除已创建的内容</value>
+    <comment>After a cloud setup step failed: the button that deletes the machine, disk and network it had made.</comment>
+  </data>
+  <data name="cloud_delete_means" xml:space="preserve">
+    <value>这会删除您云端的这台机器及其磁盘，且无法撤销。</value>
+    <comment>The body of the confirm before a cloud machine is deleted.</comment>
+  </data>
+  <data name="cloud_delete_store_too" xml:space="preserve">
+    <value>同时删除存储</value>
+    <comment>A switch in the confirm before a cloud machine that holds the network's storage is deleted.</comment>
+  </data>
+  <data name="cloud_disk" xml:space="preserve">
+    <value>磁盘</value>
+    <comment>Cloud setup and a cloud machine: the row for the size of its disk.</comment>
+  </data>
+  <data name="cloud_error_access_removed" xml:space="preserve">
+    <value>此设备的访问权限已在 {} 中移除。请在此登录以重新管理。</value>
+    <comment>A cloud machine this device can no longer manage: its key was removed in the cloud's console. cloud is the cloud's name.</comment>
+  </data>
+  <data name="cloud_error_console" xml:space="preserve">
+    <value>加入的设备不是您创建的机器，因此未获批准。</value>
+    <comment>Cloud setup stopped: the device that joined did not match the machine that was made.</comment>
+  </data>
+  <data name="cloud_error_denied" xml:space="preserve">
+    <value>您已拒绝这台机器。</value>
+    <comment>Cloud setup stopped: the person denied the new machine.</comment>
+  </data>
+  <data name="cloud_error_enroll" xml:space="preserve">
+    <value>机器未能及时加入您的网络。</value>
+    <comment>Cloud setup stopped: the new machine did not join the network before its invite ran out.</comment>
+  </data>
+  <data name="cloud_error_evidence" xml:space="preserve">
+    <value>这台机器未通过此设备对其运行内容的检查，不会获得批准。</value>
+    <comment>Cloud setup stopped: an enclave's evidence of what it runs did not pass this device's check.</comment>
+  </data>
+  <data name="cloud_error_holds_store" xml:space="preserve">
+    <value>您网络的存储在这台机器上。请先移动或导出存储。</value>
+    <comment>The confirm before a cloud machine is deleted, and a refusal: the network's storage is on it.</comment>
+  </data>
+  <data name="cloud_error_no_browser" xml:space="preserve">
+    <value>登录需要浏览器，而此设备没有浏览器。</value>
+    <comment>Cloud setup needs a browser to sign in with, and this device has none.</comment>
+  </data>
+  <data name="cloud_error_not_offered" xml:space="preserve">
+    <value>该处不向您的网络提供此项。</value>
+    <comment>Cloud setup was refused: this kind of machine is not offered to this network there.</comment>
+  </data>
+  <data name="cloud_error_revoke_first" xml:space="preserve">
+    <value>删除前，请先在“设备”中撤销此设备。</value>
+    <comment>Deleting a cloud machine was refused: its device must be revoked first.</comment>
+  </data>
+  <data name="cloud_error_sign_in" xml:space="preserve">
+    <value>此设备尚未登录，无法管理它。</value>
+    <comment>A cloud machine this device holds no key for: shown over the button Sign in here.</comment>
+  </data>
+  <data name="cloud_google_asks" xml:space="preserve">
+    <value>Google 会请求允许此应用管理您的 Google Cloud。应用仅在此设备上、仅在设置结束前使用该权限，且不会保留。之后，应用只持有一个受限密钥，用于启动、停止、调整大小或删除其设置的内容。</value>
+    <comment>Cloud setup, before Google's own sign-in opens: what Google will ask, and what the app does with it. A disclosure: keep every part.</comment>
+  </data>
   <data name="cloud_google_bills" xml:space="preserve">
     <value>Google Cloud 按其自身价格直接向你收费。不经过 URnetwork。</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. On Google Cloud's card, word for word from the design: who bills the person.</comment>
@@ -5727,6 +6211,10 @@
   <data name="cloud_google_sign_in_stays" xml:space="preserve">
     <value>你的 Google 登录信息只留在此设备上。URnetwork 永远看不到。</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. On Google Cloud's card, word for word from the design: the Google sign-in the wizard asks for stays on this device.</comment>
+  </data>
+  <data name="cloud_key_keeps" xml:space="preserve">
+    <value>一个密钥，可以启动、停止、调整大小和删除此应用创建的内容，读取机器的启动消息，以及添加或移除您的设备对它的访问权限，除此之外什么都做不了，甚至不能创建新机器。它保存在此设备的钥匙串中。</value>
+    <comment>Cloud setup: what the app keeps on this device afterwards. A disclosure: keep every part.</comment>
   </data>
   <data name="cloud_kind_agents_enclave" xml:space="preserve">
     <value>供你使用的智能体飞地</value>
@@ -5739,6 +6227,118 @@
   <data name="cloud_kind_indexer_enclave" xml:space="preserve">
     <value>网络的索引器飞地</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. A line on a cloud's card naming what it can make here: the network's indexer enclave, a confidential VM doing an indexer's work (keep enclave as in bot_harnesses_enclaves).</comment>
+  </data>
+  <data name="cloud_label_sev_google" xml:space="preserve">
+    <value>AP · Google Cloud。您的设备会检查其芯片报告和固件；其余启动内容由 Google 担保。</value>
+    <comment>An enclave on Google Cloud with AMD SEV-SNP: its label, its holder and what the label means. AP is the label. A disclosure: keep every part.</comment>
+  </data>
+  <data name="cloud_label_tdx" xml:space="preserve">
+    <value>A1 · Google Cloud。您的设备会检查它启动的所有内容。</value>
+    <comment>An enclave on Google Cloud with Intel TDX: its label, its holder and what the label means. A1 is the label. A disclosure: keep every part.</comment>
+  </data>
+  <data name="cloud_machines_none" xml:space="preserve">
+    <value>此设备未管理任何云端机器。</value>
+    <comment>The cloud machines page with none.</comment>
+  </data>
+  <data name="cloud_machines_title" xml:space="preserve">
+    <value>云端机器</value>
+    <comment>The title of the page with the machines in the person's own cloud.</comment>
+  </data>
+  <data name="cloud_machines_unread" xml:space="preserve">
+    <value>无法读取您的云端机器。</value>
+    <comment>The cloud machines page, or one machine's, when it could not be read.</comment>
+  </data>
+  <data name="cloud_make_admit" xml:space="preserve">
+    <value>您的批准</value>
+    <comment>A step of making a cloud machine: the person approves it as a device.</comment>
+  </data>
+  <data name="cloud_make_boot" xml:space="preserve">
+    <value>启动 URnetwork 镜像</value>
+    <comment>A step of making a cloud machine: URnetwork's published image starts on it.</comment>
+  </data>
+  <data name="cloud_make_create" xml:space="preserve">
+    <value>机器、磁盘和网络</value>
+    <comment>A step of making a cloud machine: the machine, its disk and its network are made in the person's account.</comment>
+  </data>
+  <data name="cloud_make_designate" xml:space="preserve">
+    <value>投入使用</value>
+    <comment>A step of making a cloud machine: it is given what it was made for.</comment>
+  </data>
+  <data name="cloud_make_enroll" xml:space="preserve">
+    <value>加入您的网络</value>
+    <comment>A step of making a cloud machine: it joins the person's network.</comment>
+  </data>
+  <data name="cloud_make_evidence" xml:space="preserve">
+    <value>检查其运行内容</value>
+    <comment>A step of making a cloud enclave: this device checks the chip's evidence of what it runs.</comment>
+  </data>
+  <data name="cloud_make_invite" xml:space="preserve">
+    <value>一次性邀请</value>
+    <comment>A step of making a cloud machine: a one-time invite is written for it.</comment>
+  </data>
+  <data name="cloud_making_goes_on" xml:space="preserve">
+    <value>您可以离开此页面，设置会继续进行。</value>
+    <comment>Under the steps while a cloud machine is made.</comment>
+  </data>
+  <data name="cloud_notice_deleted" xml:space="preserve">
+    <value>已删除。</value>
+    <comment>After a cloud machine, or what a failed setup had made, is deleted.</comment>
+  </data>
+  <data name="cloud_notice_resized" xml:space="preserve">
+    <value>已调整机器大小。</value>
+    <comment>After a cloud machine's size or disk is changed.</comment>
+  </data>
+  <data name="cloud_notice_signed_in" xml:space="preserve">
+    <value>此设备现在可以管理它。</value>
+    <comment>After this device signs in to manage a cloud machine made on another device.</comment>
+  </data>
+  <data name="cloud_price_about" xml:space="preserve">
+    <value>按 {1} 标价每月约 {0}，由 {1} 收费。流量另计。</value>
+    <comment>Cloud setup, over the Create button: the cloud's list-price estimate. price is money, cloud the cloud's name.</comment>
+  </data>
+  <data name="cloud_price_billed_to" xml:space="preserve">
+    <value>按 {1} 标价每月约 {0}，由 {1} 向 {3} 收费。流量另计。</value>
+    <comment>Cloud setup, over the Create button: the cloud's list-price estimate and the project it is billed to. price is money, cloud the cloud's name, account the project's name.</comment>
+  </data>
+  <data name="cloud_price_needs_region" xml:space="preserve">
+    <value>选择区域以查看价格。</value>
+    <comment>Cloud setup, over the Create button: no region is chosen yet, so there is no price.</comment>
+  </data>
+  <data name="cloud_price_reading" xml:space="preserve">
+    <value>正在读取价格…</value>
+    <comment>Cloud setup and a machine's resize: the cloud's price is being read.</comment>
+  </data>
+  <data name="cloud_price_unread" xml:space="preserve">
+    <value>无法读取价格。</value>
+    <comment>Cloud setup and a machine's resize: the cloud's price could not be read, so nothing can be agreed to.</comment>
+  </data>
+  <data name="cloud_project" xml:space="preserve">
+    <value>项目</value>
+    <comment>Cloud setup and a cloud machine: the Google Cloud project it is in.</comment>
+  </data>
+  <data name="cloud_project_no_billing" xml:space="preserve">
+    <value>没有结算账号</value>
+    <comment>A Google Cloud project that can't be chosen, since no billing account pays for it.</comment>
+  </data>
+  <data name="cloud_project_search" xml:space="preserve">
+    <value>搜索项目</value>
+    <comment>The search field over a long list of Google Cloud projects.</comment>
+  </data>
+  <data name="cloud_projects_more" xml:space="preserve">
+    <value>还有更多项目。请搜索查找您的项目。</value>
+    <comment>Under a list of Google Cloud projects that shows only the first of them.</comment>
+  </data>
+  <data name="cloud_projects_no_match" xml:space="preserve">
+    <value>没有匹配的项目。</value>
+    <comment>A search of Google Cloud projects with no result.</comment>
+  </data>
+  <data name="cloud_projects_none" xml:space="preserve">
+    <value>此账号没有 Google Cloud 项目。请在 Google Cloud 中创建一个，然后重新登录。</value>
+    <comment>The person's Google Cloud account has no project to make the machine in.</comment>
+  </data>
+  <data name="cloud_region" xml:space="preserve">
+    <value>区域</value>
+    <comment>Cloud setup and a cloud machine: the cloud region it runs in.</comment>
   </data>
   <data name="cloud_region_compare" xml:space="preserve">
     <value>比较区域</value>
@@ -5756,9 +6356,33 @@
     <value>AP · AWS。AWS 和此 AWS 账户的控制者可以更改机器启动时加载的内容，而不被你的设备发现。</value>
     <comment>Cloud region costs and local compute savings on the device. AP is the platform assurance label.</comment>
   </data>
+  <data name="cloud_region_hour" xml:space="preserve">
+    <value>每小时 {}</value>
+    <comment>A cloud region's list price for the machine. price is a formatted amount of money.</comment>
+  </data>
   <data name="cloud_region_unavailable" xml:space="preserve">
     <value>此设备无法获取各区域的价格和往返时间。</value>
     <comment>Cloud region costs and local compute savings on the device. AP is the platform assurance label.</comment>
+  </data>
+  <data name="cloud_resize" xml:space="preserve">
+    <value>调整大小</value>
+    <comment>A cloud machine: the row and the button that change its size or disk.</comment>
+  </data>
+  <data name="cloud_resize_ask" xml:space="preserve">
+    <value>调整这台机器的大小？</value>
+    <comment>The title of the confirm before a cloud machine is resized.</comment>
+  </data>
+  <data name="cloud_resize_means" xml:space="preserve">
+    <value>机器将重新启动。费用约为每月 {0}，由 {1} 收取。</value>
+    <comment>The body of the confirm before a cloud machine is resized. price is the new monthly estimate, cloud the cloud's name.</comment>
+  </data>
+  <data name="cloud_sees_enclave" xml:space="preserve">
+    <value>机密虚拟机。其内存已加密，您的设备会先检查其芯片证据，然后才允许它加入。磁盘上只有密封的数据。</value>
+    <comment>Cloud setup, what to make: what the cloud can see of a confidential machine. A disclosure: keep every part.</comment>
+  </data>
+  <data name="cloud_sees_vm" xml:space="preserve">
+    <value>标准虚拟机。与您租用的任何服务器一样，{} 可以读取其内存，您的邮件和搜索密钥就在其中。磁盘上只有密封的数据。</value>
+    <comment>Cloud setup, what to make: what the cloud can see of a standard machine. A disclosure: keep every part. cloud is the cloud's name.</comment>
   </data>
   <data name="cloud_setup_empty" xml:space="preserve">
     <value>目前还无法从此设备设置任何云平台。</value>
@@ -5787,6 +6411,74 @@
   <data name="cloud_setup_unavailable" xml:space="preserve">
     <value>无法读取云平台。</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. Shown when the app could not read which clouds it can set up, with Try again.</comment>
+  </data>
+  <data name="cloud_sign_in_here" xml:space="preserve">
+    <value>在此登录</value>
+    <comment>A cloud machine: the button that lets this device manage it, by signing in to the cloud on this device.</comment>
+  </data>
+  <data name="cloud_size_cpus" xml:space="preserve">
+    <value>{} 个 vCPU</value>
+    <comment>A cloud machine's size by its number of virtual processors.</comment>
+  </data>
+  <data name="cloud_state_creating" xml:space="preserve">
+    <value>正在创建</value>
+    <comment>A cloud machine that is being made: its state, and the setup's title meanwhile.</comment>
+  </data>
+  <data name="cloud_state_deleted" xml:space="preserve">
+    <value>已删除</value>
+    <comment>A cloud machine that is gone from the cloud.</comment>
+  </data>
+  <data name="cloud_state_starting" xml:space="preserve">
+    <value>正在启动</value>
+    <comment>A cloud machine that is starting.</comment>
+  </data>
+  <data name="cloud_state_stopping" xml:space="preserve">
+    <value>正在停止</value>
+    <comment>A cloud machine that is stopping.</comment>
+  </data>
+  <data name="cloud_step_account" xml:space="preserve">
+    <value>登录 Google Cloud</value>
+    <comment>Cloud setup: the title of the step, and its button, that signs in to Google Cloud.</comment>
+  </data>
+  <data name="cloud_step_kind" xml:space="preserve">
+    <value>要创建的内容</value>
+    <comment>Cloud setup: the title of the step that chooses the kind of machine.</comment>
+  </data>
+  <data name="cloud_step_place" xml:space="preserve">
+    <value>位置和大小</value>
+    <comment>Cloud setup: the title of the step that chooses the region, size and disk.</comment>
+  </data>
+  <data name="cloud_stop_ask" xml:space="preserve">
+    <value>停止这台机器？</value>
+    <comment>The title of the confirm before a cloud machine is stopped.</comment>
+  </data>
+  <data name="cloud_stop_means" xml:space="preserve">
+    <value>在您重新启动之前，它不再为您的网络服务。{} 仍会对其磁盘收费。</value>
+    <comment>The body of the confirm before a cloud machine is stopped. cloud is the cloud's name.</comment>
+  </data>
+  <data name="cloud_stopped_by" xml:space="preserve">
+    <value>{0} 已将其停止：{1}</value>
+    <comment>A cloud machine the cloud itself stopped, for the reason the cloud gives. cloud is the cloud's name, reason its words.</comment>
+  </data>
+  <data name="cloud_store_line" xml:space="preserve">
+    <value>存储会从此设备移到那里。</value>
+    <comment>Cloud setup, what to make: what the switch that puts the network's storage on the machine means.</comment>
+  </data>
+  <data name="cloud_store_switch" xml:space="preserve">
+    <value>存放您网络的存储</value>
+    <comment>Cloud setup, what to make: a switch that makes the machine hold the network's storage.</comment>
+  </data>
+  <data name="cloud_waits_approval" xml:space="preserve">
+    <value>机器正在等待您的批准。</value>
+    <comment>Cloud setup: the machine joined and waits for the person to approve it.</comment>
+  </data>
+  <data name="cloud_waits_console" xml:space="preserve">
+    <value>正在等待您的堆栈</value>
+    <comment>Cloud setup on AWS: the app waits for the stack the person approves in the AWS console.</comment>
+  </data>
+  <data name="cloud_waits_console_line" xml:space="preserve">
+    <value>在 AWS 控制台中批准它。完成后，打开其输出中的 Return to the app。</value>
+    <comment>Cloud setup on AWS, under Waiting for your stack: what to do there. Return to the app is the name of a stack output.</comment>
   </data>
   <data name="code" xml:space="preserve">
     <value>代码</value>
@@ -6872,6 +7564,138 @@
     <value>连接</value>
     <comment>Settings</comment>
   </data>
+  <data name="connections_calendars_go" xml:space="preserve">
+    <value>以下日历会一并移除：{}</value>
+    <comment>Settings &gt; Connected services: ending a connection also removes these calendars. {names} is a list</comment>
+  </data>
+  <data name="connections_changed" xml:space="preserve">
+    <value>此连接已更改。请重新查看。</value>
+    <comment>Settings &gt; Connected services: the connection changed after the person confirmed, so nothing was done</comment>
+  </data>
+  <data name="connections_check" xml:space="preserve">
+    <value>该操作可能已完成。重试前请先查看列表。</value>
+    <comment>Settings &gt; Connected services: the answer to an act was lost, so it may have been done</comment>
+  </data>
+  <data name="connections_connect_title" xml:space="preserve">
+    <value>连接服务</value>
+    <comment>Settings &gt; Connected services: the title over the services that can be connected</comment>
+  </data>
+  <data name="connections_connected" xml:space="preserve">
+    <value>{} 已连接。</value>
+    <comment>Settings &gt; Connected services: a service was connected. {name} is its label</comment>
+  </data>
+  <data name="connections_direct" xml:space="preserve">
+    <value>直连，使用你自己的 IP 地址</value>
+    <comment>Settings &gt; Connected services, one connection: the service sees the person's own network address, since this traffic does not go through URnetwork</comment>
+  </data>
+  <data name="connections_disconnect_body" xml:space="preserve">
+    <value>此后你的智能体在任何设备上都无法使用它。你在该服务中的账户不受影响。</value>
+    <comment>Settings &gt; Connected services: what ending a connection does</comment>
+  </data>
+  <data name="connections_disconnect_title" xml:space="preserve">
+    <value>断开 {}？</value>
+    <comment>Settings &gt; Connected services: asks before a connection is ended. {name} is its label</comment>
+  </data>
+  <data name="connections_disconnected" xml:space="preserve">
+    <value>{} 已断开。</value>
+    <comment>Settings &gt; Connected services: a connection was ended. {name} is its label</comment>
+  </data>
+  <data name="connections_elsewhere" xml:space="preserve">
+    <value>在其他设备上</value>
+    <comment>Settings &gt; Connected services: the chip on a connection made on another device, which does not work here yet</comment>
+  </data>
+  <data name="connections_elsewhere_detail" xml:space="preserve">
+    <value>已在其他设备上连接。在此登录即可在本设备上使用。</value>
+    <comment>Settings &gt; Connected services, one connection: it was made on another device</comment>
+  </data>
+  <data name="connections_ending_failed" xml:space="preserve">
+    <value>无法检查会一并移除的内容。请重试。</value>
+    <comment>Settings &gt; Connected services: what goes with the connection could not be read, so it cannot be ended now</comment>
+  </data>
+  <data name="connections_expired" xml:space="preserve">
+    <value>登录已过期。请重试。</value>
+    <comment>Settings &gt; Connected services: the sign-in took too long</comment>
+  </data>
+  <data name="connections_failed" xml:space="preserve">
+    <value>无法加载已连接的服务。</value>
+    <comment>Settings &gt; Connected services: they could not be read</comment>
+  </data>
+  <data name="connections_features" xml:space="preserve">
+    <value>智能体可以执行的操作</value>
+    <comment>Settings &gt; Connected services: the title over what an agent may do with a connection</comment>
+  </data>
+  <data name="connections_features_off" xml:space="preserve">
+    <value>{} 已连接，但该服务未允许你选择的全部内容。</value>
+    <comment>Settings &gt; Connected services: connected, but the service did not allow every feature the person chose. {name} is its label</comment>
+  </data>
+  <data name="connections_max" xml:space="preserve">
+    <value>已达到可连接服务的上限。请先断开一个。</value>
+    <comment>Settings &gt; Connected services: the person has as many connections as they may</comment>
+  </data>
+  <data name="connections_no_browser" xml:space="preserve">
+    <value>此应用无法打开服务的登录页面。请从其他设备连接。</value>
+    <comment>Settings &gt; Connected services: this app cannot open the sign-in of a service</comment>
+  </data>
+  <data name="connections_no_services" xml:space="preserve">
+    <value>你的网络没有可连接的服务。</value>
+    <comment>Settings &gt; Connected services: the network's policy lists no service</comment>
+  </data>
+  <data name="connections_none" xml:space="preserve">
+    <value>没有已连接的服务。</value>
+    <comment>Settings &gt; Connected services: nothing is connected</comment>
+  </data>
+  <data name="connections_not_revoked" xml:space="preserve">
+    <value>它已关闭，但该服务未确认访问已终止。你仍可在此移除它，然后到该服务中移除访问权限。</value>
+    <comment>Settings &gt; Connected services: the agents no longer use the connection, but the service did not confirm that it ended its token. The person can still delete what is kept here</comment>
+  </data>
+  <data name="connections_provider_page" xml:space="preserve">
+    <value>在该服务中管理访问权限</value>
+    <comment>Settings &gt; Connected services: opens the service's own page, where the person removes what it keeps of the connection</comment>
+  </data>
+  <data name="connections_read_first" xml:space="preserve">
+    <value>请先阅读该服务能看到什么</value>
+    <comment>Settings &gt; Connected services: the title of the question before a sign-in whose disclosure the person has not read</comment>
+  </data>
+  <data name="connections_read_first_body" xml:space="preserve">
+    <value>确认此服务的披露说明，然后继续登录。</value>
+    <comment>Settings &gt; Connected services: what the person does before the sign-in goes on</comment>
+  </data>
+  <data name="connections_refused" xml:space="preserve">
+    <value>操作未完成。</value>
+    <comment>Settings &gt; Connected services: the act was refused and nothing says why</comment>
+  </data>
+  <data name="connections_rejected" xml:space="preserve">
+    <value>已终止</value>
+    <comment>Settings &gt; Connected services: the chip on a connection the service ended</comment>
+  </data>
+  <data name="connections_rejected_detail" xml:space="preserve">
+    <value>该服务已终止此连接。重新连接后，你的智能体才能继续使用。</value>
+    <comment>Settings &gt; Connected services, one connection: the service ended it</comment>
+  </data>
+  <data name="connections_remove_anyway" xml:space="preserve">
+    <value>仍要移除</value>
+    <comment>Settings &gt; Connected services: deletes the connection here although the service did not confirm that its access ended</comment>
+  </data>
+  <data name="connections_service" xml:space="preserve">
+    <value>服务</value>
+    <comment>Settings &gt; Connected services, one connection: the label before the service's name</comment>
+  </data>
+  <data name="connections_services_failed" xml:space="preserve">
+    <value>无法加载可用的服务。</value>
+    <comment>Settings &gt; Connected services: what can be connected could not be read</comment>
+  </data>
+  <data name="connections_suspended" xml:space="preserve">
+    <value>已停用</value>
+    <comment>Settings &gt; Connected services: the chip on a connection whose service refuses URnetwork's app</comment>
+  </data>
+  <data name="connections_suspended_detail" xml:space="preserve">
+    <value>该服务已停止接受 URnetwork。你无需执行任何操作。</value>
+    <comment>Settings &gt; Connected services, one connection: the service refuses URnetwork's app, and the person can do nothing about it</comment>
+  </data>
+  <data name="connections_use_here" xml:space="preserve">
+    <value>在此设备上使用</value>
+    <comment>Settings &gt; Connected services, one connection made on another device: signs in to use it on this one</comment>
+  </data>
   <data name="connectivity_label" xml:space="preserve">
     <value>连接</value>
     <comment>Settings</comment>
@@ -7503,6 +8327,18 @@
   <data name="delete_account_type_network_name" xml:space="preserve">
     <value>输入 {} 以确认。</value>
     <comment>Delete account dialog: asks the user to type the network name back before the delete button enables. {network} is the account's network name.</comment>
+  </data>
+  <data name="delivery_changed" xml:space="preserve">
+    <value>你的答复送达之前，内容已更改。请重新阅读。</value>
+    <comment>The Bot tab's outgoing messages (T71 in DESIGN-UI.md): an email or a pull request an AI agent wrote, which waits for the member's approval. A message or pull request the member was approving changed before the answer arrived, so nothing was sent. The new text is shown.</comment>
+  </data>
+  <data name="delivery_dropped_at" xml:space="preserve">
+    <value>如果你在 {} 前未答复，将被丢弃</value>
+    <comment>The Bot tab's outgoing messages (T71 in DESIGN-UI.md): an email or a pull request an AI agent wrote, which waits for the member's approval. On a message or pull request that waits for the member's answer: when it is thrown away without being sent.</comment>
+  </data>
+  <data name="delivery_request" xml:space="preserve">
+    <value>完整请求</value>
+    <comment>The Bot tab's outgoing messages (T71 in DESIGN-UI.md): an email or a pull request an AI agent wrote, which waits for the member's approval. A row that opens the full text of the request an agent sent out for approval.</comment>
   </data>
   <data name="delivery_review_blocker" xml:space="preserve">
     <value>阻碍交付的问题</value>
@@ -8924,9 +9760,65 @@
     <value>如需关闭，请点按开关打开 Android 的电池优化列表，将筛选条件切换为“所有应用”，然后选择 URnetwork 并选择“优化”。</value>
     <comment>Hint under the Ignore battery optimizations row in builds that can ask for the exemption directly. Once the exemption is on, tapping the row opens Android's system battery optimization list, which by default shows only apps that are not optimized; the quoted labels are Android's own labels for the list filter and the per-app choice.</comment>
   </data>
+  <data name="disclosures_acknowledged" xml:space="preserve">
+    <value>已确认</value>
+    <comment>Settings &gt; Disclosures: the current text is acknowledged</comment>
+  </data>
+  <data name="disclosures_acknowledged_at" xml:space="preserve">
+    <value>确认时间</value>
+    <comment>Settings &gt; Disclosures, one of them: the label before when it was acknowledged</comment>
+  </data>
+  <data name="disclosures_changed" xml:space="preserve">
+    <value>文本已更改。确认前请重新阅读。</value>
+    <comment>Settings &gt; Disclosures: the text changed while the person read it, so nothing was acknowledged</comment>
+  </data>
+  <data name="disclosures_check" xml:space="preserve">
+    <value>确认可能已保存。重试前请先查看状态。</value>
+    <comment>Settings &gt; Disclosures: the answer to an acknowledgment was lost, so it may have been saved</comment>
+  </data>
+  <data name="disclosures_empty" xml:space="preserve">
+    <value>没有披露说明。</value>
+    <comment>Settings &gt; Disclosures: the network's policy has none</comment>
+  </data>
+  <data name="disclosures_failed" xml:space="preserve">
+    <value>无法加载披露说明。</value>
+    <comment>Settings &gt; Disclosures: they could not be read</comment>
+  </data>
+  <data name="disclosures_network_confirm" xml:space="preserve">
+    <value>代表整个网络确认？</value>
+    <comment>Settings &gt; Disclosures: asks an admin before the acknowledgment for the whole network is signed</comment>
+  </data>
+  <data name="disclosures_network_effect" xml:space="preserve">
+    <value>确认会以你的名义记入网络日志，并对网络中的所有人有效。</value>
+    <comment>Settings &gt; Disclosures: what the acknowledgment for the network does</comment>
+  </data>
+  <data name="disclosures_network_failed" xml:space="preserve">
+    <value>无法加载网络的披露说明。</value>
+    <comment>Settings &gt; Disclosures: the person's are shown, those of the network could not be read</comment>
+  </data>
+  <data name="disclosures_refused" xml:space="preserve">
+    <value>未接受来自此设备的确认。</value>
+    <comment>Settings &gt; Disclosures: this device or person may not give the acknowledgment</comment>
+  </data>
+  <data name="disclosures_standing" xml:space="preserve">
+    <value>状态</value>
+    <comment>Settings &gt; Disclosures, one of them: the label before whether it is acknowledged</comment>
+  </data>
+  <data name="disclosures_standing_unknown" xml:space="preserve">
+    <value>无法检查</value>
+    <comment>Settings &gt; Disclosures: this device could not read whether it is acknowledged</comment>
+  </data>
   <data name="disclosures_title" xml:space="preserve">
     <value>披露说明</value>
     <comment>Settings: the page of what each service can see, for the person and for their network</comment>
+  </data>
+  <data name="disclosures_to_read" xml:space="preserve">
+    <value>待阅读</value>
+    <comment>Settings &gt; Disclosures: the chip on one whose current text the person has not acknowledged</comment>
+  </data>
+  <data name="disclosures_yours" xml:space="preserve">
+    <value>与你相关</value>
+    <comment>Settings &gt; Disclosures: the title over those that the person acknowledges for themself</comment>
   </data>
   <data name="disconnect" xml:space="preserve">
     <value>断开连接</value>
@@ -12281,6 +13173,26 @@
     <value>可能有人用过这台设备</value>
     <comment>Android Settings L18 other-device revocation review. Someone may have used it</comment>
   </data>
+  <data name="other_device_compromise_effect" xml:space="preserve">
+    <value>自你上次持有该设备以来，它所做的操作也会撤销。</value>
+    <comment>Settings &gt; Other devices: under the reason "Someone may have used it"</comment>
+  </data>
+  <data name="other_device_confirm" xml:space="preserve">
+    <value>撤销 {} 的访问权限？</value>
+    <comment>Settings &gt; Other devices: asks before a device is revoked. {name} is the device</comment>
+  </data>
+  <data name="other_device_confirm_body" xml:space="preserve">
+    <value>此操作无法撤销。要再次使用该设备，必须重新添加。</value>
+    <comment>Settings &gt; Other devices: what revoking a device means</comment>
+  </data>
+  <data name="other_device_cosign" xml:space="preserve">
+    <value>已签名。在其他管理员签名之前，{} 将暂停。</value>
+    <comment>Settings &gt; Other devices: the revocation is signed here and another admin must sign it. {name} is the device</comment>
+  </data>
+  <data name="other_device_done" xml:space="preserve">
+    <value>{} 已无访问权限。</value>
+    <comment>Settings &gt; Other devices: the device was revoked. {name} is the device</comment>
+  </data>
   <data name="other_device_earlier" xml:space="preserve">
     <value>更早的日志位置（可选）</value>
     <comment>Android Settings L18 other-device revocation review. Earlier log position (optional)</comment>
@@ -12292,6 +13204,22 @@
   <data name="other_device_key" xml:space="preserve">
     <value>已注册的密钥</value>
     <comment>Android Settings L18 other-device revocation review. Registered key</comment>
+  </data>
+  <data name="other_device_keys_removed" xml:space="preserve">
+    <value>一并移除的密钥</value>
+    <comment>Settings &gt; Other devices, the plan: the title over the security keys that go with the device. Each has a switch</comment>
+  </data>
+  <data name="other_device_kind_delegation" xml:space="preserve">
+    <value>已授予的权限</value>
+    <comment>Settings &gt; Other devices, the plan: a line for permission the device had given to another</comment>
+  </data>
+  <data name="other_device_kind_recovery" xml:space="preserve">
+    <value>恢复登录方式</value>
+    <comment>Settings &gt; Other devices, the plan: a line for the sign-in that can recover the account</comment>
+  </data>
+  <data name="other_device_kind_share" xml:space="preserve">
+    <value>共享文件夹</value>
+    <comment>Settings &gt; Other devices, the plan: a line for access to a folder that the device had shared</comment>
   </data>
   <data name="other_device_last_held" xml:space="preserve">
     <value>你最后一次持有这台设备是什么时候？</value>
@@ -12309,6 +13237,10 @@
     <value>设备将无法接收新数据，也无法代你操作。已下载的数据仍会保留。</value>
     <comment>Android Settings L18 other-device revocation review. The device will receive nothing new and cannot act for you. It keeps what it already downloaded.</comment>
   </data>
+  <data name="other_device_no_key_here" xml:space="preserve">
+    <value>需要验证本人在场，但此设备没有相应的密钥。请使用其他设备。</value>
+    <comment>Settings &gt; Other devices: the revocation asks for a check of presence, and this device has no key for it</comment>
+  </data>
   <data name="other_device_no_presence" xml:space="preserve">
     <value>不验证本人在场。已注册的密钥仍然有效。</value>
     <comment>Android Settings L18 other-device revocation review. No presence check. Registered keys stay in place.</comment>
@@ -12324,6 +13256,10 @@
   <data name="other_device_pending" xml:space="preserve">
     <value>正在等待其他管理员</value>
     <comment>Android Settings L18 other-device revocation review. Waiting for another admin</comment>
+  </data>
+  <data name="other_device_plan_failed" xml:space="preserve">
+    <value>无法加载更多。</value>
+    <comment>Settings &gt; Other devices: more of what the revocation does could not be read</comment>
   </data>
   <data name="other_device_presence" xml:space="preserve">
     <value>需要验证本人在场。请取消勾选仍在你手中的安全密钥。</value>
@@ -12353,6 +13289,10 @@
     <value>选定要移除的密钥</value>
     <comment>Android Settings L18. Heading in the final read-only review of selected keys.</comment>
   </data>
+  <data name="other_device_sending" xml:space="preserve">
+    <value>已签名。撤销 {} 的请求仍在发送。</value>
+    <comment>Settings &gt; Other devices: the revocation is signed and on its way to the network. {name} is the device</comment>
+  </data>
   <data name="other_device_signatures" xml:space="preserve">
     <value>所需签名数</value>
     <comment>Android Settings L18 other-device revocation review. Signatures required</comment>
@@ -12369,6 +13309,14 @@
     <value>其他设备</value>
     <comment>Android Settings L18 other-device revocation review. Other devices</comment>
   </data>
+  <data name="other_device_undone_from" xml:space="preserve">
+    <value>撤销起始时间</value>
+    <comment>Settings &gt; Other devices, the plan: the label before the time from which the device's acts are undone</comment>
+  </data>
+  <data name="other_device_unknown" xml:space="preserve">
+    <value>未收到回复。重试前请先查看列表。</value>
+    <comment>Settings &gt; Other devices: no answer came to the revocation, so it may stand</comment>
+  </data>
   <data name="other_device_unreachable" xml:space="preserve">
     <value>无法连接到网络以检查方案。</value>
     <comment>Android Settings L18 device review guidance. Cannot reach the network to check the plan.</comment>
@@ -12376,6 +13324,10 @@
   <data name="other_device_void" xml:space="preserve">
     <value>将停止工作</value>
     <comment>Android Settings L18 other-device revocation review. Stops working</comment>
+  </data>
+  <data name="other_devices_none" xml:space="preserve">
+    <value>没有其他设备。</value>
+    <comment>Settings &gt; Other devices: there is none but this one</comment>
   </data>
   <data name="out_of_data_buy_data" xml:space="preserve">
     <value>购买数据</value>
@@ -13238,6 +14190,10 @@
     <value>要在此设备上添加密钥，以便通过身份验证确认审批吗？</value>
     <comment>Confirmation shown before the platform asks to create an approval key on this device.</comment>
   </data>
+  <data name="private_context" xml:space="preserve">
+    <value>上下文</value>
+    <comment>Settings &gt; Privacy, one secret: the label before the words around it, with the secret masked</comment>
+  </data>
   <data name="private_copies" xml:space="preserve">
     <value>之前的副本和导出内容可能仍包含此值。</value>
     <comment>Android privacy settings and secure prompts. The copies text.</comment>
@@ -13246,6 +14202,10 @@
     <value>匹配 {0} 处 · 运行 {1} 次 · 导出 {2} 次</value>
     <comment>Android privacy settings and secure prompts. The counts text.</comment>
   </data>
+  <data name="private_decision" xml:space="preserve">
+    <value>决定</value>
+    <comment>Settings &gt; Privacy, one secret: the label before whether it was redacted or kept, and by whom</comment>
+  </data>
   <data name="private_dns_open_settings" xml:space="preserve">
     <value>打开网络设置</value>
     <comment>Button under the strict Private DNS notice that opens the Android wireless/network settings screen (there is no public Private DNS intent).</comment>
@@ -13253,6 +14213,10 @@
   <data name="private_dns_strict_notice" xml:space="preserve">
     <value>私人 DNS 已设置为 {}。Android 会直接向其发送查询，而不经过 URnetwork。如果网站无法加载，请将私人 DNS 设置为“自动”。</value>
     <comment>Muted notice on the connect screen shown while connected when Android Private DNS is set to a strict hostname, which sends DoT lookups outside the tunnel. %1$s is the configured DNS provider host.</comment>
+  </data>
+  <data name="private_ends_with" xml:space="preserve">
+    <value>结尾</value>
+    <comment>Settings &gt; Privacy, one secret: the label before its last characters</comment>
   </data>
   <data name="private_erase" xml:space="preserve">
     <value>删除</value>
@@ -13278,6 +14242,14 @@
     <value>密钥</value>
     <comment>Label of the private extender secret field.</comment>
   </data>
+  <data name="private_found_at" xml:space="preserve">
+    <value>发现时间</value>
+    <comment>Settings &gt; Privacy, one secret: the label before when it was found</comment>
+  </data>
+  <data name="private_found_in" xml:space="preserve">
+    <value>发现位置</value>
+    <comment>Settings &gt; Privacy, one secret: the label before where it was found</comment>
+  </data>
   <data name="private_incomplete" xml:space="preserve">
     <value>只能检查部分历史记录。</value>
     <comment>Android privacy settings and secure prompts. The incomplete text.</comment>
@@ -13298,6 +14270,10 @@
     <value>私有网络</value>
     <comment>Network name when privacy is enabled</comment>
   </data>
+  <data name="private_none" xml:space="preserve">
+    <value>没有已保存的决定。</value>
+    <comment>Settings &gt; Privacy (T40): the list of secrets found in runs and what was decided on each is empty</comment>
+  </data>
   <data name="private_outside" xml:space="preserve">
     <value>本次运行读取了外部内容。请核对目标位置。</value>
     <comment>Android privacy settings and secure prompts. The outside text.</comment>
@@ -13309,6 +14285,10 @@
   <data name="private_questions" xml:space="preserve">
     <value>查看新机密信息（{}）</value>
     <comment>Android privacy settings and secure prompts. The questions text.</comment>
+  </data>
+  <data name="private_recipients" xml:space="preserve">
+    <value>已发送至</value>
+    <comment>Settings &gt; Privacy, one secret: the title over the services that were sent it</comment>
   </data>
   <data name="private_recommended" xml:space="preserve">
     <value>推荐</value>
@@ -13349,6 +14329,14 @@
   <data name="private_saved_check" xml:space="preserve">
     <value>本次运行使用这条已保存的机密信息吗？</value>
     <comment>Android privacy settings and secure prompts. The saved check text.</comment>
+  </data>
+  <data name="private_saved_none" xml:space="preserve">
+    <value>没有已保存的机密信息。</value>
+    <comment>Settings &gt; Privacy (T41): the list of secrets the person saved is empty</comment>
+  </data>
+  <data name="private_secret" xml:space="preserve">
+    <value>机密信息</value>
+    <comment>Settings &gt; Privacy: the name of a secret found in a run, where what kind it is is not known</comment>
   </data>
   <data name="private_sent" xml:space="preserve">
     <value>接收方可能仍有副本。请更换此机密信息。</value>
@@ -13578,6 +14566,10 @@
     <value>正在工作</value>
     <comment>Android Programs (T13 in DESIGN-UI.md). At least one agent on the selected run is working.</comment>
   </data>
+  <data name="programs_about" xml:space="preserve">
+    <value>关于</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over a program's description, version and publisher.</comment>
+  </data>
   <data name="programs_accept" xml:space="preserve">
     <value>接受</value>
     <comment>Android Programs, T13 through T18. Accept</comment>
@@ -13585,6 +14577,10 @@
   <data name="programs_add" xml:space="preserve">
     <value>添加到程序</value>
     <comment>Android Programs, T13 through T18. Add to programs</comment>
+  </data>
+  <data name="programs_add_branch" xml:space="preserve">
+    <value>添加分支</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A button that adds one more git branch a schedule may push to.</comment>
   </data>
   <data name="programs_allow_finish" xml:space="preserve">
     <value>仅允许此程序完成此处列出的分支</value>
@@ -13594,9 +14590,37 @@
     <value>允许编辑器读取历史记录</value>
     <comment>Android Programs, T13 through T18. Let the editor read history</comment>
   </data>
+  <data name="programs_allowed" xml:space="preserve">
+    <value>运行时允许的操作</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over what a scheduled run may do without asking, such as sending email or opening pull requests, and its spending limits.</comment>
+  </data>
+  <data name="programs_approval_says" xml:space="preserve">
+    <value>你批准的内容</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over the exact text the member approves by accepting.</comment>
+  </data>
+  <data name="programs_audience" xml:space="preserve">
+    <value>谁可以打开</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program by link: the heading over the choice between the member's own network and anyone with the link.</comment>
+  </data>
+  <data name="programs_bad_branch" xml:space="preserve">
+    <value>请指定一个仓库，以及不含通配符的分支名称。</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Under a field of the schedule form: it needs exactly one code repository and full branch names, with no * patterns.</comment>
+  </data>
+  <data name="programs_bad_name" xml:space="preserve">
+    <value>这不是完整的名称。不允许使用通配符。</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Under a field of the schedule form: the name isn't complete, or has a * pattern, which isn't allowed.</comment>
+  </data>
   <data name="programs_branch" xml:space="preserve">
     <value>源分支</value>
     <comment>Android Programs T18, standing thread approval. Source branch</comment>
+  </data>
+  <data name="programs_budget" xml:space="preserve">
+    <value>预算</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A limit in money for one run. The label of a field and of a row.</comment>
+  </data>
+  <data name="programs_budget_lowered" xml:space="preserve">
+    <value>从 {} 下调</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Beside a run's budget, when the most it may spend was made smaller than it was, for example "lowered from $5".</comment>
   </data>
   <data name="programs_catch" xml:space="preserve">
     <value>离线后补运行（分钟）</value>
@@ -13606,9 +14630,25 @@
     <value>截止前最低价 · 从开始计 {0} · 每次运行约省 {1}</value>
     <comment>Android T18. Wait within the approved deadline. The interval starts at actual run start. Amount is the estimated saving in USD.</comment>
   </data>
+  <data name="programs_choose_model" xml:space="preserve">
+    <value>选择</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The value of a row where no model is picked yet. Tapping it opens the list of models.</comment>
+  </data>
   <data name="programs_choose_plan_model" xml:space="preserve">
     <value>使用我的套餐为 {2} 中的 {1} 选用 {0}</value>
     <comment>Android Programs. Consent to use a specific plan model for an agent in a derived program.</comment>
+  </data>
+  <data name="programs_daily" xml:space="preserve">
+    <value>每天</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A choice of how often a program starts: once a day.</comment>
+  </data>
+  <data name="programs_daily_at" xml:space="preserve">
+    <value>每天 {}</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A program's schedule in a line, for example "Daily at 09:00".</comment>
+  </data>
+  <data name="programs_date" xml:space="preserve">
+    <value>日期</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The label of the field for the day a program starts.</comment>
   </data>
   <data name="programs_day" xml:space="preserve">
     <value>日</value>
@@ -13618,17 +14658,73 @@
     <value>截止时间</value>
     <comment>Android Programs, T13 through T18. Deadline</comment>
   </data>
+  <data name="programs_deadline_item" xml:space="preserve">
+    <value>每项 {}</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A program's time limit that applies to every item it works through, for example "2 hours for each item".</comment>
+  </data>
   <data name="programs_derived" xml:space="preserve">
     <value>来自其他程序</value>
     <comment>Android Programs, T13 through T18. From another program</comment>
+  </data>
+  <data name="programs_devices_offline.other" xml:space="preserve">
+    <value>{} 台设备离线</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Under a program's name in the list: how many of the devices that can run it are offline now.</comment>
+  </data>
+  <data name="programs_diff_added" xml:space="preserve">
+    <value>已添加</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Read by a screen reader before a line that is in the new text only.</comment>
+  </data>
+  <data name="programs_diff_removed" xml:space="preserve">
+    <value>已移除</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Read by a screen reader before a line that was in the old text only.</comment>
+  </data>
+  <data name="programs_diff_same.other" xml:space="preserve">
+    <value>{} 行相同</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. In a before and after view of a text: a folded stretch of lines that are the same in both. Tapping it shows them.</comment>
   </data>
   <data name="programs_discard" xml:space="preserve">
     <value>舍弃</value>
     <comment>Android Programs, T13 through T18. Discard</comment>
   </data>
+  <data name="programs_discard_body" xml:space="preserve">
+    <value>模型写的内容将会丢失。你的程序保持不变。</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The body of the question before a model's proposed change to a program is thrown away.</comment>
+  </data>
+  <data name="programs_discard_title" xml:space="preserve">
+    <value>要舍弃此提议吗？</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The title of the question before a model's proposed change to a program is thrown away.</comment>
+  </data>
   <data name="programs_domains" xml:space="preserve">
     <value>邮件域名</value>
     <comment>Android Programs, T13 through T18. Mail domains</comment>
+  </data>
+  <data name="programs_dropped_tools" xml:space="preserve">
+    <value>不会获得的工具</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over tools that a program asks for and will not get.</comment>
+  </data>
+  <data name="programs_due" xml:space="preserve">
+    <value>设有截止时间</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A switch on the schedule form: whether each run must finish by some time.</comment>
+  </data>
+  <data name="programs_due_after" xml:space="preserve">
+    <value>启动后 {} 截止</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A schedule's time limit in a line, for example "Due 2 hours after it starts".</comment>
+  </data>
+  <data name="programs_due_by" xml:space="preserve">
+    <value>截止时间</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The label of the field for the time a single run must be finished by.</comment>
+  </data>
+  <data name="programs_due_own" xml:space="preserve">
+    <value>程序自带的时限</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A choice: the time limit that the program itself sets.</comment>
+  </data>
+  <data name="programs_due_passed" xml:space="preserve">
+    <value>该时间已过。</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Under a date and time field: the moment is already in the past.</comment>
+  </data>
+  <data name="programs_due_within" xml:space="preserve">
+    <value>启动后的时限</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The label of the choice of how long after its start a run must be finished.</comment>
   </data>
   <data name="programs_edit" xml:space="preserve">
     <value>编辑</value>
@@ -13637,6 +14733,10 @@
   <data name="programs_empty" xml:space="preserve">
     <value>还没有程序</value>
     <comment>Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. Shown in place of the list when the person has no program yet.</comment>
+  </data>
+  <data name="programs_every_hours.other" xml:space="preserve">
+    <value>每 {} 小时</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A program's schedule in a line: it starts every so many hours. One hour reads "Every hour".</comment>
   </data>
   <data name="programs_export" xml:space="preserve">
     <value>导出</value>
@@ -13654,17 +14754,53 @@
     <value>已收藏</value>
     <comment>Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. The spoken name of the star on a program's row that the person marked as a favorite; it is not a button.</comment>
   </data>
+  <data name="programs_file_digest" xml:space="preserve">
+    <value>SHA-256</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The label beside a file's SHA-256 checksum. Keep "SHA-256".</comment>
+  </data>
+  <data name="programs_follows_default" xml:space="preserve">
+    <value>跟随你的默认设置</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A row's value: the program uses the model the member set as the default for everything.</comment>
+  </data>
   <data name="programs_goal" xml:space="preserve">
     <value>目标</value>
     <comment>Android Programs, T13 through T18. Goal</comment>
+  </data>
+  <data name="programs_group_needs_you" xml:space="preserve">
+    <value>需要你处理</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over the programs in the list that wait for the member.</comment>
+  </data>
+  <data name="programs_group_not_running" xml:space="preserve">
+    <value>未在运行</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over the programs in the list that have no run now.</comment>
+  </data>
+  <data name="programs_hidden_characters.other" xml:space="preserve">
+    <value>{} 个你看不见的字符</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A warning in a before and after view, and beside a file: the text holds characters that draw nothing (invisible or control characters), which could hide an instruction.</comment>
+  </data>
+  <data name="programs_hourly" xml:space="preserve">
+    <value>每小时</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A choice of how often a program starts: once an hour.</comment>
+  </data>
+  <data name="programs_how" xml:space="preserve">
+    <value>运行方式</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over a program's agents, tools and limits.</comment>
   </data>
   <data name="programs_import" xml:space="preserve">
     <value>导入</value>
     <comment>Android Programs, T13 through T18. Import</comment>
   </data>
+  <data name="programs_import_file" xml:space="preserve">
+    <value>从文件导入</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A button that opens a program file someone sent, to read it before it is added.</comment>
+  </data>
   <data name="programs_import_notice" xml:space="preserve">
     <value>只导入指令。历史记录保留在文件中。信任和定时运行保持关闭。不会启动任何任务。</value>
     <comment>Android Programs, T13 through T18. Import instructions only. History stays in the file. Trust and schedules stay off. Nothing starts.</comment>
+  </data>
+  <data name="programs_import_unreadable" xml:space="preserve">
+    <value>此文件不是此版本可以读取的程序。</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The chosen file is damaged, of another kind, or made by a newer version of the app.</comment>
   </data>
   <data name="programs_imported" xml:space="preserve">
     <value>已导入</value>
@@ -13674,9 +14810,25 @@
     <value>在文件中包含历史记录</value>
     <comment>Android Programs, T13 through T18. Include history in the file</comment>
   </data>
+  <data name="programs_input_date" xml:space="preserve">
+    <value>请按 2026-12-31 的格式输入日期。</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Under a date field of a program's inputs: the form the date must have. Keep the example.</comment>
+  </data>
+  <data name="programs_input_unfit" xml:space="preserve">
+    <value>此内容无法使用。</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Under a field of a program's inputs: the value is of the wrong kind or too long.</comment>
+  </data>
+  <data name="programs_inputs" xml:space="preserve">
+    <value>输入</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over the values a program asks for before it runs, such as a repository or a language.</comment>
+  </data>
   <data name="programs_launches" xml:space="preserve">
     <value>{0} 启动 {1}</value>
     <comment>Android Programs, T13 through T18. {from} launches {to} {from} is the source agent and {to} the target agent.</comment>
+  </data>
+  <data name="programs_left_out" xml:space="preserve">
+    <value>未包含的内容</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over what was not put into a program file that is being saved or shared, such as passwords.</comment>
   </data>
   <data name="programs_link_warning" xml:space="preserve">
     <value>任何拥有链接的人都可以阅读说明。已验证的设备提供链接服务时，登录用户可以导入。</value>
@@ -13698,6 +14850,14 @@
     <value>{0} 向 {1} 发送消息</value>
     <comment>Android Programs, T13 through T18. {from} messages {to} {from} is the source agent and {to} the target agent.</comment>
   </data>
+  <data name="programs_model_on_plan" xml:space="preserve">
+    <value>{} 将使用个人套餐运行</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A review's warning: this model would use the member's own subscription with an AI provider instead of the network's price. The name of the model.</comment>
+  </data>
+  <data name="programs_model_refused" xml:space="preserve">
+    <value>此处不允许使用 {}</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A review's error: the member's rules, or the program's, don't allow this model.</comment>
+  </data>
   <data name="programs_month" xml:space="preserve">
     <value>月</value>
     <comment>Android Programs, T13 through T18. Month</comment>
@@ -13706,13 +14866,53 @@
     <value>每月（美元）</value>
     <comment>Android Programs, T13 through T18. USD per month</comment>
   </data>
+  <data name="programs_month_under_run" xml:space="preserve">
+    <value>每月预算必须至少够运行一次</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Under the monthly budget of a schedule: it is smaller than the budget of one run, so the program could never start.</comment>
+  </data>
   <data name="programs_narrows" xml:space="preserve">
     <value>这会缩小现有批准的范围。</value>
     <comment>Android Programs, T13 through T18. This reduces the existing approval.</comment>
   </data>
+  <data name="programs_new_template" xml:space="preserve">
+    <value>从模板新建</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A button that opens the list of ready made programs to start from.</comment>
+  </data>
+  <data name="programs_no_runner" xml:space="preserve">
+    <value>你的设备都无法运行它</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A program or a scheduled run has no device that could do its work.</comment>
+  </data>
+  <data name="programs_no_templates" xml:space="preserve">
+    <value>此版本中没有模板</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The list of ready made programs is empty in this version of the app.</comment>
+  </data>
+  <data name="programs_node_launches" xml:space="preserve">
+    <value>启动 {}</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A row of a program's plan before it runs: this agent starts another one. The name of the other agent.</comment>
+  </data>
+  <data name="programs_node_messages" xml:space="preserve">
+    <value>向 {} 发送消息</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A row of a program's plan before it runs: this agent sends messages to another one. The name of the other agent.</comment>
+  </data>
+  <data name="programs_none_found" xml:space="preserve">
+    <value>没有与“{}”匹配的程序。</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The search in the list of programs found nothing. The words that were searched.</comment>
+  </data>
   <data name="programs_on_time" xml:space="preserve">
     <value>按时</value>
     <comment>Android T18. Use the normal interactive price on a scheduled run.</comment>
+  </data>
+  <data name="programs_once" xml:space="preserve">
+    <value>一次</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A choice of how often a program starts: a single time.</comment>
+  </data>
+  <data name="programs_once_at" xml:space="preserve">
+    <value>一次，{0} {1}</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A program's schedule in a line, for example "Once, Dec 31 at 09:00".</comment>
+  </data>
+  <data name="programs_open" xml:space="preserve">
+    <value>打开程序</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A button on a run's report: goes to the page of the program that made it.</comment>
   </data>
   <data name="programs_open_problems" xml:space="preserve">
     <value>未解决的问题</value>
@@ -13738,6 +14938,50 @@
     <value>此设备</value>
     <comment>Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. On a program's row, where its agents run: this phone or tablet.</comment>
   </data>
+  <data name="programs_plan" xml:space="preserve">
+    <value>计划</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over a program's steps, and the name of the page that shows how far they are. A plan of work, not a paid subscription.</comment>
+  </data>
+  <data name="programs_plan_elsewhere" xml:space="preserve">
+    <value>此程序由另一台设备运行，各项的名称保存在该设备上。</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A list of work items has only numbers and no names, because the names are on the device that runs the program.</comment>
+  </data>
+  <data name="programs_plan_next" xml:space="preserve">
+    <value>接下来</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over the steps of a plan that start next.</comment>
+  </data>
+  <data name="programs_plan_no_items" xml:space="preserve">
+    <value>没有项目</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A step of a plan that goes through a list, and the list is empty.</comment>
+  </data>
+  <data name="programs_plan_now" xml:space="preserve">
+    <value>现在</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over the steps of a plan that are running at this moment.</comment>
+  </data>
+  <data name="programs_plan_omitted" xml:space="preserve">
+    <value>报告因大小限制被截短。部分步骤不在此处。</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A run's plan was longer than the app may receive, so some steps are missing from this page.</comment>
+  </data>
+  <data name="programs_plan_search" xml:space="preserve">
+    <value>搜索项目</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The hint in the field that searches the items a step of a plan works through.</comment>
+  </data>
+  <data name="programs_plan_skeleton" xml:space="preserve">
+    <value>属于基础框架</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. On a step of a plan: it was written by the program's author, and not added by a model while it ran.</comment>
+  </data>
+  <data name="programs_plan_step" xml:space="preserve">
+    <value>{0}。{1}</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Read by a screen reader for one step of a plan: its name, then its state. Only the order and the stop between them may differ by language.</comment>
+  </data>
+  <data name="programs_plan_steps" xml:space="preserve">
+    <value>步骤</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over the steps of a plan.</comment>
+  </data>
+  <data name="programs_profile_tools" xml:space="preserve">
+    <value>来自智能体的配置</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. In a review: these tools come from the kind of agent the program uses, and not from the program itself.</comment>
+  </data>
   <data name="programs_prompt" xml:space="preserve">
     <value>来自提示词</value>
     <comment>Android Programs, T13 through T18. From a prompt</comment>
@@ -13749,6 +14993,10 @@
   <data name="programs_pull_request" xml:space="preserve">
     <value>更新拉取请求</value>
     <comment>Android Programs T18, standing thread approval. Update the pull request</comment>
+  </data>
+  <data name="programs_reach_unread" xml:space="preserve">
+    <value>无法读取此定时运行目前可以使用和花费的范围。你没有重新输入的内容将不再获得允许。</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Editing a schedule whose present permissions and limits could not be loaded: whatever the member doesn't enter again is switched off.</comment>
   </data>
   <data name="programs_recipients" xml:space="preserve">
     <value>收件人</value>
@@ -13770,6 +15018,10 @@
     <value>要关闭运行优化吗？</value>
     <comment>Program refinement, T14. Turn off refined runs?</comment>
   </data>
+  <data name="programs_refine_plain" xml:space="preserve">
+    <value>接下来的运行是普通运行。</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. After an improvement of a program is turned off: the runs that follow use the program as it was written.</comment>
+  </data>
   <data name="programs_refine_previous_plain" xml:space="preserve">
     <value>上一次普通运行</value>
     <comment>Program refinement, T14. Previous plain run</comment>
@@ -13781,6 +15033,10 @@
   <data name="programs_refine_scheduled" xml:space="preserve">
     <value>计划运行会等待你批准。</value>
     <comment>Program refinement, T14. A scheduled run waits for your approval.</comment>
+  </data>
+  <data name="programs_remote" xml:space="preserve">
+    <value>远程仓库</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The label of a git remote: the address of the repository a run may push to.</comment>
   </data>
   <data name="programs_removed" xml:space="preserve">
     <value>已移除的机密信息</value>
@@ -13798,9 +15054,21 @@
     <value>与执行模型同系列。此处不允许其他系列。</value>
     <comment>Android T18. The reviewer uses the same model family because no other family is eligible.</comment>
   </data>
+  <data name="programs_reviewer" xml:space="preserve">
+    <value>审核者</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A model that checks what agents are about to send out. The label of a row, and the name of the page.</comment>
+  </data>
   <data name="programs_revoke" xml:space="preserve">
     <value>撤销链接</value>
     <comment>Android Programs, T13 through T18. Revoke link</comment>
+  </data>
+  <data name="programs_revoke_body" xml:space="preserve">
+    <value>{} 将停止提供此程序。已导入的副本会保留。</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The body of the question before the link to a shared program stops working. The name of the device that answers the link.</comment>
+  </data>
+  <data name="programs_revoke_title" xml:space="preserve">
+    <value>要撤销此链接吗？</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The title of the question before the link to a shared program stops working.</comment>
   </data>
   <data name="programs_row_agents.other" xml:space="preserve">
     <value>{1} 个代理中有 {0} 个正在运行</value>
@@ -13818,9 +15086,33 @@
     <value>今天 {}</value>
     <comment>Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. On a program's row, what its agents cost today. {amount} is a localized amount of money.</comment>
   </data>
+  <data name="programs_run" xml:space="preserve">
+    <value>运行</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A button that starts a program now.</comment>
+  </data>
+  <data name="programs_run_again" xml:space="preserve">
+    <value>再次运行</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A button that starts the program of a finished run once more.</comment>
+  </data>
   <data name="programs_run_budget" xml:space="preserve">
     <value>每次运行（美元）</value>
     <comment>Android Programs, T13 through T18. USD per run</comment>
+  </data>
+  <data name="programs_run_untrusted" xml:space="preserve">
+    <value>你还没有信任它，因此每次外部操作都会先请求批准。</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Before the first run of a program from someone else: every action that reaches outside, such as sending a message, waits for the member's approval.</comment>
+  </data>
+  <data name="programs_runner_temporary" xml:space="preserve">
+    <value>工作完成后即删除</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. About a device that can run a program: a temporary one (an enclave) that is deleted after its work.</comment>
+  </data>
+  <data name="programs_runner_this" xml:space="preserve">
+    <value>应用未打开时不运行</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. About a device that can run a program: it is this phone or tablet, which can't work while the app is closed.</comment>
+  </data>
+  <data name="programs_saved_file" xml:space="preserve">
+    <value>已保存，{}</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. After a program's file was saved, or a change was stored: when.</comment>
   </data>
   <data name="programs_schedule" xml:space="preserve">
     <value>定时运行</value>
@@ -13829,6 +15121,10 @@
   <data name="programs_schedule_notice" xml:space="preserve">
     <value>超出批准范围或读取不受信任的输入后执行操作时，运行会暂停并通知你。</value>
     <comment>Android Programs, T13 through T18. Actions beyond this approval or after untrusted input pause the run and notify you.</comment>
+  </data>
+  <data name="programs_search" xml:space="preserve">
+    <value>搜索程序</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The hint in the field that searches the member's programs.</comment>
   </data>
   <data name="programs_section_favorites" xml:space="preserve">
     <value>收藏</value>
@@ -13850,13 +15146,61 @@
     <value>已排程</value>
     <comment>Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. The heading over the programs that start on a schedule.</comment>
   </data>
+  <data name="programs_served_by" xml:space="preserve">
+    <value>提供设备</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program by link: the heading over the member's devices that answer the link.</comment>
+  </data>
+  <data name="programs_share_anyone" xml:space="preserve">
+    <value>任何有链接的人</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program by link: a choice. Everyone who has the link can read and import the program.</comment>
+  </data>
+  <data name="programs_share_none" xml:space="preserve">
+    <value>目前没有设备可以提供此链接，因此它暂时没有响应。</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program by link: every device that could answer the link is offline, so opening it shows nothing yet.</comment>
+  </data>
+  <data name="programs_share_not_always" xml:space="preserve">
+    <value>只有当其中一台设备在线时，链接才有响应。</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program by link: the listed devices are sometimes offline, and the link doesn't work while all of them are.</comment>
+  </data>
+  <data name="programs_share_unproved" xml:space="preserve">
+    <value>提供此链接的设备名称尚未得到证实。</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program by link: the device that would answer has not yet proved that its web name belongs to it.</comment>
+  </data>
+  <data name="programs_share_until_indexer" xml:space="preserve">
+    <value>公共索引有了副本后，链接无需你的设备也能使用。</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program publicly: today the link answers only while one of the member's devices is online. This says when that ends: once a public list of programs has its own copy.</comment>
+  </data>
   <data name="programs_sites" xml:space="preserve">
     <value>网站</value>
     <comment>Android Programs, T13 through T18. Sites</comment>
   </data>
+  <data name="programs_size" xml:space="preserve">
+    <value>大小</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A program file's size. The label of a row.</comment>
+  </data>
+  <data name="programs_smaller" xml:space="preserve">
+    <value>针对某个目标的精简程序</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The name of a function that makes a short version of a big program for one goal the member writes.</comment>
+  </data>
+  <data name="programs_smaller_line" xml:space="preserve">
+    <value>模型会挑选该目标所需的智能体和指令。你先进行审核。</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Explains the function "A smaller program for a goal" before the member uses it.</comment>
+  </data>
+  <data name="programs_stays_in_file" xml:space="preserve">
+    <value>保留在文件中</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. In a review of an imported program: this text is kept in its file and is not used by any agent.</comment>
+  </data>
+  <data name="programs_still_needs" xml:space="preserve">
+    <value>仍然需要：{}</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Why a program can't start yet: what is still missing, for example "Still needed: GitHub, a repository".</comment>
+  </data>
   <data name="programs_stop_local" xml:space="preserve">
     <value>仅停止在此设备上运行的智能体。</value>
     <comment>Android Programs, T13 through T18. Stop only the agents running on this device.</comment>
+  </data>
+  <data name="programs_stop_title" xml:space="preserve">
+    <value>要停止 {} 吗？</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The title of the question before a running program is stopped. The name of the program.</comment>
   </data>
   <data name="programs_target" xml:space="preserve">
     <value>目标分支</value>
@@ -13870,6 +15214,18 @@
     <value>基于 {} 修改</value>
     <comment>Android T14 template provenance. {template} is the original template name and version.</comment>
   </data>
+  <data name="programs_template_name" xml:space="preserve">
+    <value>模板</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The label of a row: the ready made program this one was made from.</comment>
+  </data>
+  <data name="programs_time" xml:space="preserve">
+    <value>时间</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The label of the field for the time of day a program starts.</comment>
+  </data>
+  <data name="programs_time_other" xml:space="preserve">
+    <value>在别处设置的其他时间。请在上方选择一项来替换它。</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A schedule has a start time that this form can't show, because it was made elsewhere. The choices above it replace it.</comment>
+  </data>
   <data name="programs_tools" xml:space="preserve">
     <value>工具</value>
     <comment>Android Programs, T13 through T18. Tools</comment>
@@ -13882,9 +15238,41 @@
     <value>请阅读所有指令。受信任的运行可以使用你的权限。</value>
     <comment>Android Programs, T13 through T18. Read all instructions. Trusted runs can act with your permissions.</comment>
   </data>
+  <data name="programs_unread_files" xml:space="preserve">
+    <value>任何扫描都无法读取的文件</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. In a review of an imported program: files, such as pictures or archives, that the safety check can't look into.</comment>
+  </data>
   <data name="programs_unschedule" xml:space="preserve">
     <value>取消定时运行</value>
     <comment>Android Programs, T13 through T18. Remove schedule</comment>
+  </data>
+  <data name="programs_unschedule_body" xml:space="preserve">
+    <value>它不再自动启动。它的运行记录和文件会保留。</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The body of the question before a program's schedule is removed.</comment>
+  </data>
+  <data name="programs_unschedule_title" xml:space="preserve">
+    <value>要取消 {} 的定时运行吗？</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The title of the question before a program's schedule is removed. The name of the program.</comment>
+  </data>
+  <data name="programs_weekly" xml:space="preserve">
+    <value>每周</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A choice of how often a program starts: once a week.</comment>
+  </data>
+  <data name="programs_weekly_at" xml:space="preserve">
+    <value>每{0} {1}</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A program's weekly schedule in a line, for example "Monday at 09:00". The first is the name of a week day.</comment>
+  </data>
+  <data name="programs_when" xml:space="preserve">
+    <value>何时运行</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over the choice of when a program starts.</comment>
+  </data>
+  <data name="programs_whole" xml:space="preserve">
+    <value>完整程序</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A row that opens a program's complete text.</comment>
+  </data>
+  <data name="programs_widens" xml:space="preserve">
+    <value>新增权限</value>
+    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over what a new version of a program may do that the old one could not.</comment>
   </data>
   <data name="promoted" xml:space="preserve">
     <value>推广</value>
@@ -14756,9 +16144,21 @@
     <value>重试</value>
     <comment>Retry action label</comment>
   </data>
+  <data name="review_expired" xml:space="preserve">
+    <value>此次审核已过时，无法据此操作。请重新审核。</value>
+    <comment>A review the member reads before accepting something in the Bot tab (DESIGN-UI.md): it shows exactly what is accepted. The member read a review of a change and accepted it too late. Nothing was done.</comment>
+  </data>
   <data name="review_our_app" xml:space="preserve">
     <value>您愿意评价我们的应用吗？</value>
     <comment>Call to action</comment>
+  </data>
+  <data name="review_refused" xml:space="preserve">
+    <value>无法按现有内容执行。请检查你输入的内容。</value>
+    <comment>A review the member reads before accepting something in the Bot tab (DESIGN-UI.md): it shows exactly what is accepted. The change was refused because an entered value isn't valid. Nothing was done.</comment>
+  </data>
+  <data name="review_text_unread" xml:space="preserve">
+    <value>无法加载此文本。在你阅读之前，无法接受。</value>
+    <comment>A review the member reads before accepting something in the Bot tab (DESIGN-UI.md): it shows exactly what is accepted. A text the member must agree to could not be loaded, so the button to accept it is off.</comment>
   </data>
   <data name="review_urnetwork" xml:space="preserve">
     <value>评价 URnetwork</value>
@@ -15322,8 +16722,8 @@
     <comment>Pending approvals for the verified member. Directory approvals are unavailable.</comment>
   </data>
   <data name="settings_approvals_empty" xml:space="preserve">
-    <value>没有待处理的授权机构审批。</value>
-    <comment>Pending approvals for the verified member. No pending authority approvals.</comment>
+    <value>没有等待你审批的内容。</value>
+    <comment>Settings &gt; Pending approvals: nothing waits for the person</comment>
   </data>
   <data name="settings_approvals_no_directory" xml:space="preserve">
     <value>此网络没有启用的目录。</value>
@@ -17655,25 +19055,77 @@
     <value>WireGuard没有密封会话：连接终止于我们的服务器。如果设备能运行URnetwork应用，应用就是最私密的路径。</value>
     <comment>Create proxy and proxies list: under the WireGuard choice and every new WireGuard config; the proxy's end of the tunnel runs inside the operator, so it has no sealed session, and the native apps are the most private path</comment>
   </data>
+  <data name="skills_an_hour" xml:space="preserve">
+    <value>每小时 {}</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A price for each hour of use, for example "$0.12 an hour".</comment>
+  </data>
+  <data name="skills_before" xml:space="preserve">
+    <value>原为 {}</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. Beside a new price or value: what it was before, for example "was $5".</comment>
+  </data>
   <data name="skills_binary" xml:space="preserve">
     <value>二进制文件</value>
     <comment>Android personal skill review, binary.</comment>
+  </data>
+  <data name="skills_branches" xml:space="preserve">
+    <value>分支</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The label of a row of git branch names.</comment>
   </data>
   <data name="skills_cached" xml:space="preserve">
     <value>每百万个令牌的缓存输入</value>
     <comment>Android personal skill review, cached.</comment>
   </data>
+  <data name="skills_category_data" xml:space="preserve">
+    <value>文档与数据</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A category in the gallery of skills: working with documents, tables and data.</comment>
+  </data>
+  <data name="skills_category_engineering" xml:space="preserve">
+    <value>软件工程</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A category in the gallery of skills: software engineering.</comment>
+  </data>
+  <data name="skills_category_media" xml:space="preserve">
+    <value>应用与媒体</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A category in the gallery of skills: making apps, pictures, sound and video.</comment>
+  </data>
+  <data name="skills_category_security" xml:space="preserve">
+    <value>基础设施与安全</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A category in the gallery of skills: servers, networks and computer security.</comment>
+  </data>
+  <data name="skills_category_writing" xml:space="preserve">
+    <value>商务与写作</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A category in the gallery of skills: business work and writing texts.</comment>
+  </data>
   <data name="skills_claude" xml:space="preserve">
     <value>Anthropic 不支持在 Claude Code 中使用此模型。Sidecar 会在每次发布时进行测试。</value>
     <comment>Android personal skill review, claude.</comment>
+  </data>
+  <data name="skills_commands" xml:space="preserve">
+    <value>命令</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A kind of thing inside a skill package: commands an agent can be given. A heading.</comment>
+  </data>
+  <data name="skills_commit" xml:space="preserve">
+    <value>版本</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The label of a skill's version, which is a git commit's short name.</comment>
+  </data>
+  <data name="skills_commits" xml:space="preserve">
+    <value>Git 提交</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The label of the row with the old and the new git commit of an update.</comment>
   </data>
   <data name="skills_copy" xml:space="preserve">
     <value>将创建独立副本，不保留精选状态和预设安装配置。请选择新名称并检查每项权限。原件保持不变。</value>
     <comment>Android personal skill review, copy.</comment>
   </data>
+  <data name="skills_egress" xml:space="preserve">
+    <value>可以使用的网站</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The heading over the web sites a skill's agent may connect to.</comment>
+  </data>
   <data name="skills_featured" xml:space="preserve">
     <value>精选技能</value>
     <comment>Android personal skill review, featured.</comment>
+  </data>
+  <data name="skills_field_unfit" xml:space="preserve">
+    <value>无法使用此值。</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. Under a field of a skill's setup: the value is of the wrong kind or too long.</comment>
   </data>
   <data name="skills_folder" xml:space="preserve">
     <value>专为本次发布挑选，均已锁定到我们审核过的版本</value>
@@ -17682,6 +19134,14 @@
   <data name="skills_get" xml:space="preserve">
     <value>获取</value>
     <comment>Android personal skill review, get.</comment>
+  </data>
+  <data name="skills_harness" xml:space="preserve">
+    <value>智能体程序</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The label of a row: which AI agent program (Claude Code, Codex and others) a skill is installed into.</comment>
+  </data>
+  <data name="skills_held_back" xml:space="preserve">
+    <value>已拦下的内容</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. In a review of a skill: parts that are not installed because the safety check did not allow them.</comment>
   </data>
   <data name="skills_hour" xml:space="preserve">
     <value>按运行小时计费，停止时免费。</value>
@@ -17695,13 +19155,45 @@
     <value>导入</value>
     <comment>Android personal skill review, import.</comment>
   </data>
+  <data name="skills_imports_failed" xml:space="preserve">
+    <value>无法加载你导入的内容。</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The list of the member's imported skills could not be loaded.</comment>
+  </data>
   <data name="skills_intro" xml:space="preserve">
     <value>为智能体准备的即用技能，轻点一下即可在各自独立的安全区中设置。</value>
     <comment>Android personal skill review, intro.</comment>
   </data>
+  <data name="skills_items_off" xml:space="preserve">
+    <value>已关闭</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The heading over parts of an imported skill that are switched off.</comment>
+  </data>
+  <data name="skills_items_on" xml:space="preserve">
+    <value>已开启</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The heading over parts of an imported skill that are switched on.</comment>
+  </data>
   <data name="skills_keep" xml:space="preserve">
     <value>保留</value>
     <comment>Android personal skill review, keep.</comment>
+  </data>
+  <data name="skills_kind_hooks" xml:space="preserve">
+    <value>Hooks</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A kind of thing inside a skill package: hooks, small commands that run by themselves at certain moments. A heading. Usually left in English.</comment>
+  </data>
+  <data name="skills_kind_plugins" xml:space="preserve">
+    <value>插件</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A kind of thing inside a skill package: plugins of an agent program. A heading.</comment>
+  </data>
+  <data name="skills_kind_servers" xml:space="preserve">
+    <value>服务器</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A kind of thing inside a skill package: tool servers (MCP servers) an agent can use. A heading.</comment>
+  </data>
+  <data name="skills_kind_setup" xml:space="preserve">
+    <value>环境设置</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A kind of thing inside a skill package: the commands that prepare the machine once. A heading.</comment>
+  </data>
+  <data name="skills_kind_skills" xml:space="preserve">
+    <value>技能</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A kind of thing inside a skill package, and the name of the gallery: skills, instructions that teach an agent how to do a kind of work. A heading.</comment>
   </data>
   <data name="skills_licence" xml:space="preserve">
     <value>许可协议</value>
@@ -17711,17 +19203,65 @@
     <value>每月限额</value>
     <comment>Android personal skill review, limit.</comment>
   </data>
+  <data name="skills_limit_unfit" xml:space="preserve">
+    <value>请输入高于当前限额的数值。</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. Under the field that raises the monthly spending limit: the number must be higher than the limit now.</comment>
+  </data>
   <data name="skills_link" xml:space="preserve">
     <value>从链接导入</value>
     <comment>Android personal skill review, link.</comment>
+  </data>
+  <data name="skills_log" xml:space="preserve">
+    <value>环境设置日志</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A row that opens the output of the commands that prepared the machine for a skill.</comment>
+  </data>
+  <data name="skills_mine" xml:space="preserve">
+    <value>你导入的内容</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The heading over the skills the member has imported.</comment>
+  </data>
+  <data name="skills_model_price" xml:space="preserve">
+    <value>输入 {0}，输出 {1}（每百万 token）</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A model's price: the amount for a million tokens sent to it, then for a million it writes, for example "$3 in, $15 out per million tokens".</comment>
+  </data>
+  <data name="skills_none" xml:space="preserve">
+    <value>此版本中没有精选技能</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The gallery of skills has no recommended entries in this version of the app.</comment>
+  </data>
+  <data name="skills_open" xml:space="preserve">
+    <value>打开导入的内容</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A button on the page after a skill was imported: goes to that import's page.</comment>
   </data>
   <data name="skills_paste" xml:space="preserve">
     <value>粘贴代码库、链接或归档文件</value>
     <comment>Android personal skill review, paste.</comment>
   </data>
+  <data name="skills_phase_fetch" xml:space="preserve">
+    <value>正在读取文件</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A step while a skill is being imported: its files are read and checked.</comment>
+  </data>
+  <data name="skills_phase_setup" xml:space="preserve">
+    <value>正在设置环境</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A step while a skill is being imported: the machine is prepared for it.</comment>
+  </data>
+  <data name="skills_phase_snapshot" xml:space="preserve">
+    <value>正在保存环境</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A step while a skill is being imported: the prepared machine's state is saved, so later runs start fast.</comment>
+  </data>
+  <data name="skills_phase_stopping" xml:space="preserve">
+    <value>正在停止</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The state of an enclave (a private cloud machine): it is being stopped.</comment>
+  </data>
+  <data name="skills_phase_waking" xml:space="preserve">
+    <value>正在启动</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The state of an enclave (a private cloud machine): it is being started.</comment>
+  </data>
   <data name="skills_pull" xml:space="preserve">
     <value>打开拉取请求</value>
     <comment>Android personal skill review, pull.</comment>
+  </data>
+  <data name="skills_raise" xml:space="preserve">
+    <value>提高本月限额</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A button that lets the member spend more on enclaves this month.</comment>
   </data>
   <data name="skills_reach" xml:space="preserve">
     <value>导入项可访问的内容</value>
@@ -17739,6 +19279,14 @@
     <value>运行时使用的网站</value>
     <comment>Android personal skill review, runtime.</comment>
   </data>
+  <data name="skills_search" xml:space="preserve">
+    <value>搜索技能</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The hint in the field that searches the gallery of skills.</comment>
+  </data>
+  <data name="skills_sent" xml:space="preserve">
+    <value>本月发送量</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The label of a row: how much data the member's enclaves have sent out this month.</comment>
+  </data>
   <data name="skills_setup" xml:space="preserve">
     <value>安装时的下载网站</value>
     <comment>Android personal skill review, setup.</comment>
@@ -17755,6 +19303,10 @@
     <value>本月支出</value>
     <comment>Android personal skill review, spent.</comment>
   </data>
+  <data name="skills_swaps" xml:space="preserve">
+    <value>将取代同名的另一项技能</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. In a review of a skill: the member has another skill of the same name, and this one replaces it.</comment>
+  </data>
   <data name="skills_talk" xml:space="preserve">
     <value>对话</value>
     <comment>Android personal skill review, talk.</comment>
@@ -17762,6 +19314,22 @@
   <data name="skills_terms" xml:space="preserve">
     <value>查看变更后的许可协议</value>
     <comment>Android personal skill review, terms.</comment>
+  </data>
+  <data name="skills_update_available" xml:space="preserve">
+    <value>有可用更新</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A badge on an imported skill: a newer version can be read and installed.</comment>
+  </data>
+  <data name="skills_updated" xml:space="preserve">
+    <value>它运行的是新版本。</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. After a skill's update was installed.</comment>
+  </data>
+  <data name="skills_variables" xml:space="preserve">
+    <value>变量</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The heading over the named values (environment variables) a skill asks for.</comment>
+  </data>
+  <data name="skills_what" xml:space="preserve">
+    <value>功能</value>
+    <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The heading over a skill's description.</comment>
   </data>
   <data name="skills_withdrawn" xml:space="preserve">
     <value>已从精选技能中移除</value>
@@ -18271,6 +19839,10 @@
     <value>仍在处理…</value>
     <comment>Progress line beside a spinner, shown once a keyed call (a sign-up, its client step, an email change, a wallet disconnect, a recovery phrase, an API key, a proxy or a gift) has run about 10 s. The call keeps running until the sdk's 60 s deadline, and leaving the screen does not cancel it (owner decision 8).</comment>
   </data>
+  <data name="storage_act_check" xml:space="preserve">
+    <value>该更改没有收到答复。请查看此处显示的内容。</value>
+    <comment>Account &gt; Storage: a change was sent and no answer came; what is shown is read again</comment>
+  </data>
   <data name="storage_act_refused" xml:space="preserve">
     <value>该更改未能生效。</value>
     <comment>Account › Storage (ST3, ST4 in DESIGN-UI.md): a change the person made (such as a cap or the backup switch) was refused, and the app gave no words of its own for why.</comment>
@@ -18278,6 +19850,10 @@
   <data name="storage_backup_line" xml:space="preserve">
     <value>Google 上的备份只保存密封的副本；只有当你手机的备份包含密钥时，密钥才会一同备份。</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md), under the switch that puts this phone's storage in its operating-system backup with Google: the backup holds only sealed (encrypted) copies, and the keys that open them go with it only if the phone's own backup carries them. Google is a company name.</comment>
+  </data>
+  <data name="storage_backup_not_yet" xml:space="preserve">
+    <value>尚未包含在此手机的备份中</value>
+    <comment>Account &gt; Storage, under "Include in this phone's backup" when it is on and the phone's backup does not hold the storage yet</comment>
   </data>
   <data name="storage_backup_switch" xml:space="preserve">
     <value>包含在此手机的备份中</value>
@@ -18291,6 +19867,74 @@
     <value>此设备的缓存：{}，无上限</value>
     <comment>Account › Storage (ST3, ST4 in DESIGN-UI.md): another device holds the network's store; this device keeps a cache of it, {size} (such as 400 MB), with no cap.</comment>
   </data>
+  <data name="storage_cap" xml:space="preserve">
+    <value>存储上限</value>
+    <comment>Account &gt; Storage: the title of the page that sets the most this device may hold</comment>
+  </data>
+  <data name="storage_cap_cache_note" xml:space="preserve">
+    <value>最久未使用的副本先被移除。等待同步或保留离线的内容绝不会被移除。</value>
+    <comment>Account &gt; Storage, storage cap of a device that only keeps copies: what the cap does</comment>
+  </data>
+  <data name="storage_cap_change" xml:space="preserve">
+    <value>更改上限</value>
+    <comment>Account &gt; Storage: opens the page that sets the storage cap</comment>
+  </data>
+  <data name="storage_cap_lets_go" xml:space="preserve">
+    <value>这低于当前用量，因此最久未使用的副本会从此设备移除。等待同步或保留离线的内容会留下。</value>
+    <comment>Account &gt; Storage, storage cap of a device that only keeps copies: the chosen cap is below what is used</comment>
+  </data>
+  <data name="storage_cap_none" xml:space="preserve">
+    <value>无上限</value>
+    <comment>Account &gt; Storage: this device's storage has no cap</comment>
+  </data>
+  <data name="storage_cap_of" xml:space="preserve">
+    <value>上限 {}</value>
+    <comment>Account &gt; Storage: the cap this device's storage has, as "Cap 120 GB"</comment>
+  </data>
+  <data name="storage_cap_refuses" xml:space="preserve">
+    <value>这低于当前用量。有空间之前，新的文件、邮件和历史记录不会保存。不会删除任何内容。</value>
+    <comment>Account &gt; Storage, storage cap of the device that holds the storage: the chosen cap is below what is used</comment>
+  </data>
+  <data name="storage_cap_store_note" xml:space="preserve">
+    <value>达到上限后，有空间之前不会保存新的文件、邮件和历史记录。仍可阅读和删除。</value>
+    <comment>Account &gt; Storage, storage cap of the device that holds the storage: what the cap does</comment>
+  </data>
+  <data name="storage_clash_changed" xml:space="preserve">
+    <value>两处都有更改</value>
+    <comment>Moving storage, a clash: the same repo has changed on both sides</comment>
+  </data>
+  <data name="storage_clash_choice" xml:space="preserve">
+    <value>选择</value>
+    <comment>Moving storage, a clash: the label before "2 of 5", the clashes the person decides one at a time</comment>
+  </data>
+  <data name="storage_clash_keep_both" xml:space="preserve">
+    <value>两者都保留</value>
+    <comment>Moving storage, a clash: keeps both repos</comment>
+  </data>
+  <data name="storage_clash_keep_both_as" xml:space="preserve">
+    <value>以 {} 的名称移入</value>
+    <comment>Moving storage, under "Keep both": {name} is the name the moved repo gets</comment>
+  </data>
+  <data name="storage_clash_mismatch" xml:space="preserve">
+    <value>收到的内容与发送的不一致</value>
+    <comment>Moving storage, a clash: what arrived is not what was sent, so nothing was freed</comment>
+  </data>
+  <data name="storage_clash_name" xml:space="preserve">
+    <value>目标处已有此名称</value>
+    <comment>Moving storage, a clash: a repo of this name is at the destination already</comment>
+  </data>
+  <data name="storage_clash_no_admin" xml:space="preserve">
+    <value>此设备无权移动它</value>
+    <comment>Moving storage, a clash: this device may not move the repo</comment>
+  </data>
+  <data name="storage_clash_singleton" xml:space="preserve">
+    <value>你的网络只能有一个</value>
+    <comment>Moving storage, a clash: a network has only one of this repo, such as its settings</comment>
+  </data>
+  <data name="storage_clash_skip_means" xml:space="preserve">
+    <value>在你移动或删除之前，仅留在 {} 上</value>
+    <comment>Moving storage, under "Skip": {place} is the device or storage it stays on</comment>
+  </data>
   <data name="storage_cloud_vm_memory_aws" xml:space="preserve">
     <value>与任何租用的服务器一样，AWS 可以读取该虚拟机的内存，而它存储的内容仍保持密封。</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md), under the line naming the person's AWS VM that holds their data: what AWS can and cannot see. AWS is a product name.</comment>
@@ -18298,6 +19942,10 @@
   <data name="storage_cloud_vm_memory_gcp" xml:space="preserve">
     <value>与任何租用的服务器一样，Google Cloud 可以读取该虚拟机的内存，而它存储的内容仍保持密封。</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md), under the line naming the person's Google Cloud VM that holds their data: what Google Cloud can and cannot see. Google Cloud is a product name.</comment>
+  </data>
+  <data name="storage_devices_own" xml:space="preserve">
+    <value>你的每台设备各自保存数据。配对后可从一台访问另一台，或设置存储索引器让所有设备共用一份存储。</value>
+    <comment>Account &gt; Storage, when the person's devices each keep their own storage and can be paired</comment>
   </data>
   <data name="storage_enclave_cloud_aws" xml:space="preserve">
     <value>你的数据保存在你在 AWS 账户 {} 中的机密虚拟机上。它是密封的：Amazon 只能看到大小和时间，看不到内容。</value>
@@ -18311,13 +19959,193 @@
     <value>你的数据保存在你的索引器安全飞地上，位于 {} 的磁盘中。它是密封的：{} 只能看到大小和时间，看不到内容。</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on an indexer enclave, a sealed confidential machine, rented from the compute provider {provider} (a company name, such as Hippius).</comment>
   </data>
+  <data name="storage_ends_on" xml:space="preserve">
+    <value>除非你移走，否则此存储将于 {} 终止</value>
+    <comment>Account &gt; Storage: when a provider deletes the storage, or a plan's hosted storage ends, unless it was moved before; {date} is a date</comment>
+  </data>
+  <data name="storage_export_about" xml:space="preserve">
+    <value>将你网络的全部存储的密封副本放到你选择的文件夹。它保持加密，只有你网络的密钥能打开。</value>
+    <comment>Account &gt; Storage, Export: what it does</comment>
+  </data>
+  <data name="storage_export_choose" xml:space="preserve">
+    <value>选择文件夹</value>
+    <comment>Account &gt; Storage, Export: opens the system's folder picker, and starts the export into it</comment>
+  </data>
+  <data name="storage_export_copying" xml:space="preserve">
+    <value>正在复制</value>
+    <comment>Account &gt; Storage, Export: it runs</comment>
+  </data>
+  <data name="storage_export_done" xml:space="preserve">
+    <value>已导出 · {}</value>
+    <comment>Account &gt; Storage, Export: it is done; {size} is how much was written</comment>
+  </data>
+  <data name="storage_export_open_app" xml:space="preserve">
+    <value>应用打开时进行，再次打开时会继续。</value>
+    <comment>An export or a move that this phone runs itself: it goes on only while the app is open</comment>
+  </data>
+  <data name="storage_export_stopped" xml:space="preserve">
+    <value>导出已停止</value>
+    <comment>Account &gt; Storage, Export: it stopped before its end and can go on</comment>
+  </data>
+  <data name="storage_export_waits" xml:space="preserve">
+    <value>正在等待 {}</value>
+    <comment>Account &gt; Storage: {device} holds the network's storage and is offline, so an export or a move waits for it</comment>
+  </data>
+  <data name="storage_exporting" xml:space="preserve">
+    <value>正在复制 · {}</value>
+    <comment>Account &gt; Storage, the Export row while it runs; {size} is how much was written so far</comment>
+  </data>
+  <data name="storage_full_body" xml:space="preserve">
+    <value>有空间之前，新的文件、邮件和历史记录不会保存在那里。仍可阅读和删除，收到的邮件会在发件方等待。</value>
+    <comment>Account &gt; Storage, under "Storage full on nas": what still works</comment>
+  </data>
   <data name="storage_full_on_holder" xml:space="preserve">
     <value>{} 上的存储空间已满</value>
     <comment>Storage's notice (ST2 in DESIGN-UI.md): the device {holder} that holds the network's data has reached its storage cap, so new files, mail and history are not saved until there is room.</comment>
   </data>
+  <data name="storage_hosted" xml:space="preserve">
+    <value>托管存储</value>
+    <comment>Account &gt; Storage: the storage a compute plan or Team keeps for the network</comment>
+  </data>
   <data name="storage_hosted_line" xml:space="preserve">
     <value>Pro 和 Team 会保留一份托管的存储副本，经过加密，只有你的设备能读取。</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md) on the paid plans: what hosted storage is. Pro and Team are plan names.</comment>
+  </data>
+  <data name="storage_indexer" xml:space="preserve">
+    <value>存储索引器</value>
+    <comment>Account &gt; Storage: the row for the device that keeps one storage for all the person's devices, a feature name</comment>
+  </data>
+  <data name="storage_keys_missing" xml:space="preserve">
+    <value>此手机的存储已从备份恢复，但密钥没有。恢复流程会带回密钥；没有密钥，此存储无法读取。</value>
+    <comment>Account &gt; Storage, on a phone restored from its backup without its keys</comment>
+  </data>
+  <data name="storage_kind_directory" xml:space="preserve">
+    <value>团队目录</value>
+    <comment>Moving storage: a repo that holds the team's list of people and devices</comment>
+  </data>
+  <data name="storage_kind_files" xml:space="preserve">
+    <value>文件</value>
+    <comment>Moving storage: a repo of the person's files</comment>
+  </data>
+  <data name="storage_kind_listeners" xml:space="preserve">
+    <value>服务</value>
+    <comment>Moving storage: a repo that holds the services the network's devices share</comment>
+  </data>
+  <data name="storage_kind_mail" xml:space="preserve">
+    <value>邮件</value>
+    <comment>Moving storage: a repo that holds a mailbox</comment>
+  </data>
+  <data name="storage_kind_record" xml:space="preserve">
+    <value>历史记录</value>
+    <comment>Moving storage: a repo that holds the history of what the network's devices and agents did</comment>
+  </data>
+  <data name="storage_kind_secret" xml:space="preserve">
+    <value>已保存的机密</value>
+    <comment>Moving storage: a repo that holds a secret the person saved</comment>
+  </data>
+  <data name="storage_merge_addresses" xml:space="preserve">
+    <value>两边的地址。两边都有的保留目标处的设置。</value>
+    <comment>Moving storage, under "Merge" for the network's mail addresses</comment>
+  </data>
+  <data name="storage_merge_entries" xml:space="preserve">
+    <value>两边的所有条目，按时间排序。</value>
+    <comment>Moving storage, under "Merge" for a history or a list</comment>
+  </data>
+  <data name="storage_merge_files" xml:space="preserve">
+    <value>两边的全部内容。两边都改了同一处时，两个版本都保留。</value>
+    <comment>Moving storage, under "Merge" for files</comment>
+  </data>
+  <data name="storage_merge_lists" xml:space="preserve">
+    <value>两份列表合在一起。</value>
+    <comment>Moving storage, under "Merge" for the network's shared services</comment>
+  </data>
+  <data name="storage_merge_mail" xml:space="preserve">
+    <value>两边的每封邮件和已保存的登录信息，各一份。</value>
+    <comment>Moving storage, under "Merge" for a mailbox</comment>
+  </data>
+  <data name="storage_merge_settings" xml:space="preserve">
+    <value>设备名称、标签和访问规则会先经过审核。只添加获批的内容。</value>
+    <comment>Moving storage, under "Merge" for the network's settings: nothing is changed before a person approves it</comment>
+  </data>
+  <data name="storage_move_done" xml:space="preserve">
+    <value>已将 {0} 移至 {1}</value>
+    <comment>Moving storage, done: {size} is how much moved, {place} is where it is now</comment>
+  </data>
+  <data name="storage_move_done_by" xml:space="preserve">
+    <value>由 {} 执行移动。你可以关闭此页。</value>
+    <comment>Moving storage: {device} is another device of the person's that does the moving</comment>
+  </data>
+  <data name="storage_move_freeing" xml:space="preserve">
+    <value>正在释放 {1} 上的 {0}</value>
+    <comment>Moving storage: {name} was checked at its destination and is now being removed from {place}</comment>
+  </data>
+  <data name="storage_move_from_export" xml:space="preserve">
+    <value>一份导出</value>
+    <comment>Moving storage: where it comes from, a folder that Export wrote before</comment>
+  </data>
+  <data name="storage_move_from_to" xml:space="preserve">
+    <value>从 {0} 到 {1}</value>
+    <comment>Moving storage: one of several moves; {from} and {to} are devices or storages</comment>
+  </data>
+  <data name="storage_move_kept_until" xml:space="preserve">
+    <value>在目标处核对之前，一切保持原位。</value>
+    <comment>Moving storage, before the person agrees</comment>
+  </data>
+  <data name="storage_move_listed_first" xml:space="preserve">
+    <value>先列出要移动的内容。如有需要查看的，移动前会先问你。</value>
+    <comment>Moving storage, before anything is listed: Move starts it, and it asks again only when something needs a look</comment>
+  </data>
+  <data name="storage_move_no_room" xml:space="preserve">
+    <value>目标处空间不足</value>
+    <comment>Moving storage: the destination has less room than what moves</comment>
+  </data>
+  <data name="storage_move_none" xml:space="preserve">
+    <value>没有需要移动的内容</value>
+    <comment>Moving storage: there is nothing outside the network's storage</comment>
+  </data>
+  <data name="storage_move_not_here" xml:space="preserve">
+    <value>无法从此设备执行这次移动</value>
+    <comment>Moving storage: this device may not run the move</comment>
+  </data>
+  <data name="storage_move_now" xml:space="preserve">
+    <value>正在移动 {}</value>
+    <comment>Moving storage: {name} is what is being copied now</comment>
+  </data>
+  <data name="storage_move_pause" xml:space="preserve">
+    <value>暂停</value>
+    <comment>Moving storage: pauses it, to go on later</comment>
+  </data>
+  <data name="storage_move_readmit" xml:space="preserve">
+    <value>仅由旧存储准入的智能体和服务器需要重新准入。</value>
+    <comment>Moving storage, done: agents and servers that only the old storage let in</comment>
+  </data>
+  <data name="storage_move_room" xml:space="preserve">
+    <value>目标处空间</value>
+    <comment>Moving storage: the label before how much room the destination has</comment>
+  </data>
+  <data name="storage_move_settings" xml:space="preserve">
+    <value>网络设置等待有权更改的人。其余内容先行移动。</value>
+    <comment>Moving storage: the network's settings wait for someone who may change them</comment>
+  </data>
+  <data name="storage_move_size" xml:space="preserve">
+    <value>大小</value>
+    <comment>Moving storage: the label before how much moves</comment>
+  </data>
+  <data name="storage_move_stopped" xml:space="preserve">
+    <value>移动已停止。没有任何丢失。</value>
+    <comment>Moving storage: it stopped and can go on</comment>
+  </data>
+  <data name="storage_move_title" xml:space="preserve">
+    <value>移动存储</value>
+    <comment>The page that moves storage from one device or plan to another: its title</comment>
+  </data>
+  <data name="storage_move_where" xml:space="preserve">
+    <value>移至何处</value>
+    <comment>Moving storage: the title over the places it can go to</comment>
+  </data>
+  <data name="storage_move_which" xml:space="preserve">
+    <value>哪次移动</value>
+    <comment>Moving storage: the title over several moves, one of which is shown</comment>
   </data>
   <data name="storage_on_cloud_vm_aws" xml:space="preserve">
     <value>在 {0} 上，你在 AWS 账户 {1} 中的虚拟机</value>
@@ -18327,6 +20155,10 @@
     <value>在 {0} 上，你在 Google Cloud 项目 {1} 中的虚拟机</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on {holder}, a virtual machine the person runs in their own Google Cloud project {account}. Google Cloud is a product name.</comment>
   </data>
+  <data name="storage_on_enclave" xml:space="preserve">
+    <value>在你的存储安全区中</value>
+    <comment>Account &gt; Storage: where it is, a sealed cloud machine that keeps it</comment>
+  </data>
   <data name="storage_on_indexer" xml:space="preserve">
     <value>在 {} 上，你的存储索引器</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on {holder}, an always-on device of the person's that they chose as the store indexer.</comment>
@@ -18334,6 +20166,14 @@
   <data name="storage_on_this_device" xml:space="preserve">
     <value>在此设备上</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): which device holds the network's data: this one.</comment>
+  </data>
+  <data name="storage_pair_act" xml:space="preserve">
+    <value>配对</value>
+    <comment>Paired devices: asks a device to pair, or accepts that it asked</comment>
+  </data>
+  <data name="storage_pair_asks" xml:space="preserve">
+    <value>请求配对</value>
+    <comment>Paired devices: under the name of a device that asked to pair</comment>
   </data>
   <data name="storage_pair_check" xml:space="preserve">
     <value>请确认 {} 显示相同的号码。</value>
@@ -18343,6 +20183,10 @@
     <value>选择存储索引器</value>
     <comment>Account › Storage › Paired devices (ST18). Choose a store indexer</comment>
   </data>
+  <data name="storage_pair_compare" xml:space="preserve">
+    <value>比对</value>
+    <comment>Paired devices: opens the number that both devices show, to compare; also that page's title</comment>
+  </data>
   <data name="storage_pair_ended" xml:space="preserve">
     <value>配对已结束</value>
     <comment>Account › Storage › Paired devices (ST18). Pairing ended</comment>
@@ -18351,6 +20195,10 @@
     <value>配对设备可以互相访问服务和智能体，还可以从收件设备读取邮件。每台设备仍有自己的存储空间。请在两台设备上保持应用打开。</value>
     <comment>Account › Storage › Paired devices (ST18). Paired devices can reach each other’s services and agents and read mail from the receiving device. Each keeps its own storage. Keep the app open on both devices.</comment>
   </data>
+  <data name="storage_pair_mail" xml:space="preserve">
+    <value>接收你的邮件</value>
+    <comment>Paired devices: under the name of the device that receives the network's mail</comment>
+  </data>
   <data name="storage_pair_match" xml:space="preserve">
     <value>号码一致</value>
     <comment>Account › Storage › Paired devices (ST18). Numbers match</comment>
@@ -18358,6 +20206,14 @@
   <data name="storage_pair_mismatch" xml:space="preserve">
     <value>不一致</value>
     <comment>Account › Storage › Paired devices (ST18). Doesn’t match</comment>
+  </data>
+  <data name="storage_pair_nearby" xml:space="preserve">
+    <value>可以配对</value>
+    <comment>Paired devices: the title over devices that can be paired with now</comment>
+  </data>
+  <data name="storage_pair_none" xml:space="preserve">
+    <value>还没有已配对的设备</value>
+    <comment>Paired devices: there are none yet</comment>
   </data>
   <data name="storage_pair_open" xml:space="preserve">
     <value>已开启配对。选择设备或等待请求。</value>
@@ -18383,6 +20239,14 @@
     <value>取消配对</value>
     <comment>Account › Storage › Paired devices (ST18). Unpair</comment>
   </data>
+  <data name="storage_pair_unpair_body" xml:space="preserve">
+    <value>之后，两台设备都无法访问对方的服务、智能体或邮件。各自的存储保留。</value>
+    <comment>Paired devices: what follows from unpairing, before the person confirms</comment>
+  </data>
+  <data name="storage_pair_unpair_title" xml:space="preserve">
+    <value>取消与 {} 的配对？</value>
+    <comment>Paired devices: asks before unpairing {device}</comment>
+  </data>
   <data name="storage_pair_wait" xml:space="preserve">
     <value>正在等待另一台设备</value>
     <comment>Account › Storage › Paired devices (ST18). Waiting for the other device</comment>
@@ -18391,9 +20255,37 @@
     <value>{} 想要与此设备配对。</value>
     <comment>Account › Storage › Paired devices (ST18). {device} wants to pair with this device.</comment>
   </data>
+  <data name="storage_part_cache" xml:space="preserve">
+    <value>此设备上的副本</value>
+    <comment>Account &gt; Storage: the row for the copies this device keeps of what another device stores</comment>
+  </data>
+  <data name="storage_part_store" xml:space="preserve">
+    <value>存储在此设备上</value>
+    <comment>Account &gt; Storage: the row for the storage this device holds</comment>
+  </data>
   <data name="storage_part_unread" xml:space="preserve">
     <value>无法读取你的部分存储。</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): part of what the screen shows (such as the migrations or the paired devices) could not be read; the reason follows in the app's own words.</comment>
+  </data>
+  <data name="storage_repo_checked" xml:space="preserve">
+    <value>已核对</value>
+    <comment>Moving storage: this item is at its destination, and its old copy is being removed</comment>
+  </data>
+  <data name="storage_repo_elsewhere" xml:space="preserve">
+    <value>从其他设备</value>
+    <comment>Moving storage: this device may not move this item, another one can</comment>
+  </data>
+  <data name="storage_repo_moved" xml:space="preserve">
+    <value>已移动</value>
+    <comment>Moving storage: this item has moved</comment>
+  </data>
+  <data name="storage_repo_moving" xml:space="preserve">
+    <value>正在移动</value>
+    <comment>Moving storage: this item is being copied now</comment>
+  </data>
+  <data name="storage_repo_stays" xml:space="preserve">
+    <value>留在原处</value>
+    <comment>Moving storage: this item stays where it is, as the person chose</comment>
   </data>
   <data name="storage_size_and_room" xml:space="preserve">
     <value>已存储 {0} · 磁盘剩余 {1}</value>
@@ -18407,6 +20299,10 @@
     <value>此设备保存 {}，无上限</value>
     <comment>Account › Storage (ST3, ST4 in DESIGN-UI.md): this device holds the network's store, {size} (such as 1.2 GB), and has no cap, so it uses what the disk has.</comment>
   </data>
+  <data name="storage_sync_offline" xml:space="preserve">
+    <value>{} 离线</value>
+    <comment>Account &gt; Storage: {holder} is the device that holds the network's storage</comment>
+  </data>
   <data name="storage_sync_offline_waiting.other" xml:space="preserve">
     <value>{0} 已离线 · {1} 项更改正在等待同步</value>
     <comment>Android Storage sync status (ST2 in DESIGN-UI.md). The named storage holder is offline and {count} changes are waiting.</comment>
@@ -18419,9 +20315,17 @@
     <value>无法读取你的存储。</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): the app could not read where the network's data lives. A Retry button follows.</comment>
   </data>
+  <data name="storage_used_now" xml:space="preserve">
+    <value>当前已用 {}</value>
+    <comment>Account &gt; Storage, storage cap: how much this device's storage uses now</comment>
+  </data>
   <data name="storage_where_devices" xml:space="preserve">
     <value>你的数据保存在你的设备上；如果开启了备份，也保存在你手机在 Apple 或 Google 的加密备份中。</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md) on the free Community plan with no store indexer: where the network's data lives, in plain words. Apple and Google are company names.</comment>
+  </data>
+  <data name="storage_where_devices_only" xml:space="preserve">
+    <value>你的数据保存在你的设备上。</value>
+    <comment>Account &gt; Storage, where the data lives when no backup holds it: each device keeps its own</comment>
   </data>
   <data name="store_paywall_pay_crypto" xml:space="preserve">
     <value>在 ur.io 上用加密货币支付</value>
@@ -18487,6 +20391,10 @@
     <value>可以附上支持数据包</value>
     <comment>The Support tab's settings for the person's AI agents, which may write to support under their own names. A switch: whether the agents' messages may carry the support bundle (the support_attach_bundle key names it).</comment>
   </data>
+  <data name="support_agents_policy" xml:space="preserve">
+    <value>您网络的策略将此项保持关闭。</value>
+    <comment>The Support tab (S1), under a switch that lets the person's agents write to support: the network's own policy, which its admin set, keeps it off.</comment>
+  </data>
   <data name="support_agents_write" xml:space="preserve">
     <value>可以写信给客户支持</value>
     <comment>The Support tab's settings for the person's AI agents, which may write to support under their own names. A switch: whether the agents may send messages to support.</comment>
@@ -18502,10 +20410,6 @@
   <data name="support_attach_bundle_line" xml:space="preserve">
     <value>应用最近的活动：代码、次数和时间，绝不包含内容</value>
     <comment>The Support tab's sheet for adding to a message (S2 in DESIGN-UI.md), opened by the paperclip. Beneath the support bundle's row: what is in it. Content is the person's or their agents' words, files and addresses.</comment>
-  </data>
-  <data name="support_attach_bundle_reply" xml:space="preserve">
-    <value>仅可随新消息发送：回复的数据包暂时无法预览</value>
-    <comment>The Support tab's sheet for adding to a message (S2 in DESIGN-UI.md), opened by the paperclip. Beneath the support bundle's row while the message replies on an item: why it cannot be added there.</comment>
   </data>
   <data name="support_attach_device_logs" xml:space="preserve">
     <value>此手机的日志</value>
@@ -18543,9 +20447,45 @@
     <value>要删除 #{} 吗？</value>
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. The title of the dialog that asks before an item is deleted at support. {entry} is the item's number, such as 100171.</comment>
   </data>
+  <data name="support_discard_failed" xml:space="preserve">
+    <value>无法舍弃该消息</value>
+    <comment>The Support tab (S1). An error line: a message that was never sent could not be taken off this device.</comment>
+  </data>
+  <data name="support_discard_text" xml:space="preserve">
+    <value>该消息未发送。其文字和文件将从此设备移除。</value>
+    <comment>The Support tab (S1 in DESIGN-UI.md). The dialog that asks before a message that was never sent is taken off this device. Its title is "Discard this message?".</comment>
+  </data>
   <data name="support_empty_line" xml:space="preserve">
     <value>可以提问、报告问题或附上日志。回复会显示在这里。</value>
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. Shown while the person has written nothing yet. Logs as in the app's diagnostic logs.</comment>
+  </data>
+  <data name="support_erase" xml:space="preserve">
+    <value>抹掉我的记录</value>
+    <comment>The Support tab (S1). The button that erases the person's own record of a deleted item.</comment>
+  </data>
+  <data name="support_erase_done" xml:space="preserve">
+    <value>已抹掉您的 #{} 记录。</value>
+    <comment>The Support tab (S1). The person's own record of a deleted item is gone. {entry} is the item's number.</comment>
+  </data>
+  <data name="support_erase_failed" xml:space="preserve">
+    <value>无法抹掉您的 #{} 记录。</value>
+    <comment>The Support tab (S1). The person's own record of a deleted item could not be erased. {entry} is the item's number.</comment>
+  </data>
+  <data name="support_erase_runs" xml:space="preserve">
+    <value>正在抹掉您的 #{} 记录…</value>
+    <comment>The Support tab (S1). The person's own record of a deleted item is being erased from their devices. {entry} is the item's number.</comment>
+  </data>
+  <data name="support_erase_team" xml:space="preserve">
+    <value>您团队的记录会保留一行相关内容，直到管理员将其抹掉。</value>
+    <comment>The Support tab (S1). A note under the erasure of a person's own record: their team's record keeps one line that the item existed, until an admin of the team erases it.</comment>
+  </data>
+  <data name="support_erase_text" xml:space="preserve">
+    <value>客户支持已删除其 #{} 的副本。您的保险库仍保留您自己的记录。抹掉后无法撤销。</value>
+    <comment>The Support tab (S1). Under "Erase your record too?". {entry} is the item's number, such as 100171.</comment>
+  </data>
+  <data name="support_erase_title" xml:space="preserve">
+    <value>也抹掉您的记录吗？</value>
+    <comment>The Support tab (S1). A sheet after an item was deleted at support: it asks whether to erase the person's own record of it too. The record is the copy their own devices keep in their vault.</comment>
   </data>
   <data name="support_exposed" xml:space="preserve">
     <value>可能暴露的内容</value>
@@ -18567,9 +20507,9 @@
     <value>#{} 的操作</value>
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. Read by a screen reader for the menu button beside an item's number. {entry} is the item's number, such as 100171.</comment>
   </data>
-  <data name="support_keep_editing" xml:space="preserve">
-    <value>继续编辑</value>
-    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. A check on the device found something that looks like a secret in the person's message, and asks before it is sent. The dialog's button that goes back to the message, which is not sent.</comment>
+  <data name="support_no_matches" xml:space="preserve">
+    <value>没有匹配的消息。</value>
+    <comment>The Support tab (S1): the search or the filter over the conversation finds nothing.</comment>
   </data>
   <data name="support_not_open" xml:space="preserve">
     <value>客户支持尚未开放</value>
@@ -18602,10 +20542,6 @@
   <data name="support_notify_update" xml:space="preserve">
     <value>URnetwork 客户支持更新了 #{}</value>
     <comment>A notification about the Support tab's conversation. It never carries a word of support's reply. Support changed the status of one of the person's items. {entry} is the item's number, such as 100171.</comment>
-  </data>
-  <data name="support_outbox_message" xml:space="preserve">
-    <value>此设备上的一条消息</value>
-    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. Stands for a message that is still on this device and whose words the app no longer has, beside its status.</comment>
   </data>
   <data name="support_preview" xml:space="preserve">
     <value>预览</value>
@@ -18655,9 +20591,21 @@
     <value>回复 #{}</value>
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. A menu entry on an item, and the label above the message field once it is chosen: the next message continues this item. {entry} is the item's number, such as 100171.</comment>
   </data>
+  <data name="support_retry_at" xml:space="preserve">
+    <value>您可以在 {} 再次发送。</value>
+    <comment>The Support tab (S1), under "You’ve sent a lot of messages. Try again later.". {time} is a time of day in the person's own form, such as 3:20 PM.</comment>
+  </data>
   <data name="support_screenshots.other" xml:space="preserve">
     <value>{} 张屏幕截图</value>
     <comment>The Support tab's sheet for adding to a message (S2 in DESIGN-UI.md), opened by the paperclip. How many screenshots go with the message, under the Screenshot row and above the message field. {count} is the number.</comment>
+  </data>
+  <data name="support_search" xml:space="preserve">
+    <value>搜索消息</value>
+    <comment>The Support tab (S1), where a conversation has more than 100 messages: the empty search field, and its name to a screen reader. It searches the messages with support.</comment>
+  </data>
+  <data name="support_secret_file" xml:space="preserve">
+    <value>在 {} 中</value>
+    <comment>The Support tab (S1), in the dialog "This may hold a secret": the scan found it in an attached file. {name} is the file's name.</comment>
   </data>
   <data name="support_secret_text" xml:space="preserve">
     <value>您的消息似乎包含密码、密钥或验证码。客户支持可以读取您发送的一切内容。</value>
@@ -19311,6 +21259,10 @@
     <value>草稿：智能体的工作方式</value>
     <comment>Android Programs private checks and evaluation report. Draft: how the agents work.</comment>
   </data>
+  <data name="templates_all_instructions" xml:space="preserve">
+    <value>阅读全部指令</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A row that opens the complete instructions of a program's agents.</comment>
+  </data>
   <data name="templates_baseline" xml:space="preserve">
     <value>基线</value>
     <comment>Android Programs gallery and install review. Baseline.</comment>
@@ -19322,6 +21274,14 @@
   <data name="templates_branch" xml:space="preserve">
     <value>分支</value>
     <comment>Android Programs gallery and install review. Branch.</comment>
+  </data>
+  <data name="templates_changed" xml:space="preserve">
+    <value>更新带来的更改</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The heading over the changes in an update of a ready made program.</comment>
+  </data>
+  <data name="templates_changed_rule" xml:space="preserve">
+    <value>草稿带来的更改</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The heading over the changes in a draft of a ready made program.</comment>
   </data>
   <data name="templates_check_changes" xml:space="preserve">
     <value>更改检查</value>
@@ -19335,6 +21295,10 @@
     <value>成本更高但没有收益</value>
     <comment>Android Programs private checks and evaluation report. Costs more without a benefit.</comment>
   </data>
+  <data name="templates_create_enclave" xml:space="preserve">
+    <value>正在创建飞地</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A state on a template's start page: a private cloud machine is being made for it.</comment>
+  </data>
   <data name="templates_draft_cost" xml:space="preserve">
     <value>每次运行的额外费用</value>
     <comment>Android Programs private checks and evaluation report. Extra cost per run.</comment>
@@ -19342,6 +21306,10 @@
   <data name="templates_draft_hint" xml:space="preserve">
     <value>选择前沿模型来起草规则修改建议。</value>
     <comment>Android Programs private checks and evaluation report. Choose a frontier model to draft changes to your rules..</comment>
+  </data>
+  <data name="templates_draft_pull" xml:space="preserve">
+    <value>已为此问题打开一个草稿拉取请求</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. About a problem a program found: a draft pull request with the fix is open on the code host.</comment>
   </data>
   <data name="templates_draft_settings" xml:space="preserve">
     <value>只更改草稿设置。计划保持不变，现在不会运行任何任务。</value>
@@ -19359,13 +21327,33 @@
     <value>评估报告</value>
     <comment>Android Programs private checks and evaluation report. Evaluation report.</comment>
   </data>
+  <data name="templates_fast_budget" xml:space="preserve">
+    <value>上限 {}</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. Beside the time the fast tests of a program take: the most time they may take.</comment>
+  </data>
+  <data name="templates_fast_tests" xml:space="preserve">
+    <value>快速测试</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The label of a row: the time a program's quick tests take.</comment>
+  </data>
   <data name="templates_findings" xml:space="preserve">
     <value>发现的问题</value>
     <comment>Android Programs private checks and evaluation report. Findings.</comment>
   </data>
+  <data name="templates_fixed_left" xml:space="preserve">
+    <value>已修复 {0} 个，剩余 {1} 个</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A run's result: how many problems were fixed and how many are left. Two numbers.</comment>
+  </data>
   <data name="templates_helps" xml:space="preserve">
     <value>有帮助</value>
     <comment>Android Programs private checks and evaluation report. Helps.</comment>
+  </data>
+  <data name="templates_holds" xml:space="preserve">
+    <value>阻止分支合并</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. About a problem a program found: it stops a git branch from being merged.</comment>
+  </data>
+  <data name="templates_how_measured" xml:space="preserve">
+    <value>测量方法</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A row that opens an explanation of how a program's results were measured.</comment>
   </data>
   <data name="templates_hurts" xml:space="preserve">
     <value>有害</value>
@@ -19375,6 +21363,10 @@
     <value>安装</value>
     <comment>Android Programs button to install the exact reviewed template.</comment>
   </data>
+  <data name="templates_installed" xml:space="preserve">
+    <value>已安装</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. On an update of a ready made program: it is installed.</comment>
+  </data>
   <data name="templates_interval" xml:space="preserve">
     <value>95% 区间</value>
     <comment>Android Programs private checks and evaluation report. 95% interval.</comment>
@@ -19382,6 +21374,10 @@
   <data name="templates_kept" xml:space="preserve">
     <value>保持原样</value>
     <comment>Android Programs gallery and install review. Kept as is.</comment>
+  </data>
+  <data name="templates_languages" xml:space="preserve">
+    <value>语言</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The label of a row: the programming languages a ready made program works with.</comment>
   </data>
   <data name="templates_left" xml:space="preserve">
     <value>剩余</value>
@@ -19411,9 +21407,49 @@
     <value>新文件</value>
     <comment>Android Programs gallery and install review. New file.</comment>
   </data>
+  <data name="templates_new_files" xml:space="preserve">
+    <value>文件</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The heading over the files a new version adds. Files on a computer.</comment>
+  </data>
+  <data name="templates_nine_in_ten" xml:space="preserve">
+    <value>10 次运行中有 9 次用时不超过 {}</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. Under the time a program takes: nine of ten runs take this long or less.</comment>
+  </data>
+  <data name="templates_no_checks" xml:space="preserve">
+    <value>它的检查均不适用于此仓库。</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A ready made program can't check this code repository, because none of its checks is made for its languages.</comment>
+  </data>
+  <data name="templates_no_checks_yet" xml:space="preserve">
+    <value>它的检查尚未运行</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. About a new repository or rule: the program has not run its checks yet, so there is no result.</comment>
+  </data>
+  <data name="templates_no_model" xml:space="preserve">
+    <value>没有模型获准用于此工作。</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The member's rules allow no model for the work this program does.</comment>
+  </data>
+  <data name="templates_no_report" xml:space="preserve">
+    <value>此规则尚无评估</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. There is no measurement yet of whether this rule helps.</comment>
+  </data>
+  <data name="templates_no_runner" xml:space="preserve">
+    <value>你还没有可以运行它的飞地。</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The program needs an enclave (a private cloud machine), and the member has none.</comment>
+  </data>
   <data name="templates_not_useful" xml:space="preserve">
     <value>没有帮助</value>
     <comment>Android Programs private checks and evaluation report. Not useful.</comment>
+  </data>
+  <data name="templates_over" xml:space="preserve">
+    <value>超出上限</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. Beside a measured time: it is longer than the limit.</comment>
+  </data>
+  <data name="templates_parked" xml:space="preserve">
+    <value>它的分支在等待你阅读：期间程序或某个文件发生了更改。</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A fix a program made is not merged by itself, because something changed while it worked. The member has to read it.</comment>
+  </data>
+  <data name="templates_pass_all" xml:space="preserve">
+    <value>在 {} 的任务中，每次运行都通过</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A result of an evaluation: the share of test tasks in which every repeated run succeeded, for example "every run passes in 80% of tasks".</comment>
   </data>
   <data name="templates_pass_rate" xml:space="preserve">
     <value>通过率</value>
@@ -19435,6 +21471,18 @@
     <value>仅供审核</value>
     <comment>Android Programs gallery and install review. Review only.</comment>
   </data>
+  <data name="templates_proposal_only" xml:space="preserve">
+    <value>此后程序已被更改，因此此更新只是供你阅读的提议，无法安装。</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The member changed the program after this update was made, so the update can only be read, and not installed over those changes.</comment>
+  </data>
+  <data name="templates_record" xml:space="preserve">
+    <value>最近 {1} 个中有 {0} 个已修复并合并，{2} 个没有帮助</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A program's record: of its last findings, how many were fixed and merged, and how many the member marked as not useful. Three numbers.</comment>
+  </data>
+  <data name="templates_removes_rule" xml:space="preserve">
+    <value>移除该规则</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. About an update of a ready made program: it takes one of its rules away.</comment>
+  </data>
   <data name="templates_repo_draft" xml:space="preserve">
     <value>草稿：此仓库的需求</value>
     <comment>Android Programs private checks and evaluation report. Draft: what this repository needs.</comment>
@@ -19450,6 +21498,14 @@
   <data name="templates_runner" xml:space="preserve">
     <value>运行环境</value>
     <comment>Android Programs gallery and install review. Runner.</comment>
+  </data>
+  <data name="templates_runner_reviewer" xml:space="preserve">
+    <value>审核者 {}</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The heading of one of several AI reviewers, by number.</comment>
+  </data>
+  <data name="templates_runs" xml:space="preserve">
+    <value>测量的运行次数</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The label of a row: how many runs a measurement is based on.</comment>
   </data>
   <data name="templates_same_family" xml:space="preserve">
     <value>审查方和执行方使用同一系列的模型。</value>
@@ -19482,6 +21538,26 @@
   <data name="templates_unsupported" xml:space="preserve">
     <value>不支持</value>
     <comment>Android Programs gallery and install review. Unsupported.</comment>
+  </data>
+  <data name="templates_verdict_none" xml:space="preserve">
+    <value>无可检测的差异：它可能有帮助，也可能有害，幅度最多 {} 个百分点</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The result of an evaluation of a rule: the measurement can't tell whether it helps. The number is the largest effect that can't be ruled out, in percentage points.</comment>
+  </data>
+  <data name="templates_verdict_points" xml:space="preserve">
+    <value>{0}：{1} 个百分点</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The result of an evaluation of a rule: what was measured, then the change in percentage points, for example "Fixed: +4 points".</comment>
+  </data>
+  <data name="templates_within" xml:space="preserve">
+    <value>未超出上限</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. Beside a measured time: it is shorter than the limit.</comment>
+  </data>
+  <data name="templates_without_rule" xml:space="preserve">
+    <value>没有该规则时</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The heading over the results of the runs that did not have the rule.</comment>
+  </data>
+  <data name="templates_wordings" xml:space="preserve">
+    <value>有该规则与没有该规则</value>
+    <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The name of the page, or row, that compares the instructions with the rule and without it.</comment>
   </data>
   <data name="terms_checkbox" xml:space="preserve">
     <value>我同意 URnetwork 的{terms_start}条款和服务{terms_end}以及{privacy_start}隐私政策{privacy_end}</value>
@@ -19801,6 +21877,14 @@
   <data name="tunnel_stopped_unexpectedly" xml:space="preserve">
     <value>连接已停止。</value>
     <comment>Connect: notice that the connection stopped on its own.</comment>
+  </data>
+  <data name="turn_off" xml:space="preserve">
+    <value>关闭</value>
+    <comment>A button in the Bot tab (DESIGN-UI.md). A button that switches the thing above it off.</comment>
+  </data>
+  <data name="turn_on" xml:space="preserve">
+    <value>开启</value>
+    <comment>A button in the Bot tab (DESIGN-UI.md). A button that switches the thing above it on.</comment>
   </data>
   <data name="unclaimed" xml:space="preserve">
     <value>未领取</value>
