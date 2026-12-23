@@ -91,15 +91,25 @@ class FeedComposer {
       if (draftVersion_ < now.draft_version) field_.SetText(now.draft, static_cast<int32_t>(now.draft_cursor));
       draftVersion_ = now.draft_version;
     }
-    ShowMentions(now);
+    const bool off = TakesNoMessage(now.read);
+    shows_ = !off || !field_.Text().empty();
+    if (off) {
+      SetShown(mentionsRoom_, false);
+    } else {
+      ShowMentions(now);
+    }
+    SetShown(to_, !off);
     std::vector<kit::Item> said;
     if (const hstring outcome = OutcomeWords(now); !outcome.empty()) {
       said.push_back(NoticeItem("outcome", outcome, kit::Tone::Danger, acts_.dismiss));
     }
     said_->Show(std::move(said));
     ShowRecipients(now);
-    field_.Show({.name = Loc("bot_agents_compose_hint"), .canSend = now.can_send, .sending = now.sending});
+    field_.Show(
+        {.name = Loc("bot_agents_compose_hint"), .canSend = now.can_send, .sending = now.sending, .off = off});
   }
+  // Not where nobody can take a message and nothing was typed.
+  bool shows() const { return shows_; }
 
  private:
   void ShowMentions(const Snapshot& now) {
@@ -172,6 +182,7 @@ class FeedComposer {
   controls::TextBlock to_{nullptr};
   Composer field_;
   int64_t draftVersion_ = 0;
+  bool shows_ = false;
   bool refused_ = false;
 };
 
@@ -273,7 +284,7 @@ class FeedScreen final : public ListScreen<Controller, Snapshot, FeedRow> {
       shown_->rows.reset();
       composer_.Show(*shown_);
     }
-    body_->SetFoot(shown_ ? composer_.root() : nullptr);
+    body_->SetFoot(shown_ && composer_.shows() ? composer_.root() : nullptr);
     page().SetMenu(shown_ ? std::vector<kit::Action>{{.label = Loc("bot_agents_show_all"),
                                                        .run = [this] {
                                                          Act([on = !shown_->show_all](const Controller& c) {

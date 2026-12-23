@@ -39,23 +39,25 @@ Composer::Composer(const hstring& automationId, Acts acts)
   send_ = kit::MakeButton({.label = Loc("send"), .run = [this] { acts_.send(); }}, kit::Weight::Primary);
   sending_.Width(16);
   sending_.Height(16);
-  controls::Grid sendPlace;
-  sendPlace.VerticalAlignment(xaml::VerticalAlignment::Bottom);
-  sendPlace.Children().Append(send_);
-  sendPlace.Children().Append(sending_);
+  sendPlace_.VerticalAlignment(xaml::VerticalAlignment::Bottom);
+  sendPlace_.Children().Append(send_);
+  sendPlace_.Children().Append(sending_);
   more_.VerticalAlignment(xaml::VerticalAlignment::Bottom);
   // each brings its own gap, so Send ends the line where there is no menu
-  sendPlace.Margin(xaml::ThicknessHelper::FromLengths(kTight, 0, 0, 0));
+  sendPlace_.Margin(xaml::ThicknessHelper::FromLengths(kTight, 0, 0, 0));
   more_.Margin(xaml::ThicknessHelper::FromLengths(kTight, 0, 0, 0));
   SetShown(more_, false);
   PutAt(line_, field_.root(), 0);
-  PutAt(line_, sendPlace, 1);
+  PutAt(line_, sendPlace_, 1);
   PutAt(line_, more_, 2);
 }
 
 void Composer::Show(State state) {
   field_.SetName(state.name);
-  field_.SetReadOnly(state.sending);
+  field_.SetReadOnly(state.sending || state.off);
+  field_.SetMuted(state.off);
+  SetShown(sendPlace_, !state.off);
+  if (state.off) state.more.clear();
   const hstring sendName = state.sendName.empty() ? Loc("send") : state.sendName;
   if (AutomationProperties::GetName(send_) != sendName) {
     AutomationProperties::SetName(send_, sendName);

@@ -614,6 +614,9 @@ class RunScreen final : public Screen {
       draft_->Set(run.draft);
       composer_.SetText(run.draft);
     }
+    // where nobody can take a message, only what was typed before is still there
+    const bool off = TakesNoMessage(run.read);
+    talk_.ShowComposer(!off || !composer_.Text().empty());
     const urnet::SidecarBotRunSession* session = Session();
     Composer::State state{
         .name = session && !session->name.empty() ? Say("bot_run_reply_to", InSentence(session->name))
@@ -621,6 +624,7 @@ class RunScreen final : public Screen {
         .sendName = run.can_queue ? Loc("bot_run_steer") : Loc("send"),
         .canSend = run.can_send,
         .sending = !run.sending_mode.empty(),
+        .off = off,
         .moreName = Loc("more_options")};
     // a message steers the work under way; the menu has it wait for all of it, and stops the turn
     if (run.can_queue) {

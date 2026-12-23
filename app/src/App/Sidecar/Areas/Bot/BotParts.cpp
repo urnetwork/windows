@@ -93,6 +93,20 @@ hstring QuietLines::Name() const {
   return FactsLine(texts);
 }
 
+double RoomFor(double pixels) { return pixels / std::max(1.0, kit::TextScale()); }
+
+double LinesHigh(int lines) {
+  // Windows lets a body's text grow less than its setting says: 20 is 31 at 200%
+  return lines * 20 * (1 + 0.6 * (std::max(1.0, kit::TextScale()) - 1));
+}
+
+bool TakesNoMessage(const std::optional<urnet::SidecarReadState>& read) {
+  if (!read) return false;
+  const std::string& state = read->state;
+  return state == urnet::SidecarReadFailed || state == urnet::SidecarReadLocked ||
+         state == urnet::SidecarReadUnavailable || state == urnet::SidecarReadNotAllowed;
+}
+
 PageAct::PageAct(kit::Page& page) : page_(page) {
   page_.root().SizeChanged(Living([this](const auto&, const auto&) {
     const bool low = page_.root().ActualHeight() < kLowHeight;
