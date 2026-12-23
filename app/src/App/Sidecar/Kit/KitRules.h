@@ -28,6 +28,8 @@ struct RuleSettings {
   int mediumCount = 0;
   // the most steps a progress bar draws apart (DESIGN-UI "Program progress")
   size_t segmentCount = 0;
+  // a count on a tab, at the usual text scale
+  double badgeTextSize = 0;
   // the text scale from which a title may take a second line
   double largeTextScale = 0;
   // the most of a row's width its end may take before a text that does not fit
@@ -43,6 +45,7 @@ inline RuleSettings DefaultRuleSettings() {
   return {.smallCount = 12,
           .mediumCount = 100,
           .segmentCount = 12,
+          .badgeTextSize = 12,
           .largeTextScale = 1.3,
           .endShare = 0.4,
           .actionCount = 2,
@@ -154,6 +157,12 @@ inline Split SplitFor(double start, double end, double gap, double width,
 
 inline int TitleLines(double textScale, const RuleSettings& settings = DefaultRuleSettings()) {
   return settings.largeTextScale <= textScale ? 2 : 1;
+}
+
+// The size of a tab's count. Beside the tab's title it grows with the text; on its
+// icon it would cover it, and the tab's name says the count too.
+inline double BadgeTextSize(double textScale, bool besideTitle, const RuleSettings& settings = DefaultRuleSettings()) {
+  return settings.badgeTextSize * (besideTitle && 1 < textScale ? textScale : 1);
 }
 
 // Whether a choice of these widths fits one row of equal segments; else it is a

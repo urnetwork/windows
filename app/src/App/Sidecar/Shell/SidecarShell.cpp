@@ -90,13 +90,15 @@ void SidecarShell::Build() {
   BuildNavigation();
   BuildContent();
   BuildKeys();
-  ShowBadges();
+  Fit();
   migrationBar_->Show(Snapshot().bar.value_or(urnet::SidecarShellBar{}));
 }
 
 void SidecarShell::BuildNavigation() {
   for (const auto& item : frame_.nav.MenuItems()) menuItems_.push_back(item);
   for (const auto& item : frame_.nav.FooterMenuItems()) footerItems_.push_back(item);
+  expandedWidth_ = frame_.nav.ExpandedModeThresholdWidth();
+  openPaneLength_ = frame_.nav.OpenPaneLength();
   selecting_ = true;
   frame_.nav.SelectedItem(nullptr);
   frame_.nav.MenuItems().Clear();
@@ -200,10 +202,35 @@ void SidecarShell::BuildContent() {
         const auto self = weak.lock();
         if (!self || args.NewSize().Width == args.PreviousSize().Width) return;
         const Panes before = self->navigator_.Current();
-        self->navigator_.SetTwoPanes(HasTwoPanes(args.NewSize().Width, DefaultPaneSettings()));
+        self->navigator_.SetTwoPanes(HasTwoPanes(args.NewSize().Width, PaneSettingsFor(kit::TextScale())));
         if (!(self->navigator_.Current() == before)) self->Show();
       });
-  navigator_.SetTwoPanes(HasTwoPanes(frame_.content.ActualWidth(), DefaultPaneSettings()));
+  // it comes on a thread of the system's: only the window's may hold the shell
+  textScaleChanged_ = system_.TextScaleFactorChanged(
+      [weak = weak_from_this(), queue = frame_.nav.DispatcherQueue()](const auto&, const IInspectable&) {
+        queue.TryEnqueue([weak] {
+          const auto self = weak.lock();
+          if (!self || self->ended_) return;
+          self->Fit();
+          self->Show();
+        });
+      });
+  paneOpenChanged_ = frame_.nav.RegisterPropertyChangedCallback(
+      controls::NavigationView::IsPaneOpenProperty(),
+      [weak = weak_from_this()](const xaml::DependencyObject&, const xaml::DependencyProperty&) {
+        const auto self = weak.lock();
+        if (self && !self->ended_) self->ShowBadges();
+      });
+}
+
+void SidecarShell::Fit() {
+  const double textScale = kit::TextScale();
+  frame_.nav.ExpandedModeThresholdWidth(expandedWidth_ * ScaleOfSizes(textScale));
+  // past this the open pane covers a small window
+  constexpr double kMostPaneLength = 320;
+  frame_.nav.OpenPaneLength(std::min(openPaneLength_ * ScaleOfSizes(textScale), kMostPaneLength));
+  navigator_.SetTwoPanes(HasTwoPanes(frame_.content.ActualWidth(), PaneSettingsFor(textScale)));
+  ShowBadges();
 }
 
 void SidecarShell::BuildKeys() {
@@ -247,6 +274,10 @@ std::string SidecarShell::End() {
   frame_.nav.ItemInvoked(itemInvoked_);
   frame_.content.SizeChanged(sizeChanged_);
   frame_.content.PointerPressed(pointerPressed_);
+  system_.TextScaleFactorChanged(textScaleChanged_);
+  frame_.nav.UnregisterPropertyChangedCallback(controls::NavigationView::IsPaneOpenProperty(), paneOpenChanged_);
+  frame_.nav.ExpandedModeThresholdWidth(expandedWidth_);
+  frame_.nav.OpenPaneLength(openPaneLength_);
   frame_.content.KeyboardAccelerators().Clear();
   listHost_.Child(nullptr);
   screenHost_.Child(nullptr);
@@ -372,7 +403,7 @@ void SidecarShell::Show() {
     screen->SetShown(shown_);
   }
 
-  dockedWidth_ = panes.hasDetailPane ? DefaultPaneSettings().listWidth : 0;
+  dockedWidth_ = panes.hasDetailPane ? PaneSettingsFor(kit::TextScale()).listWidth : 0;
   listColumn_.Width(xaml::GridLengthHelper::FromPixels(dockedWidth_));
   listPane_.Visibility(list ? xaml::Visibility::Visible : xaml::Visibility::Collapsed);
   screenHost_.Visibility(screen ? xaml::Visibility::Visible : xaml::Visibility::Collapsed);
@@ -520,6 +551,7 @@ void SidecarShell::ShowBadges() {
       badge.Style(kit::StyleOf(L"KitBadgeStyle"));
       item.InfoBadge(badge);
     }
+    badge.FontSize(kit::BadgeTextSize(kit::TextScale(), frame_.nav.IsPaneOpen()));
     badge.Tag(winrt::box_value(hstring(text)));
   }
 }

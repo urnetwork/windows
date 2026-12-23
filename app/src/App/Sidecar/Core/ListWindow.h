@@ -14,9 +14,11 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <cstdint>
 #include <iterator>
 #include <memory>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <vector>
 
@@ -82,11 +84,18 @@ class ListWindow {
   std::vector<RowPtr> rows_;
 };
 
+// The streamed text of one row.
+struct ListText {
+  std::string text;
+  // another number each time the text was written anew, not added to
+  uint64_t beginning = 0;
+};
+
 // The streamed texts of the rows held, by row key.
 class ListTexts {
  public:
-  const std::string& TextOf(const std::string& key) const {
-    static const std::string kNone;
+  const ListText& TextOf(const std::string& key) const {
+    static const ListText kNone;
     const auto found = texts_.find(key);
     return found == texts_.end() ? kNone : found->second;
   }
@@ -100,16 +109,70 @@ class ListTexts {
     for (const auto& edit : *edits) {
       if (edit.drop) {
         texts_.erase(edit.key);
-      } else if (edit.append) {
-        texts_[edit.key] += edit.text;
       } else {
-        texts_[edit.key] = edit.text;
+        ListText& held = texts_[edit.key];
+        if (!edit.append) held.text.clear();
+        if (held.text.empty()) held.beginning = ++beginningCount_;
+        held.text += edit.text;
       }
     }
   }
 
  private:
-  std::unordered_map<std::string, std::string> texts_;
+  std::unordered_map<std::string, ListText> texts_;
+  uint64_t beginningCount_ = 0;
+};
+
+// Changes when a row or its text is to be drawn again.
+inline uint64_t DrawnVersion(const void* row, const ListText& text) {
+  uint64_t version = reinterpret_cast<uintptr_t>(row);
+  for (const uint64_t part : {text.beginning, static_cast<uint64_t>(text.text.size())}) {
+    version = (version ^ part) * 0x100000001b3;
+  }
+  return version;
+}
+
+// `text` without a last character whose bytes have not all come.
+inline std::string_view WholeCharacters(std::string_view text) {
+  for (size_t back = 1; back <= 3 && back <= text.size(); ++back) {
+    const auto byte = static_cast<unsigned char>(text[text.size() - back]);
+    if ((byte & 0xC0) == 0x80) continue;
+    const size_t length = byte < 0xC0 ? 1 : byte < 0xE0 ? 2 : byte < 0xF0 ? 3 : 4;
+    return back < length ? text.substr(0, text.size() - back) : text;
+  }
+  return text;
+}
+
+// What a view adds to a text it drew, so that a word that comes does not have the
+// whole answer written again.
+class TextGrowth {
+ public:
+  struct Step {
+    // what was drawn goes first
+    bool anew = false;
+    std::string_view added;
+  };
+
+  // `key` is the row's: one view draws one row after another. `added` is good for as
+  // long as `now` is.
+  Step Next(const std::string& key, const ListText& now) {
+    const std::string_view whole = WholeCharacters(now.text);
+    Step step;
+    step.anew = key != key_ || now.beginning != beginning_ || whole.size() < drawn_;
+    if (step.anew) {
+      key_ = key;
+      beginning_ = now.beginning;
+      drawn_ = 0;
+    }
+    step.added = whole.substr(drawn_);
+    drawn_ = whole.size();
+    return step;
+  }
+
+ private:
+  std::string key_;
+  uint64_t beginning_ = 0;
+  size_t drawn_ = 0;
 };
 
 // Where the newest rows are: a conversation ends with them, a mailbox starts

@@ -912,11 +912,40 @@ void ListWindowCases() {
   ListTexts texts;
   texts.Apply(true, FakeTexts{{{"a", false, false, "Hel"}, {"b", false, false, "x"}}});
   texts.Apply(false, FakeTexts{{{"a", true, false, "lo"}, {"b", false, true, ""}}});
-  Check(texts.TextOf("a") == "Hello" && texts.TextOf("b").empty(), "texts: appended, dropped");
+  Check(texts.TextOf("a").text == "Hello" && texts.TextOf("b").text.empty(), "texts: appended, dropped");
+  const uint64_t hello = texts.TextOf("a").beginning;
+  int row = 0;
+  const uint64_t drawn = DrawnVersion(&row, texts.TextOf("a"));
+  texts.Apply(false, FakeTexts{{{"a", true, false, "!"}}});
+  Check(texts.TextOf("a").beginning == hello && DrawnVersion(&row, texts.TextOf("a")) != drawn,
+        "texts: a piece keeps the beginning, and the row is drawn again");
   texts.Apply(false, FakeTexts{{{"a", false, false, "Bye"}}});
-  Check(texts.TextOf("a") == "Bye", "texts: replaced");
+  Check(texts.TextOf("a").text == "Bye" && texts.TextOf("a").beginning != hello, "texts: replaced");
+  const uint64_t bye = texts.TextOf("a").beginning;
   texts.Apply(true, FakeTexts{});
-  Check(texts.TextOf("a").empty(), "texts: a reset forgets");
+  Check(texts.TextOf("a").text.empty() && texts.TextOf("a").beginning == 0, "texts: a reset forgets");
+  texts.Apply(false, FakeTexts{{{"a", true, false, "Bye"}}});
+  Check(texts.TextOf("a").beginning != bye, "texts: the same words after a reset are another text");
+}
+
+void TextGrowthCases() {
+  const auto is = [](const TextGrowth::Step& step, bool anew, std::string_view added) {
+    return step.anew == anew && step.added == added;
+  };
+  TextGrowth growth;
+  Check(is(growth.Next("a", {"Hel", 1}), true, "Hel"), "text: all of it at first");
+  Check(is(growth.Next("a", {"Hello", 1}), false, "lo"), "text: then what came");
+  Check(is(growth.Next("a", {"Hello", 1}), false, ""), "text: nothing came");
+  Check(is(growth.Next("a", {"Hellish", 2}), true, "Hellish"), "text: written anew");
+  Check(is(growth.Next("b", {"Hellish", 2}), true, "Hellish"), "text: the view draws another row");
+  Check(is(growth.Next("b", {}), true, "") && is(growth.Next("b", {"H", 3}), true, "H"), "text: none, then one");
+  // the euro sign in three bytes, and a smile in four
+  Check(is(growth.Next("b", {"H\xE2\x82", 3}), false, "") &&
+            is(growth.Next("b", {"H\xE2\x82\xAC\xF0\x9F\x98", 3}), false, "\xE2\x82\xAC") &&
+            is(growth.Next("b", {"H\xE2\x82\xAC\xF0\x9F\x98\x80", 3}), false, "\xF0\x9F\x98\x80"),
+        "text: half a character waits for the rest");
+  Check(WholeCharacters("").empty() && WholeCharacters("\x80\x80\x80\x80").size() == 4,
+        "text: what is no text is left as it is");
 }
 
 ListViewport View(int first, int last, int count, bool hasOlder, bool hasNewer,
@@ -966,6 +995,9 @@ void NavigatorCases() {
   Check(SectionOf("bot") == Section::Bot && !SectionOf("wallet"), "sections: by id");
   Check(!HasTwoPanes(679, DefaultPaneSettings()) && HasTwoPanes(680, DefaultPaneSettings()),
         "panes: two where both have their room");
+  Check(HasTwoPanes(680, PaneSettingsFor(1)) && !HasTwoPanes(1359, PaneSettingsFor(2)) &&
+            HasTwoPanes(1360, PaneSettingsFor(2)) && PaneSettingsFor(2).listWidth == 560,
+        "panes: larger text takes more room");
   Check(IsAppPage("wallet") && IsAppPage("support") && !IsAppPage("S1") && !IsAppPage("bot"),
         "nav: the app's own destinations, by tag");
   const Route message{"B12", "m-1"};
@@ -1124,6 +1156,7 @@ int main() {
   WorkerCases();
   HolderCases();
   ListWindowCases();
+  TextGrowthCases();
   ListEdgeCases();
   NavigatorCases();
   ReadStateCases();

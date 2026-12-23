@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <cwctype>
 #include <initializer_list>
 #include <limits>
 #include <map>
@@ -14,6 +15,7 @@
 
 #include <winrt/Microsoft.UI.Xaml.Automation.Peers.h>
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
+#include <winrt/Microsoft.UI.Xaml.Documents.h>
 #include <winrt/Windows.Globalization.NumberFormatting.h>
 #include <winrt/Windows.UI.ViewManagement.h>
 
@@ -146,16 +148,6 @@ double WidthOf(const FrameworkElement& element) {
 
 double WidthOfText(const wchar_t* styleKey, const hstring& text) {
   return text.empty() ? 0 : WidthOf(MakeText(styleKey, text));
-}
-
-// How much larger than usual the person has the system write.
-double TextScale() {
-  struct Kept {
-    winrt::Windows::UI::ViewManagement::UISettings settings;
-  };
-  // kept for the process, never freed: it is asked for with every row
-  static const auto* kept = new Kept();
-  return kept->settings.TextScaleFactor();
 }
 
 const wchar_t* ChipStyleKey(Tone tone) {
@@ -409,6 +401,15 @@ Button MakeMenuButton(std::vector<Action> actions) {
   controls::ToolTipService::SetToolTip(button, winrt::box_value(Loc("burner_more")));
   button.Flyout(MakeMenu(actions, 0));
   return button;
+}
+
+double TextScale() {
+  struct Kept {
+    winrt::Windows::UI::ViewManagement::UISettings settings;
+  };
+  // kept for the process, never freed: it is asked for with every row
+  static const auto* kept = new Kept();
+  return kept->settings.TextScaleFactor();
 }
 
 hstring StaleLine(const ReadView& view) {
@@ -1776,6 +1777,29 @@ void Page::FocusTitle() {
   if (const auto first = xaml::Input::FocusManager::FindFirstFocusableElement(root_)) {
     if (const auto control = first.try_as<controls::Control>()) control.Focus(xaml::FocusState::Programmatic);
   }
+}
+
+// ---- a text that grows ---------------------------------------------------------
+
+StreamedText::StreamedText() : block_(MakeText(L"KitBodyTextStyle")) { block_.IsTextSelectionEnabled(true); }
+
+void StreamedText::Show(const std::string& key, const ListText& text) {
+  const TextGrowth::Step step = growth_.Next(key, text);
+  const auto pieces = block_.Inlines();
+  if (step.anew) pieces.Clear();
+  if (step.added.empty()) return;
+  const hstring added = winrt::to_hstring(step.added);
+  const auto last = pieces.Size() == 0 ? nullptr : pieces.GetAt(pieces.Size() - 1).try_as<xaml::Documents::Run>();
+  // the last piece takes the words that come until it is long; the next starts at a
+  // space, where no letters join
+  constexpr uint32_t kLongPiece = 2'000;
+  if (last && (last.Text().size() < kLongPiece || !std::iswspace(added[0]))) {
+    last.Text(last.Text() + added);
+    return;
+  }
+  xaml::Documents::Run piece;
+  piece.Text(added);
+  pieces.Append(piece);
 }
 
 // ---- a sheet and a question ----------------------------------------------------

@@ -76,6 +76,17 @@ struct PaneSettings {
 
 inline PaneSettings DefaultPaneSettings() { return {.listWidth = 280, .detailMinWidth = 400}; }
 
+// The sizes of the shell are for text at its usual size and grow with larger text:
+// a window has room for as much as one that much narrower.
+inline double ScaleOfSizes(double textScale) { return textScale < 1 ? 1 : textScale; }
+
+inline PaneSettings PaneSettingsFor(double textScale) {
+  PaneSettings settings = DefaultPaneSettings();
+  settings.listWidth *= ScaleOfSizes(textScale);
+  settings.detailMinWidth *= ScaleOfSizes(textScale);
+  return settings;
+}
+
 // `width` is the content's, beside the navigation pane.
 inline bool HasTwoPanes(double width, const PaneSettings& settings) {
   return settings.listWidth + settings.detailMinWidth <= width;

@@ -168,9 +168,22 @@ class ControlsPreview final : public Screen {
                                                }},
                                           {.label = L"Second", .run = Nothing},
                                           {.label = L"Third", .run = Nothing}}}},
+        {.key = "answer", .part = kit::Custom{.make = [this] { return Answer(); }}},
     });
   }
 
+  // a text as it comes in, in pieces
+  kit::FrameworkElement Answer() {
+    ListText text{"The limiter counts", 1};
+    answer_.Show("answer", text);
+    for (const char* piece : {" each request twice", ", so a client is stopped at half its rate."}) {
+      text.text += piece;
+      answer_.Show("answer", text);
+    }
+    return answer_.root();
+  }
+
+  kit::StreamedText answer_;
   bool unread_ = true;
   bool files_ = false;
   std::string period_ = "week";

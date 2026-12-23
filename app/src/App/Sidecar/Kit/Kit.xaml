@@ -273,8 +273,10 @@
                 <ControlTemplate TargetType="muxc:InfoBadge">
                     <Border Background="{ThemeResource KitFillBrush}" CornerRadius="8" MinWidth="16" MinHeight="16"
                             Padding="4,0">
+                        <!-- the shell sets its size (KitRules.h BadgeTextSize) -->
                         <TextBlock Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
                                    Style="{StaticResource UrCaptionTextStyle}"
+                                   FontSize="{TemplateBinding FontSize}" IsTextScaleFactorEnabled="False"
                                    Foreground="{ThemeResource KitOnFillBrush}"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>

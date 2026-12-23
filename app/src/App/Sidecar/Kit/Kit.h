@@ -34,6 +34,7 @@
 #include <winrt/Microsoft.UI.Xaml.h>
 
 #include "Sidecar/Core/KeyedViews.h"
+#include "Sidecar/Core/ListWindow.h"
 #include "Sidecar/Core/ReadState.h"
 #include "Sidecar/Kit/KitRules.h"
 
@@ -365,10 +366,26 @@ FrameworkElement MakeDot(Dot dot);
 FrameworkElement MakeChip(const hstring& text, Tone tone);
 // A Read outside a Column: the outline, or a sentence with what helps.
 FrameworkElement MakeReadPart(const Read& read, Surface surface = Surface::Page);
+// How much larger than usual the person has the system write.
+double TextScale();
 // "Offline · Updated 3 hr. ago"
 hstring StaleLine(const ReadView& view);
 // The amount in the person's language, rounded for its use (KitRules.h MoneyFor).
 hstring MoneyText(int64_t nanoUsd, MoneyForm form);
+
+// A text that grows as it is read, an answer or a log: what comes is added to what
+// stands there.
+class StreamedText {
+ public:
+  StreamedText();
+  FrameworkElement root() const { return block_; }
+  // `key` is the row's, whose view draws one row after another.
+  void Show(const std::string& key, const ListText& text);
+
+ private:
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock block_{nullptr};
+  TextGrowth growth_;
+};
 
 // ---- a sheet and a question ----------------------------------------------------
 

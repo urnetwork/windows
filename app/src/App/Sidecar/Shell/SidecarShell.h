@@ -25,6 +25,7 @@
 #include <vector>
 
 #include <winrt/Microsoft.UI.Xaml.Controls.h>
+#include <winrt/Windows.UI.ViewManagement.h>
 
 #include "Sidecar/Core/Navigator.h"
 #include "Sidecar/Host/SidecarHost.h"
@@ -105,6 +106,8 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
   void BuildNavigation();
   void BuildContent();
   void BuildKeys();
+  // The sizes of the navigation, the panes and the counts, for the person's text size.
+  void Fit();
   void Press(Section section);
   void Back();
   void OpenFrom(const Route& from, Route route);
@@ -138,6 +141,8 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
   // what the window had
   std::vector<winrt::Windows::Foundation::IInspectable> menuItems_;
   std::vector<winrt::Windows::Foundation::IInspectable> footerItems_;
+  double expandedWidth_ = 0;
+  double openPaneLength_ = 0;
 
   std::array<winrt::Microsoft::UI::Xaml::Controls::NavigationViewItem, kSections.size()> items_{
       nullptr, nullptr, nullptr, nullptr, nullptr};
@@ -149,6 +154,9 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
   winrt::event_token itemInvoked_{};
   winrt::event_token sizeChanged_{};
   winrt::event_token pointerPressed_{};
+  winrt::Windows::UI::ViewManagement::UISettings system_;
+  winrt::event_token textScaleChanged_{};
+  int64_t paneOpenChanged_ = 0;
 
   std::unique_ptr<MigrationBar> migrationBar_;
   winrt::Microsoft::UI::Xaml::Controls::ColumnDefinition listColumn_{nullptr};
