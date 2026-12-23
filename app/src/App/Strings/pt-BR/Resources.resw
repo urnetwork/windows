@@ -4260,6 +4260,10 @@ maneira certa</value>
     <value>Escolha um endereço</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. In the From field while none of the person's several addresses is chosen. A tap lists them.</comment>
   </data>
+  <data name="burner_choose_place" xml:space="preserve">
+    <value>Escolha uma caixa ou uma categoria</value>
+    <comment>Burner, a product name, is the app's private email and password manager. In a wide window, in the empty column beside Burner's home, while nothing in the home is chosen. A tap on an inbox or a category in the home opens it there.</comment>
+  </data>
   <data name="burner_cleanup_approval" xml:space="preserve">
     <value>Aprovação não concedida</value>
     <comment>Draft Android Burner cleanup text for email owners. Preserve all placeholders.</comment>
@@ -4689,8 +4693,8 @@ maneira certa</value>
     <comment>Burner group (B16 in DESIGN-UI.md). The one line under the question whether to remove a person from a mail group: after it they can no longer read the group's shared inbox.</comment>
   </data>
   <data name="burner_group_remove_person_accessibility" xml:space="preserve">
-    <value>Remover %1$s do grupo</value>
-    <comment>TalkBack label for removing the named member from a Burner group (B16 in DESIGN-UI.md). The placeholder is the member's name, address, or ID.</comment>
+    <value>Remover {} do grupo</value>
+    <comment>What a screen reader says of the menu of, and the question before, removing the named member from a Burner group (B16 in DESIGN-UI.md). The placeholder is the member's name, address, or ID.</comment>
   </data>
   <data name="burner_group_team_status_unavailable" xml:space="preserve">
     <value>Status da equipe indisponível</value>
