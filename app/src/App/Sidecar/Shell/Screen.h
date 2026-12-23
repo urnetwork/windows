@@ -94,6 +94,8 @@ class Screen : public std::enable_shared_from_this<Screen> {
   // Asks before what can't be undone. The screen may be gone by the answer, and
   // then nothing runs.
   void Ask(kit::Question question);
+  // Copies, and says "Copied!": Windows itself says nothing.
+  void Copy(const kit::hstring& text, bool secret = false);
 
   // ---- its data ----
   // `open` gets the sidecar and the signed-in member's Api, off the UI thread. `draw`

@@ -91,7 +91,10 @@ class KitPreview final : public Screen {
  public:
   explicit KitPreview(const ScreenContext& context) : Screen(context, L"Kit") {
     ShowsWithoutSidecar();
-    page().SetMenu({{.label = L"Rename", .run = Nothing}, {.label = L"Delete", .run = Nothing, .danger = true}});
+    page().SetAction(kit::Action{.label = L"New session", .run = Nothing, .glyph = L"\xE710"});
+    page().SetMenu({{.label = L"Rename", .run = Nothing},
+                    {.label = L"Send when approved", .run = Nothing, .checked = true},
+                    {.label = L"Delete", .run = Nothing, .danger = true}});
     page().SetFoot({{.label = L"Start", .run = Nothing}});
     Show({
         {.key = "attention",
@@ -139,6 +142,8 @@ class ControlsPreview final : public Screen {
                                     (key == "unread" ? unread_ : files_) = on;
                                     Draw();
                                   }}},
+        {.key = "sheet",
+         .part = kit::Actions{.actions = {{.label = L"A sheet", .run = [this] { ShowSheet(); }}}}},
         {.key = "period",
          .part = kit::Choice{.name = L"Period",
                              .options = {{"day", L"Day"}, {"week", L"Week"}, {"month", L"Month"}},
@@ -166,10 +171,39 @@ class ControlsPreview final : public Screen {
                                                       .text = L"Its 3 sessions go too. The files stay.",
                                                       .action = {.label = L"Delete", .run = Nothing, .danger = true}});
                                                }},
-                                          {.label = L"Second", .run = Nothing},
+                                          {.label = L"Copy", .run = [this] { Copy(L"rm -rf .cache"); }},
                                           {.label = L"Third", .run = Nothing}}}},
+        {.key = "address",
+         .part = kit::Field{.label = L"Address",
+                            .text = L"lena",
+                            .suffix = L"@example.com",
+                            .line = L"Lena has this one already",
+                            .tone = Tone::Danger,
+                            .help = kit::Action{.label = L"Suggest", .run = Nothing},
+                            .edited = [](std::string) {}}},
+        {.key = "secret",
+         .part = kit::Field{.label = L"Password", .text = L"not a real one", .secret = true,
+                            .edited = [](std::string) {}}},
+        {.key = "message",
+         .part = kit::Field{.label = L"Message", .placeholder = L"What it should do", .lines = 3,
+                            .line = L"It reads this before each run", .edited = [](std::string) {}}},
         {.key = "answer", .part = kit::Custom{.make = [this] { return Answer(); }}},
     });
+  }
+
+  // it works until it is pressed again
+  void ShowSheet() {
+    const auto column = kit::Column::Make(kit::Surface::Sheet);
+    column->Show({{.key = "name", .part = kit::Field{.label = L"Name", .edited = [](std::string) {}}}});
+    const auto working = std::make_shared<std::weak_ptr<kit::Sheet>>();
+    const auto sheet = kit::Sheet::Make(root().XamlRoot(), L"New folder", column,
+                                        {.label = L"Create", .run = [working] {
+                                           if (const auto self = working->lock()) {
+                                             self->SetAction({.label = L"Create", .busy = true});
+                                           }
+                                         }});
+    *working = sheet;
+    context().show(sheet->dialog());
   }
 
   // a text as it comes in, in pieces

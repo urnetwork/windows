@@ -197,6 +197,16 @@ void SidecarShell::BuildContent() {
   screenHost_.Visibility(xaml::Visibility::Collapsed);
   place(screenHost_, kContentRow, 1, 1);
 
+  toldBar_ = controls::InfoBar();
+  toldBar_.Style(kit::StyleOf(L"UrSnackbarStyle"));
+  toldBar_.VerticalAlignment(xaml::VerticalAlignment::Bottom);
+  toldBar_.HorizontalAlignment(xaml::HorizontalAlignment::Center);
+  toldBar_.Margin(xaml::ThicknessHelper::FromUniformLength(24));
+  toldBar_.MaxWidth(480);
+  toldBar_.IsOpen(false);
+  place(toldBar_, kContentRow, 0, 2);
+  told_ = std::make_unique<urnw::kit::Snackbar>(toldBar_, frame_.nav.DispatcherQueue());
+
   sizeChanged_ = frame_.content.SizeChanged(
       [weak = weak_from_this()](const IInspectable&, const xaml::SizeChangedEventArgs& args) {
         const auto self = weak.lock();
@@ -284,7 +294,7 @@ std::string SidecarShell::End() {
   const auto children = frame_.content.Children();
   for (const xaml::UIElement& own :
        {migrationBar_->root().as<xaml::UIElement>(), destinationBar_.as<xaml::UIElement>(),
-        listPane_.as<xaml::UIElement>(), screenHost_.as<xaml::UIElement>()}) {
+        listPane_.as<xaml::UIElement>(), screenHost_.as<xaml::UIElement>(), toldBar_.as<xaml::UIElement>()}) {
     uint32_t index = 0;
     if (children.IndexOf(own, index)) children.RemoveAt(index);
   }
@@ -329,7 +339,12 @@ std::shared_ptr<Screen> SidecarShell::ScreenFor(const Route& route) {
           },
       .show =
           [weak](const controls::ContentDialog& dialog) {
-            if (const auto self = weak.lock()) self->ShowDialog(dialog);
+            const auto self = weak.lock();
+            return self && self->ShowDialog(dialog);
+          },
+      .tell =
+          [weak](const hstring& line) {
+            if (const auto self = weak.lock()) self->Tell(line);
           },
       .developer =
           [weak] {
@@ -430,6 +445,10 @@ void SidecarShell::DropClosed() {
   if (closed.empty()) return;
   // the press that closed it may be a button of its own, still in its handler
   frame_.nav.DispatcherQueue().TryEnqueue([closed = std::move(closed)] {});
+}
+
+void SidecarShell::Tell(const hstring& line) {
+  if (!ended_) told_->Show(line);
 }
 
 // ---- moving about ------------------------------------------------------------------
@@ -575,9 +594,14 @@ void SidecarShell::SetDeveloper(bool developer) {
   if (const auto& account = places_[static_cast<size_t>(Section::Account)].first) account->OnHost();
 }
 
-winrt::fire_and_forget SidecarShell::ShowDialog(controls::ContentDialog dialog) {
+bool SidecarShell::ShowDialog(const controls::ContentDialog& dialog) {
+  if (ended_ || callbacks_.sheetOpen()) return false;
+  RunDialog(dialog);
+  return true;
+}
+
+winrt::fire_and_forget SidecarShell::RunDialog(controls::ContentDialog dialog) {
   const auto self = shared_from_this();
-  if (ended_ || callbacks_.sheetOpen()) co_return;
   callbacks_.setSheetOpen(true);
   try {
     co_await dialog.ShowAsync();
