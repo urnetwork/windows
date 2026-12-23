@@ -203,7 +203,8 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
     const kit::Action deny{.label = Loc("bot_run_deny"),
                            .run = [this, version] { Decide(version, urnet::SidecarDecisionDeny); },
                            .enabled = detail.can_deny && idle,
-                           .busy = deciding == urnet::SidecarDecisionDeny};
+                           .busy = deciding == urnet::SidecarDecisionDeny,
+                           .plain = true};
     const kit::Action approve{.label = Loc("bot_run_approve"),
                               .run = [this, version] { Decide(version, urnet::SidecarDecisionApprove); },
                               .enabled = detail.can_approve && idle,
@@ -213,7 +214,7 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
                              .danger = true,
                              .enabled = idle,
                              .busy = deciding == urnet::SidecarDecisionRevoke};
-    // the first is the page's filled one
+    // the first is the page's filled one, and stands last
     std::vector<kit::Action> buttons;
     if (detail.can_revoke) {
       buttons.push_back(revoke);

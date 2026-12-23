@@ -65,7 +65,8 @@ struct Action {
   bool enabled = true;
   // on its way: it keeps its size and takes no second press
   bool busy = false;
-  // in a sheet, a button that gets nothing done, such as Back: like Cancel, not filled
+  // of a sheet or a page's foot, though it stands alone or first: not the filled button.
+  // Back in a sheet, or an answer that only says no
   bool plain = false;
   // a Segoe Fluent Icons glyph: the action of a page's bar is this picture, and its
   // label the name and the tooltip
@@ -391,7 +392,8 @@ class Page {
   void SetMenu(std::vector<Action> actions);
   // What scrolls: a Column's root, a WindowedList's, or a screen's own.
   void SetBody(const FrameworkElement& body);
-  // One, or two side by side: the first is the primary.
+  // One, or two: the first is the primary. The other stands before it, and under it where
+  // their words don't fit side by side, as in every app.
   void SetFoot(std::vector<Action> actions);
   // The body says why there is nothing: the page's actions stand back.
   void SetCovered(bool covered);
@@ -414,6 +416,9 @@ class Page {
   std::shared_ptr<LiveActions> footActions_;
   bool barHasAction_ = false;
   bool covered_ = false;
+  // to lay the foot's two buttons out again as its width changes
+  void LayFoot();
+  winrt::Microsoft::UI::Xaml::FrameworkElement::SizeChanged_revoker footSized_;
   void BuildBar();
 };
 
