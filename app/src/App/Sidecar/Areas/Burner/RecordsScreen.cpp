@@ -179,7 +179,7 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
           {.key = "prompt", .part = kit::Note{FactsLine({PromptText(*page.domain), CheckedText(*page.domain)})}});
     }
     if (page.host) AddHost(items, *page.host);
-    if (page.can_change && page.needs_set_up) {
+    if (NeedsSetUp()) {
       AddSetUp(items, page);
     } else if (page.can_change && page.can_add_delivery) {
       const auto [name, line] = PurposeText(urnet::SidecarMailRecordDelivery);
@@ -200,6 +200,9 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
     AddRecords(items, page);
   }
 
+  bool NeedsSetUp() const { return held_.page && held_.page->can_change && held_.page->needs_set_up; }
+
+  // What stands over the foot's Set up mail.
   void AddSetUp(std::vector<kit::Item>& items, const urnet::SidecarMailDomainPage& page) {
     items.push_back({.key = "delegate", .part = kit::Note{Loc("burner_records_delegate")}});
     if (page.can_add_delivery) {
@@ -211,17 +214,12 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
                                               Redraw();
                                             })}}}});
     }
-    const bool with = withDelivery_ && page.can_add_delivery;
-    items.push_back({.key = "set-up",
-                     .part = kit::Actions{.actions = {{.label = Loc("burner_records_setup"),
-                                                       .run =
-                                                           [this, with] {
-                                                             Act([domain = domain_, with](const RecordsMail& mail) {
-                                                               mail.setUpDomain(domain, with);
-                                                             });
-                                                           },
-                                                       .enabled = !IsBusy()}},
-                                          .primary = !page.can_fix}});
+  }
+
+  void SetUp() {
+    if (!held_.page) return;
+    const bool with = withDelivery_ && held_.page->can_add_delivery;
+    Act([domain = domain_, with](const RecordsMail& mail) { mail.setUpDomain(domain, with); });
   }
 
   void AddRecords(std::vector<kit::Item>& items, const urnet::SidecarMailDomainPage& page) {
@@ -383,22 +381,22 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
   // ---- the one thing to do, and the sheets ----
 
   void DrawFoot() {
-    const bool list = domain_.empty();
     std::vector<kit::Action> foot;
-    if (list ? held_.can_turn_on : held_.page && held_.page->can_fix) {
-      const bool turning = list && IsBusy() && held_.act == urnet::SidecarMailRecordsActTurnOn;
-      foot.push_back({.label = Loc(list ? "burner_records_enable" : "burner_records_fix"),
-                      .run =
-                          [this, list] {
-                            if (list) {
-                              AskToTurnOn();
-                            } else {
-                              Act([](const RecordsMail& mail) { mail.openFix(); });
-                            }
-                          },
-                      .enabled = turning || !IsBusy(),
-                      .busy = turning});
-    } else if (held_.can_check) {
+    const auto add = [&](const char* label, std::string_view act, std::function<void()> run) {
+      const bool running = IsBusy() && held_.act == act;
+      foot.push_back(
+          {.label = Loc(label), .run = std::move(run), .enabled = running || !IsBusy(), .busy = running});
+    };
+    const bool sets = !domain_.empty() && NeedsSetUp();
+    if (domain_.empty() && held_.can_turn_on) {
+      add("burner_records_enable", urnet::SidecarMailRecordsActTurnOn, [this] { AskToTurnOn(); });
+    } else if (sets) {
+      add("burner_records_setup", urnet::SidecarMailRecordsActSetUp, [this] { SetUp(); });
+    } else if (held_.page && held_.page->can_fix) {
+      add("burner_records_fix", {}, [this] { Act([](const RecordsMail& mail) { mail.openFix(); }); });
+    }
+    // beside the set-up too, whose change is made at the domain's DNS host
+    if ((foot.empty() || sets) && held_.can_check) {
       foot.push_back({.label = Loc("burner_records_check"),
                       .run = [this] { Act([](const RecordsMail& mail) { mail.checkNow(); }); },
                       .enabled = held_.checking || !IsBusy(),
