@@ -451,13 +451,19 @@ Button MakeButton(const Action& action, Weight weight) {
   return button;
 }
 
+FontIcon MakeGlyph(const hstring& glyph) {
+  FontIcon icon = MakeIcon(L"KitSectionIconStyle", glyph);
+  icon.FontSize(16);
+  return icon;
+}
+
 namespace {
 
 // An action of a page's bar as its picture.
 Button MakeGlyphButton(const Action& action) {
   Button button = MakeButton(action, Weight::Text);
   button.Style(StyleOf(L"KitIconButtonStyle"));
-  if (!action.busy) button.Content(winrt::box_value(action.glyph));
+  if (!action.busy) button.Content(MakeGlyph(action.glyph));
   controls::ToolTipService::SetToolTip(button, winrt::box_value(action.label));
   return button;
 }
@@ -467,7 +473,7 @@ Button MakeGlyphButton(const Action& action) {
 Button MakeMenuButton(std::vector<Action> actions) {
   Button button;
   button.Style(StyleOf(L"KitIconButtonStyle"));
-  button.Content(winrt::box_value(hstring{kGlyphMore}));
+  button.Content(MakeGlyph(kGlyphMore));
   SetName(button, Loc("burner_more"));
   controls::ToolTipService::SetToolTip(button, winrt::box_value(Loc("burner_more")));
   button.Flyout(MakeMenu(actions, 0));
@@ -2185,9 +2191,7 @@ bool Column::Focus(const std::string& rowKey) {
 Button MakeBackButton(std::function<void()> back) {
   Button button;
   button.Style(StyleOf(L"KitIconButtonStyle"));
-  FontIcon arrow;
-  arrow.Glyph(kGlyphBack);
-  arrow.FontSize(16);
+  FontIcon arrow = MakeGlyph(kGlyphBack);
   arrow.MirroredWhenRightToLeft(true);
   button.Content(arrow);
   SetName(button, Loc("back"));
@@ -2382,11 +2386,10 @@ controls::ContentDialog MakeDialog(const xaml::XamlRoot& root, const hstring& ti
   dialog.XamlRoot(root);
   theme::Track(dialog);
   dialog.Title(winrt::box_value(title));
-  const xaml::Style outlined = StyleOf(ButtonStyleKey(Weight::Secondary, false));
-  dialog.CloseButtonStyle(outlined);
-  // Windows fills the default button of a dialog, whatever style it has: a question's
-  // default is Cancel, and what it asks for is its one filled button
-  dialog.Resources().Insert(winrt::box_value(L"AccentButtonStyle"), outlined);
+  dialog.CloseButtonStyle(StyleOf(ButtonStyleKey(Weight::Secondary, false)));
+  // Windows fills a default button with its own accent, whatever style it was given; and
+  // Enter in a field of a sheet must not press Cancel
+  dialog.DefaultButton(controls::ContentDialogButton::None);
   return dialog;
 }
 
@@ -2398,7 +2401,12 @@ controls::ContentDialog MakeQuestion(const xaml::XamlRoot& root, const Question&
   dialog.PrimaryButtonText(question.action.label);
   dialog.PrimaryButtonStyle(StyleOf(ButtonStyleKey(Weight::Primary, question.action.danger)));
   dialog.CloseButtonText(Loc("cancel"));
-  dialog.DefaultButton(controls::ContentDialogButton::Close);
+  // off until the question is up: so the keyboard starts at Cancel, and an Enter meant
+  // for what was there before answers nothing
+  dialog.IsPrimaryButtonEnabled(false);
+  dialog.Opened([](const controls::ContentDialog& shown, const controls::ContentDialogOpenedEventArgs&) {
+    shown.IsPrimaryButtonEnabled(true);
+  });
   dialog.PrimaryButtonClick([run = question.action.run](const controls::ContentDialog&,
                                                         const controls::ContentDialogButtonClickEventArgs&) {
     if (run) run();
@@ -2411,8 +2419,6 @@ controls::ContentDialog MakeSheet(const xaml::XamlRoot& root, const hstring& tit
   const controls::ContentDialog dialog = MakeDialog(root, title);
   // a Sheet with an action says Cancel
   dialog.CloseButtonText(Loc("close"));
-  // none: Enter in a field of it must not press Cancel
-  dialog.DefaultButton(controls::ContentDialogButton::None);
   dialog.Content(column->root());
   // the column's as long as the sheet is
   dialog.Closed([column](const controls::ContentDialog&, const controls::ContentDialogClosedEventArgs&) {});

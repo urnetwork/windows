@@ -175,7 +175,8 @@ class SearchScreen final : public ControllerScreen<Search, SearchSnapshot> {
           {.key = "download",
            .part = kit::Attention{
                .title = Loc("burner_search_older"),
-               .text = FactsLine({Loc("burner_search_metered"), SizeText(download.byte_count)}),
+               // a sentence, so no dot between
+               .text = Loc("burner_search_metered") + L" " + SizeText(download.byte_count),
                .actions = {{.label = Loc("burner_search_download"),
                             .run = [this, number = download.number, bytes = download.byte_count] {
                               Act([number, bytes](const Search& search) { search.allowDownload(number, bytes); });

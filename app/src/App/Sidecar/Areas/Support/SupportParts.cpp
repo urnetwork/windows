@@ -54,7 +54,7 @@ void LoadLook() {
 controls::Button MakeIconButton(const hstring& glyph, const hstring& name, std::function<void()> run) {
   controls::Button button;
   button.Style(kit::StyleOf(L"KitIconButtonStyle"));
-  button.Content(winrt::box_value(glyph));
+  button.Content(kit::MakeGlyph(glyph));
   xaml::Automation::AutomationProperties::SetName(button, name);
   controls::ToolTipService::SetToolTip(button, winrt::box_value(name));
   button.Click([run = std::move(run)](const IInspectable&, const xaml::RoutedEventArgs&) {

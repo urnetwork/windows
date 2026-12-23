@@ -110,7 +110,9 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
     if (!held_.fix) AddSaid(items, "said", ActText(held_.task), kit::Tone::Caution);
     if (domain_.empty()) {
       AddMailRows(items, held_.mail_state, held_.receiver ? NameText(held_.receiver->name) : hstring{});
-      items.push_back({.key = "domains-title", .part = kit::SectionTitle{.text = Loc("burner_records_title")}});
+      if (!HasContent(held_) || held_.can_search || !domains_.rows().empty()) {
+        items.push_back({.key = "domains-title", .part = kit::SectionTitle{.text = Loc("burner_records_title")}});
+      }
       items.push_back(ReadItem(&held_, words));
       if (HasContent(held_)) AddDomains(items);
     } else {

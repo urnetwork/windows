@@ -11,12 +11,12 @@
 
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
 #include <winrt/Microsoft.UI.Xaml.Documents.h>
-#include <winrt/Microsoft.UI.Xaml.Markup.h>
 
 #include "PageContext.h"
 #include "Sidecar/Areas/Burner/BurnerParts.h"
 #include "Sidecar/Areas/Burner/BurnerScreens.h"
 #include "StatsFormat.h"
+#include "UrColors.h"
 
 namespace urnw::sidecar::burner {
 
@@ -50,13 +50,12 @@ const wchar_t* ActGlyph(std::string_view act) {
   return L"\xE8DE";
 }
 
-// A link in the app's own colour, in either theme: as made it has the system's, and
-// a style can't be given to one.
+// A link in the app's own colour, in either theme (KitActionBrush): as made it has the
+// system's, and it takes neither a style nor its text's theme.
 documents::Hyperlink MakeLink() {
-  return xaml::Markup::XamlReader::Load(
-             L"<Hyperlink xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" "
-             L"Foreground=\"{ThemeResource KitActionBrush}\" />")
-      .as<documents::Hyperlink>();
+  documents::Hyperlink link;
+  link.Foreground(colors::MakeBrush(colors::kActionText));
+  return link;
 }
 
 // What can be done with a message, a picture over its name for each, across the foot.

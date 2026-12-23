@@ -146,8 +146,10 @@ class CleanupScreen final : public ControllerScreen<Cleanup, CleanupSnapshot> {
                                {.key = "stats",
                                 .title = Say("burner_cleanup_stats", std::wstring{CountText(card.message_count)},
                                              std::wstring{CountText(card.opened_count)}),
-                                .supporting = FactsLine(reasons)},
-                               {.key = "why", .title = WordsOf(UnsubscribeWhyKey(card.why_id))}};
+                                .supporting = FactsLine(reasons)}};
+    // whether its list is asked to stop, unless the reasons have just said why not
+    const hstring why = WordsOf(UnsubscribeWhyKey(card.why_id));
+    if (std::find(reasons.begin(), reasons.end(), why) == reasons.end()) rows.push_back({.key = "why", .title = why});
     // a few of its subjects, a line each
     std::wstring subjects;
     for (const std::string& subject : ValuesOf(card.subjects)) {

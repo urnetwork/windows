@@ -363,8 +363,8 @@ void AddPreviews(Areas& areas) {
   std::string offline = FullHome();
   offline.replace(
       offline.find(kContent), std::string(kContent).size(),
-      R"("read":{"state":"content","stale":"offline","can_retry":true,"updated_at_millis":1766000000000},
-    "receiver":{"mode":"paired","name":"sam-laptop","online":false,"offline_since_millis":1766000000000})");
+      R"("read":{"state":"content","stale":"offline","can_retry":true,"updated_at_millis":)" + Ago(190) +
+          R"(},"receiver":{"mode":"paired","name":"sam-laptop","online":false})");
   AddHome(areas, "home-offline", offline);
   std::string sheet = FullHome();
   sheet.insert(
@@ -399,8 +399,7 @@ void AddPreviews(Areas& areas) {
       MailList(
           R"({"state":"content","stale":"offline","can_retry":true,"updated_at_millis":)" +
               Ago(190) + "}",
-          R"(,"receiver":{"mode":"paired","name":"sam-laptop","online":false,"offline_since_millis":)" +
-              Ago(190) + "}"));
+          R"(,"receiver":{"mode":"paired","name":"sam-laptop","online":false})"));
   add("mail-notice", all, drawMail,
       MailList(R"({"state":"content","stale":"none"})",
                R"(,"notice":{"number":1,"change":"archive","state":"done","can_undo":true})"));
@@ -570,7 +569,7 @@ void AddPreviews(Areas& areas) {
   add("indexer-setup", indexer, PreviewIndexer, Setup({}));
   add("indexer-ask", indexer, PreviewIndexer,
       With(
-          R"("indexer":"none","ask":"ask_admin","receiver":"sam-laptop","options_read":{"state":"not_allowed","stale":"none"})"));
+          R"("indexer":"none","ask":"ask_admin","receiver":"sam-laptop","options_read":{"state":"content","stale":"none"})"));
   add("indexer", indexer, PreviewIndexer, Standing({}));
   add("indexer-full", indexer, PreviewIndexer,
       Standing(

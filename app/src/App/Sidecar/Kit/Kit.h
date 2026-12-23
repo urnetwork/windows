@@ -443,6 +443,9 @@ class Page {
 
 enum class Weight { Primary, Secondary, Text };
 winrt::Microsoft::UI::Xaml::Controls::Button MakeButton(const Action& action, Weight weight);
+// A picture that is an icon button's face: it keeps its size when the text grows, as every
+// other icon does.
+winrt::Microsoft::UI::Xaml::Controls::FontIcon MakeGlyph(const hstring& glyph);
 // The arrow that leads back, as a Page's bar has it.
 winrt::Microsoft::UI::Xaml::Controls::Button MakeBackButton(std::function<void()> back);
 // Three dots that open `actions`.
