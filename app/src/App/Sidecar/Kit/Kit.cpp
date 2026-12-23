@@ -1414,6 +1414,8 @@ class FieldView final : public ItemView {
     line_.VerticalAlignment(VerticalAlignment::Center);
     suffix_ = MakeText(L"KitBodyMutedTextStyle");
     suffix_.VerticalAlignment(VerticalAlignment::Center);
+    // as far from the edge as the text is where nothing stands after it; a button stands closer
+    suffix_.Margin(ThicknessHelper::FromLengths(0, 0, kTight, 0));
     Grid line;
     line.ColumnSpacing(kTight);
     line.ColumnDefinitions().Append(ColumnOf(1, GridUnitType::Star));
