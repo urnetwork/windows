@@ -140,7 +140,7 @@ void MailRow::Show(const urnet::SidecarMailRow& row, const std::string& day, kit
   *key_ = row.key;
   circle_.Show(row.sender_initial, row.sender_color);
 
-  hstring from = NameText(row.sender_name);
+  hstring from = WrittenText(row.sender_name);
   if (from.empty()) from = AddressText(row.sender_address);
   if (from.empty()) from = Loc("burner_no_sender");
   sender_.Style(kit::StyleOf(row.unread ? L"BurnerMailSenderUnreadTextStyle" : L"BurnerMailSenderTextStyle"));
@@ -149,11 +149,11 @@ void MailRow::Show(const urnet::SidecarMailRow& row, const std::string& day, kit
   const hstring time = MailTime(row.time_millis, day);
   SetText(time_, time);
   SetShown(unread_, row.unread);
-  hstring subject = NameText(row.subject);
+  hstring subject = WrittenText(row.subject);
   if (subject.empty()) subject = Loc("burner_no_subject");
   subject_.Style(kit::StyleOf(row.unread ? L"BurnerMailSubjectUnreadTextStyle" : L"BurnerMailSubjectTextStyle"));
   SetText(subject_, subject);
-  const hstring snippet = NameText(row.snippet);
+  const hstring snippet = WrittenText(row.snippet);
   SetText(snippet_, snippet);
 
   const Line label = LabelWords(row.label);

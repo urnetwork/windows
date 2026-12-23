@@ -465,7 +465,7 @@ class ComposeScreen final : public ControllerScreen<Compose, ComposeSnapshot> {
   // What became of a message that went out, a row for each domain and one for the
   // people of the network.
   void DrawSent(const urnet::SidecarMailSent& sent) {
-    const hstring subject = NameText(sent.subject);
+    const hstring subject = WrittenText(sent.subject);
     std::vector<kit::Item> items;
     items.push_back({.key = "about",
                      .part = kit::Group{{{.key = "about",

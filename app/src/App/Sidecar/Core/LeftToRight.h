@@ -7,6 +7,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <algorithm>
 #include <cstddef>
 #include <string>
 #include <string_view>
@@ -16,6 +17,20 @@ namespace urnw::sidecar {
 // `text` between the marks U+2066 and U+2069.
 inline std::wstring LeftToRightText(std::wstring_view text) {
   return text.empty() ? std::wstring{} : L'\x2066' + std::wstring(text) + L'\x2069';
+}
+
+// `text` in its own direction, between U+2068 and U+2069. A text without a letter has
+// none, and Windows then gives it the page's, which would show the code "418 302" as
+// "302 418": it reads from the left.
+inline std::wstring OwnDirectionText(std::wstring_view text) {
+  const bool hasLetter = std::any_of(text.begin(), text.end(), [](wchar_t c) {
+    const auto at = static_cast<char32_t>(c);
+    if (at < 0x80) return (U'a' <= at && at <= U'z') || (U'A' <= at && at <= U'Z');
+    // a space or a dash of another width
+    return at != 0xA0 && !(0x2000 <= at && at <= 0x206F);
+  });
+  if (text.empty() || !hasLetter) return LeftToRightText(text);
+  return L'\x2068' + std::wstring(text) + L'\x2069';
 }
 
 // The first number in `written` with `sign` at its left, whichever side the words around

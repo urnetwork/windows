@@ -95,7 +95,7 @@ const char* const kChips = R"("chips":[{"address":"sam@lee.ur.xyz","name":"sam@l
 std::string AllMail() {
   std::string rows =
       MailRowOf(
-          1, "Shop Example", "Your sign-in code",
+          1, "Shop Example", "418 302 is your sign-in code",
           "Enter this code to finish signing in. It works for ten minutes.", 4,
           R"(,"unread":true,"code":"418302","code_text":"418 302","inbox_name":"shop@p4k2.lee.ur.xyz")") +
       "," +
@@ -177,7 +177,7 @@ std::string Category(const std::string& more) {
       {"key":"e2","version":1,"name":"Market","url":"https://market.example","address":"shop@p4k2.lee.ur.xyz","has_passkey":true}],
     "mail_read":{"state":"content","stale":"none"},"mail_unread":{"count":3},"mail_list":)" +
       List(1) + R"(,"mail":[)" +
-      MailRowOf(1, "Shop Example", "Your sign-in code", "Enter this code to finish signing in.", 4,
+      MailRowOf(1, "Shop Example", "418 302 is your sign-in code", "Enter this code to finish signing in.", 4,
                 R"(,"unread":true,"code":"418302","code_text":"418 302")") +
       "]" + more);
 }

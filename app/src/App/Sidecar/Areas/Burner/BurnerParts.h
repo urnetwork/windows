@@ -45,6 +45,10 @@ kit::Tone ToneOf(Shade shade);
 // An address or a domain, which runs left to right in every language.
 hstring AddressText(std::string_view address);
 
+// What someone else wrote, as a subject or a name, in its own direction: also the digits
+// of "418 302 is your code" on a page that reads from the right.
+hstring WrittenText(std::string_view text);
+
 using kit::CountText;
 // "999+"
 hstring UnreadText(const urnet::SidecarMailCount& unread);

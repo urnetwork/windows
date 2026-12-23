@@ -184,7 +184,7 @@ class MessageScreen final : public ControllerScreen<Mail, MailSnapshot> {
     const urnet::SidecarMailMessage& message = *held_.message;
     std::vector<kit::Item> items;
     items.push_back(ReadPart(view));
-    const hstring subject = NameText(message.subject);
+    const hstring subject = WrittenText(message.subject);
     items.push_back({.key = "subject",
                      .part = kit::Words{subject.empty() ? Loc("burner_no_subject") : subject, kit::WordsUse::Heading}});
     items.push_back({.key = "from",
@@ -257,7 +257,7 @@ class MessageScreen final : public ControllerScreen<Mail, MailSnapshot> {
   void DrawFrom() {
     const urnet::SidecarMailMessage& message = *held_.message;
     circle_.Show(message.sender_initial, message.sender_color);
-    const hstring name = NameText(message.sender_name);
+    const hstring name = WrittenText(message.sender_name);
     const hstring address = AddressText(message.sender_address);
     sender_.Text(!name.empty() ? name : !address.empty() ? address : Loc("burner_no_sender"));
     // the name is the sender's own claim
@@ -353,7 +353,7 @@ class MessageScreen final : public ControllerScreen<Mail, MailSnapshot> {
     }
     std::vector<kit::Row> rows;
     for (const auto& file : files_.rows()) {
-      const hstring name = NameText(file->name);
+      const hstring name = WrittenText(file->name);
       rows.push_back({.key = "file:" + file->key,
                       .title = name.empty() ? Loc("burner_attachment") : name,
                       .glyph = kGlyphFile,
