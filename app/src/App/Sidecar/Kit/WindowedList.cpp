@@ -195,7 +195,11 @@ void WindowedList::DrawRow(const controls::Primitives::SelectorItem& container, 
   }
   const Drawn& drawn = rows_.entries()[index].view;
   view->Show({index, rows_.entries().size(), drawn.onCard, drawn.title});
-  xaml::Automation::AutomationProperties::SetName(container, view->Name());
+  // the same name again would be told as a change of it
+  const hstring name = view->Name();
+  if (xaml::Automation::AutomationProperties::GetName(container) != name) {
+    xaml::Automation::AutomationProperties::SetName(container, name);
+  }
 }
 
 std::shared_ptr<WindowRow> WindowedList::ViewOf(size_t index) const {
@@ -218,6 +222,16 @@ void WindowedList::MarkInHead(const std::string& rowKey) {
 
 void WindowedList::RedrawRows() {
   for (size_t i = 0; i < rows_.entries().size(); ++i) DrawAgain(i);
+}
+
+void WindowedList::RedrawRow(const std::string& key) {
+  // from the end: in a conversation the row that grows is there
+  const auto& entries = rows_.entries();
+  for (size_t i = entries.size(); 0 < i; --i) {
+    if (entries[i - 1].key != key) continue;
+    DrawAgain(i - 1);
+    return;
+  }
 }
 
 bool WindowedList::Focus(const std::string& key) {
