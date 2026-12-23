@@ -884,6 +884,7 @@
     <ClCompile Include="Sidecar\Areas\Bot\InstructionsScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\LeftOpenReview.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\LeftOpenScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\ReviewParts.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\RunCards.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\RunHead.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\RunSamples.cpp" />
@@ -894,6 +895,7 @@
     <ClCompile Include="Sidecar\Areas\Bot\SwitchSheet.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\ThreadList.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\ThreadViews.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\WorkWords.cpp" />
     <ClInclude Include="Sidecar\Areas\Bot\AgentParts.h" />
     <ClInclude Include="Sidecar\Areas\Bot\AgentScreen.h" />
     <ClInclude Include="Sidecar\Areas\Bot\AgentStrip.h" />
@@ -911,6 +913,7 @@
     <ClInclude Include="Sidecar\Areas\Bot\LeftOpenReview.h" />
     <ClInclude Include="Sidecar\Areas\Bot\LeftOpenScreen.h" />
     <ClInclude Include="Sidecar\Areas\Bot\ModelLink.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\ReviewParts.h" />
     <ClInclude Include="Sidecar\Areas\Bot\RunCards.h" />
     <ClInclude Include="Sidecar\Areas\Bot\RunHead.h" />
     <ClInclude Include="Sidecar\Areas\Bot\RunLink.h" />
@@ -923,6 +926,7 @@
     <ClInclude Include="Sidecar\Areas\Bot\ThreadList.h" />
     <ClInclude Include="Sidecar\Areas\Bot\ThreadRows.h" />
     <ClInclude Include="Sidecar\Areas\Bot\ThreadViews.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\WorkWords.h" />
     <Page Include="Sidecar\Areas\Bot\Bot.xaml"><SubType>Designer</SubType></Page>
   </ItemGroup>
   <ItemGroup Label="Sidecar Support">

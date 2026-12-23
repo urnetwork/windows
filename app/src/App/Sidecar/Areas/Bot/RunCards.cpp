@@ -13,6 +13,7 @@
 #include <winrt/Microsoft.UI.Xaml.Automation.Peers.h>
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
 
+#include "Sidecar/Areas/Bot/WorkWords.h"
 #include "Sidecar/Areas/Settings/ApprovalWords.h"
 #include "Sidecar/Shell/Parts.h"
 #include "Sidecar/Shell/TextCard.h"
@@ -32,82 +33,6 @@ kit::Item GroupOf(const std::string& key, std::vector<kit::Row> rows) {
 
 void AddNote(std::vector<kit::Item>& items, const std::string& key, const hstring& text) {
   if (!text.empty()) items.push_back({.key = key, .part = kit::Note{text}});
-}
-
-// ---- how far the work is -------------------------------------------------------
-
-hstring OutcomeWord(const std::string& outcome) {
-  if (outcome == urnet::SidecarWorkOutcomeDone) return Loc("program_status_completed");
-  if (outcome == urnet::SidecarWorkOutcomeStopped) return Loc("program_status_stopped");
-  if (outcome == urnet::SidecarWorkOutcomeFailed) return Loc("program_status_failed");
-  if (outcome == urnet::SidecarWorkOutcomeEnded) return Loc("program_status_ended");
-  return {};
-}
-
-// "12 of 20 · 1 failed · about 10 min left", "5 open · 14 done in 24 h", "Stopped at 9
-// of 20".
-hstring ProgressWords(const urnet::SidecarWorkStatus& status) {
-  const hstring outcome = OutcomeWord(status.outcome);
-  if (status.kind == urnet::SidecarWorkKindSteps || status.kind == urnet::SidecarWorkKindCount) {
-    hstring count = Say("program_status_progress_count", CountIn(status.finished), CountIn(status.total));
-    if (!status.unit.empty()) {
-      count = Say("program_status_count_with_unit", std::wstring(count), InSentence(status.unit));
-    }
-    if (status.outcome == urnet::SidecarWorkOutcomeDone) {
-      count = outcome;
-    } else if (!outcome.empty()) {
-      count = Say("program_status_outcome_at_count", std::wstring(outcome), std::wstring(count));
-    }
-    return FactsLine(
-        {count, 0 < status.failed ? Say("program_status_failed_count", CountIn(status.failed)) : hstring{},
-         CountOf("bot_work_added", status.added),
-         outcome.empty() && 0 < status.time_left_seconds
-             ? Say("program_status_time_left", InSentence(DurationText(status.time_left_seconds)))
-             : hstring{}});
-  }
-  if (!outcome.empty()) return outcome;
-  if (status.kind != urnet::SidecarWorkKindOpenEnded) return Loc("program_status_progress_unavailable");
-  const hstring words = FactsLine(
-      {status.has_open ? Say("program_status_open_steps", CountIn(status.open)) : hstring{},
-       status.has_done_24h ? Say("program_status_recent_steps", CountIn(status.done_24h), CountIn(24)) : hstring{}});
-  return words.empty() ? Loc("program_status_no_end") : words;
-}
-
-// "Running go test · 3 running", "Offline · last seen 9 min ago". "" where it isn't
-// known, which is neither idle nor offline.
-hstring ActivityWords(const urnet::SidecarWorkStatus& status) {
-  hstring word;
-  hstring since;
-  const hstring last = AgoText(status.last_active_at_millis);
-  if (status.activity == urnet::SidecarWorkActivityWorking) {
-    word = Loc("program_status_working");
-  } else if (status.activity == urnet::SidecarWorkActivityWaiting) {
-    word = Loc("program_status_waiting");
-  } else if (status.activity == urnet::SidecarWorkActivityIdle) {
-    word = Loc("program_status_idle");
-    if (!last.empty()) since = Say("program_status_active_time", InSentence(last));
-  } else if (status.activity == urnet::SidecarWorkActivityOffline) {
-    word = Loc("program_status_offline");
-    if (!last.empty()) since = Say("bot_work_seen_ago", InSentence(last));
-  } else {
-    return {};
-  }
-  return FactsLine({word, NameText(status.activity_text), since, CountOf("program_status_extra_runs", status.extra_runs)});
-}
-
-std::optional<kit::Progress> ProgressOf(const urnet::SidecarWorkStatus& status) {
-  if (status.bar == urnet::SidecarWorkBarFilled) {
-    return kit::MakeProgress(kit::ProgressForm::Filled, {{status.fraction, status.failed_fraction}});
-  }
-  if (status.bar == urnet::SidecarWorkBarSegments) {
-    std::vector<kit::Part> parts;
-    for (const auto& segment : ValuesOf(status.segments)) {
-      parts.push_back({segment.fraction, segment.state == urnet::SidecarWorkStepFailed ? segment.fraction : 0});
-    }
-    return kit::MakeProgress(kit::ProgressForm::Segments, std::move(parts));
-  }
-  if (status.bar == urnet::SidecarWorkBarStriped) return kit::MakeProgress(kit::ProgressForm::Indefinite, {});
-  return std::nullopt;
 }
 
 // ---- the deadline --------------------------------------------------------------
