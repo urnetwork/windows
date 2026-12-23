@@ -348,7 +348,7 @@ class Column : public std::enable_shared_from_this<Column> {
   FrameworkElement root() const;
   void Show(std::vector<Item> items);
   // Gives the row the keyboard's focus, as Back does with the row a page was
-  // opened from.
+  // opened from. A Search and a Field take it by their item's key.
   bool Focus(const std::string& rowKey);
 
  private:
