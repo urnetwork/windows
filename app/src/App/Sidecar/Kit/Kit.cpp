@@ -23,6 +23,7 @@
 
 #include "Localization.h"
 #include "Log.h"
+#include "Sidecar/Kit/CodeText.h"
 #include "Sidecar/Kit/FlowPanel.h"
 #include "StatsFormat.h"
 #include "Strings.h"
@@ -1084,36 +1085,46 @@ class WordsView final : public ItemView {
   FrameworkElement root() const override { return root_; }
   void Show(const Item& item, const Pane&) override {
     if (const auto* note = std::get_if<Note>(&item.part)) {
-      Write(note->text, L"KitDetailTextStyle", false);
+      Write(note->text, L"KitDetailTextStyle");
       return;
     }
     const auto& words = std::get<Words>(item.part);
     switch (words.use) {
       case WordsUse::Heading:
-        return Write(words.text, L"KitHeadingTextStyle", false);
+        return Write(words.text, L"KitHeadingTextStyle");
       case WordsUse::Figure:
-        return Write(words.text, L"KitFigureTextStyle", false);
+        return Write(words.text, L"KitFigureTextStyle");
       case WordsUse::Code:
-        return Write(words.text, L"KitCodeTextStyle", true);
+        return WriteCode(words.text);
       case WordsUse::Body:
-        return Write(words.text, L"KitBodyTextStyle", false);
+        return Write(words.text, L"KitBodyTextStyle");
     }
   }
 
  private:
-  void Write(const hstring& text, const wchar_t* styleKey, bool code) {
+  void Write(const hstring& text, const wchar_t* styleKey) {
     if (styleKey_ != styleKey) {
       styleKey_ = styleKey;
       text_.Style(StyleOf(styleKey));
-      root_.Style(code ? StyleOf(L"KitCodeStyle") : nullptr);
+      root_.Style(nullptr);
       root_.Child(text_);
     }
     SetText(text_, text);
+  }
+  void WriteCode(const hstring& text) {
+    if (!code_) code_ = CodeText::Make();
+    if (root_.Child() != code_->root()) {
+      styleKey_ = nullptr;
+      root_.Style(StyleOf(L"KitCodeStyle"));
+      root_.Child(code_->root());
+    }
+    code_->Show(text);
   }
 
   const wchar_t* styleKey_ = nullptr;
   Border root_;
   TextBlock text_;
+  std::shared_ptr<CodeText> code_;
 };
 
 class FactsView final : public ItemView {
@@ -1190,9 +1201,8 @@ class AttentionView final : public ItemView {
     content.Spacing(kTight);
     title_ = MakeText(L"KitAttentionTitleTextStyle");
     text_ = MakeText(L"KitDetailStrongTextStyle");
-    command_ = MakeText(L"KitCodeTextStyle");
     well_.Style(StyleOf(L"KitCodeStyle"));
-    well_.Child(command_);
+    well_.Child(command_->root());
     for (const UIElement& element : {UIElement{title_}, UIElement{text_}, UIElement{well_}, UIElement{bar_}}) {
       content.Children().Append(element);
     }
@@ -1204,7 +1214,7 @@ class AttentionView final : public ItemView {
     SetText(title_, part.title);
     SetText(text_, part.text);
     SetShown(text_, !part.text.empty());
-    SetText(command_, part.command);
+    command_->Show(part.command);
     SetShown(well_, !part.command.empty());
     if (!actions_.Set(part.actions)) return;
     Refill(bar_, MakeActionButtons(actions_.Live(), Weight::Secondary));
@@ -1216,7 +1226,7 @@ class AttentionView final : public ItemView {
   TextBlock title_{nullptr};
   TextBlock text_{nullptr};
   Border well_;
-  TextBlock command_{nullptr};
+  const std::shared_ptr<CodeText> command_ = CodeText::Make();
   StackPanel bar_;
   LiveActions actions_;
 };

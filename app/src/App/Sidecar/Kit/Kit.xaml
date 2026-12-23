@@ -208,6 +208,18 @@
         <Setter Property="FontFamily" Value="Consolas" />
         <Setter Property="IsTextSelectionEnabled" Value="True" />
         <Setter Property="TextWrapping" Value="Wrap" />
+        <!-- also on a page read from the right: a number's groups keep their order, and a
+             text in Arabic still begins at its own side -->
+        <Setter Property="FlowDirection" Value="LeftToRight" />
+        <Setter Property="TextAlignment" Value="DetectFromContent" />
+    </Style>
+    <!-- a line of exact text that goes on (CodeText.h) -->
+    <Style x:Key="KitCodeArrowStyle" TargetType="Polyline">
+        <Setter Property="Stroke" Value="{ThemeResource KitMutedBrush}" />
+        <Setter Property="StrokeThickness" Value="1.25" />
+        <Setter Property="StrokeStartLineCap" Value="Round" />
+        <Setter Property="StrokeEndLineCap" Value="Round" />
+        <Setter Property="StrokeLineJoin" Value="Round" />
     </Style>
     <Style x:Key="KitChipNeutralTextStyle" TargetType="TextBlock" BasedOn="{StaticResource UrCaptionTextStyle}">
         <Setter Property="Foreground" Value="{ThemeResource KitMutedBrush}" />
