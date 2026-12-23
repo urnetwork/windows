@@ -1328,6 +1328,7 @@ class SearchView final : public ItemView {
   FrameworkElement root() const override { return frame_; }
   void Show(const Item& item, const Pane&) override {
     const auto& part = std::get<Search>(item.part);
+    key_ = item.key;
     changed_ = part.changed;
     box_.PlaceholderText(part.name);
     SetName(box_, part.name);
@@ -1335,10 +1336,14 @@ class SearchView final : public ItemView {
     told_ = winrt::to_string(part.query);
     box_.Text(part.query);
   }
+  bool Focus(const std::string& key) override {
+    return key == key_ && box_.Focus(xaml::FocusState::Programmatic);
+  }
 
  private:
   Border frame_;
   controls::TextBox box_;
+  std::string key_;
   std::function<void(std::string)> changed_;
   // the query the controller has
   std::string told_;
