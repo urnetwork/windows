@@ -263,14 +263,15 @@ Snapshot Sample(int count) {
   return snapshot;
 }
 
-Detail SampleDetail(const char* kind, const char* action) {
+// `row`: the one of Sample's rows whose page it is.
+Detail SampleDetail(int row, const char* kind, const char* action) {
   Detail detail;
   detail.version = 1;
-  detail.key = "0";
+  detail.key = std::to_string(row);
   detail.kind_id = kind;
   detail.action_id = action;
   detail.approval_id = "0e61c1f2-7f3a-4a53-9a7e-2b8f6f1b6a10";
-  detail.device_name = "studio";
+  detail.device_name = row % 2 == 0 ? "studio" : "sam-phone";
   detail.at_millis = 1'766'000'000'000;
   detail.use_count = 1;
   detail.can_deny = detail.offers_approve = detail.can_approve = true;
@@ -297,7 +298,7 @@ void AddSamples(Areas& areas) {
   add("approvals-none", none);
 
   Snapshot mail = Sample(5);
-  mail.detail = SampleDetail("request", "mail_send");
+  mail.detail = SampleDetail(0, "request", "mail_send");
   mail.detail->text =
       "Send mail\nTo: billing@example.com\nSubject: Invoice 4417\n\nHello, please find the invoice for November "
       "attached. It is due in 30 days.";
@@ -305,7 +306,7 @@ void AddSamples(Areas& areas) {
   add("approval", mail);
 
   Snapshot calendar = Sample(5);
-  calendar.detail = SampleDetail("request", "calendar_write");
+  calendar.detail = SampleDetail(1, "request", "calendar_write");
   calendar.detail->asks_presence = true;
   urnet::SidecarApprovalEventList events;
   for (int i = 0; i < 2; ++i) {
@@ -324,7 +325,7 @@ void AddSamples(Areas& areas) {
   add("approval-calendar", calendar);
 
   Snapshot admission = Sample(5);
-  admission.detail = SampleDetail("admission", "");
+  admission.detail = SampleDetail(2, "admission", "");
   admission.detail->safety_number = "04271 55830 19962 70418\n88105 32764 90031 45527\n61390 07745 22816 53904";
   admission.detail->asks_compare = true;
   admission.detail->can_approve = false;
@@ -332,7 +333,7 @@ void AddSamples(Areas& areas) {
   add("approval-admission", admission);
 
   Snapshot revoke = Sample(5);
-  revoke.detail = SampleDetail("recovery_unseen", "");
+  revoke.detail = SampleDetail(4, "recovery_unseen", "");
   revoke.detail->can_revoke = true;
   revoke.detail->offers_approve = false;
   revoke.outcome_id = "refused";

@@ -364,6 +364,8 @@ class Column : public std::enable_shared_from_this<Column> {
   static std::shared_ptr<Column> MakeHead();
   FrameworkElement root() const;
   void Show(std::vector<Item> items);
+  // Whether nothing of what it was given is drawn, as a read that is done.
+  bool empty() const { return items_.empty(); }
   // Marks the row whose page is open beside the list, and no other. "" for none.
   void Mark(const std::string& rowKey);
   // Gives the row the keyboard's focus, as Back does with the row a page was

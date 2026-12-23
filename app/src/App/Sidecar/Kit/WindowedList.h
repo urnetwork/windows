@@ -194,7 +194,6 @@ class WindowedList : public std::enable_shared_from_this<WindowedList> {
   std::unordered_map<void*, std::shared_ptr<WindowRow>> views_;
   // over the rows: the page's parts, then the edge
   std::shared_ptr<Column> head_;
-  bool hasHead_ = false;
   winrt::Microsoft::UI::Xaml::Controls::Border headEdge_;
   winrt::Microsoft::UI::Xaml::Controls::Border footEdge_;
   // how far into the head the person had scrolled, at the newest row
