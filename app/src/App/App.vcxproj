@@ -910,6 +910,7 @@
     <ClInclude Include="Sidecar\Areas\Bot\InstructionsScreen.h" />
     <ClInclude Include="Sidecar\Areas\Bot\LeftOpenReview.h" />
     <ClInclude Include="Sidecar\Areas\Bot\LeftOpenScreen.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\ModelLink.h" />
     <ClInclude Include="Sidecar\Areas\Bot\RunCards.h" />
     <ClInclude Include="Sidecar\Areas\Bot\RunHead.h" />
     <ClInclude Include="Sidecar\Areas\Bot\RunLink.h" />

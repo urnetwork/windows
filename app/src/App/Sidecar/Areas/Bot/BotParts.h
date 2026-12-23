@@ -6,6 +6,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <algorithm>
 #include <initializer_list>
 #include <memory>
 #include <mutex>
@@ -163,6 +164,16 @@ inline std::string ArgumentOf(std::initializer_list<std::string> ids) {
   for (const std::string& id : ids) argument += id + "\n";
   argument.pop_back();
   return argument;
+}
+// The ids of one, in their order; none for "".
+inline std::vector<std::string> IdsOf(const std::string& argument) {
+  std::vector<std::string> ids;
+  for (size_t at = 0; at < argument.size();) {
+    const size_t end = std::min(argument.find('\n', at), argument.size());
+    ids.push_back(argument.substr(at, end - at));
+    at = end + 1;
+  }
+  return ids;
 }
 
 // "3 failed", and "" for none.
