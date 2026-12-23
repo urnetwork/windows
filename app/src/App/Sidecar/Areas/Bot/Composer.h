@@ -43,6 +43,9 @@ class Composer {
   std::string Text() const { return field_.Text(); }
   // The text is the controller's.
   void SetText(const std::string& text) { field_.SetText(text); }
+  // the cursor in UTF-16 units
+  void SetText(const std::string& text, int32_t cursor) { field_.SetText(text, cursor); }
+  int32_t Cursor() const { return field_.Cursor(); }
   void Focus() { field_.Focus(); }
 
  private:

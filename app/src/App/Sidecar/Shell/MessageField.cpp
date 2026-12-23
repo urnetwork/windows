@@ -63,6 +63,11 @@ void MessageField::SetText(const std::string& text) {
   text_.Select(static_cast<int32_t>(text_.Text().size()), 0);
 }
 
+void MessageField::SetText(const std::string& text, int32_t cursor) {
+  SetText(text);
+  text_.Select(cursor, 0);
+}
+
 void MessageField::OnText() {
   // the event comes a turn after the text: what this wrote itself is no edit
   const std::string text = Text();
