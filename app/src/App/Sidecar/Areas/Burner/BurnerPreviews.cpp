@@ -326,7 +326,7 @@ void AddPreviews(Areas& areas) {
   AddHome(
       areas, "home-first",
       std::string("{\"version\":1,") + kContent +
-          R"(,"body":"mail","indexer":"none","ask":"set_up",
+          R"(,"body":"mail","indexer":"none","indexer_ask":"set_up",
     "offers_send_when_approved":true,"send_when_approved":false,"inbox_count":1,
     "create":{"text":"sam","fill_number":1,"suffix":"@lee.ur.xyz","check":"available","can_create":true},
     "inbox_list":)" +
@@ -334,7 +334,7 @@ void AddPreviews(Areas& areas) {
           R"(,"inboxes":[{"key":"admin@lee.ur.xyz","version":1,"kind":"admin","address":"admin@lee.ur.xyz","name":"admin@lee.ur.xyz","receives":true,"unread":{"count":0}}]})");
   AddHome(areas, "home-first-taken",
           std::string("{\"version\":1,") + kContent +
-              R"(,"body":"mail","indexer":"unknown","ask":"set_up",
+              R"(,"body":"mail","indexer":"unknown","indexer_ask":"set_up",
     "create":{"text":"info","fill_number":1,"suffix":"@a-long-network-name-of-a-company.ur.xyz","check":"failed","result":"waiting","can_create":true}})");
   AddHome(areas, "home-elsewhere",
           std::string("{\"version\":1,") + kContent + R"(,"body":"elsewhere",
