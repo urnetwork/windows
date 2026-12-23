@@ -168,7 +168,13 @@ void ReportAndClearPriorState(bool observeOnly) {
   // find is static or persistent state that a dynamic session could not have
   // left, i.e. an older build or a hand-installed lockdown. Same observe-only
   // contract as the interface sweep above.
-  const int wfpObjects = WfpPolicy::SweepOrphanedObjects(/*remove=*/!observeOnly);
+  //
+  // AND THE KILL SWITCH'S PERSISTENT FLOOR (WfpPolicy.h): with the kept switch
+  // on, the floor a dead process left is what held while it was gone, and it
+  // stays (RestoreKillSwitchFloor arms beside it once the controller exists);
+  // with it off, it is purged like any other leftover.
+  const bool keepFloor = !observeOnly && TunnelController::PersistedKillSwitch();
+  const int wfpObjects = WfpPolicy::SweepOrphanedObjects(/*remove=*/!observeOnly, keepFloor);
   if (observeOnly) {
     if (crashed || orphans > 0 || wfpObjects > 0) {
       LogWarn("service: leftover tunnel state from a previous run (marker={} "
@@ -747,6 +753,9 @@ void Run() {
 
   ControlServer server;
   g_server = &server;
+  // The kept kill switch, before the pipe serves (lockdown survives a restart:
+  // TunnelController::RestoreKillSwitchFloor).
+  server.RestoreKillSwitchFloor();
   if (!server.Start()) {
     LogError("service: control server failed to start (is another urnetworkd "
              "already holding {}?)",
@@ -1226,6 +1235,26 @@ int UninstallService() {
 // reports Up, the pump keeps pumping, the tray still says Connected — and every
 // packet leaves in the clear. A command the owner reaches for while confused
 // must not be able to silently unprotect them.
+// `urnetworkd purge-firewall` (elevated): remove every filter-engine object of
+// ours, the kill switch's persistent floor included, and turn the kept switch
+// off. Touches no route and no adapter, so it is safe beside a running service
+// (whose next transition reinstalls what its live policy needs). The MSI runs
+// it on uninstall and on repair, never on an upgrade, during which the floor is
+// meant to hold (installer/Package.wxs PurgeFirewall). Exit 0 when nothing of
+// ours is left in the filter engine.
+int PurgeFirewall() {
+  LogSetConsoleEcho(true);
+  if (!TokenHas(WinLocalSystemSid) && !TokenHas(WinBuiltinAdministratorsSid)) {
+    LogError("purge-firewall: must run elevated to change the filter engine");
+    return 1;
+  }
+  const int found = WfpPolicy::SweepOrphanedObjects(/*remove=*/true);
+  TunnelController::PersistKillSwitch(false);
+  const int left = WfpPolicy::CountPersistentFloor();
+  LogInfo("purge-firewall: found={} persistent_floor_left={} kill_switch=off", found, left);
+  return left == 0 ? 0 : 1;
+}
+
 int RevertNetwork(bool force) {
   LogSetConsoleEcho(true);
   if (!TokenHas(WinLocalSystemSid) && !TokenHas(WinBuiltinAdministratorsSid)) {
@@ -1259,8 +1288,12 @@ int RevertNetwork(bool force) {
   // The filter engine is the second place state can be stranded. With a dynamic
   // session there should be nothing here — the point of reporting it is that a
   // non-zero count means something OTHER than a dynamic session installed it.
+  // The kill switch's persistent floor goes with everything else, and the kept
+  // switch is turned off, or the next start of the service would re-arm it:
+  // revert is the elevated way back from a block, and it has to stay one.
   const int wfpObjects = WfpPolicy::SweepOrphanedObjects(/*remove=*/true);
-  LogInfo("revert: marker={} orphaned_interfaces={} wfp_objects={}",
+  TunnelController::PersistKillSwitch(false);
+  LogInfo("revert: marker={} orphaned_interfaces={} wfp_objects={} kill_switch=off",
           marker ? "yes" : "no", orphans, wfpObjects);
   if (orphans == 0)
     LogInfo("revert: no URnetwork tun interface present; nothing of ours is in "
@@ -1390,6 +1423,9 @@ int RunConsole(bool rpcOnly, int stopAfterStep = 0) {
   // debug flag.
   if (rpcOnly) server.ClampToRpcOnly();
   if (stopAfterStep) server.SetStopAfterStep(stopAfterStep);
+  // The kept kill switch, as the service does; an rpc-only console writes
+  // nothing, so it never arms.
+  if (!rpcOnly) server.RestoreKillSwitchFloor();
   if (!server.Start()) {
     LogError("console: control server failed to start");
     StopHeartbeat();  // see the same call in Run()
@@ -1518,6 +1554,14 @@ int Usage() {
       "                            it cannot tell a live tunnel from a dead\n"
       "                            one, and reverting a live one drops your\n"
       "                            traffic to the clear. --force overrides.\n"
+      "                            Also removes the kill switch's persistent\n"
+      "                            floor and turns the kept switch off: the\n"
+      "                            elevated way back from a block.\n"
+      "  urnetworkd purge-firewall remove every filter-engine object of ours,\n"
+      "                            the persistent floor included, and turn the\n"
+      "                            kept kill switch off (elevated). Routes and\n"
+      "                            adapters are not touched. The installer runs\n"
+      "                            it on uninstall and repair.\n"
       "\n"
       "log: {}\n"
       "go fatals: {} (written by the SCM path automatically; in console mode\n"
@@ -1638,6 +1682,7 @@ int wmain(int argc, wchar_t** argv) {
     }
     return RunConsole(true);
   }
+  if (cmd == L"purge-firewall") return PurgeFirewall();
   if (cmd == L"revert" || cmd == L"--revert") {
     const bool force = argc >= 3 && (std::wstring(argv[2]) == L"--force" ||
                                      std::wstring(argv[2]) == L"-f");

@@ -55,7 +55,9 @@ namespace urnw::proto {
 //    port match alone cannot prove that saved mTLS material belongs to the
 //    listener currently bound there.
 // 4: start_tunnel returns Preparing once RPC is usable. Capture is deferred
-//    until the selected destination has a usable proven provider.
+//    until the selected destination has a usable proven provider. Superseded
+//    by 5: a version-4 service lets the machine's traffic out on the ordinary
+//    route for as long as it is Preparing.
 //
 //    Not bumped for start_provider / stop_provider or the TunnelStatus
 //    provider_* fields, by the same test: does silence mean the wrong thing? It
@@ -124,13 +126,24 @@ namespace urnw::proto {
 //    `ingress_dns_held` reads as a space not held, which claims less, and one
 //    that drops `ingress_dns_busy` as a refusal the app does not send again,
 //    which the next import covers as well.
-inline constexpr int kProtocolVersion = 4;
+// 5: capture at Connect (owner rule, 2026-12-16; connect/CODESTYLE.md
+//    "Connected apps hold traffic until a provider is available"). start_tunnel
+//    returns Preparing with the routes, DNS and firewall policy already in
+//    force (routes_installed true) and no provider proven; the first proven
+//    provider reports Up. Bumped by the same test as 2: silence means the wrong
+//    thing. A version-4 service answers start_tunnel with Preparing too, and
+//    with nothing captured the user's traffic goes out in the clear while the
+//    app reads a connect in progress, so an app that asks for a tunnel refuses
+//    a service older than kFirstCaptureAtConnectVersion (SdkHost::
+//    BootstrapSession).
+inline constexpr int kProtocolVersion = 5;
 
 // The first version that understands StartTunnel::mode. Below this, an absent
 // `mode` on the wire means "ignored", not "defaulted".
 inline constexpr int kFirstStartModeVersion = 2;
 inline constexpr int kFirstRpcSessionIdentityVersion = 3;
 inline constexpr int kFirstDeferredCaptureVersion = 4;
+inline constexpr int kFirstCaptureAtConnectVersion = 5;
 
 // ---- message type tags ----------------------------------------------------
 
@@ -203,7 +216,11 @@ enum class TunnelState {
   // An older peer that does not know this string parses it as `Stopped`, which
   // is the safe direction to be wrong in.
   RpcOnly,
-  Preparing,  // RPC live; capture not committed; routes/DNS fields report transition facts
+  // RPC live and the machine captured, no provider proven yet (capture at
+  // Connect, protocol 5): routes, DNS and policy are in force and the pump
+  // holds what they bring until the device has a destination. The first
+  // proven provider reports Up. A version-4 service meant "nothing captured".
+  Preparing,
 };
 
 inline const char* ToString(TunnelState s) {
@@ -321,6 +338,17 @@ struct Logout {
 
 struct SetKillSwitch {
   bool on = false;
+};
+
+// stop_tunnel's optional body. `hold` is the app's own teardown while the user
+// is connected (a new credential, a refused control link): the service keeps
+// the armed floor, kill switch on or off, until the app's next start captures
+// again or the user disconnects (TunnelController::Hold; owner rule,
+// 2026-12-16). Absent or false, as every stop sent before it, is the user's
+// stop, which lifts the policy. An app sends it only to a version-5 service
+// (kFirstCaptureAtConnectVersion), which reads it.
+struct StopTunnel {
+  bool hold = false;
 };
 
 // start_provider: keep providing while disconnected (ProvideLifecycle.h). The
@@ -690,6 +718,15 @@ struct TunnelStatus {
   // false — a peer that cannot say simply never warns, which is today's
   // behaviour.
   bool failsafe_armed = false;
+  // The service holds this machine's traffic for the session's reconnect
+  // (owner rule, 2026-12-16: "Restarts the app starts on its own keep traffic
+  // held"): a teardown the service or the app began by itself while the user
+  // was connected left the armed floor in force, kill switch on or off
+  // (Service/TeardownPolicy.h). The app says it is reconnecting (not "blocked —
+  // kill switch on"), offers Disconnect, which lifts it, and reconnects after a
+  // failsafe teardown. False from an older peer, which never held a floor for
+  // a reconnect.
+  bool held_for_reconnect = false;
   // The provider-only device (start_provider), which provides while there is
   // no tunnel session. Its running bit, the control mode it was asked for, its
   // live tier as the sdk applied it (0 none, 1 network, 3 public) and whether
@@ -904,6 +941,13 @@ inline void to_json(nlohmann::json& j, const Logout& v) {
 inline void from_json(const nlohmann::json& j, Logout& v) {
   if (auto it = j.find("network_space_json"); it != j.end() && it->is_string())
     it->get_to(v.network_space_json);
+}
+
+inline void to_json(nlohmann::json& j, const StopTunnel& v) {
+  j = {{"hold", v.hold}};
+}
+inline void from_json(const nlohmann::json& j, StopTunnel& v) {
+  if (auto it = j.find("hold"); it != j.end() && it->is_boolean()) it->get_to(v.hold);
 }
 
 inline void to_json(nlohmann::json& j, const SetKillSwitch& v) {
@@ -1160,6 +1204,7 @@ inline void to_json(nlohmann::json& j, const TunnelStatus& v) {
       {"egress_index6", v.egress_index6},
       {"stop_reason", v.stop_reason},
       {"failsafe_armed", v.failsafe_armed},
+      {"held_for_reconnect", v.held_for_reconnect},
       {"provider_running", v.provider_running},
       {"provider_control_mode", v.provider_control_mode},
       {"provider_mode", v.provider_mode},
@@ -1195,6 +1240,7 @@ inline void from_json(const nlohmann::json& j, TunnelStatus& v) {
   get("egress_index6", v.egress_index6);
   get("stop_reason", v.stop_reason);
   get("failsafe_armed", v.failsafe_armed);
+  get("held_for_reconnect", v.held_for_reconnect);
   get("provider_running", v.provider_running);
   get("provider_control_mode", v.provider_control_mode);
   get("provider_mode", v.provider_mode);

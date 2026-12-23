@@ -133,13 +133,15 @@ constexpr void ReactToBalancePush(GateNoticeTracker& tracker, bool insufficientB
 
 // ---- what the traffic is doing while refused ---------------------------------
 // "Held in the tunnel" is a claim about this machine's routes, and a session does
-// not have them just because it asked. The service installs the capture only
-// once a provider is proven (CaptureReadiness), so a session that starts out of
-// balance stays in Preparing with nothing captured: its traffic goes out the
-// normal way, or the kill switch's policy blocks it, and telling that user their
-// traffic is held implies a protection they do not have. The banner and the tray
-// notice read this one decision, from what the service reports, and its words
-// are in App/DataInfo.h.
+// not have them just because it asked. Since capture at Connect (owner rule,
+// 2026-12-16) the service installs them before it answers start_tunnel, so a
+// session that starts out of balance is held in Preparing; but a session that
+// reports no routes (a version-4 service, which captured only once a provider
+// was proven, or a capture that failed) has its traffic go out the normal way,
+// or the kill switch's policy blocks it, and telling that user their traffic is
+// held implies a protection they do not have. So the words follow what the
+// service reports, never what the session asked for. The banner and the tray
+// notice read this one decision, and its words are in App/DataInfo.h.
 enum class TrafficLine {
   // no session is asking: nothing to say about the traffic
   None,

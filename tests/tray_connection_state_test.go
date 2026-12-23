@@ -376,7 +376,7 @@ func TestTrayPostQuantumNoticeWhileHidden(t *testing.T) {
 		regexp.QuoteMeta("s.health = healthTracker_.Update(hs);"),
 		regexp.QuoteMeta("if (!hs.displayKnown && s.postQuantumUnavailable && s.health == health::State::Connected) {"),
 		regexp.QuoteMeta("s.health = health::State::Connecting;"))
-	teardown := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::TeardownSessionLocked(bool stopTunnel) {")
+	teardown := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::TeardownSessionLocked(bool stopTunnel, bool hold) {")
 	provideRequireOrder(t, "SdkHost::TeardownSessionLocked", teardown,
 		"devicePostQuantumGeneration_ = 0;", "if (device_) { device_->close(); device_.reset(); }")
 

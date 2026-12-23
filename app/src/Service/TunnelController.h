@@ -32,6 +32,7 @@
 #include "Protocol.h"
 #include "Sdk.h"
 #include "SplitTunnelClient.h"
+#include "TeardownPolicy.h"
 #include "TunnelWatchdog.h"
 #include "WfpPolicy.h"
 #include "WindowTrace.h"
@@ -48,8 +49,11 @@ class TunnelController {
   // Returns a status; on failure state == Error with error set.
   //
   // config.mode selects what "up" means:
-  //   StartMode::Tunnel  — RPC-ready Preparing; capture activates asynchronously
-  //                        after current-destination provider proof.
+  //   StartMode::Tunnel  — capture at Connect (owner rule, 2026-12-16): the
+  //                        pump, firewall, routes and DNS go in before it
+  //                        returns Preparing, with no provider proven; the
+  //                        first proven provider reports Up. The pump holds
+  //                        captured packets until the device has a destination.
   //   StartMode::RpcOnly — steps 2-5 only (no wintun adapter, so no elevation
   //                        needed), ending at the RPC listener. It returns
   //                        BEFORE step 6/8, the first call that touches the
@@ -106,41 +110,47 @@ class TunnelController {
   // device keeps providing as the provider-only device, its transports, peers
   // and contracts intact. Bounded exactly like Stop().
   void Disconnect();
+  // The app's own teardown while the user is connected (stop_tunnel with
+  // hold): a new credential, a refused control link. Stop() in every respect
+  // but the floor, which holds, kill switch on or off, until the app's next
+  // start captures again or the user disconnects (owner rule, 2026-12-16:
+  // "Restarts the app starts on its own keep traffic held"; TeardownPolicy.h).
+  // The status reports held_for_reconnect meanwhile. Bounded like Stop(); its
+  // lock-free escape narrows to Armed instead of lifting.
+  void Hold();
 
   // THE DEAD-TUNNEL FAILSAFE'S ONLY ENTRY POINT. Called by TunnelWatchdog, from
-  // the watchdog's own thread, when a live tunnel has been proven unable to
-  // carry traffic (see DeadTunnelVerdict.h for the verdict, and
-  // TunnelWatchdogSettings.h for its thresholds). An account out of balance only
-  // arrives here for a wedged sdk: a tunnel that cannot carry because the platform
-  // refuses its contracts stays up, with its traffic in it (OutOfBalanceHold).
+  // the watchdog's own thread, for a verdict whose action is a teardown
+  // (DeadTunnelActionFor, DeadTunnelVerdict.h): a wedged sdk, the tunnel no
+  // longer running. NoExit and NoInbound never come here (owner rule,
+  // 2026-12-16: a connected session holds its traffic until a provider is
+  // available): the watchdog keeps the capture and reconnects the device, and
+  // this refuses them if anything ever passes one. See TunnelWatchdogSettings.h
+  // for the thresholds.
   //
   // It goes through StopLocked, the SAME teardown a user pressing Disconnect
   // takes, and there is deliberately NO second unwind path — a bespoke one is
-  // how routes end up with nobody to revert them. The one thing it decides for
-  // itself is `finalDisarm`, and it decides it with FailsafeFinalDisarm():
-  //
-  //   kill switch OFF -> the firewall policy is LIFTED and the machine gets its
-  //                      internet back in the clear. Byte for byte a user
-  //                      Disconnect. This is the whole point.
-  //   kill switch ON  -> the policy NARROWS to Armed and the machine stays
-  //                      blocked. Silently restoring the internet would break
-  //                      the promise that setting makes; the state is surfaced
-  //                      instead, and one click lifts it.
+  // how routes end up with nobody to revert them. It is a teardown the service
+  // began by itself while the user is connected, so the floor HOLDS (Armed),
+  // kill switch on or off (owner rule, 2026-12-16; TeardownPolicy.h), and the
+  // status reports held_for_reconnect for the app, which starts a new session.
+  // The kill switch no longer decides this gap: before the rule, with it off,
+  // the policy was lifted and the machine's traffic went out in the clear.
   //
   // IT NEVER RECONNECTS. That is absolute, and it is what makes thrash
   // structurally impossible: re-entering this state costs a full user-initiated
-  // start plus a fresh grace period.
+  // start plus a fresh grace period. (The hold's reconnect is the watchdog's,
+  // inside the running device, with the capture in place.)
   //
   // BOUNDED like Stop(), and for a stronger reason: a wedged connect holds
-  // mutex_ forever, and "give the internet back" cannot be conditional on a
-  // lock. On the timeout path it reverts the routes lock-free AND — with the
-  // kill switch off — drops the firewall policy directly, which Stop() used to
-  // leave to process death.
+  // mutex_ forever. On the timeout path it reverts the routes lock-free and
+  // narrows the policy to Armed directly (HoldFloorOnEscape), kill switch on
+  // or off.
   void FailsafeStop(DeadTunnelReason reason);
 
   // Called, OUTSIDE mutex_, whenever this controller changes state on its own
-  // initiative rather than in reply to a request: deferred activation, the
-  // dead-tunnel failsafe, and the egress binding moving under a live tunnel
+  // initiative rather than in reply to a request: the first proven provider
+  // (Preparing to Up), the dead-tunnel failsafe, and the egress binding moving under a live tunnel
   // (from a worker of its own, egressPush_). These have no control reply to
   // ride on.
   void SetOnStateChanged(std::function<void()> handler);
@@ -154,8 +164,12 @@ class TunnelController {
   // excludedPaths bypass the tunnel; allowlist=true: ONLY excludedPaths tunnel.
   bool SetSplitTunnel(const std::vector<std::string>& excludedPaths, bool allowlist);
 
-  // The user's kill-switch preference, pushed from the app. Stored for the next
-  // transition; it does NOT retroactively change the policy in force.
+  // The user's kill-switch preference, pushed from the app, kept across this
+  // process (PersistKillSwitch). LOCKDOWN (owner decision 2026-12-16, third
+  // round): with the session disconnected, on arms at once and off lifts at
+  // once; the persistent floor follows the switch either way. The bullets
+  // below are the older account of each case; where they say turning it on
+  // while disconnected does not arm, that is replaced.
   //
   //   * While the tunnel is UP with a policy already installed nothing changes
   //     either way: the connected policy pins DNS to the tunnel's IPv4
@@ -171,9 +185,11 @@ class TunnelController {
   //     reachable, and from it every StopLocked branch that could arm required a
   //     policy to already exist — leaving the drop unprotected with nothing that
   //     would ever retry. StopLocked's hadRoutes branch is the backstop.
-  //   * Turning it ON while DISCONNECTED still does NOT arm. That is the line
-  //     between a kill switch and lockdown, and this build stops at it
-  //     deliberately — see StopLocked.
+  //   * Turning it ON while DISCONNECTED arms now (lockdown). It used to not:
+  //     "the line between a kill switch and lockdown", which the owner's
+  //     decision of 2026-12-16 crossed. An rpc-only process still arms nothing.
+  //   * A floor held for a reconnect (held_for_reconnect) is not lifted by
+  //     turning the switch off: the user is connected until they disconnect.
   bool SetKillSwitch(bool on);
 
   // The account signed out (logout; Common/SignOut.h). Ends any session and
@@ -203,10 +219,12 @@ class TunnelController {
   // made unbound would follow that session's routes into the tun.
   //
   // Refused (false, `error` set) while a tunnel session exists or is starting,
-  // while the kill switch's armed floor is in force, while an abandoned
-  // teardown still holds a device under this identity, and for a mode that does
-  // not provide while disconnected (provide::ProviderStartRefusal) — every
-  // refusal before anything is built. The same request again keeps the running
+  // while an abandoned teardown still holds a device under this identity, and
+  // for a mode that does not provide while disconnected
+  // (provide::ProviderStartRefusal) — every refusal before anything is built.
+  // NOT refused under the kill switch's armed floor (lockdown): providing keeps
+  // working there (owner decision, 2026-12-16), its traffic leaving through the
+  // floor's permit for this service's image while the user's stays blocked. The same request again keeps the running
   // device and applies the mode and the provider transport policy in place
   // (proto::SameProviderIdentity); any other request replaces it. A Connect
   // carrying the device's identity takes it as the session's device, and any
@@ -410,6 +428,20 @@ class TunnelController {
   // network.
   static bool PeekActiveMarker();
 
+  // The kill switch preference, kept under the service storage root so a
+  // service that starts again (after a crash, a kill, an upgrade or a reboot)
+  // reconciles the persistent floor by it before any app has spoken: on keeps
+  // the floor and arms, off purges it. Written whenever the preference
+  // changes; removed by sign-out, `urnetworkd revert` and `purge-firewall`.
+  static std::filesystem::path KillSwitchPath();
+  static void PersistKillSwitch(bool on);
+  static bool PersistedKillSwitch();
+  // At service start, before the control pipe serves: adopt the kept kill
+  // switch and, when it is on, arm (lockdown: nobody is connected yet) with the
+  // persistent floor refreshed; when it is off, make sure no floor is left.
+  // Never in rpc-only mode, which writes nothing.
+  void RestoreKillSwitchFloor();
+
  private:
   // THE ONLY WAY state_ IS WRITTEN, so that the lock-free mirror the ~1 Hz
   // heartbeat reads cannot drift from the real state.
@@ -454,13 +486,19 @@ class TunnelController {
   // passes false because it only ever moves the firewall.
   void RepublishMachineFactsLockFree(bool routesReverted);
   proto::TunnelStatus StartLocked(const proto::StartTunnel& config);
-  // Provider-proof-gated machine transaction: pump/split routing, firewall,
-  // routes/DNS, then connected policy. Caller holds mutex_. Waiting means proof
-  // changed and any applied stages received rollback; Halted means a debug stop ran.
-  CaptureResult BringUpTunnelLocked(CaptureReadiness& readiness,
-                                    CaptureTicket ticket, const char*& step);
-  // Terminal callback from the preparing watchdog. The ticket belongs only to
-  // this session; cancellation is published before Stop waits for mutex_.
+  // The machine transaction StartLocked runs at Connect, with no provider
+  // proven (ApplyCapture): pump/split routing, firewall, routes/DNS, then the
+  // connected policy. Caller holds mutex_. Cancelled means a Stop was published
+  // and any applied stages received rollback; Halted means a debug stop ran; a
+  // failure throws after its rollback. `holdFloorOnRollback`: this start
+  // replaces or reconnects a session the floor is held for, so a rollback keeps
+  // the floor, kill switch on or off (TeardownPolicy.h).
+  CaptureResult BringUpTunnelLocked(CaptureReadiness& readiness, const char*& step,
+                                    bool holdFloorOnRollback);
+  // Terminal callback from the preparing watchdog: the captured session's first
+  // proven provider moves it from Preparing to Up, touching nothing on the
+  // machine. The ticket belongs only to this session; cancellation is published
+  // before Stop waits for mutex_.
   void ActivateCapture(std::shared_ptr<CaptureReadiness> readiness,
                        CaptureTicket ticket);
   void WatchForCaptureLocked();
@@ -484,12 +522,14 @@ class TunnelController {
   // teardown inside StartLocked passes false and leaves the policy Armed, while
   // the public Stop() (user disconnect, service shutdown) passes true and lifts
   // it. `disconnect` is Disconnect()'s: the session's device stays as the
-  // provider-only device when provide::KeepsSessionDevice says it may. Caller
-  // holds mutex_.
-  void StopLocked(bool finalDisarm, bool disconnect = false);
-  // The user's stop and the service's, one body: `disconnect` is passed to
-  // StopLocked.
-  void StopWith(bool disconnect);
+  // provider-only device when provide::KeepsSessionDevice says it may.
+  // `selfInitiated` (with finalDisarm false) is a teardown the service or app
+  // began by itself while the user was connected: the floor holds, kill switch
+  // on or off (TeardownPolicy.h). Caller holds mutex_.
+  void StopLocked(bool finalDisarm, bool disconnect = false, bool selfInitiated = false);
+  // The user's stop, the service's, and the app's own (Hold, `selfInitiated`),
+  // one body: `disconnect` is passed to StopLocked.
+  void StopWith(bool disconnect, bool selfInitiated = false);
   // Phase 1 of StopLocked: request route, DNS, resolver-cache, marker and policy
   // cleanup before SDK teardown. Releases configuration ownership but does not
   // independently verify OS removal. Caller holds mutex_.
@@ -498,7 +538,7 @@ class TunnelController {
   // budgets exist to guarantee; abandoning it would abandon the revert, which is
   // the opposite of the goal. If even this could wedge, the floor below it is
   // NetworkConfig::CrashRevert() from the console handler.
-  void RevertMachineStateLocked(bool finalDisarm, bool hadRoutes);
+  void RevertMachineStateLocked(bool finalDisarm, bool hadRoutes, bool selfInitiated = false);
   // A DeviceLocal and its network space, moving between the provider-only role
   // and a session's: a Connect takes the provider-only device for its session
   // (TakeProviderDeviceLocked), and a disconnect hands the session's back
@@ -692,6 +732,24 @@ class TunnelController {
   // `who` names the caller in the log. See the definition for why relying on
   // process death to remove the filters is not good enough here.
   void DropFirewallOnEscape(const char* who);
+  // Every write of heldForReconnect_, so the orphaned-hold watch knows when a
+  // hold began and ended. Lock-free of mutex_ (the escapes call it).
+  void SetHeldForReconnect(bool held);
+  // The orphaned-hold watch's thread body, and its release: the app treated as
+  // having quit (TeardownPolicy.h FloorAfterOrphanedHold). The release takes
+  // mutex_ in budget and returns false when it could not.
+  void RunHeldOrphanWatch();
+  bool ReleaseOrphanedHold();
+  // The persistent floor follows the live policy and the kill switch: with the
+  // switch on and a policy in force, the policy's shape on the persistent
+  // provider (WfpPolicy::ApplyPersistentFloor), so the block survives this
+  // process dying; otherwise none. After every transition and switch change.
+  // Caller holds mutex_.
+  void SyncPersistentFloorLocked();
+  // Narrow the firewall to the armed floor from a path that holds NO lock, kill
+  // switch on or off: the escape of a teardown the service or app began by
+  // itself (FailsafeStop, Hold). `who` names the caller in the log.
+  void HoldFloorOnEscape(const char* who);
 
   // TIMED, not plain. Stop() must be able to give up on acquiring it: this
   // class's own connecting-watchdog note (below) already establishes that a
@@ -917,6 +975,27 @@ class TunnelController {
   // write still happens under mutex_; std::atomic<bool> is a superset, so
   // nothing else changes.
   std::atomic<bool> killSwitch_{false};
+  // A teardown the service or app began by itself while the user was
+  // connected left the armed floor in force for the session's reconnect
+  // (TeardownPolicy.h: HeldForReconnect). Reported as
+  // TunnelStatus::held_for_reconnect; cleared when a start captures again and
+  // when a stop lifts or leaves the policy. The kill switch turned off does not
+  // lift a held floor: it governs only the times the user is not connected.
+  // Atomic for killSwitch_'s reason: the lock-free escapes set it.
+  std::atomic<bool> heldForReconnect_{false};
+  // THE ORPHANED HOLD (owner decision 2026-12-16; TeardownPolicy.h): a held
+  // floor no app reconnects within teardownSettings_' window is released as
+  // the app quitting would release it. heldSinceMillis_ (steady ms, -1 for no
+  // hold) and heldGeneration_ are the watch's, under heldOrphanMutex_, a leaf
+  // never held across anything that takes mutex_. The watch thread starts at
+  // the first hold and stops with this object.
+  const TeardownSettings teardownSettings_{};
+  std::mutex heldOrphanMutex_;
+  std::condition_variable heldOrphanWake_;
+  std::thread heldOrphanThread_;
+  bool heldOrphanStop_ = false;
+  int64_t heldSinceMillis_ = -1;
+  uint64_t heldGeneration_ = 0;
 
   // --- what the app is told about the last teardown -------------------------
   //

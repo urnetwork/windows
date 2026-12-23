@@ -242,7 +242,9 @@ void TestStatusFields() {
   Check(!old.provider_running && old.provider_control_mode.empty() && old.provider_mode == 0 &&
             !old.provider_network_key,
         "status: an older service reads as no provider-only device");
-  Check(kProtocolVersion == 4, "status: no protocol bump for the provider verbs and fields");
+  // 5 is capture at Connect (Protocol.h, owner rule 2026-12-16), not these
+  // verbs: each check below pins that they never bumped it.
+  Check(kProtocolVersion == 5, "status: no protocol bump for the provider verbs and fields");
 
   // a refused start_provider still carries the status beside its reason
   Reply refused;
@@ -441,9 +443,11 @@ void TestProviderFacts() {
         "facts: Always after a Disconnect starts the provider-only device");
   TunnelStatus armedAfterDrop = idle;
   armedAfterDrop.wfp_state = "armed";
+  // providing keeps working under lockdown (owner decision, 2026-12-16); this
+  // used to be "nothing starts under the armed floor"
   Check(provide::DisconnectedProviderStep("always", ProviderFactsFrom(armedAfterDrop, true)) ==
-            provide::DisconnectedStep::None,
-        "facts: nothing starts under the armed floor");
+            provide::DisconnectedStep::Start,
+        "facts: the provider starts under the armed floor");
 }
 
 // (f) get_provider_stats: the verb, the payload and an older service's silence
@@ -770,7 +774,7 @@ void TestSetProvideExtender() {
   const ProviderStats none =
       nlohmann::json::parse(DumpForWire(nlohmann::json(ProviderStats{}))).get<ProviderStats>();
   Check(!none.provide_extender_writable, "switch: no provider-only device has no writer");
-  Check(kProtocolVersion == 4, "switch: no protocol bump for the verb and its field");
+  Check(kProtocolVersion == 5, "switch: no protocol bump for the verb and its field");
 }
 
 // (k) the lag.dev speed tests switch while disconnected (lag.dev/PLAN.md C4):
@@ -836,7 +840,7 @@ void TestSetMeasurementsEnabled() {
       nlohmann::json::parse(DumpForWire(nlohmann::json(ProviderStats{}))).get<ProviderStats>();
   Check(!none.measurements_enabled_writable && none.measurements_enabled,
         "speed tests: no provider-only device has no writer, and the setting on");
-  Check(kProtocolVersion == 4, "speed tests: no protocol bump for the verb and its fields");
+  Check(kProtocolVersion == 5, "speed tests: no protocol bump for the verb and its fields");
 }
 
 // (l) the router port mapping switch while disconnected (connect EXTENDER.md
@@ -911,7 +915,7 @@ void TestSetProvideExtenderPortMapping() {
       nlohmann::json::parse(DumpForWire(nlohmann::json(ProviderStats{}))).get<ProviderStats>();
   Check(!none.provide_extender_port_mapping_writable && !none.provide_extender_port_mapping,
         "port mapping: no provider-only device has no writer, and the setting off");
-  Check(kProtocolVersion == 4, "port mapping: no protocol bump for the verb and its fields");
+  Check(kProtocolVersion == 5, "port mapping: no protocol bump for the verb and its fields");
 }
 
 // (m) the router port mapping's status (connect EXTENDER.md S10): its state
@@ -988,7 +992,7 @@ void TestProviderStatsPortMappingStatus() {
       ExtenderProvideStatusOf<doc::ExtenderProvideStatus>(oldest);
   Check(oldestRead && oldestRead->Supported && oldestRead->PortMapping.empty(),
         "port mapping status: a status from before port mapping reads no state");
-  Check(kProtocolVersion == 4, "port mapping status: no protocol bump, it rides the status");
+  Check(kProtocolVersion == 5, "port mapping status: no protocol bump, it rides the status");
 }
 
 }  // namespace

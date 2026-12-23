@@ -267,10 +267,12 @@ NetworkSnapshot ReadNetwork() {
 
 // Read only the product's two provider IDs and three sublayer IDs. Refuse to
 // share them with an installed service; never sweep/delete a foreign owner.
-std::array<GUID, 5> PolicyGuids() {
+// Two providers first (the live policy's, the persistent floor's), then the
+// four sublayers (WfpPolicy::ObjectGuidsText).
+std::array<GUID, 6> PolicyGuids() {
   const auto names = WfpPolicy::ObjectGuidsText();
-  Check(names.size() == 5, "WFP ownership contract changed");
-  std::array<GUID, 5> result{};
+  Check(names.size() == 6, "WFP ownership contract changed");
+  std::array<GUID, 6> result{};
   for (size_t i = 0; i < names.size(); ++i) {
     const auto brace = names[i].find('{');
     Check(brace != std::string::npos &&
@@ -799,12 +801,17 @@ void RunDnsClearDiagnostic(Machine& machine) {
 
 constexpr char kDnsDiagnosticCase[] = "diagnostic-dns-clear";
 
+// Capture at Connect (owner rule, 2026-12-16; connect/CODESTYLE.md "Connected
+// apps hold traffic until a provider is available"): no case gives provider
+// proof, and the real state goes in regardless. The deferred-capture cases
+// (no proof, expired, superseded and network-invalidated tickets leave the OS
+// untouched) pinned the design that let traffic out in the clear while
+// preparing; proof churn during capture now leaves it committed.
 const std::vector<std::string> kCases{
-    "waiting-native", "armed-policy", "active-v4", "active-dual",
+    "armed-policy", "active-v4", "active-dual", "connect-captures-armed",
     "fail-prepare", "fail-firewall", "fail-network", "fail-connected", "throw-network",
-    "expired-before", "superseded-before", "cancelled-before", "network-before",
-    "expired-network", "superseded-network", "cancelled-network", "cancelled-network-armed",
-    "invalid-network-settings", "crash-active"};
+    "cancelled-before", "churn-network", "cancelled-network", "cancelled-network-armed",
+    "invalid-network-settings", "crash-active", "persistent-floor-crash"};
 
 void RunCase(const std::string& name, const std::wstring& readyEvent) {
   Machine machine(name == "active-dual" || name == "crash-active");
@@ -814,8 +821,29 @@ void RunCase(const std::string& name, const std::wstring& readyEvent) {
   }
   int64_t now = 10000;
   CaptureReadiness readiness([&] { return now; });
-  if (name == "waiting-native" || name == "armed-policy") {
-    if (name == "armed-policy") {
+  if (name == "persistent-floor-crash") {
+    // THE KILL SWITCH'S PERSISTENT FLOOR (owner decision 2026-12-16, third
+    // round): with the switch on the block must outlive urnetworkd. This
+    // executable is neither the floor's service image nor its app image, so the
+    // floor denies it as it denies every other program. The parent kills this
+    // child at the boundary and checks the block is still there, then takes it
+    // off by the elevated way back (`urnetworkd revert` / `purge-firewall`).
+    wchar_t systemDirectory[MAX_PATH]{};
+    Check(::GetSystemDirectoryW(systemDirectory, MAX_PATH) != 0, "cannot find synthetic images");
+    machine.config.service_image_path = std::filesystem::path(systemDirectory) / L"cmd.exe";
+    machine.config.app_image_path = std::filesystem::path(systemDirectory) / L"notepad.exe";
+    Check(!ConnectDenied(), "baseline socket already access-denied; enforcement control unavailable");
+    Check(machine.policy.ApplyPersistentFloor(WfpState::Armed, machine.config),
+          "cannot install the persistent floor (a DISABLED provider here means BFE "
+          "gates the serviceName at add time, with no urnetworkd service installed)");
+    Check(ConnectDenied(), "the persistent floor did not deny an unpermitted program");
+    Handle event(::OpenEventW(EVENT_MODIFY_STATE, FALSE, readyEvent.c_str()));
+    Check(event.value && ::SetEvent(event.value), "cannot publish the persistent floor boundary");
+    // Only the parent kills this bounded, job-owned child; nothing may unwind.
+    ::Sleep(INFINITE);
+  }
+  if (name == "armed-policy") {
+    {
       // The harness is NOT the service exemption, for this discriminator. First
       // it is an ordinary program (the UI image is another one), which Armed
       // denies; then it is the UI image, which Armed permits (P20, owner
@@ -832,11 +860,8 @@ void RunCase(const std::string& name, const std::wstring& readyEvent) {
       Check(machine.policy.Apply(WfpState::Armed, machine.config), "cannot arm with the UI image");
       Check(!ConnectDenied(), "Armed denied the exact UI image");
     }
-    const auto result = ApplyCapture(readiness, {}, [&](CaptureStage stage) { return machine.Apply(stage); },
-                                    [&] { machine.Rollback(); });
-    Check(result == CaptureResult::Waiting && machine.applies == 0, "unproved readiness changed the OS");
     machine.CheckNoCapture();
-    if (machine.armed) {
+    {
       Check(machine.policy.Apply(WfpState::Connecting, machine.config), "cannot open the Connecting policy");
       CheckPolicy(WfpState::Connecting, machine.config);
       Check(!ConnectDenied(), "Connecting denied exact UI image");
@@ -856,20 +881,16 @@ void RunCase(const std::string& name, const std::wstring& readyEvent) {
     }
     return;
   }
-  const CaptureWindow window{.generation = 1, .added = 1};
-  readiness.CompleteSample(readiness.BeginSample(), window, window, 1);
-  const auto ticket = readiness.Ready();
-  Check(ticket.has_value(), "synthetic proof was not accepted");
-  if (name == "expired-before") now += CaptureReadinessSettings{}.freshnessMillis + 1;
-  if (name == "superseded-before") readiness.Invalidate(2);
+  // No provider proof is given: capture goes in at Connect.
+  Check(!readiness.Ready().has_value(), "the harness invented provider proof");
   if (name == "cancelled-before") readiness.Cancel();
-  if (name == "network-before") readiness.NetworkChanged(now);
-  machine.armed = name == "cancelled-network-armed";
+  // A reconnect with the kill switch on starts from Armed (StopLocked's gap).
+  machine.armed = name == "cancelled-network-armed" || name == "connect-captures-armed";
   if (machine.armed) Check(machine.policy.Apply(WfpState::Armed, machine.config), "cannot arm before capture");
-  CaptureResult result = CaptureResult::Waiting;
+  CaptureResult result = CaptureResult::Cancelled;
   bool threw = false;
   try {
-    result = ApplyCapture(readiness, *ticket, [&](CaptureStage stage) {
+    result = ApplyCapture(readiness, [&](CaptureStage stage) {
       if (name == "invalid-network-settings" && stage == CaptureStage::Network) {
         auto invalid = machine.settings;
         invalid.local_address_v4 = "malformed-native-test.example";
@@ -884,8 +905,12 @@ void RunCase(const std::string& name, const std::wstring& readyEvent) {
           (name == "fail-connected" && stage == CaptureStage::Connected);
       if (stage == CaptureStage::Network) {
         if (name == "throw-network") throw std::runtime_error("synthetic stage exception");
-        if (name == "expired-network") now += CaptureReadinessSettings{}.freshnessMillis + 1;
-        if (name == "superseded-network") readiness.Invalidate(2);
+        if (name == "churn-network") {
+          // a destination change and a network change while the routes go in
+          now += CaptureReadinessSettings{}.freshnessMillis + 1;
+          readiness.Invalidate(2);
+          readiness.NetworkChanged(now);
+        }
         if (name == "cancelled-network" || name == "cancelled-network-armed") readiness.Cancel();
       }
       return !injectedFailure;
@@ -894,8 +919,10 @@ void RunCase(const std::string& name, const std::wstring& readyEvent) {
     if (name != "throw-network" || std::string(error.what()) != "synthetic stage exception") throw;
     threw = true;
   }
-  if (name == "active-v4" || name == "active-dual" || name == "crash-active") {
-    Check(result == CaptureResult::Active && machine.applies == 4, "qualified capture did not commit");
+  if (name == "active-v4" || name == "active-dual" || name == "crash-active" ||
+      name == "connect-captures-armed" || name == "churn-network") {
+    Check(result == CaptureResult::Active && machine.applies == 4,
+          "connect did not capture without a proven provider");
     machine.CheckActive();
     if (name == "crash-active") {
       Handle event(::OpenEventW(EVENT_MODIFY_STATE, FALSE, readyEvent.c_str()));
@@ -907,9 +934,9 @@ void RunCase(const std::string& name, const std::wstring& readyEvent) {
   } else {
     const bool before = name.ends_with("-before");
     const bool failure = name.starts_with("fail-") || name == "invalid-network-settings";
-    Check(threw || result == (failure ? CaptureResult::Halted : CaptureResult::Waiting), "incorrect transaction outcome");
+    Check(threw || result == (failure ? CaptureResult::Halted : CaptureResult::Cancelled), "incorrect transaction outcome");
     Check(machine.rollbacks == (before ? 0 : 1), "incorrect rollback ownership");
-    if (before) Check(machine.applies == 0, "stale ticket reached an OS stage");
+    if (before) Check(machine.applies == 0, "a connect cancelled before it began reached an OS stage");
   }
   machine.CheckNoCapture();
 }
@@ -987,14 +1014,18 @@ void RunChild(const std::string& name, const NetworkSnapshot& baseline) {
   std::exception_ptr failure;
   try {
     Check(::ResumeThread(thread.value) != static_cast<DWORD>(-1), "cannot start test child");
-    if (name == "crash-active") {
+    if (name == "crash-active" || name == "persistent-floor-crash") {
       HANDLE handles[] = {event.value, child.value};
       wait = ::WaitForMultipleObjects(2, handles, FALSE, kChildBudgetMillis);
       if (wait == WAIT_OBJECT_0) {
         boundaryReached = true;
         // The child checked actual dual-stack routes/DNS/BFE before signaling.
+        // The persistent floor is the persistent provider and its two
+        // sublayers; the live policy is the dynamic provider and its two.
         const auto policy = ReadPolicy();
         Check(policy.objects == 3 && !policy.filters.empty(), "crash boundary had no native WFP state");
+        if (name == "persistent-floor-crash")
+          Check(ConnectDenied(), "the persistent floor did not block at its boundary");
         ok = true;
       }
     } else {
@@ -1013,6 +1044,31 @@ void RunChild(const std::string& name, const NetworkSnapshot& baseline) {
     Check(::TerminateJobObject(job.value, 23), "cannot terminate owned native test child");
   Check(::WaitForSingleObject(child.value, 10000) == WAIT_OBJECT_0, "test child cleanup did not finish");
   ReportChild(name, child.value, wait, terminated, boundaryReached);
+  if (name == "persistent-floor-crash") {
+    // The process that installed it is dead. The block must still be there,
+    // and the way back must take it off; the purge always runs, so a failed
+    // check never leaves this VM blocked behind it.
+    std::exception_ptr floorFailure;
+    try {
+      Check(boundaryReached, "the persistent floor never reached its boundary");
+      const auto after = ReadPolicy();
+      Check(after.objects == 3 && !after.filters.empty(),
+            "the persistent floor did not survive the process that installed it");
+      Check(ConnectDenied(), "the block did not survive its process: a dead urnetworkd leaked");
+    } catch (...) {
+      floorFailure = std::current_exception();
+    }
+    const int purged = WfpPolicy::SweepOrphanedObjects(/*remove=*/true);
+    if (!floorFailure && purged == 0) {
+      floorFailure = std::make_exception_ptr(
+          std::runtime_error("the revert path found no persistent floor to remove"));
+    }
+    if (!floorFailure && ConnectDenied()) {
+      floorFailure = std::make_exception_ptr(
+          std::runtime_error("the revert path left the machine blocked"));
+    }
+    if (floorFailure && !failure) failure = floorFailure;
+  }
   WaitRestored(baseline, name);
   if (failure) std::rethrow_exception(failure);
   Check(ok, "native case failed or exceeded its deadline");
