@@ -44,7 +44,8 @@ class FootedBody {
 // The sheet of a screen whose controller says what is open over it: a form, a step, a
 // list. The snapshot that has it draws it, and the one that no longer has it closes it.
 // The window shows one dialog at a time, and one that closes is still there for a
-// moment: a sheet that follows another in the same slot waits for that.
+// moment: a sheet that follows another in the same slot waits for that. One that is
+// drawn before its screen stands in the window waits for the screen.
 class SheetSlot {
  public:
   SheetSlot() = default;
@@ -72,8 +73,9 @@ class SheetSlot {
   // the last one is on its way out
   bool closing_ = false;
   std::function<void()> then_;
-  // the sheet to open after it
+  // the sheet to open after it, or once the screen is there
   std::function<void()> next_;
+  kit::FrameworkElement::Loaded_revoker loaded_;
   // which sheet it is, and that the slot is there, for a dialog that outlives it
   const std::shared_ptr<int64_t> number_ = std::make_shared<int64_t>(1);
 };

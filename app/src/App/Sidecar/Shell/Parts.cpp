@@ -82,14 +82,18 @@ void SheetSlot::Show(const kit::FrameworkElement& over, const ScreenContext& con
     sheet_->SetAction(std::move(action));
     return;
   }
-  if (closing_) {
+  const xaml::XamlRoot root = over.XamlRoot();
+  if (closing_ || !root) {
     next_ = [this, over, context, title, items = std::move(items), action = std::move(action),
              left = std::move(left)] { Show(over, context, title, items, action, left); };
+    if (!root) {
+      // the screen is not in the window yet
+      loaded_ = over.Loaded(winrt::auto_revoke, [this, alive = std::weak_ptr<int64_t>(number_)](const auto&, const auto&) {
+        if (alive.lock() && !closing_) Gone();
+      });
+    }
     return;
   }
-  // where the screen is not in the window yet, the next snapshot opens it
-  const xaml::XamlRoot root = over.XamlRoot();
-  if (!root) return;
   left_ = std::move(left);
   column_ = kit::Column::Make(kit::Surface::Sheet);
   column_->Show(std::move(items));
