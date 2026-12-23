@@ -53,7 +53,7 @@ Composer::Composer(const hstring& automationId, Acts acts)
 }
 
 void Composer::Show(State state) {
-  field_.SetName(state.name);
+  field_.SetName(state.name, state.hint);
   field_.SetReadOnly(state.sending || state.off);
   field_.SetMuted(state.off);
   SetShown(sendPlace_, !state.off);

@@ -124,7 +124,15 @@ hstring StepLine(const urnet::SidecarLeftOpenStep& step) {
                     NameText(step.where), NameText(step.session)});
 }
 
-// One line of what a review does. All of it wraps: the person decides by it.
+// What the person compares to the letter: a command, a check or a file's path. It wraps
+// by the code block's own rule.
+bool IsExact(const std::string& kind) {
+  return kind == urnet::SidecarLeftOpenEffectCommand || kind == urnet::SidecarLeftOpenEffectCheck ||
+         kind == urnet::SidecarLeftOpenEffectCommitFile || kind == urnet::SidecarLeftOpenEffectFile ||
+         kind == urnet::SidecarLeftOpenEffectIgnoredFile;
+}
+
+// One line of what a review does. All of it is there: the person decides by it.
 kit::Row RowOf(const Effect& effect) {
   if (effect.step) {
     return {.key = effect.key,
@@ -137,14 +145,13 @@ kit::Row RowOf(const Effect& effect) {
     return {.key = effect.key,
             .title = NameText(loss.title),
             .whole = true,
-            .supporting = FactsLine({NameText(loss.repository), NameText(loss.branch), NameText(loss.worktree),
+            .supporting = FactsLine({NameText(loss.repository), NameText(loss.branch), PathText(loss.worktree),
                                      loss.device_name.empty() ? hstring{} : DeviceName(loss.device_name),
                                      SizeOrNone(loss.archive_bytes), UntilWords(loss.restore_until_millis)})};
   }
   return {.key = effect.key,
           .title = NameText(effect.text),
-          .code = effect.kind == urnet::SidecarLeftOpenEffectCommand ||
-                  effect.kind == urnet::SidecarLeftOpenEffectCheck,
+          .code = IsExact(effect.kind),
           .whole = true,
           .supporting = EffectWords(effect)};
 }

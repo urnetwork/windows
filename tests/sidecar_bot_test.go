@@ -87,3 +87,109 @@ func TestSidecarBotRejects(t *testing.T) {
 		})
 	}
 }
+
+// In a low window a card can keep its first action and put the others in its menu. A
+// card whose actions are different answers must not: only the question's may, where the
+// second action sends the answer that is marked in the list.
+func TestSidecarBotAnswersNeverFold(t *testing.T) {
+	area := filepath.Join(repositoryRoot(t), "app", "src", "App", "Sidecar", "Areas", "Bot")
+	entries, err := os.ReadDir(area)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cards, folded := 0, 0
+	for _, entry := range entries {
+		if filepath.Ext(entry.Name()) != ".cpp" {
+			continue
+		}
+		source, err := os.ReadFile(filepath.Join(area, entry.Name()))
+		if err != nil {
+			t.Fatal(err)
+		}
+		function := ""
+		for i, line := range strings.Split(string(source), "\n") {
+			// a definition begins at the line's start
+			if line != "" && line[0] != ' ' && strings.Contains(line, "(") {
+				function = line
+			}
+			if strings.Contains(line, "folds = true") {
+				cards++
+				if !strings.Contains(function, " QuestionCard(") {
+					t.Errorf("%s:%d: a card that isn't a question folds, in %s", entry.Name(), i+1, function)
+				}
+			}
+			if strings.Contains(line, "folded = low_") {
+				folded++
+				if !strings.Contains(line, "&& cards[i].folds;") {
+					t.Errorf("%s:%d: a card folds that doesn't say it may", entry.Name(), i+1)
+				}
+			}
+		}
+	}
+	if cards != 1 || folded != 1 {
+		t.Errorf("found %d cards that fold and %d places that fold them, want 1 and 1", cards, folded)
+	}
+}
+
+// What a run read from outside is said over a card's buttons, where nothing scrolls it
+// out of sight. A line of the card's text can stand below its edge, and then a person
+// approves without having had it in sight.
+func TestSidecarBotWarningsStandOverTheButtons(t *testing.T) {
+	area := filepath.Join(repositoryRoot(t), "app", "src", "App", "Sidecar", "Areas", "Bot")
+	source, err := os.ReadFile(filepath.Join(area, "RunCards.cpp"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	warnings := 0
+	for i, line := range strings.Split(string(source), "\n") {
+		if !strings.Contains(line, `Loc("private_outside")`) && !strings.Contains(line, `Loc("bot_run_untrusted_text")`) {
+			continue
+		}
+		warnings++
+		if !strings.Contains(line, `card.warning = Loc(`) {
+			t.Errorf("RunCards.cpp:%d: a warning that isn't the card's own can scroll out of sight", i+1)
+		}
+	}
+	if warnings != 4 {
+		t.Errorf("found %d warnings, want 4: of an approval, one elsewhere, a request and a question", warnings)
+	}
+	// the text scrolls in the first row, the warning has the second and the buttons the third
+	for _, place := range []string{"place(made->text, 0,", "place(made->pinned, 1,", "place(acts, 2,"} {
+		if strings.Count(string(source), place) != 1 {
+			t.Errorf("RunCards.cpp: no %q", place)
+		}
+	}
+}
+
+// T35's review is what the person confirms: a command, a check and a path stand there
+// whole, in the block for exact text, and none of its other lines is cut.
+func TestSidecarBotReviewIsWhole(t *testing.T) {
+	area := filepath.Join(repositoryRoot(t), "app", "src", "App", "Sidecar", "Areas", "Bot")
+	source, err := os.ReadFile(filepath.Join(area, "LeftOpenReview.cpp"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(source)
+	_, exact, _ := strings.Cut(text, "\nbool IsExact(")
+	exact, rows, found := strings.Cut(exact, "\n}\n")
+	_, rows, foundRows := strings.Cut(rows, "\nkit::Row RowOf(")
+	rows, _, _ = strings.Cut(rows, "\n}\n")
+	if !found || !foundRows {
+		t.Fatal("LeftOpenReview.cpp: no IsExact with RowOf after it")
+	}
+	for _, kind := range []string{"Command", "Check", "CommitFile", "File", "IgnoredFile"} {
+		if !strings.Contains(exact, "kind == urnet::SidecarLeftOpenEffect"+kind+" ") &&
+			!strings.Contains(exact, "kind == urnet::SidecarLeftOpenEffect"+kind+";") {
+			t.Errorf("a line of the kind %s doesn't use the block for exact text", kind)
+		}
+	}
+	if !strings.Contains(rows, ".code = IsExact(effect.kind)") {
+		t.Error("the review's rows don't ask IsExact")
+	}
+	if drawn, whole := strings.Count(rows, ".title = "), strings.Count(rows, ".whole = true"); drawn != 3 || whole != drawn {
+		t.Errorf("%d kinds of rows and %d of them whole, want 3 and 3", drawn, whole)
+	}
+	if strings.Contains(text, "supportingLines") {
+		t.Error("a line under a title is cut")
+	}
+}

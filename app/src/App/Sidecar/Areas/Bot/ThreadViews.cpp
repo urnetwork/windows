@@ -289,7 +289,8 @@ class ThreadRowView::CallPart final : public Part {
 
     std::vector<hstring> facts;
     if (tool.diff) {
-      facts.push_back(hstring{L"+" + CountIn(tool.diff->added_count) + L" \x2212" + CountIn(tool.diff->removed_count)});
+      facts.push_back(
+          LeftToRight(L"+" + CountIn(tool.diff->added_count) + L" \x2212" + CountIn(tool.diff->removed_count)));
     }
     facts.push_back(NameText(tool.job_reason));
     facts.push_back(NameText(tool.job_error));
@@ -372,7 +373,7 @@ class ThreadRowView::CallPart final : public Part {
       int number = 0;
       for (const auto& result : ValuesOf(tool.search->results)) {
         kit::Row row{.key = "found-" + std::to_string(++number),
-                     .title = NameText(result.title.empty() ? result.url : result.title),
+                     .title = result.title.empty() ? PathText(result.url) : NameText(result.title),
                      .supporting = NameText(result.site + (result.site.empty() ? "" : "\n") + result.excerpt),
                      .supportingLines = 3};
         if (!result.url.empty() && links_.link) {
