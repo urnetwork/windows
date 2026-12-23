@@ -66,7 +66,8 @@ struct Action {
   // on its way: it keeps its size and takes no second press
   bool busy = false;
   // of a sheet or a page's foot, though it stands alone or first: not the filled button.
-  // Back in a sheet, or an answer that only says no
+  // Back in a sheet, or an answer that only says no. Among a card's Actions it is always
+  // text, and the first that isn't plain is the button: Deny, then Approve
   bool plain = false;
   // a Segoe Fluent Icons glyph: the action of a page's bar is this picture, and its
   // label the name and the tooltip
@@ -137,6 +138,9 @@ struct Row {
   hstring supporting;
   // only for text someone else wrote, such as a message's first line
   int supportingLines = 0;
+  // a last fact of that line, drawn only where the whole line fits: when it was. A
+  // screen reader always says it
+  hstring ifRoom;
   // a Segoe Fluent Icons glyph before the title, "" for none
   hstring glyph;
   End end;
@@ -203,8 +207,9 @@ struct Strip {
   std::vector<StripState> states;
 };
 
-// Actions on a card or a page: two in view, the rest in a menu. The first is the
-// button, unless `primary` makes it the page's one filled button.
+// Actions on a card or a page: two in view at its start, the rest in a menu at its end.
+// The first that isn't plain is the button, and with `primary` the page's one filled
+// button. They stand one under the other where their words don't fit.
 struct Actions {
   std::vector<Action> actions;
   bool primary = false;
