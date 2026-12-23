@@ -929,6 +929,15 @@
     <ClInclude Include="Sidecar\Areas\Bot\WorkWords.h" />
     <Page Include="Sidecar\Areas\Bot\Bot.xaml"><SubType>Designer</SubType></Page>
   </ItemGroup>
+  <ItemGroup Label="Sidecar Programs">
+    <ClCompile Include="Sidecar\Areas\Programs\DiffParts.cpp" />
+    <ClCompile Include="Sidecar\Areas\Programs\ProgramParts.cpp" />
+    <ClCompile Include="Sidecar\Areas\Programs\TimeParts.cpp" />
+    <ClInclude Include="Sidecar\Areas\Programs\DiffParts.h" />
+    <ClInclude Include="Sidecar\Areas\Programs\ProgramParts.h" />
+    <ClInclude Include="Sidecar\Areas\Programs\ProgramRules.h" />
+    <ClInclude Include="Sidecar\Areas\Programs\TimeParts.h" />
+  </ItemGroup>
   <ItemGroup Label="Sidecar Support">
     <ClCompile Include="Sidecar\Areas\Support\SupportComposer.cpp" />
     <ClCompile Include="Sidecar\Areas\Support\SupportImages.cpp" />
