@@ -831,7 +831,19 @@
     <ClCompile Include="Sidecar\Areas\Bot\BotArea.cpp" />
   </ItemGroup>
   <ItemGroup Label="Sidecar Support">
-    <ClCompile Include="Sidecar\Areas\Support\SupportArea.cpp" />
+    <ClCompile Include="Sidecar\Areas\Support\SupportComposer.cpp" />
+    <ClCompile Include="Sidecar\Areas\Support\SupportImages.cpp" />
+    <ClCompile Include="Sidecar\Areas\Support\SupportParts.cpp" />
+    <ClCompile Include="Sidecar\Areas\Support\SupportScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Support\SupportSheets.cpp" />
+    <ClCompile Include="Sidecar\Areas\Support\SupportWords.cpp" />
+    <ClInclude Include="Sidecar\Areas\Support\SupportComposer.h" />
+    <ClInclude Include="Sidecar\Areas\Support\SupportImages.h" />
+    <ClInclude Include="Sidecar\Areas\Support\SupportParts.h" />
+    <ClInclude Include="Sidecar\Areas\Support\SupportRules.h" />
+    <ClInclude Include="Sidecar\Areas\Support\SupportSheets.h" />
+    <ClInclude Include="Sidecar\Areas\Support\SupportWords.h" />
+    <Page Include="Sidecar\Areas\Support\Support.xaml"><SubType>Designer</SubType></Page>
   </ItemGroup>
   <ItemGroup Label="Sidecar Account">
     <ClCompile Include="Sidecar\Areas\Account\AccountArea.cpp" />

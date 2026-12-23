@@ -1,0 +1,64 @@
+// Executable spec for the rules of Support's screens (App/Sidecar/Areas/Support/
+// SupportRules.h).
+//
+//   c++ -std=c++20 -Wall -Wextra -Werror -I ../src/App sidecar-support-tests.cpp -o /tmp/t && /tmp/t
+//
+// SPDX-License-Identifier: MPL-2.0
+
+#include <chrono>
+#include <cstdint>
+#include <iostream>
+#include <string>
+
+// windows.h's own names, so that one used for a variable fails here too
+#define near
+#define far
+#define small char
+#define interface struct
+
+#include "Sidecar/Areas/Support/SupportRules.h"
+
+namespace {
+
+using namespace urnw::sidecar::support;
+using namespace std::chrono;
+
+int gFailures = 0;
+int gChecks = 0;
+
+void Check(bool condition, const std::string& what) {
+  ++gChecks;
+  if (!condition) {
+    ++gFailures;
+    std::cout << "  FAIL " << what << "\n";
+  }
+}
+
+void DayCases() {
+  const year_month_day today = 2026y / December / 23d;
+  Check(DayNameOf(today, today) == DayName::Today, "the same day is today");
+  Check(DayNameOf(2026y / December / 22d, today) == DayName::Yesterday, "the day before is yesterday");
+  Check(DayNameOf(2026y / December / 21d, today) == DayName::Date, "two days back is a date");
+  Check(DayNameOf(2026y / December / 24d, today) == DayName::Date, "a day to come is a date");
+  Check(DayNameOf(2026y / December / 31d, 2027y / January / 1d) == DayName::Yesterday, "yesterday over a year's end");
+  Check(DayNameOf(2028y / February / 29d, 2028y / March / 1d) == DayName::Yesterday, "yesterday over a leap day");
+}
+
+void PictureCases() {
+  Check(ScaledTo({1920, 1080}, 3200) == ImageSize{1920, 1080}, "a picture within the bound keeps its size");
+  Check(ScaledTo({3200, 100}, 3200) == ImageSize{3200, 100}, "a picture at the bound keeps its size");
+  Check(ScaledTo({6400, 3600}, 3200) == ImageSize{3200, 1800}, "a wide one is scaled by its width");
+  Check(ScaledTo({3000, 6000}, 3200) == ImageSize{1600, 3200}, "a tall one is scaled by its height");
+  Check(ScaledTo({100'000, 2}, 3200) == ImageSize{3200, 1}, "a side is never nothing");
+  Check(ScaledTo({4'000'000'000, 4'000'000'000}, 3200) == ImageSize{3200, 3200}, "sizes past 32 bits when multiplied");
+  Check(ScaledTo({0, 0}, 3200) == ImageSize{0, 0}, "no picture stays none");
+}
+
+}  // namespace
+
+int main() {
+  DayCases();
+  PictureCases();
+  std::cout << "sidecar support: " << gChecks << " checks, " << gFailures << " failed\n";
+  return gFailures == 0 ? 0 : 1;
+}
