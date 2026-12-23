@@ -165,6 +165,18 @@ inline double BadgeTextSize(double textScale, bool besideTitle, const RuleSettin
   return settings.badgeTextSize * (besideTitle && 1 < textScale ? textScale : 1);
 }
 
+// `text` with every line's end as \n.
+inline std::string WithLineFeeds(std::string text) {
+  size_t to = 0;
+  for (size_t from = 0; from < text.size(); ++from) {
+    const bool pair = text[from] == '\r' && from + 1 < text.size() && text[from + 1] == '\n';
+    if (pair) continue;
+    text[to++] = text[from] == '\r' ? '\n' : text[from];
+  }
+  text.resize(to);
+  return text;
+}
+
 // Whether a choice of these widths fits one row of equal segments; else it is a
 // list of rows.
 inline bool ChoiceFits(const std::vector<double>& optionWidths, double width) {
