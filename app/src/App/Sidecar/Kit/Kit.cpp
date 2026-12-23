@@ -1099,7 +1099,10 @@ class FactsView final : public ItemView {
       line.ColumnDefinitions().Append(ColumnOf(0, GridUnitType::Auto));
       line.RowDefinitions().Append(RowOf(0, GridUnitType::Auto));
       line.RowDefinitions().Append(RowOf(0, GridUnitType::Auto));
-      PutAt(line, MakeText(L"KitDetailTextStyle"), 0, 0);
+      const TextBlock label = MakeText(L"KitDetailTextStyle");
+      // the value's name begins with it
+      HideFromReader(label);
+      PutAt(line, label, 0, 0);
       TextBlock value = MakeText(L"KitDetailStrongTextStyle");
       value.IsTextSelectionEnabled(true);
       PutAt(line, value, 0, 1);
