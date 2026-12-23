@@ -358,9 +358,9 @@ urnet::SidecarFeedRow SampleThread() {
   row.at_millis = Ago(20);
   row.to_names = {"build1", "checker"};
   row.text = "Hold the release until the whole package passes, not only the session tests.";
-  const auto reply = [](const char* key, const char* name, const char* text, int64_t minutes, bool verified) {
+  const auto reply = [](const char* row, const char* name, const char* text, int64_t minutes, bool verified) {
     urnet::SidecarFeedReply value;
-    value.key = key;
+    value.key = row;
     value.agent_name = name;
     value.text = text;
     value.at_millis = Ago(minutes);

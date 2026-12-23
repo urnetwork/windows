@@ -403,9 +403,9 @@ int64_t Ago(int64_t hours) {
   return std::chrono::duration_cast<std::chrono::milliseconds>(now).count() - hours * 3'600'000;
 }
 
-Row SampleRow(const char* key, const char* group, const char* kind, const char* title, int64_t hours) {
+Row SampleRow(const char* id, const char* group, const char* kind, const char* title, int64_t hours) {
   Row row;
-  row.key = row.revision = key;
+  row.key = row.revision = id;
   row.version = 1;
   row.group_key = group;
   row.kind = kind;
@@ -416,10 +416,10 @@ Row SampleRow(const char* key, const char* group, const char* kind, const char* 
   return row;
 }
 
-urnet::SidecarLeftOpenGroup SampleGroup(const char* key, const char* kind, const char* repository, int64_t rows,
+urnet::SidecarLeftOpenGroup SampleGroup(const char* id, const char* kind, const char* repository, int64_t rows,
                                         int64_t finishes) {
   urnet::SidecarLeftOpenGroup group;
-  group.key = key;
+  group.key = id;
   group.kind = kind;
   group.repository = repository;
   group.row_count = rows;

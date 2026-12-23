@@ -231,9 +231,9 @@ SheetParts AttachedSendSheet(const Send* send, const AttachedTask& task, const A
 
 namespace {
 
-Run SampleRun(const char* key, const char* state, std::string task) {
+Run SampleRun(const char* row, const char* state, std::string task) {
   Run run;
-  run.key = key;
+  run.key = row;
   run.version = 1;
   run.device = "Dana's laptop";
   run.session = "Fix the login";
@@ -298,9 +298,9 @@ urnet::SidecarAttachedSend SampleAttachedSend(const char* step) {
   send.version = 1;
   send.step = step;
   send.task = "Run the migration on the staging copy and tell me what changed";
-  const auto session = [](const char* key, const char* device, const char* project, const char* permission, bool busy) {
+  const auto session = [](const char* row, const char* device, const char* project, const char* permission, bool busy) {
     urnet::SidecarAttachedSession one;
-    one.key = key;
+    one.key = row;
     one.version = 1;
     one.device = device;
     one.project = project;
