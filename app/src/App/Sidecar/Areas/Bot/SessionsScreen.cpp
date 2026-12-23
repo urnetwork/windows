@@ -389,7 +389,7 @@ class SessionsScreen final : public ListScreen<Controller, Snapshot, Session> {
       const size_t slash = file.path.find_last_of("/\\");
       rows.push_back({.key = session.key + "\n" + file.path,
                       .title = NameText(slash == std::string::npos ? file.path : file.path.substr(slash + 1)),
-                      .supporting = NameText(file.path),
+                      .supporting = PathText(file.path),
                       .end = kit::End::Go(),
                       .press = [this, argument = ArgumentOf({file.agent_id, file.path})] {
                         context().open({"T44", argument});

@@ -6,6 +6,8 @@
 #include <algorithm>
 #include <utility>
 
+#include <winrt/Microsoft.UI.Xaml.Media.h>
+
 namespace urnw::sidecar::bot {
 
 namespace xaml = winrt::Microsoft::UI::Xaml;
@@ -16,6 +18,8 @@ namespace {
 
 // of what stands under a card, with the space between them
 constexpr double kMoreInView = 20;
+// under the thread's last line
+constexpr double kThreadEnd = 16;
 
 controls::RowDefinition RowOf(xaml::GridUnitType unit) {
   controls::RowDefinition row;
@@ -27,6 +31,15 @@ controls::RowDefinition RowOf(xaml::GridUnitType unit) {
 // parent.
 void Put(const controls::Border& place, const xaml::UIElement& child) {
   if (place.Child() != child) place.Child(child);
+}
+
+// How far under the top of `page` a part of it begins.
+double TopIn(const kit::FrameworkElement& page, const kit::FrameworkElement& part) {
+  double top = 0;
+  for (xaml::DependencyObject at = part; at && at != page; at = xaml::Media::VisualTreeHelper::GetParent(at)) {
+    if (const auto element = at.try_as<xaml::UIElement>()) top += element.ActualOffset().y;
+  }
+  return top;
 }
 
 }  // namespace
@@ -110,6 +123,7 @@ void Conversation::Resize() {
   const double room = RoomFor(page_.ActualHeight());
   short_ = room < kShortHeight;
   low_ = room < kLowHeight;
+  cards_.SetLow(low_);
   Place();
   if (resized_) resized_();
 }
@@ -132,7 +146,9 @@ void Conversation::Place() {
 }
 
 // What waits on the person has the larger share, and neither has more than it needs. Two
-// lines of the thread stay in view, unless a card had no room for its buttons then.
+// whole lines of the thread stay in view. Where a card has no room beside them, the edge
+// of the pills under it goes first, and then the second line of its text. Its warning
+// and its buttons always stand.
 void Conversation::Fit() {
   const double page = page_.ActualHeight();
   // it has no size before it stands in the window
@@ -143,11 +159,14 @@ void Conversation::Fit() {
   const auto takes = [](const kit::FrameworkElement& part) {
     return part.Visibility() == xaml::Visibility::Visible ? part.ActualHeight() + kTight : 0;
   };
-  const double left =
-      root_.ActualHeight() - topSide_.ActualHeight() - takes(footView_) - takes(composer_) - kEdge - LinesHigh(2);
+  // by the page's height: this one's own grows with a card that is too tall for it
+  const double left = page - TopIn(page_, root_) - topSide_.ActualHeight() - takes(footView_) - takes(composer_) -
+                      kEdge - LinesHigh(2) - kThreadEnd;
   // the edge of what stands under a card is seen under it
-  const double more = hasMoreCards_ || (low_ && hasCards_) ? kMoreInView : 0;
-  const double most = std::max(std::min(page * (low_ ? 1 : hasFoot_ ? 0.35 : 0.5), left), cards_.least() + more);
+  double more = hasMoreCards_ || (low_ && hasCards_) ? kMoreInView : 0;
+  if (left < cards_.least(2) + more) more = 0;
+  const double least = cards_.least(left < cards_.least(2) ? 1 : 2);
+  const double most = std::max(std::min(page * (low_ ? 1 : hasFoot_ ? 0.35 : 0.5), left), least + more);
   waiting_.MaxHeight(most);
   cards_.SetRoom(most - more);
 }

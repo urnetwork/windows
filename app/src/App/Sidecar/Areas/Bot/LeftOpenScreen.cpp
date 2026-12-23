@@ -319,7 +319,7 @@ class LeftOpenScreen final : public ListScreen<Controller, Snapshot, Row> {
     }
     kit::Group paths;
     for (const std::string& path : ValuesOf(item.paths)) {
-      paths.rows.push_back({.key = "path-" + path, .title = NameText(path), .whole = true});
+      paths.rows.push_back({.key = "path-" + path, .title = PathText(path), .whole = true});
     }
     if (!paths.rows.empty()) items.push_back({.key = "paths", .part = std::move(paths)});
     return items;
@@ -342,7 +342,7 @@ class LeftOpenScreen final : public ListScreen<Controller, Snapshot, Row> {
     }
     add(Loc("programs_repository"), NameText(row.repository));
     add(Loc("templates_branch"), NameText(row.branch));
-    add(Loc("bot_thr_folder"), NameText(item.worktree));
+    add(Loc("bot_thr_folder"), PathText(item.worktree));
     add(Loc("device"), OwnDevice(row.device_name));
     add(Loc("bot_sessions_switch_from"), NameText(row.from_name));
     add(Loc("bot_thr_waiting"), AgoText(row.since_millis));
@@ -514,14 +514,18 @@ Snapshot SampleFinish() {
   step.step->destination = "git@code.example.com:acme/login.git";
   step.step->update = step.step->conflict = true;
   step.step->where = "Dana's laptop";
-  Effect file = SampleEffect(2, urnet::SidecarLeftOpenEffectCommitFile, "session/refresh_test.go");
+  // both longer than a row
+  Effect file = SampleEffect(2, urnet::SidecarLeftOpenEffectCommitFile,
+                             "services/login/internal/session/testdata/recorded-responses/clock_skew_refresh_test.go");
   file.change = "unstaged";
   review.rows.reset();
   SampleRows(review.list, review.rows,
              urnet::SidecarLeftOpenEffectList{
                  step, file,
                  SampleEffect(3, urnet::SidecarLeftOpenEffectCheck,
-                              "go test ./session ./auth ./store -count=1 -race -timeout 10m && golangci-lint run ./...")});
+                              "go test ./session ./auth ./store -count=1 -race -timeout 10m && golangci-lint run ./..."),
+                 SampleEffect(4, urnet::SidecarLeftOpenEffectCommand,
+                              "rm -rf /srv/web/releases/2.9.4 /srv/web/releases/3.0.0")});
   review.step_count = review.conflict_count = review.commit_file_count = 1;
   review.can_set_practice = review.can_set_always = true;
   review.practice = urnet::SidecarLeftOpenPracticeMerge;

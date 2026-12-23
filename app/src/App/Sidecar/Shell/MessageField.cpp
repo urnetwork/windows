@@ -51,10 +51,11 @@ MessageField::MessageField(const kit::hstring& name, const kit::hstring& automat
   ShowEdge(false);
 }
 
-void MessageField::SetName(const kit::hstring& name) {
-  if (text_.PlaceholderText() == name) return;
-  text_.PlaceholderText(name);
-  xaml::Automation::AutomationProperties::SetName(text_, name);
+void MessageField::SetName(const kit::hstring& name, const kit::hstring& hint) {
+  using xaml::Automation::AutomationProperties;
+  const kit::hstring& shown = hint.empty() ? name : hint;
+  if (text_.PlaceholderText() != shown) text_.PlaceholderText(shown);
+  if (AutomationProperties::GetName(text_) != name) AutomationProperties::SetName(text_, name);
 }
 
 void MessageField::SetMuted(bool muted) {

@@ -8,6 +8,7 @@
 #include <string_view>
 
 #include "Localization.h"
+#include "Sidecar/Core/LeftToRight.h"
 #include "StatsFormat.h"
 #include "Strings.h"
 
@@ -102,6 +103,12 @@ std::wstring TimeOfDay(int64_t atMillis) {
 }  // namespace
 
 std::wstring CountIn(int64_t count) { return std::wstring{kit::CountText(count)}; }
+
+hstring LeftToRight(const std::wstring& text) { return hstring{LeftToRightText(text)}; }
+
+hstring PathText(const std::string& path) { return LeftToRight(std::wstring{NameText(path)}); }
+
+hstring Signed(wchar_t sign, const hstring& written) { return hstring{SignedText(sign, written, kit::LanguageZero())}; }
 
 hstring ShareText(int64_t percent) { return Say("bot_run_context_percent", CountIn(percent)); }
 

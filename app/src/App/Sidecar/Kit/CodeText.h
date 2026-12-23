@@ -26,9 +26,13 @@ inline constexpr double kCodeMargin = 12;
 
 class CodeText : public std::enable_shared_from_this<CodeText> {
  public:
-  // A TextBlock's style whose font has one width.
+  // A TextBlock's style whose font has one width. Where it lets a person select, the text
+  // can be copied. Without an alignment by its content, as a row's title, the text stands
+  // where the page's lines begin.
   static std::shared_ptr<CodeText> Make(const wchar_t* styleKey = L"KitCodeTextStyle");
   FrameworkElement root() const { return root_; }
+  // What a screen reader reads.
+  FrameworkElement words() const { return words_; }
   void Show(const hstring& text);
   hstring text() const { return text_; }
 
@@ -51,6 +55,7 @@ class CodeText : public std::enable_shared_from_this<CodeText> {
   double scale_ = 0;
   std::vector<CodeLine> lines_;
   std::vector<winrt::Microsoft::UI::Xaml::Documents::Run> runs_;
+  bool atPageStart_ = false;
   bool marking_ = false;
   winrt::Microsoft::UI::Xaml::FrameworkElement::LayoutUpdated_revoker laidOut_;
 };

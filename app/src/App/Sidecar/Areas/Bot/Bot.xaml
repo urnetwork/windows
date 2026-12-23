@@ -107,6 +107,8 @@
         <Setter Property="CornerRadius" Value="16" />
         <Setter Property="MinHeight" Value="32" />
         <Setter Property="MinWidth" Value="0" />
+        <!-- all as high as the tallest: an Arabic word needs more than a Latin name -->
+        <Setter Property="VerticalAlignment" Value="Stretch" />
     </Style>
     <Style x:Key="BotPillTextStyle" TargetType="TextBlock" BasedOn="{StaticResource KitDetailStrongTextStyle}">
         <Setter Property="TextWrapping" Value="NoWrap" />

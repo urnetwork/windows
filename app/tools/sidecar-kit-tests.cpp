@@ -142,6 +142,10 @@ void Run(const Json& vectors) {
   for (const Json& row : vectors.at("actions")) {
     Check(ActionsShown(row.at("count").get<int>()) == row.at("shown").get<int>(), "actions " + row.dump());
   }
+  Check(ActionsShown(2, false, true) == 1 && ActionsShown(1, false, true) == 1 && ActionsShown(0, false, true) == 0,
+        "a folded bar shows its first action");
+  Check(ActionsShown(2, true, true) == 2 && ActionsShown(2, true, false) == 2 && ActionsShown(2, false, false) == 2,
+        "answers of equal weight never fold");
   for (const Json& row : vectors.at("progress_steps")) {
     std::vector<Part> parts;
     for (const Json& part : row.at("parts")) {
