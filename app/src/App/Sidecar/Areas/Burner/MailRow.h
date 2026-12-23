@@ -38,6 +38,8 @@ class MailRow {
             const hstring& fact = {});
   // Gives the row the keyboard's focus.
   bool Focus();
+  // The message in one sentence, for a screen reader.
+  hstring Name() const;
 
  private:
   const std::shared_ptr<const MailRowActs> acts_;

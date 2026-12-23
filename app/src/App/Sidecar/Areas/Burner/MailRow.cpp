@@ -191,6 +191,8 @@ void MailRow::Show(const urnet::SidecarMailRow& row, const std::string& day, kit
 
 bool MailRow::Focus() { return open_.Focus(xaml::FocusState::Programmatic); }
 
+hstring MailRow::Name() const { return automation::AutomationProperties::GetName(open_); }
+
 void MailCard::Add(std::vector<kit::Item>& items, const std::string& key, const Rows& rows,
                    std::vector<hstring> facts) {
   if (rows.empty()) return;

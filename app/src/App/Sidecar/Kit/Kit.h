@@ -336,6 +336,8 @@ class GroupView {
 std::shared_ptr<RowView> MakeRowView();
 FrameworkElement RootOf(const std::shared_ptr<RowView>& view);
 void ShowRow(const std::shared_ptr<RowView>& view, const Row& row, Place place, int index, int count);
+// All it says, as a screen reader reads it.
+hstring NameOf(const std::shared_ptr<RowView>& view);
 
 // A page's one scrolling column at the readable width. It puts the gaps between
 // its items.

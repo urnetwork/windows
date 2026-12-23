@@ -52,6 +52,7 @@ class ListedMail final : public kit::WindowRow {
     if (mail) row_.Show(*mail, day, at.onCard, false);
   }
   bool Focus() override { return row_.Focus(); }
+  hstring Name() const override { return row_.Name(); }
 
  private:
   const RowAt rowAt_;
