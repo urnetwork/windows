@@ -107,6 +107,7 @@ const char* SublayerName(WfpSublayer s) {
     case WfpSublayer::Baseline: return "Baseline";
     case WfpSublayer::Dns: return "Dns";
     case WfpSublayer::Persistent: return "Persistent";
+    case WfpSublayer::PersistentDns: return "PersistentDns";
   }
   return "?";
 }

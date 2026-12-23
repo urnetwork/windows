@@ -16,11 +16,17 @@ import (
 // blanked so prose cannot satisfy a contract.
 
 // The headers the spec compiles against, copied so a control can rewrite one.
-var deadTunnelVerdictHeaders = []string{"DeadTunnelVerdict.h", "TunnelWatchdogSettings.h", "NetworkChangeNotify.h", "CaptureReadiness.h"}
+var deadTunnelVerdictHeaders = []string{"DeadTunnelVerdict.h", "TunnelWatchdogSettings.h", "NetworkChangeNotify.h", "CaptureReadiness.h", "TeardownPolicy.h"}
 
 // Compile the spec (app/tools/dead-tunnel-verdict-tests.cpp). `mutate`, when set,
 // rewrites the copy of DeadTunnelVerdict.h.
 func deadTunnelVerdictProgram(t *testing.T, mutate func(string) string) string {
+	t.Helper()
+	return deadTunnelVerdictProgramRewriting(t, "DeadTunnelVerdict.h", mutate)
+}
+
+// The spec with `mutated` (one of deadTunnelVerdictHeaders) rewritten by `mutate`.
+func deadTunnelVerdictProgramRewriting(t *testing.T, mutated string, mutate func(string) string) string {
 	t.Helper()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
@@ -34,10 +40,10 @@ func deadTunnelVerdictProgram(t *testing.T, mutate func(string) string) string {
 			t.Fatal(err)
 		}
 		content := string(source)
-		if mutate != nil && header == "DeadTunnelVerdict.h" {
+		if mutate != nil && header == mutated {
 			content = mutate(content)
 			if content == string(source) {
-				t.Fatal("negative control did not change the production DeadTunnelVerdict.h")
+				t.Fatal("negative control did not change the production " + header)
 			}
 		}
 		if err := os.WriteFile(filepath.Join(includeDir, header), []byte(content), 0600); err != nil {
@@ -97,13 +103,13 @@ func TestDeadTunnelVerdictNegativeNoHold(t *testing.T) {
 		"a session that starts out of balance is not stopped past NoExit's window")
 }
 
-// The other way to get it wrong: a hold for everybody takes the failsafe away from
-// the dead tunnels it exists for.
+// The other way to get it wrong: a hold for everybody takes the watchdog's
+// reconnect away from the dead tunnels it exists for.
 func TestDeadTunnelVerdictNegativeHoldsEverybody(t *testing.T) {
 	requireDeadTunnelVerdictFailure(t,
 		"constexpr bool held() const { return held_; }",
 		"constexpr bool held() const { return true; }",
-		"the same session in balance stops with NoExit, at its window")
+		"the same session in balance is held with NoExit, at its window")
 }
 
 // A hold that believes a cleared status whatever cleared it: a reset stops the
@@ -147,12 +153,53 @@ func TestDeadTunnelVerdictNegativeHoldsAHungSdk(t *testing.T) {
 		"a wedged sdk stops the session, out of balance")
 }
 
-// A countdown left running for a rule that will not fire.
+// A teardown countdown left running for a rule that will not fire.
 func TestDeadTunnelVerdictNegativeCountsDownForAHeldRule(t *testing.T) {
 	requireDeadTunnelVerdictFailure(t,
-		"if (slowApplies) consider(settings.deadSlowMillis - provenAge);",
-		"if (s.provenCount == 0 && s.lastSampleMillis >= 0) consider(settings.deadSlowMillis - provenAge);",
+		"if (slowApplies) consider(DeadTunnelReason::NoExit, settings.deadSlowMillis - provenAge);",
+		"if (s.provenCount == 0 && s.lastSampleMillis >= 0) consider(DeadTunnelReason::SdkUnresponsive, settings.deadSlowMillis - provenAge);",
 		"no warning that the tunnel will be turned off")
+}
+
+// ---- a connected session holds its traffic (owner rule, 2026-12-16) ---------
+//
+// connect/CODESTYLE.md "Connected apps hold traffic until a provider is
+// available". The defect: NoExit at 90 s and NoInbound at 20 s tore a connected
+// session down, to the ordinary route with the kill switch off and to Armed
+// with it on. The controls below put each part back and require the spec to
+// fail.
+
+// NoExit back to the teardown.
+func TestDeadTunnelVerdictNegativeNoExitStops(t *testing.T) {
+	requireDeadTunnelVerdictFailure(t,
+		"case DeadTunnelReason::NoExit: return DeadTunnelAction::HoldAndReconnect;",
+		"case DeadTunnelReason::NoExit: return DeadTunnelAction::Stop;",
+		"a connected session with no provider is held, never stopped")
+}
+
+// NoInbound back to the teardown.
+func TestDeadTunnelVerdictNegativeNoInboundStops(t *testing.T) {
+	requireDeadTunnelVerdictFailure(t,
+		"case DeadTunnelReason::NoInbound: return DeadTunnelAction::HoldAndReconnect;",
+		"case DeadTunnelReason::NoInbound: return DeadTunnelAction::Stop;",
+		"a connected session that lost every provider is held, never stopped")
+}
+
+// A wedged sdk held: the tunnel is not running, and nothing would ever say so.
+func TestDeadTunnelVerdictNegativeWedgeHolds(t *testing.T) {
+	requireDeadTunnelVerdictFailure(t,
+		"case DeadTunnelReason::SdkUnresponsive: return DeadTunnelAction::Stop;",
+		"case DeadTunnelReason::SdkUnresponsive: return DeadTunnelAction::HoldAndReconnect;",
+		"a wedged sdk still ends a held session's watch in the teardown")
+}
+
+// A hold's countdown shown as a teardown warning: the app would say the tunnel
+// is about to be turned off, which no longer happens.
+func TestDeadTunnelVerdictNegativeHoldCountdownWarns(t *testing.T) {
+	requireDeadTunnelVerdictFailure(t,
+		"    if (DeadTunnelActionFor(reason) != DeadTunnelAction::Stop) return;\n",
+		"    (void)reason;\n",
+		"no countdown warned of a teardown")
 }
 
 // The two threads the spec cannot run. The sampler reads the balance off the
@@ -268,7 +315,7 @@ func TestDeadTunnelVerdictNegativeClientLimitHoldsEverybody(t *testing.T) {
 	requireDeadTunnelVerdictFailure(t,
 		"    return held_ ? ClientLimitStep::Entered : ClientLimitStep::Released;\n  }\n\n  constexpr bool held() const { return held_; }",
 		"    return held_ ? ClientLimitStep::Entered : ClientLimitStep::Released;\n  }\n\n  constexpr bool held() const { return true; }",
-		"the same session in balance stops with NoExit, at its window")
+		"the same session in balance is held with NoExit, at its window")
 }
 
 // A hold that outlives the device's: a session dead after its hold ended is never
@@ -373,4 +420,77 @@ func clientLimitBlock(t *testing.T, where, source, start, end string) string {
 		t.Fatalf("%s has no %q after %q", where, end, start)
 	}
 	return block[:j]
+}
+
+// ---- self-initiated teardowns hold the floor (owner rule, 2026-12-16) ------
+//
+// "Restarts the app starts on its own keep traffic held": the failsafe's
+// teardown, a restart over a live session and the app's own stop with hold
+// keep the armed floor, kill switch on or off. The defect: with the kill switch
+// off, a failsafe teardown lifted the policy (FailsafeFinalDisarm) and the
+// machine's traffic went out in the clear while the user was still connected.
+// The controls rewrite TeardownPolicy.h and require the spec to fail.
+
+func requireTeardownFloorFailure(t *testing.T, old, replacement, want string) {
+	t.Helper()
+	program := deadTunnelVerdictProgramRewriting(t, "TeardownPolicy.h", func(source string) string {
+		return strings.ReplaceAll(source, old, replacement)
+	})
+	output, err := exec.Command(program).CombinedOutput()
+	if err == nil {
+		t.Fatalf("the spec passed with %q rewritten\n%s", old, output)
+	}
+	if !strings.Contains(string(output), want) {
+		t.Fatalf("the spec did not name %q:\n%s", want, output)
+	}
+}
+
+// The old failsafe: a self-initiated teardown follows the kill switch.
+func TestTeardownFloorNegativeSelfInitiatedFollowsTheKillSwitch(t *testing.T) {
+	requireTeardownFloorFailure(t,
+		"      return policyInForce || hadRoutes ? TeardownFloor::Arm : TeardownFloor::Leave;\n  }",
+		"      return killSwitchOn && (policyInForce || hadRoutes) ? TeardownFloor::Arm : TeardownFloor::Lift;\n  }",
+		"a self-initiated teardown of a captured session holds the floor (kill switch off)")
+}
+
+// The soft kill switch back: the user's Disconnect lifting the policy with
+// the switch on (owner decision 2026-12-16, third round: that is lockdown now).
+func TestTeardownFloorNegativeDisconnectIgnoresTheKillSwitch(t *testing.T) {
+	requireTeardownFloorFailure(t,
+		"      if (killSwitchOn && (policyInForce || hadRoutes)) return TeardownFloor::Arm;\n      return TeardownFloor::Lift;",
+		"      return TeardownFloor::Lift;",
+		"the user's Disconnect with the kill switch on holds the floor (lockdown)")
+}
+
+// Lockdown for everybody: the user's Disconnect holding with the switch off.
+func TestTeardownFloorNegativeDisconnectAlwaysHolds(t *testing.T) {
+	requireTeardownFloorFailure(t,
+		"      if (killSwitchOn && (policyInForce || hadRoutes)) return TeardownFloor::Arm;\n      return TeardownFloor::Lift;",
+		"      return TeardownFloor::Arm;",
+		"the user's Disconnect with the kill switch off lifts the policy")
+}
+
+// A held floor the app cannot tell from the kill switch's block.
+func TestTeardownFloorNegativeHeldNotReported(t *testing.T) {
+	requireTeardownFloorFailure(t,
+		"  return kind == TeardownKind::SelfInitiated && floor == TeardownFloor::Arm;",
+		"  (void)kind; (void)floor; return false;",
+		"says the session is held for its reconnect")
+}
+
+// The orphaned hold (owner decision, 2026-12-16): a hold that is never
+// released strands the machine behind a session nobody is coming back for.
+func TestTeardownFloorNegativeOrphanNeverReleased(t *testing.T) {
+	requireTeardownFloorFailure(t,
+		"  return heldSinceMillis >= 0 && nowMillis - heldSinceMillis >= settings.heldReconnectOrphanMillis;",
+		"  (void)heldSinceMillis; (void)nowMillis; (void)settings; return false;",
+		"a hold nothing reconnects is released after two minutes")
+}
+
+// An orphaned hold that ignores the kill switch: kept with it off.
+func TestTeardownFloorNegativeOrphanIgnoresTheKillSwitch(t *testing.T) {
+	requireTeardownFloorFailure(t,
+		"  return FloorAfterTeardown(TeardownKind::Disconnect, killSwitchOn, policyInForce,\n                            /*hadRoutes=*/false);",
+		"  (void)killSwitchOn; (void)policyInForce; return TeardownFloor::Arm;",
+		"kill switch off lifts an orphaned hold")
 }

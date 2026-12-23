@@ -28,13 +28,26 @@
 // short of an elevated `urnetworkd revert`.
 //
 // ---------------------------------------------------------------------------
-// THE PRINCIPLE
+// THE PRINCIPLE (owner rule, 2026-12-16; connect/CODESTYLE.md "Connected apps
+// hold traffic until a provider is available")
 //
-// WITH THE KILL SWITCH OFF — the default — THE MACHINE MUST NEVER BE LEFT
-// BLOCKED BY A TUNNEL THAT CANNOT CARRY TRAFFIC. Failing closed is correct only
-// while the kill switch is ON, and even then the user needs an obvious escape.
-// That is the soft kill switch this product deliberately chose over
-// Proton/Mullvad-style permanent lockdown.
+// A CONNECTED SESSION HOLDS ITS TRAFFIC UNTIL A PROVIDER IS AVAILABLE, KILL
+// SWITCH ON OR OFF. A tunnel that sees no exit or nothing coming back keeps its
+// routes and policy, and this watchdog asks the device to reconnect
+// (DeadTunnelActionFor: HoldAndReconnect); the app says the user is waiting
+// for a provider, and only the user's Disconnect ends the session. A wedged
+// sdk (SdkUnresponsive) is the one verdict that still tears the session down,
+// and that teardown holds the floor too, kill switch on or off, until the app
+// reconnects (TeardownPolicy.h: restarts the service begins on its own keep
+// traffic held). The kill switch decides only a dead service, a failed start
+// and the user's disconnect.
+//
+// This replaces the principle of 2026-08-11, "with the kill switch off the
+// machine must never be left blocked by a tunnel that cannot carry traffic",
+// under which NoExit and NoInbound tore the session down to the clear (kill
+// switch off) or to Armed (on). What remains of it is the failure below: a
+// tunnel nothing re-evaluated. The watchdog still re-evaluates, and still turns
+// a wedged sdk off.
 //
 // ---------------------------------------------------------------------------
 // WHY THE DECISION IS A PURE FUNCTION IN A HEADER
@@ -50,14 +63,13 @@
 // `urnetworkd selftest` pins the whole table on this one.
 //
 // ---------------------------------------------------------------------------
-// THE EXCEPTION: AN ACCOUNT OUT OF BALANCE (owner decisions 2026-10-02, 2026-11-02)
+// AN ACCOUNT OUT OF BALANCE (owner decisions 2026-10-02, 2026-11-02)
 //
 // An account out of balance has a tunnel that cannot carry traffic, by decision
-// of the platform, and the principle above stops at it. Giving this machine its
-// internet back there means its traffic leaves in the clear because of a billing
-// state, so the two traffic rules hold (OutOfBalanceHold, DeadTunnelVerdict.h),
-// the capture stays, the app's banner and tray notice tell the user, and their
-// Disconnect is the way out.
+// of the platform. Its two traffic rules do not fire at all (OutOfBalanceHold,
+// DeadTunnelVerdict.h), so it is not even reconnected: the capture stays, the
+// app's banner and tray notice tell the user, and their Disconnect is the way
+// out.
 //
 // THE SAME FOR A DEVICE THE CLIENT LIMIT HOLDS (owner, 2026-11-08). The platform
 // closed this device for its network's concurrent client limit, and the sdk holds
@@ -138,7 +150,8 @@ struct WatchdogChannel {
   // their intervals and bars here, never from constants.
   const TunnelWatchdogSettings settings;
   // Retained in both Preparing and Up so late callbacks cannot queue work for
-  // a replacement session. captureReadiness is set only while capture is pending.
+  // a replacement session. captureReadiness is set only while the captured
+  // session waits for its first proven provider (Preparing).
   std::shared_ptr<CaptureReadiness> sessionReadiness;
   std::shared_ptr<CaptureReadiness> captureReadiness;
   std::function<void(CaptureTicket)> onReady;
@@ -186,6 +199,11 @@ struct WatchdogChannel {
   // by `mutex` (ClientLimitReading).
   ClientLimitReading clientLimit;
 
+  // A hold verdict asked the sampler to reconnect the device (DeadTunnelAction::
+  // HoldAndReconnect), guarded by `mutex`. Set by the evaluator, which never
+  // calls the sdk, and taken by the sampler, the thread that does.
+  bool reconnectRequested = false;
+
   // the network-change coalescers, on the settings' window, guarded by `mutex`
   NotifyCoalescer coalescer;
   NotifyCoalescer qualityCoalescer;
@@ -209,7 +227,8 @@ struct WatchdogChannel {
 
 class TunnelWatchdog {
  public:
-  // What the failsafe does when it decides. Invoked ON THE EVALUATOR THREAD,
+  // What the failsafe does when it decides on a teardown (a verdict whose
+  // action is Stop; a hold never reaches it). Invoked ON THE EVALUATOR THREAD,
   // once, as the LAST thing that thread does — see Run() for why that ordering
   // is a safety property and not a style choice.
   using DeadHandler = std::function<void(DeadTunnelReason)>;
@@ -224,7 +243,8 @@ class TunnelWatchdog {
   TunnelWatchdog(const TunnelWatchdog&) = delete;
   TunnelWatchdog& operator=(const TunnelWatchdog&) = delete;
 
-  // Watch this session while preparing (onReady supplied) or after capture.
+  // Watch this captured session while it waits for its first proven provider
+  // (Preparing; onReady supplied) or once it is Up.
   //
   // The session's start instant is stamped HERE, from this class's own steady
   // clock, rather than taken as an argument: TunnelController's upSinceMillis_

@@ -59,8 +59,14 @@ proto::TunnelStatus ServiceClient::StartTunnel(const proto::StartTunnel& config)
   return CallStatus(proto::Request(proto::msg::kStartTunnel, body));
 }
 
-proto::TunnelStatus ServiceClient::StopTunnel(bool* answered) {
-  return CallStatus(proto::Request(proto::msg::kStopTunnel), answered);
+proto::TunnelStatus ServiceClient::StopTunnel(bool* answered, bool hold) {
+  // The user's stop goes as it always went, with no body. The app's own
+  // teardown while the user is connected carries `hold` (Protocol.h StopTunnel).
+  if (!hold) return CallStatus(proto::Request(proto::msg::kStopTunnel), answered);
+  proto::StopTunnel s;
+  s.hold = true;
+  nlohmann::json body = s;
+  return CallStatus(proto::Request(proto::msg::kStopTunnel, body), answered);
 }
 
 proto::TunnelStatus ServiceClient::GetState(bool* answered) {

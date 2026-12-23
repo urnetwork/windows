@@ -500,6 +500,11 @@ struct SdkHost {
   std::vector<AuthResult> answers;
   std::vector<AuthState> authEvents;
   int reconciles = 0;
+  int heldReconnects = 0;
+  // the account's last destination, which sign-out forgets (a held reconnect
+  // never returns another account's place); its type does not matter here
+  std::mutex selectedLocationMutex_;
+  std::optional<int> lastConnectLocation_;
   mutable std::function<void()> afterCurrentCheck;
   // the stored sign-in's reads the ui's reads answer from (ReadStoredSignIn):
   // the network jwt each found stored, and the auth states published before it
@@ -573,7 +578,11 @@ struct SdkHost {
   }
   std::string DeviceDescription() { return "synthetic-device"; }
   std::string DeviceSpec() { return "synthetic-spec"; }
-  void TeardownSessionLocked(bool = true) { device_.reset(); }
+  void TeardownSessionLocked(bool = true, bool = false) { device_.reset(); }
+  // the held reconnect around a re-registration (owner rule, 2026-12-16): no
+  // tunnel session here, so nothing is held and nothing reconnects
+  bool UserConnectedTunnelLocked() const { return false; }
+  void ReconnectHeldSession(const char*) { ++heldReconnects; }
   std::uint64_t CancelPendingWalletFlows(const char*) {
     ++walletFlows_.current;
     if (auto done = std::exchange(walletAuthDone_, {})) done(AuthResult{false, false, "superseded"});
