@@ -74,12 +74,16 @@ class Screen : public std::enable_shared_from_this<Screen> {
   // On a section's first screen: what was opened from it, beside it or over it, whose
   // row it marks. It stays that while another screen is open over that one.
   virtual void OnDetail(const std::optional<Route>& detail) { (void)detail; }
+  // It came to stand beside the list it was opened from, or alone.
+  virtual void OnCanGoBack() {}
   // Back closed `closed`: the row it was opened from takes the focus. A row's key is
   // the route's argument, or its screen where that is empty.
   virtual bool FocusRow(const Route& closed);
 
  protected:
   const ScreenContext& context() const { return context_; }
+  // False too where the list it was opened from is in view beside it.
+  bool canGoBack() const { return canGoBack_; }
   const Route& route() const { return context_.route; }
   SidecarHost& host() const { return context_.host; }
 

@@ -95,7 +95,10 @@ void InboxEditSheet::DrawFields() {
                                                              .enabled = !IsRunning(held_.task)}}}});
   }
   if (held_.act == urnet::SidecarMailInboxActSave) {
-    AddSaid(items, "said", ChangeTaskText(held_.task), kit::Tone::Caution);
+    AddSaid(items, "said",
+            TaskText(
+                held_.task, [](std::string_view) { return "models_change_failed"; }, "burner_group_write_unknown"),
+            kit::Tone::Caution);
   }
   sheet_.Show(over_, context_, Loc("burner_edit_inbox"), std::move(items),
               {.label = Loc("save"),

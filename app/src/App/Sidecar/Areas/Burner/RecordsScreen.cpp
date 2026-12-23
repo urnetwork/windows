@@ -270,7 +270,7 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
                           .text = Loc(known ? "burner_records_policy_disclosure" : "burner_unavailable"),
                           .command = winrt::to_hstring(JoinParts({host.host, host.owner}))};
       if (known) {
-        part.actions.push_back({.label = Loc("burner_records_policy_allow"),
+        part.actions.push_back({.label = Loc("hotspot_proxy_allow"),
                                 .run =
                                     [this, id = host.review_id] {
                                       Act([id](const RecordsMail& mail) { mail.allowHost(id); });

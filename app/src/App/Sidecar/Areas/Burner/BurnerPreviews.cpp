@@ -426,7 +426,7 @@ void AddPreviews(Areas& areas) {
   };
   add("inbox-edit", {place::kInbox, "news@lee.ur.xyz"}, edits({}), news);
   add("inbox-edit-failed", {place::kInbox, "news@lee.ur.xyz"},
-      edits(R"(,"can_save":true,"act":"save","task":{"state":"unknown"})"), news);
+      edits(R"(,"can_save":true,"act":"save","task":{"state":"refused","error_id":"MAIL_UNAVAILABLE"})"), news);
   add("mail-elsewhere", all, drawMail,
       R"({"version":1,"place":"all","read":{"state":"unavailable","stale":"none"},"receiver":{"mode":"elsewhere","name":"sam-laptop","can_pair":true,"can_store_indexer":true}})");
 

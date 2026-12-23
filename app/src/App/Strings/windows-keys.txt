@@ -1804,6 +1804,7 @@ migration_bar_skipped
 migration_bar_waiting
 minutes_ago_abbrev
 models_cache_share
+models_change_failed
 models_changed
 models_not_allowed
 models_picks_title

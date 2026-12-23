@@ -106,7 +106,7 @@ class SearchScreen final : public ControllerScreen<Search, SearchSnapshot> {
                                            typed_->Set(text);
                                            Act([text](const Search& search) { search.setText(text); });
                                          }}});
-    const auto time = [this](const char* id, const char* key) {
+    const auto since = [this](const char* id, const char* key) {
       return kit::Filter{id, Loc(key), held_.time == id};
     };
     items.push_back(
@@ -115,9 +115,9 @@ class SearchScreen final : public ControllerScreen<Search, SearchSnapshot> {
                                            everywhere ? Loc("burner_search_inboxes_categories")
                                                       : AddressText(held_.scope_name),
                                            !everywhere},
-                                          time(urnet::SidecarMailSearchWeek, "burner_search_past_week"),
-                                          time(urnet::SidecarMailSearchMonth, "burner_search_past_month"),
-                                          time(urnet::SidecarMailSearchYear, "burner_search_past_year")},
+                                          since(urnet::SidecarMailSearchWeek, "burner_search_past_week"),
+                                          since(urnet::SidecarMailSearchMonth, "burner_search_past_month"),
+                                          since(urnet::SidecarMailSearchYear, "burner_search_past_year")},
                               .toggled = [this](const std::string& key, bool on) { Toggle(key, on); }}});
   }
 

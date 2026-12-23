@@ -152,6 +152,8 @@ class MailListScreen final : public ControllerScreen<Mail, MailSnapshot> {
     edit_->Draw(&sample);
   }
 
+  void OnCanGoBack() override { DrawBar(); }
+
   bool FocusRow(const Route& closed) override {
     return closed.screen == place::kMessage ? list_->Focus(closed.argument) : Screen::FocusRow(closed);
   }
@@ -163,7 +165,9 @@ class MailListScreen final : public ControllerScreen<Mail, MailSnapshot> {
     chip_ = now.chip;
     if (!now.name.empty() && route().screen != place::kAllInboxes) SetTitle(AddressText(now.name));
     const ReadView view = ViewOf(snapshot ? snapshot->read : std::nullopt, WordsFor(now));
-    DrawBar(snapshot && (!now.read || now.read->state != urnet::SidecarReadUnavailable), now.can_edit_inbox);
+    available_ = snapshot && (!now.read || now.read->state != urnet::SidecarReadUnavailable);
+    edits_ = now.can_edit_inbox;
+    DrawBar();
     list_->ShowHead(Head(now, view, snapshot != nullptr));
     if (snapshot) ShowRows(now, view.body == ReadBody::Content);
 
@@ -199,9 +203,10 @@ class MailListScreen final : public ControllerScreen<Mail, MailSnapshot> {
     return JoinParts({first, "", PartOf(route().argument, 1)});
   }
 
-  void DrawBar(bool available, bool edits) {
-    // a message from a category's address is the category's own page's to offer
-    const bool writes = available && route().screen != place::kCategoryInbox;
+  void DrawBar() {
+    // a message from a category's address is the category's own page's to offer, and
+    // beside All inboxes the home has New message
+    const bool writes = available_ && (IsInbox() || (route().screen == place::kAllInboxes && canGoBack()));
     page().SetAction(writes ? std::optional<kit::Action>(kit::Action{
                                   .label = Loc("burner_new_message"),
                                   .run =
@@ -212,12 +217,12 @@ class MailListScreen final : public ControllerScreen<Mail, MailSnapshot> {
                                   .glyph = kGlyphWrite})
                             : std::nullopt);
     std::vector<kit::Action> menu;
-    if (edits) menu.push_back({.label = Loc("burner_edit_inbox"), .run = [this] { EditInbox(); }});
+    if (edits_) menu.push_back({.label = Loc("burner_edit_inbox"), .run = [this] { EditInbox(); }});
     if (manages_) {
       menu.push_back({.label = Loc("burner_mail_tools"),
                       .run = [this] { context().open({place::kMailTools, route().argument}); }});
     }
-    if (available && route().screen != place::kAllInboxes) {
+    if (available_ && route().screen != place::kAllInboxes) {
       menu.push_back(
           {.label = Loc("burner_folder_trash"), .run = [this] { ShowFolder(urnet::SidecarMailFolderTrash); }});
     }
@@ -349,6 +354,9 @@ class MailListScreen final : public ControllerScreen<Mail, MailSnapshot> {
   ListWindow<urnet::SidecarMailRow> window_;
   // each row's day, in the rows' order
   std::vector<std::string> days_;
+  // what the bar offers
+  bool available_ = false;
+  bool edits_ = false;
   bool manages_ = false;
   std::string folder_ = urnet::SidecarMailFolderInbox;
   std::string chip_;

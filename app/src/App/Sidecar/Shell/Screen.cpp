@@ -42,8 +42,10 @@ Screen::Screen(const ScreenContext& context, const kit::hstring& title)
 Screen::~Screen() = default;
 
 void Screen::SetCanGoBack(bool can) {
+  const bool changes = canGoBack_ != can;
   canGoBack_ = can;
   Arrange();
+  if (changes) OnCanGoBack();
 }
 
 void Screen::Arrange() {
