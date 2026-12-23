@@ -39,6 +39,7 @@
 #include "Ids.h"
 #include "InstanceHandover.h"
 #include "Log.h"
+#include "SidecarStart.h"
 #include "SingleInstance.h"
 #include "Startup.h"
 #include "Strings.h"
@@ -324,6 +325,10 @@ std::wstring InstanceProbe() {
 }  // namespace
 
 int __stdcall wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
+  // A sign-in to Windows with "Keep running in the background" on: the sidecar
+  // daemon starts, and no part of the app (SidecarStart.h).
+  if (urnw::LaunchedToStartSidecar()) return urnw::StartSidecar();
+
   std::vector<std::wstring> diagnostics;
   bool diagnose = false;
 
