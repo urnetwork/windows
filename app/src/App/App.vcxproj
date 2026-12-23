@@ -833,6 +833,16 @@
   </ItemGroup>
   <ItemGroup Label="Sidecar Bot">
     <ClCompile Include="Sidecar\Areas\Bot\BotArea.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\BotParts.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\BotWords.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\ThreadList.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\ThreadViews.cpp" />
+    <ClInclude Include="Sidecar\Areas\Bot\BotParts.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\BotWords.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\ThreadList.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\ThreadRows.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\ThreadViews.h" />
+    <Page Include="Sidecar\Areas\Bot\Bot.xaml"><SubType>Designer</SubType></Page>
   </ItemGroup>
   <ItemGroup Label="Sidecar Support">
     <ClCompile Include="Sidecar\Areas\Support\SupportComposer.cpp" />
