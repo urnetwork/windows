@@ -106,6 +106,15 @@ void Run(const Json& vectors) {
     Check(kPlaces.at(PlaceOf(row.at("index").get<int>(), row.at("count").get<int>())) == Text(row.at("place")),
           "place " + row.dump());
   }
+  {
+    // each run of one group is a card of its own
+    const std::vector<std::string> groups{"today", "today", "today", "week", "2026", "2026"};
+    const std::vector<Place> want{Place::First, Place::Middle, Place::Last, Place::Only, Place::First, Place::Last};
+    for (size_t i = 0; i < groups.size(); ++i) {
+      Check(PlaceOnCard(i, groups.size(), [&](size_t at) { return groups[at]; }) == want[i],
+            "place on a card at " + std::to_string(i));
+    }
+  }
   for (const Json& row : vectors.at("gap")) {
     std::optional<Block> previous;
     if (!row.at("previous").is_null()) previous = kBlocks.at(Text(row.at("previous")));

@@ -110,6 +110,9 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
   // The sizes of the navigation, the panes and the counts, for the person's text size.
   void Fit();
   void Press(Section section);
+  // Back as a key or the mouse asks for it: a screen's own page first, then the
+  // shell's. False where neither leads anywhere.
+  bool GoBack();
   void Back();
   void OpenFrom(const Route& from, Route route);
   std::shared_ptr<Screen> ScreenFor(const Route& route);

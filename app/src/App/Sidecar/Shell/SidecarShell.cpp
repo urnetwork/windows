@@ -251,9 +251,7 @@ void SidecarShell::BuildKeys() {
     accelerator.Invoked([weak = weak_from_this()](const xaml::Input::KeyboardAccelerator&,
                                                   const xaml::Input::KeyboardAcceleratorInvokedEventArgs& args) {
       const auto self = weak.lock();
-      if (!self || self->ended_ || !self->navigator_.Current().canGoBack) return;
-      args.Handled(true);
-      self->Back();
+      if (self && !self->ended_ && self->GoBack()) args.Handled(true);
     });
     frame_.content.KeyboardAccelerators().Append(accelerator);
   };
@@ -266,7 +264,7 @@ void SidecarShell::BuildKeys() {
         const auto self = weak.lock();
         if (!self || !args.GetCurrentPoint(nullptr).Properties().IsXButton1Pressed()) return;
         args.Handled(true);
-        self->Back();
+        self->GoBack();
       });
 }
 
@@ -456,6 +454,15 @@ void SidecarShell::Tell(const hstring& line) {
 void SidecarShell::Press(Section section) {
   navigator_.Select(section);
   Show();
+}
+
+bool SidecarShell::GoBack() {
+  for (const std::shared_ptr<Screen>& screen : {detailScreen_, listScreen_}) {
+    if (screen && screen->GoBack()) return true;
+  }
+  if (!navigator_.Current().canGoBack) return false;
+  Back();
+  return true;
 }
 
 void SidecarShell::Back() {

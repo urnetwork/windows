@@ -3,6 +3,7 @@
 
 #include "Sidecar/Kit/WindowedList.h"
 
+#include <algorithm>
 #include <utility>
 
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
@@ -21,6 +22,11 @@ namespace {
 
 // Within this of the newest edge, the person is at it: less than a line.
 constexpr double kAtNewest = 16;
+// UI-KIT.md's measures, as Kit.cpp has them
+constexpr double kReadableWidth = 640;
+constexpr double kTight = 8;
+constexpr double kBlock = 16;
+constexpr double kSection = 24;
 
 template <class Resource>
 Resource ResourceOf(const wchar_t* key) {
@@ -41,31 +47,53 @@ controls::ScrollViewer FindScroller(const xaml::DependencyObject& from) {
 
 class KitWindowRow final : public WindowRow {
  public:
-  explicit KitWindowRow(std::function<Row(size_t)> rowAt) : rowAt_(std::move(rowAt)), row_(MakeRowView()) {
-    // each row draws its own part of the card
-    card_.Style(StyleOf(L"KitCardStyle"));
-    card_.MaxWidth(640);
-    card_.Child(RootOf(row_));
+  explicit KitWindowRow(std::function<Row(size_t)> rowAt)
+      : rowAt_(std::move(rowAt)), row_(MakeRowView()), card_(RootOf(row_)) {}
+  FrameworkElement root() const override { return card_.root(); }
+  void Show(const RowPlace& at) override {
+    card_.Show(at);
+    ShowRow(row_, rowAt_(at.index), at.onCard, static_cast<int>(at.index), static_cast<int>(at.count));
   }
-  FrameworkElement root() const override { return card_; }
-  void Show(size_t index, size_t count) override {
-    const int at = static_cast<int>(index);
-    const int all = static_cast<int>(count);
-    const Place place = PlaceOf(at, all);
-    const double top = place == Place::First || place == Place::Only ? 1 : 0;
-    const double bottom = place == Place::Last || place == Place::Only ? 1 : 0;
-    card_.CornerRadius(xaml::CornerRadiusHelper::FromRadii(12 * top, 12 * top, 12 * bottom, 12 * bottom));
-    card_.BorderThickness(xaml::ThicknessHelper::FromLengths(1, top, 1, bottom));
-    ShowRow(row_, rowAt_(index), place, at, all);
-  }
+  bool Focus() override { return card_.Focus(); }
 
  private:
   const std::function<Row(size_t)> rowAt_;
-  controls::Border card_;
   const std::shared_ptr<RowView> row_;
+  CardRow card_;
 };
 
 }  // namespace
+
+CardRow::CardRow(const FrameworkElement& row) {
+  title_ = MakeText(L"KitSectionTextStyle");
+  title_.Margin(xaml::ThicknessHelper::FromLengths(0, 0, 0, kTight));
+  title_.Visibility(xaml::Visibility::Collapsed);
+  card_.Style(StyleOf(L"KitCardStyle"));
+  card_.Child(row);
+  root_.MaxWidth(kReadableWidth);
+  root_.Children().Append(title_);
+  root_.Children().Append(card_);
+}
+
+void CardRow::Show(const RowPlace& at) {
+  const bool first = at.onCard == Place::First || at.onCard == Place::Only;
+  const bool last = at.onCard == Place::Last || at.onCard == Place::Only;
+  const double top = first ? 1 : 0;
+  const double bottom = last ? 1 : 0;
+  card_.CornerRadius(xaml::CornerRadiusHelper::FromRadii(12 * top, 12 * top, 12 * bottom, 12 * bottom));
+  card_.BorderThickness(xaml::ThicknessHelper::FromLengths(1, top, 1, bottom));
+  const bool titled = first && !at.title.empty();
+  if (titled) title_.Text(at.title);
+  title_.Visibility(titled ? xaml::Visibility::Visible : xaml::Visibility::Collapsed);
+  // the first card stands where the list begins
+  const double gap = !first || at.index == 0 ? 0 : titled ? kSection : kBlock;
+  root_.Margin(xaml::ThicknessHelper::FromLengths(0, gap, 0, 0));
+}
+
+bool CardRow::Focus() const {
+  const auto first = xaml::Input::FocusManager::FindFirstFocusableElement(card_).try_as<controls::Control>();
+  return first && first.Focus(xaml::FocusState::Programmatic);
+}
 
 std::function<std::shared_ptr<WindowRow>()> KitWindowRows(std::function<Row(size_t index)> rowAt) {
   return [rowAt = std::move(rowAt)] { return std::make_shared<KitWindowRow>(rowAt); };
@@ -102,7 +130,28 @@ void WindowedList::Build(const hstring& name) {
   list_.Loaded([weak = weak_from_this()](const IInspectable&, const xaml::RoutedEventArgs&) {
     if (const auto self = weak.lock()) self->OnLoaded();
   });
+  controls::StackPanel over;
+  over.Children().Append(headEdge_);
+  list_.Header(over);
+  list_.Footer(footEdge_);
   list_.ItemsSource(items_);
+}
+
+void WindowedList::ShowHead(std::vector<Item> items) {
+  if (!head_) {
+    if (items.empty()) return;
+    head_ = Column::MakeHead();
+    SetHeadGap();
+    list_.Header().as<controls::StackPanel>().Children().InsertAt(0, head_->root());
+  }
+  head_->Show(std::move(items));
+}
+
+void WindowedList::SetHeadGap() {
+  if (!head_) return;
+  const auto& entries = rows_.entries();
+  const bool titled = !entries.empty() && !entries.front().view.title.empty();
+  head_->root().Margin(xaml::ThicknessHelper::FromLengths(0, 0, 0, titled ? kSection : kBlock));
 }
 
 void WindowedList::OnLoaded() {
@@ -142,7 +191,31 @@ void WindowedList::DrawRow(const controls::Primitives::SelectorItem& container, 
     view = callbacks_.makeRow();
     host.Children().Append(view->root());
   }
-  view->Show(index, rows_.entries().size());
+  const Drawn& drawn = rows_.entries()[index].view;
+  view->Show({index, rows_.entries().size(), drawn.onCard, drawn.title});
+}
+
+std::shared_ptr<WindowRow> WindowedList::ViewOf(size_t index) const {
+  // null while the row is out of view
+  const auto container =
+      list_.ContainerFromIndex(static_cast<int32_t>(index)).try_as<controls::Primitives::SelectorItem>();
+  const auto host = container ? container.ContentTemplateRoot() : nullptr;
+  const auto found = host ? views_.find(winrt::get_abi(host.as<controls::Grid>())) : views_.end();
+  return found == views_.end() ? nullptr : found->second;
+}
+
+void WindowedList::RedrawRows() {
+  for (size_t i = 0; i < rows_.entries().size(); ++i) DrawAgain(i);
+}
+
+bool WindowedList::Focus(const std::string& key) {
+  const auto& entries = rows_.entries();
+  for (size_t i = 0; i < entries.size(); ++i) {
+    if (entries[i].key != key) continue;
+    const std::shared_ptr<WindowRow> view = ViewOf(i);
+    return view && view->Focus();
+  }
+  return false;
 }
 
 void WindowedList::DrawAgain(size_t index) {
@@ -152,26 +225,26 @@ void WindowedList::DrawAgain(size_t index) {
 }
 
 void WindowedList::Show(const std::vector<RowId>& rows, Edge older, Edge newer) {
-  const auto& entries = rows_.entries();
-  const std::string firstBefore = entries.empty() ? std::string() : entries.front().key;
-  const std::string lastBefore = entries.empty() ? std::string() : entries.back().key;
   rows_.Show(
       rows, [](const RowId& row) -> const std::string& { return row.key; },
-      [](const RowId& row) { return row.version; },
+      [](const RowId& row) { return Drawn{row.version}; },
       // the list draws it on its next layout, when rows_ has the row too
-      [this](size_t at, uint64_t) {
+      [this](size_t at, const Drawn&) {
         items_.InsertAt(static_cast<uint32_t>(at), winrt::box_value(++itemCount_));
       },
       [this](size_t at) { items_.RemoveAt(static_cast<uint32_t>(at)); });
+  const auto groupOf = [&rows](size_t index) -> const std::string& { return rows[index].group; };
   for (size_t i = 0; i < rows.size(); ++i) {
-    uint64_t& version = rows_.ViewAt(i);
-    const bool changed = version != rows[i].version;
-    version = rows[i].version;
-    // the rows at the ends wear the card's corners
-    const bool wasEnd = rows[i].key == firstBefore || rows[i].key == lastBefore;
-    const bool isEnd = i == 0 || i + 1 == rows.size();
-    if (changed || wasEnd != isEnd) DrawAgain(i);
+    Drawn& drawn = rows_.ViewAt(i);
+    const Place onCard = PlaceOnCard(i, rows.size(), groupOf);
+    // the row at the head of the list stands without a gap over it
+    const bool changed = drawn.version != rows[i].version || drawn.onCard != onCard || drawn.title != rows[i].title ||
+                         (i == 0) != (firstKey_ == rows[i].key);
+    drawn = {rows[i].version, onCard, rows[i].title};
+    if (changed) DrawAgain(i);
   }
+  firstKey_ = rows.empty() ? std::string() : rows.front().key;
+  SetHeadGap();
   const bool edgesChanged = !(older == older_) || !(newer == newer_);
   older_ = older;
   newer_ = newer;
@@ -181,8 +254,8 @@ void WindowedList::Show(const std::vector<RowId>& rows, Edge older, Edge newer) 
 void WindowedList::DrawEdges() {
   edgesDrawn_ = true;
   const bool newestLast = newestAt_ == NewestAt::End;
-  list_.Header(MakeEdge(newestLast ? older_ : newer_, newestLast ? callbacks_.loadOlder : callbacks_.loadNewer));
-  list_.Footer(MakeEdge(newestLast ? newer_ : older_, newestLast ? callbacks_.loadNewer : callbacks_.loadOlder));
+  headEdge_.Child(MakeEdge(newestLast ? older_ : newer_, newestLast ? callbacks_.loadOlder : callbacks_.loadNewer));
+  footEdge_.Child(MakeEdge(newestLast ? newer_ : older_, newestLast ? callbacks_.loadNewer : callbacks_.loadOlder));
 }
 
 FrameworkElement WindowedList::MakeEdge(const Edge& edge, const std::function<void()>& load) const {
@@ -204,37 +277,61 @@ FrameworkElement WindowedList::MakeEdge(const Edge& edge, const std::function<vo
 void WindowedList::OnMoved(bool byPerson) {
   if (!panel_ || rows_.entries().empty()) return;
   ListViewport view;
+  // -1 where the head fills the view
   view.firstVisibleIndex = panel_.FirstVisibleIndex();
   view.lastVisibleIndex = panel_.LastVisibleIndex();
-  if (view.firstVisibleIndex < 0) return;
   view.rowCount = static_cast<int>(rows_.entries().size());
   view.firstKey = rows_.entries().front().key;
   view.lastKey = rows_.entries().back().key;
-  // an edge that failed waits for the person's Retry
-  view.hasOlder = older_.hasMore && !older_.failed;
-  view.hasNewer = newer_.hasMore && !newer_.failed;
-  const ListAsk ask = edges_.OnViewport(view);
-  if (ask.older && callbacks_.loadOlder) callbacks_.loadOlder();
-  if (ask.newer && callbacks_.loadNewer) callbacks_.loadNewer();
+  LookInSight(view);
+  if (0 <= view.firstVisibleIndex) {
+    // an edge that failed waits for the person's Retry
+    view.hasOlder = older_.hasMore && !older_.failed;
+    view.hasNewer = newer_.hasMore && !newer_.failed;
+    const ListAsk ask = edges_.OnViewport(view);
+    if (ask.older && callbacks_.loadOlder) callbacks_.loadOlder();
+    if (ask.newer && callbacks_.loadNewer) callbacks_.loadNewer();
+  }
   if (!byPerson) return;
   view.hasNewer = newer_.hasMore;
   // a row may be taller than the view, and the person be reading its start
-  const bool atNewest = edges_.AtNewest(view) && DistanceToNewest() <= kAtNewest;
+  const bool rowInView = view.firstVisibleIndex < 0 ? newestAt_ == NewestAt::Start && !view.hasNewer
+                                                    : edges_.AtNewest(view);
+  const bool atNewest = rowInView && DistanceToNewest() <= kAtNewest;
+  if (atNewest && scroller_ && newestAt_ == NewestAt::Start) {
+    headOffset_ = std::min(scroller_.VerticalOffset(), HeadHeight());
+  }
   if (atNewest == atNewest_) return;
   atNewest_ = atNewest;
   if (callbacks_.atNewest) callbacks_.atNewest(atNewest);
 }
 
+void WindowedList::LookInSight(const ListViewport& view) {
+  if (!callbacks_.inSight) return;
+  std::vector<std::string> keys;
+  const auto& entries = rows_.entries();
+  for (int i = std::max(view.firstVisibleIndex, 0); i <= view.lastVisibleIndex && i < view.rowCount; ++i) {
+    keys.push_back(entries[static_cast<size_t>(i)].key);
+  }
+  if (keys == inSight_) return;
+  inSight_ = std::move(keys);
+  callbacks_.inSight(inSight_);
+}
+
+double WindowedList::HeadHeight() const {
+  return head_ ? head_->root().ActualHeight() + head_->root().Margin().Bottom : 0;
+}
+
 double WindowedList::DistanceToNewest() const {
   if (!scroller_) return 0;
   return newestAt_ == NewestAt::End ? scroller_.ScrollableHeight() - scroller_.VerticalOffset()
-                                    : scroller_.VerticalOffset();
+                                    : std::max(scroller_.VerticalOffset() - HeadHeight(), 0.0);
 }
 
 void WindowedList::Follow() {
   if (!scroller_ || newer_.hasMore || DistanceToNewest() < 1) return;
   // no animation: text that streams in would never catch up with it
-  scroller_.ChangeView(nullptr, newestAt_ == NewestAt::End ? scroller_.ScrollableHeight() : 0.0, nullptr, true);
+  scroller_.ChangeView(nullptr, newestAt_ == NewestAt::End ? scroller_.ScrollableHeight() : headOffset_, nullptr, true);
 }
 
 void WindowedList::GoToNewest() {
@@ -242,6 +339,7 @@ void WindowedList::GoToNewest() {
     atNewest_ = true;
     if (callbacks_.atNewest) callbacks_.atNewest(true);
   }
+  headOffset_ = 0;
   Follow();
 }
 

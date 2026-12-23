@@ -62,6 +62,9 @@ class Screen : public std::enable_shared_from_this<Screen> {
   kit::FrameworkElement root() const { return page_.root(); }
   // Whether Back leads anywhere: not beside the list it was opened from.
   void SetCanGoBack(bool can);
+  // Back, where a page of the screen's own is open over its first: asks to close it
+  // and answers true. False where Back is the shell's.
+  bool GoBack();
   // In sight, in a window that shows.
   void SetShown(bool shown);
   // The host's state, its sidecar or the shell's snapshot changed.
@@ -81,12 +84,23 @@ class Screen : public std::enable_shared_from_this<Screen> {
   SidecarHost& host() const { return context_.host; }
 
   // ---- its parts ----
-  // Its title, one action, menu and foot.
+  // Its action, menu and foot, which are the screen's whichever of its pages shows.
   kit::Page& page() { return page_; }
+  // The first page's.
+  void SetTitle(const kit::hstring& title);
   // The column, from top to bottom.
   void Show(std::vector<kit::Item> items) { column_->Show(std::move(items)); }
   // A body that scrolls itself, a WindowedList's root, in the column's place.
   void SetBody(const kit::FrameworkElement& body);
+  // A page of the screen's own over its first: a row's detail or a step, which the
+  // same controller holds. The first keeps its scroll, and the focus comes back to
+  // the row it left. `back` asks for the page's end, and the snapshot that follows
+  // calls CloseInner. `body` is one that scrolls itself; without one the page is a
+  // column, drawn with ShowInner. Again while it is open sets the title and Back.
+  void OpenInner(const kit::hstring& title, std::function<void()> back,
+                 const kit::FrameworkElement& body = nullptr);
+  void ShowInner(std::vector<kit::Item> items);
+  void CloseInner();
   // For a screen that draws from host().shell().
   virtual void OnShell() {}
   // It reads nothing of the sidecar, so it shows without one.
@@ -187,13 +201,24 @@ class Screen : public std::enable_shared_from_this<Screen> {
   };
 
   void ShowHostState();
+  void ShowBack();
+  void DropInner();
 
   const ScreenContext context_;
   kit::Page page_;
   const std::shared_ptr<kit::Column> column_;
   // why there is no sidecar, in the content's place
   const std::shared_ptr<kit::Column> hostState_;
-  kit::FrameworkElement body_{nullptr};
+  kit::hstring title_;
+  // the first page and the one over it, each in its place while the other shows
+  winrt::Microsoft::UI::Xaml::Controls::Grid pages_;
+  winrt::Microsoft::UI::Xaml::Controls::Border first_;
+  winrt::Microsoft::UI::Xaml::Controls::Border over_;
+  // while a page is open over the first
+  std::function<void()> closeInner_;
+  std::shared_ptr<kit::Column> inner_;
+  winrt::weak_ref<winrt::Microsoft::UI::Xaml::Controls::Control> openedFrom_;
+  bool canGoBack_ = false;
   bool needsSidecar_ = true;
   bool shown_ = false;
   // the host's, when the controllers were opened

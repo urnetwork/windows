@@ -10,6 +10,10 @@
 // - shows a row's outline at an edge with more to come, and where it failed the
 //   sentence and Retry, which nothing presses by itself.
 //
+// A page's own parts stand over the rows and scroll with them (ShowHead). Rows of
+// one group are one card, with the group's title over it (RowId). The names are the
+// Linux app's (sidecar/WindowedList.hpp).
+//
 // Only the rows in view have elements, and one element draws one row after
 // another. A row's key names it; its `version` changes when it is to be drawn
 // again.
@@ -33,16 +37,46 @@
 
 namespace urnw::sidecar::kit {
 
+// Where a row stands.
+struct RowPlace {
+  // of the rows held
+  size_t index = 0;
+  size_t count = 0;
+  // on the card of its group
+  Place onCard = Place::Only;
+  // over that card, on its first row; "" for none
+  hstring title;
+
+  bool operator==(const RowPlace&) const = default;
+};
+
 // A row's element, used again for other rows.
 class WindowRow {
  public:
   virtual ~WindowRow() = default;
   virtual FrameworkElement root() const = 0;
-  // Draws the row now at `index` of the window, of `count` held.
-  virtual void Show(size_t index, size_t count) = 0;
+  virtual void Show(const RowPlace& at) = 0;
+  // Takes the keyboard's focus; false for a row with nothing to focus.
+  virtual bool Focus() { return false; }
 };
 
-// Kit rows on one card, drawn row by row.
+// The part of its group's card a row stands on, and over the first the group's
+// title: the root of a WindowRow that draws `row` itself.
+class CardRow {
+ public:
+  explicit CardRow(const FrameworkElement& row);
+  FrameworkElement root() const { return root_; }
+  void Show(const RowPlace& at);
+  // Focuses the first control of the row.
+  bool Focus() const;
+
+ private:
+  winrt::Microsoft::UI::Xaml::Controls::StackPanel root_;
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock title_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::Border card_;
+};
+
+// Kit rows on the cards of their groups, drawn row by row.
 std::function<std::shared_ptr<WindowRow>()> KitWindowRows(std::function<Row(size_t index)> rowAt);
 
 class WindowedList : public std::enable_shared_from_this<WindowedList> {
@@ -54,6 +88,8 @@ class WindowedList : public std::enable_shared_from_this<WindowedList> {
     std::function<void()> loadNewer;
     // the person came to the newest row, or left it
     std::function<void(bool atNewest)> atNewest;
+    // the rows in the person's view, each time they change: for read marks
+    std::function<void(const std::vector<std::string>& keys)> inSight;
   };
 
   // `name` says what the list is to a screen reader, and `failedLine` what it says
@@ -68,6 +104,9 @@ class WindowedList : public std::enable_shared_from_this<WindowedList> {
     // changes when the row is to be drawn again: the address ListWindow holds it
     // at, or a streamed row's own
     uint64_t version = 0;
+    // a run of rows of one group is a card, and `title` its words, "" for none
+    std::string group;
+    hstring title;
   };
   // The state of one edge, as the sdk's SidecarListWindow says it.
   struct Edge {
@@ -78,12 +117,27 @@ class WindowedList : public std::enable_shared_from_this<WindowedList> {
   };
   // The rows held now, in order.
   void Show(const std::vector<RowId>& rows, Edge older, Edge newer);
+  // A page's own parts over the rows: a search, filters, what the read shows. A part
+  // keeps its view while its key stays, as in a Column. The person is at the newest
+  // row of a list that starts with it while any of these show.
+  void ShowHead(std::vector<Item> items);
+  // Draws the rows in view again: something they show that is in no version changed.
+  void RedrawRows();
 
   // Takes the person to the newest row held, and follows from there.
   void GoToNewest();
   void GoTo(const std::string& key);
+  // Gives a row in view the keyboard's focus; false where it is not.
+  bool Focus(const std::string& key);
 
  private:
+  // what a row's element drew last
+  struct Drawn {
+    uint64_t version = 0;
+    Place onCard = Place::Only;
+    hstring title;
+  };
+
   WindowedList(NewestAt newestAt, Callbacks callbacks, const hstring& failedLine)
       : newestAt_(newestAt),
         callbacks_(std::move(callbacks)),
@@ -96,12 +150,16 @@ class WindowedList : public std::enable_shared_from_this<WindowedList> {
   void DrawRow(const winrt::Microsoft::UI::Xaml::Controls::Primitives::SelectorItem& container,
                size_t index);
   void DrawAgain(size_t index);
+  std::shared_ptr<WindowRow> ViewOf(size_t index) const;
   void DrawEdges();
   FrameworkElement MakeEdge(const Edge& edge, const std::function<void()>& load) const;
   // The view moved, by the person or by its rows.
   void OnMoved(bool byPerson);
   void Follow();
   double DistanceToNewest() const;
+  double HeadHeight() const;
+  void SetHeadGap();
+  void LookInSight(const ListViewport& view);
 
   const NewestAt newestAt_;
   const Callbacks callbacks_;
@@ -116,11 +174,19 @@ class WindowedList : public std::enable_shared_from_this<WindowedList> {
   winrt::Windows::Foundation::Collections::IObservableVector<winrt::Windows::Foundation::IInspectable>
       items_{nullptr};
   int64_t itemCount_ = 0;
-  // each row's version as it is drawn, in the order of items_
-  KeyedViews<uint64_t> rows_;
+  // each row as it is drawn, in the order of items_
+  KeyedViews<Drawn> rows_;
+  std::string firstKey_;
   // the elements by the container they stand in; XAML uses a container again, so
   // there are as many as fit the view and a little more
   std::unordered_map<void*, std::shared_ptr<WindowRow>> views_;
+  // over the rows: the page's parts, then the edge
+  std::shared_ptr<Column> head_;
+  winrt::Microsoft::UI::Xaml::Controls::Border headEdge_;
+  winrt::Microsoft::UI::Xaml::Controls::Border footEdge_;
+  // how far into the head the person had scrolled, at the newest row
+  double headOffset_ = 0;
+  std::vector<std::string> inSight_;
   Edge older_;
   Edge newer_;
   bool edgesDrawn_ = false;

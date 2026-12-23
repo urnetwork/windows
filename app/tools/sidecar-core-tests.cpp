@@ -41,6 +41,7 @@
 #include "Sidecar/Core/Posting.h"
 #include "Sidecar/Core/ReadState.h"
 #include "Sidecar/Core/StateWords.h"
+#include "Sidecar/Core/StoredSize.h"
 #include "Sidecar/Core/Strand.h"
 
 namespace {
@@ -1146,6 +1147,28 @@ void KeyedViewsCases() {
   Check(list.Show({}).empty(), "keyed: none");
 }
 
+void StoredSizeCases() {
+  struct Case {
+    int64_t byteCount;
+    double value;
+    int fractionDigits;
+    const wchar_t* unit;
+  };
+  for (const Case& each : {Case{0, 0, 0, L"B"}, Case{-1, 0, 0, L"B"}, Case{999, 999, 0, L"B"}, Case{1'000, 1, 0, L"kB"},
+                           Case{1'260, 1.3, 1, L"kB"}, Case{12'400'000'000, 12.4, 1, L"GB"},
+                           Case{50'000'000'000, 50, 0, L"GB"}, Case{201'400'000'000, 201, 0, L"GB"},
+                           // a phone's 2 GiB cap
+                           Case{2'147'483'648, 2.1, 1, L"GB"},
+                           // never 1000 of a unit
+                           Case{999'600, 1, 0, L"MB"}, Case{999'960'000, 1, 0, L"GB"},
+                           Case{1'000'000'000'000, 1, 0, L"TB"}}) {
+    const StoredSize size = StoredSizeOf(each.byteCount);
+    Check(size.value == each.value && size.fractionDigits == each.fractionDigits &&
+              std::wstring(size.unit) == each.unit,
+          "stored size of " + std::to_string(each.byteCount));
+  }
+}
+
 }  // namespace
 
 int main() {
@@ -1161,6 +1184,7 @@ int main() {
   NavigatorCases();
   ReadStateCases();
   KeyedViewsCases();
+  StoredSizeCases();
   std::cout << "sidecar core: " << gChecks << " checks, " << gFailures << " failed\n";
   return gFailures == 0 ? 0 : 1;
 }
