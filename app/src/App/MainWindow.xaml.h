@@ -587,6 +587,14 @@ struct MainWindow : MainWindowT<MainWindow> {
   // notice, invokes it.
   winrt::fire_and_forget ShowCryptoPayment(
       std::string entryPoint = URNET_PAYWALL_ENTRY_POINT_PAYMENT_FAILED);
+  // Before a sign-out the user asks for: true when it may go on, which it may
+  // at once unless it would lose what a guest paid for
+  // (SubscriptionBalanceStore::AsksBeforeSignOut). That guest is asked, and
+  // signs out only by "Sign out anyway"; the first button adds a sign-in, and
+  // closing the question leaves them signed in. An account that was deleted, or
+  // a session another device ended, asks nothing.
+  // Public: the Sessions page and btkeysheets::RequestSignOut ask it.
+  winrt::Windows::Foundation::IAsyncOperation<bool> MaySignOut();
   // ---- the in-app re-engagement's welcome back (WelcomeBackSheet.h) ----
   // The welcome back at this start: the sdk is asked (GetWelcomeBack) and its
   // sheet shown when it has one. False when it could not ask yet (signed out,
@@ -830,13 +838,6 @@ struct MainWindow : MainWindowT<MainWindow> {
   // Its button: the conversion, on the code of an email or phone added before
   // whose code was never entered.
   void OpenGuestSignIn();
-  // Before a sign-out the user asks for: true when it may go on, which it may
-  // at once unless it would lose what a guest paid for
-  // (SubscriptionBalanceStore::AsksBeforeSignOut). That guest is asked, and
-  // signs out only by "Sign out anyway"; the first button adds a sign-in, and
-  // closing the question leaves them signed in. An account that was deleted, or
-  // a session another device ended, asks nothing.
-  winrt::Windows::Foundation::IAsyncOperation<bool> MaySignOut();
   // tries the request again while something else holds the window
   winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer guestSignInRetry_{nullptr};
   winrt::fire_and_forget ShowRedeemSheet();
