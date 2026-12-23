@@ -29,6 +29,7 @@ using Snapshot = urnet::SidecarSupportSnapshot;
 constexpr double kTight = 8;
 constexpr double kReadableWidth = 720;
 constexpr double kControlHeight = 36;
+constexpr double kLinesShare = 0.4;
 constexpr wchar_t kGlyphAttach[] = L"\uE723";
 constexpr wchar_t kGlyphRemove[] = L"\uE711";
 
@@ -94,18 +95,37 @@ SupportComposer::SupportComposer(Acts acts)
   PutAt(line_, first_, 1);
   PutAt(line_, sendPlace_, 2);
 
-  for (const kit::FrameworkElement& part :
-       std::vector<kit::FrameworkElement>{newest_, banner_.root(), failure_.root(), failureMore_.root(),
-                                          noNotice_.root(), closed_.root(), noticeChanged_.root(), notice_.root(),
-                                          tags_, line_}) {
+  lines_.Spacing(kTight);
+  for (const kit::FrameworkElement& line :
+       {banner_.root(), failure_.root(), failureMore_.root(), noNotice_.root(), closed_.root(), noticeChanged_.root(),
+        notice_.root()}) {
+    lines_.Children().Append(line);
+  }
+  linesView_.HorizontalScrollMode(controls::ScrollMode::Disabled);
+  linesView_.HorizontalScrollBarVisibility(controls::ScrollBarVisibility::Disabled);
+  linesView_.VerticalScrollBarVisibility(controls::ScrollBarVisibility::Auto);
+  linesView_.IsTabStop(false);
+  linesView_.Content(lines_);
+  for (const kit::FrameworkElement& part : std::vector<kit::FrameworkElement>{newest_, linesView_, tags_, line_}) {
     root_.Children().Append(part);
   }
+}
+
+void SupportComposer::Fit(double pageHeight) { linesView_.MaxHeight(pageHeight * kLinesShare); }
+
+// No line, no gap.
+void SupportComposer::ShowLines() {
+  bool any = false;
+  for (const xaml::UIElement& line : lines_.Children()) any = any || line.Visibility() == Visibility::Visible;
+  SetShown(linesView_, any);
 }
 
 void SupportComposer::Show(const Snapshot& snapshot) {
   const std::string& composer = snapshot.composer_id;
   unread_ = snapshot.counts ? snapshot.counts->unread_count : 0;
   ShowNewest();
+  // shown before its lines, or a screen reader isn't told of a new one
+  SetShown(linesView_, true);
   // a connection that comes back is noticed by itself
   banner_.Show(snapshot.banner_id.empty() ? hstring{} : Loc("support_unreached"),
                snapshot.banner_id == urnet::SidecarSupportBannerUnreached);
@@ -125,6 +145,7 @@ void SupportComposer::Show(const Snapshot& snapshot) {
   noticeChanged_.Show(writes && snapshot.notice && snapshot.notice->changed ? Loc("support_notice_changed")
                                                                             : hstring{});
   notice_.Show(writes && snapshot.notice ? winrt::to_hstring(snapshot.notice->summary) : hstring{}, true, false);
+  ShowLines();
   ShowTags(snapshot);
   SetShown(tags_, writes && 0 < tags_.Children().Size());
 
