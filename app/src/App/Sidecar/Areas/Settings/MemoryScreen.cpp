@@ -118,7 +118,7 @@ class MemoryScreen final : public ListScreen<Controller, Snapshot, Entry> {
     const auto add = [&](const char* kind, int64_t count) {
       if (count == 0) return;
       kinds.filters.push_back(
-          {.key = kind, .label = FactsLine({KindWords(kind), winrt::to_hstring(count)}), .on = kind_ == kind});
+          {.key = kind, .label = FactsLine({KindWords(kind), CountText(count)}), .on = kind_ == kind});
     };
     add(urnet::SidecarMemoryPreference, snapshot.preference_count);
     add(urnet::SidecarMemorySuccess, snapshot.success_count);

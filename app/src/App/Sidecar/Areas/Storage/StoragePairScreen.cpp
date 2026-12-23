@@ -38,7 +38,7 @@ hstring StateWords(const Device& device) {
 
 hstring CannotPair(const std::string& reason) {
   if (reason == urnet::SidecarPairingReasonIndexer) return Loc("storage_pair_replaced");
-  if (reason == urnet::SidecarPairingReasonHosted) return Loc("storage_hosted_line");
+  if (reason == urnet::SidecarPairingReasonHosted) return Say("storage_hosted_line");
   return Loc("storage_unread");
 }
 

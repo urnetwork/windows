@@ -14,6 +14,7 @@
 
 #include "Log.h"
 #include "PageContext.h"
+#include "Sidecar/Shell/Words.h"
 #include "Strings.h"
 
 namespace urnw::sidecar {
@@ -88,6 +89,12 @@ SidecarShell::~SidecarShell() = default;
 // ---- the window --------------------------------------------------------------------
 
 void SidecarShell::Build() {
+  if (kit::ReadsFromRight()) {
+    // the shipped destinations and the notice stay as they ship, left to right
+    frame_.nav.FlowDirection(xaml::FlowDirection::RightToLeft);
+    frame_.destinations.FlowDirection(xaml::FlowDirection::LeftToRight);
+    frame_.notice.FlowDirection(xaml::FlowDirection::LeftToRight);
+  }
   BuildNavigation();
   BuildContent();
   BuildKeys();
@@ -297,6 +304,12 @@ std::string SidecarShell::End() {
   frame_.nav.UnregisterPropertyChangedCallback(controls::NavigationView::IsPaneOpenProperty(), paneOpenChanged_);
   frame_.nav.ExpandedModeThresholdWidth(expandedWidth_);
   frame_.nav.OpenPaneLength(openPaneLength_);
+  if (kit::ReadsFromRight()) {
+    for (const xaml::FrameworkElement& part :
+         {frame_.nav.as<xaml::FrameworkElement>(), frame_.destinations, frame_.notice}) {
+      part.ClearValue(xaml::FrameworkElement::FlowDirectionProperty());
+    }
+  }
   frame_.content.KeyboardAccelerators().Clear();
   listHost_.Child(nullptr);
   screenHost_.Child(nullptr);
@@ -599,7 +612,7 @@ void SidecarShell::ShowBadges() {
     if (tabs) {
       for (const auto& tab : *tabs) {
         if (tab.id == info.id && tab.has_badge) {
-          text = std::to_wstring(tab.badge_count) + (tab.badge_over ? L"+" : L"");
+          text = std::wstring{CountText(tab.badge_count)} + (tab.badge_over ? L"+" : L"");
         }
       }
     }

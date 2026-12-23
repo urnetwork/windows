@@ -740,6 +740,11 @@ sidecar::SidecarHost::Callbacks AppController::SidecarCallbacks() {
             sidecar.setDisclosureLocale(PrimaryLanguage());
             sdk_.BindForwardingDevice(sidecar);
           },
+      .updateApp =
+          [this] {
+            if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>())
+              self->CheckForUpdate();
+          },
       .onChanged =
           [this] {
             if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>())

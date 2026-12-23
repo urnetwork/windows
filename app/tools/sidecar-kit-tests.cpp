@@ -173,6 +173,30 @@ void Run(const Json& vectors) {
   }
 }
 
+// What the vectors, written in en-US, can't say: the digits of other languages.
+void RunDigits() {
+  constexpr char32_t arabic = U'\u0660';
+  constexpr char32_t persian = U'\u06F0';
+  Check(InDigits("1,204 of 9", U'0') == "1,204 of 9", "Latin digits stay");
+  Check(InDigits("10", arabic) == "\u0661\u0660", "Arabic-Indic digits");
+  Check(InDigits("9/12", persian) == "\u06F9/\u06F1\u06F2", "Persian digits, and what is no digit stays");
+  Check(InDigits("7", U'\u0966') == "\u096D", "digits of three bytes");
+  Check(InDigits("\u0661 1", arabic) == "\u0661 \u0661", "a number that has them already stays");
+  Check(InDigits("", arabic).empty(), "no text has no digits");
+  Check(JoinFacts({"a", "", "b"}, arabic) == "a\u060C b", "an Arabic comma beside Arabic-Indic digits");
+  Check(JoinFacts({"a", "b"}, persian) == "a\u060C b", "an Arabic comma beside Persian digits");
+  Check(JoinFacts({"a", "b"}, U'0') == "a \u00B7 b", "Arabic with Latin digits keeps the dot");
+  Check(JoinFacts({"a", "b"}, U'\u0966') == "a \u00B7 b", "other digits keep the dot");
+  Check(Directed(L"\x2068\x0639\x2069 is offline", false).front() == L'\x200E', "a name first, from the left");
+  Check(Directed(L"Offline", false) == L"Offline", "no mark where the sentence begins it");
+  Check(Directed(L"\x2068" L"12 GB\x2069", true).front() == L'\x200F', "a size first, from the right");
+  Check(Directed(L"AWS", true) == L"\x200F" L"AWS", "a Latin name first, from the right");
+  Check(Directed(L"", true).empty(), "no sentence needs no mark");
+  Check(MarkedDollars("US$ 12.40") == "US$\u200E 12.40", "the dollars' mark");
+  Check(MarkedDollars("< 0.01 US$") == "< 0.01 US$\u200E", "the mark where the sign comes last");
+  Check(MarkedDollars("$12.40") == "$12.40", "no mark without the letters");
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -186,6 +210,7 @@ int main(int argc, char** argv) {
     return 2;
   }
   Run(Json::parse(file));
+  RunDigits();
   std::cout << "sidecar kit: " << gChecks << " checks, " << gFailures << " failed\n";
   return gFailures == 0 ? 0 : 1;
 }

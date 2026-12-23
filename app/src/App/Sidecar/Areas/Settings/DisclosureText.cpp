@@ -37,8 +37,8 @@ void AddDisclosure(std::vector<kit::Item>& items, const urnet::SidecarDisclosure
   items.push_back(
       {.key = "edition",
        .part = kit::Note{FactsLine(
-           {Say("support_notice_version", InSentence(text.id), std::to_wstring(text.text_version)),
-            Say("settings_auto_approval_revision", InSentence(text.locale), std::to_wstring(text.text_revision))})}});
+           {Say("support_notice_version", InSentence(text.id), text.text_version),
+            Say("settings_auto_approval_revision", InSentence(text.locale), text.text_revision)})}});
 }
 
 urnet::SidecarDisclosureText SampleDisclosure() {

@@ -163,9 +163,11 @@ void DaemonWordsCases() {
         "words: what is under way stands for the reason");
 
   Check(DaemonActionKey("retry") == std::string("retry") && DaemonActionKey("pair") == std::string("ur_set_up_computer") &&
-            DaemonActionKey("restart") == std::string("ur_restart"),
+            DaemonActionKey("restart") == std::string("ur_restart") &&
+            DaemonActionKey("update_ur") == std::string("retry") &&
+            DaemonActionKey("update_app") == std::string("dev_check_updates"),
         "words: the daemon's actions");
-  for (const char* elsewhere : {"", "sign_in", "install", "update_ur", "update_app", "unlock", "a_newer_action"}) {
+  for (const char* elsewhere : {"", "sign_in", "install", "unlock", "a_newer_action"}) {
     Check(!DaemonActionKey(elsewhere), std::string("words: no button for ") + elsewhere);
   }
   const std::vector<std::pair<std::string, std::string>> errors = {

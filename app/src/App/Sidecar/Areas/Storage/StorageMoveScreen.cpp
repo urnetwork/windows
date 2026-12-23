@@ -172,7 +172,7 @@ kit::Facts PlanFacts(const Move& move) {
 
 kit::Facts ClashFacts(const Clash& clash, const Move& move) {
   return {{{Loc("storage_clash_choice"),
-            Say("program_status_progress_count", std::to_wstring(clash.number), std::to_wstring(clash.count))},
+            Say("program_status_progress_count", clash.number, clash.count)},
            {RepoKindOrFiles(clash.kind_id), NameText(clash.repo_name)},
            {PlaceName(move.from), SizeText(clash.byte_count)},
            {Loc("approval_field_reason"), ClashReason(clash.reason_id)}}};

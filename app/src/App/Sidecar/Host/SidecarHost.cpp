@@ -47,7 +47,7 @@ SidecarHost::SidecarHost(const SidecarHostSettings& settings, Callbacks callback
                                                  bool foreground) { attached.sidecar.setForeground(foreground); },
                             .attached = callbacks_.bindDevice,
                             .onChanged = {}},
-             .onChanged = callbacks_.onChanged}) {}
+             .onChanged = [this] { OnChanged(); }}) {}
 
 SidecarHost::~SidecarHost() = default;
 
@@ -60,8 +60,10 @@ void SidecarHost::OnDevice() {
 }
 
 void SidecarHost::Do(const std::string& actionId) {
-  if (actionId == "retry") {
+  if (actionId == "retry" || actionId == "update_ur") {
     gate_.connection().Retry();
+  } else if (actionId == "update_app") {
+    if (callbacks_.updateApp) callbacks_.updateApp();
   } else if (actionId == "restart") {
     gate_.connection().Act([](const DesktopDaemon& daemon) { daemon.restart(); });
   } else if (actionId == "pair") {
@@ -71,6 +73,19 @@ void SidecarHost::Do(const std::string& actionId) {
 
 std::function<urnet::Api()> SidecarHost::ApiOpener() const {
   return [open = callbacks_.openApi, signIn = signIn()] { return open && signIn ? open(*signIn) : urnet::Api{}; };
+}
+
+void SidecarHost::OnChanged() {
+  const DesktopDaemon::View& view = daemon();
+  std::string stands = "closed";
+  if (isOpen()) stands = view.reasonId.empty() ? view.state : view.state + ", " + view.reasonId;
+  // the sdk looks again every half minute, and says "starting" each time it tries
+  const bool again = stands == "starting" && logged_ != "closed";
+  if (!again && stands != logged_) {
+    LogInfo("sidecar: {}", stands);
+    logged_ = std::move(stands);
+  }
+  if (callbacks_.onChanged) callbacks_.onChanged();
 }
 
 Loops SidecarHost::MakeLoops() const {

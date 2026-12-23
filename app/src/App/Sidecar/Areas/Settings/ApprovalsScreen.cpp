@@ -40,7 +40,7 @@ kit::Facts AboutOf(const Detail& detail) {
   add(Loc("device"), NameText(detail.device_name));
   add(Loc("approval_field_raised"), AgoText(detail.at_millis));
   if (detail.template_ || 1 < detail.use_count) {
-    add(Loc("settings_approval_uses"), winrt::to_hstring(detail.use_count));
+    add(Loc("settings_approval_uses"), CountText(detail.use_count));
   }
   if (detail.asks_presence) add(Loc("approval_field_confirm"), Loc("other_device_presence_required"));
   AddFields(about, detail.fields, false);

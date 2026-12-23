@@ -7,7 +7,7 @@
 
 #include "LeaderboardIndicator.h"
 #include "PageContext.h"
-#include "StatsFormat.h"
+#include "Sidecar/Shell/Words.h"
 
 namespace urnw::sidecar {
 
@@ -52,15 +52,12 @@ std::string RowIdOf(const Route& route) {
 kit::hstring ValueOf(const urnet::SidecarAccountRow& row) {
   if (row.value_id == "projected") {
     // "#173 projected", as the Protocol board's card says it
-    return winrt::to_hstring("#" + leaderboard::GroupedRank(row.count)) + L" " +
+    return kit::OwnDigits("#" + leaderboard::GroupedRank(row.count)) + L" " +
            Loc("leaderboard_protocol_projected");
   }
-  if (row.value_id == "waiting") {
-    return winrt::to_hstring(
-        kit::JoinFacts({winrt::to_string(Loc("network_menu_badge_waiting")), FormatLocalCount(row.count)}));
-  }
+  if (row.value_id == "waiting") return FactsLine({Loc("network_menu_badge_waiting"), CountText(row.count)});
   if (row.value_id == "team_name") return winrt::to_hstring(row.name);
-  if (row.value_id == "devices") return winrt::to_hstring(FormatLocalCount(row.count));
+  if (row.value_id == "devices") return CountText(row.count);
   return {};
 }
 

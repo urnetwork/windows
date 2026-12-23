@@ -2347,6 +2347,12 @@ void MainWindow::SelectDestination(hstring const& tag) {
 
 void MainWindow::OpenSurvey() { SelectDestination(L"support"); }
 
+void MainWindow::CheckForUpdate() {
+  urnw::pages::Updates().CheckNow();
+  SelectDestination(L"settings");
+  settings_->ShowUpdateRow();
+}
+
 void MainWindow::OpenSidecarSetting(std::string const& screen) {
   if (!sidecarShell_) return;
   sidecarShell_->Follow(urnw::sidecar::Section::Account, {{"settings", ""}, {screen, ""}});

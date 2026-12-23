@@ -60,11 +60,11 @@ std::vector<hstring> About(const Snapshot& storage) {
   const bool aws = where.cloud_id == urnet::SidecarStorageCloudAws;
   std::vector<hstring> lines;
   if (where.id == urnet::SidecarStorageWhereHosted) {
-    lines.push_back(Loc("storage_hosted_line"));
+    lines.push_back(Say("storage_hosted_line"));
   } else if (where.id == urnet::SidecarStorageWhereIsland) {
     lines.push_back(Loc("storage_where_devices_only"));
   } else if (where.id == urnet::SidecarStorageWhereCloudVm) {
-    lines.push_back(aws ? Loc("storage_cloud_vm_memory_aws") : Loc("storage_cloud_vm_memory_gcp"));
+    lines.push_back(aws ? Say("storage_cloud_vm_memory_aws") : Say("storage_cloud_vm_memory_gcp"));
   } else if (where.id == urnet::SidecarStorageWhereProviderEnclave) {
     const std::wstring provider = InSentence(where.provider_name);
     lines.push_back(Say("storage_enclave_provider", provider));
@@ -203,7 +203,7 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
       rows.push_back(
           {.key = "ST18",
            .title = Loc("storage_pair_title"),
-           .end = kit::End::Go(storage.paired_count == 0 ? hstring{} : winrt::to_hstring(storage.paired_count)),
+           .end = kit::End::Go(storage.paired_count == 0 ? hstring{} : CountText(storage.paired_count)),
            .press = [this] { context().open({"ST18", ""}); }});
     }
     if (storage.can_choose_indexer) {
