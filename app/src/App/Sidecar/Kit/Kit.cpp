@@ -303,8 +303,20 @@ bool LooksSame(const Action& a, const Action& b) {
          a.plain == b.plain && a.glyph == b.glyph && a.checked == b.checked;
 }
 
+bool LooksSame(const std::optional<Under>& a, const std::optional<Under>& b) {
+  if (!a || !b) return !a && !b;
+  const auto sameBar = [](const Progress& x, const Progress& y) {
+    return x.form == y.form &&
+           std::equal(x.parts.begin(), x.parts.end(), y.parts.begin(), y.parts.end(),
+                      [](const Part& p, const Part& q) { return p.filled == q.filled && p.failed == q.failed; });
+  };
+  return a->progress.has_value() == b->progress.has_value() && (!a->progress || sameBar(*a->progress, *b->progress)) &&
+         a->words == b->words && a->activity == b->activity && a->notes == b->notes && a->spoken == b->spoken &&
+         a->chip == b->chip && a->chipTone == b->chipTone && a->chipSpoken == b->chipSpoken;
+}
+
 bool LooksSame(const Row& a, const Row& b) {
-  return a.key == b.key && a.title == b.title && a.code == b.code && a.whole == b.whole &&
+  return a.key == b.key && LooksSame(a.under, b.under) && a.title == b.title && a.code == b.code && a.whole == b.whole &&
          a.supporting == b.supporting && a.supportingLines == b.supportingLines && a.ifRoom == b.ifRoom && a.glyph == b.glyph &&
          a.selected == b.selected && a.enabled == b.enabled && static_cast<bool>(a.press) == static_cast<bool>(b.press) &&
          a.end.kind == b.end.kind && a.end.text == b.end.text && a.end.dot == b.end.dot && a.end.tone == b.end.tone &&
@@ -670,11 +682,115 @@ hstring MoneyText(int64_t nanoUsd, MoneyForm form) {
 
 // ---- a row ---------------------------------------------------------------------
 
-class RowView : public std::enable_shared_from_this<RowView> {
+namespace {
+
+// What stands under a row (Under): its lines as one button, and the chip as another,
+// beside them where there is room.
+class UnderView : public std::enable_shared_from_this<UnderView> {
  public:
-  RowView() {
+  UnderView() {
     root_.ColumnDefinitions().Append(ColumnOf(1, GridUnitType::Star));
     root_.ColumnDefinitions().Append(ColumnOf(0, GridUnitType::Auto));
+    root_.RowDefinitions().Append(RowOf(0, GridUnitType::Auto));
+    root_.RowDefinitions().Append(RowOf(0, GridUnitType::Auto));
+    lines_.Style(StyleOf(L"KitRowButtonStyle"));
+    chip_.Style(StyleOf(L"KitRowButtonStyle"));
+    // each as high as the other: a press anywhere in the line does one of the two
+    lines_.VerticalAlignment(VerticalAlignment::Stretch);
+    chip_.VerticalAlignment(VerticalAlignment::Stretch);
+    chip_.HorizontalContentAlignment(HorizontalAlignment::Left);
+    lines_.Content(column_->root());
+    PutAt(root_, lines_, 0, 0);
+    PutAt(root_, chip_, 0, 1);
+  }
+  // Once, after it is made: its handlers hold it weakly.
+  void Build() {
+    lines_.Click([weak = weak_from_this()](const IInspectable&, const RoutedEventArgs&) {
+      const auto self = weak.lock();
+      const std::function<void()> run = self ? self->under_.press : nullptr;
+      if (run) run();
+    });
+    chip_.Click([weak = weak_from_this()](const IInspectable&, const RoutedEventArgs&) {
+      const auto self = weak.lock();
+      const std::function<void()> run = self ? self->under_.chipPress : nullptr;
+      if (run) run();
+    });
+    root_.SizeChanged([weak = weak_from_this()](const IInspectable&, const xaml::SizeChangedEventArgs& args) {
+      const auto self = weak.lock();
+      // the height is its own doing
+      if (self && args.PreviousSize().Width != args.NewSize().Width) self->Lay();
+    });
+  }
+
+  const Grid& root() const { return root_; }
+  const Button& lines() const { return lines_; }
+  const Button& chip() const { return chip_; }
+  bool hasChip() const { return !under_.chip.empty(); }
+
+  // What the presses do, of a snapshot that changed nothing in sight.
+  void SetActs(const Under& under) {
+    under_.press = under.press;
+    under_.chipPress = under.chipPress;
+  }
+  void Show(const std::string& key, const Under& under, bool last) {
+    under_ = under;
+    last_ = last;
+    std::vector<Item> items;
+    if (under.progress) {
+      items.push_back({.key = "bar", .part = ProgressLines{*under.progress, under.words, under.activity}});
+    } else if (!under.words.empty()) {
+      items.push_back({.key = "words", .part = Note{under.words}});
+    }
+    for (size_t i = 0; i < under.notes.size(); ++i) {
+      if (!under.notes[i].empty()) items.push_back({.key = "note-" + std::to_string(i), .part = Note{under.notes[i]}});
+    }
+    column_->Show(std::move(items));
+    const hstring id = hstring{L"sidecar."} + winrt::to_hstring(key);
+    SetName(lines_, under.spoken);
+    automation::AutomationProperties::SetAutomationId(lines_, id + L".under");
+    SetShown(chip_, hasChip());
+    chip_.Content(hasChip() ? MakeChip(under.chip, under.chipTone) : FrameworkElement{nullptr});
+    SetName(chip_, under.chipSpoken);
+    automation::AutomationProperties::SetAutomationId(chip_, id + L".chip");
+    Lay();
+  }
+
+ private:
+  void Lay() {
+    // the least width the lines keep beside the chip
+    constexpr double kLinesWidth = 160;
+    const double width = root_.ActualWidth();
+    const double chip = hasChip() ? WidthOfText(ChipTextStyleKey(under_.chipTone), under_.chip) + 3 * kEdge : 0;
+    const bool below = hasChip() && 0 < width && width - chip < kLinesWidth * TextScale();
+    const bool beside = hasChip() && !below;
+    Grid::SetRow(chip_, below ? 1 : 0);
+    Grid::SetColumn(chip_, below ? 0 : 1);
+    Grid::SetColumnSpan(chip_, below ? 2 : 1);
+    Grid::SetColumnSpan(lines_, beside ? 1 : 2);
+    // the card's own corners
+    const double corner = last_ ? 11 : 0;
+    lines_.CornerRadius(xaml::CornerRadiusHelper::FromRadii(0, 0, hasChip() ? 0 : corner, below ? 0 : corner));
+    chip_.CornerRadius(xaml::CornerRadiusHelper::FromRadii(0, 0, corner, below ? corner : 0));
+  }
+
+  Under under_;
+  bool last_ = false;
+  Grid root_;
+  Button lines_;
+  Button chip_;
+  const std::shared_ptr<Column> column_ = Column::MakeHead();
+};
+
+}  // namespace
+
+class RowView : public std::enable_shared_from_this<RowView> {
+ public:
+  // `inList`: Tab passes the list this row is in as one stop.
+  explicit RowView(bool inList = false) : inList_(inList) {
+    root_.ColumnDefinitions().Append(ColumnOf(1, GridUnitType::Star));
+    root_.ColumnDefinitions().Append(ColumnOf(0, GridUnitType::Auto));
+    root_.RowDefinitions().Append(RowOf(0, GridUnitType::Auto));
+    root_.RowDefinitions().Append(RowOf(0, GridUnitType::Auto));
 
     body_.ColumnDefinitions().Append(ColumnOf(0, GridUnitType::Auto));
     body_.ColumnDefinitions().Append(ColumnOf(1, GridUnitType::Star));
@@ -716,17 +832,21 @@ class RowView : public std::enable_shared_from_this<RowView> {
     row_ = row;
     drawn_ = drawn;
     aside_.Set(row_.end.actions);
+    if (below_ && row_.under) below_->SetActs(*row_.under);
     if (same) return;
     Hold(TouchOf(row));
     ShowWords();
     ShowEnd();
     ShowPlace(place, index, count);
+    ShowUnder(place);
     LaySides();
   }
 
   bool Focus() {
     const auto control = touch_.try_as<controls::Control>();
-    return control && control.Focus(xaml::FocusState::Programmatic);
+    if (control && control.Focus(xaml::FocusState::Programmatic)) return true;
+    // a row that only says something may still have a press under it
+    return below_ && below_->lines().Focus(xaml::FocusState::Programmatic);
   }
 
  private:
@@ -1020,7 +1140,7 @@ class RowView : public std::enable_shared_from_this<RowView> {
   void ShowPlace(kit::Place place, int index, int count) {
     kit::SetShown(line_, place == kit::Place::Middle || place == kit::Place::Last);
     const double top = place == kit::Place::Only || place == kit::Place::First ? 11 : 0;
-    const double bottom = place == kit::Place::Only || place == kit::Place::Last ? 11 : 0;
+    const double bottom = !row_.under && (place == kit::Place::Only || place == kit::Place::Last) ? 11 : 0;
     if (const auto control = touch_.try_as<controls::Control>()) {
       control.CornerRadius(xaml::CornerRadiusHelper::FromRadii(top, top, bottom, bottom));
     }
@@ -1036,6 +1156,82 @@ class RowView : public std::enable_shared_from_this<RowView> {
         if (self && args.PreviousSize().Width != args.NewSize().Width) self->LaySides();
       });
     }
+  }
+
+  // What stands under the row. An element that drew a row with it may draw one without,
+  // which has none of it: not its lines, their busy dot or their presses.
+  void ShowUnder(kit::Place place) {
+    if (!row_.under) {
+      uint32_t at = 0;
+      if (below_ && root_.Children().IndexOf(below_->root(), at)) root_.Children().RemoveAt(at);
+      below_.reset();
+      return;
+    }
+    if (!below_) {
+      below_ = std::make_shared<UnderView>();
+      below_->Build();
+      Grid::SetRow(below_->root(), 1);
+      Grid::SetColumnSpan(below_->root(), 2);
+      root_.Children().Append(below_->root());
+      if (inList_) WalkByArrows();
+    }
+    below_->Show(row_.key, *row_.under, place == kit::Place::Only || place == kit::Place::Last);
+  }
+
+  // In a list the arrows go to what stands under the row, and only from the row itself:
+  // up and down go from row to row, past it.
+  void WalkByArrows() {
+    for (const Button& press : {below_->lines(), below_->chip()}) {
+      press.IsTabStop(false);
+      press.LostFocus([](const IInspectable& sender, const RoutedEventArgs&) {
+        sender.as<Button>().IsTabStop(false);
+      });
+    }
+    if (walks_) return;
+    walks_ = true;
+    root_.KeyDown([weak = weak_from_this()](const IInspectable&, const xaml::Input::KeyRoutedEventArgs& args) {
+      const auto self = weak.lock();
+      if (self && self->below_ && self->Walk(args.Key())) args.Handled(true);
+    });
+  }
+
+  std::vector<controls::Control> Stops() const {
+    std::vector<controls::Control> stops;
+    if (const auto press = touch_.try_as<controls::Control>()) stops.push_back(press);
+    for (const UIElement& button : asideHost_.Children()) stops.push_back(button.as<controls::Control>());
+    stops.push_back(below_->lines());
+    if (below_->hasChip()) stops.push_back(below_->chip());
+    return stops;
+  }
+
+  bool Walk(winrt::Windows::System::VirtualKey key) {
+    using Key = winrt::Windows::System::VirtualKey;
+    const std::vector<controls::Control> stops = Stops();
+    size_t at = stops.size();
+    for (size_t i = 0; i < stops.size(); ++i) {
+      if (stops[i].FocusState() != xaml::FocusState::Unfocused) at = i;
+    }
+    // the focus is in something one of them opened, such as the menu
+    if (at == stops.size()) return false;
+    const auto go = [&stops](size_t to) {
+      stops[to].IsTabStop(true);
+      return stops[to].Focus(xaml::FocusState::Keyboard);
+    };
+    if (key == Key::Up || key == Key::Down) {
+      if (at == 0 || !go(0)) return false;
+      xaml::Input::FindNextElementOptions options;
+      options.SearchRoot(root_.XamlRoot().Content());
+      xaml::Input::FocusManager::TryMoveFocus(
+          key == Key::Up ? xaml::Input::FocusNavigationDirection::Up : xaml::Input::FocusNavigationDirection::Down,
+          options);
+      return true;
+    }
+    std::optional<StopKey> stopKey;
+    if (key == Key::Escape) stopKey = StopKey::Leave;
+    if (key == Key::Right) stopKey = LaidOutFromRight() ? StopKey::TowardsStart : StopKey::TowardsEnd;
+    if (key == Key::Left) stopKey = LaidOutFromRight() ? StopKey::TowardsEnd : StopKey::TowardsStart;
+    const std::optional<size_t> to = stopKey ? NextStop(at, stops.size(), *stopKey) : std::nullopt;
+    return to && go(*to);
   }
 
   // An end too long to stand beside the title goes whole under it, and the line's last
@@ -1095,9 +1291,13 @@ class RowView : public std::enable_shared_from_this<RowView> {
   std::optional<EndForm> endForm_;
   bool isUnder_ = false;
   bool sized_ = false;
+  const bool inList_;
+  bool walks_ = false;
+  // what stands under the row, null for none
+  std::shared_ptr<UnderView> below_;
 };
 
-std::shared_ptr<RowView> MakeRowView() { return std::make_shared<RowView>(); }
+std::shared_ptr<RowView> MakeRowView(bool inList) { return std::make_shared<RowView>(inList); }
 FrameworkElement RootOf(const std::shared_ptr<RowView>& view) { return view->root(); }
 hstring NameOf(const std::shared_ptr<RowView>& view) { return view->name(); }
 void ShowRow(const std::shared_ptr<RowView>& view, const Row& row, Place place, int index, int count) {

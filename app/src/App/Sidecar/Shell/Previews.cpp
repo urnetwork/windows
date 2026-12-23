@@ -68,6 +68,21 @@ kit::Question SampleQuestion() {
           .action = {.label = L"Delete", .run = Nothing, .danger = true}};
 }
 
+// How far a run is, under the row of what it belongs to.
+kit::Under UnderRow(const kit::hstring& name, bool waits) {
+  kit::Under under{.progress = kit::ProgressOfCount(9, 1, 20),
+                   .words = L"10 of 20 · 1 failed",
+                   .activity = L"Running go test",
+                   .spoken = L"10 of 20, 1 failed, " + name,
+                   .press = Nothing};
+  if (waits) {
+    under.chip = L"Needs you (1)";
+    under.chipSpoken = L"Needs you (1), " + name;
+    under.chipPress = Nothing;
+  }
+  return under;
+}
+
 std::vector<Row> StateRows() {
   return {
       {.key = "api", .title = L"api", .supporting = L"This device · 9 min. ago", .glyph = L"\xE7F8",
@@ -90,6 +105,9 @@ std::vector<Row> StateRows() {
       {.key = "menu", .title = L"Menu",
        .end = End::Menu({{.label = L"Move", .run = Nothing}, {.label = L"Delete", .run = Nothing, .danger = true}})},
       {.key = "busy", .title = L"Busy", .end = End::Busy(L"Moving")},
+      {.key = "under", .title = L"Something under it", .supporting = L"With a press of its own",
+       .end = End::Menu({{.label = L"Stop", .run = Nothing, .danger = true}}), .press = Nothing,
+       .under = UnderRow(L"Something under it", true)},
   };
 }
 
@@ -278,6 +296,11 @@ class ListPreview final : public Screen {
         {.makeRow = kit::KitWindowRows([](size_t index) {
            Row row{.key = std::to_string(index), .title = L"Row " + winrt::to_hstring(static_cast<uint64_t>(index))};
            if (index % 7 == 0) row.supporting = L"A longer row, whose words take more than the one line of its neighbours, so rows differ in height.";
+           // some have a part under them, some of those with a chip: an element draws one after another
+           if (index % 5 == 2) {
+             row.press = Nothing;
+             row.under = UnderRow(row.title, index % 2 == 0);
+           }
            return row;
          }),
          .loadOlder = Nothing,

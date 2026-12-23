@@ -48,7 +48,7 @@ controls::ScrollViewer FindScroller(const xaml::DependencyObject& from) {
 class KitWindowRow final : public WindowRow {
  public:
   explicit KitWindowRow(std::function<Row(size_t)> rowAt)
-      : rowAt_(std::move(rowAt)), row_(MakeRowView()), card_(RootOf(row_)) {}
+      : rowAt_(std::move(rowAt)), row_(MakeRowView(true)), card_(RootOf(row_)) {}
   FrameworkElement root() const override { return card_.root(); }
   void Show(const RowPlace& at) override {
     card_.Show(at);
@@ -243,7 +243,7 @@ bool WindowedList::Focus(const std::string& key) {
     const std::shared_ptr<WindowRow> view = ViewOf(i);
     return view && view->Focus();
   }
-  return false;
+  return head_ && head_->Focus(key);
 }
 
 void WindowedList::DrawAgain(size_t index) {
