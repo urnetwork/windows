@@ -48,7 +48,7 @@ std::string FullHome() {
       {"key":"z5r7.lee.ur.xyz","version":1,"address":"z5r7.lee.ur.xyz","site_count":0}],
     "burned_list":)" +
          List(0) + R"(,"burned":[],
-    "codes":[{"category_key":"p4k2.lee.ur.xyz","site":"shop.example","code":"418302","code_text":"418 302"}]})";
+    "codes":[{"category_key":"p4k2.lee.ur.xyz","code":"418302","code_text":"418 302"}]})";
 }
 
 const char* const kOutbox = R"({"version":1,"count":2,"state":"waiting"})";

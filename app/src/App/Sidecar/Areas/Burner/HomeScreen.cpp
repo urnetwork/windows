@@ -369,7 +369,6 @@ class HomeScreen final : public ControllerScreen<Home, HomeSnapshot> {
                         .key = "code:" + std::to_string(i) + ":" + row->key,
                         .title = AddressText(code.code_text),
                         .code = true,
-                        .supporting = NameText(code.site),
                         .end = kit::End::Act({.label = Loc("burner_copy_code"),
                                               .run = [this, value = winrt::to_hstring(code.code)] {
                                                 Copy(value, true);
