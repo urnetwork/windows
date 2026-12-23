@@ -57,6 +57,8 @@ namespace {
 // UI-KIT.md's measures that code lays out with; the rest are Kit.xaml's.
 constexpr double kEdge = 16;
 constexpr double kTight = 8;
+// the least height of a row, for a pointer
+constexpr double kRowHeight = 48;
 constexpr double kSection = 24;
 constexpr double kReadableWidth = 640;
 // the width from which a pane shows the groups of a longer list all open
@@ -520,8 +522,8 @@ class RowView : public std::enable_shared_from_this<RowView> {
       }
       if (kind == Touch::None) {
         Border still;
-        still.MinHeight(56);
-        still.Padding(ThicknessHelper::FromLengths(kEdge, kTight, kEdge, kTight));
+        still.MinHeight(kRowHeight);
+        still.Padding(ThicknessHelper::FromLengths(kEdge, 6, kEdge, 6));
         body_.VerticalAlignment(VerticalAlignment::Center);
         still.Child(body_);
         touch_ = still;
@@ -1131,8 +1133,28 @@ class ActionsView final : public ItemView {
 class SearchView final : public ItemView {
  public:
   SearchView() {
+    // the frame is the field's edge: the box in it has none, and its line under a
+    // focused text is taken away
     box_.Style(StyleOf(L"UrPaneSearchStyle"));
     box_.HorizontalAlignment(HorizontalAlignment::Stretch);
+    box_.Resources().Insert(winrt::box_value(L"TextControlBorderThemeThicknessFocused"),
+                            winrt::box_value(ThicknessHelper::FromUniformLength(0)));
+    FontIcon glyph;
+    glyph.Style(StyleOf(L"KitSearchIconStyle"));
+    Grid line;
+    line.ColumnDefinitions().Append(ColumnOf(0, GridUnitType::Auto));
+    line.ColumnDefinitions().Append(ColumnOf(1, GridUnitType::Star));
+    line.ColumnSpacing(kTight);
+    PutAt(line, glyph, 0, 0);
+    PutAt(line, box_, 0, 1);
+    frame_.Style(StyleOf(L"KitSearchFrameStyle"));
+    frame_.Child(line);
+    box_.GotFocus(Living([this](const IInspectable&, const RoutedEventArgs&) {
+      frame_.Style(StyleOf(L"KitSearchFrameFocusedStyle"));
+    }));
+    box_.LostFocus(Living([this](const IInspectable&, const RoutedEventArgs&) {
+      frame_.Style(StyleOf(L"KitSearchFrameStyle"));
+    }));
     box_.TextChanged(Living([this](const IInspectable&, const controls::TextChangedEventArgs&) {
       // the event comes a turn after the text, so what this wrote itself is told
       // apart by its words
@@ -1143,7 +1165,7 @@ class SearchView final : public ItemView {
       if (changed) changed(text);
     }));
   }
-  FrameworkElement root() const override { return box_; }
+  FrameworkElement root() const override { return frame_; }
   void Show(const Item& item, const Pane&) override {
     const auto& part = std::get<Search>(item.part);
     changed_ = part.changed;
@@ -1155,6 +1177,7 @@ class SearchView final : public ItemView {
   }
 
  private:
+  Border frame_;
   controls::TextBox box_;
   std::function<void(std::string)> changed_;
   // the query the controller has
@@ -1433,8 +1456,8 @@ class ReadStateView final : public ItemView {
     if (!onCard) return line;
     Border card;
     card.Style(StyleOf(surface == Surface::Sheet ? L"KitSheetCardStyle" : L"KitCardStyle"));
-    card.MinHeight(56);
-    card.Padding(ThicknessHelper::FromLengths(kEdge, kTight, kTight, kTight));
+    card.MinHeight(kRowHeight);
+    card.Padding(ThicknessHelper::FromLengths(kEdge, 6, kTight, 6));
     card.Child(line);
     return card;
   }
@@ -1460,7 +1483,7 @@ class ReadStateView final : public ItemView {
     StackPanel rows;
     for (int i = 0; i < rowCount; ++i) {
       Grid row;
-      row.Height(56);
+      row.Height(kRowHeight);
       StackPanel bars;
       bars.Spacing(kTight);
       bars.VerticalAlignment(VerticalAlignment::Center);
@@ -1665,7 +1688,7 @@ Page::Page() : onBack_(std::make_shared<std::function<void()>>()) {
   root_.RowDefinitions().Append(RowOf(0, GridUnitType::Auto));
 
   Grid header;
-  header.MinHeight(56);
+  header.MinHeight(kRowHeight);
   header.Padding(ThicknessHelper::FromLengths(4, 0, 4, 0));
   header.ColumnDefinitions().Append(ColumnOf(0, GridUnitType::Auto));
   header.ColumnDefinitions().Append(ColumnOf(1, GridUnitType::Star));
@@ -1735,7 +1758,6 @@ void Page::SetFoot(std::vector<Action> actions) {
     pair.ColumnDefinitions().Append(ColumnOf(1, GridUnitType::Star));
     Button button = MakeButton(actions[i], i == 0 ? Weight::Primary : Weight::Secondary);
     button.HorizontalAlignment(HorizontalAlignment::Stretch);
-    button.MinHeight(48);
     PutAt(pair, button, 0, static_cast<int>(i));
   }
   foot_.Child(pair);

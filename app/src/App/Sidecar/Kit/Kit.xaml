@@ -407,8 +407,8 @@
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="2" />
         <Setter Property="Foreground" Value="{ThemeResource KitTextBrush}" />
-        <Setter Property="Padding" Value="14,6" />
-        <Setter Property="MinHeight" Value="56" />
+        <Setter Property="Padding" Value="14,4" />
+        <Setter Property="MinHeight" Value="48" />
         <Setter Property="MinWidth" Value="0" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
@@ -464,8 +464,8 @@
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="2" />
         <Setter Property="Foreground" Value="{ThemeResource KitTextBrush}" />
-        <Setter Property="Padding" Value="14,6" />
-        <Setter Property="MinHeight" Value="56" />
+        <Setter Property="Padding" Value="14,4" />
+        <Setter Property="MinHeight" Value="48" />
         <Setter Property="MinWidth" Value="0" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
@@ -533,8 +533,8 @@
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="2" />
         <Setter Property="Foreground" Value="{ThemeResource KitTextBrush}" />
-        <Setter Property="Padding" Value="14,6" />
-        <Setter Property="MinHeight" Value="56" />
+        <Setter Property="Padding" Value="14,4" />
+        <Setter Property="MinHeight" Value="48" />
         <Setter Property="MinWidth" Value="0" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
@@ -635,9 +635,9 @@
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="12" />
-        <Setter Property="MinHeight" Value="40" />
+        <Setter Property="MinHeight" Value="36" />
         <Setter Property="MinWidth" Value="0" />
-        <Setter Property="Padding" Value="15,7" />
+        <Setter Property="Padding" Value="15,6" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="FontFamily" Value="{StaticResource UrBodyFontFamily}" />
@@ -648,7 +648,6 @@
     <Style x:Key="KitPrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource KitButtonStyle}">
         <Setter Property="Background" Value="{ThemeResource KitFillBrush}" />
         <Setter Property="Foreground" Value="{ThemeResource KitOnFillBrush}" />
-        <Setter Property="MinHeight" Value="48" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
     </Style>
     <Style x:Key="KitPrimaryDangerButtonStyle" TargetType="Button" BasedOn="{StaticResource KitPrimaryButtonStyle}">
@@ -664,7 +663,7 @@
     </Style>
     <Style x:Key="KitTextButtonStyle" TargetType="Button" BasedOn="{StaticResource KitButtonStyle}">
         <Setter Property="Foreground" Value="{ThemeResource KitActionBrush}" />
-        <Setter Property="Padding" Value="11,7" />
+        <Setter Property="Padding" Value="11,6" />
     </Style>
     <Style x:Key="KitTextDangerButtonStyle" TargetType="Button" BasedOn="{StaticResource KitTextButtonStyle}">
         <Setter Property="Foreground" Value="{ThemeResource KitDangerBrush}" />
@@ -674,15 +673,32 @@
         <Setter Property="Foreground" Value="{ThemeResource KitMutedBrush}" />
         <Setter Property="FontFamily" Value="{StaticResource UrIconFontFamily}" />
         <Setter Property="FontSize" Value="16" />
-        <Setter Property="Width" Value="40" />
-        <Setter Property="Height" Value="40" />
+        <Setter Property="Width" Value="36" />
+        <Setter Property="Height" Value="36" />
         <Setter Property="Padding" Value="0" />
+    </Style>
+    <!-- the field over a list that is searched -->
+    <Style x:Key="KitSearchFrameStyle" TargetType="Border">
+        <Setter Property="BorderBrush" Value="{ThemeResource KitOutlineBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="18" />
+        <Setter Property="Padding" Value="13,5" />
+        <Setter Property="MinHeight" Value="36" />
+    </Style>
+    <Style x:Key="KitSearchFrameFocusedStyle" TargetType="Border" BasedOn="{StaticResource KitSearchFrameStyle}">
+        <Setter Property="BorderBrush" Value="{ThemeResource KitFocusBrush}" />
+        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="Padding" Value="12,4" />
+    </Style>
+    <Style x:Key="KitSearchIconStyle" TargetType="FontIcon" BasedOn="{StaticResource UrRowIconStyle}">
+        <Setter Property="Glyph" Value="&#xE721;" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Foreground" Value="{ThemeResource KitMutedBrush}" />
     </Style>
     <!-- a group's name that opens and closes it -->
     <Style x:Key="KitFoldButtonStyle" TargetType="Button" BasedOn="{StaticResource KitButtonStyle}">
         <Setter Property="Foreground" Value="{ThemeResource KitMutedBrush}" />
-        <Setter Property="MinHeight" Value="48" />
-        <Setter Property="Padding" Value="3,7" />
+        <Setter Property="Padding" Value="3,6" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
     </Style>
