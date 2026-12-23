@@ -4,6 +4,7 @@
 #include "Sidecar/Shell/MessageField.h"
 
 #include <algorithm>
+#include <utility>
 
 #include <winrt/Microsoft.UI.Input.h>
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
@@ -52,6 +53,11 @@ void MessageField::SetName(const kit::hstring& name) {
   if (text_.PlaceholderText() == name) return;
   text_.PlaceholderText(name);
   xaml::Automation::AutomationProperties::SetName(text_, name);
+}
+
+void MessageField::SetMuted(bool muted) {
+  if (std::exchange(muted_, muted) == muted) return;
+  text_.Style(kit::StyleOf(muted ? L"KitFieldMutedTextStyle" : L"KitFieldTextStyle"));
 }
 
 std::string MessageField::Text() const { return kit::WithLineFeeds(winrt::to_string(text_.Text())); }

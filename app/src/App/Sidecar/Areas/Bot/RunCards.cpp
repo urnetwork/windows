@@ -8,6 +8,7 @@
 #include <memory>
 #include <optional>
 #include <utility>
+#include <variant>
 
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
 
@@ -281,10 +282,10 @@ WorkBar::WorkBar(std::function<void()> open) {
   button_.Content(lines_->root());
   xaml::Automation::AutomationProperties::SetAutomationId(button_, L"sidecar.plan");
   button_.Click(Living([open = std::move(open)](const auto&, const auto&) { open(); }));
-  Show(nullptr);
+  Show(nullptr, false);
 }
 
-void WorkBar::Show(const urnet::SidecarWorkStatus* status) {
+void WorkBar::Show(const urnet::SidecarWorkStatus* status, bool low) {
   const bool shows =
       status && status->state == urnet::SidecarWorkRun && status->kind != urnet::SidecarWorkKindNoGoal;
   SetShown(button_, shows);
@@ -295,8 +296,9 @@ void WorkBar::Show(const urnet::SidecarWorkStatus* status) {
   const hstring progress = ProgressWords(*status);
   std::vector<kit::Item> lines;
   if (const std::optional<kit::Progress> bar = ProgressOf(*status)) {
+    const hstring words = works ? progress : FactsLine({progress, activity});
     lines.push_back({.key = "work",
-                     .part = kit::ProgressLines{*bar, works ? progress : FactsLine({progress, activity}),
+                     .part = kit::ProgressLines{*bar, works && low ? hstring{} : words,
                                                 works ? activity : hstring{}}});
   } else {
     AddNote(lines, "work-words", FactsLine({progress, activity}));
@@ -313,7 +315,7 @@ void WorkBar::Show(const urnet::SidecarWorkStatus* status) {
 }
 
 void AddDeadline(std::vector<kit::Item>& items, const urnet::SidecarRunDeadlineSnapshot& deadline, bool running,
-                 const RunCardActs& acts) {
+                 bool folded, const RunCardActs& acts) {
   if (!deadline.card) return;
   const urnet::SidecarRunCard& card = *deadline.card;
   if (!HasDeadline(card)) {
@@ -336,6 +338,9 @@ void AddDeadline(std::vector<kit::Item>& items, const urnet::SidecarRunDeadlineS
   } else if (!ready && 0 < card.first_count) {
     parts = Say("bot_work_of", CountIn(card.first_checked_count), CountIn(card.first_count));
   }
+  std::vector<kit::Action> actions = DeadlineActions(card, idle, acts);
+  // what the person has to answer keeps its buttons
+  const bool oneRow = folded && !card.can_review && !actions.empty();
   items.push_back(GroupOf(
       "deadline",
       {{.key = "deadline",
@@ -344,33 +349,63 @@ void AddDeadline(std::vector<kit::Item>& items, const urnet::SidecarRunDeadlineS
         .supporting = FactsLine(
             {ready && card.due_millis <= 0 ? hstring{} : DueWords(card),
              ready ? Say("bot_deadline_delivered", InSentence(ClockText(card.ready_millis))) : hstring{}, parts}),
-        .end = idle ? kit::End::Go() : kit::End::Busy(Loc("loading")),
+        .end = !idle    ? kit::End::Busy(Loc("loading"))
+               : oneRow ? kit::End::Menu(actions)
+                        : kit::End::Go(),
         .press = acts.details}}));
-  items.push_back({.key = "deadline-acts", .part = kit::Actions{DeadlineActions(card, idle, acts)}});
+  if (!oneRow) items.push_back({.key = "deadline-acts", .part = kit::Actions{std::move(actions)}});
   if (!deadline.failed_act.empty()) {
     AddSaid(items, "deadline-failed", NotTakenWords(deadline.failed_reason), kit::Tone::Danger);
   }
 }
 
-WaitingCards::WaitingCards() { panel_.Spacing(12); }
+WaitingCards::WaitingCards(std::function<void()> resized) : resized_(std::move(resized)) { panel_.Spacing(12); }
+
+std::shared_ptr<WaitingCards::Card> WaitingCards::Make() {
+  using xaml::Controls::ScrollViewer;
+  auto made = std::make_shared<Card>();
+  made->root.Style(kit::StyleOf(L"KitAttentionStyle"));
+  made->root.MaxHeight(room_);
+  made->title = kit::MakeText(L"KitAttentionTitleTextStyle");
+  // a card that comes is said once
+  made->title.Loaded([](const auto& sender, const auto&) { Announce(sender.template as<kit::FrameworkElement>()); });
+  made->parts = kit::Column::MakeHead();
+  xaml::Controls::StackPanel words;
+  words.Spacing(kTight);
+  words.Children().Append(made->title);
+  words.Children().Append(made->parts->root());
+  made->text.Content(words);
+  made->text.VerticalScrollBarVisibility(xaml::Controls::ScrollBarVisibility::Auto);
+  made->text.HorizontalScrollMode(xaml::Controls::ScrollMode::Disabled);
+  // with text out of sight it takes the keyboard's focus, and its arrow keys scroll it
+  made->text.UseSystemFocusVisuals(true);
+  made->text.IsTabStop(false);
+  made->text.RegisterPropertyChangedCallback(
+      ScrollViewer::ScrollableHeightProperty(), [](const xaml::DependencyObject& sender, const xaml::DependencyProperty&) {
+        const auto view = sender.as<ScrollViewer>();
+        view.IsTabStop(0 < view.ScrollableHeight());
+      });
+  made->acts = kit::Column::MakeHead();
+  const kit::FrameworkElement acts = made->acts->root();
+  acts.Margin(xaml::ThicknessHelper::FromLengths(0, kTight, 0, 0));
+  acts.SizeChanged(Living([this](const auto&, const auto&) {
+    if (resized_) resized_();
+  }));
+  xaml::Controls::Grid content;
+  xaml::Controls::RowDefinition last;
+  last.Height(xaml::GridLengthHelper::Auto());
+  content.RowDefinitions().Append(xaml::Controls::RowDefinition());
+  content.RowDefinitions().Append(last);
+  content.Children().Append(made->text);
+  xaml::Controls::Grid::SetRow(acts, 1);
+  content.Children().Append(acts);
+  made->root.Child(content);
+  return made;
+}
 
 void WaitingCards::Show(const std::vector<WaitingCard>& cards) {
   cards_.Show(
-      cards, [](const WaitingCard& card) { return card.key; },
-      [](const WaitingCard&) {
-        auto made = std::make_shared<Card>();
-        made->root.Style(kit::StyleOf(L"KitAttentionStyle"));
-        made->title = kit::MakeText(L"KitAttentionTitleTextStyle");
-        // a card that comes is said once
-        made->title.Loaded([](const auto& sender, const auto&) { Announce(sender.template as<kit::FrameworkElement>()); });
-        made->parts = kit::Column::MakeHead();
-        xaml::Controls::StackPanel content;
-        content.Spacing(kTight);
-        content.Children().Append(made->title);
-        content.Children().Append(made->parts->root());
-        made->root.Child(content);
-        return made;
-      },
+      cards, [](const WaitingCard& card) { return card.key; }, [this](const WaitingCard&) { return Make(); },
       [this](size_t at, const std::shared_ptr<Card>& card) {
         panel_.Children().InsertAt(static_cast<uint32_t>(at), card->root);
       },
@@ -380,8 +415,31 @@ void WaitingCards::Show(const std::vector<WaitingCard>& cards) {
     SetWords(card->title, cards[i].title);
     // the card is one thing to a screen reader, by its title
     xaml::Automation::AutomationProperties::SetName(card->root, cards[i].title);
-    card->parts->Show(cards[i].items);
+    xaml::Automation::AutomationProperties::SetName(card->text, cards[i].title);
+    std::vector<kit::Item> items = cards[i].items;
+    std::vector<kit::Item> acts;
+    if (!items.empty() && std::holds_alternative<kit::Actions>(items.back().part)) {
+      if (!std::get<kit::Actions>(items.back().part).actions.empty()) acts.push_back(std::move(items.back()));
+      items.pop_back();
+    }
+    card->parts->Show(std::move(items));
+    SetShown(card->acts->root(), !acts.empty());
+    card->acts->Show(std::move(acts));
   }
+}
+
+void WaitingCards::SetRoom(double height) {
+  if (std::exchange(room_, height) == height) return;
+  for (const xaml::UIElement& card : panel_.Children()) card.as<kit::FrameworkElement>().MaxHeight(height);
+}
+
+double WaitingCards::least() {
+  if (panel_.Children().Size() == 0) return 0;
+  const kit::FrameworkElement acts = cards_.ViewAt(0)->acts->root();
+  const bool shown = acts.Visibility() == xaml::Visibility::Visible;
+  // KitAttentionStyle's own edge and padding
+  constexpr double kFrame = 26;
+  return kFrame + LinesHigh(2) + (shown ? acts.ActualHeight() + kTight : 0);
 }
 
 WaitingCard ApprovalCard(const urnet::SidecarAgentApproval& approval, const RunCardActs& acts) {

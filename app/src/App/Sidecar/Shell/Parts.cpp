@@ -18,6 +18,8 @@ namespace peers = xaml::Automation::Peers;
 namespace {
 
 constexpr double kEdge = 16;
+// as wide as the kit's lists and pages
+constexpr double kReadableWidth = 640;
 
 }  // namespace
 
@@ -67,6 +69,7 @@ FootedBody::FootedBody(const kit::FrameworkElement& scrolls) {
   root_.RowDefinitions().Append(foot);
   root_.Children().Append(scrolls);
   foot_.Padding(xaml::ThicknessHelper::FromUniformLength(kEdge));
+  foot_.MaxWidth(kReadableWidth + 2 * kEdge);
   foot_.Visibility(xaml::Visibility::Collapsed);
   controls::Grid::SetRow(foot_, 1);
   root_.Children().Append(foot_);

@@ -33,6 +33,7 @@
 #include "StatsFormat.h"
 #include "Top200Binding.h"
 #include "UrColors.h"
+#include "WindowShell.h"
 
 using namespace winrt;
 using namespace winrt::Microsoft::UI::Xaml;
@@ -2005,7 +2006,8 @@ void MainWindow::EnterPreviewUi(std::string const& destination) {
   constexpr std::string_view kSidecarPreview = "sidecar.";
   if (destination.starts_with(kSidecarPreview)) {
     std::string name = destination.substr(kSidecarPreview.size());
-    // how to show it, after its name: ".wide", then ".light", then ".rtl". None is stored.
+    // how to show it, after its name: ".wide" or ".low", then ".light", then ".rtl". None
+    // is stored.
     const auto took = [&name](std::string_view option) {
       if (!name.ends_with(option)) return false;
       name.resize(name.size() - option.size());
@@ -2013,12 +2015,15 @@ void MainWindow::EnterPreviewUi(std::string const& destination) {
     };
     if (took(".rtl")) Content().as<FrameworkElement>().FlowDirection(FlowDirection::RightToLeft);
     if (took(".light")) urnw::theme::OnStoredChoice(urnw::appearance::Choice::Light);
-    if (took(".wide")) {
-      // room for a list beside its page
+    const auto resize = [this](int width, int height) {
       const auto window = AppWindow();
       const double scale = ::GetDpiForWindow(winrt::Microsoft::UI::GetWindowFromWindowId(window.Id())) / 96.0;
-      window.MoveAndResize({0, 0, static_cast<int32_t>(1200 * scale), static_cast<int32_t>(740 * scale)});
-    }
+      window.MoveAndResize({0, 0, static_cast<int32_t>(width * scale), static_cast<int32_t>(height * scale)});
+    };
+    // room for a list beside its page
+    if (took(".wide")) resize(1200, 740);
+    // the smallest the window can be
+    if (took(".low")) resize(urnw::shell::kMinWidthDips, urnw::shell::kMinHeightDips);
     OpenSidecarShell();
     sidecarShell_->ShowPreview(name);
     settings_->ShowSidecarRows(sidecarShell_->SettingsGroups());

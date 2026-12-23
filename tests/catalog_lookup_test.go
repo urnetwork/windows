@@ -62,9 +62,11 @@ var catalogLookupFunctionKinds = map[string]catalogLookupKind{
 	"Localized":     catalogLookupPlain,
 	"Say":           catalogLookupPlain, // the sidecar's Format and PluralFormat (Shell/Words.h)
 	"SayCount":      catalogLookupPlural,
-	"WordsOf":       catalogLookupPlain, // Burner's words for an id, "" for none (BurnerParts.h)
-	"counted":       catalogLookupPlain, // the blocked list's filters (BlockedScreen.cpp)
-	"since":         catalogLookupPlain, // the search's filters (SearchScreen.cpp)
+	"WordsOf":       catalogLookupPlain,  // Burner's words for an id, "" for none (BurnerParts.h)
+	"counted":       catalogLookupPlain,  // the blocked list's filters (BlockedScreen.cpp)
+	"since":         catalogLookupPlain,  // the search's filters (SearchScreen.cpp)
+	"CountOf":       catalogLookupPlural, // a Bot screen's "3 failed", nothing for none (Areas/Bot/BotParts.h)
+	"sizeLine":      catalogLookupPlain,  // a computer's memory and storage in T33 (Areas/Bot/RunSheets.cpp)
 	"Format":        catalogLookupPlain,
 	"Plural":        catalogLookupPlural,
 	"PluralRaw":     catalogLookupPlural,
@@ -240,12 +242,13 @@ var catalogRetiredTaggedKeyReasons = map[string]string{
 // their keys, each with the area that adds them. The store has them before the
 // screens. A prefix goes with the last screen that needed it.
 var catalogComingKeyPrefixReasons = map[string]string{
-	"agent_prefs_": "Settings, Agents (app/src/App/Sidecar/Areas/Bot)",
-	"compute_":     "Bot's compute pages and plan sheets (app/src/App/Sidecar/Areas/Bot)",
-	"models_":      "Bot's model picker (app/src/App/Sidecar/Areas/Bot)",
-	"overrun_":     "Bot's overrun page (app/src/App/Sidecar/Areas/Bot)",
-	"picker_":      "Bot's model picker (app/src/App/Sidecar/Areas/Bot)",
-	"plans_":       "Account, Plans (app/src/App/Sidecar/Areas/Account)",
+	"agent_prefs_":                "Settings, Agents (app/src/App/Sidecar/Areas/Bot)",
+	"bot_session_files_elsewhere": "whose computer has a joined session's files, once the sdk says it (T9, app/src/App/Sidecar/Areas/Bot)",
+	"compute_":                    "Bot's compute pages and plan sheets (app/src/App/Sidecar/Areas/Bot)",
+	"models_":                     "Bot's model picker (app/src/App/Sidecar/Areas/Bot)",
+	"overrun_":                    "Bot's overrun page (app/src/App/Sidecar/Areas/Bot)",
+	"picker_":                     "Bot's model picker (app/src/App/Sidecar/Areas/Bot)",
+	"plans_":                      "Account, Plans (app/src/App/Sidecar/Areas/Account)",
 }
 
 // The prefix of catalogComingKeyPrefixReasons `key` starts with, "" for none.

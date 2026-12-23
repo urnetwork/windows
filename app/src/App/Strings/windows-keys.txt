@@ -1588,7 +1588,6 @@ delete_account_subscriptions_check_failed
 delete_account_subscriptions_checking
 delivery_changed
 delivery_dropped_at
-delivery_request
 delivery_review_blocker
 delivery_review_check
 delivery_review_criterion
@@ -2451,9 +2450,6 @@ private_context
 private_copies
 private_counts
 private_decision
-private_egress_direct
-private_egress_network
-private_egress_none
 private_ends
 private_ends_with
 private_erase
