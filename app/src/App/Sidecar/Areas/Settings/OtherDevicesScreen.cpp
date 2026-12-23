@@ -6,8 +6,8 @@
 
 #include <optional>
 
-#include "Sidecar/Areas/Settings/HeldTime.h"
 #include "Sidecar/Areas/Settings/Settings.h"
+#include "Sidecar/Shell/TimeItem.h"
 #include "StatsFormat.h"
 
 namespace urnw::sidecar::settings {
@@ -190,7 +190,7 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
                      .part = kit::Group{{row(urnet::SidecarRevokeLost, Loc("other_device_lost_effect")),
                                          row(urnet::SidecarRevokeCompromise, Loc("other_device_compromise_effect"))}}});
     if (used) {
-      items.push_back(HeldTimeItem("held", Loc("other_device_last_held"), heldAt_, [this](int64_t held) {
+      items.push_back(TimeItem("held", Loc("other_device_last_held"), heldAt_, TimeRange::Past, [this](int64_t held) {
         if (heldAt_ == held) return;
         heldAt_ = held;
         ShowReason();

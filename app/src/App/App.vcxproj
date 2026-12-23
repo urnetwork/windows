@@ -811,6 +811,7 @@
     <ClCompile Include="Sidecar\Shell\Previews.cpp" />
     <ClCompile Include="Sidecar\Shell\Screen.cpp" />
     <ClCompile Include="Sidecar\Shell\SidecarShell.cpp" />
+    <ClCompile Include="Sidecar\Shell\TimeItem.cpp" />
     <ClCompile Include="Sidecar\Shell\Words.cpp" />
     <ClInclude Include="Sidecar\Shell\AccountList.h" />
     <ClInclude Include="Sidecar\Shell\Areas.h" />
@@ -824,6 +825,7 @@
     <ClInclude Include="Sidecar\Shell\Screen.h" />
     <ClInclude Include="Sidecar\Shell\SidecarShell.h" />
     <ClInclude Include="Sidecar\Shell\TextCard.h" />
+    <ClInclude Include="Sidecar\Shell\TimeItem.h" />
     <ClInclude Include="Sidecar\Shell\Words.h" />
   </ItemGroup>
   <ItemGroup Label="Sidecar Burner">
@@ -865,7 +867,6 @@
     <ClCompile Include="Sidecar\Areas\Settings\ConnectionsScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\DisclosureText.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\DisclosuresScreen.cpp" />
-    <ClCompile Include="Sidecar\Areas\Settings\HeldTime.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\MemoryScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\OtherDevicesScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\PrivacyScreen.cpp" />
@@ -873,7 +874,6 @@
     <ClCompile Include="Sidecar\Areas\Settings\SettingsRows.cpp" />
     <ClInclude Include="Sidecar\Areas\Settings\ApprovalWords.h" />
     <ClInclude Include="Sidecar\Areas\Settings\DisclosureText.h" />
-    <ClInclude Include="Sidecar\Areas\Settings\HeldTime.h" />
     <ClInclude Include="Sidecar\Areas\Settings\Settings.h" />
     <ClInclude Include="Sidecar\Areas\Settings\SettingsRows.h" />
   </ItemGroup>
