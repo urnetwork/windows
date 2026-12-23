@@ -189,6 +189,7 @@ void AddDisclosures(Areas& areas) {
   Snapshot open = Sample();
   open.detail = Detail{};
   open.detail->version = 2;
+  open.detail->key = "search";
   open.detail->group_id = urnet::SidecarDisclosureGroupPerson;
   open.detail->standing_id = urnet::SidecarDisclosureNeeded;
   open.detail->can_acknowledge = true;
