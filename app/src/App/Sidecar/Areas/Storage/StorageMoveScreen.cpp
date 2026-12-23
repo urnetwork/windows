@@ -30,6 +30,25 @@ hstring PlaceName(const std::optional<Place>& place) {
 
 std::wstring PlaceInSentence(const std::optional<Place>& place) { return InSentence(PlaceName(place)); }
 
+// "This device" is a row's title. A sentence about it has its own words, since most
+// languages bend them there.
+bool IsHere(const std::optional<Place>& place) {
+  return place && place->name.empty() && place->store_id == urnet::SidecarStorageStoreIsland;
+}
+
+hstring MoveName(const std::optional<Place>& from, const std::optional<Place>& to) {
+  if (!to) return PlaceName(from);
+  if (IsHere(from)) return Say("storage_move_from_here", PlaceInSentence(to));
+  if (IsHere(to)) return Say("storage_move_to_here", PlaceInSentence(from));
+  return Say("storage_move_from_to", PlaceInSentence(from), PlaceInSentence(to));
+}
+
+hstring MovedWords(const Move& move) {
+  const std::wstring size = SizeInSentence(move.moved_byte_count);
+  if (IsHere(move.to)) return Say("storage_move_done_here", size);
+  return Say("storage_move_done", size, InSentence(move.to ? PlaceName(move.to) : Loc("storage_hosted")));
+}
+
 // What a repo is, where the person has a word for it.
 hstring RepoKind(const std::string& kind) {
   if (kind == "general") return Loc("storage_kind_files");
@@ -80,7 +99,10 @@ hstring ChoiceMeans(const std::string& choice, const Clash& clash, const Move& m
     if (clash.kind_id == "mailcfg") return Loc("storage_merge_addresses");
     return Loc("storage_merge_entries");
   }
-  if (choice == urnet::SidecarMigrationSkip) return Say("storage_clash_skip_means", PlaceInSentence(move.from));
+  if (choice == urnet::SidecarMigrationSkip) {
+    return IsHere(move.from) ? Loc("storage_clash_skip_means_here")
+                             : Say("storage_clash_skip_means", PlaceInSentence(move.from));
+  }
   return {};
 }
 
@@ -134,7 +156,8 @@ hstring Doing(const Move& move) {
   if (move.now_repo_name.empty()) return {};
   const std::wstring repo = InSentence(move.now_repo_name);
   if (move.now_repo_state == urnet::SidecarStorageMoveRepoFreeing) {
-    return Say("storage_move_freeing", repo, PlaceInSentence(move.from));
+    return IsHere(move.from) ? Say("storage_move_freeing_here", repo)
+                             : Say("storage_move_freeing", repo, PlaceInSentence(move.from));
   }
   return Say("storage_move_now", repo);
 }
@@ -242,8 +265,7 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
     for (const auto& each : *shown_->moves) {
       rows.push_back(
           {.key = each.key,
-           .title = each.to ? Say("storage_move_from_to", PlaceInSentence(each.from), PlaceInSentence(each.to))
-                            : PlaceName(each.from),
+           .title = MoveName(each.from, each.to),
            .supporting = SizeText(each.byte_count),
            .end = kit::End::Choice(move() && each.key == move()->key),
            .press = [this, key = each.key] { Act([key](const Controller& c) { c.choose(key); }); }});
@@ -268,11 +290,9 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
       head.push_back(MessageItem("stopped", move.error_text.empty() ? Loc("storage_move_stopped")
                                                                     : winrt::to_hstring(move.error_text)));
     } else if (move.step_id == urnet::SidecarStorageMoveStepDone) {
-      const hstring to = move.to ? PlaceName(move.to) : Loc("storage_hosted");
       head.push_back({.key = "progress",
                       .part = kit::ProgressLines{.progress = kit::ProgressOfCount(1, 0, 1),
-                                                 .words = Say("storage_move_done", SizeInSentence(move.moved_byte_count),
-                                                              InSentence(to))}});
+                                                 .words = MovedWords(move)}});
     } else {
       head.push_back({.key = "plan", .part = PlanFacts(move)});
     }

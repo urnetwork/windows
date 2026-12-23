@@ -19283,6 +19283,10 @@
     <value>יישאר רק ב-{} עד שתעבירו או תמחקו אותו שם</value>
     <comment>Moving storage, under "Skip": {place} is the device or storage it stays on</comment>
   </data>
+  <data name="storage_clash_skip_means_here" xml:space="preserve">
+    <value>יישאר רק במכשיר הזה עד שתעבירו או תמחקו אותו כאן</value>
+    <comment>Moving storage, under "Skip", when it stays on the device the app runs on; storage_clash_skip_means is the same with a name</comment>
+  </data>
   <data name="storage_cloud_vm_memory_aws" xml:space="preserve">
     <value>AWS יכולה לקרוא את הזיכרון של המכונה הזו, כמו של כל שרת שכור, בעוד מה שהיא מאחסנת נשאר חתום.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md), under the line naming the person's AWS VM that holds their data: what AWS can and cannot see. AWS is a product name.</comment>
@@ -19308,7 +19312,7 @@
     <comment>Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on an indexer enclave, a sealed confidential machine, rented from the compute provider {provider} (a company name, such as Hippius).</comment>
   </data>
   <data name="storage_ends_on" xml:space="preserve">
-    <value>האחסון הזה מסתיים ב-{} אלא אם תעבירו אותו</value>
+    <value>האחסון הזה מסתיים ב-{} אלא אם תעבירו אותו.</value>
     <comment>Account &gt; Storage: when a provider deletes the storage, or a plan's hosted storage ends, unless it was moved before; {date} is a date</comment>
   </data>
   <data name="storage_export_about" xml:space="preserve">
@@ -19423,13 +19427,25 @@
     <value>{} מבצע את ההעברה. אפשר לסגור את זה.</value>
     <comment>Moving storage: {device} is another device of the person's that does the moving</comment>
   </data>
+  <data name="storage_move_done_here" xml:space="preserve">
+    <value>{} הועברו אל המכשיר הזה</value>
+    <comment>Moving storage, done: {size} is how much moved to the device the app runs on; storage_move_done is the same with a name</comment>
+  </data>
   <data name="storage_move_freeing" xml:space="preserve">
     <value>מפנה את {0} ב-{1}</value>
     <comment>Moving storage: {name} was checked at its destination and is now being removed from {place}</comment>
   </data>
+  <data name="storage_move_freeing_here" xml:space="preserve">
+    <value>מפנה את {} במכשיר הזה</value>
+    <comment>Moving storage: {name} was checked at its destination and is now being removed from the device the app runs on; storage_move_freeing is the same with a name</comment>
+  </data>
   <data name="storage_move_from_export" xml:space="preserve">
     <value>ייצוא</value>
     <comment>Moving storage: where it comes from, a folder that Export wrote before</comment>
+  </data>
+  <data name="storage_move_from_here" xml:space="preserve">
+    <value>מהמכשיר הזה אל {}</value>
+    <comment>Moving storage: one of several moves, from the device the app runs on; {to} is a device or storage; storage_move_from_to is the same with two names</comment>
   </data>
   <data name="storage_move_from_to" xml:space="preserve">
     <value>מ-{0} אל {1}</value>
@@ -19490,6 +19506,10 @@
   <data name="storage_move_title" xml:space="preserve">
     <value>העברת אחסון</value>
     <comment>The page that moves storage from one device or plan to another: its title</comment>
+  </data>
+  <data name="storage_move_to_here" xml:space="preserve">
+    <value>מ-{} אל המכשיר הזה</value>
+    <comment>Moving storage: one of several moves, to the device the app runs on; {from} is a device or storage; storage_move_from_to is the same with two names</comment>
   </data>
   <data name="storage_move_where" xml:space="preserve">
     <value>לאן</value>

@@ -135,6 +135,9 @@ class SupportScreen final : public ControllerScreen<Controller, Snapshot> {
     body_.Children().Append(over);
     body_.Children().Append(list_.root());
     body_.Children().Append(composerPlace_);
+    bodySized_ = body_.SizeChanged(winrt::auto_revoke, [this](const auto&, const xaml::SizeChangedEventArgs& args) {
+      composer_.Fit(args.NewSize().Height);
+    });
     SetBody(body_);
   }
 
@@ -490,6 +493,7 @@ class SupportScreen final : public ControllerScreen<Controller, Snapshot> {
 
   std::optional<Snapshot> shown_;  // without its rows
   controls::Grid body_;
+  xaml::FrameworkElement::SizeChanged_revoker bodySized_;
   std::shared_ptr<kit::Column> head_;
   RowList<Message> list_;
   controls::Border composerPlace_;

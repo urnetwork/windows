@@ -41,6 +41,9 @@ class SupportComposer {
 
   kit::FrameworkElement root() const { return root_; }
   void Show(const urnet::SidecarSupportSnapshot& snapshot);
+  // The lines over the field take a share of the page and scroll within it, so the
+  // field stays in sight in a low window or with large text.
+  void Fit(double pageHeight);
   // Whether the newest message is out of sight.
   void SetAway(bool away);
   // The draft in the field is the sdk's again: of another controller, or sent.
@@ -50,6 +53,7 @@ class SupportComposer {
   void ShowFailure(const urnet::SidecarSupportSnapshot& snapshot);
   void ShowTags(const urnet::SidecarSupportSnapshot& snapshot);
   void ShowNewest();
+  void ShowLines();
   // A handler that does nothing once this is gone.
   template <class Handler>
   auto Living(Handler handler) const {
@@ -62,6 +66,8 @@ class SupportComposer {
   const Acts acts_;
   winrt::Microsoft::UI::Xaml::Controls::StackPanel root_;
   winrt::Microsoft::UI::Xaml::Controls::Button newest_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::ScrollViewer linesView_;
+  winrt::Microsoft::UI::Xaml::Controls::StackPanel lines_;
   Line banner_;
   Line failure_{{}, L"KitFieldWrongTextStyle"};
   Line failureMore_;
