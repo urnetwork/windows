@@ -485,7 +485,7 @@ void AddPreviews(Areas& areas) {
     "addresses":[{"address":"shop@p4k2.lee.ur.xyz","current":true}],"mail_read":{"state":"empty","stale":"none"})"));
   add("category-login", category, drawCategory,
       Category(
-          R"(,"form":{"entry_id":"e1","address":"shop@p4k2.lee.ur.xyz","name":"Shop","username":"sam","has_password":true,"notes":{"state":"content","stale":"none"},"can_save":true})"));
+          R"(,"form":{"entry_id":"e1","address":"shop@p4k2.lee.ur.xyz","name":"Shop","username":"sam","has_password":true,"can_save":true})"));
   add("category-rotate", category, drawCategory,
       Category(
           R"(,"address_rotation":{"can_rotate":true,"previous_address":"shop@p4k2.lee.ur.xyz"})"));
