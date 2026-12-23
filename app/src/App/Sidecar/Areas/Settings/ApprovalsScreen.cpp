@@ -6,7 +6,6 @@
 
 #include "Sidecar/Areas/Settings/ApprovalWords.h"
 #include "Sidecar/Areas/Settings/Settings.h"
-#include "Sidecar/Shell/TextCard.h"
 
 namespace urnw::sidecar::settings {
 namespace {
@@ -125,6 +124,7 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
           {.key = "compare",
            .part = kit::Group{{{.key = "compared",
                                 .title = Loc("team_wait_compare"),
+                                .whole = true,
                                 .end = kit::End::Switch(detail.compared,
                                                         [this, version = detail.version](bool on) {
                                                           Act([version, on](const Controller& c) {
@@ -133,8 +133,9 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
                                                         }),
                                 .enabled = idle}}}});
     }
+    // what is approved to the letter, so it wraps as a command does
     const hstring text = NameText(detail.text);
-    if (!text.empty()) items.push_back(TextCard("text", {text}));
+    if (!text.empty()) items.push_back({.key = "text", .part = kit::Words{text, kit::WordsUse::Code}});
     const auto& flags = ValuesOf(detail.flags);
     for (size_t i = 0; i < flags.size(); ++i) {
       items.push_back({.key = "flag-" + std::to_string(i), .part = kit::Note{winrt::to_hstring(flags[i])}});
@@ -158,6 +159,7 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
       const std::string key = "event-" + std::to_string(event.index);
       kit::Row row{.key = key,
                    .title = event.title.empty() ? Loc("none") : NameText(event.title),
+                   .whole = true,
                    .supporting = ApprovalOperation(event.operation_id)};
       if (choose) {
         row.enabled = idle;
@@ -181,6 +183,7 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
     for (const auto& worker : ValuesOf(detail.workers)) {
       rows.push_back({.key = worker.device_id,
                       .title = winrt::to_hstring(worker.device_id),
+                      .whole = true,
                       .supporting = FactsLine(
                           {Say("approval_device_added", InSentence(AgoText(worker.admitted_at_millis))),
                            worker.changed_at_millis != 0

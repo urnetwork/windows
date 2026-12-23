@@ -1394,6 +1394,7 @@ compute_tier_more
 compute_tier_per_hour
 compute_tier_reserve
 compute_tier_reserved
+compute_tier_retention
 compute_tier_return
 compute_tier_switch
 conn_blocked_kill_switch

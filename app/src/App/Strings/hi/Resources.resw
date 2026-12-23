@@ -799,9 +799,17 @@
     <value>बचे हुए काम का साप्ताहिक सारांश</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. Weekly digest of what’s left open</comment>
   </data>
+  <data name="agent_prefs_digest_day" xml:space="preserve">
+    <value>दिन</value>
+    <comment>Settings › Agents (T72 in DESIGN-UI.md): the label of the day of the week on which the weekly digest is sent, with the day (Monday) as its value.</comment>
+  </data>
   <data name="agent_prefs_digest_help" xml:space="preserve">
     <value>पिछले सारांश के बाद के बदलाव ही शामिल हैं।</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. Only changes since the last digest are included.</comment>
+  </data>
+  <data name="agent_prefs_digest_time" xml:space="preserve">
+    <value>समय</value>
+    <comment>Settings › Agents (T72 in DESIGN-UI.md): the label of the time of day at which the weekly digest is sent, with the time as its value.</comment>
   </data>
   <data name="agent_prefs_explanation" xml:space="preserve">
     <value>हर रन आपके निर्देशों से शुरू होता है। निर्देश और पसंद उस रन के लिए बताए गए मॉडल को जाते हैं। एजेंट रिपॉज़िटरी का AGENTS.md भी पढ़ता है और केवल आपके डिवाइस या साफ़ रन से मिली प्रति पर भरोसा करता है।</value>
@@ -4575,10 +4583,6 @@
     <value>कोई पता चुनें</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. In the From field while none of the person's several addresses is chosen. A tap lists them.</comment>
   </data>
-  <data name="burner_choose_place" xml:space="preserve">
-    <value>कोई इनबॉक्स या श्रेणी चुनें</value>
-    <comment>Burner, a product name, is the app's private email and password manager. In a wide window, in the empty column beside Burner's home, while nothing in the home is chosen. A tap on an inbox or a category in the home opens it there.</comment>
-  </data>
   <data name="burner_cleanup_approval" xml:space="preserve">
     <value>मंज़ूरी नहीं मिली</value>
     <comment>Draft Android Burner cleanup text for email owners. Preserve all placeholders.</comment>
@@ -6939,6 +6943,26 @@
     <value>इस कॉइन से एक बार में ज़्यादा से ज़्यादा {} चुकाए जा सकते हैं।</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a coin was chosen to pay for credit with, and the amount was lowered to the most a coin may pay at once.</comment>
   </data>
+  <data name="compute_for_enclaves" xml:space="preserve">
+    <value>एन्क्लेव के लिए</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: enclaves, private servers the network runs for its agents.</comment>
+  </data>
+  <data name="compute_for_models" xml:space="preserve">
+    <value>मॉडल के लिए</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: AI models.</comment>
+  </data>
+  <data name="compute_for_named" xml:space="preserve">
+    <value>{} के लिए</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: the enclave by the name the person gave it, such as mail-indexer.</comment>
+  </data>
+  <data name="compute_for_storage" xml:space="preserve">
+    <value>स्टोरेज के लिए</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: storage of the network's files.</comment>
+  </data>
+  <data name="compute_for_web_search" xml:space="preserve">
+    <value>वेब खोज के लिए</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: web search.</comment>
+  </data>
   <data name="compute_held" xml:space="preserve">
     <value>चल रहे काम के लिए रोका गया</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Beside an amount: money set aside for work that is running now, not yet charged.</comment>
@@ -6966,6 +6990,10 @@
   <data name="compute_inference_models.other" xml:space="preserve">
     <value>स्थानीय मॉडल मुफ़्त · {} रिमोट मॉडल</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the inference service: models on the phone cost nothing, and {count} models run by providers were charged in the window.</comment>
+  </data>
+  <data name="compute_launch_already_running" xml:space="preserve">
+    <value>पहले से चल रहे हैं</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the heading over the enclaves that run now, above the choices for one more.</comment>
   </data>
   <data name="compute_launch_changed" xml:space="preserve">
     <value>विक्रेता की शर्तें बदल गईं। उन्हें देखें, फिर जारी रखें।</value>
@@ -7010,6 +7038,18 @@
   <data name="compute_launch_sellers" xml:space="preserve">
     <value>विक्रेता</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the title over the sellers of machines to choose from, and the label of the chosen seller.</comment>
+  </data>
+  <data name="compute_launch_start" xml:space="preserve">
+    <value>शुरू करें</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the button that starts the enclave with the terms shown. A verb.</comment>
+  </data>
+  <data name="compute_launch_start_again" xml:space="preserve">
+    <value>रुका हुआ एन्क्लेव चलाएँ</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the heading over stopped enclaves of the network, one of which can be started again in place of a new one.</comment>
+  </data>
+  <data name="compute_launch_start_reserve" xml:space="preserve">
+    <value>शुरू करें और {} अलग रखें</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the button that starts the enclave with the terms shown and sets this amount of the balance aside for it, once. Verbs.</comment>
   </data>
   <data name="compute_launch_started" xml:space="preserve">
     <value>{} शुरू हो रहा है।</value>
@@ -7075,6 +7115,30 @@
     <value>भुगतान हो गया। इसे जुड़ने में कुछ मिनट लग सकते हैं।</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the payment was taken, and what was bought is not in the balance yet.</comment>
   </data>
+  <data name="compute_pay_again" xml:space="preserve">
+    <value>फिर से भुगतान करें</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a row under a payment that took money, or may have, and didn't go through: the person chooses to buy a second time. The next screen has the price and asks once more.</comment>
+  </data>
+  <data name="compute_pay_again_from" xml:space="preserve">
+    <value>आप {} से दोबारा भुगतान कर सकते हैं।</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: under the line that says we can't tell yet whether the person was charged. Until then the store or the bank may still be sending the first payment, so another can't be made. {time} is a time of the day, already formatted.</comment>
+  </data>
+  <data name="compute_pay_again_note" xml:space="preserve">
+    <value>यह दूसरा भुगतान है। इससे पहला रद्द नहीं होता।</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the second line of the Pay again row: paying now takes money a second time, and does not take the first payment back.</comment>
+  </data>
+  <data name="compute_pay_check" xml:space="preserve">
+    <value>फिर से जाँचें</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a quiet button after a payment that isn't confirmed yet. It only reads whether the payment went through, and never pays.</comment>
+  </data>
+  <data name="compute_pay_check_failed" xml:space="preserve">
+    <value>अभी जाँच नहीं हो सकी। थोड़ी देर में फिर कोशिश करें।</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside Check again, where whether the payment went through could not be read just now. It says nothing of the payment itself.</comment>
+  </data>
+  <data name="compute_pay_close_page" xml:space="preserve">
+    <value>अगर आपके ब्राउज़र में भुगतान पेज अब भी खुला है, तो उसे बंद कर दें। वहाँ भुगतान करने पर आपसे दोबारा शुल्क लिया जाएगा।</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: under the line that a payment went through, when the person had opened a second payment page before the first payment was heard of. That page can still take money, and the app can’t close it.</comment>
+  </data>
   <data name="compute_pay_daily_limit" xml:space="preserve">
     <value>यह नेटवर्क आज और क्रेडिट नहीं जोड़ सकता। कल फिर कोशिश करें।</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the network reached the most credit it may buy in a day.</comment>
@@ -7098,6 +7162,10 @@
   <data name="compute_pay_no_browser" xml:space="preserve">
     <value>कोई ब्राउज़र नहीं खुला। लिंक कॉपी करें और किसी भी डिवाइस पर भुगतान करें।</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the payment page couldn't be opened. A button under it copies its link.</comment>
+  </data>
+  <data name="compute_pay_no_second_charge" xml:space="preserve">
+    <value>आपसे दोबारा शुल्क नहीं लिया जाएगा।</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside Check again, after the person paid: that button only looks, so pressing it takes no more money.</comment>
   </data>
   <data name="compute_pay_not_charged" xml:space="preserve">
     <value>कोई शुल्क नहीं लिया गया।</value>
@@ -7155,6 +7223,10 @@
     <value>अभी पता नहीं कि आपसे शुल्क लिया गया या नहीं। लिया गया होगा तो यह यहाँ अपने आप दिखेगा, इसलिए दोबारा भुगतान करने से पहले इंतज़ार करें।</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the answer to a payment was lost, so it isn't known whether money was taken.</comment>
   </data>
+  <data name="compute_pay_unknown_still" xml:space="preserve">
+    <value>अब भी पता नहीं कि आपसे शुल्क लिया गया या नहीं। दोबारा भुगतान करने से पहले अपने स्टोर या बैंक में देख लें।</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: some minutes after the answer to a payment was lost: it still isn't known whether money was taken. The person can now pay again, and their own store or bank is the only one that can say.</comment>
+  </data>
   <data name="compute_pay_waiting_store" xml:space="preserve">
     <value>स्टोर अभी यह खरीदारी पूरी कर रहा है। पूरी होने पर यह यहाँ दिखेगी, इसलिए दोबारा न खरीदें।</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the app store hasn't finished the purchase, for example because a parent must approve it.</comment>
@@ -7187,6 +7259,10 @@
     <value>हर महीने की लागत</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of what storing files costs a month.</comment>
   </data>
+  <data name="compute_plan_no_price" xml:space="preserve">
+    <value>कीमत अभी उपलब्ध नहीं है</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: in a plan’s row, in the place of its price a month, when the service couldn’t say the price. The plan isn’t free, and it can’t be bought until there is a price. No period at the end: other facts can stand beside it.</comment>
+  </data>
   <data name="compute_plan_not_here" xml:space="preserve">
     <value>यह प्लान इस डिवाइस पर नहीं बिकता।</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: this version of the app has no way to sell the plan.</comment>
@@ -7215,9 +7291,9 @@
     <value>कंप्यूट प्लान</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the title of the sheet with the compute plans.</comment>
   </data>
-  <data name="compute_promo" xml:space="preserve">
-    <value>प्रचार क्रेडिट (वेब खोज के लिए नहीं)</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Beside an amount: free credit from a promotion code, which can't pay for web search.</comment>
+  <data name="compute_promo_part" xml:space="preserve">
+    <value>इसमें {} का प्रचार क्रेडिट शामिल है, जो वेब खोज के लिए नहीं है।</value>
+    <comment>The compute balance page and the compute plan sheets (T7 and T63 to T67 in DESIGN-UI.md): under the balance's amounts: how much of the balance shown is free credit from a promotion code, which can't pay for web search. It is a part of the balance, not an amount beside it.</comment>
   </data>
   <data name="compute_redeem_balance_cap" xml:space="preserve">
     <value>बैलेंस अपनी सीमा पर है, इसलिए और क्रेडिट नहीं जोड़ा जा सकता।</value>
@@ -7415,6 +7491,10 @@
     <value>ये फ़ाइलें सिर्फ़ पढ़ी जा सकती हैं। इन्हें स्थानीय स्टोरेज आइलैंड पर ले जाने के लिए अपने कंप्यूटर पर {} चलाएँ।</value>
     <comment>The suspended storage notice offers the existing local storage migration wizard. The command placeholder is a literal command to run on the user's computer.</comment>
   </data>
+  <data name="compute_storage_reserve" xml:space="preserve">
+    <value>स्टोरेज को बनाए रखने के लिए आरक्षित</value>
+    <comment>The compute balance page and the compute plan sheets (T7 and T63 to T67 in DESIGN-UI.md): the label of the amount set aside, beside the enclaves' reserves, for the time that stored files may be kept after they are deleted or after the balance ran out.</comment>
+  </data>
   <data name="compute_takes_over_app_store" xml:space="preserve">
     <value>{1} तक के {0} के दिन इस प्लान में जुड़ जाएँगे। खरीदने के बाद App Store में उसका नवीनीकरण बंद करें।</value>
     <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: above the Continue button, when the network's current plan is billed through the App Store, which only the person can end. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.</comment>
@@ -7528,8 +7608,8 @@
     <comment>Compute plans, balance and storage (T7 and T63–T68). Reserved until the first value · the second value</comment>
   </data>
   <data name="compute_tier_retention" xml:space="preserve">
-    <value>आरक्षित राशि से फ़ाइलें 30 दिन तक उपलब्ध रहती हैं।</value>
-    <comment>Compute plans, balance and storage (T7 and T63–T68). The reserve keeps stored files available for 30 days.</comment>
+    <value>सहेजी गई फ़ाइलें, उन्हें हटाने या आपका बैलेंस खत्म होने के बाद 30 दिन तक रह सकती हैं। वह लागत अभी अलग रखी जाती है, और कम सहेजने पर वापस आती है।</value>
+    <comment>The compute balance page and the compute plan sheets (T7 and T63 to T67 in DESIGN-UI.md): why an amount is set aside for storage (COMPUTE §48.11). It is one month of what is stored, held once and returned as less is stored, and is not the monthly cost, which is charged beside it.</comment>
   </data>
   <data name="compute_tier_return" xml:space="preserve">
     <value>केवल यह एन्क्लेव आरक्षित राशि इस्तेमाल करता है। जल्दी रुकने पर बची राशि वापस मिलेगी।</value>
@@ -13944,8 +14024,8 @@
     <comment>Sign-up pages: the marketing opt-out switch shown at collection, on by default.</comment>
   </data>
   <data name="picker_alternates" xml:space="preserve">
-    <value>दूसरे मॉडल</value>
-    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over other models that can stand in for this one.</comment>
+    <value>इस मॉडल के दूसरे प्रदाता</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over the other companies that run the same model, which its calls may go to too.</comment>
   </data>
   <data name="picker_build" xml:space="preserve">
     <value>बड़े प्रोजेक्ट</value>
