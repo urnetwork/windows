@@ -1385,7 +1385,11 @@ class FieldView final : public ItemView {
     PutAt(line, box_, 0, 0);
     frame_.Child(line);
     box_.GotFocus(Living([this](const IInspectable&, const RoutedEventArgs&) { ShowEdge(true); }));
-    box_.LostFocus(Living([this](const IInspectable&, const RoutedEventArgs&) { ShowEdge(false); }));
+    box_.LostFocus(Living([this](const IInspectable&, const RoutedEventArgs&) {
+      ShowEdge(false);
+      const std::function<void()> left = left_;
+      if (left) left();
+    }));
     box_.KeyDown(Living([this](const IInspectable&, const xaml::Input::KeyRoutedEventArgs& args) {
       if (args.Key() != winrt::Windows::System::VirtualKey::Enter || !entered_) return;
       args.Handled(true);
@@ -1407,6 +1411,7 @@ class FieldView final : public ItemView {
     key_ = item.key;
     edited_ = part.edited;
     entered_ = 1 < part.lines ? nullptr : part.entered;
+    left_ = part.left;
     SetText(label_, part.label);
     HideFromReader(label_);
     SetName(box_, part.suffix.empty() ? part.label : JoinSpoken({part.label, part.suffix}));
@@ -1504,6 +1509,7 @@ class FieldView final : public ItemView {
   std::string key_;
   std::function<void(std::string)> edited_;
   std::function<void()> entered_;
+  std::function<void()> left_;
   std::optional<int64_t> fill_;
   // the text the controller has
   std::string told_;

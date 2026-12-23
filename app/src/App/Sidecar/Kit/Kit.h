@@ -238,6 +238,8 @@ struct Field {
   std::function<void(std::string text)> edited;
   // Enter, in a field of one line
   std::function<void()> entered;
+  // The person moved on, or the window did: also more than once for the same text.
+  std::function<void()> left;
 };
 
 struct Filter {
