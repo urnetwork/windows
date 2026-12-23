@@ -996,6 +996,9 @@ class ItemView {
   virtual FrameworkElement root() const = 0;
   virtual void Show(const Item& item, const Pane& pane) = 0;
   virtual bool Focus(const std::string&) { return false; }
+  // The part that grows into what is left of the page, null for none, and its height.
+  virtual FrameworkElement Filler() const { return nullptr; }
+  virtual void SetFill(double) {}
 
  protected:
   // A handler of the view's own controls, which may still call after it is gone:
@@ -1462,7 +1465,10 @@ class FieldView final : public ItemView {
       text_.AcceptsReturn(many);
       text_.TextWrapping(many ? xaml::TextWrapping::Wrap : xaml::TextWrapping::NoWrap);
       // a line of the text is 20 high, and 14 stand round them
-      text_.MinHeight(many ? part.lines * 20.0 * ScaleOfText() + 14 : 0);
+      least_ = many ? part.lines * 20.0 * ScaleOfText() + 14 : 0;
+      fills_ = many && part.fills;
+      if (!fills_) filled_ = 0;
+      text_.MinHeight(std::max(least_, filled_));
     }
     if (fill_ != part.fill) {
       fill_ = part.fill;
@@ -1490,6 +1496,12 @@ class FieldView final : public ItemView {
   }
   bool Focus(const std::string& key) override {
     return key == key_ && box_.Focus(xaml::FocusState::Programmatic);
+  }
+  FrameworkElement Filler() const override { return fills_ ? text_ : nullptr; }
+  void SetFill(double height) override {
+    if (std::abs(filled_ - height) < 1) return;
+    filled_ = height;
+    text_.MinHeight(std::max(least_, filled_));
   }
 
  private:
@@ -1552,6 +1564,9 @@ class FieldView final : public ItemView {
   bool wrong_ = false;
   // of the line under it
   Tone tone_ = Tone::Neutral;
+  double least_ = 0;
+  double filled_ = 0;
+  bool fills_ = false;
   const wchar_t* edgeKey_ = nullptr;
 };
 
@@ -2055,6 +2070,29 @@ void Column::Layout() {
     previous = block;
     view->Show(items_[i], pane);
   }
+  const bool fills = std::any_of(views_.entries().begin(), views_.entries().end(),
+                                 [](const auto& entry) { return entry.view->Filler() != nullptr; });
+  if (!fills) {
+    laidOut_.revoke();
+  } else if (!laidOut_) {
+    // what is typed, a line that comes and the foot's own change what is left
+    laidOut_ = root_.LayoutUpdated(winrt::auto_revoke, [weak = weak_from_this()](const auto&, const auto&) {
+      if (const auto self = weak.lock()) self->Fill();
+    });
+  }
+}
+
+void Column::Fill() {
+  const double page = root_.ActualHeight();
+  if (page <= 0) return;
+  for (const auto& entry : views_.entries()) {
+    const FrameworkElement filler = entry.view->Filler();
+    if (!filler) continue;
+    // both as they were measured: what is shorter than the page is stretched to it
+    const double others = panel_.DesiredSize().Height - filler.DesiredSize().Height;
+    entry.view->SetFill(std::max(0.0, std::floor(page - others)));
+    return;
+  }
 }
 
 bool Column::Focus(const std::string& rowKey) {
@@ -2257,11 +2295,27 @@ void StreamedText::Show(const std::string& key, const ListText& text) {
 
 // ---- a sheet and a question ----------------------------------------------------
 
-controls::ContentDialog MakeQuestion(const xaml::XamlRoot& root, const Question& question) {
+namespace {
+
+// Where every dialog of the sidecar's starts: the button that closes it has the kit's
+// shape, as the one beside it does.
+controls::ContentDialog MakeDialog(const xaml::XamlRoot& root, const hstring& title) {
   controls::ContentDialog dialog;
   dialog.XamlRoot(root);
   theme::Track(dialog);
-  dialog.Title(winrt::box_value(question.title));
+  dialog.Title(winrt::box_value(title));
+  const xaml::Style outlined = StyleOf(ButtonStyleKey(Weight::Secondary, false));
+  dialog.CloseButtonStyle(outlined);
+  // Windows fills the default button of a dialog, whatever style it has: a question's
+  // default is Cancel, and what it asks for is its one filled button
+  dialog.Resources().Insert(winrt::box_value(L"AccentButtonStyle"), outlined);
+  return dialog;
+}
+
+}  // namespace
+
+controls::ContentDialog MakeQuestion(const xaml::XamlRoot& root, const Question& question) {
+  const controls::ContentDialog dialog = MakeDialog(root, question.title);
   dialog.Content(MakeText(L"KitBodyTextStyle", question.text));
   dialog.PrimaryButtonText(question.action.label);
   dialog.PrimaryButtonStyle(StyleOf(ButtonStyleKey(Weight::Primary, question.action.danger)));
@@ -2276,10 +2330,7 @@ controls::ContentDialog MakeQuestion(const xaml::XamlRoot& root, const Question&
 
 controls::ContentDialog MakeSheet(const xaml::XamlRoot& root, const hstring& title,
                                   const std::shared_ptr<Column>& column) {
-  controls::ContentDialog dialog;
-  dialog.XamlRoot(root);
-  theme::Track(dialog);
-  dialog.Title(winrt::box_value(title));
+  const controls::ContentDialog dialog = MakeDialog(root, title);
   // a Sheet with an action says Cancel
   dialog.CloseButtonText(Loc("close"));
   // none: Enter in a field of it must not press Cancel
