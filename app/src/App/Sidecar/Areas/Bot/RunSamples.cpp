@@ -639,12 +639,12 @@ std::shared_ptr<const settings::PrivacySnapshot> Secrets(bool preview) {
   token.Tail = "x7Qa";
   token.MaskedContext = "export GITHUB_TOKEN=\u2022\u2022\u2022\u2022";
   token.Place = "Terminal";
-  token.FirstSeenMs = 1'766'000'000'000;
+  token.FirstSeenMs = InMinutes(-9'000);
   token.CanKeep = token.CanRedact = token.CanRedactAll = token.Recommended = true;
   urnet::SidecarPrivacyCaveat sent;
   sent.Provider = "Example Cloud";
   sent.Model = "Qwen3.8 27B";
-  sent.AtMs = 1'766'000'000'000;
+  sent.AtMs = InMinutes(-9'000);
   sent.Rotate = true;
   token.Caveats = urnet::SidecarPrivacyCaveatList{sent};
   urnet::SidecarPrivacyRow password;
@@ -652,7 +652,7 @@ std::shared_ptr<const settings::PrivacySnapshot> Secrets(bool preview) {
   password.KindClass = "rule";
   password.MaskedContext = "PGPASSWORD=\u2022\u2022\u2022\u2022 psql -h db.example.com login";
   password.Place = "Terminal";
-  password.FirstSeenMs = 1'766'000'100'000;
+  password.FirstSeenMs = InMinutes(-8'990);
   password.CanKeep = password.CanRedact = true;
   secrets->now.Entries = urnet::SidecarPrivacyRowList{token, password};
   if (preview) {

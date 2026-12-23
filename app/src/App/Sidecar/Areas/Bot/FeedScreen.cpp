@@ -633,7 +633,10 @@ void AddFeed(Areas& areas, std::shared_ptr<RunLink> link, std::shared_ptr<FeedLi
   });
   const auto add = [&areas](const char* name, const FeedSample& sample) {
     // the screen itself, as a narrow window shows it
-    areas.AddPreview(name, {.section = Section::Bot, .detail = MakesFeedSample(sample), .side = MakesFeedSample(sample)});
+    // where the app has it: beside the run, or over it where there is no room
+    areas.AddPreview(name, {.section = Section::Bot,
+                            .side = MakesFeedSample(sample),
+                            .open = std::string(InfoFor(Section::Bot).side)});
   };
   add("bot.agents", Sample());
   add("bot.agents-approval", SampleApproval());
