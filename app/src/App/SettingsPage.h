@@ -28,6 +28,7 @@
 #include "HotspotProxySheet.h"
 #include "ServiceSetup.h"
 #include "SettingsSheets.h"
+#include "Sidecar/Areas/Settings/SettingsRows.h"
 #include "StatsSheets.h"
 #include "StillWorkingLine.h"  // "Still working" under Send while a feedback send runs long
 #include "SubscriptionState.h"
@@ -75,6 +76,9 @@ class SettingsPage {
   // General > Rate URnetwork, which opens the feedback page. It shows while the
   // sidecar's shell has Support's place for the conversation (Q-UI-16).
   void ShowSurveyRow(bool shown);
+  // The sidecar's rows, in their titled groups after Connections. Which there are is
+  // its shell's to say (SidecarShell::SettingsGroups): none without it.
+  void ShowSidecarRows(std::vector<urnw::sidecar::SettingsGroup> groups);
   // A sign-out's tail runs off the UI thread (SdkHost::Logout): Sign out stays
   // disabled until it ends, so the click that started it is the only one.
   void SetSigningOut(bool signingOut);
@@ -439,6 +443,8 @@ class SettingsPage {
   // "Rate URnetwork" (ShowSurveyRow)
   winrt::Microsoft::UI::Xaml::Controls::Button surveyRow_{nullptr};
   bool surveyRowShown_ = false;
+  winrt::Microsoft::UI::Xaml::Controls::StackPanel sidecarRows_{nullptr};
+  std::vector<urnw::sidecar::SettingsGroup> sidecarGroups_;
   winrt::Microsoft::UI::Xaml::Controls::Button manageSubscription_{nullptr};
   // the free trial's line, in a status row that hides while it is empty
   // (ApplySubscriptionState)

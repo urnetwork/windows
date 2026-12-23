@@ -1,0 +1,23 @@
+// The rows the sidecar adds to Settings (DESIGN-UI.md UI-87), and their pages, each
+// added by its own file. A page's route is its row's id in the sdk's shell
+// controller.
+//
+// SPDX-License-Identifier: MPL-2.0
+#pragma once
+
+#include "PageContext.h"
+#include "Sidecar/Shell/ControllerScreen.h"
+
+namespace urnw::sidecar::settings {
+
+using pages::Loc;
+
+void AddApprovals(Areas& areas);
+void AddAutoApprovals(Areas& areas);
+void AddDisclosures(Areas& areas);
+void AddOtherDevices(Areas& areas);
+void AddConnections(Areas& areas);
+void AddMemory(Areas& areas);
+void AddPrivacy(Areas& areas);
+
+}  // namespace urnw::sidecar::settings

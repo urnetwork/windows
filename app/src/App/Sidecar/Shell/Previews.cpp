@@ -1,5 +1,5 @@
 // The kit and the shell with values written here, to look at with no account and no
-// network: --preview-ui=sidecar.kit, .controls, .reads, .list or .shell (Startup.h).
+// network: --preview-ui=sidecar.kit, .controls, .reads, .list, .home or .shell (Startup.h).
 // The names and what each shows are the Linux app's (sidecar/Previews.cpp). Nothing
 // here is reached any other way.
 //
@@ -291,9 +291,13 @@ void AddPreviews(Areas& areas) {
   areas.AddPreview("reads", {.section = Section::Bot, .first = Make<ReadsPreview>(), .detail = Make<ListPreview>()});
   areas.AddPreview("list", {.section = Section::Bot, .first = Make<ListPreview>(), .detail = Make<ReadsPreview>()});
 
-  Areas::Preview shell{.section = Section::Account, .first = [](const ScreenContext& context) {
+  // a tab's home with nothing open beside its list
+  areas.AddPreview("home", {.section = Section::Burner, .first = Make<KitPreview>()});
+
+  const Areas::Factory account = [](const ScreenContext& context) {
     return std::make_shared<AccountList>(context, AccountRows());
-  }};
+  };
+  Areas::Preview shell{.section = Section::Account, .first = account};
   shell.shell.open = true;
   shell.shell.tabs = std::vector<urnet::SidecarShellTab>(2);
   (*shell.shell.tabs)[0].id = "burner";
@@ -313,6 +317,32 @@ void AddPreviews(Areas& areas) {
   bar.screen_id = "storage";
   shell.shell.bar = std::move(bar);
   areas.AddPreview("shell", std::move(shell));
+
+  // today's Settings with the sidecar's rows
+  Areas::Preview settings{.section = Section::Account, .open = "settings"};
+  settings.shell.open = true;
+  settings.shell.settings_rows.emplace();
+  for (const auto& [group, id] : std::initializer_list<std::pair<const char*, const char*>>{
+           {"approvals", "pending_approvals"},
+           {"approvals", "automatic_approvals"},
+           {"approvals", "model_providers"},
+           {"privacy", "privacy"},
+           {"privacy", "disclosures"},
+           {"devices", "other_devices"},
+           {"devices", "connected_services"},
+           {"devices", "calendars"},
+           {"agents", "agents"},
+           {"agents", "models"},
+           {"agents", "memory"},
+           {"agents", "default_mentor"}}) {
+    urnet::SidecarShellRow row;
+    row.id = id;
+    row.group_id = group;
+    row.enabled = true;
+    settings.shell.settings_rows->push_back(std::move(row));
+  }
+  areas.AddPreview("settings", std::move(settings));
+  areas.SetPreviewList(Section::Account, account);
 }
 
 }  // namespace urnw::sidecar

@@ -847,6 +847,10 @@
     <value>分</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. minutes</comment>
   </data>
+  <data name="agent_prefs_moved" xml:space="preserve">
+    <value>別のデバイスで変更されました。現在の設定を表示しています。</value>
+    <comment>Settings &gt; Agents (T72 in DESIGN-UI.md), where a person sets what the runs of their AI agents do where nothing else says: after a change that was not kept, because the setting was changed on another device first. The page now shows what it is.</comment>
+  </data>
   <data name="agent_prefs_no_folders" xml:space="preserve">
     <value>このアカウントで確認できる他のフォルダはありません。</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. No other folders can be verified for this account.</comment>
@@ -859,6 +863,10 @@
     <value>取り消す</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. Revoke</comment>
   </data>
+  <data name="agent_prefs_saved" xml:space="preserve">
+    <value>変更を保存しました</value>
+    <comment>Settings &gt; Agents (T72 in DESIGN-UI.md), where a person sets what the runs of their AI agents do where nothing else says: for a few seconds after a setting was changed, with an Undo button beside it.</comment>
+  </data>
   <data name="agent_prefs_standing" xml:space="preserve">
     <value>確認せずに完了</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. Finish without asking</comment>
@@ -870,6 +878,10 @@
   <data name="agent_prefs_unavailable" xml:space="preserve">
     <value>設定を確認できません。変更前に再読み込みしてください。</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. These settings couldn’t be verified. Reload them before making changes.</comment>
+  </data>
+  <data name="agent_prefs_update" xml:space="preserve">
+    <value>変更するにはアプリを更新してください。</value>
+    <comment>Settings &gt; Agents (T72 in DESIGN-UI.md), where a person sets what the runs of their AI agents do where nothing else says: in place of the choices of a setting that was made with a newer version of the app, which this one doesn't know.</comment>
   </data>
   <data name="all_the_content_in_the_world_from_urnetwork" xml:space="preserve">
     <value>URnetwork が届ける世界中のコンテンツ</value>
@@ -1008,6 +1020,10 @@
   <data name="amp_no_mentor" xml:space="preserve">
     <value>メンターなし</value>
     <comment>The Bot tab's models page and Settings &gt; Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. A choice: no mentor model is used.</comment>
+  </data>
+  <data name="amp_none_found" xml:space="preserve">
+    <value>「{}」に一致する記憶はありません。</value>
+    <comment>Settings &gt; Memory (T30 in DESIGN-UI.md): what the member's AI agents remember from checked runs, as a searchable list. The search found nothing. The words that were searched.</comment>
   </data>
   <data name="amp_nothing_remembered" xml:space="preserve">
     <value>まだ何も記憶していません</value>
@@ -3900,10 +3916,6 @@
     <value>すべての受信トレイ</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The row, and the screen, with every inbox's and group's mail in one list.</comment>
   </data>
-  <data name="burner_all_inboxes_line" xml:space="preserve">
-    <value>すべての受信トレイとグループ。カテゴリのメールは別です。</value>
-    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A category is one throwaway email address made for one use, with the logins of the sites that use it. The line under All inboxes. Their mail is not in it.</comment>
-  </data>
   <data name="burner_approval_creates" xml:space="preserve">
     <value>承認すると、このアドレスが作成されます。</value>
     <comment>Burner address form. The requested personal email address will be created once it is approved. Only shown on devices supporting automatic completion.</comment>
@@ -4016,10 +4028,6 @@
     <value>カテゴリを作成しました</value>
     <comment>Burner categories (B6 and B8 in DESIGN-UI.md). The label or status reads Category created</comment>
   </data>
-  <data name="burner_category_earlier_addresses" xml:space="preserve">
-    <value>以前のアドレス</value>
-    <comment>Burner categories (B14 in DESIGN-UI.md). The label or status reads Earlier addresses</comment>
-  </data>
   <data name="burner_category_edit_login" xml:space="preserve">
     <value>ログイン情報を編集</value>
     <comment>Burner categories (B6 in DESIGN-UI.md). The label or status reads Edit login</comment>
@@ -4031,10 +4039,6 @@
   <data name="burner_category_login_unavailable" xml:space="preserve">
     <value>ログイン情報を利用できません。</value>
     <comment>Burner categories (B6 and B8 in DESIGN-UI.md). The label or status reads Login isn’t available.</comment>
-  </data>
-  <data name="burner_category_notes" xml:space="preserve">
-    <value>カテゴリのメモ</value>
-    <comment>Burner categories (B6 in DESIGN-UI.md). The label or status reads Category notes</comment>
   </data>
   <data name="burner_category_open" xml:space="preserve">
     <value>カテゴリを開く</value>
@@ -4155,6 +4159,10 @@
   <data name="burner_choose_from" xml:space="preserve">
     <value>アドレスを選択</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. In the From field while none of the person's several addresses is chosen. A tap lists them.</comment>
+  </data>
+  <data name="burner_choose_place" xml:space="preserve">
+    <value>受信トレイまたはカテゴリを選択</value>
+    <comment>Burner, a product name, is the app's private email and password manager. In a wide window, in the empty column beside Burner's home, while nothing in the home is chosen. A tap on an inbox or a category in the home opens it there.</comment>
   </data>
   <data name="burner_cleanup_approval" xml:space="preserve">
     <value>承認されませんでした</value>
@@ -4340,21 +4348,9 @@
     <value>コード</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A category is one throwaway email address made for one use, with the logins of the sites that use it. A tag on one that makes one-time sign-in codes, and the label of a copied code.</comment>
   </data>
-  <data name="burner_coming_category_reply" xml:space="preserve">
-    <value>カテゴリ自身のアドレスから返信できます。</value>
-    <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. In place of the form, under the words Coming soon, when the person answers an email that came to a category: an address made for one site or purpose (burner_category). One line on what it will do.</comment>
-  </data>
-  <data name="burner_coming_indexer_line" xml:space="preserve">
-    <value>インデクサーの状態と設定方法を確認できます。</value>
-    <comment>A Burner screen that is not built yet, under the words Coming soon: one line on what it will do. The indexer is an always-on device that receives the network's mail while the app is closed.</comment>
-  </data>
   <data name="burner_coming_new_category_line" xml:space="preserve">
     <value>サイトごとの新しいアドレスとログイン情報を作ります。</value>
     <comment>A Burner screen that is not built yet, under the words Coming soon: one line on what it will do. A category is one throwaway email address made for one use, with the logins of the sites that use it.</comment>
-  </data>
-  <data name="burner_compose_attachments" xml:space="preserve">
-    <value>添付ファイル</value>
-    <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. A row for files sent with the email, which are not built yet. Beside it stand the words Coming soon.</comment>
   </data>
   <data name="burner_consent_copy" xml:space="preserve">
     <value>レコードをコピー</value>
@@ -4368,17 +4364,9 @@
     <value>受信メール用の MX レコードを含める</value>
     <comment>Draft Android Burner consent text for email owners. Preserve all placeholders.</comment>
   </data>
-  <data name="burner_consent_setup" xml:space="preserve">
-    <value>{} のメールを設定</value>
-    <comment>Draft Android Burner consent text for email owners. Preserve all placeholders.</comment>
-  </data>
   <data name="burner_copy_code" xml:space="preserve">
     <value>コードをコピー</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. What a screen reader says a tap on a one-time code does, and the button beside a code in an open email.</comment>
-  </data>
-  <data name="burner_create_admin_line" xml:space="preserve">
-    <value>{} はネットワークのお知らせ用に残ります。</value>
-    <comment>The Burner tab before the person has an email address of their own (B2 in DESIGN-UI.md): a card that asks them to make one. After the line about choosing a name, for people who see the network's own address. The placeholder is that address, admin@, which the app gives.</comment>
   </data>
   <data name="burner_create_button" xml:space="preserve">
     <value>アドレスを作成</value>
@@ -4443,6 +4431,10 @@
   <data name="burner_done_trash" xml:space="preserve">
     <value>ゴミ箱に移動しました</value>
     <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The bar that shows for a few seconds after the person changed an email. It was put in the trash.</comment>
+  </data>
+  <data name="burner_edit_inbox" xml:space="preserve">
+    <value>受信トレイを編集</value>
+    <comment>Burner, a product name, is the app's private email and password manager. An inbox is one of the person's email addresses. A menu item over its mail, and the title of the sheet it opens: the inbox's name, whether All inboxes shows its mail, and Delete address.</comment>
   </data>
   <data name="burner_edit_message" xml:space="preserve">
     <value>メッセージを編集</value>
@@ -4524,10 +4516,6 @@
     <value>グループを作成</value>
     <comment>Burner groups (B15 and B16 in DESIGN-UI.md). The label or status reads Create group</comment>
   </data>
-  <data name="burner_group_create_invite" xml:space="preserve">
-    <value>招待を作成</value>
-    <comment>Burner groups (B17 in DESIGN-UI.md). The label or status reads Create invitation</comment>
-  </data>
   <data name="burner_group_create_team_to_add_people" xml:space="preserve">
     <value>メンバーを追加するにはチームを作成してください</value>
     <comment>Owner guidance for a personal network in the Burner group people picker (B15 and B17).</comment>
@@ -4548,17 +4536,9 @@
     <value>グループを削除しました</value>
     <comment>Burner groups (B15 and B16 in DESIGN-UI.md). The label or status reads Group deleted</comment>
   </data>
-  <data name="burner_group_if_personal" xml:space="preserve">
-    <value>個人用ネットワークの場合</value>
-    <comment>Conditional heading for personal-network guidance when the signed-in network type is uncertain (B15 and B17).</comment>
-  </data>
   <data name="burner_group_invite" xml:space="preserve">
     <value>新しい人を招待</value>
     <comment>Burner groups (B17 in DESIGN-UI.md). The label or status reads Invite someone new</comment>
-  </data>
-  <data name="burner_group_invite_code" xml:space="preserve">
-    <value>招待コード</value>
-    <comment>Burner groups (B17 in DESIGN-UI.md). The label or status reads Invitation code</comment>
   </data>
   <data name="burner_group_invite_line" xml:space="preserve">
     <value>相手が先にネットワークに参加すると、このグループに追加できます。</value>
@@ -4605,8 +4585,8 @@
     <comment>Burner group (B16 in DESIGN-UI.md). The one line under the question whether to remove a person from a mail group: after it they can no longer read the group's shared inbox.</comment>
   </data>
   <data name="burner_group_remove_person_accessibility" xml:space="preserve">
-    <value>グループから%1$sを削除</value>
-    <comment>TalkBack label for removing the named member from a Burner group (B16 in DESIGN-UI.md). The placeholder is the member's name, address, or ID.</comment>
+    <value>グループから{}を削除</value>
+    <comment>What a screen reader says of the menu of, and the question before, removing the named member from a Burner group (B16 in DESIGN-UI.md). The placeholder is the member's name, address, or ID.</comment>
   </data>
   <data name="burner_group_team_status_unavailable" xml:space="preserve">
     <value>チームの状態を確認できません</value>
@@ -4648,6 +4628,18 @@
     <value>あなたのエージェント</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The line under the address of one of the person's AI agents.</comment>
   </data>
+  <data name="burner_inbox_delete" xml:space="preserve">
+    <value>アドレスを削除</value>
+    <comment>Burner, a product name, is the app's private email and password manager. A button that deletes one of the person's email addresses, and the title and the button of the question before it.</comment>
+  </data>
+  <data name="burner_inbox_delete_line" xml:space="preserve">
+    <value>{} 宛ての新しいメールは拒否されます。すでに届いているメールは残ります。</value>
+    <comment>Burner, a product name, is the app's private email and password manager. The question before one of the person's email addresses is deleted. The placeholder is that address.</comment>
+  </data>
+  <data name="burner_inbox_delete_only" xml:space="preserve">
+    <value>これは唯一のアドレスです。</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Part of the question before the person deletes an email address, where they have no other.</comment>
+  </data>
   <data name="burner_inbox_in_all" xml:space="preserve">
     <value>「すべての受信トレイ」に表示</value>
     <comment>The Burner tab's sheet for adding another email address (B9 in DESIGN-UI.md). A row with Coming soon beside it: whether the inbox's mail is in the All inboxes list.</comment>
@@ -4659,10 +4651,6 @@
   <data name="burner_inbox_name" xml:space="preserve">
     <value>Burner での名前</value>
     <comment>The Burner tab's sheet for adding another email address (B9 in DESIGN-UI.md). A row with Coming soon beside it: what the app calls the inbox, apart from its address.</comment>
-  </data>
-  <data name="burner_inbox_notify" xml:space="preserve">
-    <value>通知を受け取る</value>
-    <comment>The Burner tab's sheet for adding another email address (B9 in DESIGN-UI.md). A row with Coming soon beside it: notifications for the inbox's new mail.</comment>
   </data>
   <data name="burner_inbox_settings_failed" xml:space="preserve">
     <value>受信トレイを作成しました。設定は保存されませんでした。</value>
@@ -4880,25 +4868,17 @@
     <value>このネットワークではまだメールが有効ではありません</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Shown in place of everything while the network has no mail.</comment>
   </data>
-  <data name="burner_mail_off_line" xml:space="preserve">
-    <value>アプリから有効にする機能は近日公開です。</value>
-    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The second line while the network has no mail: the app cannot turn it on yet.</comment>
-  </data>
   <data name="burner_mail_tools" xml:space="preserve">
     <value>メールツール</value>
     <comment>Title of the mail tools screen and its More menu item in a verified Burner inbox or group (Android B18).</comment>
-  </data>
-  <data name="burner_mail_tools_auto_report" xml:space="preserve">
-    <value>迷惑メールの自動報告</value>
-    <comment>A Coming soon row in Burner Mail tools (Android B18) for automatically reporting detected spam.</comment>
   </data>
   <data name="burner_mail_tools_checking_access" xml:space="preserve">
     <value>メールツールへのアクセスを確認しています</value>
     <comment>Screen-reader status while Burner verifies that the selected inbox can open Mail tools (Android B18).</comment>
   </data>
   <data name="burner_mail_tools_events" xml:space="preserve">
-    <value>メールの予定を自動で、または確認してからカレンダーに追加</value>
-    <comment>A Coming soon row in Burner Mail tools (Android B18) for adding events found in email to the linked calendar, automatically or after asking the person.</comment>
+    <value>メールから予定を追加</value>
+    <comment>Burner, a product name, is the app's private email and password manager. A row in the mail tools of an inbox. An agent can add events that it finds in email to the person's calendar; after it stands whether it asks every time or does so automatically.</comment>
   </data>
   <data name="burner_mail_tools_unsubscribe" xml:space="preserve">
     <value>ワンタップで配信停止</value>
@@ -4943,10 +4923,6 @@
   <data name="burner_new_inbox" xml:space="preserve">
     <value>新しい受信トレイ</value>
     <comment>The Burner tab's sheet for adding another email address (B9 in DESIGN-UI.md). The sheet's title.</comment>
-  </data>
-  <data name="burner_new_inbox_line" xml:space="preserve">
-    <value>ネットワーク上の 2 つ目のアドレス。分けておきたいメールに使います。</value>
-    <comment>The Burner tab's sheet for adding another email address (B9 in DESIGN-UI.md). Under the title.</comment>
   </data>
   <data name="burner_new_message" xml:space="preserve">
     <value>新規メッセージ</value>
@@ -5012,10 +4988,6 @@
     <value>古いメッセージ</value>
     <comment>One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. What a screen reader says of the arrow that opens the email below this one in the list.</comment>
   </data>
-  <data name="burner_other_devices" xml:space="preserve">
-    <value>ほかのデバイスのメールを読む</value>
-    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A row with Coming soon beside it: reading the mail that another of the person's devices receives.</comment>
-  </data>
   <data name="burner_outbox" xml:space="preserve">
     <value>送信トレイ</value>
     <comment>The Outbox of the Burner tab, in the five-tab app: emails the person wrote and that are not all gone yet. Burner, a product name, is the app's private email and password manager. Its name: a row on Burner's first screen, and the title of its own.</comment>
@@ -5072,9 +5044,17 @@
     <value>大文字</value>
     <comment>Burner, a product name, is the app's private email and password manager. Beside a new random password, a switch for the kind of characters it is made of, along with small letters. Capital letters.</comment>
   </data>
+  <data name="burner_password_length" xml:space="preserve">
+    <value>長さ</value>
+    <comment>Burner, a product name, is the app's private email and password manager. The title over a choice of how many characters a password that the app draws has: 12, 16, 24 or 32.</comment>
+  </data>
   <data name="burner_password_numbers" xml:space="preserve">
     <value>数字</value>
     <comment>Burner, a product name, is the app's private email and password manager. Beside a new random password, a switch for the kind of characters it is made of, along with small letters. Digits.</comment>
+  </data>
+  <data name="burner_password_rules" xml:space="preserve">
+    <value>ルールを変更</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Under a new password that the app drew for a login. A button that opens what it is made of: its length, and whether it has capitals, numbers and symbols.</comment>
   </data>
   <data name="burner_password_symbols" xml:space="preserve">
     <value>記号</value>
@@ -5304,6 +5284,10 @@
     <value>ポリシーを {} に維持</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
   </data>
+  <data name="burner_records_key_step" xml:space="preserve">
+    <value>鍵 {0}/{1}</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Fix, which repairs the network's email records, asks about signing keys one at a time, before the other changes. Which key this is, and how many there are.</comment>
+  </data>
   <data name="burner_records_manage" xml:space="preserve">
     <value>管理を任せる</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
@@ -5320,10 +5304,6 @@
     <value>見つかりません</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
   </data>
-  <data name="burner_records_mx_action" xml:space="preserve">
-    <value>MX · {}</value>
-    <comment>MX is the DNS record type. The action is the localized Copy label. Preserve the DNS record name MX in every locale.</comment>
-  </data>
   <data name="burner_records_note" xml:space="preserve">
     <value>操作は不要です</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
@@ -5333,8 +5313,8 @@
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
   </data>
   <data name="burner_records_only" xml:space="preserve">
-    <value>以下のレコードのみ変更します。タップすると変更前後の値を確認できます。</value>
-    <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
+    <value>変更されるのはこれらのレコードだけです。</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Fix, which repairs the network's email records. The line over the records that it is about to change, each shown whole.</comment>
   </data>
   <data name="burner_records_ours" xml:space="preserve">
     <value>修正中です。操作は不要です。</value>
@@ -5428,10 +5408,6 @@
     <value>過去 30 日間に {1} から署名のないメールが {0} 通</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
   </data>
-  <data name="burner_records_uses" xml:space="preserve">
-    <value>メールアドレス、公開したウェブ名、ログインのルーティング</value>
-    <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
-  </data>
   <data name="burner_records_wait" xml:space="preserve">
     <value>レコードがすべての場所に反映されるまで 1 時間かかることがあります。</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
@@ -5491,10 +5467,6 @@
   <data name="burner_search_all" xml:space="preserve">
     <value>すべての受信トレイを検索</value>
     <comment>A list of mail in the Burner tab (B3 and B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The search row over All inboxes. A tap opens search.</comment>
-  </data>
-  <data name="burner_search_any_time" xml:space="preserve">
-    <value>すべての期間</value>
-    <comment>Burner search (B5 in DESIGN-UI.md). Search dates with no range restriction.</comment>
   </data>
   <data name="burner_search_close_match" xml:space="preserve">
     <value>類似する結果</value>
@@ -5612,6 +5584,10 @@
     <value>{} が確認済み</value>
     <comment>Burner search (B5 in DESIGN-UI.md). The named indexer verified a search hit.</comment>
   </data>
+  <data name="burner_secrets_in_app" xml:space="preserve">
+    <value>ur.io ではまだパスワードを表示できません。このログイン情報をアプリで開いてください。</value>
+    <comment>Burner on ur.io (B5 and B6 in DESIGN-UI.md), above a category's logins: a login is a site's user name and password that Burner keeps. The website lists them but never shows a password, a note or a one-time code; the URnetwork app does.</comment>
+  </data>
   <data name="burner_send" xml:space="preserve">
     <value>送信</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. The button that sends the email.</comment>
@@ -5632,6 +5608,10 @@
     <value>{} から</value>
     <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. Under the email's subject. The placeholder is the person's own address it went out from.</comment>
   </data>
+  <data name="burner_settings" xml:space="preserve">
+    <value>Burner の設定</value>
+    <comment>Burner, a product name, is the app's private email and password manager. The title of Burner's own settings, and what a screen reader calls the gear that opens them: whether email is on, the indexer, the mail tools, and the email records of each domain. Burner is a name and stays as it is.</comment>
+  </data>
   <data name="burner_sites.other" xml:space="preserve">
     <value>{} サイト</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A category is one throwaway email address made for one use, with the logins of the sites that use it. How many sites use one, on its row.</comment>
@@ -5643,14 +5623,6 @@
   <data name="burner_spam_filter_plain" xml:space="preserve">
     <value>フィルター</value>
     <comment>The Spam folder of an inbox in the Burner tab (B20 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Why an email is there: the person's own spam filter.</comment>
-  </data>
-  <data name="burner_spam_model" xml:space="preserve">
-    <value>選んだモデルによる迷惑メールの検出</value>
-    <comment>The Spam folder of an inbox in the Burner tab (B20 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A feature that is not built yet, with Coming soon beside it: an AI model the person chooses says what is spam.</comment>
-  </data>
-  <data name="burner_spam_reports" xml:space="preserve">
-    <value>迷惑メールの報告</value>
-    <comment>The Spam folder of an inbox in the Burner tab (B20 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A feature that is not built yet, with Coming soon beside it: telling URnetwork of spam, and seeing what was told.</comment>
   </data>
   <data name="burner_spam_sender" xml:space="preserve">
     <value>差出人の確認に失敗</value>
@@ -5691,10 +5663,6 @@
   <data name="burner_subject" xml:space="preserve">
     <value>件名</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. The name of the field with the email's subject.</comment>
-  </data>
-  <data name="burner_sync_status" xml:space="preserve">
-    <value>同期の状態</value>
-    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A row with Coming soon beside it: whether changes still wait to reach the network's storage.</comment>
   </data>
   <data name="burner_text_full" xml:space="preserve">
     <value>1 通のメッセージには長すぎます。今追加した内容は反映されていません。</value>
@@ -6225,7 +6193,7 @@
     <comment>Cloud setup, over the Create button: the cloud's list-price estimate. price is money, cloud the cloud's name.</comment>
   </data>
   <data name="cloud_price_billed_to" xml:space="preserve">
-    <value>{1}の定価で月額 約{0}。{1}が{3}に請求します。通信量は別途かかります。</value>
+    <value>{1}の定価で月額 約{0}。{1}が{2}に請求します。通信量は別途かかります。</value>
     <comment>Cloud setup, over the Create button: the cloud's list-price estimate and the project it is billed to. price is money, cloud the cloud's name, account the project's name.</comment>
   </data>
   <data name="cloud_price_needs_region" xml:space="preserve">
@@ -6696,9 +6664,21 @@
     <value>販売者の価格を読み込めませんでした。</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the prices of the sellers of machines couldn't be read.</comment>
   </data>
+  <data name="compute_limit_from" xml:space="preserve">
+    <value>{} からさらにクレジットを追加できます。</value>
+    <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after an amount of credit was refused because the network bought the most it may in a day; {time} is a date and time, already formatted.</comment>
+  </data>
+  <data name="compute_limit_up_to" xml:space="preserve">
+    <value>このネットワークの上限を超えています。今は {} まで追加できます。</value>
+    <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after an amount of credit that is over a limit was refused; {amount}, such as $40, is the most that works now and is already filled in.</comment>
+  </data>
   <data name="compute_local_wait_saving" xml:space="preserve">
     <value>このデバイスで待機して節約した金額</value>
     <comment>Cloud region costs and local compute savings on the device. AP is the platform assurance label.</comment>
+  </data>
+  <data name="compute_manage_failed" xml:space="preserve">
+    <value>ページを開けませんでした。もう一度お試しください。</value>
+    <comment>Compute balance (T7 and T63 in DESIGN-UI.md), after a compute plan is paid for while an older subscription still renews in another store: when the store's page of subscriptions could not be opened.</comment>
   </data>
   <data name="compute_may_not_buy" xml:space="preserve">
     <value>クレジットを追加できるのはオーナーか請求管理者だけです。</value>
@@ -6735,6 +6715,14 @@
   <data name="compute_no_charges" xml:space="preserve">
     <value>まだ使用はありません。</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the all-time total before anything was ever charged.</comment>
+  </data>
+  <data name="compute_other_off" xml:space="preserve">
+    <value>{0} は更新されません。支払い済みの日数は {1} に加算されます。</value>
+    <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a new plan was paid for, a line for the older plan of another store. {plan} is the older plan's name and {current} the new one's.</comment>
+  </data>
+  <data name="compute_other_renews" xml:space="preserve">
+    <value>{0} は {1} に引き続き更新されます</value>
+    <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a new plan was paid for, a row for the older plan that another store will still bill. {plan} is the older plan's name and {date} the day it bills again, already formatted. The line under it says which store. Tapping opens that store's page.</comment>
   </data>
   <data name="compute_packs_monthly" xml:space="preserve">
     <value>または毎月</value>
@@ -6836,6 +6824,10 @@
     <value>ストアがこの購入を処理中です。終わるとここに表示されるので、もう一度購入しないでください。</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the app store hasn't finished the purchase, for example because a parent must approve it.</comment>
   </data>
+  <data name="compute_paygo_state" xml:space="preserve">
+    <value>使用に応じて {0} ずつ追加 · 今月は {2} のうち {1}</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time the balance runs low. {block} is that amount, {added} is what was charged so this month, and {cap} is the most it may charge in a month, each a dollar amount such as "$5.00".</comment>
+  </data>
   <data name="compute_per_month" xml:space="preserve">
     <value>月 {}</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button on the Add credit sheet: a monthly plan of {amount}, a dollar amount such as "$25.00".</comment>
@@ -6843,6 +6835,10 @@
   <data name="compute_plan_change_there" xml:space="preserve">
     <value>プランは別の場所で請求されています。そちらで変更してください。</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the plan is billed by another store than this device buys in.</comment>
+  </data>
+  <data name="compute_plan_includes_pro" xml:space="preserve">
+    <value>{} には Pro が含まれているため、そちらで解約できます。</value>
+    <comment>Compute balance (T7 and T63 in DESIGN-UI.md), after a compute plan is paid for while an older subscription still renews in another store: under a line that says which store still renews the older Pro subscription and when. {plan} is the compute plan's name, such as Compute Mini. Tapping opens that store's page.</comment>
   </data>
   <data name="compute_plan_kept" xml:space="preserve">
     <value>保存のために確保</value>
@@ -6875,6 +6871,10 @@
   <data name="compute_plans_failed" xml:space="preserve">
     <value>プランを読み込めませんでした。</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the list of plans couldn't be read. A Retry button is beside it.</comment>
+  </data>
+  <data name="compute_plans_include" xml:space="preserve">
+    <value>どのプランにも Pro とメール用エンクレーブ (1 か月間) が含まれます。</value>
+    <comment>The plan sheet (T63 in DESIGN-UI.md): one line above the three compute plans to choose from, for what every one of them includes. Pro is UR Pro, the plan without compute. The mail enclave is the protected computer that indexes the person's mail.</comment>
   </data>
   <data name="compute_plans_title" xml:space="preserve">
     <value>コンピューティングプラン</value>
@@ -7071,6 +7071,22 @@
   <data name="compute_storage_move_files" xml:space="preserve">
     <value>これらのファイルは読み取り専用です。独立したローカルストレージに移動するには、パソコンで {} を実行してください。</value>
     <comment>The suspended storage notice offers the existing local storage migration wizard. The command placeholder is a literal command to run on the user's computer.</comment>
+  </data>
+  <data name="compute_takes_over_app_store" xml:space="preserve">
+    <value>{0} の {1} までの日数がこのプランに加算されます。購入後、App Store で更新を停止してください。</value>
+    <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: above the Continue button, when the network's current plan is billed through the App Store, which only the person can end. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.</comment>
+  </data>
+  <data name="compute_takes_over_ended" xml:space="preserve">
+    <value>{0} の {1} までの日数がこのプランに加算されます。</value>
+    <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: above the Continue button, when the network's current plan in another store doesn't renew any more. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.</comment>
+  </data>
+  <data name="compute_takes_over_google_play" xml:space="preserve">
+    <value>Google Play の {0} は更新されず、{1} までの日数がこのプランに加算されます。</value>
+    <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: one line above the Continue button, when the network's current plan is billed through Google Play and the person buys another plan here. {plan} is the current plan's name, such as Compute Mini, and {date} the last day it is paid for, already formatted.</comment>
+  </data>
+  <data name="compute_takes_over_stripe" xml:space="preserve">
+    <value>ur.io でカード払いの {0} は更新されず、{1} までの日数がこのプランに加算されます。</value>
+    <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: one line above the Continue button, when the network's current plan is billed by card on ur.io and the person buys another plan in a store. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.</comment>
   </data>
   <data name="compute_tier_ask" xml:space="preserve">
     <value>管理者に依頼</value>
@@ -12112,7 +12128,7 @@
   </data>
   <data name="migration_bar_countdown" xml:space="preserve">
     <value>{0} のストレージは{1}に終了します</value>
-    <comment>The migration bar (ST1 and ST17 in DESIGN-UI.md) once the balance that pays for the network's storage at a compute provider has run out: the storage on {holder}, the provider's name, is deleted {when}, a relative time the system writes, such as "in 6 days". The bar's button, Move, opens the migration wizard.</comment>
+    <comment>The migration bar (ST1 and ST17 in DESIGN-UI.md) once the balance that pays for the network's storage at a compute provider has run out: the storage on {holder}, the provider's name, is deleted {when}: a relative time the system writes, such as "in 6 days", or on Linux the date, "Jan 3, 2027". The bar's button, Move, opens the migration wizard.</comment>
   </data>
   <data name="migration_bar_move" xml:space="preserve">
     <value>移動</value>
@@ -12282,6 +12298,10 @@
     <value>節約になる場合にキャッシュを延長</value>
     <comment>Settings for the model picker and where computing is permitted. TEE means trusted execution environment. Holder means the organization in physical possession of a machine.</comment>
   </data>
+  <data name="models_cache_share" xml:space="preserve">
+    <value>過去30日間にキャッシュから読み取った割合</value>
+    <comment>Settings &gt; Models (T49 and T62 in DESIGN-UI.md), where a person sets which AI models do their work and where those may run: under a model's name, beside a percentage: the part of what it read in the last 30 days that came from the provider's cache.</comment>
+  </data>
   <data name="models_change_failed" xml:space="preserve">
     <value>変更を保存できませんでした。もう一度お試しください。</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where a change to the default model, TEE only or the allowed models didn't take.</comment>
@@ -12418,6 +12438,10 @@
     <value>一部ダウンロード済み</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Under a local model whose download stopped part way.</comment>
   </data>
+  <data name="models_picks_title" xml:space="preserve">
+    <value>タスクの種類ごと</value>
+    <comment>Settings &gt; Models (T49 and T62 in DESIGN-UI.md), where a person sets which AI models do their work and where those may run: the title over the types of task, such as Chat and Big builds, each with the model that runs it.</comment>
+  </data>
   <data name="models_price" xml:space="preserve">
     <value>入力 {0} · 出力 {1}（100 万トークンあたり）</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A remote model's price: {input} for the text it reads and {output} for the text it writes, each a dollar amount such as "$0.60".</comment>
@@ -12486,6 +12510,14 @@
     <value>制限すると匿名の保有者や TEE のないプロバイダーは利用できません。マシンの所在地に関する販売者自身の申告は証拠として認められません。</value>
     <comment>Settings for the model picker and where computing is permitted. TEE means trusted execution environment. Holder means the organization in physical possession of a machine.</comment>
   </data>
+  <data name="models_residency_off_holder" xml:space="preserve">
+    <value>{} のモデルをオフにします。マシンを保有する会社名が示されていません。</value>
+    <comment>Settings &gt; Models (T49 and T62 in DESIGN-UI.md), where a person sets which AI models do their work and where those may run: under a rule for where models may run: whose models it turns off, because no company is named as holding the machines. {providers} is one or more company names.</comment>
+  </data>
+  <data name="models_residency_off_tee" xml:space="preserve">
+    <value>{} のモデルをオフにします。TEE 内で実行されません。</value>
+    <comment>Settings &gt; Models (T49 and T62 in DESIGN-UI.md), where a person sets which AI models do their work and where those may run: under a rule for where models may run: whose models it turns off, because they don't run in a trusted execution environment (TEE). {providers} is one or more company names.</comment>
+  </data>
   <data name="models_section_direct" xml:space="preserve">
     <value>直接 · TEE の外</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A section heading over models a provider runs outside a TEE.</comment>
@@ -12502,6 +12534,10 @@
     <value>TEE · プロバイダーのハードウェア上</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A section heading over TEE models.</comment>
   </data>
+  <data name="models_seller_prices.other" xml:space="preserve">
+    <value>認証済みの販売者 {2} 社で、100 万トークンあたり入力 {0} / 出力 {1} から</value>
+    <comment>The model page (T48 in DESIGN-UI.md), under the switch "Any verified seller": {input} for the text the model reads and {output} for the text it writes, each a dollar amount such as "$0.03", is what the seller with the lowest price asks for a million tokens. {count} is how many verified sellers offer the model now, never fewer than 2.</comment>
+  </data>
   <data name="models_serving_unmeasured" xml:space="preserve">
     <value>提供コードの測定：なし</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Under a TEE model: its provider did not publish a measurement of the code that serves it.</comment>
@@ -12509,6 +12545,10 @@
   <data name="models_speed.other" xml:space="preserve">
     <value>{1} で毎秒約 {0} トークン</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Beside a local model's size: about {rate} tokens of text a second, as measured on {device}, a phone's name such as "Pixel 9".</comment>
+  </data>
+  <data name="models_team_rule" xml:space="preserve">
+    <value>チームのルール</value>
+    <comment>Where models may run (T62 in DESIGN-UI.md): the title above the rule that the person's team set, shown greyed above the person's own. It names nobody, since who set it isn't known.</comment>
   </data>
   <data name="models_team_tee_floor" xml:space="preserve">
     <value>チームでは TEE またはお使いのデバイスで動作するモデルを許可しています</value>
@@ -13935,6 +13975,10 @@
     <value>接続</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's button: sign in to the plan's account, which starts with what the person must read.</comment>
   </data>
+  <data name="plans_connect_computer" xml:space="preserve">
+    <value>お使いのパソコンで接続してください。このアプリではまだサインインを開けません。</value>
+    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: under a plan that this app can't sign in to, because the company's sign-in page can't return to it.</comment>
+  </data>
   <data name="plans_continue_to" xml:space="preserve">
     <value>{} に進む</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. The button under the plan's disclosure: go on to the sign-in page of {company} (OpenAI or xAI, company names).</comment>
@@ -13954,6 +13998,34 @@
   <data name="plans_disconnect_title" xml:space="preserve">
     <value>{} を切断しますか？</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. The question before Disconnect: the plan {name} (ChatGPT or Grok, product names).</comment>
+  </data>
+  <data name="plans_error_closed" xml:space="preserve">
+    <value>サインインが終わる前に {} のページが閉じられました。</value>
+    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after a sign-in whose page was closed before it was done. {company} is the company's name, such as OpenAI.</comment>
+  </data>
+  <data name="plans_error_code" xml:space="preserve">
+    <value>Google が表示するコードではありません。もう一度コピーしてください。</value>
+    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after a person sent something that isn't a code of the kind Google shows after signing in.</comment>
+  </data>
+  <data name="plans_error_denied" xml:space="preserve">
+    <value>{} でサインインが拒否されました。</value>
+    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after a sign-in that was refused on the company's own page. {company} is the company's name, such as OpenAI.</comment>
+  </data>
+  <data name="plans_error_expired" xml:space="preserve">
+    <value>サインインの有効期限が切れました。もう一度接続してください。</value>
+    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after a sign-in that took too long.</comment>
+  </data>
+  <data name="plans_error_no_copy" xml:space="preserve">
+    <value>このログインを終了できるのは、それを持つデバイスだけです。</value>
+    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after Disconnect on a device that never had the login itself, so it can't tell the company to end it.</comment>
+  </data>
+  <data name="plans_error_not_ended" xml:space="preserve">
+    <value>このログインはまだ {} に残っています。もう一度接続を解除してください。</value>
+    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after Disconnect, when the company still has the login on record. {company} is the company's name, such as OpenAI.</comment>
+  </data>
+  <data name="plans_error_stopped" xml:space="preserve">
+    <value>このエンクレーブは停止しています。</value>
+    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: for an enclave (a private server) that is stopped, so nothing can be done on it.</comment>
   </data>
   <data name="plans_failed" xml:space="preserve">
     <value>プランを読み込めませんでした。</value>
@@ -14026,6 +14098,10 @@
   <data name="plans_signing_in_browser" xml:space="preserve">
     <value>{} のページでサインインを完了してください。</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. While the company's sign-in page is open in the browser: the person finishes there, and the app comes back by itself. {company} is OpenAI or xAI (company names).</comment>
+  </data>
+  <data name="plans_wait_limit" xml:space="preserve">
+    <value>上限がリセットされるまで待つ</value>
+    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: a switch: when the plan's limit is reached, runs wait until it resets, and the person isn't asked each time.</comment>
   </data>
   <data name="plans_waiting_for_copy" xml:space="preserve">
     <value>ほかのデバイスを待っています</value>
@@ -14548,8 +14624,8 @@
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Beside a run's budget, when the most it may spend was made smaller than it was, for example "lowered from $5".</comment>
   </data>
   <data name="programs_catch" xml:space="preserve">
-    <value>オフライン後の実行猶予（分）</value>
-    <comment>Android Programs, T13 through T18. Catch up after offline time (min)</comment>
+    <value>オフライン後の実行猶予</value>
+    <comment>Android Programs, T13 through T18. Catch up after offline time</comment>
   </data>
   <data name="programs_cheapest_by" xml:space="preserve">
     <value>期限までに最安で実行 · 開始から {0} · 1 回あたり約 {1} 節約</value>
@@ -14823,6 +14899,10 @@
     <value>「{}」に一致するプログラムはありません。</value>
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The search in the list of programs found nothing. The words that were searched.</comment>
   </data>
+  <data name="programs_notify_finish" xml:space="preserve">
+    <value>終了したら知らせる</value>
+    <comment>A program's page. A switch: tell this person, with a notification, when the program's goal is done or its run stops or fails.</comment>
+  </data>
   <data name="programs_on_time" xml:space="preserve">
     <value>定刻どおり</value>
     <comment>Android T18. Use the normal interactive price on a scheduled run.</comment>
@@ -14848,8 +14928,8 @@
     <comment>Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. Shown above the list when part of what it reads (agents, spend, schedules) failed, so a program may be missing from a section; a Retry button sits beside it.</comment>
   </data>
   <data name="programs_pause" xml:space="preserve">
-    <value>承認待ち（分）</value>
-    <comment>Android Programs, T13 through T18. Wait for approval (min)</comment>
+    <value>承認待ち</value>
+    <comment>Android Programs, T13 through T18. Wait for approval</comment>
   </data>
   <data name="programs_place_device" xml:space="preserve">
     <value>別のデバイス</value>
@@ -15042,6 +15122,10 @@
   <data name="programs_schedule" xml:space="preserve">
     <value>スケジュール</value>
     <comment>Android Programs, T13 through T18. Schedule</comment>
+  </data>
+  <data name="programs_schedule_app_open_only" xml:space="preserve">
+    <value>URnetwork が開いている間だけ実行されます。</value>
+    <comment>A program is a set of AI agents that work on a goal. Under a schedule the person just gave it, on Windows, Linux and the Mac, while the setting "Keep running in the background" is off. A link to that setting follows.</comment>
   </data>
   <data name="programs_schedule_notice" xml:space="preserve">
     <value>承認範囲外または信頼できない入力後の操作では実行を一時停止して通知します。</value>
@@ -16842,6 +16926,22 @@
     <value>デバイスとサービス</value>
     <comment>Settings, the sidecar's part: the title over Other devices, Connected services and calendars</comment>
   </data>
+  <data name="settings_keep_running" xml:space="preserve">
+    <value>バックグラウンドで実行し続ける</value>
+    <comment>Settings on Windows, Linux and the Mac, in the System group under "Launch URnetwork on system startup". A switch that keeps the sidecar, the part that runs programs and receives mail on this computer, running while the app is closed. The switch's label.</comment>
+  </data>
+  <data name="settings_keep_running_indexer" xml:space="preserve">
+    <value>このコンピューターはあなたのネットワークのインデクサーなので、実行し続ける必要があります。</value>
+    <comment>Settings on Windows, Linux and the Mac, in the System group under "Launch URnetwork on system startup". A switch that keeps the sidecar, the part that runs programs and receives mail on this computer, running while the app is closed. The line under the label after the person tried to turn it off and it stayed on. The indexer is the computer that receives and searches the network's mail.</comment>
+  </data>
+  <data name="settings_keep_running_line" xml:space="preserve">
+    <value>スケジュール済みのプログラムや新着メールが、アプリの起動を待ちません。</value>
+    <comment>Settings on Windows, Linux and the Mac, in the System group under "Launch URnetwork on system startup". A switch that keeps the sidecar, the part that runs programs and receives mail on this computer, running while the app is closed. The line under the label: what it is good for.</comment>
+  </data>
+  <data name="settings_keep_running_own_ur" xml:space="preserve">
+    <value>ご自身でインストールした ur が実行を続けています。</value>
+    <comment>Settings on Windows, Linux and the Mac, in the System group under "Launch URnetwork on system startup". A switch that keeps the sidecar, the part that runs programs and receives mail on this computer, running while the app is closed. The line under the label when the switch is on and cannot be changed here: the person installed ur, URnetwork's command-line program, themselves, and it already keeps this running. "ur" is the program's name and stays as it is.</comment>
+  </data>
   <data name="settings_no_personal_disclosures" xml:space="preserve">
     <value>個人向けの説明事項はありません。</value>
     <comment>Account Settings, signed policy disclosures acknowledged by this person. No personal disclosures.</comment>
@@ -18372,6 +18472,10 @@
     <value>{} で移動または削除するまで、そこだけに残ります</value>
     <comment>Moving storage, under "Skip": {place} is the device or storage it stays on</comment>
   </data>
+  <data name="storage_clash_skip_means_here" xml:space="preserve">
+    <value>このデバイスで移動または削除するまで、このデバイスだけに残ります</value>
+    <comment>Moving storage, under "Skip", when it stays on the device the app runs on; storage_clash_skip_means is the same with a name</comment>
+  </data>
   <data name="storage_cloud_vm_memory_aws" xml:space="preserve">
     <value>AWS は、ほかのレンタルサーバーと同様にその VM のメモリを読み取れますが、保存内容は封印されたままです。</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md), under the line naming the person's AWS VM that holds their data: what AWS can and cannot see. AWS is a product name.</comment>
@@ -18397,7 +18501,7 @@
     <comment>Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on an indexer enclave, a sealed confidential machine, rented from the compute provider {provider} (a company name, such as Hippius).</comment>
   </data>
   <data name="storage_ends_on" xml:space="preserve">
-    <value>移動しない場合、このストレージは {} に終了します</value>
+    <value>移動しない場合、このストレージは {} に終了します。</value>
     <comment>Account &gt; Storage: when a provider deletes the storage, or a plan's hosted storage ends, unless it was moved before; {date} is a date</comment>
   </data>
   <data name="storage_export_about" xml:space="preserve">
@@ -18512,13 +18616,25 @@
     <value>{} が移動を行います。この画面は閉じてもかまいません。</value>
     <comment>Moving storage: {device} is another device of the person's that does the moving</comment>
   </data>
+  <data name="storage_move_done_here" xml:space="preserve">
+    <value>{} をこのデバイスに移動しました</value>
+    <comment>Moving storage, done: {size} is how much moved to the device the app runs on; storage_move_done is the same with a name</comment>
+  </data>
   <data name="storage_move_freeing" xml:space="preserve">
     <value>{1} の {0} を解放しています</value>
     <comment>Moving storage: {name} was checked at its destination and is now being removed from {place}</comment>
   </data>
+  <data name="storage_move_freeing_here" xml:space="preserve">
+    <value>このデバイスの {} を解放しています</value>
+    <comment>Moving storage: {name} was checked at its destination and is now being removed from the device the app runs on; storage_move_freeing is the same with a name</comment>
+  </data>
   <data name="storage_move_from_export" xml:space="preserve">
     <value>書き出したフォルダー</value>
     <comment>Moving storage: where it comes from, a folder that Export wrote before</comment>
+  </data>
+  <data name="storage_move_from_here" xml:space="preserve">
+    <value>このデバイスから {}</value>
+    <comment>Moving storage: one of several moves, from the device the app runs on; {to} is a device or storage; storage_move_from_to is the same with two names</comment>
   </data>
   <data name="storage_move_from_to" xml:space="preserve">
     <value>{0} から {1}</value>
@@ -18543,6 +18659,10 @@
   <data name="storage_move_not_here" xml:space="preserve">
     <value>この移動はこのデバイスからは行えません</value>
     <comment>Moving storage: this device may not run the move</comment>
+  </data>
+  <data name="storage_move_not_on_phone" xml:space="preserve">
+    <value>このスマートフォンのストレージはまだ移動できません。このスマートフォンに残ります。</value>
+    <comment>Moving storage (ST7) on a phone, whose storage can’t be moved yet by it or by another device. The second sentence is about that storage.</comment>
   </data>
   <data name="storage_move_now" xml:space="preserve">
     <value>{} を移動中</value>
@@ -18575,6 +18695,10 @@
   <data name="storage_move_title" xml:space="preserve">
     <value>ストレージの移動</value>
     <comment>The page that moves storage from one device or plan to another: its title</comment>
+  </data>
+  <data name="storage_move_to_here" xml:space="preserve">
+    <value>{} からこのデバイス</value>
+    <comment>Moving storage: one of several moves, to the device the app runs on; {from} is a device or storage; storage_move_from_to is the same with two names</comment>
   </data>
   <data name="storage_move_where" xml:space="preserve">
     <value>移動先</value>

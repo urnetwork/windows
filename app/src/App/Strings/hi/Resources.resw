@@ -855,6 +855,10 @@
     <value>मिनट</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. minutes</comment>
   </data>
+  <data name="agent_prefs_moved" xml:space="preserve">
+    <value>इसे दूसरे डिवाइस पर बदला गया है। अब यह ऐसा है।</value>
+    <comment>Settings &gt; Agents (T72 in DESIGN-UI.md), where a person sets what the runs of their AI agents do where nothing else says: after a change that was not kept, because the setting was changed on another device first. The page now shows what it is.</comment>
+  </data>
   <data name="agent_prefs_no_folders" xml:space="preserve">
     <value>इस खाते के लिए कोई और फ़ोल्डर सत्यापित नहीं किया जा सकता।</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. No other folders can be verified for this account.</comment>
@@ -867,6 +871,10 @@
     <value>अनुमति वापस लें</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. Revoke</comment>
   </data>
+  <data name="agent_prefs_saved" xml:space="preserve">
+    <value>बदलाव सेव हुआ</value>
+    <comment>Settings &gt; Agents (T72 in DESIGN-UI.md), where a person sets what the runs of their AI agents do where nothing else says: for a few seconds after a setting was changed, with an Undo button beside it.</comment>
+  </data>
   <data name="agent_prefs_standing" xml:space="preserve">
     <value>बिना पूछे पूरा करें</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. Finish without asking</comment>
@@ -878,6 +886,10 @@
   <data name="agent_prefs_unavailable" xml:space="preserve">
     <value>सेटिंग सत्यापित नहीं हो सकीं। बदलाव से पहले फिर लोड करें।</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. These settings couldn’t be verified. Reload them before making changes.</comment>
+  </data>
+  <data name="agent_prefs_update" xml:space="preserve">
+    <value>इसे बदलने के लिए ऐप अपडेट करें।</value>
+    <comment>Settings &gt; Agents (T72 in DESIGN-UI.md), where a person sets what the runs of their AI agents do where nothing else says: in place of the choices of a setting that was made with a newer version of the app, which this one doesn't know.</comment>
   </data>
   <data name="all_the_content_in_the_world_from_urnetwork" xml:space="preserve">
     <value>URnetwork से दुनिया भर की सामग्री</value>
@@ -1016,6 +1028,10 @@
   <data name="amp_no_mentor" xml:space="preserve">
     <value>कोई मार्गदर्शक नहीं</value>
     <comment>The Bot tab's models page and Settings &gt; Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. A choice: no mentor model is used.</comment>
+  </data>
+  <data name="amp_none_found" xml:space="preserve">
+    <value>“{}” से मेल खाती कोई याद रखी गई चीज़ नहीं है।</value>
+    <comment>Settings &gt; Memory (T30 in DESIGN-UI.md): what the member's AI agents remember from checked runs, as a searchable list. The search found nothing. The words that were searched.</comment>
   </data>
   <data name="amp_nothing_remembered" xml:space="preserve">
     <value>अभी कुछ भी याद नहीं रखा गया है</value>
@@ -3991,10 +4007,6 @@
     <value>सभी इनबॉक्स</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The row, and the screen, with every inbox's and group's mail in one list.</comment>
   </data>
-  <data name="burner_all_inboxes_line" xml:space="preserve">
-    <value>हर इनबॉक्स और समूह। श्रेणियों के अपने होते हैं।</value>
-    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A category is one throwaway email address made for one use, with the logins of the sites that use it. The line under All inboxes. Their mail is not in it.</comment>
-  </data>
   <data name="burner_approval_creates" xml:space="preserve">
     <value>मंज़ूरी देते ही यह पता बन जाएगा।</value>
     <comment>Burner address form. The requested personal email address will be created once it is approved. Only shown on devices supporting automatic completion.</comment>
@@ -4115,10 +4127,6 @@
     <value>श्रेणी बन गई</value>
     <comment>Burner categories (B6 and B8 in DESIGN-UI.md). The label or status reads Category created</comment>
   </data>
-  <data name="burner_category_earlier_addresses" xml:space="preserve">
-    <value>पिछले पते</value>
-    <comment>Burner categories (B14 in DESIGN-UI.md). The label or status reads Earlier addresses</comment>
-  </data>
   <data name="burner_category_edit_login" xml:space="preserve">
     <value>लॉगिन में बदलाव करें</value>
     <comment>Burner categories (B6 in DESIGN-UI.md). The label or status reads Edit login</comment>
@@ -4130,10 +4138,6 @@
   <data name="burner_category_login_unavailable" xml:space="preserve">
     <value>लॉगिन उपलब्ध नहीं है।</value>
     <comment>Burner categories (B6 and B8 in DESIGN-UI.md). The label or status reads Login isn’t available.</comment>
-  </data>
-  <data name="burner_category_notes" xml:space="preserve">
-    <value>श्रेणी के नोट</value>
-    <comment>Burner categories (B6 in DESIGN-UI.md). The label or status reads Category notes</comment>
   </data>
   <data name="burner_category_open" xml:space="preserve">
     <value>श्रेणी खोलें</value>
@@ -4254,6 +4258,10 @@
   <data name="burner_choose_from" xml:space="preserve">
     <value>कोई पता चुनें</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. In the From field while none of the person's several addresses is chosen. A tap lists them.</comment>
+  </data>
+  <data name="burner_choose_place" xml:space="preserve">
+    <value>कोई इनबॉक्स या श्रेणी चुनें</value>
+    <comment>Burner, a product name, is the app's private email and password manager. In a wide window, in the empty column beside Burner's home, while nothing in the home is chosen. A tap on an inbox or a category in the home opens it there.</comment>
   </data>
   <data name="burner_cleanup_approval" xml:space="preserve">
     <value>मंज़ूरी नहीं मिली</value>
@@ -4439,21 +4447,9 @@
     <value>कोड</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A category is one throwaway email address made for one use, with the logins of the sites that use it. A tag on one that makes one-time sign-in codes, and the label of a copied code.</comment>
   </data>
-  <data name="burner_coming_category_reply" xml:space="preserve">
-    <value>श्रेणी के अपने पते से जवाब देना।</value>
-    <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. In place of the form, under the words Coming soon, when the person answers an email that came to a category: an address made for one site or purpose (burner_category). One line on what it will do.</comment>
-  </data>
-  <data name="burner_coming_indexer_line" xml:space="preserve">
-    <value>आपका इंडेक्सर क्या कर रहा है, और इसे कैसे सेट करें।</value>
-    <comment>A Burner screen that is not built yet, under the words Coming soon: one line on what it will do. The indexer is an always-on device that receives the network's mail while the app is closed.</comment>
-  </data>
   <data name="burner_coming_new_category_line" xml:space="preserve">
     <value>किसी साइट के लिए नया पता, उसके अपने लॉगिन के साथ।</value>
     <comment>A Burner screen that is not built yet, under the words Coming soon: one line on what it will do. A category is one throwaway email address made for one use, with the logins of the sites that use it.</comment>
-  </data>
-  <data name="burner_compose_attachments" xml:space="preserve">
-    <value>अटैचमेंट</value>
-    <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. A row for files sent with the email, which are not built yet. Beside it stand the words Coming soon.</comment>
   </data>
   <data name="burner_consent_copy" xml:space="preserve">
     <value>रिकॉर्ड कॉपी करें</value>
@@ -4467,17 +4463,9 @@
     <value>आने वाले मेल का MX रिकॉर्ड शामिल करें</value>
     <comment>Draft Android Burner consent text for email owners. Preserve all placeholders.</comment>
   </data>
-  <data name="burner_consent_setup" xml:space="preserve">
-    <value>{} के लिए मेल सेट करें</value>
-    <comment>Draft Android Burner consent text for email owners. Preserve all placeholders.</comment>
-  </data>
   <data name="burner_copy_code" xml:space="preserve">
     <value>कोड कॉपी करें</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. What a screen reader says a tap on a one-time code does, and the button beside a code in an open email.</comment>
-  </data>
-  <data name="burner_create_admin_line" xml:space="preserve">
-    <value>{} आपके नेटवर्क की सूचनाओं के लिए बना रहेगा।</value>
-    <comment>The Burner tab before the person has an email address of their own (B2 in DESIGN-UI.md): a card that asks them to make one. After the line about choosing a name, for people who see the network's own address. The placeholder is that address, admin@, which the app gives.</comment>
   </data>
   <data name="burner_create_button" xml:space="preserve">
     <value>पता बनाएँ</value>
@@ -4542,6 +4530,10 @@
   <data name="burner_done_trash" xml:space="preserve">
     <value>ट्रैश में ले जाया गया</value>
     <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The bar that shows for a few seconds after the person changed an email. It was put in the trash.</comment>
+  </data>
+  <data name="burner_edit_inbox" xml:space="preserve">
+    <value>इनबॉक्स बदलें</value>
+    <comment>Burner, a product name, is the app's private email and password manager. An inbox is one of the person's email addresses. A menu item over its mail, and the title of the sheet it opens: the inbox's name, whether All inboxes shows its mail, and Delete address.</comment>
   </data>
   <data name="burner_edit_message" xml:space="preserve">
     <value>संदेश बदलें</value>
@@ -4623,10 +4615,6 @@
     <value>समूह बनाएँ</value>
     <comment>Burner groups (B15 and B16 in DESIGN-UI.md). The label or status reads Create group</comment>
   </data>
-  <data name="burner_group_create_invite" xml:space="preserve">
-    <value>निमंत्रण बनाएँ</value>
-    <comment>Burner groups (B17 in DESIGN-UI.md). The label or status reads Create invitation</comment>
-  </data>
   <data name="burner_group_create_team_to_add_people" xml:space="preserve">
     <value>लोगों को जोड़ने के लिए एक टीम बनाएँ</value>
     <comment>Owner guidance for a personal network in the Burner group people picker (B15 and B17).</comment>
@@ -4647,17 +4635,9 @@
     <value>समूह मिटा दिया गया</value>
     <comment>Burner groups (B15 and B16 in DESIGN-UI.md). The label or status reads Group deleted</comment>
   </data>
-  <data name="burner_group_if_personal" xml:space="preserve">
-    <value>अगर यह एक निजी नेटवर्क है</value>
-    <comment>Conditional heading for personal-network guidance when the signed-in network type is uncertain (B15 and B17).</comment>
-  </data>
   <data name="burner_group_invite" xml:space="preserve">
     <value>किसी नए व्यक्ति को बुलाएँ</value>
     <comment>Burner groups (B17 in DESIGN-UI.md). The label or status reads Invite someone new</comment>
-  </data>
-  <data name="burner_group_invite_code" xml:space="preserve">
-    <value>निमंत्रण कोड</value>
-    <comment>Burner groups (B17 in DESIGN-UI.md). The label or status reads Invitation code</comment>
   </data>
   <data name="burner_group_invite_line" xml:space="preserve">
     <value>वे पहले नेटवर्क में जुड़ेंगे। फिर आप उन्हें इस समूह में जोड़ सकते हैं।</value>
@@ -4712,8 +4692,8 @@
     <comment>Burner group (B16 in DESIGN-UI.md). The one line under the question whether to remove a person from a mail group: after it they can no longer read the group's shared inbox.</comment>
   </data>
   <data name="burner_group_remove_person_accessibility" xml:space="preserve">
-    <value>%1$s को समूह से हटाएँ</value>
-    <comment>TalkBack label for removing the named member from a Burner group (B16 in DESIGN-UI.md). The placeholder is the member's name, address, or ID.</comment>
+    <value>{} को समूह से हटाएँ</value>
+    <comment>What a screen reader says of the menu of, and the question before, removing the named member from a Burner group (B16 in DESIGN-UI.md). The placeholder is the member's name, address, or ID.</comment>
   </data>
   <data name="burner_group_team_status_unavailable" xml:space="preserve">
     <value>टीम की स्थिति उपलब्ध नहीं है</value>
@@ -4755,6 +4735,18 @@
     <value>आपके एजेंटों में से एक</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The line under the address of one of the person's AI agents.</comment>
   </data>
+  <data name="burner_inbox_delete" xml:space="preserve">
+    <value>पता हटाएँ</value>
+    <comment>Burner, a product name, is the app's private email and password manager. A button that deletes one of the person's email addresses, and the title and the button of the question before it.</comment>
+  </data>
+  <data name="burner_inbox_delete_line" xml:space="preserve">
+    <value>{} पर नए मेल अस्वीकार किए जाएँगे। आपके पास पहले से मौजूद मेल बने रहेंगे।</value>
+    <comment>Burner, a product name, is the app's private email and password manager. The question before one of the person's email addresses is deleted. The placeholder is that address.</comment>
+  </data>
+  <data name="burner_inbox_delete_only" xml:space="preserve">
+    <value>यह आपका एकमात्र पता है।</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Part of the question before the person deletes an email address, where they have no other.</comment>
+  </data>
   <data name="burner_inbox_in_all" xml:space="preserve">
     <value>सभी इनबॉक्स में दिखाएँ</value>
     <comment>The Burner tab's sheet for adding another email address (B9 in DESIGN-UI.md). A row with Coming soon beside it: whether the inbox's mail is in the All inboxes list.</comment>
@@ -4766,10 +4758,6 @@
   <data name="burner_inbox_name" xml:space="preserve">
     <value>Burner में नाम</value>
     <comment>The Burner tab's sheet for adding another email address (B9 in DESIGN-UI.md). A row with Coming soon beside it: what the app calls the inbox, apart from its address.</comment>
-  </data>
-  <data name="burner_inbox_notify" xml:space="preserve">
-    <value>मुझे सूचित करें</value>
-    <comment>The Burner tab's sheet for adding another email address (B9 in DESIGN-UI.md). A row with Coming soon beside it: notifications for the inbox's new mail.</comment>
   </data>
   <data name="burner_inbox_settings_failed" xml:space="preserve">
     <value>इनबॉक्स बन गया। उसकी सेटिंग्स सहेजी नहीं गईं।</value>
@@ -4987,25 +4975,17 @@
     <value>इस नेटवर्क के लिए मेल अभी चालू नहीं है</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Shown in place of everything while the network has no mail.</comment>
   </data>
-  <data name="burner_mail_off_line" xml:space="preserve">
-    <value>ऐप से इसे चालू करना जल्द आ रहा है।</value>
-    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The second line while the network has no mail: the app cannot turn it on yet.</comment>
-  </data>
   <data name="burner_mail_tools" xml:space="preserve">
     <value>ईमेल टूल</value>
     <comment>Title of the mail tools screen and its More menu item in a verified Burner inbox or group (Android B18).</comment>
-  </data>
-  <data name="burner_mail_tools_auto_report" xml:space="preserve">
-    <value>स्पैम की अपने आप रिपोर्ट करना</value>
-    <comment>A Coming soon row in Burner Mail tools (Android B18) for automatically reporting detected spam.</comment>
   </data>
   <data name="burner_mail_tools_checking_access" xml:space="preserve">
     <value>ईमेल टूल का ऐक्सेस जाँचा जा रहा है</value>
     <comment>Screen-reader status while Burner verifies that the selected inbox can open Mail tools (Android B18).</comment>
   </data>
   <data name="burner_mail_tools_events" xml:space="preserve">
-    <value>ईमेल के इवेंट कैलेंडर में अपने आप जोड़ें या पहले पूछें</value>
-    <comment>A Coming soon row in Burner Mail tools (Android B18) for adding events found in email to the linked calendar, automatically or after asking the person.</comment>
+    <value>मेल से इवेंट जोड़ें</value>
+    <comment>Burner, a product name, is the app's private email and password manager. A row in the mail tools of an inbox. An agent can add events that it finds in email to the person's calendar; after it stands whether it asks every time or does so automatically.</comment>
   </data>
   <data name="burner_mail_tools_unsubscribe" xml:space="preserve">
     <value>एक टैप में सदस्यता छोड़ें</value>
@@ -5050,10 +5030,6 @@
   <data name="burner_new_inbox" xml:space="preserve">
     <value>नया इनबॉक्स</value>
     <comment>The Burner tab's sheet for adding another email address (B9 in DESIGN-UI.md). The sheet's title.</comment>
-  </data>
-  <data name="burner_new_inbox_line" xml:space="preserve">
-    <value>आपके नेटवर्क पर दूसरा पता, उस मेल के लिए जिसे आप अलग रखना चाहते हैं।</value>
-    <comment>The Burner tab's sheet for adding another email address (B9 in DESIGN-UI.md). Under the title.</comment>
   </data>
   <data name="burner_new_message" xml:space="preserve">
     <value>नया संदेश</value>
@@ -5119,10 +5095,6 @@
     <value>पुराना संदेश</value>
     <comment>One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. What a screen reader says of the arrow that opens the email below this one in the list.</comment>
   </data>
-  <data name="burner_other_devices" xml:space="preserve">
-    <value>अपने किसी दूसरे डिवाइस का मेल पढ़ें</value>
-    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A row with Coming soon beside it: reading the mail that another of the person's devices receives.</comment>
-  </data>
   <data name="burner_outbox" xml:space="preserve">
     <value>आउटबॉक्स</value>
     <comment>The Outbox of the Burner tab, in the five-tab app: emails the person wrote and that are not all gone yet. Burner, a product name, is the app's private email and password manager. Its name: a row on Burner's first screen, and the title of its own.</comment>
@@ -5179,9 +5151,17 @@
     <value>बड़े अक्षर</value>
     <comment>Burner, a product name, is the app's private email and password manager. Beside a new random password, a switch for the kind of characters it is made of, along with small letters. Capital letters.</comment>
   </data>
+  <data name="burner_password_length" xml:space="preserve">
+    <value>लंबाई</value>
+    <comment>Burner, a product name, is the app's private email and password manager. The title over a choice of how many characters a password that the app draws has: 12, 16, 24 or 32.</comment>
+  </data>
   <data name="burner_password_numbers" xml:space="preserve">
     <value>अंक</value>
     <comment>Burner, a product name, is the app's private email and password manager. Beside a new random password, a switch for the kind of characters it is made of, along with small letters. Digits.</comment>
+  </data>
+  <data name="burner_password_rules" xml:space="preserve">
+    <value>नियम बदलें</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Under a new password that the app drew for a login. A button that opens what it is made of: its length, and whether it has capitals, numbers and symbols.</comment>
   </data>
   <data name="burner_password_symbols" xml:space="preserve">
     <value>चिह्न</value>
@@ -5411,6 +5391,10 @@
     <value>नीति {} पर बनी रही</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
   </data>
+  <data name="burner_records_key_step" xml:space="preserve">
+    <value>{1} में से कुंजी {0}</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Fix, which repairs the network's email records, asks about signing keys one at a time, before the other changes. Which key this is, and how many there are.</comment>
+  </data>
   <data name="burner_records_manage" xml:space="preserve">
     <value>मेरे लिए प्रबंधित करें</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
@@ -5427,10 +5411,6 @@
     <value>मौजूद नहीं</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
   </data>
-  <data name="burner_records_mx_action" xml:space="preserve">
-    <value>MX · {}</value>
-    <comment>MX is the DNS record type. The action is the localized Copy label. Preserve the DNS record name MX in every locale.</comment>
-  </data>
   <data name="burner_records_note" xml:space="preserve">
     <value>कुछ करने की ज़रूरत नहीं है</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
@@ -5440,8 +5420,8 @@
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
   </data>
   <data name="burner_records_only" xml:space="preserve">
-    <value>केवल नीचे के रिकॉर्ड बदलेंगे। पुराने और नए मान देखने के लिए हर एक पर टैप करें।</value>
-    <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
+    <value>केवल ये रिकॉर्ड बदलेंगे।</value>
+    <comment>Burner, a product name, is the app's private email and password manager. Fix, which repairs the network's email records. The line over the records that it is about to change, each shown whole.</comment>
   </data>
   <data name="burner_records_ours" xml:space="preserve">
     <value>हम इसे ठीक कर रहे हैं। आपको कुछ नहीं करना है।</value>
@@ -5535,10 +5515,6 @@
     <value>पिछले 30 दिनों में {1} से {0} बिना हस्ताक्षर वाले ईमेल</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
   </data>
-  <data name="burner_records_uses" xml:space="preserve">
-    <value>ईमेल पते, प्रकाशित वेब नाम और साइन-इन रूटिंग</value>
-    <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
-  </data>
   <data name="burner_records_wait" xml:space="preserve">
     <value>रिकॉर्ड को हर जगह दिखने में एक घंटा लग सकता है।</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
@@ -5598,10 +5574,6 @@
   <data name="burner_search_all" xml:space="preserve">
     <value>सभी इनबॉक्स में खोजें</value>
     <comment>A list of mail in the Burner tab (B3 and B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The search row over All inboxes. A tap opens search.</comment>
-  </data>
-  <data name="burner_search_any_time" xml:space="preserve">
-    <value>किसी भी समय का</value>
-    <comment>Burner search (B5 in DESIGN-UI.md). Search dates with no range restriction.</comment>
   </data>
   <data name="burner_search_close_match" xml:space="preserve">
     <value>मिलता-जुलता नतीजा</value>
@@ -5719,6 +5691,10 @@
     <value>{} ने पुष्टि की</value>
     <comment>Burner search (B5 in DESIGN-UI.md). The named indexer verified a search hit.</comment>
   </data>
+  <data name="burner_secrets_in_app" xml:space="preserve">
+    <value>ur.io पर पासवर्ड अभी नहीं दिखाए जा सकते। इस लॉगिन को ऐप में खोलें।</value>
+    <comment>Burner on ur.io (B5 and B6 in DESIGN-UI.md), above a category's logins: a login is a site's user name and password that Burner keeps. The website lists them but never shows a password, a note or a one-time code; the URnetwork app does.</comment>
+  </data>
   <data name="burner_send" xml:space="preserve">
     <value>भेजें</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. The button that sends the email.</comment>
@@ -5739,6 +5715,10 @@
     <value>{} से</value>
     <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. Under the email's subject. The placeholder is the person's own address it went out from.</comment>
   </data>
+  <data name="burner_settings" xml:space="preserve">
+    <value>Burner सेटिंग</value>
+    <comment>Burner, a product name, is the app's private email and password manager. The title of Burner's own settings, and what a screen reader calls the gear that opens them: whether email is on, the indexer, the mail tools, and the email records of each domain. Burner is a name and stays as it is.</comment>
+  </data>
   <data name="burner_sites.one" xml:space="preserve">
     <value>{} साइट</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A category is one throwaway email address made for one use, with the logins of the sites that use it. How many sites use one, on its row.</comment>
@@ -5754,14 +5734,6 @@
   <data name="burner_spam_filter_plain" xml:space="preserve">
     <value>आपका फ़िल्टर</value>
     <comment>The Spam folder of an inbox in the Burner tab (B20 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Why an email is there: the person's own spam filter.</comment>
-  </data>
-  <data name="burner_spam_model" xml:space="preserve">
-    <value>आपके चुने हुए मॉडल से स्पैम की पहचान</value>
-    <comment>The Spam folder of an inbox in the Burner tab (B20 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A feature that is not built yet, with Coming soon beside it: an AI model the person chooses says what is spam.</comment>
-  </data>
-  <data name="burner_spam_reports" xml:space="preserve">
-    <value>स्पैम रिपोर्ट</value>
-    <comment>The Spam folder of an inbox in the Burner tab (B20 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A feature that is not built yet, with Coming soon beside it: telling URnetwork of spam, and seeing what was told.</comment>
   </data>
   <data name="burner_spam_sender" xml:space="preserve">
     <value>प्रेषक की जाँच विफल</value>
@@ -5802,10 +5774,6 @@
   <data name="burner_subject" xml:space="preserve">
     <value>विषय</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. The name of the field with the email's subject.</comment>
-  </data>
-  <data name="burner_sync_status" xml:space="preserve">
-    <value>सिंक की स्थिति</value>
-    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A row with Coming soon beside it: whether changes still wait to reach the network's storage.</comment>
   </data>
   <data name="burner_text_full" xml:space="preserve">
     <value>यह एक संदेश के लिए बहुत लंबा है। अभी जोड़ा गया हिस्सा नहीं रखा गया।</value>
@@ -6340,7 +6308,7 @@
     <comment>Cloud setup, over the Create button: the cloud's list-price estimate. price is money, cloud the cloud's name.</comment>
   </data>
   <data name="cloud_price_billed_to" xml:space="preserve">
-    <value>{1} की सूची कीमतों पर लगभग {0} प्रति माह, {1} का बिल {3} को। ट्रैफ़िक अलग से।</value>
+    <value>{1} की सूची कीमतों पर लगभग {0} प्रति माह, {1} का बिल {2} को। ट्रैफ़िक अलग से।</value>
     <comment>Cloud setup, over the Create button: the cloud's list-price estimate and the project it is billed to. price is money, cloud the cloud's name, account the project's name.</comment>
   </data>
   <data name="cloud_price_needs_region" xml:space="preserve">
@@ -6819,9 +6787,21 @@
     <value>विक्रेताओं की कीमतें पढ़ी नहीं जा सकीं।</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the prices of the sellers of machines couldn't be read.</comment>
   </data>
+  <data name="compute_limit_from" xml:space="preserve">
+    <value>आप {} से और क्रेडिट जोड़ सकते हैं।</value>
+    <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after an amount of credit was refused because the network bought the most it may in a day; {time} is a date and time, already formatted.</comment>
+  </data>
+  <data name="compute_limit_up_to" xml:space="preserve">
+    <value>यह इस नेटवर्क की सीमा से ज़्यादा है। अभी आप {} तक जोड़ सकते हैं।</value>
+    <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after an amount of credit that is over a limit was refused; {amount}, such as $40, is the most that works now and is already filled in.</comment>
+  </data>
   <data name="compute_local_wait_saving" xml:space="preserve">
     <value>इस डिवाइस पर इंतज़ार से हुई बचत</value>
     <comment>Cloud region costs and local compute savings on the device. AP is the platform assurance label.</comment>
+  </data>
+  <data name="compute_manage_failed" xml:space="preserve">
+    <value>वह पेज नहीं खुला। फिर से कोशिश करें।</value>
+    <comment>Compute balance (T7 and T63 in DESIGN-UI.md), after a compute plan is paid for while an older subscription still renews in another store: when the store's page of subscriptions could not be opened.</comment>
   </data>
   <data name="compute_may_not_buy" xml:space="preserve">
     <value>केवल स्वामी या बिलिंग एडमिन क्रेडिट जोड़ सकते हैं।</value>
@@ -6858,6 +6838,14 @@
   <data name="compute_no_charges" xml:space="preserve">
     <value>अभी तक कुछ खर्च नहीं हुआ।</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the all-time total before anything was ever charged.</comment>
+  </data>
+  <data name="compute_other_off" xml:space="preserve">
+    <value>{0} का नवीनीकरण नहीं होगा। उसके भुगतान किए गए दिन {1} में जोड़े जाते हैं।</value>
+    <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a new plan was paid for, a line for the older plan of another store. {plan} is the older plan's name and {current} the new one's.</comment>
+  </data>
+  <data name="compute_other_renews" xml:space="preserve">
+    <value>{0} अब भी {1} को नवीनीकृत होगा</value>
+    <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a new plan was paid for, a row for the older plan that another store will still bill. {plan} is the older plan's name and {date} the day it bills again, already formatted. The line under it says which store. Tapping opens that store's page.</comment>
   </data>
   <data name="compute_packs_monthly" xml:space="preserve">
     <value>या हर महीने</value>
@@ -6959,6 +6947,10 @@
     <value>स्टोर अभी यह खरीदारी पूरी कर रहा है। पूरी होने पर यह यहाँ दिखेगी, इसलिए दोबारा न खरीदें।</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the app store hasn't finished the purchase, for example because a parent must approve it.</comment>
   </data>
+  <data name="compute_paygo_state" xml:space="preserve">
+    <value>इस्तेमाल के साथ {0} जुड़ते हैं · इस महीने {2} में से {1}</value>
+    <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time the balance runs low. {block} is that amount, {added} is what was charged so this month, and {cap} is the most it may charge in a month, each a dollar amount such as "$5.00".</comment>
+  </data>
   <data name="compute_per_month" xml:space="preserve">
     <value>{} प्रति माह</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button on the Add credit sheet: a monthly plan of {amount}, a dollar amount such as "$25.00".</comment>
@@ -6966,6 +6958,10 @@
   <data name="compute_plan_change_there" xml:space="preserve">
     <value>आपके प्लान का बिल कहीं और होता है, इसलिए इसे वहीं बदलें।</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the plan is billed by another store than this device buys in.</comment>
+  </data>
+  <data name="compute_plan_includes_pro" xml:space="preserve">
+    <value>{} में Pro शामिल है, इसलिए आप उसे वहाँ रद्द कर सकते हैं।</value>
+    <comment>Compute balance (T7 and T63 in DESIGN-UI.md), after a compute plan is paid for while an older subscription still renews in another store: under a line that says which store still renews the older Pro subscription and when. {plan} is the compute plan's name, such as Compute Mini. Tapping opens that store's page.</comment>
   </data>
   <data name="compute_plan_kept" xml:space="preserve">
     <value>इसे रखने के लिए अलग रखा गया</value>
@@ -6998,6 +6994,10 @@
   <data name="compute_plans_failed" xml:space="preserve">
     <value>प्लान पढ़े नहीं जा सके।</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the list of plans couldn't be read. A Retry button is beside it.</comment>
+  </data>
+  <data name="compute_plans_include" xml:space="preserve">
+    <value>हर प्लान में पूरे महीने के लिए Pro और आपका मेल एन्क्लेव शामिल है।</value>
+    <comment>The plan sheet (T63 in DESIGN-UI.md): one line above the three compute plans to choose from, for what every one of them includes. Pro is UR Pro, the plan without compute. The mail enclave is the protected computer that indexes the person's mail.</comment>
   </data>
   <data name="compute_plans_title" xml:space="preserve">
     <value>कंप्यूट प्लान</value>
@@ -7202,6 +7202,22 @@
   <data name="compute_storage_move_files" xml:space="preserve">
     <value>ये फ़ाइलें सिर्फ़ पढ़ी जा सकती हैं। इन्हें स्थानीय स्टोरेज आइलैंड पर ले जाने के लिए अपने कंप्यूटर पर {} चलाएँ।</value>
     <comment>The suspended storage notice offers the existing local storage migration wizard. The command placeholder is a literal command to run on the user's computer.</comment>
+  </data>
+  <data name="compute_takes_over_app_store" xml:space="preserve">
+    <value>{1} तक के {0} के दिन इस प्लान में जुड़ जाएँगे। खरीदने के बाद App Store में उसका नवीनीकरण बंद करें।</value>
+    <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: above the Continue button, when the network's current plan is billed through the App Store, which only the person can end. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.</comment>
+  </data>
+  <data name="compute_takes_over_ended" xml:space="preserve">
+    <value>{1} तक के {0} के दिन इस प्लान में जुड़ जाएँगे।</value>
+    <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: above the Continue button, when the network's current plan in another store doesn't renew any more. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.</comment>
+  </data>
+  <data name="compute_takes_over_google_play" xml:space="preserve">
+    <value>Google Play में {0} का नवीनीकरण नहीं होगा और {1} तक के उसके दिन इस प्लान में जुड़ जाएँगे।</value>
+    <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: one line above the Continue button, when the network's current plan is billed through Google Play and the person buys another plan here. {plan} is the current plan's name, such as Compute Mini, and {date} the last day it is paid for, already formatted.</comment>
+  </data>
+  <data name="compute_takes_over_stripe" xml:space="preserve">
+    <value>ur.io पर कार्ड से बिल होने वाले {0} का नवीनीकरण नहीं होगा और {1} तक के उसके दिन इस प्लान में जुड़ जाएँगे।</value>
+    <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: one line above the Continue button, when the network's current plan is billed by card on ur.io and the person buys another plan in a store. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.</comment>
   </data>
   <data name="compute_tier_ask" xml:space="preserve">
     <value>व्यवस्थापक से पूछें</value>
@@ -12288,7 +12304,7 @@
   </data>
   <data name="migration_bar_countdown" xml:space="preserve">
     <value>{0} पर स्टोरेज {1} खत्म हो जाएगा</value>
-    <comment>The migration bar (ST1 and ST17 in DESIGN-UI.md) once the balance that pays for the network's storage at a compute provider has run out: the storage on {holder}, the provider's name, is deleted {when}, a relative time the system writes, such as "in 6 days". The bar's button, Move, opens the migration wizard.</comment>
+    <comment>The migration bar (ST1 and ST17 in DESIGN-UI.md) once the balance that pays for the network's storage at a compute provider has run out: the storage on {holder}, the provider's name, is deleted {when}: a relative time the system writes, such as "in 6 days", or on Linux the date, "Jan 3, 2027". The bar's button, Move, opens the migration wizard.</comment>
   </data>
   <data name="migration_bar_move" xml:space="preserve">
     <value>ले जाएँ</value>
@@ -12470,6 +12486,10 @@
     <value>बचत होने पर अधिक समय तक कैश रखें</value>
     <comment>Settings for the model picker and where computing is permitted. TEE means trusted execution environment. Holder means the organization in physical possession of a machine.</comment>
   </data>
+  <data name="models_cache_share" xml:space="preserve">
+    <value>पिछले 30 दिनों में कैश से पढ़ा गया</value>
+    <comment>Settings &gt; Models (T49 and T62 in DESIGN-UI.md), where a person sets which AI models do their work and where those may run: under a model's name, beside a percentage: the part of what it read in the last 30 days that came from the provider's cache.</comment>
+  </data>
   <data name="models_change_failed" xml:space="preserve">
     <value>बदलाव सहेजा नहीं गया। फिर से कोशिश करें।</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where a change to the default model, TEE only or the allowed models didn't take.</comment>
@@ -12606,6 +12626,10 @@
     <value>आंशिक रूप से डाउनलोड</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Under a local model whose download stopped part way.</comment>
   </data>
+  <data name="models_picks_title" xml:space="preserve">
+    <value>हर तरह के काम के लिए</value>
+    <comment>Settings &gt; Models (T49 and T62 in DESIGN-UI.md), where a person sets which AI models do their work and where those may run: the title over the types of task, such as Chat and Big builds, each with the model that runs it.</comment>
+  </data>
   <data name="models_price" xml:space="preserve">
     <value>इनपुट {0} · आउटपुट {1} प्रति दस लाख टोकन</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A remote model's price: {input} for the text it reads and {output} for the text it writes, each a dollar amount such as "$0.60".</comment>
@@ -12674,6 +12698,14 @@
     <value>पाबंदियाँ अज्ञात धारकों और बिना TEE वाले प्रदाताओं को बाहर कर देती हैं। मशीनों की जगह के बारे में सिर्फ़ विक्रेता की बात को कभी सबूत नहीं माना जाता।</value>
     <comment>Settings for the model picker and where computing is permitted. TEE means trusted execution environment. Holder means the organization in physical possession of a machine.</comment>
   </data>
+  <data name="models_residency_off_holder" xml:space="preserve">
+    <value>{} के मॉडल बंद करता है: उनकी मशीनें किस कंपनी के पास हैं, यह नहीं बताया गया है।</value>
+    <comment>Settings &gt; Models (T49 and T62 in DESIGN-UI.md), where a person sets which AI models do their work and where those may run: under a rule for where models may run: whose models it turns off, because no company is named as holding the machines. {providers} is one or more company names.</comment>
+  </data>
+  <data name="models_residency_off_tee" xml:space="preserve">
+    <value>{} के मॉडल बंद करता है: वे TEE में नहीं चलते।</value>
+    <comment>Settings &gt; Models (T49 and T62 in DESIGN-UI.md), where a person sets which AI models do their work and where those may run: under a rule for where models may run: whose models it turns off, because they don't run in a trusted execution environment (TEE). {providers} is one or more company names.</comment>
+  </data>
   <data name="models_section_direct" xml:space="preserve">
     <value>सीधे · TEE में नहीं</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A section heading over models a provider runs outside a TEE.</comment>
@@ -12690,6 +12722,14 @@
     <value>TEE · प्रदाता के हार्डवेयर पर</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A section heading over TEE models.</comment>
   </data>
+  <data name="models_seller_prices.one" xml:space="preserve">
+    <value>{2} सत्यापित विक्रेता के पास प्रति दस लाख टोकन {0} इनपुट / {1} आउटपुट से</value>
+    <comment>The model page (T48 in DESIGN-UI.md), under the switch "Any verified seller": {input} for the text the model reads and {output} for the text it writes, each a dollar amount such as "$0.03", is what the seller with the lowest price asks for a million tokens. {count} is how many verified sellers offer the model now, never fewer than 2.</comment>
+  </data>
+  <data name="models_seller_prices.other" xml:space="preserve">
+    <value>{2} सत्यापित विक्रेताओं के पास प्रति दस लाख टोकन {0} इनपुट / {1} आउटपुट से</value>
+    <comment>The model page (T48 in DESIGN-UI.md), under the switch "Any verified seller": {input} for the text the model reads and {output} for the text it writes, each a dollar amount such as "$0.03", is what the seller with the lowest price asks for a million tokens. {count} is how many verified sellers offer the model now, never fewer than 2.</comment>
+  </data>
   <data name="models_serving_unmeasured" xml:space="preserve">
     <value>सर्विंग कोड मापा गया: नहीं</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Under a TEE model: its provider did not publish a measurement of the code that serves it.</comment>
@@ -12701,6 +12741,10 @@
   <data name="models_speed.other" xml:space="preserve">
     <value>{1} पर लगभग {0} टोकन प्रति सेकंड</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Beside a local model's size: about {rate} tokens of text a second, as measured on {device}, a phone's name such as "Pixel 9".</comment>
+  </data>
+  <data name="models_team_rule" xml:space="preserve">
+    <value>आपकी टीम का नियम</value>
+    <comment>Where models may run (T62 in DESIGN-UI.md): the title above the rule that the person's team set, shown greyed above the person's own. It names nobody, since who set it isn't known.</comment>
   </data>
   <data name="models_team_tee_floor" xml:space="preserve">
     <value>आपकी टीम TEE या आपके डिवाइस पर चलने वाले मॉडल की अनुमति देती है</value>
@@ -14151,6 +14195,10 @@
     <value>कनेक्ट करें</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's button: sign in to the plan's account, which starts with what the person must read.</comment>
   </data>
+  <data name="plans_connect_computer" xml:space="preserve">
+    <value>इसे अपने किसी कंप्यूटर पर कनेक्ट करें। यह ऐप अभी इसका साइन इन नहीं खोल सकता।</value>
+    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: under a plan that this app can't sign in to, because the company's sign-in page can't return to it.</comment>
+  </data>
   <data name="plans_continue_to" xml:space="preserve">
     <value>{} पर जारी रखें</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. The button under the plan's disclosure: go on to the sign-in page of {company} (OpenAI or xAI, company names).</comment>
@@ -14170,6 +14218,34 @@
   <data name="plans_disconnect_title" xml:space="preserve">
     <value>{} डिस्कनेक्ट करें?</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. The question before Disconnect: the plan {name} (ChatGPT or Grok, product names).</comment>
+  </data>
+  <data name="plans_error_closed" xml:space="preserve">
+    <value>साइन इन पूरा होने से पहले {} का पेज बंद हो गया।</value>
+    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after a sign-in whose page was closed before it was done. {company} is the company's name, such as OpenAI.</comment>
+  </data>
+  <data name="plans_error_code" xml:space="preserve">
+    <value>यह Google का दिखाया कोड नहीं है। इसे फिर से कॉपी करें।</value>
+    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after a person sent something that isn't a code of the kind Google shows after signing in.</comment>
+  </data>
+  <data name="plans_error_denied" xml:space="preserve">
+    <value>{} पर साइन इन अस्वीकार किया गया।</value>
+    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after a sign-in that was refused on the company's own page. {company} is the company's name, such as OpenAI.</comment>
+  </data>
+  <data name="plans_error_expired" xml:space="preserve">
+    <value>साइन इन का समय खत्म हो गया। फिर से कनेक्ट करें।</value>
+    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after a sign-in that took too long.</comment>
+  </data>
+  <data name="plans_error_no_copy" xml:space="preserve">
+    <value>इस लॉगिन को वही डिवाइस खत्म कर सकता है जिसके पास यह है।</value>
+    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after Disconnect on a device that never had the login itself, so it can't tell the company to end it.</comment>
+  </data>
+  <data name="plans_error_not_ended" xml:space="preserve">
+    <value>{} के पास यह लॉगिन अब भी है। फिर से डिस्कनेक्ट करें।</value>
+    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after Disconnect, when the company still has the login on record. {company} is the company's name, such as OpenAI.</comment>
+  </data>
+  <data name="plans_error_stopped" xml:space="preserve">
+    <value>यह एन्क्लेव रुका हुआ है।</value>
+    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: for an enclave (a private server) that is stopped, so nothing can be done on it.</comment>
   </data>
   <data name="plans_failed" xml:space="preserve">
     <value>आपके प्लान पढ़े नहीं जा सके।</value>
@@ -14242,6 +14318,10 @@
   <data name="plans_signing_in_browser" xml:space="preserve">
     <value>{} के पेज पर साइन इन पूरा करें।</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. While the company's sign-in page is open in the browser: the person finishes there, and the app comes back by itself. {company} is OpenAI or xAI (company names).</comment>
+  </data>
+  <data name="plans_wait_limit" xml:space="preserve">
+    <value>सीमा रीसेट होने तक रुकें</value>
+    <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: a switch: when the plan's limit is reached, runs wait until it resets, and the person isn't asked each time.</comment>
   </data>
   <data name="plans_waiting_for_copy" xml:space="preserve">
     <value>आपके किसी दूसरे डिवाइस की प्रतीक्षा है</value>
@@ -14784,8 +14864,8 @@
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Beside a run's budget, when the most it may spend was made smaller than it was, for example "lowered from $5".</comment>
   </data>
   <data name="programs_catch" xml:space="preserve">
-    <value>ऑफ़लाइन रहने के बाद भरपाई (मिनट)</value>
-    <comment>Android Programs, T13 through T18. Catch up after offline time (min)</comment>
+    <value>ऑफ़लाइन रहने के बाद भरपाई</value>
+    <comment>Android Programs, T13 through T18. Catch up after offline time</comment>
   </data>
   <data name="programs_cheapest_by" xml:space="preserve">
     <value>समय सीमा तक सबसे सस्ता · शुरू होने से {0} · हर बार लगभग {1} कम</value>
@@ -15075,6 +15155,10 @@
     <value>“{}” से मेल खाता कोई प्रोग्राम नहीं है।</value>
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The search in the list of programs found nothing. The words that were searched.</comment>
   </data>
+  <data name="programs_notify_finish" xml:space="preserve">
+    <value>पूरा होने पर मुझे बताएँ</value>
+    <comment>A program's page. A switch: tell this person, with a notification, when the program's goal is done or its run stops or fails.</comment>
+  </data>
   <data name="programs_on_time" xml:space="preserve">
     <value>समय पर</value>
     <comment>Android T18. Use the normal interactive price on a scheduled run.</comment>
@@ -15100,8 +15184,8 @@
     <comment>Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. Shown above the list when part of what it reads (agents, spend, schedules) failed, so a program may be missing from a section; a Retry button sits beside it.</comment>
   </data>
   <data name="programs_pause" xml:space="preserve">
-    <value>मंज़ूरी की प्रतीक्षा (मिनट)</value>
-    <comment>Android Programs, T13 through T18. Wait for approval (min)</comment>
+    <value>मंज़ूरी की प्रतीक्षा</value>
+    <comment>Android Programs, T13 through T18. Wait for approval</comment>
   </data>
   <data name="programs_place_device" xml:space="preserve">
     <value>दूसरा डिवाइस</value>
@@ -15298,6 +15382,10 @@
   <data name="programs_schedule" xml:space="preserve">
     <value>शेड्यूल करें</value>
     <comment>Android Programs, T13 through T18. Schedule</comment>
+  </data>
+  <data name="programs_schedule_app_open_only" xml:space="preserve">
+    <value>यह केवल URnetwork खुला होने पर चलता है।</value>
+    <comment>A program is a set of AI agents that work on a goal. Under a schedule the person just gave it, on Windows, Linux and the Mac, while the setting "Keep running in the background" is off. A link to that setting follows.</comment>
   </data>
   <data name="programs_schedule_notice" xml:space="preserve">
     <value>मंज़ूरी से बाहर या अविश्वसनीय इनपुट के बाद की कार्रवाई पर रन रुकता है और आपको सूचना मिलती है।</value>
@@ -17138,6 +17226,22 @@
     <value>डिवाइस और सेवाएँ</value>
     <comment>Settings, the sidecar's part: the title over Other devices, Connected services and calendars</comment>
   </data>
+  <data name="settings_keep_running" xml:space="preserve">
+    <value>बैकग्राउंड में चलता रहे</value>
+    <comment>Settings on Windows, Linux and the Mac, in the System group under "Launch URnetwork on system startup". A switch that keeps the sidecar, the part that runs programs and receives mail on this computer, running while the app is closed. The switch's label.</comment>
+  </data>
+  <data name="settings_keep_running_indexer" xml:space="preserve">
+    <value>यह कंप्यूटर आपके नेटवर्क का इंडेक्सर है, इसलिए इसे चलते रहना होगा।</value>
+    <comment>Settings on Windows, Linux and the Mac, in the System group under "Launch URnetwork on system startup". A switch that keeps the sidecar, the part that runs programs and receives mail on this computer, running while the app is closed. The line under the label after the person tried to turn it off and it stayed on. The indexer is the computer that receives and searches the network's mail.</comment>
+  </data>
+  <data name="settings_keep_running_line" xml:space="preserve">
+    <value>शेड्यूल किए गए प्रोग्राम और नए मेल ऐप खुलने का इंतज़ार नहीं करते।</value>
+    <comment>Settings on Windows, Linux and the Mac, in the System group under "Launch URnetwork on system startup". A switch that keeps the sidecar, the part that runs programs and receives mail on this computer, running while the app is closed. The line under the label: what it is good for.</comment>
+  </data>
+  <data name="settings_keep_running_own_ur" xml:space="preserve">
+    <value>आपका खुद इंस्टॉल किया हुआ ur इसे चालू रखता है।</value>
+    <comment>Settings on Windows, Linux and the Mac, in the System group under "Launch URnetwork on system startup". A switch that keeps the sidecar, the part that runs programs and receives mail on this computer, running while the app is closed. The line under the label when the switch is on and cannot be changed here: the person installed ur, URnetwork's command-line program, themselves, and it already keeps this running. "ur" is the program's name and stays as it is.</comment>
+  </data>
   <data name="settings_no_personal_disclosures" xml:space="preserve">
     <value>कोई व्यक्तिगत सूचना नहीं है।</value>
     <comment>Account Settings, signed policy disclosures acknowledged by this person. No personal disclosures.</comment>
@@ -18687,6 +18791,10 @@
     <value>यह सिर्फ़ {} पर रहेगा, जब तक आप इसे वहाँ से न हटाएँ या मिटाएँ</value>
     <comment>Moving storage, under "Skip": {place} is the device or storage it stays on</comment>
   </data>
+  <data name="storage_clash_skip_means_here" xml:space="preserve">
+    <value>यह सिर्फ़ इस डिवाइस पर रहेगा, जब तक आप इसे यहाँ से न हटाएँ या मिटाएँ</value>
+    <comment>Moving storage, under "Skip", when it stays on the device the app runs on; storage_clash_skip_means is the same with a name</comment>
+  </data>
   <data name="storage_cloud_vm_memory_aws" xml:space="preserve">
     <value>AWS उस VM की मेमोरी पढ़ सकता है, किसी भी किराए के सर्वर की तरह, जबकि उसमें स्टोर किया गया डेटा सील रहता है।</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md), under the line naming the person's AWS VM that holds their data: what AWS can and cannot see. AWS is a product name.</comment>
@@ -18712,7 +18820,7 @@
     <comment>Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on an indexer enclave, a sealed confidential machine, rented from the compute provider {provider} (a company name, such as Hippius).</comment>
   </data>
   <data name="storage_ends_on" xml:space="preserve">
-    <value>यह स्टोरेज {} को खत्म होगा, जब तक आप इसे न ले जाएँ</value>
+    <value>यह स्टोरेज {} को खत्म होगा, जब तक आप इसे न ले जाएँ।</value>
     <comment>Account &gt; Storage: when a provider deletes the storage, or a plan's hosted storage ends, unless it was moved before; {date} is a date</comment>
   </data>
   <data name="storage_export_about" xml:space="preserve">
@@ -18827,13 +18935,25 @@
     <value>{} इसे ले जा रहा है। आप इसे बंद कर सकते हैं।</value>
     <comment>Moving storage: {device} is another device of the person's that does the moving</comment>
   </data>
+  <data name="storage_move_done_here" xml:space="preserve">
+    <value>{} को इस डिवाइस पर ले जाया गया</value>
+    <comment>Moving storage, done: {size} is how much moved to the device the app runs on; storage_move_done is the same with a name</comment>
+  </data>
   <data name="storage_move_freeing" xml:space="preserve">
     <value>{1} पर {0} खाली हो रहा है</value>
     <comment>Moving storage: {name} was checked at its destination and is now being removed from {place}</comment>
   </data>
+  <data name="storage_move_freeing_here" xml:space="preserve">
+    <value>इस डिवाइस पर {} खाली हो रहा है</value>
+    <comment>Moving storage: {name} was checked at its destination and is now being removed from the device the app runs on; storage_move_freeing is the same with a name</comment>
+  </data>
   <data name="storage_move_from_export" xml:space="preserve">
     <value>एक एक्सपोर्ट</value>
     <comment>Moving storage: where it comes from, a folder that Export wrote before</comment>
+  </data>
+  <data name="storage_move_from_here" xml:space="preserve">
+    <value>इस डिवाइस से {}</value>
+    <comment>Moving storage: one of several moves, from the device the app runs on; {to} is a device or storage; storage_move_from_to is the same with two names</comment>
   </data>
   <data name="storage_move_from_to" xml:space="preserve">
     <value>{0} से {1}</value>
@@ -18858,6 +18978,10 @@
   <data name="storage_move_not_here" xml:space="preserve">
     <value>इसे इस डिवाइस से नहीं चलाया जा सकता</value>
     <comment>Moving storage: this device may not run the move</comment>
+  </data>
+  <data name="storage_move_not_on_phone" xml:space="preserve">
+    <value>यह फ़ोन अभी अपना स्टोरेज नहीं ले जा सकता। वह इसी फ़ोन पर रहेगा।</value>
+    <comment>Moving storage (ST7) on a phone, whose storage can’t be moved yet by it or by another device. The second sentence is about that storage.</comment>
   </data>
   <data name="storage_move_now" xml:space="preserve">
     <value>{} ले जाया जा रहा है</value>
@@ -18890,6 +19014,10 @@
   <data name="storage_move_title" xml:space="preserve">
     <value>स्टोरेज ले जाएँ</value>
     <comment>The page that moves storage from one device or plan to another: its title</comment>
+  </data>
+  <data name="storage_move_to_here" xml:space="preserve">
+    <value>{} से इस डिवाइस पर</value>
+    <comment>Moving storage: one of several moves, to the device the app runs on; {from} is a device or storage; storage_move_from_to is the same with two names</comment>
   </data>
   <data name="storage_move_where" xml:space="preserve">
     <value>कहाँ</value>

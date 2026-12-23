@@ -63,6 +63,8 @@ constexpr double kEdge = 16;
 constexpr double kTight = 8;
 // the least height of a row, for a pointer
 constexpr double kRowHeight = 48;
+// the switch itself, of WinUI's template
+constexpr double kSwitchWidth = 44;
 constexpr double kSection = 24;
 constexpr double kReadableWidth = 640;
 // the width from which a pane shows the groups of a longer list all open
@@ -295,35 +297,48 @@ controls::MenuFlyout MakeMenu(const std::vector<Action>& actions, size_t from) {
 
 bool LooksSame(const Action& a, const Action& b) {
   return a.label == b.label && a.danger == b.danger && a.enabled == b.enabled && a.busy == b.busy &&
-         a.glyph == b.glyph && a.checked == b.checked;
+         a.plain == b.plain && a.glyph == b.glyph && a.checked == b.checked;
 }
 
 bool LooksSame(const Row& a, const Row& b) {
-  return a.key == b.key && a.title == b.title && a.supporting == b.supporting &&
-         a.supportingLines == b.supportingLines && a.glyph == b.glyph && a.selected == b.selected &&
-         a.enabled == b.enabled && static_cast<bool>(a.press) == static_cast<bool>(b.press) &&
+  return a.key == b.key && a.title == b.title && a.code == b.code && a.whole == b.whole &&
+         a.supporting == b.supporting && a.supportingLines == b.supportingLines && a.glyph == b.glyph &&
+         a.selected == b.selected && a.enabled == b.enabled && static_cast<bool>(a.press) == static_cast<bool>(b.press) &&
          a.end.kind == b.end.kind && a.end.text == b.end.text && a.end.dot == b.end.dot && a.end.tone == b.end.tone &&
          a.end.on == b.end.on && a.end.spoken == b.end.spoken &&
          std::equal(a.end.actions.begin(), a.end.actions.end(), b.end.actions.begin(), b.end.actions.end(),
                     [](const Action& x, const Action& y) { return LooksSame(x, y); });
 }
 
-// Puts the buttons `made` in the place of those `host` shows. The keyboard's focus
-// stays at its place among them.
-void Refill(const controls::Panel& host, const std::vector<FrameworkElement>& made) {
+// Where the keyboard's focus goes when buttons are made again: to the button at the
+// same place, or only to the one of the same name.
+enum class Keeps { Place, Name };
+
+// Puts the buttons `made` in the place of those `host` shows, and keeps the keyboard's
+// focus among them.
+void Refill(const controls::Panel& host, const std::vector<FrameworkElement>& made, Keeps keeps = Keeps::Place) {
   const auto children = host.Children();
   uint32_t focusedAt = 0;
+  hstring focused;
   xaml::FocusState focus = xaml::FocusState::Unfocused;
   for (uint32_t i = 0; i < children.Size(); ++i) {
     const auto control = children.GetAt(i).try_as<controls::Control>();
     if (!control || control.FocusState() == xaml::FocusState::Unfocused) continue;
     focusedAt = i;
+    focused = automation::AutomationProperties::GetName(control);
     focus = control.FocusState();
   }
   children.Clear();
   for (const FrameworkElement& element : made) children.Append(element);
   if (focus == xaml::FocusState::Unfocused || made.empty()) return;
   host.UpdateLayout();
+  if (keeps == Keeps::Name) {
+    for (const FrameworkElement& element : made) {
+      const auto same = element.try_as<controls::Control>();
+      if (same && automation::AutomationProperties::GetName(same) == focused) same.Focus(focus);
+    }
+    return;
+  }
   const auto next = made[std::min<size_t>(focusedAt, made.size() - 1)].try_as<controls::Control>();
   if (next) next.Focus(focus);
 }
@@ -575,7 +590,6 @@ class RowView : public std::enable_shared_from_this<RowView> {
     texts_.Children().Append(under_);
     beside_.Margin(ThicknessHelper::FromLengths(kEdge, 0, 0, 0));
     beside_.VerticalAlignment(VerticalAlignment::Center);
-    mark_.Margin(ThicknessHelper::FromLengths(12, 0, 0, 0));
     mark_.VerticalAlignment(VerticalAlignment::Center);
     PutAt(body_, icon_, 0, 0);
     PutAt(body_, texts_, 0, 1);
@@ -583,7 +597,6 @@ class RowView : public std::enable_shared_from_this<RowView> {
     PutAt(body_, mark_, 0, 3);
 
     asideHost_.VerticalAlignment(VerticalAlignment::Center);
-    asideHost_.Margin(ThicknessHelper::FromLengths(0, 0, 4, 0));
     PutAt(root_, asideHost_, 0, 1);
     line_.Style(StyleOf(L"KitLineStyle"));
     Grid::SetColumnSpan(line_, 2);
@@ -591,6 +604,7 @@ class RowView : public std::enable_shared_from_this<RowView> {
   }
 
   const Grid& root() const { return root_; }
+  const hstring& name() const { return name_; }
 
   void Show(const Row& row, kit::Place place, int index, int count) {
     // most rows of a snapshot are as they were
@@ -711,13 +725,18 @@ class RowView : public std::enable_shared_from_this<RowView> {
     }
   }
 
+  const wchar_t* TitleStyleKey() const {
+    return row_.code ? L"KitRowCodeTextStyle" : row_.enabled ? L"KitBodyTextStyle" : L"KitBodyMutedTextStyle";
+  }
+
   void ShowWords() {
-    const int titleLines = TitleLines(TextScale());
+    // a code is never cut, nor what the person decides by
+    const int titleLines = row_.code || row_.whole ? 0 : TitleLines(TextScale());
     title_.MaxLines(titleLines);
     title_.TextWrapping(titleLines == 1 ? xaml::TextWrapping::NoWrap : xaml::TextWrapping::Wrap);
-    if (titleEnabled_ != row_.enabled) {
-      titleEnabled_ = row_.enabled;
-      title_.Style(StyleOf(row_.enabled ? L"KitBodyTextStyle" : L"KitBodyMutedTextStyle"));
+    if (titleStyle_ != TitleStyleKey()) {
+      titleStyle_ = TitleStyleKey();
+      title_.Style(StyleOf(titleStyle_));
     }
     SetText(title_, row_.title);
     SetText(supporting_, row_.supporting);
@@ -730,13 +749,13 @@ class RowView : public std::enable_shared_from_this<RowView> {
     const bool endSpoken = row_.end.kind != End::Kind::None && row_.end.kind != End::Kind::Menu;
     hstring end = !endSpoken ? hstring{} : row_.end.spoken.empty() ? row_.end.text : row_.end.spoken;
     if (row_.end.kind == End::Kind::Act && !row_.press && !row_.end.actions.empty()) end = row_.end.actions[0].label;
-    const hstring name = JoinSpoken({row_.title, row_.supporting, end});
+    name_ = JoinSpoken({row_.title, row_.supporting, end});
     if (kind_ == Touch::None) {
       SetName(touch_, {});
-      SetName(title_, name);
+      SetName(title_, name_);
       automation::AutomationProperties::SetAccessibilityView(title_, peers::AccessibilityView::Content);
     } else {
-      SetName(touch_, name);
+      SetName(touch_, name_);
       HideFromReader(title_);
     }
     HideFromReader(supporting_);
@@ -800,6 +819,8 @@ class RowView : public std::enable_shared_from_this<RowView> {
         shown.Style(StyleOf(L"UrSwitchToggleStyle"));
         shown.IsHitTestVisible(false);
         shown.IsTabStop(false);
+        // its template is 154 wide, words or none: without this the switch stands far from the row's end
+        shown.Width(kSwitchWidth);
         HideFromReader(shown);
         mark_.Children().Append(shown);
         shownSwitch_ = shown;
@@ -822,6 +843,8 @@ class RowView : public std::enable_shared_from_this<RowView> {
       default:
         break;
     }
+    // without a mark the words end where the row's line does
+    mark_.Margin(ThicknessHelper::FromLengths(mark_.Children().Size() == 0 ? 0 : 12, 0, 0, 0));
     if (words_) HideFromReader(words_);
     if (endWords_) {
       kit::SetShown(endWords_, !end.text.empty());
@@ -832,6 +855,11 @@ class RowView : public std::enable_shared_from_this<RowView> {
 
   // The buttons a row has beside its own press.
   void ShowAside(const End& end) {
+    FillAside(end);
+    asideHost_.Margin(ThicknessHelper::FromLengths(0, 0, asideHost_.Children().Size() == 0 ? 0 : 4, 0));
+  }
+
+  void FillAside(const End& end) {
     if (end.kind == End::Kind::Menu) {
       Refill(asideHost_, {MakeMenuButton(aside_.Live())});
       return;
@@ -880,7 +908,7 @@ class RowView : public std::enable_shared_from_this<RowView> {
     if (!endWords_ || width <= 0) return;
     const double lead = row_.glyph.empty() ? 0 : 24 + kEdge;
     const double mark = mark_.Children().Size() == 0 ? 0 : mark_.ActualWidth() + 12;
-    const double start = std::max(WidthOfText(L"KitBodyTextStyle", row_.title),
+    const double start = std::max(WidthOfText(TitleStyleKey(), row_.title),
                                   WidthOfText(L"KitDetailTextStyle", row_.supporting));
     double end = WidthOfText(L"KitDetailTextStyle", row_.end.text);
     if (row_.end.kind == End::Kind::Status || row_.end.kind == End::Kind::Chip) end += kEdge;
@@ -906,10 +934,12 @@ class RowView : public std::enable_shared_from_this<RowView> {
   Grid asideHost_;
   LiveActions aside_;
   std::optional<Drawn> drawn_;
+  hstring name_;
   Touch kind_ = Touch::Unset;
   FrameworkElement touch_{nullptr};
   const wchar_t* styleKey_ = nullptr;
-  bool titleEnabled_ = true;
+  // the title's, by its key
+  const wchar_t* titleStyle_ = nullptr;
   TextBlock words_{nullptr};
   FrameworkElement endWords_{nullptr};
   controls::ToggleSwitch shownSwitch_{nullptr};
@@ -921,6 +951,7 @@ class RowView : public std::enable_shared_from_this<RowView> {
 
 std::shared_ptr<RowView> MakeRowView() { return std::make_shared<RowView>(); }
 FrameworkElement RootOf(const std::shared_ptr<RowView>& view) { return view->root(); }
+hstring NameOf(const std::shared_ptr<RowView>& view) { return view->name(); }
 void ShowRow(const std::shared_ptr<RowView>& view, const Row& row, Place place, int index, int count) {
   view->Show(row, place, index, count);
 }
@@ -1081,7 +1112,10 @@ class FactsView final : public ItemView {
       line.ColumnDefinitions().Append(ColumnOf(0, GridUnitType::Auto));
       line.RowDefinitions().Append(RowOf(0, GridUnitType::Auto));
       line.RowDefinitions().Append(RowOf(0, GridUnitType::Auto));
-      PutAt(line, MakeText(L"KitDetailTextStyle"), 0, 0);
+      const TextBlock label = MakeText(L"KitDetailTextStyle");
+      // the value's name begins with it
+      HideFromReader(label);
+      PutAt(line, label, 0, 0);
       TextBlock value = MakeText(L"KitDetailStrongTextStyle");
       value.IsTextSelectionEnabled(true);
       PutAt(line, value, 0, 1);
@@ -1322,6 +1356,7 @@ class SearchView final : public ItemView {
   FrameworkElement root() const override { return frame_; }
   void Show(const Item& item, const Pane&) override {
     const auto& part = std::get<Search>(item.part);
+    key_ = item.key;
     changed_ = part.changed;
     box_.PlaceholderText(part.name);
     SetName(box_, part.name);
@@ -1329,10 +1364,14 @@ class SearchView final : public ItemView {
     told_ = winrt::to_string(part.query);
     box_.Text(part.query);
   }
+  bool Focus(const std::string& key) override {
+    return key == key_ && box_.Focus(xaml::FocusState::Programmatic);
+  }
 
  private:
   Border frame_;
   controls::TextBox box_;
+  std::string key_;
   std::function<void(std::string)> changed_;
   // the query the controller has
   std::string told_;
@@ -1379,7 +1418,11 @@ class FieldView final : public ItemView {
     PutAt(line, box_, 0, 0);
     frame_.Child(line);
     box_.GotFocus(Living([this](const IInspectable&, const RoutedEventArgs&) { ShowEdge(true); }));
-    box_.LostFocus(Living([this](const IInspectable&, const RoutedEventArgs&) { ShowEdge(false); }));
+    box_.LostFocus(Living([this](const IInspectable&, const RoutedEventArgs&) {
+      ShowEdge(false);
+      const std::function<void()> left = left_;
+      if (left) left();
+    }));
     box_.KeyDown(Living([this](const IInspectable&, const xaml::Input::KeyRoutedEventArgs& args) {
       if (args.Key() != winrt::Windows::System::VirtualKey::Enter || !entered_) return;
       args.Handled(true);
@@ -1401,6 +1444,7 @@ class FieldView final : public ItemView {
     key_ = item.key;
     edited_ = part.edited;
     entered_ = 1 < part.lines ? nullptr : part.entered;
+    left_ = part.left;
     SetText(label_, part.label);
     HideFromReader(label_);
     SetName(box_, part.suffix.empty() ? part.label : JoinSpoken({part.label, part.suffix}));
@@ -1498,6 +1542,7 @@ class FieldView final : public ItemView {
   std::string key_;
   std::function<void(std::string)> edited_;
   std::function<void()> entered_;
+  std::function<void()> left_;
   std::optional<int64_t> fill_;
   // the text the controller has
   std::string told_;
@@ -1964,7 +2009,27 @@ FrameworkElement Column::root() const { return root_; }
 void Column::Show(std::vector<Item> items) {
   std::erase_if(items, [](const Item& item) { return !Draws(item); });
   items_ = std::move(items);
+  SetSelected(marked_, true);
   Layout();
+}
+
+void Column::Mark(const std::string& rowKey) {
+  if (marked_ == rowKey) return;
+  SetSelected(marked_, false);
+  marked_ = rowKey;
+  SetSelected(marked_, true);
+  Layout();
+}
+
+void Column::SetSelected(const std::string& rowKey, bool selected) {
+  if (rowKey.empty()) return;
+  for (Item& item : items_) {
+    Group* group = std::get_if<Group>(&item.part);
+    if (!group) continue;
+    for (Row& row : group->rows) {
+      if (row.key == rowKey) row.selected = selected;
+    }
+  }
 }
 
 void Column::Layout() {
@@ -2042,6 +2107,9 @@ Page::Page()
   bar_.VerticalAlignment(VerticalAlignment::Center);
   PutAt(header, back_, 0, 0);
   PutAt(header, title_, 0, 1);
+  head_ = Border();
+  SetShown(head_, false);
+  PutAt(header, head_, 0, 1);
   PutAt(header, bar_, 0, 2);
   body_ = Border();
   foot_ = Border();
@@ -2049,6 +2117,11 @@ Page::Page()
   footButtons_ = Grid();
   footButtons_.MaxWidth(kReadableWidth);
   footButtons_.ColumnSpacing(kTight);
+  footButtons_.RowSpacing(kTight);
+  footSized_ = footButtons_.SizeChanged(
+      winrt::auto_revoke, [this](const IInspectable&, const xaml::SizeChangedEventArgs& args) {
+        if (args.PreviousSize().Width != args.NewSize().Width) LayFoot();
+      });
   foot_.Child(footButtons_);
   SetShown(foot_, false);
   PutAt(root_, header, 0, 0);
@@ -2057,6 +2130,12 @@ Page::Page()
 }
 
 void Page::SetTitle(const hstring& title) { SetText(title_, title); }
+
+void Page::SetHead(const FrameworkElement& head) {
+  if (head_.Child() != head) head_.Child(head);
+  SetShown(head_, static_cast<bool>(head));
+  SetShown(title_, !head);
+}
 
 void Page::SetBack(std::function<void()> back) {
   SetShown(back_, static_cast<bool>(back));
@@ -2089,7 +2168,9 @@ void Page::BuildBar() {
   Refill(bar_, buttons);
 }
 
-void Page::SetBody(const FrameworkElement& body) { body_.Child(body); }
+void Page::SetBody(const FrameworkElement& body) {
+  if (body_.Child() != body) body_.Child(body);
+}
 
 void Page::SetCovered(bool covered) {
   covered_ = covered;
@@ -2100,17 +2181,41 @@ void Page::SetCovered(bool covered) {
 void Page::SetFoot(std::vector<Action> actions) {
   SetShown(foot_, !covered_ && !actions.empty());
   if (!footActions_->Set(std::move(actions))) return;
-  const std::vector<Action> live = footActions_->Live();
-  footButtons_.ColumnDefinitions().Clear();
+  std::vector<Action> live = footActions_->Live();
+  if (2 < live.size()) live.resize(2);
   std::vector<FrameworkElement> buttons;
-  for (size_t i = 0; i < live.size() && i < 2; ++i) {
-    footButtons_.ColumnDefinitions().Append(ColumnOf(1, GridUnitType::Star));
-    Button button = MakeButton(live[i], i == 0 ? Weight::Primary : Weight::Secondary);
+  for (size_t i = 0; i < live.size(); ++i) {
+    const bool filled = i == 0 && !live[i].plain;
+    Button button = MakeButton(live[i], filled ? Weight::Primary : Weight::Secondary);
     button.HorizontalAlignment(HorizontalAlignment::Stretch);
-    Grid::SetColumn(button, static_cast<int32_t>(i));
-    buttons.push_back(button);
+    // the primary is the last: Tab comes to it after the other
+    buttons.insert(buttons.begin(), button);
   }
-  Refill(footButtons_, buttons);
+  // by name: Enter on a button that went must not press the one in its place
+  Refill(footButtons_, buttons, Keeps::Name);
+  LayFoot();
+}
+
+void Page::LayFoot() {
+  const auto buttons = footButtons_.Children();
+  const double half = (footButtons_.ActualWidth() - kTight) / 2;
+  bool beside = true;
+  for (const xaml::UIElement& button : buttons) {
+    // its padding and edge on both sides
+    const double width =
+        WidthOfText(L"KitBodyTextStyle", automation::AutomationProperties::GetName(button)) + 2 * kEdge;
+    beside = beside && (half <= 0 || width <= half);
+  }
+  const bool stacked = 1 < buttons.Size() && !beside;
+  footButtons_.ColumnDefinitions().Clear();
+  footButtons_.RowDefinitions().Clear();
+  for (uint32_t i = 0; i < buttons.Size(); ++i) {
+    if (stacked) footButtons_.RowDefinitions().Append(RowOf(0, GridUnitType::Auto));
+    if (!stacked) footButtons_.ColumnDefinitions().Append(ColumnOf(1, GridUnitType::Star));
+    const auto button = buttons.GetAt(i).as<FrameworkElement>();
+    Grid::SetRow(button, stacked ? static_cast<int32_t>(buttons.Size() - 1 - i) : 0);
+    Grid::SetColumn(button, stacked ? 0 : static_cast<int32_t>(i));
+  }
 }
 
 void Page::FocusTitle() {
@@ -2170,7 +2275,8 @@ controls::ContentDialog MakeSheet(const xaml::XamlRoot& root, const hstring& tit
   dialog.XamlRoot(root);
   theme::Track(dialog);
   dialog.Title(winrt::box_value(title));
-  dialog.CloseButtonText(Loc("cancel"));
+  // a Sheet with an action says Cancel
+  dialog.CloseButtonText(Loc("close"));
   // none: Enter in a field of it must not press Cancel
   dialog.DefaultButton(controls::ContentDialogButton::None);
   dialog.Content(column->root());
@@ -2221,7 +2327,10 @@ std::shared_ptr<Sheet> Sheet::Make(const xaml::XamlRoot& root, const hstring& ti
 void Sheet::SetAction(Action action) {
   action_ = std::move(action);
   dialog_.PrimaryButtonText(action_.label);
-  dialog_.PrimaryButtonStyle(StyleOf(ButtonStyleKey(Weight::Primary, action_.danger)));
+  // nothing is given up where the sheet only shows, or each choice counts at once
+  dialog_.CloseButtonText(Loc(action_.label.empty() ? "close" : "cancel"));
+  dialog_.PrimaryButtonStyle(action_.plain ? dialog_.CloseButtonStyle()
+                                           : StyleOf(ButtonStyleKey(Weight::Primary, action_.danger)));
   dialog_.IsPrimaryButtonEnabled(action_.enabled && !action_.busy);
   SetShown(working_, action_.busy);
 }

@@ -4,11 +4,14 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "pch.h"
 
-#include "Sidecar/Shell/Areas.h"
+#include "Sidecar/Areas/Storage/Storage.h"
 
 namespace urnw::sidecar {
 
-// None yet: until one is added its route says it isn't available.
-void AddStorage(Areas&) {}
+void AddStorage(Areas& areas) {
+  storage::AddStorageHome(areas);
+  storage::AddStorageMove(areas);
+  storage::AddPairedDevices(areas);
+}
 
 }  // namespace urnw::sidecar

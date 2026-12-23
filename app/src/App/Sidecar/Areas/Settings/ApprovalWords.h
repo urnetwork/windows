@@ -1,0 +1,30 @@
+// The words for what waits for an approval: the acts, kinds, fields and outcomes the
+// sdk names by id (sidecar_approvals*.go). An id this build has no words for keeps
+// its own name.
+//
+// SPDX-License-Identifier: MPL-2.0
+#pragma once
+
+#include <string>
+#include <string_view>
+
+#include "Sidecar/Shell/Words.h"
+
+namespace urnw::sidecar::settings {
+
+// "" for an act this build has no words for.
+kit::hstring ApprovalActWords(std::string_view action);
+// What an item is, in a few words: a request's act, or the kind of another.
+kit::hstring ApprovalTitle(const std::string& kind, const std::string& action);
+// The name of an act without words, "" for one that has them.
+kit::hstring UnnamedApprovalAct(const std::string& kind, const std::string& action);
+kit::hstring ApprovalFieldLabel(const std::string& label);
+// A field's value as a person reads it: a yes or no, a time, or its own words.
+kit::hstring ApprovalFieldText(const std::string& label, const std::string& text);
+// What an event of a calendar write does.
+kit::hstring ApprovalOperation(const std::string& operation);
+// What came of the last decision, or why the open item is no longer shown. "" for
+// nothing to say.
+kit::hstring ApprovalOutcome(const std::string& outcome, const std::string& text, const std::string& closed);
+
+}  // namespace urnw::sidecar::settings

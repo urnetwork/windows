@@ -59,15 +59,18 @@ class Screen : public std::enable_shared_from_this<Screen> {
   Screen& operator=(const Screen&) = delete;
 
   // ---- the shell's ----
-  kit::FrameworkElement root() const { return page_.root(); }
+  kit::FrameworkElement root() const { return root_; }
   // Whether Back leads anywhere: not beside the list it was opened from.
   void SetCanGoBack(bool can);
+  // Back, where a page of the screen's own is open over its first: asks to close it
+  // and answers true. False where Back is the shell's.
+  bool GoBack();
   // In sight, in a window that shows.
   void SetShown(bool shown);
   // The host's state, its sidecar or the shell's snapshot changed.
   void OnHost();
   // It was opened: the keyboard and a screen reader start here.
-  void TakeFocus() { page_.FocusTitle(); }
+  void TakeFocus();
   // On a section's first screen: what was opened from it, beside it or over it, whose
   // row it marks. It stays that while another screen is open over that one.
   virtual void OnDetail(const std::optional<Route>& detail) { (void)detail; }
@@ -81,12 +84,33 @@ class Screen : public std::enable_shared_from_this<Screen> {
   SidecarHost& host() const { return context_.host; }
 
   // ---- its parts ----
-  // Its title, one action, menu and foot.
+  // The first page, with its action, menu and foot.
   kit::Page& page() { return page_; }
+  // The one that is open from it (OpenInner), with its own.
+  kit::Page& inner() { return *innerPage_; }
+  // The first page's.
+  void SetTitle(const kit::hstring& title) { page_.SetTitle(title); }
   // The column, from top to bottom.
   void Show(std::vector<kit::Item> items) { column_->Show(std::move(items)); }
   // A body that scrolls itself, a WindowedList's root, in the column's place.
   void SetBody(const kit::FrameworkElement& body);
+  // A page of the screen's own, opened from its first by the row `rowKey`: a detail
+  // or a step, which the same controller holds. It stands beside the first where there
+  // is room for both, the row marked, and else over it (UI-KIT.md "List beside
+  // detail"). That is not the screen's to say, and a change of the window's width
+  // moves nothing out of either: the scroll and what is typed stay. The focus comes
+  // back to the row it left.
+  //
+  // `back` asks for the page's end, and the snapshot that follows calls CloseInner.
+  // `body` is one that scrolls itself; without one the page is a column, drawn with
+  // ShowInner. Again for the same row sets the title and Back; for another row the
+  // page starts anew, with none of the last one's fields.
+  void OpenInner(const std::string& rowKey, const kit::hstring& title, std::function<void()> back,
+                 const kit::FrameworkElement& body = nullptr);
+  void ShowInner(std::vector<kit::Item> items);
+  void CloseInner();
+  // Marks the first page's row whose page is open, "" for none.
+  virtual void Mark(const std::string& rowKey) { column_->Mark(rowKey); }
   // For a screen that draws from host().shell().
   virtual void OnShell() {}
   // It reads nothing of the sidecar, so it shows without one.
@@ -187,13 +211,36 @@ class Screen : public std::enable_shared_from_this<Screen> {
   };
 
   void ShowHostState();
+  // The two pages side by side, or the one that shows, each with the Back it needs.
+  void Arrange();
+  // The open page stands over the first.
+  bool Covers() const;
+  bool HoldsFocus(const kit::FrameworkElement& part) const;
+  void DropInner();
+  void Later(std::shared_ptr<void> closed);
 
   const ScreenContext context_;
+  winrt::Microsoft::UI::Xaml::Controls::Grid root_;
+  winrt::Microsoft::UI::Xaml::Controls::ColumnDefinition pageColumn_;
+  winrt::Microsoft::UI::Xaml::Controls::ColumnDefinition innerColumn_;
+  // between the two
+  winrt::Microsoft::UI::Xaml::Controls::Border line_;
   kit::Page page_;
   const std::shared_ptr<kit::Column> column_;
   // why there is no sidecar, in the content's place
   const std::shared_ptr<kit::Column> hostState_;
-  kit::FrameworkElement body_{nullptr};
+  // the first page's body
+  winrt::Microsoft::UI::Xaml::Controls::Border first_;
+  // while a page is open from the first
+  std::function<void()> closeInner_;
+  // the row it was opened by
+  std::string openRow_;
+  std::shared_ptr<kit::Page> innerPage_ = std::make_shared<kit::Page>();
+  // its body, where the screen gives none
+  std::shared_ptr<kit::Column> innerColumnBody_;
+  winrt::weak_ref<winrt::Microsoft::UI::Xaml::Controls::Control> openedFrom_;
+  bool canGoBack_ = false;
+  winrt::Microsoft::UI::Xaml::FrameworkElement::SizeChanged_revoker sizeChanged_;
   bool needsSidecar_ = true;
   bool shown_ = false;
   // the host's, when the controllers were opened
