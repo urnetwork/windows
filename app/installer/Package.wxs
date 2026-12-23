@@ -488,9 +488,24 @@
                  Value="&quot;[INSTALLFOLDER]urnetworkd.exe&quot; purge-firewall" />
     <CustomAction Id="PurgeFirewall" BinaryRef="Wix4UtilCA_$(sys.BUILDARCHSHORT)"
                   DllEntry="WixQuietExec" Execute="deferred" Impersonate="no" Return="ignore" />
+    <!-- "Keep running in the background" (src/App/SidecarStart.h): as for the
+         startup value above, for the value of the sidecar daemon that the
+         app's ur.exe writes. A daemon that still runs then ends once idle. -->
+    <SetProperty Id="RemoveSidecarRunValue" Sequence="execute" Before="RemoveSidecarRunValue"
+                 Value="&quot;[System64Folder]reg.exe&quot; delete &quot;HKCU\Software\Microsoft\Windows\CurrentVersion\Run&quot; /v &quot;URnetwork sidecar&quot; /f" />
+    <CustomAction Id="RemoveSidecarRunValue" BinaryRef="Wix4UtilCA_$(sys.BUILDARCHSHORT)"
+                  DllEntry="WixQuietExec" Execute="deferred" Impersonate="yes" Return="ignore" />
+    <SetProperty Id="RemoveSidecarApprovedValue" Sequence="execute" Before="RemoveSidecarApprovedValue"
+                 Value="&quot;[System64Folder]reg.exe&quot; delete &quot;HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run&quot; /v &quot;URnetwork sidecar&quot; /f" />
+    <CustomAction Id="RemoveSidecarApprovedValue" BinaryRef="Wix4UtilCA_$(sys.BUILDARCHSHORT)"
+                  DllEntry="WixQuietExec" Execute="deferred" Impersonate="yes" Return="ignore" />
     <InstallExecuteSequence>
       <Custom Action="PurgeFirewall" After="StopServices"
               Condition="(REMOVE~=&quot;ALL&quot; OR REINSTALL) AND NOT UPGRADINGPRODUCTCODE" />
+      <Custom Action="RemoveSidecarRunValue" Before="InstallFinalize"
+              Condition="REMOVE~=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
+      <Custom Action="RemoveSidecarApprovedValue" After="RemoveSidecarRunValue"
+              Condition="REMOVE~=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
       <Custom Action="RemoveStartupRunValue" Before="InstallFinalize"
               Condition="REMOVE~=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
       <Custom Action="RemoveStartupApprovedValue" After="RemoveStartupRunValue"

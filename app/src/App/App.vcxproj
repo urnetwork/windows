@@ -394,6 +394,9 @@
          no WinRT, so no pch). Its decisions are Common/StartupRegistration.h,
          which tools/startup-registration-tests.cpp runs on any host. -->
     <ClCompile Include="LaunchAtStartup.cpp"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
+    <!-- "Keep running in the background" at a sign-in: starts ur.exe and ends
+         (plain Win32, no WinRT, so no pch). -->
+    <ClCompile Include="SidecarStart.cpp"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
     <!-- The per-user urnetwork:// handler, refreshed at each launch when an earlier
          build wrote one (HKEY_CURRENT_USER only; plain Win32, no WinRT, so no pch).
          Its decisions are Common/ProtocolRegistration.h, which
@@ -666,6 +669,7 @@
     <ClInclude Include="SystemProxy.h" />
     <ClInclude Include="SingleInstance.h" />
     <ClInclude Include="LaunchAtStartup.h" />
+    <ClInclude Include="SidecarStart.h" />
     <ClInclude Include="ProtocolHandler.h" />
     <ClInclude Include="ServiceClient.h" />
     <ClInclude Include="ServiceSetup.h" />
