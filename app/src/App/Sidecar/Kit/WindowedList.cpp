@@ -212,6 +212,10 @@ void WindowedList::StandAtFoot() {
   if (panel_) panel_.VerticalAlignment(xaml::VerticalAlignment::Bottom);
 }
 
+void WindowedList::MarkInHead(const std::string& rowKey) {
+  if (head_) head_->Mark(rowKey);
+}
+
 void WindowedList::RedrawRows() {
   for (size_t i = 0; i < rows_.entries().size(); ++i) DrawAgain(i);
 }

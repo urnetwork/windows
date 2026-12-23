@@ -1,0 +1,666 @@
+// The Support tab (S1): the conversation with URnetwork's support, the newest at the
+// field. The person's messages and their agents' stand at the end, each agent's under
+// its name with how it was sent; support's replies at the start, as plain text with
+// nothing in it to press.
+//
+// SPDX-License-Identifier: MPL-2.0
+#include "pch.h"
+
+#include <algorithm>
+#include <atomic>
+#include <chrono>
+#include <optional>
+#include <set>
+#include <utility>
+
+#include <winrt/Microsoft.UI.Dispatching.h>
+
+#include "PageContext.h"
+#include "Sidecar/Areas/Settings/DisclosureText.h"
+#include "Sidecar/Areas/Support/SupportComposer.h"
+#include "Sidecar/Areas/Support/SupportImages.h"
+#include "Sidecar/Areas/Support/SupportParts.h"
+#include "Sidecar/Areas/Support/SupportSheets.h"
+#include "Sidecar/Areas/Support/SupportWords.h"
+#include "Sidecar/Shell/ControllerScreen.h"
+#include "Sidecar/Shell/Parts.h"
+#include "Sidecar/Shell/Pickers.h"
+
+namespace urnw::sidecar::support {
+
+namespace dispatching = winrt::Microsoft::UI::Dispatching;
+namespace xaml = winrt::Microsoft::UI::Xaml;
+namespace controls = xaml::Controls;
+using pages::Loc;
+
+namespace {
+
+using Message = urnet::SidecarSupportRow;
+
+constexpr double kEdge = 16;
+// how long after a key the message is put by, for the next controller
+constexpr std::chrono::milliseconds kKeepDelay{1000};
+
+class SupportScreen final : public ControllerScreen<Controller, Snapshot> {
+ public:
+  explicit SupportScreen(const ScreenContext& context)
+      : ControllerScreen(context, Loc("support")),
+        list_(
+            Loc("support"), Loc("load_failed"),
+            {.makeRow =
+                 [this] {
+                   return std::make_shared<MessageRow>(
+                       [this](MessageRow& row, const kit::RowPlace& at) { DrawMessage(row, at); });
+                 },
+             .group = [this](const Message& message) { return DayOf(message); },
+             .title = [this](const Message& message) { return DayTitle(message); }},
+            {.loadOlder = [this] { Act([](const Controller& c) { c.loadOlder(); }); },
+             .loadNewer = [this] { Act([](const Controller& c) { c.loadNewer(); }); },
+             .atNewest =
+                 [this](bool at) {
+                   composer_.SetAway(!at);
+                   Act([at](const Controller& c) { c.setAtNewest(at); });
+                 },
+             .inSight = [this](const std::vector<std::string>& keys) { See(keys); }},
+            NewestAt::End),
+        composer_(ComposerActs()),
+        images_(SupportImages::Make()),
+        ask_([this](std::function<void(const Controller&)> act) { Act(std::move(act)); }) {
+    BuildBody();
+    keeping_ = dispatching::DispatcherQueue::GetForCurrentThread().CreateTimer();
+    keeping_.Interval(kKeepDelay);
+    keeping_.IsRepeating(false);
+    keepTick_ = keeping_.Tick(winrt::auto_revoke, [this](const auto&, const auto&) { Keep(); });
+    // the message being written outlives its controller, for the same person alone: the
+    // sdk's own `restore` refuses it for another
+    Open([images = images_, kept = kept_, opened = opened_](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+      Controller controller = sidecar.openSupportViewController(api);
+      if (controller) {
+        controller.setFileRoot(images->directory());
+        if (!kept->empty()) controller.restore(*kept);
+      }
+      ++*opened;
+      return controller;
+    });
+  }
+
+  ~SupportScreen() override { keeping_.Stop(); }
+
+ protected:
+  void Draw(const Snapshot* snapshot) override {
+    if (!snapshot) {
+      shown_.reset();
+      ShowHead();
+      SetComposer(false);
+      ShowAgentsMenu(false);
+      ShowSheet();
+      return;
+    }
+    const std::vector<std::string> busy = shown_ ? ValuesOf(shown_->busy_ids) : std::vector<std::string>{};
+    const bool wrote = Writes();
+    shown_ = *snapshot;
+    // the list holds the rows; what is kept here is all but them
+    shown_->rows.reset();
+    ShowHead();
+    list_.Show(snapshot->list, snapshot->rows);
+    if (busy != ValuesOf(shown_->busy_ids) || wrote != Writes()) list_.Redraw();
+    ShowComposer();
+    ShowAgentsMenu(snapshot->agents && snapshot->agents->known);
+    ShowSheet();
+    Sweep();
+  }
+
+ private:
+  // The search and the filters stay at the top, while a short conversation stands by
+  // the field.
+  void BuildBody() {
+    LoadLook();
+    controls::RowDefinition top;
+    controls::RowDefinition foot;
+    top.Height(xaml::GridLengthHelper::Auto());
+    foot.Height(xaml::GridLengthHelper::Auto());
+    body_.RowDefinitions().Append(top);
+    body_.RowDefinitions().Append(controls::RowDefinition());
+    body_.RowDefinitions().Append(foot);
+    head_ = kit::Column::MakeHead();
+    controls::Border over;
+    over.Padding(xaml::ThicknessHelper::FromLengths(kEdge, 0, kEdge, 0));
+    over.Child(head_->root());
+    list_.view().StandAtFoot();
+    controls::Grid::SetRow(list_.root(), 1);
+    composerPlace_.Padding(xaml::ThicknessHelper::FromLengths(kEdge, 8, kEdge, kEdge));
+    composerPlace_.Child(composer_.root());
+    composerPlace_.Visibility(xaml::Visibility::Collapsed);
+    controls::Grid::SetRow(composerPlace_, 2);
+    body_.Children().Append(over);
+    body_.Children().Append(list_.root());
+    body_.Children().Append(composerPlace_);
+    SetBody(body_);
+  }
+
+  // ---- the conversation ----
+
+  void ShowHead() {
+    std::vector<kit::Item> items;
+    if (!shown_) {
+      items.push_back(ReadItem(nullptr, {.failed = std::wstring(Loc("load_failed"))}));
+      head_->Show(std::move(items));
+      return;
+    }
+    const Snapshot& now = *shown_;
+    if (now.shows_filters) {
+      items.push_back({.key = "search",
+                       .part = kit::Search{.name = Loc("support_search"),
+                                           .query = winrt::to_hstring(now.query),
+                                           .changed = [this](std::string query) {
+                                             Act([query](const Controller& c) { c.search(query); });
+                                           }}});
+      AddFilters(items);
+    }
+    // support isn't there to write to: why, and the survey while it isn't open yet
+    if (now.read && now.read->state == urnet::SidecarReadUnavailable) {
+      const hstring why = ClosedWords(now.read->error_id);
+      items.push_back(why.empty() ? MessageItem("closed", Loc("support_not_open"),
+                                                kit::Action{.label = Loc("settings_rate_urnetwork"),
+                                                            .run =
+                                                                [this] {
+                                                                  context().follow(Section::Account,
+                                                                                   {{"settings"}, {"support"}});
+                                                                }})
+                                  : MessageItem("closed", why));
+    } else {
+      const bool filtered = now.shows_filters || !now.filter_status_id.empty();
+      items.push_back(ReadItem(&now, {.empty = std::wstring(filtered ? Loc("support_no_matches")
+                                                                     : Loc("support_empty_line")),
+                                      .failed = std::wstring(Loc("load_failed"))}));
+    }
+    head_->Show(std::move(items));
+  }
+
+  // The states items stand at, each with how many.
+  void AddFilters(std::vector<kit::Item>& items) {
+    if (!shown_->counts) return;
+    const urnet::SidecarSupportCounts& counts = *shown_->counts;
+    kit::Filters filters;
+    for (const auto& [status, count] : std::initializer_list<std::pair<std::string, int64_t>>{
+             {urnet::SidecarSupportStatusReceived, counts.received_count},
+             {urnet::SidecarSupportStatusInProgress, counts.in_progress_count},
+             {urnet::SidecarSupportStatusFixed, counts.fixed_count},
+             {urnet::SidecarSupportStatusNotPlanned, counts.not_planned_count},
+             {urnet::SidecarSupportStatusClosed, counts.closed_count}}) {
+      if (count <= 0) continue;
+      filters.filters.push_back(
+          {status, StatusWords(status) + L" " + winrt::to_hstring(count), shown_->filter_status_id == status});
+    }
+    if (filters.filters.empty()) return;
+    filters.toggled = [this](const std::string& status, bool on) {
+      Act([status = on ? status : std::string()](const Controller& c) { c.setFilter(status); });
+    };
+    items.push_back({.key = "filters", .part = std::move(filters)});
+  }
+
+  std::string DayOf(const Message& message) const { return winrt::to_string(DayTitle(message)); }
+  hstring DayTitle(const Message& message) const {
+    return shown_ && shown_->shows_days ? DayWords(message.at_millis) : hstring{};
+  }
+
+  bool Writes() const {
+    return shown_ && (shown_->composer_id == urnet::SidecarSupportComposerOpen ||
+                      shown_->composer_id == urnet::SidecarSupportComposerAsksFirst);
+  }
+
+  bool Busy(const Message& message) const {
+    if (!shown_) return false;
+    const std::vector<std::string>& ids = ValuesOf(shown_->busy_ids);
+    const auto has = [&ids](const std::string& id) {
+      return !id.empty() && std::find(ids.begin(), ids.end(), id) != ids.end();
+    };
+    return has(message.client_ref) || has(message.entry);
+  }
+
+  void DrawMessage(MessageRow& row, const kit::RowPlace& at) {
+    const Message& message = list_.At(at.index);
+    std::vector<hstring> sent;
+    for (const auto& file : ValuesOf(message.files)) {
+      sent.push_back(FactsLine({NameText(file.name), SizeText(file.byte_count)}));
+    }
+    if (message.has_bundle) {
+      const int64_t events = message.bundle_event_count;
+      sent.push_back(FactsLine({Loc("support_attach_bundle"), SayCount("support_bundle_events", events, events)}));
+    }
+    const bool ends = message.ends_item || !message.outbox_id.empty();
+    row.Set(message, at.title, sent, ends ? FootOf(message) : MessageRow::Foot{});
+  }
+
+  MessageRow::Foot FootOf(const Message& message) {
+    MessageRow::Foot foot;
+    foot.number = NumberText(message.entry);
+    if (message.outbox_id.empty()) {
+      foot.status = StatusWords(message.status_id, message.fixed_version);
+      foot.tone = StatusTone(message.status_id);
+    } else if (message.outbox_id == urnet::SidecarSupportOutboxNotSent) {
+      foot.status = Loc("support_status_not_sent");
+      foot.tone = kit::Tone::Danger;
+    } else if (message.outbox_id == urnet::SidecarSupportOutboxApproval) {
+      foot.status = Loc("waiting_for_approval");
+      foot.tone = kit::Tone::Caution;
+    } else {
+      foot.status = Loc("support_status_sending");
+    }
+    foot.busy = Busy(message);
+    foot.menuName =
+        message.entry.empty() ? Loc("more_options") : Say("support_item_actions", InSentence(message.entry));
+    foot.menu = MenuOf(message);
+    return foot;
+  }
+
+  std::vector<kit::Action> MenuOf(const Message& message) {
+    std::vector<kit::Action> menu;
+    const std::string entry = message.entry;
+    const std::string sent = message.client_ref;
+    if (message.can_resend) {
+      menu.push_back({.label = Loc("burner_send_again"),
+                      .run = [this, sent] { Act([sent](const Controller& c) { c.resend(sent); }); }});
+    }
+    if (message.can_reply && Writes()) {
+      menu.push_back({.label = Say("support_reply_on", InSentence(entry)),
+                      .run = [this, entry] { Act([entry](const Controller& c) { c.replyTo(entry); }); }});
+    }
+    if (message.can_discard) {
+      menu.push_back(Asked(Loc("burner_discard_title"), Loc("support_discard_text"), Loc("burner_discard"),
+                           [this, sent] { Act([sent](const Controller& c) { c.discard(sent); }); }));
+    }
+    if (message.can_delete) {
+      menu.push_back(Asked(Say("support_delete_title", InSentence(entry)), Loc("support_delete_text"), Loc("delete"),
+                           [this, entry] { Act([entry](const Controller& c) { c.delete_(entry); }); }));
+    }
+    return menu;
+  }
+
+  // A menu's entry for what can't be undone.
+  kit::Action Asked(const hstring& title, const hstring& text, const hstring& label, std::function<void()> run) {
+    const kit::Question question{
+        .title = title, .text = text, .action = {.label = label, .run = std::move(run), .danger = true}};
+    return {.label = label, .run = [this, question] { Ask(question); }, .danger = true};
+  }
+
+  // Which unread replies the person has in front of them.
+  void See(const std::vector<std::string>& keys) {
+    for (const std::string& key : keys) {
+      const Message* message = list_.Find(key);
+      if (!message || !message->unread) continue;
+      Act([key](const Controller& c) { c.markSeen(key); });
+    }
+  }
+
+  // ---- writing ----
+
+  SupportComposer::Acts ComposerActs() {
+    return {.draft =
+                [this](std::string draft) {
+                  Act([draft = std::move(draft)](const Controller& c) { c.setDraft(draft); });
+                  // again from its start
+                  keeping_.Stop();
+                  keeping_.Start();
+                },
+            .send = [this] { Act([](const Controller& c) { c.send(); }); },
+            .notice =
+                [this] {
+                  wantsNotice_ = true;
+                  left_.clear();
+                  ShowSheet();
+                },
+            .attach = [this] { Act([](const Controller& c) { c.openAttach(); }); },
+            .newest =
+                [this] {
+                  list_.view().GoToNewest();
+                  Act([](const Controller& c) { c.showNewest(); });
+                },
+            .refresh = [this] { Refresh(); },
+            .clearReply = [this] { Act([](const Controller& c) { c.clearReply(); }); },
+            .removeFile =
+                [this](std::string key) { Act([key = std::move(key)](const Controller& c) { c.removeFile(key); }); },
+            .removeBundle = [this] { Act([](const Controller& c) { c.removeBundle(); }); }};
+  }
+
+  void SetComposer(bool shows) {
+    composerPlace_.Visibility(shows ? xaml::Visibility::Visible : xaml::Visibility::Collapsed);
+  }
+
+  void ShowComposer() {
+    const Snapshot& now = *shown_;
+    const bool shows = !now.composer_id.empty() && now.composer_id != urnet::SidecarSupportComposerHidden;
+    SetComposer(shows);
+    if (!shows) return;
+    // a draft of another controller, or of a newer version, is the sdk's to say
+    const int opened = *opened_;
+    if (opened != draftOf_ || draftVersion_ < now.draft_version) {
+      draftOf_ = opened;
+      draftVersion_ = now.draft_version;
+      composer_.SetDraft(now.draft);
+    }
+    composer_.Show(now);
+  }
+
+  // Puts the message by, on the worker, where alone it is read.
+  void Keep() {
+    Act([kept = kept_](const Controller& c) { *kept = c.save(); });
+  }
+
+  // ---- the sheets ----
+
+  void ShowAgentsMenu(bool shows) {
+    if (std::exchange(hasMenu_, shows) == shows) return;
+    std::vector<kit::Action> menu;
+    if (shows) {
+      menu.push_back({.label = Loc("support_agents"), .run = [this] {
+                        wantsAgents_ = true;
+                        left_.clear();
+                        ShowSheet();
+                      }});
+    }
+    page().SetMenu(std::move(menu));
+  }
+
+  // Which sheet the snapshot, or the person, wants open. "" for none.
+  std::string WantedSheet() {
+    if (!shown_) {
+      wantsNotice_ = wantsAgents_ = noticeAsked_ = false;
+      return {};
+    }
+    const Snapshot& now = *shown_;
+    // one that asked closes by itself once the person has said they understand
+    if (noticeAsked_ && now.notice && now.notice->acknowledged) wantsNotice_ = noticeAsked_ = false;
+    if (now.asks_secret) return "secret";
+    if (now.attach_open || now.bundle) return "attach";
+    if (now.notice && (wantsNotice_ || now.notice_waits)) return "notice";
+    if (wantsAgents_ && now.agents && now.agents->known) return "agents";
+    if (now.erasure && !now.erasure->state_id.empty()) return "erasure";
+    return {};
+  }
+
+  SheetParts PartsOf(const std::string& sheet) {
+    const Snapshot& now = *shown_;
+    if (sheet == "secret") return SecretSheet(now, ask_);
+    if (sheet == "notice") return NoticeSheet(now, ask_);
+    if (sheet == "agents") return AgentsSheet(now, ask_);
+    if (sheet == "erasure") return ErasureSheet(*now.erasure, ask_);
+    attach_.pick = [this] { Pick(); };
+    attach_.showPicture = [this](const std::string& key) {
+      attach_.picture = key;
+      ShowSheet();
+    };
+    return AttachSheet(now, attach_, ask_);
+  }
+
+  // Opens the sheet that is wanted, draws the one that is open, and closes one that
+  // no longer is.
+  void ShowSheet() {
+    const std::string wanted = WantedSheet();
+    // the person closed it, and the snapshot that says so is still to come
+    if (wanted != left_) left_.clear();
+    if (!open_.empty() && open_ != wanted) {
+      sheet_.Close();
+      open_.clear();
+    }
+    if (wanted.empty() || wanted == left_) return;
+    if (open_.empty()) {
+      open_ = wanted;
+      attach_.picture.clear();
+      attach_.pickFailed = false;
+      noticeAsked_ = wanted == "notice" && !shown_->notice->acknowledged;
+    }
+    if (wanted == "notice") TellNoticeOpened(*shown_->notice);
+    SheetParts parts = PartsOf(wanted);
+    sheet_.Show(root(), context(), parts.title, std::move(parts.items), std::move(parts.action),
+                [this, wanted] { OnSheetLeft(wanted); });
+  }
+
+  // The person closed it, or another dialog stood in its place.
+  void OnSheetLeft(const std::string& sheet) {
+    open_.clear();
+    left_ = sheet;
+    if (sheet == "secret") {
+      Act([](const Controller& c) { c.keepEditing(); });
+    } else if (sheet == "attach") {
+      Act([](const Controller& c) {
+        c.closeBundle();
+        c.closeAttach();
+      });
+    } else if (sheet == "notice") {
+      wantsNotice_ = noticeAsked_ = false;
+      Act([](const Controller& c) { c.closeNotice(); });
+    } else if (sheet == "agents") {
+      wantsAgents_ = false;
+    } else if (sheet == "erasure") {
+      Act([](const Controller& c) { c.closeErasure(); });
+    }
+    // what else waits comes when this one is gone
+    ShowSheet();
+  }
+
+  // Exactly the text on screen is the one that is seen.
+  void TellNoticeOpened(const urnet::SidecarDisclosureText& notice) {
+    const std::string edition = std::to_string(notice.text_version) + "/" + std::to_string(notice.text_revision) +
+                                "/" + notice.locale;
+    if (std::exchange(noticeOpened_, edition) == edition) return;
+    Act([version = notice.text_version, revision = notice.text_revision, locale = notice.locale](const Controller& c) {
+      c.openedNotice(version, revision, locale);
+    });
+  }
+
+  // ---- the pictures ----
+
+  void Pick() {
+    if (attach_.picking) return;
+    PickFiles([this, weak = weak_from_this()](std::vector<PickedFile> files) {
+      if (!weak.lock()) return;
+      std::vector<std::wstring> paths;
+      for (PickedFile& file : files) paths.push_back(std::move(file.path));
+      CopyIn(std::move(paths));
+    });
+  }
+
+  void CopyIn(std::vector<std::wstring> paths) {
+    attach_.picking = true;
+    attach_.pickFailed = false;
+    ShowSheet();
+    images_->CopyIn(std::move(paths), host().MakeLoops().main,
+                    [this, weak = weak_from_this()](const std::vector<PickedImage>& picked, size_t failedCount) {
+                      if (!weak.lock()) return;
+                      attach_.picking = false;
+                      attach_.pickFailed = 0 < failedCount;
+                      for (const PickedImage& image : picked) {
+                        Act([image](const Controller& c) { c.addFile(image.name, image.path); });
+                      }
+                      ShowSheet();
+                    });
+  }
+
+  // Deletes the copies that no message names.
+  void Sweep() {
+    if (shown_->sending || shown_->selection_busy || attach_.picking) return;
+    std::set<std::string> named;
+    for (const auto* attachments : {&shown_->attached, &shown_->selection}) {
+      if (!*attachments) continue;
+      for (const auto& file : ValuesOf((*attachments)->files)) named.insert(file.path);
+    }
+    if (swept_ && *swept_ == named) return;
+    swept_ = named;
+    images_->Sweep(std::move(named));
+  }
+
+  std::optional<Snapshot> shown_;  // without its rows
+  controls::Grid body_;
+  std::shared_ptr<kit::Column> head_;
+  RowList<Message> list_;
+  controls::Border composerPlace_;
+  SupportComposer composer_;
+  bool hasMenu_ = false;
+
+  // read and written on the worker alone
+  const std::shared_ptr<std::string> kept_ = std::make_shared<std::string>();
+  // how many controllers were opened, so a draft is known to be another one's
+  const std::shared_ptr<std::atomic<int>> opened_ = std::make_shared<std::atomic<int>>(0);
+  int draftOf_ = 0;
+  int64_t draftVersion_ = 0;
+  dispatching::DispatcherQueueTimer keeping_{nullptr};
+  dispatching::DispatcherQueueTimer::Tick_revoker keepTick_;
+
+  const std::shared_ptr<SupportImages> images_;
+  std::optional<std::set<std::string>> swept_;
+
+  const Asks ask_;
+  // the sheet that is open, and the one the person closed last
+  std::string open_;
+  std::string left_;
+  AttachView attach_;
+  bool wantsNotice_ = false;
+  // the notice that is open asks to be agreed to
+  bool noticeAsked_ = false;
+  std::string noticeOpened_;
+  bool wantsAgents_ = false;
+  // last, so it closes while what it draws still stands
+  SheetSlot sheet_;
+};
+
+// ---- previews ------------------------------------------------------------------
+
+Snapshot Sample(int count) {
+  Snapshot snapshot;
+  snapshot.read = SampleRead(count ? "content" : "empty");
+  snapshot.composer_id = urnet::SidecarSupportComposerOpen;
+  snapshot.file_max_count = 3;
+  snapshot.notice = SampleDisclosure();
+  snapshot.notice->summary = "URnetwork's support team reads what you send. An AI agent helps sort and answer.";
+  snapshot.notice->acknowledged = true;
+  snapshot.agents = urnet::SidecarSupportAgents{};
+  snapshot.agents->known = true;
+  snapshot.shows_days = count > 12;
+  urnet::SidecarSupportCounts counts;
+  if (count > 100) {
+    snapshot.shows_filters = true;
+    counts.received_count = 3;
+    counts.in_progress_count = counts.fixed_count = count / 6;
+  }
+  snapshot.counts = counts;
+  urnet::SidecarSupportRowList rows;
+  for (int i = 0; i < count; ++i) {
+    const int part = i % 3;
+    Message message;
+    message.key = std::to_string(i);
+    message.kind_id = urnet::SidecarSupportRowMessage;
+    message.entry = std::to_string(100170 + i / 3);
+    message.at_millis = 1'766'000'000'000 + static_cast<int64_t>(i) * 9'000'000;
+    message.shows_sender = part != 0;
+    if (part == 0) {
+      message.sender_id = urnet::SidecarSupportSenderYou;
+      message.text = "The app asks me to sign in again each morning, on the laptop alone.";
+    } else if (part == 1) {
+      message.sender_id = urnet::SidecarSupportSenderAgentApproved;
+      message.agent_name = "fix-login";
+      message.text = "The session token's refresh failed at 08:02 with a clock 4 minutes behind.";
+      message.has_bundle = true;
+      message.bundle_event_count = 214;
+    } else {
+      message.sender_id = urnet::SidecarSupportSenderSupport;
+      message.text =
+          "Thank you. The clock is the cause: your laptop falls behind while it sleeps. We made the check allow for "
+          "that, and it is in the next version.";
+      message.ends_item = message.can_reply = message.can_delete = true;
+      message.status_id = i % 2 ? urnet::SidecarSupportStatusInProgress : urnet::SidecarSupportStatusFixedNext;
+    }
+    rows.push_back(message);
+  }
+  SampleRows(snapshot.list, snapshot.rows, std::move(rows));
+  return snapshot;
+}
+
+Snapshot SampleOutbox() {
+  Snapshot snapshot = Sample(3);
+  Message waiting;
+  waiting.key = "o1";
+  waiting.kind_id = urnet::SidecarSupportRowOutbox;
+  waiting.sender_id = urnet::SidecarSupportSenderYou;
+  waiting.text = "It happened again today.";
+  waiting.outbox_id = urnet::SidecarSupportOutboxNotSent;
+  waiting.client_ref = "c1";
+  waiting.can_resend = waiting.can_discard = true;
+  urnet::SidecarSupportRowList rows = *snapshot.rows;
+  rows.push_back(waiting);
+  SampleRows(snapshot.list, snapshot.rows, std::move(rows));
+  snapshot.banner_id = urnet::SidecarSupportBannerUnreached;
+  snapshot.reply_entry = "100170";
+  snapshot.draft = "Here is what the log says.\nIt began on Monday.";
+  snapshot.draft_version = 1;
+  snapshot.can_send = true;
+  snapshot.refusal_id = urnet::SidecarSupportRefusedRate;
+  snapshot.retry_at_millis = 1'766'000'000'000;
+  snapshot.attached = urnet::SidecarSupportAttachments{};
+  snapshot.attached->bundle_checked = true;
+  return snapshot;
+}
+
+void AddSamples(Areas& areas) {
+  const auto add = [&areas](const char* name, const Snapshot& sample) {
+    areas.AddPreview(name, {.section = Section::Support, .first = MakesSample<SupportScreen>(sample)});
+  };
+  add("support-talk", Sample(6));
+  add("support-many", Sample(150));
+  add("support-empty", Sample(0));
+  add("support-outbox", SampleOutbox());
+
+  Snapshot first = Sample(0);
+  first.composer_id = urnet::SidecarSupportComposerAsksFirst;
+  first.notice->acknowledged = false;
+  add("support-first", first);
+  first.notice_waits = true;
+  add("support-notice", first);
+
+  Snapshot off;
+  off.read = SampleRead("unavailable");
+  add("support-not-open", off);
+  Snapshot closed = Sample(3);
+  closed.composer_id = urnet::SidecarSupportComposerClosed;
+  closed.closed_reason_id = urnet::SidecarSupportClosedByNetwork;
+  add("support-closed", closed);
+
+  Snapshot attach = Sample(3);
+  attach.attach_open = true;
+  attach.selection = urnet::SidecarSupportAttachments{};
+  attach.selection->bundle_checked = true;
+  attach.selection->checked_count = 1;
+  add("support-attach", attach);
+  Snapshot bundle = attach;
+  bundle.bundle = urnet::SidecarSupportBundle{};
+  bundle.bundle->read = SampleRead("content");
+  bundle.bundle->event_count = 214;
+  bundle.bundle->omitted_count = 12;
+  for (int i = 0; i < 60; ++i) {
+    bundle.bundle->text += "2026-12-22T08:02:11Z session refresh failed: clock skew 241s\n";
+  }
+  add("support-bundle", bundle);
+  Snapshot erase = Sample(3);
+  erase.erasure = urnet::SidecarSupportErasure{};
+  erase.erasure->state_id = urnet::SidecarSupportErasureOffered;
+  erase.erasure->entry = "100170";
+  erase.erasure->team_keeps_row = true;
+  add("support-erase", erase);
+  Snapshot secret = Sample(3);
+  secret.asks_secret = true;
+  secret.secret_file_name = "settings.txt";
+  add("support-secret", secret);
+}
+
+}  // namespace
+
+}  // namespace urnw::sidecar::support
+
+namespace urnw::sidecar {
+
+void AddSupport(Areas& areas) {
+  areas.AddScreen("S1", MakesScreen<support::SupportScreen>());
+  support::AddSamples(areas);
+}
+
+}  // namespace urnw::sidecar

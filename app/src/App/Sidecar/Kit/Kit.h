@@ -349,6 +349,8 @@ class Column : public std::enable_shared_from_this<Column> {
   static std::shared_ptr<Column> MakeHead();
   FrameworkElement root() const;
   void Show(std::vector<Item> items);
+  // Marks the row whose page is open beside the list, and no other. "" for none.
+  void Mark(const std::string& rowKey);
   // Gives the row the keyboard's focus, as Back does with the row a page was
   // opened from. A Search and a Field take it by their item's key.
   bool Focus(const std::string& rowKey);
@@ -356,12 +358,14 @@ class Column : public std::enable_shared_from_this<Column> {
  private:
   explicit Column(Surface surface) : surface_(surface) {}
   void Build(bool scrolls);
+  void SetSelected(const std::string& rowKey, bool selected);
   void Layout();
 
   const Surface surface_;
   FrameworkElement root_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::StackPanel panel_{nullptr};
   std::vector<Item> items_;
+  std::string marked_;
   bool wide_ = false;
   KeyedViews<std::shared_ptr<ItemView>> views_;
 };

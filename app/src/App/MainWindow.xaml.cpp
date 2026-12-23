@@ -2020,6 +2020,7 @@ void MainWindow::EnterPreviewUi(std::string const& destination) {
     }
     OpenSidecarShell();
     sidecarShell_->ShowPreview(name);
+    settings_->ShowSidecarRows(sidecarShell_->SettingsGroups());
     return;
   }
 
@@ -2340,6 +2341,11 @@ void MainWindow::SelectDestination(hstring const& tag) {
 
 void MainWindow::OpenSurvey() { SelectDestination(L"support"); }
 
+void MainWindow::OpenSidecarSetting(std::string const& screen) {
+  if (!sidecarShell_) return;
+  sidecarShell_->Follow(urnw::sidecar::Section::Account, {{"settings", ""}, {screen, ""}});
+}
+
 // ---- the sidecar's shell (Sidecar/Shell/SidecarShell.h) ----------------------
 // Made as the sidecar's gate opens and ended as it closes. The gate is closed as
 // the app ships, and then nothing here runs but the first test.
@@ -2352,6 +2358,7 @@ void MainWindow::OnSidecarChanged() {
     sidecarShell_.reset();
     sidecarShown_ = false;
     settings_->ShowSurveyRow(false);
+    settings_->ShowSidecarRows({});
     ApplyDeveloperNavItem(advancedMode_);
     SelectDestination(tag);
     ApplyBreakpoint();
@@ -2362,6 +2369,7 @@ void MainWindow::OnSidecarChanged() {
   } else {
     OpenSidecarShell();
   }
+  settings_->ShowSidecarRows(sidecarShell_->SettingsGroups());
 }
 
 void MainWindow::OpenSidecarShell() {

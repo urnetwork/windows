@@ -71,6 +71,8 @@ class Areas {
     Factory first;
     // open beside it, or over it; empty for none
     Factory detail;
+    // or the route that is, such as one of the app's own pages
+    std::string open;
     // the tabs' badges and the migration bar
     urnet::SidecarShellSnapshot shell;
   };
@@ -94,6 +96,8 @@ void AddBot(Areas& areas);
 void AddSupport(Areas& areas);
 void AddAccount(Areas& areas);
 void AddStorage(Areas& areas);
+// The sidecar's pages of Settings, whose routes are the ids of their rows.
+void AddSettings(Areas& areas);
 // The kit's and the shell's own previews.
 void AddPreviews(Areas& areas);
 

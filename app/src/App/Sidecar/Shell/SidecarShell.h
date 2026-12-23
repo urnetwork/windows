@@ -27,6 +27,7 @@
 #include <winrt/Microsoft.UI.Xaml.Controls.h>
 #include <winrt/Windows.UI.ViewManagement.h>
 
+#include "Sidecar/Areas/Settings/SettingsRows.h"
 #include "Sidecar/Core/Navigator.h"
 #include "Sidecar/Host/SidecarHost.h"
 #include "Sidecar/Kit/Kit.h"
@@ -85,6 +86,9 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
   // The sdk's landing of a notification, an email or the tray (the shell
   // controller's Land). False where it names a screen this shell has no route for.
   bool Land(const urnet::SidecarShellLanding& landing);
+
+  // The sidecar's rows of Settings, for the page as it ships.
+  std::vector<SettingsGroup> SettingsGroups() const;
 
   // --preview-ui=sidecar.<name>: what Previews.cpp or an area added by that name.
   void ShowPreview(const std::string& name);
@@ -174,6 +178,9 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
   winrt::Microsoft::UI::Xaml::Controls::Border listHost_{nullptr};
   // a screen in the destinations' place
   winrt::Microsoft::UI::Xaml::Controls::Border screenHost_{nullptr};
+  // the section's icon beside its list, while nothing is chosen
+  winrt::Microsoft::UI::Xaml::Controls::Grid emptyPane_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::FontIcon emptyIcon_{nullptr};
   // Back over a destination, which has none of its own
   winrt::Microsoft::UI::Xaml::Controls::Grid destinationBar_{nullptr};
 };

@@ -53,7 +53,7 @@ class RowList {
         list_(kit::WindowedList::Make(newestAt,
                                       {.makeRow = draws_.makeRow ? draws_.makeRow
                                                                  : kit::KitWindowRows([this](size_t index) {
-                                                                     return draws_.row(At(index));
+                                                                     return RowAt(index);
                                                                    }),
                                        .loadOlder = std::move(asks.loadOlder),
                                        .loadNewer = std::move(asks.loadNewer),
@@ -83,7 +83,17 @@ class RowList {
     list_->Show(ids, {.hasMore = list->has_older || list->older == "loading", .failed = list->older == "failed"},
                 {.hasMore = list->has_newer || list->newer == "loading", .failed = list->newer == "failed"});
   }
-  void ShowHead(std::vector<kit::Item> items) { list_->ShowHead(std::move(items)); }
+  void ShowHead(std::vector<kit::Item> items) {
+    list_->ShowHead(std::move(items));
+    list_->MarkInHead(marked_);
+  }
+  // Marks the row whose page is open beside the list, of the head's or its own.
+  void Mark(const std::string& rowKey) {
+    if (marked_ == rowKey) return;
+    marked_ = rowKey;
+    list_->MarkInHead(marked_);
+    list_->RedrawRows();
+  }
   // What the rows show beside their own values changed, such as which is acted on.
   void Redraw() { list_->RedrawRows(); }
 
@@ -98,7 +108,14 @@ class RowList {
   size_t count() const { return window_.rows().size(); }
 
  private:
+  kit::Row RowAt(size_t index) const {
+    kit::Row row = draws_.row(At(index));
+    if (!marked_.empty() && row.key == marked_) row.selected = true;
+    return row;
+  }
+
   const Draws draws_;
+  std::string marked_;
   ListWindow<RowT> window_;
   const std::shared_ptr<kit::WindowedList> list_;
 };

@@ -1,0 +1,418 @@
+// ST3 with ST2, ST4 and ST5: where the network's data lives, this device's part of
+// it and its cap, and a sealed copy in a folder of the person's.
+//
+// SPDX-License-Identifier: MPL-2.0
+#include "pch.h"
+
+#include <optional>
+
+#include "Sidecar/Areas/Storage/CapChoices.h"
+#include "Sidecar/Areas/Storage/Storage.h"
+#include "Sidecar/Shell/Pickers.h"
+
+namespace urnw::sidecar::storage {
+namespace {
+
+using Controller = urnet::SidecarStorageViewController;
+using Snapshot = urnet::SidecarStorageSnapshot;
+using kit::hstring;
+
+bool IsStore(const urnet::SidecarStoragePart& part) { return part.id == urnet::SidecarStoragePartStore; }
+
+hstring CapWords(int64_t byteCount) {
+  return byteCount == 0 ? Loc("storage_cap_none") : Say("storage_cap_of", SizeInSentence(byteCount));
+}
+
+hstring WhereTitle(const urnet::SidecarStorageWhere& where) {
+  if (where.id == urnet::SidecarStorageWhereHosted) return Loc("storage_hosted");
+  if (where.id == urnet::SidecarStorageWhereIsland) return Loc("storage_on_this_device");
+  if (where.id == urnet::SidecarStorageWhereIndexer) return Say("storage_on_indexer", InSentence(where.holder_name));
+  if (where.id == urnet::SidecarStorageWhereCloudVm) return NameText(where.holder_name);
+  return Loc("storage_on_enclave");
+}
+
+// ST2: "12 changes waiting for nas", or that nas is away.
+hstring SyncLine(const urnet::SidecarStorageSync& sync) {
+  const std::wstring holder = InSentence(sync.holder_name);
+  if (sync.state_id != urnet::SidecarStorageSyncOffline) {
+    return SayCount("storage_sync_waiting_for_holder", sync.queued_count, sync.queued_count, holder);
+  }
+  if (sync.queued_count == 0) return Say("storage_sync_offline", holder);
+  return SayCount("storage_sync_offline_waiting", sync.queued_count, holder, sync.queued_count);
+}
+
+hstring WhereNote(const Snapshot& storage) {
+  const auto& where = *storage.where;
+  hstring machine;
+  if (where.id == urnet::SidecarStorageWhereCloudVm) {
+    const std::wstring holder = InSentence(where.holder_name);
+    const std::wstring account = InSentence(where.account_name);
+    machine = where.cloud_id == urnet::SidecarStorageCloudAws ? Say("storage_on_cloud_vm_aws", holder, account)
+                                                              : Say("storage_on_cloud_vm_gcp", holder, account);
+  }
+  return FactsLine({machine, storage.sync ? SyncLine(*storage.sync) : hstring{}});
+}
+
+// What the place means for the person's data: who else sees what of it, and until
+// when it is there.
+std::vector<hstring> About(const Snapshot& storage) {
+  const auto& where = *storage.where;
+  const bool aws = where.cloud_id == urnet::SidecarStorageCloudAws;
+  std::vector<hstring> lines;
+  if (where.id == urnet::SidecarStorageWhereHosted) {
+    lines.push_back(Loc("storage_hosted_line"));
+  } else if (where.id == urnet::SidecarStorageWhereIsland) {
+    lines.push_back(Loc("storage_where_devices_only"));
+  } else if (where.id == urnet::SidecarStorageWhereCloudVm) {
+    lines.push_back(aws ? Loc("storage_cloud_vm_memory_aws") : Loc("storage_cloud_vm_memory_gcp"));
+  } else if (where.id == urnet::SidecarStorageWhereProviderEnclave) {
+    const std::wstring provider = InSentence(where.provider_name);
+    lines.push_back(Say("storage_enclave_provider", provider));
+  } else if (where.id == urnet::SidecarStorageWhereCloudEnclave) {
+    const std::wstring account = InSentence(where.account_name);
+    lines.push_back(aws ? Say("storage_enclave_cloud_aws", account) : Say("storage_enclave_cloud_gcp", account));
+  }
+  const int64_t ends = where.ends_at_millis != 0 ? where.ends_at_millis : where.grace_ends_at_millis;
+  if (ends != 0) lines.push_back(Say("storage_ends_on", InSentence(DayText(ends))));
+  if (storage.can_pair) lines.push_back(Loc("storage_devices_own"));
+  return lines;
+}
+
+hstring WaitsLine(const Snapshot& storage) {
+  if (storage.export_waits_for_name.empty()) return {};
+  return Say("storage_export_waits", InSentence(storage.export_waits_for_name));
+}
+
+hstring ExportLine(const Snapshot& storage) {
+  const std::string state = storage.export_ ? storage.export_->state_id : std::string();
+  if (state == urnet::SidecarStorageExportRunning) {
+    return Say("storage_exporting", SizeInSentence(storage.export_->byte_count));
+  }
+  if (state == urnet::SidecarStorageExportFailed) return Loc("storage_export_stopped");
+  return WaitsLine(storage);
+}
+
+hstring EffectLine(bool store, const std::string& effect) {
+  if (effect == urnet::SidecarStorageCapRefuses) return Loc("storage_cap_refuses");
+  if (effect == urnet::SidecarStorageCapLetsGo) return Loc("storage_cap_lets_go");
+  return store ? Loc("storage_cap_store_note") : Loc("storage_cap_cache_note");
+}
+
+class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
+ public:
+  enum class Page { Home, Cap, Export };
+
+  explicit StorageScreen(const ScreenContext& context) : ControllerScreen(context, Loc("account_storage")) {
+    Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openStorageViewController(api); });
+  }
+
+  void Go(Page page) {
+    page_ = page;
+    if (page == Page::Cap && shown_ && shown_->part) chosen_ = shown_->part->cap_byte_count;
+    DrawHome();
+    ShowPage();
+  }
+
+ protected:
+  void Draw(const Snapshot* snapshot) override {
+    shown_ = snapshot ? std::optional<Snapshot>(*snapshot) : std::nullopt;
+    // what the open page was of is no longer there
+    if (page_ == Page::Cap && !(shown_ && shown_->part)) page_ = Page::Home;
+    if (page_ == Page::Export && !(shown_ && shown_->can_export)) page_ = Page::Home;
+    DrawHome();
+    ShowPage();
+  }
+
+ private:
+  void AddActNotice(std::vector<kit::Item>& items) {
+    if (!shown_) return;
+    AddNotice(items, shown_->notice_id, shown_->notice_text,
+              [this] { Act([](const Controller& c) { c.dismissNotice(); }); });
+  }
+
+  kit::Item Unread(const char* key, const hstring& words) {
+    kit::Item item = MessageItem(key, words);
+    auto& read = std::get<kit::Read>(item.part);
+    read.view.canRetry = true;
+    read.retry = [this] { Refresh(); };
+    return item;
+  }
+
+  void DrawHome() {
+    std::vector<kit::Item> items;
+    // on the open page, where there is one
+    if (page_ == Page::Home) AddActNotice(items);
+    const std::wstring failed{Loc("storage_unread")};
+    items.push_back(ReadItem(shown_ ? &*shown_ : nullptr, {.empty = failed, .failed = failed}));
+    if (!shown_ || !HasContent(*shown_)) {
+      Show(std::move(items));
+      return;
+    }
+    const Snapshot& storage = *shown_;
+    if (storage.keys_missing) {
+      items.push_back({.key = "attention", .part = kit::Attention{.title = Loc("sidecar_state_keystore_lost")}});
+    } else if (!storage.full_holder_name.empty()) {
+      kit::Attention full{.title = Say("storage_full_on_holder", InSentence(storage.full_holder_name)),
+                          .text = Loc("storage_full_body")};
+      if (storage.part && IsStore(*storage.part)) {
+        full.actions.push_back({.label = Loc("storage_cap_change"), .run = [this] { Go(Page::Cap); }});
+      }
+      items.push_back({.key = "attention", .part = std::move(full)});
+    }
+    if (!ValuesOf(storage.unread_part_ids).empty()) {
+      items.push_back(Unread("part-unread", Loc("storage_part_unread")));
+    }
+    if (storage.where) {
+      items.push_back({.key = "where",
+                       .part = kit::Group{{{.key = "where-row",
+                                            .title = WhereTitle(*storage.where),
+                                            .supporting = WhereNote(storage)}}}});
+      const std::vector<hstring> about = About(storage);
+      for (size_t i = 0; i < about.size(); ++i) {
+        items.push_back({.key = "about-" + std::to_string(i), .part = kit::Note{about[i]}});
+      }
+    } else {
+      items.push_back(Unread("where-unread", Loc("storage_unread")));
+    }
+    if (storage.part) {
+      items.push_back({.key = "part-title", .part = kit::SectionTitle{Loc("manage_devices_this_device")}});
+      items.push_back({.key = "part", .part = kit::Group{{PartRow(storage)}}});
+    }
+    items.push_back({.key = "more", .part = kit::Group{MoreRows(storage)}});
+    Show(std::move(items));
+  }
+
+  kit::Row PartRow(const Snapshot& storage) {
+    const urnet::SidecarStoragePart& part = *storage.part;
+    const bool store = IsStore(part);
+    kit::Row row{.key = part.id,
+                 .title = store ? Loc("storage_part_store") : Loc("storage_part_cache"),
+                 .supporting = store && part.disk_byte_count != 0
+                                   ? Say("storage_size_and_room", SizeInSentence(part.used_byte_count),
+                                         SizeInSentence(part.disk_free_byte_count))
+                                   : SizeText(part.used_byte_count),
+                 .end = kit::End::Go(CapWords(part.cap_byte_count)),
+                 .press = [this] { Go(Page::Cap); }};
+    if (storage.act_id == urnet::SidecarStorageActCap) row.end = kit::End::Busy(Loc("storage_cap"));
+    return row;
+  }
+
+  std::vector<kit::Row> MoreRows(const Snapshot& storage) {
+    std::vector<kit::Row> rows;
+    if (storage.can_pair) {
+      rows.push_back(
+          {.key = "ST18",
+           .title = Loc("storage_pair_title"),
+           .end = kit::End::Go(storage.paired_count == 0 ? hstring{} : winrt::to_hstring(storage.paired_count)),
+           .press = [this] { context().open({"ST18", ""}); }});
+    }
+    if (storage.can_choose_indexer) {
+      const std::string holder = storage.where ? storage.where->holder_name : std::string();
+      rows.push_back({.key = "indexer",
+                      .title = Loc("storage_indexer"),
+                      .end = kit::End::Go(holder.empty() ? Loc("none") : NameText(holder)),
+                      // Burner's, where an indexer is set up
+                      .press = [this] { context().follow(Section::Burner, {{"B10", ""}}); }});
+    }
+    if (storage.can_export) {
+      rows.push_back({.key = "export",
+                      .title = Loc("programs_export"),
+                      .supporting = ExportLine(storage),
+                      .end = kit::End::Go(),
+                      .press = [this] { Go(Page::Export); }});
+    }
+    return rows;
+  }
+
+  // The page over the first, or none, as the last snapshot has it.
+  void ShowPage() {
+    if (page_ == Page::Home || !shown_) {
+      CloseInner();
+    } else if (page_ == Page::Cap) {
+      OpenInner(shown_->part->id, Loc("storage_cap"), [this] { Go(Page::Home); });
+      ShowCap();
+    } else {
+      OpenInner("export", Loc("programs_export"), [this] { Go(Page::Home); });
+      ShowExport();
+    }
+  }
+
+  // ST4: no cap or a size, with what follows from one below what is used.
+  void ShowCap() {
+    const urnet::SidecarStoragePart& part = *shown_->part;
+    if (capWas_ != part.cap_byte_count) {
+      // the choice is of the cap it was made over
+      capWas_ = part.cap_byte_count;
+      chosen_ = part.cap_byte_count;
+    }
+    DrawCap();
+    Query<std::string>([size = chosen_](const Controller& c) { return c.getCapEffect(size); },
+                       [this, size = chosen_](const std::string& effect) {
+                         if (page_ != Page::Cap || size != chosen_ || !shown_ || !shown_->part) return;
+                         if (effectOf_ == size && effect_ == effect) return;
+                         effectOf_ = size;
+                         effect_ = effect;
+                         DrawCap();
+                       });
+  }
+
+  void DrawCap() {
+    const urnet::SidecarStoragePart& part = *shown_->part;
+    const bool saving = shown_->act_id == urnet::SidecarStorageActCap;
+    std::vector<kit::Item> items;
+    AddActNotice(items);
+    items.push_back({.key = "used", .part = kit::Note{Say("storage_used_now", SizeInSentence(part.used_byte_count))}});
+    std::vector<kit::Row> rows;
+    for (const int64_t size : CapChoices(part.cap_byte_count, part.disk_byte_count)) {
+      rows.push_back({.key = "cap-" + std::to_string(size),
+                      .title = size == 0 ? Loc("storage_cap_none") : SizeText(size),
+                      .end = kit::End::Choice(size == chosen_),
+                      .enabled = !saving,
+                      .press = [this, size] {
+                        chosen_ = size;
+                        ShowPage();
+                      }});
+    }
+    items.push_back({.key = "sizes", .part = kit::Group{std::move(rows)}});
+    items.push_back({.key = "effect",
+                     .part = kit::Note{EffectLine(IsStore(part), effectOf_ == chosen_ ? effect_ : std::string())}});
+    ShowInner(std::move(items));
+    inner().SetFoot({{.label = Loc("save"),
+               .run = [this, partId = part.id] {
+                 Act([partId, size = chosen_](const Controller& c) { c.saveCap(partId, size); });
+               },
+               .enabled = chosen_ != part.cap_byte_count,
+               .busy = saving}});
+  }
+
+  // ST5: a sealed copy of the store in a folder the person chose.
+  void ShowExport() {
+    std::vector<kit::Item> items;
+    AddActNotice(items);
+    items.push_back({.key = "about", .part = kit::Note{Loc("storage_export_about")}});
+    const hstring waits = WaitsLine(*shown_);
+    if (!waits.empty()) items.push_back({.key = "waits", .part = kit::Note{waits}});
+    const std::string state = shown_->export_ ? shown_->export_->state_id : std::string();
+    const bool running = state == urnet::SidecarStorageExportRunning;
+    if (running) {
+      items.push_back({.key = "progress",
+                       .part = kit::ProgressLines{.progress = kit::ProgressOfCount(0, 0, 0),
+                                                  .words = SizeText(shown_->export_->byte_count),
+                                                  .activity = Loc("storage_export_copying")}});
+      items.push_back({.key = "open", .part = kit::Note{Loc("storage_export_open_app")}});
+    } else if (state == urnet::SidecarStorageExportDone) {
+      items.push_back({.key = "progress",
+                       .part = kit::ProgressLines{
+                           .progress = kit::ProgressOfCount(1, 0, 1),
+                           .words = Say("storage_export_done", SizeInSentence(shown_->export_->byte_count))}});
+    } else if (state == urnet::SidecarStorageExportFailed) {
+      const std::string& why = shown_->export_->error_text;
+      items.push_back(MessageItem("stopped", why.empty() ? Loc("storage_export_stopped") : winrt::to_hstring(why)));
+    }
+    ShowInner(std::move(items));
+    if (running) {
+      inner().SetFoot({});
+    } else if (state == urnet::SidecarStorageExportFailed) {
+      inner().SetFoot({{.label = Loc("templates_resume"),
+                 .run = [this] { Act([](const Controller& c) { c.resumeExport(); }); }}});
+    } else {
+      inner().SetFoot({{.label = Loc("storage_export_choose"), .run = [this] { ChooseFolder(); }, .enabled = waits.empty()}});
+    }
+  }
+
+  void ChooseFolder() {
+    PickFolder([this, weak = weak_from_this()](std::string path) {
+      if (!weak.lock()) return;
+      Act([path = std::move(path)](const Controller& c) { c.startExport(path); });
+    });
+  }
+
+  std::optional<Snapshot> shown_;
+  Page page_ = Page::Home;
+  int64_t chosen_ = 0;
+  std::optional<int64_t> capWas_;
+  // the last answer to what a size does, and the size it is of
+  std::string effect_;
+  std::optional<int64_t> effectOf_;
+};
+
+// ---- previews ------------------------------------------------------------------
+
+Snapshot Sample(const char* where) {
+  Snapshot storage;
+  storage.read = SampleRead("content");
+  storage.where = urnet::SidecarStorageWhere{};
+  storage.where->id = where;
+  storage.where->holder_name = "nas";
+  storage.part = urnet::SidecarStoragePart{};
+  storage.part->id = urnet::SidecarStoragePartStore;
+  storage.part->used_byte_count = 12'400'000'000;
+  storage.part->cap_byte_count = 50'000'000'000;
+  storage.part->disk_byte_count = 512'000'000'000;
+  storage.part->disk_free_byte_count = 201'000'000'000;
+  storage.can_export = true;
+  storage.can_choose_indexer = true;
+  return storage;
+}
+
+Areas::Factory InnerSample(Snapshot sample, StorageScreen::Page page) {
+  return [sample = std::move(sample), page](const ScreenContext& context) {
+    auto screen = std::make_shared<StorageScreen>(context);
+    screen->ShowSample(sample);
+    screen->Go(page);
+    return screen;
+  };
+}
+
+void AddSamples(Areas& areas) {
+  const auto add = [&areas](const char* name, Areas::Factory made) {
+    areas.AddPreview(name, {.section = Section::Account, .detail = std::move(made)});
+  };
+  Snapshot island = Sample(urnet::SidecarStorageWhereIsland);
+  island.can_pair = true;
+  island.paired_count = 2;
+  add("storage", MakesSample<StorageScreen>(island));
+
+  Snapshot indexer = Sample(urnet::SidecarStorageWhereIndexer);
+  indexer.part->id = urnet::SidecarStoragePartCache;
+  indexer.part->cap_byte_count = 0;
+  indexer.sync = urnet::SidecarStorageSync{urnet::SidecarStorageSyncOffline, "nas", 12};
+  indexer.full_holder_name = "nas";
+  indexer.can_export = false;
+  indexer.read = SampleRead("content", "offline", true);
+  add("storage-indexer", MakesSample<StorageScreen>(indexer));
+
+  Snapshot cloud = Sample(urnet::SidecarStorageWhereCloudVm);
+  cloud.where->account_name = "side-project-4417";
+  cloud.where->cloud_id = urnet::SidecarStorageCloudGoogle;
+  cloud.where->grace_ends_at_millis = 1'799'000'000'000;
+  cloud.full_holder_name = "nas";
+  cloud.notice_id = "refused";
+  cloud.unread_part_ids = urnet::StringList{"cache"};
+  add("storage-cloud", MakesSample<StorageScreen>(cloud));
+
+  Snapshot loading;
+  loading.read = SampleRead("loading");
+  add("storage-loading", MakesSample<StorageScreen>(loading));
+  Snapshot failed;
+  failed.read = SampleRead("failed", "none", true);
+  add("storage-failed", MakesSample<StorageScreen>(failed));
+
+  add("storage-cap", InnerSample(island, StorageScreen::Page::Cap));
+  Snapshot running = island;
+  running.export_ = urnet::SidecarStorageExport{};
+  running.export_->state_id = urnet::SidecarStorageExportRunning;
+  running.export_->byte_count = 3'100'000'000;
+  add("storage-export", InnerSample(running, StorageScreen::Page::Export));
+  running.export_->state_id = urnet::SidecarStorageExportFailed;
+  add("storage-export-stopped", InnerSample(running, StorageScreen::Page::Export));
+}
+
+}  // namespace
+
+void AddStorageHome(Areas& areas) {
+  areas.AddScreen("ST3", MakesScreen<StorageScreen>());
+  AddSamples(areas);
+}
+
+}  // namespace urnw::sidecar::storage
