@@ -799,9 +799,17 @@
     <value>Wöchentliche Übersicht offener Arbeit</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. Weekly digest of what’s left open</comment>
   </data>
+  <data name="agent_prefs_digest_day" xml:space="preserve">
+    <value>Tag</value>
+    <comment>Settings › Agents (T72 in DESIGN-UI.md): the label of the day of the week on which the weekly digest is sent, with the day (Monday) as its value.</comment>
+  </data>
   <data name="agent_prefs_digest_help" xml:space="preserve">
     <value>Nur Änderungen seit der letzten Übersicht.</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. Only changes since the last digest are included.</comment>
+  </data>
+  <data name="agent_prefs_digest_time" xml:space="preserve">
+    <value>Uhrzeit</value>
+    <comment>Settings › Agents (T72 in DESIGN-UI.md): the label of the time of day at which the weekly digest is sent, with the time as its value.</comment>
   </data>
   <data name="agent_prefs_explanation" xml:space="preserve">
     <value>Jeder Lauf beginnt mit deinen Anweisungen. Sie und deine Einstellungen gehen an das angegebene Modell. Der Agent liest auch AGENTS.md im Repository und vertraut nur Versionen von deinen Geräten oder aus sauberen Läufen.</value>
@@ -4648,10 +4656,6 @@ richtig auf</value>
     <value>Adresse auswählen</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. In the From field while none of the person's several addresses is chosen. A tap lists them.</comment>
   </data>
-  <data name="burner_choose_place" xml:space="preserve">
-    <value>Posteingang oder Kategorie auswählen</value>
-    <comment>Burner, a product name, is the app's private email and password manager. In a wide window, in the empty column beside Burner's home, while nothing in the home is chosen. A tap on an inbox or a category in the home opens it there.</comment>
-  </data>
   <data name="burner_cleanup_approval" xml:space="preserve">
     <value>Keine Genehmigung erteilt</value>
     <comment>Draft Android Burner cleanup text for email owners. Preserve all placeholders.</comment>
@@ -7012,6 +7016,26 @@ richtig auf</value>
     <value>Mit dieser Coin kannst du höchstens {} auf einmal bezahlen.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a coin was chosen to pay for credit with, and the amount was lowered to the most a coin may pay at once.</comment>
   </data>
+  <data name="compute_for_enclaves" xml:space="preserve">
+    <value>Für Enklaven</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: enclaves, private servers the network runs for its agents.</comment>
+  </data>
+  <data name="compute_for_models" xml:space="preserve">
+    <value>Für Modelle</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: AI models.</comment>
+  </data>
+  <data name="compute_for_named" xml:space="preserve">
+    <value>Für {}</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: the enclave by the name the person gave it, such as mail-indexer.</comment>
+  </data>
+  <data name="compute_for_storage" xml:space="preserve">
+    <value>Für Speicher</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: storage of the network's files.</comment>
+  </data>
+  <data name="compute_for_web_search" xml:space="preserve">
+    <value>Für die Websuche</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: web search.</comment>
+  </data>
   <data name="compute_held" xml:space="preserve">
     <value>Reserviert für laufende Arbeit</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Beside an amount: money set aside for work that is running now, not yet charged.</comment>
@@ -7039,6 +7063,10 @@ richtig auf</value>
   <data name="compute_inference_models.other" xml:space="preserve">
     <value>Lokale Modelle kostenlos · {} entfernte Modelle</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the inference service: models on the phone cost nothing, and {count} models run by providers were charged in the window.</comment>
+  </data>
+  <data name="compute_launch_already_running" xml:space="preserve">
+    <value>Läuft bereits</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the heading over the enclaves that run now, above the choices for one more.</comment>
   </data>
   <data name="compute_launch_changed" xml:space="preserve">
     <value>Die Bedingungen des Anbieters haben sich geändert. Prüfe sie und fahre dann fort.</value>
@@ -7083,6 +7111,18 @@ richtig auf</value>
   <data name="compute_launch_sellers" xml:space="preserve">
     <value>Anbieter</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the title over the sellers of machines to choose from, and the label of the chosen seller.</comment>
+  </data>
+  <data name="compute_launch_start" xml:space="preserve">
+    <value>Starten</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the button that starts the enclave with the terms shown. A verb.</comment>
+  </data>
+  <data name="compute_launch_start_again" xml:space="preserve">
+    <value>Gestoppte wieder starten</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the heading over stopped enclaves of the network, one of which can be started again in place of a new one.</comment>
+  </data>
+  <data name="compute_launch_start_reserve" xml:space="preserve">
+    <value>Starten und {} zurücklegen</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the button that starts the enclave with the terms shown and sets this amount of the balance aside for it, once. Verbs.</comment>
   </data>
   <data name="compute_launch_started" xml:space="preserve">
     <value>{} startet.</value>
@@ -7148,6 +7188,30 @@ richtig auf</value>
     <value>Bezahlt. Das Hinzufügen kann ein paar Minuten dauern.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the payment was taken, and what was bought is not in the balance yet.</comment>
   </data>
+  <data name="compute_pay_again" xml:space="preserve">
+    <value>Noch einmal bezahlen</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a row under a payment that took money, or may have, and didn't go through: the person chooses to buy a second time. The next screen has the price and asks once more.</comment>
+  </data>
+  <data name="compute_pay_again_from" xml:space="preserve">
+    <value>Ab {} kannst du noch einmal bezahlen.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: under the line that says we can't tell yet whether the person was charged. Until then the store or the bank may still be sending the first payment, so another can't be made. {time} is a time of the day, already formatted.</comment>
+  </data>
+  <data name="compute_pay_again_note" xml:space="preserve">
+    <value>Das ist eine zweite Zahlung. Die erste wird dadurch nicht aufgehoben.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the second line of the Pay again row: paying now takes money a second time, and does not take the first payment back.</comment>
+  </data>
+  <data name="compute_pay_check" xml:space="preserve">
+    <value>Erneut prüfen</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a quiet button after a payment that isn't confirmed yet. It only reads whether the payment went through, and never pays.</comment>
+  </data>
+  <data name="compute_pay_check_failed" xml:space="preserve">
+    <value>Das ließ sich gerade nicht prüfen. Versuche es gleich noch einmal.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside Check again, where whether the payment went through could not be read just now. It says nothing of the payment itself.</comment>
+  </data>
+  <data name="compute_pay_close_page" xml:space="preserve">
+    <value>Falls in deinem Browser noch eine Zahlungsseite offen ist, schließe sie. Wenn du dort bezahlst, wird dir noch einmal etwas berechnet.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: under the line that a payment went through, when the person had opened a second payment page before the first payment was heard of. That page can still take money, and the app can’t close it.</comment>
+  </data>
   <data name="compute_pay_daily_limit" xml:space="preserve">
     <value>Dieses Netzwerk kann heute kein weiteres Guthaben aufladen. Versuche es morgen erneut.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the network reached the most credit it may buy in a day.</comment>
@@ -7171,6 +7235,10 @@ richtig auf</value>
   <data name="compute_pay_no_browser" xml:space="preserve">
     <value>Es hat sich kein Browser geöffnet. Kopiere den Link und bezahle auf einem beliebigen Gerät.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the payment page couldn't be opened. A button under it copies its link.</comment>
+  </data>
+  <data name="compute_pay_no_second_charge" xml:space="preserve">
+    <value>Dir wird nichts noch einmal berechnet.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside Check again, after the person paid: that button only looks, so pressing it takes no more money.</comment>
   </data>
   <data name="compute_pay_not_charged" xml:space="preserve">
     <value>Es wurde nichts abgebucht.</value>
@@ -7228,6 +7296,10 @@ richtig auf</value>
     <value>Wir wissen noch nicht, ob etwas abgebucht wurde. Falls ja, erscheint es hier von selbst. Warte also, bevor du noch einmal bezahlst.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the answer to a payment was lost, so it isn't known whether money was taken.</comment>
   </data>
+  <data name="compute_pay_unknown_still" xml:space="preserve">
+    <value>Wir wissen immer noch nicht, ob etwas abgebucht wurde. Sieh bei deinem Store oder deiner Bank nach, bevor du noch einmal bezahlst.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: some minutes after the answer to a payment was lost: it still isn't known whether money was taken. The person can now pay again, and their own store or bank is the only one that can say.</comment>
+  </data>
   <data name="compute_pay_waiting_store" xml:space="preserve">
     <value>Der Store schließt diesen Kauf noch ab. Er erscheint hier, sobald er fertig ist. Kaufe also nicht noch einmal.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the app store hasn't finished the purchase, for example because a parent must approve it.</comment>
@@ -7260,6 +7332,10 @@ richtig auf</value>
     <value>Kosten pro Monat</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of what storing files costs a month.</comment>
   </data>
+  <data name="compute_plan_no_price" xml:space="preserve">
+    <value>Preis derzeit nicht verfügbar</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: in a plan’s row, in the place of its price a month, when the service couldn’t say the price. The plan isn’t free, and it can’t be bought until there is a price. No period at the end: other facts can stand beside it.</comment>
+  </data>
   <data name="compute_plan_not_here" xml:space="preserve">
     <value>Dieser Plan wird auf diesem Gerät nicht verkauft.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: this version of the app has no way to sell the plan.</comment>
@@ -7288,9 +7364,9 @@ richtig auf</value>
     <value>Rechenpläne</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the title of the sheet with the compute plans.</comment>
   </data>
-  <data name="compute_promo" xml:space="preserve">
-    <value>Aktionsguthaben (nicht für die Websuche)</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Beside an amount: free credit from a promotion code, which can't pay for web search.</comment>
+  <data name="compute_promo_part" xml:space="preserve">
+    <value>Davon sind {} Aktionsguthaben, das nicht für die Websuche gilt.</value>
+    <comment>The compute balance page and the compute plan sheets (T7 and T63 to T67 in DESIGN-UI.md): under the balance's amounts: how much of the balance shown is free credit from a promotion code, which can't pay for web search. It is a part of the balance, not an amount beside it.</comment>
   </data>
   <data name="compute_redeem_balance_cap" xml:space="preserve">
     <value>Das Guthaben hat sein Limit erreicht, es kann nichts mehr hinzugefügt werden.</value>
@@ -7488,6 +7564,10 @@ richtig auf</value>
     <value>Diese Dateien sind schreibgeschützt. Führe auf deinem Computer {} aus, um sie auf lokale Speicherinseln zu verschieben.</value>
     <comment>The suspended storage notice offers the existing local storage migration wizard. The command placeholder is a literal command to run on the user's computer.</comment>
   </data>
+  <data name="compute_storage_reserve" xml:space="preserve">
+    <value>Für die Speicheraufbewahrung reserviert</value>
+    <comment>The compute balance page and the compute plan sheets (T7 and T63 to T67 in DESIGN-UI.md): the label of the amount set aside, beside the enclaves' reserves, for the time that stored files may be kept after they are deleted or after the balance ran out.</comment>
+  </data>
   <data name="compute_takes_over_app_store" xml:space="preserve">
     <value>Die Tage von {0} bis {1} werden diesem Tarif gutgeschrieben. Beende nach dem Kauf die Verlängerung im App Store.</value>
     <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: above the Continue button, when the network's current plan is billed through the App Store, which only the person can end. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.</comment>
@@ -7601,8 +7681,8 @@ richtig auf</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). Reserved until the first value · the second value</comment>
   </data>
   <data name="compute_tier_retention" xml:space="preserve">
-    <value>Die Reserve hält gespeicherte Dateien 30 Tage verfügbar.</value>
-    <comment>Compute plans, balance and storage (T7 and T63–T68). The reserve keeps stored files available for 30 days.</comment>
+    <value>Gespeicherte Dateien können bis zu 30 Tage bleiben, nachdem du sie löschst oder dein Guthaben aufgebraucht ist. Diese Kosten werden vorab zurückgelegt und kommen zurück, wenn du weniger speicherst.</value>
+    <comment>The compute balance page and the compute plan sheets (T7 and T63 to T67 in DESIGN-UI.md): why an amount is set aside for storage (COMPUTE §48.11). It is one month of what is stored, held once and returned as less is stored, and is not the monthly cost, which is charged beside it.</comment>
   </data>
   <data name="compute_tier_return" xml:space="preserve">
     <value>Nur diese Enklave nutzt die Reserve. Bei vorzeitigem Stopp erhältst du den Rest zurück.</value>
@@ -14018,8 +14098,8 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
     <comment>Sign-up pages: the marketing opt-out switch shown at collection, on by default.</comment>
   </data>
   <data name="picker_alternates" xml:space="preserve">
-    <value>Andere Modelle</value>
-    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over other models that can stand in for this one.</comment>
+    <value>Andere Anbieter dieses Modells</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over the other companies that run the same model, which its calls may go to too.</comment>
   </data>
   <data name="picker_build" xml:space="preserve">
     <value>Große Projekte</value>

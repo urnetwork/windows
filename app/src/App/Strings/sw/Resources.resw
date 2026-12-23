@@ -799,9 +799,17 @@
     <value>Muhtasari wa wiki wa kazi zilizo wazi</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. Weekly digest of what’s left open</comment>
   </data>
+  <data name="agent_prefs_digest_day" xml:space="preserve">
+    <value>Siku</value>
+    <comment>Settings › Agents (T72 in DESIGN-UI.md): the label of the day of the week on which the weekly digest is sent, with the day (Monday) as its value.</comment>
+  </data>
   <data name="agent_prefs_digest_help" xml:space="preserve">
     <value>Mabadiliko tangu muhtasari uliopita pekee.</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. Only changes since the last digest are included.</comment>
+  </data>
+  <data name="agent_prefs_digest_time" xml:space="preserve">
+    <value>Saa</value>
+    <comment>Settings › Agents (T72 in DESIGN-UI.md): the label of the time of day at which the weekly digest is sent, with the time as its value.</comment>
   </data>
   <data name="agent_prefs_explanation" xml:space="preserve">
     <value>Kila utekelezaji huanza na maagizo yako. Maagizo na mapendeleo hutumwa kwa modeli iliyoonyeshwa. Wakala pia husoma AGENTS.md ya hazina na huiamini tu ikitoka kwenye vifaa vyako au utekelezaji safi.</value>
@@ -4576,10 +4584,6 @@ kwa njia sahihi</value>
     <value>Chagua anwani</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. In the From field while none of the person's several addresses is chosen. A tap lists them.</comment>
   </data>
-  <data name="burner_choose_place" xml:space="preserve">
-    <value>Chagua kikasha au aina</value>
-    <comment>Burner, a product name, is the app's private email and password manager. In a wide window, in the empty column beside Burner's home, while nothing in the home is chosen. A tap on an inbox or a category in the home opens it there.</comment>
-  </data>
   <data name="burner_cleanup_approval" xml:space="preserve">
     <value>Idhini haikutolewa</value>
     <comment>Draft Android Burner cleanup text for email owners. Preserve all placeholders.</comment>
@@ -6940,6 +6944,26 @@ kwa njia sahihi</value>
     <value>Sarafu hii hulipa hadi {} kwa wakati mmoja.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a coin was chosen to pay for credit with, and the amount was lowered to the most a coin may pay at once.</comment>
   </data>
+  <data name="compute_for_enclaves" xml:space="preserve">
+    <value>Kwa enclave</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: enclaves, private servers the network runs for its agents.</comment>
+  </data>
+  <data name="compute_for_models" xml:space="preserve">
+    <value>Kwa modeli</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: AI models.</comment>
+  </data>
+  <data name="compute_for_named" xml:space="preserve">
+    <value>Kwa {}</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: the enclave by the name the person gave it, such as mail-indexer.</comment>
+  </data>
+  <data name="compute_for_storage" xml:space="preserve">
+    <value>Kwa hifadhi</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: storage of the network's files.</comment>
+  </data>
+  <data name="compute_for_web_search" xml:space="preserve">
+    <value>Kwa utafutaji wa wavuti</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: web search.</comment>
+  </data>
   <data name="compute_held" xml:space="preserve">
     <value>Kimezuiliwa kwa kazi inayoendelea</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Beside an amount: money set aside for work that is running now, not yet charged.</comment>
@@ -6967,6 +6991,10 @@ kwa njia sahihi</value>
   <data name="compute_inference_models.other" xml:space="preserve">
     <value>Modeli za ndani bure · modeli {} za mbali</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the inference service: models on the phone cost nothing, and {count} models run by providers were charged in the window.</comment>
+  </data>
+  <data name="compute_launch_already_running" xml:space="preserve">
+    <value>Tayari zinaendeshwa</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the heading over the enclaves that run now, above the choices for one more.</comment>
   </data>
   <data name="compute_launch_changed" xml:space="preserve">
     <value>Masharti ya muuzaji yamebadilika. Yakague, kisha uendelee.</value>
@@ -7011,6 +7039,18 @@ kwa njia sahihi</value>
   <data name="compute_launch_sellers" xml:space="preserve">
     <value>Muuzaji</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the title over the sellers of machines to choose from, and the label of the chosen seller.</comment>
+  </data>
+  <data name="compute_launch_start" xml:space="preserve">
+    <value>Anzisha</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the button that starts the enclave with the terms shown. A verb.</comment>
+  </data>
+  <data name="compute_launch_start_again" xml:space="preserve">
+    <value>Anzisha iliyosimamishwa</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the heading over stopped enclaves of the network, one of which can be started again in place of a new one.</comment>
+  </data>
+  <data name="compute_launch_start_reserve" xml:space="preserve">
+    <value>Anzisha na utenge {}</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the button that starts the enclave with the terms shown and sets this amount of the balance aside for it, once. Verbs.</comment>
   </data>
   <data name="compute_launch_started" xml:space="preserve">
     <value>{} inaanza.</value>
@@ -7076,6 +7116,30 @@ kwa njia sahihi</value>
     <value>Imelipwa. Kuiongeza kunaweza kuchukua dakika chache.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the payment was taken, and what was bought is not in the balance yet.</comment>
   </data>
+  <data name="compute_pay_again" xml:space="preserve">
+    <value>Lipa tena</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a row under a payment that took money, or may have, and didn't go through: the person chooses to buy a second time. The next screen has the price and asks once more.</comment>
+  </data>
+  <data name="compute_pay_again_from" xml:space="preserve">
+    <value>Unaweza kulipa tena kuanzia {}.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: under the line that says we can't tell yet whether the person was charged. Until then the store or the bank may still be sending the first payment, so another can't be made. {time} is a time of the day, already formatted.</comment>
+  </data>
+  <data name="compute_pay_again_note" xml:space="preserve">
+    <value>Haya ni malipo ya pili. Hayafuti ya kwanza.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the second line of the Pay again row: paying now takes money a second time, and does not take the first payment back.</comment>
+  </data>
+  <data name="compute_pay_check" xml:space="preserve">
+    <value>Angalia tena</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a quiet button after a payment that isn't confirmed yet. It only reads whether the payment went through, and never pays.</comment>
+  </data>
+  <data name="compute_pay_check_failed" xml:space="preserve">
+    <value>Haikuweza kuangaliwa sasa. Jaribu tena baada ya muda mfupi.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside Check again, where whether the payment went through could not be read just now. It says nothing of the payment itself.</comment>
+  </data>
+  <data name="compute_pay_close_page" xml:space="preserve">
+    <value>Ikiwa ukurasa wa malipo bado umefunguliwa kwenye kivinjari chako, ufunge. Ukilipa hapo, utatozwa tena.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: under the line that a payment went through, when the person had opened a second payment page before the first payment was heard of. That page can still take money, and the app can’t close it.</comment>
+  </data>
   <data name="compute_pay_daily_limit" xml:space="preserve">
     <value>Mtandao huu hauwezi kuongeza salio zaidi leo. Jaribu tena kesho.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the network reached the most credit it may buy in a day.</comment>
@@ -7099,6 +7163,10 @@ kwa njia sahihi</value>
   <data name="compute_pay_no_browser" xml:space="preserve">
     <value>Hakuna kivinjari kilichofunguka. Nakili kiungo na ulipe kwenye kifaa chochote.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the payment page couldn't be opened. A button under it copies its link.</comment>
+  </data>
+  <data name="compute_pay_no_second_charge" xml:space="preserve">
+    <value>Hutatozwa tena.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside Check again, after the person paid: that button only looks, so pressing it takes no more money.</comment>
   </data>
   <data name="compute_pay_not_charged" xml:space="preserve">
     <value>Hakuna kilichotozwa.</value>
@@ -7156,6 +7224,10 @@ kwa njia sahihi</value>
     <value>Bado hatujui kama ulitozwa. Kama ulitozwa, itaonekana hapa yenyewe, kwa hivyo subiri kabla ya kulipa tena.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the answer to a payment was lost, so it isn't known whether money was taken.</comment>
   </data>
+  <data name="compute_pay_unknown_still" xml:space="preserve">
+    <value>Bado hatujui kama ulitozwa. Angalia kwenye duka au benki yako kabla ya kulipa tena.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: some minutes after the answer to a payment was lost: it still isn't known whether money was taken. The person can now pay again, and their own store or bank is the only one that can say.</comment>
+  </data>
   <data name="compute_pay_waiting_store" xml:space="preserve">
     <value>Duka bado linakamilisha ununuzi huu. Utaonekana hapa utakapokamilika, kwa hivyo usinunue tena.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the app store hasn't finished the purchase, for example because a parent must approve it.</comment>
@@ -7188,6 +7260,10 @@ kwa njia sahihi</value>
     <value>Gharama kwa mwezi</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of what storing files costs a month.</comment>
   </data>
+  <data name="compute_plan_no_price" xml:space="preserve">
+    <value>Bei haipatikani kwa sasa</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: in a plan’s row, in the place of its price a month, when the service couldn’t say the price. The plan isn’t free, and it can’t be bought until there is a price. No period at the end: other facts can stand beside it.</comment>
+  </data>
   <data name="compute_plan_not_here" xml:space="preserve">
     <value>Mpango huu hauuzwi kwenye kifaa hiki.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: this version of the app has no way to sell the plan.</comment>
@@ -7216,9 +7292,9 @@ kwa njia sahihi</value>
     <value>Mipango ya ukokotoaji</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the title of the sheet with the compute plans.</comment>
   </data>
-  <data name="compute_promo" xml:space="preserve">
-    <value>Salio la promosheni (si kwa utafutaji wa wavuti)</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Beside an amount: free credit from a promotion code, which can't pay for web search.</comment>
+  <data name="compute_promo_part" xml:space="preserve">
+    <value>Inajumuisha {} ya salio la promosheni, si kwa utafutaji wa wavuti.</value>
+    <comment>The compute balance page and the compute plan sheets (T7 and T63 to T67 in DESIGN-UI.md): under the balance's amounts: how much of the balance shown is free credit from a promotion code, which can't pay for web search. It is a part of the balance, not an amount beside it.</comment>
   </data>
   <data name="compute_redeem_balance_cap" xml:space="preserve">
     <value>Salio limefika kikomo, kwa hiyo salio zaidi haliwezi kuongezwa.</value>
@@ -7416,6 +7492,10 @@ kwa njia sahihi</value>
     <value>Faili hizi ni za kusoma tu. Ili kuzihamishia kwenye visiwa vya hifadhi vya ndani, endesha amri ya {} kwenye kompyuta yako.</value>
     <comment>The suspended storage notice offers the existing local storage migration wizard. The command placeholder is a literal command to run on the user's computer.</comment>
   </data>
+  <data name="compute_storage_reserve" xml:space="preserve">
+    <value>Imehifadhiwa kwa utunzaji wa hifadhi</value>
+    <comment>The compute balance page and the compute plan sheets (T7 and T63 to T67 in DESIGN-UI.md): the label of the amount set aside, beside the enclaves' reserves, for the time that stored files may be kept after they are deleted or after the balance ran out.</comment>
+  </data>
   <data name="compute_takes_over_app_store" xml:space="preserve">
     <value>Siku za {0} hadi {1} zinaongezwa kwenye mpango huu. Baada ya kununua, sitisha usasishaji wake katika App Store.</value>
     <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: above the Continue button, when the network's current plan is billed through the App Store, which only the person can end. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.</comment>
@@ -7529,8 +7609,8 @@ kwa njia sahihi</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). Reserved until the first value · the second value</comment>
   </data>
   <data name="compute_tier_retention" xml:space="preserve">
-    <value>Akiba huweka faili zipatikane kwa siku 30.</value>
-    <comment>Compute plans, balance and storage (T7 and T63–T68). The reserve keeps stored files available for 30 days.</comment>
+    <value>Faili zilizohifadhiwa zinaweza kubaki hadi siku 30 baada ya kuzifuta au salio lako kuisha. Gharama hiyo hutengwa sasa, na hurudi kadiri unavyohifadhi kidogo.</value>
+    <comment>The compute balance page and the compute plan sheets (T7 and T63 to T67 in DESIGN-UI.md): why an amount is set aside for storage (COMPUTE §48.11). It is one month of what is stored, held once and returned as less is stored, and is not the monthly cost, which is charged beside it.</comment>
   </data>
   <data name="compute_tier_return" xml:space="preserve">
     <value>Mazingira haya pekee hutumia akiba. Yakisimama mapema utarudishiwa salio.</value>
@@ -13946,8 +14026,8 @@ inayoendeshwa kwenye vifaa vya jamii katika nchi nyingi.</value>
     <comment>Sign-up pages: the marketing opt-out switch shown at collection, on by default.</comment>
   </data>
   <data name="picker_alternates" xml:space="preserve">
-    <value>Modeli nyingine</value>
-    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over other models that can stand in for this one.</comment>
+    <value>Watoa huduma wengine wa modeli hii</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over the other companies that run the same model, which its calls may go to too.</comment>
   </data>
   <data name="picker_build" xml:space="preserve">
     <value>Miradi mikubwa</value>
