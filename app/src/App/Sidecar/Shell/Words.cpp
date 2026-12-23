@@ -44,18 +44,23 @@ kit::hstring AgoText(int64_t atMillis) {
   const int64_t now = std::chrono::duration_cast<std::chrono::milliseconds>(
                           std::chrono::system_clock::now().time_since_epoch())
                           .count();
-  return winrt::to_hstring(RelativeTime(std::min(atMillis, now), now));
+  return kit::OwnDigits(RelativeTime(std::min(atMillis, now), now));
 }
 
 kit::hstring DayText(int64_t atMillis) {
-  return atMillis <= 0 ? kit::hstring{} : winrt::to_hstring(FormatLocalDate(atMillis));
+  return atMillis <= 0 ? kit::hstring{} : kit::OwnDigits(FormatLocalDate(atMillis));
+}
+
+kit::hstring DateTimeText(int64_t atMillis) {
+  return atMillis <= 0 ? kit::hstring{} : kit::OwnDigits(FormatLocalDateTime(atMillis));
 }
 
 kit::hstring FactsLine(const std::vector<kit::hstring>& facts) {
   std::vector<std::string> narrow;
   narrow.reserve(facts.size());
-  for (const kit::hstring& fact : facts) narrow.push_back(winrt::to_string(fact));
-  return winrt::to_hstring(kit::JoinFacts(narrow));
+  for (const kit::hstring& fact : facts) narrow.push_back(winrt::to_string(Isolated(fact)));
+  const kit::hstring line = winrt::to_hstring(kit::JoinFacts(narrow, kit::LanguageZero()));
+  return kit::hstring{kit::Directed(std::wstring{line}, kit::ReadsFromRight())};
 }
 
 }  // namespace urnw::sidecar

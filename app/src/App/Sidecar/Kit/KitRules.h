@@ -16,6 +16,7 @@
 #include <map>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -269,15 +270,63 @@ inline Progress ProgressOfCount(int64_t done, int64_t failed, int64_t total) {
 
 // ---- words -------------------------------------------------------------------
 
+// The numbers of `text` in a language's own digits, `zero` being its nought.
+inline std::string InDigits(std::string_view text, char32_t zero) {
+  std::string own;
+  own.reserve(text.size());
+  for (const char c : text) {
+    if (zero == U'0' || c < '0' || '9' < c) {
+      own += c;
+      continue;
+    }
+    const char32_t digit = zero + static_cast<char32_t>(c - '0');
+    if (digit < 0x80) {
+      own += static_cast<char>(digit);
+    } else if (digit < 0x800) {
+      own += {static_cast<char>(0xC0 | (digit >> 6)), static_cast<char>(0x80 | (digit & 0x3F))};
+    } else if (digit < 0x10000) {
+      own += {static_cast<char>(0xE0 | (digit >> 12)), static_cast<char>(0x80 | ((digit >> 6) & 0x3F)),
+              static_cast<char>(0x80 | (digit & 0x3F))};
+    } else {
+      own += c;
+    }
+  }
+  return own;
+}
+
+// What stands between two facts: a middle dot, and an Arabic comma where numbers have
+// Arabic-Indic or Persian digits. Their nought is a small dot at the same height, so
+// "2 running · 2 of 4" was read as 202 of 4 (CONSISTENCY.md, Kit decisions).
+inline std::string_view FactsDivider(char32_t zero) {
+  return zero == U'\u0660' || zero == U'\u06F0' ? "\xD8\x8C " : " \xC2\xB7 ";
+}
+
 // The facts of a row's one supporting line, the blank ones left out.
-inline std::string JoinFacts(const std::vector<std::string>& facts) {
+inline std::string JoinFacts(const std::vector<std::string>& facts, char32_t zero = U'0') {
   std::string line;
   for (const std::string& fact : facts) {
     if (fact.find_first_not_of(" \t\r\n") == std::string::npos) continue;
-    if (!line.empty()) line += " \xC2\xB7 ";
+    if (!line.empty()) line += FactsDivider(zero);
     line += fact;
   }
   return line;
+}
+
+// "US$" in a line that reads from the right: U+200E after it, or it turns into "$US".
+inline std::string MarkedDollars(std::string text) {
+  constexpr std::string_view sign = "US$";
+  if (const size_t at = text.find(sign); at != std::string::npos) text.insert(at + sign.size(), "\xE2\x80\x8E");
+  return text;
+}
+
+// A sentence of the app, which reads in the app's direction whatever it begins with. A
+// line on Windows takes its direction from its first letter, also from a letter that is
+// isolated, so a size or a name at the start would turn the words around it.
+inline std::wstring Directed(std::wstring sentence, bool fromRight) {
+  if (!sentence.empty() && (fromRight || sentence.front() == L'\x2068')) {
+    sentence.insert(sentence.begin(), fromRight ? L'\x200F' : L'\x200E');
+  }
+  return sentence;
 }
 
 // How exact an amount of money is.

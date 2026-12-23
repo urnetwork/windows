@@ -9,9 +9,8 @@
 #include <winrt/Microsoft.UI.Xaml.Automation.Peers.h>
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
 
-#include "Localization.h"
 #include "PageContext.h"
-#include "StatsFormat.h"
+#include "Sidecar/Shell/Words.h"
 #include "Strings.h"
 
 namespace urnw::sidecar {
@@ -23,20 +22,18 @@ namespace automation = xaml::Automation;
 namespace {
 
 // "" for a kind this app has no words for, which then shows nothing.
-std::wstring LineOf(const urnet::SidecarShellBar& bar) {
-  const std::wstring size = Widen(FormatByteCountCompact(bar.byte_count));
-  const std::wstring holder = Widen(bar.holder_name);
-  const std::wstring destination = Widen(bar.destination_name);
+kit::hstring LineOf(const urnet::SidecarShellBar& bar) {
+  const std::wstring size = SizeInSentence(bar.byte_count);
+  const std::wstring holder = InSentence(bar.holder_name);
+  const std::wstring destination = InSentence(bar.destination_name);
   if (bar.kind_id == "waiting") {
-    return PluralFormat("migration_bar_waiting", bar.repo_count, bar.repo_count, size, holder, destination);
+    return SayCount("migration_bar_waiting", bar.repo_count, bar.repo_count, size, holder, destination);
   }
   if (bar.kind_id == "moving") {
-    const std::wstring moved = Widen(FormatByteCountCompact(bar.moved_byte_count));
-    return Format("migration_bar_moving", destination, moved, size);
+    return Say("migration_bar_moving", destination, SizeInSentence(bar.moved_byte_count), size);
   }
   if (bar.kind_id == "skipped" && bar.skipped_repo_names && !bar.skipped_repo_names->empty()) {
-    const std::wstring repo = Widen(bar.skipped_repo_names->front());
-    return Format("migration_bar_skipped", repo, holder);
+    return Say("migration_bar_skipped", InSentence(bar.skipped_repo_names->front()), holder);
   }
   if (bar.kind_id == "countdown") {
     // part of a day is a day, as the sdk counts it for the balance's own notice
@@ -45,7 +42,7 @@ std::wstring LineOf(const urnet::SidecarShellBar& bar) {
                             std::chrono::system_clock::now().time_since_epoch())
                             .count();
     const int64_t days = std::max<int64_t>(1, (bar.ends_at_millis - now + kDayMillis - 1) / kDayMillis);
-    return PluralFormat("compute_storage_delete_days", days, days);
+    return SayCount("compute_storage_delete_days", days, days);
   }
   return {};
 }
@@ -79,7 +76,7 @@ MigrationBar::MigrationBar(std::function<void(const std::string& screenId)> act)
 }
 
 void MigrationBar::Show(const urnet::SidecarShellBar& bar) {
-  const std::wstring line = LineOf(bar);
+  const kit::hstring line = LineOf(bar);
   words_.Text(line);
   root_.Visibility(line.empty() ? xaml::Visibility::Collapsed : xaml::Visibility::Visible);
   const char* label = ActionKeyOf(bar.action_id);

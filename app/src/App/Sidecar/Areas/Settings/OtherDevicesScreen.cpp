@@ -8,7 +8,6 @@
 
 #include "Sidecar/Areas/Settings/HeldTime.h"
 #include "Sidecar/Areas/Settings/Settings.h"
-#include "StatsFormat.h"
 
 namespace urnw::sidecar::settings {
 namespace {
@@ -77,8 +76,6 @@ hstring RefusalWords(const Revocation& revocation) {
 hstring ReasonWords(const std::string& reason) {
   return reason == urnet::SidecarRevokeCompromise ? Loc("other_device_compromise") : Loc("other_device_lost");
 }
-
-hstring TimeText(int64_t millis) { return winrt::to_hstring(FormatLocalDateTime(millis)); }
 
 class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device> {
  public:
@@ -210,12 +207,12 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
     const bool used = revocation.reason_id == urnet::SidecarRevokeCompromise;
     const bool cosigned = 1 < revocation.signature_count;
     kit::Facts facts{{{Loc("approval_field_reason"), ReasonWords(revocation.reason_id)}}};
-    if (used) facts.facts.push_back({Loc("other_device_last_held"), TimeText(revocation.held_at_millis)});
+    if (used) facts.facts.push_back({Loc("other_device_last_held"), DateTimeText(revocation.held_at_millis)});
     if (revocation.since_at_millis != 0) {
-      facts.facts.push_back({Loc("other_device_undone_from"), TimeText(revocation.since_at_millis)});
+      facts.facts.push_back({Loc("other_device_undone_from"), DateTimeText(revocation.since_at_millis)});
     }
     if (cosigned) {
-      facts.facts.push_back({Loc("other_device_signatures"), winrt::to_hstring(revocation.signature_count)});
+      facts.facts.push_back({Loc("other_device_signatures"), CountText(revocation.signature_count)});
     }
     if (revocation.asks_presence) {
       facts.facts.push_back({Loc("approval_field_confirm"), Loc("other_device_presence_required")});
