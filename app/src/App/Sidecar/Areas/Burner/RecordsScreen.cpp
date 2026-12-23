@@ -297,15 +297,14 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
            .title = Say("burner_records_managed", std::wstring{AddressText(policy.stage)}),
            .supporting = FactsLine(
                {0 < policy.since_millis ? MailTime(policy.since_millis, {}) : hstring{}, HoldText(policy)})});
-      if (page.can_stop_managing) {
-        rows.push_back({.key = "stop-managing",
-                        .title = Loc("burner_records_stop"),
-                        .end = kit::End::Act({.label = Loc("burner_records_stop"),
-                                              .run = [this] { AskToStop(); },
-                                              .danger = true,
-                                              .enabled = !IsBusy()})});
-      }
       items.push_back({.key = "managed", .part = kit::Group{std::move(rows)}});
+      if (page.can_stop_managing) {
+        items.push_back({.key = "stop-managing",
+                         .part = kit::Actions{{{.label = Loc("burner_records_stop"),
+                                                .run = [this] { AskToStop(); },
+                                                .danger = true,
+                                                .enabled = !IsBusy()}}}});
+      }
       return;
     }
     if (!page.can_change) return;

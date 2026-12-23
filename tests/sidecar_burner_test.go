@@ -65,3 +65,37 @@ func TestSidecarBurnerWords(t *testing.T) {
 		}
 	}
 }
+
+// Each style that Burner looks up by its key is in Burner.xaml, and none there is idle.
+func TestSidecarBurnerStyleKeys(t *testing.T) {
+	look := stripXamlComments(readAppSource(t, sidecarBurnerDir+"Burner.xaml"))
+	defined := map[string]bool{}
+	for _, match := range regexp.MustCompile(`x:Key="(\w+)"`).FindAllStringSubmatch(look, -1) {
+		if match[1] != "Default" && match[1] != "Light" && match[1] != "HighContrast" {
+			defined[match[1]] = true
+		}
+	}
+	sources, err := filepath.Glob(filepath.Join(repositoryRoot(t), "app", "src", "App", sidecarBurnerDir, "*.*"))
+	if err != nil || len(sources) == 0 {
+		t.Fatalf("no sources of Burner: %v", err)
+	}
+	used := map[string]bool{}
+	for _, source := range sources {
+		if filepath.Ext(source) == ".xaml" {
+			continue
+		}
+		name := filepath.Base(source)
+		code := stripComments(readAppSource(t, sidecarBurnerDir+name))
+		for _, match := range regexp.MustCompile(`L"(Burner[A-Z]\w*(?:Style|Brush))"`).FindAllStringSubmatch(code, -1) {
+			used[match[1]] = true
+			if !defined[match[1]] {
+				t.Errorf("%s names %s, which Burner.xaml has not", name, match[1])
+			}
+		}
+	}
+	for key := range defined {
+		if !used[key] && !strings.Contains(look, "Resource "+key+"}") {
+			t.Errorf("Burner.xaml's %s is used nowhere", key)
+		}
+	}
+}

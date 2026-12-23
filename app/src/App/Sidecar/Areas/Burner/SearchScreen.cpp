@@ -246,7 +246,7 @@ class SearchScreen final : public ControllerScreen<Search, SearchSnapshot> {
     const hstring status = StatusText();
     if (!status.empty()) {
       items.push_back({.key = "status",
-                       .part = kit::Custom{.make = [] { return kit::MakeText(L"KitNoteTextStyle"); },
+                       .part = kit::Custom{.make = [] { return kit::MakeText(L"KitDetailTextStyle"); },
                                            .update = [status, tells = TellsCount()](const kit::FrameworkElement& line) {
                                              line.as<winrt::Microsoft::UI::Xaml::Controls::TextBlock>().Text(status);
                                              if (tells) Announce(line);
