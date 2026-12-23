@@ -996,6 +996,7 @@ void NavigatorCases() {
   for (const Section section : kSections) order += std::string(InfoFor(section).id) + " ";
   Check(order == "connect burner bot support account ", "sections: DESIGN-UI.md's five, in order");
   Check(SectionOf("bot") == Section::Bot && !SectionOf("wallet"), "sections: by id");
+  Check(!InfoFor(Section::Bot).listDetail, "sections: a run has the whole page");
   Check(!HasTwoPanes(679, DefaultPaneSettings()) && HasTwoPanes(680, DefaultPaneSettings()),
         "panes: two where both have their room");
   Check(HasTwoPanes(680, PaneSettingsFor(1)) && !HasTwoPanes(1359, PaneSettingsFor(2)) &&

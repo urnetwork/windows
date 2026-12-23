@@ -50,7 +50,8 @@ inline SectionInfo InfoFor(Section section) {
     case Section::Burner:
       return {"burner", "tab_burner", L'\xE715', "B1", true, ""};
     case Section::Bot:
-      return {"bot", "tab_bot", L'\xE99A', "T1", true, ""};
+      // the run has the whole page until the agents' feed (T5) can stand beside it
+      return {"bot", "tab_bot", L'\xE99A', "T1", false, ""};
     case Section::Support:
       return {"support", "support", L'\xE8F2', "S1", false, ""};
     case Section::Account:
