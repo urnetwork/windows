@@ -20,6 +20,7 @@
 #define interface struct
 
 #include "Sidecar/Areas/Bot/ThreadRows.h"
+#include "Sidecar/Core/Evidence.h"
 
 namespace {
 
@@ -260,6 +261,27 @@ void GapCases() {
   Check(GapOver(line, false) == 8, "a line of the run's stands near what it is about");
 }
 
+// What a model's attestation is called, beside others in a line and alone (T38, T42).
+void EvidenceCases() {
+  struct Case {
+    std::string label;
+    std::string beside;
+    std::string alone;
+  };
+  const std::vector<Case> cases{{"A2", "bot_run_badge_tee", "bot_run_badge_tee_holder"},
+                                {"A1", "bot_run_badge_tee", "bot_run_badge_tee"},
+                                {"AP", "bot_run_badge_provider", "bot_run_badge_provider"},
+                                {"none", "bot_run_badge_none", "bot_run_badge_none"},
+                                {"local", "bot_run_badge_local", "bot_run_badge_local"},
+                                {"A3", "", ""},
+                                {"a1", "", ""},
+                                {"", "", ""}};
+  for (const Case& level : cases) {
+    Check(EvidenceKey(level.label, false) == level.beside, "evidence beside others: " + level.label);
+    Check(EvidenceKey(level.label, true) == level.alone, "evidence alone: " + level.label);
+  }
+}
+
 }  // namespace
 
 int main() {
@@ -268,6 +290,7 @@ int main() {
   BlockCases();
   FoldCases();
   GapCases();
+  EvidenceCases();
   std::cout << "sidecar bot: " << gChecks << " checks, " << gFailures << " failed\n";
   return gFailures == 0 ? 0 : 1;
 }

@@ -783,6 +783,7 @@
     <ClInclude Include="Sidecar\Core\Posting.h" />
     <ClInclude Include="Sidecar\Core\ReadState.h" />
     <ClInclude Include="Sidecar\Core\StateWords.h" />
+    <ClInclude Include="Sidecar\Core\Evidence.h" />
     <ClInclude Include="Sidecar\Core\StoredSize.h" />
     <ClInclude Include="Sidecar\Core\Strand.h" />
   </ItemGroup>
