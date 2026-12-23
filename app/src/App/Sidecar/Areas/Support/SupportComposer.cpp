@@ -155,6 +155,8 @@ void SupportComposer::Show(const Snapshot& snapshot) {
   SetShown(field_.root(), !asksFirst);
   SetShown(attach_, !asksFirst);
   SetShown(sendPlace_, !asksFirst);
+  // no gap beside what isn't there
+  line_.ColumnSpacing(asksFirst ? 0 : kTight);
   const std::string draft = field_.Text();
   firstWords_.Text(draft.empty() ? Loc("support_write") : winrt::to_hstring(draft.substr(0, draft.find('\n'))));
   field_.SetReadOnly(snapshot.sending || waits);

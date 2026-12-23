@@ -799,9 +799,17 @@
     <value>Açık işlerin haftalık özeti</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. Weekly digest of what’s left open</comment>
   </data>
+  <data name="agent_prefs_digest_day" xml:space="preserve">
+    <value>Gün</value>
+    <comment>Settings › Agents (T72 in DESIGN-UI.md): the label of the day of the week on which the weekly digest is sent, with the day (Monday) as its value.</comment>
+  </data>
   <data name="agent_prefs_digest_help" xml:space="preserve">
     <value>Yalnızca son özetten beri yapılan değişiklikler.</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. Only changes since the last digest are included.</comment>
+  </data>
+  <data name="agent_prefs_digest_time" xml:space="preserve">
+    <value>Saat</value>
+    <comment>Settings › Agents (T72 in DESIGN-UI.md): the label of the time of day at which the weekly digest is sent, with the time as its value.</comment>
   </data>
   <data name="agent_prefs_explanation" xml:space="preserve">
     <value>Her çalıştırma talimatlarınızla başlar. Bunlar ve tercihleriniz belirtilen modele gönderilir. Aracı deponun AGENTS.md dosyasını da okur ve yalnızca kendi cihazlarınızdan veya temiz çalıştırmalardan geliyorsa güvenir.</value>
@@ -4576,10 +4584,6 @@ inşa edin</value>
     <value>Bir adres seçin</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. In the From field while none of the person's several addresses is chosen. A tap lists them.</comment>
   </data>
-  <data name="burner_choose_place" xml:space="preserve">
-    <value>Bir gelen kutusu veya kategori seçin</value>
-    <comment>Burner, a product name, is the app's private email and password manager. In a wide window, in the empty column beside Burner's home, while nothing in the home is chosen. A tap on an inbox or a category in the home opens it there.</comment>
-  </data>
   <data name="burner_cleanup_approval" xml:space="preserve">
     <value>Onay verilmedi</value>
     <comment>Draft Android Burner cleanup text for email owners. Preserve all placeholders.</comment>
@@ -6940,6 +6944,26 @@ inşa edin</value>
     <value>Bu para birimi tek seferde en fazla {} öder.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a coin was chosen to pay for credit with, and the amount was lowered to the most a coin may pay at once.</comment>
   </data>
+  <data name="compute_for_enclaves" xml:space="preserve">
+    <value>Enclave’ler için</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: enclaves, private servers the network runs for its agents.</comment>
+  </data>
+  <data name="compute_for_models" xml:space="preserve">
+    <value>Modeller için</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: AI models.</comment>
+  </data>
+  <data name="compute_for_named" xml:space="preserve">
+    <value>{} için</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: the enclave by the name the person gave it, such as mail-indexer.</comment>
+  </data>
+  <data name="compute_for_storage" xml:space="preserve">
+    <value>Depolama için</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: storage of the network's files.</comment>
+  </data>
+  <data name="compute_for_web_search" xml:space="preserve">
+    <value>Web araması için</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: web search.</comment>
+  </data>
   <data name="compute_held" xml:space="preserve">
     <value>Süren iş için ayrıldı</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Beside an amount: money set aside for work that is running now, not yet charged.</comment>
@@ -6967,6 +6991,10 @@ inşa edin</value>
   <data name="compute_inference_models.other" xml:space="preserve">
     <value>Yerel modeller ücretsiz · {} uzak model</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the inference service: models on the phone cost nothing, and {count} models run by providers were charged in the window.</comment>
+  </data>
+  <data name="compute_launch_already_running" xml:space="preserve">
+    <value>Zaten çalışıyor</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the heading over the enclaves that run now, above the choices for one more.</comment>
   </data>
   <data name="compute_launch_changed" xml:space="preserve">
     <value>Satıcının koşulları değişti. Gözden geçirip devam edin.</value>
@@ -7011,6 +7039,18 @@ inşa edin</value>
   <data name="compute_launch_sellers" xml:space="preserve">
     <value>Satıcı</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the title over the sellers of machines to choose from, and the label of the chosen seller.</comment>
+  </data>
+  <data name="compute_launch_start" xml:space="preserve">
+    <value>Başlat</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the button that starts the enclave with the terms shown. A verb.</comment>
+  </data>
+  <data name="compute_launch_start_again" xml:space="preserve">
+    <value>Durdurulmuş olanı başlat</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the heading over stopped enclaves of the network, one of which can be started again in place of a new one.</comment>
+  </data>
+  <data name="compute_launch_start_reserve" xml:space="preserve">
+    <value>Başlat ve {} ayır</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the button that starts the enclave with the terms shown and sets this amount of the balance aside for it, once. Verbs.</comment>
   </data>
   <data name="compute_launch_started" xml:space="preserve">
     <value>{} başlatılıyor.</value>
@@ -7076,6 +7116,30 @@ inşa edin</value>
     <value>Ödendi. Eklenmesi birkaç dakika sürebilir.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the payment was taken, and what was bought is not in the balance yet.</comment>
   </data>
+  <data name="compute_pay_again" xml:space="preserve">
+    <value>Yeniden öde</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a row under a payment that took money, or may have, and didn't go through: the person chooses to buy a second time. The next screen has the price and asks once more.</comment>
+  </data>
+  <data name="compute_pay_again_from" xml:space="preserve">
+    <value>{} itibarıyla yeniden ödeyebilirsiniz.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: under the line that says we can't tell yet whether the person was charged. Until then the store or the bank may still be sending the first payment, so another can't be made. {time} is a time of the day, already formatted.</comment>
+  </data>
+  <data name="compute_pay_again_note" xml:space="preserve">
+    <value>Bu ikinci bir ödemedir. İlkini iptal etmez.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the second line of the Pay again row: paying now takes money a second time, and does not take the first payment back.</comment>
+  </data>
+  <data name="compute_pay_check" xml:space="preserve">
+    <value>Yeniden kontrol et</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a quiet button after a payment that isn't confirmed yet. It only reads whether the payment went through, and never pays.</comment>
+  </data>
+  <data name="compute_pay_check_failed" xml:space="preserve">
+    <value>Şu anda kontrol edilemedi. Birazdan yeniden deneyin.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside Check again, where whether the payment went through could not be read just now. It says nothing of the payment itself.</comment>
+  </data>
+  <data name="compute_pay_close_page" xml:space="preserve">
+    <value>Tarayıcınızda hâlâ açık bir ödeme sayfası varsa kapatın. Orada ödeme yaparsanız sizden yeniden ücret alınır.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: under the line that a payment went through, when the person had opened a second payment page before the first payment was heard of. That page can still take money, and the app can’t close it.</comment>
+  </data>
   <data name="compute_pay_daily_limit" xml:space="preserve">
     <value>Bu ağ bugün daha fazla kredi ekleyemez. Yarın yeniden deneyin.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the network reached the most credit it may buy in a day.</comment>
@@ -7099,6 +7163,10 @@ inşa edin</value>
   <data name="compute_pay_no_browser" xml:space="preserve">
     <value>Tarayıcı açılmadı. Bağlantıyı kopyalayıp herhangi bir cihazda ödeyin.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the payment page couldn't be opened. A button under it copies its link.</comment>
+  </data>
+  <data name="compute_pay_no_second_charge" xml:space="preserve">
+    <value>Sizden yeniden ücret alınmaz.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside Check again, after the person paid: that button only looks, so pressing it takes no more money.</comment>
   </data>
   <data name="compute_pay_not_charged" xml:space="preserve">
     <value>Hiçbir ücret alınmadı.</value>
@@ -7156,6 +7224,10 @@ inşa edin</value>
     <value>Ücret alınıp alınmadığını henüz bilmiyoruz. Alındıysa burada kendiliğinden görünür, bu yüzden yeniden ödemeden önce bekleyin.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the answer to a payment was lost, so it isn't known whether money was taken.</comment>
   </data>
+  <data name="compute_pay_unknown_still" xml:space="preserve">
+    <value>Ücret alınıp alınmadığını hâlâ bilmiyoruz. Yeniden ödemeden önce mağazanızdan veya bankanızdan kontrol edin.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: some minutes after the answer to a payment was lost: it still isn't known whether money was taken. The person can now pay again, and their own store or bank is the only one that can say.</comment>
+  </data>
   <data name="compute_pay_waiting_store" xml:space="preserve">
     <value>Mağaza bu satın almayı hâlâ tamamlıyor. Bitince burada görünür, bu yüzden yeniden satın almayın.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the app store hasn't finished the purchase, for example because a parent must approve it.</comment>
@@ -7188,6 +7260,10 @@ inşa edin</value>
     <value>Aylık ücret</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of what storing files costs a month.</comment>
   </data>
+  <data name="compute_plan_no_price" xml:space="preserve">
+    <value>Fiyat şu anda kullanılamıyor</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: in a plan’s row, in the place of its price a month, when the service couldn’t say the price. The plan isn’t free, and it can’t be bought until there is a price. No period at the end: other facts can stand beside it.</comment>
+  </data>
   <data name="compute_plan_not_here" xml:space="preserve">
     <value>Bu plan bu cihazda satılmıyor.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: this version of the app has no way to sell the plan.</comment>
@@ -7216,9 +7292,9 @@ inşa edin</value>
     <value>İşlem planları</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the title of the sheet with the compute plans.</comment>
   </data>
-  <data name="compute_promo" xml:space="preserve">
-    <value>Promosyon kredisi (web araması için değil)</value>
-    <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Beside an amount: free credit from a promotion code, which can't pay for web search.</comment>
+  <data name="compute_promo_part" xml:space="preserve">
+    <value>Bunun {} kadarı promosyon kredisidir ve web aramasında kullanılamaz.</value>
+    <comment>The compute balance page and the compute plan sheets (T7 and T63 to T67 in DESIGN-UI.md): under the balance's amounts: how much of the balance shown is free credit from a promotion code, which can't pay for web search. It is a part of the balance, not an amount beside it.</comment>
   </data>
   <data name="compute_redeem_balance_cap" xml:space="preserve">
     <value>Bakiye sınırında, daha fazla kredi eklenemez.</value>
@@ -7416,8 +7492,12 @@ inşa edin</value>
     <value>Bu dosyalar salt okunurdur. Dosyaları yerel depolama adalarına taşımak için bilgisayarınızda {} komutunu çalıştırın.</value>
     <comment>The suspended storage notice offers the existing local storage migration wizard. The command placeholder is a literal command to run on the user's computer.</comment>
   </data>
+  <data name="compute_storage_reserve" xml:space="preserve">
+    <value>Depolamanın saklanması için ayrıldı</value>
+    <comment>The compute balance page and the compute plan sheets (T7 and T63 to T67 in DESIGN-UI.md): the label of the amount set aside, beside the enclaves' reserves, for the time that stored files may be kept after they are deleted or after the balance ran out.</comment>
+  </data>
   <data name="compute_takes_over_app_store" xml:space="preserve">
-    <value>{0} planının {1} tarihine kadar olan günleri bu plana eklenecek. Satın aldıktan sonra App Store'da yenilemesini sonlandırın.</value>
+    <value>{0} planının {1} tarihine kadar olan günleri bu plana eklenecek. Satın aldıktan sonra App Store’da yenilemesini sonlandırın.</value>
     <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: above the Continue button, when the network's current plan is billed through the App Store, which only the person can end. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.</comment>
   </data>
   <data name="compute_takes_over_ended" xml:space="preserve">
@@ -7425,11 +7505,11 @@ inşa edin</value>
     <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: above the Continue button, when the network's current plan in another store doesn't renew any more. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.</comment>
   </data>
   <data name="compute_takes_over_google_play" xml:space="preserve">
-    <value>Google Play'deki {0} yenilenmeyecek ve {1} tarihine kadar olan günleri bu plana eklenecek.</value>
+    <value>Google Play’deki {0} yenilenmeyecek ve {1} tarihine kadar olan günleri bu plana eklenecek.</value>
     <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: one line above the Continue button, when the network's current plan is billed through Google Play and the person buys another plan here. {plan} is the current plan's name, such as Compute Mini, and {date} the last day it is paid for, already formatted.</comment>
   </data>
   <data name="compute_takes_over_stripe" xml:space="preserve">
-    <value>ur.io'da kartla ödenen {0} yenilenmeyecek ve {1} tarihine kadar olan günleri bu plana eklenecek.</value>
+    <value>ur.io’da kartla ödenen {0} yenilenmeyecek ve {1} tarihine kadar olan günleri bu plana eklenecek.</value>
     <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: one line above the Continue button, when the network's current plan is billed by card on ur.io and the person buys another plan in a store. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.</comment>
   </data>
   <data name="compute_tier_ask" xml:space="preserve">
@@ -7529,8 +7609,8 @@ inşa edin</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). Reserved until the first value · the second value</comment>
   </data>
   <data name="compute_tier_retention" xml:space="preserve">
-    <value>Ayrılan tutar dosyaları 30 gün erişilebilir tutar.</value>
-    <comment>Compute plans, balance and storage (T7 and T63–T68). The reserve keeps stored files available for 30 days.</comment>
+    <value>Saklanan dosyalar, siz sildikten veya bakiyeniz bittikten sonra 30 güne kadar kalabilir. Bu maliyet şimdiden ayrılır ve daha az sakladıkça geri döner.</value>
+    <comment>The compute balance page and the compute plan sheets (T7 and T63 to T67 in DESIGN-UI.md): why an amount is set aside for storage (COMPUTE §48.11). It is one month of what is stored, held once and returned as less is stored, and is not the monthly cost, which is charged beside it.</comment>
   </data>
   <data name="compute_tier_return" xml:space="preserve">
     <value>Ayrılan tutarı yalnızca bu enklav kullanır. Erken durursa kalanı geri alırsın.</value>
@@ -13947,8 +14027,8 @@ merkeziyetsiz bir giriş ve çıkış protokolüne dayanır.</value>
     <comment>Sign-up pages: the marketing opt-out switch shown at collection, on by default.</comment>
   </data>
   <data name="picker_alternates" xml:space="preserve">
-    <value>Diğer modeller</value>
-    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over other models that can stand in for this one.</comment>
+    <value>Bu modelin diğer sağlayıcıları</value>
+    <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over the other companies that run the same model, which its calls may go to too.</comment>
   </data>
   <data name="picker_build" xml:space="preserve">
     <value>Büyük projeler</value>
@@ -14319,7 +14399,7 @@ merkeziyetsiz bir giriş ve çıkış protokolüne dayanır.</value>
     <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after a sign-in whose page was closed before it was done. {company} is the company's name, such as OpenAI.</comment>
   </data>
   <data name="plans_error_code" xml:space="preserve">
-    <value>Bu, Google'ın gösterdiği bir kod değil. Yeniden kopyalayın.</value>
+    <value>Bu, Google’ın gösterdiği bir kod değil. Yeniden kopyalayın.</value>
     <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after a person sent something that isn't a code of the kind Google shows after signing in.</comment>
   </data>
   <data name="plans_error_denied" xml:space="preserve">

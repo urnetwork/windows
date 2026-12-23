@@ -53,7 +53,7 @@ inline SectionInfo InfoFor(Section section) {
     case Section::Connect:
       return {"connect", "connect", L'\xE80F', "C1", false, ""};
     case Section::Burner:
-      return {"burner", "tab_burner", L'\xE715', "B1", true, ""};
+      return {"burner", "tab_burner", L'\xECAD', "B1", true, ""};
     case Section::Bot:
       return {"bot", "tab_bot", L'\xE99A', "T1", true, "", "T5"};
     case Section::Support:

@@ -74,12 +74,16 @@ class Screen : public std::enable_shared_from_this<Screen> {
   // On a section's first screen: what was opened from it, beside it or over it, whose
   // row it marks. It stays that while another screen is open over that one.
   virtual void OnDetail(const std::optional<Route>& detail) { (void)detail; }
+  // It came to stand beside the list it was opened from, or alone.
+  virtual void OnCanGoBack() {}
   // Back closed `closed`: the row it was opened from takes the focus. A row's key is
   // the route's argument, or its screen where that is empty.
   virtual bool FocusRow(const Route& closed);
 
  protected:
   const ScreenContext& context() const { return context_; }
+  // False too where the list it was opened from is in view beside it.
+  bool canGoBack() const { return canGoBack_; }
   const Route& route() const { return context_.route; }
   SidecarHost& host() const { return context_.host; }
 
@@ -118,8 +122,9 @@ class Screen : public std::enable_shared_from_this<Screen> {
   // Asks before what can't be undone. The screen may be gone by the answer, and
   // then nothing runs.
   void Ask(kit::Question question);
-  // Copies, and says "Copied!": Windows itself says nothing.
-  void Copy(const kit::hstring& text, bool secret = false);
+  // Copies, and says "Copied!": Windows itself says nothing. False where the clipboard
+  // refused it, and then nothing says that it was copied.
+  bool Copy(const kit::hstring& text, bool secret = false);
 
   // ---- its data ----
   // `open` gets the sidecar and the signed-in member's Api, off the UI thread. `draw`

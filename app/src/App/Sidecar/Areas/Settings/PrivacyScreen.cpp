@@ -21,6 +21,13 @@ using kit::hstring;
 
 bool Asks(const Found& found) { return found.CanKeep || found.CanRedact; }
 
+// The code of an attestation beside its words. Where nothing was attested the words say
+// it all, and a level without words is its code already.
+hstring EvidenceCode(const std::string& label) {
+  const bool attested = label == "A2" || label == "A1" || label == "AP";
+  return attested ? NameText(label) : hstring{};
+}
+
 class PrivacyScreen final : public ControllerScreen<Controller, Snapshot> {
  public:
   explicit PrivacyScreen(const ScreenContext& context) : ControllerScreen(context, Loc("private_title")) {
@@ -76,6 +83,8 @@ class PrivacyScreen final : public ControllerScreen<Controller, Snapshot> {
     for (const Found& row : found) {
       rows.push_back({.key = row.Key,
                       .title = FactsLine({FoundName(row), NameText(row.Tail)}),
+                      // by its last letters one is told from another
+                      .whole = true,
                       .supporting = FactsLine({NameText(row.Place), NameText(row.Run), AgoText(row.FirstSeenMs)}),
                       .end = Asks(row) ? kit::End::Chip(Loc("other_device_review"), kit::Tone::Caution)
                                        : kit::End::Go(row.Kept ? Loc("private_kept") : hstring{}),
@@ -157,9 +166,9 @@ class PrivacyScreen final : public ControllerScreen<Controller, Snapshot> {
     std::vector<kit::Row> rows;
     for (size_t i = 0; i < copies.size(); ++i) {
       rows.push_back({.key = "copy-" + std::to_string(i),
-                      .title = FactsLine({NameText(copies[i].Provider), NameText(copies[i].Model),
-                                          NameText(copies[i].Label)}),
-                      .supporting = AgoText(copies[i].AtMs)});
+                      .title = FactsLine({NameText(copies[i].Provider), NameText(copies[i].Model)}),
+                      .supporting = FactsLine({EvidenceWords(copies[i].Label, true), EvidenceCode(copies[i].Label),
+                                               AgoText(copies[i].AtMs)})});
     }
     if (!rows.empty()) {
       items.push_back({.key = "copies-title", .part = kit::SectionTitle{Loc("private_recipients")}});
@@ -244,12 +253,18 @@ Snapshot Sample() {
     row.DecidedBy = "sam-phone";
     row.DecidedMs = 1'766'000'100'000;
     if (i == 0) {
-      urnet::SidecarPrivacyCaveat sent;
-      sent.Provider = "SayGM";
-      sent.Model = "no TEE";
-      sent.AtMs = 1'766'000'000'000;
-      sent.Rotate = true;
-      row.Caveats = urnet::SidecarPrivacyCaveatList{sent};
+      // one that can read it, one in a TEE, and a level this build doesn't know
+      urnet::SidecarPrivacyCaveatList sent;
+      for (const char* label : {"none", "A2", "A7"}) {
+        urnet::SidecarPrivacyCaveat copy;
+        copy.Provider = "SayGM";
+        copy.Model = "Qwen3.8 27B";
+        copy.Label = label;
+        copy.AtMs = 1'766'000'000'000;
+        copy.Rotate = copy.Label == "none";
+        sent.push_back(copy);
+      }
+      row.Caveats = std::move(sent);
     }
     found.push_back(row);
   }
