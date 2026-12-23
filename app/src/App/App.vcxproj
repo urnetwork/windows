@@ -843,10 +843,14 @@
     <ClCompile Include="Sidecar\Areas\Bot\EnclaveSheet.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\FeedScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\HarnessesScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\InstructionsScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\LeftOpenReview.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\LeftOpenScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\RunCards.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\RunHead.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\RunSamples.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\RunScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\RunSecrets.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\RunSheets.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\SessionsScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\SwitchSheet.cpp" />
@@ -862,11 +866,15 @@
     <ClInclude Include="Sidecar\Areas\Bot\EnclaveSheet.h" />
     <ClInclude Include="Sidecar\Areas\Bot\FeedScreen.h" />
     <ClInclude Include="Sidecar\Areas\Bot\HarnessesScreen.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\InstructionsScreen.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\LeftOpenReview.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\LeftOpenScreen.h" />
     <ClInclude Include="Sidecar\Areas\Bot\RunCards.h" />
     <ClInclude Include="Sidecar\Areas\Bot\RunHead.h" />
     <ClInclude Include="Sidecar\Areas\Bot\RunLink.h" />
     <ClInclude Include="Sidecar\Areas\Bot\RunSamples.h" />
     <ClInclude Include="Sidecar\Areas\Bot\RunScreen.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\RunSecrets.h" />
     <ClInclude Include="Sidecar\Areas\Bot\RunSheets.h" />
     <ClInclude Include="Sidecar\Areas\Bot\SessionsScreen.h" />
     <ClInclude Include="Sidecar\Areas\Bot\SwitchSheet.h" />
@@ -915,6 +923,7 @@
     <ClCompile Include="Sidecar\Areas\Settings\SettingsRows.cpp" />
     <ClInclude Include="Sidecar\Areas\Settings\ApprovalWords.h" />
     <ClInclude Include="Sidecar\Areas\Settings\DisclosureText.h" />
+    <ClInclude Include="Sidecar\Areas\Settings\PrivacyReading.h" />
     <ClInclude Include="Sidecar\Areas\Settings\Settings.h" />
     <ClInclude Include="Sidecar\Areas\Settings\SettingsRows.h" />
   </ItemGroup>

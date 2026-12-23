@@ -12,6 +12,7 @@
 #include <memory>
 #include <string>
 
+#include <winrt/Microsoft.UI.Xaml.Controls.Primitives.h>
 #include <winrt/Microsoft.UI.Xaml.Controls.h>
 
 #include "Sidecar/Core/ListWindow.h"
@@ -36,6 +37,8 @@ struct ThreadLinks {
   // The words of the disclosure a web search names. "" while they aren't read, and then
   // no result shows; asked again, as the row is drawn, once they are.
   std::function<winrt::hstring(const std::string& id)> disclosure;
+  // the menu of a text that the person selected; null for the system's own
+  winrt::Microsoft::UI::Xaml::Controls::Primitives::FlyoutBase menu{nullptr};
   // unfolds the row, or folds it again
   std::function<void(const std::string& rowKey)> fold;
 };

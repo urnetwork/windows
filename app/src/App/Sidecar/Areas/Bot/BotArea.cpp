@@ -8,6 +8,8 @@
 #include "Sidecar/Areas/Bot/AgentScreen.h"
 #include "Sidecar/Areas/Bot/FeedScreen.h"
 #include "Sidecar/Areas/Bot/HarnessesScreen.h"
+#include "Sidecar/Areas/Bot/InstructionsScreen.h"
+#include "Sidecar/Areas/Bot/LeftOpenScreen.h"
 #include "Sidecar/Areas/Bot/RunSamples.h"
 #include "Sidecar/Areas/Bot/RunScreen.h"
 #include "Sidecar/Areas/Bot/SessionsScreen.h"
@@ -23,6 +25,8 @@ void AddBot(Areas& areas) {
   bot::AddHarnesses(areas);
   bot::AddAgent(areas, link, feed);
   bot::AddFeed(areas, link, feed);
+  bot::AddLeftOpen(areas, link);
+  bot::AddInstructions(areas);
   bot::AddRunSamples(areas);
   bot::AddSessionSamples(areas);
 }

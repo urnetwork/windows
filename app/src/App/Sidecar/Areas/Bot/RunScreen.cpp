@@ -15,6 +15,7 @@
 #include "Sidecar/Areas/Bot/Composer.h"
 #include "Sidecar/Areas/Bot/Conversation.h"
 #include "Sidecar/Areas/Bot/RunHead.h"
+#include "Sidecar/Areas/Bot/RunSecrets.h"
 #include "Sidecar/Areas/Bot/RunSheets.h"
 #include "Sidecar/Areas/Bot/ThreadList.h"
 #include "Sidecar/Shell/Links.h"
@@ -41,6 +42,9 @@ class RunScreen final : public Screen {
                .balance = [this] { Go("T7"); },
                .leftOpen = [this] { Go("T35"); }}),
         work_([this] { Go("T25", ArgumentOf({agentId_, runId_})); }),
+        redact_([this](const hstring& selected) {
+          if (view_.secrets) PreviewRedaction(AskPrivacy(), view_.secrets->version, selected);
+        }),
         thread_(Loc(InfoFor(Section::Bot).titleKey),
                 {.loadOlder = [this] { OnThread([](const ThreadController& c) { c.loadOlder(); }); },
                  .loadNewer = [this] { OnThread([](const ThreadController& c) { c.loadNewer(); }); },
@@ -54,7 +58,8 @@ class RunScreen final : public Screen {
                  .leftOpen = [this](const std::string& key) { Go("T35", ArgumentOf({runId_, agentId_, key})); },
                  .plan = [this] { Go("T25", ArgumentOf({agentId_, runId_})); },
                  .model = [this] { Go("T4"); },
-                 .disclosure = [this](const std::string& id) { return DisclosureWords(id); }}),
+                 .disclosure = [this](const std::string& id) { return DisclosureWords(id); },
+                 .menu = redact_.flyout()}),
         composer_(L"message", {.edited = [this](std::string text) { OnDraft(text); },
                                .send = [this] { OnRun([](const RunController& c) { c.send(); }); }}),
         talk_(page().root(), thread_.root(), composer_.root(),
@@ -134,6 +139,7 @@ class RunScreen final : public Screen {
       view_.plan = plan_->snapshot();
       DrawWork();
     });
+    secrets_ = &Followed<settings::PrivacyController, settings::PrivacySnapshot>([this] { TakeSecrets(); });
     link_->Attach({.select = [this](const std::string& agentId) {
                      OnRun([agentId](const RunController& c) { c.setAgent(agentId); });
                    },
@@ -148,6 +154,8 @@ class RunScreen final : public Screen {
     TakeSession();
     if (view_.thread) DrawThread(view_.thread);
     if (sample.sheet == "details") details_ = true;
+    if (sample.sheet == "secrets") deciding_ = true;
+    if (sample.sheet == "due") acts_.changeDue();
     if (sample.sheet == "disclosure" && view_.requests) disclosing_ = ValuesOf(view_.requests->requests)[0].key;
     Draw();
     if (!sample.writes.empty()) Write(sample.writes);
@@ -194,12 +202,21 @@ class RunScreen final : public Screen {
     approvals_->Act(setAgent);
     view_.thread.reset();
     view_.plan.reset();
+    view_.secrets.reset();
     thread_.Clear();
     around_ = {};
     if (agentId_.empty()) {
       shown_->Close();
       plan_->Close();
+      secrets_->Close();
       return;
+    }
+    if (runId_.empty()) {
+      secrets_->Close();
+    } else {
+      OpenNow(*secrets_, [run = runId_](const urnet::Sidecar& s, const urnet::Api&) {
+        return settings::PrivacyController(s.openRunPrivacyViewController(run));
+      });
     }
     OpenNow(*shown_, [agent = agentId_, run = runId_](const urnet::Sidecar& s, const urnet::Api& api) {
       return s.openSessionThreadViewController(api, agent, run);
@@ -218,10 +235,24 @@ class RunScreen final : public Screen {
     agentId_ = agent;
     runId_ = run;
     link_->SetAgent(agent);
-    details_ = false;
+    details_ = deciding_ = false;
     disclosing_.clear();
     changing_.reset();
     return true;
+  }
+
+  // While an answer is on its way there is nothing to read, and what was there stays.
+  void TakeSecrets() {
+    const std::shared_ptr<const settings::PrivacySnapshot> now = secrets_->snapshot();
+    secretsBusy_ = now && now->now.Busy;
+    if (!secretsBusy_) view_.secrets = now && now->now.Run == runId_ ? now : nullptr;
+    DrawFoot();
+    DrawSheet();
+  }
+  AsksPrivacy AskPrivacy() {
+    return [this](std::function<void(const settings::PrivacyController&)> act) {
+      if (secrets_) secrets_->Act(std::move(act));
+    };
   }
 
   const urnet::SidecarBotRunSession* Session() const {
@@ -446,6 +477,14 @@ class RunScreen final : public Screen {
 
   void DrawFoot() {
     std::vector<kit::Item> items;
+    redact_.SetOn(view_.secrets && !secretsBusy_);
+    if (view_.secrets) {
+      const urnet::SidecarBotRunSession* session = Session();
+      AddSecrets(items, *view_.secrets, session ? session->name : std::string(), [this] {
+        deciding_ = true;
+        DrawSheet();
+      });
+    }
     if (view_.thread && view_.thread->follow == urnet::SidecarThreadReconnecting) {
       items.push_back({.key = "offline", .part = kit::Note{Loc("sidecar_state_offline")}});
     }
@@ -570,11 +609,13 @@ class RunScreen final : public Screen {
     if (view_.run->compact) return "compact";
     if (view_.run->model_change) return "model";
     if (Disclosing()) return "disclosure";
+    if (view_.secrets && view_.secrets->now.Preview) return "redact";
     const auto* deadline = Of(view_.deadline);
     // the time is another run's no longer than that one's card shows
     if (changing_ && (!deadline || !deadline->card || deadline->card->run_id != changing_->run_id)) changing_.reset();
     if (changing_) return "due";
     if (view_.thread && view_.thread->output) return "output";
+    if (deciding_ && view_.secrets && HasSecretsToDecide(*view_.secrets)) return "secrets";
     return details_ ? "details" : "";
   }
 
@@ -590,6 +631,14 @@ class RunScreen final : public Screen {
     if (sheet == "compact") return CompactSheet(*view_.run->compact, focus_, ask);
     if (sheet == "model") return ModelChangeSheet(*view_.run->model_change, ask);
     if (sheet == "disclosure") return DisclosureSheet(*Disclosing(), acts_);
+    if (sheet == "redact") return RedactSheet(*view_.secrets, secretsBusy_, AskPrivacy());
+    if (sheet == "secrets") {
+      return SecretsSheet(*view_.secrets, secretsBusy_, AskPrivacy(), [this] {
+        deciding_ = false;
+        DrawSheet();
+        Go("privacy");
+      });
+    }
     if (sheet == "due") {
       return DueSheet(*changing_, dueMillis_, [this](int64_t dueMillis) { dueMillis_ = dueMillis; },
                       [this] {
@@ -629,6 +678,18 @@ class RunScreen final : public Screen {
       disclosing_.clear();
     } else if (sheet == "due") {
       changing_.reset();
+    } else if (sheet == "secrets") {
+      deciding_ = false;
+    } else if (sheet == "redact") {
+      if (view_.secrets) {
+        AskPrivacy()([version = view_.secrets->version](const settings::PrivacyController& c) {
+          c.confirmPreview(version, false);
+        });
+        // the sheet is gone before its controller says so
+        auto left = std::make_shared<settings::PrivacySnapshot>(*view_.secrets);
+        left->now.Preview.reset();
+        view_.secrets = left;
+      }
     } else if (sheet == "output") {
       OnThread([](const ThreadController& c) { c.closeOutput(); });
     } else {
@@ -705,6 +766,7 @@ class RunScreen final : public Screen {
   TypedFields fields_;
   RunHead head_;
   WorkBar work_;
+  RedactMenu redact_;
   ThreadList thread_;
   Composer composer_;
   Conversation talk_;
@@ -716,6 +778,9 @@ class RunScreen final : public Screen {
   int64_t draftVersion_ = 0;
 
   bool details_ = false;
+  // the secrets found in the run are decided about
+  bool deciding_ = false;
+  bool secretsBusy_ = false;
   std::string disclosing_;
   // the card whose time the person changes, and the time so far
   std::optional<urnet::SidecarRunCard> changing_;
@@ -738,6 +803,7 @@ class RunScreen final : public Screen {
   ControllerHolder<urnet::SidecarDeliveriesViewController, urnet::SidecarDeliveriesSnapshot>* deliveries_ = nullptr;
   ControllerHolder<urnet::SidecarPlanViewController, urnet::SidecarPlanSnapshot>* plan_ = nullptr;
   ControllerHolder<urnet::SidecarLeftOpenViewController, urnet::SidecarLeftOpenSnapshot>* leftOpen_ = nullptr;
+  ControllerHolder<settings::PrivacyController, settings::PrivacySnapshot>* secrets_ = nullptr;
   // last, so it closes while what it draws still stands
   OneSheet sheet_;
 };

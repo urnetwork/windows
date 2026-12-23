@@ -8,6 +8,7 @@
 #include <string>
 
 #include "Sidecar/Areas/Bot/RunLink.h"
+#include "Sidecar/Areas/Settings/PrivacyReading.h"
 #include "Sidecar/Shell/Areas.h"
 #include "urnetwork_sdk.hpp"
 
@@ -25,6 +26,7 @@ struct RunView {
   std::shared_ptr<const urnet::SidecarDeliveriesSnapshot> deliveries;
   std::shared_ptr<const urnet::SidecarPlanSnapshot> plan;
   std::shared_ptr<const urnet::SidecarLeftOpenSnapshot> leftOpen;
+  std::shared_ptr<const settings::PrivacySnapshot> secrets;
 };
 
 // What a preview shows of it.
@@ -32,7 +34,7 @@ struct RunSample {
   RunView view;
   // words that go on being written into the thread's last row
   std::string writes;
-  // "details" or "disclosure": the sheet a press opens
+  // "details", "disclosure", "secrets" or "due": the sheet a press opens
   std::string sheet;
 };
 

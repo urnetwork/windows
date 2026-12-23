@@ -359,4 +359,11 @@ hstring NotTakenWords(const std::string& reason) {
   return Loc("bot_run_answer_failed");
 }
 
+hstring NothingDoneWords(const std::string& outcomeId) {
+  if (outcomeId == urnet::SidecarLeftOpenOutcomeChanged) return Loc("bot_thr_changed");
+  if (outcomeId == urnet::SidecarLeftOpenOutcomeOffline) return Loc("bot_thr_offline");
+  if (outcomeId == urnet::SidecarLeftOpenOutcomeUnknown) return Loc("bot_thr_unsure");
+  return Loc("bot_thr_refused");
+}
+
 }  // namespace urnw::sidecar::bot

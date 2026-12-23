@@ -8,6 +8,7 @@
 #include <utility>
 #include <vector>
 
+#include "Sidecar/Areas/Bot/FeedScreen.h"
 #include "Sidecar/Areas/Bot/RunScreen.h"
 #include "Sidecar/Areas/Settings/DisclosureText.h"
 #include "Sidecar/Shell/ControllerScreen.h"
@@ -611,11 +612,51 @@ RunSample Long() {
   return sample;
 }
 
+std::shared_ptr<const settings::PrivacySnapshot> Secrets(bool preview) {
+  auto secrets = std::make_shared<settings::PrivacySnapshot>();
+  secrets->version = secrets->now.Version = 1;
+  secrets->now.Run = kRun;
+  urnet::SidecarPrivacyRow token;
+  token.Key = "s1";
+  token.Kind = "GitHub token";
+  token.KindClass = "vendor";
+  token.Tail = "x7Qa";
+  token.MaskedContext = "export GITHUB_TOKEN=\u2022\u2022\u2022\u2022";
+  token.Place = "Terminal";
+  token.FirstSeenMs = 1'766'000'000'000;
+  token.CanKeep = token.CanRedact = token.CanRedactAll = token.Recommended = true;
+  urnet::SidecarPrivacyCaveat sent;
+  sent.Provider = "Example Cloud";
+  sent.Model = "Qwen3.8 27B";
+  sent.AtMs = 1'766'000'000'000;
+  sent.Rotate = true;
+  token.Caveats = urnet::SidecarPrivacyCaveatList{sent};
+  urnet::SidecarPrivacyRow password;
+  password.Key = "s2";
+  password.KindClass = "rule";
+  password.MaskedContext = "PGPASSWORD=\u2022\u2022\u2022\u2022 psql -h db.example.com login";
+  password.Place = "Terminal";
+  password.FirstSeenMs = 1'766'000'100'000;
+  password.CanKeep = password.CanRedact = true;
+  secrets->now.Entries = urnet::SidecarPrivacyRowList{token, password};
+  if (preview) {
+    urnet::SidecarPrivacyPreview found;
+    found.PlaceCount = 14;
+    found.RunCount = 3;
+    found.ExportCount = 1;
+    found.FileRepositories = urnet::StringList{"https://code.example.com/acme/login"};
+    found.Caveats = urnet::SidecarPrivacyCaveatList{sent};
+    found.Version = 1;
+    secrets->now.Preview = found;
+  }
+  return secrets;
+}
+
 }  // namespace
 
 void AddRunSamples(Areas& areas) {
   const auto add = [&areas](const char* name, RunSample sample) {
-    areas.AddPreview(name, {.section = Section::Bot, .first = MakesRunSample(std::move(sample))});
+    AddBotPreview(areas, name, MakesRunSample(std::move(sample)));
   };
   RunSample working = Sample(Working(), Thread(Talk(), true));
   working.view.plan = WorkOf();
@@ -624,6 +665,8 @@ void AddRunSamples(Areas& areas) {
   add("bot.run", working);
   working.sheet = "details";
   add("bot.run-details", working);
+  working.sheet = "due";
+  add("bot.run-due", working);
   add("bot.run-kinds", Kinds());
   add("bot.run-long", Long());
   add("bot.run-approval", Approval());
@@ -646,6 +689,13 @@ void AddRunSamples(Areas& areas) {
   add("bot.run-commands", Commands());
   add("bot.run-compact", Compact());
   add("bot.run-model", ModelChange());
+  RunSample secret = Sample(Working(), Thread(Talk(), true));
+  secret.view.secrets = Secrets(false);
+  add("bot.run-secrets", secret);
+  secret.sheet = "secrets";
+  add("bot.run-secrets-sheet", secret);
+  secret.view.secrets = Secrets(true);
+  add("bot.run-redact", secret);
 }
 
 }  // namespace urnw::sidecar::bot

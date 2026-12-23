@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <optional>
 
+#include "Sidecar/Areas/Settings/PrivacyReading.h"
 #include "Sidecar/Areas/Settings/Settings.h"
 
 namespace urnw::sidecar::settings {
@@ -14,43 +15,9 @@ namespace {
 
 using Reading = urnet::SidecarPrivacySnapshot;
 using Found = urnet::SidecarPrivacyRow;
+using Snapshot = PrivacySnapshot;
+using Controller = PrivacyController;
 using kit::hstring;
-
-// The controller gives its whole list at once and has no "since": this gives it the
-// shape ControllerHolder reads. A reading's version stands for all of it.
-struct Snapshot {
-  int64_t version = 0;
-  Reading now;
-};
-
-class Controller {
- public:
-  explicit Controller(urnet::SidecarPrivacyViewController controller) : controller_(std::move(controller)) {}
-  explicit operator bool() const { return static_cast<bool>(controller_); }
-  auto addListener(std::function<void()> heard) const { return controller_.addListener(std::move(heard)); }
-  std::optional<Snapshot> getSnapshotSince(int64_t version) const {
-    std::optional<Reading> now = controller_.getSnapshot();
-    if (!now || now->Version <= version) return std::nullopt;
-    const int64_t read = now->Version;
-    return Snapshot{read, *std::move(now)};
-  }
-  void start() const { controller_.start(); }
-  void stop() const { controller_.stop(); }
-  void close() const { controller_.close(); }
-  void refresh() const { controller_.refresh(); }
-  void decide(int64_t version, int64_t index, bool keep, bool all) const {
-    controller_.decide(version, index, keep, all);
-  }
-  void erase(int64_t version, int64_t index) const { controller_.erase(version, index); }
-
- private:
-  urnet::SidecarPrivacyViewController controller_;
-};
-
-// A provider's format has a name; any other rule is this app's own.
-hstring FoundName(const Found& found) {
-  return found.KindClass == "vendor" && !found.Kind.empty() ? winrt::to_hstring(found.Kind) : Loc("private_secret");
-}
 
 bool Asks(const Found& found) { return found.CanKeep || found.CanRedact; }
 

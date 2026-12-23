@@ -79,4 +79,9 @@ hstring ResultWords(const std::string& kind);
 // Why an answer or a change was not taken.
 hstring NotTakenWords(const std::string& reason);
 
+// ---- what is left open ----
+
+// Why nothing was done, by its SidecarLeftOpenOutcome* id.
+hstring NothingDoneWords(const std::string& outcomeId);
+
 }  // namespace urnw::sidecar::bot

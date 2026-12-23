@@ -63,6 +63,13 @@ void PutAt(const controls::Grid& grid, const kit::FrameworkElement& element, int
   grid.Children().Append(element);
 }
 
+// A text the person can select, with what the run offers for a selection.
+void OfferMenu(const TextBlock& text, const ThreadLinks& links) {
+  if (!links.menu) return;
+  text.ContextFlyout(links.menu);
+  text.SelectionFlyout(links.menu);
+}
+
 }  // namespace
 
 // The form of one kind of rows.
@@ -100,6 +107,7 @@ class ThreadRowView::TextPart final : public Part {
     PutAt(working_, kit::MakeDot(kit::Dot::Working), 0);
     PutAt(working_, kit::MakeText(L"KitDetailTextStyle", Loc("bot_work_working")), 1);
     whole_ = TextBlock();
+    OfferMenu(whole_, links);
     for (const xaml::UIElement& element :
          {xaml::UIElement{title_}, xaml::UIElement{fold_}, xaml::UIElement{working_}, xaml::UIElement{whole_},
           xaml::UIElement{growing_.root()}}) {
@@ -206,6 +214,7 @@ class ThreadRowView::CallPart final : public Part {
     line_ = kit::MakeText(L"KitDetailTextStyle");
     line_.Margin(xaml::ThicknessHelper::FromLengths(kCardEdge, 0, kCardEdge, kTight));
     output_ = kit::MakeText(L"BotOutputTextStyle");
+    OfferMenu(output_, links);
     controls::StackPanel out;
     out.Children().Append(output_);
     out.Children().Append(growing_.root());

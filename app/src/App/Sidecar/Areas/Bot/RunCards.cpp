@@ -582,21 +582,14 @@ bool WaitsForAnswer(const urnet::SidecarRunQuestion& question) {
   return question.state == urnet::SidecarRunQuestionWaiting || question.state == urnet::SidecarRunQuestionSending;
 }
 
-WaitingCard QuestionCard(const urnet::SidecarRunQuestion& question, const RunCardActs& acts, TypedFields& fields) {
-  using Controller = urnet::SidecarRunQuestionsViewController;
-  const std::string& key = question.key;
-  const bool idle = question.state != urnet::SidecarRunQuestionSending;
-  const auto& parts = ValuesOf(question.parts);
-  // one question names the card, and several each stand over their answers
-  const bool one = parts.size() == 1;
-  WaitingCard card{.key = "question-" + key, .title = one ? NameText(parts[0].question) : hstring{}};
-  std::vector<kit::Item>& items = card.items;
-  if (question.tainted) AddNote(items, key + "-outside", Loc("bot_run_untrusted_text"));
+void AddQuestionParts(std::vector<kit::Item>& items, const std::string& key,
+                      const std::vector<urnet::SidecarRunQuestionPart>& parts, bool named, bool enabled,
+                      const QuestionActs& acts, TypedFields& fields) {
   for (size_t at = 0; at < parts.size(); ++at) {
     const urnet::SidecarRunQuestionPart& part = parts[at];
     const int64_t number = static_cast<int64_t>(at);
     const std::string partKey = key + "-" + std::to_string(at);
-    if (one) {
+    if (named) {
       AddNote(items, partKey + "-head", NameText(part.header));
     } else {
       if (!part.header.empty()) {
@@ -613,11 +606,9 @@ WaitingCard QuestionCard(const urnet::SidecarRunQuestion& question, const RunCar
                       .supporting = FactsLine(
                           {option.recommended ? Loc("plan_recommended") : hstring{}, NameText(option.description)}),
                       .end = kit::End::Choice(option.chosen),
-                      .enabled = idle,
-                      .press = [questions = acts.questions, key, number, chosen = option.option,
-                                on = !(option.chosen && part.multiple)] {
-                        questions([key, number, chosen, on](const Controller& c) { c.choose(key, number, chosen, on); });
-                      }});
+                      .enabled = enabled,
+                      .press = [choose = acts.choose, number, chosen = option.option,
+                                on = !(option.chosen && part.multiple)] { choose(number, chosen, on); }});
       if (option.preview.empty()) continue;
       // under the answer it shows, which starts a card of its own again
       items.push_back(GroupOf(optionKey + "-row", std::move(rows)));
@@ -631,15 +622,34 @@ WaitingCard QuestionCard(const urnet::SidecarRunQuestion& question, const RunCar
                      .part = kit::Field{.label = ValuesOf(part.options).empty() ? Loc("bot_thr_reply") : Loc("plan_other"),
                                         .text = fill.text,
                                         .fill = fill.number,
-                                        .enabled = idle,
-                                        .edited = [&fields, fieldKey, questions = acts.questions, key,
-                                                   number](std::string text) {
+                                        .enabled = enabled,
+                                        .edited = [&fields, fieldKey, other = acts.other, number](std::string text) {
                                           fields.Typed(fieldKey, text);
-                                          questions([key, number, text](const Controller& c) {
-                                            c.setOther(key, number, !text.empty(), text);
-                                          });
+                                          other(number, text);
                                         }}});
   }
+}
+
+WaitingCard QuestionCard(const urnet::SidecarRunQuestion& question, const RunCardActs& acts, TypedFields& fields) {
+  using Controller = urnet::SidecarRunQuestionsViewController;
+  const std::string& key = question.key;
+  const bool idle = question.state != urnet::SidecarRunQuestionSending;
+  const auto& parts = ValuesOf(question.parts);
+  // one question names the card, and several each stand over their answers
+  const bool one = parts.size() == 1;
+  WaitingCard card{.key = "question-" + key, .title = one ? NameText(parts[0].question) : hstring{}};
+  std::vector<kit::Item>& items = card.items;
+  if (question.tainted) AddNote(items, key + "-outside", Loc("bot_run_untrusted_text"));
+  AddQuestionParts(items, key, parts, one, idle,
+                   {.choose =
+                        [questions = acts.questions, key](int64_t part, int64_t option, bool chosen) {
+                          questions([key, part, option, chosen](const Controller& c) { c.choose(key, part, option, chosen); });
+                        },
+                    .other =
+                        [questions = acts.questions, key](int64_t part, const std::string& text) {
+                          questions([key, part, text](const Controller& c) { c.setOther(key, part, !text.empty(), text); });
+                        }},
+                   fields);
   AddNote(items, key + "-until",
           FactsLine({question.working ? Loc("plan_work_continues") : hstring{}, ClockText(question.deadline_millis)}));
   if (!question.failed_reason.empty()) {

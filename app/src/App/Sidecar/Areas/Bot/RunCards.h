@@ -114,6 +114,16 @@ WaitingCard DeliveryCard(const urnet::SidecarDelivery& delivery, const RunCardAc
 WaitingCard RequestCard(const urnet::SidecarRunRequest& request, const RunCardActs& acts, TypedFields& fields);
 // Whether the question still takes an answer; one that doesn't stands in the thread.
 bool WaitsForAnswer(const urnet::SidecarRunQuestion& question);
+// The parts of a question, each with its answers to choose from and a line for the
+// person's own. `named`: the one part's question stands over them already.
+struct QuestionActs {
+  std::function<void(int64_t part, int64_t option, bool chosen)> choose;
+  // "" takes the person's own words back
+  std::function<void(int64_t part, const std::string& text)> other;
+};
+void AddQuestionParts(std::vector<kit::Item>& items, const std::string& key,
+                      const std::vector<urnet::SidecarRunQuestionPart>& parts, bool named, bool enabled,
+                      const QuestionActs& acts, TypedFields& fields);
 WaitingCard QuestionCard(const urnet::SidecarRunQuestion& question, const RunCardActs& acts, TypedFields& fields);
 
 }  // namespace urnw::sidecar::bot
