@@ -930,6 +930,8 @@
     <Page Include="Sidecar\Areas\Bot\Bot.xaml"><SubType>Designer</SubType></Page>
   </ItemGroup>
   <ItemGroup Label="Sidecar Programs">
+    <ClCompile Include="Sidecar\Areas\Programs\ArchiveParts.cpp" />
+    <ClCompile Include="Sidecar\Areas\Programs\ArchiveScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Programs\DiffParts.cpp" />
     <ClCompile Include="Sidecar\Areas\Programs\ImportScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Programs\LeavingSamples.cpp" />
@@ -942,7 +944,12 @@
     <ClCompile Include="Sidecar\Areas\Programs\ProgramScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Programs\ProgramSheets.cpp" />
     <ClCompile Include="Sidecar\Areas\Programs\ProgramsScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Programs\SavedFile.cpp" />
+    <ClCompile Include="Sidecar\Areas\Programs\ScheduleScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Programs\ScheduleTerms.cpp" />
     <ClCompile Include="Sidecar\Areas\Programs\TimeParts.cpp" />
+    <ClInclude Include="Sidecar\Areas\Programs\ArchiveParts.h" />
+    <ClInclude Include="Sidecar\Areas\Programs\ArchiveScreen.h" />
     <ClInclude Include="Sidecar\Areas\Programs\DiffParts.h" />
     <ClInclude Include="Sidecar\Areas\Programs\ImportScreen.h" />
     <ClInclude Include="Sidecar\Areas\Programs\LeavingSamples.h" />
@@ -956,6 +963,9 @@
     <ClInclude Include="Sidecar\Areas\Programs\ProgramScreen.h" />
     <ClInclude Include="Sidecar\Areas\Programs\ProgramSheets.h" />
     <ClInclude Include="Sidecar\Areas\Programs\ProgramsScreen.h" />
+    <ClInclude Include="Sidecar\Areas\Programs\SavedFile.h" />
+    <ClInclude Include="Sidecar\Areas\Programs\ScheduleScreen.h" />
+    <ClInclude Include="Sidecar\Areas\Programs\ScheduleTerms.h" />
     <ClInclude Include="Sidecar\Areas\Programs\TimeParts.h" />
     <Page Include="Sidecar\Areas\Programs\Programs.xaml"><SubType>Designer</SubType></Page>
   </ItemGroup>
