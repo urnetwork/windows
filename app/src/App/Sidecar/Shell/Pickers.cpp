@@ -5,8 +5,6 @@
 
 #include <shobjidl_core.h>
 
-#include <winrt/Microsoft.UI.Content.h>
-#include <winrt/Microsoft.UI.Interop.h>
 #include <winrt/Windows.Foundation.Collections.h>
 #include <winrt/Windows.Storage.Pickers.h>
 #include <winrt/Windows.Storage.h>
@@ -20,17 +18,16 @@ namespace {
 namespace pickers = winrt::Windows::Storage::Pickers;
 
 // A picker has no owner of its own in a desktop app: without one it refuses to open.
+// The person pressed something of the app's, so its window is the active one.
 template <class Picker>
-void SetOwner(const Picker& picker, const winrt::Microsoft::UI::Xaml::XamlRoot& root) {
-  const HWND owner = winrt::Microsoft::UI::GetWindowFromWindowId(root.ContentIslandEnvironment().AppWindowId());
-  winrt::check_hresult(picker.template as<::IInitializeWithWindow>()->Initialize(owner));
+void SetOwner(const Picker& picker) {
+  winrt::check_hresult(picker.template as<::IInitializeWithWindow>()->Initialize(::GetActiveWindow()));
 }
 
-winrt::fire_and_forget ChooseFolder(winrt::Microsoft::UI::Xaml::XamlRoot root,
-                                    std::function<void(std::string)> then) {
+winrt::fire_and_forget ChooseFolder(std::function<void(std::string)> then) {
   try {
     pickers::FolderPicker picker;
-    SetOwner(picker, root);
+    SetOwner(picker);
     picker.SuggestedStartLocation(pickers::PickerLocationId::DocumentsLibrary);
     // a folder's window asks for one, though it lists no files
     picker.FileTypeFilter().Append(L"*");
@@ -41,11 +38,10 @@ winrt::fire_and_forget ChooseFolder(winrt::Microsoft::UI::Xaml::XamlRoot root,
   }
 }
 
-winrt::fire_and_forget ChooseFiles(winrt::Microsoft::UI::Xaml::XamlRoot root,
-                                   std::function<void(std::vector<PickedFile>)> then) {
+winrt::fire_and_forget ChooseFiles(std::function<void(std::vector<PickedFile>)> then) {
   try {
     pickers::FileOpenPicker picker;
-    SetOwner(picker, root);
+    SetOwner(picker);
     picker.SuggestedStartLocation(pickers::PickerLocationId::PicturesLibrary);
     picker.FileTypeFilter().Append(L"*");
     const auto files = co_await picker.PickMultipleFilesAsync();
@@ -59,12 +55,8 @@ winrt::fire_and_forget ChooseFiles(winrt::Microsoft::UI::Xaml::XamlRoot root,
 
 }  // namespace
 
-void PickFolder(const winrt::Microsoft::UI::Xaml::XamlRoot& root, std::function<void(std::string)> then) {
-  if (root) ChooseFolder(root, std::move(then));
-}
+void PickFolder(std::function<void(std::string)> then) { ChooseFolder(std::move(then)); }
 
-void PickFiles(const winrt::Microsoft::UI::Xaml::XamlRoot& root, std::function<void(std::vector<PickedFile>)> then) {
-  if (root) ChooseFiles(root, std::move(then));
-}
+void PickFiles(std::function<void(std::vector<PickedFile>)> then) { ChooseFiles(std::move(then)); }
 
 }  // namespace urnw::sidecar
