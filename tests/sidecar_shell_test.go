@@ -3,6 +3,7 @@
 package tests
 
 import (
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -17,6 +18,18 @@ func TestSidecarHostWiring(t *testing.T) {
 	host := stripComments(readAppSource(t, "Sidecar/Host/SidecarHost.cpp"))
 	provideRequireOrder(t, "SidecarHost::End", definitionBody(t, "SidecarHost.cpp", host, "bool SidecarHost::End() {"),
 		"gate_.SetSignIn(std::nullopt);", "workers_.Stop(settings_.endWaitMillis)")
+
+	// each of the daemon's actions with a button does something when it is pressed
+	words := stripComments(readAppSource(t, "Sidecar/Core/StateWords.h"))
+	buttons := definitionBody(t, "StateWords.h", words, "inline const char* DaemonActionKey(std::string_view action) {")
+	do := definitionBody(t, "SidecarHost.cpp", host, "void SidecarHost::Do(const std::string& actionId) {")
+	actions := regexp.MustCompile(`action == ("\w+")`).FindAllStringSubmatch(buttons, -1)
+	if len(actions) < 5 {
+		t.Errorf("DaemonActionKey: found %d actions with a button, expected 5 or more", len(actions))
+	}
+	for _, action := range actions {
+		provideRequire(t, "SidecarHost::Do", do, "actionId == "+action[1])
+	}
 
 	sdkHost := sdkHostSource(t)
 	for signature, open := range map[string]string{

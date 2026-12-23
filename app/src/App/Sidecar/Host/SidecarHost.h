@@ -93,6 +93,8 @@ class SidecarHost {
     std::function<urnet::Api(uint64_t signIn)> openApi;
     // SdkHost::BindForwardingDevice, off the UI thread
     std::function<void(const urnet::Sidecar&)> bindDevice;
+    // looks for a newer release of this app, and shows the person what it found
+    std::function<void()> updateApp;
     // the shell, or where the daemon stands, changed
     std::function<void()> onChanged;
   };
@@ -119,8 +121,8 @@ class SidecarHost {
 
   // Where the daemon stands, for StateWords.h. "starting" until the first look.
   const DesktopDaemon::View& daemon() const { return gate_.connection().view(); }
-  // The daemon's action for the person, by its id: retry, restart or pair. The
-  // others the person does elsewhere, and this does nothing for them.
+  // The daemon's action for the person, by its id: the ones DaemonActionKey has a
+  // button for. The others the person does elsewhere, and this does nothing for them.
   void Do(const std::string& actionId);
 
   // The open sidecar with the member's Api, or null: gate closed, signed out, or none

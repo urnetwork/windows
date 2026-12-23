@@ -76,6 +76,8 @@ class SettingsPage {
   // General > Rate URnetwork, which opens the feedback page. It shows while the
   // sidecar's shell has Support's place for the conversation (Q-UI-16).
   void ShowSurveyRow(bool shown);
+  // Brings the row that says whether this build is current into view.
+  void ShowUpdateRow();
   // The sidecar's rows, in their titled groups after Connections. Which there are is
   // its shell's to say (SidecarShell::SettingsGroups): none without it.
   void ShowSidecarRows(std::vector<urnw::sidecar::SettingsGroup> groups);

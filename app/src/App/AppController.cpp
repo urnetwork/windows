@@ -735,6 +735,11 @@ sidecar::SidecarHost::Callbacks AppController::SidecarCallbacks() {
           },
       .openApi = [this](std::uint64_t epoch) { return sdk_.OpenMemberApi(epoch); },
       .bindDevice = [this](const urnet::Sidecar& sidecar) { sdk_.BindForwardingDevice(sidecar); },
+      .updateApp =
+          [this] {
+            if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>())
+              self->CheckForUpdate();
+          },
       .onChanged =
           [this] {
             if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>())
