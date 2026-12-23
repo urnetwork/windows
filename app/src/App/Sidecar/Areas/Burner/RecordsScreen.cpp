@@ -1,0 +1,575 @@
+// Burner settings (B21): whether the network's mail is on, its indexer and mail tools, and
+// its domains with what each needs; one domain's records with its set up and its policy;
+// and Fix (B22), which says what it changes and changes it a step at a time.
+//
+// SPDX-License-Identifier: MPL-2.0
+#include "pch.h"
+
+#include <set>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "PageContext.h"
+#include "Sidecar/Areas/Burner/BurnerParts.h"
+#include "Sidecar/Areas/Burner/BurnerScreens.h"
+#include "Sidecar/Shell/Links.h"
+
+namespace urnw::sidecar::burner {
+namespace {
+
+using RecordsMail = urnet::SidecarMailRecordsViewController;
+using RecordsSnapshot = urnet::SidecarMailRecordsSnapshot;
+using Record = urnet::SidecarMailDnsRecord;
+using Domain = urnet::SidecarMailDomainRow;
+
+// ---- words ---------------------------------------------------------------------
+
+hstring ActText(const std::optional<urnet::SidecarMailTask>& task) {
+  return TaskText(task, RecordsRefusalKey, "burner_group_write_unknown");
+}
+
+hstring PromptText(const Domain& row) {
+  const char* key = DomainPromptKey(row.prompt_id);
+  if (row.prompt_id == urnet::SidecarMailDomainFix) return Say(key, std::wstring{CountText(row.fix_count)});
+  if (row.prompt_id == urnet::SidecarMailDomainOnDevice) {
+    return Say(key, row.device.empty() ? std::wstring{Loc("burner_provider_other_device")} : InSentence(row.device));
+  }
+  return Loc(key);
+}
+
+hstring CheckedText(const Domain& row) {
+  return 0 < row.checked_millis ? Say("burner_records_checked", std::wstring{MailTime(row.checked_millis, {})})
+                                : hstring{};
+}
+
+// A record's short name, and what it does.
+std::pair<hstring, hstring> PurposeText(const std::string& purposeId) {
+  const auto [name, line] = PurposeParts(winrt::to_string(Loc(RecordPurposeKey(purposeId))));
+  return {winrt::to_hstring(name), winrt::to_hstring(line)};
+}
+
+hstring EventText(const urnet::SidecarMailDnsEvent& event) {
+  const char* key = RecordEventKey(event.action_id);
+  const bool staged = event.action_id == urnet::SidecarMailRecordEventManaged ||
+                      event.action_id == urnet::SidecarMailRecordEventHeld;
+  return staged ? Say(key, std::wstring{AddressText(event.stage)}) : Loc(key);
+}
+
+hstring HoldText(const urnet::SidecarMailPolicy& policy) {
+  const char* key = PolicyHoldKey(policy.hold_id);
+  if (policy.hold_id != urnet::SidecarMailPolicyHoldUnsigned) return WordsOf(key);
+  return Say(key, std::wstring{CountText(policy.hold_count)}, std::wstring{AddressText(policy.hold_network)});
+}
+
+class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot> {
+ public:
+  explicit RecordsScreen(const ScreenContext& context)
+      : ControllerScreen(context, context.route.argument.empty() ? Loc("burner_settings")
+                                                                 : AddressText(context.route.argument)),
+        domain_(route().argument) {}
+
+  void Connect() {
+    Open([domain = domain_](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+      RecordsMail mail = sidecar.openMailRecordsViewController(api);
+      if (mail && !domain.empty()) mail.showDomain(domain);
+      return mail;
+    });
+  }
+
+  void Draw(const RecordsSnapshot* snapshot) override {
+    if (!snapshot) {
+      page().SetFoot({});
+      record_.reset();
+      sheet_.Close();
+      std::vector<kit::Item> items;
+      if (domain_.empty()) AddMailRows(items, {}, {});
+      items.push_back(ReadItem(nullptr, {}));
+      Show(std::move(items));
+      return;
+    }
+    // every snapshot is taken, for its lists are only what changed
+    held_ = *snapshot;
+    domains_.Take(snapshot->domain_list, snapshot->domains);
+    if (snapshot->page) records_.Take(snapshot->page->record_list, snapshot->page->records);
+    Redraw();
+  }
+
+ private:
+  bool IsBusy() const { return IsRunning(held_.task); }
+
+  void Redraw() {
+    ReadWords words;
+    words.empty = Localized("burner_records_empty");
+    words.failed = Localized("load_failed");
+    std::vector<kit::Item> items;
+    // what Fix came to is said where it was pressed
+    if (!held_.fix) AddSaid(items, "said", ActText(held_.task), kit::Tone::Caution);
+    if (domain_.empty()) {
+      AddMailRows(items, held_.mail_state, held_.receiver ? NameText(held_.receiver->name) : hstring{});
+      items.push_back({.key = "domains-title", .part = kit::SectionTitle{.text = Loc("burner_records_title")}});
+      items.push_back(ReadItem(&held_, words));
+      if (HasContent(held_)) AddDomains(items);
+    } else {
+      items.push_back(ReadItem(&held_, words));
+      if (held_.page) {
+        AddDomain(items, *held_.page);
+      } else if (HasContent(held_)) {
+        items.push_back(MessageItem("gone", Loc("burner_records_empty")));
+      }
+    }
+    DrawFoot();
+    Show(std::move(items));
+    DrawSheet();
+  }
+
+  // ---- B21: whether the mail is on, and each domain with what it needs ----
+
+  void AddMailRows(std::vector<kit::Item>& items, const std::string& state, const hstring& receiver) {
+    items.push_back({.key = "mail",
+                     .part = kit::Group{{{.key = "mail-on", .title = Loc(NetworkMailKey(state))},
+                                         {.key = place::kIndexer,
+                                          .title = Loc("burner_indexer"),
+                                          .end = kit::End::Go(receiver),
+                                          .press = [this] { context().open({place::kIndexer}); }},
+                                         {.key = place::kMailTools,
+                                          .title = Loc("burner_mail_tools"),
+                                          .end = kit::End::Go(),
+                                          .press = [this] { context().open({place::kMailTools}); }}}}});
+  }
+
+  void AddSearch(std::vector<kit::Item>& items, const std::string& query,
+                 void (RecordsMail::*search)(const std::string&) const) {
+    items.push_back({.key = "search",
+                     .part = kit::Search{.name = Loc("burner_search_title"),
+                                         .query = winrt::to_hstring(query),
+                                         .changed = [this, search](std::string typed) {
+                                           Act([search, typed](const RecordsMail& mail) { (mail.*search)(typed); });
+                                         }}});
+  }
+
+  void AddDomains(std::vector<kit::Item>& items) {
+    if (held_.can_search) AddSearch(items, held_.domain_query, &RecordsMail::searchDomains);
+    std::vector<kit::Row> rows;
+    for (const auto& domain : domains_.rows()) {
+      rows.push_back({.key = domain->key,
+                      .title = AddressText(domain->key),
+                      .supporting = FactsLine({PromptText(*domain), CheckedText(*domain)}),
+                      .end = kit::End::Go(),
+                      .press = [this, key = domain->key] { context().open({place::kRecords, key}); }});
+    }
+    if (!rows.empty()) items.push_back({.key = "domains", .part = kit::Group{std::move(rows)}});
+    AddMore(items, "more", domains_.end(), [this] { Act([](const RecordsMail& mail) { mail.loadMoreDomains(); }); });
+  }
+
+  void AskToTurnOn() {
+    Ask({.title = Loc("burner_records_enable"),
+         .text = Loc("burner_records_enable_note"),
+         .action = {.label = Loc("burner_records_enable"),
+                    .run = [this] { Act([](const RecordsMail& mail) { mail.turnOnMail(); }); }}});
+  }
+
+  // ---- one domain ----
+
+  void AddDomain(std::vector<kit::Item>& items, const urnet::SidecarMailDomainPage& page) {
+    if (page.domain) {
+      items.push_back(
+          {.key = "prompt", .part = kit::Note{FactsLine({PromptText(*page.domain), CheckedText(*page.domain)})}});
+    }
+    if (page.host) AddHost(items, *page.host);
+    if (page.can_change && page.needs_set_up) {
+      AddSetUp(items, page);
+    } else if (page.can_change && page.can_add_delivery) {
+      const auto [name, line] = PurposeText(urnet::SidecarMailRecordDelivery);
+      items.push_back({.key = "add-delivery",
+                       .part = kit::Group{{{.key = "add-delivery",
+                                            .title = name,
+                                            .supporting = line,
+                                            .end = kit::End::Act({.label = Loc("copy"),
+                                                                  .run =
+                                                                      [this] {
+                                                                        Act([domain = domain_](const RecordsMail& mail) {
+                                                                          mail.addDelivery(domain);
+                                                                        });
+                                                                      },
+                                                                  .enabled = !IsBusy()})}}}});
+    }
+    if (page.policy) AddPolicy(items, page, *page.policy);
+    AddRecords(items, page);
+  }
+
+  void AddSetUp(std::vector<kit::Item>& items, const urnet::SidecarMailDomainPage& page) {
+    items.push_back({.key = "delegate", .part = kit::Note{Loc("burner_records_delegate")}});
+    if (page.can_add_delivery) {
+      items.push_back({.key = "delivery",
+                       .part = kit::Group{{{.key = "delivery",
+                                            .title = Loc("burner_consent_mx"),
+                                            .end = kit::End::Switch(withDelivery_, [this](bool on) {
+                                              withDelivery_ = on;
+                                              Redraw();
+                                            })}}}});
+    }
+    const bool with = withDelivery_ && page.can_add_delivery;
+    items.push_back({.key = "set-up",
+                     .part = kit::Actions{.actions = {{.label = Loc("burner_records_setup"),
+                                                       .run =
+                                                           [this, with] {
+                                                             Act([domain = domain_, with](const RecordsMail& mail) {
+                                                               mail.setUpDomain(domain, with);
+                                                             });
+                                                           },
+                                                       .enabled = !IsBusy()}},
+                                          .primary = !page.can_fix}});
+  }
+
+  void AddRecords(std::vector<kit::Item>& items, const urnet::SidecarMailDomainPage& page) {
+    items.push_back({.key = "records-title", .part = kit::SectionTitle{.text = Loc("burner_records_title")}});
+    if (page.can_search) AddSearch(items, page.query, &RecordsMail::searchRecords);
+    std::vector<kit::Row> rows;
+    for (const auto& record : records_.rows()) {
+      const auto [name, line] = PurposeText(record->purpose_id);
+      const Line state = RecordState(record->state_id);
+      const bool quiet =
+          record->state_id == urnet::SidecarMailRecordSet || record->state_id == urnet::SidecarMailRecordNote;
+      rows.push_back({.key = "record:" + record->key,
+                      .title = name,
+                      .supporting = line,
+                      .end = quiet ? kit::End::Go(WordsOf(state.key))
+                                   : kit::End::Chip(WordsOf(state.key), ToneOf(state.shade)),
+                      .press = [this, record] {
+                        record_ = *record;
+                        DrawSheet();
+                      }});
+    }
+    if (!rows.empty()) items.push_back({.key = "records", .part = kit::Group{std::move(rows)}});
+    AddMore(items, "more", records_.end(), [this] { Act([](const RecordsMail& mail) { mail.loadMoreRecords(); }); });
+
+    std::vector<kit::Row> events;
+    for (const auto& event : ValuesOf(page.events)) {
+      events.push_back({.key = "event:" + std::to_string(events.size()),
+                        .title = PurposeText(event.purpose_id).first,
+                        .supporting = EventText(event),
+                        .end = kit::End::Value(MailTime(event.time_millis, {}))});
+    }
+    if (events.empty()) return;
+    items.push_back({.key = "events-title", .part = kit::SectionTitle{.text = Loc("burner_records_history")}});
+    items.push_back({.key = "events", .part = kit::Group{std::move(events)}});
+  }
+
+  // The mail host of the person's domain, to allow only after what that gives is read.
+  void AddHost(std::vector<kit::Item>& items, const urnet::SidecarMailHost& host) {
+    if (host.state == urnet::SidecarMailHostLoading) {
+      items.push_back({.key = "host", .part = kit::Read{.skeletonRowCount = 1, .inCard = true}});
+    } else if (host.state == urnet::SidecarMailHostFailed) {
+      items.push_back(MessageItem("host", Loc("load_failed"),
+                                  kit::Action{.label = Loc("retry"), .run = [this] { Refresh(); }}));
+    } else if (host.state == urnet::SidecarMailHostReview) {
+      const bool known = host.disclosure_id == urnet::SidecarMailHostDisclosureWeak;
+      kit::Attention part{.title = Loc("burner_records_policy_allow"),
+                          // words this app doesn't have are never agreed to
+                          .text = Loc(known ? "burner_records_policy_disclosure" : "burner_unavailable"),
+                          .command = winrt::to_hstring(JoinParts({host.host, host.owner}))};
+      if (known) {
+        part.actions.push_back({.label = Loc("burner_records_policy_allow"),
+                                .run =
+                                    [this, id = host.review_id] {
+                                      Act([id](const RecordsMail& mail) { mail.allowHost(id); });
+                                    },
+                                .enabled = !IsBusy()});
+      }
+      items.push_back({.key = "host-review", .part = std::move(part)});
+    } else if (host.state == urnet::SidecarMailHostApproved) {
+      items.push_back({.key = "host-allowed", .part = kit::Note{Loc("burner_records_policy_allowed")}});
+    }
+  }
+
+  // ---- how the domain is protected from mail that fakes it ----
+
+  void AddPolicy(std::vector<kit::Item>& items, const urnet::SidecarMailDomainPage& page,
+                 const urnet::SidecarMailPolicy& policy) {
+    items.push_back({.key = "policy-line", .part = kit::Note{Loc("burner_records_policy")}});
+    if (policy.managed || policy.leaving) {
+      std::vector<kit::Row> rows;
+      rows.push_back(
+          {.key = "managed",
+           .title = Say("burner_records_managed", std::wstring{AddressText(policy.stage)}),
+           .supporting = FactsLine(
+               {0 < policy.since_millis ? MailTime(policy.since_millis, {}) : hstring{}, HoldText(policy)})});
+      if (page.can_stop_managing) {
+        rows.push_back({.key = "stop-managing",
+                        .title = Loc("burner_records_stop"),
+                        .end = kit::End::Act({.label = Loc("burner_records_stop"),
+                                              .run = [this] { AskToStop(); },
+                                              .danger = true,
+                                              .enabled = !IsBusy()})});
+      }
+      items.push_back({.key = "managed", .part = kit::Group{std::move(rows)}});
+      return;
+    }
+    if (!page.can_change) return;
+    items.push_back(
+        {.key = "ways",
+         .part = kit::Choice{.name = Loc("burner_records_policy"),
+                             .options = {{"approve", Loc("burner_records_approve"), Loc("burner_records_policy_note")},
+                                         {"manage", Loc("burner_records_manage"), Loc("burner_records_manage_note")}},
+                             .chosenKey = byUs_ ? "manage" : "approve",
+                             .chosen = [this](const std::string& key) {
+                               byUs_ = key == "manage";
+                               Redraw();
+                             }}});
+    items.push_back({.key = "go-on",
+                     .part = kit::Actions{{{.label = Loc("continue_txt"),
+                                            .run =
+                                                [this, us = byUs_] {
+                                                  Act([domain = domain_, us](const RecordsMail& mail) {
+                                                    us ? mail.manageDomain(domain) : mail.protectDomain(domain);
+                                                  });
+                                                },
+                                            .enabled = !IsBusy()}}}});
+    if (!byUs_) AddStep(items, page.step);
+  }
+
+  void AskToStop() {
+    Ask({.title = Loc("burner_records_stop"),
+         .text = Loc("burner_records_replace_cname"),
+         .action = {.label = Loc("burner_records_stop"),
+                    .run =
+                        [this] {
+                          Act([domain = domain_](const RecordsMail& mail) { mail.stopManaging(domain); });
+                        },
+                    .danger = true}});
+  }
+
+  // One step up of the policy: exactly what changes, approved once, and its record.
+  void AddStep(std::vector<kit::Item>& items, const std::optional<urnet::SidecarMailPolicyStep>& step) {
+    if (!step) {
+      items.push_back({.key = "step-open",
+                       .part = kit::Actions{{{.label = Loc("burner_records_approve"),
+                                              .run = [this] { Act([](const RecordsMail& mail) { mail.openStep(); }); },
+                                              .enabled = !IsBusy()}}}});
+    } else if (step->loading) {
+      items.push_back({.key = "step-read", .part = kit::Read{.skeletonRowCount = 1, .inCard = true}});
+    } else if (step->none) {
+      items.push_back({.key = "step-none", .part = kit::Note{Loc("burner_records_reports")}});
+    } else if (!step->record.empty()) {
+      items.push_back({.key = "step-done",
+                       .part = kit::Attention{
+                           .title = Loc("burner_records_guided_done"),
+                           .command = winrt::to_hstring(JoinParts({step->owner, step->record})),
+                           .actions = {{.label = Loc("copy"), .run = [this, text = winrt::to_hstring(step->record)] {
+                                          Copy(text);
+                                        }}}}});
+    } else {
+      const bool copying = held_.act == urnet::SidecarMailRecordsActStep;
+      items.push_back(
+          {.key = "step",
+           .part = kit::Attention{
+               .title = AddressText(step->current) + L" \u2192 " + AddressText(step->next),
+               .text = Loc(step->next == "quarantine" ? "burner_records_guided_quarantine"
+                                                      : "burner_records_guided_reject"),
+               .command = winrt::to_hstring(step->owner),
+               .actions = {{.label = Loc("burner_records_guided_approve"),
+                            .run =
+                                [this, id = step->id] {
+                                  Act([id](const RecordsMail& mail) { mail.copyStep(id); });
+                                },
+                            .enabled = !IsBusy() && !copying},
+                           {.label = Loc("cancel"),
+                            .run = [this] { Act([](const RecordsMail& mail) { mail.closeStep(); }); }}}}});
+    }
+  }
+
+  // ---- the one thing to do, and the sheets ----
+
+  void DrawFoot() {
+    const bool list = domain_.empty();
+    std::vector<kit::Action> foot;
+    if (list ? held_.can_turn_on : held_.page && held_.page->can_fix) {
+      const bool turning = list && IsBusy() && held_.act == urnet::SidecarMailRecordsActTurnOn;
+      foot.push_back({.label = Loc(list ? "burner_records_enable" : "burner_records_fix"),
+                      .run =
+                          [this, list] {
+                            if (list) {
+                              AskToTurnOn();
+                            } else {
+                              Act([](const RecordsMail& mail) { mail.openFix(); });
+                            }
+                          },
+                      .enabled = turning || !IsBusy(),
+                      .busy = turning});
+    } else if (held_.can_check) {
+      foot.push_back({.label = Loc("burner_records_check"),
+                      .run = [this] { Act([](const RecordsMail& mail) { mail.checkNow(); }); },
+                      .enabled = held_.checking || !IsBusy(),
+                      .busy = held_.checking});
+    }
+    page().SetFoot(std::move(foot));
+  }
+
+  void DrawSheet() {
+    const int open = held_.fix ? 1 : held_.copy ? 2 : record_ ? 3 : 0;
+    if (std::exchange(open_, open) != open) sheet_.Close();
+    if (open != 1) left_.clear();
+    if (open == 1) DrawFix(*held_.fix);
+    if (open == 2) DrawCopy(*held_.copy);
+    if (open == 3) DrawRecord(*record_);
+  }
+
+  // A record whole: its name, its type and each of its values, exactly as they are set.
+  void AddRecord(std::vector<kit::Item>& items, const Record& record) {
+    const std::string key = "record:" + record.key;
+    std::vector<std::string> values{record.owner};
+    for (const std::string& line : LinesOf(record.want)) values.push_back(line);
+    std::vector<kit::Row> rows;
+    rows.push_back({.key = key + ":state",
+                    .title = winrt::to_hstring(record.type),
+                    .end = kit::End::Value(WordsOf(RecordState(record.state_id).key))});
+    for (const std::string& value : values) {
+      if (value.empty()) continue;
+      const hstring text = winrt::to_hstring(value);
+      rows.push_back({.key = key + ":" + std::to_string(rows.size()),
+                      .title = text,
+                      .code = true,
+                      .end = record.can_copy
+                                 ? kit::End::Act({.label = Loc("copy"), .run = [this, text] { Copy(text); }})
+                                 : kit::End{}});
+    }
+    items.push_back({.key = key, .part = kit::Group{std::move(rows)}});
+    if (record.have.empty()) return;
+    items.push_back({.key = key + ":have",
+                     .part = kit::Note{Say("burner_records_current", std::wstring{NameText(record.have)})}});
+  }
+
+  void DrawRecord(const Record& record) {
+    std::vector<kit::Item> items;
+    AddRecord(items, record);
+    sheet_.Show(root(), context(), PurposeText(record.purpose_id).first, std::move(items), {},
+                [this] { record_.reset(); });
+  }
+
+  // Fix (B22), one step at a time: each key that DNS has another of is put back by
+  // itself, or left as it is, and then the other changes together.
+  void DrawFix(const urnet::SidecarMailFix& fix) {
+    std::vector<kit::Item> items;
+    AddSaid(items, "said", ActText(held_.task), kit::Tone::Caution);
+    ReadWords words;
+    words.empty = Localized("burner_records_ready");
+    words.failed = Localized("load_failed");
+    kit::Item read = PartReadItem("read", fix.read, words);
+    auto& part = std::get<kit::Read>(read.part);
+    part.inCard = true;
+    part.retry = [this] { Act([](const RecordsMail& mail) { mail.openFix(); }); };
+    const bool shown = part.view.body == ReadBody::Content;
+    items.push_back(std::move(read));
+    const Record* key = nullptr;
+    for (const Record& record : ValuesOf(fix.replacements)) {
+      if (!key && !left_.count(record.key)) key = &record;
+    }
+    kit::Action action;
+    if (shown && key) {
+      action = AddKeyStep(items, fix, *key);
+    } else if (shown) {
+      action = AddChanges(items, fix);
+    }
+    sheet_.Show(root(), context(), Loc("burner_records_fix"), std::move(items), std::move(action),
+                [this] { Act([](const RecordsMail& mail) { mail.closeFix(); }); });
+  }
+
+  kit::Action AddKeyStep(std::vector<kit::Item>& items, const urnet::SidecarMailFix& fix, const Record& key) {
+    items.push_back({.key = "key",
+                     .part = kit::Attention{.title = PurposeText(key.purpose_id).first,
+                                            .text = Loc("burner_records_replace"),
+                                            .command = winrt::to_hstring(JoinParts({key.owner, key.want})),
+                                            .actions = {{.label = Loc("not_now"),
+                                                         .run =
+                                                             [this, id = key.key] {
+                                                               left_.insert(id);
+                                                               DrawSheet();
+                                                             },
+                                                         .enabled = !IsBusy()}}}});
+    const bool running = IsBusy() && held_.act == urnet::SidecarMailRecordsActReplace;
+    return {.label = Loc("burner_records_replace_button"),
+            .run =
+                [this, fixId = fix.id, id = key.key] {
+                  Act([fixId, id](const RecordsMail& mail) { mail.replaceKey(fixId, id); });
+                },
+            .enabled = running || !IsBusy(),
+            .busy = running};
+  }
+
+  kit::Action AddChanges(std::vector<kit::Item>& items, const urnet::SidecarMailFix& fix) {
+    const auto& changes = ValuesOf(fix.changes);
+    items.push_back({.key = "only", .part = kit::Note{Loc(changes.empty() ? "burner_records_ready"
+                                                                          : "burner_records_only")}});
+    for (const Record& record : changes) AddRecord(items, record);
+    if (!fix.can_apply) return {};
+    const bool running = IsBusy() && held_.act == urnet::SidecarMailRecordsActFix;
+    return {.label = Loc("burner_records_fix"),
+            .run = [this, id = fix.id] { Act([id](const RecordsMail& mail) { mail.applyFix(id); }); },
+            .enabled = running || !IsBusy(),
+            .busy = running};
+  }
+
+  // The records to set where the domain's DNS is.
+  void DrawCopy(const urnet::SidecarMailCopy& copy) {
+    std::vector<kit::Item> items;
+    if (copy.loading) {
+      items.push_back({.key = "read", .part = kit::Read{.skeletonRowCount = 2, .inCard = true}});
+    } else {
+      if (!copy.provider.empty()) {
+        items.push_back({.key = "dns", .part = kit::Note{Say("burner_consent_dns", InSentence(copy.provider))}});
+      }
+      if (copy.act == urnet::SidecarMailRecordsActStop) {
+        items.push_back({.key = "cname", .part = kit::Note{Loc("burner_records_replace_cname")}});
+      }
+      for (const Record& record : ValuesOf(copy.rows)) AddRecord(items, record);
+      items.push_back({.key = "wait", .part = kit::Note{Loc("burner_records_wait")}});
+    }
+    kit::Action action{.label = Loc("burner_records_check"),
+                       .run = [this] { Act([](const RecordsMail& mail) { mail.checkNow(); }); },
+                       .busy = held_.checking};
+    if (!copy.apply_url.empty() && !copy.loading) {
+      // the host's own page opens on the person's press alone
+      action = {.label = Say("burner_records_provider", copy.provider.empty()
+                                                            ? std::wstring{AddressText(copy.apply_host)}
+                                                            : InSentence(copy.provider)),
+                .run = [this, url = copy.apply_url] {
+                  OpenLink(url);
+                  Act([](const RecordsMail& mail) { mail.openedProvider(); });
+                }};
+    }
+    sheet_.Show(root(), context(), Loc("burner_consent_copy"), std::move(items), std::move(action),
+                [this] { Act([](const RecordsMail& mail) { mail.closeCopy(); }); });
+  }
+
+  // "" for the list
+  const std::string domain_;
+  RecordsSnapshot held_;
+  HeldList<Domain> domains_;
+  HeldList<Record> records_;
+  // the person's choices on the page, until they ask for the change
+  bool withDelivery_ = false;
+  bool byUs_ = false;
+  // the keys Fix leaves as they are
+  std::set<std::string> left_;
+  // the record whose sheet is open
+  std::optional<Record> record_;
+  int open_ = 0;
+  SheetSlot sheet_;
+};
+
+}  // namespace
+
+ScreenPtr MakeRecords(const ScreenContext& context) {
+  auto screen = std::make_shared<RecordsScreen>(context);
+  screen->Connect();
+  return screen;
+}
+
+ScreenPtr PreviewRecords(const ScreenContext& context, const std::string& records) {
+  auto screen = std::make_shared<RecordsScreen>(context);
+  screen->ShowSample(SnapshotOf<RecordsSnapshot>(records).value_or(RecordsSnapshot{}));
+  return screen;
+}
+
+}  // namespace urnw::sidecar::burner

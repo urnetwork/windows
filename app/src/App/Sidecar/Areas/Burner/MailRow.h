@@ -33,8 +33,9 @@ class MailRow {
   explicit MailRow(std::shared_ptr<const MailRowActs> acts);
   kit::FrameworkElement root() const { return root_; }
   // `day` is the one it stands under, which says how its time is written; "" for a
-  // list without days.
-  void Show(const urnet::SidecarMailRow& row, const std::string& day, kit::Place place, bool chosen);
+  // list without days. `fact` is one of the list's own, before the row's.
+  void Show(const urnet::SidecarMailRow& row, const std::string& day, kit::Place place, bool chosen,
+            const hstring& fact = {});
   // Gives the row the keyboard's focus.
   bool Focus();
 
@@ -63,12 +64,13 @@ class MailRow {
 class MailCard {
  public:
   explicit MailCard(MailRowActs acts) : acts_(std::make_shared<const MailRowActs>(std::move(acts))) {}
-  // Adds the card, or nothing for no messages.
-  void Add(std::vector<kit::Item>& items, const std::string& key,
-           const std::vector<std::shared_ptr<const urnet::SidecarMailRow>>& rows);
+  using Rows = std::vector<std::shared_ptr<const urnet::SidecarMailRow>>;
+  // Adds the card, or nothing for no messages. `facts` has the list's own for each row,
+  // or none; a row's version changes with its fact.
+  void Add(std::vector<kit::Item>& items, const std::string& key, const Rows& rows, std::vector<hstring> facts = {});
 
  private:
-  void Draw(const std::vector<std::shared_ptr<const urnet::SidecarMailRow>>& rows);
+  void Draw(const Rows& rows, const std::vector<hstring>& facts);
 
   const std::shared_ptr<const MailRowActs> acts_;
   winrt::Microsoft::UI::Xaml::Controls::StackPanel list_{nullptr};

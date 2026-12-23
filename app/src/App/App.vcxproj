@@ -826,21 +826,27 @@
   </ItemGroup>
   <ItemGroup Label="Sidecar Burner">
     <Page Include="Sidecar\Areas\Burner\Burner.xaml"><SubType>Designer</SubType></Page>
+    <ClCompile Include="Sidecar\Areas\Burner\BlockedScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\BurnerArea.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\BurnerParts.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\BurnerPreviews.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\CategoryScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Burner\CleanupScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\ComposeScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\ComposeWords.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\GroupScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\HomeScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Burner\IndexerScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\MailListScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\MailRow.cpp" />
+    <ClCompile Include="Sidecar\Areas\Burner\MailToolsScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\MessageScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\NewCategoryScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\NewGroupScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\OutboxScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\PeoplePicker.cpp" />
+    <ClCompile Include="Sidecar\Areas\Burner\RecordsScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Burner\SearchScreen.cpp" />
     <ClInclude Include="Sidecar\Areas\Burner\BurnerParts.h" />
     <!-- header-only and WinRT-free: tools/sidecar-burner-tests.cpp runs it -->
     <ClInclude Include="Sidecar\Areas\Burner\BurnerRules.h" />

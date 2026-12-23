@@ -73,6 +73,8 @@ bool IsRunning(const std::optional<urnet::SidecarMailTask>& task);
 bool IsWaiting(const std::optional<urnet::SidecarMailTask>& task);
 // A change to a category or a login (CategoryRefusalKey), and one whose end is unknown.
 hstring CategoryTaskText(const std::optional<urnet::SidecarMailTask>& task);
+// One with no words of its own for a refusal: a group's, a sender's.
+hstring ChangeTaskText(const std::optional<urnet::SidecarMailTask>& task);
 
 // ---- shared with the worker ----------------------------------------------------
 

@@ -64,10 +64,7 @@ class GroupScreen final : public ControllerScreen<MailGroup, GroupSnapshot> {
     std::vector<kit::Item> items;
     // what adding came to is said where people are added
     if (!snapshot->people) {
-      AddSaid(items, "said",
-              TaskText(
-                  snapshot->task, [](std::string_view) { return "burner_unavailable"; }, "burner_group_write_unknown"),
-              kit::Tone::Caution);
+      AddSaid(items, "said", ChangeTaskText(snapshot->task), kit::Tone::Caution);
     }
     items.push_back({.key = "read",
                      .part = kit::Read{.view = view, .skeletonRowCount = 5, .retry = [this] { Refresh(); }}});

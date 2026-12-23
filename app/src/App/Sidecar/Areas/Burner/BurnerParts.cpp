@@ -223,6 +223,11 @@ hstring CategoryTaskText(const std::optional<urnet::SidecarMailTask>& task) {
   return TaskText(task, CategoryRefusalKey, "burner_category_write_unknown");
 }
 
+hstring ChangeTaskText(const std::optional<urnet::SidecarMailTask>& task) {
+  return TaskText(
+      task, [](std::string_view) { return "burner_unavailable"; }, "burner_group_write_unknown");
+}
+
 // ---- items ---------------------------------------------------------------------
 
 void AddMore(std::vector<kit::Item>& items, const std::string& key, ListEnd end, std::function<void()> more) {
@@ -451,7 +456,8 @@ void NoticeBar::Wait() {
 
 namespace {
 
-winrt::fire_and_forget OpenLink(std::string url) {
+// a message may link to a plain http page and to an address, which Shell/Links.h opens not
+winrt::fire_and_forget OpenMailLink(std::string url) {
   try {
     const winrt::Windows::Foundation::Uri uri(winrt::to_hstring(url));
     const hstring scheme = uri.SchemeName();
@@ -480,7 +486,7 @@ void AskLink(const ScreenContext& context, const xaml::XamlRoot& root, const std
   const auto held = std::make_shared<std::weak_ptr<kit::Sheet>>();
   const auto sheet = kit::Sheet::Make(root, Loc("burner_link_title"), column,
                                       {.label = Loc("burner_link_open"), .run = [held, url] {
-                                         OpenLink(url);
+                                         OpenMailLink(url);
                                          if (const auto open = held->lock()) open->Close();
                                        }});
   *held = sheet;

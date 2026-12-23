@@ -437,6 +437,146 @@ void AddPreviews(Areas& areas) {
       {"key":"o4","version":1,"state":"draft","kind":"new","subject":"Prices","can_remove":true}]})");
   add("outbox-empty", outbox, PreviewOutbox, R"({"version":1,"count":0})");
 
+  const Route category{place::kCategory, "p4k2.lee.ur.xyz"};
+  const auto drawCategory = [](const ScreenContext& context, const std::string& snapshot) {
+    return PreviewCategory(context, snapshot, {});
+  };
+  add("category", category, drawCategory, Category({}));
+  add(
+      "category-shown", category,
+      [](const ScreenContext& context, const std::string& snapshot) {
+        return PreviewCategory(context, snapshot, "correct horse battery");
+      },
+      Category(
+          R"(,"reveal":{"number":1,"entry_id":"e1","secret":"password","read":{"state":"content","stale":"none"}})"));
+  add("category-unavailable", category, drawCategory,
+      Category(
+          R"(,"reveal":{"number":1,"entry_id":"e1","secret":"password","read":{"state":"unavailable","stale":"none"}})"));
+  add("category-locked", category, drawCategory,
+      With(
+          R"("label":"p4k2.lee.ur.xyz","name":"p4k2.lee.ur.xyz","state":"paused","can_manage":true,"vault_error_id":"vault_locked",
+    "addresses":[{"address":"shop@p4k2.lee.ur.xyz","current":true}],"mail_read":{"state":"empty","stale":"none"})"));
+  add("category-login", category, drawCategory,
+      Category(
+          R"(,"form":{"entry_id":"e1","address":"shop@p4k2.lee.ur.xyz","name":"Shop","username":"sam","has_password":true,"notes":{"state":"content","stale":"none"},"can_save":true})"));
+  add("category-rotate", category, drawCategory,
+      Category(
+          R"(,"address_rotation":{"can_rotate":true,"previous_address":"shop@p4k2.lee.ur.xyz"})"));
+  add("category-loading", category, drawCategory, Only(kReading));
+  add("category-failed", category, drawCategory, Only(kFailed));
+
+  const Route newCategory{place::kNewCategory};
+  add("new-category", newCategory, PreviewNewCategory,
+      With(R"("can_create":true,"choice_list":)" + List(2) + R"(,"choices":[
+      {"key":"p4k2.lee.ur.xyz","version":1,"name":"shop.example","address":"shop@p4k2.lee.ur.xyz"},
+      {"key":"t9m1.lee.ur.xyz","version":1,"name":"bank.example","address":"bank@t9m1.lee.ur.xyz"}])"));
+  add("new-category-made", newCategory, PreviewNewCategory,
+      With(R"("created":{"label":"k2n8.lee.ur.xyz","address":"forum@k2n8.lee.ur.xyz"})"));
+  add("new-category-partial", newCategory, PreviewNewCategory,
+      With(
+          R"("can_create":true,"created":{"label":"k2n8.lee.ur.xyz","address":"forum@k2n8.lee.ur.xyz","login_missing":true},"task":{"state":"refused","error_id":"not_consented"})"));
+
+  const Route group{place::kGroup, "family@lee.ur.xyz"};
+  add("group", group, PreviewGroup, GroupPage({}));
+  add("group-add", group, PreviewGroup,
+      GroupPage("," + std::string(kPeople) + "," + PeopleRows() + R"(,"can_add":true)"));
+  add("group-deleted", group, PreviewGroup, With(R"("name":"Family","deleted":true)"));
+  add("group-refused", group, PreviewGroup, Only(kRefused));
+  const Route newGroup{place::kNewGroup};
+  add("new-group", newGroup, PreviewNewGroup, NewGroup({}));
+  add("new-group-made", newGroup, PreviewNewGroup,
+      NewGroup(R"(,"created":{"address":"family@lee.ur.xyz","failed_count":1})"));
+
+  const Route tools{place::kMailTools, "sam@lee.ur.xyz"};
+  add("tools", tools, PreviewMailTools,
+      Tools(R"("cleanup_read":{"state":"content","stale":"none"},"cleanup_count":12,)" +
+            std::string(kCalendars)));
+  add("tools-counting", tools, PreviewMailTools,
+      Tools(
+          R"("cleanup_read":{"state":"loading","stale":"none"},"calendar_read":{"state":"failed","stale":"none","can_retry":true})"));
+  add("tools-checking", tools, PreviewMailTools, With(R"("target":"checking")"));
+  add("tools-inboxes", {place::kMailTools}, PreviewMailTools,
+      With(R"("list":)" + List(3) + R"(,"inboxes":[
+      {"key":"i1","version":1,"address":"sam@lee.ur.xyz"},
+      {"key":"i2","version":1,"name":"Newsletters","address":"news@lee.ur.xyz"},
+      {"key":"i3","version":1,"name":"Family","address":"family@lee.ur.xyz","group_repo_id":"r1"}])"));
+
+  const Route cleanup{place::kCleanup};
+  add("cleanup", cleanup, PreviewCleanup,
+      With(R"("page":"card","index":0,"resumed":true,"can_back":true,)" + SenderCards()));
+  add("cleanup-summary", cleanup, PreviewCleanup,
+      With(
+          R"("page":"summary","blocked_count":2,"kept_count":1,"later_count":0,"unsubscribing_count":1,"review":"v1","can_finish":true,"can_back":true,)" +
+          SenderCards()));
+  add("cleanup-done", cleanup, PreviewCleanup,
+      With(R"("page":"done","blocked_count":2,"left_count":9)"));
+  add("cleanup-empty", cleanup, PreviewCleanup, Only(kEmpty));
+  add("block-sender", {place::kBlockSender, "m2"}, PreviewCleanup,
+      With(R"("page":"sender","index":1,)" + SenderCards()));
+  const Route blocked{place::kBlocked};
+  add("blocked", blocked, PreviewBlocked, Blocked({}));
+  add("blocked-full", blocked, PreviewBlocked,
+      Blocked(
+          R"(,"full":true,"oldest":[{"key":"list:old.example","version":1,"name":"Old News","kind":"list","state":"blocked","can_unblock":true}])"));
+
+  const Route indexer{place::kIndexer};
+  add("indexer-setup", indexer, PreviewIndexer, Setup({}));
+  add("indexer-ask", indexer, PreviewIndexer,
+      With(
+          R"("indexer":"none","ask":"ask_admin","receiver":"sam-laptop","options_read":{"state":"not_allowed","stale":"none"})"));
+  add("indexer", indexer, PreviewIndexer, Standing({}));
+  add("indexer-full", indexer, PreviewIndexer,
+      Standing(
+          R"(,"storage_full":true,"receiver_problem":true,"mailbox_task":{"state":"refused","error_id":"indexer_pending"})"));
+  add("indexer-review", indexer, PreviewIndexer,
+      Standing(
+          R"(,"review":{"number":4,"kind":"mailbox","on":true,"enclave_id":"n1","name":"mail-indexer","provider":"Cathedral","label":"US East","shape":"cpu-1","commitment_known":true,"commitment_nano_usd":4320000000,"can_confirm":true})"));
+  add("indexer-unknown", indexer, PreviewIndexer, With(R"("indexer":"unknown")"));
+
+  const Route records{place::kRecords};
+  const Route domain{place::kRecords, "example.com"};
+  add("records", records, PreviewRecords, Records({}));
+  add("records-off", records, PreviewRecords, With(R"("mail_state":"off","can_turn_on":true)"));
+  add("domain", domain, PreviewRecords,
+      DomainPage(
+          R"(,"policy":{"managed":true,"stage":"quarantine","hold_id":"unsigned","hold_count":14,"hold_network":"192.0.2.0/24","since_millis":)" +
+          Ago(60 * 24 * 9) + R"(},"can_stop_managing":true)"));
+  add("domain-setup", domain, PreviewRecords,
+      DomainPage(
+          R"(,"needs_set_up":true,"can_add_delivery":true,"host":{"state":"review","review_id":"h1","host":"mta-sts.example.com","owner":"_acme-challenge.mta-sts.example.com","disclosure_id":"weak"},
+    "policy":{"managed":false,"stage":"none"},"step":{"id":"p1","owner":"_dmarc.example.com","current":"none","next":"quarantine"})"));
+  add("records-fix-key", domain, PreviewRecords,
+      DomainPage(
+          {},
+          R"(,"fix":{"read":{"state":"content","stale":"none"},"id":"x1","can_apply":true,"replacements":[
+      {"key":"dkim","version":1,"purpose_id":"signing","state_id":"unexpected","owner":"sam._domainkey.example.com","type":"TXT","want":"v=DKIM1; k=ed25519; p=c2FtcGxlLWtleS1vbmU="}],
+    "changes":[]})"));
+  add("records-fix", domain, PreviewRecords,
+      DomainPage(
+          {},
+          R"(,"fix":{"read":{"state":"content","stale":"none"},"id":"x1","can_apply":true,"changes":[
+      {"key":"spf","version":1,"purpose_id":"sender_checks","state_id":"missing","owner":"example.com","type":"TXT","want":"v=spf1 include:lee.ur.xyz -all","have":"v=spf1 -all"}]})"));
+  add("records-copy", domain, PreviewRecords,
+      DomainPage(
+          {},
+          R"(,"copy":{"act":"set_up","provider":"DNS Example","apply_url":"https://dns.example/apply","apply_host":"dns.example","rows":[
+      {"key":"ns","version":1,"purpose_id":"signing","state_id":"missing","owner":"mail.example.com","type":"NS","want":"ns1.ur.xyz\nns2.ur.xyz","can_copy":true}]})"));
+
+  const Route search{place::kSearch};
+  add("search", search, PreviewSearch,
+      Found(R"(,"remote":"answered","remote_by":"sam-desktop","can_search_older":true)"));
+  add("search-place", search, PreviewSearch,
+      Found(
+          R"(,"grouped":true,"category":"w3q8.lee.ur.xyz","scope_name":"trains.example","time":"month","limited":true,"indexer_offline":true,"indexer_offline_name":"sam-desktop")"));
+  add("search-none", search, PreviewSearch,
+      With(R"("text":"zebra","done":true,"can_search_older":true)"));
+  add("search-start", search, PreviewSearch, With(R"("text":"")"));
+  add("search-ask", search, PreviewSearch,
+      With(
+          R"("text":"train","older":true,"notice":{"number":2,"device":"dana-desktop","member":"Dana Lee","inbox":"family@lee.ur.xyz","can_allow":true},
+    "download":{"number":3,"byte_count":48000000})"));
+  add("search-off", search, PreviewSearch,
+      Only(R"({"state":"unavailable","stale":"none","can_retry":true})"));
 }
 
 }  // namespace urnw::sidecar::burner

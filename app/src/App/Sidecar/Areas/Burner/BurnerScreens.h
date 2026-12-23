@@ -48,6 +48,15 @@ ScreenPtr MakeCategory(const ScreenContext& context);
 ScreenPtr MakeNewCategory(const ScreenContext& context);
 ScreenPtr MakeGroup(const ScreenContext& context);
 ScreenPtr MakeNewGroup(const ScreenContext& context);
+ScreenPtr MakeSearchScreen(const ScreenContext& context);
+// The inboxes, or one's tools.
+ScreenPtr MakeMailTools(const ScreenContext& context);
+ScreenPtr MakeIndexer(const ScreenContext& context);
+// Burner settings, or one domain's records.
+ScreenPtr MakeRecords(const ScreenContext& context);
+// The wizard, a message's sender, or one decision to change, by the route.
+ScreenPtr MakeCleanup(const ScreenContext& context);
+ScreenPtr MakeBlocked(const ScreenContext& context);
 
 void AddPreviews(Areas& areas);
 // Each draws a snapshot a preview wrote, as JSON, without a controller.
@@ -62,5 +71,11 @@ ScreenPtr PreviewCategory(const ScreenContext& context, const std::string& categ
 ScreenPtr PreviewNewCategory(const ScreenContext& context, const std::string& category);
 ScreenPtr PreviewGroup(const ScreenContext& context, const std::string& group);
 ScreenPtr PreviewNewGroup(const ScreenContext& context, const std::string& group);
+ScreenPtr PreviewSearch(const ScreenContext& context, const std::string& search);
+ScreenPtr PreviewMailTools(const ScreenContext& context, const std::string& tools);
+ScreenPtr PreviewIndexer(const ScreenContext& context, const std::string& indexer);
+ScreenPtr PreviewRecords(const ScreenContext& context, const std::string& records);
+ScreenPtr PreviewCleanup(const ScreenContext& context, const std::string& cleanup);
+ScreenPtr PreviewBlocked(const ScreenContext& context, const std::string& blocked);
 
 }  // namespace urnw::sidecar::burner

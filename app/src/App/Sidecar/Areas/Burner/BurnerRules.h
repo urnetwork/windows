@@ -304,4 +304,194 @@ inline const char* RoleKey(std::string_view role) {
   return "team_people_role_member";
 }
 
+// ---- senders (B23 to B26) ------------------------------------------------------
+
+// What a choice about a sender does (SidecarMailCleanup*), on the button that makes it.
+inline const char* ChoiceKey(std::string_view choice) {
+  if (choice == "keep") return "burner_cleanup_keep";
+  if (choice == "later") return "burner_cleanup_later";
+  if (choice == "unsubscribe_block") return "burner_cleanup_both";
+  return "burner_cleanup_block";
+}
+
+// What kind of sender it is, by the mail it sent.
+inline const char* SenderKindKey(std::string_view kind) {
+  if (kind == "list") return "burner_cleanup_list";
+  if (kind == "spam") return "burner_folder_spam";
+  if (kind == "person") return "burner_cleanup_person";
+  return "burner_cleanup_bulk";
+}
+
+// Why a sender is offered.
+inline const char* SenderReasonKey(std::string_view reasonId) {
+  if (reasonId == "in_spam") return "burner_in_spam";
+  if (reasonId == "mailing_list") return "burner_cleanup_list";
+  if (reasonId == "sender_checks") return "burner_spam_sender";
+  if (reasonId == "never_opened") return "burner_cleanup_unopened";
+  if (reasonId == "opened_count") return "burner_cleanup_opened";
+  if (reasonId == "personal_address") return "burner_cleanup_person";
+  return "burner_cleanup_bulk";
+}
+
+// Why the list is asked to stop, with "", or why it is not.
+inline const char* UnsubscribeWhyKey(std::string_view whyId) {
+  if (whyId.empty()) return "burner_cleanup_signed";
+  if (whyId == "sender_authentication") return "burner_spam_sender";
+  if (whyId == "spam") return "burner_in_spam";
+  if (whyId == "too_few_messages") return "burner_cleanup_few";
+  if (whyId == "not_a_list") return "burner_cleanup_person";
+  if (whyId == "website") return "burner_cleanup_website";
+  return "burner_cleanup_unsafe";
+}
+
+// What became of a sender that was decided on (SidecarMailBlocked*).
+inline const char* DecisionKey(std::string_view state) {
+  if (state == "kept") return "burner_cleanup_kept";
+  if (state == "blocked") return "blocked";
+  if (state == "unblocked") return "burner_cleanup_unblocked";
+  if (state == "unsubscribed") return "burner_cleanup_unsubscribed";
+  if (state == "unsubscribe_sent") return "burner_cleanup_sent";
+  if (state == "unsubscribe_failed") return "burner_cleanup_failed";
+  if (state == "pending" || state == "queued" || state == "approval") return "burner_cleanup_wait";
+  return "burner_unavailable";
+}
+
+// Why the list was not asked to stop, or did not answer.
+inline const char* UnsubscribeFailureKey(std::string_view failureId) {
+  if (failureId.empty()) return nullptr;
+  if (failureId == "timeout") return "burner_cleanup_timeout";
+  if (failureId == "approval") return "burner_cleanup_approval";
+  if (failureId == "bounce" || failureId == "delivery") return "burner_cleanup_delivery";
+  if (failureId == "refused") return "burner_cleanup_refused";
+  return "burner_cleanup_unsafe";
+}
+
+// ---- mail records (B21, B22) ---------------------------------------------------
+
+inline const char* RecordsRefusalKey(std::string_view errorId) {
+  if (errorId == "records_changed") return "burner_records_changed";
+  if (errorId == "records_role") return "burner_records_admin";
+  return "burner_unavailable";
+}
+
+// Whether the network's mail is on (SidecarNetworkMail*).
+inline const char* NetworkMailKey(std::string_view state) {
+  if (state == "on") return "burner_records_on";
+  if (state == "off") return "burner_mail_off";
+  if (state == "unknown") return "burner_unavailable";
+  return "burner_records_checking";
+}
+
+// What a domain needs (SidecarMailDomain*). "fix" takes a count, and "another_device"
+// the device's name.
+inline const char* DomainPromptKey(std::string_view promptId) {
+  if (promptId == "set") return "burner_records_ready";
+  if (promptId == "fix") return "burner_records_fix_count";
+  if (promptId == "another_device") return "burner_records_device";
+  if (promptId == "ask_admin") return "burner_records_admin";
+  if (promptId == "checking") return "burner_records_checking";
+  if (promptId == "ours") return "burner_records_ours";
+  if (promptId == "remove") return "burner_records_remove";
+  return "burner_unavailable";
+}
+
+// How a record stands (SidecarMailRecord*). One that is right is quiet.
+inline Line RecordState(std::string_view stateId) {
+  if (stateId == "set") return {"burner_cleanup_verified"};
+  if (stateId == "missing") return {"burner_records_missing", Shade::Caution};
+  if (stateId == "unexpected") return {"burner_records_wrong", Shade::Caution};
+  if (stateId == "checking") return {"burner_records_history_pending"};
+  if (stateId == "note") return {"burner_records_note"};
+  if (stateId == "unreachable") return {"burner_records_history_unreachable"};
+  return {"burner_check_failed"};
+}
+
+// What a record is for: its short name and what it does, in one sentence.
+inline const char* RecordPurposeKey(std::string_view purposeId) {
+  if (purposeId == "encrypted_delivery") return "burner_records_encrypted";
+  if (purposeId == "sender_checks") return "burner_records_sender";
+  if (purposeId == "signing") return "burner_records_signing";
+  if (purposeId == "policy") return "burner_records_policy";
+  if (purposeId == "secure_delivery") return "burner_records_secure";
+  if (purposeId == "tls_reports") return "burner_records_tls";
+  return "burner_records_delivery";
+}
+
+// "DKIM", "verifies the sender's signature": the two halves of such a sentence.
+inline std::pair<std::string, std::string> PurposeParts(const std::string& words) {
+  constexpr std::string_view kBetween = " \xC2\xB7 ";
+  const size_t at = words.find(kBetween);
+  if (at == std::string::npos) return {words, {}};
+  return {words.substr(0, at), words.substr(at + kBetween.size())};
+}
+
+// What happened to a record (SidecarMailRecordEvent*, else a state of it). "managed" and
+// "held" take the policy's stage.
+inline const char* RecordEventKey(std::string_view actionId) {
+  if (actionId == "fixed") return "burner_records_fixed";
+  if (actionId == "managed") return "burner_records_managed";
+  if (actionId == "stopped") return "burner_records_stopped";
+  if (actionId == "replaced") return "burner_records_replaced";
+  if (actionId == "held") return "burner_records_hold";
+  if (actionId == "weakened") return "burner_records_history_weakened";
+  if (actionId == "bogus") return "burner_records_history_bogus";
+  return RecordState(actionId).key;
+}
+
+// Why the policy is not stepped up now (SidecarMailPolicyHold*). "unsigned" takes a
+// count and a network.
+inline const char* PolicyHoldKey(std::string_view holdId) {
+  if (holdId.empty()) return nullptr;
+  if (holdId == "unsigned") return "burner_records_unsigned";
+  if (holdId == "replaced") return "burner_records_replaced";
+  if (holdId == "checking") return "burner_records_checking";
+  return "burner_records_reports";
+}
+
+// The lines of a record's value that say something.
+inline std::vector<std::string> LinesOf(const std::string& text) {
+  std::vector<std::string> lines;
+  for (size_t start = 0; start <= text.size();) {
+    const size_t found = text.find('\n', start);
+    const size_t end = found == std::string::npos ? text.size() : found;
+    const std::string line = text.substr(start, end - start);
+    if (line.find_first_not_of(" \t\r") != std::string::npos) lines.push_back(line);
+    start = end + 1;
+  }
+  return lines;
+}
+
+// ---- the indexer (B10, B11) ----------------------------------------------------
+
+inline const char* IndexerErrorKey(std::string_view errorId) {
+  if (errorId.empty()) return nullptr;
+  if (errorId == "indexer_changed") return "burner_records_changed";
+  if (errorId == "indexer_disclosure") return "burner_indexer_disclosure";
+  if (errorId == "indexer_keeper") return "burner_indexer_keeper_refused";
+  if (errorId == "indexer_unfunded") return "burner_indexer_unfunded";
+  if (errorId == "indexer_pending") return "burner_indexer_pending";
+  return "burner_unavailable";
+}
+
+// What the indexer's machine does. A state the device could not say is never said to
+// run.
+inline const char* MachineKey(std::string_view state, bool unreachable, std::string_view stopCause) {
+  if (state == "requested" || state == "provisioning") return "sidecar_state_starting";
+  if (state == "running") return unreachable ? "burner_indexer_unreachable" : "burner_indexer_running";
+  if (state == "stopping") return "burner_indexer_stopping";
+  if (state == "failed") return "burner_indexer_lost";
+  if (state != "stopped") return "burner_indexer_unknown";
+  if (stopCause == "balance") return "burner_indexer_stopped_balance";
+  if (stopCause == "loss") return "burner_indexer_lost";
+  return "burner_indexer_stopped";
+}
+
+// A device that answers searches; null for a state this app does not know.
+inline const char* SearchDeviceKey(std::string_view state) {
+  if (state == "online") return "burner_indexer_online";
+  if (state == "busy") return "burner_indexer_busy";
+  if (state == "unreachable") return "burner_indexer_unreachable";
+  return nullptr;
+}
+
 }  // namespace urnw::sidecar::burner

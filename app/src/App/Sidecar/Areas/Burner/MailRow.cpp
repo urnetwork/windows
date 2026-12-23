@@ -131,7 +131,8 @@ MailRow::MailRow(std::shared_ptr<const MailRowActs> acts) : acts_(std::move(acts
   root_.Children().Append(line_);
 }
 
-void MailRow::Show(const urnet::SidecarMailRow& row, const std::string& day, kit::Place place, bool chosen) {
+void MailRow::Show(const urnet::SidecarMailRow& row, const std::string& day, kit::Place place, bool chosen,
+                   const hstring& fact) {
   *key_ = row.key;
   circle_.Show(row.sender_initial, row.sender_color);
 
@@ -154,7 +155,7 @@ void MailRow::Show(const urnet::SidecarMailRow& row, const std::string& day, kit
   const Line label = LabelWords(row.label);
   const std::wstring files{CountText(row.attachment_count)};
   const hstring facts =
-      FactsLine({SpamText(row.spam_reason, row.spam_percent), AddressText(row.inbox_name), WordsOf(label.key),
+      FactsLine({fact, SpamText(row.spam_reason, row.spam_percent), AddressText(row.inbox_name), WordsOf(label.key),
                  0 < row.attachment_count ? SayCount("burner_attachments", row.attachment_count, files) : hstring{}});
   facts_.Style(kit::StyleOf(!row.spam_reason.empty()          ? L"KitChipDangerTextStyle"
                             : label.shade == Shade::Caution ? L"KitChipCautionTextStyle"
@@ -188,8 +189,8 @@ void MailRow::Show(const urnet::SidecarMailRow& row, const std::string& day, kit
 
 bool MailRow::Focus() { return open_.Focus(xaml::FocusState::Programmatic); }
 
-void MailCard::Add(std::vector<kit::Item>& items, const std::string& key,
-                   const std::vector<std::shared_ptr<const urnet::SidecarMailRow>>& rows) {
+void MailCard::Add(std::vector<kit::Item>& items, const std::string& key, const Rows& rows,
+                   std::vector<hstring> facts) {
   if (rows.empty()) return;
   items.push_back({.key = key,
                    .part = kit::Custom{.make =
@@ -202,10 +203,11 @@ void MailCard::Add(std::vector<kit::Item>& items, const std::string& key,
                                              drawn_.clear();
                                              return kit::FrameworkElement(card);
                                            },
-                                       .update = [this, rows](const kit::FrameworkElement&) { Draw(rows); }}});
+                                       .update = [this, rows, facts = std::move(facts)](
+                                                     const kit::FrameworkElement&) { Draw(rows, facts); }}});
 }
 
-void MailCard::Draw(const std::vector<std::shared_ptr<const urnet::SidecarMailRow>>& rows) {
+void MailCard::Draw(const Rows& rows, const std::vector<hstring>& facts) {
   std::vector<std::pair<std::string, int64_t>> now;
   now.reserve(rows.size());
   for (const auto& row : rows) now.emplace_back(row->key, row->version);
@@ -220,7 +222,8 @@ void MailCard::Draw(const std::vector<std::shared_ptr<const urnet::SidecarMailRo
     list_.Children().Append(views_.back()->root());
   }
   for (size_t i = 0; i < rows.size(); ++i) {
-    views_[i]->Show(*rows[i], {}, kit::PlaceOf(static_cast<int>(i), static_cast<int>(rows.size())), false);
+    views_[i]->Show(*rows[i], {}, kit::PlaceOf(static_cast<int>(i), static_cast<int>(rows.size())), false,
+                    i < facts.size() ? facts[i] : hstring{});
   }
 }
 
