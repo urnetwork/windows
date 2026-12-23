@@ -68,15 +68,15 @@ FootedBody::FootedBody(const kit::FrameworkElement& scrolls) {
   root_.RowDefinitions().Append(controls::RowDefinition());
   root_.RowDefinitions().Append(foot);
   root_.Children().Append(scrolls);
-  foot_.Padding(xaml::ThicknessHelper::FromUniformLength(kEdge));
   foot_.MaxWidth(kReadableWidth + 2 * kEdge);
   foot_.Visibility(xaml::Visibility::Collapsed);
   controls::Grid::SetRow(foot_, 1);
   root_.Children().Append(foot_);
 }
 
-void FootedBody::SetFoot(const kit::FrameworkElement& foot) {
+void FootedBody::SetFoot(const kit::FrameworkElement& foot, bool overButtons) {
   if (foot_.Child() != foot) foot_.Child(foot);
+  foot_.Padding(xaml::ThicknessHelper::FromLengths(kEdge, kEdge, kEdge, overButtons ? 0 : kEdge));
   foot_.Visibility(foot ? xaml::Visibility::Visible : xaml::Visibility::Collapsed);
 }
 
