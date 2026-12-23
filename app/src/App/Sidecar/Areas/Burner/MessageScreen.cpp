@@ -285,7 +285,7 @@ class MessageScreen final : public ControllerScreen<Mail, MailSnapshot> {
     const bool sending = list.state == urnet::SidecarMailUnsubscribeSending;
     if (!list.can_send && !sending) return;
     items.push_back({.key = "unsubscribe",
-                     .part = kit::Actions{{{.label = Loc("burner_mail_tools_unsubscribe"),
+                     .part = kit::Actions{{{.label = Loc("approval_act_mail_unsubscribe"),
                                             .run = [this] { Act([](const Mail& mail) { mail.unsubscribe(); }); },
                                             .busy = sending}}}});
   }

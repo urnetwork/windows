@@ -111,7 +111,7 @@ class MailToolsScreen final : public ControllerScreen<Tools, ToolsSnapshot> {
                                           .end = kit::End::Go(),
                                           .press = [this] { context().open({place::kBlocked}); }},
                                          {.key = "unsubscribe",
-                                          .title = Loc("burner_mail_tools_unsubscribe"),
+                                          .title = Loc("approval_act_mail_unsubscribe"),
                                           .supporting = Loc("burner_cleanup_from_list")}}}});
   }
 

@@ -684,7 +684,6 @@ burner_mail_off
 burner_mail_tools
 burner_mail_tools_checking_access
 burner_mail_tools_events
-burner_mail_tools_unsubscribe
 burner_mark_spam
 burner_mark_unread
 burner_maybe_sent
