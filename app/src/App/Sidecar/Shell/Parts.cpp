@@ -19,6 +19,8 @@ namespace {
 
 constexpr double kEdge = 16;
 
+}  // namespace
+
 const wchar_t* ToneStyleKey(kit::Tone tone) {
   switch (tone) {
     case kit::Tone::Info:
@@ -35,11 +37,11 @@ const wchar_t* ToneStyleKey(kit::Tone tone) {
   return L"KitDetailTextStyle";
 }
 
-}  // namespace
-
 void Announce(const kit::FrameworkElement& element) {
   xaml::Automation::AutomationProperties::SetLiveSetting(element, peers::AutomationLiveSetting::Polite);
-  if (const auto peer = peers::FrameworkElementAutomationPeer::FromElement(element)) {
+  // one that no reader looked at yet has no peer
+  if (!peers::AutomationPeer::ListenerExists(peers::AutomationEvents::LiveRegionChanged)) return;
+  if (const auto peer = peers::FrameworkElementAutomationPeer::CreatePeerForElement(element)) {
     peer.RaiseAutomationEvent(peers::AutomationEvents::LiveRegionChanged);
   }
 }

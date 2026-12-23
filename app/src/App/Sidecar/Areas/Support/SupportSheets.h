@@ -14,6 +14,7 @@
 
 #include "Sidecar/Areas/Support/SupportWords.h"
 #include "Sidecar/Kit/Kit.h"
+#include "Sidecar/Shell/Parts.h"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::support {
@@ -22,13 +23,6 @@ using Snapshot = urnet::SidecarSupportSnapshot;
 using Controller = urnet::SidecarSupportViewController;
 // Asks something of the controller, on its worker.
 using Asks = std::function<void(std::function<void(const Controller&)>)>;
-
-struct SheetParts {
-  hstring title;
-  std::vector<kit::Item> items;
-  // the sheet's button; without a label it has none
-  kit::Action action;
-};
 
 // The notice whole: who reads what is sent, what could be exposed and what stays
 // private, in the policy's own words and their language. Until the person has said
