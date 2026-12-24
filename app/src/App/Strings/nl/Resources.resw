@@ -7553,7 +7553,7 @@ juiste manier</value>
     <comment>Warning before a compute plan change can create an immediate prorated Stripe invoice.</comment>
   </data>
   <data name="compute_tier_compare" xml:space="preserve">
-    <value>Vergelijk abonnementen en bekijk wat je met tegoed kunt doen</value>
+    <value>Vergelijk abonnementen en bekijk wat je met credits kunt doen</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). Compare plans and see what credits buy</comment>
   </data>
   <data name="compute_tier_credits" xml:space="preserve">

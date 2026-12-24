@@ -7785,7 +7785,7 @@ właściwy sposób</value>
     <comment>Warning before a compute plan change can create an immediate prorated Stripe invoice.</comment>
   </data>
   <data name="compute_tier_compare" xml:space="preserve">
-    <value>Porównaj plany i sprawdź, na co wystarczą środki</value>
+    <value>Porównaj plany i sprawdź, na co wystarczą kredyty</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). Compare plans and see what credits buy</comment>
   </data>
   <data name="compute_tier_credits" xml:space="preserve">

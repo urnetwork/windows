@@ -7473,19 +7473,19 @@
     <comment>The compute balance page and the compute plan sheets (T7 and T63 to T67 in DESIGN-UI.md): the label of the amount set aside, beside the enclaves' reserves, for the time that stored files may be kept after they are deleted or after the balance ran out.</comment>
   </data>
   <data name="compute_takes_over_app_store" xml:space="preserve">
-    <value>{0} 截至 {1} 的剩余天数会加到此方案中。购买后，请在 App Store 中停止其续订。</value>
+    <value>{0} 截至 {1} 的剩余天数会加到此套餐中。购买后，请在 App Store 中停止其续订。</value>
     <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: above the Continue button, when the network's current plan is billed through the App Store, which only the person can end. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.</comment>
   </data>
   <data name="compute_takes_over_ended" xml:space="preserve">
-    <value>{0} 截至 {1} 的剩余天数会加到此方案中。</value>
+    <value>{0} 截至 {1} 的剩余天数会加到此套餐中。</value>
     <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: above the Continue button, when the network's current plan in another store doesn't renew any more. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.</comment>
   </data>
   <data name="compute_takes_over_google_play" xml:space="preserve">
-    <value>Google Play 中的 {0} 不会续订，截至 {1} 的剩余天数会加到此方案中。</value>
+    <value>Google Play 中的 {0} 不会续订，截至 {1} 的剩余天数会加到此套餐中。</value>
     <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: one line above the Continue button, when the network's current plan is billed through Google Play and the person buys another plan here. {plan} is the current plan's name, such as Compute Mini, and {date} the last day it is paid for, already formatted.</comment>
   </data>
   <data name="compute_takes_over_stripe" xml:space="preserve">
-    <value>在 ur.io 用银行卡付费的 {0} 不会续订，截至 {1} 的剩余天数会加到此方案中。</value>
+    <value>在 ur.io 用银行卡付费的 {0} 不会续订，截至 {1} 的剩余天数会加到此套餐中。</value>
     <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: one line above the Continue button, when the network's current plan is billed by card on ur.io and the person buys another plan in a store. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.</comment>
   </data>
   <data name="compute_tier_ask" xml:space="preserve">
@@ -7509,7 +7509,7 @@
     <comment>Warning before a compute plan change can create an immediate prorated Stripe invoice.</comment>
   </data>
   <data name="compute_tier_compare" xml:space="preserve">
-    <value>比较方案并查看点数用途</value>
+    <value>比较套餐并查看点数用途</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). Compare plans and see what credits buy</comment>
   </data>
   <data name="compute_tier_credits" xml:space="preserve">
@@ -7561,7 +7561,7 @@
     <comment>Hourly cost in the enclave comparison and order review. Keep the currency and precision of the given amount.</comment>
   </data>
   <data name="compute_tier_plans" xml:space="preserve">
-    <value>查看方案</value>
+    <value>查看套餐</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). See plans</comment>
   </data>
   <data name="compute_tier_prorated" xml:space="preserve">
@@ -7593,7 +7593,7 @@
     <comment>Compute plans, balance and storage (T7 and T63–T68). Only this enclave can use the reserve. If it stops early, you get the rest back.</comment>
   </data>
   <data name="compute_tier_shared" xml:space="preserve">
-    <value>所有方案均包含 IP 路由、TLS 边缘、自定义域名、邮件和已连接的运行环境。</value>
+    <value>所有套餐均包含 IP 路由、TLS 边缘、自定义域名、邮件和已连接的运行环境。</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). All plans include IP routing, TLS edge, custom domains, mail and connected harnesses.</comment>
   </data>
   <data name="compute_tier_suggest" xml:space="preserve">

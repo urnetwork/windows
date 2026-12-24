@@ -7437,7 +7437,7 @@
     <comment>Warning before a compute plan change can create an immediate prorated Stripe invoice.</comment>
   </data>
   <data name="compute_tier_compare" xml:space="preserve">
-    <value>เปรียบเทียบแผนและดูว่าใช้เครดิตทำอะไรได้บ้าง</value>
+    <value>เปรียบเทียบแพ็กเกจและดูว่าใช้เครดิตทำอะไรได้บ้าง</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). Compare plans and see what credits buy</comment>
   </data>
   <data name="compute_tier_credits" xml:space="preserve">
@@ -7489,7 +7489,7 @@
     <comment>Hourly cost in the enclave comparison and order review. Keep the currency and precision of the given amount.</comment>
   </data>
   <data name="compute_tier_plans" xml:space="preserve">
-    <value>ดูแผน</value>
+    <value>ดูแพ็กเกจ</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). See plans</comment>
   </data>
   <data name="compute_tier_prorated" xml:space="preserve">
@@ -7521,7 +7521,7 @@
     <comment>Compute plans, balance and storage (T7 and T63–T68). Only this enclave can use the reserve. If it stops early, you get the rest back.</comment>
   </data>
   <data name="compute_tier_shared" xml:space="preserve">
-    <value>ทุกแผนรวมการกำหนดเส้นทาง IP, TLS edge, โดเมนกำหนดเอง อีเมล และสภาพแวดล้อมที่เชื่อมต่อ</value>
+    <value>ทุกแพ็กเกจรวมการกำหนดเส้นทาง IP, TLS edge, โดเมนกำหนดเอง อีเมล และสภาพแวดล้อมที่เชื่อมต่อ</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). All plans include IP routing, TLS edge, custom domains, mail and connected harnesses.</comment>
   </data>
   <data name="compute_tier_suggest" xml:space="preserve">

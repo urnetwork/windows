@@ -7553,7 +7553,7 @@ rätt sätt</value>
     <comment>Warning before a compute plan change can create an immediate prorated Stripe invoice.</comment>
   </data>
   <data name="compute_tier_compare" xml:space="preserve">
-    <value>Jämför abonnemang och se vad krediter räcker till</value>
+    <value>Jämför planer och se vad krediter räcker till</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). Compare plans and see what credits buy</comment>
   </data>
   <data name="compute_tier_credits" xml:space="preserve">
@@ -7605,7 +7605,7 @@ rätt sätt</value>
     <comment>Hourly cost in the enclave comparison and order review. Keep the currency and precision of the given amount.</comment>
   </data>
   <data name="compute_tier_plans" xml:space="preserve">
-    <value>Visa abonnemang</value>
+    <value>Visa planer</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). See plans</comment>
   </data>
   <data name="compute_tier_prorated" xml:space="preserve">
@@ -7637,7 +7637,7 @@ rätt sätt</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). Only this enclave can use the reserve. If it stops early, you get the rest back.</comment>
   </data>
   <data name="compute_tier_shared" xml:space="preserve">
-    <value>Alla abonnemang omfattar IP-routning, TLS-kant, egna domäner, e-post och anslutna miljöer.</value>
+    <value>Alla planer omfattar IP-routning, TLS-kant, egna domäner, e-post och anslutna miljöer.</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). All plans include IP routing, TLS edge, custom domains, mail and connected harnesses.</comment>
   </data>
   <data name="compute_tier_suggest" xml:space="preserve">

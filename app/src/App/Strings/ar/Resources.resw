@@ -8089,11 +8089,11 @@
     <comment>Warning before a compute plan change can create an immediate prorated Stripe invoice.</comment>
   </data>
   <data name="compute_tier_compare" xml:space="preserve">
-    <value>قارن الخطط واعرف ما تشتريه بالأرصدة</value>
+    <value>قارن الخطط واعرف ما تتيحه وحدات الحوسبة</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). Compare plans and see what credits buy</comment>
   </data>
   <data name="compute_tier_credits" xml:space="preserve">
-    <value>{} وحدة رصيد</value>
+    <value>وحدات الحوسبة: {}</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). the first value credits</comment>
   </data>
   <data name="compute_tier_expiry" xml:space="preserve">

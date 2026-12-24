@@ -7553,7 +7553,7 @@ bonne manière</value>
     <comment>Warning before a compute plan change can create an immediate prorated Stripe invoice.</comment>
   </data>
   <data name="compute_tier_compare" xml:space="preserve">
-    <value>Comparer les offres et les usages des crédits</value>
+    <value>Comparer les forfaits et les usages des crédits</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). Compare plans and see what credits buy</comment>
   </data>
   <data name="compute_tier_credits" xml:space="preserve">
@@ -7605,7 +7605,7 @@ bonne manière</value>
     <comment>Hourly cost in the enclave comparison and order review. Keep the currency and precision of the given amount.</comment>
   </data>
   <data name="compute_tier_plans" xml:space="preserve">
-    <value>Voir les offres</value>
+    <value>Voir les forfaits</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). See plans</comment>
   </data>
   <data name="compute_tier_prorated" xml:space="preserve">
@@ -7637,7 +7637,7 @@ bonne manière</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). Only this enclave can use the reserve. If it stops early, you get the rest back.</comment>
   </data>
   <data name="compute_tier_shared" xml:space="preserve">
-    <value>Toutes les offres incluent routage IP, terminaison TLS, domaines personnalisés, messagerie et environnements connectés.</value>
+    <value>Tous les forfaits incluent routage IP, terminaison TLS, domaines personnalisés, messagerie et environnements connectés.</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). All plans include IP routing, TLS edge, custom domains, mail and connected harnesses.</comment>
   </data>
   <data name="compute_tier_suggest" xml:space="preserve">
