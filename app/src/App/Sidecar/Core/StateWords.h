@@ -48,6 +48,10 @@ inline const char* StateWordsKey(std::string_view state, std::string_view reason
       {"unavailable", "enroll_refused", "sidecar_state_enroll_refused"},
       {"unavailable", "keystore_failed", "sidecar_state_keystore_failed"},
       {"unavailable", "open_failed", "sidecar_state_open_failed"},
+      // the server is asked again by itself, so nothing is asked of the person
+      {"unavailable", "no_answer", "sidecar_state_no_answer"},
+      // a sign-in that names nobody: only a new one mends it
+      {"unavailable", "person_unknown", "sidecar_state_not_signed_in"},
   };
   const char* fallback = nullptr;
   for (const Row& row : kRows) {
