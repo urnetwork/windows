@@ -58,12 +58,14 @@ class SkillsScreen final : public ControllerScreen<urnet::SidecarSkillsViewContr
 
  protected:
   void Draw(const Snapshot* snapshot) override {
-    // where there are no skills, none can be added either
-    const bool none = snapshot && snapshot->read && snapshot->read->state == urnet::SidecarReadUnavailable;
-    page().SetAction(none ? std::nullopt
-                          : std::optional(kit::Action{.label = Loc("skills_link"),
+    // where there are no skills, or none can be got yet, none can be added either; until
+    // that is known there is no button that would go again
+    const std::string read = snapshot && snapshot->read ? snapshot->read->state : urnet::SidecarReadLoading;
+    const bool adds = read != urnet::SidecarReadLoading && read != urnet::SidecarReadUnavailable && !NotYet(*snapshot);
+    page().SetAction(adds ? std::optional(kit::Action{.label = Loc("skills_link"),
                                                       .run = [this] { context().open({"T56", ""}); },
-                                                      .glyph = L"\xE710"}));
+                                                      .glyph = L"\xE710"})
+                          : std::nullopt);
     std::vector<kit::Item> items;
     if (snapshot) AddImports(items, *snapshot);
     const std::wstring failed{Loc("load_failed")};
@@ -76,6 +78,7 @@ class SkillsScreen final : public ControllerScreen<urnet::SidecarSkillsViewContr
   }
 
  private:
+  static bool NotYet(const Snapshot& now) { return now.install_state == urnet::SidecarInstallNotYet; }
   // The person's own stand first, whatever became of the release's read.
   void AddImports(std::vector<kit::Item>& items, const Snapshot& now) {
     const auto& imports = ValuesOf(now.imports);
@@ -94,7 +97,11 @@ class SkillsScreen final : public ControllerScreen<urnet::SidecarSkillsViewContr
   }
   void AddRelease(std::vector<kit::Item>& items, const Snapshot& now) {
     // who has some already knows what they are
-    if (ValuesOf(now.imports).empty()) items.push_back({.key = "intro", .part = kit::Note{Loc("skills_intro")}});
+    if (NotYet(now)) {
+      items.push_back({.key = "intro", .part = kit::Note{Loc("not_available_yet")}});
+    } else if (ValuesOf(now.imports).empty()) {
+      items.push_back({.key = "intro", .part = kit::Note{Loc("skills_intro")}});
+    }
     items.push_back({.key = "search",
                      .part = kit::Search{.name = Loc("skills_search"),
                                          .query = winrt::to_hstring(now.search),
@@ -108,18 +115,19 @@ class SkillsScreen final : public ControllerScreen<urnet::SidecarSkillsViewContr
     kit::Sections sections{.totalCount = now.skill_count};
     for (const auto& category : ValuesOf(now.categories)) {
       kit::SectionRows rows{.key = category.name, .title = CategoryWords(category.name)};
-      for (const auto& skill : ValuesOf(category.skills)) rows.rows.push_back(RowOf(skill));
+      for (const auto& skill : ValuesOf(category.skills)) rows.rows.push_back(RowOf(skill, NotYet(now)));
       if (!rows.rows.empty()) sections.groups.push_back(std::move(rows));
     }
     if (!sections.groups.empty()) items.push_back({.key = "skills", .part = std::move(sections)});
     items.push_back({.key = "release", .part = kit::Note{Loc("skills_folder")}});
   }
-  kit::Row RowOf(const urnet::SidecarSkill& skill) {
+  kit::Row RowOf(const urnet::SidecarSkill& skill, bool notYet) {
     return {.key = skill.key,
             .title = NameText(skill.name),
             .supporting = NameText(skill.summary),
             .end = skill.has_update    ? kit::End::Chip(Loc("skills_update_available"), kit::Tone::Info)
                    : skill.is_imported ? kit::End::Go(Loc("programs_imported"))
+                   : notYet            ? kit::End::Go()
                                        : kit::End::Go(PerHourText(skill.price_per_hour_nano_usd)),
             .press = [this, key = skill.key] { context().open({"T55", key}); }};
   }
@@ -186,26 +194,40 @@ class SkillGetScreen final
       body_.Show(std::move(items), {});
       return;
     }
-    const urnet::SidecarReview review = now.review.value_or(urnet::SidecarReview{});
+    const urnet::SidecarReview review = ReviewNow();
+    if (NotYet()) {
+      // what the release says of a skill, and no price of what nobody can get. With nothing
+      // to read there the sentence is the page
+      if (now.skill) {
+        AddSkill(items, *now.skill, false);
+      } else {
+        items.push_back({.key = "not-yet", .part = kit::Note{ReviewProblemWords(review.problem)}});
+      }
+      body_.Show(std::move(items), now.skill ? review.problem : std::string());
+      page().SetFoot({});
+      return;
+    }
     if (now.can_link) AddLink(items, now, review);
     if (!now.copy_of.empty()) items.push_back({.key = "copy", .part = kit::Words{Loc("skills_copy")}});
-    if (now.skill) AddSkill(items, *now.skill);
+    if (now.skill) AddSkill(items, *now.skill, true);
     AddReviewAsks(items, review, Acts());
     if (now.preview) {
       AddPreview(items, *now.preview, review);
     } else if (IsReviewing(now.review)) {
       items.push_back(ReviewOutline());
     }
-    body_.Show(std::move(items), ReviewProblemWords(review.problem), AskedOf(now.preview));
+    body_.Show(std::move(items), review.problem, AskedOf(now.preview));
     ShowFoot();
   }
 
  private:
+  bool NotYet() const { return shown_->install_state == urnet::SidecarInstallNotYet; }
+  urnet::SidecarReview ReviewNow() const { return ReviewOf(shown_->review, shown_->install_state); }
   // Another wrote it: the end of what it holds and reaches is read before it is taken.
   void ShowFoot() {
     if (!shown_ || shown_->receipt || (shown_->read && !HasContent(*shown_))) return;
-    kit::Action act = ReviewButton(shown_->review, shown_->skill ? Loc("skills_get") : Loc("skills_import"), Acts());
-    act.agrees = IsReviewed(shown_->review);
+    kit::Action act = ReviewButton(ReviewNow(), shown_->skill ? Loc("skills_get") : Loc("skills_import"), Acts());
+    act.agrees = IsReviewed(ReviewNow());
     std::vector<kit::Action> foot;
     if (!act.label.empty()) foot.push_back(std::move(act));
     body_.Hold(foot);
@@ -233,25 +255,28 @@ class SkillGetScreen final
                                             },
                                         .entered = [this] { Act([](const Controller& c) { c.review(); }); }}});
   }
-  // The release's own card: what it does, at which version, and what it costs, before
-  // anything is read of its source.
-  void AddSkill(std::vector<kit::Item>& items, const urnet::SidecarSkill& skill) {
+  // The release's own card: what it does, at which version, and what it costs where it
+  // can be got (`gets`), before anything is read of its source.
+  void AddSkill(std::vector<kit::Item>& items, const urnet::SidecarSkill& skill, bool gets) {
     kit::Group group{{{.key = "summary", .title = NameText(skill.summary), .whole = true, .supporting = NameText(skill.detail)},
                       {.key = "repository",
                        .title = PathText(skill.repository),
                        .code = true,
                        .whole = true,
-                       .supporting = FactsLine({winrt::to_hstring(skill.commit), DateWords(skill.date)})},
-                      {.key = "price",
-                       .title = PerHourText(skill.price_per_hour_nano_usd),
-                       .whole = true,
-                       .supporting = Loc("skills_hour")}}};
+                       .supporting = FactsLine({winrt::to_hstring(skill.commit), DateWords(skill.date)})}}};
+    if (gets) {
+      group.rows.push_back({.key = "price",
+                            .title = PerHourText(skill.price_per_hour_nano_usd),
+                            .whole = true,
+                            .supporting = Loc("skills_hour")});
+    }
     if (const hstring sites = ListedNames(skill.sites); !sites.empty()) {
       group.rows.push_back({.key = "skill-sites", .title = Loc("skills_runtime"), .supporting = sites});
     }
     items.push_back({.key = "skill", .part = std::move(group)});
     AddSkillFacts(items, "commands", Loc("skills_commands"), skill.commands);
     AddLicences(items, skill.licences);
+    if (!gets) return;
     // its values are the release's: with others it is a copy, which says so first
     page().SetMenu({{.label = Loc("change"), .run = [this, key = skill.key] {
                        context().open({"T56", ArgumentOf({kCopy, key, kFeatured})});
@@ -362,6 +387,7 @@ void AddSkills(Areas& areas) {
   }
   AddBotPreview(areas, "programs.skills", {}, MakesSample<SkillsScreen>(SampleSkills()));
   AddBotPreview(areas, "programs.skills-failed", {}, MakesSample<SkillsScreen>(SampleFailedSkills()));
+  AddBotPreview(areas, "programs.skills-not-yet", {}, MakesSample<SkillsScreen>(SampleSkillsNotYet()));
   const auto add = [&areas](const char* name, urnet::SidecarSkillGetSnapshot sample, bool edits = false) {
     AddBotPreview(areas, name, {}, [sample = std::move(sample), edits](const ScreenContext& context) {
       auto screen = std::make_shared<SkillGetScreen>(context, sample.skill.has_value());
@@ -376,6 +402,8 @@ void AddSkills(Areas& areas) {
   add("programs.skill-found", SampleSkillFound());
   add("programs.skill-fields", SampleSkillFound(), true);
   add("programs.skill-done", SampleSkillReceipt());
+  add("programs.skill-not-yet", SampleSkillNotYet());
+  add("programs.skill-link-not-yet", SampleSkillLinkNotYet());
 }
 
 }  // namespace urnw::sidecar::bot

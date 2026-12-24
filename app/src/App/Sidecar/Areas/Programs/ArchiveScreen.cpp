@@ -83,7 +83,7 @@ class ArchiveScreen final : public ControllerScreen<Controller, Snapshot> {
         AddChoices(items, true);
         if (!shown_->for_goal) AddLeaving(items, false);
       }
-      body_.Show(std::move(items), ProblemWords());
+      body_.Show(std::move(items), Problem());
       page().SetFoot(Foot());
     }
     ShowSheet();
@@ -205,7 +205,7 @@ class ArchiveScreen final : public ControllerScreen<Controller, Snapshot> {
       AddReviewPending(items, shown_->review);
       AddLeaving(items, true);
     }
-    step_.Show(std::move(items), ProblemWords(), Decides() ? AskedOf(*shown_->proposal) : std::string());
+    step_.Show(std::move(items), Problem(), Decides() ? AskedOf(*shown_->proposal) : std::string());
     ShowStepFoot();
   }
   void ShowStepFoot() {
@@ -243,12 +243,12 @@ class ArchiveScreen final : public ControllerScreen<Controller, Snapshot> {
   bool Decides() const { return !shown_->contents && shown_->proposal && !shown_->proposal->accepted; }
   // The model that makes a smaller one is still to be asked.
   bool Asks() const { return shown_->for_goal && !shown_->contents && !shown_->proposal; }
-  hstring ProblemWords() const {
+  std::string Problem() const {
     // of a proposal that is gone too, where the goal stands again
-    if ((Decides() || Asks()) && !shown_->proposal_problem.empty()) return ReviewProblemWords(shown_->proposal_problem);
+    if ((Decides() || Asks()) && !shown_->proposal_problem.empty()) return shown_->proposal_problem;
     if (Decides()) return {};
     const auto& review = Asks() ? shown_->editor : shown_->review;
-    return review ? ReviewProblemWords(review->problem) : hstring{};
+    return review ? review->problem : std::string();
   }
   std::vector<kit::Action> Foot() {
     if (StateNow().done) return {{.label = Loc("done"), .run = [this] { context().back(); }}};
