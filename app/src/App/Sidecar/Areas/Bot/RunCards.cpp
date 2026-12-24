@@ -8,7 +8,9 @@
 #include <memory>
 #include <optional>
 #include <utility>
+#include <variant>
 
+#include <winrt/Microsoft.UI.Xaml.Automation.Peers.h>
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
 
 #include "Sidecar/Areas/Settings/ApprovalWords.h"
@@ -123,7 +125,7 @@ std::vector<kit::Action> DeadlineActions(const urnet::SidecarRunCard& card, bool
     return [deadline = acts.deadline, run = std::move(run)] { deadline(run); };
   };
   const auto extend = [&](int64_t minutes) {
-    return kit::Action{.label = L"+" + MinutesText(minutes),
+    return kit::Action{.label = Signed(L'+', MinutesText(minutes)),
                        .run = act([run, revision, minutes](const Controller& c) { c.extend(run, revision, minutes); }),
                        .enabled = idle};
   };
@@ -259,6 +261,15 @@ void AddReviewRequest(std::vector<kit::Item>& items, const urnet::SidecarRunRequ
   items.push_back(GroupOf(key + "-choices", ChoiceRows(request, options, enabled, acts)));
 }
 
+// What a card says over its buttons. Another one is said while the card stands.
+void ShowPinned(const xaml::Controls::TextBlock& line, const hstring& text, kit::Tone tone) {
+  const bool same = line.Text() == text;
+  line.Style(kit::StyleOf(ToneStyleKey(tone)));
+  line.TextWrapping(xaml::TextWrapping::Wrap);
+  SetWords(line, text);
+  if (!same && !text.empty() && line.IsLoaded()) Announce(line);
+}
+
 }  // namespace
 
 TypedFields::Fill TypedFields::Of(const std::string& key, const std::string& now) {
@@ -281,10 +292,10 @@ WorkBar::WorkBar(std::function<void()> open) {
   button_.Content(lines_->root());
   xaml::Automation::AutomationProperties::SetAutomationId(button_, L"sidecar.plan");
   button_.Click(Living([open = std::move(open)](const auto&, const auto&) { open(); }));
-  Show(nullptr);
+  Show(nullptr, false);
 }
 
-void WorkBar::Show(const urnet::SidecarWorkStatus* status) {
+void WorkBar::Show(const urnet::SidecarWorkStatus* status, bool low) {
   const bool shows =
       status && status->state == urnet::SidecarWorkRun && status->kind != urnet::SidecarWorkKindNoGoal;
   SetShown(button_, shows);
@@ -295,8 +306,9 @@ void WorkBar::Show(const urnet::SidecarWorkStatus* status) {
   const hstring progress = ProgressWords(*status);
   std::vector<kit::Item> lines;
   if (const std::optional<kit::Progress> bar = ProgressOf(*status)) {
+    const hstring words = works ? progress : FactsLine({progress, activity});
     lines.push_back({.key = "work",
-                     .part = kit::ProgressLines{*bar, works ? progress : FactsLine({progress, activity}),
+                     .part = kit::ProgressLines{*bar, works && low ? hstring{} : words,
                                                 works ? activity : hstring{}}});
   } else {
     AddNote(lines, "work-words", FactsLine({progress, activity}));
@@ -313,7 +325,7 @@ void WorkBar::Show(const urnet::SidecarWorkStatus* status) {
 }
 
 void AddDeadline(std::vector<kit::Item>& items, const urnet::SidecarRunDeadlineSnapshot& deadline, bool running,
-                 const RunCardActs& acts) {
+                 bool folded, const RunCardActs& acts) {
   if (!deadline.card) return;
   const urnet::SidecarRunCard& card = *deadline.card;
   if (!HasDeadline(card)) {
@@ -336,6 +348,9 @@ void AddDeadline(std::vector<kit::Item>& items, const urnet::SidecarRunDeadlineS
   } else if (!ready && 0 < card.first_count) {
     parts = Say("bot_work_of", CountIn(card.first_checked_count), CountIn(card.first_count));
   }
+  std::vector<kit::Action> actions = DeadlineActions(card, idle, acts);
+  // what the person has to answer keeps its buttons
+  const bool oneRow = folded && !card.can_review && !actions.empty();
   items.push_back(GroupOf(
       "deadline",
       {{.key = "deadline",
@@ -344,33 +359,113 @@ void AddDeadline(std::vector<kit::Item>& items, const urnet::SidecarRunDeadlineS
         .supporting = FactsLine(
             {ready && card.due_millis <= 0 ? hstring{} : DueWords(card),
              ready ? Say("bot_deadline_delivered", InSentence(ClockText(card.ready_millis))) : hstring{}, parts}),
-        .end = idle ? kit::End::Go() : kit::End::Busy(Loc("loading")),
+        .end = !idle    ? kit::End::Busy(Loc("loading"))
+               : oneRow ? kit::End::Menu(actions)
+                        : kit::End::Go(),
         .press = acts.details}}));
-  items.push_back({.key = "deadline-acts", .part = kit::Actions{DeadlineActions(card, idle, acts)}});
+  if (!oneRow) items.push_back({.key = "deadline-acts", .part = kit::Actions{std::move(actions)}});
   if (!deadline.failed_act.empty()) {
     AddSaid(items, "deadline-failed", NotTakenWords(deadline.failed_reason), kit::Tone::Danger);
   }
 }
 
-WaitingCards::WaitingCards() { panel_.Spacing(12); }
+WaitingCards::WaitingCards(std::function<void()> resized) : resized_(std::move(resized)) { panel_.Spacing(12); }
+
+std::shared_ptr<WaitingCards::Card> WaitingCards::Make() {
+  using xaml::Controls::ScrollViewer;
+  auto made = std::make_shared<Card>();
+  made->root.Style(kit::StyleOf(L"KitAttentionStyle"));
+  made->root.MaxHeight(room_);
+  made->title = kit::MakeText(L"KitAttentionTitleTextStyle");
+  made->parts = kit::Column::MakeHead();
+  xaml::Controls::StackPanel words;
+  words.Spacing(kTight);
+  words.Children().Append(made->title);
+  words.Children().Append(made->parts->root());
+  made->text.Content(words);
+  made->text.VerticalScrollBarVisibility(xaml::Controls::ScrollBarVisibility::Auto);
+  made->text.HorizontalScrollMode(xaml::Controls::ScrollMode::Disabled);
+  // a card that comes is said once, by its title
+  made->text.Loaded([](const auto& sender, const auto&) { Announce(sender.template as<kit::FrameworkElement>()); });
+  // with text out of sight it takes the keyboard's focus, and its arrow keys scroll it
+  made->text.UseSystemFocusVisuals(true);
+  made->text.IsTabStop(false);
+  made->text.RegisterPropertyChangedCallback(
+      ScrollViewer::ScrollableHeightProperty(), [](const xaml::DependencyObject& sender, const xaml::DependencyProperty&) {
+        const auto view = sender.as<ScrollViewer>();
+        view.IsTabStop(0 < view.ScrollableHeight());
+      });
+  // Without it nothing says that the text goes on under the edge. The keyboard has the
+  // text itself, and a screen reader all of it.
+  const xaml::Controls::Button more = MakeDownButton(Loc("bot_run_show_more"));
+  more.Margin(xaml::ThicknessHelper::FromLengths(kTight, kTight, 0, 0));
+  more.IsTabStop(false);
+  xaml::Automation::AutomationProperties::SetAccessibilityView(more, xaml::Automation::Peers::AccessibilityView::Raw);
+  SetShown(more, false);
+  const auto showMore = [arrow = winrt::make_weak(more)](const ScrollViewer& view) {
+    const auto button = arrow.get();
+    if (!button) return;
+    SetShown(button, 0 < view.ScrollableHeight());
+    // at the end it keeps its room: a button must not move under the pointer
+    const bool goesOn = view.VerticalOffset() + 1 < view.ScrollableHeight();
+    button.Opacity(goesOn ? 1 : 0);
+    button.IsHitTestVisible(goesOn);
+  };
+  made->text.ViewChanged([showMore](const auto& sender, const auto&) { showMore(sender.template as<ScrollViewer>()); });
+  made->text.RegisterPropertyChangedCallback(
+      ScrollViewer::ScrollableHeightProperty(),
+      [showMore](const xaml::DependencyObject& sender, const xaml::DependencyProperty&) {
+        showMore(sender.as<ScrollViewer>());
+      });
+  more.Click([text = winrt::make_weak(made->text)](const auto&, const auto&) {
+    // a line stays in view, so the eye finds where it was
+    const auto view = text.get();
+    if (!view) return;
+    const double step = std::max(LinesHigh(1), view.ViewportHeight() - LinesHigh(1));
+    view.ChangeView(nullptr, view.VerticalOffset() + step, nullptr);
+  });
+  made->pinned = kit::MakeText(L"KitDetailTextStyle");
+  made->acts = kit::Column::MakeHead();
+  const kit::FrameworkElement acts = made->acts->root();
+  for (const kit::FrameworkElement& part : {kit::FrameworkElement(made->pinned), acts}) {
+    part.Margin(xaml::ThicknessHelper::FromLengths(0, kTight, 0, 0));
+    part.SizeChanged(Living([this](const auto&, const auto&) {
+      if (resized_) resized_();
+    }));
+  }
+  xaml::Controls::Grid content;
+  content.RowDefinitions().Append(xaml::Controls::RowDefinition());
+  for (int i = 0; i < 2; ++i) {
+    xaml::Controls::RowDefinition row;
+    row.Height(xaml::GridLengthHelper::Auto());
+    content.RowDefinitions().Append(row);
+  }
+  content.ColumnDefinitions().Append(xaml::Controls::ColumnDefinition());
+  xaml::Controls::ColumnDefinition end;
+  end.Width(xaml::GridLengthHelper::Auto());
+  content.ColumnDefinitions().Append(end);
+  const auto place = [&content](const kit::FrameworkElement& part, int row, int column, int columns) {
+    xaml::Controls::Grid::SetRow(part, row);
+    xaml::Controls::Grid::SetColumn(part, column);
+    xaml::Controls::Grid::SetColumnSpan(part, columns);
+    content.Children().Append(part);
+  };
+  place(made->text, 0, 0, 2);
+  place(made->pinned, 1, 0, 2);
+  place(acts, 2, 0, 1);
+  place(more, 2, 1, 1);
+  made->root.Child(content);
+  return made;
+}
+
+void WaitingCards::SetLow(bool low) {
+  if (std::exchange(low_, low) != low) Show(std::vector<WaitingCard>(shown_));
+}
 
 void WaitingCards::Show(const std::vector<WaitingCard>& cards) {
+  shown_ = cards;
   cards_.Show(
-      cards, [](const WaitingCard& card) { return card.key; },
-      [](const WaitingCard&) {
-        auto made = std::make_shared<Card>();
-        made->root.Style(kit::StyleOf(L"KitAttentionStyle"));
-        made->title = kit::MakeText(L"KitAttentionTitleTextStyle");
-        // a card that comes is said once
-        made->title.Loaded([](const auto& sender, const auto&) { Announce(sender.template as<kit::FrameworkElement>()); });
-        made->parts = kit::Column::MakeHead();
-        xaml::Controls::StackPanel content;
-        content.Spacing(kTight);
-        content.Children().Append(made->title);
-        content.Children().Append(made->parts->root());
-        made->root.Child(content);
-        return made;
-      },
+      cards, [](const WaitingCard& card) { return card.key; }, [this](const WaitingCard&) { return Make(); },
       [this](size_t at, const std::shared_ptr<Card>& card) {
         panel_.Children().InsertAt(static_cast<uint32_t>(at), card->root);
       },
@@ -378,18 +473,71 @@ void WaitingCards::Show(const std::vector<WaitingCard>& cards) {
   for (size_t i = 0; i < cards.size(); ++i) {
     const std::shared_ptr<Card>& card = cards_.ViewAt(i);
     SetWords(card->title, cards[i].title);
+    const bool brief = low_ && !cards[i].shortWarning.empty();
+    ShowPinned(card->pinned, Paragraphs({brief ? cards[i].shortWarning : cards[i].warning, cards[i].problem}),
+               cards[i].problem.empty() ? kit::Tone::Caution : kit::Tone::Danger);
     // the card is one thing to a screen reader, by its title
     xaml::Automation::AutomationProperties::SetName(card->root, cards[i].title);
-    card->parts->Show(cards[i].items);
+    xaml::Automation::AutomationProperties::SetName(card->text, cards[i].title);
+    std::vector<kit::Item> items = cards[i].items;
+    std::vector<kit::Item> acts;
+    if (!items.empty() && std::holds_alternative<kit::Actions>(items.back().part)) {
+      auto& bar = std::get<kit::Actions>(items.back().part);
+      bar.folded = low_ && cards[i].folds;
+      if (!bar.actions.empty()) acts.push_back(std::move(items.back()));
+      items.pop_back();
+    }
+    if (brief) AddNote(items, cards[i].key + "-warning", cards[i].warning);
+    card->parts->Show(std::move(items));
+    SetShown(card->acts->root(), !acts.empty());
+    card->acts->Show(std::move(acts));
   }
+  ShowTitles();
+}
+
+void WaitingCards::SetRoom(double height) {
+  if (std::exchange(room_, height) != height) {
+    for (const xaml::UIElement& card : panel_.Children()) card.as<kit::FrameworkElement>().MaxHeight(height);
+  }
+  ShowTitles();
+}
+
+// A screen reader has the title as the card's name all the same.
+void WaitingCards::ShowTitles() {
+  for (size_t i = 0; i < shown_.size(); ++i) {
+    const std::shared_ptr<Card>& card = cards_.ViewAt(i);
+    const bool goes = shown_[i].plainTitle && room_ < Fixed(*card) + LinesHigh(3) + kTight;
+    SetShown(card->title, !shown_[i].title.empty() && !goes);
+  }
+}
+
+double WaitingCards::Fixed(const Card& card) {
+  // KitAttentionStyle's own edge and padding
+  double height = 26;
+  for (const kit::FrameworkElement& part : {kit::FrameworkElement(card.pinned), card.acts->root()}) {
+    if (part.Visibility() == xaml::Visibility::Visible) height += part.ActualHeight() + kTight;
+  }
+  return height;
+}
+
+double WaitingCards::least(int lines) {
+  return panel_.Children().Size() == 0 ? 0 : Fixed(*cards_.ViewAt(0)) + LinesHigh(lines);
 }
 
 WaitingCard ApprovalCard(const urnet::SidecarAgentApproval& approval, const RunCardActs& acts) {
   const std::string key = "approval-" + approval.key;
-  WaitingCard card{.key = key, .title = Loc("bot_agents_needs_approval")};
+  WaitingCard card{.key = key, .title = Loc("bot_agents_needs_approval"), .plainTitle = true};
+  if (approval.tainted) {
+    card.warning = Loc("private_outside");
+    card.shortWarning = Loc("approval_field_tainted");
+  }
   if (!approval.detail) return card;
   const urnet::SidecarApprovalDetail& detail = *approval.detail;
   std::vector<kit::Item>& items = card.items;
+  // what to look out for comes before what it is about: that can be longer than the card
+  std::vector<hstring> notes;
+  for (const std::string& flag : ValuesOf(detail.flags)) notes.push_back(NameText(flag));
+  AddNote(items, key + "-notes", Paragraphs(notes));
   AddNote(items, key + "-act", settings::ApprovalActWords(detail.action_id));
   if (!detail.text.empty()) {
     items.push_back({.key = key + "-text", .part = kit::Words{NameText(detail.text), kit::WordsUse::Code}});
@@ -405,10 +553,6 @@ WaitingCard ApprovalCard(const urnet::SidecarAgentApproval& approval, const RunC
     facts.facts.push_back({settings::ApprovalFieldLabel(field.label_id), value});
   }
   items.push_back({.key = key + "-facts", .part = std::move(facts)});
-  std::vector<hstring> notes;
-  if (approval.tainted) notes.push_back(Loc("private_outside"));
-  for (const std::string& flag : ValuesOf(detail.flags)) notes.push_back(NameText(flag));
-  AddNote(items, key + "-notes", Paragraphs(notes));
 
   const bool idle = approval.deciding_id.empty();
   const auto decision = [&](const char* label, const char* decision) {
@@ -428,10 +572,14 @@ WaitingCard ApprovalCard(const urnet::SidecarAgentApproval& approval, const RunC
   const std::string& outcome = approval.outcome_id;
   if (!outcome.empty()) {
     const bool failed = outcome == urnet::SidecarApprovalsOutcomeRefused;
-    AddSaid(items, key + "-outcome",
-            failed && !approval.outcome_text.empty() ? NameText(approval.outcome_text)
-                                                     : settings::ApprovalOutcome(outcome, approval.outcome_text, {}),
-            failed ? kit::Tone::Danger : kit::Tone::Neutral);
+    const hstring words = failed && !approval.outcome_text.empty()
+                              ? NameText(approval.outcome_text)
+                              : settings::ApprovalOutcome(outcome, approval.outcome_text, {});
+    if (failed) {
+      card.problem = words;
+    } else {
+      AddSaid(items, key + "-outcome", words, kit::Tone::Neutral);
+    }
   } else if (actions.empty()) {
     AddNote(items, key + "-elsewhere", Loc("bot_run_approval_elsewhere"));
   }
@@ -442,8 +590,8 @@ WaitingCard ApprovalCard(const urnet::SidecarAgentApproval& approval, const RunC
 WaitingCard ApprovalElsewhereCard(const std::string& key, const urnet::SidecarThreadApprovalView& approval) {
   WaitingCard card{.key = "elsewhere-" + key, .title = Loc("bot_run_approval_title")};
   card.items.push_back({.key = "text", .part = kit::Words{NameText(approval.text), kit::WordsUse::Code}});
-  AddNote(card.items, "notes", Paragraphs({approval.tainted ? Loc("private_outside") : hstring{},
-                                           approval.parked ? Loc("bot_run_carries_on") : hstring{},
+  if (approval.tainted) card.warning = Loc("private_outside");
+  AddNote(card.items, "notes", Paragraphs({approval.parked ? Loc("bot_run_carries_on") : hstring{},
                                            Loc("bot_run_approval_elsewhere"),
                                            approval.shortened ? Loc("bot_run_approval_cut") : hstring{}}));
   return card;
@@ -467,11 +615,9 @@ WaitingCard DeliveryCard(const urnet::SidecarDelivery& delivery, const RunCardAc
     AddNote(items, key + "-until", Say("delivery_dropped_at", InSentence(ClockText(delivery.expires_at_millis))));
   }
   if (!delivery.problem.empty()) {
-    AddSaid(items, key + "-problem",
-            delivery.problem == urnet::SidecarDeliveryProblemChanged   ? Loc("delivery_changed")
-            : delivery.problem == urnet::SidecarDeliveryProblemOffline ? Loc("load_failed")
-                                                                       : Loc("connected_apps_unconfirmed"),
-            kit::Tone::Danger);
+    card.problem = delivery.problem == urnet::SidecarDeliveryProblemChanged   ? Loc("delivery_changed")
+                   : delivery.problem == urnet::SidecarDeliveryProblemOffline ? Loc("load_failed")
+                                                                              : Loc("connected_apps_unconfirmed");
   }
   std::vector<kit::Action> actions;
   actions.push_back({.label = Loc("delivery_review_dont_send"),
@@ -510,7 +656,7 @@ WaitingCard RequestCard(const urnet::SidecarRunRequest& request, const RunCardAc
   if (review) {
     AddReviewRequest(items, request, enabled, acts);
   } else {
-    if (request.untrusted) AddNote(items, key + "-outside", Loc("bot_run_untrusted_text"));
+    if (request.untrusted) card.warning = Loc("bot_run_untrusted_text");
     if (!request.message.empty()) items.push_back({.key = key + "-text", .part = kit::Words{NameText(request.message)}});
   }
   if (limit) {
@@ -580,9 +726,7 @@ WaitingCard RequestCard(const urnet::SidecarRunRequest& request, const RunCardAc
     AddNote(items, key + "-where", Loc("bot_run_request_elsewhere"));
     actions.actions = {cancel};
   }
-  if (!request.failed_reason.empty()) {
-    AddSaid(items, key + "-failed", NotTakenWords(request.failed_reason), kit::Tone::Danger);
-  }
+  if (!request.failed_reason.empty()) card.problem = NotTakenWords(request.failed_reason);
   items.push_back({.key = key + "-acts", .part = std::move(actions)});
   return card;
 }
@@ -647,8 +791,10 @@ WaitingCard QuestionCard(const urnet::SidecarRunQuestion& question, const RunCar
   // one question names the card, and several each stand over their answers
   const bool one = parts.size() == 1;
   WaitingCard card{.key = "question-" + key, .title = one ? NameText(parts[0].question) : hstring{}};
+  // the second of its actions only sends the answer that is marked in the list
+  card.folds = true;
   std::vector<kit::Item>& items = card.items;
-  if (question.tainted) AddNote(items, key + "-outside", Loc("bot_run_untrusted_text"));
+  if (question.tainted) card.warning = Loc("bot_run_untrusted_text");
   AddQuestionParts(items, key, parts, one, idle,
                    {.choose =
                         [questions = acts.questions, key](int64_t part, int64_t option, bool chosen) {
@@ -664,9 +810,7 @@ WaitingCard QuestionCard(const urnet::SidecarRunQuestion& question, const RunCar
                      0 < question.deadline_millis
                          ? Say("bot_question_answer_by", InSentence(ClockText(question.deadline_millis)))
                          : hstring{}}));
-  if (!question.failed_reason.empty()) {
-    AddSaid(items, key + "-failed", NotTakenWords(question.failed_reason), kit::Tone::Danger);
-  }
+  if (!question.failed_reason.empty()) card.problem = NotTakenWords(question.failed_reason);
   kit::Actions actions;
   if (!question.one_tap || question.can_send) {
     actions.actions.push_back({.label = Loc("send"),

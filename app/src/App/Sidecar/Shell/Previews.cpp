@@ -62,6 +62,12 @@ kit::Item Title(const std::string& key, const wchar_t* text) {
   return {.key = key, .part = kit::SectionTitle{.text = text}};
 }
 
+kit::Question SampleQuestion() {
+  return {.title = L"Delete limiter-fix?",
+          .text = L"Its 3 sessions go too. The files stay.",
+          .action = {.label = L"Delete", .run = Nothing, .danger = true}};
+}
+
 std::vector<Row> StateRows() {
   return {
       {.key = "api", .title = L"api", .supporting = L"This device · 9 min. ago", .glyph = L"\xE7F8",
@@ -166,11 +172,7 @@ class ControlsPreview final : public Screen {
         {.key = "actions",
          .part = kit::Actions{.actions = {{.label = L"Ask first",
                                            .run =
-                                               [this] {
-                                                 Ask({.title = L"Delete limiter-fix?",
-                                                      .text = L"Its 3 sessions go too. The files stay.",
-                                                      .action = {.label = L"Delete", .run = Nothing, .danger = true}});
-                                               }},
+                                               [this] { Ask(SampleQuestion()); }},
                                           {.label = L"Copy", .run = [this] { Copy(L"rm -rf .cache"); }},
                                           {.label = L"Third", .run = Nothing}}}},
         {.key = "address",
@@ -222,6 +224,20 @@ class ControlsPreview final : public Screen {
   bool files_ = false;
   std::string period_ = "week";
   std::string where_ = "here";
+};
+
+// The question before something goes, as it stands open.
+class QuestionPreview final : public Screen {
+ public:
+  explicit QuestionPreview(const ScreenContext& context) : Screen(context, L"Question") {
+    ShowsWithoutSidecar();
+    Show({Title("title", L"Behind a question")});
+    // a dialog needs the window its page is in
+    loaded_ = root().Loaded(winrt::auto_revoke, [this](const auto&, const auto&) { Ask(SampleQuestion()); });
+  }
+
+ private:
+  kit::FrameworkElement::Loaded_revoker loaded_;
 };
 
 class ReadsPreview final : public Screen {
@@ -288,6 +304,7 @@ Areas::Factory Make() {
 void AddPreviews(Areas& areas) {
   areas.AddPreview("kit", {.section = Section::Bot, .first = Make<KitPreview>(), .detail = Make<ControlsPreview>()});
   areas.AddPreview("controls", {.section = Section::Bot, .first = Make<ControlsPreview>(), .detail = Make<KitPreview>()});
+  areas.AddPreview("question", {.section = Section::Bot, .first = Make<QuestionPreview>()});
   areas.AddPreview("reads", {.section = Section::Bot, .first = Make<ReadsPreview>(), .detail = Make<ListPreview>()});
   areas.AddPreview("list", {.section = Section::Bot, .first = Make<ListPreview>(), .detail = Make<ReadsPreview>()});
 

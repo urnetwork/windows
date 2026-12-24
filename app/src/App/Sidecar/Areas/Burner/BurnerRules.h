@@ -1,0 +1,528 @@
+// What Burner's screens work out for themselves, and it is only how to draw: the
+// parts of a route's argument, the day a row of mail stands under, what lies past
+// the last row held, and which words go with an id of the sdk's. What is shown,
+// allowed or refused is its controller's to say. The words and their cases are the
+// Linux app's (sidecar/burner/BurnerRules.hpp) and Android's.
+//
+// Pure and header-only: tools/sidecar-burner-tests.cpp runs it on any host.
+//
+// SPDX-License-Identifier: MPL-2.0
+#pragma once
+
+#include <chrono>
+#include <cstddef>
+#include <cstdint>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
+
+namespace urnw::sidecar::burner {
+
+// ---- places --------------------------------------------------------------------
+
+// Burner's screens, by their DESIGN-UI.md ids, and by a name of their own where the
+// design gives none.
+namespace place {
+inline constexpr const char* kAllInboxes = "B3";
+inline constexpr const char* kInbox = "B4";     // address, and a group's repo
+inline constexpr const char* kSearch = "B5";    // address, category, repo
+inline constexpr const char* kCategory = "B6";  // label
+inline constexpr const char* kNewCategory = "B8";
+inline constexpr const char* kIndexer = "B10";
+inline constexpr const char* kMessage = "B12";        // the message's id
+inline constexpr const char* kCategoryInbox = "B14";  // label
+inline constexpr const char* kNewGroup = "B15";
+inline constexpr const char* kGroup = "B16";      // address
+inline constexpr const char* kMailTools = "B18";  // address, and a group's repo
+inline constexpr const char* kRecords = "B21";
+inline constexpr const char* kCleanup = "B23";  // "spam" for the senders of Spam
+inline constexpr const char* kBlocked = "B25";
+inline constexpr const char* kBlockSender = "B26";          // a message's id
+inline constexpr const char* kChangeSender = "B25-change";  // a decision's key, its choice
+inline constexpr const char* kCompose = "compose";          // the address it goes out from
+inline constexpr const char* kReply = "reply";              // a message's id
+inline constexpr const char* kForward = "forward";
+inline constexpr const char* kKept = "kept";  // its key in the Outbox
+inline constexpr const char* kOutbox = "outbox";
+}  // namespace place
+
+// The parts of a route's one argument, a line each. None of them has a line break:
+// they are addresses, labels, ids and keys.
+inline std::string JoinParts(const std::vector<std::string>& parts) {
+  std::string argument;
+  for (size_t i = 0; i < parts.size(); ++i) argument += (i ? "\n" : "") + parts[i];
+  while (!argument.empty() && argument.back() == '\n') argument.pop_back();
+  return argument;
+}
+
+// The part at `index`, "" where the argument has none.
+inline std::string PartOf(const std::string& argument, size_t index) {
+  size_t from = 0;
+  for (; 0 < index; --index) {
+    const size_t end = argument.find('\n', from);
+    if (end == std::string::npos) return {};
+    from = end + 1;
+  }
+  return argument.substr(from, argument.find('\n', from) - from);
+}
+
+// ---- when it was ---------------------------------------------------------------
+
+enum class When { Time, Weekday, Date };
+
+// The days of the calendar from `past` to `now`, below 0 for a day to come.
+inline int64_t DaysBetween(std::chrono::year_month_day past, std::chrono::year_month_day now) {
+  return (std::chrono::sys_days{now} - std::chrono::sys_days{past}).count();
+}
+
+// What a row says of its moment (plan/inventory/burner.md M0.5). Under a heading, which
+// says the day, the time for Today and Yesterday, the weekday for This week, else the
+// date. With no heading, "", the time for today, which a clock ahead reads as too, the
+// weekday for the six days before it, else the date. `daysAgo` counts the person's days.
+inline When WhenShown(std::string_view day, int64_t daysAgo) {
+  if (day == "today" || day == "yesterday") return When::Time;
+  if (day == "week") return When::Weekday;
+  if (!day.empty()) return When::Date;
+  return daysAgo <= 0 ? When::Time : daysAgo < 7 ? When::Weekday : When::Date;
+}
+
+// ---- text the person types -----------------------------------------------------
+
+// What a field shows ahead of its controller while the person types: each edit has a
+// number, and a text the controller gives counts only where it answers the last of
+// them.
+class NumberedText {
+ public:
+  // The person's edit, and the number it goes to the controller with.
+  int64_t Typed(std::string text) {
+    text_ = std::move(text);
+    return ++number_;
+  }
+  // The controller's text and the number of the edit it answers.
+  void Take(const std::string& text, int64_t number) {
+    if (number < number_) return;
+    number_ = number;
+    if (text_ == text) return;
+    text_ = text;
+    ++fill_;
+  }
+  // For a message that another controller fills in, whose numbers begin again.
+  void Reset() {
+    number_ = 0;
+    if (text_.empty()) return;
+    text_.clear();
+    ++fill_;
+  }
+
+  const std::string& text() const { return text_; }
+  // moves when the field is to show text() in place of what stands there
+  int64_t fill() const { return fill_; }
+
+ private:
+  std::string text_;
+  int64_t number_ = 0;
+  int64_t fill_ = 0;
+};
+
+// "sam@", the part of an address that tells a person's own ones apart.
+inline std::string LocalPart(const std::string& address) { return address.substr(0, address.find('@')) + "@"; }
+
+// ---- lists ---------------------------------------------------------------------
+
+// What lies past the last row of a card that shows part of a list.
+enum class ListEnd { None, More, Loading, Failed };
+
+// `older` is the sdk's SidecarListWindow.Older.
+inline ListEnd ListEndOf(bool hasOlder, std::string_view older) {
+  if (older == "failed") return ListEnd::Failed;
+  if (older == "loading") return ListEnd::Loading;
+  return hasOlder ? ListEnd::More : ListEnd::None;
+}
+
+// "a, b, +3": the names there is room for and how many more.
+inline std::string NamesText(const std::vector<std::string>& names, int64_t more) {
+  std::string text;
+  for (const std::string& name : names) {
+    if (name.empty()) continue;
+    text += (text.empty() ? "" : ", ") + name;
+  }
+  if (0 < more && !text.empty()) text += ", +" + std::to_string(more);
+  return text;
+}
+
+// The day each row of mail stands under. `days` are the sdk's SidecarMailDay: a day
+// and how many of the rows are in it, in the rows' order.
+template <class Days>
+std::vector<std::string> DaysOfRows(const Days& days, size_t rowCount) {
+  std::vector<std::string> rowDays;
+  rowDays.reserve(rowCount);
+  for (const auto& day : days) {
+    for (int64_t i = 0; i < day.count && rowDays.size() < rowCount; ++i) rowDays.push_back(day.day);
+  }
+  rowDays.resize(rowCount);
+  return rowDays;
+}
+
+// Changes when the row or its day does: the day says how the row's time is written.
+inline uint64_t DatedVersion(uint64_t row, std::string_view day) {
+  constexpr uint64_t kPrime = 0x100000001b3;
+  uint64_t version = row * kPrime;
+  for (const char letter : day) version = (version ^ static_cast<unsigned char>(letter)) * kPrime;
+  return version;
+}
+
+// ---- words ---------------------------------------------------------------------
+
+// How a word is coloured, as the kit's tones.
+enum class Shade { Quiet, Good, Caution, Danger };
+
+struct Line {
+  // of the catalog; null for nothing to say
+  const char* key = nullptr;
+  Shade shade = Shade::Quiet;
+
+  explicit operator bool() const { return key != nullptr; }
+  bool operator==(const Line&) const = default;
+};
+
+// What is known of a name typed for an address (SidecarAddressCheck*).
+inline Line AddressCheck(std::string_view check) {
+  if (check.empty()) return {};
+  if (check == "checking") return {"burner_check_checking"};
+  if (check == "available") return {"available", Shade::Good};
+  if (check == "taken") return {"burner_check_taken", Shade::Danger};
+  if (check == "reserved") return {"burner_check_reserved", Shade::Danger};
+  if (check == "invalid") return {"burner_check_invalid", Shade::Danger};
+  if (check == "failed") return {"burner_check_failed", Shade::Caution};
+  return {"burner_check_not_available", Shade::Danger};
+}
+
+// What the last try to make an address came to (SidecarAddressResult*), by the
+// refusal's id where it was refused.
+inline Line AddressResult(std::string_view result, std::string_view errorId) {
+  if (result.empty()) return {};
+  if (result == "waiting") return {"burner_waiting", Shade::Caution};
+  if (result == "on_approval") return {"burner_approval_creates", Shade::Caution};
+  if (result != "refused") return {"burner_create_unreadable", Shade::Caution};
+  if (errorId == "MAIL_INVALID") return {"burner_check_invalid", Shade::Danger};
+  if (errorId == "MAIL_NO_MAILBOX") return {"burner_create_no_mailbox", Shade::Danger};
+  if (errorId == "MAIL_UNAVAILABLE") return {"burner_unavailable", Shade::Danger};
+  return {"burner_create_refused", Shade::Danger};
+}
+
+// Whether an indexer receives the mail (SidecarMailIndexer*).
+inline const char* IndexerKey(std::string_view indexer) {
+  if (indexer == "standing") return "burner_indexer_standing";
+  if (indexer == "none") return "burner_indexer_not_set_up";
+  if (indexer.empty() || indexer == "loading") return "burner_indexer";
+  return "burner_indexer_unknown";
+}
+
+// A message in the Outbox (SidecarMailOutbox*). A state the app does not know may
+// have gone, and never reads as one that did not.
+inline Line OutboxState(std::string_view state) {
+  if (state == "not_sent") return {"burner_not_sent", Shade::Danger};
+  if (state == "problem") return {"burner_state_problem", Shade::Danger};
+  if (state == "waiting") return {"burner_waiting", Shade::Caution};
+  if (state == "on_approval") return {"waiting_for_approval", Shade::Caution};
+  if (state == "draft") return {"burner_state_draft"};
+  if (state == "sending") return {"burner_state_sending"};
+  if (state == "on_way") return {"burner_state_on_way"};
+  if (state == "sent") return {"burner_state_sent", Shade::Good};
+  return {"burner_state_maybe_sent", Shade::Caution};
+}
+
+// The folders of a list of mail (SidecarMailFolder*), in the order they stand.
+inline constexpr const char* kFolders[] = {"inbox", "sent", "spam", "archive", "trash"};
+
+inline const char* FolderKey(std::string_view folder) {
+  if (folder == "sent") return "burner_folder_sent";
+  if (folder == "spam") return "burner_folder_spam";
+  if (folder == "archive") return "burner_folder_archive";
+  if (folder == "trash") return "burner_folder_trash";
+  return "burner_folder_inbox";
+}
+
+// The receiver's word on a message (SidecarMailLabel*); none for one the app does
+// not know.
+inline Line LabelWords(std::string_view label) {
+  if (label == "validated") return {"burner_label_validated"};
+  if (label == "member") return {"burner_label_member"};
+  if (label == "opportunistic") return {"burner_label_opportunistic", Shade::Caution};
+  return {};
+}
+
+// What became of a change to a message; none where it shows on the message itself.
+inline const char* NoticeKey(std::string_view state, std::string_view change, bool undoes) {
+  if (state == "failed") return undoes ? "burner_undo_failed" : "burner_change_failed";
+  if (state == "waiting") return "burner_waiting";
+  if (change == "archive") return "burner_done_archived";
+  if (change == "to_inbox") return "burner_done_inbox";
+  if (change == "trash") return "burner_done_trash";
+  if (change == "put_back") return "burner_done_put_back";
+  if (change == "spam") return "burner_done_spam";
+  if (change == "not_spam") return "burner_done_not_spam";
+  return nullptr;
+}
+
+// What a thing done to a message is called (SidecarMailAct*, SidecarMailChange*).
+inline const char* ActKey(std::string_view act) {
+  if (act == "reply") return "burner_reply";
+  if (act == "forward") return "burner_forward";
+  if (act == "archive") return "burner_archive";
+  if (act == "to_inbox") return "burner_move_inbox";
+  if (act == "trash") return "delete";
+  if (act == "put_back") return "burner_put_back";
+  if (act == "not_spam") return "burner_not_spam";
+  if (act == "spam") return "burner_mark_spam";
+  if (act == "flag") return "burner_flag";
+  if (act == "unflag") return "burner_unflag";
+  return "burner_mark_unread";
+}
+
+// What became of Unsubscribe (SidecarMailUnsubscribe*); none while it is only
+// offered.
+inline const char* UnsubscribeKey(std::string_view state, std::string_view errorId) {
+  if (state.empty() || state == "offered" || state == "sending") return nullptr;
+  if (state == "sent") return "burner_cleanup_sent";
+  if (state == "queued") return "burner_cleanup_wait";
+  if (state == "waiting") return "burner_waiting";
+  if (state == "refused") return "burner_cleanup_refused";
+  if (state == "unknown") return "burner_cleanup_timeout";
+  if (errorId == "MAIL_UNSUBSCRIBE_SIGNATURE") return "burner_spam_sender";
+  if (errorId == "MAIL_UNSUBSCRIBE_EGRESS") return "burner_cleanup_delivery";
+  return "burner_cleanup_unsafe";
+}
+
+// Why a message is in Spam (SidecarMailSpam*); null for one that is not. The
+// filter's own words with how sure it was take that number.
+inline const char* SpamKey(std::string_view reason, int64_t percent) {
+  if (reason.empty()) return nullptr;
+  if (reason == "verdict") return "burner_spam_you";
+  if (reason == "sender_check") return "burner_spam_sender";
+  if (reason == "filter") return percent < 0 ? "burner_spam_filter_plain" : "burner_spam_filter";
+  return "burner_folder_spam";
+}
+
+// Why a login can't be read here (SidecarMailError*).
+inline const char* VaultKey(std::string_view errorId) {
+  return errorId == "MAIL_NOT_CONSENTED" ? "burner_logins_not_consented" : "burner_logins_failed";
+}
+
+// Why a change to a category or a login was refused.
+inline const char* CategoryRefusalKey(std::string_view errorId) {
+  if (errorId == "login_unavailable") return "burner_category_login_unavailable";
+  if (errorId == "MAIL_NOT_CONSENTED") return "burner_logins_not_consented";
+  return "burner_unavailable";
+}
+
+// A person's part in the network.
+inline const char* RoleKey(std::string_view role) {
+  if (role == "owner") return "team_people_role_owner";
+  if (role == "admin") return "team_people_role_admin";
+  if (role == "guest") return "guest";
+  return "team_people_role_member";
+}
+
+// ---- senders (B23 to B26) ------------------------------------------------------
+
+// What a choice about a sender does (SidecarMailCleanup*), on the button that makes it.
+inline const char* ChoiceKey(std::string_view choice) {
+  if (choice == "keep") return "burner_cleanup_keep";
+  if (choice == "later") return "burner_cleanup_later";
+  if (choice == "unsubscribe_block") return "burner_cleanup_both";
+  return "burner_cleanup_block";
+}
+
+// What kind of sender it is, by the mail it sent.
+inline const char* SenderKindKey(std::string_view kind) {
+  if (kind == "list") return "burner_cleanup_list";
+  if (kind == "spam") return "burner_folder_spam";
+  if (kind == "person") return "burner_cleanup_person";
+  return "burner_cleanup_bulk";
+}
+
+// Why a sender is offered.
+inline const char* SenderReasonKey(std::string_view reasonId) {
+  if (reasonId == "in_spam") return "burner_in_spam";
+  if (reasonId == "mailing_list") return "burner_cleanup_list";
+  if (reasonId == "sender_checks") return "burner_spam_sender";
+  if (reasonId == "never_opened") return "burner_cleanup_unopened";
+  if (reasonId == "opened_count") return "burner_cleanup_opened";
+  if (reasonId == "personal_address") return "burner_cleanup_person";
+  return "burner_cleanup_bulk";
+}
+
+// Why the list is asked to stop, with "", or why it is not.
+inline const char* UnsubscribeWhyKey(std::string_view whyId) {
+  if (whyId.empty()) return "burner_cleanup_signed";
+  if (whyId == "sender_authentication") return "burner_spam_sender";
+  if (whyId == "spam") return "burner_in_spam";
+  if (whyId == "too_few_messages") return "burner_cleanup_few";
+  if (whyId == "not_a_list") return "burner_cleanup_person";
+  if (whyId == "website") return "burner_cleanup_website";
+  return "burner_cleanup_unsafe";
+}
+
+// What became of a sender that was decided on (SidecarMailBlocked*).
+inline const char* DecisionKey(std::string_view state) {
+  if (state == "kept") return "burner_cleanup_kept";
+  if (state == "blocked") return "blocked";
+  if (state == "unblocked") return "burner_cleanup_unblocked";
+  if (state == "unsubscribed") return "burner_cleanup_unsubscribed";
+  if (state == "unsubscribe_sent") return "burner_cleanup_sent";
+  if (state == "unsubscribe_failed") return "burner_cleanup_failed";
+  if (state == "pending" || state == "queued" || state == "approval") return "burner_cleanup_wait";
+  return "burner_unavailable";
+}
+
+// Why the list was not asked to stop, or did not answer.
+inline const char* UnsubscribeFailureKey(std::string_view failureId) {
+  if (failureId.empty()) return nullptr;
+  if (failureId == "timeout") return "burner_cleanup_timeout";
+  if (failureId == "approval") return "burner_cleanup_approval";
+  if (failureId == "bounce" || failureId == "delivery") return "burner_cleanup_delivery";
+  if (failureId == "refused") return "burner_cleanup_refused";
+  return "burner_cleanup_unsafe";
+}
+
+// ---- mail tools (B18) ----------------------------------------------------------
+
+// How the events found in mail are approved (SidecarAutoApproval*); null while it is
+// not known.
+inline const char* EventsModeKey(std::string_view modeId) {
+  if (modeId == "ask") return "settings_auto_approval_ask";
+  if (modeId == "auto") return "auto";
+  return nullptr;
+}
+
+// ---- mail records (B21, B22) ---------------------------------------------------
+
+inline const char* RecordsRefusalKey(std::string_view errorId) {
+  if (errorId == "records_changed") return "burner_records_changed";
+  if (errorId == "records_role") return "burner_records_admin";
+  return "burner_unavailable";
+}
+
+// Whether the network's mail is on (SidecarNetworkMail*).
+inline const char* NetworkMailKey(std::string_view state) {
+  if (state == "on") return "burner_records_on";
+  if (state == "off") return "burner_mail_off";
+  if (state == "unknown") return "burner_unavailable";
+  return "burner_records_checking";
+}
+
+// What a domain needs (SidecarMailDomain*). "fix" takes a count, and "another_device"
+// the device's name.
+inline const char* DomainPromptKey(std::string_view promptId) {
+  if (promptId == "set") return "burner_records_ready";
+  if (promptId == "fix") return "burner_records_fix_count";
+  if (promptId == "another_device") return "burner_records_device";
+  if (promptId == "ask_admin") return "burner_records_admin";
+  if (promptId == "checking") return "burner_records_checking";
+  if (promptId == "ours") return "burner_records_ours";
+  if (promptId == "remove") return "burner_records_remove";
+  return "burner_unavailable";
+}
+
+// How a record stands (SidecarMailRecord*). One that is right is quiet.
+inline Line RecordState(std::string_view stateId) {
+  if (stateId == "set") return {"burner_cleanup_verified"};
+  if (stateId == "missing") return {"burner_records_missing", Shade::Caution};
+  if (stateId == "unexpected") return {"burner_records_wrong", Shade::Caution};
+  if (stateId == "checking") return {"burner_records_history_pending"};
+  if (stateId == "note") return {"burner_records_note"};
+  if (stateId == "unreachable") return {"burner_records_history_unreachable"};
+  return {"burner_check_failed"};
+}
+
+// What a record is for: its short name and what it does, in one sentence.
+inline const char* RecordPurposeKey(std::string_view purposeId) {
+  if (purposeId == "encrypted_delivery") return "burner_records_encrypted";
+  if (purposeId == "sender_checks") return "burner_records_sender";
+  if (purposeId == "signing") return "burner_records_signing";
+  if (purposeId == "policy") return "burner_records_policy";
+  if (purposeId == "secure_delivery") return "burner_records_secure";
+  if (purposeId == "tls_reports") return "burner_records_tls";
+  return "burner_records_delivery";
+}
+
+// "DKIM", "verifies the sender's signature": the two halves of such a sentence.
+inline std::pair<std::string, std::string> PurposeParts(const std::string& words) {
+  constexpr std::string_view kBetween = " \xC2\xB7 ";
+  const size_t at = words.find(kBetween);
+  if (at == std::string::npos) return {words, {}};
+  return {words.substr(0, at), words.substr(at + kBetween.size())};
+}
+
+// What happened to a record (SidecarMailRecordEvent*, else a state of it). "managed" and
+// "held" take the policy's stage.
+inline const char* RecordEventKey(std::string_view actionId) {
+  if (actionId == "fixed") return "burner_records_fixed";
+  if (actionId == "managed") return "burner_records_managed";
+  if (actionId == "stopped") return "burner_records_stopped";
+  if (actionId == "replaced") return "burner_records_replaced";
+  if (actionId == "held") return "burner_records_hold";
+  if (actionId == "weakened") return "burner_records_history_weakened";
+  if (actionId == "bogus") return "burner_records_history_bogus";
+  return RecordState(actionId).key;
+}
+
+// Why the policy is not stepped up now (SidecarMailPolicyHold*). "unsigned" takes a
+// count and a network.
+inline const char* PolicyHoldKey(std::string_view holdId) {
+  if (holdId.empty()) return nullptr;
+  if (holdId == "unsigned") return "burner_records_unsigned";
+  if (holdId == "replaced") return "burner_records_replaced";
+  if (holdId == "checking") return "burner_records_checking";
+  return "burner_records_reports";
+}
+
+// The lines of a record's value that say something.
+inline std::vector<std::string> LinesOf(const std::string& text) {
+  std::vector<std::string> lines;
+  for (size_t start = 0; start <= text.size();) {
+    const size_t found = text.find('\n', start);
+    const size_t end = found == std::string::npos ? text.size() : found;
+    const std::string line = text.substr(start, end - start);
+    if (line.find_first_not_of(" \t\r") != std::string::npos) lines.push_back(line);
+    start = end + 1;
+  }
+  return lines;
+}
+
+// ---- the indexer (B10, B11) ----------------------------------------------------
+
+inline const char* IndexerErrorKey(std::string_view errorId) {
+  if (errorId.empty()) return nullptr;
+  if (errorId == "indexer_changed") return "burner_records_changed";
+  if (errorId == "indexer_disclosure") return "burner_indexer_disclosure";
+  if (errorId == "indexer_keeper") return "burner_indexer_keeper_refused";
+  if (errorId == "indexer_unfunded") return "burner_indexer_unfunded";
+  if (errorId == "indexer_pending") return "burner_indexer_pending";
+  return "burner_unavailable";
+}
+
+// What the indexer's machine does. A state the device could not say is never said to
+// run.
+inline const char* MachineKey(std::string_view state, bool unreachable, std::string_view stopCause) {
+  if (state == "requested" || state == "provisioning") return "sidecar_state_starting";
+  if (state == "running") return unreachable ? "burner_indexer_unreachable" : "burner_indexer_running";
+  if (state == "stopping") return "burner_indexer_stopping";
+  if (state == "failed") return "burner_indexer_lost";
+  if (state != "stopped") return "burner_indexer_unknown";
+  if (stopCause == "balance") return "burner_indexer_stopped_balance";
+  if (stopCause == "loss") return "burner_indexer_lost";
+  return "burner_indexer_stopped";
+}
+
+// A device that answers searches; null for a state this app does not know.
+inline const char* SearchDeviceKey(std::string_view state) {
+  if (state == "online") return "burner_indexer_online";
+  if (state == "busy") return "burner_indexer_busy";
+  if (state == "unreachable") return "burner_indexer_unreachable";
+  return nullptr;
+}
+
+}  // namespace urnw::sidecar::burner

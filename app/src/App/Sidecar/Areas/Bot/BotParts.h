@@ -9,6 +9,7 @@
 #include <initializer_list>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -29,6 +30,16 @@ constexpr double kEdge = 16;
 constexpr double kTight = 8;
 // under this a window leaves no room for more than what is read
 constexpr double kLowHeight = 480;
+// and under this none for a card over the thread whose actions stand under it
+constexpr double kShortHeight = 640;
+
+// The arrow that says there is more below, and goes there.
+winrt::Microsoft::UI::Xaml::Controls::Button MakeDownButton(const hstring& name);
+
+// `pixels` by the words that fit in them: half as many where text is twice as large.
+double RoomFor(double pixels);
+// How high that many lines of what is read stand at the person's text size.
+double LinesHigh(int lines);
 
 // Merges Bot.xaml into the app's resources, once.
 void LoadLook();
@@ -55,6 +66,9 @@ class KeptText {
   mutable std::mutex lock_;
   std::string text_;
 };
+
+// Nobody can take a message there: what the page reads failed, or isn't for this person.
+bool TakesNoMessage(const std::optional<urnet::SidecarReadState>& read);
 
 // Its handlers do nothing once it is gone: an element may tell of a click a turn later.
 class Lives {

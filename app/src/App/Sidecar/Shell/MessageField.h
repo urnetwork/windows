@@ -41,9 +41,12 @@ class MessageField {
   void SetText(const std::string& text);
   // The same with the cursor where the controller puts it.
   void SetText(const std::string& text, int32_t cursor);
-  void SetName(const kit::hstring& name);
+  // What is written here. An empty field shows it, or `hint` where there is no room for it.
+  void SetName(const kit::hstring& name, const kit::hstring& hint = {});
   // It shows its text and keeps the keyboard, which a disabled one would let go.
   void SetReadOnly(bool readOnly) { text_.IsReadOnly(readOnly); }
+  // Its text in quiet ink: it can be read, and goes nowhere for now.
+  void SetMuted(bool muted);
   void SetTabStop(bool stop) { text_.IsTabStop(stop); }
   void Focus() { text_.Focus(winrt::Microsoft::UI::Xaml::FocusState::Programmatic); }
 
@@ -66,6 +69,7 @@ class MessageField {
   winrt::Microsoft::UI::Xaml::Controls::TextBox text_;
   // an input method has words the person has not settled on
   bool composing_ = false;
+  bool muted_ = false;
   // the text the controller has
   std::string told_;
 };

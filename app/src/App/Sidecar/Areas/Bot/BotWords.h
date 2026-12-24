@@ -23,6 +23,13 @@ using winrt::hstring;
 
 // "119,000"
 std::wstring CountIn(int64_t count);
+// What reads from left to right in every language, as a number to compare does: "+1 -1".
+hstring LeftToRight(const std::wstring& text);
+// A path or an address as others wrote it: its parts keep their order also where the
+// first one is an Arabic word.
+hstring PathText(const std::string& path);
+// The number in `written` with a sign before it, which stays at its left: "+15 min".
+hstring Signed(wchar_t sign, const hstring& written);
 // "91%", "91 %"
 hstring ShareText(int64_t percent);
 // "$0.0042"

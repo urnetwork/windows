@@ -217,6 +217,9 @@ struct Actions {
   // a decision that is the person's alone, such as Deny and Approve: each is an outlined
   // button, so none is pushed on them, and where they don't fit each is as wide as the card
   bool equal = false;
+  // where there is little height: only the first stands and the others are in the menu.
+  // Never for answers; those that are `equal` don't fold
+  bool folded = false;
 };
 
 struct Search {
@@ -244,6 +247,8 @@ struct Field {
   bool secret = false;
   // more than one: it starts that high and grows, and Enter is a new line
   int lines = 1;
+  // with `lines`, its least height: it takes what the page has left over too
+  bool fills = false;
   bool enabled = true;
   // under it: a hint, or in the danger tone what is wrong
   hstring line;
@@ -377,6 +382,8 @@ class Column : public std::enable_shared_from_this<Column> {
   void Build(bool scrolls);
   void SetSelected(const std::string& rowKey, bool selected);
   void Layout();
+  // Gives the Field that fills what the others leave of the page's height.
+  void Fill();
 
   const Surface surface_;
   FrameworkElement root_{nullptr};
@@ -385,6 +392,8 @@ class Column : public std::enable_shared_from_this<Column> {
   std::string marked_;
   bool wide_ = false;
   KeyedViews<std::shared_ptr<ItemView>> views_;
+  // only while a Field fills
+  FrameworkElement::LayoutUpdated_revoker laidOut_;
 };
 
 // A page: its bar with Back, a title and at most one action and one menu; what
@@ -437,6 +446,9 @@ class Page {
 
 enum class Weight { Primary, Secondary, Text };
 winrt::Microsoft::UI::Xaml::Controls::Button MakeButton(const Action& action, Weight weight);
+// A picture that is an icon button's face: it keeps its size when the text grows, as every
+// other icon does.
+winrt::Microsoft::UI::Xaml::Controls::FontIcon MakeGlyph(const hstring& glyph);
 // The arrow that leads back, as a Page's bar has it.
 winrt::Microsoft::UI::Xaml::Controls::Button MakeBackButton(std::function<void()> back);
 // Three dots that open `actions`.

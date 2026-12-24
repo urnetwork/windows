@@ -28,10 +28,14 @@ class Composer {
   struct State {
     // what is written here
     hstring name;
+    // what an empty field shows instead, in a low window
+    hstring hint;
     // what Send does now, beyond its word
     hstring sendName;
     bool canSend = false;
     bool sending = false;
+    // nobody can take a message: the text can be read and copied, and there is no Send
+    bool off = false;
     std::vector<kit::Action> more;
     hstring moreName;
   };
@@ -52,6 +56,7 @@ class Composer {
   const Acts acts_;
   winrt::Microsoft::UI::Xaml::Controls::Grid line_;
   MessageField field_;
+  winrt::Microsoft::UI::Xaml::Controls::Grid sendPlace_;
   winrt::Microsoft::UI::Xaml::Controls::Button send_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::ProgressRing sending_;
   winrt::Microsoft::UI::Xaml::Controls::Border more_;

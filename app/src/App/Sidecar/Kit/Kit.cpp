@@ -452,13 +452,19 @@ Button MakeButton(const Action& action, Weight weight) {
   return button;
 }
 
+FontIcon MakeGlyph(const hstring& glyph) {
+  FontIcon icon = MakeIcon(L"KitSectionIconStyle", glyph);
+  icon.FontSize(16);
+  return icon;
+}
+
 namespace {
 
 // An action of a page's bar as its picture.
 Button MakeGlyphButton(const Action& action) {
   Button button = MakeButton(action, Weight::Text);
   button.Style(StyleOf(L"KitIconButtonStyle"));
-  if (!action.busy) button.Content(winrt::box_value(action.glyph));
+  if (!action.busy) button.Content(MakeGlyph(action.glyph));
   controls::ToolTipService::SetToolTip(button, winrt::box_value(action.label));
   return button;
 }
@@ -468,7 +474,7 @@ Button MakeGlyphButton(const Action& action) {
 Button MakeMenuButton(std::vector<Action> actions) {
   Button button;
   button.Style(StyleOf(L"KitIconButtonStyle"));
-  button.Content(winrt::box_value(hstring{kGlyphMore}));
+  button.Content(MakeGlyph(kGlyphMore));
   SetName(button, Loc("burner_more"));
   controls::ToolTipService::SetToolTip(button, winrt::box_value(Loc("burner_more")));
   button.Flyout(MakeMenu(actions, 0));
@@ -555,11 +561,14 @@ class ActionBar {
   const Grid& root() const { return root_; }
 
   // `first` is the weight of the first; the others are text, unless all are `equal`.
-  void Show(const std::vector<Action>& actions, Weight first, bool equal) {
-    const bool sameForm = std::exchange(equal_, equal) == equal;
+  // `folded` leaves the first alone and puts the others in the menu.
+  void Show(const std::vector<Action>& actions, Weight first, bool equal, bool folded = false) {
+    const bool sameForm = equal_ == equal && folded_ == folded;
+    equal_ = equal;
+    folded_ = folded;
     if (!actions_.Set(actions) && sameForm) return;
     const std::vector<Action> live = actions_.Live();
-    const auto rest = live.begin() + ActionsShown(static_cast<int>(live.size()));
+    const auto rest = live.begin() + ActionsShown(static_cast<int>(live.size()), equal, folded);
     std::vector<FrameworkElement> buttons;
     for (auto action = live.begin(); action != rest; ++action) {
       buttons.push_back(MakeButton(*action, equal ? Weight::Secondary : action == live.begin() ? first : Weight::Text));
@@ -595,6 +604,7 @@ class ActionBar {
   FrameworkElement::SizeChanged_revoker sized_;
   LiveActions actions_;
   bool equal_ = false;
+  bool folded_ = false;
 };
 
 hstring StaleLine(const ReadView& view) {
@@ -836,11 +846,22 @@ class RowView : public std::enable_shared_from_this<RowView> {
     const int titleLines = row_.code || row_.whole ? 0 : TitleLines(TextScale());
     title_.MaxLines(titleLines);
     title_.TextWrapping(titleLines == 1 ? xaml::TextWrapping::NoWrap : xaml::TextWrapping::Wrap);
-    if (titleStyle_ != TitleStyleKey()) {
-      titleStyle_ = TitleStyleKey();
-      title_.Style(StyleOf(titleStyle_));
+    if (row_.code) {
+      // exact text wraps by its own rule (CodeText.h)
+      if (!code_) {
+        code_ = CodeText::Make(TitleStyleKey());
+        texts_.Children().InsertAt(1, code_->root());
+      }
+      code_->Show(row_.title);
+    } else {
+      if (titleStyle_ != TitleStyleKey()) {
+        titleStyle_ = TitleStyleKey();
+        title_.Style(StyleOf(titleStyle_));
+      }
+      SetText(title_, row_.title);
     }
-    SetText(title_, row_.title);
+    kit::SetShown(title_, !row_.code);
+    if (code_) kit::SetShown(code_->root(), row_.code);
     // with the last fact once its width is known (LaySides)
     all_ = row_.ifRoom.empty() ? row_.supporting
                                : winrt::to_hstring(JoinFacts({Narrow(row_.supporting), Narrow(row_.ifRoom)}));
@@ -855,13 +876,14 @@ class RowView : public std::enable_shared_from_this<RowView> {
     hstring end = !endSpoken ? hstring{} : row_.end.spoken.empty() ? row_.end.text : row_.end.spoken;
     if (IsAct()) end = row_.end.actions[0].label;
     name_ = JoinSpoken({row_.title, row_.supporting, row_.ifRoom, end});
+    const FrameworkElement title = row_.code ? code_->words() : FrameworkElement(title_);
     if (kind_ == Touch::None) {
       SetName(touch_, {});
-      SetName(title_, name_);
-      automation::AutomationProperties::SetAccessibilityView(title_, peers::AccessibilityView::Content);
+      SetName(title, name_);
+      automation::AutomationProperties::SetAccessibilityView(title, peers::AccessibilityView::Content);
     } else {
       SetName(touch_, name_);
-      HideFromReader(title_);
+      HideFromReader(title);
     }
     HideFromReader(supporting_);
     automation::AutomationProperties::SetAutomationId(touch_, hstring{L"sidecar."} + winrt::to_hstring(row_.key));
@@ -1047,7 +1069,9 @@ class RowView : public std::enable_shared_from_this<RowView> {
   Grid body_;
   FontIcon icon_{nullptr};
   StackPanel texts_;
+  // the title stands in one of these two
   TextBlock title_{nullptr};
+  std::shared_ptr<CodeText> code_;
   TextBlock supporting_{nullptr};
   // the end's words stand in one of these two
   Grid beside_;
@@ -1120,6 +1144,9 @@ class ItemView {
   virtual FrameworkElement root() const = 0;
   virtual void Show(const Item& item, const Pane& pane) = 0;
   virtual bool Focus(const std::string&) { return false; }
+  // The part that grows into what is left of the page, null for none, and its height.
+  virtual FrameworkElement Filler() const { return nullptr; }
+  virtual void SetFill(double) {}
 
  protected:
   // A handler of the view's own controls, which may still call after it is gone:
@@ -1432,7 +1459,7 @@ class ActionsView final : public ItemView {
   FrameworkElement root() const override { return bar_.root(); }
   void Show(const Item& item, const Pane&) override {
     const auto& part = std::get<Actions>(item.part);
-    bar_.Show(part.actions, part.primary ? Weight::Primary : Weight::Secondary, part.equal);
+    bar_.Show(part.actions, part.primary ? Weight::Primary : Weight::Secondary, part.equal, part.folded);
   }
 
  private:
@@ -1590,16 +1617,21 @@ class FieldView final : public ItemView {
       text_.AcceptsReturn(many);
       text_.TextWrapping(many ? xaml::TextWrapping::Wrap : xaml::TextWrapping::NoWrap);
       // a line of the text is 20 high, and 14 stand round them
-      text_.MinHeight(many ? part.lines * 20.0 * ScaleOfText() + 14 : 0);
+      least_ = many ? part.lines * 20.0 * ScaleOfText() + 14 : 0;
+      fills_ = many && part.fills;
+      if (!fills_) filled_ = 0;
+      text_.MinHeight(std::max(least_, filled_));
     }
     if (fill_ != part.fill) {
       fill_ = part.fill;
       Fill(part.text, part.startsAbove);
     }
     const bool wrong = part.tone == Tone::Danger && !part.line.empty();
-    if (wrong_ != wrong) {
-      wrong_ = wrong;
-      line_.Style(StyleOf(wrong ? L"KitFieldWrongTextStyle" : L"KitDetailTextStyle"));
+    wrong_ = wrong;
+    if (tone_ != part.tone) {
+      tone_ = part.tone;
+      line_.Style(StyleOf(tone_ == Tone::Neutral ? L"KitDetailTextStyle" : ChipTextStyleKey(tone_)));
+      line_.TextWrapping(xaml::TextWrapping::Wrap);
     }
     const bool newWords = line_.Text() != part.line;
     SetText(line_, part.line);
@@ -1616,6 +1648,12 @@ class FieldView final : public ItemView {
   }
   bool Focus(const std::string& key) override {
     return key == key_ && box_.Focus(xaml::FocusState::Programmatic);
+  }
+  FrameworkElement Filler() const override { return fills_ ? text_ : nullptr; }
+  void SetFill(double height) override {
+    if (std::abs(filled_ - height) < 1) return;
+    filled_ = height;
+    text_.MinHeight(std::max(least_, filled_));
   }
 
  private:
@@ -1676,6 +1714,11 @@ class FieldView final : public ItemView {
   // the text the controller has
   std::string told_;
   bool wrong_ = false;
+  // of the line under it
+  Tone tone_ = Tone::Neutral;
+  double least_ = 0;
+  double filled_ = 0;
+  bool fills_ = false;
   const wchar_t* edgeKey_ = nullptr;
 };
 
@@ -2179,6 +2222,29 @@ void Column::Layout() {
     previous = block;
     view->Show(items_[i], pane);
   }
+  const bool fills = std::any_of(views_.entries().begin(), views_.entries().end(),
+                                 [](const auto& entry) { return entry.view->Filler() != nullptr; });
+  if (!fills) {
+    laidOut_.revoke();
+  } else if (!laidOut_) {
+    // what is typed, a line that comes and the foot's own change what is left
+    laidOut_ = root_.LayoutUpdated(winrt::auto_revoke, [weak = weak_from_this()](const auto&, const auto&) {
+      if (const auto self = weak.lock()) self->Fill();
+    });
+  }
+}
+
+void Column::Fill() {
+  const double page = root_.ActualHeight();
+  if (page <= 0) return;
+  for (const auto& entry : views_.entries()) {
+    const FrameworkElement filler = entry.view->Filler();
+    if (!filler) continue;
+    // both as they were measured: what is shorter than the page is stretched to it
+    const double others = panel_.DesiredSize().Height - filler.DesiredSize().Height;
+    entry.view->SetFill(std::max(0.0, std::floor(page - others)));
+    return;
+  }
 }
 
 bool Column::Focus(const std::string& rowKey) {
@@ -2193,9 +2259,7 @@ bool Column::Focus(const std::string& rowKey) {
 Button MakeBackButton(std::function<void()> back) {
   Button button;
   button.Style(StyleOf(L"KitIconButtonStyle"));
-  FontIcon arrow;
-  arrow.Glyph(kGlyphBack);
-  arrow.FontSize(16);
+  FontIcon arrow = MakeGlyph(kGlyphBack);
   arrow.MirroredWhenRightToLeft(true);
   button.Content(arrow);
   SetName(button, Loc("back"));
@@ -2381,18 +2445,38 @@ void StreamedText::Show(const std::string& key, const ListText& text) {
 
 // ---- a sheet and a question ----------------------------------------------------
 
-controls::ContentDialog MakeQuestion(const xaml::XamlRoot& root, const Question& question) {
+namespace {
+
+// Where every dialog of the sidecar's starts: the button that closes it has the kit's
+// shape, as the one beside it does.
+controls::ContentDialog MakeDialog(const xaml::XamlRoot& root, const hstring& title) {
   controls::ContentDialog dialog;
   dialog.XamlRoot(root);
   theme::Track(dialog);
   // it stands beside the shell in the window, and takes no direction from it
   if (LaidOutFromRight()) dialog.FlowDirection(xaml::FlowDirection::RightToLeft);
-  dialog.Title(winrt::box_value(question.title));
+  dialog.Title(winrt::box_value(title));
+  dialog.CloseButtonStyle(StyleOf(ButtonStyleKey(Weight::Secondary, false)));
+  // Windows fills a default button with its own accent, whatever style it was given; and
+  // Enter in a field of a sheet must not press Cancel
+  dialog.DefaultButton(controls::ContentDialogButton::None);
+  return dialog;
+}
+
+}  // namespace
+
+controls::ContentDialog MakeQuestion(const xaml::XamlRoot& root, const Question& question) {
+  const controls::ContentDialog dialog = MakeDialog(root, question.title);
   dialog.Content(MakeText(L"KitBodyTextStyle", question.text));
   dialog.PrimaryButtonText(question.action.label);
   dialog.PrimaryButtonStyle(StyleOf(ButtonStyleKey(Weight::Primary, question.action.danger)));
   dialog.CloseButtonText(Loc("cancel"));
-  dialog.DefaultButton(controls::ContentDialogButton::Close);
+  // off until the question is up: so the keyboard starts at Cancel, and an Enter meant
+  // for what was there before answers nothing
+  dialog.IsPrimaryButtonEnabled(false);
+  dialog.Opened([](const controls::ContentDialog& shown, const controls::ContentDialogOpenedEventArgs&) {
+    shown.IsPrimaryButtonEnabled(true);
+  });
   dialog.PrimaryButtonClick([run = question.action.run](const controls::ContentDialog&,
                                                         const controls::ContentDialogButtonClickEventArgs&) {
     if (run) run();
@@ -2402,16 +2486,9 @@ controls::ContentDialog MakeQuestion(const xaml::XamlRoot& root, const Question&
 
 controls::ContentDialog MakeSheet(const xaml::XamlRoot& root, const hstring& title,
                                   const std::shared_ptr<Column>& column) {
-  controls::ContentDialog dialog;
-  dialog.XamlRoot(root);
-  theme::Track(dialog);
-  // it stands beside the shell in the window, and takes no direction from it
-  if (LaidOutFromRight()) dialog.FlowDirection(xaml::FlowDirection::RightToLeft);
-  dialog.Title(winrt::box_value(title));
+  const controls::ContentDialog dialog = MakeDialog(root, title);
   // a Sheet with an action says Cancel
   dialog.CloseButtonText(Loc("close"));
-  // none: Enter in a field of it must not press Cancel
-  dialog.DefaultButton(controls::ContentDialogButton::None);
   dialog.Content(column->root());
   // the column's as long as the sheet is
   dialog.Closed([column](const controls::ContentDialog&, const controls::ContentDialogClosedEventArgs&) {});

@@ -83,6 +83,8 @@ class PrivacyScreen final : public ControllerScreen<Controller, Snapshot> {
     for (const Found& row : found) {
       rows.push_back({.key = row.Key,
                       .title = FactsLine({FoundName(row), NameText(row.Tail)}),
+                      // by its last letters one is told from another
+                      .whole = true,
                       .supporting = FactsLine({NameText(row.Place), NameText(row.Run), AgoText(row.FirstSeenMs)}),
                       .end = Asks(row) ? kit::End::Chip(Loc("other_device_review"), kit::Tone::Caution)
                                        : kit::End::Go(row.Kept ? Loc("private_kept") : hstring{}),

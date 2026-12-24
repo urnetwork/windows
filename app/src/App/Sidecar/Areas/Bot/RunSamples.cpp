@@ -484,7 +484,8 @@ RunSample Elsewhere() {
   return Sample(Working(), Thread(Talk(), true, {row}));
 }
 
-RunSample Question() {
+// `many`: three answers and what the run read, so that everything a card can hold is there.
+RunSample Question(bool many = false) {
   RunSample sample = Sample(Working(), Thread(Talk(), true));
   urnet::SidecarRunQuestionPart part;
   part.header = "Leeway";
@@ -499,6 +500,12 @@ RunSample Question() {
   hour.label = "1 hour";
   hour.description = "It also covers a wrong time zone";
   part.options = {five, hour};
+  if (many) {
+    urnet::SidecarRunQuestionOption none;
+    none.option = 2;
+    none.label = "None: refuse each token that has ended";
+    part.options->push_back(none);
+  }
   urnet::SidecarRunQuestion question;
   question.key = "question-1";
   question.version = 1;
@@ -507,6 +514,7 @@ RunSample Question() {
   question.deadline_millis = InMinutes(20);
   question.parts = {part};
   question.can_send = question.can_send_recommended = true;
+  question.tainted = many;
   urnet::SidecarRunQuestionsSnapshot questions;
   questions.version = 1;
   questions.agent_id = kAgent;
@@ -640,12 +648,12 @@ std::shared_ptr<const settings::PrivacySnapshot> Secrets(bool preview) {
   token.Tail = "x7Qa";
   token.MaskedContext = "export GITHUB_TOKEN=\u2022\u2022\u2022\u2022";
   token.Place = "Terminal";
-  token.FirstSeenMs = 1'766'000'000'000;
+  token.FirstSeenMs = InMinutes(-9'000);
   token.CanKeep = token.CanRedact = token.CanRedactAll = token.Recommended = true;
   urnet::SidecarPrivacyCaveat sent;
   sent.Provider = "Example Cloud";
   sent.Model = "Qwen3.8 27B";
-  sent.AtMs = 1'766'000'000'000;
+  sent.AtMs = InMinutes(-9'000);
   sent.Rotate = true;
   token.Caveats = urnet::SidecarPrivacyCaveatList{sent};
   urnet::SidecarPrivacyRow password;
@@ -653,7 +661,7 @@ std::shared_ptr<const settings::PrivacySnapshot> Secrets(bool preview) {
   password.KindClass = "rule";
   password.MaskedContext = "PGPASSWORD=\u2022\u2022\u2022\u2022 psql -h db.example.com login";
   password.Place = "Terminal";
-  password.FirstSeenMs = 1'766'000'100'000;
+  password.FirstSeenMs = InMinutes(-8'990);
   password.CanKeep = password.CanRedact = true;
   secrets->now.Entries = urnet::SidecarPrivacyRowList{token, password};
   if (preview) {
@@ -690,6 +698,7 @@ void AddRunSamples(Areas& areas) {
   add("bot.run-approval-paths", Approval("rm -rf /srv/web/releases/2.9.4 /srv/web/releases/3.0.0"));
   add("bot.run-elsewhere", Elsewhere());
   add("bot.run-question", Question());
+  add("bot.run-question-three", Question(true));
   add("bot.run-limit", PlanLimit());
   add("bot.run-held", HeldDelivery());
   add("bot.run-delivery", Delivery());

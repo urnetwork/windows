@@ -38,6 +38,7 @@
 #include "Sidecar/Core/ControllerHolder.h"
 #include "Sidecar/Core/Gate.h"
 #include "Sidecar/Core/KeyedViews.h"
+#include "Sidecar/Core/LeftToRight.h"
 #include "Sidecar/Core/ListWindow.h"
 #include "Sidecar/Core/Navigator.h"
 #include "Sidecar/Core/Posting.h"
@@ -1343,6 +1344,17 @@ void CodeLinesCases() {
 
 }  // namespace
 
+void LeftToRightCases() {
+  Check(LeftToRightText(L"+1 \x2212" L"1") == L"\x2066+1 \x2212" L"1\x2069", "a count of changes keeps its order");
+  Check(LeftToRightText(L"").empty(), "no text needs no mark");
+  Check(SignedText(L'+', L"15 min", U'0') == L"\x2066+15\x2069 min", "the sign stands at the number's left");
+  Check(SignedText(L'+', L"15", U'0') == L"\x2066+15\x2069", "a number alone");
+  // Arabic, with its own digits, and a language that has the unit first
+  Check(SignedText(L'+', L"\x0661\x0665 \x062F", U'\u0660') == L"\x2066+\x0661\x0665\x2069 \x062F",
+        "the language's own digits");
+  Check(SignedText(L'+', L"dakika 15", U'0') == L"dakika \x2066+15\x2069", "a number behind its unit");
+}
+
 int main() {
   StateWordsCases();
   DaemonWordsCases();
@@ -1358,6 +1370,7 @@ int main() {
   KeyedViewsCases();
   StoredSizeCases();
   CodeLinesCases();
+  LeftToRightCases();
   std::cout << "sidecar core: " << gChecks << " checks, " << gFailures << " failed\n";
   return gFailures == 0 ? 0 : 1;
 }

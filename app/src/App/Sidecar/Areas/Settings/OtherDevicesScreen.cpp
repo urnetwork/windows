@@ -245,6 +245,7 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
     const hstring kind = KindWords(line.kind_id);
     kit::Row row{.key = line.key,
                  .title = line.name.empty() ? kind : NameText(line.name),
+                 .whole = true,
                  .supporting = line.name.empty() ? winrt::to_hstring(line.id_text) : kind,
                  .enabled = !Revoking()};
     if (line.can_choose) {

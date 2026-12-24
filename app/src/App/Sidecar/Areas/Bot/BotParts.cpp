@@ -3,6 +3,7 @@
 
 #include "Sidecar/Areas/Bot/BotParts.h"
 
+#include <winrt/Microsoft.UI.Xaml.Automation.h>
 #include <winrt/Windows.Foundation.h>
 
 #include "Sidecar/Shell/Parts.h"
@@ -102,6 +103,34 @@ hstring QuietLines::Name() const {
   std::vector<hstring> texts;
   for (const QuietLine& line : shown_) texts.push_back(line.text);
   return FactsLine(texts);
+}
+
+constexpr wchar_t kGlyphDown[] = L"\xE74B";
+
+controls::Button MakeDownButton(const hstring& name) {
+  LoadLook();
+  controls::Button button;
+  button.Style(kit::StyleOf(L"BotNewestButtonStyle"));
+  button.Content(winrt::box_value(hstring{kGlyphDown}));
+  button.VerticalAlignment(xaml::VerticalAlignment::Bottom);
+  button.Margin(xaml::ThicknessHelper::FromUniformLength(kTight));
+  xaml::Automation::AutomationProperties::SetName(button, name);
+  controls::ToolTipService::SetToolTip(button, winrt::box_value(name));
+  return button;
+}
+
+double RoomFor(double pixels) { return pixels / std::max(1.0, kit::TextScale()); }
+
+double LinesHigh(int lines) {
+  // Windows lets a body's text grow less than its setting says: 20 is 31 at 200%
+  return lines * 20 * (1 + 0.6 * (std::max(1.0, kit::TextScale()) - 1));
+}
+
+bool TakesNoMessage(const std::optional<urnet::SidecarReadState>& read) {
+  if (!read) return false;
+  const std::string& state = read->state;
+  return state == urnet::SidecarReadFailed || state == urnet::SidecarReadLocked ||
+         state == urnet::SidecarReadUnavailable || state == urnet::SidecarReadNotAllowed;
 }
 
 PageAct::PageAct(kit::Page& page) : page_(page) {

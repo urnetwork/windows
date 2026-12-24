@@ -20,8 +20,6 @@ AgentStrip::AgentStrip(Asks asks) : asks_(std::move(asks)) {
   scroller_.HorizontalScrollBarVisibility(controls::ScrollBarVisibility::Auto);
   scroller_.VerticalScrollMode(controls::ScrollMode::Disabled);
   scroller_.VerticalScrollBarVisibility(controls::ScrollBarVisibility::Disabled);
-  // agents that come in before those in sight move none of them
-  scroller_.HorizontalAnchorRatio(0.5);
   row_.Orientation(controls::Orientation::Horizontal);
   row_.Spacing(kTight);
   scroller_.Content(row_);
@@ -97,6 +95,9 @@ void AgentStrip::Ask() {
   const double at = scroller_.HorizontalOffset();
   const double room = scroller_.ViewportWidth();
   if (room <= 0 || agents_.rows().empty()) return;
+  // A page read before the agents in sight moves none of them. With none before them the
+  // strip holds to its start, so a card that takes its width later pushes none out of sight.
+  scroller_.HorizontalAnchorRatio(hasNewer_ ? 0.5 : 0);
   if (const bool atStart = at < 1; std::exchange(atStart_, atStart) != atStart) asks_.atStart(atStart);
   // a screen's width ahead of either end
   if (hasOlder_ && scroller_.ScrollableWidth() - at < room) asks_.loadMore();

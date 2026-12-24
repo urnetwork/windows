@@ -140,6 +140,16 @@ func TestApiErrorKindCatchesAGateThatIgnoresRetryAfter(t *testing.T) {
 var apiErrorKindDefinition = regexp.MustCompile(
 	`inline constexpr const char\* (kOutcomeUnknown|kInProgress|kNotSent|kRetryShortly) = ("[^"]*");`)
 
+// Another code of the sdk's that is spelled like a kind, by the file that names it,
+// each with how often and what it is.
+var apiErrorKindNamesakes = map[string]struct {
+	literal string
+	count   int
+}{
+	// a message's state in the Outbox (urnet::SidecarMailOutboxNotSent)
+	filepath.Join("app", "src", "App", "Sidecar", "Areas", "Burner", "BurnerRules.h"): {`"not_sent"`, 1},
+}
+
 func TestApiErrorKindsHaveOneCopy(t *testing.T) {
 	root := repositoryRoot(t)
 	definitions := apiErrorKindDefinition.FindAllStringSubmatch(
@@ -174,6 +184,12 @@ func TestApiErrorKindsHaveOneCopy(t *testing.T) {
 				count := strings.Count(code, definition[2])
 				if name == home {
 					count--
+				}
+				if namesake := apiErrorKindNamesakes[name]; namesake.literal == definition[2] {
+					count -= namesake.count
+					if count < 0 {
+						t.Errorf("%s no longer spells %s: drop it from apiErrorKindNamesakes", name, definition[2])
+					}
 				}
 				if count > 0 {
 					t.Errorf("%s spells the sdk's kind %s %d time(s); name apierror::%s (ApiErrorKind.h)",

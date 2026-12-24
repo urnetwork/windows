@@ -4,6 +4,7 @@
 #include "Sidecar/Shell/MessageField.h"
 
 #include <algorithm>
+#include <utility>
 
 #include <winrt/Microsoft.UI.Input.h>
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
@@ -29,7 +30,9 @@ MessageField::MessageField(const kit::hstring& name, const kit::hstring& automat
   // the frame shows the focus, and the text stands in the middle of one line
   text_.Resources().Insert(winrt::box_value(L"TextControlBorderThemeThicknessFocused"),
                            winrt::box_value(xaml::ThicknessHelper::FromUniformLength(0)));
-  text_.Padding(xaml::ThicknessHelper::FromLengths(0, 7, 0, 7));
+  // The frame leaves little at its end, where another field has a button. Text against the
+  // app's direction begins there: English in an Arabic app.
+  text_.Padding(xaml::ThicknessHelper::FromLengths(0, 7, 8, 7));
   text_.AcceptsReturn(true);
   text_.TextWrapping(xaml::TextWrapping::Wrap);
   text_.MaxHeight(kLines * 20.0 * std::max(1.0, kit::TextScale()) + 14);
@@ -48,10 +51,16 @@ MessageField::MessageField(const kit::hstring& name, const kit::hstring& automat
   ShowEdge(false);
 }
 
-void MessageField::SetName(const kit::hstring& name) {
-  if (text_.PlaceholderText() == name) return;
-  text_.PlaceholderText(name);
-  xaml::Automation::AutomationProperties::SetName(text_, name);
+void MessageField::SetName(const kit::hstring& name, const kit::hstring& hint) {
+  using xaml::Automation::AutomationProperties;
+  const kit::hstring& shown = hint.empty() ? name : hint;
+  if (text_.PlaceholderText() != shown) text_.PlaceholderText(shown);
+  if (AutomationProperties::GetName(text_) != name) AutomationProperties::SetName(text_, name);
+}
+
+void MessageField::SetMuted(bool muted) {
+  if (std::exchange(muted_, muted) == muted) return;
+  text_.Style(kit::StyleOf(muted ? L"KitFieldMutedTextStyle" : L"KitFieldTextStyle"));
 }
 
 std::string MessageField::Text() const { return kit::WithLineFeeds(winrt::to_string(text_.Text())); }

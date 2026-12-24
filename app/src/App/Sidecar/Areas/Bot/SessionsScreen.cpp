@@ -107,12 +107,15 @@ class JoinedSession {
     if (join_.key != join.key) {
       // what was typed was for another one
       composer_.SetText({});
+      sentText_.clear();
       sentCount_ = join.sent_count;
       known_ = false;
       thread_.Clear();
     }
     join_ = join;
-    if (std::exchange(sentCount_, join.sent_count) < join.sent_count) composer_.SetText({});
+    const bool sent = std::exchange(sentCount_, join.sent_count) < join.sent_count;
+    // what was typed since stays
+    if (sent && composer_.Text() == sentText_) composer_.SetText({});
     SetWords(holder_, Say("bot_sessions_join_holder", InSentence(DeviceName(join.device_name))));
 
     std::optional<urnet::SidecarThreadRowList> rows;
@@ -168,12 +171,15 @@ class JoinedSession {
   }
   void Send() {
     if (!CanSend()) return;
-    ask_([text = composer_.Text()](const Controller& c) { c.sendToJoined(text); });
+    sentText_ = composer_.Text();
+    ask_([text = sentText_](const Controller& c) { c.sendToJoined(text); });
   }
 
   const AsksSessions ask_;
   urnet::SidecarSessionJoin join_;
   int64_t sentCount_ = 0;
+  // the prompt that went last, as it was typed
+  std::string sentText_;
   // what can be done here was read, for the session that is open
   bool known_ = false;
   controls::TextBlock holder_{nullptr};
@@ -383,7 +389,7 @@ class SessionsScreen final : public ListScreen<Controller, Snapshot, Session> {
       const size_t slash = file.path.find_last_of("/\\");
       rows.push_back({.key = session.key + "\n" + file.path,
                       .title = NameText(slash == std::string::npos ? file.path : file.path.substr(slash + 1)),
-                      .supporting = NameText(file.path),
+                      .supporting = PathText(file.path),
                       .end = kit::End::Go(),
                       .press = [this, argument = ArgumentOf({file.agent_id, file.path})] {
                         context().open({"T44", argument});
@@ -447,7 +453,7 @@ Snapshot Sample() {
   snapshot.read = SampleRead(urnet::SidecarReadContent);
   Session current = SampleSession("fix-login", urnet::SidecarSessionPeriodToday, urnet::SidecarSessionActionCompact, 1);
   current.current = current.in_use_here = current.context_near_full = true;
-  current.context_percent = 90;
+  current.context_percent = 91;
   Session joined = SampleSession("release-notes", urnet::SidecarSessionPeriodToday, urnet::SidecarSessionActionJoin, 4);
   joined.holder_device_id = "d2";
   joined.holder_name = "Dana's laptop";

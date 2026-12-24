@@ -9,6 +9,35 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
+    <ResourceDictionary.ThemeDictionaries>
+        <!-- a row that goes on fades into the page: Kit.xaml's KitPageBrush -->
+        <ResourceDictionary x:Key="Default">
+            <LinearGradientBrush x:Key="BotFadeStartBrush" StartPoint="1,0" EndPoint="0,0">
+                <GradientStop Offset="0" Color="#00101010" />
+                <GradientStop Offset="1" Color="#FF101010" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="BotFadeEndBrush" StartPoint="0,0" EndPoint="1,0">
+                <GradientStop Offset="0" Color="#00101010" />
+                <GradientStop Offset="1" Color="#FF101010" />
+            </LinearGradientBrush>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Light">
+            <LinearGradientBrush x:Key="BotFadeStartBrush" StartPoint="1,0" EndPoint="0,0">
+                <GradientStop Offset="0" Color="#00DCDFE4" />
+                <GradientStop Offset="1" Color="#FFDCDFE4" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="BotFadeEndBrush" StartPoint="0,0" EndPoint="1,0">
+                <GradientStop Offset="0" Color="#00DCDFE4" />
+                <GradientStop Offset="1" Color="#FFDCDFE4" />
+            </LinearGradientBrush>
+        </ResourceDictionary>
+        <!-- no colour of a contrast theme stands half over another -->
+        <ResourceDictionary x:Key="HighContrast">
+            <SolidColorBrush x:Key="BotFadeStartBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="BotFadeEndBrush" Color="Transparent" />
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+
     <!-- ===== the thread ===== -->
     <Style x:Key="BotPromptMarkStyle" TargetType="TextBlock" BasedOn="{StaticResource KitActionTextStyle}">
         <Setter Property="FontWeight" Value="Bold" />
@@ -62,12 +91,24 @@
     </Style>
 
     <!-- ===== the pills ===== -->
+    <Style x:Key="BotFadeStartStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource BotFadeStartBrush}" />
+        <Setter Property="Width" Value="24" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+    <Style x:Key="BotFadeEndStyle" TargetType="Border" BasedOn="{StaticResource BotFadeStartStyle}">
+        <Setter Property="Background" Value="{ThemeResource BotFadeEndBrush}" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+    </Style>
     <Style x:Key="BotPillStyle" TargetType="Button" BasedOn="{StaticResource KitTextButtonStyle}">
         <Setter Property="BorderBrush" Value="{ThemeResource KitOutlineBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="16" />
         <Setter Property="MinHeight" Value="32" />
         <Setter Property="MinWidth" Value="0" />
+        <!-- all as high as the tallest: an Arabic word needs more than a Latin name -->
+        <Setter Property="VerticalAlignment" Value="Stretch" />
     </Style>
     <Style x:Key="BotPillTextStyle" TargetType="TextBlock" BasedOn="{StaticResource KitDetailStrongTextStyle}">
         <Setter Property="TextWrapping" Value="NoWrap" />

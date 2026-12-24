@@ -11,6 +11,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <limits>
 #include <map>
 #include <memory>
 #include <string>
@@ -66,8 +67,9 @@ class WorkBar : private Lives {
  public:
   explicit WorkBar(std::function<void()> open);
   kit::FrameworkElement root() const { return button_; }
-  // Nothing for none, and for a run without a goal.
-  void Show(const urnet::SidecarWorkStatus* status);
+  // Nothing for none, and for a run without a goal. In a low window only one line stands
+  // under the bar: what it does now, or else how far it is.
+  void Show(const urnet::SidecarWorkStatus* status, bool low);
 
  private:
   winrt::Microsoft::UI::Xaml::Controls::Button button_;
@@ -75,9 +77,10 @@ class WorkBar : private Lives {
 };
 
 // The run's deadline with what the person can do about it, or for a run without one
-// what it understood. Nothing where it has neither.
+// what it understood. Nothing where it has neither. `folded` it is one row, whose actions
+// are in its menu, unless it waits for the person.
 void AddDeadline(std::vector<kit::Item>& items, const urnet::SidecarRunDeadlineSnapshot& deadline, bool running,
-                 const RunCardActs& acts);
+                 bool folded, const RunCardActs& acts);
 
 // One thing that waits on the person: everything they decide by, and last what they can
 // do about it.
@@ -85,24 +88,57 @@ struct WaitingCard {
   std::string key;
   hstring title;
   std::vector<kit::Item> items;
+  // Stands right over the actions and never scrolls: nobody decides without having had it
+  // in sight. In a low window its short form stands there, and it is with the text.
+  hstring warning;
+  hstring shortWarning;
+  // why the last answer was not taken, there too
+  hstring problem;
+  // The title says only what the actions say, and goes where there is no room for it.
+  bool plainTitle = false;
+  // in a low window only its first action stands and the others are in its menu. Not for
+  // a card whose actions are different answers
+  bool folds = false;
 };
 
 // Those cards one under another, each outlined. One that is still there keeps what is
-// typed in it, and the focus.
-class WaitingCards {
+// typed in it, and the focus. Where a card has less room than it needs, its text scrolls
+// in it, its warning and its buttons stay, and an arrow beside them says that there is more.
+class WaitingCards : private Lives {
  public:
-  WaitingCards();
+  // `resized` runs when a card's buttons take another height.
+  explicit WaitingCards(std::function<void()> resized = {});
   kit::FrameworkElement root() const { return panel_; }
   void Show(const std::vector<WaitingCard>& cards);
+  // Whether there is little height, for the cards that fold then.
+  void SetLow(bool low);
+  // The most a card may take. All it needs, until this is said.
+  void SetRoom(double height);
+  // What the first one takes with its warning, its buttons and this many lines of its text.
+  // 0 for none.
+  double least(int lines);
 
  private:
   struct Card {
     winrt::Microsoft::UI::Xaml::Controls::Border root;
     winrt::Microsoft::UI::Xaml::Controls::TextBlock title{nullptr};
+    winrt::Microsoft::UI::Xaml::Controls::ScrollViewer text;
     std::shared_ptr<kit::Column> parts;
+    // the warning and the problem
+    winrt::Microsoft::UI::Xaml::Controls::TextBlock pinned{nullptr};
+    std::shared_ptr<kit::Column> acts;
   };
+  std::shared_ptr<Card> Make();
+  // its edge, what is pinned and its buttons
+  static double Fixed(const Card& card);
+  void ShowTitles();
+
+  const std::function<void()> resized_;
+  double room_ = std::numeric_limits<double>::infinity();
   winrt::Microsoft::UI::Xaml::Controls::StackPanel panel_;
   KeyedViews<std::shared_ptr<Card>> cards_;
+  std::vector<WaitingCard> shown_;
+  bool low_ = false;
 };
 
 WaitingCard ApprovalCard(const urnet::SidecarAgentApproval& approval, const RunCardActs& acts);

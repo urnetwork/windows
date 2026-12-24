@@ -42,8 +42,10 @@ Screen::Screen(const ScreenContext& context, const kit::hstring& title)
 Screen::~Screen() = default;
 
 void Screen::SetCanGoBack(bool can) {
+  const bool changes = canGoBack_ != can;
   canGoBack_ = can;
   Arrange();
+  if (changes) OnCanGoBack();
 }
 
 void Screen::Arrange() {
@@ -185,8 +187,10 @@ void Screen::Ask(kit::Question question) {
   context_.show(kit::MakeQuestion(root().XamlRoot(), question));
 }
 
-void Screen::Copy(const kit::hstring& text, bool secret) {
-  if (kit::Copy(text, secret)) context_.tell(Loc("copied"));
+bool Screen::Copy(const kit::hstring& text, bool secret) {
+  if (!kit::Copy(text, secret)) return false;
+  context_.tell(Loc("copied"));
+  return true;
 }
 
 void Screen::ShowHostState() {

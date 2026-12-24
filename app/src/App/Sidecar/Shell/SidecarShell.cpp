@@ -582,8 +582,8 @@ void SidecarShell::ShowPreview(const std::string& name) {
   if (preview.first) areas_.AddScreen(std::string(InfoFor(preview.section).first), preview.first);
   if (preview.side) areas_.AddScreen(std::string(InfoFor(preview.section).side), preview.side);
   if (preview.detail) {
-    areas_.AddScreen("preview", preview.detail);
-    routes.push_back({"preview", ""});
+    routes = preview.at.empty() ? std::vector<Route>{{"preview", ""}} : preview.at;
+    areas_.AddScreen(routes.back().screen, preview.detail);
   }
   if (!preview.open.empty()) routes.push_back({preview.open, ""});
   OnHost();
