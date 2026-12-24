@@ -1128,6 +1128,7 @@
   </ItemGroup>
   <!-- pages that Android had and this app did not -->
   <ItemGroup Label="Sidecar Missing">
+    <ClCompile Include="Sidecar\Host\DeletedNetworkKept.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\DeletedNetworkPane.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\DeletedNetworkScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamAskScreen.cpp" />
@@ -1145,6 +1146,7 @@
     <ClCompile Include="Sidecar\Areas\Programs\ProgramNotices.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\PrivateInput.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\SecretField.cpp" />
+    <ClInclude Include="Sidecar\Host\DeletedNetworkKept.h" />
     <ClInclude Include="Sidecar\Areas\Account\DeletedNetworkPane.h" />
     <ClInclude Include="Sidecar\Areas\Account\DeletedNetworkScreen.h" />
     <ClInclude Include="Sidecar\Areas\Account\LostKeysWords.h" />

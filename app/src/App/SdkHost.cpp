@@ -4657,6 +4657,13 @@ std::pair<urnet::SidecarDaemon, urnet::Api> SdkHost::OpenSidecarDaemon(std::uint
   return {std::move(daemon), std::move(api)};
 }
 
+urnet::SidecarDaemon SdkHost::OpenSignedOutDaemon() {
+  std::scoped_lock lock(mutex_);
+  if (IsLoggedIn() || !networkSpace_ || !asyncLocalState_) return {};
+  return networkSpace_->getApi().openSidecarDaemon(asyncLocalState_->getLocalState(), {},
+                                                   urnet::defaultSidecarDaemonSettings());
+}
+
 void SdkHost::BindForwardingDevice(const urnet::Sidecar& sidecar) {
   std::scoped_lock lock(mutex_);
   if (device_) sidecar.setForwardingDevice(*device_);

@@ -23,6 +23,7 @@
 #include "Paths.h"        // LoadAppPrefs / SaveAppPref — the slow-internet notice setting
 #include "ProFeaturesNotice.h"
 #include "ProtocolHandler.h"
+#include "Sidecar/Host/DeletedNetworkKept.h"
 #include "SingleInstance.h"
 #include "SleepClock.h"  // the slow internet dwell's sleep
 #include "Startup.h"
@@ -751,6 +752,7 @@ sidecar::SidecarHost::Callbacks AppController::SidecarCallbacks() {
             return sidecar::DesktopDaemon(std::move(daemon), std::move(api));
           },
       .openApi = [this](std::uint64_t epoch) { return sdk_.OpenMemberApi(epoch); },
+      .openSignedOutDaemon = [this] { return sdk_.OpenSignedOutDaemon(); },
       .bindDevice =
           [this](const urnet::Sidecar& sidecar) {
             // the disclosures in the person's language, which SdkHost read at the start
@@ -807,7 +809,7 @@ void AppController::SignOutOfDeletedNetwork(const std::string& networkId, std::f
     // not somebody who signed in meanwhile
     if (sdk_.IsLoggedIn() && (!signIn || sdk_.AuthEventIsCurrent(*signIn))) {
       signedOutNotice_.Deleted(notice);
-      KeepDeletedNetworkName();
+      KeepDeletedNetwork();
       sdk_.Logout();
     }
   };
@@ -856,13 +858,14 @@ void AppController::OnAuthInvalid(const std::string& cause) {
   // sign-in page its notice.
   if (!signedOutNotice_.Rejected(sdk_.IsLoggedIn(), cause)) return;
   LogInfo("app: the server ended this sign-in (cause \"{}\"); signing out", cause);
-  if (cause == authlogout::kCauseNetworkDeleted) KeepDeletedNetworkName();
+  if (cause == authlogout::kCauseNetworkDeleted) KeepDeletedNetwork();
   sdk_.Logout();
 }
 
-void AppController::KeepDeletedNetworkName() {
+void AppController::KeepDeletedNetwork() {
   const std::optional<urnet::ByJwt> jwt = sdk_.ParsedJwt();
-  deletedNetworkName_ = jwt ? jwt->NetworkName : std::string();
+  if (!jwt || !jwt->NetworkId || jwt->NetworkId->empty()) return;
+  sidecar::KeepDeletedNetwork({.id = *jwt->NetworkId, .name = jwt->NetworkName});
 }
 
 void AppController::OnAccountSignInRequired(const std::string& cause) {
@@ -927,7 +930,6 @@ void AppController::OnAuthState(AuthState state, const std::string& error) {
     balance_.Start();
     // signed in again: an earlier sign-out's notice is not shown
     signedOutNotice_.Clear();
-    deletedNetworkName_.clear();
   } else if (state == AuthState::LoggedOut && wasLoggedIn) {
     balance_.Stop();
   }

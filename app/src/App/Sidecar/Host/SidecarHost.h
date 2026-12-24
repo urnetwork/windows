@@ -99,6 +99,8 @@ class SidecarHost {
     // SdkHost::OpenMemberApi, off the UI thread: empty where the sign-in has passed
     // meanwhile
     std::function<urnet::Api(uint64_t signIn)> openApi;
+    // SdkHost::OpenSignedOutDaemon, off the UI thread
+    std::function<urnet::SidecarDaemon()> openSignedOutDaemon;
     // SdkHost::BindForwardingDevice, off the UI thread
     std::function<void(const urnet::Sidecar&)> bindDevice;
     // looks for a newer release of this app, and shows the person what it found
@@ -159,6 +161,9 @@ class SidecarHost {
   // The signed-in member's Api, for a controller that is there without a sidecar. The
   // answer is called off the UI thread, and is empty once the sign-in has passed.
   std::function<urnet::Api()> ApiOpener() const;
+  // The daemon while nobody is signed in, which the caller closes. The answer is called
+  // off the UI thread, and is empty once somebody is.
+  std::function<urnet::SidecarDaemon()> SignedOutDaemonOpener() const { return callbacks_.openSignedOutDaemon; }
 
   // For one ControllerHolder: a strand of its own, and the UI thread.
   Loops MakeLoops() const;

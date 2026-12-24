@@ -888,7 +888,7 @@ void MainWindow::ApplyDeletedNetwork(bool signedOut) {
     LoginRoot().Parent().as<Controls::Grid>().Children().Append(page);
     deletedNetwork_->SetSight(sidecarSight_);
   }
-  if (deletedNetwork_) deletedNetwork_->SetSignedOut(signedOut, urnw::App().DeletedNetworkName());
+  if (deletedNetwork_) deletedNetwork_->SetSignedOut(signedOut);
 }
 
 void MainWindow::ApplyLoginRoot() {

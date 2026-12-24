@@ -1949,6 +1949,9 @@ class SdkHost {
   // holds through its rpcs: never on the UI thread. The caller closes it. With it
   // the member's Api, which the sidecar's controllers open on too.
   std::pair<urnet::SidecarDaemon, urnet::Api> OpenSidecarDaemon(std::uint64_t epoch);
+  // The same while nobody is signed in, for the page of a deleted account alone. It runs
+  // nothing by itself. Empty where somebody is signed in. The caller closes it.
+  urnet::SidecarDaemon OpenSignedOutDaemon();
   // The Api of the sign-in of `epoch`, for the sidecar controllers that need no
   // daemon. Empty where the sign-in has passed meanwhile.
   urnet::Api OpenMemberApi(std::uint64_t epoch);
