@@ -20,7 +20,7 @@ import (
 var (
 	// The functions that make a day or a time to show, and those that hand one on.
 	orderDates = []string{"DayText", "DateTimeText", "ClockText", "HourText", "MailTime", "MomentText", "MailDayText",
-		"DayWords", "MonthWords", "ApprovalFieldText"}
+		"DayWords", "MonthWords", "ApprovalFieldText", "DateWords", "TimeOfDayWords"}
 	// The fields of the sdk that hold a code or a number to compare.
 	orderCodes = []string{"code_text", "number_text", "safety_number", "fingerprint", "Tail"}
 	// What makes a date of a time, which only the functions above do.
