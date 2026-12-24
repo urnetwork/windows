@@ -159,6 +159,25 @@ func TestSidecarBotWarningsStandOverTheButtons(t *testing.T) {
 	}
 }
 
+// That the failed call may have been charged is part of the question: it stands over the
+// answers, Retry among them, and not as a note or under them.
+func TestSidecarBotChargeStandsOverTheAnswers(t *testing.T) {
+	source, err := os.ReadFile(filepath.Join(repositoryRoot(t), "app", "src", "App", "Sidecar", "Areas", "Bot", "RunCards.cpp"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, card, found := strings.Cut(string(source), "\nWaitingCard RequestCard(")
+	if !found {
+		t.Fatal("RunCards.cpp: no RequestCard")
+	}
+	card, _, _ = strings.Cut(card, "\n}\n")
+	line := strings.Index(card, `if (request.maybe_charged) items.push_back({.key = key + "-charged", .part = kit::Words{Loc("bot_run_maybe_charged")}});`)
+	answers := strings.Index(card, "ChoiceRows(request, ")
+	if line < 0 || answers < 0 || answers < line {
+		t.Errorf("RunCards.cpp: that a call may have been charged stands at %d and the answers at %d", line, answers)
+	}
+}
+
 // Every yes to what an agent asks waits until the end of the request was on the screen
 // (decision 1155); the rule itself is EndSeenCases of sidecar-core-tests.cpp. The words
 // name the yes, and what marks it stands in the same action.

@@ -398,6 +398,16 @@ RunSample PlanLimit() {
   return WithRequests({request});
 }
 
+// The call to the model failed, and nobody can tell whether it was charged.
+RunSample MaybeCharged() {
+  urnet::SidecarRunRequest request = Request(urnet::SidecarRunRequestSelect, urnet::SidecarRunPurposeModelFailure);
+  request.title = "The model didn't answer";
+  request.message = "GPT-5.4 stopped in the middle of its answer.";
+  request.maybe_charged = true;
+  request.options = {Choice(urnet::SidecarRunChoiceRetry, "Retry"), Choice(urnet::SidecarRunChoiceStop, "Stop")};
+  return WithRequests({request});
+}
+
 urnet::SidecarDeliveryReview RefusedReview() {
   urnet::SidecarDeliveryReview review;
   review.severity = urnet::SidecarReviewSeverityMajor;
@@ -789,6 +799,7 @@ void AddRunSamples(Areas& areas) {
   add("bot.run-commands", Commands());
   add("bot.run-compact", Compact());
   add("bot.run-model", ModelChange());
+  add("bot.run-maybe-charged", MaybeCharged());
   RunSample secret = Sample(Working(), Thread(Talk(), true));
   secret.view.secrets = Secrets(false);
   add("bot.run-secrets", secret);

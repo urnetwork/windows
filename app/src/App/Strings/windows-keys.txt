@@ -899,6 +899,7 @@ bot_run_gone_erased
 bot_run_gone_expired
 bot_run_gone_invalid
 bot_run_incomplete
+bot_run_maybe_charged
 bot_run_model_failed
 bot_run_models_empty
 bot_run_models_title

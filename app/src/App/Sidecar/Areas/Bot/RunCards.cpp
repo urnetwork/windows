@@ -701,6 +701,8 @@ WaitingCard RequestCard(const urnet::SidecarRunRequest& request, const RunCardAc
                                       : Loc("plan_limit_resets_unknown")) +
                 L"\n" + Loc("plan_limit_nothing_yet"));
   }
+  // part of the question, right over its answers: Retry is the person's yes to it
+  if (request.maybe_charged) items.push_back({.key = key + "-charged", .part = kit::Words{Loc("bot_run_maybe_charged")}});
 
   const kit::Action cancel{.label = Loc("cancel"),
                            .run = act([key](const Controller& c) { c.cancel(key); }),

@@ -3982,6 +3982,10 @@
     <value>Các tin nhắn trước đó chưa có ở đây</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent work to do and watches it happen, like a terminal. A quiet line at the top of a run's text on a device that has not received all of it yet: earlier messages exist and are still on their way. "Here" is this device.</comment>
   </data>
+  <data name="bot_run_maybe_charged" xml:space="preserve">
+    <value>Lần thử đầu tiên có thể đã bị tính phí. Thử lại có thể khiến bạn tốn tiền lần thứ hai.</value>
+    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): an AI agent's call to its model failed, and the app asks what to do now, with Retry as one answer. This line stands above the answers where nobody can tell whether the failed call was charged: its answer was lost on the way. The payment is the person's compute balance or their own account at the model's provider, so name neither.</comment>
+  </data>
   <data name="bot_run_model_failed" xml:space="preserve">
     <value>Mô hình chưa thay đổi</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A red line above the message field: the session's AI model could not be changed; the system's reason shows below it.</comment>
