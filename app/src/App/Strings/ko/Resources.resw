@@ -4694,6 +4694,14 @@
     <value>활성 에이전트: {}. 하나가 응답을 기다리고 있습니다.</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Read aloud for the agents pill when a dot shows on it: how many agents are active, and that one of them waits for the person's answer. {count} is the number.</comment>
   </data>
+  <data name="bot_run_another_model" xml:space="preserve">
+    <value>다른 모델</value>
+    <comment>An answer of a run whose AI model failed: it asks next which other model goes on. Also the title of that list.</comment>
+  </data>
+  <data name="bot_run_another_provider" xml:space="preserve">
+    <value>다른 제공업체</value>
+    <comment>An answer of a run whose AI model failed: the same model, run by another company; it asks next which one. Also the title of that list.</comment>
+  </data>
   <data name="bot_run_answer_failed" xml:space="preserve">
     <value>답변이 반영되지 않았습니다</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A red line above the message field: the person's answer to the agent's question did not go through; the system's reason shows below it.</comment>
@@ -4826,6 +4834,10 @@
     <value>이번 실행 {}</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Part of the line under each of the agent's answers: what the whole run has cost so far. {amount} is a US dollar amount such as $0.04, already formatted.</comment>
   </data>
+  <data name="bot_run_credit_from" xml:space="preserve">
+    <value>{} 님이 크레딧을 추가할 수 있습니다.</value>
+    <comment>Under bot_run_model_stopped, where the network's credit ran out and the person may not buy more: who in the network can. person is that person's name.</comment>
+  </data>
   <data name="bot_run_denied" xml:space="preserve">
     <value>거부됨</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. On an approval card once decided: a person refused it.</comment>
@@ -4906,9 +4918,17 @@
     <value>이전 메시지가 아직 여기에 없습니다</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent work to do and watches it happen, like a terminal. A quiet line at the top of a run's text on a device that has not received all of it yet: earlier messages exist and are still on their way. "Here" is this device.</comment>
   </data>
+  <data name="bot_run_maybe_charged" xml:space="preserve">
+    <value>첫 번째 시도에 이미 요금이 청구되었을 수 있습니다. 다시 시도하면 요금이 한 번 더 청구될 수 있습니다.</value>
+    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): an AI agent's call to its model failed, and the app asks what to do now, with Retry as one answer. This line stands above the answers where nobody can tell whether the failed call was charged: its answer was lost on the way. The payment is the person's compute balance or their own account at the model's provider, so name neither.</comment>
+  </data>
   <data name="bot_run_model_failed" xml:space="preserve">
     <value>모델이 변경되지 않았습니다</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A red line above the message field: the session's AI model could not be changed; the system's reason shows below it.</comment>
+  </data>
+  <data name="bot_run_model_stopped" xml:space="preserve">
+    <value>{}이(가) 답하지 못했습니다</value>
+    <comment>Title of the question that a run asks when a call to its AI model failed; the cause stands under it and the answers below, such as Retry or Another model. model is the model's name.</comment>
   </data>
   <data name="bot_run_models_empty" xml:space="preserve">
     <value>지금은 선택할 수 있는 모델이 없습니다</value>
@@ -5010,9 +5030,17 @@
     <value>문제가 보고됨</value>
     <comment>A program run reports a broken task or environment. Label for Problem reported.</comment>
   </data>
+  <data name="bot_run_provider_for" xml:space="preserve">
+    <value>{1}에 {0}을(를) 사용할까요?</value>
+    <comment>Title of the question after bot_run_another_provider, with the answers Once and Always: whether the company named runs this model from now on, or for this run alone.</comment>
+  </data>
   <data name="bot_run_queue" xml:space="preserve">
     <value>대기열에 추가</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A button beside the message field while the agent works: the message waits and reaches the agent once its current work is done.</comment>
+  </data>
+  <data name="bot_run_raise_budget" xml:space="preserve">
+    <value>예산 늘리기</value>
+    <comment>An answer of a run whose agent used up its budget: it asks the person to approve a higher one, and the run goes on after that.</comment>
   </data>
   <data name="bot_run_read_notice" xml:space="preserve">
     <value>읽기</value>
@@ -5489,6 +5517,10 @@
   <data name="bot_thr_ignored" xml:space="preserve">
     <value>무시된 파일, 보관 안 함</value>
     <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_kept_unread" xml:space="preserve">
+    <value>저장되지 않은 작업이 있는지 확인할 수 없음</value>
+    <comment>Open thread indicator beside the balance (T1 in DESIGN-UI.md), in the place of “Nothing left behind” or beside the counts: the app could not find out whether this device still keeps folders of agents' sessions with work that isn't saved anywhere else (kept_title). It must not read as if there were none, since the person may wipe the device on it. Keep it short.</comment>
   </data>
   <data name="bot_thr_lost" xml:space="preserve">
     <value>브랜치나 폴더가 없어졌습니다</value>
