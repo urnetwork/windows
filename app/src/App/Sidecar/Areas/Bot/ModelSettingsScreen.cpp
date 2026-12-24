@@ -317,7 +317,11 @@ class ModelSettingsScreen final : public ControllerScreen<Controller, Snapshot> 
     AddRules(items);
     if (now.can_set_cache) AddCache(items);
     items.push_back({.key = "more",
-                     .part = kit::Group{{{.key = "to-plans",
+                     .part = kit::Group{{{.key = "to-tuning",
+                                          .title = Loc("tuning_title"),
+                                          .end = kit::End::Go(),
+                                          .press = [this] { this->context().open({"tuning", ""}); }},
+                                         {.key = "to-plans",
                                           .title = Loc("account_plans"),
                                           .end = kit::End::Go(),
                                           .press = [this] { this->context().open({"A6", ""}); }},

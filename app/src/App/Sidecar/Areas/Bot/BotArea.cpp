@@ -25,6 +25,7 @@
 #include "Sidecar/Areas/Bot/RunSamples.h"
 #include "Sidecar/Areas/Bot/RunScreen.h"
 #include "Sidecar/Areas/Bot/SessionsScreen.h"
+#include "Sidecar/Areas/Bot/TuningScreen.h"
 #include "Sidecar/Areas/Programs/ProgramsArea.h"
 #include "Sidecar/Shell/Areas.h"
 
@@ -40,6 +41,7 @@ void AddBot(Areas& areas) {
   bot::AddFeed(areas, link, feed);
   bot::AddLeftOpen(areas, link);
   bot::AddKept(areas);
+  bot::AddTuning(areas);
   bot::AddInstructions(areas);
   bot::AddAttachedRuns(areas);
   bot::AddRemoteSession(areas);
