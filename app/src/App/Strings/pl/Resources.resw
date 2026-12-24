@@ -18906,6 +18906,10 @@ treść świata</value>
     <value>Rozmawiaj</value>
     <comment>Android personal skill review, talk.</comment>
   </data>
+  <data name="skills_terms" xml:space="preserve">
+    <value>Sprawdź zmienioną licencję</value>
+    <comment>Android personal skill review, terms.</comment>
+  </data>
   <data name="skills_update_available" xml:space="preserve">
     <value>Dostępna aktualizacja</value>
     <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A badge on an imported skill: a newer version can be read and installed.</comment>

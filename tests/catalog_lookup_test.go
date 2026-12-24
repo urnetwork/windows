@@ -249,6 +249,7 @@ var catalogComingKeyPrefixReasons = map[string]string{
 	"overrun_":                    "Bot's overrun page (app/src/App/Sidecar/Areas/Bot)",
 	"picker_":                     "Bot's model picker (app/src/App/Sidecar/Areas/Bot)",
 	"plans_":                      "Account, Plans (app/src/App/Sidecar/Areas/Account)",
+	"skills_":                     "skills and their imports, once the sdk says that none can be installed yet (T54 to T59, app/src/App/Sidecar/Areas/Programs)",
 }
 
 // The prefix of catalogComingKeyPrefixReasons `key` starts with, "" for none.

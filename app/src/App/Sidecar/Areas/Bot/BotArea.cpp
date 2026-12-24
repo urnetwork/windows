@@ -15,6 +15,7 @@
 #include "Sidecar/Areas/Bot/RunSamples.h"
 #include "Sidecar/Areas/Bot/RunScreen.h"
 #include "Sidecar/Areas/Bot/SessionsScreen.h"
+#include "Sidecar/Areas/Programs/ProgramsArea.h"
 #include "Sidecar/Shell/Areas.h"
 
 namespace urnw::sidecar {
@@ -31,6 +32,7 @@ void AddBot(Areas& areas) {
   bot::AddInstructions(areas);
   bot::AddAttachedRuns(areas);
   bot::AddExits(areas);
+  bot::AddPrograms(areas, link);
   bot::AddRunSamples(areas);
   bot::AddSessionSamples(areas);
 }

@@ -1,0 +1,83 @@
+// SPDX-License-Identifier: MPL-2.0
+
+package tests
+
+import (
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+// The rules of the Bot's programs (App/Sidecar/Areas/Programs/ProgramRules.h) as a C++
+// spec, with negative controls that rewrite a copy of the header.
+
+const sidecarProgramRules = "app/src/App/Sidecar/Areas/Programs/ProgramRules.h"
+
+func sidecarProgramsProgram(t *testing.T, mutate func(string) string) string {
+	t.Helper()
+	compiler, err := exec.LookPath("c++")
+	if err != nil {
+		t.Fatal("the sidecar programs spec requires a C++20 compiler: ", err)
+	}
+	root := repositoryRoot(t)
+	source, err := os.ReadFile(filepath.Join(root, sidecarProgramRules))
+	if err != nil {
+		t.Fatal(err)
+	}
+	content := string(source)
+	if mutate != nil {
+		content = mutate(content)
+	}
+	dir := t.TempDir()
+	copied := filepath.Join(dir, "Sidecar", "Areas", "Programs")
+	if err := os.MkdirAll(copied, 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(copied, "ProgramRules.h"), []byte(content), 0600); err != nil {
+		t.Fatal(err)
+	}
+	program := filepath.Join(dir, "sidecar-programs-tests")
+	build := exec.Command(compiler, "-std=c++20", "-Wall", "-Wextra", "-Werror", "-I"+dir,
+		filepath.Join(root, "app", "tools", "sidecar-programs-tests.cpp"), "-o", program)
+	if output, err := build.CombinedOutput(); err != nil {
+		t.Fatalf("build sidecar-programs-tests.cpp: %v\n%s", err, output)
+	}
+	return program
+}
+
+func TestSidecarPrograms(t *testing.T) {
+	output, err := exec.Command(sidecarProgramsProgram(t, nil)).CombinedOutput()
+	if err != nil {
+		t.Fatalf("sidecar programs: %v\n%s", err, output)
+	}
+	t.Logf("%s", output)
+}
+
+// Each control breaks one rule, and the spec must say which.
+func TestSidecarProgramsRejects(t *testing.T) {
+	for _, control := range []struct{ name, old, replacement, want string }{
+		{"a program taken for an agent", "if (ids[0] != kProgramRoute) return", "if (ids.size() < 3) return",
+			"FAIL a program without a run is no agent's"},
+		{"boxes too narrow for large text", "(kGraphCell * std::max(textScale, 1.0))", "(kGraphCell * std::min(textScale, 1.0))", "FAIL large text takes twice the room"},
+		{"an arrow of a line without length", "if (length <= 0) return {to, to};", "", "FAIL a line of no length has no arrow"},
+		{"cells that count from their own start", "before += count;", "before = 0;", "FAIL a cell says the items it is of"},
+		{"a line without its sign", `"\xE2\x88\x92 "`, `"  "`, "FAIL each line taken out has its sign"},
+		{"a day there never is", "return day.ok() ? std::optional(day) : std::nullopt;", "return day;", "FAIL a day there never is, is none"},
+		{"choices beside what was sent", "(state.forGoal || state.sent)", "state.forGoal", "FAIL nothing is chosen once it was sent"},
+	} {
+		t.Run(control.name, func(t *testing.T) {
+			program := sidecarProgramsProgram(t, func(source string) string {
+				return replaceSlowOnce(t, "ProgramRules.h", source, control.old, control.replacement)
+			})
+			output, err := exec.Command(program).CombinedOutput()
+			if err == nil {
+				t.Fatalf("negative control was not detected:\n%s", output)
+			}
+			if !strings.Contains(string(output), control.want) {
+				t.Errorf("negative control did not fail %q:\n%s", control.want, output)
+			}
+		})
+	}
+}

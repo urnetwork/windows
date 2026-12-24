@@ -139,7 +139,8 @@ class WindowedList : public std::enable_shared_from_this<WindowedList> {
   // Takes the person to the newest row held, and follows from there.
   void GoToNewest();
   void GoTo(const std::string& key);
-  // Gives a row in view the keyboard's focus; false where it is not.
+  // Gives a row in view, or one of the head's, the keyboard's focus; false where it is
+  // not.
   bool Focus(const std::string& key);
 
  private:
