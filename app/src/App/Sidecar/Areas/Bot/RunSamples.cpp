@@ -424,6 +424,43 @@ RunSample ProviderKeyStopped() {
   return WithRequests({request});
 }
 
+// The call to the model failed, and nobody can tell whether it was charged.
+RunSample MaybeCharged() {
+  urnet::SidecarRunRequest request = Request(urnet::SidecarRunRequestSelect, urnet::SidecarRunPurposeModelFailure);
+  request.title = "The model didn't answer";
+  request.message = "GPT-5.4 stopped in the middle of its answer.";
+  request.model = "GPT-5.4";
+  request.maybe_charged = true;
+  request.options = {Choice(urnet::SidecarRunChoiceRetry, "retry"),
+                     Choice(urnet::SidecarRunChoiceAnotherProvider, "another provider"),
+                     Choice(urnet::SidecarRunChoiceAnotherModel, "another model"),
+                     Choice(urnet::SidecarRunChoiceStop, "stop")};
+  return WithRequests({request});
+}
+
+// The network's credit ran out, and somebody else buys it.
+RunSample ModelStopped() {
+  urnet::SidecarRunRequest request = Request(urnet::SidecarRunRequestSelect, urnet::SidecarRunPurposeModelFailure);
+  request.title = "The model failed";
+  request.message = "insufficient_quota";
+  request.model = "GPT-5.4";
+  request.code = urnet::SidecarThreadFailedInsufficientQuota;
+  request.buyer = "Dana";
+  request.options = {Choice(urnet::SidecarRunChoiceRetry, "retry"), Choice(urnet::SidecarRunChoiceLocalModel, "local"),
+                     Choice(urnet::SidecarRunChoiceRaiseBudget, "budget"), Choice(urnet::SidecarRunChoiceStop, "stop")};
+  return WithRequests({request});
+}
+
+RunSample ProviderScope() {
+  urnet::SidecarRunRequest request = Request(urnet::SidecarRunRequestSelect, urnet::SidecarRunPurposeProviderScope);
+  request.title = "Use this provider?";
+  request.model = "DeepSeek R2";
+  request.provider = "Northwind";
+  request.options = urnet::SidecarRunRequestOptionList{Choice(urnet::SidecarRunChoiceOnce, "once"),
+                                                       Choice(urnet::SidecarRunChoiceAlways, "always")};
+  return WithRequests({request});
+}
+
 urnet::SidecarDeliveryReview RefusedReview() {
   urnet::SidecarDeliveryReview review;
   review.severity = urnet::SidecarReviewSeverityMajor;
@@ -820,6 +857,9 @@ void AddRunSamples(Areas& areas) {
   add("bot.run-commands", Commands());
   add("bot.run-compact", Compact());
   add("bot.run-model", ModelChange());
+  add("bot.run-maybe-charged", MaybeCharged());
+  add("bot.run-model-stopped", ModelStopped());
+  add("bot.run-provider-scope", ProviderScope());
   RunSample secret = Sample(Working(), Thread(Talk(), true));
   secret.view.secrets = Secrets(false);
   add("bot.run-secrets", secret);
