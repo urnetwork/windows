@@ -503,6 +503,7 @@
     <ClInclude Include="LogExport.h" />
     <ClInclude Include="AuthSheets.h" />
     <ClInclude Include="BrowserSignInSheet.h" />
+    <ClInclude Include="BalanceReadGate.h" />
     <ClInclude Include="BalanceSheets.h" />
     <ClInclude Include="CryptoInvoice.h" />
     <ClInclude Include="CryptoPayViews.h" />
