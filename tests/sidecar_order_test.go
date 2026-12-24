@@ -34,6 +34,9 @@ var (
 		"kit::Words": true, "kit::Note": true, "kit::SectionTitle": true, ".title =": true, ".text =": true,
 		".supporting =": true,
 		"code_.Show":    true,
+		// a waiting device's number in lines, a kit::Words in Code (TeamWaitingScreen.cpp),
+		// to which orderOf holds it
+		"NumberLines": true,
 		// what a button agrees to, by its words (Shell/ReadThrough.h): only compared, never
 		// drawn, so no order is lost there
 		".asked =": true}
@@ -166,6 +169,8 @@ func orderOf(sources map[string]string) (places, faults []string) {
 		{"Kit/CodeText.cpp", "root_.FlowDirection(xaml::FlowDirection::LeftToRight);", "a code of the kit reads from the left"},
 		{"Areas/Burner/BurnerParts.cpp", "button_.FlowDirection(xaml::FlowDirection::LeftToRight);",
 			"so does the chip with a sign-in code"},
+		{"Areas/Account/TeamWaitingScreen.cpp", "kit::Words{number, kit::WordsUse::Code}",
+			"a waiting device's number is shown as a code"},
 		{"Areas/Burner/MessageScreen.cpp", `block = kit::MakeText(L"BurnerMessageTextStyle");`,
 			"and a line of digits in a message"},
 		{"Areas/Burner/MessageScreen.cpp", "for (const TextRun& run : RunsOfBlock(texts)) {",

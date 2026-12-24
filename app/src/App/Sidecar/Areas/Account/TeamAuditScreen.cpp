@@ -124,25 +124,12 @@ hstring WholeParty(const std::string& email, const std::string& kind, const std:
   return whole;
 }
 
-// "Tue", in the person's language and zone.
-hstring WeekdayText(int64_t atMillis) {
-  const std::chrono::sys_time<std::chrono::milliseconds> at{std::chrono::milliseconds{atMillis}};
-  const FILETIME file = winrt::clock::to_FILETIME(winrt::clock::from_sys(at));
-  SYSTEMTIME utc{};
-  SYSTEMTIME local{};
-  wchar_t text[64] = {};
-  if (!::FileTimeToSystemTime(&file, &utc) || !::SystemTimeToTzSpecificLocalTime(nullptr, &utc, &local) ||
-      !::GetDateFormatEx(LOCALE_NAME_USER_DEFAULT, 0, &local, L"ddd", text, 64, nullptr)) {
-    return {};
-  }
-  return hstring{text};
-}
-
 // As much of an event's time as the day over it doesn't say.
 hstring TimeUnder(const std::string& day, int64_t atMillis) {
-  if (day == urnet::SidecarDayToday || day == urnet::SidecarDayYesterday) return bot::HourText(atMillis);
-  if (day == urnet::SidecarDayWeek) return WeekdayText(atMillis) + L" " + bot::HourText(atMillis);
-  return DateTimeText(atMillis);
+  if (day == urnet::SidecarDayToday || day == urnet::SidecarDayYesterday) return FactsLine({bot::HourText(atMillis)});
+  // the day's name, and the time
+  if (day == urnet::SidecarDayWeek) return FactsLine({burner::MailTime(atMillis, day), bot::HourText(atMillis)});
+  return FactsLine({DateTimeText(atMillis)});
 }
 
 class TeamAuditScreen final : public ListScreen<Controller, Snapshot, Event> {
@@ -211,7 +198,7 @@ class TeamAuditScreen final : public ListScreen<Controller, Snapshot, Event> {
   // export has too.
   void ShowEvent(const Event& event) {
     SheetParts parts = ActParts(EventTitle(event), {});
-    parts.items.push_back(NoteItem("when", DateTimeText(event.event_millis)));
+    parts.items.push_back({.key = "when", .part = kit::Note{DateTimeText(event.event_millis)}});
     kit::Facts facts{{{Loc("team_audit_event"), NameText(event.action_id)}}};
     const auto add = [&facts](const char* name, const hstring& value) {
       if (!value.empty()) facts.facts.push_back({Loc(name), value});

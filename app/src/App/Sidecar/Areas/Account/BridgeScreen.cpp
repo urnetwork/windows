@@ -371,7 +371,7 @@ class BridgeScreen final : public ControllerScreen<Controller, Snapshot> {
     AddFact(facts, Loc("bridge_service"), FactsLine({KindWords(entry), NameText(entry.description)}));
     AddFact(facts, Loc("name_label"), NameText(entry.private_name));
     AddFact(facts, Loc("bridge_destination"), NameText(entry.destination));
-    AddFact(facts, Loc("expires"), 0 < entry.until_millis ? DateTimeText(entry.until_millis) : hstring{});
+    if (0 < entry.until_millis) facts.facts.push_back({Loc("expires"), DateTimeText(entry.until_millis)});
     AddFact(facts, Loc("rules"), NameText(entry.rule));
     if (!facts.facts.empty()) items.push_back({.key = "facts", .part = std::move(facts)});
     if (entry.address_uncertain) items.push_back(NoteItem("uncertain", Loc("bridge_address_uncertain")));

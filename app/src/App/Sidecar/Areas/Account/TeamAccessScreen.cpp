@@ -392,7 +392,7 @@ class TeamAuthKeysScreen final : public AccessScreen {
            .title = NameText(key.id),
            .supporting = FactsLine(
                {key.mine ? Loc("team_people_you") : hstring{}, Say("team_key_used", key.uses, key.max_uses),
-                0 < key.expire_millis ? Loc("expires") + L" " + DayText(key.expire_millis) : hstring{},
+                0 < key.expire_millis ? Loc("expires") + L" " + InSentence(DayText(key.expire_millis)) : hstring{},
                 key.ephemeral ? Loc("team_key_ephemeral") : hstring{}}),
            .end = EndOf(key.revoke_reason_id, urnet::SidecarTeamWayAuthKey, key.id)});
     }
