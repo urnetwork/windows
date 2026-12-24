@@ -10,6 +10,8 @@
 #include <winrt/Microsoft.UI.Xaml.Automation.Peers.h>
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
 
+#include "PageContext.h"
+
 namespace urnw::sidecar {
 
 namespace xaml = winrt::Microsoft::UI::Xaml;
@@ -25,6 +27,7 @@ constexpr double kGap = 12;
 // how much of the window what stays in view over a sheet's buttons may take
 constexpr double kFootShare = 0.35;
 constexpr double kLeastFoot = 72;
+constexpr double kStepGap = 8;
 
 }  // namespace
 
@@ -65,6 +68,50 @@ void AddSaid(std::vector<kit::Item>& items, const std::string& key, const kit::h
                                          line.Text(text);
                                          Announce(line);
                                        }}});
+}
+
+kit::Item StepperItem(std::string key, Stepper stepper) {
+  const auto make = [step = std::move(stepper.step)]() -> kit::FrameworkElement {
+    const controls::Button fewer =
+        kit::MakeButton({.label = L"\x2212", .run = [step] { step(-1); }}, kit::Weight::Secondary);
+    const controls::Button more = kit::MakeButton({.label = L"+", .run = [step] { step(1); }}, kit::Weight::Secondary);
+    xaml::Automation::AutomationProperties::SetName(fewer, pages::Loc("advanced_fewer"));
+    xaml::Automation::AutomationProperties::SetName(more, pages::Loc("advanced_more"));
+    controls::StackPanel words;
+    words.Children().Append(kit::MakeText(L"KitFigureTextStyle"));
+    words.Children().Append(kit::MakeText(L"KitDetailTextStyle"));
+    controls::StackPanel buttons;
+    buttons.Orientation(controls::Orientation::Horizontal);
+    buttons.Spacing(kStepGap);
+    buttons.VerticalAlignment(xaml::VerticalAlignment::Center);
+    buttons.Children().Append(fewer);
+    buttons.Children().Append(more);
+    controls::Grid line;
+    controls::ColumnDefinition end;
+    end.Width(xaml::GridLengthHelper::Auto());
+    line.ColumnDefinitions().Append(controls::ColumnDefinition());
+    line.ColumnDefinitions().Append(end);
+    line.Children().Append(words);
+    controls::Grid::SetColumn(buttons, 1);
+    line.Children().Append(buttons);
+    return line;
+  };
+  // each drawing updates the element that an earlier one made
+  const auto update = [canLess = stepper.canLess, canMore = stepper.canMore, figure = std::move(stepper.figure),
+                       words = std::move(stepper.words)](const kit::FrameworkElement& root) {
+    const auto line = root.as<controls::Grid>();
+    const auto texts = line.Children().GetAt(0).as<controls::StackPanel>();
+    const auto shown = texts.Children().GetAt(0).as<controls::TextBlock>();
+    if (shown.Text() != figure) {
+      kit::SetText(shown, figure);
+      Announce(shown);
+    }
+    kit::SetText(texts.Children().GetAt(1).as<controls::TextBlock>(), words);
+    const auto buttons = line.Children().GetAt(1).as<controls::StackPanel>();
+    buttons.Children().GetAt(0).as<controls::Button>().IsEnabled(canLess);
+    buttons.Children().GetAt(1).as<controls::Button>().IsEnabled(canMore);
+  };
+  return {.key = std::move(key), .part = kit::Custom{.make = make, .update = update}};
 }
 
 FootedBody::FootedBody(const kit::FrameworkElement& scrolls) {

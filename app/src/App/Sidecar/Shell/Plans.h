@@ -8,7 +8,9 @@
 //   context().plans->Open(urnet::SidecarComputeSheetCredits, "enclave");
 //   listening_ = context().plans->Listen([this] { Draw(); });
 //
-// The shell draws the sheet itself (Areas/Compute/PlanSheet.h).
+// The shell draws the sheet itself (Areas/Compute/PlanSheet.h). The Team's plan has a page
+// and a controller of its own (Areas/Account/TeamPlanScreen.cpp), which asks here for what
+// only the app can do.
 //
 // UI thread only.
 //
@@ -85,6 +87,16 @@ class Plans : public std::enable_shared_from_this<Plans> {
   // The page where a renewal is ended, by its market. It ends nothing by itself.
   void ManageRenewal(const std::string& market);
 
+  // ---- for another controller that sells ----
+  using Answered = std::function<void(const char* outcome)>;
+  // What the balance last said of the network. `Listen` hears it change.
+  const PlanAccount& account() const { return account_; }
+  // Reads the balance again, for the whole app.
+  void ReadAccount() { callbacks_.readAccount({}); }
+  // Opens a payment's page, or the step that adds a sign-in, and answers with how it went
+  // (urnet::SidecarComputeOutcome*). The caller has taken the handoff.
+  void Do(const urnet::SidecarComputeHandoff& handoff, Answered answered);
+
  private:
   // What a member's controller left for the next start. The holder's worker alone uses it.
   class Kept;
@@ -95,7 +107,7 @@ class Plans : public std::enable_shared_from_this<Plans> {
   void RunHandoffs();
   void Run(const urnet::SidecarComputeHandoff& handoff);
   void Answer(int64_t handoffId, const std::string& kind, const char* outcome);
-  void OpenPage(int64_t handoffId, const std::string& url);
+  void OpenPage(const std::string& url, Answered answered);
 
   SidecarHost& host_;
   const Callbacks callbacks_;

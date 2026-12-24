@@ -19175,7 +19175,7 @@ maudhui ya dunia</value>
     <comment>Subscription: shown when the details request (dates, auto-renew) failed and the screen falls back to the list of billing stores.</comment>
   </data>
   <data name="site_sub_ends_on" xml:space="preserve">
-    <value>Itaisha {date}</value>
+    <value>Itaisha {}</value>
     <comment>Subscription: date line when auto-renew is off (cancelled, or a one-time USDC year). {date} is a localized date.</comment>
   </data>
   <data name="site_sub_free_body" xml:space="preserve">
@@ -19231,7 +19231,7 @@ maudhui ya dunia</value>
     <comment>Subscription: billing explanation, Google. Full sentence so each language can inflect around the store name naturally.</comment>
   </data>
   <data name="site_sub_renews_on" xml:space="preserve">
-    <value>Itasasishwa {date}</value>
+    <value>Itasasishwa {}</value>
     <comment>Subscription: date line when auto-renew is on. {date} is a localized date.</comment>
   </data>
   <data name="site_sub_resume" xml:space="preserve">
@@ -21426,6 +21426,10 @@ kama inavyopaswa kuwa.</value>
     <value>Kwa mpango wa Community, kila kifaa kinaendelea kutumia hifadhi yake hadi uhamisho wake kwenda kwenye hifadhi inayopangishwa ya Team ukamilike.</value>
     <comment>Account Team (A4): the per-device storage move from Community to Team.</comment>
   </data>
+  <data name="team_create_upgrade" xml:space="preserve">
+    <value>Boresha hadi Team</value>
+    <comment>Account Team (A4): disabled upgrade button until a store-backed Team purchase is available.</comment>
+  </data>
   <data name="team_custom_domain" xml:space="preserve">
     <value>Kikoa maalum</value>
     <comment>Android Team TM1 and TM9 team domain</comment>
@@ -21630,9 +21634,85 @@ kama inavyopaswa kuwa.</value>
     <value>Hakuna barua pepe</value>
     <comment>Team (TM1, TM3). The name of a person whose email address isn't known; the start of their id stands under it.</comment>
   </data>
+  <data name="team_plan_becomes_team" xml:space="preserve">
+    <value>Mtandao unabaki kuwa timu daima, hata mpango wake unapoisha.</value>
+    <comment>The Team plan (A4 in DESIGN-UI.md): said before the payment that turns a personal network into a team. It can't be turned back.</comment>
+  </data>
+  <data name="team_plan_buy" xml:space="preserve">
+    <value>Nunua mpango wa Team</value>
+    <comment>The Team plan (A4 in DESIGN-UI.md): the button that starts the payment.</comment>
+  </data>
+  <data name="team_plan_failed" xml:space="preserve">
+    <value>Mpango wa Team haukuweza kusomwa.</value>
+    <comment>The Team plan (A4 in DESIGN-UI.md): nothing could be read.</comment>
+  </data>
+  <data name="team_plan_first_seats" xml:space="preserve">
+    <value>Nafasi {} za kwanza kwa pamoja</value>
+    <comment>The Team plan (A4 in DESIGN-UI.md): what the plan's first price is for: the seats that are sold together. {count} is 3.</comment>
+  </data>
+  <data name="team_plan_from_before" xml:space="preserve">
+    <value>Mpango huu ni wa kabla ya nafasi kuuzwa. Bei yake inafuata idadi ya watu kwenye timu.</value>
+    <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): for a team whose plan was made before seats were sold one by one.</comment>
+  </data>
+  <data name="team_plan_further_seat" xml:space="preserve">
+    <value>Kila nafasi ya ziada</value>
+    <comment>The Team plan (A4 in DESIGN-UI.md): beside the price of one more seat than the first ones.</comment>
+  </data>
+  <data name="team_plan_in_store" xml:space="preserve">
+    <value>Duka linatoza nafasi hizi. Zinaisha pamoja na usajili wake.</value>
+    <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): why none can be removed: the App Store or Google Play bills them all.</comment>
+  </data>
+  <data name="team_plan_least" xml:space="preserve">
+    <value>Hakuna nafasi zaidi zinazoweza kuondolewa. Zilizobaki zinatumika au ni sehemu ya mpango.</value>
+    <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): why no more can be removed.</comment>
+  </data>
+  <data name="team_plan_none" xml:space="preserve">
+    <value>Timu hii haina mpango. Ina viwango vya Community.</value>
+    <comment>The Team plan (A4 in DESIGN-UI.md): for a team nobody pays for. Keep Community as it is.</comment>
+  </data>
+  <data name="team_plan_on_web" xml:space="preserve">
+    <value>Nafasi za ziada zinauzwa kwenye ur.io.</value>
+    <comment>The Team plan (A4 in DESIGN-UI.md): where the store sells only the first seats. Keep ur.io as it is.</comment>
+  </data>
+  <data name="team_plan_other_team" xml:space="preserve">
+    <value>Tayari umegeuza mtandao mwingine kuwa timu. Mtu anaweza kufanya hivi mara moja.</value>
+    <comment>The Team plan (A4 in DESIGN-UI.md): why this network can't become a team.</comment>
+  </data>
+  <data name="team_plan_payment_due" xml:space="preserve">
+    <value>Malipo ya mwisho hayakufaulu. Sasisha njia ya malipo ili ubadilishe nafasi.</value>
+    <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): why none can be added.</comment>
+  </data>
+  <data name="team_plan_pro_beside" xml:space="preserve">
+    <value>UR Pro yako inaendelea na haiwekwi kama salio. Ikomeshe mpango wa Team ukishawashwa, la sivyo utalipia zote mbili.</value>
+    <comment>The Team plan (A4 in DESIGN-UI.md): said before the payment to a person whose UR Pro goes on beside the Team plan and isn't credited. Keep UR Pro and Team as they are.</comment>
+  </data>
+  <data name="team_plan_pro_ends" xml:space="preserve">
+    <value>UR Pro yako inaisha. Muda ambao haujatumika, {}, unapunguzwa kwenye bili yako ijayo ya Team.</value>
+    <comment>The Team plan (A4 in DESIGN-UI.md): said before the payment to a person whose UR Pro ends with it: the credit lowers the bill after this payment. {amount} is money, such as $3.20. Keep UR Pro and Team as they are.</comment>
+  </data>
+  <data name="team_plan_pro_ends_no_amount" xml:space="preserve">
+    <value>UR Pro yako inaisha. Muda ambao haujatumika unapunguzwa kwenye bili yako ijayo ya Team.</value>
+    <comment>The Team plan (A4 in DESIGN-UI.md): as team_plan_pro_ends, where the amount isn't known before the payment. Keep UR Pro and Team as they are.</comment>
+  </data>
+  <data name="team_plan_pro_goes_on" xml:space="preserve">
+    <value>Muda ambao haujatumika wa UR Pro yako, {}, unapunguzwa kwenye bili yako ijayo ya Team. Apple inaendelea kuitoza hadi uikomeshe kwenye usajili wako wa Apple.</value>
+    <comment>The Team plan (A4 in DESIGN-UI.md): said before the payment on ur.io to a person whose UR Pro Apple bills: only they can end it. The credit lowers the bill after this payment. {amount} is money, such as $3.20. Keep UR Pro and Team as they are.</comment>
+  </data>
   <data name="team_plan_services" xml:space="preserve">
     <value>Panga pamoja nasi</value>
     <comment>Team overview (TM1): the Owner/Admin link to professional deployment and migration services on ur.io.</comment>
+  </data>
+  <data name="team_plan_transfer_billed" xml:space="preserve">
+    <value>Data ya timu ya mwezi ikiisha, uhamishaji unaendelea kwa {} kwa kila TiB.</value>
+    <comment>The Team plan (A4 in DESIGN-UI.md): said before the payment by the month, whose transfer goes on past the team's data at a price. {price} is money, such as $3. Keep TiB as it is.</comment>
+  </data>
+  <data name="team_plan_transfer_stops" xml:space="preserve">
+    <value>Data ya timu ya mwezi ikiisha, uhamishaji unasimama hadi mwezi unaofuata.</value>
+    <comment>The Team plan (A4 in DESIGN-UI.md): said before the payment for a plan whose transfer stops at the team's data.</comment>
+  </data>
+  <data name="team_plan_transfer_stops_month" xml:space="preserve">
+    <value>Data ya timu ya mwezi ikiisha, uhamishaji unasimama hadi mwezi unaofuata. Kwa mpango wa kila mwezi unaendelea, kwa {} kwa kila TiB.</value>
+    <comment>The Team plan (A4 in DESIGN-UI.md): said before the payment for a year, whose transfer stops at the team's data. {price} is money, such as $3. Keep TiB as it is.</comment>
   </data>
   <data name="team_provider_connect" xml:space="preserve">
     <value>Unganisha mtoa huduma</value>
@@ -21730,13 +21810,97 @@ kama inavyopaswa kuwa.</value>
     <value>Kanuni za ufikiaji</value>
     <comment>Team, a new OAuth client. What it may change: the team's access rules.</comment>
   </data>
+  <data name="team_seat_waiting" xml:space="preserve">
+    <value>Anasubiri nafasi</value>
+    <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): beside a person who joined while every seat was taken.</comment>
+  </data>
+  <data name="team_seat_waiting_self" xml:space="preserve">
+    <value>Nafasi zote za timu zimejaa. Utapata ufikiaji nafasi ikipatikana au ikiongezwa.</value>
+    <comment>Join a team (TM2 in DESIGN-UI.md): to the person who joined while every seat was taken.</comment>
+  </data>
+  <data name="team_seats_add" xml:space="preserve">
+    <value>Ongeza nafasi</value>
+    <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): the button that asks what more seats cost.</comment>
+  </data>
+  <data name="team_seats_after" xml:space="preserve">
+    <value>Nafasi baada ya badiliko: {}</value>
+    <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): before the person agrees to a change: how many the team has with it.</comment>
+  </data>
+  <data name="team_seats_busy" xml:space="preserve">
+    <value>Badiliko lingine la nafasi bado linaendelea. Jaribu tena baada ya muda mfupi.</value>
+    <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): another change isn't finished.</comment>
+  </data>
+  <data name="team_seats_changed" xml:space="preserve">
+    <value>Nafasi au bei yake imebadilika. Kagua, kisha uendelee.</value>
+    <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): what was shown before the payment no longer holds, and nothing was paid.</comment>
+  </data>
+  <data name="team_seats_charge_now" xml:space="preserve">
+    <value>Inatozwa sasa, pamoja na kodi: {}</value>
+    <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): before the person agrees to more seats. {amount} is money, such as $6.45.</comment>
+  </data>
+  <data name="team_seats_for_waiting" xml:space="preserve">
+    <value>Ongeza nafasi kwa wote wanaosubiri</value>
+    <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): the button that asks what a seat for each person who waits costs.</comment>
+  </data>
+  <data name="team_seats_from" xml:space="preserve">
+    <value>Nafasi kuanzia {0}: {1}</value>
+    <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): how many the team has from the next period on. {date} is a date, such as 24 January.</comment>
+  </data>
   <data name="team_seats_full" xml:space="preserve">
-    <value>Nafasi zote zimejaa. Mwaliko utafanya kazi nafasi ikipatikana.</value>
+    <value>Nafasi zote zimejaa. Anayekubali mwaliko anasubiri hadi nafasi ipatikane au iongezwe.</value>
     <comment>Team, inviting someone (TM2). Shown when no paid seat is free.</comment>
+  </data>
+  <data name="team_seats_in_use" xml:space="preserve">
+    <value>Nafasi zinazotumika: {}. Ondoa mtu kwanza.</value>
+    <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): why seats were not removed. {count} is how many are taken.</comment>
+  </data>
+  <data name="team_seats_no_charge" xml:space="preserve">
+    <value>Hakuna kinachotozwa sasa.</value>
+    <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): before the person agrees to a change that costs nothing now.</comment>
+  </data>
+  <data name="team_seats_now" xml:space="preserve">
+    <value>Nafasi sasa: {}</value>
+    <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): after more seats were paid for.</comment>
+  </data>
+  <data name="team_seats_pay" xml:space="preserve">
+    <value>Lipa {}</value>
+    <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): the button that agrees to more seats and pays for them. {amount} is money, such as $6.45.</comment>
+  </data>
+  <data name="team_seats_refused" xml:space="preserve">
+    <value>Kadi ilikataliwa. Hakuna kilichotozwa, na nafasi zinabaki kama zilivyo.</value>
+    <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): the card was refused.</comment>
+  </data>
+  <data name="team_seats_remove" xml:space="preserve">
+    <value>Ondoa nafasi</value>
+    <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): the button that removes seats from the next renewal on.</comment>
+  </data>
+  <data name="team_seats_renewal" xml:space="preserve">
+    <value>Kuanzia {}, zinatozwa pamoja na mpango.</value>
+    <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): below what is charged now for more seats. {date} is a date, such as 24 January.</comment>
+  </data>
+  <data name="team_seats_stay" xml:space="preserve">
+    <value>Nafasi zilizoondolewa zinabaki hadi {}. Hakuna kinachorejeshwa.</value>
+    <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): before the person agrees to fewer seats. {date} is a date, such as 24 January.</comment>
+  </data>
+  <data name="team_seats_title" xml:space="preserve">
+    <value>Nafasi</value>
+    <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): the title of the part with the seats, and the label of how many to buy.</comment>
+  </data>
+  <data name="team_seats_too_few" xml:space="preserve">
+    <value>Idadi ndogo zaidi ya nafasi: {}</value>
+    <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): fewer were chosen than the plan or the people in the team need.</comment>
+  </data>
+  <data name="team_seats_too_many" xml:space="preserve">
+    <value>Mpango hauwezi kuwa na nafasi nyingi hivyo.</value>
+    <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): more were chosen than one plan can have.</comment>
   </data>
   <data name="team_seats_used" xml:space="preserve">
     <value>Nafasi {0} kati ya {1} zimetumika</value>
     <comment>Team (TM1). How many of the team's paid seats are taken, beside the role and the plan.</comment>
+  </data>
+  <data name="team_seats_waiting" xml:space="preserve">
+    <value>Wanasubiri nafasi: {}</value>
+    <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): how many people wait for one.</comment>
   </data>
   <data name="team_secret_once" xml:space="preserve">
     <value>Nakili sasa. Inaonyeshwa mara moja tu.</value>

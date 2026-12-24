@@ -1084,12 +1084,14 @@
     <ClCompile Include="Sidecar\Areas\Account\TeamJoinScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamParts.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamPeopleScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\TeamPlanScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamSignInScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamWaitingScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamWords.cpp" />
     <ClInclude Include="Sidecar\Areas\Account\Account.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamParts.h" />
+    <ClInclude Include="Sidecar\Areas\Account\TeamPlan.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamWords.h" />
   </ItemGroup>
   <ItemGroup Label="Sidecar Storage">

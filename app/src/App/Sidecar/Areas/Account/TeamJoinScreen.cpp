@@ -40,7 +40,8 @@ class TeamJoinScreen final : public ControllerScreen<Controller, Snapshot> {
     }
     if (snapshot->state_id == urnet::SidecarTeamStepDone) {
       invite_ = {};
-      items.push_back(MessageItem("joined", Loc("team_join_done")));
+      items.push_back(MessageItem(
+          "joined", snapshot->waiting_for_seat ? Loc("team_seat_waiting_self") : Loc("team_join_done")));
       column_.Show(std::move(items));
       ShowOpen(*snapshot);
       return;
@@ -141,6 +142,9 @@ void AddTeamJoin(Areas& areas) {
   none.sign_in_reason_id = urnet::SidecarTeamJoinNoAddress;
   add("team-join-no-address", std::move(none));
   add("team-joined", Sample(urnet::SidecarTeamStepDone));
+  Snapshot waits = Sample(urnet::SidecarTeamStepDone);
+  waits.waiting_for_seat = true;
+  add("team-joined-waits", std::move(waits));
 }
 
 }  // namespace urnw::sidecar::account

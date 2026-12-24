@@ -16,6 +16,7 @@ void AddAccount(Areas& areas) {
   account::AddConnectedApps(areas);
   account::AddTeam(areas);
   account::AddTeamPeople(areas);
+  account::AddTeamPlan(areas);
   account::AddTeamAccess(areas);
   account::AddTeamJoin(areas);
   account::AddTeamWaiting(areas);

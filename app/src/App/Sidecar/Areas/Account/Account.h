@@ -14,6 +14,8 @@ namespace urnw::sidecar::account {
 inline constexpr const char* kTeam = "TM1";
 inline constexpr const char* kTeamNetworks = "team_networks";
 inline constexpr const char* kTeamPeople = "team_people";
+// what the plan costs, and its seats once a Team has it
+inline constexpr const char* kTeamPlan = "A4";
 inline constexpr const char* kTeamAdd = "TM2";
 inline constexpr const char* kTeamJoin = "team_join";
 inline constexpr const char* kTeamWaiting = "TM3";
@@ -37,6 +39,7 @@ kit::hstring BridgeAudience(const std::string& id);
 void AddConnectedApps(Areas& areas);
 void AddTeam(Areas& areas);
 void AddTeamPeople(Areas& areas);
+void AddTeamPlan(Areas& areas);
 void AddTeamAccess(Areas& areas);
 void AddTeamJoin(Areas& areas);
 void AddTeamWaiting(Areas& areas);

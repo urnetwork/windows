@@ -19176,7 +19176,7 @@ du monde</value>
     <comment>Subscription: shown when the details request (dates, auto-renew) failed and the screen falls back to the list of billing stores.</comment>
   </data>
   <data name="site_sub_ends_on" xml:space="preserve">
-    <value>Se termine le {date}</value>
+    <value>Se termine le {}</value>
     <comment>Subscription: date line when auto-renew is off (cancelled, or a one-time USDC year). {date} is a localized date.</comment>
   </data>
   <data name="site_sub_free_body" xml:space="preserve">
@@ -19232,7 +19232,7 @@ du monde</value>
     <comment>Subscription: billing explanation, Google. Full sentence so each language can inflect around the store name naturally.</comment>
   </data>
   <data name="site_sub_renews_on" xml:space="preserve">
-    <value>Renouvellement le {date}</value>
+    <value>Renouvellement le {}</value>
     <comment>Subscription: date line when auto-renew is on. {date} is a localized date.</comment>
   </data>
   <data name="site_sub_resume" xml:space="preserve">
@@ -21427,6 +21427,10 @@ comme il devrait être.</value>
     <value>Avec Community, chaque appareil continue d’utiliser son propre stockage jusqu’à la fin de son transfert vers le stockage hébergé de Team.</value>
     <comment>Account Team (A4): the per-device storage move from Community to Team.</comment>
   </data>
+  <data name="team_create_upgrade" xml:space="preserve">
+    <value>Passer au forfait Team</value>
+    <comment>Account Team (A4): disabled upgrade button until a store-backed Team purchase is available.</comment>
+  </data>
   <data name="team_custom_domain" xml:space="preserve">
     <value>Domaine personnalisé</value>
     <comment>Android Team TM1 and TM9 team domain</comment>
@@ -21631,9 +21635,85 @@ comme il devrait être.</value>
     <value>Aucune adresse e-mail</value>
     <comment>Team (TM1, TM3). The name of a person whose email address isn't known; the start of their id stands under it.</comment>
   </data>
+  <data name="team_plan_becomes_team" xml:space="preserve">
+    <value>Le réseau reste définitivement une équipe, même quand son forfait prend fin.</value>
+    <comment>The Team plan (A4 in DESIGN-UI.md): said before the payment that turns a personal network into a team. It can't be turned back.</comment>
+  </data>
+  <data name="team_plan_buy" xml:space="preserve">
+    <value>Acheter le forfait Team</value>
+    <comment>The Team plan (A4 in DESIGN-UI.md): the button that starts the payment.</comment>
+  </data>
+  <data name="team_plan_failed" xml:space="preserve">
+    <value>Le forfait Team n’a pas pu être lu.</value>
+    <comment>The Team plan (A4 in DESIGN-UI.md): nothing could be read.</comment>
+  </data>
+  <data name="team_plan_first_seats" xml:space="preserve">
+    <value>Les {} premières places ensemble</value>
+    <comment>The Team plan (A4 in DESIGN-UI.md): what the plan's first price is for: the seats that are sold together. {count} is 3.</comment>
+  </data>
+  <data name="team_plan_from_before" xml:space="preserve">
+    <value>Ce forfait date d’avant la vente de places. Son prix dépend des personnes de l’équipe.</value>
+    <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): for a team whose plan was made before seats were sold one by one.</comment>
+  </data>
+  <data name="team_plan_further_seat" xml:space="preserve">
+    <value>Chaque place supplémentaire</value>
+    <comment>The Team plan (A4 in DESIGN-UI.md): beside the price of one more seat than the first ones.</comment>
+  </data>
+  <data name="team_plan_in_store" xml:space="preserve">
+    <value>La boutique facture ces places. Elles prennent fin avec son abonnement.</value>
+    <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): why none can be removed: the App Store or Google Play bills them all.</comment>
+  </data>
+  <data name="team_plan_least" xml:space="preserve">
+    <value>Aucune autre place ne peut être retirée. Les autres sont utilisées ou font partie du forfait.</value>
+    <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): why no more can be removed.</comment>
+  </data>
+  <data name="team_plan_none" xml:space="preserve">
+    <value>Cette équipe n’a pas de forfait. Les limites de Community s’appliquent.</value>
+    <comment>The Team plan (A4 in DESIGN-UI.md): for a team nobody pays for. Keep Community as it is.</comment>
+  </data>
+  <data name="team_plan_on_web" xml:space="preserve">
+    <value>Les places supplémentaires sont vendues sur ur.io.</value>
+    <comment>The Team plan (A4 in DESIGN-UI.md): where the store sells only the first seats. Keep ur.io as it is.</comment>
+  </data>
+  <data name="team_plan_other_team" xml:space="preserve">
+    <value>Vous avez déjà fait d’un autre réseau une équipe. Chaque personne ne peut le faire qu’une fois.</value>
+    <comment>The Team plan (A4 in DESIGN-UI.md): why this network can't become a team.</comment>
+  </data>
+  <data name="team_plan_payment_due" xml:space="preserve">
+    <value>Le dernier paiement a échoué. Mettez à jour le moyen de paiement pour modifier les places.</value>
+    <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): why none can be added.</comment>
+  </data>
+  <data name="team_plan_pro_beside" xml:space="preserve">
+    <value>Votre UR Pro continue et n’est pas déduit. Mettez-y fin une fois le forfait Team actif, sinon vous paierez les deux.</value>
+    <comment>The Team plan (A4 in DESIGN-UI.md): said before the payment to a person whose UR Pro goes on beside the Team plan and isn't credited. Keep UR Pro and Team as they are.</comment>
+  </data>
+  <data name="team_plan_pro_ends" xml:space="preserve">
+    <value>Votre UR Pro prend fin. Le temps non utilisé, {}, est déduit de votre prochaine facture Team.</value>
+    <comment>The Team plan (A4 in DESIGN-UI.md): said before the payment to a person whose UR Pro ends with it: the credit lowers the bill after this payment. {amount} is money, such as $3.20. Keep UR Pro and Team as they are.</comment>
+  </data>
+  <data name="team_plan_pro_ends_no_amount" xml:space="preserve">
+    <value>Votre UR Pro prend fin. Le temps non utilisé est déduit de votre prochaine facture Team.</value>
+    <comment>The Team plan (A4 in DESIGN-UI.md): as team_plan_pro_ends, where the amount isn't known before the payment. Keep UR Pro and Team as they are.</comment>
+  </data>
+  <data name="team_plan_pro_goes_on" xml:space="preserve">
+    <value>Le temps non utilisé de votre UR Pro, {}, est déduit de votre prochaine facture Team. Apple continue de le facturer jusqu’à ce que vous y mettiez fin dans vos abonnements Apple.</value>
+    <comment>The Team plan (A4 in DESIGN-UI.md): said before the payment on ur.io to a person whose UR Pro Apple bills: only they can end it. The credit lowers the bill after this payment. {amount} is money, such as $3.20. Keep UR Pro and Team as they are.</comment>
+  </data>
   <data name="team_plan_services" xml:space="preserve">
     <value>Planifiez votre projet avec nous</value>
     <comment>Team overview (TM1): the Owner/Admin link to professional deployment and migration services on ur.io.</comment>
+  </data>
+  <data name="team_plan_transfer_billed" xml:space="preserve">
+    <value>Quand les données du mois de l’équipe sont épuisées, le transfert continue à {} par TiB.</value>
+    <comment>The Team plan (A4 in DESIGN-UI.md): said before the payment by the month, whose transfer goes on past the team's data at a price. {price} is money, such as $3. Keep TiB as it is.</comment>
+  </data>
+  <data name="team_plan_transfer_stops" xml:space="preserve">
+    <value>Quand les données du mois de l’équipe sont épuisées, le transfert s’arrête jusqu’au mois suivant.</value>
+    <comment>The Team plan (A4 in DESIGN-UI.md): said before the payment for a plan whose transfer stops at the team's data.</comment>
+  </data>
+  <data name="team_plan_transfer_stops_month" xml:space="preserve">
+    <value>Quand les données du mois de l’équipe sont épuisées, le transfert s’arrête jusqu’au mois suivant. Avec le forfait mensuel, il continue, à {} par TiB.</value>
+    <comment>The Team plan (A4 in DESIGN-UI.md): said before the payment for a year, whose transfer stops at the team's data. {price} is money, such as $3. Keep TiB as it is.</comment>
   </data>
   <data name="team_provider_connect" xml:space="preserve">
     <value>Connecter un fournisseur</value>
@@ -21731,13 +21811,97 @@ comme il devrait être.</value>
     <value>Règles d’accès</value>
     <comment>Team, a new OAuth client. What it may change: the team's access rules.</comment>
   </data>
+  <data name="team_seat_waiting" xml:space="preserve">
+    <value>En attente d’une place</value>
+    <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): beside a person who joined while every seat was taken.</comment>
+  </data>
+  <data name="team_seat_waiting_self" xml:space="preserve">
+    <value>Toutes les places de l’équipe sont prises. Vous aurez accès dès qu’une place sera libre ou ajoutée.</value>
+    <comment>Join a team (TM2 in DESIGN-UI.md): to the person who joined while every seat was taken.</comment>
+  </data>
+  <data name="team_seats_add" xml:space="preserve">
+    <value>Ajouter des places</value>
+    <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): the button that asks what more seats cost.</comment>
+  </data>
+  <data name="team_seats_after" xml:space="preserve">
+    <value>Places après la modification : {}</value>
+    <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): before the person agrees to a change: how many the team has with it.</comment>
+  </data>
+  <data name="team_seats_busy" xml:space="preserve">
+    <value>Une autre modification des places est encore en cours. Réessayez dans un instant.</value>
+    <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): another change isn't finished.</comment>
+  </data>
+  <data name="team_seats_changed" xml:space="preserve">
+    <value>Les places ou leur prix ont changé. Vérifiez-les, puis continuez.</value>
+    <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): what was shown before the payment no longer holds, and nothing was paid.</comment>
+  </data>
+  <data name="team_seats_charge_now" xml:space="preserve">
+    <value>Débité maintenant, taxes comprises : {}</value>
+    <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): before the person agrees to more seats. {amount} is money, such as $6.45.</comment>
+  </data>
+  <data name="team_seats_for_waiting" xml:space="preserve">
+    <value>Ajouter des places pour toutes les personnes en attente</value>
+    <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): the button that asks what a seat for each person who waits costs.</comment>
+  </data>
+  <data name="team_seats_from" xml:space="preserve">
+    <value>Places à partir du {0} : {1}</value>
+    <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): how many the team has from the next period on. {date} is a date, such as 24 January.</comment>
+  </data>
   <data name="team_seats_full" xml:space="preserve">
-    <value>Toutes les places sont prises. L’invitation fonctionnera dès qu’une place sera libre.</value>
+    <value>Toutes les places sont prises. La personne qui accepte l’invitation attend qu’une place soit libre ou ajoutée.</value>
     <comment>Team, inviting someone (TM2). Shown when no paid seat is free.</comment>
+  </data>
+  <data name="team_seats_in_use" xml:space="preserve">
+    <value>Places utilisées : {}. Retirez d’abord une personne.</value>
+    <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): why seats were not removed. {count} is how many are taken.</comment>
+  </data>
+  <data name="team_seats_no_charge" xml:space="preserve">
+    <value>Rien n’est débité maintenant.</value>
+    <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): before the person agrees to a change that costs nothing now.</comment>
+  </data>
+  <data name="team_seats_now" xml:space="preserve">
+    <value>Places maintenant : {}</value>
+    <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): after more seats were paid for.</comment>
+  </data>
+  <data name="team_seats_pay" xml:space="preserve">
+    <value>Payer {}</value>
+    <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): the button that agrees to more seats and pays for them. {amount} is money, such as $6.45.</comment>
+  </data>
+  <data name="team_seats_refused" xml:space="preserve">
+    <value>La carte a été refusée. Rien n’a été débité et les places restent inchangées.</value>
+    <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): the card was refused.</comment>
+  </data>
+  <data name="team_seats_remove" xml:space="preserve">
+    <value>Retirer des places</value>
+    <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): the button that removes seats from the next renewal on.</comment>
+  </data>
+  <data name="team_seats_renewal" xml:space="preserve">
+    <value>À partir du {}, elles sont facturées avec le forfait.</value>
+    <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): below what is charged now for more seats. {date} is a date, such as 24 January.</comment>
+  </data>
+  <data name="team_seats_stay" xml:space="preserve">
+    <value>Les places retirées restent jusqu’au {}. Rien n’est remboursé.</value>
+    <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): before the person agrees to fewer seats. {date} is a date, such as 24 January.</comment>
+  </data>
+  <data name="team_seats_title" xml:space="preserve">
+    <value>Places</value>
+    <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): the title of the part with the seats, and the label of how many to buy.</comment>
+  </data>
+  <data name="team_seats_too_few" xml:space="preserve">
+    <value>Nombre minimum de places : {}</value>
+    <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): fewer were chosen than the plan or the people in the team need.</comment>
+  </data>
+  <data name="team_seats_too_many" xml:space="preserve">
+    <value>Un forfait ne peut pas avoir autant de places.</value>
+    <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): more were chosen than one plan can have.</comment>
   </data>
   <data name="team_seats_used" xml:space="preserve">
     <value>{0} places utilisées sur {1}</value>
     <comment>Team (TM1). How many of the team's paid seats are taken, beside the role and the plan.</comment>
+  </data>
+  <data name="team_seats_waiting" xml:space="preserve">
+    <value>En attente d’une place : {}</value>
+    <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): how many people wait for one.</comment>
   </data>
   <data name="team_secret_once" xml:space="preserve">
     <value>Copiez-le maintenant. Il ne s’affiche qu’une fois.</value>
