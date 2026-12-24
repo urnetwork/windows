@@ -21660,7 +21660,7 @@
     <comment>A button: ends the sign-in on this device alone. The device stays one of the person's devices, with its keys and its storage.</comment>
   </data>
   <data name="sign_out_no_answer" xml:space="preserve">
-    <value>‏Burner و Bot روی این رایانه پاسخ نمی‌دهند. اگر اکنون از حساب خارج شوید، این رایانه همچنان یکی از دستگاه‌های شما می‌ماند، همه‌چیز همین‌جا می‌ماند و ممکن است Burner و Bot به کار ادامه دهند.</value>
+    <value>روی این رایانه، Burner و Bot پاسخ نمی‌دهند. اگر اکنون از حساب خارج شوید، این رایانه همچنان یکی از دستگاه‌های شما می‌ماند، همه‌چیز همین‌جا می‌ماند و ممکن است Burner و Bot به کار ادامه دهند.</value>
     <comment>Signing out of the desktop app, in place of the question what goes with it: the part of the app or of ur that runs Burner and Bot does not answer, so the app does not know what would stay. The buttons are "Try again", "Sign out and leave it here" and Cancel.</comment>
   </data>
   <data name="sign_out_offline" xml:space="preserve">
@@ -21668,7 +21668,7 @@
     <comment>In place of the question when there is no connection: only the sign-in on this device ends. The buttons are "Sign out and leave it here" and Cancel.</comment>
   </data>
   <data name="sign_out_own_ur" xml:space="preserve">
-    <value>‏ur که روی این رایانه نصب کرده‌اید Burner و Bot را اجرا می‌کند، بنابراین این رایانه همچنان یکی از دستگاه‌های شما می‌ماند. کلیدهای آن و آنچه ذخیره می‌کند همین‌جا می‌مانند و ur به کار ادامه می‌دهد. برای خارج کردن این رایانه از شبکهٔ خود، {command} را اجرا کنید.</value>
+    <value>برنامه ur که روی این رایانه نصب کرده‌اید Burner و Bot را اجرا می‌کند، بنابراین این رایانه همچنان یکی از دستگاه‌های شما می‌ماند. کلیدهای آن و آنچه ذخیره می‌کند همین‌جا می‌مانند و ur به کار ادامه می‌دهد. برای خارج کردن این رایانه از شبکهٔ خود، {command} را اجرا کنید.</value>
     <comment>Signing out of the desktop app, in place of the question what goes with it: the person has installed our command-line program ur on this computer themselves, and it, not the app, runs Burner and Bot. {command} is the command to type in a terminal, ur logout. The buttons are "Sign out and leave it here" and Cancel.</comment>
   </data>
   <data name="sign_out_remove_browser" xml:space="preserve">
