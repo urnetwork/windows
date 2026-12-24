@@ -285,7 +285,6 @@ class Screen : public std::enable_shared_from_this<Screen> {
 };
 
 // The words for where the daemon stands, and what helps, as a page's body.
-// `restart` is asked first: it stops what `ur` runs.
-std::vector<kit::Item> HostStateItems(SidecarHost& host, std::function<void()> restart);
+std::vector<kit::Item> HostStateItems(SidecarHost& host);
 
 }  // namespace urnw::sidecar

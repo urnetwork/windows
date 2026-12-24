@@ -69,12 +69,10 @@ inline const char* StateWordsKey(std::string_view state, std::string_view reason
 inline const char* DaemonWordsKey(std::string_view reason, std::string_view action, std::string_view busy,
                                   bool inApp) {
   if (busy == "start") return "sidecar_state_starting";
-  if (busy == "restart") return "ur_restarting";
   if (busy == "pair") return "sidecar_state_setting_up";
   // what somebody signed in here before pressed still runs: neither what nor whose is said
   if (busy == "other") return "ur_busy_other";
   if (reason == "other_version") {
-    if (action == "restart") return "ur_restart_needed";
     if (action == "update_ur") return "ur_older_than_app";
     if (action == "update_app") return "ur_newer_than_app";
   }
@@ -88,7 +86,6 @@ inline const char* DaemonWordsKey(std::string_view reason, std::string_view acti
       {"signed_out", "sidecar_state_not_signed_in"},
       {"no_device", "sidecar_state_setting_up"},
       {"unsupported", "ur_unsupported"},
-      {"not_installed", "ur_not_installed"},
       {"no_daemon", "sidecar_state_unavailable"},
       {"start_failed", "sidecar_state_open_failed"},
       {"refused", "ur_refused", "sidecar_state_unavailable"},
@@ -109,13 +106,12 @@ inline const char* DaemonWordsKey(std::string_view reason, std::string_view acti
 }
 
 // The key of the daemon's action as a button, or null where the person does it
-// elsewhere (an install, a sign-in, an unlock) and the line above says so. An older ur
+// elsewhere (a sign-in, an unlock) and the line above says so. An older ur
 // is updated elsewhere too, and Retry then looks at once.
 inline const char* DaemonActionKey(std::string_view action) {
   if (action == "retry" || action == "update_ur") return "retry";
   if (action == "update_app") return "dev_check_updates";
   if (action == "pair") return "ur_set_up_computer";
-  if (action == "restart") return "ur_restart";
   return nullptr;
 }
 
@@ -125,7 +121,6 @@ inline const char* DaemonActionErrorKey(std::string_view error, bool inApp) {
   if (error == "pair_refused" || error == "failed") return "sidecar_state_enroll_refused";
   if (error == "pair_limit") return "ur_set_up_limit";
   if (error == "pair_unready") return inApp ? "sidecar_state_starting" : "ur_set_up_unready";
-  if (error == "restart_failed") return "ur_restart_failed";
   if (error == "daemon_lost") return inApp ? "sidecar_state_unavailable" : "ur_ended";
   return "sidecar_state_unavailable";
 }

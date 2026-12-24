@@ -150,7 +150,7 @@ void StateWordsCases() {
 void DaemonWordsCases() {
   const std::vector<std::pair<std::string, std::string>> reasons = {
       {"signed_out", "sidecar_state_not_signed_in"}, {"no_device", "sidecar_state_setting_up"},
-      {"unsupported", "ur_unsupported"},             {"not_installed", "ur_not_installed"},
+      {"unsupported", "ur_unsupported"},             {"not_installed", "sidecar_state_unavailable"},
       {"no_daemon", "sidecar_state_unavailable"},    {"start_failed", "sidecar_state_open_failed"},
       {"refused", "ur_refused"},                     {"no_sidecar", "ur_not_ready"},
       {"locked", "ur_locked"},                       {"keystore_lost", "sidecar_state_keystore_lost"},
@@ -173,29 +173,25 @@ void DaemonWordsCases() {
     Check(DaemonWordsKey(reason, "", "", true) == (own == inApp.end() ? key : own->second),
           "words: no sidecar in this app, " + reason);
   }
-  Check(DaemonWordsKey("other_version", "restart", "", false) == std::string("ur_restart_needed") &&
-            DaemonWordsKey("other_version", "update_ur", "", false) == std::string("ur_older_than_app") &&
+  Check(DaemonWordsKey("other_version", "update_ur", "", false) == std::string("ur_older_than_app") &&
             DaemonWordsKey("other_version", "update_app", "", false) == std::string("ur_newer_than_app"),
         "words: which of the two is older");
-  Check(DaemonWordsKey("other_version", "restart", "restart", false) == std::string("ur_restarting") &&
-            DaemonWordsKey("no_daemon", "retry", "start", false) == std::string("sidecar_state_starting") &&
+  Check(DaemonWordsKey("no_daemon", "retry", "start", false) == std::string("sidecar_state_starting") &&
             DaemonWordsKey("not_paired", "pair", "pair", true) == std::string("sidecar_state_setting_up") &&
             DaemonWordsKey("no_daemon", "retry", "other", true) == std::string("ur_busy_other"),
         "words: what is under way stands for the reason");
 
   Check(DaemonActionKey("retry") == std::string("retry") && DaemonActionKey("pair") == std::string("ur_set_up_computer") &&
-            DaemonActionKey("restart") == std::string("ur_restart") &&
             DaemonActionKey("update_ur") == std::string("retry") &&
             DaemonActionKey("update_app") == std::string("dev_check_updates"),
         "words: the daemon's actions");
-  for (const char* elsewhere : {"", "sign_in", "install", "unlock", "a_newer_action"}) {
+  for (const char* elsewhere : {"", "sign_in", "install", "restart", "unlock", "a_newer_action"}) {
     Check(!DaemonActionKey(elsewhere), std::string("words: no button for ") + elsewhere);
   }
   const std::vector<std::pair<std::string, std::string>> errors = {
       {"pair_refused", "sidecar_state_enroll_refused"}, {"failed", "sidecar_state_enroll_refused"},
       {"pair_limit", "ur_set_up_limit"},                {"pair_unready", "ur_set_up_unready"},
-      {"restart_failed", "ur_restart_failed"},          {"daemon_lost", "ur_ended"},
-      {"a_newer_error", "sidecar_state_unavailable"},
+      {"daemon_lost", "ur_ended"},                      {"a_newer_error", "sidecar_state_unavailable"},
   };
   Check(!DaemonActionErrorKey("", false) && !DaemonActionErrorKey("", true), "words: no failure, no line");
   for (const auto& [error, key] : errors) {

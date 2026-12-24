@@ -15,10 +15,6 @@ param(
   # the MSI ships without split tunneling until the kernel-driver build is wired
   # into the solution (driver\SplitTunnel.vcxproj is not in URnetwork.sln's build).
   [switch]$IncludeDriver,
-  # The app's own ur.exe, and on x64 ur-engine.exe, as sidecar/cli's Makefile lays
-  # them out: <UrDir>\windows\<amd64|arm64>. The app starts ur for its sidecar
-  # screens (sidecar DESIGN.md 18.4). Without it the MSI has none, and says so.
-  [string]$UrDir = "",
   # signing (optional): Authenticode cert thumbprint for the app installer + PEs
   [string]$SignThumbprint = $env:URN_SIGN_THUMBPRINT,
   # Default resolved in the body: $PSScriptRoot is EMPTY during -File parameter
@@ -199,25 +195,12 @@ foreach ($platform in $Platforms) {
       "it was built with a test feed and must not be packaged")
   }
 
-  # The app's own ur, beside URnetwork.exe, where the sdk looks for it. In $bin
-  # before the signing step, and harvested by the installer with the runtime.
-  # An earlier build's never enters this one.
+  # The app runs its sidecar in its own process and ships no ur (sidecar
+  # DESIGN.md 18.4). The installer harvests all of $bin, so what an older build
+  # left there goes, or the build stops.
   foreach ($name in @("ur.exe", "ur-engine.exe")) {
-    Remove-Item (Join-Path $bin $name) -Force -ErrorAction SilentlyContinue
-  }
-  if ($UrDir) {
-    $urArchitecture = if ($platform -eq "ARM64") { "arm64" } else { "amd64" }
-    $urSource = Join-Path $UrDir "windows\$urArchitecture"
-    # ur-engine has no Windows arm64 build (sidecar/cli/Makefile)
-    $urNames = if ($platform -eq "ARM64") { @("ur.exe") } else { @("ur.exe", "ur-engine.exe") }
-    foreach ($name in $urNames) {
-      $file = Join-Path $urSource $name
-      if (-not (Test-Path $file)) { throw "no $name for $platform at $file" }
-      Copy-Item $file $bin -Force
-    }
-    Write-Host "== the app's ur -> $bin ($($urNames -join ', ')) =="
-  } else {
-    Write-Warning "-UrDir is not set: this MSI has no ur.exe, so the app's sidecar screens find none"
+    $left = Join-Path $bin $name
+    if (Test-Path $left) { Remove-Item $left -Force }
   }
 
   # The split-tunnel driver is intentionally excluded from URnetwork.sln's build

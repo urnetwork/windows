@@ -5,83 +5,73 @@ package tests
 import (
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 )
 
-// The app's own ur (sidecar DESIGN.md 18.4): a plain file beside URnetwork.exe, put there before the installer
-// harvests and the signing step signs, for each architecture its own, and never a service, task or Run value.
-func TestAppCarriesItsOwnUr(t *testing.T) {
-	root := repositoryRoot(t)
-	read := func(path string) string {
-		t.Helper()
-		data, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(path)))
-		if err != nil {
-			t.Fatal(err)
-		}
-		return strings.ReplaceAll(string(data), "\r\n", "\n")
-	}
-	build := read("app/build.ps1")
-	at := -1
-	for _, step := range []string{
-		`foreach ($name in @("ur.exe", "ur-engine.exe")) {
-    Remove-Item (Join-Path $bin $name) -Force`,
-		`$urNames = if ($platform -eq "ARM64") { @("ur.exe") } else { @("ur.exe", "ur-engine.exe") }`,
-		`if (-not (Test-Path $file)) { throw "no $name for $platform at $file" }`,
-		`Copy-Item $file $bin -Force`,
-		`Get-ChildItem $bin -Include *.exe, *.dll, *.sys -Recurse | ForEach-Object {`,
-		`$wixArgs = @("build", "installer\Installer.wixproj"`,
-	} {
-		index := strings.Index(build, step)
-		if index <= at {
-			t.Fatalf("app/build.ps1 lacks %q, or has it out of order", step)
-		}
-		at = index
-	}
-	var code strings.Builder
-	for i, part := range strings.Split(read("app/installer/Package.wxs"), "<!--") {
-		if i != 0 {
-			_, part, _ = strings.Cut(part, "-->")
-		}
-		code.WriteString(part)
-	}
-	if strings.Contains(code.String(), "ur.exe") || strings.Contains(code.String(), "ur-engine") {
-		t.Error("Package.wxs names ur.exe: the harvest takes it, and nothing of the package's may start it")
-	}
-	if verify := read("app/tools/verify-msi-payload.ps1"); !strings.Contains(verify, `if ($RequireUr) { $RequireNames += "ur.exe" }`) {
-		t.Error("verify-msi-payload.ps1 cannot ask for ur.exe")
-	}
-}
+// The app runs its sidecar in its own process (sidecar DESIGN.md 18.4; owner decision, 2026-12-24): it ships no ur, starts
+// none, and takes back what an earlier build that did had written.
 
-// "Keep running in the background" (sidecar DESIGN.md 18.4, owner decision 1098): at a sign-in URnetwork.exe starts ur
-// before anything of the app does, with no window, and ends. ur.exe writes the Run value; the uninstall deletes it by the
-// name both use, and an upgrade keeps it.
-func TestSidecarStartsAtASignInWithoutTheApp(t *testing.T) {
-	main := stripComments(readAppSource(t, "main.cpp"))
-	_, entry, ok := strings.Cut(main, "int __stdcall wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {")
-	if !ok || !strings.HasPrefix(strings.TrimSpace(entry), "if (urnw::LaunchedToStartSidecar()) return urnw::StartSidecar();") {
-		t.Error("wWinMain does not begin with the sidecar's start")
-	}
-	if !strings.Contains(stripComments(readAppSource(t, "SidecarStart.h")), `kStartSidecarArgument = L"--start-sidecar";`) {
-		t.Error("SidecarStart.h: ur.exe writes the Run value with --start-sidecar")
-	}
-	start := stripComments(readAppSource(t, "SidecarStart.cpp"))
-	for _, part := range []string{
-		"instance::HasArgument(::GetCommandLineW(), kStartSidecarArgument)", "if (UpdateInProgress()) return 0;",
-		`folder + L"ur.exe"`, `app-daemon background"`, "CREATE_NO_WINDOW",
-	} {
-		if !strings.Contains(start, part) {
-			t.Errorf("SidecarStart.cpp lacks %q", part)
-		}
-	}
-	if !strings.Contains(stripComments(readCommonSource(t, "Ids.h")), `kSidecarRunValue[] = L"URnetwork sidecar";`) {
-		t.Error("Ids.h: ur.exe writes the Run value as \"URnetwork sidecar\"")
-	}
-	data, err := os.ReadFile(filepath.Join(repositoryRoot(t), "app", "installer", "Package.wxs"))
+func appUrFile(t *testing.T, path string) string {
+	t.Helper()
+	data, err := os.ReadFile(filepath.Join(repositoryRoot(t), filepath.FromSlash(path)))
 	if err != nil {
 		t.Fatal(err)
 	}
-	installer := strings.ReplaceAll(string(data), "\r\n", "\n")
+	return strings.ReplaceAll(string(data), "\r\n", "\n")
+}
+
+var appUrProgram = regexp.MustCompile(`(?i)\bur(-engine)?\.exe\b`)
+
+// The installer harvests the build folder whole, so an earlier build's ur leaves that folder before it is packaged, nothing
+// puts one there, and a finished package that holds one is refused.
+func TestAppShipsNoUr(t *testing.T) {
+	build := appUrFile(t, "app/build.ps1")
+	provideRequireOrder(t, "app/build.ps1", build, `foreach ($name in @("ur.exe", "ur-engine.exe")) {
+    $left = Join-Path $bin $name
+    if (Test-Path $left) { Remove-Item $left -Force }`, `$wixArgs = @("build", "installer\Installer.wixproj"`)
+	if count := len(appUrProgram.FindAllString(build, -1)); count != 2 {
+		t.Errorf("app/build.ps1 names ur.exe or ur-engine.exe %d times, want the 2 it takes away", count)
+	}
+	verify := appUrFile(t, "app/tools/verify-msi-payload.ps1")
+	provideRequire(t, "verify-msi-payload.ps1", verify, `[string[]]$RefuseNames = @(
+    "ur.exe",
+    "ur-engine.exe"
+  )`, `foreach ($name in $RefuseNames) {
+  if ($longNames -contains $name) {
+    $failures += `)
+	installer := regexp.MustCompile(`(?s)<!--.*?-->`).ReplaceAllString(appUrFile(t, "app/installer/Package.wxs"), "")
+	if appUrProgram.MatchString(installer) {
+		t.Error("Package.wxs names ur.exe: the app ships none")
+	}
+}
+
+// No source of the app names a ur program, and the one sign-in to Windows that starts anything starts the app.
+func TestAppStartsNoUr(t *testing.T) {
+	for name, source := range appSourceFiles(t, ".cpp", ".h") {
+		code := stripComments(source)
+		if appUrProgram.MatchString(code) || strings.Contains(code, "app-daemon") || strings.Contains(code, "--start-sidecar") {
+			t.Errorf("%s starts ur: the sdk runs the sidecar in this process", name)
+		}
+	}
+}
+
+// An earlier build's Run value, which started its ur at the sign-in, goes at the app's first start after the update, with
+// Task Manager's record of it, and at an uninstall for an app that never ran again. Nothing takes its place.
+func TestAppRemovesTheOldStartOfUr(t *testing.T) {
+	provideRequire(t, "Ids.h", stripComments(readCommonSource(t, "Ids.h")), `kSidecarRunValue[] = L"URnetwork sidecar";`)
+	remove := definitionBody(t, "LaunchAtStartup.cpp", stripComments(readAppSource(t, "LaunchAtStartup.cpp")),
+		"void RemoveSidecarStart() {")
+	provideRequire(t, "RemoveSidecarStart", remove, "{ids::kStartupRunKey, ids::kStartupApprovedKey}",
+		"::RegDeleteKeyValueW(HKEY_CURRENT_USER, key, ids::kSidecarRunValue)")
+	if strings.Contains(remove, "RegSetKeyValueW") || strings.Contains(remove, "Apply(") {
+		t.Error("RemoveSidecarStart registers something: only the Settings toggle may")
+	}
+	provideRequire(t, "AppController::Start", definitionBody(t, "AppController.cpp", appControllerSource(t),
+		"void AppController::Start() {"), "RemoveSidecarStart();")
+
+	installer := appUrFile(t, "app/installer/Package.wxs")
 	for name, key := range map[string]string{
 		"RemoveSidecarRunValue":      `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`,
 		"RemoveSidecarApprovedValue": `HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run`,

@@ -42,8 +42,8 @@ func TestSidecarHostWiring(t *testing.T) {
 	buttons := definitionBody(t, "StateWords.h", words, "inline const char* DaemonActionKey(std::string_view action) {")
 	do := definitionBody(t, "SidecarHost.cpp", host, "void SidecarHost::Do(const std::string& actionId) {")
 	actions := regexp.MustCompile(`action == ("\w+")`).FindAllStringSubmatch(buttons, -1)
-	if len(actions) < 5 {
-		t.Errorf("DaemonActionKey: found %d actions with a button, expected 5 or more", len(actions))
+	if len(actions) < 4 {
+		t.Errorf("DaemonActionKey: found %d actions with a button, expected 4 or more", len(actions))
 	}
 	for _, action := range actions {
 		provideRequire(t, "SidecarHost::Do", do, "actionId == "+action[1])

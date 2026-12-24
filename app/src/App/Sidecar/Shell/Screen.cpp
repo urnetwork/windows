@@ -215,19 +215,13 @@ void Screen::ShowHostState() {
   if (covered) {
     // its controller is gone, and nothing would answer its Back
     CloseInner();
-    hostState_->Show(HostStateItems(host(), [this] {
-      Ask({.title = Loc("ur_restart_title"),
-           .text = Loc("ur_restart_text"),
-           .action = {.label = Loc("ur_restart"),
-                      .run = [host = &host()] { host->Do("restart"); },
-                      .danger = true}});
-    }));
+    hostState_->Show(HostStateItems(host()));
   }
   page_.SetCovered(covered);
   page_.SetBody(covered ? hostState_->root() : first_);
 }
 
-std::vector<kit::Item> HostStateItems(SidecarHost& host, std::function<void()> restart) {
+std::vector<kit::Item> HostStateItems(SidecarHost& host) {
   const DesktopDaemon::View& daemon = host.daemon();
   kit::Read read;
   // the first look has said nothing yet: a placeholder, as for any first read
@@ -237,9 +231,7 @@ std::vector<kit::Item> HostStateItems(SidecarHost& host, std::function<void()> r
     if (const char* label = DaemonActionKey(daemon.actionId)) {
       read.action = kit::Action{
           .label = Loc(label),
-          .run = daemon.actionId == "restart"
-                     ? std::move(restart)
-                     : [&host, actionId = daemon.actionId] { host.Do(actionId); },
+          .run = [&host, actionId = daemon.actionId] { host.Do(actionId); },
           .busy = !daemon.busyId.empty()};
     }
   }

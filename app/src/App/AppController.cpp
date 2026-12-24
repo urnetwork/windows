@@ -596,6 +596,7 @@ void AppController::Start() {
   // follows this install (its path, and --autostart), and none is made here
   // (StartupRegistration.h).
   RefreshLaunchAtStartup();
+  RemoveSidecarStart();
   // A per-user urnetwork:// handler an earlier build wrote for this user follows this install the
   // same way (ProtocolRegistration.h): refreshed here, never created here.
   RefreshProtocolHandler();

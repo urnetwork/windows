@@ -410,15 +410,11 @@
          subtree, add a targeted Exclude for that specific path rather than
          reintroducing the double-"**" form.
 
-         The app's own ur.exe and ur-engine.exe are in this harvest too, when
-         build.ps1 was given them (-UrDir): plain files beside URnetwork.exe,
-         where the sdk looks. There is no service, scheduled task, Run value
-         or PATH entry for them: the app starts ur as the person signed in
-         (sidecar DESIGN.md 18.4). No daemon runs from this folder, so an
-         update or an uninstall never meets one in use: ur starts its daemon
-         from a copy in the person's %LOCALAPPDATA%\ur\app (sidecar
-         cli/app_daemon_copy.go). A daemon still at work keeps its copy and
-         ends at its idle minute.
+         There is no ur.exe in it: the app runs its sidecar in its own process
+         (sidecar DESIGN.md 18.4). build.ps1 takes one that an older build left
+         in BinDir away, and tools\verify-msi-payload.ps1 refuses a package
+         with one. An update from a build that had it removes it with the old
+         product's files.
 
          The four private app fonts are also excluded because the AppExe
          component above authors them explicitly as companion files. -->
@@ -491,9 +487,9 @@
                  Value="&quot;[INSTALLFOLDER]urnetworkd.exe&quot; purge-firewall" />
     <CustomAction Id="PurgeFirewall" BinaryRef="Wix4UtilCA_$(sys.BUILDARCHSHORT)"
                   DllEntry="WixQuietExec" Execute="deferred" Impersonate="no" Return="ignore" />
-    <!-- "Keep running in the background" (src/App/SidecarStart.h): as for the
-         startup value above, for the value of the sidecar daemon that the
-         app's ur.exe writes. A daemon that still runs then ends once idle. -->
+    <!-- As for the startup value above, for the value that started an earlier
+         build's own ur at the sign-in. The app deletes it at its start too
+         (src/App/LaunchAtStartup.h); this is for one that never ran again. -->
     <SetProperty Id="RemoveSidecarRunValue" Sequence="execute" Before="RemoveSidecarRunValue"
                  Value="&quot;[System64Folder]reg.exe&quot; delete &quot;HKCU\Software\Microsoft\Windows\CurrentVersion\Run&quot; /v &quot;URnetwork sidecar&quot; /f" />
     <CustomAction Id="RemoveSidecarRunValue" BinaryRef="Wix4UtilCA_$(sys.BUILDARCHSHORT)"

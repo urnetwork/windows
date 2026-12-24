@@ -67,7 +67,6 @@ class DesktopDaemon {
   void close() const { daemon_.close(); }
 
   void retry() const { daemon_.retry(); }
-  void restart() const { daemon_.restart(); }
   void pair() const { daemon_.pair(); }
 
  private:

@@ -70,8 +70,6 @@ void SidecarHost::Do(const std::string& actionId) {
     gate_.connection().Retry();
   } else if (actionId == "update_app") {
     if (callbacks_.updateApp) callbacks_.updateApp();
-  } else if (actionId == "restart") {
-    gate_.connection().Act([](const DesktopDaemon& daemon) { daemon.restart(); });
   } else if (actionId == "pair") {
     gate_.connection().Act([](const DesktopDaemon& daemon) { daemon.pair(); });
   }

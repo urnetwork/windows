@@ -49,8 +49,6 @@ param(
   #   - URnetworkUpdate.exe: the in-app update's elevated helper, and the
   #     target of the MSI's relaunch after an update. Without it an installed
   #     copy cannot update itself, and the relaunch fails.
-  #   ur.exe is not in this list, since a build without -UrDir has none:
-  #   -RequireUr asks for it, as a release does.
   [string[]]$RequireNames = @(
     "Microsoft.WindowsAppRuntime.dll",
     "Microsoft.ui.xaml.dll",
@@ -63,13 +61,16 @@ param(
     "URnetworkUpdate.exe"
   ),
 
-  # The app's own ur.exe, without which its sidecar screens find no daemon.
-  [switch]$RequireUr
+  # Long filenames that must not be present: the app runs its sidecar in its own
+  # process (sidecar DESIGN.md 18.4), and a ur beside it would be a second one.
+  [string[]]$RefuseNames = @(
+    "ur.exe",
+    "ur-engine.exe"
+  )
 )
 
 $ErrorActionPreference = "Stop"
 
-if ($RequireUr) { $RequireNames += "ur.exe" }
 if (-not (Test-Path $MsiPath)) {
   throw "no MSI at $MsiPath"
 }
@@ -128,6 +129,13 @@ if ($fileCount -lt $MinFileCount) {
 foreach ($name in $RequireNames) {
   if ($longNames -notcontains $name) {
     $failures += "required file '$name' is not in the MSI payload"
+  }
+}
+
+# --- assert: no ur of its own -------------------------------------------------
+foreach ($name in $RefuseNames) {
+  if ($longNames -contains $name) {
+    $failures += "'$name' is in the MSI payload: the app starts no ur and ships none"
   }
 }
 
