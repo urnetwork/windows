@@ -50,6 +50,10 @@ void Load();
 winrt::Microsoft::UI::Xaml::Style StyleOf(const wchar_t* key);
 winrt::Microsoft::UI::Xaml::Controls::TextBlock MakeText(const wchar_t* styleKey,
                                                          const hstring& text = {});
+// The one way to give a text block its words. The same again are no change, to the layout,
+// a selection or a screen reader. A code, a date or a number to compare keeps its order
+// also where the page reads from the right (Core/LeftToRight.h).
+void SetText(const winrt::Microsoft::UI::Xaml::Controls::TextBlock& block, const hstring& text);
 
 // Whether the system lets things move. Read each time: the person may change it.
 bool MotionAllowed();

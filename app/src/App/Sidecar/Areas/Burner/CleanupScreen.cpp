@@ -156,7 +156,7 @@ class CleanupScreen final : public ControllerScreen<Cleanup, CleanupSnapshot> {
     std::wstring subjects;
     for (const std::string& subject : ValuesOf(card.subjects)) {
       if (!subjects.empty()) subjects += L"\n";
-      subjects += WrittenText(subject);
+      subjects += InSentence(subject);
     }
     if (!subjects.empty()) rows.push_back({.key = "subjects", .title = hstring{subjects}, .whole = true});
     items.push_back({.key = "sender", .part = kit::Group{std::move(rows)}});

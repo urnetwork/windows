@@ -55,7 +55,7 @@ class OutboxScreen final : public ControllerScreen<Outbox, OutboxSnapshot> {
     std::vector<std::string> names;
     for (const std::string& address : ValuesOf(message.recipients)) names.push_back(winrt::to_string(AddressText(address)));
     const int64_t more = message.recipient_count - static_cast<int64_t>(names.size());
-    const hstring subject = WrittenText(message.subject);
+    const hstring subject = NameText(message.subject);
     const Line state = OutboxState(message.state);
     return {.key = message.key,
             .title = names.empty() ? Loc("burner_no_recipient") : winrt::to_hstring(NamesText(names, more)),

@@ -435,7 +435,7 @@ void AddPreviews(Areas& areas) {
       Message(
           R"(,"code":"418302","code_text":"418 302","category":"p4k2.lee.ur.xyz","category_name":"shop.example","can_block_sender":true)",
           // a code on a line of its own, and a line that reads from the right
-          R"({"block":2,"text":"418 302"},{"block":3,"text":"شكرًا، دانا"})"));
+          R"({"block":2,"text":"418 302"},{"block":3,"text":"شكرًا\n418 302\n+1 555 010 0199\nدانا"})"));
   add("message-spam", message, PreviewMessage,
       Message(
           R"(,"in_spam":true,"spam_reason":"filter","spam_percent":97,"can_block_sender":true)"));

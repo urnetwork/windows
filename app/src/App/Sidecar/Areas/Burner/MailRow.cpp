@@ -39,7 +39,7 @@ void SetShown(const xaml::UIElement& element, bool shown) {
 
 void SetText(const controls::TextBlock& block, const hstring& text) {
   SetShown(block, !text.empty());
-  if (block.Text() != text) block.Text(text);
+  kit::SetText(block, text);
 }
 
 controls::ColumnDefinition ColumnOf(double value, xaml::GridUnitType unit) {
@@ -140,7 +140,7 @@ void MailRow::Show(const urnet::SidecarMailRow& row, const std::string& day, kit
   *key_ = row.key;
   circle_.Show(row.sender_initial, row.sender_color);
 
-  hstring from = WrittenText(row.sender_name);
+  hstring from = NameText(row.sender_name);
   if (from.empty()) from = AddressText(row.sender_address);
   if (from.empty()) from = Loc("burner_no_sender");
   sender_.Style(kit::StyleOf(row.unread ? L"BurnerMailSenderUnreadTextStyle" : L"BurnerMailSenderTextStyle"));
@@ -149,11 +149,11 @@ void MailRow::Show(const urnet::SidecarMailRow& row, const std::string& day, kit
   const hstring time = MailTime(row.time_millis, day);
   SetText(time_, time);
   SetShown(unread_, row.unread);
-  hstring subject = WrittenText(row.subject);
+  hstring subject = NameText(row.subject);
   if (subject.empty()) subject = Loc("burner_no_subject");
   subject_.Style(kit::StyleOf(row.unread ? L"BurnerMailSubjectUnreadTextStyle" : L"BurnerMailSubjectTextStyle"));
   SetText(subject_, subject);
-  const hstring snippet = WrittenText(row.snippet);
+  const hstring snippet = NameText(row.snippet);
   SetText(snippet_, snippet);
 
   const Line label = LabelWords(row.label);

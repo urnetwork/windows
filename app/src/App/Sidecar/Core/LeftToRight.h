@@ -19,17 +19,21 @@ inline std::wstring LeftToRightText(std::wstring_view text) {
   return text.empty() ? std::wstring{} : L'\x2066' + std::wstring(text) + L'\x2069';
 }
 
-// `text` in its own direction, between U+2068 and U+2069. A text without a letter has
-// none, and Windows then gives it the page's, which would show the code "418 302" as
-// "302 418": it reads from the left.
-inline std::wstring OwnDirectionText(std::wstring_view text) {
-  const bool hasLetter = std::any_of(text.begin(), text.end(), [](wchar_t c) {
+// Whether something in `text` gives it a direction. Digits, spaces and signs don't: a code
+// in groups, a phone number, a day with its time. Windows gives those the page's, which
+// from the right would show the code "418 302" as "302 418". Arabic digits have their own.
+inline bool HasLetter(std::wstring_view text) {
+  return std::any_of(text.begin(), text.end(), [](wchar_t c) {
     const auto at = static_cast<char32_t>(c);
     if (at < 0x80) return (U'a' <= at && at <= U'z') || (U'A' <= at && at <= U'Z');
-    // a space or a dash of another width
-    return at != 0xA0 && !(0x2000 <= at && at <= 0x206F);
+    const bool sign = at <= 0xBF || (0x2000 <= at && at <= 0x20CF) || (0x2190 <= at && at <= 0x22FF);
+    return !sign;
   });
-  if (text.empty() || !hasLetter) return LeftToRightText(text);
+}
+
+// `text` in its own direction, between U+2068 and U+2069; from the left without a letter.
+inline std::wstring OwnDirectionText(std::wstring_view text) {
+  if (!HasLetter(text)) return LeftToRightText(text);
   return L'\x2068' + std::wstring(text) + L'\x2069';
 }
 

@@ -111,8 +111,6 @@ hstring AddressText(std::string_view address) {
   return address.empty() ? hstring{} : hstring{InSentence(address)};
 }
 
-hstring WrittenText(std::string_view text) { return hstring{InSentence(text)}; }
-
 hstring UnreadText(const urnet::SidecarMailCount& unread) {
   return unread.more ? CountText(unread.count) + L"+" : CountText(unread.count);
 }
