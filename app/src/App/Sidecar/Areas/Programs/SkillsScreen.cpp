@@ -1,0 +1,371 @@
+// SPDX-License-Identifier: MPL-2.0
+#include "pch.h"
+
+#include "Sidecar/Areas/Programs/SkillsScreen.h"
+
+#include <memory>
+#include <optional>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "Sidecar/Areas/Bot/BotParts.h"
+#include "Sidecar/Areas/Bot/FeedScreen.h"
+#include "Sidecar/Areas/Bot/ReviewParts.h"
+#include "Sidecar/Areas/Programs/SkillParts.h"
+#include "Sidecar/Areas/Programs/SkillSamples.h"
+#include "Sidecar/Shell/ControllerScreen.h"
+
+namespace urnw::sidecar::bot {
+
+namespace {
+
+// the ids that say what T56 is opened on
+constexpr char kLink[] = "link";
+constexpr char kFile[] = "file";
+constexpr char kCopy[] = "copy";
+constexpr char kFeatured[] = "featured";
+// values that have a line for each of several
+constexpr int kManyLines = 3;
+
+// One of the release's five categories; another keeps the release's own word.
+hstring CategoryWords(const std::string& name) {
+  if (name == "Engineering") return Loc("skills_category_engineering");
+  if (name == "Apps and media") return Loc("skills_category_media");
+  if (name == "Documents and data") return Loc("skills_category_data");
+  if (name == "Business and writing") return Loc("skills_category_writing");
+  if (name == "Infrastructure and security") return Loc("skills_category_security");
+  return NameText(name);
+}
+
+// ---- T54 ----
+
+class SkillsScreen final : public ControllerScreen<urnet::SidecarSkillsViewController, urnet::SidecarSkillsSnapshot> {
+ public:
+  using Controller = urnet::SidecarSkillsViewController;
+  using Snapshot = urnet::SidecarSkillsSnapshot;
+
+  explicit SkillsScreen(const ScreenContext& context) : ControllerScreen(context, Loc("skills_featured")) {}
+
+  void OpenController() {
+    Open([search = search_](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+      Controller controller = sidecar.openSkillsViewController(api);
+      if (const std::string words = search->Get(); controller && !words.empty()) controller.setSearch(words);
+      return controller;
+    });
+  }
+
+ protected:
+  void Draw(const Snapshot* snapshot) override {
+    // where there are no skills, none can be added either
+    const bool none = snapshot && snapshot->read && snapshot->read->state == urnet::SidecarReadUnavailable;
+    page().SetAction(none ? std::nullopt
+                          : std::optional(kit::Action{.label = Loc("skills_link"),
+                                                      .run = [this] { context().open({"T56", ""}); },
+                                                      .glyph = L"\xE710"}));
+    std::vector<kit::Item> items;
+    if (snapshot) AddImports(items, *snapshot);
+    const std::wstring failed{Loc("load_failed")};
+    items.push_back(ReadItem(snapshot, {.empty = std::wstring{Loc("skills_none")},
+                                        .failed = failed,
+                                        .unavailable = {},
+                                        .notAllowed = std::wstring{Loc("models_not_allowed")}}));
+    if (snapshot && HasContent(*snapshot)) AddRelease(items, *snapshot);
+    Show(std::move(items));
+  }
+
+ private:
+  // The person's own stand first, whatever became of the release's read.
+  void AddImports(std::vector<kit::Item>& items, const Snapshot& now) {
+    const auto& imports = ValuesOf(now.imports);
+    const bool failed = now.imports_read && now.imports_read->state == urnet::SidecarReadFailed;
+    if (imports.empty() && !failed) return;
+    items.push_back({.key = "mine-title", .part = kit::SectionTitle{Loc("skills_mine")}});
+    const std::wstring words{Loc("skills_imports_failed")};
+    items.push_back(PartReadItem("imports-read", now.imports_read,
+                                 {.empty = {}, .failed = words, .unavailable = {}, .notAllowed = words}));
+    if (imports.empty()) return;
+    kit::Group group;
+    for (const auto& import : imports) {
+      group.rows.push_back(ImportRow(import, [this, name = import.name] { context().open({"T57", name}); }));
+    }
+    items.push_back({.key = "imports", .part = std::move(group)});
+  }
+  void AddRelease(std::vector<kit::Item>& items, const Snapshot& now) {
+    // who has some already knows what they are
+    if (ValuesOf(now.imports).empty()) items.push_back({.key = "intro", .part = kit::Note{Loc("skills_intro")}});
+    items.push_back({.key = "search",
+                     .part = kit::Search{.name = Loc("skills_search"),
+                                         .query = winrt::to_hstring(now.search),
+                                         .changed = [this](std::string query) {
+                                           search_->Set(query);
+                                           Act([query](const Controller& c) { c.setSearch(query); });
+                                         }}});
+    if (now.match_count == 0) {
+      items.push_back({.key = "none", .part = kit::Note{Say("search_none_found", InSentence(now.search))}});
+    }
+    kit::Sections sections{.totalCount = now.skill_count};
+    for (const auto& category : ValuesOf(now.categories)) {
+      kit::SectionRows rows{.key = category.name, .title = CategoryWords(category.name)};
+      for (const auto& skill : ValuesOf(category.skills)) rows.rows.push_back(RowOf(skill));
+      if (!rows.rows.empty()) sections.groups.push_back(std::move(rows));
+    }
+    if (!sections.groups.empty()) items.push_back({.key = "skills", .part = std::move(sections)});
+    items.push_back({.key = "release", .part = kit::Note{Loc("skills_folder")}});
+  }
+  kit::Row RowOf(const urnet::SidecarSkill& skill) {
+    return {.key = skill.key,
+            .title = NameText(skill.name),
+            .supporting = NameText(skill.summary),
+            .end = skill.has_update    ? kit::End::Chip(Loc("skills_update_available"), kit::Tone::Info)
+                   : skill.is_imported ? kit::End::Go(Loc("programs_imported"))
+                                       : kit::End::Go(PerHourText(skill.price_per_hour_nano_usd)),
+            .press = [this, key = skill.key] { context().open({"T55", key}); }};
+  }
+
+  const std::shared_ptr<KeptText> search_ = std::make_shared<KeptText>();
+};
+
+// ---- T55 and T56 ----
+
+class SkillGetScreen final
+    : public ControllerScreen<urnet::SidecarSkillGetViewController, urnet::SidecarSkillGetSnapshot> {
+ public:
+  using Controller = urnet::SidecarSkillGetViewController;
+  using Snapshot = urnet::SidecarSkillGetSnapshot;
+
+  // `ofRelease`: a skill of the release, by its key.
+  SkillGetScreen(const ScreenContext& context, bool ofRelease)
+      : ControllerScreen(context, ofRelease ? Loc("skills_featured") : Loc("skills_link")), ofRelease_(ofRelease) {
+    SetBody(body_.root());
+  }
+
+  void OpenController() {
+    if (ofRelease_) {
+      Open([key = route().argument](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+        return sidecar.openSkillGetViewController(api, key);
+      });
+      return;
+    }
+    std::vector<std::string> ids = route().argument.empty() ? std::vector<std::string>{} : IdsOf(route().argument);
+    ids.resize(3);
+    Open([ids](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+      if (ids[0] == kFile) return sidecar.openSkillFileViewController(api, ids[1], ids[2]);
+      if (ids[0] == kCopy) return sidecar.openSkillCopyViewController(api, ids[1], ids[2] == kFeatured);
+      return sidecar.openSkillLinkViewController(api, ids[1]);
+    });
+  }
+  // Its values stand as fields.
+  void Edit() {
+    editing_ = true;
+    Redraw();
+  }
+
+ protected:
+  void Draw(const Snapshot* snapshot) override {
+    shown_ = snapshot ? std::optional(*snapshot) : std::nullopt;
+    const std::wstring failed{Loc("load_failed")};
+    std::vector<kit::Item> items{ReadItem(
+        snapshot,
+        {.empty = failed, .failed = failed, .unavailable = {}, .notAllowed = std::wstring{Loc("models_not_allowed")}})};
+    page().SetMenu({});
+    if (!shown_ || (shown_->read && !HasContent(*shown_))) {
+      page().SetFoot({});
+      body_.Show(std::move(items), {});
+      return;
+    }
+    const Snapshot& now = *shown_;
+    if (now.skill) {
+      SetTitle(NameText(now.skill->name));
+    } else if (!now.copy_of.empty()) {
+      SetTitle(Loc("copy"));
+    }
+    if (now.receipt) {
+      AddReceipt(items, *now.receipt);
+      body_.Show(std::move(items), {});
+      return;
+    }
+    const urnet::SidecarReview review = now.review.value_or(urnet::SidecarReview{});
+    if (now.can_link) AddLink(items, now, review);
+    if (!now.copy_of.empty()) items.push_back({.key = "copy", .part = kit::Words{Loc("skills_copy")}});
+    if (now.skill) AddSkill(items, *now.skill);
+    AddReviewAsks(items, review, Acts());
+    if (now.preview) {
+      AddPreview(items, *now.preview, review);
+    } else if (IsReviewing(now.review)) {
+      items.push_back(ReviewOutline());
+    }
+    body_.Show(std::move(items), ReviewProblemWords(review.problem));
+    kit::Action act = ReviewButton(now.review, now.skill ? Loc("skills_get") : Loc("skills_import"), Acts());
+    page().SetFoot(act.label.empty() ? std::vector<kit::Action>{} : std::vector<kit::Action>{std::move(act)});
+  }
+
+ private:
+  ReviewActs Acts() {
+    return {.review = [this] { Act([](const Controller& c) { c.review(); }); },
+            .act = [this](int64_t version) { Act([version](const Controller& c) { c.get(version); }); },
+            .accept =
+                [this](int64_t version, const std::string& ask, bool on) {
+                  Act([=](const Controller& c) { c.accept(version, ask, on); });
+                },
+            .retry = [this] { Refresh(); }};
+  }
+  void AddLink(std::vector<kit::Item>& items, const Snapshot& now, const urnet::SidecarReview& review) {
+    items.push_back({.key = "link",
+                     .part = kit::Field{.label = Loc("skills_paste"),
+                                        .text = winrt::to_hstring(now.link),
+                                        .enabled = !review.acting,
+                                        .line = now.link.empty() || now.link_fits ? hstring{} : Loc("skills_field_unfit"),
+                                        .tone = kit::Tone::Danger,
+                                        .edited =
+                                            [this](std::string link) {
+                                              Act([link](const Controller& c) { c.setLink(link); });
+                                            },
+                                        .entered = [this] { Act([](const Controller& c) { c.review(); }); }}});
+  }
+  // The release's own card: what it does, at which version, and what it costs, before
+  // anything is read of its source.
+  void AddSkill(std::vector<kit::Item>& items, const urnet::SidecarSkill& skill) {
+    kit::Group group{{{.key = "summary", .title = NameText(skill.summary), .whole = true, .supporting = NameText(skill.detail)},
+                      {.key = "repository",
+                       .title = PathText(skill.repository),
+                       .code = true,
+                       .whole = true,
+                       .supporting = FactsLine({winrt::to_hstring(skill.commit), SkillDayWords(skill.date)})},
+                      {.key = "price",
+                       .title = PerHourText(skill.price_per_hour_nano_usd),
+                       .whole = true,
+                       .supporting = Loc("skills_hour")}}};
+    if (const hstring sites = ListedNames(skill.sites); !sites.empty()) {
+      group.rows.push_back({.key = "skill-sites", .title = Loc("skills_runtime"), .supporting = sites});
+    }
+    items.push_back({.key = "skill", .part = std::move(group)});
+    AddSkillFacts(items, "commands", Loc("skills_commands"), skill.commands);
+    AddLicences(items, skill.licences);
+    // its values are the release's: with others it is a copy, which says so first
+    page().SetMenu({{.label = Loc("change"), .run = [this, key = skill.key] {
+                       context().open({"T56", ArgumentOf({kCopy, key, kFeatured})});
+                     }}});
+  }
+  static hstring ListedNames(const std::optional<urnet::StringList>& names) {
+    std::vector<hstring> texts;
+    for (const std::string& name : ValuesOf(names)) texts.push_back(PathText(name));
+    return FactsLine(texts);
+  }
+  void AddPreview(std::vector<kit::Item>& items, const urnet::SidecarSkillPreview& preview, const urnet::SidecarReview& review) {
+    const bool open = !review.acting && !review.reviewing;
+    if (preview.values) items.push_back({.key = "source", .part = kit::Group{{SourceRow(*preview.values)}}});
+    items.push_back({.key = "values-title", .part = kit::SectionTitle{Loc("programs_how")}});
+    kit::Group values = ValuesOfPreview(preview);
+    const auto& fields = ValuesOf(shown_->fields);
+    const bool edits = !fields.empty() && (editing_ || shown_->changed);
+    if (!fields.empty() && !edits) {
+      values.rows.push_back(
+          {.key = "change", .title = Loc("change"), .end = kit::End::Go(), .enabled = open, .press = [this] { Edit(); }});
+    }
+    items.push_back({.key = "values", .part = std::move(values)});
+    if (edits) {
+      for (const auto& field : fields) items.push_back(FieldOf(field, open));
+    }
+    AddItems(items, preview, open && !fields.empty());
+    AddOffer(items, preview);
+    AddSetup(items, preview);
+    AddReach(items, preview.reach);
+  }
+  kit::Item FieldOf(const urnet::SidecarSkillField& typed, bool open) {
+    const bool many = typed.key == urnet::SidecarSkillFieldSetupHosts || typed.key == urnet::SidecarSkillFieldRuntimeHosts ||
+                      typed.key == urnet::SidecarSkillFieldEnv;
+    return {.key = "field:" + typed.key,
+            .part = kit::Field{.label = SkillFieldWords(typed.key),
+                               .text = winrt::to_hstring(typed.text),
+                               .lines = many ? kManyLines : 1,
+                               .enabled = open,
+                               .line = typed.fits ? hstring{} : Loc("skills_field_unfit"),
+                               .tone = kit::Tone::Danger,
+                               .edited = [this, key = typed.key](std::string text) {
+                                 Act([=](const Controller& c) { c.setField(key, text); });
+                               }}};
+  }
+  // What is in the source, by kind. One that can't be imported says why, and has no
+  // switch.
+  void AddItems(std::vector<kit::Item>& items, const urnet::SidecarSkillPreview& preview, bool open) {
+    kit::Sections sections{.totalCount = preview.item_count};
+    for (const auto& group : ValuesOf(preview.groups)) {
+      kit::SectionRows rows{.key = "kind:" + group.kind, .title = ItemKindWords(group.kind)};
+      for (const auto& item : ValuesOf(group.items)) {
+        rows.urgent = rows.urgent || item.blocked;
+        rows.rows.push_back(
+            {.key = "item:" + item.key,
+             .title = NameText(item.name),
+             .whole = true,
+             .supporting = FactsLine({PathText(item.folder), NameText(item.reason),
+                                      item.swap_key.empty() ? hstring{} : Loc("skills_swaps")}),
+             .end = item.blocked ? kit::End::Value(Loc("templates_unavailable"))
+                                 : kit::End::Switch(item.enabled,
+                                                    [this, key = item.key](bool on) {
+                                                      Act([=](const Controller& c) { c.setItem(key, on); });
+                                                    }),
+             .enabled = item.blocked || open});
+      }
+      if (!rows.rows.empty()) sections.groups.push_back(std::move(rows));
+    }
+    if (!sections.groups.empty()) items.push_back({.key = "items", .part = std::move(sections)});
+  }
+  void AddReceipt(std::vector<kit::Item>& items, const urnet::SidecarSkillReceipt& receipt) {
+    const bool waits = receipt.phase == urnet::SidecarSkillPhaseApproval;
+    items.push_back({.key = "receipt",
+                     .part = kit::Group{{{.key = "receipt",
+                                          .title = PhaseWords(receipt.phase),
+                                          .whole = true,
+                                          .supporting = waits ? Loc("bot_run_approval_elsewhere") : hstring{}}}}});
+    page().SetFoot({{.label = Loc("skills_open"), .run = [go = context(), name = receipt.name] {
+                       go.back();
+                       go.open({"T57", name});
+                     }}});
+  }
+  void Redraw() {
+    if (!shown_) return;
+    const Snapshot now = *shown_;
+    Draw(&now);
+  }
+
+  const bool ofRelease_;
+  std::optional<Snapshot> shown_;
+  bool editing_ = false;
+  ReviewBody body_;
+};
+
+}  // namespace
+
+void AddSkills(Areas& areas) {
+  areas.AddScreen("T54", [](const ScreenContext& context) {
+    auto screen = std::make_shared<SkillsScreen>(context);
+    screen->OpenController();
+    return screen;
+  });
+  for (const bool ofRelease : {false, true}) {
+    areas.AddScreen(ofRelease ? "T55" : "T56", [ofRelease](const ScreenContext& context) {
+      auto screen = std::make_shared<SkillGetScreen>(context, ofRelease);
+      screen->OpenController();
+      return screen;
+    });
+  }
+  AddBotPreview(areas, "programs.skills", {}, MakesSample<SkillsScreen>(SampleSkills()));
+  AddBotPreview(areas, "programs.skills-failed", {}, MakesSample<SkillsScreen>(SampleFailedSkills()));
+  const auto add = [&areas](const char* name, urnet::SidecarSkillGetSnapshot sample, bool edits = false) {
+    AddBotPreview(areas, name, {}, [sample = std::move(sample), edits](const ScreenContext& context) {
+      auto screen = std::make_shared<SkillGetScreen>(context, sample.skill.has_value());
+      screen->ShowSample(sample);
+      if (edits) screen->Edit();
+      return screen;
+    });
+  };
+  add("programs.skill", SampleSkillGet());
+  add("programs.skill-review", SampleSkillReview());
+  add("programs.skill-link", SampleSkillLink());
+  add("programs.skill-found", SampleSkillFound());
+  add("programs.skill-fields", SampleSkillFound(), true);
+  add("programs.skill-done", SampleSkillReceipt());
+}
+
+}  // namespace urnw::sidecar::bot
