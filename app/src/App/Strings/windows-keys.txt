@@ -2508,6 +2508,7 @@ favorite_exit_note
 favorites
 feedback
 feedback_include_logs
+feedback_send_failed
 feedback_send_outcome_unknown
 feedback_sending
 file_not_saved_there
@@ -3586,6 +3587,7 @@ send
 send_product_updates
 send_reset_link_2
 send_tao_to_mirror
+sent_thanks_for_your_feedback
 sessions_action_failed
 sessions_client_api_key
 sessions_client_device
