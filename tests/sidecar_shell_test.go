@@ -103,9 +103,6 @@ func TestSidecarShellWiring(t *testing.T) {
 	provideRequire(t, "AppController::SetSidecarSight", definitionBody(t, "AppController.cpp", controller,
 		"void AppController::SetSidecarSight() {"),
 		"self->SetSidecarSight({.shown = windowShown_, .minimized = windowMinimized_, .behind = !windowFocused_});")
-	// a shown secret hides as soon as another window is in front
-	provideRequireOrder(t, "Window.Activated", controller,
-		"windowFocused_ = args.WindowActivationState() != WindowActivationState::Deactivated;", "SetSidecarSight();")
 	presentation := definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::SetPresentationActive(bool active) {")
 	if strings.Contains(presentation, "sidecarShell_") {
 		t.Error("a minimized window must not stop the sidecar's pages")
@@ -142,6 +139,8 @@ func TestSidecarSecretWiring(t *testing.T) {
 		".minimized = windowMinimized_, .behind = !windowFocused_}")
 	provideRequireOrder(t, "Window.Activated", source("AppController.cpp"),
 		"windowFocused_ = args.WindowActivationState() != WindowActivationState::Deactivated;", "SetSidecarSight();")
+	provideRequireOrder(t, "Window.Activated", source("AppController.cpp"),
+		"SetSidecarSight();", "if (windowFocused_) SetSidecarLocked(false);")
 
 	shell := source("Sidecar/Shell/SidecarShell.cpp")
 	provideRequireOrder(t, "SidecarShell::SetLocked", definitionBody(t, "SidecarShell.cpp", shell, "void SidecarShell::SetLocked(bool locked) {"),
