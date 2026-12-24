@@ -129,6 +129,8 @@ void StateWordsCases() {
       {{"unavailable", "enroll_refused"}, "sidecar_state_enroll_refused"},
       {{"unavailable", "keystore_failed"}, "sidecar_state_keystore_failed"},
       {{"unavailable", "open_failed"}, "sidecar_state_open_failed"},
+      {{"unavailable", "no_answer"}, "sidecar_state_no_answer"},
+      {{"unavailable", "person_unknown"}, "sidecar_state_not_signed_in"},
       {{"unavailable", "a_newer_code"}, "sidecar_state_unavailable"},
       {{"a_newer_state", ""}, "sidecar_state_unavailable"},
       {{"", ""}, "sidecar_state_unavailable"},

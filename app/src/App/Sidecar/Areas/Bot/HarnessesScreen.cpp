@@ -278,11 +278,11 @@ Snapshot Sample() {
   snapshot.here = urnet::SidecarHarnessHere{urnet::SidecarHarnessWorking, 3};
   snapshot.key.emplace();
   Harness laptop = SampleHarness(urnet::SidecarHarnessDevice, "Dana's laptop", urnet::SidecarHarnessWorking);
-  laptop.agents = {{"a1", "build1", "Qwen3.8 27B", urnet::SidecarHarnessAgentWorking},
-                   {"a2", "release-notes", "Qwen3.8 27B", urnet::SidecarHarnessAgentWaiting},
-                   {"a3", "", "Llama 4 Scout", urnet::SidecarHarnessAgentIdle}};
+  laptop.agents = {{.agent_id = "a1", .name = "build1", .model = "Qwen3.8 27B", .status = urnet::SidecarHarnessAgentWorking},
+                   {.agent_id = "a2", .name = "release-notes", .model = "Qwen3.8 27B", .status = urnet::SidecarHarnessAgentWaiting},
+                   {.agent_id = "a3", .name = "", .model = "Llama 4 Scout", .status = urnet::SidecarHarnessAgentIdle}};
   Harness enclave = SampleHarness(urnet::SidecarHarnessEnclave, "nightly-checks", urnet::SidecarHarnessReady);
-  enclave.agents = {{"a4", "checker", "Qwen3 Coder 480B", urnet::SidecarHarnessAgentIdle}};
+  enclave.agents = {{.agent_id = "a4", .name = "checker", .model = "Qwen3 Coder 480B", .status = urnet::SidecarHarnessAgentIdle}};
   std::vector<Harness> rows{laptop, SampleHarness(urnet::SidecarHarnessDevice, "Workstation", urnet::SidecarHarnessNotAnswering),
                             enclave, SampleHarness(urnet::SidecarHarnessEnclave, "render-farm", urnet::SidecarHarnessStopped)};
   snapshot.device_count = 2;

@@ -247,7 +247,7 @@ void SupportComposer::ShowUnread(const Snapshot& snapshot) {
   if (!snapshot.unread) return;
   const int64_t count = snapshot.counts ? snapshot.counts->unread_count : 0;
   const hstring words = SayCount("support_unread", count, count);
-  if (unreadWords_.Text() != words) unreadWords_.Text(words);
+  kit::SetText(unreadWords_, words);
   unreadArrow_.Glyph(snapshot.unread->direction_id == urnet::SidecarSupportUnreadUp ? kGlyphUp : kGlyphDown);
   xaml::Automation::AutomationProperties::SetName(unread_, words);
 }
