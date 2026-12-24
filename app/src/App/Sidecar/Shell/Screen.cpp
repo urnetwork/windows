@@ -200,10 +200,14 @@ void Screen::Ask(kit::Question question) {
   context_.show(kit::MakeQuestion(root().XamlRoot(), question));
 }
 
-bool Screen::Copy(const kit::hstring& text, bool secret) {
+bool CopyAndSay(const ScreenContext& context, const kit::hstring& text, bool secret) {
   if (!kit::Copy(text, secret)) return false;
-  context_.tell(Loc("copied"));
+  context.tell(Loc("copied"));
   return true;
+}
+
+bool Screen::Copy(const kit::hstring& text, bool secret) {
+  return CopyAndSay(context_, text, secret);
 }
 
 void Screen::ShowHostState() {

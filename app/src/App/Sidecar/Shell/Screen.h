@@ -51,6 +51,10 @@ struct Zone {
 };
 Zone LocalZone();
 
+// Copies, and says "Copied!": Windows itself says nothing. False where the clipboard
+// refused it, and then nothing says that it was copied.
+bool CopyAndSay(const ScreenContext& context, const kit::hstring& text, bool secret = false);
+
 class Screen : public std::enable_shared_from_this<Screen> {
  public:
   Screen(const ScreenContext& context, const kit::hstring& title);
@@ -137,8 +141,7 @@ class Screen : public std::enable_shared_from_this<Screen> {
   // Asks before what can't be undone. The screen may be gone by the answer, and
   // then nothing runs.
   void Ask(kit::Question question);
-  // Copies, and says "Copied!": Windows itself says nothing. False where the clipboard
-  // refused it, and then nothing says that it was copied.
+  // CopyAndSay, on this screen.
   bool Copy(const kit::hstring& text, bool secret = false);
 
   // ---- its data ----
