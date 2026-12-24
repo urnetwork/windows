@@ -133,6 +133,26 @@ bool TakesNoMessage(const std::optional<urnet::SidecarReadState>& read) {
          state == urnet::SidecarReadUnavailable || state == urnet::SidecarReadNotAllowed;
 }
 
+hstring LeftOpenWords(const urnet::SidecarLeftOpenSnapshot& open, bool byName) {
+  // a person may wipe the device on this, and a count of 0 doesn't cover its folders
+  if (open.nothing_left) return Loc("bot_thr_zero");
+  // whatever the read of the rest says
+  hstring kept;
+  if (open.kept_id == urnet::SidecarLeftOpenKeptWork) kept = Loc("kept_title");
+  if (open.kept_id == urnet::SidecarLeftOpenKeptUnread) kept = Loc("bot_thr_kept_unread");
+  const bool counted = open.read && (open.read->state == urnet::SidecarReadContent ||
+                                     open.read->state == urnet::SidecarReadEmpty);
+  if (!counted) return kept;
+  if (open.open_count == 0) return kept.empty() ? SayCount("bot_thr_open", 0, CountIn(0)) : kept;
+  const hstring questions = CountOf("bot_thr_questions", open.question_count);
+  const hstring work = CountOf("bot_thr_unmerged", open.work_count);
+  const hstring problems = CountOf("bot_thr_problems", open.problem_count);
+  if (byName && !(questions.empty() && work.empty() && problems.empty())) {
+    return FactsLine({questions, work, problems, kept});
+  }
+  return FactsLine({CountOf("bot_thr_open", open.open_count), kept});
+}
+
 PageAct::PageAct(kit::Page& page) : page_(page) {
   page_.root().SizeChanged(Living([this](const auto&, const auto&) {
     const bool low = page_.root().ActualHeight() < kLowHeight;

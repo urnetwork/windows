@@ -152,8 +152,8 @@ class LeftOpenScreen final : public ListScreen<Controller, Snapshot, Row> {
   }
 
  private:
-  static ReadWords Words() {
-    return {.empty = std::wstring(Loc("bot_thr_zero")),
+  static ReadWords Words(const Snapshot* now) {
+    return {.empty = now ? std::wstring(LeftOpenWords(*now, false)) : std::wstring(),
             .failed = std::wstring(Loc("something_went_wrong")),
             .unavailable = std::wstring(Loc("sidecar_state_unavailable")),
             .notAllowed = std::wstring(Loc("sidecar_state_unavailable"))};
@@ -164,7 +164,7 @@ class LeftOpenScreen final : public ListScreen<Controller, Snapshot, Row> {
 
   std::vector<kit::Item> Head() {
     std::vector<kit::Item> items;
-    if (!shown_) return {ReadItem(nullptr, Words())};
+    if (!shown_) return {ReadItem(nullptr, Words(nullptr))};
     const Snapshot& now = *shown_;
     if (now.outcome) {
       AddSaid(items, "outcome", OutcomeWords(*now.outcome),
@@ -176,7 +176,7 @@ class LeftOpenScreen final : public ListScreen<Controller, Snapshot, Row> {
       if (now.no_match) items.push_back(MessageItem("no-match", Loc("bot_agents_no_match")));
       AddBatches(items);
     }
-    items.push_back(ReadItem(&now, Words()));
+    items.push_back(ReadItem(&now, Words(&now)));
     return items;
   }
 
@@ -647,7 +647,12 @@ void AddLeftOpen(Areas& areas, std::shared_ptr<RunLink> link) {
   add("bot.left-finish", SampleFinish());
   add("bot.left-drop", SampleDrop());
   add("bot.left-answer", SampleAnswer());
-  add("bot.left-none", SampleState(urnet::SidecarReadEmpty));
+  Snapshot none = SampleState(urnet::SidecarReadEmpty);
+  none.kept_id = urnet::SidecarLeftOpenKeptNone;
+  none.nothing_left = true;
+  add("bot.left-none", none);
+  // nobody has looked for unsaved work yet
+  add("bot.left-none-open", SampleState(urnet::SidecarReadEmpty));
   add("bot.left-failed", SampleState(urnet::SidecarReadFailed));
   Snapshot done = Sample();
   urnet::SidecarLeftOpenOutcome outcome;

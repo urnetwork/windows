@@ -181,4 +181,8 @@ inline hstring CountOf(std::string_view key, int64_t count) {
   return count <= 0 ? hstring{} : SayCount(key, count, CountIn(count));
 }
 
+// What is left open, as a number or by what it waits for, and whether this device keeps
+// unsaved work. "" while neither is known.
+hstring LeftOpenWords(const urnet::SidecarLeftOpenSnapshot& open, bool byName);
+
 }  // namespace urnw::sidecar::bot
