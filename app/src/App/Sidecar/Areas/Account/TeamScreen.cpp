@@ -52,6 +52,7 @@ std::string RowPage(const std::string& id) {
   if (id == urnet::SidecarTeamRowIdentityProvider) return kTeamSignIn;
   if (id == urnet::SidecarTeamRowCustomDomain) return kTeamDomains;
   if (id == urnet::SidecarTeamRowAuditLog) return kTeamAudit;
+  if (id == urnet::SidecarTeamRowBilling) return kTeamPlan;
   return {};
 }
 
@@ -143,7 +144,6 @@ class TeamScreen final : public ControllerScreen<Controller, Snapshot> {
                                                      : hstring{}})}}}});
       // in the sdk's order
       for (const auto& section : ValuesOf(now.sections)) AddSection(items, section, now);
-      AddBilling(items);
     }
     std::vector<kit::Row> more{PageRow(kTeamNetworks, Loc("team_network_switch"))};
     if (now.show_services) {
@@ -159,17 +159,13 @@ class TeamScreen final : public ControllerScreen<Controller, Snapshot> {
     return {.key = page, .title = title, .end = kit::End::Go(), .press = [this, page] { context().open({page}); }};
   }
 
-  // The plan, for whoever may read it: the server says who.
-  void AddBilling(std::vector<kit::Item>& items) {
-    if (!PlanAnswered() || plan_->read->state == urnet::SidecarReadNotAllowed) return;
-    kit::Row row = PageRow(kTeamPlan, Loc("team_billing"));
-    if (plan_->read->state == urnet::SidecarReadContent) {
-      const int64_t waiting = plan_->seats ? plan_->seats->waiting_count : 0;
-      row.supporting = FactsLine({plan_->plan_on ? hstring{} : Loc("team_plan_none"),
-                                  0 < waiting ? Say("team_seats_waiting", waiting) : hstring{},
-                                  plan_->payment_due ? Loc("team_plan_payment_due") : hstring{}});
-    }
-    items.push_back({.key = "billing", .part = kit::Group{{std::move(row)}}});
+  // What the plan's own controller says of it, under Billing. "" until it is read.
+  hstring BillingWords() const {
+    if (!PlanAnswered() || plan_->read->state != urnet::SidecarReadContent) return {};
+    const int64_t waiting = plan_->seats ? plan_->seats->waiting_count : 0;
+    return FactsLine({plan_->plan_on ? hstring{} : Loc("team_plan_none"),
+                      0 < waiting ? Say("team_seats_waiting", waiting) : hstring{},
+                      plan_->payment_due ? Loc("team_plan_payment_due") : hstring{}});
   }
 
   bool PlanAnswered() const { return plan_ && plan_->read && plan_->read->state != urnet::SidecarReadLoading; }
@@ -213,6 +209,7 @@ class TeamScreen final : public ControllerScreen<Controller, Snapshot> {
                  .supporting = TeamReason(state.reason_id),
                  .enabled = state.enabled};
     if (!state.enabled) return row;
+    if (state.id == urnet::SidecarTeamRowBilling && row.supporting.empty()) row.supporting = BillingWords();
     row.end = kit::End::Go(Tally(state));
     if (state.id == urnet::SidecarTeamRowDevices) {
       row.press = [this] { host().ShowDevices(); };
@@ -397,7 +394,7 @@ Snapshot SampleTeam(const char* role) {
     snapshot.attention = urnet::SidecarTeamAttentionList{removals, waiting};
     add(urnet::SidecarTeamSectionAccess,
         {SampleRow(urnet::SidecarTeamRowAuthKeys, 4), SampleRow(urnet::SidecarTeamRowOauthClients),
-         SampleRow(urnet::SidecarTeamRowRoles)});
+         SampleRow(urnet::SidecarTeamRowRoles), SampleRow(urnet::SidecarTeamRowAccessRules)});
     add(urnet::SidecarTeamSectionSettings,
         {SampleRow(urnet::SidecarTeamRowIdentityProvider), SampleRow(urnet::SidecarTeamRowCustomDomain, 1),
          SampleRow(urnet::SidecarTeamRowAuditLog), SampleRow(urnet::SidecarTeamRowBilling),
