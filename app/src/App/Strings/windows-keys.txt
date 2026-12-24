@@ -1250,6 +1250,7 @@ bot_thr_folder
 bot_thr_goes_on
 bot_thr_gone
 bot_thr_ignored
+bot_thr_kept_unread
 bot_thr_lost
 bot_thr_merge
 bot_thr_note_action_dropped
@@ -3061,6 +3062,7 @@ ipv6
 its_nice_to_see_you_again
 join_the_community_on_discord_https_discord_com
 join_urnetwork
+kept_title
 kill_switch
 kill_switch_exception
 kill_switch_exception_smtp_detail
