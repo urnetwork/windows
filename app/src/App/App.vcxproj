@@ -1006,6 +1006,10 @@
     <ClCompile Include="Sidecar\Areas\Programs\SavedFile.cpp" />
     <ClCompile Include="Sidecar\Areas\Programs\ScheduleScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Programs\ScheduleTerms.cpp" />
+    <ClCompile Include="Sidecar\Areas\Programs\SkillImportScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Programs\SkillParts.cpp" />
+    <ClCompile Include="Sidecar\Areas\Programs\SkillSamples.cpp" />
+    <ClCompile Include="Sidecar\Areas\Programs\SkillsScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Programs\TemplateParts.cpp" />
     <ClCompile Include="Sidecar\Areas\Programs\TemplateResultsScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Programs\TemplateSamples.cpp" />
@@ -1039,6 +1043,10 @@
     <ClInclude Include="Sidecar\Areas\Programs\SavedFile.h" />
     <ClInclude Include="Sidecar\Areas\Programs\ScheduleScreen.h" />
     <ClInclude Include="Sidecar\Areas\Programs\ScheduleTerms.h" />
+    <ClInclude Include="Sidecar\Areas\Programs\SkillImportScreen.h" />
+    <ClInclude Include="Sidecar\Areas\Programs\SkillParts.h" />
+    <ClInclude Include="Sidecar\Areas\Programs\SkillSamples.h" />
+    <ClInclude Include="Sidecar\Areas\Programs\SkillsScreen.h" />
     <ClInclude Include="Sidecar\Areas\Programs\TemplateParts.h" />
     <ClInclude Include="Sidecar\Areas\Programs\TemplateResultsScreen.h" />
     <ClInclude Include="Sidecar\Areas\Programs\TemplateSamples.h" />

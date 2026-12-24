@@ -13,6 +13,8 @@
 #include "Sidecar/Areas/Programs/ReviewerLink.h"
 #include "Sidecar/Areas/Programs/ReviewerScreen.h"
 #include "Sidecar/Areas/Programs/ScheduleScreen.h"
+#include "Sidecar/Areas/Programs/SkillImportScreen.h"
+#include "Sidecar/Areas/Programs/SkillsScreen.h"
 #include "Sidecar/Areas/Programs/TemplateResultsScreen.h"
 #include "Sidecar/Areas/Programs/TemplatesScreen.h"
 
@@ -29,6 +31,8 @@ void AddPrograms(Areas& areas, std::shared_ptr<RunLink> link) {
   AddTemplates(areas, link, reviewers);
   AddReviewer(areas, link, reviewers);
   AddTemplateResults(areas);
+  AddSkills(areas);
+  AddSkillImport(areas, link);
 }
 
 }  // namespace urnw::sidecar::bot
