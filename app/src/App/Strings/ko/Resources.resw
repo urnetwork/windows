@@ -1429,45 +1429,349 @@
     <value>작업</value>
     <comment>Pending approvals, one item: the name of an act this version of the app has no words for</comment>
   </data>
+  <data name="approval_field_agent" xml:space="preserve">
+    <value>에이전트</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the agent a task goes to.</comment>
+  </data>
+  <data name="approval_field_agent_id" xml:space="preserve">
+    <value>에이전트 ID</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the id of the agent that asks.</comment>
+  </data>
+  <data name="approval_field_agent_reason" xml:space="preserve">
+    <value>에이전트의 설명</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the agent’s own words about what it asks. The agent wrote them, not the app.</comment>
+  </data>
+  <data name="approval_field_amount_kept" xml:space="preserve">
+    <value>따로 둔 금액</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the amount of money set aside for an enclave’s month.</comment>
+  </data>
+  <data name="approval_field_answer_by" xml:space="preserve">
+    <value>응답 기한</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the date and time when the request ends if nobody answers it.</comment>
+  </data>
+  <data name="approval_field_budget" xml:space="preserve">
+    <value>예산</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before an amount of money, the most an agent may spend.</comment>
+  </data>
+  <data name="approval_field_budget_now" xml:space="preserve">
+    <value>현재 예산</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before an amount of money: the budget as it is now, before the change.</comment>
+  </data>
+  <data name="approval_field_budget_period" xml:space="preserve">
+    <value>예산 기간</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Each day, Each month or Each run: how long a budget lasts.</comment>
+  </data>
   <data name="approval_field_confirm" xml:space="preserve">
     <value>확인</value>
     <comment>Pending approvals and Other devices: the label before the check of the person's presence that is needed</comment>
+  </data>
+  <data name="approval_field_connection" xml:space="preserve">
+    <value>연결</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name the person gave to a connected service.</comment>
+  </data>
+  <data name="approval_field_content" xml:space="preserve">
+    <value>보내는 내용</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the whole text that would be sent to an agent, a command or a service.</comment>
+  </data>
+  <data name="approval_field_content_hash" xml:space="preserve">
+    <value>SHA-256</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the hash of what would be sent. The name of a hash function, the same in every language.</comment>
+  </data>
+  <data name="approval_field_criterion" xml:space="preserve">
+    <value>확인한 내용</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a question the reviewer of a result asked.</comment>
+  </data>
+  <data name="approval_field_criterion_met" xml:space="preserve">
+    <value>확인됨, 문제없음</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the questions a reviewer asked and found nothing wrong with.</comment>
+  </data>
+  <data name="approval_field_details" xml:space="preserve">
+    <value>세부정보</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the text of a request this app can’t read in parts.</comment>
+  </data>
+  <data name="approval_field_device" xml:space="preserve">
+    <value>기기</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the device a message goes to, or a file was written on.</comment>
   </data>
   <data name="approval_field_device_id" xml:space="preserve">
     <value>기기 ID</value>
     <comment>Pending approvals, one item: the id of the device, for support</comment>
   </data>
+  <data name="approval_field_effect" xml:space="preserve">
+    <value>바뀌는 것</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what a call to a connected service does.</comment>
+  </data>
+  <data name="approval_field_effort" xml:space="preserve">
+    <value>추론 수준</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before how hard the AI model thinks.</comment>
+  </data>
+  <data name="approval_field_enclave" xml:space="preserve">
+    <value>엔클레이브</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of an enclave, a private cloud machine.</comment>
+  </data>
+  <data name="approval_field_evidence" xml:space="preserve">
+    <value>판단 근거</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what the reviewer’s finding rests on: a file and a line, or a source.</comment>
+  </data>
+  <data name="approval_field_file" xml:space="preserve">
+    <value>파일</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a file’s path.</comment>
+  </data>
+  <data name="approval_field_file_text" xml:space="preserve">
+    <value>파일 내용</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the whole text of a file that would be sent.</comment>
+  </data>
   <data name="approval_field_filed_by" xml:space="preserve">
     <value>요청한 사람</value>
     <comment>Pending approvals, one item: who asked</comment>
+  </data>
+  <data name="approval_field_finding" xml:space="preserve">
+    <value>잘못된 점</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what a reviewer found wrong with a result.</comment>
+  </data>
+  <data name="approval_field_folder" xml:space="preserve">
+    <value>폴더</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the folder a command or an agent’s task runs in.</comment>
   </data>
   <data name="approval_field_for" xml:space="preserve">
     <value>받는 사람</value>
     <comment>Pending approvals, one item: the person or agent that the access is for</comment>
   </data>
+  <data name="approval_field_from" xml:space="preserve">
+    <value>보낸사람</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the person’s own address an email would go out from.</comment>
+  </data>
+  <data name="approval_field_gateway_access" xml:space="preserve">
+    <value>모델 이용 권한</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the id of a permission to use the network’s AI models from another app; the budget belongs to it.</comment>
+  </data>
+  <data name="approval_field_group" xml:space="preserve">
+    <value>그룹</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the group that a new email address joins.</comment>
+  </data>
+  <data name="approval_field_harness" xml:space="preserve">
+    <value>실행 환경</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the software that runs the agent’s session, such as Codex.</comment>
+  </data>
+  <data name="approval_field_input" xml:space="preserve">
+    <value>명령 입력</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the text a command reads as its input.</comment>
+  </data>
+  <data name="approval_field_internet" xml:space="preserve">
+    <value>인터넷 접속</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before how programs on a cloud machine reach the internet.</comment>
+  </data>
+  <data name="approval_field_keeps_versions" xml:space="preserve">
+    <value>이전 버전 보관</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before No: the file’s earlier versions would not be kept.</comment>
+  </data>
+  <data name="approval_field_mail_domain" xml:space="preserve">
+    <value>메일 받는 도메인</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a domain, the part of an email address after the @: mail to it could go through a server that can’t prove who it is.</comment>
+  </data>
+  <data name="approval_field_member" xml:space="preserve">
+    <value>구성원</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the person of the team whose agent gets a message.</comment>
+  </data>
+  <data name="approval_field_method" xml:space="preserve">
+    <value>호출 유형</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a word such as POST: the technical name of what a call to a service does.</comment>
+  </data>
+  <data name="approval_field_mode" xml:space="preserve">
+    <value>시작 방식</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before whether a task starts new work or goes into work that runs.</comment>
+  </data>
+  <data name="approval_field_model" xml:space="preserve">
+    <value>모델</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the AI model an agent is asked to use.</comment>
+  </data>
+  <data name="approval_field_month_kept" xml:space="preserve">
+    <value>한 달치 금액 확보</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Yes or No: whether the money for a whole month is set aside for a cloud machine.</comment>
+  </data>
+  <data name="approval_field_path" xml:space="preserve">
+    <value>경로</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the path of a file in a repository.</comment>
+  </data>
+  <data name="approval_field_permissions" xml:space="preserve">
+    <value>권한</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the permissions an agent’s session runs with, as its software calls them.</comment>
+  </data>
   <data name="approval_field_ports" xml:space="preserve">
     <value>포트</value>
     <comment>Pending approvals, one item: the network ports that are asked for</comment>
+  </data>
+  <data name="approval_field_preview" xml:space="preserve">
+    <value>미리 보기</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the beginning of the email that an agent wants to send. A noun.</comment>
+  </data>
+  <data name="approval_field_price_per_hour" xml:space="preserve">
+    <value>시간당 요금</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before an amount of money.</comment>
+  </data>
+  <data name="approval_field_project" xml:space="preserve">
+    <value>프로젝트</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the project a session works on.</comment>
+  </data>
+  <data name="approval_field_protection" xml:space="preserve">
+    <value>보호</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the short code for how a cloud machine is protected from those who run it.</comment>
+  </data>
+  <data name="approval_field_provider" xml:space="preserve">
+    <value>제공업체</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the company or network that runs a cloud machine.</comment>
+  </data>
+  <data name="approval_field_query" xml:space="preserve">
+    <value>주소에 추가됨</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the technical details that a call to a service adds to its address.</comment>
   </data>
   <data name="approval_field_raised" xml:space="preserve">
     <value>요청 시각</value>
     <comment>Pending approvals, one item: when it was asked for</comment>
   </data>
+  <data name="approval_field_read_only" xml:space="preserve">
+    <value>읽기만</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Yes or No: whether the task may only read files and change none.</comment>
+  </data>
   <data name="approval_field_reason" xml:space="preserve">
     <value>이유</value>
     <comment>Pending approvals and Other devices: why it is asked for, or why a device is taken away</comment>
+  </data>
+  <data name="approval_field_record_kept" xml:space="preserve">
+    <value>기억되는 시간(초)</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number of seconds: for how long other computers remember a DNS record before they ask again.</comment>
+  </data>
+  <data name="approval_field_record_name" xml:space="preserve">
+    <value>이름</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of a DNS record, such as www.</comment>
+  </data>
+  <data name="approval_field_record_type" xml:space="preserve">
+    <value>유형</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the type of a DNS record, such as A or TXT.</comment>
+  </data>
+  <data name="approval_field_record_value" xml:space="preserve">
+    <value>값</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what a DNS record says, such as an IP address.</comment>
+  </data>
+  <data name="approval_field_region" xml:space="preserve">
+    <value>리전</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the cloud region an enclave runs in.</comment>
+  </data>
+  <data name="approval_field_repository_id" xml:space="preserve">
+    <value>저장소 ID</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the id of the repository that holds what would change.</comment>
+  </data>
+  <data name="approval_field_restored" xml:space="preserve">
+    <value>되돌릴 파일</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the paths of the files that would be put back as they were.</comment>
+  </data>
+  <data name="approval_field_restored_run" xml:space="preserve">
+    <value>변경을 되돌릴 실행</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the id of an agent’s run, whose changes to files would be undone.</comment>
+  </data>
+  <data name="approval_field_result" xml:space="preserve">
+    <value>결과</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the result of an agent’s work, which a reviewer read.</comment>
+  </data>
+  <data name="approval_field_review_cost" xml:space="preserve">
+    <value>검토 비용</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before an amount of money.</comment>
+  </data>
+  <data name="approval_field_reviewer" xml:space="preserve">
+    <value>검토자</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the AI model that checked a result before it was sent.</comment>
+  </data>
+  <data name="approval_field_run_id" xml:space="preserve">
+    <value>실행 ID</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the id of the run, one piece of work of an agent, that asks.</comment>
+  </data>
+  <data name="approval_field_service" xml:space="preserve">
+    <value>서비스</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of a connected service, such as a notes app.</comment>
+  </data>
+  <data name="approval_field_session" xml:space="preserve">
+    <value>세션</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the session a task goes to.</comment>
+  </data>
+  <data name="approval_field_severity" xml:space="preserve">
+    <value>심각도</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Major issue or Blocking issue: how bad a reviewer’s finding is.</comment>
+  </data>
+  <data name="approval_field_size" xml:space="preserve">
+    <value>머신 크기</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of a cloud machine’s size, such as cpu-2.</comment>
   </data>
   <data name="approval_field_tainted" xml:space="preserve">
     <value>외부 콘텐츠 읽음</value>
     <comment>Pending approvals, one item: whether the agent read content from outside, which may have misled it. The value is Yes or No</comment>
   </data>
+  <data name="approval_field_takes" xml:space="preserve">
+    <value>용도</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what an earlier run’s content would be used for.</comment>
+  </data>
+  <data name="approval_field_takes_events" xml:space="preserve">
+    <value>포함된 캘린더 일정</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: how many calendar events the content that goes along holds.</comment>
+  </data>
+  <data name="approval_field_takes_flagged" xml:space="preserve">
+    <value>그중 표시됨</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: how many of these steps were marked as suspicious.</comment>
+  </data>
+  <data name="approval_field_takes_mails" xml:space="preserve">
+    <value>포함된 이메일</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: how many emails the content that goes along holds.</comment>
+  </data>
+  <data name="approval_field_takes_outside" xml:space="preserve">
+    <value>그중 외부에서 온 것</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: how many of these steps hold text that somebody else wrote.</comment>
+  </data>
+  <data name="approval_field_takes_pages" xml:space="preserve">
+    <value>포함된 웹페이지</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: how many web pages the content that goes along holds.</comment>
+  </data>
+  <data name="approval_field_takes_results" xml:space="preserve">
+    <value>포함된 서비스 응답</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: how many answers of connected services the content that goes along holds.</comment>
+  </data>
+  <data name="approval_field_takes_steps" xml:space="preserve">
+    <value>함께 가져가는 단계</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: how many steps of an earlier run go along.</comment>
+  </data>
   <data name="approval_field_target" xml:space="preserve">
     <value>대상</value>
     <comment>Pending approvals, one item: what the act is on, such as an address or a host</comment>
   </data>
+  <data name="approval_field_to" xml:space="preserve">
+    <value>받는사람</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the addresses an email would go to.</comment>
+  </data>
+  <data name="approval_field_tool" xml:space="preserve">
+    <value>도구</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the technical name of the tool that would send this.</comment>
+  </data>
+  <data name="approval_field_tools" xml:space="preserve">
+    <value>도구</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the tools an agent may use.</comment>
+  </data>
   <data name="approval_field_until" xml:space="preserve">
     <value>기한</value>
     <comment>Pending approvals, one item: when the access ends, or the recovery can last be refused</comment>
+  </data>
+  <data name="approval_field_url" xml:space="preserve">
+    <value>링크</value>
+    <comment>Pending approvals: the label of a line under a warning, on which the link that the warning is about stands as it is. Never one to tap.</comment>
+  </data>
+  <data name="approval_field_version" xml:space="preserve">
+    <value>버전</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the version of a file that the agent had read.</comment>
+  </data>
+  <data name="approval_field_when_busy" xml:space="preserve">
+    <value>에이전트가 작업 중이면</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what happens with the task when the agent is already working.</comment>
+  </data>
+  <data name="approval_field_why" xml:space="preserve">
+    <value>묻는 이유</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the reasons why this needs the person’s answer.</comment>
   </data>
   <data name="approval_for_support" xml:space="preserve">
     <value>지원 문의용</value>
@@ -1501,6 +1805,314 @@
     <value>아래에 더 있음</value>
     <comment>Where a person approves what an AI agent asks (a card in a run, the approval page, a mail's text, a list of files), and the request is longer than its place. Stands at the line where the text is cut, and says that it goes on further down. It is also a button: a press scrolls to the end. Approve can't be pressed until the end was on screen. Short, as it stands on one line.</comment>
   </data>
+  <data name="approval_note_calendar_host" xml:space="preserve">
+    <value>캘린더의 호스트 이름이 올바르지 않습니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. About the calendar itself, not one event. Its server’s name is not a valid internet name, so it may pass for another. The name stands on a line of its own under the sentence, never in it.</comment>
+  </data>
+  <data name="approval_note_calendar_link_changed" xml:space="preserve">
+    <value>캘린더 연결이 이제 다른 캘린더나 계정으로 이어집니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. An agent asks to write to a calendar the person connected; the connection is called calendar link (settings_calendar_link). It was changed since the agent asked, so the events would go to another calendar than the one the request names.</comment>
+  </data>
+  <data name="approval_note_calendar_link_gone" xml:space="preserve">
+    <value>캘린더 연결이 더 이상 이 기기에 없습니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. An agent asks to write to a calendar the person connected; the connection is called calendar link (settings_calendar_link). It was removed since the agent asked, or this device never had it.</comment>
+  </data>
+  <data name="approval_note_calendar_link_unread" xml:space="preserve">
+    <value>이 기기에서 캘린더 연결을 읽을 수 없었습니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. An agent asks to write to a calendar the person connected; the connection is called calendar link (settings_calendar_link). This device could not read it, so it can’t tell which calendar would be written to.</comment>
+  </data>
+  <data name="approval_note_cathedral_commands" xml:space="preserve">
+    <value>Cathedral: URnetwork와 Cathedral은 내부에서 명령을 실행할 수 있습니다</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. Who can run commands inside the enclave. Cathedral is the proper name of a provider. The same words as compute_holder_cathedral.</comment>
+  </data>
+  <data name="approval_note_cathedral_reads_mail" xml:space="preserve">
+    <value>Cathedral과 URnetwork의 계정 키를 가진 사람은 비밀번호 재설정 메시지를 포함해 이 메일을 읽을 수 있습니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. For an enclave that sorts the network’s mail on Cathedral’s machines. Cathedral is the proper name of a provider.</comment>
+  </data>
+  <data name="approval_note_disclosure_missing" xml:space="preserve">
+    <value>이 기기에서 이 요청에 딸린 안내문을 표시할 수 없었습니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. A signed notice about who can see the person’s data belongs to it (the page “Disclosures” in Settings), and this device could not show it.</comment>
+  </data>
+  <data name="approval_note_does_admit_device" xml:space="preserve">
+    <value>새 기기가 네트워크에 접근하게 됩니다. 같은 안전 번호가 보일 때만 승인하세요.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A new device waits to join; its safety number stands on the page.</comment>
+  </data>
+  <data name="approval_note_does_attached_task" xml:space="preserve">
+    <value>작업 전체가 그 기기의 세션으로 갑니다. 내 요금제로, 그 기기의 권한을 사용해 실행됩니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A task for a coding agent’s session that runs on another of the person’s devices.</comment>
+  </data>
+  <data name="approval_note_does_call_service" xml:space="preserve">
+    <value>연결한 서비스로, 내 계정 이름으로 갑니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A call to a service such as a notes app, which the person connected.</comment>
+  </data>
+  <data name="approval_note_does_create_address" xml:space="preserve">
+    <value>승인하면 이 주소가 만들어집니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A new email address at the network’s domain.</comment>
+  </data>
+  <data name="approval_note_does_create_enclave" xml:space="preserve">
+    <value>클라우드에 전용 컴퓨터를 만듭니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A private cloud machine for the person’s agents.</comment>
+  </data>
+  <data name="approval_note_does_delete_enclave" xml:space="preserve">
+    <value>컴퓨터가 그 안의 모든 것과 함께 파기되고 설정도 지워집니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A private cloud machine is deleted for good.</comment>
+  </data>
+  <data name="approval_note_does_delete_record" xml:space="preserve">
+    <value>이 이름과 유형의 레코드를 모두 삭제합니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A DNS record that an agent deletes.</comment>
+  </data>
+  <data name="approval_note_does_finish_work" xml:space="preserve">
+    <value>승인하면 여기 계획대로 이 작업이 병합되어 전송됩니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Open pieces of an agent’s work are merged and pushed; each step stands on the page.</comment>
+  </data>
+  <data name="approval_note_does_import" xml:space="preserve">
+    <value>가져온 것을 여기에 적힌 월 예산 안에서 실행합니다. 멈춰 있는 동안에는 비용이 없습니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An app the person imports runs in the new machine; the budget stands on the page.</comment>
+  </data>
+  <data name="approval_note_does_internet_after" xml:space="preserve">
+    <value>인터넷에 연결할 수 없는 동안 외부 콘텐츠를 읽었습니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A device was without internet while it read mail, web pages or files from outside.</comment>
+  </data>
+  <data name="approval_note_does_internet_change" xml:space="preserve">
+    <value>이 기기가 인터넷에 연결되는 방식이 바뀝니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A change this version of the app has no closer word for.</comment>
+  </data>
+  <data name="approval_note_does_internet_exits" xml:space="preserve">
+    <value>이 기기는 여기에 적힌 출구를 통해서만 인터넷에 연결됩니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. The person’s own devices or enclaves that send a device’s traffic on; each stands on a line.</comment>
+  </data>
+  <data name="approval_note_does_internet_kept" xml:space="preserve">
+    <value>URnetwork를 통한 인터넷 연결을 켜 두어야 합니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. The device that asks has to keep the default setting.</comment>
+  </data>
+  <data name="approval_note_does_internet_none" xml:space="preserve">
+    <value>이후 이 기기는 인터넷에 연결할 수 없습니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A device asks to cut its own internet access.</comment>
+  </data>
+  <data name="approval_note_does_internet_open" xml:space="preserve">
+    <value>이 기기가 다시 URnetwork를 통해 인터넷에 연결됩니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A device whose internet access was off or limited.</comment>
+  </data>
+  <data name="approval_note_does_mail_unverified" xml:space="preserve">
+    <value>이 도메인의 서버가 신원을 증명하지 못해도 메일을 보냅니다. 중간에서 누군가 읽을 수 있습니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Mail to a domain whose server has no valid certificate.</comment>
+  </data>
+  <data name="approval_note_does_manage_agents" xml:space="preserve">
+    <value>이 기기가 그곳의 에이전트에게 작업을 주고, 방향을 잡고, 멈출 수 있습니다. 에이전트는 후원자의 예산을 씁니다. 새 에이전트를 시작하거나 셸을 열 수는 없습니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. One device asks to work with the agents that run on another.</comment>
+  </data>
+  <data name="approval_note_does_open_address" xml:space="preserve">
+    <value>이 주소는 에이전트가 직접 만들었습니다. 사이트는 에이전트가 넣은 내용까지 주소 전체를 받습니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An agent asks to open a web address that no page or person gave it.</comment>
+  </data>
+  <data name="approval_note_does_own_cloud" xml:space="preserve">
+    <value>비용은 내 클라우드 계정에 청구됩니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. The machine runs in the person’s own account at a cloud provider.</comment>
+  </data>
+  <data name="approval_note_does_price_unknown" xml:space="preserve">
+    <value>가격은 여기서 알 수 없습니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. No price stands on the page, since the cloud provider’s is not known.</comment>
+  </data>
+  <data name="approval_note_does_raise_budget" xml:space="preserve">
+    <value>이후에는 새 예산까지 쓸 수 있습니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An agent asks for more money to spend; the new amount stands on the page.</comment>
+  </data>
+  <data name="approval_note_does_schedule" xml:space="preserve">
+    <value>프로그램이 바뀔 때까지, 여기에 적힌 한도 안에서 이 시간에 묻지 않고 실행됩니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A program runs by the clock; the times and the limits stand on the page.</comment>
+  </data>
+  <data name="approval_note_does_scheduled" xml:space="preserve">
+    <value>프로그램 일정에 따라 여기서 승인이 필요합니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A program that runs by the clock asks before this act, each time.</comment>
+  </data>
+  <data name="approval_note_does_send_device" xml:space="preserve">
+    <value>여기에 적힌 기기로 갑니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A message for an agent on another device named on the page.</comment>
+  </data>
+  <data name="approval_note_does_send_enclave" xml:space="preserve">
+    <value>여기에 적힌 엔클레이브로 들어갑니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A message for an agent, or a command, in a private cloud machine named on the page.</comment>
+  </data>
+  <data name="approval_note_does_send_mail" xml:space="preserve">
+    <value>승인하면 이 이메일이 전송됩니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An email that an agent wrote.</comment>
+  </data>
+  <data name="approval_note_does_send_member" xml:space="preserve">
+    <value>다른 구성원의 에이전트에게 갑니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A message for the agent of another person in the network.</comment>
+  </data>
+  <data name="approval_note_does_send_reviewed" xml:space="preserve">
+    <value>검토를 통과하지 못했습니다. 승인해도 평소 필요한 다른 승인은 그대로 필요합니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A second AI model read the result before it is sent, and found a problem.</comment>
+  </data>
+  <data name="approval_note_does_set_record" xml:space="preserve">
+    <value>이 이름과 유형의 레코드를 모두 바꿉니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A DNS record that an agent writes.</comment>
+  </data>
+  <data name="approval_note_does_share_in" xml:space="preserve">
+    <value>이후 다른 네트워크가 여기에 적힌 것에 연결할 수 있습니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Access from another network to what stands on the page.</comment>
+  </data>
+  <data name="approval_note_does_share_out" xml:space="preserve">
+    <value>이후 내 기기가 다른 네트워크에 연결할 수 있습니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Access from this person’s device to a service of another network.</comment>
+  </data>
+  <data name="approval_note_does_share_program" xml:space="preserve">
+    <value>링크를 가진 사람은 지금 상태의 프로그램을 보며, 나중에 바꾼 내용은 보지 못합니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A program the person built is shared by a link.</comment>
+  </data>
+  <data name="approval_note_does_straight" xml:space="preserve">
+    <value>트래픽이 제공업체에서 바로 인터넷으로 나갑니다. 제공업체는 어떤 주소에 연결하는지 볼 수 있습니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A private cloud machine’s traffic would no longer go through URnetwork.</comment>
+  </data>
+  <data name="approval_note_does_support" xml:space="preserve">
+    <value>승인하면 이 메시지가 지원팀에 전송됩니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A message that an agent wrote to URnetwork’s support.</comment>
+  </data>
+  <data name="approval_note_does_unsubscribe" xml:space="preserve">
+    <value>메시지를 받은 주소로 더는 메일을 보내지 말라고 목록에 요청합니다. 목록은 그 외에 아무것도 알 수 없으며 IP 주소도 알 수 없습니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Leaving a mailing list through its own link.</comment>
+  </data>
+  <data name="approval_note_does_write_events" xml:space="preserve">
+    <value>승인하면 스위치가 켜진 일정만 기록됩니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Each event is a card with a switch.</comment>
+  </data>
+  <data name="approval_note_event_address" xml:space="preserve">
+    <value>{}: 이 주소의 도메인이 올바르지 않습니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. {field} is the name of the line it is about as the page writes it, such as Title or Location: it stands first, so that no language has to bend it. An email address on the line has a domain, the part after the @, that is not a valid internet name, so it may pass for another. The address stands on a line of its own under the sentence, never in it.</comment>
+  </data>
+  <data name="approval_note_event_address_before" xml:space="preserve">
+    <value>{}(변경 전): 이 주소의 도메인이 올바르지 않습니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. {field} is the name of the line it is about as the page writes it, such as Title or Location: it stands first, so that no language has to bend it. An email address on the line has a domain, the part after the @, that is not a valid internet name, so it may pass for another. The address stands on a line of its own under the sentence, never in it. This one is about what stands in the calendar now, which the change replaces.</comment>
+  </data>
+  <data name="approval_note_event_hidden" xml:space="preserve">
+    <value>{}: 숨은 문자는 여기에 코드로 표시됩니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. {field} is the name of the line it is about as the page writes it, such as Title or Location: it stands first, so that no language has to bend it. The line holds characters that can’t be seen, or that turn the direction of the text. The page writes each as a code such as \u{200B}, so that the person sees that they are there.</comment>
+  </data>
+  <data name="approval_note_event_hidden_before" xml:space="preserve">
+    <value>{}(변경 전): 숨은 문자는 여기에 코드로 표시됩니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. {field} is the name of the line it is about as the page writes it, such as Title or Location: it stands first, so that no language has to bend it. The line holds characters that can’t be seen, or that turn the direction of the text. The page writes each as a code such as \u{200B}, so that the person sees that they are there. This one is about what stands in the calendar now, which the change replaces.</comment>
+  </data>
+  <data name="approval_note_event_link" xml:space="preserve">
+    <value>이 일정에는 캘린더 앱에서 열 수 있는 링크가 있습니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. Its title, location or description holds a link, and calendar apps make a link in an event one to open. The link and its host each stand on a line of their own under the sentence, never in it.</comment>
+  </data>
+  <data name="approval_note_event_link_host" xml:space="preserve">
+    <value>이 일정에는 이름이 올바르지 않은 호스트로 가는 링크가 있습니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. A link in its title, location or description leads to a host whose name is not a valid internet name, so it may pass for another. The link stands on a line of its own under the sentence, never in it.</comment>
+  </data>
+  <data name="approval_note_event_link_unknown" xml:space="preserve">
+    <value>이 일정에는 링크가 있지만 이 기기에서는 어디로 연결되는지 알 수 없습니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. Its title, location or description holds a link, and the app could not work out which host it leads to. The link stands on a line of its own under the sentence, never in it.</comment>
+  </data>
+  <data name="approval_note_event_source_location" xml:space="preserve">
+    <value>장소에 에이전트가 근거로 든 메시지에 없는 링크가 있습니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. The agent says that the event comes from an email message, and the app looked: a link in the event’s location is nowhere in it, so it may lead somewhere the sender never named.</comment>
+  </data>
+  <data name="approval_note_event_source_title" xml:space="preserve">
+    <value>이 제목은 에이전트가 근거로 든 메시지에 없습니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. The agent says that the event comes from an email message, and the app looked: the event’s title is nowhere in it, so the agent may have made it up or have it from somewhere else.</comment>
+  </data>
+  <data name="approval_note_event_source_unread" xml:space="preserve">
+    <value>에이전트가 근거로 든 메시지를 이 기기에서 읽을 수 없었습니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. The agent says that the event comes from an email message. The app could not find or read that message on this device, so nothing here confirms what the agent says.</comment>
+  </data>
+  <data name="approval_note_holder_reads" xml:space="preserve">
+    <value>이 기기를 보유한 사람은 어떤 검사로도 감지할 수 없는 공격을 통해 회원님의 기기에 저장된 모든 데이터를 읽을 수 있습니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The holder is whoever physically controls the machine the enclave runs on. The same words as compute_holder_notice.</comment>
+  </data>
+  <data name="approval_note_holder_reads_mail" xml:space="preserve">
+    <value>보유자는 이 기기가 각 구성원을 위해 수신한 메일을 읽을 수 있습니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. Under approval_note_holder_reads, for an enclave that sorts the network’s mail. The same words as compute_holder_indexer.</comment>
+  </data>
+  <data name="approval_note_host_international" xml:space="preserve">
+    <value>이 호스트 이름에는 특수한 글자가 있습니다. 여기에는 변환된 형태로 표시됩니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. A host of the request has letters outside a to z, such as ü or Cyrillic ones, which can look like another host’s. The page writes it in its encoded form, which begins with xn--. The host stands on a line of its own under the sentence, never in it.</comment>
+  </data>
+  <data name="approval_note_import_offline" xml:space="preserve">
+    <value>전용 엔클레이브에서 인터넷 없이 실행됩니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own.</comment>
+  </data>
+  <data name="approval_note_import_online" xml:space="preserve">
+    <value>전용 엔클레이브에서 실행되며, 다른 엔클레이브처럼 회원님 네트워크의 인터넷을 사용합니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own.</comment>
+  </data>
+  <data name="approval_note_import_reads_all" xml:space="preserve">
+    <value>회원님의 파일, 메일, 캘린더, 기록을 읽을 수 있습니다. 쓰거나 보내기 전에는 묻습니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own. Under approval_note_import_offline: what the imported skills can read in this version.</comment>
+  </data>
+  <data name="approval_note_import_reads_repos" xml:space="preserve">
+    <value>회원님의 저장소와 기록을 읽을 수 있습니다. 메일, 캘린더, 서비스, 비공개 파일을 읽기 전과 쓰거나 보내기 전에는 묻습니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own. Under approval_note_import_online: what the imported skills can read in this version. Repos are the person’s own, stored in URnetwork.</comment>
+  </data>
+  <data name="approval_note_indexer_reads_mail" xml:space="preserve">
+    <value>모든 구성원의 수신 메일과, 구성원이 접근을 허용한 모든 사서함을 읽습니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The enclave would sort mail for the whole network. A mailbox is read only where its member gives access.</comment>
+  </data>
+  <data name="approval_note_link_host" xml:space="preserve">
+    <value>이 링크의 호스트 이름이 올바르지 않습니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. The link’s host is not a valid internet name, so it may pass for another. The link stands on a line of its own on the page.</comment>
+  </data>
+  <data name="approval_note_link_unknown" xml:space="preserve">
+    <value>이 기기에서는 이 링크가 어디로 연결되는지 알 수 없습니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. The app could not work out which host the link leads to. The link stands on a line of its own on the page.</comment>
+  </data>
+  <data name="approval_note_request_hidden" xml:space="preserve">
+    <value>이 요청의 숨은 문자는 코드로 표시됩니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. Some text of the request holds characters that can’t be seen, or that turn the direction of the text. The page writes each as a code such as \u{200B}.</comment>
+  </data>
+  <data name="approval_note_request_high_risk" xml:space="preserve">
+    <value>이 요청은 고위험으로 간주됩니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The network’s rules, or the agent that asks, count this request as high risk.</comment>
+  </data>
+  <data name="approval_note_request_long" xml:space="preserve">
+    <value>이 요청은 너무 길어서 이 기기에서 전체를 표시할 수 없습니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. A text of it, or a list, is longer than the app shows whole, and nothing is approved that was not shown.</comment>
+  </data>
+  <data name="approval_note_request_mismatch" xml:space="preserve">
+    <value>이 요청에 표시된 내용이 실제로 할 일과 일치하지 않습니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. The app checked it: the words it shows are not what it holds, so approving could allow something else than what the person reads.</comment>
+  </data>
+  <data name="approval_note_request_name" xml:space="preserve">
+    <value>이 기기에서 이 요청에 있는 이름을 확인할 수 없었습니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. An agent asks to receive connections under a name, and this device could not confirm which service the name stands for.</comment>
+  </data>
+  <data name="approval_note_request_newer" xml:space="preserve">
+    <value>이 버전의 앱에서는 요청 전체를 표시할 수 없습니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. It was made by a newer version and holds something this version does not know how to show.</comment>
+  </data>
+  <data name="approval_note_request_read_outside" xml:space="preserve">
+    <value>에이전트가 요청하기 전에 외부 콘텐츠를 읽었습니다. 그 콘텐츠가 요청하도록 시켰을 수 있습니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. Content from outside is a web page, an email or a file somebody else wrote. It can hold hidden instructions for the agent.</comment>
+  </data>
+  <data name="approval_note_request_sealed" xml:space="preserve">
+    <value>이 기기에서 이 요청의 일부를 열 수 없었습니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. A part of it is encrypted for the person’s devices, and this device could not open it.</comment>
+  </data>
+  <data name="approval_note_request_unread" xml:space="preserve">
+    <value>이 기기에서 이 요청이 다루는 내용을 모두 읽을 수 없었습니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. Something it holds or names, such as the versions of files it would release, could not be read or checked on this device.</comment>
+  </data>
+  <data name="approval_note_runs_unwatched" xml:space="preserve">
+    <value>이 실행을 지켜보는 사람은 없습니다. 이용 중인 요금제의 약관이 적용되며, 지킬 책임은 본인에게 있습니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person’s program would run on a schedule and use a plan they pay another company for, such as ChatGPT. That company’s terms apply to these runs.</comment>
+  </data>
+  <data name="approval_note_support_files" xml:space="preserve">
+    <value>이 메시지의 파일은 여기에서 표시할 수 없습니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. An agent asks to send a message with files to URnetwork’s support, and this page can’t show the files, so they can’t be approved here.</comment>
+  </data>
+  <data name="approval_note_support_readers" xml:space="preserve">
+    <value>URnetwork 고객 지원과 안내문에 나온 회사들이 이 메시지를 읽습니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. An agent asks to send a message to URnetwork’s support. The disclosure is the notice on the Support page, which names the companies that handle support for URnetwork.</comment>
+  </data>
+  <data name="approval_note_support_readers_person" xml:space="preserve">
+    <value>URnetwork 고객 지원팀의 담당자가 이 메시지를 읽습니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. An agent asks to send a message to URnetwork’s support.</comment>
+  </data>
+  <data name="approval_note_support_readers_triage" xml:space="preserve">
+    <value>URnetwork 고객 지원팀의 담당자, AI 에이전트, 그 모델의 제공업체가 이 메시지를 읽습니다.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. An agent asks to send a message to URnetwork’s support. An AI agent sorts the messages first; the company that runs its model sees them too.</comment>
+  </data>
   <data name="approval_old_devices" xml:space="preserve">
     <value>제거할 기기</value>
     <comment>Pending approvals, old browser devices near the network's cap: the title over the devices to remove</comment>
@@ -1528,6 +2140,154 @@
   <data name="approval_revoke_title" xml:space="preserve">
     <value>이 기기의 접근 권한을 취소할까요?</value>
     <comment>Pending approvals: asks before the device that was just added is revoked</comment>
+  </data>
+  <data name="approval_word_afterwards" xml:space="preserve">
+    <value>진행 중인 작업 후</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After How it starts.</comment>
+  </data>
+  <data name="approval_word_blocker" xml:space="preserve">
+    <value>전달을 막는 문제</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After How serious: a finding that has to be put right before anything is sent.</comment>
+  </data>
+  <data name="approval_word_calendar_viewers" xml:space="preserve">
+    <value>이 캘린더를 볼 수 있는 모든 사람</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Audience, on a calendar’s request: who would see the events.</comment>
+  </data>
+  <data name="approval_word_crosses" xml:space="preserve">
+    <value>그 기기의 명령이 이 실행의 내용을 받음</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What it’s for. The command runs on another machine.</comment>
+  </data>
+  <data name="approval_word_from_container" xml:space="preserve">
+    <value>엔클레이브의 컨테이너에서 옴</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. A container is a closed-off program on an enclave, a private cloud machine.</comment>
+  </data>
+  <data name="approval_word_from_enclave" xml:space="preserve">
+    <value>엔클레이브에서 옴</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. An enclave is a private cloud machine.</comment>
+  </data>
+  <data name="approval_word_goes_on" xml:space="preserve">
+    <value>에이전트가 이 실행을 이어감</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What it’s for. The agent there gets what the earlier run holds.</comment>
+  </data>
+  <data name="approval_word_internet_chosen" xml:space="preserve">
+    <value>선택한 출구를 통해</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Internet access. An exit is a device whose internet connection others use.</comment>
+  </data>
+  <data name="approval_word_internet_exits" xml:space="preserve">
+    <value>URnetwork를 통해</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Internet access.</comment>
+  </data>
+  <data name="approval_word_internet_none" xml:space="preserve">
+    <value>없음</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Internet access.</comment>
+  </data>
+  <data name="approval_word_internet_straight" xml:space="preserve">
+    <value>제공업체에서 직접</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Internet access. The company that runs the machine sees where its traffic goes.</comment>
+  </data>
+  <data name="approval_word_into_running" xml:space="preserve">
+    <value>진행 중인 작업 중간에</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After How it starts. The agent gets the text while it works, and it changes what it does.</comment>
+  </data>
+  <data name="approval_word_it_decides" xml:space="preserve">
+    <value>다른 기기가 결정</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the agent is busy: the software on that device chooses to wait or to start a new session.</comment>
+  </data>
+  <data name="approval_word_major" xml:space="preserve">
+    <value>중대한 문제</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After How serious: a serious finding of a reviewer.</comment>
+  </data>
+  <data name="approval_word_new_session" xml:space="preserve">
+    <value>새 세션</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the agent is busy: the task starts a new session.</comment>
+  </data>
+  <data name="approval_word_new_task" xml:space="preserve">
+    <value>새 작업으로</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After How it starts.</comment>
+  </data>
+  <data name="approval_word_no" xml:space="preserve">
+    <value>아니요</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. The answer to what the line’s label asks.</comment>
+  </data>
+  <data name="approval_word_no_end" xml:space="preserve">
+    <value>종료 없음</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After the label Until: what the request allows stays allowed for good.</comment>
+  </data>
+  <data name="approval_word_nobody" xml:space="preserve">
+    <value>없음</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After The calendar mails: the provider sends no mail about the event.</comment>
+  </data>
+  <data name="approval_word_not_read" xml:space="preserve">
+    <value>이 기기에서 읽을 수 없음</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After a label: this device has no copy of it to show.</comment>
+  </data>
+  <data name="approval_word_own_data" xml:space="preserve">
+    <value>서비스에 있는 내 데이터</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What it changes.</comment>
+  </data>
+  <data name="approval_word_per_day" xml:space="preserve">
+    <value>매일</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After The budget is for.</comment>
+  </data>
+  <data name="approval_word_per_month" xml:space="preserve">
+    <value>매월</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After The budget is for.</comment>
+  </data>
+  <data name="approval_word_per_run" xml:space="preserve">
+    <value>실행마다</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After The budget is for. A run is one piece of work of an agent.</comment>
+  </data>
+  <data name="approval_word_program_not_trusted" xml:space="preserve">
+    <value>이 프로그램을 신뢰하지 않음</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. A program is a saved set of agents, tools and limits.</comment>
+  </data>
+  <data name="approval_word_reaches_people" xml:space="preserve">
+    <value>다른 사람에게 전달됨</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What it changes.</comment>
+  </data>
+  <data name="approval_word_read_outside" xml:space="preserve">
+    <value>에이전트가 외부 콘텐츠를 읽음</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. A web page, an email or a file somebody else wrote.</comment>
+  </data>
+  <data name="approval_word_reads_unseen" xml:space="preserve">
+    <value>이 세션이 읽는 내용을 URnetwork가 볼 수 없음</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. The agent runs in another app, whose own reading URnetwork does not see.</comment>
+  </data>
+  <data name="approval_word_record_unread" xml:space="preserve">
+    <value>에이전트 작업 기록을 읽을 수 없음</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks.</comment>
+  </data>
+  <data name="approval_word_same_program" xml:space="preserve">
+    <value>같은 앱의 다른 세션이 외부 콘텐츠를 읽음</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. Another session of the software that runs this agent.</comment>
+  </data>
+  <data name="approval_word_scheduled" xml:space="preserve">
+    <value>프로그램 일정에 따라 여기서 승인이 필요합니다</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why this asks: nothing is wrong with the request, the program’s schedule asks for an answer each time.</comment>
+  </data>
+  <data name="approval_word_session_folder" xml:space="preserve">
+    <value>세션의 폴더</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Folder.</comment>
+  </data>
+  <data name="approval_word_settings_changed" xml:space="preserve">
+    <value>에이전트 설정이 바뀜</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. The settings of the software that runs the agent.</comment>
+  </data>
+  <data name="approval_word_unwatched" xml:space="preserve">
+    <value>에이전트 작업 일부가 기록되지 않음</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. The app could not follow all that the agent did.</comment>
+  </data>
+  <data name="approval_word_waits" xml:space="preserve">
+    <value>작업이 기다림</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the agent is busy.</comment>
+  </data>
+  <data name="approval_word_web_tool" xml:space="preserve">
+    <value>에이전트가 웹을 사용함</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks.</comment>
+  </data>
+  <data name="approval_word_yes" xml:space="preserve">
+    <value>예</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. The answer to what the line’s label asks.</comment>
   </data>
   <data name="approvals_failed" xml:space="preserve">
     <value>승인을 불러올 수 없습니다.</value>
@@ -17045,8 +17805,8 @@
     <comment>Description under the add-widgets settings row.</comment>
   </data>
   <data name="settings_approval_admission" xml:space="preserve">
-    <value>기기 가입 승인</value>
-    <comment>Account Settings, pending approvals for the enrolled device. Device admission</comment>
+    <value>기기 들여보내기</value>
+    <comment>Pending approvals: the name of a request in the list, and the title of its page: a new device waits to join the network.</comment>
   </data>
   <data name="settings_approval_id" xml:space="preserve">
     <value>승인 ID</value>

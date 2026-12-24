@@ -1437,45 +1437,349 @@
     <value>Action</value>
     <comment>Pending approvals, one item: the name of an act this version of the app has no words for</comment>
   </data>
+  <data name="approval_field_agent" xml:space="preserve">
+    <value>Agent</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the agent a task goes to.</comment>
+  </data>
+  <data name="approval_field_agent_id" xml:space="preserve">
+    <value>ID de l’agent</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the id of the agent that asks.</comment>
+  </data>
+  <data name="approval_field_agent_reason" xml:space="preserve">
+    <value>Ce que dit l’agent</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the agent’s own words about what it asks. The agent wrote them, not the app.</comment>
+  </data>
+  <data name="approval_field_amount_kept" xml:space="preserve">
+    <value>Mis de côté</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the amount of money set aside for an enclave’s month.</comment>
+  </data>
+  <data name="approval_field_answer_by" xml:space="preserve">
+    <value>Répondre avant le</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the date and time when the request ends if nobody answers it.</comment>
+  </data>
+  <data name="approval_field_budget" xml:space="preserve">
+    <value>Budget</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before an amount of money, the most an agent may spend.</comment>
+  </data>
+  <data name="approval_field_budget_now" xml:space="preserve">
+    <value>Budget actuel</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before an amount of money: the budget as it is now, before the change.</comment>
+  </data>
+  <data name="approval_field_budget_period" xml:space="preserve">
+    <value>Le budget vaut pour</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Each day, Each month or Each run: how long a budget lasts.</comment>
+  </data>
   <data name="approval_field_confirm" xml:space="preserve">
     <value>Confirmation</value>
     <comment>Pending approvals and Other devices: the label before the check of the person's presence that is needed</comment>
+  </data>
+  <data name="approval_field_connection" xml:space="preserve">
+    <value>Connexion</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name the person gave to a connected service.</comment>
+  </data>
+  <data name="approval_field_content" xml:space="preserve">
+    <value>Ce qui est envoyé</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the whole text that would be sent to an agent, a command or a service.</comment>
+  </data>
+  <data name="approval_field_content_hash" xml:space="preserve">
+    <value>SHA-256</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the hash of what would be sent. The name of a hash function, the same in every language.</comment>
+  </data>
+  <data name="approval_field_criterion" xml:space="preserve">
+    <value>Ce qui a été contrôlé</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a question the reviewer of a result asked.</comment>
+  </data>
+  <data name="approval_field_criterion_met" xml:space="preserve">
+    <value>Vérifié, correct</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the questions a reviewer asked and found nothing wrong with.</comment>
+  </data>
+  <data name="approval_field_details" xml:space="preserve">
+    <value>Détails</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the text of a request this app can’t read in parts.</comment>
+  </data>
+  <data name="approval_field_device" xml:space="preserve">
+    <value>Appareil</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the device a message goes to, or a file was written on.</comment>
   </data>
   <data name="approval_field_device_id" xml:space="preserve">
     <value>ID de l’appareil</value>
     <comment>Pending approvals, one item: the id of the device, for support</comment>
   </data>
+  <data name="approval_field_effect" xml:space="preserve">
+    <value>Ce que cela change</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what a call to a connected service does.</comment>
+  </data>
+  <data name="approval_field_effort" xml:space="preserve">
+    <value>Effort</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before how hard the AI model thinks.</comment>
+  </data>
+  <data name="approval_field_enclave" xml:space="preserve">
+    <value>Enclave</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of an enclave, a private cloud machine.</comment>
+  </data>
+  <data name="approval_field_evidence" xml:space="preserve">
+    <value>Sur quoi cela repose</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what the reviewer’s finding rests on: a file and a line, or a source.</comment>
+  </data>
+  <data name="approval_field_file" xml:space="preserve">
+    <value>Fichier</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a file’s path.</comment>
+  </data>
+  <data name="approval_field_file_text" xml:space="preserve">
+    <value>Texte du fichier</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the whole text of a file that would be sent.</comment>
+  </data>
   <data name="approval_field_filed_by" xml:space="preserve">
     <value>Demandé par</value>
     <comment>Pending approvals, one item: who asked</comment>
+  </data>
+  <data name="approval_field_finding" xml:space="preserve">
+    <value>Ce qui ne va pas</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what a reviewer found wrong with a result.</comment>
+  </data>
+  <data name="approval_field_folder" xml:space="preserve">
+    <value>Dossier</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the folder a command or an agent’s task runs in.</comment>
   </data>
   <data name="approval_field_for" xml:space="preserve">
     <value>Pour qui</value>
     <comment>Pending approvals, one item: the person or agent that the access is for</comment>
   </data>
+  <data name="approval_field_from" xml:space="preserve">
+    <value>De</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the person’s own address an email would go out from.</comment>
+  </data>
+  <data name="approval_field_gateway_access" xml:space="preserve">
+    <value>Accès aux modèles de</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the id of a permission to use the network’s AI models from another app; the budget belongs to it.</comment>
+  </data>
+  <data name="approval_field_group" xml:space="preserve">
+    <value>Groupe</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the group that a new email address joins.</comment>
+  </data>
+  <data name="approval_field_harness" xml:space="preserve">
+    <value>Environnement d’exécution</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the software that runs the agent’s session, such as Codex.</comment>
+  </data>
+  <data name="approval_field_input" xml:space="preserve">
+    <value>Entrée de la commande</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the text a command reads as its input.</comment>
+  </data>
+  <data name="approval_field_internet" xml:space="preserve">
+    <value>Accès à internet</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before how programs on a cloud machine reach the internet.</comment>
+  </data>
+  <data name="approval_field_keeps_versions" xml:space="preserve">
+    <value>Conserve les versions précédentes</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before No: the file’s earlier versions would not be kept.</comment>
+  </data>
+  <data name="approval_field_mail_domain" xml:space="preserve">
+    <value>Courriels vers</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a domain, the part of an email address after the @: mail to it could go through a server that can’t prove who it is.</comment>
+  </data>
+  <data name="approval_field_member" xml:space="preserve">
+    <value>Membre</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the person of the team whose agent gets a message.</comment>
+  </data>
+  <data name="approval_field_method" xml:space="preserve">
+    <value>Type d’appel</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a word such as POST: the technical name of what a call to a service does.</comment>
+  </data>
+  <data name="approval_field_mode" xml:space="preserve">
+    <value>Comment cela commence</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before whether a task starts new work or goes into work that runs.</comment>
+  </data>
+  <data name="approval_field_model" xml:space="preserve">
+    <value>Modèle</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the AI model an agent is asked to use.</comment>
+  </data>
+  <data name="approval_field_month_kept" xml:space="preserve">
+    <value>Un mois mis de côté</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Yes or No: whether the money for a whole month is set aside for a cloud machine.</comment>
+  </data>
+  <data name="approval_field_path" xml:space="preserve">
+    <value>Chemin</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the path of a file in a repository.</comment>
+  </data>
+  <data name="approval_field_permissions" xml:space="preserve">
+    <value>Autorisations</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the permissions an agent’s session runs with, as its software calls them.</comment>
+  </data>
   <data name="approval_field_ports" xml:space="preserve">
     <value>Ports</value>
     <comment>Pending approvals, one item: the network ports that are asked for</comment>
+  </data>
+  <data name="approval_field_preview" xml:space="preserve">
+    <value>Aperçu</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the beginning of the email that an agent wants to send. A noun.</comment>
+  </data>
+  <data name="approval_field_price_per_hour" xml:space="preserve">
+    <value>Prix par heure</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before an amount of money.</comment>
+  </data>
+  <data name="approval_field_project" xml:space="preserve">
+    <value>Projet</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the project a session works on.</comment>
+  </data>
+  <data name="approval_field_protection" xml:space="preserve">
+    <value>Protection</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the short code for how a cloud machine is protected from those who run it.</comment>
+  </data>
+  <data name="approval_field_provider" xml:space="preserve">
+    <value>Fournisseur</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the company or network that runs a cloud machine.</comment>
+  </data>
+  <data name="approval_field_query" xml:space="preserve">
+    <value>Ajouté à l’adresse</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the technical details that a call to a service adds to its address.</comment>
   </data>
   <data name="approval_field_raised" xml:space="preserve">
     <value>Demandé</value>
     <comment>Pending approvals, one item: when it was asked for</comment>
   </data>
+  <data name="approval_field_read_only" xml:space="preserve">
+    <value>Lecture seule</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Yes or No: whether the task may only read files and change none.</comment>
+  </data>
   <data name="approval_field_reason" xml:space="preserve">
     <value>Motif</value>
     <comment>Pending approvals and Other devices: why it is asked for, or why a device is taken away</comment>
+  </data>
+  <data name="approval_field_record_kept" xml:space="preserve">
+    <value>Mémorisé pendant (secondes)</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number of seconds: for how long other computers remember a DNS record before they ask again.</comment>
+  </data>
+  <data name="approval_field_record_name" xml:space="preserve">
+    <value>Nom</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of a DNS record, such as www.</comment>
+  </data>
+  <data name="approval_field_record_type" xml:space="preserve">
+    <value>Type</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the type of a DNS record, such as A or TXT.</comment>
+  </data>
+  <data name="approval_field_record_value" xml:space="preserve">
+    <value>Valeur</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what a DNS record says, such as an IP address.</comment>
+  </data>
+  <data name="approval_field_region" xml:space="preserve">
+    <value>Région</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the cloud region an enclave runs in.</comment>
+  </data>
+  <data name="approval_field_repository_id" xml:space="preserve">
+    <value>ID du dépôt</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the id of the repository that holds what would change.</comment>
+  </data>
+  <data name="approval_field_restored" xml:space="preserve">
+    <value>Fichiers rétablis</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the paths of the files that would be put back as they were.</comment>
+  </data>
+  <data name="approval_field_restored_run" xml:space="preserve">
+    <value>Annule les modifications de</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the id of an agent’s run, whose changes to files would be undone.</comment>
+  </data>
+  <data name="approval_field_result" xml:space="preserve">
+    <value>Résultat</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the result of an agent’s work, which a reviewer read.</comment>
+  </data>
+  <data name="approval_field_review_cost" xml:space="preserve">
+    <value>Coût de la vérification</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before an amount of money.</comment>
+  </data>
+  <data name="approval_field_reviewer" xml:space="preserve">
+    <value>Vérificateur</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the AI model that checked a result before it was sent.</comment>
+  </data>
+  <data name="approval_field_run_id" xml:space="preserve">
+    <value>ID de l’exécution</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the id of the run, one piece of work of an agent, that asks.</comment>
+  </data>
+  <data name="approval_field_service" xml:space="preserve">
+    <value>Service</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of a connected service, such as a notes app.</comment>
+  </data>
+  <data name="approval_field_session" xml:space="preserve">
+    <value>Session</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the session a task goes to.</comment>
+  </data>
+  <data name="approval_field_severity" xml:space="preserve">
+    <value>Gravité</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Major issue or Blocking issue: how bad a reviewer’s finding is.</comment>
+  </data>
+  <data name="approval_field_size" xml:space="preserve">
+    <value>Taille de la machine</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of a cloud machine’s size, such as cpu-2.</comment>
   </data>
   <data name="approval_field_tainted" xml:space="preserve">
     <value>Contenu externe lu</value>
     <comment>Pending approvals, one item: whether the agent read content from outside, which may have misled it. The value is Yes or No</comment>
   </data>
+  <data name="approval_field_takes" xml:space="preserve">
+    <value>À quoi cela sert</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what an earlier run’s content would be used for.</comment>
+  </data>
+  <data name="approval_field_takes_events" xml:space="preserve">
+    <value>Événements d’agenda inclus</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: how many calendar events the content that goes along holds.</comment>
+  </data>
+  <data name="approval_field_takes_flagged" xml:space="preserve">
+    <value>Dont signalées</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: how many of these steps were marked as suspicious.</comment>
+  </data>
+  <data name="approval_field_takes_mails" xml:space="preserve">
+    <value>Courriels inclus</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: how many emails the content that goes along holds.</comment>
+  </data>
+  <data name="approval_field_takes_outside" xml:space="preserve">
+    <value>Dont venant de l’extérieur</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: how many of these steps hold text that somebody else wrote.</comment>
+  </data>
+  <data name="approval_field_takes_pages" xml:space="preserve">
+    <value>Pages web incluses</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: how many web pages the content that goes along holds.</comment>
+  </data>
+  <data name="approval_field_takes_results" xml:space="preserve">
+    <value>Réponses de services incluses</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: how many answers of connected services the content that goes along holds.</comment>
+  </data>
+  <data name="approval_field_takes_steps" xml:space="preserve">
+    <value>Étapes emportées</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: how many steps of an earlier run go along.</comment>
+  </data>
   <data name="approval_field_target" xml:space="preserve">
     <value>Cible</value>
     <comment>Pending approvals, one item: what the act is on, such as an address or a host</comment>
   </data>
+  <data name="approval_field_to" xml:space="preserve">
+    <value>À</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the addresses an email would go to.</comment>
+  </data>
+  <data name="approval_field_tool" xml:space="preserve">
+    <value>Outil</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the technical name of the tool that would send this.</comment>
+  </data>
+  <data name="approval_field_tools" xml:space="preserve">
+    <value>Outils</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the tools an agent may use.</comment>
+  </data>
   <data name="approval_field_until" xml:space="preserve">
     <value>Jusqu’au</value>
     <comment>Pending approvals, one item: when the access ends, or the recovery can last be refused</comment>
+  </data>
+  <data name="approval_field_url" xml:space="preserve">
+    <value>Lien</value>
+    <comment>Pending approvals: the label of a line under a warning, on which the link that the warning is about stands as it is. Never one to tap.</comment>
+  </data>
+  <data name="approval_field_version" xml:space="preserve">
+    <value>Version</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the version of a file that the agent had read.</comment>
+  </data>
+  <data name="approval_field_when_busy" xml:space="preserve">
+    <value>Si l’agent est occupé</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what happens with the task when the agent is already working.</comment>
+  </data>
+  <data name="approval_field_why" xml:space="preserve">
+    <value>Pourquoi cette demande</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the reasons why this needs the person’s answer.</comment>
   </data>
   <data name="approval_for_support" xml:space="preserve">
     <value>Pour l’assistance</value>
@@ -1509,6 +1813,314 @@
     <value>Suite ci-dessous</value>
     <comment>Where a person approves what an AI agent asks (a card in a run, the approval page, a mail's text, a list of files), and the request is longer than its place. Stands at the line where the text is cut, and says that it goes on further down. It is also a button: a press scrolls to the end. Approve can't be pressed until the end was on screen. Short, as it stands on one line.</comment>
   </data>
+  <data name="approval_note_calendar_host" xml:space="preserve">
+    <value>Le nom d’hôte du calendrier n’est pas valide.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. About the calendar itself, not one event. Its server’s name is not a valid internet name, so it may pass for another. The name stands on a line of its own under the sentence, never in it.</comment>
+  </data>
+  <data name="approval_note_calendar_link_changed" xml:space="preserve">
+    <value>Le lien du calendrier mène maintenant à un autre calendrier ou compte.</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. An agent asks to write to a calendar the person connected; the connection is called calendar link (settings_calendar_link). It was changed since the agent asked, so the events would go to another calendar than the one the request names.</comment>
+  </data>
+  <data name="approval_note_calendar_link_gone" xml:space="preserve">
+    <value>Le lien du calendrier n’est plus sur cet appareil.</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. An agent asks to write to a calendar the person connected; the connection is called calendar link (settings_calendar_link). It was removed since the agent asked, or this device never had it.</comment>
+  </data>
+  <data name="approval_note_calendar_link_unread" xml:space="preserve">
+    <value>Cet appareil n’a pas pu lire le lien du calendrier.</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. An agent asks to write to a calendar the person connected; the connection is called calendar link (settings_calendar_link). This device could not read it, so it can’t tell which calendar would be written to.</comment>
+  </data>
+  <data name="approval_note_cathedral_commands" xml:space="preserve">
+    <value>Cathedral : URnetwork et Cathedral peuvent y exécuter des commandes</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. Who can run commands inside the enclave. Cathedral is the proper name of a provider. The same words as compute_holder_cathedral.</comment>
+  </data>
+  <data name="approval_note_cathedral_reads_mail" xml:space="preserve">
+    <value>Cathedral et quiconque détient la clé de compte d’URnetwork peuvent lire ces courriels, y compris les messages de réinitialisation de mot de passe.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. For an enclave that sorts the network’s mail on Cathedral’s machines. Cathedral is the proper name of a provider.</comment>
+  </data>
+  <data name="approval_note_disclosure_missing" xml:space="preserve">
+    <value>Cet appareil n’a pas pu afficher une notice liée à cette demande.</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. A signed notice about who can see the person’s data belongs to it (the page “Disclosures” in Settings), and this device could not show it.</comment>
+  </data>
+  <data name="approval_note_does_admit_device" xml:space="preserve">
+    <value>Le nouvel appareil aura accès à votre réseau. N’approuvez que s’il affiche le même numéro de sécurité.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A new device waits to join; its safety number stands on the page.</comment>
+  </data>
+  <data name="approval_note_does_attached_task" xml:space="preserve">
+    <value>Toute la tâche part vers une session sur cet appareil. Elle s’exécute avec votre forfait et les autorisations de cet appareil.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A task for a coding agent’s session that runs on another of the person’s devices.</comment>
+  </data>
+  <data name="approval_note_does_call_service" xml:space="preserve">
+    <value>Cela part vers un service que vous avez connecté, avec votre compte.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A call to a service such as a notes app, which the person connected.</comment>
+  </data>
+  <data name="approval_note_does_create_address" xml:space="preserve">
+    <value>En approuvant, cette adresse est créée.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A new email address at the network’s domain.</comment>
+  </data>
+  <data name="approval_note_does_create_enclave" xml:space="preserve">
+    <value>Cela crée une machine privée dans le cloud.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A private cloud machine for the person’s agents.</comment>
+  </data>
+  <data name="approval_note_does_delete_enclave" xml:space="preserve">
+    <value>La machine est détruite avec tout ce qu’elle contient, et ses réglages sont effacés.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A private cloud machine is deleted for good.</comment>
+  </data>
+  <data name="approval_note_does_delete_record" xml:space="preserve">
+    <value>Cela supprime tous les enregistrements ayant ce nom et ce type.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A DNS record that an agent deletes.</comment>
+  </data>
+  <data name="approval_note_does_finish_work" xml:space="preserve">
+    <value>En approuvant, ce travail est fusionné et envoyé comme le dit le plan ici.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Open pieces of an agent’s work are merged and pushed; each step stands on the page.</comment>
+  </data>
+  <data name="approval_note_does_import" xml:space="preserve">
+    <value>Elle exécute ce qui a été importé, dans la limite du budget mensuel indiqué ici. À l’arrêt, elle ne coûte rien.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An app the person imports runs in the new machine; the budget stands on the page.</comment>
+  </data>
+  <data name="approval_note_does_internet_after" xml:space="preserve">
+    <value>Il avait lu du contenu externe pendant qu’il n’avait pas accès à internet.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A device was without internet while it read mail, web pages or files from outside.</comment>
+  </data>
+  <data name="approval_note_does_internet_change" xml:space="preserve">
+    <value>Cela change la façon dont cet appareil accède à internet.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A change this version of the app has no closer word for.</comment>
+  </data>
+  <data name="approval_note_does_internet_exits" xml:space="preserve">
+    <value>Cet appareil n’accède à internet que par les sorties indiquées ici.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. The person’s own devices or enclaves that send a device’s traffic on; each stands on a line.</comment>
+  </data>
+  <data name="approval_note_does_internet_kept" xml:space="preserve">
+    <value>Il doit garder son accès à internet par URnetwork activé.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. The device that asks has to keep the default setting.</comment>
+  </data>
+  <data name="approval_note_does_internet_none" xml:space="preserve">
+    <value>Ensuite, cet appareil n’aura plus accès à internet.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A device asks to cut its own internet access.</comment>
+  </data>
+  <data name="approval_note_does_internet_open" xml:space="preserve">
+    <value>Cet appareil peut de nouveau accéder à internet par URnetwork.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A device whose internet access was off or limited.</comment>
+  </data>
+  <data name="approval_note_does_mail_unverified" xml:space="preserve">
+    <value>Les e-mails vers ce domaine sont envoyés même si son serveur ne peut pas prouver qui il est. Quelqu’un sur le trajet pourrait les lire.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Mail to a domain whose server has no valid certificate.</comment>
+  </data>
+  <data name="approval_note_does_manage_agents" xml:space="preserve">
+    <value>Cet appareil pourra donner des tâches aux agents là-bas, les guider et les arrêter. Ils dépensent le budget de leur parrain. Il ne pourra ni lancer de nouveaux agents ni ouvrir un terminal.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. One device asks to work with the agents that run on another.</comment>
+  </data>
+  <data name="approval_note_does_open_address" xml:space="preserve">
+    <value>L’agent a composé cette adresse lui-même. Le site reçoit l’adresse entière, avec tout ce que l’agent y a écrit.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An agent asks to open a web address that no page or person gave it.</comment>
+  </data>
+  <data name="approval_note_does_own_cloud" xml:space="preserve">
+    <value>Elle est facturée à votre propre compte cloud.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. The machine runs in the person’s own account at a cloud provider.</comment>
+  </data>
+  <data name="approval_note_does_price_unknown" xml:space="preserve">
+    <value>Son prix n’est pas connu ici.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. No price stands on the page, since the cloud provider’s is not known.</comment>
+  </data>
+  <data name="approval_note_does_raise_budget" xml:space="preserve">
+    <value>Ensuite, il sera possible de dépenser jusqu’au nouveau budget.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An agent asks for more money to spend; the new amount stands on the page.</comment>
+  </data>
+  <data name="approval_note_does_schedule" xml:space="preserve">
+    <value>Le programme s’exécute à ces heures sans vous demander, dans les limites indiquées ici, jusqu’à ce qu’il change.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A program runs by the clock; the times and the limits stand on the page.</comment>
+  </data>
+  <data name="approval_note_does_scheduled" xml:space="preserve">
+    <value>La planification du programme demande ici votre accord.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A program that runs by the clock asks before this act, each time.</comment>
+  </data>
+  <data name="approval_note_does_send_device" xml:space="preserve">
+    <value>Cela part vers l’appareil indiqué ici.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A message for an agent on another device named on the page.</comment>
+  </data>
+  <data name="approval_note_does_send_enclave" xml:space="preserve">
+    <value>Cela part dans l’enclave indiquée ici.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A message for an agent, or a command, in a private cloud machine named on the page.</comment>
+  </data>
+  <data name="approval_note_does_send_mail" xml:space="preserve">
+    <value>En approuvant, cet e-mail est envoyé.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An email that an agent wrote.</comment>
+  </data>
+  <data name="approval_note_does_send_member" xml:space="preserve">
+    <value>Cela part vers l’agent d’un autre membre.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A message for the agent of another person in the network.</comment>
+  </data>
+  <data name="approval_note_does_send_reviewed" xml:space="preserve">
+    <value>La relecture n’a pas validé cela. Si vous approuvez, il faudra toujours les autres accords habituels.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A second AI model read the result before it is sent, and found a problem.</comment>
+  </data>
+  <data name="approval_note_does_set_record" xml:space="preserve">
+    <value>Cela remplace tous les enregistrements ayant ce nom et ce type.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A DNS record that an agent writes.</comment>
+  </data>
+  <data name="approval_note_does_share_in" xml:space="preserve">
+    <value>Ensuite, un autre réseau pourra accéder à ce qui est indiqué ici.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Access from another network to what stands on the page.</comment>
+  </data>
+  <data name="approval_note_does_share_out" xml:space="preserve">
+    <value>Ensuite, votre appareil pourra accéder à un autre réseau.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Access from this person’s device to a service of another network.</comment>
+  </data>
+  <data name="approval_note_does_share_program" xml:space="preserve">
+    <value>Les personnes qui ont le lien voient le programme tel qu’il est maintenant, pas vos changements ultérieurs.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A program the person built is shared by a link.</comment>
+  </data>
+  <data name="approval_note_does_straight" xml:space="preserve">
+    <value>Son trafic part vers internet directement depuis son fournisseur, qui peut voir les adresses contactées.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A private cloud machine’s traffic would no longer go through URnetwork.</comment>
+  </data>
+  <data name="approval_note_does_support" xml:space="preserve">
+    <value>En approuvant, ce message est envoyé à l’assistance.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A message that an agent wrote to URnetwork’s support.</comment>
+  </data>
+  <data name="approval_note_does_unsubscribe" xml:space="preserve">
+    <value>La liste est priée de ne plus écrire à l’adresse où le message est arrivé. Elle n’apprend rien d’autre, pas même votre adresse IP.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Leaving a mailing list through its own link.</comment>
+  </data>
+  <data name="approval_note_does_write_events" xml:space="preserve">
+    <value>En approuvant, seuls les événements dont l’interrupteur est activé sont écrits.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Each event is a card with a switch.</comment>
+  </data>
+  <data name="approval_note_event_address" xml:space="preserve">
+    <value>{} : le domaine de cette adresse n’est pas valide.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. {field} is the name of the line it is about as the page writes it, such as Title or Location: it stands first, so that no language has to bend it. An email address on the line has a domain, the part after the @, that is not a valid internet name, so it may pass for another. The address stands on a line of its own under the sentence, never in it.</comment>
+  </data>
+  <data name="approval_note_event_address_before" xml:space="preserve">
+    <value>{}, avant modification : le domaine de cette adresse n’est pas valide.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. {field} is the name of the line it is about as the page writes it, such as Title or Location: it stands first, so that no language has to bend it. An email address on the line has a domain, the part after the @, that is not a valid internet name, so it may pass for another. The address stands on a line of its own under the sentence, never in it. This one is about what stands in the calendar now, which the change replaces.</comment>
+  </data>
+  <data name="approval_note_event_hidden" xml:space="preserve">
+    <value>{} : les caractères invisibles sont affichés ici sous forme de codes.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. {field} is the name of the line it is about as the page writes it, such as Title or Location: it stands first, so that no language has to bend it. The line holds characters that can’t be seen, or that turn the direction of the text. The page writes each as a code such as \u{200B}, so that the person sees that they are there.</comment>
+  </data>
+  <data name="approval_note_event_hidden_before" xml:space="preserve">
+    <value>{}, avant modification : les caractères invisibles sont affichés ici sous forme de codes.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. {field} is the name of the line it is about as the page writes it, such as Title or Location: it stands first, so that no language has to bend it. The line holds characters that can’t be seen, or that turn the direction of the text. The page writes each as a code such as \u{200B}, so that the person sees that they are there. This one is about what stands in the calendar now, which the change replaces.</comment>
+  </data>
+  <data name="approval_note_event_link" xml:space="preserve">
+    <value>Cet événement contient un lien que l’on peut ouvrir depuis une app de calendrier.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. Its title, location or description holds a link, and calendar apps make a link in an event one to open. The link and its host each stand on a line of their own under the sentence, never in it.</comment>
+  </data>
+  <data name="approval_note_event_link_host" xml:space="preserve">
+    <value>Cet événement contient un lien vers un hôte dont le nom n’est pas valide.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. A link in its title, location or description leads to a host whose name is not a valid internet name, so it may pass for another. The link stands on a line of its own under the sentence, never in it.</comment>
+  </data>
+  <data name="approval_note_event_link_unknown" xml:space="preserve">
+    <value>Cet événement contient un lien, et cet appareil ne peut pas savoir où il mène.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. Its title, location or description holds a link, and the app could not work out which host it leads to. The link stands on a line of its own under the sentence, never in it.</comment>
+  </data>
+  <data name="approval_note_event_source_location" xml:space="preserve">
+    <value>Le lieu contient un lien qui ne figure pas dans le message que cite l’agent.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. The agent says that the event comes from an email message, and the app looked: a link in the event’s location is nowhere in it, so it may lead somewhere the sender never named.</comment>
+  </data>
+  <data name="approval_note_event_source_title" xml:space="preserve">
+    <value>Le titre ne figure pas dans le message que cite l’agent.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. The agent says that the event comes from an email message, and the app looked: the event’s title is nowhere in it, so the agent may have made it up or have it from somewhere else.</comment>
+  </data>
+  <data name="approval_note_event_source_unread" xml:space="preserve">
+    <value>Cet appareil n’a pas pu lire le message que cite l’agent.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. The agent says that the event comes from an email message. The app could not find or read that message on this device, so nothing here confirms what the agent says.</comment>
+  </data>
+  <data name="approval_note_holder_reads" xml:space="preserve">
+    <value>La personne qui détient cette machine pourrait lire tout le contenu de vos appareils grâce à une attaque qu’aucun contrôle ne peut détecter.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The holder is whoever physically controls the machine the enclave runs on. The same words as compute_holder_notice.</comment>
+  </data>
+  <data name="approval_note_holder_reads_mail" xml:space="preserve">
+    <value>Cette personne pourrait lire les courriels que la machine reçoit pour chaque membre.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. Under approval_note_holder_reads, for an enclave that sorts the network’s mail. The same words as compute_holder_indexer.</comment>
+  </data>
+  <data name="approval_note_host_international" xml:space="preserve">
+    <value>Ce nom d’hôte contient des lettres spéciales. Il est affiché ici sous sa forme codée.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. A host of the request has letters outside a to z, such as ü or Cyrillic ones, which can look like another host’s. The page writes it in its encoded form, which begins with xn--. The host stands on a line of its own under the sentence, never in it.</comment>
+  </data>
+  <data name="approval_note_import_offline" xml:space="preserve">
+    <value>Il s’exécute dans sa propre enclave, sans internet.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own.</comment>
+  </data>
+  <data name="approval_note_import_online" xml:space="preserve">
+    <value>Il s’exécute dans sa propre enclave et utilise l’internet de votre réseau, comme vos autres enclaves.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own.</comment>
+  </data>
+  <data name="approval_note_import_reads_all" xml:space="preserve">
+    <value>Il peut lire vos fichiers, courriels, calendrier et historique. Il demande avant d’écrire ou d’envoyer.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own. Under approval_note_import_offline: what the imported skills can read in this version.</comment>
+  </data>
+  <data name="approval_note_import_reads_repos" xml:space="preserve">
+    <value>Il peut lire vos dépôts et votre historique. Il demande avant de lire vos courriels, votre calendrier, vos services ou vos fichiers privés, et avant d’écrire ou d’envoyer.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own. Under approval_note_import_online: what the imported skills can read in this version. Repos are the person’s own, stored in URnetwork.</comment>
+  </data>
+  <data name="approval_note_indexer_reads_mail" xml:space="preserve">
+    <value>Elle lira les courriels entrants de chaque membre, et chaque boîte à laquelle un membre lui donne accès.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The enclave would sort mail for the whole network. A mailbox is read only where its member gives access.</comment>
+  </data>
+  <data name="approval_note_link_host" xml:space="preserve">
+    <value>Le nom d’hôte de ce lien n’est pas valide.</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. The link’s host is not a valid internet name, so it may pass for another. The link stands on a line of its own on the page.</comment>
+  </data>
+  <data name="approval_note_link_unknown" xml:space="preserve">
+    <value>Cet appareil ne peut pas savoir où mène ce lien.</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. The app could not work out which host the link leads to. The link stands on a line of its own on the page.</comment>
+  </data>
+  <data name="approval_note_request_hidden" xml:space="preserve">
+    <value>Les caractères invisibles de cette demande sont affichés sous forme de codes.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. Some text of the request holds characters that can’t be seen, or that turn the direction of the text. The page writes each as a code such as \u{200B}.</comment>
+  </data>
+  <data name="approval_note_request_high_risk" xml:space="preserve">
+    <value>Cette demande est considérée comme à haut risque.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The network’s rules, or the agent that asks, count this request as high risk.</comment>
+  </data>
+  <data name="approval_note_request_long" xml:space="preserve">
+    <value>Cette demande est trop longue pour être affichée en entier sur cet appareil.</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. A text of it, or a list, is longer than the app shows whole, and nothing is approved that was not shown.</comment>
+  </data>
+  <data name="approval_note_request_mismatch" xml:space="preserve">
+    <value>Ce que montre cette demande ne correspond pas à ce qu’elle ferait.</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. The app checked it: the words it shows are not what it holds, so approving could allow something else than what the person reads.</comment>
+  </data>
+  <data name="approval_note_request_name" xml:space="preserve">
+    <value>Cet appareil n’a pas pu vérifier le nom indiqué dans cette demande.</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. An agent asks to receive connections under a name, and this device could not confirm which service the name stands for.</comment>
+  </data>
+  <data name="approval_note_request_newer" xml:space="preserve">
+    <value>Cette version de l’app ne peut pas afficher toute la demande.</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. It was made by a newer version and holds something this version does not know how to show.</comment>
+  </data>
+  <data name="approval_note_request_read_outside" xml:space="preserve">
+    <value>L’agent a lu du contenu externe avant de faire cette demande. Ce contenu l’y a peut-être poussé.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. Content from outside is a web page, an email or a file somebody else wrote. It can hold hidden instructions for the agent.</comment>
+  </data>
+  <data name="approval_note_request_sealed" xml:space="preserve">
+    <value>Cet appareil n’a pas pu ouvrir une partie de cette demande.</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. A part of it is encrypted for the person’s devices, and this device could not open it.</comment>
+  </data>
+  <data name="approval_note_request_unread" xml:space="preserve">
+    <value>Cet appareil n’a pas pu lire tout ce que concerne cette demande.</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. Something it holds or names, such as the versions of files it would release, could not be read or checked on this device.</comment>
+  </data>
+  <data name="approval_note_runs_unwatched" xml:space="preserve">
+    <value>Personne ne surveille ces exécutions. Les conditions de votre forfait s’appliquent, à vous de les respecter.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person’s program would run on a schedule and use a plan they pay another company for, such as ChatGPT. That company’s terms apply to these runs.</comment>
+  </data>
+  <data name="approval_note_support_files" xml:space="preserve">
+    <value>Les fichiers de ce message ne peuvent pas être affichés ici.</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. An agent asks to send a message with files to URnetwork’s support, and this page can’t show the files, so they can’t be approved here.</comment>
+  </data>
+  <data name="approval_note_support_readers" xml:space="preserve">
+    <value>L’assistance d’URnetwork et les sociétés que nomme sa notice liront ce message.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. An agent asks to send a message to URnetwork’s support. The disclosure is the notice on the Support page, which names the companies that handle support for URnetwork.</comment>
+  </data>
+  <data name="approval_note_support_readers_person" xml:space="preserve">
+    <value>Une personne de l’équipe d’assistance d’URnetwork lira ce message.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. An agent asks to send a message to URnetwork’s support.</comment>
+  </data>
+  <data name="approval_note_support_readers_triage" xml:space="preserve">
+    <value>Une personne de l’équipe d’assistance d’URnetwork, l’agent IA et le fournisseur de son modèle liront ce message.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. An agent asks to send a message to URnetwork’s support. An AI agent sorts the messages first; the company that runs its model sees them too.</comment>
+  </data>
   <data name="approval_old_devices" xml:space="preserve">
     <value>Appareils à retirer</value>
     <comment>Pending approvals, old browser devices near the network's cap: the title over the devices to remove</comment>
@@ -1536,6 +2148,154 @@
   <data name="approval_revoke_title" xml:space="preserve">
     <value>Révoquer l’accès de cet appareil ?</value>
     <comment>Pending approvals: asks before the device that was just added is revoked</comment>
+  </data>
+  <data name="approval_word_afterwards" xml:space="preserve">
+    <value>Après le travail en cours</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After How it starts.</comment>
+  </data>
+  <data name="approval_word_blocker" xml:space="preserve">
+    <value>Problème bloquant</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After How serious: a finding that has to be put right before anything is sent.</comment>
+  </data>
+  <data name="approval_word_calendar_viewers" xml:space="preserve">
+    <value>Toute personne qui peut voir cet agenda</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Audience, on a calendar’s request: who would see the events.</comment>
+  </data>
+  <data name="approval_word_crosses" xml:space="preserve">
+    <value>Une commande sur cet appareil reçoit le contenu de cette exécution</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What it’s for. The command runs on another machine.</comment>
+  </data>
+  <data name="approval_word_from_container" xml:space="preserve">
+    <value>Cela vient d’un conteneur dans une enclave</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. A container is a closed-off program on an enclave, a private cloud machine.</comment>
+  </data>
+  <data name="approval_word_from_enclave" xml:space="preserve">
+    <value>Cela vient d’une enclave</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. An enclave is a private cloud machine.</comment>
+  </data>
+  <data name="approval_word_goes_on" xml:space="preserve">
+    <value>Un agent poursuit cette exécution</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What it’s for. The agent there gets what the earlier run holds.</comment>
+  </data>
+  <data name="approval_word_internet_chosen" xml:space="preserve">
+    <value>Par les sorties que vous avez choisies</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Internet access. An exit is a device whose internet connection others use.</comment>
+  </data>
+  <data name="approval_word_internet_exits" xml:space="preserve">
+    <value>Par URnetwork</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Internet access.</comment>
+  </data>
+  <data name="approval_word_internet_none" xml:space="preserve">
+    <value>Aucun</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Internet access.</comment>
+  </data>
+  <data name="approval_word_internet_straight" xml:space="preserve">
+    <value>Directement depuis son fournisseur</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Internet access. The company that runs the machine sees where its traffic goes.</comment>
+  </data>
+  <data name="approval_word_into_running" xml:space="preserve">
+    <value>Au milieu du travail en cours</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After How it starts. The agent gets the text while it works, and it changes what it does.</comment>
+  </data>
+  <data name="approval_word_it_decides" xml:space="preserve">
+    <value>L’autre appareil décide</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the agent is busy: the software on that device chooses to wait or to start a new session.</comment>
+  </data>
+  <data name="approval_word_major" xml:space="preserve">
+    <value>Problème majeur</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After How serious: a serious finding of a reviewer.</comment>
+  </data>
+  <data name="approval_word_new_session" xml:space="preserve">
+    <value>Nouvelle session</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the agent is busy: the task starts a new session.</comment>
+  </data>
+  <data name="approval_word_new_task" xml:space="preserve">
+    <value>Comme nouvelle tâche</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After How it starts.</comment>
+  </data>
+  <data name="approval_word_no" xml:space="preserve">
+    <value>Non</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. The answer to what the line’s label asks.</comment>
+  </data>
+  <data name="approval_word_no_end" xml:space="preserve">
+    <value>Sans fin</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After the label Until: what the request allows stays allowed for good.</comment>
+  </data>
+  <data name="approval_word_nobody" xml:space="preserve">
+    <value>Personne</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After The calendar mails: the provider sends no mail about the event.</comment>
+  </data>
+  <data name="approval_word_not_read" xml:space="preserve">
+    <value>Illisible sur cet appareil</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After a label: this device has no copy of it to show.</comment>
+  </data>
+  <data name="approval_word_own_data" xml:space="preserve">
+    <value>Vos propres données dans le service</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What it changes.</comment>
+  </data>
+  <data name="approval_word_per_day" xml:space="preserve">
+    <value>Chaque jour</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After The budget is for.</comment>
+  </data>
+  <data name="approval_word_per_month" xml:space="preserve">
+    <value>Chaque mois</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After The budget is for.</comment>
+  </data>
+  <data name="approval_word_per_run" xml:space="preserve">
+    <value>Chaque exécution</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After The budget is for. A run is one piece of work of an agent.</comment>
+  </data>
+  <data name="approval_word_program_not_trusted" xml:space="preserve">
+    <value>Vous n’avez pas accordé votre confiance à ce programme</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. A program is a saved set of agents, tools and limits.</comment>
+  </data>
+  <data name="approval_word_reaches_people" xml:space="preserve">
+    <value>Cela touche d’autres personnes</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What it changes.</comment>
+  </data>
+  <data name="approval_word_read_outside" xml:space="preserve">
+    <value>L’agent a lu du contenu externe</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. A web page, an email or a file somebody else wrote.</comment>
+  </data>
+  <data name="approval_word_reads_unseen" xml:space="preserve">
+    <value>URnetwork ne voit pas ce que lit cette session</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. The agent runs in another app, whose own reading URnetwork does not see.</comment>
+  </data>
+  <data name="approval_word_record_unread" xml:space="preserve">
+    <value>Le relevé du travail de l’agent est illisible</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks.</comment>
+  </data>
+  <data name="approval_word_same_program" xml:space="preserve">
+    <value>Une autre session de la même application a lu du contenu externe</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. Another session of the software that runs this agent.</comment>
+  </data>
+  <data name="approval_word_scheduled" xml:space="preserve">
+    <value>La planification du programme demande ici votre accord</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why this asks: nothing is wrong with the request, the program’s schedule asks for an answer each time.</comment>
+  </data>
+  <data name="approval_word_session_folder" xml:space="preserve">
+    <value>Le dossier de la session</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Folder.</comment>
+  </data>
+  <data name="approval_word_settings_changed" xml:space="preserve">
+    <value>Les réglages de l’agent ont changé</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. The settings of the software that runs the agent.</comment>
+  </data>
+  <data name="approval_word_unwatched" xml:space="preserve">
+    <value>Une partie du travail de l’agent n’a pas été enregistrée</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. The app could not follow all that the agent did.</comment>
+  </data>
+  <data name="approval_word_waits" xml:space="preserve">
+    <value>La tâche attend</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the agent is busy.</comment>
+  </data>
+  <data name="approval_word_web_tool" xml:space="preserve">
+    <value>L’agent a utilisé le web</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks.</comment>
+  </data>
+  <data name="approval_word_yes" xml:space="preserve">
+    <value>Oui</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. The answer to what the line’s label asks.</comment>
   </data>
   <data name="approvals_failed" xml:space="preserve">
     <value>Impossible de charger les approbations.</value>
@@ -17326,8 +18086,8 @@ du monde</value>
     <comment>Description under the add-widgets settings row.</comment>
   </data>
   <data name="settings_approval_admission" xml:space="preserve">
-    <value>Admission d’un appareil</value>
-    <comment>Account Settings, pending approvals for the enrolled device. Device admission</comment>
+    <value>Laisser entrer un appareil</value>
+    <comment>Pending approvals: the name of a request in the list, and the title of its page: a new device waits to join the network.</comment>
   </data>
   <data name="settings_approval_id" xml:space="preserve">
     <value>Identifiant d’approbation</value>
