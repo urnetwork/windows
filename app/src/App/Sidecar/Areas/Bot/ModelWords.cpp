@@ -163,6 +163,10 @@ hstring ModelDayText(const std::string& day) {
   return DayText(std::chrono::duration_cast<std::chrono::milliseconds>(at.time_since_epoch()).count());
 }
 
+hstring ShareOfBasisPoints(int64_t basisPoints) {
+  return Say("bot_run_context_percent", NumberIn(static_cast<double>(basisPoints) / 100, 2));
+}
+
 hstring ModelFileWords(const urnet::SidecarModelLocal& file) {
   return FactsLine(
       {file.byte_count <= 0 ? hstring{} : SizeText(file.byte_count),

@@ -58,7 +58,8 @@ struct SheetParts {
   // What stays in view over the buttons: a price's words, why the button is off, what came
   // of the press.
   std::vector<kit::Item> foot;
-  // The words of what leaves the sheet, "" for Cancel, or Close where it has no button.
+  // The words of what leaves the sheet, "" for Cancel, or Close where it has no button. The
+  // button's own words where that leaves it: then there is no other.
   kit::hstring leave;
   // false while what it does can't be left
   bool canLeave = true;

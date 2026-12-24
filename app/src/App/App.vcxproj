@@ -815,6 +815,7 @@
     <ClCompile Include="Sidecar\Shell\Parts.cpp" />
     <ClCompile Include="Sidecar\Shell\ReadThrough.cpp" />
     <ClCompile Include="Sidecar\Shell\Pickers.cpp" />
+    <ClCompile Include="Sidecar\Shell\Plans.cpp" />
     <ClCompile Include="Sidecar\Shell\Previews.cpp" />
     <ClCompile Include="Sidecar\Shell\Screen.cpp" />
     <ClCompile Include="Sidecar\Shell\SidecarShell.cpp" />
@@ -827,6 +828,7 @@
     <ClInclude Include="Sidecar\Shell\MigrationBar.h" />
     <ClInclude Include="Sidecar\Shell\Links.h" />
     <ClInclude Include="Sidecar\Shell\Parts.h" />
+    <ClInclude Include="Sidecar\Shell\Plans.h" />
     <ClInclude Include="Sidecar\Shell\ReadThrough.h" />
     <ClInclude Include="Sidecar\Shell\Pickers.h" />
     <ClInclude Include="Sidecar\Shell\RowList.h" />
@@ -881,7 +883,6 @@
     <ClCompile Include="Sidecar\Areas\Bot\BotWords.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\Composer.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\Conversation.cpp" />
-    <ClCompile Include="Sidecar\Areas\Bot\EnclaveSheet.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\ExitsScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\FileCards.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\FeedScreen.cpp" />
@@ -920,7 +921,6 @@
     <ClInclude Include="Sidecar\Areas\Bot\BotWords.h" />
     <ClInclude Include="Sidecar\Areas\Bot\Composer.h" />
     <ClInclude Include="Sidecar\Areas\Bot\Conversation.h" />
-    <ClInclude Include="Sidecar\Areas\Bot\EnclaveSheet.h" />
     <ClInclude Include="Sidecar\Areas\Bot\ExitsScreen.h" />
     <ClInclude Include="Sidecar\Areas\Bot\FileCards.h" />
     <ClInclude Include="Sidecar\Areas\Bot\FeedScreen.h" />
@@ -956,6 +956,17 @@
     <Page Include="Sidecar\Areas\Bot\Bot.xaml"><SubType>Designer</SubType></Page>
   </ItemGroup>
   <ItemGroup Label="Sidecar Programs">
+    <ClCompile Include="Sidecar\Areas\Compute\BalanceScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Compute\CloudMachinesScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Compute\CloudSetupScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Compute\CloudWords.cpp" />
+    <ClCompile Include="Sidecar\Areas\Compute\EnclaveBody.cpp" />
+    <ClCompile Include="Sidecar\Areas\Compute\PayCode.cpp" />
+    <ClCompile Include="Sidecar\Areas\Compute\PlanCards.cpp" />
+    <ClCompile Include="Sidecar\Areas\Compute\PlanSamples.cpp" />
+    <ClCompile Include="Sidecar\Areas\Compute\PlanSheet.cpp" />
+    <ClCompile Include="Sidecar\Areas\Compute\PlanWords.cpp" />
+    <ClCompile Include="Sidecar\Areas\Compute\SpendChart.cpp" />
     <ClCompile Include="Sidecar\Areas\Programs\ArchiveParts.cpp" />
     <ClCompile Include="Sidecar\Areas\Programs\ArchiveScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Programs\DiffParts.cpp" />
@@ -979,6 +990,14 @@
     <ClCompile Include="Sidecar\Areas\Programs\TemplateSamples.cpp" />
     <ClCompile Include="Sidecar\Areas\Programs\TemplatesScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Programs\TimeParts.cpp" />
+    <ClInclude Include="Sidecar\Areas\Compute\CloudWords.h" />
+    <ClInclude Include="Sidecar\Areas\Compute\Compute.h" />
+    <ClInclude Include="Sidecar\Areas\Compute\EnclaveBody.h" />
+    <ClInclude Include="Sidecar\Areas\Compute\PayCode.h" />
+    <ClInclude Include="Sidecar\Areas\Compute\PlanCards.h" />
+    <ClInclude Include="Sidecar\Areas\Compute\PlanSheet.h" />
+    <ClInclude Include="Sidecar\Areas\Compute\PlanWords.h" />
+    <ClInclude Include="Sidecar\Areas\Compute\SpendChart.h" />
     <ClInclude Include="Sidecar\Areas\Programs\ArchiveParts.h" />
     <ClInclude Include="Sidecar\Areas\Programs\ArchiveScreen.h" />
     <ClInclude Include="Sidecar\Areas\Programs\DiffParts.h" />

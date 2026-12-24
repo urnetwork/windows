@@ -80,11 +80,63 @@ kit::Row OverrunRow(const std::string& provider, const Overrun& call) {
           .end = kit::End::Value(AgoText(call.settle_millis))};
 }
 
+kit::Action Answer(const Row& row, const std::string& answer, const ProviderAct& act) {
+  return {.label = AnswerWords(answer),
+          .run = [act, key = row.key, answer] { act([key, answer](const Controller& c) { c.ask(key, answer); }); },
+          .enabled = !row.sending,
+          .busy = row.sending && answer != urnet::SidecarModelProviderStop};
+}
+
+// What happened, and the two answers. Keep using is taken at once; a stop first names
+// what it changes.
+kit::Attention Question(const Row& row, const ProviderAct& act) {
+  kit::Attention card{.title = Say(row.state == urnet::SidecarModelProviderPaused ? "overrun_pause_title"
+                                                                                  : "overrun_title_admin",
+                                   InSentence(row.name)),
+                      .equal = true};
+  std::vector<hstring> lines;
+  if (row.latest) {
+    lines.push_back(Say("overrun_notice", ExactIn(row.latest->amount_nano_usd), InSentence(BudgetOwner(*row.latest)),
+                        ExactIn(row.latest->left_nano_usd)));
+  }
+  if (row.stop_unknown) lines.push_back(Loc("overrun_stop_unknown"));
+  card.text = Paragraphs(lines);
+  if (row.can_keep) card.actions.push_back(Answer(row, urnet::SidecarModelProviderKeep, act));
+  if (row.can_stop) card.actions.push_back(Answer(row, urnet::SidecarModelProviderStop, act));
+  return card;
+}
+
+// What an answer changes, before it is given.
+SheetParts ReviewSheet(const urnet::SidecarModelProviderReview& review, const ProviderAct& act) {
+  const bool stops = review.answer == urnet::SidecarModelProviderStop;
+  const std::wstring name = InSentence(review.name);
+  SheetParts sheet{.title = Say(stops ? "overrun_stop_ask" : "overrun_resume_ask", name)};
+  if (review.changed) sheet.items.push_back(MessageItem("changed", Loc("overrun_changed")));
+  sheet.items.push_back(
+      {.key = "effects", .part = kit::Words{Say(stops ? "overrun_effects" : "overrun_keep_effect", name)}});
+  int number = 0;
+  for (const auto& move : ValuesOf(review.moves)) {
+    sheet.items.push_back({.key = "move-" + std::to_string(++number),
+                           .part = kit::Words{move.destination.empty()
+                                                  ? Say("overrun_stops", InSentence(move.model))
+                                                  : Say("overrun_moves", InSentence(move.model),
+                                                        InSentence(move.destination))}});
+  }
+  sheet.action = {.label = AnswerWords(review.answer),
+                  .run =
+                      [act, revision = review.revision] {
+                        act([revision](const Controller& c) { c.answer(revision); });
+                      },
+                  .danger = stops,
+                  .busy = review.sending};
+  return sheet;
+}
+
 class ProvidersScreen final : public ControllerScreen<Controller, Snapshot> {
  public:
   explicit ProvidersScreen(const ScreenContext& context)
       : ControllerScreen(context, Loc("overrun_title")),
-        review_([this](const std::string&) { return ReviewSheet(); },
+        review_([this](const std::string&) { return ReviewSheet(*shown_->review, act_); },
                 [this](const std::string&) { Act([](const Controller& c) { c.cancelAnswer(); }); }) {
     LoadLook();
   }
@@ -203,7 +255,7 @@ class ProvidersScreen final : public ControllerScreen<Controller, Snapshot> {
     std::vector<kit::Item> items;
     AddError(items);
     if (row.question && shown_->can_answer) {
-      items.push_back({.key = "question", .part = Question(row)});
+      items.push_back({.key = "question", .part = Question(row, act_)});
     } else {
       items.push_back(
           {.key = "state",
@@ -223,25 +275,6 @@ class ProvidersScreen final : public ControllerScreen<Controller, Snapshot> {
     return items;
   }
 
-  // What happened, and the two answers. Keep using is taken at once; a stop first names
-  // what it changes.
-  kit::Attention Question(const Row& row) {
-    kit::Attention card{.title = Say(row.state == urnet::SidecarModelProviderPaused ? "overrun_pause_title"
-                                                                                    : "overrun_title_admin",
-                                     InSentence(row.name)),
-                        .equal = true};
-    std::vector<hstring> lines;
-    if (row.latest) {
-      lines.push_back(Say("overrun_notice", ExactIn(row.latest->amount_nano_usd), InSentence(BudgetOwner(*row.latest)),
-                          ExactIn(row.latest->left_nano_usd)));
-    }
-    if (row.stop_unknown) lines.push_back(Loc("overrun_stop_unknown"));
-    card.text = Paragraphs(lines);
-    if (row.can_keep) card.actions.push_back(Answer(row, urnet::SidecarModelProviderKeep));
-    if (row.can_stop) card.actions.push_back(Answer(row, urnet::SidecarModelProviderStop));
-    return card;
-  }
-
   // The answers there are when nothing is asked.
   void AddAnswers(std::vector<kit::Item>& items, const Row& row) {
     if (!shown_->can_answer) {
@@ -250,47 +283,13 @@ class ProvidersScreen final : public ControllerScreen<Controller, Snapshot> {
     }
     if (row.stop_unknown) items.push_back({.key = "stop-unknown", .part = kit::Note{Loc("overrun_stop_unknown")}});
     kit::Actions answers{.equal = true};
-    if (row.can_stop) answers.actions.push_back(Answer(row, urnet::SidecarModelProviderStop));
-    if (row.can_keep) answers.actions.push_back(Answer(row, urnet::SidecarModelProviderKeep));
-    if (row.can_resume) answers.actions.push_back(Answer(row, urnet::SidecarModelProviderResume));
+    if (row.can_stop) answers.actions.push_back(Answer(row, urnet::SidecarModelProviderStop, act_));
+    if (row.can_keep) answers.actions.push_back(Answer(row, urnet::SidecarModelProviderKeep, act_));
+    if (row.can_resume) answers.actions.push_back(Answer(row, urnet::SidecarModelProviderResume, act_));
     if (!answers.actions.empty()) items.push_back({.key = "answers", .part = std::move(answers)});
   }
 
-  kit::Action Answer(const Row& row, const std::string& answer) {
-    return {.label = AnswerWords(answer),
-            .run = [this, key = row.key, answer] { Act([key, answer](const Controller& c) { c.ask(key, answer); }); },
-            .enabled = !row.sending,
-            .busy = row.sending && answer != urnet::SidecarModelProviderStop};
-  }
-
-  // ---- what an answer changes, before it is given ----
-
-  SheetParts ReviewSheet() {
-    const urnet::SidecarModelProviderReview& review = *shown_->review;
-    const bool stops = review.answer == urnet::SidecarModelProviderStop;
-    const std::wstring name = InSentence(review.name);
-    SheetParts sheet{.title = Say(stops ? "overrun_stop_ask" : "overrun_resume_ask", name)};
-    if (review.changed) sheet.items.push_back(MessageItem("changed", Loc("overrun_changed")));
-    sheet.items.push_back(
-        {.key = "effects", .part = kit::Words{Say(stops ? "overrun_effects" : "overrun_keep_effect", name)}});
-    int number = 0;
-    for (const auto& move : ValuesOf(review.moves)) {
-      sheet.items.push_back({.key = "move-" + std::to_string(++number),
-                             .part = kit::Words{move.destination.empty()
-                                                    ? Say("overrun_stops", InSentence(move.model))
-                                                    : Say("overrun_moves", InSentence(move.model),
-                                                          InSentence(move.destination))}});
-    }
-    sheet.action = {.label = AnswerWords(review.answer),
-                    .run =
-                        [this, revision = review.revision] {
-                          Act([revision](const Controller& c) { c.answer(revision); });
-                        },
-                    .danger = stops,
-                    .busy = review.sending};
-    return sheet;
-  }
-
+  const ProviderAct act_ = [this](std::function<void(const Controller&)> act) { Act(std::move(act)); };
   std::optional<Snapshot> shown_;
   std::string openKey_;
   std::unique_ptr<RowList<Overrun>> calls_;
@@ -353,6 +352,52 @@ Snapshot SampleOpen() {
 }
 
 }  // namespace
+
+// ---- on the balance's page ---------------------------------------------------------
+
+ProviderCards::ProviderCards(kit::FrameworkElement over, const ScreenContext& context, ProviderAct act)
+    : over_(std::move(over)),
+      context_(context),
+      act_(std::move(act)),
+      review_([this](const std::string&) { return ReviewSheet(*shown_->review, act_); },
+              [this](const std::string&) { act_([](const Controller& c) { c.cancelAnswer(); }); }) {}
+
+void ProviderCards::Draw(const Snapshot* snapshot) {
+  shown_ = snapshot ? std::optional(*snapshot) : std::nullopt;
+  review_.Show(over_, context_, shown_ && shown_->review ? "review-" + shown_->review->answer : "");
+}
+
+void ProviderCards::Add(std::vector<kit::Item>& items) const {
+  // none is known of yet, or none ever answered for the network
+  if (!shown_ || ValuesOf(shown_->rows).empty()) return;
+  if (!shown_->error_id.empty() && !shown_->review) {
+    items.push_back(NoticeItem("provider-failed", ProviderErrorWords(shown_->error_id), kit::Tone::Danger,
+                               [act = act_] { act([](const Controller& c) { c.clearError(); }); }));
+  }
+  const auto opens = [open = context_.open](const std::string& provider) {
+    return [open, provider] { open({"T60", provider}); };
+  };
+  kit::Group group;
+  for (const Row& row : *shown_->rows) {
+    if (row.question && shown_->can_answer) {
+      kit::Attention card = Question(row, act_);
+      card.actions.push_back({.label = Loc("burner_details"), .run = opens(row.key)});
+      items.push_back({.key = "provider-" + row.key, .part = std::move(card)});
+    } else if (row.question || 0 < row.since_answer_count) {
+      kit::Row told{.key = "provider-" + row.key, .title = NameText(row.name), .whole = true};
+      told.supporting = row.question ? Say("overrun_asked", InSentence(row.name))
+                                     : Say("overrun_since", InSentence(Loc("overrun_kept")), row.since_answer_count);
+      told.end = kit::End::Go();
+      told.press = opens(row.key);
+      group.rows.push_back(std::move(told));
+    }
+  }
+  group.rows.push_back(
+      {.key = "providers", .title = Loc("overrun_title"), .end = kit::End::Go(), .press = opens("")});
+  items.push_back({.key = "providers", .part = std::move(group)});
+}
+
+urnet::SidecarModelProvidersSnapshot SampleProviders() { return Sample(); }
 
 void AddProviders(Areas& areas) {
   const Areas::Factory make = [](const ScreenContext& context) {

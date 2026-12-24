@@ -96,6 +96,8 @@ class Screen : public std::enable_shared_from_this<Screen> {
   void SetTitle(const kit::hstring& title) { page_.SetTitle(title); }
   // The column, from top to bottom.
   void Show(std::vector<kit::Item> items) { column_->Show(std::move(items)); }
+  // The keyboard into the column's item `key`, which comes into sight.
+  void FocusItem(const std::string& key);
   // A body that scrolls itself, a WindowedList's root, in the column's place.
   void SetBody(const kit::FrameworkElement& body);
   // A page of the screen's own, opened from its first by the row `rowKey`: a detail

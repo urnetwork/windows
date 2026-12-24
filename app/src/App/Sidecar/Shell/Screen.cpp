@@ -171,6 +171,13 @@ bool Screen::FocusRow(const Route& closed) {
   return (!closed.argument.empty() && column_->Focus(closed.argument)) || column_->Focus(closed.screen);
 }
 
+void Screen::FocusItem(const std::string& key) {
+  const kit::FrameworkElement item = column_->At(key);
+  if (!item) return;
+  const auto first = xaml::Input::FocusManager::FindFirstFocusableElement(item).try_as<controls::Control>();
+  if (first) first.Focus(xaml::FocusState::Programmatic);
+}
+
 void Screen::SetBody(const kit::FrameworkElement& body) {
   first_.Child(body);
 }

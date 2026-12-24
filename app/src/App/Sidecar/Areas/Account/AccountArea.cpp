@@ -6,11 +6,18 @@
 #include "pch.h"
 
 #include "Sidecar/Areas/Account/Account.h"
+#include "Sidecar/Areas/Compute/Compute.h"
 #include "Sidecar/Shell/Areas.h"
 
 namespace urnw::sidecar {
 
 // Until a page is added its route says it isn't available.
-void AddAccount(Areas& areas) { account::AddConnectedApps(areas); }
+void AddAccount(Areas& areas) {
+  account::AddConnectedApps(areas);
+  compute::AddBalance(areas);
+  compute::AddPlanSamples(areas);
+  compute::AddCloudSetup(areas);
+  compute::AddCloudMachines(areas);
+}
 
 }  // namespace urnw::sidecar

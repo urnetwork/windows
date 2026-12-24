@@ -2810,7 +2810,7 @@ void Sheet::SetAction(Action action) {
   dialog_.PrimaryButtonText(action_.label);
   // nothing is given up where the sheet only shows, or each choice counts at once
   const hstring leave = leave_.empty() ? Loc(action_.label.empty() ? "close" : "cancel") : leave_;
-  dialog_.CloseButtonText(canLeave_ ? leave : hstring{});
+  dialog_.CloseButtonText(canLeave_ && leave != action_.label ? leave : hstring{});
   dialog_.PrimaryButtonStyle(action_.plain ? dialog_.CloseButtonStyle()
                                            : StyleOf(ButtonStyleKey(Weight::Primary, action_.danger)));
   // off until the sheet is up, as a question's is: the keyboard starts in its first field

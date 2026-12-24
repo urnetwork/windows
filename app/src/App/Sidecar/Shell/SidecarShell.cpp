@@ -95,9 +95,13 @@ void SidecarShell::Build() {
     frame_.destinations.FlowDirection(xaml::FlowDirection::LeftToRight);
     frame_.notice.FlowDirection(xaml::FlowDirection::LeftToRight);
   }
+  // the screens listen to them
+  MakePlans();
   BuildNavigation();
   BuildContent();
   BuildKeys();
+  planSheet_ = std::make_unique<compute::PlanSheet>(frame_.content, ContextFor({}));
+  plans_->OnHost();
   Fit();
   migrationBar_->Show(Snapshot().bar.value_or(urnet::SidecarShellBar{}));
 }
@@ -286,11 +290,24 @@ void SidecarShell::BuildKeys() {
       });
 }
 
+// One controller and one sheet for all the screens.
+void SidecarShell::MakePlans() {
+  Plans::Callbacks callbacks = callbacks_.plans;
+  // the window shows one dialog at a time: the step waits until the sheet is gone
+  callbacks.addSignIn = [weak = weak_from_this(), addSignIn = callbacks.addSignIn](std::function<void(bool)> ended) {
+    const auto self = weak.lock();
+    if (!self || self->ended_) return;
+    self->planSheet_->Close([addSignIn, ended = std::move(ended)] { addSignIn(ended); });
+  };
+  plans_ = std::make_shared<Plans>(host_, std::move(callbacks));
+}
+
 std::string SidecarShell::End() {
   if (ended_) return {};
   ended_ = true;
   const Section section = navigator_.section();
 
+  planSheet_.reset();
   // the screens first, with their controllers
   listScreen_.reset();
   detailScreen_.reset();
@@ -343,14 +360,20 @@ std::string SidecarShell::End() {
 
 // ---- the screens -------------------------------------------------------------------
 
-std::shared_ptr<Screen> SidecarShell::ScreenFor(const Route& route) {
+ScreenContext SidecarShell::ContextFor(std::optional<Route> route) {
   const std::weak_ptr<SidecarShell> weak = weak_from_this();
-  const ScreenContext context{
+  return {
       .host = host_,
-      .route = route,
+      .route = route.value_or(Route{}),
       .open =
           [weak, route](Route next) {
-            if (const auto self = weak.lock()) self->OpenFrom(route, std::move(next));
+            const auto self = weak.lock();
+            if (!self) return;
+            // from what stands under the sheet, so Back leads there
+            const Section section = self->navigator_.section();
+            const std::vector<Route>& opened = self->navigator_.Opened(section);
+            const Route under = opened.empty() ? Route{std::string(InfoFor(section).first), ""} : opened.back();
+            self->OpenFrom(route.value_or(under), std::move(next));
           },
       .follow =
           [weak](Section section, std::vector<Route> routes) {
@@ -374,7 +397,12 @@ std::shared_ptr<Screen> SidecarShell::ScreenFor(const Route& route) {
             const auto self = weak.lock();
             return self && self->developer_;
           },
+      .plans = plans_,
   };
+}
+
+std::shared_ptr<Screen> SidecarShell::ScreenFor(const Route& route) {
+  const ScreenContext context = ContextFor(route);
   const Areas::Factory* make = areas_.Find(route.screen);
   std::shared_ptr<Screen> screen;
   if (make) screen = (*make)(context);
@@ -588,11 +616,13 @@ void SidecarShell::ShowPreview(const std::string& name) {
   if (!preview.open.empty()) routes.push_back({preview.open, ""});
   OnHost();
   Follow(preview.section, std::move(routes));
+  if (preview.plans) plans_->ShowSample(*preview.plans);
 }
 
 // ---- what the host says ------------------------------------------------------------
 
 void SidecarShell::OnHost() {
+  plans_->OnHost();
   ShowBadges();
   migrationBar_->Show(Snapshot().bar.value_or(urnet::SidecarShellBar{}));
   for (Place& place : places_) {

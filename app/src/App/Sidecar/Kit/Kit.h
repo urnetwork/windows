@@ -567,8 +567,9 @@ class Sheet {
   // The button as it stands. Busy shows that it works, and takes no press.
   void SetAction(Action action);
   void SetTitle(const hstring& title);
-  // The words of what leaves it, "" for the kit's own. `can` false: the person can't
-  // leave it now, and nothing that would is shown.
+  // The words of what leaves it, "" for the kit's own; the button's where that leaves it,
+  // which then stands alone. `can` false: the person can't leave it now, and nothing that
+  // would is shown.
   void SetLeave(const hstring& label, bool can);
   void Close();
 

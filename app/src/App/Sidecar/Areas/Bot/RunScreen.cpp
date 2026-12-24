@@ -18,7 +18,9 @@
 #include "Sidecar/Areas/Bot/RunSecrets.h"
 #include "Sidecar/Areas/Bot/RunSheets.h"
 #include "Sidecar/Areas/Bot/ThreadList.h"
+#include "Sidecar/Areas/Compute/PlanCards.h"
 #include "Sidecar/Shell/Links.h"
+#include "Sidecar/Shell/Plans.h"
 
 namespace urnw::sidecar::bot {
 
@@ -85,6 +87,14 @@ class RunScreen final : public Screen {
     talk_.AddOver(head_.line());
     talk_.AddOver(work_.root());
     SetBody(talk_.root());
+    // the suggestion, where nothing runs yet
+    listening_ = context.plans->Listen([this] {
+      if (agentId_.empty()) {
+        DrawThreadHead();
+      } else {
+        compute::UseFirstSuggestion(this->context(), urnet::SidecarComputeSuggestionBot);
+      }
+    });
     Draw();
   }
 
@@ -286,6 +296,7 @@ class RunScreen final : public Screen {
     agentId_ = agent;
     runId_ = run;
     link_->SetAgent(agent);
+    if (session) compute::UseFirstSuggestion(context(), urnet::SidecarComputeSuggestionBot);
     details_ = deciding_ = isStopping_ = false;
     disclosing_.clear();
     changing_.reset();
@@ -530,6 +541,7 @@ class RunScreen final : public Screen {
            [this] { OnRun([](const RunController& c) { c.retry(); }); });
     } else if (agentId_.empty()) {
       items.push_back({.key = "ask", .part = kit::Note{Loc("bot_run_ask")}});
+      compute::AddFirstSuggestion(items, context(), urnet::SidecarComputeSuggestionBot, [this] { composer_.Focus(); });
     } else if (!view_.thread) {
       urnet::SidecarReadState state;
       state.state = "loading";
@@ -1001,6 +1013,7 @@ class RunScreen final : public Screen {
   ControllerHolder<urnet::SidecarLeftOpenViewController, urnet::SidecarLeftOpenSnapshot>* leftOpen_ = nullptr;
   ControllerHolder<settings::PrivacyController, settings::PrivacySnapshot>* secrets_ = nullptr;
   ControllerHolder<AttachedController, urnet::SidecarAttachedRunsSnapshot>* attached_ = nullptr;
+  Plans::Listening listening_;
   // last, so it closes while what it draws still stands
   OneSheet sheet_;
 };

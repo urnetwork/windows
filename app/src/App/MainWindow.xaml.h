@@ -633,6 +633,7 @@ struct MainWindow : MainWindowT<MainWindow> {
   // the sidecar shell's.
   void SelectDestination(winrt::hstring const& tag);
   void OpenSidecarShell();
+  void TellSidecarBalance();
   // Developer in the shipped navigation's footer, or not
   void ApplyDeveloperNavItem(bool on);
   void ApplyAuthState(urnw::AuthState state, std::string const& error);

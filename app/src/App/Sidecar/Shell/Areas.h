@@ -19,6 +19,7 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -30,6 +31,7 @@
 
 namespace urnw::sidecar {
 
+class Plans;
 class Screen;
 
 // What a screen may ask of the shell. Every call is safe after the screen or the
@@ -51,6 +53,8 @@ struct ScreenContext {
   std::function<void(const winrt::hstring& line)> tell;
   // Whether Account's list has Developer: Advanced Mode.
   std::function<bool()> developer;
+  // The compute plans and their sheet, which the shell shows over any screen (Plans.h).
+  std::shared_ptr<Plans> plans;
 };
 
 class Areas {
@@ -77,6 +81,8 @@ class Areas {
     std::string open;
     // the tabs' badges and the migration bar
     urnet::SidecarShellSnapshot shell;
+    // the plans, with the sheet that is open over the screens
+    std::optional<urnet::SidecarComputePlansSnapshot> plans;
     // the routes that open `detail`, its own last, so the list marks the row
     // and Back leads where it does; empty where no row opens it
     std::vector<Route> at;

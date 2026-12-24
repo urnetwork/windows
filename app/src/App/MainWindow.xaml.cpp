@@ -728,6 +728,7 @@ MainWindow::MainWindow() {
     if (auto self = weak.get()) {
       self->RefreshServiceSetup();
       self->login_->OnWindowReactivated();
+      if (self->sidecarShell_) self->sidecarShell_->OnActivated();
     }
   });
   RefreshServiceSetup();  // the first reading; the ctor must not block on SCM
@@ -2408,8 +2409,45 @@ void MainWindow::OpenSidecarShell() {
        .setSheetOpen =
            [weak](bool opened) {
              if (auto self = weak.get()) self->sheetOpen_ = opened;
-           }},
+           },
+       .plans =
+           {.readAccount =
+                [weak](std::function<void()> then) {
+                  Balance().FetchThen([weak, then = std::move(then)] {
+                    // it was told already where the read changed it
+                    if (auto self = weak.get()) self->TellSidecarBalance();
+                    if (then) then();
+                  });
+                  Balance().RefreshSubscriptionState();
+                },
+            .addSignIn =
+                [weak](std::function<void(bool)> ended) {
+                  auto self = weak.get();
+                  // the step says nothing where it can't open
+                  if (!self || self->sheetOpen_) {
+                    ended(false);
+                    return;
+                  }
+                  self->login_->OpenGuestConversion(std::move(ended));
+                }}},
       urnw::sidecar::MakeAreas(), advancedMode_, presenting_, urnw::Narrow(currentTag_));
+  TellSidecarBalance();
+}
+
+// What a compute plan is judged by, and what else still renews beside it.
+void MainWindow::TellSidecarBalance() {
+  if (!sidecarShell_) return;
+  urnw::sidecar::PlanAccount account{.proStore = balance_.subscriptionStoreFamily};
+  if (balance_.loaded) account.guest = balance_.guest ? urnet::SidecarComputeGuestYes : urnet::SidecarComputeGuestNo;
+  if (balance_.proWindowsRead) {
+    account.proRenewals.emplace();
+    for (auto const& window : balance_.proWindows) {
+      if (window.endUnix && urnw::planalerts::WindowRenews(window)) {
+        (*account.proRenewals)[window.store] = *window.endUnix * 1'000;
+      }
+    }
+  }
+  sidecarShell_->SetPlanAccount(account);
 }
 
 // The per-destination API loads, keyed off whatever destination is selected NOW.
@@ -2565,6 +2603,7 @@ void MainWindow::OnBalanceChanged(urnw::BalanceSnapshot const& snapshot,
   ApplyDataPlanNotices();
   // a refreshed guest is known only from the server's guest: relabel it
   if (guestChanged) ApplyNetworkIdentity();
+  TellSidecarBalance();
   // a converted guest's purchase continues once the server stops reporting a guest
   guestUpgrade_.Poll(balance_.guest);
   // ...unless a coin invoice's refund code is on screen: then once its sheet

@@ -484,7 +484,7 @@ ScreenPtr PreviewMessage(const ScreenContext& context, const std::string& messag
   // the route's own message, whose id the snapshot has
   auto screen = std::make_shared<MessageScreen>(
       ScreenContext{context.host, {place::kMessage, snapshot.id}, context.open, context.follow, context.back,
-                    context.show, context.tell, context.developer},
+                    context.show, context.tell, context.developer, context.plans},
       nullptr);
   screen->ShowSample(snapshot);
   return screen;

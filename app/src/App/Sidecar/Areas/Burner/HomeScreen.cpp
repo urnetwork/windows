@@ -16,6 +16,8 @@
 #include "PageContext.h"
 #include "Sidecar/Areas/Burner/BurnerParts.h"
 #include "Sidecar/Areas/Burner/BurnerScreens.h"
+#include "Sidecar/Areas/Compute/PlanCards.h"
+#include "Sidecar/Shell/Plans.h"
 #include "Strings.h"
 
 namespace urnw::sidecar::burner {
@@ -86,6 +88,9 @@ class HomeScreen final : public ControllerScreen<Home, HomeSnapshot> {
     LoadLook();
     page().SetAction(kit::Action{
         .label = Loc("burner_settings"), .run = [this] { Go({place::kRecords}); }, .glyph = kGlyphSettings});
+    listening_ = context.plans->Listen([this] {
+      if (drawn_) Redraw();
+    });
   }
 
   void Connect() {
@@ -156,6 +161,9 @@ class HomeScreen final : public ControllerScreen<Home, HomeSnapshot> {
   }
 
   void Redraw() {
+    if (drawn_ && held_.body == urnet::SidecarBurnerHomeMail && !held_.create) {
+      compute::UseFirstSuggestion(context(), urnet::SidecarComputeSuggestionBurner);
+    }
     rowOf_.clear();
     std::vector<kit::Item> items;
     // a record that needs the person comes before the mail it may lose
@@ -198,6 +206,8 @@ class HomeScreen final : public ControllerScreen<Home, HomeSnapshot> {
 
   void AddMail(std::vector<kit::Item>& items) {
     if (held_.receiver) items.push_back({.key = "receiver", .part = kit::Note{ReceiverText(*held_.receiver)}});
+    compute::AddFirstSuggestion(items, context(), urnet::SidecarComputeSuggestionBurner,
+                                [this] { FocusItem("create-name"); });
     if (held_.create) AddCreate(items, *held_.create);
     if (held_.storage_full) items.push_back(MessageItem("storage-full", Loc("burner_storage_full")));
     items.push_back({.key = "top", .part = kit::Group{TopRows()}});
@@ -467,6 +477,7 @@ class HomeScreen final : public ControllerScreen<Home, HomeSnapshot> {
        .checkAgain = [this] { Act([](const Home& home) { home.checkNewInboxAgain(); }); },
        .create = [this] { Act([](const Home& home) { home.createInbox(); }); },
        .redraw = [this] { DrawNewInbox(); }}};
+  Plans::Listening listening_;
   SheetSlot sheet_;
 };
 
