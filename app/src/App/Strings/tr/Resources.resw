@@ -8236,6 +8236,54 @@ inşa edin</value>
     <value>Çok fazla adres. En fazla {} olabilir.</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. The email names more addresses than one email can go to. The placeholder is the most it can go to.</comment>
   </data>
+  <data name="burner_trash_busy" xml:space="preserve">
+    <value>Bazı iletiler 30 günden uzun süre çöp kutusunda kalıyor. Azar azar siliniyorlar. Bir şey yapmanız gerekmez.</value>
+    <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. More was deleted than can be erased in a day, so some messages stay a little longer. It goes on by itself.</comment>
+  </data>
+  <data name="burner_trash_clock" xml:space="preserve">
+    <value>İletiler 30 günden uzun süre çöp kutusunda kalıyor: bu cihazın saati ileri. Doğru saate ayarlayın.</value>
+    <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They are not erased now, because the clock of the device in the person's hands is set to a time in the future. The person can set it right.</comment>
+  </data>
+  <data name="burner_trash_clock_device" xml:space="preserve">
+    <value>İletiler 30 günden uzun süre çöp kutusunda kalıyor: {} cihazının saati ileri. O cihazda doğru saate ayarlayın.</value>
+    <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They are not erased now, because the clock of the named device, which receives the mail, is set to a time in the future. The person can set it right on that device.</comment>
+  </data>
+  <data name="burner_trash_clock_other" xml:space="preserve">
+    <value>İletiler 30 günden uzun süre çöp kutusunda kalıyor: diğer cihazınızın saati ileri. O cihazda doğru saate ayarlayın.</value>
+    <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They are not erased now, because the clock of another device of the person's, which receives the mail and whose name is not known here, is set to a time in the future. The person can set it right on that device.</comment>
+  </data>
+  <data name="burner_trash_failed" xml:space="preserve">
+    <value>İletiler 30 günden uzun süre çöp kutusunda kalıyor: silinemediler. Uygulama birkaç dakikada bir yeniden dener.</value>
+    <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They have not been erased for days, for a reason that the app can't name to the person. It keeps trying.</comment>
+  </data>
+  <data name="burner_trash_offline" xml:space="preserve">
+    <value>İletiler 30 günden uzun süre çöp kutusunda kalıyor: bu cihaz bize ulaşamadı. İnternete bağlayın.</value>
+    <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They have not been erased for days, because the device in the person's hands could not reach URnetwork's servers, which it needs for the right time. The person can connect it.</comment>
+  </data>
+  <data name="burner_trash_offline_device" xml:space="preserve">
+    <value>İletiler 30 günden uzun süre çöp kutusunda kalıyor: {} bize ulaşamadı. O cihazı internete bağlayın.</value>
+    <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They have not been erased for days, because the named device, which receives the mail, could not reach URnetwork's servers, which it needs for the right time. The person can connect that device.</comment>
+  </data>
+  <data name="burner_trash_offline_other" xml:space="preserve">
+    <value>İletiler 30 günden uzun süre çöp kutusunda kalıyor: diğer cihazınız bize ulaşamadı. O cihazı internete bağlayın.</value>
+    <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They have not been erased for days, because another device of the person's, which receives the mail and whose name is not known here, could not reach URnetwork's servers, which it needs for the right time. The person can connect that device.</comment>
+  </data>
+  <data name="burner_trash_queued" xml:space="preserve">
+    <value>İletiler 30 günden uzun süre çöp kutusunda kalıyor: postanızdaki bir değişiklik henüz kaydedilmedi. Tüm cihazlarınızı çevrimiçi yapın.</value>
+    <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They have not been erased for days, because a change to the mail, made on one device, has not reached the place where the mail is stored, which may be another of the person's devices. It arrives once those devices are online.</comment>
+  </data>
+  <data name="burner_trash_unerased.one" xml:space="preserve">
+    <value>Sildiğiniz {} ileti tamamen yok edilemedi. Uygulama her gün yeniden dener.</value>
+    <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. This many messages are past their 30 days, but could not be erased whole, or not provably: most are in no list any more, a few may still stand in Trash. The app keeps trying.</comment>
+  </data>
+  <data name="burner_trash_unerased.other" xml:space="preserve">
+    <value>Sildiğiniz {} ileti tamamen yok edilemedi. Uygulama her gün yeniden dener.</value>
+    <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. This many messages are past their 30 days, but could not be erased whole, or not provably: most are in no list any more, a few may still stand in Trash. The app keeps trying.</comment>
+  </data>
+  <data name="burner_trash_unreadable" xml:space="preserve">
+    <value>İletiler 30 günden uzun süre çöp kutusunda kalıyor: postanızın bir kısmı okunamıyor. Uygulamayı tüm cihazlarınızda güncelleyin.</value>
+    <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They have not been erased for days, because some of the mail is stored in a form that the device can't read, most likely since a newer version of the app wrote it. Updating the app may help.</comment>
+  </data>
   <data name="burner_unavailable" xml:space="preserve">
     <value>E-posta şu anda kullanılamıyor.</value>
     <comment>The Burner tab before the person has an email address of their own (B2 in DESIGN-UI.md): a card that asks them to make one. Mail did not answer. The app's own reason may follow.</comment>

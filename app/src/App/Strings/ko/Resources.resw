@@ -8136,6 +8136,50 @@
     <value>주소가 너무 많습니다. 최대 {}개입니다.</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. The email names more addresses than one email can go to. The placeholder is the most it can go to.</comment>
   </data>
+  <data name="burner_trash_busy" xml:space="preserve">
+    <value>일부 메시지가 30일이 지나도 휴지통에 남아 있습니다. 차례로 삭제되므로 따로 할 일은 없습니다.</value>
+    <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. More was deleted than can be erased in a day, so some messages stay a little longer. It goes on by itself.</comment>
+  </data>
+  <data name="burner_trash_clock" xml:space="preserve">
+    <value>메시지가 30일이 지나도 휴지통에 남아 있습니다. 이 기기의 시계가 앞서 있습니다. 올바른 시간으로 맞추세요.</value>
+    <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They are not erased now, because the clock of the device in the person's hands is set to a time in the future. The person can set it right.</comment>
+  </data>
+  <data name="burner_trash_clock_device" xml:space="preserve">
+    <value>메시지가 30일이 지나도 휴지통에 남아 있습니다. {}의 시계가 앞서 있습니다. 해당 기기에서 올바른 시간으로 맞추세요.</value>
+    <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They are not erased now, because the clock of the named device, which receives the mail, is set to a time in the future. The person can set it right on that device.</comment>
+  </data>
+  <data name="burner_trash_clock_other" xml:space="preserve">
+    <value>메시지가 30일이 지나도 휴지통에 남아 있습니다. 다른 기기의 시계가 앞서 있습니다. 해당 기기에서 올바른 시간으로 맞추세요.</value>
+    <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They are not erased now, because the clock of another device of the person's, which receives the mail and whose name is not known here, is set to a time in the future. The person can set it right on that device.</comment>
+  </data>
+  <data name="burner_trash_failed" xml:space="preserve">
+    <value>메시지가 30일이 지나도 휴지통에 남아 있습니다. 삭제하지 못했습니다. 앱이 몇 분마다 다시 시도합니다.</value>
+    <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They have not been erased for days, for a reason that the app can't name to the person. It keeps trying.</comment>
+  </data>
+  <data name="burner_trash_offline" xml:space="preserve">
+    <value>메시지가 30일이 지나도 휴지통에 남아 있습니다. 이 기기가 서버에 연결하지 못했습니다. 인터넷에 연결하세요.</value>
+    <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They have not been erased for days, because the device in the person's hands could not reach URnetwork's servers, which it needs for the right time. The person can connect it.</comment>
+  </data>
+  <data name="burner_trash_offline_device" xml:space="preserve">
+    <value>메시지가 30일이 지나도 휴지통에 남아 있습니다. {}이(가) 서버에 연결하지 못했습니다. 인터넷에 연결하세요.</value>
+    <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They have not been erased for days, because the named device, which receives the mail, could not reach URnetwork's servers, which it needs for the right time. The person can connect that device.</comment>
+  </data>
+  <data name="burner_trash_offline_other" xml:space="preserve">
+    <value>메시지가 30일이 지나도 휴지통에 남아 있습니다. 다른 기기가 서버에 연결하지 못했습니다. 인터넷에 연결하세요.</value>
+    <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They have not been erased for days, because another device of the person's, which receives the mail and whose name is not known here, could not reach URnetwork's servers, which it needs for the right time. The person can connect that device.</comment>
+  </data>
+  <data name="burner_trash_queued" xml:space="preserve">
+    <value>메시지가 30일이 지나도 휴지통에 남아 있습니다. 메일의 변경 사항이 아직 저장되지 않았습니다. 모든 기기를 온라인으로 연결하세요.</value>
+    <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They have not been erased for days, because a change to the mail, made on one device, has not reached the place where the mail is stored, which may be another of the person's devices. It arrives once those devices are online.</comment>
+  </data>
+  <data name="burner_trash_unerased.other" xml:space="preserve">
+    <value>삭제한 메시지 {}개를 완전히 지우지 못했습니다. 앱이 매일 다시 시도합니다.</value>
+    <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. This many messages are past their 30 days, but could not be erased whole, or not provably: most are in no list any more, a few may still stand in Trash. The app keeps trying.</comment>
+  </data>
+  <data name="burner_trash_unreadable" xml:space="preserve">
+    <value>메시지가 30일이 지나도 휴지통에 남아 있습니다. 메일 일부를 읽을 수 없습니다. 모든 기기에서 앱을 업데이트하세요.</value>
+    <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They have not been erased for days, because some of the mail is stored in a form that the device can't read, most likely since a newer version of the app wrote it. Updating the app may help.</comment>
+  </data>
   <data name="burner_unavailable" xml:space="preserve">
     <value>지금은 메일을 사용할 수 없습니다.</value>
     <comment>The Burner tab before the person has an email address of their own (B2 in DESIGN-UI.md): a card that asks them to make one. Mail did not answer. The app's own reason may follow.</comment>

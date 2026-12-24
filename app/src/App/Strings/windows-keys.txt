@@ -1851,6 +1851,17 @@ burner_to
 burner_to_label
 burner_today
 burner_too_many
+burner_trash_busy
+burner_trash_clock
+burner_trash_clock_device
+burner_trash_clock_other
+burner_trash_failed
+burner_trash_offline
+burner_trash_offline_device
+burner_trash_offline_other
+burner_trash_queued
+burner_trash_unerased
+burner_trash_unreadable
 burner_unavailable
 burner_undo
 burner_undo_failed

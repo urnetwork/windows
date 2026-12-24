@@ -8136,6 +8136,50 @@
     <value>ที่อยู่มากเกินไป สูงสุดคือ {}</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. The email names more addresses than one email can go to. The placeholder is the most it can go to.</comment>
   </data>
+  <data name="burner_trash_busy" xml:space="preserve">
+    <value>บางข้อความอยู่ในถังขยะนานกว่า 30 วัน ระบบกำลังลบทีละส่วน คุณไม่ต้องทำอะไร</value>
+    <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. More was deleted than can be erased in a day, so some messages stay a little longer. It goes on by itself.</comment>
+  </data>
+  <data name="burner_trash_clock" xml:space="preserve">
+    <value>ข้อความอยู่ในถังขยะนานกว่า 30 วัน เพราะนาฬิกาของอุปกรณ์นี้เดินเร็วไป โปรดตั้งเวลาให้ถูกต้อง</value>
+    <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They are not erased now, because the clock of the device in the person's hands is set to a time in the future. The person can set it right.</comment>
+  </data>
+  <data name="burner_trash_clock_device" xml:space="preserve">
+    <value>ข้อความอยู่ในถังขยะนานกว่า 30 วัน เพราะนาฬิกาของ {} เดินเร็วไป โปรดตั้งเวลาบนอุปกรณ์นั้นให้ถูกต้อง</value>
+    <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They are not erased now, because the clock of the named device, which receives the mail, is set to a time in the future. The person can set it right on that device.</comment>
+  </data>
+  <data name="burner_trash_clock_other" xml:space="preserve">
+    <value>ข้อความอยู่ในถังขยะนานกว่า 30 วัน เพราะนาฬิกาของอุปกรณ์อีกเครื่องของคุณเดินเร็วไป โปรดตั้งเวลาบนอุปกรณ์นั้นให้ถูกต้อง</value>
+    <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They are not erased now, because the clock of another device of the person's, which receives the mail and whose name is not known here, is set to a time in the future. The person can set it right on that device.</comment>
+  </data>
+  <data name="burner_trash_failed" xml:space="preserve">
+    <value>ข้อความอยู่ในถังขยะนานกว่า 30 วัน เพราะลบไม่สำเร็จ แอปจะลองใหม่ทุกสองสามนาที</value>
+    <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They have not been erased for days, for a reason that the app can't name to the person. It keeps trying.</comment>
+  </data>
+  <data name="burner_trash_offline" xml:space="preserve">
+    <value>ข้อความอยู่ในถังขยะนานกว่า 30 วัน เพราะอุปกรณ์นี้ติดต่อเราไม่ได้ โปรดเชื่อมต่ออินเทอร์เน็ต</value>
+    <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They have not been erased for days, because the device in the person's hands could not reach URnetwork's servers, which it needs for the right time. The person can connect it.</comment>
+  </data>
+  <data name="burner_trash_offline_device" xml:space="preserve">
+    <value>ข้อความอยู่ในถังขยะนานกว่า 30 วัน เพราะ {} ติดต่อเราไม่ได้ โปรดเชื่อมต่ออินเทอร์เน็ตบนอุปกรณ์นั้น</value>
+    <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They have not been erased for days, because the named device, which receives the mail, could not reach URnetwork's servers, which it needs for the right time. The person can connect that device.</comment>
+  </data>
+  <data name="burner_trash_offline_other" xml:space="preserve">
+    <value>ข้อความอยู่ในถังขยะนานกว่า 30 วัน เพราะอุปกรณ์อีกเครื่องของคุณติดต่อเราไม่ได้ โปรดเชื่อมต่ออินเทอร์เน็ตบนอุปกรณ์นั้น</value>
+    <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They have not been erased for days, because another device of the person's, which receives the mail and whose name is not known here, could not reach URnetwork's servers, which it needs for the right time. The person can connect that device.</comment>
+  </data>
+  <data name="burner_trash_queued" xml:space="preserve">
+    <value>ข้อความอยู่ในถังขยะนานกว่า 30 วัน เพราะการเปลี่ยนแปลงในอีเมลของคุณยังไม่ถูกบันทึก โปรดเชื่อมต่ออุปกรณ์ทั้งหมดของคุณกับอินเทอร์เน็ต</value>
+    <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They have not been erased for days, because a change to the mail, made on one device, has not reached the place where the mail is stored, which may be another of the person's devices. It arrives once those devices are online.</comment>
+  </data>
+  <data name="burner_trash_unerased.other" xml:space="preserve">
+    <value>ลบข้อความที่ทิ้งไปแล้ว {} ข้อความได้ไม่หมด แอปจะลองใหม่ทุกวัน</value>
+    <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. This many messages are past their 30 days, but could not be erased whole, or not provably: most are in no list any more, a few may still stand in Trash. The app keeps trying.</comment>
+  </data>
+  <data name="burner_trash_unreadable" xml:space="preserve">
+    <value>ข้อความอยู่ในถังขยะนานกว่า 30 วัน เพราะอ่านอีเมลบางส่วนของคุณไม่ได้ โปรดอัปเดตแอปบนอุปกรณ์ทั้งหมดของคุณ</value>
+    <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They have not been erased for days, because some of the mail is stored in a form that the device can't read, most likely since a newer version of the app wrote it. Updating the app may help.</comment>
+  </data>
   <data name="burner_unavailable" xml:space="preserve">
     <value>อีเมลยังใช้งานไม่ได้ในขณะนี้</value>
     <comment>The Burner tab before the person has an email address of their own (B2 in DESIGN-UI.md): a card that asks them to make one. Mail did not answer. The app's own reason may follow.</comment>

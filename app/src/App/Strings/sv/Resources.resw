@@ -8236,6 +8236,54 @@ rätt sätt</value>
     <value>För många adresser. Det högsta är {}.</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. The email names more addresses than one email can go to. The placeholder is the most it can go to.</comment>
   </data>
+  <data name="burner_trash_busy" xml:space="preserve">
+    <value>Vissa meddelanden ligger kvar i papperskorgen längre än 30 dagar. De raderas efter hand. Du behöver inte göra något.</value>
+    <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. More was deleted than can be erased in a day, so some messages stay a little longer. It goes on by itself.</comment>
+  </data>
+  <data name="burner_trash_clock" xml:space="preserve">
+    <value>Meddelanden ligger kvar i papperskorgen längre än 30 dagar: enhetens klocka går före. Ställ den rätt.</value>
+    <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They are not erased now, because the clock of the device in the person's hands is set to a time in the future. The person can set it right.</comment>
+  </data>
+  <data name="burner_trash_clock_device" xml:space="preserve">
+    <value>Meddelanden ligger kvar i papperskorgen längre än 30 dagar: klockan på {} går före. Ställ den rätt där.</value>
+    <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They are not erased now, because the clock of the named device, which receives the mail, is set to a time in the future. The person can set it right on that device.</comment>
+  </data>
+  <data name="burner_trash_clock_other" xml:space="preserve">
+    <value>Meddelanden ligger kvar i papperskorgen längre än 30 dagar: klockan på din andra enhet går före. Ställ den rätt där.</value>
+    <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They are not erased now, because the clock of another device of the person's, which receives the mail and whose name is not known here, is set to a time in the future. The person can set it right on that device.</comment>
+  </data>
+  <data name="burner_trash_failed" xml:space="preserve">
+    <value>Meddelanden ligger kvar i papperskorgen längre än 30 dagar: de gick inte att radera. Appen försöker igen med några minuters mellanrum.</value>
+    <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They have not been erased for days, for a reason that the app can't name to the person. It keeps trying.</comment>
+  </data>
+  <data name="burner_trash_offline" xml:space="preserve">
+    <value>Meddelanden ligger kvar i papperskorgen längre än 30 dagar: enheten har inte nått oss. Anslut den till internet.</value>
+    <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They have not been erased for days, because the device in the person's hands could not reach URnetwork's servers, which it needs for the right time. The person can connect it.</comment>
+  </data>
+  <data name="burner_trash_offline_device" xml:space="preserve">
+    <value>Meddelanden ligger kvar i papperskorgen längre än 30 dagar: {} har inte nått oss. Anslut enheten till internet.</value>
+    <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They have not been erased for days, because the named device, which receives the mail, could not reach URnetwork's servers, which it needs for the right time. The person can connect that device.</comment>
+  </data>
+  <data name="burner_trash_offline_other" xml:space="preserve">
+    <value>Meddelanden ligger kvar i papperskorgen längre än 30 dagar: din andra enhet har inte nått oss. Anslut den till internet.</value>
+    <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They have not been erased for days, because another device of the person's, which receives the mail and whose name is not known here, could not reach URnetwork's servers, which it needs for the right time. The person can connect that device.</comment>
+  </data>
+  <data name="burner_trash_queued" xml:space="preserve">
+    <value>Meddelanden ligger kvar i papperskorgen längre än 30 dagar: en ändring i din e-post är inte sparad än. Anslut alla dina enheter.</value>
+    <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They have not been erased for days, because a change to the mail, made on one device, has not reached the place where the mail is stored, which may be another of the person's devices. It arrives once those devices are online.</comment>
+  </data>
+  <data name="burner_trash_unerased.one" xml:space="preserve">
+    <value>{} borttaget meddelande gick inte att radera helt. Appen försöker igen varje dag.</value>
+    <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. This many messages are past their 30 days, but could not be erased whole, or not provably: most are in no list any more, a few may still stand in Trash. The app keeps trying.</comment>
+  </data>
+  <data name="burner_trash_unerased.other" xml:space="preserve">
+    <value>{} borttagna meddelanden gick inte att radera helt. Appen försöker igen varje dag.</value>
+    <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. This many messages are past their 30 days, but could not be erased whole, or not provably: most are in no list any more, a few may still stand in Trash. The app keeps trying.</comment>
+  </data>
+  <data name="burner_trash_unreadable" xml:space="preserve">
+    <value>Meddelanden ligger kvar i papperskorgen längre än 30 dagar: en del av din e-post går inte att läsa. Uppdatera appen på alla dina enheter.</value>
+    <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They have not been erased for days, because some of the mail is stored in a form that the device can't read, most likely since a newer version of the app wrote it. Updating the app may help.</comment>
+  </data>
   <data name="burner_unavailable" xml:space="preserve">
     <value>E-post är inte tillgänglig just nu.</value>
     <comment>The Burner tab before the person has an email address of their own (B2 in DESIGN-UI.md): a card that asks them to make one. Mail did not answer. The app's own reason may follow.</comment>
