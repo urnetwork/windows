@@ -328,7 +328,7 @@ class LeftOpenScreen final : public ListScreen<Controller, Snapshot, Row> {
       add(Loc("bot_agents_closed"), FactsLine({NameText(item.closed), AgoText(row.closed_millis)}));
     }
     if (row.can_restore) {
-      add(Loc("bot_thr_restore"), Say("bot_thr_until", std::wstring(DayText(row.restore_until_millis))));
+      add(Loc("bot_thr_restore"), Say("bot_thr_until", InSentence(DayText(row.restore_until_millis))));
     }
     add(Loc("programs_repository"), NameText(row.repository));
     add(Loc("templates_branch"), NameText(row.branch));

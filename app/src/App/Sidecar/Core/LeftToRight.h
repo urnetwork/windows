@@ -7,6 +7,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <algorithm>
 #include <cstddef>
 #include <string>
 #include <string_view>
@@ -16,6 +17,24 @@ namespace urnw::sidecar {
 // `text` between the marks U+2066 and U+2069.
 inline std::wstring LeftToRightText(std::wstring_view text) {
   return text.empty() ? std::wstring{} : L'\x2066' + std::wstring(text) + L'\x2069';
+}
+
+// Whether something in `text` gives it a direction. Digits, spaces and signs don't: a code
+// in groups, a phone number, a day with its time. Windows gives those the page's, which
+// from the right would show the code "418 302" as "302 418". Arabic digits have their own.
+inline bool HasLetter(std::wstring_view text) {
+  return std::any_of(text.begin(), text.end(), [](wchar_t c) {
+    const auto at = static_cast<char32_t>(c);
+    if (at < 0x80) return (U'a' <= at && at <= U'z') || (U'A' <= at && at <= U'Z');
+    const bool sign = at <= 0xBF || (0x2000 <= at && at <= 0x20CF) || (0x2190 <= at && at <= 0x22FF);
+    return !sign;
+  });
+}
+
+// `text` in its own direction, between U+2068 and U+2069; from the left without a letter.
+inline std::wstring OwnDirectionText(std::wstring_view text) {
+  if (!HasLetter(text)) return LeftToRightText(text);
+  return L'\x2068' + std::wstring(text) + L'\x2069';
 }
 
 // The first number in `written` with `sign` at its left, whichever side the words around

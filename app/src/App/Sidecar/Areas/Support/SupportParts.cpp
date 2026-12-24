@@ -32,8 +32,7 @@ void SetShown(const xaml::UIElement& element, bool shown) {
 }
 
 void SetText(const TextBlock& block, const hstring& text) {
-  // the same words again would drop a selection
-  if (block.Text() != text) block.Text(text);
+  kit::SetText(block, text);
   SetShown(block, !text.empty());
 }
 
@@ -143,7 +142,7 @@ void MessageRow::Set(const urnet::SidecarSupportRow& message, const hstring& day
   SetText(sent_, hstring{lines});
   SetShown(bubble_, !text_.Text().empty() || !lines.empty());
   controls::ToolTipService::SetToolTip(
-      bubble_, message.at_millis == 0 ? nullptr : winrt::box_value(DateTimeText(message.at_millis)));
+      bubble_, message.at_millis == 0 ? nullptr : winrt::box_value(InSentence(DateTimeText(message.at_millis))));
   SetFoot(foot);
   name_ = FactsLine({sender_.Text(), text_.Text(), sent_.Text(), foot.number, foot.status});
 }

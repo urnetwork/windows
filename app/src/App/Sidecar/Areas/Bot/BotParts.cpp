@@ -36,7 +36,7 @@ void SetShown(const xaml::UIElement& element, bool shown) {
 }
 
 void SetWords(const TextBlock& block, const hstring& text) {
-  if (block.Text() != text) block.Text(text);
+  kit::SetText(block, text);
   SetShown(block, !text.empty());
 }
 

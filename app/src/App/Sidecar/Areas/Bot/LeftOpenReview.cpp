@@ -25,7 +25,7 @@ using Effect = urnet::SidecarLeftOpenEffect;
 hstring SizeOrNone(int64_t byteCount) { return byteCount <= 0 ? hstring{} : SizeText(byteCount); }
 
 hstring UntilWords(int64_t millis) {
-  return millis <= 0 ? hstring{} : Say("bot_thr_until", std::wstring(DayText(millis)));
+  return millis <= 0 ? hstring{} : Say("bot_thr_until", InSentence(DayText(millis)));
 }
 
 // A fact of a review, by the core's name for it. One that a newer core gives and this

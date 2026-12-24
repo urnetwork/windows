@@ -156,11 +156,11 @@ std::shared_ptr<ProgramGraph::Box> ProgramGraph::Make(const std::string& name, b
 
 void ProgramGraph::Draw(Box& box, const hstring& name, const hstring& facts, std::optional<kit::Dot> dot,
                         const hstring& word, const std::vector<hstring>& lines) {
-  box.name.Text(name);
+  kit::SetText(box.name, name);
   SetWords(box.facts, facts);
   SetShown(box.state, dot.has_value());
   if (dot) box.dot.Child(kit::MakeDot(*dot));
-  if (box.word.Text() != word) box.word.Text(word);
+  kit::SetText(box.word, word);
   std::vector<hstring> spoken{name, facts, word};
   spoken.insert(spoken.end(), lines.begin(), lines.end());
   xaml::Automation::AutomationProperties::SetName(box.button, FactsLine(spoken));
