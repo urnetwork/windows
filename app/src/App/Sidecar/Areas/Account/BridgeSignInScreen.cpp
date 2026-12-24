@@ -107,14 +107,18 @@ class BridgeSignInScreen final : public ControllerScreen<Controller, Snapshot> {
     route_.Keep(snapshot ? ValuesOf(snapshot->routes).size() : 0);
     invite_.Keep(snapshot ? ValuesOf(snapshot->invites).size() : 0);
     DrawColumn();
-    if (snapshot && snapshot->edited) {
-      page().SetFoot({{.label = Loc("save"),
-                       .run = [this] { Act([](const Controller& c) { c.openSave(); }); },
-                       .enabled = snapshot->can_save},
-                      {.label = Loc("cancel"), .run = [this] { Act([](const Controller& c) { c.revertEdits(); }); }}});
-    } else {
-      page().SetFoot({});
+    std::vector<kit::Action> foot;
+    // a save whose payments haven't ended yet is opened again by the same button
+    if (snapshot && (snapshot->edited || snapshot->charges_pending)) {
+      foot.push_back({.label = Loc("save"),
+                      .run = [this] { Act([](const Controller& c) { c.openSave(); }); },
+                      .enabled = snapshot->can_save});
     }
+    if (snapshot && snapshot->edited) {
+      foot.push_back(
+          {.label = Loc("cancel"), .run = [this] { Act([](const Controller& c) { c.revertEdits(); }); }});
+    }
+    page().SetFoot(std::move(foot));
     ShowSave(snapshot && snapshot->save ? &*snapshot->save : nullptr);
   }
 
@@ -148,6 +152,8 @@ class BridgeSignInScreen final : public ControllerScreen<Controller, Snapshot> {
 
   void AddAll(std::vector<kit::Item>& items, const Snapshot& now) {
     if (now.edit_dropped) items.push_back(MessageItem("dropped", RefusalText(urnet::SidecarTeamErrorChanged, {})));
+    // the switch says off, and visitors with a connection open still pay
+    if (now.charges_pending) items.push_back(NoteItem("charges", Loc("bridge_visitor_pending")));
     AddSignIn(items, now);
     if (now.sign_in_on) {
       AddRoutes(items, now);
@@ -390,7 +396,10 @@ void AddBridgeSignIn(Areas& areas) {
   Snapshot open = Sample();
   open.sign_in_on = false;
   open.audience_id = urnet::SidecarBridgeAudienceLink;
-  add("bridge-sign-in-off", std::move(open));
+  add("bridge-sign-in-off", open);
+  open.edited = false;
+  open.charges_pending = true;
+  add("bridge-sign-in-charges", std::move(open));
   add("bridge-save", SampleSave(urnet::SidecarBridgeStepConfirm));
   add("bridge-save-approval", SampleSave(urnet::SidecarBridgeSaveApproval));
 }
