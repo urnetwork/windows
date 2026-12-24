@@ -4698,6 +4698,10 @@
     <value>Ignorierte Dateien, nicht archiviert</value>
     <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
   </data>
+  <data name="bot_thr_kept_unread" xml:space="preserve">
+    <value>Ungespeicherte Arbeit konnte nicht geprüft werden</value>
+    <comment>Open thread indicator beside the balance (T1 in DESIGN-UI.md), in the place of “Nothing left behind” or beside the counts: the app could not find out whether this device still keeps folders of agents' sessions with work that isn't saved anywhere else (kept_title). It must not read as if there were none, since the person may wipe the device on it. Keep it short.</comment>
+  </data>
   <data name="bot_thr_lost" xml:space="preserve">
     <value>Branch oder Ordner ist weg</value>
     <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
@@ -13254,6 +13258,10 @@ richtig auf</value>
   <data name="join_urnetwork" xml:space="preserve">
     <value>Tritt bei URnetwork</value>
     <comment>Join URnetwork title on the Create Network screen</comment>
+  </data>
+  <data name="kept_title" xml:space="preserve">
+    <value>Ungespeicherte Arbeit</value>
+    <comment>Left open &gt; Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. A page's title, and the row that opens it: folders of agents' sessions with work that isn't saved anywhere else.</comment>
   </data>
   <data name="key" xml:space="preserve">
     <value>Legende</value>
