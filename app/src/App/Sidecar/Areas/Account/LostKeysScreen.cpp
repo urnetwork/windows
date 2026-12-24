@@ -9,14 +9,13 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "pch.h"
 
-#include <chrono>
 #include <memory>
 #include <optional>
 #include <string_view>
 
 #include "PageContext.h"
 #include "Sidecar/Areas/Account/Account.h"
-#include "Sidecar/Areas/Bot/BotWords.h"
+#include "Sidecar/Areas/Account/LostKeysWords.h"
 #include "Sidecar/Areas/Settings/SecretField.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/Parts.h"
@@ -47,32 +46,11 @@ hstring AdmitterWords(const Snapshot& now) {
   return who + L" " + (later ? Loc("lost_keys_admit_or_code_later") : Loc("lost_keys_admit_or_code"));
 }
 
-// Why what was typed opened nothing.
-hstring OpenErrorWords(std::string_view id, int64_t wordPosition) {
-  if (id.empty()) return {};
-  if (0 < wordPosition) return Say("recovery_code_word", wordPosition);
-  if (id == urnet::SidecarCodeRecoveryWords) return Loc("recovery_code_length");
-  if (id == urnet::SidecarCodeRecoveryChecksum) return Loc("recovery_code_checksum");
-  if (id == urnet::SidecarCodeRecoveryUnlockWrongCode) return Loc("recovery_code_wrong");
-  if (id == urnet::SidecarCodeLostKeysWrongPass) return Loc("take_back_wrong_pass");
-  if (id == urnet::SidecarErrorOtherMember) return Loc("sidecar_state_other_sign_in");
-  return Loc("lost_keys_open_failed");
-}
-
 hstring StartErrorWords(std::string_view id) {
   if (id == urnet::SidecarCodeStartOverChanged) return Loc("lost_keys_start_changed");
   if (id == urnet::SidecarCodeStartOverRevoked) return Loc("sidecar_state_revoked");
   if (id == urnet::SidecarErrorOtherMember) return Loc("sidecar_state_other_sign_in");
   return Loc("lost_keys_start_failed");
-}
-
-// After too many tries nothing is tried for a while, not the right one either.
-hstring WaitWords(const Snapshot& now) {
-  if (now.retry_after_seconds == 0) return {};
-  const int64_t at = std::chrono::duration_cast<std::chrono::milliseconds>(
-                         (std::chrono::system_clock::now() + std::chrono::seconds(now.retry_after_seconds)).time_since_epoch())
-                         .count();
-  return Say("recovery_code_too_many", InSentence(bot::ClockText(at)));
 }
 
 class LostKeysScreen final : public ControllerScreen<Controller, Snapshot> {
@@ -90,7 +68,7 @@ class LostKeysScreen final : public ControllerScreen<Controller, Snapshot> {
       code_.Clear();
     }
     now_ = snapshot ? std::optional(*snapshot) : std::nullopt;
-    if (snapshot) waits_ = WaitWords(*snapshot);
+    if (snapshot) waits_ = KeyWaitWords(snapshot->retry_after_seconds);
     DrawNow();
     // it worked, or the keys came back: what the page was opened from goes on
     if (now_ && !left_ &&
@@ -122,7 +100,7 @@ class LostKeysScreen final : public ControllerScreen<Controller, Snapshot> {
   void AddField(std::vector<kit::Item>& items, const std::string& key, SecretField& field, const hstring& label,
                 const std::string& errorId, int64_t wordPosition, std::function<void()> open, bool primary) {
     // the wait is of every try, whichever used them up
-    const hstring error = waits_.empty() ? OpenErrorWords(errorId, wordPosition) : waits_;
+    const hstring error = waits_.empty() ? KeyOpenErrorWords(errorId, wordPosition) : waits_;
     items.push_back(field.Of(key, label, error, kit::Tone::Danger, now_->can_unlock && !isOpening()));
     items.push_back({.key = key + "-open",
                      .part = kit::Actions{.actions = {{.label = Loc("lost_keys_open"),
@@ -166,6 +144,7 @@ class LostKeysScreen final : public ControllerScreen<Controller, Snapshot> {
     hstring text = Loc("lost_keys_start_body");
     if (now_->can_come_back) {
       text = now_->has_pass_field ? Loc("lost_keys_start_back_pass") : Loc("lost_keys_start_back");
+      text = text + L"\n\n" + Loc("lost_keys_start_kept");
     }
     if (const hstring who = AdmitterWords(*now_); !who.empty()) text = text + L"\n\n" + who;
     Ask({.title = Loc("lost_keys_start_title"),

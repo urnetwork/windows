@@ -1146,6 +1146,7 @@
     <ClCompile Include="Sidecar\Areas\Settings\SecretField.cpp" />
     <ClInclude Include="Sidecar\Areas\Account\DeletedNetworkPane.h" />
     <ClInclude Include="Sidecar\Areas\Account\DeletedNetworkScreen.h" />
+    <ClInclude Include="Sidecar\Areas\Account\LostKeysWords.h" />
     <ClInclude Include="Sidecar\Areas\Bot\GitKeyForm.h" />
     <ClInclude Include="Sidecar\Areas\Bot\GitScreen.h" />
     <ClInclude Include="Sidecar\Areas\Bot\GitWords.h" />
