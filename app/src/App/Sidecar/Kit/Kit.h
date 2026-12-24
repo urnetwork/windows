@@ -292,6 +292,8 @@ struct Field {
   // under it: a hint, or in the danger tone what is wrong
   hstring line;
   Tone tone = Tone::Neutral;
+  // marked as that tone marks it, where there are no words for why
+  bool wrong = false;
   // at the end of that line: what helps, as Retry
   std::optional<Action> help;
   std::function<void(std::string text)> edited;

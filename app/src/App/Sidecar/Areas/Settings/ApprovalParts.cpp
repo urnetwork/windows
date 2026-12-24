@@ -132,6 +132,9 @@ void AddApprovalWarnings(std::vector<kit::Item>& items, const std::string& key, 
 kit::Fact ApprovalFact(const Field& field) {
   const auto& values = ValuesOf(field.values);
   kit::Fact fact{LabelOf(field), {}};
+  // A date or a number that is the whole text gets its order from the kit. With any other
+  // line in the text, also what it was before, each keeps its own.
+  const bool alone = values.size() == 1 && !field.changes;
   std::wstring written;
   for (const Value& value : values) {
     const std::optional<hstring> text = ValueText(value);
@@ -140,8 +143,7 @@ kit::Fact ApprovalFact(const Field& field) {
       written.clear();
       break;
     }
-    // each keeps its own order
-    written += (written.empty() ? L"" : L"\n") + (values.size() == 1 ? std::wstring{*text} : InSentence(*text));
+    written += (written.empty() ? L"" : L"\n") + (alone ? std::wstring{*text} : InSentence(*text));
   }
   if (written.empty()) {
     fact.value = ApprovalFieldValue(field.label_id, field.text, field.before, field.changes);

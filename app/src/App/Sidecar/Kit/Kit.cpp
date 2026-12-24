@@ -1883,8 +1883,9 @@ class FieldView final : public ItemView {
       fill_ = part.fill;
       Fill(part.text, part.startsAbove);
     }
-    const bool wrong = part.tone == Tone::Danger && !part.line.empty();
+    const bool wrong = part.wrong || (part.tone == Tone::Danger && !part.line.empty());
     wrong_ = wrong;
+    automation::AutomationProperties::SetIsDataValidForForm(box_, !wrong);
     if (tone_ != part.tone) {
       tone_ = part.tone;
       line_.Style(StyleOf(tone_ == Tone::Neutral ? L"KitDetailTextStyle" : ChipTextStyleKey(tone_)));
@@ -1900,7 +1901,7 @@ class FieldView final : public ItemView {
     SetShown(under_, !part.line.empty() || part.help);
     // read with the field, and what is wrong also when it comes up
     automation::AutomationProperties::SetHelpText(box_, part.line);
-    if (wrong && newWords) Announce(line_);
+    if (wrong && newWords && !part.line.empty()) Announce(line_);
     ShowEdge(box_.FocusState() != xaml::FocusState::Unfocused);
   }
   bool Focus(const std::string& key) override {

@@ -1075,8 +1075,22 @@
   </ItemGroup>
   <ItemGroup Label="Sidecar Account">
     <ClCompile Include="Sidecar\Areas\Account\AccountArea.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\BridgeScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\BridgeSignInScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\ConnectedAppsScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\TeamAccessScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\TeamAuditScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\TeamDomainsScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\TeamJoinScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\TeamParts.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\TeamPeopleScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\TeamScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\TeamSignInScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\TeamWaitingScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\TeamWords.cpp" />
     <ClInclude Include="Sidecar\Areas\Account\Account.h" />
+    <ClInclude Include="Sidecar\Areas\Account\TeamParts.h" />
+    <ClInclude Include="Sidecar\Areas\Account\TeamWords.h" />
   </ItemGroup>
   <ItemGroup Label="Sidecar Storage">
     <ClCompile Include="Sidecar\Areas\Storage\StorageArea.cpp" />

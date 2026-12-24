@@ -762,6 +762,16 @@ sidecar::SidecarHost::Callbacks AppController::SidecarCallbacks() {
             if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>())
               self->CheckForUpdate();
           },
+      .showDevices =
+          [this] {
+            if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>())
+              self->ShowDevices();
+          },
+      .switchNetwork =
+          [this](const std::string& byJwt) {
+            if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>())
+              self->SwitchNetwork(byJwt);
+          },
       .onChanged =
           [this] {
             if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>())

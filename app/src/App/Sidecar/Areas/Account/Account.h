@@ -3,12 +3,49 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <string>
+
+#include "Sidecar/Kit/Kit.h"
 #include "Sidecar/Shell/Areas.h"
 
 namespace urnw::sidecar::account {
 
+// The Team's pages. Those with a DESIGN-UI.md id go by it.
+inline constexpr const char* kTeam = "TM1";
+inline constexpr const char* kTeamNetworks = "team_networks";
+inline constexpr const char* kTeamPeople = "team_people";
+inline constexpr const char* kTeamAdd = "TM2";
+inline constexpr const char* kTeamJoin = "team_join";
+inline constexpr const char* kTeamWaiting = "TM3";
+inline constexpr const char* kTeamAuthKeys = "TM4";
+inline constexpr const char* kTeamOauthClients = "team_oauth_clients";
+inline constexpr const char* kTeamSignIn = "TM8";
+inline constexpr const char* kTeamDomains = "TM9";
+inline constexpr const char* kTeamAudit = "team_audit";
+inline constexpr const char* kTeamWebhooks = "team_webhooks";
+// a device of the person's own that asks to be let in; its argument is
+// "<approval id>/<sidecar id>"
+inline constexpr const char* kDeviceApproval = "device_approval";
+// Bridge: the devices with what each offers, a device's endpoints and one endpoint.
+inline constexpr const char* kBridge = "BR1";
+// a public name's sign-in; its argument is "443 app.example"
+inline constexpr const char* kBridgeSignIn = "BR5";
+
+// Who gets in at a public name, "" for one that is not known.
+kit::hstring BridgeAudience(const std::string& id);
+
 void AddConnectedApps(Areas& areas);
 void AddDeletedNetwork(Areas& areas);
 void AddLostKeys(Areas& areas);
+void AddTeam(Areas& areas);
+void AddTeamPeople(Areas& areas);
+void AddTeamAccess(Areas& areas);
+void AddTeamJoin(Areas& areas);
+void AddTeamWaiting(Areas& areas);
+void AddTeamSignIn(Areas& areas);
+void AddTeamDomains(Areas& areas);
+void AddTeamAudit(Areas& areas);
+void AddBridge(Areas& areas);
+void AddBridgeSignIn(Areas& areas);
 
 }  // namespace urnw::sidecar::account

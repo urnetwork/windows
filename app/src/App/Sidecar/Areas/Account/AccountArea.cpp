@@ -16,6 +16,16 @@ void AddAccount(Areas& areas) {
   account::AddConnectedApps(areas);
   account::AddDeletedNetwork(areas);
   account::AddLostKeys(areas);
+  account::AddTeam(areas);
+  account::AddTeamPeople(areas);
+  account::AddTeamAccess(areas);
+  account::AddTeamJoin(areas);
+  account::AddTeamWaiting(areas);
+  account::AddTeamSignIn(areas);
+  account::AddTeamDomains(areas);
+  account::AddTeamAudit(areas);
+  account::AddBridge(areas);
+  account::AddBridgeSignIn(areas);
   compute::AddBalance(areas);
   compute::AddPlanSamples(areas);
   compute::AddCloudSetup(areas);
