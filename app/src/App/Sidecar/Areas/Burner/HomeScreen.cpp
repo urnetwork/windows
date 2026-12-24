@@ -161,7 +161,8 @@ class HomeScreen final : public ControllerScreen<Home, HomeSnapshot> {
   }
 
   void Redraw() {
-    if (drawn_ && held_.body == urnet::SidecarBurnerHomeMail && !held_.create) {
+    // the form is also missing while nobody can tell yet whose the addresses are
+    if (drawn_ && held_.can_add_inbox) {
       compute::UseFirstSuggestion(context(), urnet::SidecarComputeSuggestionBurner);
     }
     rowOf_.clear();
@@ -206,11 +207,11 @@ class HomeScreen final : public ControllerScreen<Home, HomeSnapshot> {
 
   void AddMail(std::vector<kit::Item>& items) {
     if (held_.receiver) items.push_back({.key = "receiver", .part = kit::Note{ReceiverText(*held_.receiver)}});
-    compute::AddFirstSuggestion(items, context(), urnet::SidecarComputeSuggestionBurner,
-                                [this] { FocusItem("create-name"); });
     if (held_.create) AddCreate(items, *held_.create);
     if (held_.storage_full) items.push_back(MessageItem("storage-full", Loc("burner_storage_full")));
     items.push_back({.key = "top", .part = kit::Group{TopRows()}});
+    compute::AddFirstSuggestion(items, context(), urnet::SidecarComputeSuggestionBurner,
+                                [this] { FocusItem("create-name"); });
     if (kit::TierFor(held_.category_count + held_.inbox_count + held_.group_count) == kit::Tier::Large) {
       items.push_back({.key = "filter",
                        .part = kit::Search{.name = Loc("burner_filter_home"),
