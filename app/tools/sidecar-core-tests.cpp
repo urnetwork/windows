@@ -601,6 +601,23 @@ void WorkerCases() {
     Check(!strand([] {}), "workers: and then takes nothing");
   }
   {
+    // a quit looks twice: what the first wait left goes on, and the second finds it done
+    Workers workers(WorkersSettings{.maxThreadCount = 1});
+    const Post strand = MakeStrand(workers.Poster());
+    std::latch entered(1), release(1);
+    std::atomic<bool> closed = false;
+    strand([&] {
+      entered.count_down();
+      release.wait();
+    });
+    strand([&] { closed = true; });
+    entered.wait();
+    Check(!workers.Settle(0) && !closed, "workers: the first wait gives up at its limit");
+    Check(!strand([] {}), "workers: and takes nothing more");
+    release.count_down();
+    Check(workers.Settle(60'000) && closed, "workers: what was queued runs, and the next wait sees it");
+  }
+  {
     // a task still running at a quit is left behind once the wait runs out
     std::latch entered(1), release(1), left(1);
     {

@@ -688,8 +688,12 @@ void AppController::Shutdown(lifetime::Ending ending) {
   if (window_) window_.Close();
   window_ = nullptr;
   windowHwnd_ = nullptr;
-  // after its pages, which hold its controllers; at once while the gate is closed
-  const bool sidecarEnded = sidecar_.End();
+  // The sidecar's work ends with the app, once its pages are gone, which hold its
+  // controllers. It ends on its own threads, beside the service's stop, and is
+  // waited for last, so the user's Disconnect never waits for it (ExitDrain.h).
+  const auto start = std::chrono::steady_clock::now();
+  const auto sidecarCap = exitdrain::SidecarCapFor(plan.stopService);
+  sidecar_.BeginEnd();
   // The user's Quit ends the tunnel and the provider too (owner decision,
   // 2026-10-05). Last before the exit, with the window and the tray already
   // gone, because it holds this thread: the user's Disconnect still queued
@@ -715,8 +719,8 @@ void AppController::Shutdown(lifetime::Ending ending) {
   }
   // A pass or the quit still inside an rpc owns the host
   if (!sdk_.ExitSettled()) LeaveAppToProcessExit();
-  // and so does a sidecar call the daemon has not answered
-  if (!sidecarEnded) LeaveAppToProcessExit();
+  // and so does a sidecar that still finishes an act once the ending's time is over
+  if (!sidecar_.AwaitEnd(start + sidecarCap)) LeaveAppToProcessExit();
   if (auto app = Application::Current()) app.Exit();
 }
 

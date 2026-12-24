@@ -3,6 +3,7 @@
 
 #include "Sidecar/Host/SidecarHost.h"
 
+#include <algorithm>
 #include <utility>
 
 #include "Log.h"
@@ -10,7 +11,7 @@
 namespace urnw::sidecar {
 
 SidecarHostSettings DefaultSidecarHostSettings() {
-  return {.workers = DefaultWorkersSettings(), .endWaitMillis = 1'000};
+  return {.workers = DefaultWorkersSettings()};
 }
 
 DesktopDaemon::View DesktopDaemon::getSnapshot() const {
@@ -94,10 +95,12 @@ Loops SidecarHost::MakeLoops() const {
                .failed = [](const char* call) { LogWarn("sidecar: a view controller's {} failed", call); }};
 }
 
-bool SidecarHost::End() {
-  gate_.SetSignIn(std::nullopt);
-  if (workers_.Stop(settings_.endWaitMillis)) return true;
-  LogWarn("sidecar: the app ends with a sidecar call still running");
+void SidecarHost::BeginEnd() { gate_.SetSignIn(std::nullopt); }
+
+bool SidecarHost::AwaitEnd(std::chrono::steady_clock::time_point deadline) {
+  const auto left = std::chrono::duration_cast<std::chrono::milliseconds>(deadline - std::chrono::steady_clock::now());
+  if (workers_.Settle((std::max)(left.count(), std::chrono::milliseconds::rep{0}))) return true;
+  LogWarn("sidecar: still closing as the app ends");
   return false;
 }
 

@@ -102,7 +102,10 @@
          top-level window of each URnetwork.exe it finds and waits up to
          Timeout seconds for it to end. The tray's window takes WM_CLOSE as a
          close request (TrayIcon.cpp): the app exits and leaves the service to
-         this package, which stops it. The override runs it before
+         this package, which stops it. Timeout is longer than the app's own
+         20 seconds for it (src/Common/ExitDrain.h kCloseRequestCap): the
+         sidecar in the app finishes the act under way and closes its files
+         first, so an update cuts none. The override runs it before
          InstallValidate, where Windows Installer looks for files in use; WiX's
          own slot, before InstallFiles, comes after RemoveExistingProducts has
          already met them.
@@ -137,7 +140,7 @@
     </Property>
     <util:CloseApplication xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util"
                            Id="CloseTrayApp" Target="URnetwork.exe"
-                           CloseMessage="yes" RebootPrompt="no" Timeout="15"
+                           CloseMessage="yes" RebootPrompt="no" Timeout="30"
                            Condition='URNETWORK_APP_CLOSABLE AND ((NOT Installed AND UPDATE_RELAUNCH = "1") OR REINSTALL OR REMOVE)' />
 
     <!-- Windows Installer's Restart Manager closes what still holds this

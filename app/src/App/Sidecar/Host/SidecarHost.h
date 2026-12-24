@@ -13,6 +13,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <chrono>
 #include <cstdint>
 #include <functional>
 #include <memory>
@@ -29,8 +30,6 @@ namespace urnw::sidecar {
 
 struct SidecarHostSettings {
   WorkersSettings workers;
-  // how long a quit waits for what is open to close
-  int64_t endWaitMillis = 0;
 };
 
 SidecarHostSettings DefaultSidecarHostSettings();
@@ -137,10 +136,12 @@ class SidecarHost {
   // For one ControllerHolder: a strand of its own, and the UI thread.
   Loops MakeLoops() const;
 
-  // The app is quitting and its pages are gone: closes the daemon's handle and
-  // waits for it, no longer than the settings say. False if a call still runs: the
-  // caller must then outlive it, as the process does.
-  bool End();
+  // The app is ending and its pages are gone: the sidecar takes no more work,
+  // finishes the act under way and closes, off the UI thread.
+  void BeginEnd();
+  // Waits for that until `deadline`. False if it still runs: the caller must then
+  // outlive it, as the process does.
+  bool AwaitEnd(std::chrono::steady_clock::time_point deadline);
 
  private:
   // Writes where the daemon stands into the app's log, by the sdk's ids.

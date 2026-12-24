@@ -19,8 +19,10 @@ import (
 // against the sign-in, and given up at the quit in bounded time.
 func TestSidecarHostWiring(t *testing.T) {
 	host := stripComments(readAppSource(t, "Sidecar/Host/SidecarHost.cpp"))
-	provideRequireOrder(t, "SidecarHost::End", definitionBody(t, "SidecarHost.cpp", host, "bool SidecarHost::End() {"),
-		"gate_.SetSignIn(std::nullopt);", "workers_.Stop(settings_.endWaitMillis)")
+	provideRequire(t, "SidecarHost::BeginEnd", host, "void SidecarHost::BeginEnd() { gate_.SetSignIn(std::nullopt); }")
+	// what has not closed yet is not dropped: it goes on until the process ends
+	provideRequire(t, "SidecarHost::AwaitEnd", definitionBody(t, "SidecarHost.cpp", host,
+		"bool SidecarHost::AwaitEnd(std::chrono::steady_clock::time_point deadline) {"), "workers_.Settle(")
 
 	// each of the daemon's actions with a button does something when it is pressed
 	words := stripComments(readAppSource(t, "Sidecar/Core/StateWords.h"))
@@ -57,8 +59,7 @@ func TestSidecarHostWiring(t *testing.T) {
 	controller := stripComments(readAppSource(t, "AppController.cpp"))
 	provideRequireOrder(t, "the auth handler", controller, "sidecar_.SetSignIn(epoch);", "OnAuthState(s, e);")
 	shutdown := definitionBody(t, "AppController.cpp", controller, "void AppController::Shutdown(")
-	provideRequireOrder(t, "Shutdown", shutdown, "window_ = nullptr;", "const bool sidecarEnded = sidecar_.End();")
-	provideRequire(t, "Shutdown", shutdown, "if (!sidecarEnded) LeaveAppToProcessExit();")
+	provideRequireOrder(t, "Shutdown", shutdown, "window_ = nullptr;", "sidecar_.BeginEnd(")
 }
 
 // The shipped window is what it was while the gate is closed: the shell takes the
