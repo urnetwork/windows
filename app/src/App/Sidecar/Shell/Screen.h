@@ -202,6 +202,21 @@ class Screen : public std::enable_shared_from_this<Screen> {
     held_.push_back(std::move(held));
     return holder;
   }
+  // For a controller that opens from the daemon, whether or not there is a sidecar, as on a
+  // computer whose keys are lost. It opens again with another daemon. A page that is for
+  // nothing else says ShowsWithoutSidecar too.
+  template <class Controller, class Snapshot>
+  ControllerHolder<Controller, Snapshot>& HoldFromDaemon(
+      std::function<Controller(const urnet::SidecarDaemon&)> open, std::function<void(const Snapshot*)> draw,
+      std::function<void(const Controller&)> beforeStart = {}) {
+    auto held = std::make_unique<HeldFromDaemon<Controller, Snapshot>>(host().MakeLoops(), std::move(open),
+                                                                       std::move(draw), std::move(beforeStart));
+    ControllerHolder<Controller, Snapshot>& holder = held->holder;
+    held->SetSight(sight_, showsSecret_);
+    held->Follow(host().daemon().daemon);
+    held_.push_back(std::move(held));
+    return holder;
+  }
   // What a snapshot's `read` shows in the content's place, or beside it.
   template <class Read>
   static ReadView ViewOf(const std::optional<Read>& read, const ReadWords& words) {
@@ -211,7 +226,10 @@ class Screen : public std::enable_shared_from_this<Screen> {
  private:
   struct HeldBase {
     virtual ~HeldBase() = default;
+    // the sidecar went, or is another now
     virtual void Attach(const std::shared_ptr<const Attached>& attached) = 0;
+    // each time the host changed, mostly with the same daemon
+    virtual void Follow(const std::shared_ptr<const urnet::SidecarDaemon>& daemon) { (void)daemon; }
     virtual void SetSight(const Sight& sight, bool showsSecret) = 0;
   };
   template <class Holder>
@@ -262,6 +280,34 @@ class Screen : public std::enable_shared_from_this<Screen> {
     }
     void SetSight(const Sight& sight, bool showsSecret) override { Tell(holder, sight, showsSecret); }
 
+    ControllerHolder<Controller, Snapshot> holder;
+  };
+
+  template <class Controller, class Snapshot>
+  struct HeldFromDaemon final : HeldBase {
+    using Opener = std::function<Controller(const urnet::SidecarDaemon&)>;
+
+    HeldFromDaemon(Loops loops, Opener opener, std::function<void(const Snapshot*)> draw,
+                   std::function<void(const Controller&)> beforeStart)
+        : open(std::move(opener)),
+          holder(
+              std::move(loops),
+              [draw = std::move(draw)](const std::shared_ptr<const Snapshot>& snapshot) { draw(snapshot.get()); },
+              std::move(beforeStart)) {}
+    void Attach(const std::shared_ptr<const Attached>& attached) override { (void)attached; }
+    void Follow(const std::shared_ptr<const urnet::SidecarDaemon>& daemon) override {
+      if (daemon == followed) return;
+      followed = daemon;
+      if (daemon) {
+        holder.Open([daemon, open = open] { return open(*daemon); });
+      } else {
+        holder.Close();
+      }
+    }
+    void SetSight(const Sight& sight, bool showsSecret) override { Tell(holder, sight, showsSecret); }
+
+    const Opener open;
+    std::shared_ptr<const urnet::SidecarDaemon> followed;
     ControllerHolder<Controller, Snapshot> holder;
   };
 

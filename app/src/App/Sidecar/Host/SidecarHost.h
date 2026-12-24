@@ -50,27 +50,34 @@ struct Attached {
 // daemon's; nothing here closes it.
 class DesktopDaemon {
  public:
-  using View = DaemonView<Attached>;
+  struct View : DaemonView<Attached> {
+    // the daemon itself, for a controller that opens from it and needs no sidecar
+    // (Screen::HoldFromDaemon): never close it. Null before the first look, and with nobody
+    // signed in
+    std::shared_ptr<const urnet::SidecarDaemon> daemon;
+  };
 
   DesktopDaemon() = default;
   DesktopDaemon(urnet::SidecarDaemon daemon, urnet::Api api)
-      : daemon_(std::move(daemon)), api_(std::make_shared<const urnet::Api>(std::move(api))) {}
-  explicit operator bool() const { return static_cast<bool>(daemon_); }
+      : daemon_(std::make_shared<const urnet::SidecarDaemon>(std::move(daemon))),
+        api_(std::make_shared<const urnet::Api>(std::move(api))) {}
+  explicit operator bool() const { return daemon_ && *daemon_; }
 
   auto addListener(std::function<void()> listener) const {
-    return daemon_.addListener([listener = std::move(listener)](auto&&...) { listener(); });
+    return daemon_->addListener([listener = std::move(listener)](auto&&...) { listener(); });
   }
   View getSnapshot() const;
   void start() const {}
   void stop() const {}
-  void close() const { daemon_.close(); }
+  void close() const { daemon_->close(); }
 
-  void retry() const { daemon_.retry(); }
-  void restart() const { daemon_.restart(); }
-  void pair() const { daemon_.pair(); }
+  void retry() const { daemon_->retry(); }
+  void restart() const { daemon_->restart(); }
+  void pair() const { daemon_->pair(); }
 
  private:
-  urnet::SidecarDaemon daemon_;
+  // shared with the pages that opened from it, whose controllers end when it is closed
+  std::shared_ptr<const urnet::SidecarDaemon> daemon_;
   std::shared_ptr<const urnet::Api> api_;
   // the sidecar given last, so the same one stays the same pointer
   mutable int64_t generation_ = 0;

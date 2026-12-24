@@ -174,6 +174,7 @@ void Screen::OnHost() {
     OnLeavingSidecar();
     for (const auto& held : held_) held->Attach(host().attached());
   }
+  for (const auto& held : held_) held->Follow(host().daemon().daemon);
   ShowHostState();
   OnShell();
 }
