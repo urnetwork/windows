@@ -38,7 +38,7 @@ func TestAppShipsNoUr(t *testing.T) {
     Copy-Item $UrEngine (Join-Path $bin "ur-engine.exe") -Force`
 		sign  = `Get-ChildItem $bin -Include *.exe, *.dll, *.sys -Recurse`
 		wix   = `$wixArgs = @("build", "installer\Installer.wixproj"`
-		check = `& (Join-Path $PSScriptRoot "tools\verify-msi-payload.ps1") -MsiPath $msi.FullName -Engine:$hasEngine`
+		check = `& (Join-Path $PSScriptRoot "tools\verify-msi-payload.ps1") -MsiPath $msi.FullName -Engine:$hasEngine -GoApps:([bool]$GoApps)`
 	)
 	for _, order := range [][2]string{{leaves, engine}, {engine, sign}, {sign, wix}, {`dotnet @wixArgs`, check}, {check, `$dest = Join-Path $OutDir`}} {
 		provideRequireOrder(t, "app/build.ps1", build, order[0], order[1])
@@ -61,6 +61,21 @@ func TestAppShipsNoUr(t *testing.T) {
 	if appUrProgram.MatchString(installer) {
 		t.Error("Package.wxs names a ur program: the harvest alone takes the engine")
 	}
+}
+
+// The compiler of Go apps comes with the app as data, which the app runs itself: the files are named one by one, so the native
+// compiler that lies beside them stays out.
+func TestAppShipsGoAppsAsData(t *testing.T) {
+	build := appUrFile(t, "app/build.ps1")
+	const (
+		leaves = `if (Test-Path $goAppsInBin) { Remove-Item $goAppsInBin -Recurse -Force }`
+		copies = `foreach ($name in @("manifest.json", "go-tool.wasm", "LICENSE", "lib")) {
+      Copy-Item (Join-Path $GoApps $name) $goAppsInBin -Recurse`
+	)
+	provideRequireOrder(t, "app/build.ps1", build, leaves, copies)
+	provideRequireOrder(t, "app/build.ps1", build, copies, `$wixArgs = @("build", "installer\Installer.wixproj"`)
+	provideRequire(t, "verify-msi-payload.ps1", appUrFile(t, "app/tools/verify-msi-payload.ps1"),
+		`if ($GoApps) { $RequireNames += @("manifest.json", "go-tool.wasm", "LICENSE", "runtime.a") }`)
 }
 
 // No source of the app names a ur program, and the one sign-in to Windows that starts anything starts the app.

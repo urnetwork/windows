@@ -20,6 +20,11 @@ param(
   # only while a model that the person downloaded is in use. Without it, and on
   # ARM64, which it isn't built for, the MSI has none and runs no local model.
   [string]$UrEngine = "",
+  # The folder with the compiler and the standard library of Go apps: manifest.json,
+  # go-tool.wasm, LICENSE and lib. The app itself runs the compiler, on both
+  # architectures (sidecar DESIGN-COMPUTE.md 58). Without it the MSI has none, and
+  # the app builds no Go app.
+  [string]$GoApps = "",
   # signing (optional): Authenticode cert thumbprint for the app installer + PEs
   [string]$SignThumbprint = $env:URN_SIGN_THUMBPRINT,
   # Default resolved in the body: $PSScriptRoot is EMPTY during -File parameter
@@ -214,6 +219,17 @@ foreach ($platform in $Platforms) {
   } elseif ($platform -ne "ARM64") {
     Write-Warning "-UrEngine is not set: this MSI has no ur-engine.exe and runs no local model"
   }
+  # as data: a native compiler or ur.io's own build program in $GoApps stays out
+  $goAppsInBin = Join-Path $bin "go-apps"
+  if (Test-Path $goAppsInBin) { Remove-Item $goAppsInBin -Recurse -Force }
+  if ($GoApps) {
+    New-Item -ItemType Directory $goAppsInBin | Out-Null
+    foreach ($name in @("manifest.json", "go-tool.wasm", "LICENSE", "lib")) {
+      Copy-Item (Join-Path $GoApps $name) $goAppsInBin -Recurse
+    }
+  } else {
+    Write-Warning "-GoApps is not set: this MSI has no compiler and builds no Go app"
+  }
 
   # The split-tunnel driver is intentionally excluded from URnetwork.sln's build
   # (kernel driver; needs the WDK). Build it on demand when -IncludeDriver is set,
@@ -284,7 +300,7 @@ foreach ($platform in $Platforms) {
     -ErrorAction SilentlyContinue | Select-Object -First 1
   if (-not $msi) { throw "MSI not produced for $platform (looked in $bin and installer\bin\$platform\$Configuration)" }
   # throws for a package that lacks a file the app needs, or holds a program it shouldn't
-  & (Join-Path $PSScriptRoot "tools\verify-msi-payload.ps1") -MsiPath $msi.FullName -Engine:$hasEngine
+  & (Join-Path $PSScriptRoot "tools\verify-msi-payload.ps1") -MsiPath $msi.FullName -Engine:$hasEngine -GoApps:([bool]$GoApps)
 
   # 6. Sign the MSI.
   if ($SignThumbprint) {

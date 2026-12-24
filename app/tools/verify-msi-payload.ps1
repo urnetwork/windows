@@ -73,7 +73,10 @@ param(
 
   # The package must hold ur-engine.exe, the one program the app starts for a
   # local model; without this switch it must not.
-  [switch]$Engine
+  [switch]$Engine,
+
+  # The package must hold the compiler and the library of Go apps (go-apps).
+  [switch]$GoApps
 )
 
 $ErrorActionPreference = "Stop"
@@ -82,6 +85,7 @@ if ($Engine) {
   $Programs += "ur-engine.exe"
   $RequireNames += "ur-engine.exe"
 }
+if ($GoApps) { $RequireNames += @("manifest.json", "go-tool.wasm", "LICENSE", "runtime.a") }
 
 if (-not (Test-Path $MsiPath)) {
   throw "no MSI at $MsiPath"
