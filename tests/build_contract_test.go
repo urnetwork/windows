@@ -720,7 +720,9 @@ func TestHostUnitRunnerOwnsPortableWindowsContracts(t *testing.T) {
 		`(cd "$here" && go test -timeout 35m -parallel "$compiler_slots" -v "$@" ./tests/sdkpresentation)`,
 		`run-all run-all-windows-host`,
 		`--verify-held run-all`,
-		`(cd "$here" && go test -timeout 30m -parallel "$compiler_slots" -v "$@" ./tests)`,
+		`(cd "$here" && go test -timeout 30m -parallel "$compiler_slots" -skip '^([^T]|Test([^A-K]|$))' -v "$@" ./tests)`,
+		`(cd "$here" && go test -timeout 30m -parallel "$compiler_slots" -skip '^([^T]|Test([^L-S]|S[j-z]|$))' -v "$@" ./tests)`,
+		`(cd "$here" && go test -timeout 30m -parallel "$compiler_slots" -skip '^Test([A-R]|S([^j-z]|$))' -v "$@" ./tests)`,
 		`(cd "$here" && go test -v "$@" ./tests/insufficientbalance)`,
 		`(cd "$root/build/all/windows" && go test -v "$@" ./...)`,
 	} {

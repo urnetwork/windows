@@ -54,9 +54,9 @@ run_suite() {
 }
 
 # Resolve repeated Go flags in their real order: GOFLAGS first, explicit argv
-# second. Record 1 is the Windows mutation package and record 4 its
-# sdk-header package; all five suite commands must still be dispatched, in
-# order.
+# second. Records 1 to 3 are the parts of the Windows mutation package and
+# record 6 is its sdk-header package; all seven suite commands must still be
+# dispatched, in order.
 record_flags() {
   local record="$1" args=() n=0 arg next=''
   parallel=1 timeout=''
@@ -81,33 +81,35 @@ record_flags() {
 
 require_first_command() {
   local label="$1" wanted_parallel="$2" wanted_timeout="$3" wanted_sdk_timeout="$4"
-  local parallel timeout
-  record_flags 1
-  if [[ "$parallel" != "$wanted_parallel" ]]; then
-    echo "WINDOWS_COMPILER_DEFAULT_SERIALIZED: $label got=$parallel want=$wanted_parallel" >&2; exit 1
-  fi
-  if [[ "$timeout" != "$wanted_timeout" ]]; then
-    echo "WINDOWS_COMPILER_BUDGET_CHANGED: $label got=$timeout want=$wanted_timeout" >&2; exit 1
-  fi
+  local parallel timeout part
+  for part in 1 2 3; do
+    record_flags "$part"
+    if [[ "$parallel" != "$wanted_parallel" ]]; then
+      echo "WINDOWS_COMPILER_DEFAULT_SERIALIZED: $label part $part got=$parallel want=$wanted_parallel" >&2; exit 1
+    fi
+    if [[ "$timeout" != "$wanted_timeout" ]]; then
+      echo "WINDOWS_COMPILER_BUDGET_CHANGED: $label part $part got=$timeout want=$wanted_timeout" >&2; exit 1
+    fi
+  done
   local first_timeout="$timeout"
-  record_flags 4
+  record_flags 6
   if [[ "$parallel" != "$wanted_parallel" ]]; then
     echo "WINDOWS_COMPILER_DEFAULT_SERIALIZED: $label sdkpresentation got=$parallel want=$wanted_parallel" >&2; exit 1
   fi
   if [[ "$timeout" != "$wanted_sdk_timeout" ]]; then
     echo "WINDOWS_COMPILER_BUDGET_CHANGED: $label sdkpresentation got=$timeout want=$wanted_sdk_timeout" >&2; exit 1
   fi
-  [[ "$(awk '$0 == "BEGIN" { n++ } END { print n+0 }' "$work/argv")" == 5 ]]
+  [[ "$(awk '$0 == "BEGIN" { n++ } END { print n+0 }' "$work/argv")" == 7 ]]
   awk '
     $0 == "BEGIN" { n++; next }
-    $0 == "./tests" && n == 1 { first=1 }
-    $0 == "./tests/insufficientbalance" && n == 2 { second=1 }
-    $0 == "./..." && n == 3 { third=1 }
-    $0 == "./tests/sdkpresentation" && n == 4 { fourth=1 }
-    $0 == "-check" && n == 5 { fifth=1 }
-    END { exit !(first && second && third && fourth && fifth) }
+    $0 == "./tests" && n <= 3 { parts++ }
+    $0 == "./tests/insufficientbalance" && n == 4 { balance=1 }
+    $0 == "./..." && n == 5 { build=1 }
+    $0 == "./tests/sdkpresentation" && n == 6 { sdk=1 }
+    $0 == "-check" && n == 7 { licenses=1 }
+    END { exit !(parts == 3 && balance && build && sdk && licenses) }
   ' "$work/argv"
-  echo "WINDOWS_COMPILER_BUDGET_CONTROL: case=$case_name $label parallel=$parallel timeout=$first_timeout sdkpresentation_timeout=$timeout commands=5"
+  echo "WINDOWS_COMPILER_BUDGET_CONTROL: case=$case_name $label parallel=$parallel timeout=$first_timeout sdkpresentation_timeout=$timeout commands=7"
 }
 
 case "$case_name" in
