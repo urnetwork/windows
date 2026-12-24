@@ -694,10 +694,10 @@ class BridgeScreen final : public ControllerScreen<Controller, Snapshot> {
 
 // ---- to look at with no account ------------------------------------------------
 
-Device SampleDevice(const char* key, const char* name, const char* address, const char* whose, int64_t ports,
+Device SampleDevice(const char* id, const char* name, const char* address, const char* whose, int64_t ports,
                     const char* status = urnet::SidecarBridgeStatusOk) {
   Device device;
-  device.key = key;
+  device.key = id;
   device.name = name;
   device.whose_id = whose;
   device.address = address;
@@ -729,10 +729,10 @@ Snapshot Sample(const char* live = urnet::SidecarBridgeLiveOn) {
   return snapshot;
 }
 
-Entry SampleEntry(const char* key, const char* section, const char* kind, const char* address,
+Entry SampleEntry(const char* id, const char* section, const char* kind, const char* address,
                   const char* description, const char* badge) {
   Entry entry;
-  entry.key = key;
+  entry.key = id;
   entry.device_id = "1";
   entry.device_name = "sam-laptop";
   entry.section_id = section;
