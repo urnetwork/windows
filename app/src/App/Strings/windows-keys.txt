@@ -953,6 +953,7 @@ bot_run_waiting_to_go
 bot_runs
 bot_session_files_elsewhere
 bot_session_files_elsewhere_unnamed
+bot_session_stop_unsure
 bot_sessions_another_device
 bot_sessions_context_used
 bot_sessions_current
