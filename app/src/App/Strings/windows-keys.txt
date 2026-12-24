@@ -819,7 +819,6 @@ bot_work_unavailable
 bot_work_waiting
 bot_work_working
 bridge_destination
-bridge_part_unsaved
 bridge_visitor_accounts
 browse_locations
 build_right
@@ -2583,6 +2582,15 @@ programs_catch
 programs_cheapest_by
 programs_choose_model
 programs_choose_plan_model
+programs_count_calendar
+programs_count_mail
+programs_count_messages
+programs_count_omitted
+programs_count_pages
+programs_count_private
+programs_count_reads
+programs_count_searches
+programs_count_untrusted
 programs_daily
 programs_daily_at
 programs_date
