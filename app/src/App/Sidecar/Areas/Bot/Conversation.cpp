@@ -16,7 +16,9 @@ using winrt::Windows::Foundation::IInspectable;
 
 namespace {
 
-// of what stands under a card, with the space between them
+// the fade where a part goes on under its edge
+constexpr double kCutHeight = 24;
+// of the next card, with the space between them
 constexpr double kMoreInView = 20;
 // under the thread's last line
 constexpr double kThreadEnd = 16;
@@ -65,12 +67,25 @@ Conversation::Conversation(const kit::FrameworkElement& page, const kit::Framewo
   for (const auto& view : {waiting_, footView_}) {
     view.VerticalScrollBarVisibility(controls::ScrollBarVisibility::Auto);
     view.HorizontalScrollMode(controls::ScrollMode::Disabled);
+    view.ViewChanged(Living([this](const auto&, const auto&) { ShowCuts(); }));
+    view.RegisterPropertyChangedCallback(controls::ScrollViewer::ScrollableHeightProperty(),
+                                         Living([this](const auto&, const auto&) { ShowCuts(); }));
   }
+  const auto cuts = [](const controls::Grid& side, const controls::ScrollViewer& view, const controls::Border& cut) {
+    cut.Style(kit::StyleOf(L"KitCutStyle"));
+    cut.Height(kCutHeight);
+    cut.VerticalAlignment(xaml::VerticalAlignment::Bottom);
+    SetShown(cut, false);
+    side.Children().Append(view);
+    side.Children().Append(cut);
+  };
+  cuts(waitingSide_, waiting_, waitingCut_);
+  cuts(footSide_, footView_, footCut_);
 
   controls::StackPanel bottom;
   bottom.Spacing(kTight);
-  bottom.Children().Append(waiting_);
-  bottom.Children().Append(footView_);
+  bottom.Children().Append(waitingSide_);
+  bottom.Children().Append(footSide_);
   bottom.Children().Append(composer_);
 
   // at the width the thread's rows have
@@ -89,7 +104,8 @@ Conversation::Conversation(const kit::FrameworkElement& page, const kit::Framewo
   ShowLead({});
   ShowWaiting({});
   ShowFoot({});
-  for (const kit::FrameworkElement& part : {kit::FrameworkElement(topSide_), kit::FrameworkElement(footView_), composer_}) {
+  const kit::FrameworkElement around[] = {topSide_, footSide_, composer_};
+  for (const kit::FrameworkElement& part : around) {
     part.SizeChanged(Living([this](const IInspectable&, const xaml::SizeChangedEventArgs&) { Fit(); }));
   }
   page_.SizeChanged(Living([this](const IInspectable&, const xaml::SizeChangedEventArgs&) { Resize(); }));
@@ -111,7 +127,7 @@ void Conversation::ShowWaiting(const std::vector<WaitingCard>& cards) {
 void Conversation::ShowFoot(std::vector<kit::Item> items) {
   hasFoot_ = !items.empty();
   // it stands before its lines do, or a screen reader isn't told of a new one
-  SetShown(footView_, hasFoot_);
+  SetShown(footSide_, hasFoot_);
   foot_->Show(std::move(items));
   Fit();
 }
@@ -141,14 +157,15 @@ void Conversation::Place() {
   SetShown(leadOver_, hasLead_ && !low_);
   SetShown(leadWaiting_, hasLead_ && low_);
   SetShown(overWaiting_, under);
-  SetShown(waiting_, hasCards_ || (hasLead_ && low_));
+  SetShown(waitingSide_, hasCards_ || (hasLead_ && low_));
   Fit();
 }
 
 // What waits on the person has the larger share, and neither has more than it needs. Two
 // whole lines of the thread stay in view. Where a card has no room beside them, the edge
-// of the pills under it goes first, and then the second line of its text. Its warning
-// and its buttons always stand.
+// of the next card goes first, and then the second line of its text. Its warning and its
+// buttons always stand. What is over the thread and stands under the card shows no edge:
+// it would look like a drawing fault (coordinator, 2026-12-24).
 void Conversation::Fit() {
   const double page = page_.ActualHeight();
   // it has no size before it stands in the window
@@ -160,15 +177,24 @@ void Conversation::Fit() {
     return part.Visibility() == xaml::Visibility::Visible ? part.ActualHeight() + kTight : 0;
   };
   // by the page's height: this one's own grows with a card that is too tall for it
-  const double left = page - TopIn(page_, root_) - topSide_.ActualHeight() - takes(footView_) - takes(composer_) -
+  const double left = page - TopIn(page_, root_) - topSide_.ActualHeight() - takes(footSide_) - takes(composer_) -
                       kEdge - LinesHigh(2) - kThreadEnd;
-  // the edge of what stands under a card is seen under it
-  double more = hasMoreCards_ || (low_ && hasCards_) ? kMoreInView : 0;
+  double more = hasMoreCards_ ? kMoreInView : 0;
   if (left < cards_.least(2) + more) more = 0;
   const double least = cards_.least(left < cards_.least(2) ? 1 : 2);
   const double most = std::max(std::min(page * (low_ ? 1 : hasFoot_ ? 0.35 : 0.5), left), least + more);
   waiting_.MaxHeight(most);
   cards_.SetRoom(most - more);
+  ShowCuts();
+}
+
+// A card says itself that it goes on, and what stands under it shows no edge.
+void Conversation::ShowCuts() {
+  const auto goesOn = [](const controls::ScrollViewer& view) {
+    return view.VerticalOffset() + 1 < view.ScrollableHeight();
+  };
+  SetShown(waitingCut_, !hasCards_ && goesOn(waiting_));
+  SetShown(footCut_, goesOn(footView_));
 }
 
 void OneSheet::Show(const kit::FrameworkElement& over, const ScreenContext& context, const std::string& wanted) {

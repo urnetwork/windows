@@ -166,6 +166,10 @@ void WindowedList::OnLoaded() {
         [weak = weak_from_this()](const IInspectable&, const controls::ScrollViewerViewChangedEventArgs&) {
           if (const auto self = weak.lock()) self->OnMoved(true);
         });
+    // a higher window can show the end without any scrolling
+    scroller_.SizeChanged([weak = weak_from_this()](const IInspectable&, const xaml::SizeChangedEventArgs&) {
+      if (const auto self = weak.lock()) self->OnMoved(false);
+    });
   }
   if (panel_) {
     if (atFoot_) panel_.VerticalAlignment(xaml::VerticalAlignment::Bottom);
@@ -312,6 +316,10 @@ void WindowedList::OnMoved(bool byPerson) {
   view.firstKey = rows_.entries().front().key;
   view.lastKey = rows_.entries().back().key;
   LookInSight(view);
+  // a screen's scale leaves parts of a pixel
+  const bool atEnd = scroller_ && view.lastVisibleIndex == view.rowCount - 1 &&
+                     scroller_.ExtentHeight() <= scroller_.VerticalOffset() + scroller_.ViewportHeight() + 1;
+  if (std::exchange(atEnd_, atEnd) != atEnd && callbacks_.atEnd) callbacks_.atEnd(atEnd);
   if (0 <= view.firstVisibleIndex) {
     // an edge that failed waits for the person's Retry
     view.hasOlder = older_.hasMore && !older_.failed;

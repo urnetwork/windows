@@ -19,6 +19,13 @@
 
     <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Default">
+            <!-- the edge of a text that goes on under it, to the page's colour -->
+            <LinearGradientBrush x:Key="KitCutBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Offset="0" Color="#00101010" />
+                <GradientStop Offset="1" Color="#FF101010" />
+            </LinearGradientBrush>
+            <!-- a dialog's own fill, which Windows gives it -->
+            <SolidColorBrush x:Key="KitSheetBrush" Color="#2B2B2B" />
             <SolidColorBrush x:Key="KitPageBrush" Color="#101010" />
             <SolidColorBrush x:Key="KitCardBrush" Color="#1C1C1C" />
             <SolidColorBrush x:Key="KitSheetCardBrush" Color="#1C1C1C" />
@@ -65,6 +72,12 @@
             </LinearGradientBrush>
         </ResourceDictionary>
         <ResourceDictionary x:Key="Light">
+            <!-- the edge of a text that goes on under it, to the page's colour -->
+            <LinearGradientBrush x:Key="KitCutBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Offset="0" Color="#00DCDFE4" />
+                <GradientStop Offset="1" Color="#FFDCDFE4" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="KitSheetBrush" Color="#FFFFFF" />
             <SolidColorBrush x:Key="KitPageBrush" Color="#DCDFE4" />
             <SolidColorBrush x:Key="KitCardBrush" Color="#E9EBEF" />
             <SolidColorBrush x:Key="KitSheetCardBrush" Color="#DCDFE4" />
@@ -111,6 +124,8 @@
             </LinearGradientBrush>
         </ResourceDictionary>
         <ResourceDictionary x:Key="HighContrast">
+            <SolidColorBrush x:Key="KitCutBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="KitSheetBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="KitPageBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="KitCardBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="KitSheetCardBrush" Color="{ThemeResource SystemColorWindowColor}" />
@@ -749,6 +764,30 @@
         <Setter Property="Template" Value="{StaticResource KitBareButtonTemplate}" />
         <Setter Property="Foreground" Value="{ThemeResource KitActionBrush}" />
         <Setter Property="Padding" Value="11,6" />
+    </Style>
+    <!-- over the edge of a text that goes on: "More below", which goes to its end -->
+    <Style x:Key="KitCutStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource KitCutBrush}" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+    <!-- What stands over the end of a text that goes on under it, as wide as the text:
+         "More below" on the fill of what the text is on. -->
+    <Style x:Key="KitMoreBelowStyle" TargetType="Button" BasedOn="{StaticResource KitTextButtonStyle}">
+        <Setter Property="Background" Value="{ThemeResource KitPageBrush}" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="MinHeight" Value="24" />
+        <Setter Property="Padding" Value="0,2" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Bottom" />
+        <Setter Property="VerticalContentAlignment" Value="Bottom" />
+    </Style>
+    <Style x:Key="KitCardMoreBelowStyle" TargetType="Button" BasedOn="{StaticResource KitMoreBelowStyle}">
+        <Setter Property="Background" Value="{ThemeResource KitCardBrush}" />
+    </Style>
+    <Style x:Key="KitSheetMoreBelowStyle" TargetType="Button" BasedOn="{StaticResource KitMoreBelowStyle}">
+        <Setter Property="Background" Value="{ThemeResource KitSheetBrush}" />
     </Style>
     <Style x:Key="KitTextDangerButtonStyle" TargetType="Button" BasedOn="{StaticResource KitTextButtonStyle}">
         <Setter Property="Foreground" Value="{ThemeResource KitDangerBrush}" />

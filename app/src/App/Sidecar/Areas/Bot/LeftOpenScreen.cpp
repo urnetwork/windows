@@ -261,11 +261,14 @@ class LeftOpenScreen final : public ListScreen<Controller, Snapshot, Row> {
       const urnet::SidecarLeftOpenReview& review = *shown_->review;
       if (!review_) {
         review_ = std::make_unique<LeftOpenReview>(
-            [this](std::function<void(const Controller&)> act) { Act(std::move(act)); });
+            [this](std::function<void(const Controller&)> act) { Act(std::move(act)); },
+            [this] {
+              if (review_) inner().SetFoot(review_->actions());
+            });
       }
       OpenInner(review.item_key + kReview, LeftOpenVerb(review.verb, review.kind), back, review_->root());
       review_->Show(review);
-      inner().SetFoot({review_->action()});
+      inner().SetFoot(review_->actions());
       return;
     }
     if (!shown_ || (!shown_->item && !shown_->opening && !shown_->gone)) {
@@ -583,7 +586,7 @@ Snapshot SampleAnswer() {
 Snapshot SampleState(const char* state) {
   Snapshot snapshot;
   snapshot.version = 1;
-  snapshot.read = SampleRead(state, "none", true);
+  snapshot.read = SampleRead(state, "none", state == std::string_view(urnet::SidecarReadFailed));
   return snapshot;
 }
 

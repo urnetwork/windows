@@ -227,7 +227,7 @@ class AgentScreen final : public ControllerScreen<Controller, Snapshot> {
     for (size_t i = 0; i < summaries.size(); ++i) {
       const urnet::SidecarAgentSummary& summary = summaries[i];
       const std::string key = "summary-" + std::to_string(i);
-      items.push_back({.key = key + "-at", .part = kit::Note{AgoText(summary.at_millis)}});
+      items.push_back({.key = key + "-at", .part = kit::SectionTitle{AgoText(summary.at_millis)}});
       items.push_back({.key = key,
                        .part = kit::Words{summary.withheld ? Loc("bot_agent_summary_withheld") : NameText(summary.text)}});
     }

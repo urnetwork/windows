@@ -786,6 +786,7 @@
     <ClInclude Include="Sidecar\Core\LeftToRight.h" />
     <ClInclude Include="Sidecar\Core\StateWords.h" />
     <ClInclude Include="Sidecar\Core\Evidence.h" />
+    <ClInclude Include="Sidecar\Core\EndSeen.h" />
     <ClInclude Include="Sidecar\Core\StoredSize.h" />
     <ClInclude Include="Sidecar\Core\Strand.h" />
   </ItemGroup>
@@ -812,6 +813,7 @@
     <ClCompile Include="Sidecar\Shell\MigrationBar.cpp" />
     <ClCompile Include="Sidecar\Shell\Links.cpp" />
     <ClCompile Include="Sidecar\Shell\Parts.cpp" />
+    <ClCompile Include="Sidecar\Shell\ReadThrough.cpp" />
     <ClCompile Include="Sidecar\Shell\Pickers.cpp" />
     <ClCompile Include="Sidecar\Shell\Previews.cpp" />
     <ClCompile Include="Sidecar\Shell\Screen.cpp" />
@@ -825,6 +827,7 @@
     <ClInclude Include="Sidecar\Shell\MigrationBar.h" />
     <ClInclude Include="Sidecar\Shell\Links.h" />
     <ClInclude Include="Sidecar\Shell\Parts.h" />
+    <ClInclude Include="Sidecar\Shell\ReadThrough.h" />
     <ClInclude Include="Sidecar\Shell\Pickers.h" />
     <ClInclude Include="Sidecar\Shell\RowList.h" />
     <ClInclude Include="Sidecar\Shell\Screen.h" />

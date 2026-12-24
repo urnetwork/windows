@@ -28,7 +28,9 @@ bool Asks(const Found& found) { return found.CanKeep; }
 template <class Copies>
 void AddCopies(std::vector<hstring>& lines, const Copies& copies) {
   for (const auto& copy : copies) {
-    lines.push_back(FactsLine({NameText(copy.Provider), NameText(copy.Model), EvidenceWords(copy.Label), AgoText(copy.AtMs)}));
+    const hstring place =
+        FactsLine({NameText(copy.Provider), NameText(copy.Model), EvidenceWords(copy.Label), AgoText(copy.AtMs)});
+    if (!place.empty()) lines.push_back(Say("private_already_sent", std::wstring{place}));
     if (copy.Rotate || copy.Possible) lines.push_back(Loc("private_sent"));
   }
 }

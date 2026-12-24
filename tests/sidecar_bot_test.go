@@ -154,9 +154,51 @@ func TestSidecarBotWarningsStandOverTheButtons(t *testing.T) {
 		t.Errorf("found %d warnings, want 4: of an approval, one elsewhere, a request and a question", warnings)
 	}
 	// the text scrolls in the first row, the warning has the second and the buttons the third
-	for _, place := range []string{"place(made->text, 0,", "place(made->pinned, 1,", "place(acts, 2,"} {
-		if strings.Count(string(source), place) != 1 {
-			t.Errorf("RunCards.cpp: no %q", place)
+	if rows := "parts[] = {made->read->root(), made->pinned, acts};"; strings.Count(string(source), rows) != 1 {
+		t.Errorf("RunCards.cpp: no %q", rows)
+	}
+}
+
+// Every yes to what an agent asks waits until the end of the request was on the screen
+// (decision 1155); the rule itself is EndSeenCases of sidecar-core-tests.cpp. The words
+// name the yes, and what marks it stands in the same action.
+func TestSidecarBotApprovalsWaitForTheEnd(t *testing.T) {
+	area := filepath.Join(repositoryRoot(t), "app", "src", "App", "Sidecar", "Areas", "Bot")
+	for _, yes := range []struct{ file, words, mark string }{
+		{"RunCards.cpp", `decision("bot_run_approve",`, "agrees = true;"},
+		{"RunCards.cpp", `Loc("delivery_review_send_anyway")`, ".agrees = true}"},
+		{"RunCards.cpp", `Loc("yes")`, ".agrees = true}"},
+		{"RunCards.cpp", `Loc("plan_use_recommendation")`, ".agrees = true}"},
+		{"AttachedParts.cpp", `Loc("hotspot_proxy_allow")`, ".agrees = allow}"},
+		// a notice too: who sees the person's words, and a price
+		{"RunSheets.cpp", `Loc("bot_run_understand")`, ".agrees = true}"},
+		{"AttachedParts.cpp", `Loc("bot_run_understand")`, ".agrees = true}"},
+		{"EnclaveSheet.cpp", `ActWords(button.act)`, "sheet.action.agrees = true;"},
+		{"PlansScreen.cpp", `goesOn(Say("plans_continue_to", company));`, "agrees();"},
+		{"PlansScreen.cpp", `Loc("plans_grok_notice")`, "agrees();"},
+		{"PlansScreen.cpp", `Say("plans_gateway_warning", company)`, "agrees();"},
+	} {
+		source, err := os.ReadFile(filepath.Join(area, yes.file))
+		if err != nil {
+			t.Fatal(err)
+		}
+		parts := strings.Split(string(source), yes.words)
+		if len(parts) != 2 {
+			t.Errorf("%s: %s stands there %d times, want once", yes.file, yes.words, len(parts)-1)
+			continue
+		}
+		action := parts[1][:min(len(parts[1]), 700)]
+		if !strings.Contains(action, yes.mark) {
+			t.Errorf("%s: %s can be pressed before the end of the request was on the screen", yes.file, yes.words)
+		}
+	}
+	cards, err := os.ReadFile(filepath.Join(area, "RunCards.cpp"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, step := range []string{"card->read->Ask(", "card.read->Hold("} {
+		if strings.Count(string(cards), step) != 1 {
+			t.Errorf("RunCards.cpp: no %q", step)
 		}
 	}
 }

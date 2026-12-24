@@ -68,12 +68,13 @@ class RunScreen final : public Screen {
                 const bool low = talk_.low();
                 const bool isShort = talk_.isShort();
                 head_.SetRoom(talk_.width(), low);
-                if (std::exchange(low_, low) != low) {
+                const bool otherLow = std::exchange(low_, low) != low;
+                if (otherLow) {
                   DrawWork();
                   DrawFoot();
                   DrawComposer();
                 }
-                if (std::exchange(short_, isShort) != isShort) DrawLead();
+                if (std::exchange(short_, isShort) != isShort || otherLow) DrawLead();
               }),
         sheet_([this](const std::string& sheet) { return PartsOf(sheet); },
                [this](const std::string& sheet) { OnSheetLeft(sheet); }) {
@@ -410,7 +411,10 @@ class RunScreen final : public Screen {
   void DrawLead() {
     std::vector<kit::Item> items;
     if (const auto* deadline = Of(view_.deadline)) {
-      AddDeadline(items, *deadline, view_.thread && view_.thread->running, short_, acts_);
+      const DeadlineSize size = low_ && 1.5 <= kit::TextScale() ? DeadlineSize::Line
+                                : short_                        ? DeadlineSize::Row
+                                                                : DeadlineSize::Whole;
+      AddDeadline(items, *deadline, view_.thread && view_.thread->running, size, acts_);
     }
     talk_.ShowLead(std::move(items));
   }

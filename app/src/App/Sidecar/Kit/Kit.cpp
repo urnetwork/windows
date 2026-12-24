@@ -1130,6 +1130,11 @@ bool GroupView::Focus(const std::string& key) {
   return view && (*view)->Focus();
 }
 
+FrameworkElement GroupView::At(const std::string& key) {
+  const std::shared_ptr<RowView>* view = views_.Find(key);
+  return view ? RootOf(*view) : nullptr;
+}
+
 // ---- a column's items ----------------------------------------------------------
 
 // What a view needs to know of the pane it is in.
@@ -1144,6 +1149,8 @@ class ItemView {
   virtual FrameworkElement root() const = 0;
   virtual void Show(const Item& item, const Pane& pane) = 0;
   virtual bool Focus(const std::string&) { return false; }
+  // The element of one of its rows, null for none.
+  virtual FrameworkElement At(const std::string&) { return nullptr; }
   // The part that grows into what is left of the page, null for none, and its height.
   virtual FrameworkElement Filler() const { return nullptr; }
   virtual void SetFill(double) {}
@@ -1197,6 +1204,7 @@ class GroupItemView final : public ItemView {
   FrameworkElement root() const override { return group_.root(); }
   void Show(const Item& item, const Pane&) override { group_.Show(std::get<Group>(item.part).rows); }
   bool Focus(const std::string& key) override { return group_.Focus(key); }
+  FrameworkElement At(const std::string& key) override { return group_.At(key); }
 
  private:
   GroupView group_;
@@ -2254,6 +2262,16 @@ bool Column::Focus(const std::string& rowKey) {
   return false;
 }
 
+FrameworkElement Column::At(const std::string& key) const {
+  for (const auto& entry : views_.entries()) {
+    if (entry.key == key) return entry.view->root();
+  }
+  for (const auto& entry : views_.entries()) {
+    if (const FrameworkElement row = entry.view->At(key)) return row;
+  }
+  return nullptr;
+}
+
 // ---- a page --------------------------------------------------------------------
 
 Button MakeBackButton(std::function<void()> back) {
@@ -2497,19 +2515,18 @@ controls::ContentDialog MakeSheet(const xaml::XamlRoot& root, const hstring& tit
 
 std::shared_ptr<Sheet> Sheet::Make(const xaml::XamlRoot& root, const hstring& title,
                                    const std::shared_ptr<Column>& column, Action action,
-                                   std::function<void()> closed) {
+                                   std::function<void()> closed, const FrameworkElement& body) {
   std::shared_ptr<Sheet> sheet(new Sheet());
-  sheet->dialog_ = MakeSheet(root, title, column);
+  sheet->dialog_ = MakeDialog(root, title);
   sheet->working_ = controls::ProgressBar();
   sheet->working_.IsIndeterminate(true);
   Grid workingPlace;
   workingPlace.Height(kTight);
   workingPlace.Children().Append(sheet->working_);
-  sheet->dialog_.Content(nullptr);
   Grid content;
   content.RowDefinitions().Append(RowOf(1, GridUnitType::Star));
   content.RowDefinitions().Append(RowOf(0, GridUnitType::Auto));
-  PutAt(content, column->root(), 0, 0);
+  PutAt(content, body ? body : column->root(), 0, 0);
   PutAt(content, workingPlace, 1, 0);
   sheet->dialog_.Content(content);
   sheet->dialog_.PrimaryButtonClick([weak = std::weak_ptr<Sheet>(sheet)](
@@ -2526,7 +2543,9 @@ std::shared_ptr<Sheet> Sheet::Make(const xaml::XamlRoot& root, const hstring& ti
   sheet->dialog_.Opened([weak = std::weak_ptr<Sheet>(sheet)](const auto&, const auto&) {
     if (const auto self = weak.lock()) self->open_ = self;
   });
-  sheet->dialog_.Closed([weak = std::weak_ptr<Sheet>(sheet), closed = std::move(closed)](const auto&, const auto&) {
+  // the column's as long as the sheet is
+  sheet->dialog_.Closed([weak = std::weak_ptr<Sheet>(sheet), closed = std::move(closed), column](const auto&,
+                                                                                                 const auto&) {
     if (const auto self = weak.lock()) self->open_.reset();
     if (closed) closed();
   });

@@ -44,6 +44,7 @@ class RowList {
     std::function<void()> loadNewer;
     std::function<void(bool atNewest)> atNewest;
     std::function<void(const std::vector<std::string>& keys)> inSight;
+    std::function<void(bool atEnd)> atEnd;
   };
 
   // `failedLine` stands where rows at an edge couldn't be read.
@@ -58,7 +59,8 @@ class RowList {
                                        .loadOlder = std::move(asks.loadOlder),
                                        .loadNewer = std::move(asks.loadNewer),
                                        .atNewest = std::move(asks.atNewest),
-                                       .inSight = std::move(asks.inSight)},
+                                       .inSight = std::move(asks.inSight),
+                                       .atEnd = std::move(asks.atEnd)},
                                       name, failedLine)) {}
 
   RowList(const RowList&) = delete;
