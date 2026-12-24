@@ -39,7 +39,7 @@ hstring RowTitle(const std::string& id) {
   if (id == urnet::SidecarTeamRowCustomDomain) return Loc("team_custom_domain");
   if (id == urnet::SidecarTeamRowAuditLog) return Loc("team_audit_log");
   if (id == urnet::SidecarTeamRowBilling) return Loc("team_billing");
-  return NameText(id);
+  return {};
 }
 
 // The page of a row, "" for one that has none here.
@@ -53,6 +53,10 @@ std::string RowPage(const std::string& id) {
   if (id == urnet::SidecarTeamRowAuditLog) return kTeamAudit;
   return {};
 }
+
+// Whether the row leads anywhere here. One that doesn't isn't shown: the sdk names every
+// row that the role has, also one whose page this app hasn't got.
+bool Leads(const std::string& id) { return id == urnet::SidecarTeamRowDevices || !RowPage(id).empty(); }
 
 hstring SectionTitle(const std::string& id) {
   if (id == urnet::SidecarTeamSectionAccess) return Loc("team_access");
@@ -153,10 +157,10 @@ class TeamScreen final : public ControllerScreen<Controller, Snapshot> {
   void AddSection(std::vector<kit::Item>& items, const urnet::SidecarTeamSection& section, const Snapshot& now) {
     std::vector<kit::Row> rows;
     for (const TeamRow& row : ValuesOf(section.rows)) {
-      if (row.id != urnet::SidecarTeamRowCharges) {
+      if (row.id == urnet::SidecarTeamRowCharges) {
+        if (now.charges) rows.push_back(ChargesRow(*now.charges));
+      } else if (Leads(row.id)) {
         rows.push_back(RowOf(row));
-      } else if (now.charges) {
-        rows.push_back(ChargesRow(*now.charges));
       }
     }
     if (rows.empty()) return;
@@ -176,10 +180,8 @@ class TeamScreen final : public ControllerScreen<Controller, Snapshot> {
     row.end = kit::End::Go(Tally(state));
     if (state.id == urnet::SidecarTeamRowDevices) {
       row.press = [this] { host().ShowDevices(); };
-    } else if (!page.empty()) {
-      row.press = [this, page] { context().open({page}); };
     } else {
-      row.end = {};
+      row.press = [this, page] { context().open({page}); };
     }
     return row;
   }
@@ -356,10 +358,12 @@ Snapshot SampleTeam(const char* role) {
     removals.count = 1;
     snapshot.attention = urnet::SidecarTeamAttentionList{removals, waiting};
     add(urnet::SidecarTeamSectionAccess,
-        {SampleRow(urnet::SidecarTeamRowAuthKeys, 4), SampleRow(urnet::SidecarTeamRowOauthClients)});
+        {SampleRow(urnet::SidecarTeamRowAuthKeys, 4), SampleRow(urnet::SidecarTeamRowOauthClients),
+         SampleRow(urnet::SidecarTeamRowRoles)});
     add(urnet::SidecarTeamSectionSettings,
         {SampleRow(urnet::SidecarTeamRowIdentityProvider), SampleRow(urnet::SidecarTeamRowCustomDomain, 1),
-         SampleRow(urnet::SidecarTeamRowAuditLog), SampleRow(urnet::SidecarTeamRowCharges)});
+         SampleRow(urnet::SidecarTeamRowAuditLog), SampleRow(urnet::SidecarTeamRowBilling),
+         SampleRow(urnet::SidecarTeamRowCharges)});
   } else {
     add(urnet::SidecarTeamSectionSettings, {SampleRow(urnet::SidecarTeamRowCharges)});
   }
