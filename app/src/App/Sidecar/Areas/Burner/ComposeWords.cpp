@@ -45,7 +45,7 @@ Said OutcomeText(const urnet::SidecarMailSentDomain& domain) {
   if (outcome == urnet::SidecarMailOutcomeDeferred) {
     return {domain.retry_at_millis == 0
                 ? Loc("burner_state_on_way")
-                : Say("burner_outcome_deferred", std::wstring{MomentText(domain.retry_at_millis)}),
+                : Say("burner_outcome_deferred", InSentence(MomentText(domain.retry_at_millis))),
             kit::Tone::Caution};
   }
   if (outcome == urnet::SidecarMailOutcomeTooLarge) {

@@ -124,7 +124,7 @@
             </LinearGradientBrush>
         </ResourceDictionary>
         <ResourceDictionary x:Key="HighContrast">
-            <SolidColorBrush x:Key="KitCutBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="KitCutBrush" Color="{ThemeResource SystemColorWindowColor}" Opacity="0" />
             <SolidColorBrush x:Key="KitSheetBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="KitPageBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="KitCardBrush" Color="{ThemeResource SystemColorWindowColor}" />

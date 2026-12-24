@@ -50,6 +50,10 @@ void Load();
 winrt::Microsoft::UI::Xaml::Style StyleOf(const wchar_t* key);
 winrt::Microsoft::UI::Xaml::Controls::TextBlock MakeText(const wchar_t* styleKey,
                                                          const hstring& text = {});
+// The one way to give a text block its words. The same again are no change, to the layout,
+// a selection or a screen reader. A code, a date or a number to compare keeps its order
+// also where the page reads from the right (Core/LeftToRight.h).
+void SetText(const winrt::Microsoft::UI::Xaml::Controls::TextBlock& block, const hstring& text);
 
 // Whether the system lets things move. Read each time: the person may change it.
 bool MotionAllowed();
@@ -125,6 +129,25 @@ struct End {
   static End Busy(hstring name) { return {.kind = Kind::Busy, .text = std::move(name)}; }
 };
 
+// A second thing on a row's card, under the row, with a press of its own: how far a
+// program's run is, which opens its plan, and what waits there for the person.
+struct Under {
+  std::optional<Progress> progress;
+  hstring words;
+  // what it does now, with the busy dot; "" for none
+  hstring activity;
+  std::vector<hstring> notes;
+  // what a screen reader says for all of those. It names the row's thing too: it is a
+  // stop of its own
+  hstring spoken;
+  std::function<void()> press;
+  // a chip at its end that is a button too; "" for none
+  hstring chip;
+  Tone chipTone = Tone::Caution;
+  hstring chipSpoken;
+  std::function<void()> chipPress;
+};
+
 // The one list element.
 struct Row {
   // stable while the thing is the same; also the automation id, after "sidecar."
@@ -153,6 +176,7 @@ struct Row {
   std::function<void()> press;
   // as an action's: a card holds it until all it agrees to was in view
   bool agrees = false;
+  std::optional<Under> under;
 };
 
 struct SectionTitle {
@@ -359,8 +383,10 @@ class GroupView {
   KeyedViews<std::shared_ptr<RowView>> views_;
 };
 
-// One row, for a list that draws its own (WindowedList).
-std::shared_ptr<RowView> MakeRowView();
+// One row, for a list that draws its own. `inList`: Tab passes the list as one stop, as it
+// does a WindowedList, and the arrows go from the row to its other presses (KitRules.h
+// NextStop).
+std::shared_ptr<RowView> MakeRowView(bool inList = false);
 FrameworkElement RootOf(const std::shared_ptr<RowView>& view);
 void ShowRow(const std::shared_ptr<RowView>& view, const Row& row, Place place, int index, int count);
 // All it says, as a screen reader reads it.

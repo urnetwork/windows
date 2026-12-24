@@ -68,6 +68,21 @@ kit::Question SampleQuestion() {
           .action = {.label = L"Delete", .run = Nothing, .danger = true}};
 }
 
+// How far a run is, under the row of what it belongs to.
+kit::Under UnderRow(const kit::hstring& name, bool waits) {
+  kit::Under under{.progress = kit::ProgressOfCount(9, 1, 20),
+                   .words = L"10 of 20 · 1 failed",
+                   .activity = L"Running go test",
+                   .spoken = L"10 of 20, 1 failed, " + name,
+                   .press = Nothing};
+  if (waits) {
+    under.chip = L"Needs you (1)";
+    under.chipSpoken = L"Needs you (1), " + name;
+    under.chipPress = Nothing;
+  }
+  return under;
+}
+
 std::vector<Row> StateRows() {
   return {
       {.key = "api", .title = L"api", .supporting = L"This device · 9 min. ago", .glyph = L"\xE7F8",
@@ -90,6 +105,9 @@ std::vector<Row> StateRows() {
       {.key = "menu", .title = L"Menu",
        .end = End::Menu({{.label = L"Move", .run = Nothing}, {.label = L"Delete", .run = Nothing, .danger = true}})},
       {.key = "busy", .title = L"Busy", .end = End::Busy(L"Moving")},
+      {.key = "under", .title = L"Something under it", .supporting = L"With a press of its own",
+       .end = End::Menu({{.label = L"Stop", .run = Nothing, .danger = true}}), .press = Nothing,
+       .under = UnderRow(L"Something under it", true)},
   };
 }
 
@@ -270,14 +288,24 @@ class ReadsPreview final : public Screen {
 
 class ListPreview final : public Screen {
  public:
-  explicit ListPreview(const ScreenContext& context) : Screen(context, L"List") {
+  // `redraws`: every row is drawn a second time as the one after it was, so the picture
+  // shows elements that lost what stood under them, and others that got it.
+  explicit ListPreview(const ScreenContext& context, bool redraws = false) : Screen(context, L"List") {
     ShowsWithoutSidecar();
     constexpr int kRowCount = 200;
     list_ = kit::WindowedList::Make(
         NewestAt::End,
-        {.makeRow = kit::KitWindowRows([](size_t index) {
+        {.makeRow = kit::KitWindowRows([shift = shift_](size_t index) {
            Row row{.key = std::to_string(index), .title = L"Row " + winrt::to_hstring(static_cast<uint64_t>(index))};
            if (index % 7 == 0) row.supporting = L"A longer row, whose words take more than the one line of its neighbours, so rows differ in height.";
+           // some have a part under them, some of those with a chip: an element draws one after another
+           const size_t kind = (index + *shift) % 20;
+           if (kind % 5 == 2) {
+             // where the row itself has no press, or is off, the part under it is the way in
+             if (kind != 7) row.press = Nothing;
+             row.enabled = kind != 17;
+             row.under = UnderRow(row.title, kind % 2 == 0);
+           }
            return row;
          }),
          .loadOlder = Nothing,
@@ -288,9 +316,20 @@ class ListPreview final : public Screen {
     std::vector<kit::WindowedList::RowId> rows;
     for (int i = 0; i < kRowCount; ++i) rows.push_back({std::to_string(i), 1});
     list_->Show(rows, {.hasMore = true, .failed = true}, {});
+    if (!redraws) return;
+    list_->root().Loaded([shift = shift_, weak = std::weak_ptr(list_)](const auto&, const auto&) {
+      if (const auto list = weak.lock()) {
+        list->root().DispatcherQueue().TryEnqueue(
+            winrt::Microsoft::UI::Dispatching::DispatcherQueuePriority::Low, [shift, weak] {
+              *shift = 1;
+              if (const auto shown = weak.lock()) shown->RedrawRows();
+            });
+      }
+    });
   }
 
  private:
+  const std::shared_ptr<size_t> shift_ = std::make_shared<size_t>(0);
   std::shared_ptr<kit::WindowedList> list_;
 };
 
@@ -307,6 +346,10 @@ void AddPreviews(Areas& areas) {
   areas.AddPreview("question", {.section = Section::Bot, .first = Make<QuestionPreview>()});
   areas.AddPreview("reads", {.section = Section::Bot, .first = Make<ReadsPreview>(), .detail = Make<ListPreview>()});
   areas.AddPreview("list", {.section = Section::Bot, .first = Make<ListPreview>(), .detail = Make<ReadsPreview>()});
+  areas.AddPreview("list-redrawn",
+                   {.section = Section::Bot,
+                    .first = [](const ScreenContext& context) { return std::make_shared<ListPreview>(context, true); },
+                    .detail = Make<ReadsPreview>()});
 
   // a tab's home with nothing open beside its list
   areas.AddPreview("home", {.section = Section::Burner, .first = Make<KitPreview>()});

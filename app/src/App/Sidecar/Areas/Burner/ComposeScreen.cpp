@@ -394,6 +394,9 @@ class ComposeScreen final : public ControllerScreen<Compose, ComposeSnapshot> {
       told.push_back({.key = "state-more", .part = kit::Note{Loc("burner_waiting_line")}});
     } else if (held_.maybe_sent) {
       AddSaid(told, "state", Loc("burner_maybe_sent"), kit::Tone::Caution);
+    } else if (held_.refused && held_.error_id == "MAIL_BUSY") {
+      // nothing went, and nothing is wrong with the message
+      AddSaid(told, "state", Loc("burner_send_busy"), kit::Tone::Caution);
     } else if (held_.refused) {
       AddSaid(told, "state", Loc("burner_not_sent"), kit::Tone::Danger);
       told.push_back({.key = "state-more", .part = kit::Note{SendRefusalText(held_.error_id)}});

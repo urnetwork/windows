@@ -367,7 +367,7 @@ class HomeScreen final : public ControllerScreen<Home, HomeSnapshot> {
         const urnet::SidecarBurnerCode& code = *own->second[i];
         rows.push_back({// its place among its category's codes: a key is no place for a code
                         .key = "code:" + std::to_string(i) + ":" + row->key,
-                        .title = AddressText(code.code_text),
+                        .title = NameText(code.code_text),
                         .code = true,
                         .end = kit::End::Act({.label = Loc("burner_copy_code"),
                                               .run = [this, value = winrt::to_hstring(code.code)] {

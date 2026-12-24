@@ -4110,6 +4110,14 @@
     <value>Мету не вказано</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The plan screen's heading when the agent reported no goal.</comment>
   </data>
+  <data name="bot_work_not_here" xml:space="preserve">
+    <value>Цього запуску немає на цьому пристрої, або він завершився. Відкрийте тут його сеанс, щоб стежити за планом.</value>
+    <comment>The Bot tab's plan screen (T25 in DESIGN-UI.md): what an AI agent reports of its work, a goal and its steps. The agent can be on this device, on another of the person's devices or on a computer in the cloud. "Run" is one stretch of the agent's work; "session" is the conversation it is part of, which the person can open on this device too. In place of the plan, when the run is not on this device and its session isn't open here either, or the run has ended.</comment>
+  </data>
+  <data name="bot_work_not_known" xml:space="preserve">
+    <value>Цей запуск ще не надіслав план. Він з’явиться тут, коли агент змінить його наступного разу.</value>
+    <comment>The Bot tab's plan screen (T25 in DESIGN-UI.md): what an AI agent reports of its work, a goal and its steps. The agent can be on this device, on another of the person's devices or on a computer in the cloud. "Run" is one stretch of the agent's work; "session" is the conversation it is part of, which the person can open on this device too. In place of the plan, when the session is open here and the other device or computer has an earlier version of the app, which says nothing of a plan until the agent changes it. Whether the run has a plan is not known until then.</comment>
+  </data>
   <data name="bot_work_of" xml:space="preserve">
     <value>{0} з {1}</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. How far along: {done} steps finished of {total} in all, as "12 of 20".</comment>
@@ -4376,7 +4384,7 @@
   </data>
   <data name="bridge_visitor_accounts" xml:space="preserve">
     <value>Усі, хто має обліковий запис URnetwork</value>
-    <comment>Android Bridge BR5. Anyone with a URnetwork account</comment>
+    <comment>One of the choices of who may open something: everyone who signs in with a URnetwork account, in any network. For a website that the person's own computer serves (BR5 in DESIGN-UI.md), and for the link to a program, a saved set of AI agents (T16, under programs_audience).</comment>
   </data>
   <data name="bridge_visitor_ask" xml:space="preserve">
     <value>Запитати</value>
@@ -8084,6 +8092,10 @@
     <value>{0} оплачених даних за {1}</value>
     <comment>Account Connected apps (A5): the paid data this site used in the reported UTC month. {bytes} is a formatted size including its unit, and {month} is a localized month and year.</comment>
   </data>
+  <data name="connected_apps_no_matches" xml:space="preserve">
+    <value>Немає відповідних сайтів.</value>
+    <comment>Connected apps (A5). In place of the list, under the search field, when a search matches none of the sites.</comment>
+  </data>
   <data name="connected_apps_paying" xml:space="preserve">
     <value>Оплачується з вашого балансу даних</value>
     <comment>Connected apps (A5). The group of sites whose traffic the person's data balance pays for.</comment>
@@ -11712,6 +11724,10 @@
     <value>Відгук надіслано.</value>
     <comment>Feedback screen: the heading of the overlay shown after feedback is sent.</comment>
   </data>
+  <data name="file_not_saved_there" xml:space="preserve">
+    <value>Не вдалося зберегти файл у цьому місці.</value>
+    <comment>The Bot tab's program pages (T15 in DESIGN-UI.md): the member exported a program and picked a place for its file. The file could not be written to that place; another place may work.</comment>
+  </data>
   <data name="finish_signing_in" xml:space="preserve">
     <value>Завершити вхід</value>
     <comment>Button: repeats only the client step (registering this device) for an account whose token is saved but has no device client, after a failed client step or after a restart (owner decision 10). It never creates the account again.</comment>
@@ -11989,7 +12005,7 @@
   </data>
   <data name="hotspot_proxy_allow" xml:space="preserve">
     <value>Дозволити</value>
-    <comment>Hotspot proxy screen: the button on a row of Blocked devices that lifts the block, so the device can connect again. Not tagged apple: there the same source text is the direct_update_allow key.</comment>
+    <comment>Hotspot proxy screen: the button on a row of Blocked devices that lifts the block, so the device can connect again. ur.io: the button on the card that asks to allow a mail host its weak mode. Not tagged apple: there the same source text is the direct_update_allow key.</comment>
   </data>
   <data name="hotspot_proxy_blocked_devices" xml:space="preserve">
     <value>Заблоковані пристрої</value>
@@ -13809,6 +13825,10 @@
     <value>Немає</value>
     <comment>Empty value: the VLESS settings show it for no security and no flow (all apps), and the Referrals section shows it on windows and linux when no referral network is linked.</comment>
   </data>
+  <data name="not_available_yet" xml:space="preserve">
+    <value>Це поки недоступно.</value>
+    <comment>What the app can't do on any device yet, though its page is already there. The whole sentence, drawn where the button that would do it stands, with no button, price or form beside it. First on a template's page (T51) and on the pages of the skills and imports (T54 to T59), for as long as nobody provides a secure enclave to install them in. Not for something that may work again later today: that is sidecar_state_unavailable (Not available right now).</comment>
+  </data>
   <data name="not_now" xml:space="preserve">
     <value>Не зараз</value>
     <comment>macOS button that dismisses the prompt to enable the VPN system extension for now. Also the dismiss button of the apps' welcome-back sheet and auto-connect offer.</comment>
@@ -15578,6 +15598,42 @@
     <value>Використовувати {0} для {1} у {2} за моєю підпискою</value>
     <comment>Android Programs. Consent to use a specific plan model for an agent in a derived program.</comment>
   </data>
+  <data name="programs_count_calendar" xml:space="preserve">
+    <value>Події календаря</value>
+    <comment>The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. What the agents read in or wrote to calendars.</comment>
+  </data>
+  <data name="programs_count_mail" xml:space="preserve">
+    <value>Електронні листи</value>
+    <comment>The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. What the agents read in or from mailboxes.</comment>
+  </data>
+  <data name="programs_count_messages" xml:space="preserve">
+    <value>Повідомлення</value>
+    <comment>The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. Messages in the program’s past sessions: what the person and the agents wrote and what the tools answered.</comment>
+  </data>
+  <data name="programs_count_omitted" xml:space="preserve">
+    <value>Вилучені файли</value>
+    <comment>The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. Files that stay out, such as pictures: the safety check can’t look into them and nobody chose them.</comment>
+  </data>
+  <data name="programs_count_pages" xml:space="preserve">
+    <value>Вебсторінки</value>
+    <comment>The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. Web pages the agents read.</comment>
+  </data>
+  <data name="programs_count_private" xml:space="preserve">
+    <value>Вилучені приватні сеанси</value>
+    <comment>The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. Sessions that the person kept private, so they are not in the file.</comment>
+  </data>
+  <data name="programs_count_reads" xml:space="preserve">
+    <value>Читання файлів</value>
+    <comment>The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. How many times the agents read a file.</comment>
+  </data>
+  <data name="programs_count_searches" xml:space="preserve">
+    <value>Пошуки в інтернеті</value>
+    <comment>The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. Searches the agents made on the web.</comment>
+  </data>
+  <data name="programs_count_untrusted" xml:space="preserve">
+    <value>Повідомлення із зовнішнім текстом</value>
+    <comment>The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. Those of the messages that hold words from outside, such as a web page or an email, which nobody has checked.</comment>
+  </data>
   <data name="programs_daily" xml:space="preserve">
     <value>Щодня</value>
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A choice of how often a program starts: once a day.</comment>
@@ -15820,7 +15876,11 @@
   </data>
   <data name="programs_link_warning" xml:space="preserve">
     <value>Усі, хто має посилання, бачать назву програми, її опис і назву вашої мережі. Побачити її агентів та імпортувати її можуть лише учасники вашої мережі після входу, поки перевірений пристрій обслуговує посилання.</value>
-    <comment>The Bot tab’s page that shares a program by link (T18 in DESIGN-UI.md): a warning under the choices, before the link is made. A program is a saved set of AI agents. Without a sign-in the page at the link shows the program’s name, description, number of agents, date and the sharing network’s name. Its agents and its file open only to signed-in members of that network. The link works only while one of the network’s own devices, whose identity was checked, is online to answer it.</comment>
+    <comment>The Bot tab’s page that shares a program by link (T16 in DESIGN-UI.md): a warning under the choices, before the link is made. A program is a saved set of AI agents. Without a sign-in the page at the link shows the program’s name, description, number of agents, date and the sharing network’s name. Its agents and its file open only to signed-in members of that network; programs_link_warning_accounts is its other version, for a link for anyone with an account. The link works only while one of the network’s own devices, whose identity was checked, is online to answer it.</comment>
+  </data>
+  <data name="programs_link_warning_accounts" xml:space="preserve">
+    <value>Усі, хто має посилання, бачать назву програми, її опис і назву вашої мережі. Будь-хто, хто ввійде з обліковим записом URnetwork, у будь-якій мережі, зможе побачити її агентів та імпортувати її, поки перевірений пристрій обслуговує посилання.</value>
+    <comment>The Bot tab’s page that shares a program by link (T16 in DESIGN-UI.md). A program is a saved set of AI agents. The warning under the choices once the person has picked that anyone with a URnetwork account may open the link, in place of programs_link_warning. Without a sign-in the page at the link shows the name, description, number of agents, date and the sharing network’s name. The link works only while one of the network’s own devices, whose identity was checked, is online to answer it.</comment>
   </data>
   <data name="programs_local_month_saving" xml:space="preserve">
     <value>Цього місяця (UTC) очікування на цьому пристрої заощадило {}</value>
@@ -16154,9 +16214,33 @@
     <value>Посилання обслуговують</value>
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program by link: the heading over the member's devices that answer the link.</comment>
   </data>
-  <data name="programs_share_anyone" xml:space="preserve">
-    <value>Усі, хто має посилання</value>
-    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program by link: a choice. Everyone who has the link can read and import the program.</comment>
+  <data name="programs_share_accounts_history" xml:space="preserve">
+    <value>Тоді всі, хто має обліковий запис URnetwork, зможуть прочитати її минулі сеанси та їхні файли.</value>
+    <comment>The Bot tab’s page that shares a program by link (T16 in DESIGN-UI.md). A program is a saved set of AI agents. Under the switch that puts the program’s history in the file, while the link is for anyone with a URnetwork account. The history is what the agents and the person wrote in past sessions, with the files they used.</comment>
+  </data>
+  <data name="programs_share_accounts_notice" xml:space="preserve">
+    <value>Вони прочитають повні інструкції кожного агента. Файл передається так, як написаний: імена, адреси, назви папок і нотатки з нього не видаляються.</value>
+    <comment>The Bot tab’s page that shares a program by link (T16 in DESIGN-UI.md). A program is a saved set of AI agents. A warning right under the choice of who can open the link, once it is anyone with a URnetwork account, people outside the network included. The safety check takes out only passwords, keys and other secrets, so everything else in the file reaches them.</comment>
+  </data>
+  <data name="programs_share_closed" xml:space="preserve">
+    <value>Зараз його ніхто не може відкрити: ваша мережа вимкнула спільний доступ або цей пристрій ще не прочитав її налаштування</value>
+    <comment>The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. Beside a link that opens for nobody at the moment: the network’s own setting has turned the sharing of programs off, or this device has not read that setting yet.</comment>
+  </data>
+  <data name="programs_share_held" xml:space="preserve">
+    <value>Налаштування вашої мережі зараз дозволяє відкрити його лише учасникам</value>
+    <comment>The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. Beside a link that was shared with anyone with a URnetwork account, while the network’s own setting lets only its members open shared programs. The link opens to everyone again if the setting changes back.</comment>
+  </data>
+  <data name="programs_share_narrow" xml:space="preserve">
+    <value>Лише учасники</value>
+    <comment>The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. The button beside a link that anyone with a URnetwork account may open: from then on only the network’s own members can. Also the button of the question that follows (programs_share_narrow_title).</comment>
+  </data>
+  <data name="programs_share_narrow_body" xml:space="preserve">
+    <value>Усім іншим відтепер буде відмовлено. Те, що хтось уже відкрив або зберіг, повернути не можна. Щоб знову поділитися з будь-яким обліковим записом, створіть нове посилання.</value>
+    <comment>The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. Under programs_share_narrow_title: what changes and what doesn’t. A link can never be opened to more people again; that takes a new link.</comment>
+  </data>
+  <data name="programs_share_narrow_title" xml:space="preserve">
+    <value>Залишити це посилання лише учасникам вашої мережі?</value>
+    <comment>The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. The question before a link that anyone with a URnetwork account may open is left to the network’s own members alone.</comment>
   </data>
   <data name="programs_share_none" xml:space="preserve">
     <value>Зараз жоден пристрій не може обслуговувати посилання, тому воно поки не відповідає.</value>
@@ -18259,6 +18343,22 @@
     <value>Вийти</value>
     <comment>Used in NetworkApp.swift.</comment>
   </data>
+  <data name="sign_out_browser_still_listed" xml:space="preserve">
+    <value>Дані цього браузера видалено. Повідомити вашу мережу не вдалося, тому цей браузер залишиться серед ваших пристроїв, доки ви не вилучите його на іншому.</value>
+    <comment>On ur.io in a browser, after the person chose Also remove this browser while signing out without a connection: what this browser kept is deleted, but the person’s network still shows the browser among their devices. A Sign out button follows.</comment>
+  </data>
+  <data name="sign_out_remove_browser" xml:space="preserve">
+    <value>Вилучити й цей браузер</value>
+    <comment>On ur.io in a browser, in the dialog that Sign out opens. A switch, off at first: signing out also takes this browser off the person’s devices and deletes what it keeps. Short.</comment>
+  </data>
+  <data name="sign_out_remove_browser_detail" xml:space="preserve">
+    <value>Видаляє пошту, чати й файли, які він зберігає для вас. Усе, чого ще немає на іншому пристрої, буде втрачено.</value>
+    <comment>On ur.io in a browser, in the dialog that Sign out opens, under the switch Also remove this browser. “It” is this browser. What only this browser has is gone for good.</comment>
+  </data>
+  <data name="sign_out_remove_unavailable" xml:space="preserve">
+    <value>Зараз цей браузер не можна вилучити.</value>
+    <comment>On ur.io in a browser, in the dialog that Sign out opens, when the switch Also remove this browser can’t be used, or removing the browser failed. The person can still sign out without it.</comment>
+  </data>
   <data name="sign_with_wallet" xml:space="preserve">
     <value>Підписати гаманцем</value>
     <comment>Button text for signing in with a wallet.</comment>
@@ -18458,6 +18558,38 @@
   <data name="site_data_limit_pro" xml:space="preserve">
     <value>Дані Pro на цей цикл закінчилися. Безкоштовні щоденні дані й надалі нараховуються щодня о 00:00 UTC, дані Pro оновляться на початку вашого наступного циклу підписки, а пакет даних додасть більше вже зараз.</value>
     <comment>ur.io Connect screen and the browser extension popup: out-of-balance notice for a Pro account whose plan data is used up (title: Data limit reached). Pro's 10 TiB is granted at the start of each of the network's own subscription cycles, not on a fixed day of the month. Every account, Pro included, also gets the free daily data at 00:00 UTC, which a Pro account uses once its plan data is used up. A data pack (sold on ur.io, the Buy data button beside this line) adds data at once. Keep Pro and 00:00 UTC as is.</comment>
+  </data>
+  <data name="site_desktop_body" xml:space="preserve">
+    <value>Застосунок для {} підключає до URnetwork увесь комп’ютер. Вебзастосунок підключає лише цей браузер.</value>
+    <comment>On ur.io/app in a browser on a Mac, Windows or Linux computer, the page before the web app that suggests the desktop app. The text below the heading. {system} is Mac, Windows or Linux and is never translated.</comment>
+  </data>
+  <data name="site_desktop_body_none" xml:space="preserve">
+    <value>Застосунок для {} підключає до URnetwork увесь комп’ютер. Вебзастосунок не може підключити цей браузер, але в ньому можна керувати своїм обліковим записом.</value>
+    <comment>On ur.io/app in a browser on a Mac, Windows or Linux computer, the page before the web app that suggests the desktop app. The text below the heading in a browser that can’t run the URnetwork extension, such as Safari: the web app can’t connect it. {system} is Mac, Windows or Linux and is never translated.</comment>
+  </data>
+  <data name="site_desktop_get" xml:space="preserve">
+    <value>Отримати застосунок для {}</value>
+    <comment>On ur.io/app in a browser on a Mac, Windows or Linux computer, the page before the web app that suggests the desktop app. The main button; it leads to the install page of that system. {system} is Mac, Windows or Linux and is never translated.</comment>
+  </data>
+  <data name="site_desktop_linux" xml:space="preserve">
+    <value>Для Ubuntu 24.04 і новіших версій. Є також пакети для Debian, Fedora, RHEL і Arch та скрипт встановлення для інших систем.</value>
+    <comment>On the page before the web app that suggests the desktop app, on Linux only, below the text about the app: which Linux systems the app is made for. The button beside it leads to the page with every package. Ubuntu, Debian, Fedora, RHEL and Arch are names.</comment>
+  </data>
+  <data name="site_desktop_remember" xml:space="preserve">
+    <value>Запам’ятати мій вибір</value>
+    <comment>On ur.io/app in a browser on a Mac, Windows or Linux computer, the page before the web app that suggests the desktop app. A checkbox, off at first: this browser keeps which of the two buttons the person then presses, and doesn’t ask again.</comment>
+  </data>
+  <data name="site_desktop_settings" xml:space="preserve">
+    <value>Вебзастосунок чи застосунок для {}</value>
+    <comment>ur.io/app › Account › Settings in a browser on a Mac, Windows or Linux computer: a row that opens the page that suggests the desktop app again, with the choice open. {system} is Mac, Windows or Linux and is never translated.</comment>
+  </data>
+  <data name="site_desktop_title" xml:space="preserve">
+    <value>URnetwork для {}</value>
+    <comment>On ur.io/app in a browser on a Mac, Windows or Linux computer, the page before the web app that suggests the desktop app. Its heading, four words at most. {system} is Mac, Windows or Linux and is never translated.</comment>
+  </data>
+  <data name="site_desktop_web" xml:space="preserve">
+    <value>Відкрити вебзастосунок</value>
+    <comment>On ur.io/app in a browser on a Mac, Windows or Linux computer, the page before the web app that suggests the desktop app. The second button: goes on to the web app, in this browser.</comment>
   </data>
   <data name="site_ext_setting_up" xml:space="preserve">
     <value>Налаштування…</value>
@@ -20195,6 +20327,10 @@
     <value>Запитайте про будь-що, повідомте про проблему або додайте логи. Відповіді з’являться тут.</value>
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. Shown while the person has written nothing yet. Logs as in the app's diagnostic logs.</comment>
   </data>
+  <data name="support_empty_page" xml:space="preserve">
+    <value>Запитайте про будь-що або повідомте про проблему. Відповіді з’являться тут.</value>
+    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md) on ur.io/app, where nothing can be attached to a message. Support is the support team, not backing. Shown while the person has written nothing yet.</comment>
+  </data>
   <data name="support_erase" xml:space="preserve">
     <value>Стерти мій запис</value>
     <comment>The Support tab (S1). The button that erases the person's own record of a deleted item.</comment>
@@ -20718,6 +20854,10 @@
   <data name="team_join_open" xml:space="preserve">
     <value>Відкрити команду</value>
     <comment>Join a team (TM2): goes to the team the person joined, which signs this device in to it.</comment>
+  </data>
+  <data name="team_join_sign_in" xml:space="preserve">
+    <value>Увійдіть з адресою ел. пошти, на яку надійшло запрошення.</value>
+    <comment>Join a team (TM2): on the page that an invitation’s link opens on ur.io, for a person who is not signed in. The Sign in button is under it.</comment>
   </data>
   <data name="team_key_ephemeral" xml:space="preserve">
     <value>Тимчасові пристрої</value>
@@ -21661,6 +21801,58 @@
   <data name="unlink_referral_network" xml:space="preserve">
     <value>Від'єднати реферальну мережу</value>
     <comment>Call to action</comment>
+  </data>
+  <data name="unlock_changed" xml:space="preserve">
+    <value>Ці дані для входу змінилися, поки був відкритий запит на розблокування, тому нічого не показано. Спробуйте ще раз.</value>
+    <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The login's site, account or address was changed while the prompt was open, so it was not the login the person had allowed (UNLOCK_CHANGED).</comment>
+  </data>
+  <data name="unlock_failed" xml:space="preserve">
+    <value>Системний запит на розблокування завершився помилкою, тому нічого не показано. Спробуйте ще раз.</value>
+    <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The system's prompt could not open or ended in an error of its own (UNLOCK_FAILED).</comment>
+  </data>
+  <data name="unlock_keys_lost" xml:space="preserve">
+    <value>Паролі не можна показати, поки в мережі «{}» на цьому комп’ютері втрачено ключі. Спочатку відкрийте її або почніть заново.</value>
+    <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B7, B8). A line under a saved login, in the place of what the person asked to see or to change. The network that is signed in to the app has lost the keys that open its data on this computer. Until the person opens that network again with its recovery code, or starts it new as a new device, URnetwork shows no password, one-time code or notes of any network on this computer (UNLOCK_KEYS_LOST). {network} is that network's name.</comment>
+  </data>
+  <data name="unlock_keys_lost_other" xml:space="preserve">
+    <value>Паролі не можна показати, поки в іншій мережі на цьому комп’ютері втрачено ключі. Спочатку відкрийте її або почніть заново.</value>
+    <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B7, B8). A line under a saved login, in the place of what the person asked to see or to change. Another network than the app's own has lost the keys that open its data on this computer, and its name can't be read without them; the app shows its id in the details. Until the person opens that network again with its recovery code, or starts it new as a new device, URnetwork shows no password, one-time code or notes of any network on this computer (UNLOCK_KEYS_LOST_OTHER).</comment>
+  </data>
+  <data name="unlock_never_asks" xml:space="preserve">
+    <value>Цей комп’ютер налаштовано дозволяти це без вашого підтвердження, тому нічого не показано. Змінити це може його адміністратор.</value>
+    <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: the computer's own rules say yes to such requests without asking anyone, which proves nothing, so URnetwork refuses (UNLOCK_NEVER_ASKS).</comment>
+  </data>
+  <data name="unlock_no_agent" xml:space="preserve">
+    <value>На цьому робочому столі нічому запитати ваш пароль. Виконайте в терміналі ur burner password із назвою даних для входу.</value>
+    <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: nothing in this desktop session shows the system's password prompts (no polkit agent). The command `ur burner password`, typed in a terminal with the login's name, asks there. Keep the words `ur burner password` as they are (UNLOCK_NO_AGENT).</comment>
+  </data>
+  <data name="unlock_no_display" xml:space="preserve">
+    <value>Тут немає екрана, на якому можна попросити вас про розблокування. Увійдіть у систему на самому комп’ютері та спробуйте ще раз.</value>
+    <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. ur runs where nobody could see a prompt: started over a remote terminal, as a service, or with the screen locked (UNLOCK_NO_DISPLAY).</comment>
+  </data>
+  <data name="unlock_not_installed" xml:space="preserve">
+    <value>Щоб показати це, потрібен пакет URnetwork для вашої системи. Він установлює частину, яка запитує ваш пароль.</value>
+    <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: URnetwork came as a plain archive, an AppImage or a flatpak. Only its packages for Debian and Ubuntu, Fedora and Arch install the part that asks for the password (UNLOCK_NOT_INSTALLED).</comment>
+  </data>
+  <data name="unlock_not_set_up" xml:space="preserve">
+    <value>Ваш обліковий запис на цьому комп’ютері не має пароля для розблокування. Установіть його в налаштуваннях системи та спробуйте ще раз.</value>
+    <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The person's account on the computer has no password, so there is nothing to unlock with (UNLOCK_NOT_SET_UP).</comment>
+  </data>
+  <data name="unlock_other_asked" xml:space="preserve">
+    <value>Тієї ж миті інша програма на цьому комп’ютері запитала збережені дані для входу, тому нічого не показано. Спробуйте ще раз.</value>
+    <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Another program on the computer asked for a login at the same moment, so neither got anything (UNLOCK_OTHER_ASKED).</comment>
+  </data>
+  <data name="unlock_still_open" xml:space="preserve">
+    <value>На екрані ще відкрито попередній запит на розблокування. Закрийте його та спробуйте ще раз.</value>
+    <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The system's prompt of an earlier request is still open, and only the person can close it (UNLOCK_STILL_OPEN).</comment>
+  </data>
+  <data name="unlock_too_many" xml:space="preserve">
+    <value>Забагато запитів на розблокування за короткий час. Зачекайте кілька хвилин і спробуйте ще раз.</value>
+    <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Several prompts came within a minute, or the person turned three down, so the computer asks no more for up to five minutes (UNLOCK_TOO_MANY).</comment>
+  </data>
+  <data name="unlock_unsupported" xml:space="preserve">
+    <value>URnetwork не може запитати розблокування на цьому комп’ютері, тому не може показати це тут.</value>
+    <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The computer's system has no unlock that a program can ask for and check (UNLOCK_UNSUPPORTED).</comment>
   </data>
   <data name="unpaid_data_provided" xml:space="preserve">
     <value>неоплачені надані дані</value>
