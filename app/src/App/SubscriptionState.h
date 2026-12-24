@@ -168,13 +168,15 @@ struct OtherPlanView {
 // it: whether there is a button, its words, the line under it and what it
 // opens. Someone without Pro, or whose plan is not known yet, gets Get Pro;
 // someone with Pro can buy one more year, or change a monthly plan to yearly.
+// Every member has a default, so an initializer that names only some of them
+// builds without a warning on gcc as it does on clang.
 struct BuyProView {
   // what it opens (kBuyProKind*)
-  std::string kind;
+  std::string kind{};
   // the button's words (kBuyProLabel*)
-  std::string labelKey;
+  std::string labelKey{};
   // the line under it (kBuyProNote*), "" for none
-  std::string noteKey;
+  std::string noteKey{};
   // only a coin can pay for it: it opens the plans with a coin chosen
   bool cryptoOnly = false;
 
