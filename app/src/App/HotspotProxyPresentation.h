@@ -446,8 +446,8 @@ inline Flow Back(const Flow& flow) {
 // label to write, empty for nothing.
 struct Answer {
   Flow flow;
-  std::string deviceId;
-  std::string label;
+  std::string deviceId{};
+  std::string label{};
 };
 
 // The confirmation's Disconnect: the list again, and the one device to
