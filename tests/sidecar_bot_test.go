@@ -166,15 +166,20 @@ func TestSidecarBotChargeStandsOverTheAnswers(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, card, found := strings.Cut(string(source), "\nWaitingCard RequestCard(")
-	if !found {
-		t.Fatal("RunCards.cpp: no RequestCard")
-	}
-	card, _, _ = strings.Cut(card, "\n}\n")
-	line := strings.Index(card, `if (request.maybe_charged) items.push_back({.key = key + "-charged", .part = kit::Words{Loc("bot_run_maybe_charged")}});`)
-	answers := strings.Index(card, "ChoiceRows(request, ")
-	if line < 0 || answers < 0 || answers < line {
-		t.Errorf("RunCards.cpp: that a call may have been charged stands at %d and the answers at %d", line, answers)
+	// a run of this computer, and one of another device, which the thread asks for
+	for name, answersAt := range map[string]string{"RequestCard": "ChoiceRows(request, ", "DialogCard": "rows.push_back("} {
+		_, card, found := strings.Cut(string(source), "\nWaitingCard "+name+"(")
+		if !found {
+			t.Errorf("RunCards.cpp: no %s", name)
+			continue
+		}
+		card, _, _ = strings.Cut(card, "\n}\n")
+		asks := strings.Index(card, "if (request.maybe_charged) ")
+		line := strings.Index(card, `.push_back({.key = key + "-charged", .part = kit::Words{Loc("bot_run_maybe_charged")}});`)
+		answers := strings.Index(card, answersAt)
+		if asks < 0 || line < asks || answers < line {
+			t.Errorf("RunCards.cpp, %s: that a call may have been charged stands at %d and the answers at %d", name, line, answers)
+		}
 	}
 }
 

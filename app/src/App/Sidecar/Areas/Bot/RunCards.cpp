@@ -136,12 +136,38 @@ hstring ChoiceWords(const urnet::SidecarRunRequestOption& option) {
                PriceIn(option.input_nano_usd_per_million),
                PriceIn(option.output_nano_usd_per_million));
   }
+  if (choice == urnet::SidecarRunChoicePaidModel) return Loc("bot_run_choose_paid");
+  if (choice == urnet::SidecarRunChoiceLocalModel) return Loc("bot_run_use_local");
   if (choice == urnet::SidecarRunChoiceRetry) return Loc("retry");
+  if (choice == urnet::SidecarRunChoiceAnotherModel) return Loc("bot_run_another_model");
+  if (choice == urnet::SidecarRunChoiceAnotherProvider) return Loc("bot_run_another_provider");
+  if (choice == urnet::SidecarRunChoiceAddCredit) return Loc("compute_add_credit");
+  if (choice == urnet::SidecarRunChoiceRaiseBudget) return Loc("bot_run_raise_budget");
+  if (choice == urnet::SidecarRunChoiceOnce) return Loc("approval_word_once");
+  if (choice == urnet::SidecarRunChoiceAlways) return Loc("always");
   if (choice == urnet::SidecarRunChoiceWaitForReset) return Loc("plan_limit_wait");
   if (choice == urnet::SidecarRunChoiceStop) return Loc("bot_run_stop");
   if (choice == urnet::SidecarRunChoiceSteer) return Loc("plan_steer");
   if (choice == urnet::SidecarRunChoiceSendAnyway) return Loc("delivery_review_send_anyway");
   return NameText(option.label.empty() ? option.option : option.label);
+}
+
+// What a run asks, where the app has words for it; else the program's own.
+hstring RequestTitle(const urnet::SidecarRunRequest& request) {
+  const std::string& purpose = request.purpose;
+  const hstring model = ModelName(request.model_name, request.model);
+  if (purpose == urnet::SidecarRunPurposeDeliveryReview) return Loc("delivery_review_failed");
+  if (purpose == urnet::SidecarRunPurposePlanLimit) return Say("plan_limit_title", InSentence(request.plan));
+  if (purpose == urnet::SidecarRunPurposeModelFailure && !model.empty()) {
+    return Say("bot_run_model_stopped", InSentence(model));
+  }
+  if (purpose == urnet::SidecarRunPurposeModel) return Loc("bot_run_another_model");
+  if (purpose == urnet::SidecarRunPurposeProvider) return Loc("bot_run_another_provider");
+  if (purpose == urnet::SidecarRunPurposeProviderScope && !request.provider.empty() && !model.empty()) {
+    return Say("bot_run_provider_for", InSentence(request.provider), InSentence(model));
+  }
+  if (purpose == urnet::SidecarRunPurposePaidModel) return Loc("bot_run_choose_paid");
+  return request.title.empty() ? Loc("bot_run_request_title") : NameText(request.title);
 }
 
 std::vector<kit::Row> ChoiceRows(const urnet::SidecarRunRequest& request,
@@ -569,6 +595,9 @@ WaitingCard DialogCard(const urnet::SidecarThreadRow& row, const DialogState& st
   if (!request.message.empty()) {
     card.items.push_back({.key = key + "-text", .part = kit::Words{NameText(request.message)}});
   }
+  if (request.maybe_charged) {
+    card.items.push_back({.key = key + "-charged", .part = kit::Words{Loc("bot_run_maybe_charged")}});
+  }
   const auto answer = [&](const char* field, const auto& value) {
     nlohmann::json response;
     response[field] = value;
@@ -681,11 +710,8 @@ WaitingCard RequestCard(const urnet::SidecarRunRequest& request, const RunCardAc
   };
   const bool limit = request.purpose == urnet::SidecarRunPurposePlanLimit;
   const bool review = request.purpose == urnet::SidecarRunPurposeDeliveryReview;
-  WaitingCard card{.key = "request-" + key,
-                   .title = review                  ? Loc("delivery_review_failed")
-                            : limit                 ? Say("plan_limit_title", InSentence(request.plan))
-                            : request.title.empty() ? Loc("bot_run_request_title")
-                                                    : NameText(request.title)};
+  const bool failed = request.purpose == urnet::SidecarRunPurposeModelFailure;
+  WaitingCard card{.key = "request-" + key, .title = RequestTitle(request)};
   card.asked = AskedOf(request);
   std::vector<kit::Item>& items = card.items;
   if (review) {
@@ -693,7 +719,13 @@ WaitingCard RequestCard(const urnet::SidecarRunRequest& request, const RunCardAc
     card.lastAsked = ReadingKey(key);
   } else {
     if (request.untrusted) card.warning = Loc("bot_run_untrusted_text");
-    if (!request.message.empty()) items.push_back({.key = key + "-text", .part = kit::Words{NameText(request.message)}});
+    // why a model failed, in the person's language where the cause has words
+    const hstring cause = failed ? RunFailedWords(request.code) : hstring{};
+    const hstring text = cause.empty() ? NameText(request.message) : cause;
+    if (!text.empty()) items.push_back({.key = key + "-text", .part = kit::Words{text}});
+  }
+  if (failed && !request.buyer.empty()) {
+    items.push_back({.key = key + "-buyer", .part = kit::Words{Say("bot_run_credit_from", InSentence(request.buyer))}});
   }
   if (limit) {
     AddNote(items, key + "-reset",

@@ -2337,6 +2337,10 @@
     <value>Illisible sur cet appareil</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After a label: this device has no copy of it to show.</comment>
   </data>
+  <data name="approval_word_once" xml:space="preserve">
+    <value>Une fois</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After When, before a date and a time.</comment>
+  </data>
   <data name="approval_word_own_data" xml:space="preserve">
     <value>Vos propres données dans le service</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What it changes.</comment>
@@ -3810,6 +3814,14 @@
     <value>Agents actifs : {}. L’un d’eux vous attend.</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Read aloud for the agents pill when a dot shows on it: how many agents are active, and that one of them waits for the person's answer. {count} is the number.</comment>
   </data>
+  <data name="bot_run_another_model" xml:space="preserve">
+    <value>Un autre modèle</value>
+    <comment>An answer of a run whose AI model failed: it asks next which other model goes on. Also the title of that list.</comment>
+  </data>
+  <data name="bot_run_another_provider" xml:space="preserve">
+    <value>Un autre fournisseur</value>
+    <comment>An answer of a run whose AI model failed: the same model, run by another company; it asks next which one. Also the title of that list.</comment>
+  </data>
   <data name="bot_run_answer_failed" xml:space="preserve">
     <value>Votre réponse n’a pas été prise en compte</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A red line above the message field: the person's answer to the agent's question did not go through; the system's reason shows below it.</comment>
@@ -3890,6 +3902,10 @@
     <value>L’agent continue en attendant.</value>
     <comment>The Bot’s run (T1).</comment>
   </data>
+  <data name="bot_run_choose_paid" xml:space="preserve">
+    <value>Choisir un modèle payant</value>
+    <comment>An answer of a run whose model can't go on: it asks next which paid model to use, each with its price.</comment>
+  </data>
   <data name="bot_run_compact" xml:space="preserve">
     <value>Compacter</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. The button on the compact sheet: compacts the session now.</comment>
@@ -3937,6 +3953,10 @@
   <data name="bot_run_cost_run" xml:space="preserve">
     <value>cette exécution {}</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Part of the line under each of the agent's answers: what the whole run has cost so far. {amount} is a US dollar amount such as $0.04, already formatted.</comment>
+  </data>
+  <data name="bot_run_credit_from" xml:space="preserve">
+    <value>{} peut ajouter du crédit.</value>
+    <comment>Under bot_run_model_stopped, where the network's credit ran out and the person may not buy more: who in the network can. person is that person's name.</comment>
   </data>
   <data name="bot_run_denied" xml:space="preserve">
     <value>Refusé</value>
@@ -4025,6 +4045,10 @@
   <data name="bot_run_model_failed" xml:space="preserve">
     <value>Le modèle n’a pas changé</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A red line above the message field: the session's AI model could not be changed; the system's reason shows below it.</comment>
+  </data>
+  <data name="bot_run_model_stopped" xml:space="preserve">
+    <value>{} n’a pas pu répondre</value>
+    <comment>Title of the question that a run asks when a call to its AI model failed; the cause stands under it and the answers below, such as Retry or Another model. model is the model's name.</comment>
   </data>
   <data name="bot_run_models_empty" xml:space="preserve">
     <value>Aucun modèle ne peut être choisi pour le moment</value>
@@ -4118,9 +4142,17 @@
     <value>Problème signalé</value>
     <comment>A program run reports a broken task or environment. Label for Problem reported.</comment>
   </data>
+  <data name="bot_run_provider_for" xml:space="preserve">
+    <value>Utiliser {0} pour {1} ?</value>
+    <comment>Title of the question after bot_run_another_provider, with the answers Once and Always: whether the company named runs this model from now on, or for this run alone.</comment>
+  </data>
   <data name="bot_run_queue" xml:space="preserve">
     <value>Mettre en file</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A button beside the message field while the agent works: the message waits and reaches the agent once its current work is done.</comment>
+  </data>
+  <data name="bot_run_raise_budget" xml:space="preserve">
+    <value>Augmenter le budget</value>
+    <comment>An answer of a run whose agent used up its budget: it asks the person to approve a higher one, and the run goes on after that.</comment>
   </data>
   <data name="bot_run_read_notice" xml:space="preserve">
     <value>Le lire</value>
@@ -4225,6 +4257,10 @@
   <data name="bot_run_untrusted_text" xml:space="preserve">
     <value>Texte non fiable</value>
     <comment>A program run reports a broken task or environment. Label for Untrusted text.</comment>
+  </data>
+  <data name="bot_run_use_local" xml:space="preserve">
+    <value>Utiliser un modèle local</value>
+    <comment>An answer of a run whose model can't go on: use a model that runs on this device, which costs nothing.</comment>
   </data>
   <data name="bot_run_waiting_to_go" xml:space="preserve">
     <value>En attente : {}</value>
