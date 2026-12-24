@@ -35,6 +35,10 @@ inline constexpr const char* kDeviceApproval = "device_approval";
 // the first set-up of Burner, Bot and Storage here, and a device that waits to be let in
 inline constexpr const char* kSetUp = "set_up";
 inline constexpr const char* kWaiting = "waiting";
+// a device that lost its keys, and the way back to an old device that is kept here, whose
+// argument is the old device's id or nothing
+inline constexpr const char* kLostKeys = "lost_keys";
+inline constexpr const char* kTakeBack = "take_back";
 // Bridge: the devices with what each offers, a device's endpoints and one endpoint.
 inline constexpr const char* kBridge = "BR1";
 // a public name's sign-in; its argument is "443 app.example"
@@ -47,6 +51,7 @@ void AddConnectedApps(Areas& areas);
 void AddDeletedNetwork(Areas& areas);
 void AddLostKeys(Areas& areas);
 void AddSetUp(Areas& areas);
+void AddTakeBack(Areas& areas);
 // The question before a sign-out has no page of its own: only its previews.
 void AddSignOutSamples(Areas& areas);
 void AddTeam(Areas& areas);
