@@ -3,6 +3,7 @@
 
 #include "DialogDismiss.h"
 
+#include <chrono>
 #include <map>
 #include <memory>
 #include <utility>
@@ -20,7 +21,9 @@ using winrt::Microsoft::UI::Xaml::FocusState;
 using winrt::Microsoft::UI::Xaml::FrameworkElement;
 using winrt::Microsoft::UI::Xaml::UIElement;
 using winrt::Microsoft::UI::Xaml::Visibility;
+using winrt::Microsoft::UI::Xaml::XamlRoot;
 using winrt::Microsoft::UI::Xaml::Controls::ContentDialog;
+using winrt::Microsoft::UI::Xaml::Controls::Control;
 using winrt::Microsoft::UI::Xaml::Controls::TextBox;
 using winrt::Microsoft::UI::Xaml::Controls::Primitives::ButtonBase;
 using winrt::Microsoft::UI::Xaml::Controls::Primitives::ScrollBar;
@@ -65,6 +68,15 @@ void RunClose(State const& state) {
   state.dismissal.close();
 }
 
+// The second half of a double click that closed a dialog would press what lay
+// under it: the window takes no click for that long.
+winrt::fire_and_forget HoldClicks(UIElement content) {
+  const auto queue = content.DispatcherQueue();
+  content.IsHitTestVisible(false);
+  co_await winrt::resume_after(std::chrono::milliseconds(::GetDoubleClickTime()));
+  queue.TryEnqueue([content] { content.IsHitTestVisible(true); });
+}
+
 // Runs the dismissal on a click on `layer` for which `outside` holds.
 void ListenForClick(FrameworkElement const& layer, std::shared_ptr<State> const& state,
                     std::function<bool(DependencyObject const&)> outside) {
@@ -72,16 +84,20 @@ void ListenForClick(FrameworkElement const& layer, std::shared_ptr<State> const&
   layer.IsDoubleTapEnabled(false);
   layer.PointerPressed([state](auto const&, auto const&) { state->click.Pressed(NowMillis()); });
   layer.Tapped([state, outside = std::move(outside)](
-                   auto const&, winrt::Microsoft::UI::Xaml::Input::TappedRoutedEventArgs const& args) {
+                   auto const& sender,
+                   winrt::Microsoft::UI::Xaml::Input::TappedRoutedEventArgs const& args) {
     if (!state->click.Tapped(returnedAt)) return;
-    if (outside(args.OriginalSource().try_as<DependencyObject>())) RunClose(*state);
+    if (!outside(args.OriginalSource().try_as<DependencyObject>())) return;
+    if (!Allowed(state->dismissal)) return;
+    if (const auto root = sender.template as<UIElement>().XamlRoot()) HoldClicks(root.Content());
+    RunClose(*state);
   });
 }
 
-// The layer around the open dialog: the child of a popup of its own, which WinUI
-// opens under the dialog's.
-FrameworkElement SmokeLayerOf(ContentDialog const& dialog) {
-  for (auto const& popup : VisualTreeHelper::GetOpenPopupsForXamlRoot(dialog.XamlRoot())) {
+// The layer around the open dialog, none when no dialog is open: the child of a
+// popup of its own, which WinUI opens under the dialog's.
+FrameworkElement SmokeLayerOf(XamlRoot const& root) {
+  for (auto const& popup : VisualTreeHelper::GetOpenPopupsForXamlRoot(root)) {
     auto layer = popup.Child().try_as<FrameworkElement>();
     if (layer && layer.Name() == kSmokeLayer) return layer;
   }
@@ -109,7 +125,7 @@ void CloseOnDismiss(ContentDialog const& dialog, Dismissal dismissal) {
   state->dismissal = std::move(dismissal);
   dialog.Opened([state](ContentDialog const& opened, auto const&) {
     state->click.Shown(static_cast<int64_t>(::GetDoubleClickTime()), NowMillis());
-    const auto layer = SmokeLayerOf(opened);
+    const auto layer = SmokeLayerOf(opened.XamlRoot());
     if (!layer) {
       LogWarn("dialog: the layer around it was not found, so a click there does not close it");
       return;
@@ -123,7 +139,9 @@ void CloseOnDismiss(ContentDialog const& dialog, Dismissal dismissal) {
   dialog.PreviewKeyDown([state](auto const& sender,
                                 winrt::Microsoft::UI::Xaml::Input::KeyRoutedEventArgs const& args) {
     if (args.Key() != VirtualKey::Escape) return;
-    if ((state->dismissal.stepBack && state->dismissal.stepBack()) || !Allowed(state->dismissal)) {
+    // held, it repeats: what the first press did is all it does
+    if (args.KeyStatus().WasKeyDown ||
+        (state->dismissal.stepBack && state->dismissal.stepBack()) || !Allowed(state->dismissal)) {
       args.Handled(true);
       return;
     }
@@ -134,7 +152,7 @@ void CloseOnDismiss(ContentDialog const& dialog, Dismissal dismissal) {
 }
 
 void CloseOnDismiss(FrameworkElement const& layer, FrameworkElement const& card,
-                    std::function<void()> close) {
+                    Control const& closeButton, std::function<void()> close) {
   auto state = std::make_shared<State>();
   state->dismissal.close = std::move(close);
   ListenForClick(layer, state, [weak = winrt::make_weak(card)](DependencyObject const& source) {
@@ -149,24 +167,26 @@ void CloseOnDismiss(FrameworkElement const& layer, FrameworkElement const& card,
                         winrt::Microsoft::UI::Xaml::Input::KeyRoutedEventArgs const& args) {
     if (args.Key() != VirtualKey::Escape) return;
     args.Handled(true);
-    RunClose(*state);
+    if (!args.KeyStatus().WasKeyDown) RunClose(*state);
   });
   auto before = std::make_shared<winrt::weak_ref<UIElement>>();
   layer.RegisterPropertyChangedCallback(
       UIElement::VisibilityProperty(),
-      [state, before](DependencyObject const& sender, DependencyProperty const&) {
+      [state, before, closeButton = winrt::make_weak(closeButton)](
+          DependencyObject const& sender, DependencyProperty const&) {
         const auto shown = sender.as<FrameworkElement>();
         if (shown.Visibility() != Visibility::Visible) {
           if (const auto element = before->get()) element.Focus(FocusState::Programmatic);
           return;
         }
         state->click.Shown(static_cast<int64_t>(::GetDoubleClickTime()), NowMillis());
+        *before = winrt::weak_ref<UIElement>{};
+        // a dialog lies over the layer: someone may be typing in it
+        if (SmokeLayerOf(shown.XamlRoot())) return;
         *before = winrt::make_weak(
             FocusManager::GetFocusedElement(shown.XamlRoot()).try_as<UIElement>());
         shown.UpdateLayout();  // nothing in it takes the focus before it is laid out
-        if (const auto first = FocusManager::FindFirstFocusableElement(shown).try_as<UIElement>()) {
-          first.Focus(FocusState::Programmatic);
-        }
+        if (const auto button = closeButton.get()) button.Focus(FocusState::Programmatic);
       });
 }
 
