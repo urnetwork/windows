@@ -106,12 +106,18 @@ hstring GoAppPermissionTitle(const urnet::SidecarGoAppPermission& permission) {
   return permission.thing.empty() ? GoAppAreaWords(permission.area) : NameText(permission.thing);
 }
 
+// A sentence elsewhere, and in a line of facts one fact of several.
+static hstring WithoutFullStop(const hstring& sentence) {
+  const std::wstring_view text = sentence;
+  return hstring{text.substr(0, text.find_last_not_of(L".\u3002\u0964") + 1)};
+}
+
 hstring GoAppPermissionFacts(const urnet::SidecarGoAppPermission& permission) {
   const bool folder = permission.access_id == urnet::SidecarGoAppAccessReadWrite ||
                       permission.access_id == urnet::SidecarGoAppAccessRead;
   const hstring allows = folder                     ? GoAppAccessWords(permission.access_id)
                          : permission.thing.empty() ? hstring{}
-                                                    : GoAppAreaWords(permission.area);
+                                                    : WithoutFullStop(GoAppAreaWords(permission.area));
   return FactsLine({allows, NameText(permission.device_name), GoAppUntilWords(permission.expires_at_millis)});
 }
 
