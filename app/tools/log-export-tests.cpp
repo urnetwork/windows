@@ -126,7 +126,8 @@ void TestAReadThatBreaksOffIsNoLog() {
   BreakingBuffer breaking;
   std::istream in(&breaking);
   std::string read;
-  Check(!urnw::logexport::ReadAll(in, 4, read), "read: a read that broke off is not the whole log");
+  // nothing was expected of it, so only the stream's state can tell
+  Check(!urnw::logexport::ReadAll(in, 0, read), "read: a read that broke off is not the whole log");
   // a file stream can give a failed read as the file's end
   std::istringstream shorter("line");
   read.clear();
