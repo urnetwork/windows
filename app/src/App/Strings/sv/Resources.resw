@@ -3734,6 +3734,14 @@
     <value>Skapa fjärr-harness</value>
     <comment>Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. The button that opens Create remote harness (T3), and that screen's title.</comment>
   </data>
+  <data name="bot_harnesses_denied_feature" xml:space="preserve">
+    <value>Ditt nätverk har stängt av detta. En ägare eller administratör kan ändra det.</value>
+    <comment>Harnesses (T2). In the place of the list of the person's other devices, or under one device: the network has turned it off that people open their own other devices (SidecarHarnessDeniedByFeature). Nothing on this page can change it.</comment>
+  </data>
+  <data name="bot_harnesses_denied_policy" xml:space="preserve">
+    <value>Det här är inte tillgängligt i ditt nätverk.</value>
+    <comment>Harnesses (T2). In the place of the list of the person's other devices, or under one device: the network's access policy leaves it out (SidecarHarnessDeniedByPolicy). It names nobody who could change it.</comment>
+  </data>
   <data name="bot_harnesses_key_confirm" xml:space="preserve">
     <value>Registrera SSH-nyckel</value>
     <comment>Android Bot T2. Explicit one-time confirmation for this SSH key.</comment>
@@ -3953,6 +3961,42 @@
   <data name="bot_run_exposed" xml:space="preserve">
     <value>Kan exponeras</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A heading on the notice's sheet, above what could be exposed when the person goes ahead.</comment>
+  </data>
+  <data name="bot_run_failed_busy" xml:space="preserve">
+    <value>Modellen har ingen plats just nu. Försök igen om några minuter.</value>
+    <comment>The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. The model’s provider is at capacity.</comment>
+  </data>
+  <data name="bot_run_failed_credit" xml:space="preserve">
+    <value>Saldot eller en budget räcker inte till detta.</value>
+    <comment>The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. The network’s balance, or a budget the person or an admin set, is too small for the next call of the model.</comment>
+  </data>
+  <data name="bot_run_failed_disclosure" xml:space="preserve">
+    <value>Godkänn först vem som ser det som skickas till den här modellen.</value>
+    <comment>The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. Before the first text goes to a model that is not private, the person reads a page about who sees it, and accepts it.</comment>
+  </data>
+  <data name="bot_run_failed_engine" xml:space="preserve">
+    <value>Modellen stannade eller kunde inte nås. Försök igen.</value>
+    <comment>The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. The model’s own side failed, or no way to it was found in time.</comment>
+  </data>
+  <data name="bot_run_failed_long" xml:space="preserve">
+    <value>Sessionen är för lång för den här modellen. Komprimera den eller välj en annan modell.</value>
+    <comment>The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. The session holds more than the model can read at once. Compacting replaces old messages with a summary.</comment>
+  </data>
+  <data name="bot_run_failed_model" xml:space="preserve">
+    <value>Den här modellen kan inte användas här. Välj en annan.</value>
+    <comment>The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. The model isn’t there for this agent, or the person’s plan can’t use it.</comment>
+  </data>
+  <data name="bot_run_failed_paused" xml:space="preserve">
+    <value>Betalda modellanrop är pausade för alla just nu.</value>
+    <comment>The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. Calls that cost credit are stopped for all networks for a while.</comment>
+  </data>
+  <data name="bot_run_failed_plan_limit" xml:space="preserve">
+    <value>Din plan hos modellens företag är slut tills dess gräns återställs.</value>
+    <comment>The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. The subscription that the person has with the company of the model, such as a chat plan, reached its limit.</comment>
+  </data>
+  <data name="bot_run_failed_unproved" xml:space="preserve">
+    <value>Modellens maskin kunde inte bevisa vad den kör, så inget skickades.</value>
+    <comment>The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. A private model runs on a machine that proves its software before anything is sent. This one failed the check.</comment>
   </data>
   <data name="bot_run_gone_away" xml:space="preserve">
     <value>Den här delen finns på en enhet som inte kan nås nu.</value>
@@ -4458,6 +4502,18 @@
     <value>Kassera</value>
     <comment>Bot thread review (T35 through T37). Drop. Open a preview before changing the selected work, answering a question or resolving a reported problem.</comment>
   </data>
+  <data name="bot_thr_drop_late" xml:space="preserve">
+    <value>Åtgärden hade redan börjat.</value>
+    <comment>Bot, left open (T35). What became of an action that a person dropped too late: it had already started, so it was not dropped. It may have finished, failed or been interrupted.</comment>
+  </data>
+  <data name="bot_thr_drop_taken" xml:space="preserve">
+    <value>Begäran drogs tillbaka.</value>
+    <comment>Bot, left open (T35). What became of an action that a person dropped: the request for its approval was taken back, so nothing runs it any more.</comment>
+  </data>
+  <data name="bot_thr_drop_unconfirmed" xml:space="preserve">
+    <value>Begäran är tillbakadragen. Den andra enheten har inte bekräftat det än.</value>
+    <comment>Bot, left open (T35). A person dropped an action that waits on another of their devices. The request for its approval is taken back at once; the other device says so itself once it is online.</comment>
+  </data>
   <data name="bot_thr_dropped" xml:space="preserve">
     <value>Kasserade</value>
     <comment>What the Bot left open, and finishing or dropping it (T35 to T37): a group.</comment>
@@ -4533,6 +4589,10 @@
   <data name="bot_thr_merge" xml:space="preserve">
     <value>Slå samman och skicka</value>
     <comment>Bot thread review (T35 through T37). Merge and push. Open a preview before changing the selected work, answering a question or resolving a reported problem.</comment>
+  </data>
+  <data name="bot_thr_note_action_dropped" xml:space="preserve">
+    <value>Ett senare godkännande gör ingenting. Agenten måste fråga igen.</value>
+    <comment>Bot, left open (T37). Said before a person drops an action of an agent that still waits for an approval: approving it afterwards has no effect, and the agent has to ask for it once more.</comment>
   </data>
   <data name="bot_thr_note_archive_bytes" xml:space="preserve">
     <value>Arkivet tar {}.</value>
@@ -4665,6 +4725,14 @@
   <data name="bot_thr_review_search" xml:space="preserve">
     <value>Sök i den här granskningen</value>
     <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_run_reports.one" xml:space="preserve">
+    <value>{} körning rapporterar problemet</value>
+    <comment>Bot, left open (T35). How many different runs report one and the same problem, in the row of the problem and over the list of those runs.</comment>
+  </data>
+  <data name="bot_thr_run_reports.other" xml:space="preserve">
+    <value>{} körningar rapporterar problemet</value>
+    <comment>Bot, left open (T35). How many different runs report one and the same problem, in the row of the problem and over the list of those runs.</comment>
   </data>
   <data name="bot_thr_search" xml:space="preserve">
     <value>Sök i det som lämnats öppet</value>
@@ -15595,7 +15663,7 @@ som körs på communityns enheter i ett stort urval av länder.</value>
     <comment>Android privacy settings and secure prompts. The copies text.</comment>
   </data>
   <data name="private_counts" xml:space="preserve">
-    <value>{0} träffar · {1} körningar · {2} exporter</value>
+    <value>Träffar {0} · Körningar {1} · Exporter {2}</value>
     <comment>Android privacy settings and secure prompts. The counts text.</comment>
   </data>
   <data name="private_decision" xml:space="preserve">
@@ -22468,7 +22536,7 @@ som det borde vara.</value>
   </data>
   <data name="unlock_unsupported" xml:space="preserve">
     <value>URnetwork kan inte be om upplåsning på den här datorn och kan därför inte visa det här.</value>
-    <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The computer's system has no unlock that a program can ask for and check (UNLOCK_UNSUPPORTED).</comment>
+    <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The computer's system has no unlock that a program can ask for and check (UNLOCK_UNSUPPORTED). Also in the Bot, over the list of sessions and in the list of devices (DESIGN-UI T2, T9): sessions of the person's other devices can't be opened from this computer, for the same reason.</comment>
   </data>
   <data name="unpaid_data_provided" xml:space="preserve">
     <value>Obetalda data tillhandahållen</value>

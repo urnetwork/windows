@@ -829,6 +829,8 @@ bot_harness_strong
 bot_harness_weak
 bot_harnesses_agents
 bot_harnesses_create
+bot_harnesses_denied_feature
+bot_harnesses_denied_policy
 bot_harnesses_key_confirm
 bot_harnesses_key_failed
 bot_harnesses_key_fingerprint
@@ -846,6 +848,10 @@ bot_question_answer_by
 bot_run_agents_active
 bot_run_agents_waiting
 bot_run_answer_failed
+bot_run_answer_on_more
+bot_run_answer_on_one
+bot_run_answer_on_three
+bot_run_answer_on_two
 bot_run_approval_changed
 bot_run_approval_closed
 bot_run_approval_cut
@@ -879,6 +885,15 @@ bot_run_duration
 bot_run_ended
 bot_run_exited
 bot_run_exposed
+bot_run_failed_busy
+bot_run_failed_credit
+bot_run_failed_disclosure
+bot_run_failed_engine
+bot_run_failed_long
+bot_run_failed_model
+bot_run_failed_paused
+bot_run_failed_plan_limit
+bot_run_failed_unproved
 bot_run_gone_away
 bot_run_gone_erased
 bot_run_gone_expired
@@ -887,6 +902,13 @@ bot_run_incomplete
 bot_run_model_failed
 bot_run_models_empty
 bot_run_models_title
+bot_run_needs_approval
+bot_run_needs_confirmation
+bot_run_needs_connection
+bot_run_needs_disclosure
+bot_run_needs_file
+bot_run_needs_private_input
+bot_run_needs_private_input_not_here
 bot_run_new_session
 bot_run_newest
 bot_run_next_model
@@ -963,6 +985,7 @@ bot_sessions_switch_held
 bot_sessions_switch_limited
 bot_sessions_switch_line
 bot_sessions_switch_live
+bot_sessions_switch_live_on
 bot_sessions_switch_live_unknown
 bot_sessions_switch_model_elsewhere
 bot_sessions_switch_not_found
@@ -996,6 +1019,9 @@ bot_thr_done_drop
 bot_thr_done_finish
 bot_thr_done_restore
 bot_thr_drop
+bot_thr_drop_late
+bot_thr_drop_taken
+bot_thr_drop_unconfirmed
 bot_thr_dropped
 bot_thr_editor
 bot_thr_effect_check
@@ -1015,6 +1041,7 @@ bot_thr_gone
 bot_thr_ignored
 bot_thr_lost
 bot_thr_merge
+bot_thr_note_action_dropped
 bot_thr_note_archive_bytes
 bot_thr_note_archived
 bot_thr_note_continue
@@ -1045,6 +1072,7 @@ bot_thr_reports
 bot_thr_restore
 bot_thr_review
 bot_thr_review_search
+bot_thr_run_reports
 bot_thr_search
 bot_thr_stashes
 bot_thr_step_after
@@ -3696,6 +3724,12 @@ sidecar_state_starting
 sidecar_state_store_failed
 sidecar_state_unavailable
 sidecar_state_unenrolled
+sidecar_thread_link_denied
+sidecar_thread_link_ended
+sidecar_thread_link_not_answering
+sidecar_thread_link_older
+sidecar_thread_link_stopped
+sidecar_thread_link_stopped_credit
 sign_in
 sign_in_method_add_failed
 sign_in_method_added_successfully
@@ -4264,6 +4298,7 @@ unclaimed
 unencrypted_dns
 unknown
 unlink_referral_network
+unlock_unsupported
 unpaid_data_provided
 unpaid_data_provided_help
 unstable_providers_warning
