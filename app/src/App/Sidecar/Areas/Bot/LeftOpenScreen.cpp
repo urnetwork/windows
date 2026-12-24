@@ -29,11 +29,26 @@ using Deliveries = urnet::SidecarDeliveriesSnapshot;
 // the page of one that is looked up, before its row is known
 constexpr char kOpening[] = "opening";
 constexpr char kReview[] = "\nreview";
+// the core's names in closed_by
+constexpr char kClosedTakenBack[] = "taken_back";
+constexpr char kClosedStarted[] = "started";
 
 // What it is besides open; "" for that.
 hstring StateWords(const Row& row) {
   if (row.state == urnet::SidecarLeftOpenStateFinishing) return Loc("bot_thr_finishing");
   if (row.state == urnet::SidecarLeftOpenStateGone) return Loc("bot_thr_lost");
+  return {};
+}
+
+// How a waiting action that the person dropped ended: its request was taken back, or it
+// had started before the drop came. "" for all else.
+hstring EndWords(const Row& row) {
+  if (row.state == urnet::SidecarLeftOpenStateDropped && row.closed_by == kClosedTakenBack) {
+    return Loc("bot_thr_drop_taken");
+  }
+  if (row.state == urnet::SidecarLeftOpenStateFinished && row.closed_by == kClosedStarted) {
+    return Loc("bot_thr_drop_late");
+  }
   return {};
 }
 
@@ -55,7 +70,7 @@ bool IsSentence(const Row& row) {
   return row.kind == urnet::SidecarLeftOpenQuestion || row.kind == urnet::SidecarLeftOpenProblem;
 }
 
-hstring ReportsWords(int64_t count) { return Say("bot_thr_reports", CountIn(count)); }
+hstring ReportsWords(int64_t count) { return CountOf("bot_thr_run_reports", count); }
 
 hstring OwnDevice(const std::string& name) { return name.empty() ? hstring{} : DeviceName(name); }
 
@@ -253,6 +268,7 @@ class LeftOpenScreen final : public ListScreen<Controller, Snapshot, Row> {
             .title = NameText(row.title),
             .titleLines = IsSentence(row) ? 2 : 0,
             .supporting = FactsLine({row.untrusted ? Loc("bot_thr_untrusted") : hstring{}, StateWords(row),
+                                     EndWords(row),
                                      row.kind == urnet::SidecarLeftOpenProblem ? ReportsWords(row.run_count) : hstring{},
                                      NameText(row.branch), OwnDevice(row.device_name), NameText(row.from_name)}),
             .end = std::move(end),
@@ -334,7 +350,8 @@ class LeftOpenScreen final : public ListScreen<Controller, Snapshot, Row> {
     add(Loc("next"), FactsLine({StateWords(row), NameText(item.next)}));
     add(Loc("bot_thr_goes_on"), NameText(item.standing));
     if (0 < row.closed_millis) {
-      add(Loc("bot_agents_closed"), FactsLine({NameText(item.closed), AgoText(row.closed_millis)}));
+      const hstring end = EndWords(row);
+      add(Loc("bot_agents_closed"), FactsLine({end.empty() ? NameText(item.closed) : end, AgoText(row.closed_millis)}));
     }
     if (row.can_restore) {
       add(Loc("bot_thr_restore"), Say("bot_thr_until", InSentence(DayText(row.restore_until_millis))));
@@ -459,13 +476,27 @@ Snapshot Sample() {
   dropped.can_drop = false;
   dropped.can_restore = true;
   dropped.state = urnet::SidecarLeftOpenStateDropped;
+  // actions that waited for an approval, dropped in time and too late
+  Row taken = SampleRow("d2", "dropped", urnet::SidecarLeftOpenQuestion, "Remove the old releases from web-1", 0);
+  taken.since_millis = 0;
+  taken.closed_millis = Ago(5);
+  taken.can_drop = false;
+  taken.state = urnet::SidecarLeftOpenStateDropped;
+  taken.closed_by = kClosedTakenBack;
+  Row late = taken;
+  late.key = late.revision = "c1";
+  late.group_key = "closed";
+  late.title = "Restart the limiter on web-2";
+  late.state = urnet::SidecarLeftOpenStateFinished;
+  late.closed_by = kClosedStarted;
   snapshot.groups = {SampleGroup("waiting", urnet::SidecarLeftOpenWaiting, "", 2, 0),
                      SampleGroup("login", urnet::SidecarLeftOpenRepository, "acme/login", 3, 2),
-                     SampleGroup("dropped", urnet::SidecarLeftOpenDropped, "", 1, 0)};
+                     SampleGroup("closed", urnet::SidecarLeftOpenClosed, "", 1, 0),
+                     SampleGroup("dropped", urnet::SidecarLeftOpenDropped, "", 2, 0)};
   snapshot.open_count = 5;
   snapshot.finish_count = 2;
   SampleRows(snapshot.list, snapshot.rows,
-             urnet::SidecarLeftOpenRowList{question, secret, branch, stash, problem, dropped});
+             urnet::SidecarLeftOpenRowList{question, secret, branch, stash, problem, late, taken, dropped});
   return snapshot;
 }
 

@@ -5,6 +5,8 @@
 
 #include <utility>
 
+#include "Sidecar/Areas/Bot/RemoteScreen.h"
+
 namespace urnw::sidecar::bot {
 
 namespace {
@@ -127,6 +129,16 @@ void RunOpener::Open(const std::string& runId, const std::string& label) {
 
 void RunOpener::Draw(const urnet::SidecarSessionsSnapshot* snapshot) {
   slot_.Show(snapshot ? snapshot->switching : std::nullopt);
+  if (snapshot && snapshot->join) {
+    // another device works on it: the session's page has a link of its own, and while the
+    // controller holds one it opens no other run
+    const urnet::SidecarSessionJoin& join = *snapshot->join;
+    if (std::exchange(joined_, join.key) == join.key) return;
+    holder_->Act([](const urnet::SidecarSessionsViewController& c) { c.leaveJoined(); });
+    context_.open(RouteOf(RemoteSession{join.harness_id, {}, join.key, join.device_name, join.label}));
+    return;
+  }
+  joined_.clear();
   if (!snapshot || snapshot->open_agent_id.empty()) return;
   holder_->Act([](const urnet::SidecarSessionsViewController& c) { c.openTaken(); });
   GoToSession(context_, *link_, snapshot->open_agent_id);

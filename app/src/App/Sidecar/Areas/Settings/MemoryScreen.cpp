@@ -55,8 +55,9 @@ class MemoryScreen final : public ListScreen<Controller, Snapshot, Entry> {
     std::vector<kit::Item> head;
     int64_t held = 0;
     if (snapshot) {
-      // without a read nobody knows whether it is on
-      if (IsRead(*snapshot)) {
+      // without a read nobody knows whether it is on, and before the first record there is
+      // no place that could keep it
+      if (IsRead(*snapshot) && !snapshot->no_vault) {
         const auto change = [this](bool on) { Act([on](const Controller& c) { c.setEnabled(on); }); };
         head.push_back({.key = "enabled",
                         .part = kit::Group{{{.key = "enabled",
@@ -70,8 +71,10 @@ class MemoryScreen final : public ListScreen<Controller, Snapshot, Entry> {
       held = snapshot->preference_count + snapshot->success_count + snapshot->repair_count;
       if (kSearchFrom <= held) AddSearch(head, *snapshot);
     }
+    const bool waits =
+        snapshot && snapshot->read && snapshot->read->error_id == urnet::SidecarMemoryWaitingForDevice;
     head.push_back(ReadItem(snapshot, {.empty = std::wstring(Loc("amp_nothing_remembered")),
-                                       .failed = std::wstring(Loc("load_failed"))}));
+                                       .failed = std::wstring(Loc(waits ? "plans_waiting_for_copy" : "load_failed"))}));
     if (snapshot && snapshot->no_match) {
       head.push_back({.key = "none", .part = kit::Note{Say("amp_none_found", InSentence(snapshot->query))}});
     }
@@ -301,6 +304,15 @@ void AddMemory(Areas& areas) {
   Snapshot refused = Sample(5);
   refused.failed_reason = urnet::SidecarMemoryChanged;
   add("memory-changed", refused, "");
+  Snapshot before = Sample(0);
+  before.no_vault = true;
+  before.can_act = false;
+  add("memory-before", before, "");
+  Snapshot waiting = Sample(0);
+  waiting.read = SampleRead(urnet::SidecarReadFailed);
+  waiting.read->error_id = urnet::SidecarMemoryWaitingForDevice;
+  waiting.can_act = false;
+  add("memory-waiting", waiting, "");
 }
 
 }  // namespace urnw::sidecar::settings

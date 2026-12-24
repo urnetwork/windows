@@ -35,6 +35,7 @@ hstring NoteWords(const urnet::SidecarLeftOpenNote& note) {
   if (note.id == "continue_run") return Say("bot_thr_note_continue", text);
   if (note.id == "default_stands") return Say("bot_thr_note_stands", text);
   if (note.id == "question_dropped") return Say("bot_thr_note_question_dropped", CountIn(note.count));
+  if (note.id == "action_dropped") return Loc("bot_thr_note_action_dropped");
   if (note.id == "fixed") return Say("bot_thr_note_fixed", CountIn(note.count));
   if (note.id == "reopened") return Loc("bot_thr_note_reopened");
   if (note.id == "reopened_pull") return Loc("bot_thr_note_reopened_pull");
