@@ -307,8 +307,6 @@ class ThreadRowView::CallPart final : public Part {
       facts.push_back(
           LeftToRight(L"+" + CountIn(tool.diff->added_count) + L" \x2212" + CountIn(tool.diff->removed_count)));
     }
-    facts.push_back(NameText(tool.job_reason));
-    facts.push_back(NameText(tool.job_error));
     facts.push_back(NeedsWords(tool));
     if (tool.state == urnet::SidecarThreadToolParked) facts.push_back(Loc("bot_run_carries_on"));
     facts.push_back(ParkedOutcomeWords(tool.parked_outcome));
@@ -465,9 +463,9 @@ std::vector<QuietLine> LinesOf(const urnet::SidecarThreadLineView& line, bool un
   if (words.empty()) return {};
   std::vector<QuietLine> lines{
       {FactsLine({words, untrusted ? Loc("bot_run_untrusted_text") : hstring{}}), LineTone(line.what)}};
-  const std::string& what = line.what;
-  // why compacting failed is the core's own text, for a log
-  if (what == urnet::SidecarThreadLineProblem || what == urnet::SidecarThreadLineFailed) {
+  // Why the run or compacting failed is the core's own text, for a log. A problem's can
+  // come from outside, and the line says so.
+  if (line.what == urnet::SidecarThreadLineProblem) {
     lines.push_back({.text = NameText(line.text), .selects = true});
   }
   return lines;
