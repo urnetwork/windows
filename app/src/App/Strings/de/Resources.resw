@@ -18598,7 +18598,7 @@ der Welt</value>
     <comment>The line under the Trial reminder switch in Settings (settings_trial_reminder, on by default): what the switch does. "Free trial" is the plan's state, as in offer_timeline_trial_starts.</comment>
   </data>
   <data name="share" xml:space="preserve">
-    <value>Teile</value>
+    <value>Teilen</value>
     <comment>Call to action</comment>
   </data>
   <data name="share_extenders" xml:space="preserve">
