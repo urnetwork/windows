@@ -13,10 +13,10 @@
 // The compact form (the upgrade sheet) is the deadline line and the terms
 // only. All texts come from the store; the numbers from the offer and tier,
 // the trial's from the server (PriceTierView::yearlyTrialDays): with no trial
-// the timeline, which describes one, is not shown, and the terms are the
-// first year and the renewal alone (plan_terms_first_year_price):
+// the timeline, which describes one, is not shown, and the terms are what is
+// billed today and the renewal (plan_terms_first_year_billed_today):
 //
-//   $30 for your first year, then $40/year. Cancel anytime.
+//   $30 billed today for your first year, then $40/year. Cancel anytime.
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
@@ -39,10 +39,15 @@ struct PlanCardTexts {
   bool yearlySecondaryRenews = false;
   winrt::hstring yearlyEquivalent;  // "≈ $3.34/month · billed once a year" or ""
   winrt::hstring yearlyTrial;       // "Includes 14 day free trial", "" with no trial
+  winrt::hstring trialNote;         // "The free trial needs a card. ...", "" for none
   winrt::hstring monthlyPrice;      // "$5/month"
   winrt::hstring monthlyLine;       // "Billed monthly · cancel anytime"
 };
 PlanCardTexts ComposePlanCardTexts(const PriceTierView& tier, const OfferView& offer);
+
+// The terms of a yearly plan by card that is charged today, for the price a page
+// shows (OfferPageFor): with the welcome offer its first year, then the renewal.
+winrt::hstring PaidTodayTerms(const OfferPage& page);
 
 // The offer's deadline as the store's sentence, in the user's locale and
 // local time zone ("" when the offer has no usable expiry).

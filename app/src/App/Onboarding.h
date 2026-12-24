@@ -37,6 +37,7 @@
 #include "OnboardingRouting.h"
 #include "PlanPicker.h"
 #include "ReferralCard.h"
+#include "SkipTrialButton.h"
 #include "SubscriptionBalance.h"
 #include "Theme.h"
 
@@ -53,8 +54,9 @@ class Onboarding : public std::enable_shared_from_this<Onboarding> {
   struct Actions {
     std::function<void()> finish;  // Get connected, and Skip
     // The CTA's purchase: Card's Stripe trial checkout for the plan, or the
-    // coin's invoice (`method` is cryptopay::kMethodCard or a coin's asset)
-    std::function<void(bool yearly, std::string const& method)> startCheckout;
+    // coin's invoice (`method` is cryptopay::kMethodCard or a coin's asset).
+    // `skipTrial`: the yearly plan by card is charged now, without the trial.
+    std::function<void(bool yearly, std::string const& method, bool skipTrial)> startCheckout;
     std::function<void()> redeemCode;  // the redeem balance code sheet
   };
 
@@ -97,13 +99,15 @@ class Onboarding : public std::enable_shared_from_this<Onboarding> {
   // soon as the balance has loaded (offer.screen.eligible), keyed on the
   // balance, never on whether the offer shows, so neither arm records it later
   void RecordOfferDecision();
-  void StartCheckout(bool yearly);
+  void StartCheckout(bool yearly, bool skipTrial = false);
   int64_t StepElapsedMs() const;
 
   winrt::Microsoft::UI::Xaml::Controls::StackPanel BuildWelcome();
   void ApplyPlanCta(bool yearly);
   // the offer page's CTA: the trial's months for Card, the coin's otherwise
   void ApplyOfferCta();
+  // both pages' second button, for the plan and method chosen on each
+  void ApplySkipTrial();
   // ---- the payment method (crypto-pay §6.1) ----
   // both rows from the balance's coins, keeping the selection (the device's
   // remembered method until one is made here)
@@ -188,6 +192,7 @@ class Onboarding : public std::enable_shared_from_this<Onboarding> {
   // page 1: plans (the picker shared with the upgrade sheet)
   PlanPicker plans_;
   winrt::Microsoft::UI::Xaml::Controls::Button checkoutButton_{nullptr};
+  SkipTrialButton welcomeSkipTrial_;
   winrt::Microsoft::UI::Xaml::Media::Animation::Storyboard haloStoryboard_{nullptr};
 
   // the flying connector
@@ -218,8 +223,10 @@ class Onboarding : public std::enable_shared_from_this<Onboarding> {
   winrt::Microsoft::UI::Xaml::Controls::TextBlock offerPrice_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock offerThen_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock offerTrial_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock offerTrialNote_{nullptr};
   OfferLines offerLines_;
   winrt::Microsoft::UI::Xaml::Controls::Button offerCta_{nullptr};
+  SkipTrialButton offerSkipTrial_;
 
   // the payment method on page 1 and on the offer page: one selection
   PaymentMethodRow welcomeMethods_;

@@ -664,6 +664,15 @@
                 <Setter Property="BorderThickness" Value="1" />
             </Style>
 
+            <!-- a page's second button beside its one filled one (SkipTrialButton.h):
+                 the same shape with no fill and a control's outline -->
+            <Style x:Key="UrOutlineButtonStyle" TargetType="Button" BasedOn="{StaticResource UrButtonBaseStyle}">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Foreground" Value="{StaticResource UrTextBrush}" />
+                <Setter Property="BorderBrush" Value="{StaticResource UrControlOutlineBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+            </Style>
+
             <!-- The single sign-on button (SsoButton.h): Google, Apple, Microsoft
                  and X on the sign-in screen and in Add sign-in method, one look
                  for all four. The secondary pill's shape, height, font and

@@ -77,6 +77,8 @@ func TestUpgradeSheetRefusedCardGoesBackToTheProducts(t *testing.T) {
 		"ShowCheckoutError(hstring{PaymentRefusalMessage(Localized(refusal.text.key),Widen(refusal.text.detail))});",
 		"ApplyPrices();",
 		"subscribeButton_.Content(winrt::box_value(CtaLabel()));",
+		// a free trial that didn't start asks first (trial_question_test.go)
+		"if(AskTrialQuestion(refusal.attempt))return;",
 		"if(opened_){AnnounceCheckoutError();}else{announceAtOpen_=true;}")
 	for _, unwanted := range []string{"Page::Success", "ShowPage(Page::Waiting)", "StopConfirmationPolling"} {
 		if strings.Contains(refuse, unwanted) {

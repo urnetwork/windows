@@ -183,7 +183,8 @@ var catalogNonLookupLiteralReasons = map[string]string{
 // confirmation grace (urnet::cryptoAssetLinesFor), each looked up by
 // CryptoPayViews.cpp PaymentLabel. crypto_pay_test.go
 // TestCryptoPayStrings holds each to the catalog and TestCryptoPayAgreesWithTheSdk
-// to the sdk's keys. Every other lookup is a call or a key literal of an app
+// to the sdk's keys. The free trial's lines are the sdk's keys too, each held to
+// the catalog in trial_question_test.go. Every other lookup is a call or a key literal of an app
 // source the scan reads.
 var catalogUnscannedTaggedKeyReasons = map[string]string{
 	"pay_method_usdc_solana": cryptoPaySdkLabelReason,
@@ -213,6 +214,11 @@ var catalogUnscannedTaggedKeyReasons = map[string]string{
 	// countdown, and the line in place of the expired copy
 	"crypto_invoice_bitcoin_confirmation_time":     cryptoPaySdkLineReason,
 	"crypto_invoice_bitcoin_awaiting_confirmation": cryptoPaySdkLineReason,
+
+	"trial_rule_note":                   trialSdkKeyReason,
+	"trial_used_account_note":           trialSdkKeyReason,
+	"checkout_error_trial_used_card":    trialSdkKeyReason,
+	"checkout_error_trial_used_account": trialSdkKeyReason,
 }
 
 const cryptoPaySdkLabelReason = "a crypto payment label the sdk hands out by its key " +
@@ -220,6 +226,9 @@ const cryptoPaySdkLabelReason = "a crypto payment label the sdk hands out by its
 
 const cryptoPaySdkLineReason = "a coin's line the sdk hands out by its key " +
 	"(urnet::cryptoAssetLinesFor), looked up by CryptoPayViews.cpp PaymentLabel"
+
+const trialSdkKeyReason = "a line about the one free trial that the sdk hands out by its key " +
+	"(urnet::stripeTrialNoteKey, urnet::stripeTrialRefusalKey), looked up by OfferCard.cpp and BalanceSheets.cpp"
 
 // Keys tagged windows that the app no longer looks up, each with why, until the
 // store moves windows to deprecated for them and the catalogs are regenerated.
