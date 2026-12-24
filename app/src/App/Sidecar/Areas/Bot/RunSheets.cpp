@@ -162,7 +162,9 @@ SheetParts CompactSheet(const urnet::SidecarBotRunCompact& compact, const std::s
   if (compact.offline) sheet.items.push_back({.key = "offline", .part = kit::Note{Loc("sidecar_state_offline")}});
   if (compact.failed) {
     const bool isShort = compact.failed_id == urnet::SidecarBotFailedNothingToCompact;
-    AddSaid(sheet.items, "failed", isShort ? Loc("bot_run_compact_nothing") : Loc("bot_run_compact_failed"),
+    AddSaid(sheet.items, "failed",
+            isShort ? NotTakenCause(compact.failed_id)
+                    : WithCause(Loc("bot_run_compact_failed"), compact.failed_id),
             isShort ? kit::Tone::Neutral : kit::Tone::Danger);
   }
   sheet.action = {.label = Loc("bot_run_compact"),
@@ -184,8 +186,9 @@ SheetParts ModelChangeSheet(const urnet::SidecarBotRunModelChange& change, const
                            .part = kit::Read{.view = {.body = ReadBody::Loading}, .skeletonRowCount = 1}});
   } else if (change.state == urnet::SidecarBotModelChangeFailed) {
     AddSaid(sheet.items, "failed",
-            FactsLine({Loc("bot_run_model_failed"),
-                       change.offline ? Loc("bot_agent_status_offline") : hstring{}}),
+            WithCause(FactsLine({Loc("bot_run_model_failed"),
+                                 change.offline ? Loc("bot_agent_status_offline") : hstring{}}),
+                      change.failed_id),
             kit::Tone::Danger);
   } else {
     // each digit of what is charged: the person agrees to it here

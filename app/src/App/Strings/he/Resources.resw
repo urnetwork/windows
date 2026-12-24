@@ -4310,6 +4310,10 @@
     <value>הקבצים של ההפעלה הזאת נמצאים במכשיר השני. אפשר לפתוח אותם שם.</value>
     <comment>The Bot tab’s session page (T9 in DESIGN-UI.md) in a desktop app: the person joined a session that an AI agent runs on another of their devices. Its files, changes and editor are not offered here, because only that device has them. Shown where that device’s name is not known.</comment>
   </data>
+  <data name="bot_session_stop_unsure" xml:space="preserve">
+    <value>ייתכן שהסוכן לא נעצר. אם הוא עדיין עובד, יש לעצור אותו שוב.</value>
+    <comment>The session of another device or of a cloud computer, opened from here (T9, T2): Stop was pressed and no answer came.</comment>
+  </data>
   <data name="bot_sessions_another_device" xml:space="preserve">
     <value>מכשיר אחר</value>
     <comment>Android Bot Sessions (T9 in DESIGN-UI.md), opened from the session pill of the Bot's run screen: every session newest first, each naming its agent and where it last ran, with Switch, Compact on the current one and New session. Where a session last ran: one of the person's other devices (the other case reads This device).</comment>

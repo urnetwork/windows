@@ -69,6 +69,11 @@ hstring ModelName(const std::string& name, const std::string& model);
 hstring SessionErrorWords(const std::string& errorId, const hstring& other);
 // Who sees what is sent to a model. "" for not known.
 hstring ModelSeenWords(const std::string& seen);
+// Why the Bot didn't take a message, a model or a compacting, by the id of the cause. ""
+// for one without words.
+hstring NotTakenCause(const std::string& failedId);
+// What failed, and on a line of its own why, where that is known.
+hstring WithCause(const hstring& failed, const std::string& failedId);
 hstring NoticeWords(const urnet::SidecarBotRunNotice& notice);
 bool IsFailedNotice(const std::string& id);
 // Why the chosen model can't be sent to. "" where it can.

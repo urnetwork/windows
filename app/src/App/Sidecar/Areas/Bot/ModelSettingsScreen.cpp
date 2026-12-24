@@ -526,7 +526,9 @@ class ModelSettingsScreen final : public ControllerScreen<Controller, Snapshot> 
       for (const auto& line : ValuesOf(row.disclosures)) facts.push_back(NameText(line));
       rows.rows.push_back({.key = "reset-" + row.task, .title = TaskWords(row.task), .supporting = FactsLine(facts)});
     }
-    if (rows.rows.empty()) {
+    // what isn't read yet asks for nothing
+    const bool asks = !rows.rows.empty();
+    if (!asks) {
       sheet.items.push_back(PartReadItem("read", review.read, Words()));
     } else {
       sheet.items.push_back({.key = "rows", .part = std::move(rows)});
@@ -536,8 +538,11 @@ class ModelSettingsScreen final : public ControllerScreen<Controller, Snapshot> 
                         [this, revision = review.revision] {
                           Act([revision](const Controller& c) { c.confirmReset(revision); });
                         },
-                    .enabled = !review.revision.empty(),
-                    .busy = review.saving};
+                    .enabled = asks && !review.revision.empty(),
+                    .busy = review.saving,
+                    .agrees = asks};
+    // each model with its price, and who would see the work
+    if (asks) sheet.asked = AskedBy(ValuesOf(review.rows));
     return sheet;
   }
 

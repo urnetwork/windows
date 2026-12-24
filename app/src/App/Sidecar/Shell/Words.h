@@ -47,6 +47,11 @@ kit::hstring NameText(std::string_view name);
 std::wstring InSentence(std::string_view name);
 std::wstring InSentence(const kit::hstring& words);
 
+// Why the person's storage can't be used now, for a read's error and a review's problem
+// (Core/StateWords.h). "" for any other id. `deviceName` is the device that a move of it
+// waits for.
+kit::hstring StorageWords(const std::string& id, const std::string& deviceName = {});
+
 // "12.4 GB" (Core/StoredSize.h)
 kit::hstring SizeText(int64_t byteCount);
 std::wstring SizeInSentence(int64_t byteCount);

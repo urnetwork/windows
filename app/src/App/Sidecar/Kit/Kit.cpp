@@ -983,8 +983,10 @@ class RowView : public std::enable_shared_from_this<RowView> {
   }
 
   void ShowWords() {
-    // a code is never cut, nor what the person decides by
-    const int titleLines = row_.code || row_.whole ? 0 : std::max(row_.titleLines, TitleLines(TextScale()));
+    // a code is never cut, nor what the person decides by: a switch's title says what it
+    // turns on
+    const bool whole = row_.code || row_.whole || (row_.end.kind == End::Kind::Switch && row_.titleLines == 0);
+    const int titleLines = whole ? 0 : std::max(row_.titleLines, TitleLines(TextScale()));
     title_.MaxLines(titleLines);
     title_.TextWrapping(titleLines == 1 ? xaml::TextWrapping::NoWrap : xaml::TextWrapping::Wrap);
     if (row_.code) {
@@ -2124,6 +2126,8 @@ class SectionsView final : public ItemView {
     auto part = std::make_shared<GroupPart>(surface_);
     part->root.Spacing(4);
     part->header.Style(StyleOf(L"KitFoldButtonStyle"));
+    // its words begin where the page's other titles do; its edge and padding are 4
+    part->header.Margin(ThicknessHelper::FromLengths(-4, 0, -4, 0));
     Grid words;
     words.ColumnSpacing(kTight);
     words.ColumnDefinitions().Append(ColumnOf(1, GridUnitType::Star));
@@ -2737,18 +2741,14 @@ controls::ContentDialog MakeDialog(const xaml::XamlRoot& root, const hstring& ti
 
 }  // namespace
 
-controls::ContentDialog MakeQuestion(const xaml::XamlRoot& root, const Question& question) {
+controls::ContentDialog MakeQuestion(const xaml::XamlRoot& root, const Question& question,
+                                     const FrameworkElement& body) {
   const controls::ContentDialog dialog = MakeDialog(root, question.title);
-  dialog.Content(MakeText(L"KitBodyTextStyle", question.text));
+  dialog.Content(body);
   dialog.PrimaryButtonText(question.action.label);
   dialog.PrimaryButtonStyle(StyleOf(ButtonStyleKey(Weight::Primary, question.action.danger)));
   dialog.CloseButtonText(Loc("cancel"));
-  // off until the question is up: so the keyboard starts at Cancel, and an Enter meant
-  // for what was there before answers nothing
   dialog.IsPrimaryButtonEnabled(false);
-  dialog.Opened([](const controls::ContentDialog& shown, const controls::ContentDialogOpenedEventArgs&) {
-    shown.IsPrimaryButtonEnabled(true);
-  });
   dialog.PrimaryButtonClick([run = question.action.run](const controls::ContentDialog&,
                                                         const controls::ContentDialogButtonClickEventArgs&) {
     if (run) run();

@@ -188,6 +188,17 @@ urnet::SidecarSkillsSnapshot SampleFailedSkills() {
   return snapshot;
 }
 
+urnet::SidecarSkillsSnapshot SampleSkillsNotYet() {
+  urnet::SidecarSkillsSnapshot snapshot = SampleSkills();
+  snapshot.install_state = urnet::SidecarInstallNotYet;
+  snapshot.imports_read = SampleRead(urnet::SidecarReadEmpty);
+  snapshot.imports.reset();
+  for (auto& category : *snapshot.categories) {
+    for (auto& skill : *category.skills) skill.is_imported = skill.has_update = false;
+  }
+  return snapshot;
+}
+
 urnet::SidecarSkillGetSnapshot SampleSkillGet() {
   urnet::SidecarSkillGetSnapshot snapshot;
   snapshot.version = 1;
@@ -238,6 +249,19 @@ urnet::SidecarSkillGetSnapshot SampleSkillReceipt() {
   receipt.name = "release-notes";
   receipt.phase = urnet::SidecarSkillPhaseApproval;
   snapshot.receipt = receipt;
+  return snapshot;
+}
+
+urnet::SidecarSkillGetSnapshot SampleSkillNotYet() {
+  urnet::SidecarSkillGetSnapshot snapshot = SampleSkillGet();
+  snapshot.install_state = urnet::SidecarInstallNotYet;
+  snapshot.review->can_review = false;
+  return snapshot;
+}
+
+urnet::SidecarSkillGetSnapshot SampleSkillLinkNotYet() {
+  urnet::SidecarSkillGetSnapshot snapshot = SampleSkillLink();
+  snapshot.install_state = urnet::SidecarInstallNotYet;
   return snapshot;
 }
 

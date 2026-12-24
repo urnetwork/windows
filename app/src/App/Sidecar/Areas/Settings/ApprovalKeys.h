@@ -177,6 +177,7 @@ inline constexpr std::string_view kApprovalKeys[] = {
     "approval_note_import_reads_all",
     "approval_note_import_reads_repos",
     "approval_note_indexer_reads_mail",
+    "approval_note_instead_git_list",
     "approval_note_link_host",
     "approval_note_link_unknown",
     "approval_note_request_hidden",

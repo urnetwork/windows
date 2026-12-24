@@ -35,6 +35,7 @@ hstring NoteWords(const urnet::SidecarLeftOpenNote& note) {
   if (note.id == "continue_run") return Say("bot_thr_note_continue", text);
   if (note.id == "default_stands") return Say("bot_thr_note_stands", text);
   if (note.id == "question_dropped") return Say("bot_thr_note_question_dropped", CountIn(note.count));
+  if (note.id == "action_dropped") return Loc("bot_thr_note_action_dropped");
   if (note.id == "fixed") return Say("bot_thr_note_fixed", CountIn(note.count));
   if (note.id == "reopened") return Loc("bot_thr_note_reopened");
   if (note.id == "reopened_pull") return Loc("bot_thr_note_reopened_pull");
@@ -294,10 +295,8 @@ std::vector<kit::Item> LeftOpenReview::Head() {
   }
   if (!HasContent(review_)) {
     items.push_back({.key = "read",
-                     .part = kit::Read{.view = ReadViewOf(review_.read.value_or(urnet::SidecarReadState{}),
-                                                          {.failed = std::wstring(Loc("something_went_wrong"))},
-                                                          Localized("sidecar_state_unavailable"),
-                                                          Localized("sidecar_state_locked")),
+                     .part = kit::Read{.view = ViewOfRead(review_.read,
+                                                          {.failed = std::wstring(Loc("something_went_wrong"))}),
                                        .skeletonRowCount = 4,
                                        .retry = [this] { ask_([](const Controller& c) { c.retryReview(); }); }}});
     return items;

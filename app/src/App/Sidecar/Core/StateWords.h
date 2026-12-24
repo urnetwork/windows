@@ -62,6 +62,19 @@ inline const char* StateWordsKey(std::string_view state, std::string_view reason
   return fallback ? fallback : "sidecar_state_unavailable";
 }
 
+// The key of why the person's storage can't be used now, for a read's error and a review's
+// problem: their vault isn't made yet, its key hasn't come, or the storage moves. "" for
+// any other id. `named` is whether the device that the move waits for has a name to say.
+inline const char* StorageWordsKey(std::string_view id, bool named) {
+  if (id == "vault_not_ready") return "storage_being_set_up";
+  if (id == "vault_other_device") return "storage_finish_first_device";
+  if (id == "vault_key_waiting") return "storage_key_other_device";
+  if (id == "vault_key_no_device") return "storage_key_no_device";
+  if (id == "storage_switching") return "storage_moving";
+  if (id == "storage_switching_waits") return named ? "storage_moving_waits" : "storage_moving_waits_unnamed";
+  return "";
+}
+
 // The key of why there is no sidecar here, from the desktop daemon's snapshot: its
 // reason, the action that helps (which side of a version clash is older) and the one
 // under way. `inApp`: this process runs the daemon, so the line doesn't speak of an

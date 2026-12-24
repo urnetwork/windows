@@ -82,11 +82,8 @@ class SupportComposer {
   MessageField field_;
   winrt::Microsoft::UI::Xaml::Controls::Button first_;
   winrt::Microsoft::UI::Xaml::Controls::TextBlock firstWords_{nullptr};
-  winrt::Microsoft::UI::Xaml::Controls::Grid sendPlace_;
-  winrt::Microsoft::UI::Xaml::Controls::Button send_{nullptr};
-  winrt::Microsoft::UI::Xaml::Controls::ProgressRing sending_;
+  SendButton send_;
 
-  bool canSend_ = false;
   std::string replyTo_;
   std::string tagsShown_;
 };

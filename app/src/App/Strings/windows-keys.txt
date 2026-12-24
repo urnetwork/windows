@@ -953,6 +953,7 @@ bot_run_waiting_to_go
 bot_runs
 bot_session_files_elsewhere
 bot_session_files_elsewhere_unnamed
+bot_session_stop_unsure
 bot_sessions_another_device
 bot_sessions_context_used
 bot_sessions_current
@@ -2507,6 +2508,7 @@ favorite_exit_note
 favorites
 feedback
 feedback_include_logs
+feedback_send_failed
 feedback_send_outcome_unknown
 feedback_sending
 file_not_saved_there
@@ -3585,6 +3587,7 @@ send
 send_product_updates
 send_reset_link_2
 send_tao_to_mirror
+sent_thanks_for_your_feedback
 sessions_action_failed
 sessions_client_api_key
 sessions_client_device

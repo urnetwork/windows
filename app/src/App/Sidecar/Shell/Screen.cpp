@@ -3,7 +3,10 @@
 
 #include "Sidecar/Shell/Screen.h"
 
+#include <vector>
+
 #include <winrt/Microsoft.UI.Dispatching.h>
+#include <winrt/Microsoft.UI.Xaml.Controls.h>
 #include <winrt/Microsoft.UI.Xaml.Input.h>
 #include <winrt/Microsoft.UI.Xaml.Media.h>
 
@@ -12,6 +15,7 @@
 #include "ReengageInApp.h"
 #include "Sidecar/Core/Navigator.h"
 #include "Sidecar/Core/StateWords.h"
+#include "Sidecar/Shell/ReadThrough.h"
 
 namespace urnw::sidecar {
 
@@ -167,6 +171,7 @@ void Screen::ShowsSecret(bool shows) {
 void Screen::OnHost() {
   if (generation_ != host().generation()) {
     generation_ = host().generation();
+    OnLeavingSidecar();
     for (const auto& held : held_) held->Attach(host().attached());
   }
   ShowHostState();
@@ -193,11 +198,54 @@ void Screen::ShowsWithoutSidecar() {
   ShowHostState();
 }
 
+namespace {
+
+// A confirmation that is open: where its words don't fit the window, the act waits until
+// their end was in view (decision 1156).
+struct OpenQuestion {
+  winrt::weak_ref<controls::ContentDialog> dialog;
+  bool up = false;
+  std::unique_ptr<ReadThrough> read;
+
+  void Draw() const {
+    const auto shown = dialog.get();
+    if (!shown || !up) return;
+    std::vector<kit::Action> act{{.agrees = true}};
+    read->Hold(act);
+    shown.IsPrimaryButtonEnabled(act[0].enabled);
+  }
+};
+
+controls::ContentDialog QuestionDialog(const xaml::XamlRoot& root, const kit::Question& question) {
+  const controls::ScrollViewer text;
+  text.HorizontalScrollMode(controls::ScrollMode::Disabled);
+  text.VerticalScrollBarVisibility(controls::ScrollBarVisibility::Auto);
+  text.Content(kit::MakeText(L"KitBodyTextStyle", question.text));
+  const auto open = std::make_shared<OpenQuestion>();
+  open->read = std::make_unique<ReadThrough>(
+      text,
+      [weak = std::weak_ptr<OpenQuestion>(open)] {
+        if (const auto now = weak.lock()) now->Draw();
+      },
+      ReadThrough::On::Sheet);
+  const controls::ContentDialog dialog = kit::MakeQuestion(root, question, open->read->root());
+  open->dialog = dialog;
+  open->read->Ask(winrt::to_string(question.title + L"\n" + question.text));
+  // the dialog holds it
+  dialog.Opened([open](const auto&, const auto&) {
+    open->up = true;
+    open->Draw();
+  });
+  return dialog;
+}
+
+}  // namespace
+
 void Screen::Ask(kit::Question question) {
   question.action.run = [weak = weak_from_this(), run = std::move(question.action.run)] {
     if (weak.lock() && run) run();
   };
-  context_.show(kit::MakeQuestion(root().XamlRoot(), question));
+  context_.show(QuestionDialog(root().XamlRoot(), question));
 }
 
 bool CopyAndSay(const ScreenContext& context, const kit::hstring& text, bool secret) {
@@ -218,11 +266,33 @@ void Screen::ShowHostState() {
     hostState_->Show(HostStateItems(host()));
   }
   page_.SetCovered(covered);
-  page_.SetBody(covered ? hostState_->root() : first_);
+  page_.SetBody(!covered ? first_ : hostPage_ ? hostPage_ : hostState_->root());
+}
+
+void Screen::SetHostFoot(const kit::FrameworkElement& foot) {
+  // out of the page first: an element has one parent
+  page_.SetBody(first_);
+  hostPage_ = OverFoot(hostState_->root(), foot);
+  ShowHostState();
+}
+
+kit::FrameworkElement OverFoot(const kit::FrameworkElement& body, const kit::FrameworkElement& foot) {
+  controls::Grid page;
+  controls::RowDefinition last;
+  last.Height(xaml::GridLengthHelper::Auto());
+  page.RowDefinitions().Append(controls::RowDefinition());
+  page.RowDefinitions().Append(last);
+  controls::Grid::SetRow(foot, 1);
+  page.Children().Append(body);
+  page.Children().Append(foot);
+  return page;
 }
 
 std::vector<kit::Item> HostStateItems(SidecarHost& host) {
-  const DesktopDaemon::View& daemon = host.daemon();
+  return HostStateItems(host.daemon(), [&host](const std::string& actionId) { host.Do(actionId); });
+}
+
+std::vector<kit::Item> HostStateItems(const DesktopDaemon::View& daemon, std::function<void(const std::string&)> act) {
   kit::Read read;
   // the first look has said nothing yet: a placeholder, as for any first read
   if (daemon.state != "starting" || !daemon.busyId.empty()) {
@@ -231,7 +301,7 @@ std::vector<kit::Item> HostStateItems(SidecarHost& host) {
     if (const char* label = DaemonActionKey(daemon.actionId)) {
       read.action = kit::Action{
           .label = Loc(label),
-          .run = [&host, actionId = daemon.actionId] { host.Do(actionId); },
+          .run = [act = std::move(act), actionId = daemon.actionId] { act(actionId); },
           .busy = !daemon.busyId.empty()};
     }
   }

@@ -68,6 +68,15 @@ kit::Question SampleQuestion() {
           .action = {.label = L"Delete", .run = Nothing, .danger = true}};
 }
 
+// More words than a low window holds: Delete waits for their end.
+kit::Question LongQuestion() {
+  kit::Question question = SampleQuestion();
+  std::wstring text{question.text};
+  for (int i = 1; i <= 12; ++i) text += L"\nSession " + std::to_wstring(i) + L" goes with all that was said in it.";
+  question.text = text + L"\nThis can't be undone.";
+  return question;
+}
+
 // How far a run is, under the row of what it belongs to.
 kit::Under UnderRow(const kit::hstring& name, bool waits) {
   kit::Under under{.progress = kit::ProgressOfCount(9, 1, 20),
@@ -247,11 +256,12 @@ class ControlsPreview final : public Screen {
 // The question before something goes, as it stands open.
 class QuestionPreview final : public Screen {
  public:
-  explicit QuestionPreview(const ScreenContext& context) : Screen(context, L"Question") {
+  explicit QuestionPreview(const ScreenContext& context, kit::Question question = SampleQuestion())
+      : Screen(context, L"Question") {
     ShowsWithoutSidecar();
     Show({Title("title", L"Behind a question")});
     // a dialog needs the window its page is in
-    loaded_ = root().Loaded(winrt::auto_revoke, [this](const auto&, const auto&) { Ask(SampleQuestion()); });
+    loaded_ = root().Loaded(winrt::auto_revoke, [this, question](const auto&, const auto&) { Ask(question); });
   }
 
  private:
@@ -359,6 +369,9 @@ void AddPreviews(Areas& areas) {
   areas.AddPreview("kit", {.section = Section::Bot, .first = Make<KitPreview>(), .detail = Make<ControlsPreview>()});
   areas.AddPreview("controls", {.section = Section::Bot, .first = Make<ControlsPreview>(), .detail = Make<KitPreview>()});
   areas.AddPreview("question", {.section = Section::Bot, .first = Make<QuestionPreview>()});
+  areas.AddPreview("question-long", {.section = Section::Bot, .first = [](const ScreenContext& context) {
+                     return std::make_shared<QuestionPreview>(context, LongQuestion());
+                   }});
   areas.AddPreview("number-plain", {.section = Section::Bot, .first = Make<PlainNumberPreview>()});
   areas.AddPreview("reads", {.section = Section::Bot, .first = Make<ReadsPreview>(), .detail = Make<ListPreview>()});
   areas.AddPreview("list", {.section = Section::Bot, .first = Make<ListPreview>(), .detail = Make<ReadsPreview>()});

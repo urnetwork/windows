@@ -478,13 +478,17 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
     const bool shown = part.view.body == ReadBody::Content;
     items.push_back(std::move(read));
     kit::Action action;
+    // each step's button agrees to that step's own records
+    std::string asked;
     if (shown && fix.step == urnet::SidecarMailFixStepKey && fix.key) {
       action = AddKeyStep(items, fix, *fix.key);
+      asked = AskedBy(*fix.key);
     } else if (shown) {
       action = AddChanges(items, fix);
+      asked = AskedBy(ValuesOf(fix.changes));
     }
     sheet_.Show(root(), context(), Loc("burner_records_fix"), std::move(items), std::move(action),
-                [this] { Act([](const RecordsMail& mail) { mail.closeFix(); }); });
+                [this] { Act([](const RecordsMail& mail) { mail.closeFix(); }); }, std::move(asked));
   }
 
   kit::Action AddKeyStep(std::vector<kit::Item>& items, const urnet::SidecarMailFix& fix, const Record& key) {
@@ -512,7 +516,8 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
                   Act([fixId, id](const RecordsMail& mail) { mail.replaceKey(fixId, id); });
                 },
             .enabled = running || (fix.can_replace && !IsBusy()),
-            .busy = running};
+            .busy = running,
+            .agrees = true};
   }
 
   kit::Action AddChanges(std::vector<kit::Item>& items, const urnet::SidecarMailFix& fix) {
@@ -525,7 +530,8 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
     return {.label = Loc("burner_records_fix"),
             .run = [this, id = fix.id] { Act([id](const RecordsMail& mail) { mail.applyFix(id); }); },
             .enabled = running || !IsBusy(),
-            .busy = running};
+            .busy = running,
+            .agrees = true};
   }
 
   // The records to set where the domain's DNS is.

@@ -87,7 +87,7 @@ class TemplatesScreen final : public ControllerScreen<Controller, Snapshot> {
         SetTitle(TitleOf(*form));
         AddForm(items, *form);
       }
-      first_.Show(std::move(items), open ? ProblemWords() : hstring{});
+      first_.Show(std::move(items), open ? ReviewProblem(ReviewNow()) : ReviewProblem());
       ShowFoot(page(), open);
     } else {
       if (snapshot && HasContent(*snapshot)) AddTemplates(items);
@@ -100,9 +100,9 @@ class TemplatesScreen final : public ControllerScreen<Controller, Snapshot> {
 
  private:
   const Form* FormNow() const { return shown_ && shown_->form ? &*shown_->form : nullptr; }
-  urnet::SidecarReview ReviewNow() const { return shown_->review.value_or(urnet::SidecarReview{}); }
+  urnet::SidecarReview ReviewNow() const { return ReviewOf(shown_->review, shown_->install_state); }
+  bool NotYet() const { return shown_->install_state == urnet::SidecarInstallNotYet; }
   static hstring TitleOf(const Form& form) { return NameText(form.template_ ? form.template_->name : form.program_name); }
-  hstring ProblemWords() const { return ReviewProblemWords(ReviewNow().problem); }
 
   // ---- the list ----
 
@@ -136,14 +136,14 @@ class TemplatesScreen final : public ControllerScreen<Controller, Snapshot> {
     } else if (shown_->plan) {
       OpenInner(kPlan, title, [this] { Act([](const Controller& c) { c.back(); }); }, plan_.root());
       AddTemplatePlan(items, *shown_->plan, form->change, ReviewNow(), Acts(), PlanActsOf(*form));
-      plan_.Show(std::move(items), ProblemWords());
+      plan_.Show(std::move(items), ReviewNow());
       // nothing is agreed to where it can only be read, or can't run
       ShowFoot(inner(), shown_->plan->blocked.empty());
     } else {
       OpenInner(RowKeyOf(form->template_ ? form->template_->key : std::string()), title,
                 [this] { Act([](const Controller& c) { c.choose(""); }); }, form_.root());
       AddForm(items, *form);
-      form_.Show(std::move(items), ProblemWords());
+      form_.Show(std::move(items), ReviewNow());
       ShowFoot(inner(), true);
     }
     // the list says whose steps they are
@@ -161,7 +161,7 @@ class TemplatesScreen final : public ControllerScreen<Controller, Snapshot> {
     kit::Action act;
     if (shows) {
       const std::string& change = shown_->form->change;
-      act = ReviewButton(shown_->review,
+      act = ReviewButton(ReviewNow(),
                          change == urnet::SidecarTemplateUpdate   ? Loc("update")
                          : change == urnet::SidecarTemplateDrafts ? Loc("save")
                                                                   : Loc("templates_install"),
@@ -231,6 +231,8 @@ class TemplatesScreen final : public ControllerScreen<Controller, Snapshot> {
       }
       if (!needs.rows.empty()) items.push_back({.key = "needs", .part = std::move(needs)});
     }
+    // there is nothing to choose for what nobody can install yet
+    if (NotYet()) return;
     if (installs) {
       items.push_back({.key = "repository",
                        .part = kit::Field{.label = Loc("programs_repository"),
@@ -360,6 +362,7 @@ void AddTemplates(Areas& areas, std::shared_ptr<RunLink> link, std::shared_ptr<R
   add("programs.template-installed", SampleTemplateReceipt());
   add("programs.template-update", SampleTemplateUpdate());
   add("programs.template-drafts", SampleTemplateDrafts());
+  add("programs.template-not-yet", SampleTemplateNotYet());
 }
 
 }  // namespace urnw::sidecar::bot

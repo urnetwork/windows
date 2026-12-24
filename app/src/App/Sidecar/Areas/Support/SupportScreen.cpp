@@ -1,7 +1,8 @@
 // The Support tab (S1): the conversation with URnetwork's support, the newest at the
 // field. The person's messages and their agents' stand at the end, each agent's under
 // its name with how it was sent; support's replies at the start, as plain text with
-// nothing in it to press.
+// nothing in it to press. While there is no sidecar to write with, the form at the foot
+// needs none, and the message being written moves to it and back.
 //
 // SPDX-License-Identifier: MPL-2.0
 #include "pch.h"
@@ -14,10 +15,12 @@
 #include <utility>
 
 #include <winrt/Microsoft.UI.Dispatching.h>
+#include <winrt/Windows.Networking.Connectivity.h>
 
 #include "PageContext.h"
 #include "Sidecar/Areas/Settings/DisclosureText.h"
 #include "Sidecar/Areas/Support/SupportComposer.h"
+#include "Sidecar/Areas/Support/SupportForm.h"
 #include "Sidecar/Areas/Support/SupportImages.h"
 #include "Sidecar/Areas/Support/SupportParts.h"
 #include "Sidecar/Areas/Support/SupportSheets.h"
@@ -25,9 +28,11 @@
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/Parts.h"
 #include "Sidecar/Shell/Pickers.h"
+#include "Version.h"
 
 namespace urnw::sidecar::support {
 
+namespace connectivity = winrt::Windows::Networking::Connectivity;
 namespace dispatching = winrt::Microsoft::UI::Dispatching;
 namespace xaml = winrt::Microsoft::UI::Xaml;
 namespace controls = xaml::Controls;
@@ -36,6 +41,8 @@ using pages::Loc;
 namespace {
 
 using Message = urnet::SidecarSupportRow;
+using FormController = urnet::SidecarSupportFormViewController;
+using FormSnapshot = urnet::SidecarSupportFormSnapshot;
 
 constexpr double kEdge = 16;
 // how long after a key the message is put by, for the next controller
@@ -60,6 +67,8 @@ class SupportScreen final : public ControllerScreen<Controller, Snapshot> {
              .inSight = [this](const std::vector<std::string>& keys) { See(keys); }},
             NewestAt::End),
         composer_(ComposerActs()),
+        form_({.draft = [this](std::string draft) { ActForm([draft](const FormController& c) { c.setDraft(draft); }); },
+               .send = [this] { ActForm([](const FormController& c) { c.send(); }); }}),
         images_(SupportImages::Make()),
         ask_([this](std::function<void(const Controller&)> act) { Act(std::move(act)); }) {
     BuildBody();
@@ -73,11 +82,16 @@ class SupportScreen final : public ControllerScreen<Controller, Snapshot> {
       Controller controller = sidecar.openSupportViewController(api);
       if (controller) {
         controller.setFileRoot(images->directory());
-        if (!kept->empty()) controller.restore(*kept);
+        Restore(controller, *kept);
       }
       ++*opened;
       return controller;
     });
+    SetHostFoot(form_.root());
+    formSized_ = root().SizeChanged(winrt::auto_revoke, [this](const auto&, const xaml::SizeChangedEventArgs& args) {
+      form_.Fit(args.NewSize().Height);
+    });
+    ShowForm();
   }
 
   ~SupportScreen() override { keeping_.Stop(); }
@@ -112,8 +126,100 @@ class SupportScreen final : public ControllerScreen<Controller, Snapshot> {
     ShowSheet();
     Sweep();
   }
+  // What was typed since the last Keep goes with the rest, to the form where there is one.
+  void OnLeavingSidecar() override {
+    keeping_.Stop();
+    Act([kept = kept_, main = host().MakeLoops().main, weak = weak_from_this(), this](const Controller& c) {
+      kept->Put(c.save());
+      main([weak, this] {
+        if (weak.lock()) ActForm([kept = kept_](const FormController& form) { Restore(form, *kept); });
+      });
+    });
+  }
+  void OnShell() override { ShowForm(); }
 
  private:
+  // ---- the form ----
+
+  template <class Taker>
+  static void Restore(const Taker& controller, KeptMessage& kept) {
+    const std::string message = kept.Take();
+    if (!message.empty()) controller.restore(message);
+  }
+
+  void ActForm(std::function<void(const FormController&)> act) {
+    if (formHolder_) formHolder_->Act(std::move(act));
+  }
+
+  // Whether there is one, and why, is the sdk's to say.
+  void ShowForm() {
+    const std::string& reason = host().daemon().helpReasonId;
+    if (reason_ == reason) return;
+    const bool opens = reason_.empty();
+    reason_ = reason;
+    if (reason_.empty()) {
+      EndForm();
+      return;
+    }
+    if (opens) OpenForm();
+    ActForm([reason](const FormController& c) { c.setReason(reason); });
+  }
+
+  void OpenForm() {
+    const auto open = [kept = kept_, opened = formOpened_](const urnet::Api& api) {
+      FormController controller = api.openSidecarSupportFormViewController(version::kString);
+      if (controller) {
+        controller.setOffline(HasNoNetwork());
+        Restore(controller, *kept);
+      }
+      ++*opened;
+      return controller;
+    };
+    if (formHolder_) {
+      formHolder_->Open([openApi = host().ApiOpener(), open] {
+        const urnet::Api api = openApi();
+        return api ? open(api) : FormController{};
+      });
+    } else {
+      formHolder_ = &HoldWithoutSidecar<FormController, FormSnapshot>(
+          open, [this](const FormSnapshot* snapshot) { DrawForm(snapshot); });
+    }
+    // told on a thread of Windows' own
+    network_ = connectivity::NetworkInformation::NetworkStatusChanged(
+        winrt::auto_revoke, [this, main = host().MakeLoops().main, alive = std::weak_ptr<bool>(alive_)](const auto&) {
+          main([this, alive] {
+            if (alive.lock()) ActForm([](const FormController& c) { c.setOffline(HasNoNetwork()); });
+          });
+        });
+  }
+
+  // Its message goes to the conversation, which may have opened before this is saved.
+  void EndForm() {
+    network_.revoke();
+    ActForm([kept = kept_, main = host().MakeLoops().main, weak = weak_from_this(), this](const FormController& c) {
+      kept->Put(c.save());
+      main([weak, this] {
+        if (weak.lock()) Act([kept = kept_](const Controller& chat) { Restore(chat, *kept); });
+      });
+    });
+    if (formHolder_) formHolder_->Close();
+    form_.Hide();
+  }
+
+  void DrawForm(const FormSnapshot* snapshot) {
+    if (!snapshot) {
+      form_.Hide();
+      return;
+    }
+    const int opened = *formOpened_;
+    if (opened != formDraftOf_ || formDraftVersion_ < snapshot->draft_version) {
+      formDraftOf_ = opened;
+      formDraftVersion_ = snapshot->draft_version;
+      form_.SetDraft(snapshot->draft);
+    }
+    form_.Show(*snapshot);
+  }
+
   // The search and the filters stay at the top, while a short conversation stands by
   // the field.
   void BuildBody() {
@@ -359,9 +465,9 @@ class SupportScreen final : public ControllerScreen<Controller, Snapshot> {
     composer_.Show(now);
   }
 
-  // Puts the message by, on the worker, where alone it is read.
+  // Puts the message by, on the worker.
   void Keep() {
-    Act([kept = kept_](const Controller& c) { *kept = c.save(); });
+    Act([kept = kept_](const Controller& c) { kept->Put(c.save()); });
   }
 
   // ---- the sheets ----
@@ -520,14 +626,25 @@ class SupportScreen final : public ControllerScreen<Controller, Snapshot> {
   SupportComposer composer_;
   bool hasMenu_ = false;
 
-  // read and written on the worker alone
-  const std::shared_ptr<std::string> kept_ = std::make_shared<std::string>();
+  const std::shared_ptr<KeptMessage> kept_ = std::make_shared<KeptMessage>();
   // how many controllers were opened, so a draft is known to be another one's
   const std::shared_ptr<std::atomic<int>> opened_ = std::make_shared<std::atomic<int>>(0);
   int draftOf_ = 0;
   int64_t draftVersion_ = 0;
   dispatching::DispatcherQueueTimer keeping_{nullptr};
   dispatching::DispatcherQueueTimer::Tick_revoker keepTick_;
+
+  // why there is no sidecar, as the form was told: "" while there is no form
+  std::string reason_;
+  SupportForm form_;
+  ControllerHolder<FormController, FormSnapshot>* formHolder_ = nullptr;
+  xaml::FrameworkElement::SizeChanged_revoker formSized_;
+  connectivity::NetworkInformation::NetworkStatusChanged_revoker network_;
+  const std::shared_ptr<std::atomic<int>> formOpened_ = std::make_shared<std::atomic<int>>(0);
+  int formDraftOf_ = 0;
+  int64_t formDraftVersion_ = 0;
+  // gone with the screen, which has no weak_from_this while it is made
+  const std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
 
   const std::shared_ptr<SupportImages> images_;
   std::optional<std::set<std::string>> swept_;
@@ -623,7 +740,68 @@ Snapshot SampleOutbox() {
   return snapshot;
 }
 
+// The page where ur couldn't start.
+class FormPreview final : public Screen {
+ public:
+  FormPreview(const ScreenContext& context, const FormSnapshot& sample)
+      : Screen(context, Loc("support")),
+        why_(kit::Column::Make()),
+        form_({.draft = [](std::string) {}, .send = [] {}}) {
+    ShowsWithoutSidecar();
+    DesktopDaemon::View daemon;
+    daemon.state = "unavailable";
+    daemon.reasonId = "start_failed";
+    daemon.actionId = "retry";
+    why_->Show(HostStateItems(daemon, [](const std::string&) {}));
+    form_.SetDraft(sample.draft);
+    form_.Show(sample);
+    sized_ = root().SizeChanged(winrt::auto_revoke, [this](const auto&, const xaml::SizeChangedEventArgs& args) {
+      form_.Fit(args.NewSize().Height);
+    });
+    SetBody(OverFoot(why_->root(), form_.root()));
+  }
+
+ private:
+  const std::shared_ptr<kit::Column> why_;
+  SupportForm form_;
+  xaml::FrameworkElement::SizeChanged_revoker sized_;
+};
+
+void AddFormSamples(Areas& areas) {
+  const auto add = [&areas](const char* name, const FormSnapshot& sample) {
+    areas.AddPreview(name, {.section = Section::Support, .first = [sample](const ScreenContext& context) {
+                              return std::make_shared<FormPreview>(context, sample);
+                            }});
+  };
+  FormSnapshot empty;
+  empty.state_id = urnet::SidecarSupportFormWriting;
+  empty.attached = "start: start_failed, app: 2026.12.24";
+  add("support-form", empty);
+  FormSnapshot written = empty;
+  written.draft = "Burner and Bot say that they can't start since this morning.";
+  written.can_send = true;
+  add("support-form-written", written);
+  FormSnapshot offline = written;
+  offline.offline = true;
+  offline.can_send = false;
+  add("support-form-offline", offline);
+  FormSnapshot sending = written;
+  sending.state_id = urnet::SidecarSupportFormSending;
+  sending.can_send = false;
+  add("support-form-sending", sending);
+  FormSnapshot failed = written;
+  failed.error_id = urnet::SidecarSupportFormErrorFailed;
+  add("support-form-failed", failed);
+  FormSnapshot unsure = written;
+  unsure.error_id = urnet::SidecarSupportFormErrorUnknown;
+  add("support-form-unsure", unsure);
+  FormSnapshot sent = empty;
+  sent.state_id = urnet::SidecarSupportFormSent;
+  add("support-form-sent", sent);
+}
+
 void AddSamples(Areas& areas) {
+  AddFormSamples(areas);
   const auto add = [&areas](const char* name, const Snapshot& sample) {
     areas.AddPreview(name, {.section = Section::Support, .first = MakesSample<SupportScreen>(sample)});
   };

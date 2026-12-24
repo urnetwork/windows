@@ -173,6 +173,20 @@ void DaemonWordsCases() {
     Check(DaemonWordsKey(reason, "", "", true) == (own == inApp.end() ? key : own->second),
           "words: no sidecar in this app, " + reason);
   }
+  for (const auto& [id, key] : std::initializer_list<std::pair<const char*, const char*>>{
+           {"vault_not_ready", "storage_being_set_up"},
+           {"vault_other_device", "storage_finish_first_device"},
+           {"vault_key_waiting", "storage_key_other_device"},
+           {"vault_key_no_device", "storage_key_no_device"},
+           {"storage_switching", "storage_moving"},
+           {"storage_switching_waits", "storage_moving_waits_unnamed"},
+           {"", ""},
+           {"timeout", ""}}) {
+    Check(StorageWordsKey(id, false) == std::string(key), std::string("words: storage, ") + id);
+  }
+  Check(StorageWordsKey("storage_switching_waits", true) == std::string("storage_moving_waits") &&
+            StorageWordsKey("storage_switching", true) == std::string("storage_moving"),
+        "words: storage that waits for a device names it, and no other does");
   Check(DaemonWordsKey("other_version", "update_ur", "", false) == std::string("ur_older_than_app") &&
             DaemonWordsKey("other_version", "update_app", "", false) == std::string("ur_newer_than_app"),
         "words: which of the two is older");
@@ -1600,6 +1614,21 @@ void ReadStateCases() {
   Check(view("locked").message == L"Unlock this device to use this", "read: locked, in the common ones");
   Check(view("unavailable").message == L"Not available right now", "read: unavailable");
   Check(view("a state of a later sdk") == view("unavailable"), "read: an unknown state is unavailable, not empty");
+
+  // the person's storage is the reason, which passes
+  ReadWords moving = words;
+  moving.unavailable = L"Sessions are off.";
+  moving.storage = L"Your storage is moving.";
+  const auto stored = [&](const char* state) {
+    FakeRead read;
+    read.state = state;
+    return ReadViewOf(read, moving, L"Not available right now", L"Unlock this device to use this").message;
+  };
+  Check(stored("failed") == moving.storage && stored("unavailable") == moving.storage,
+        "read: storage that can't be used is said in place of the screen's own words");
+  Check(stored("not_allowed") == words.notAllowed && stored("locked") == L"Unlock this device to use this" &&
+            stored("empty") == words.empty && stored("content").empty(),
+        "read: and never where the person may not see it, or where there is something to see");
 }
 
 // ---- keyed views -------------------------------------------------------------
@@ -1771,13 +1800,22 @@ void LeftToRightCases() {
   Check(LeftToRightText(L"+1 \x2212" L"1") == marked(L"+1 \x2212" L"1"), "a count of changes keeps its order");
   Check(LeftToRightText(L"").empty(), "no text needs no mark");
   Check(LeftToRightText(marked(L"418 302")) == marked(L"418 302"), "a text is marked once");
-  Check(OwnDirectionText(L"418 302") == marked(L"418 302"), "a code's groups keep their order");
-  Check(OwnDirectionText(L"2027-01-04 10:00") == marked(L"2027-01-04 10:00"), "a day and its time");
-  Check(OwnDirectionText(L"999+") == marked(L"999+"), "a sign behind a number");
-  Check(OwnDirectionText(L"+1 555\x00A0" L"010") == marked(L"+1 555\x00A0" L"010"), "a phone number");
-  Check(OwnDirectionText(L"418 302 is your code") == L"\x2068" L"418 302 is your code\x2069", "a code before words");
-  Check(OwnDirectionText(L"\x0634 418") == L"\x2068\x0634 418\x2069", "Arabic keeps its own direction");
-  Check(OwnDirectionText(L"").empty(), "no text needs no mark here either");
+  // in a line from the right: embedded, between two of the line's marks
+  const auto own = [](const std::wstring& text, wchar_t begin = L'\x202A', wchar_t side = L'\x200F') {
+    return std::wstring{side, begin} + text + std::wstring{L'\x202C', side};
+  };
+  for (const wchar_t* text : {L"418 302", L"2027-01-04 10:00", L"999+", L"+1 555\x00A0" L"010"}) {
+    Check(OwnDirectionText(text, true) == own(marked(text)), "a code, a day, a count and a phone number keep their order");
+    Check(OwnDirectionText(text, false) == text, "and need no mark in a line from the left");
+  }
+  Check(OwnDirectionText(L"418 302 is your code.", true) == own(L"418 302 is your code."), "words after a code");
+  Check(OwnDirectionText(L"\x0634 418", true) == own(L"\x0634 418", L'\x202B'), "Arabic keeps its own direction");
+  Check(OwnDirectionText(L"\x0634 418", false) == own(L"\x0634 418", L'\x202B', L'\x200E'),
+        "in a line from the left too");
+  Check(OwnDirectionText(L"Dana \x0634", false) == own(L"Dana \x0634", L'\x202A', L'\x200E'),
+        "a name that only ends in Arabic");
+  Check(OwnDirectionText(L"Dana's laptop", false) == L"Dana's laptop", "a Latin name needs no mark there");
+  Check(OwnDirectionText(L"", true).empty() && OwnDirectionText(L"", false).empty(), "no text needs no mark here either");
   Check(BeginsFromRight(L"418 \x0634 a") && !BeginsFromRight(L"418 a \x0634") && !BeginsFromRight(L"418 302"),
         "the first letter gives a text its side");
   Check(SignedText(L'+', L"15 min", U'0') == marked(L"+15") + L" min", "the sign stands at the number's left");
