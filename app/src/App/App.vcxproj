@@ -884,6 +884,7 @@
     <ClCompile Include="Sidecar\Areas\Bot\ExitsScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\FeedScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\HarnessesScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\FileField.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\InstructionsScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\LeftOpenReview.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\LeftOpenScreen.cpp" />
@@ -917,6 +918,8 @@
     <ClInclude Include="Sidecar\Areas\Bot\RunCards.h" />
     <ClInclude Include="Sidecar\Areas\Bot\RunHead.h" />
     <ClInclude Include="Sidecar\Areas\Bot\RunLink.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\FileField.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\FileText.h" />
     <ClInclude Include="Sidecar\Areas\Bot\RunSamples.h" />
     <ClInclude Include="Sidecar\Areas\Bot\RunScreen.h" />
     <ClInclude Include="Sidecar\Areas\Bot\RunSecrets.h" />

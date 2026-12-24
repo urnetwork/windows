@@ -387,13 +387,14 @@ class SessionsScreen final : public ListScreen<Controller, Snapshot, Session> {
     std::vector<kit::Row> rows{std::move(row)};
     for (const auto& file : ValuesOf(session.files)) {
       const size_t slash = file.path.find_last_of("/\\");
-      rows.push_back({.key = session.key + "\n" + file.path,
-                      .title = NameText(slash == std::string::npos ? file.path : file.path.substr(slash + 1)),
-                      .supporting = PathText(file.path),
-                      .end = kit::End::Go(),
-                      .press = [this, argument = ArgumentOf({file.agent_id, file.path})] {
-                        context().open({"T44", argument});
-                      }});
+      kit::Row found{.key = session.key + "\n" + file.path,
+                     .title = NameText(slash == std::string::npos ? file.path : file.path.substr(slash + 1)),
+                     .supporting = PathText(file.path)};
+      if constexpr (kOpensFiles) {
+        found.end = kit::End::Go();
+        found.press = [this, argument = ArgumentOf({file.agent_id, file.path})] { context().open({"T44", argument}); };
+      }
+      rows.push_back(std::move(found));
     }
     return rows;
   }

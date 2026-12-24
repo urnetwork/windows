@@ -45,6 +45,11 @@ double LinesHigh(int lines);
 // Merges Bot.xaml into the app's resources, once.
 void LoadLook();
 
+// Whether a file can be opened to edit it (T44). The sdk opens an editor from the app's
+// device alone, which a computer that runs `ur` doesn't have; until it can, nothing here
+// offers it.
+inline constexpr bool kOpensFiles = false;
+
 void SetShown(const winrt::Microsoft::UI::Xaml::UIElement& element, bool shown);
 // Sets `text` where it is another one: the same again would drop a selection. An empty
 // one takes no room.
