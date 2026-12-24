@@ -258,6 +258,21 @@ class QuestionPreview final : public Screen {
   kit::FrameworkElement::Loaded_revoker loaded_;
 };
 
+// A safety number as a plain text, with nothing of what the kit's exact text does: laid out
+// from the right, its groups are turned. No page may draw one so. The test of the drawn
+// order (safety-number, in the Windows VM) has to refuse this one.
+class PlainNumberPreview final : public Screen {
+ public:
+  explicit PlainNumberPreview(const ScreenContext& context) : Screen(context, L"Plain number") {
+    ShowsWithoutSidecar();
+    Show({{.key = "number", .part = kit::Custom{.make = [] {
+             const auto number = kit::MakeText(L"KitBodyTextStyle");
+             number.Text(L"04271 55830 19962 70418\n88105 32764 90031 45527\n61390 07745 22816 53904");
+             return kit::FrameworkElement(number);
+           }}}});
+  }
+};
+
 class ReadsPreview final : public Screen {
  public:
   explicit ReadsPreview(const ScreenContext& context) : Screen(context, L"Reads") {
@@ -344,6 +359,7 @@ void AddPreviews(Areas& areas) {
   areas.AddPreview("kit", {.section = Section::Bot, .first = Make<KitPreview>(), .detail = Make<ControlsPreview>()});
   areas.AddPreview("controls", {.section = Section::Bot, .first = Make<ControlsPreview>(), .detail = Make<KitPreview>()});
   areas.AddPreview("question", {.section = Section::Bot, .first = Make<QuestionPreview>()});
+  areas.AddPreview("number-plain", {.section = Section::Bot, .first = Make<PlainNumberPreview>()});
   areas.AddPreview("reads", {.section = Section::Bot, .first = Make<ReadsPreview>(), .detail = Make<ListPreview>()});
   areas.AddPreview("list", {.section = Section::Bot, .first = Make<ListPreview>(), .detail = Make<ReadsPreview>()});
   areas.AddPreview("list-redrawn",
