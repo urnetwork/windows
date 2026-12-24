@@ -64,9 +64,9 @@ kit::Question LeftStorageQuestion(const KeptStorage& storage, std::function<void
 }
 
 KeptSnapshot SampleLeftStorage() {
-  const auto sample = [](const char* key, const char* reason, int64_t byteCount) {
+  const auto sample = [](const char* id, const char* reason, int64_t byteCount) {
     KeptStorage storage;
-    storage.key = key;
+    storage.key = id;
     storage.reason_id = reason;
     storage.byte_count = byteCount;
     storage.can_delete = storage.reason_id != urnet::SidecarKeptStorageLeftSignedIn;
