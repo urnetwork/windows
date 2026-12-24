@@ -307,7 +307,7 @@ class EmojiTagSheet : public std::enable_shared_from_this<EmojiTagSheet> {
   winrt::Microsoft::UI::Xaml::Controls::Button shuffleButton_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::StackPanel groupStrip_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::StackPanel keysPanel_{nullptr};
-  std::vector<winrt::Microsoft::UI::Xaml::Controls::Button> groupButtons_;
+  std::vector<winrt::Microsoft::UI::Xaml::Controls::RadioButton> groupButtons_;
   std::vector<winrt::Microsoft::UI::Xaml::Controls::Button> keys_;
 };
 

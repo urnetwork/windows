@@ -14,6 +14,7 @@
 #include <exception>
 #include <filesystem>
 #include <fstream>
+#include <limits>
 #include <map>
 #include <optional>
 #include <sstream>
@@ -62,9 +63,13 @@ constexpr auto kCopiedFor = std::chrono::seconds(2);
 // now: Solana's and Bittensor's brand rules allow their marks only in black or
 // white (mmm/BTCPAY.md §17.6).
 constexpr colors::ThemeColor kMark{{255, 0xFF, 0xFF, 0xFF}, {255, 0x00, 0x00, 0x00}};
-// a mark on the More coins tab, and beside a coin in its list
-constexpr double kTabMarkSize = 16;
+// a mark beside its coin in the More coins list
 constexpr double kCoinMarkSize = 20;
+
+// the note under the name of a coin that cannot be paid with now
+constexpr double kTabNoteSize = 11;
+// what a line of tabs keeps free, for the rounding of each tab
+constexpr double kTabLineSlack = 8;
 
 TextBlock MakeText(hstring const& text, double size, Brush const& brush = nullptr,
                    bool wrap = false) {
@@ -81,6 +86,15 @@ FontFamily MonoFont() { return FontFamily{L"Cascadia Mono, Consolas"}; }
 
 void Show(UIElement const& element, bool visible) {
   if (element) element.Visibility(visible ? Visibility::Visible : Visibility::Collapsed);
+}
+
+// The width of `text` in a tab's font, at the reader's text size.
+double TabTextWidth(RadioButton const& tab, hstring const& text, double size) {
+  TextBlock ruler = MakeText(text, size);
+  ruler.FontFamily(tab.FontFamily());
+  constexpr float kUnbounded = std::numeric_limits<float>::infinity();
+  ruler.Measure(winrt::Windows::Foundation::Size{kUnbounded, kUnbounded});
+  return ruler.DesiredSize().Width;
 }
 
 std::optional<Style> AccentStyle() {
@@ -233,42 +247,20 @@ StackPanel PaymentMethodRow::Build() {
   state.root.Spacing(6);
   state.root.Visibility(Visibility::Collapsed);
 
-  // the segments; "Pay with" names the row for UIA (the row has no visible
-  // label: it sits directly above the button it changes)
-  state.bar = SelectorBar();
-  state.bar.HorizontalAlignment(HorizontalAlignment::Left);
-  automation::AutomationProperties::SetName(state.bar, Loc("pay_method_label"));
-  automation::AutomationProperties::SetAutomationId(state.bar, L"acceptance.upgrade.payment-method");
-  state.bar.SelectionChanged([weak = std::weak_ptr<State>(state_)](
-                                 SelectorBar const& sender, SelectorBarSelectionChangedEventArgs const&) {
+  // the tabs, whose lines follow the row's width; "Pay with" names them for UIA
+  // (the row has no visible label: it sits directly above the button it changes)
+  state.lines = StackPanel();
+  automation::AutomationProperties::SetName(state.lines, Loc("pay_method_label"));
+  automation::AutomationProperties::SetAutomationId(state.lines, L"acceptance.upgrade.payment-method");
+  state.root.Children().Append(state.lines);
+  state.root.SizeChanged([weak = std::weak_ptr<State>(state_)](auto const&, SizeChangedEventArgs const& args) {
     auto self = weak.lock();
-    if (!self || self->applying) return;
-    const SelectorBarItem item = sender.SelectedItem();
-    if (!item) return;
-    for (size_t index = 0; index < self->items.size(); ++index) {
-      if (self->items[index] != item) continue;
-      // Card's segment, or a tab: the sdk's coin for the tap (a tab of one
-      // coin is that coin; More coins the coin chosen there last, else the
-      // remembered one, else its first that can be paid with now)
-      std::string method = cryptopay::kMethodCard;
-      if (0 < index && index - 1 < self->tabs.size()) {
-        cryptopay::PaymentTabView const& tab = self->tabs[index - 1];
-        method = cryptopay::TabCoinFor(tab, self->lastChosen.In(tab.id), self->remembered);
-      }
-      if (method.empty() || method == self->selected) {
-        Apply(*self);
-        return;
-      }
-      self->selected = method;
-      self->lastChosen.Choose(self->tabs, method);
-      Apply(*self);
-      if (self->onSelect && *self->onSelect) (*self->onSelect)(self->selected);
-      return;
-    }
+    if (!self) return;
+    self->room = args.NewSize().Width;
+    LayTabs(*self);
   });
-  state.root.Children().Append(state.bar);
 
-  // the coins of More coins, under the bar while it is chosen
+  // the coins of More coins, under the tabs while it is chosen
   state.coinsPanel = StackPanel();
   state.coinsPanel.Spacing(2);
   state.coinsPanel.Margin(Thickness{12, 0, 0, 0});
@@ -281,9 +273,74 @@ StackPanel PaymentMethodRow::Build() {
   return state.root;
 }
 
+void PaymentMethodRow::AddTab(std::shared_ptr<State> const& shared, Tab const& added, hstring const& id) {
+  RadioButton const& button = added.button;
+  button.Style(rows::Lookup(L"UrTabStyle"));
+  if (added.noted) {
+    // its name greyed, with "Temporarily unavailable" under it
+    StackPanel words;
+    words.Children().Append(MakeText(added.label, button.FontSize(), colors::DecorationBrush()));
+    words.Children().Append(MakeText(Loc("pay_method_unavailable"), kTabNoteSize, colors::MutedBrush()));
+    button.Content(words);
+  } else {
+    button.Content(winrt::box_value(added.label));
+  }
+  // a tab none of whose coins can be paid with now cannot be chosen
+  button.IsEnabled(shared->enabled && added.available);
+  if (!added.available) automation::AutomationProperties::SetHelpText(button, Loc("pay_method_unavailable"));
+  automation::AutomationProperties::SetAutomationId(button, id);
+  const size_t index = shared->items.size();
+  button.Checked([weak = std::weak_ptr<State>(shared), index](auto const&, auto const&) {
+    auto self = weak.lock();
+    if (!self || self->applying) return;
+    // Card's tab, or one of the sdk's: its coin for the tap (a tab of one
+    // coin is that coin; More coins the coin chosen there last, else the
+    // remembered one, else its first that can be paid with now)
+    std::string method = cryptopay::kMethodCard;
+    if (0 < index && index - 1 < self->tabs.size()) {
+      cryptopay::PaymentTabView const& tab = self->tabs[index - 1];
+      method = cryptopay::TabCoinFor(tab, self->lastChosen.In(tab.id), self->remembered);
+    }
+    if (method.empty() || method == self->selected) {
+      Apply(*self);
+      return;
+    }
+    self->selected = method;
+    self->lastChosen.Choose(self->tabs, method);
+    Apply(*self);
+    if (self->onSelect && *self->onSelect) (*self->onSelect)(self->selected);
+  });
+  shared->items.push_back(added);
+}
+
+void PaymentMethodRow::LayTabs(State& state) {
+  std::vector<double> widths;
+  for (Tab const& tab : state.items) {
+    double words = TabTextWidth(tab.button, tab.label, tab.button.FontSize());
+    if (tab.noted) words = std::max(words, TabTextWidth(tab.button, Loc("pay_method_unavailable"), kTabNoteSize));
+    const Thickness padding = tab.button.Padding();
+    widths.push_back(padding.Left + words + padding.Right);
+  }
+  const std::vector<size_t> starts = cryptopay::TabLineStarts(widths, state.room - kTabLineSlack);
+  if (starts == state.lineStarts) return;
+  state.lineStarts = starts;
+  // a tab leaves its line before it joins another
+  for (UIElement const& line : state.lines.Children()) line.as<StackPanel>().Children().Clear();
+  state.lines.Children().Clear();
+  for (size_t line = 0; line < starts.size(); ++line) {
+    StackPanel panel;
+    panel.Orientation(Orientation::Horizontal);
+    panel.BorderThickness(Thickness{0, 0, 0, 1});
+    panel.BorderBrush(colors::MakeBrush(colors::kBorderStrong));
+    const size_t end = line + 1 < starts.size() ? starts[line + 1] : state.items.size();
+    for (size_t index = starts[line]; index < end; ++index) panel.Children().Append(state.items[index].button);
+    state.lines.Children().Append(panel);
+  }
+}
+
 void PaymentMethodRow::SetTabs(std::vector<cryptopay::PaymentTabView> const& tabs, std::string const& wanted) {
   State& state = *state_;
-  if (!state.bar) return;
+  if (!state.root) return;
   if (tabs != state.tabs) {
     state.tabs = tabs;
     Rebuild(state_);
@@ -298,61 +355,35 @@ void PaymentMethodRow::Rebuild(std::shared_ptr<State> const& shared) {
   State& state = *shared;
   const auto weak = std::weak_ptr<State>(shared);
   state.applying = true;
-  state.bar.Items().Clear();
+  state.lines.Children().Clear();
+  state.lineStarts.clear();
   state.items.clear();
   state.coinsPanel.Children().Clear();
   state.coins.clear();
   // Card first, then the sdk's tabs in its order; nothing at all without
-  // them, which hides the row
+  // them, and the row is hidden then
   if (cryptopay::MethodRowShows(state.tabs)) {
-    SelectorBarItem card;
-    card.Text(hstring{PaymentMethodName(cryptopay::kMethodCard)});
-    automation::AutomationProperties::SetAutomationId(card, L"acceptance.payment-method-card");
-    state.bar.Items().Append(card);
-    state.items.push_back(card);
+    AddTab(shared, Tab{RadioButton(), hstring{PaymentMethodName(cryptopay::kMethodCard)}},
+           L"acceptance.payment-method-card");
   }
   for (cryptopay::PaymentTabView const& tab : state.tabs) {
-    SelectorBarItem item;
     const hstring tabName{PaymentLabel(tab.labelKey, tab.label)};
-    automation::AutomationProperties::SetAutomationId(item,
-                                                      hstring{L"acceptance.payment-method-" + Widen(tab.id)});
-    if (!tab.available && !cryptopay::TabOpensCoins(tab)) {
-      // a coin that cannot be paid with now: its name greyed, with
-      // "Temporarily unavailable" under it, as the item's Child (no Text, so
-      // the template's own line collapses; the padding is the template's)
-      StackPanel lines;
-      lines.Margin(Thickness{12, 6, 12, 5});
-      lines.Children().Append(MakeText(tabName, 14, colors::DecorationBrush()));
-      lines.Children().Append(MakeText(Loc("pay_method_unavailable"), 11, colors::MutedBrush()));
-      item.Child(lines);
-      automation::AutomationProperties::SetName(item, tabName);
-    } else {
-      item.Text(tabName);
-    }
+    const bool noted = !tab.available && !cryptopay::TabOpensCoins(tab);
+    RadioButton button;
+    AddTab(shared, Tab{button, tabName, noted, tab.available},
+           hstring{L"acceptance.payment-method-" + Widen(tab.id)});
+    automation::AutomationProperties::SetName(button, tabName);
     if (cryptopay::TabOpensCoins(tab)) {
-      // its coins' marks ahead of its name, each its own with space between
-      // them, never merged into one badge (Solana's brand rules). They sit in
-      // the item's Child, which its disabled state does not grey, at full
-      // contrast whatever the tab's state; the padding is the template's.
-      StackPanel marks;
-      marks.Orientation(Orientation::Horizontal);
-      marks.Spacing(8);
-      marks.Margin(Thickness{12, 10, 0, 7});
-      marks.VerticalAlignment(VerticalAlignment::Center);
-      for (std::string const& iconKey : tab.iconKeys) {
-        if (PathIcon mark = CoinMark(iconKey, kTabMarkSize)) marks.Children().Append(mark);
-      }
-      if (0 < marks.Children().Size()) item.Child(marks);
-      // the marks stand for coins the name does not list: a screen reader
-      // hears them
+      // the coins its name does not list: a screen reader hears them, and the
+      // list shows each with its mark
       std::vector<std::string> names;
       for (cryptopay::PaymentCoinView const& coin : tab.coins) {
         names.push_back(Narrow(PaymentLabel(coin.labelKey, coin.label)));
       }
       automation::AutomationProperties::SetName(
-          item, hstring{Format("pay_method_more_coins_a11y", Widen(cryptopay::JoinNames(names)))});
+          button, hstring{Format("pay_method_more_coins_a11y", Widen(cryptopay::JoinNames(names)))});
 
-      // the list under the bar, titled with the tab's name: each coin with
+      // the list under the tabs, titled with the tab's name: each coin with
       // its mark, its name over its network, and while it cannot be paid with
       // now its name greyed and "Temporarily unavailable" under it, its mark
       // as it is
@@ -408,13 +439,13 @@ void PaymentMethodRow::Rebuild(std::shared_ptr<State> const& shared) {
       }
       automation::AutomationProperties::SetName(state.coinsPanel, tabName);
     }
-    // a tab none of whose coins can be paid with now cannot be chosen, and its
-    // label greys (its Child's, above, by hand)
-    item.IsEnabled(tab.available);
-    if (!tab.available) automation::AutomationProperties::SetHelpText(item, Loc("pay_method_unavailable"));
-    state.bar.Items().Append(item);
-    state.items.push_back(item);
   }
+  // the lines split the tabs: a screen reader counts them all
+  for (size_t index = 0; index < state.items.size(); ++index) {
+    automation::AutomationProperties::SetPositionInSet(state.items[index].button, static_cast<int32_t>(index + 1));
+    automation::AutomationProperties::SetSizeOfSet(state.items[index].button, static_cast<int32_t>(state.items.size()));
+  }
+  LayTabs(state);
   state.applying = false;
 }
 
@@ -422,32 +453,33 @@ void PaymentMethodRow::Select(std::string const& method) {
   state_->remembered = method;
   state_->selected = cryptopay::MethodToSelect(state_->tabs, method);
   state_->lastChosen.Choose(state_->tabs, state_->selected);
-  if (state_->bar) Apply(*state_);
+  if (state_->root) Apply(*state_);
 }
 
 void PaymentMethodRow::SetEnabled(bool enabled) {
   state_->enabled = enabled;
-  if (state_->bar) state_->bar.IsEnabled(enabled);
+  for (Tab const& tab : state_->items) tab.button.IsEnabled(enabled && tab.available);
   for (Coin const& coin : state_->coins) coin.button.IsEnabled(enabled && coin.available);
 }
 
 void PaymentMethodRow::SetUnavailable(std::string const& method) {
   state_->unavailableMethod = method;
-  if (state_->bar) Apply(*state_);
+  if (state_->root) Apply(*state_);
 }
 
 void PaymentMethodRow::Apply(State& state) {
   state.root.Visibility(cryptopay::MethodRowShows(state.tabs) ? Visibility::Visible : Visibility::Collapsed);
-  // the selection's segment: Card's, or the tab its coin sits in (the sdk's
-  // tab id), and More coins' list while that is the one
+  // the selection's tab: Card's, or the one its coin sits in (the sdk's tab
+  // id), and More coins' list while that is the one
   const std::string tabId = cryptopay::TabIdFor(state.selected);
-  size_t segment = 0;
+  size_t chosen = 0;
   for (size_t index = 0; index < state.tabs.size(); ++index) {
-    if (!tabId.empty() && state.tabs[index].id == tabId) segment = index + 1;
+    if (!tabId.empty() && state.tabs[index].id == tabId) chosen = index + 1;
   }
-  const bool coins = 0 < segment && cryptopay::TabOpensCoins(state.tabs[segment - 1]);
+  const bool coins = 0 < chosen && cryptopay::TabOpensCoins(state.tabs[chosen - 1]);
   state.applying = true;
-  if (segment < state.items.size()) state.bar.SelectedItem(state.items[segment]);
+  // each line is a radio group of its own, so the one choice is set here
+  for (size_t index = 0; index < state.items.size(); ++index) state.items[index].button.IsChecked(index == chosen);
   for (Coin const& coin : state.coins) coin.button.IsChecked(coin.asset == state.selected);
   state.applying = false;
   state.coinsPanel.Visibility(coins ? Visibility::Visible : Visibility::Collapsed);
