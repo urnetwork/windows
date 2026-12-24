@@ -6,12 +6,14 @@
 #include "Sidecar/Areas/Bot/RemoteScreen.h"
 
 #include <algorithm>
+#include <map>
 #include <memory>
 #include <optional>
 #include <utility>
 #include <vector>
 
 #include "Sidecar/Areas/Bot/BotParts.h"
+#include "Sidecar/Areas/Bot/Composer.h"
 #include "Sidecar/Areas/Bot/Conversation.h"
 #include "Sidecar/Areas/Bot/FeedScreen.h"
 #include "Sidecar/Areas/Bot/RunCards.h"
@@ -31,12 +33,6 @@ using Snapshot = urnet::SidecarThreadSnapshot;
 
 constexpr const char* kRoute = "session";
 
-RemoteSession SessionOf(const Route& route) {
-  std::vector<std::string> ids = IdsOf(route.argument);
-  ids.resize(5);
-  return {ids[0], ids[1], ids[2], ids[3], ids[4]};
-}
-
 // Why the other side can't be followed, by its name. "" for none.
 hstring LinkWords(const std::string& errorId, const std::string& harnessName) {
   const std::wstring name = InSentence(DeviceName(harnessName));
@@ -49,20 +45,27 @@ hstring LinkWords(const std::string& errorId, const std::string& harnessName) {
   return DeniedWords(errorId);
 }
 
+bool HasWords(const std::string& text) { return text.find_first_not_of(" \t\r\n") != std::string::npos; }
+
 class RemoteScreen final : public ControllerScreen<Controller, Snapshot> {
  public:
   explicit RemoteScreen(const ScreenContext& context)
       : ControllerScreen(context, {}),
-        session_(SessionOf(context.route)),
+        session_(RemoteSessionOf(context.route)),
         thread_(Loc("bot_sessions_title"),
                 {.loadOlder = [this] { Act([](const Controller& c) { c.loadOlder(); }); },
                  .loadNewer = [this] { Act([](const Controller& c) { c.loadNewer(); }); },
-                 .atNewest = [this](bool at) { Act([at](const Controller& c) { c.setAtNewest(at); }); },
+                 .atNewest =
+                     [this](bool at) {
+                       if (!at) Know();
+                       Act([at](const Controller& c) { c.setAtNewest(at); });
+                     },
                  .goToNewest = [this] { Act([](const Controller& c) { c.goToNewest(); }); }},
                 // the plan, the files and what was left open are where the session is
                 {.link = OpenLink,
                  .output = [this](const std::string& key) { ReadOutput(key, 0); }}),
-        talk_(page().root(), thread_.root(), controls::Border{}, {}),
+        composer_(L"session-message", {.edited = [this](std::string) { DrawComposer(); }, .send = [this] { Send(); }}),
+        talk_(page().root(), thread_.root(), composer_.root(), {}),
         output_([this](const std::string&) {
                   return OutputSheet(*shown_->output, [this, key = shown_->output->key](int64_t offset) {
                     ReadOutput(key, offset);
@@ -74,8 +77,8 @@ class RemoteScreen final : public ControllerScreen<Controller, Snapshot> {
     holder_ = kit::MakeText(L"KitDetailTextStyle");
     SetWords(holder_, Say("bot_sessions_join_holder", InSentence(DeviceName(session_.harnessName))));
     talk_.AddOver(holder_);
-    talk_.ShowComposer(false);
     SetBody(talk_.root());
+    DrawComposer();
   }
 
   void OpenController() {
@@ -87,12 +90,18 @@ class RemoteScreen final : public ControllerScreen<Controller, Snapshot> {
  protected:
   void Draw(const Snapshot* snapshot) override {
     if (!snapshot) {
-      shown_.reset();
+      // of another person, or of none
+      if (std::exchange(shown_, std::nullopt)) {
+        composer_.SetText({});
+        dialogTexts_.clear();
+        fields_ = {};
+      }
       thread_.Clear();
       thread_.ShowHead({ReadItem(nullptr, {})});
       talk_.ShowWaiting({});
       talk_.ShowFoot({});
       output_.Show(root(), context(), {});
+      DrawComposer();
       return;
     }
     thread_.Show(snapshot->list, snapshot->rows, snapshot->texts);
@@ -100,15 +109,31 @@ class RemoteScreen final : public ControllerScreen<Controller, Snapshot> {
     // the list holds these
     shown_->rows.reset();
     shown_->texts.reset();
+    const int64_t sent = Told().sent_count;
+    // what was typed since stays
+    if (sentCount_ < sent && composer_.Text() == sentText_) composer_.SetText({});
+    sentCount_ = sent;
     DrawHead();
     DrawWaiting();
     DrawFoot();
+    DrawComposer();
     output_.Show(root(), context(), shown_->output ? "output" : "");
   }
 
  private:
   void ReadOutput(const std::string& key, int64_t offset) {
     Act([key, offset](const Controller& c) { c.readOutput(key, offset); });
+  }
+
+  urnet::SidecarThreadCan Can() const {
+    return shown_ && shown_->can ? *shown_->can : urnet::SidecarThreadCan{};
+  }
+  urnet::SidecarThreadTold Told() const {
+    return shown_ && shown_->told ? *shown_->told : urnet::SidecarThreadTold{};
+  }
+  // Nothing goes again by itself: one that may have arrived shows in the thread if it did.
+  static bool IsUnsure(const urnet::SidecarThreadTold& told) {
+    return told.failed_id == urnet::SidecarThreadTellUnsure;
   }
 
   // The sentence for `errorId` with what the person can do about it.
@@ -141,15 +166,35 @@ class RemoteScreen final : public ControllerScreen<Controller, Snapshot> {
     thread_.ShowHead(std::move(items));
   }
 
-  // What waits on the person there, with where it can be answered.
+  // What waits on the person there: a question they can answer from here, or where they can.
   void DrawWaiting() {
     std::vector<WaitingCard> cards;
+    const urnet::SidecarThreadTold told = Told();
     for (const urnet::SidecarThreadRow& row : ValuesOf(shown_->waiting)) {
       if (row.approval) {
         cards.push_back(ApprovalElsewhereCard(row.key, *row.approval));
-      } else if (row.request && !row.request->closed) {
-        cards.push_back(RequestElsewhereCard(row.key, *row.request));
+        continue;
       }
+      if (!row.request || row.request->closed) continue;
+      const std::string& id = row.request->request_id;
+      const bool isFailed = told.failed == urnet::SidecarThreadToldAnswer && told.request_id == id;
+      DialogState state{.idle = told.answering_id.empty(),
+                        .sending = told.answering_id == id,
+                        .text = dialogTexts_[id],
+                        .edited = [this](const std::string& request, const std::string& text) {
+                          std::string& typed = dialogTexts_[request];
+                          const bool isOther = HasWords(typed) != HasWords(text);
+                          typed = text;
+                          if (isOther && shown_) DrawWaiting();
+                        }};
+      if (isFailed) state.problem = IsUnsure(told) ? Loc("connected_apps_unconfirmed") : NotTakenWords({});
+      // an answer that may have arrived isn't given twice
+      if (Can().answer && !(isFailed && IsUnsure(told))) {
+        state.answer = [this](const std::string& request, const std::string& json) {
+          Act([request, json](const Controller& c) { c.answerDialog(request, json); });
+        };
+      }
+      cards.push_back(DialogCard(row, state, fields_));
     }
     talk_.ShowWaiting(cards);
   }
@@ -173,13 +218,74 @@ class RemoteScreen final : public ControllerScreen<Controller, Snapshot> {
         items.push_back(LineItem("waits-" + std::to_string(++number), Say("bot_run_waiting_to_go", InSentence(text))));
       }
     }
+    const urnet::SidecarThreadTold told = Told();
+    if (told.failed == urnet::SidecarThreadToldSay) {
+      AddSaid(items, "say-failed", IsUnsure(told) ? Loc("bot_agents_send_unsure") : Loc("bot_run_send_failed"),
+              kit::Tone::Danger);
+    } else if (told.failed == urnet::SidecarThreadToldStop) {
+      AddSaid(items, "stop-failed",
+              IsUnsure(told) ? Loc("connected_apps_unconfirmed") : Loc("something_went_wrong"), kit::Tone::Danger);
+    }
+    // what can be done from here, until the person did it once: they wrote, or read back
+    if (Can().prompt && !Can().steer && told.sent_count <= 0 && !known_) {
+      items.push_back({.key = "scope", .part = kit::Note{Loc("bot_sessions_join_scope")}});
+    }
     talk_.ShowFoot(std::move(items));
+  }
+  void Know() {
+    if (!std::exchange(known_, true) && shown_) DrawFoot();
+  }
+
+  // Under a run at work a message steers it, and the menu has one wait or ends the turn.
+  // A session that only takes prompts keeps them until its agent is free.
+  bool Steers() const { return shown_ && shown_->running && Can().steer; }
+  bool TakesMessage() const { return Can().prompt || Steers(); }
+  bool CanSend() const { return TakesMessage() && !Told().sending && HasWords(composer_.Text()); }
+
+  void DrawComposer() {
+    const bool takes = TakesMessage();
+    // what was typed before the link went stays to be read and copied
+    talk_.ShowComposer(takes || HasWords(composer_.Text()));
+    const urnet::SidecarThreadTold told = Told();
+    Composer::State state{.name = Say("bot_run_reply_to", InSentence(SessionName(session_.label, session_.runId))),
+                          .sendName = Steers() ? Loc("bot_run_steer") : Loc("send"),
+                          .canSend = CanSend(),
+                          .sending = told.sending,
+                          .off = !takes,
+                          .moreName = Loc("more_options")};
+    if (Steers()) {
+      state.more.push_back({.label = Loc("bot_run_queue"),
+                            .run = [this] { Tell(urnet::SidecarThreadSayFollowUp); },
+                            .enabled = CanSend()});
+    }
+    if (shown_ && shown_->running && Can().stop) {
+      state.more.push_back({.label = Loc("bot_run_stop"),
+                            .run = [this] { Act([](const Controller& c) { c.stopTurn(); }); },
+                            .danger = true,
+                            .enabled = !told.stopping});
+    }
+    composer_.Show(std::move(state));
+  }
+  void Send() { Tell(Steers() ? urnet::SidecarThreadSaySteer : urnet::SidecarThreadSayPrompt); }
+  void Tell(const char* how) {
+    if (!CanSend()) return;
+    sentText_ = composer_.Text();
+    Act([how, text = sentText_](const Controller& c) { c.say(how, text); });
   }
 
   const RemoteSession session_;
   std::optional<Snapshot> shown_;  // without its rows and their texts
+  int64_t sentCount_ = 0;
+  // the text that went last, as it was typed
+  std::string sentText_;
+  // what is typed in each question, by its id
+  std::map<std::string, std::string> dialogTexts_;
+  TypedFields fields_;
+  // what can be done from here was read
+  bool known_ = false;
   controls::TextBlock holder_{nullptr};
   ThreadList thread_;
+  Composer composer_;
   Conversation talk_;
   OneSheet output_;
 };
@@ -196,6 +302,13 @@ Snapshot SampleAway(const char* errorId) {
 }
 
 }  // namespace
+
+RemoteSession RemoteSessionOf(const Route& route) {
+  if (route.screen != kRoute) return {};
+  std::vector<std::string> ids = IdsOf(route.argument);
+  ids.resize(5);
+  return {ids[0], ids[1], ids[2], ids[3], ids[4]};
+}
 
 Route RouteOf(const RemoteSession& session) {
   // a name is other people's text, and a line's end parts the argument
@@ -222,7 +335,16 @@ void AddRemoteSession(Areas& areas) {
       return screen;
     });
   };
-  add("bot.session", SampleThread(true));
+  Snapshot asks = SampleThread(true);
+  asks.can = urnet::SidecarThreadCan{true, true, true, true};
+  add("bot.session", asks);
+  // another device's own session takes a prompt alone
+  Snapshot unsure = SampleThread(false);
+  unsure.can = urnet::SidecarThreadCan{.prompt = true};
+  add("bot.session-joined", unsure);
+  unsure.told = urnet::SidecarThreadTold{.failed = urnet::SidecarThreadToldSay,
+                                         .failed_id = urnet::SidecarThreadTellUnsure};
+  add("bot.session-unsure", unsure);
   Snapshot stopped = SampleThread(false);
   stopped.follow = urnet::SidecarThreadEnded;
   stopped.link_error_id = urnet::SidecarThreadLinkStoppedCredit;

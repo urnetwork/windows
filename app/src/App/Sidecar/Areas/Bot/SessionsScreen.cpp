@@ -10,11 +10,9 @@
 #include <winrt/Microsoft.UI.Dispatching.h>
 
 #include "Sidecar/Areas/Bot/BotParts.h"
-#include "Sidecar/Areas/Bot/Composer.h"
-#include "Sidecar/Areas/Bot/Conversation.h"
 #include "Sidecar/Areas/Bot/FeedScreen.h"
+#include "Sidecar/Areas/Bot/RemoteScreen.h"
 #include "Sidecar/Areas/Bot/SwitchSheet.h"
-#include "Sidecar/Areas/Bot/ThreadList.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 
 namespace urnw::sidecar::bot {
@@ -76,129 +74,6 @@ class SessionRow final : public kit::WindowRow {
   kit::CardRow card_;
 };
 
-// A session that another device runs, watched from here and prompted: a run's
-// conversation, under a bar that names it and leaves it. The session goes on there.
-class JoinedSession {
- public:
-  JoinedSession(const kit::FrameworkElement& page, AsksSessions ask)
-      : ask_(std::move(ask)),
-        thread_(Loc("bot_sessions_title"),
-                {.loadOlder = [this] { ask_([](const Controller& c) { c.loadOlderJoined(); }); },
-                 .loadNewer = [this] { ask_([](const Controller& c) { c.loadNewerJoined(); }); },
-                 .atNewest =
-                     [this](bool at) {
-                       if (!at) Know();
-                       ask_([at](const Controller& c) { c.setAtNewestJoined(at); });
-                     },
-                 .goToNewest = [this] { ask_([](const Controller& c) { c.setAtNewestJoined(true); }); }},
-                {}),
-        composer_(L"joined-message", {.edited = [this](std::string) { ShowComposer(); }, .send = [this] { Send(); }}),
-        talk_(page, thread_.root(), composer_.root(), {}) {
-    holder_ = kit::MakeText(L"KitDetailTextStyle");
-    talk_.AddOver(holder_);
-    plan_ = kit::MakeText(L"KitDetailTextStyle");
-    talk_.AddOver(plan_);
-  }
-
-  kit::FrameworkElement root() const { return talk_.root(); }
-
-  void Show(const Snapshot& snapshot) {
-    const urnet::SidecarSessionJoin& join = *snapshot.join;
-    if (join_.key != join.key) {
-      // what was typed was for another one
-      composer_.SetText({});
-      sentText_.clear();
-      sentCount_ = join.sent_count;
-      known_ = false;
-      thread_.Clear();
-    }
-    join_ = join;
-    const bool sent = std::exchange(sentCount_, join.sent_count) < join.sent_count;
-    // what was typed since stays
-    if (sent && composer_.Text() == sentText_) composer_.SetText({});
-    SetWords(holder_, Say("bot_sessions_join_holder", InSentence(DeviceName(join.device_name))));
-
-    std::optional<urnet::SidecarThreadRowList> rows;
-    if (snapshot.join_rows) {
-      rows.emplace();
-      for (const auto& said : *snapshot.join_rows) {
-        ThreadRow row;
-        row.key = said.key;
-        row.version = said.version;
-        row.kind = said.person ? urnet::SidecarThreadUser : urnet::SidecarThreadAnswer;
-        row.person = said.person;
-        rows->push_back(std::move(row));
-      }
-    }
-    thread_.Show(snapshot.join_list, rows, snapshot.join_texts);
-
-    const bool live = join.state == urnet::SidecarSessionJoinLive;
-    // the plan stays where the session is, whether there is one or not
-    SetWords(plan_, !live                      ? hstring{}
-                    : join.device_name.empty() ? Loc("bot_work_on_other_device")
-                                               : Say("bot_work_on_device", InSentence(join.device_name)));
-    std::vector<kit::Item> head;
-    if (join.state == urnet::SidecarSessionJoinEnded) {
-      const hstring denied = DeniedWords(join.error_id);
-      head.push_back(MessageItem("ended", denied.empty() ? Loc("bot_agents_live_unavailable") : denied));
-    } else if (!live) {
-      head.push_back({.key = "reading", .part = kit::Read{.view = {.body = ReadBody::Loading}}});
-    }
-    thread_.ShowHead(std::move(head));
-    talk_.ShowComposer(live);
-    ShowScope();
-    ShowComposer();
-  }
-
- private:
-  // What can be done here, over the field, until the person did it once: they sent a
-  // prompt, or read back.
-  void ShowScope() {
-    std::vector<kit::Item> foot;
-    if (join_.state == urnet::SidecarSessionJoinLive && join_.sent_count <= 0 && !known_) {
-      foot.push_back({.key = "scope", .part = kit::Note{Loc("bot_sessions_join_scope")}});
-    }
-    if (join_.files_elsewhere) {
-      const std::string& device = join_.device_name;
-      foot.push_back({.key = "files",
-                      .part = kit::Note{device.empty() ? Loc("bot_session_files_elsewhere_unnamed")
-                                                       : Say("bot_session_files_elsewhere", InSentence(device))}});
-    }
-    talk_.ShowFoot(std::move(foot));
-  }
-  void Know() {
-    if (std::exchange(known_, true)) return;
-    ShowScope();
-  }
-  bool CanSend() const {
-    return !join_.sending && composer_.Text().find_first_not_of(" \t\r\n") != std::string::npos;
-  }
-  void ShowComposer() {
-    composer_.Show({.name = Say("bot_run_reply_to", InSentence(SessionName(join_.label, join_.key))),
-                    .canSend = CanSend(),
-                    .sending = join_.sending});
-  }
-  void Send() {
-    if (!CanSend()) return;
-    sentText_ = composer_.Text();
-    ask_([text = sentText_](const Controller& c) { c.sendToJoined(text); });
-  }
-
-  const AsksSessions ask_;
-  urnet::SidecarSessionJoin join_;
-  int64_t sentCount_ = 0;
-  // the prompt that went last, as it was typed
-  std::string sentText_;
-  // what can be done here was read, for the session that is open
-  bool known_ = false;
-  controls::TextBlock holder_{nullptr};
-  // in the place a run's plan has
-  controls::TextBlock plan_{nullptr};
-  ThreadList thread_;
-  Composer composer_;
-  Conversation talk_;
-};
-
 class SessionsScreen final : public ListScreen<Controller, Snapshot, Session> {
  public:
   explicit SessionsScreen(const ScreenContext& context, std::shared_ptr<RunLink> link = std::make_shared<RunLink>())
@@ -242,15 +117,15 @@ class SessionsScreen final : public ListScreen<Controller, Snapshot, Session> {
   }
 
   bool FocusRow(const Route& closed) override {
-    return switch_.Return() || ListScreen::FocusRow(closed);
+    if (switch_.Return()) return true;
+    const std::string joined = RemoteSessionOf(closed).runId;
+    return ListScreen::FocusRow(joined.empty() ? closed : Route{closed.screen, joined});
   }
 
  protected:
   void Draw(const Snapshot* snapshot) override {
     if (!snapshot) {
       shown_.reset();
-      joined_.reset();
-      CloseInner();
       ShowList(nullptr, {ReadItem(nullptr, Words({}))});
       newSession_.Show({});
       switch_.Show({});
@@ -270,7 +145,6 @@ class SessionsScreen final : public ListScreen<Controller, Snapshot, Session> {
     }
     head.push_back(ReadItem(snapshot, Words(snapshot->read ? snapshot->read->error_id : std::string())));
     ShowList(snapshot, std::move(head));
-    ShowJoined(*snapshot);
     switch_.Show(snapshot->switching);
     if (!snapshot->open_agent_id.empty()) {
       Act([](const Controller& c) { c.openTaken(); });
@@ -380,8 +254,7 @@ class SessionsScreen final : public ListScreen<Controller, Snapshot, Session> {
                  // yesterday needs no day
                  .ifRoom = FactsLine({session.period == urnet::SidecarSessionPeriodYesterday
                                           ? HourText(session.last_millis)
-                                          : AgoText(session.last_millis)}),
-                 .selected = shown_ && shown_->join && shown_->join->key == session.key};
+                                          : AgoText(session.last_millis)})};
     const auto choose = [this, key = session.key, version = session.version] {
       Act([key, version](const Controller& c) { c.choose(key, version); });
     };
@@ -393,7 +266,11 @@ class SessionsScreen final : public ListScreen<Controller, Snapshot, Session> {
                                  GoToRun();
                                }});
     } else if (action == urnet::SidecarSessionActionJoin) {
-      row.end = kit::End::Act({.label = Loc("bot_sessions_join"), .run = choose});
+      // on a page of its own, which holds the link for as long as it is open
+      row.end = kit::End::Act(
+          {.label = Loc("bot_sessions_join"),
+           .run = [this, joins = RemoteSession{session.harness_id, session.harness_agent_id, session.key,
+                                               session.holder_name, session.label}] { context().open(RouteOf(joins)); }});
     } else if (action == urnet::SidecarSessionActionOpen || action == urnet::SidecarSessionActionSwitch) {
       row.end = kit::End::Act({.label = Loc("bot_sessions_switch"), .run = choose});
     } else if (isUnknown) {
@@ -413,22 +290,6 @@ class SessionsScreen final : public ListScreen<Controller, Snapshot, Session> {
     return rows;
   }
 
-  // ---- a session of another device ----
-
-  void ShowJoined(const Snapshot& snapshot) {
-    if (!snapshot.join) {
-      joined_.reset();
-      CloseInner();
-      return;
-    }
-    const urnet::SidecarSessionJoin& join = *snapshot.join;
-    const auto leave = [this] { Act([](const Controller& c) { c.leaveJoined(); }); };
-    if (!joined_) joined_ = std::make_unique<JoinedSession>(page().root(), ask_);
-    OpenInner(join.key, SessionName(join.label, join.key), leave, joined_->root());
-    inner().SetAction(kit::Action{.label = Loc("bot_sessions_leave"), .run = leave});
-    joined_->Show(snapshot);
-  }
-
   void GoToRun() { context().follow(Section::Bot, {}); }
 
   const std::shared_ptr<RunLink> link_;
@@ -437,7 +298,6 @@ class SessionsScreen final : public ListScreen<Controller, Snapshot, Session> {
   const std::shared_ptr<KeptText> query_ = std::make_shared<KeptText>();
   std::string current_;
   PageAct newSession_;
-  std::unique_ptr<JoinedSession> joined_;
   dispatching::DispatcherQueueTimer minute_{nullptr};
   dispatching::DispatcherQueueTimer::Tick_revoker ticked_;
   SwitchSlot switch_;
@@ -472,6 +332,7 @@ Snapshot Sample() {
   Session joined = SampleSession("release-notes", urnet::SidecarSessionPeriodToday, urnet::SidecarSessionActionJoin, 4);
   joined.holder_device_id = "d2";
   joined.holder_name = "Dana's laptop";
+  joined.harness_id = "device:d2";
   Session working =
       SampleSession("nightly-checks", urnet::SidecarSessionPeriodToday, urnet::SidecarSessionActionWorking, 0);
   working.in_use_here = true;
@@ -523,31 +384,6 @@ Snapshot SampleRefused(const char* state, const char* stale = "none") {
   return snapshot;
 }
 
-Snapshot SampleJoined(const char* state) {
-  Snapshot snapshot = Sample();
-  urnet::SidecarSessionJoin join;
-  join.key = "run-release-notes";
-  join.label = "release-notes";
-  join.device_name = "Dana's laptop";
-  join.state = state;
-  join.files_elsewhere = true;
-  snapshot.join = join;
-  if (join.state != urnet::SidecarSessionJoinLive) return snapshot;
-  SampleRows(snapshot.join_list, snapshot.join_rows,
-             urnet::SidecarSessionJoinRowList{{"j1", 1, true}, {"j2", 1, false}, {"j3", 1, true}});
-  const auto text = [](const char* row, const char* words) {
-    urnet::SidecarTextEdit edit;
-    edit.key = row;
-    edit.text = words;
-    return edit;
-  };
-  snapshot.join_texts = {text("j1", "Write the release notes for 3.2.1 from what was merged since 3.2.0."),
-                         text("j2", "I read 14 merged changes. Two are for people who use the app: sessions survive a "
-                                    "device's sleep, and the sign-in page says when a clock is wrong."),
-                         text("j3", "Leave out the internal ticket numbers.")};
-  return snapshot;
-}
-
 Snapshot SampleSwitch(const char* state) {
   Snapshot snapshot = Sample();
   urnet::SidecarSessionSwitch switching;
@@ -593,8 +429,6 @@ void AddSessionSamples(Areas& areas) {
     if (session.action == urnet::SidecarSessionActionJoin) session.action = urnet::SidecarSessionActionUnavailable;
   }
   add("bot.sessions-denied", denied);
-  add("bot.sessions-joined", SampleJoined(urnet::SidecarSessionJoinLive));
-  add("bot.sessions-ended", SampleJoined(urnet::SidecarSessionJoinEnded));
   add("bot.sessions-switch", SampleSwitch(urnet::SidecarSessionSwitchPlanned));
   add("bot.sessions-refused", SampleSwitch(urnet::SidecarSessionSwitchRefused));
 }

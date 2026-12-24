@@ -21,6 +21,8 @@ struct RemoteSession {
   std::string label;
 };
 Route RouteOf(const RemoteSession& session);
+// The session of a route that RouteOf made, with nothing in it for any other.
+RemoteSession RemoteSessionOf(const Route& route);
 
 // The route, and the previews.
 void AddRemoteSession(Areas& areas);

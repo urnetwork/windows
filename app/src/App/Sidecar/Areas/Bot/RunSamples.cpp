@@ -723,7 +723,9 @@ urnet::SidecarThreadSnapshot SampleThread(bool asks) {
     row.request = urnet::SidecarThreadRequestView{};
     row.request->request_id = "request-9";
     row.request->title = "Which notes go out?";
+    row.request->method = urnet::SidecarRunRequestSelect;
     row.request->message = "The merged changes since 3.2.0 have two notes for people who use the app.";
+    row.request->options = {"Both", "Only the one about sleep"};
     waiting.push_back(std::move(row));
   }
   return *Thread(Talk(), asks, std::move(waiting));
