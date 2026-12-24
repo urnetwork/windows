@@ -165,6 +165,8 @@ func orderOf(sources map[string]string) (places, faults []string) {
 			"so does the chip with a sign-in code"},
 		{"Areas/Burner/MessageScreen.cpp", `block = kit::MakeText(L"BurnerMessageTextStyle");`,
 			"and a line of digits in a message"},
+		{"Areas/Burner/MessageScreen.cpp", "for (const TextRun& run : RunsOfBlock(texts)) {",
+			"in a message that begins from the right too"},
 	} {
 		if !strings.Contains(sources[part.file], part.holds) {
 			faults = append(faults, part.file+": not so any more: "+part.means)
@@ -237,6 +239,9 @@ func TestSidecarOrderRejects(t *testing.T) {
 			"button_.FlowDirection(xaml::FlowDirection::LeftToRight);", "", "so does the chip with a sign-in code"},
 		{"an area's own way to set a text", "Areas/Burner/MailRow.cpp", "kit::SetText(block, text);",
 			"if (block.Text() != text) block.Text(text);", "a text is set without kit::SetText"},
+		{"a message whose blocks are one text each", "Areas/Burner/MessageScreen.cpp",
+			"for (const TextRun& run : RunsOfBlock(texts)) {", "for (const TextRun& run : OneRun(texts)) {",
+			"in a message that begins from the right too"},
 	} {
 		t.Run(control.name, func(t *testing.T) {
 			sources := orderSources(t)
