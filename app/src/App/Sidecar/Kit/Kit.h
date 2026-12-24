@@ -212,6 +212,8 @@ struct Words {
 struct Fact {
   hstring label;
   hstring value;
+  // an id or a hash, in letters of equal width
+  bool code = false;
 };
 struct Facts {
   std::vector<Fact> facts;
@@ -446,6 +448,9 @@ class Page {
   Page();
   FrameworkElement root() const { return root_; }
   void SetTitle(const hstring& title);
+  // A sentence in the title's place stands there whole, on as many lines as it takes. A
+  // name keeps to one.
+  void SetTitleWhole(bool whole);
   // A head of the screen's own in the title's place, between Back and the actions, such
   // as a title that opens something. The title is still the page's name to a reader.
   void SetHead(const FrameworkElement& head);

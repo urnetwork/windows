@@ -164,7 +164,8 @@ class Screen : public std::enable_shared_from_this<Screen> {
     return holder;
   }
   // For a controller that is there without a sidecar: `open` gets the Api alone, and
-  // the controller's attachSidecar is told of the sidecar as it comes and goes.
+  // the controller's attachSidecar, where it has one, is told of the sidecar as it comes
+  // and goes.
   template <class Controller, class Snapshot>
   ControllerHolder<Controller, Snapshot>& HoldWithoutSidecar(std::function<Controller(const urnet::Api&)> open,
                                                              std::function<void(const Snapshot*)> draw) {
@@ -228,13 +229,15 @@ class Screen : public std::enable_shared_from_this<Screen> {
         : holder(std::move(loops),
                  [draw = std::move(draw)](const std::shared_ptr<const Snapshot>& snapshot) { draw(snapshot.get()); }) {}
     void Attach(const std::shared_ptr<const Attached>& attached) override {
-      holder.Act([attached](const Controller& controller) {
-        if (attached) {
-          controller.attachSidecar(attached->sidecar);
-        } else {
-          controller.attachSidecar(urnet::Sidecar{});
-        }
-      });
+      if constexpr (requires(const Controller& controller) { controller.attachSidecar(urnet::Sidecar{}); }) {
+        holder.Act([attached](const Controller& controller) {
+          if (attached) {
+            controller.attachSidecar(attached->sidecar);
+          } else {
+            controller.attachSidecar(urnet::Sidecar{});
+          }
+        });
+      }
     }
     void SetSight(const Sight& sight, bool showsSecret) override { Tell(holder, sight, showsSecret); }
 

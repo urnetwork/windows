@@ -9,6 +9,7 @@
 #include <optional>
 
 #include "Sidecar/Areas/Compute/PlanCards.h"
+#include "Sidecar/Areas/Settings/ApprovalParts.h"
 #include "Sidecar/Areas/Settings/ApprovalWords.h"
 #include "Sidecar/Areas/Settings/AskedPage.h"
 #include "Sidecar/Areas/Settings/Settings.h"
@@ -28,40 +29,46 @@ using kit::hstring;
 // The ids for support, after all that is asked.
 constexpr char kIdsTitle[] = "ids-title";
 
-// The agent read text from outside before it asked.
+// The agent read text from outside before it asked: how a request for access says it.
 bool IsTainted(const Field& field) {
-  return field.label_id == urnet::SidecarApprovalFieldTainted && field.text == "true";
+  return field.label_id == urnet::SidecarApprovalFieldTainted && field.text == "true" &&
+         ValuesOf(field.values).empty();
 }
 
-// What the item warns of. What an event warns of stands with the event, too.
-std::vector<hstring> WarningsOf(const Detail& detail, bool ofEvents) {
-  std::vector<hstring> warnings;
-  const auto add = [&warnings](const hstring& text) {
-    if (!text.empty() && std::find(warnings.begin(), warnings.end(), text) == warnings.end()) warnings.push_back(text);
-  };
-  const auto addFlags = [&add](const std::optional<urnet::StringList>& flags) {
-    for (const std::string& flag : ValuesOf(flags)) add(winrt::to_hstring(flag));
-  };
+// Whether the page has to say that itself, beside its notes.
+bool WarnsOfOutside(const Detail& detail) {
   const auto& fields = ValuesOf(detail.fields);
-  if (std::any_of(fields.begin(), fields.end(), IsTainted)) add(Loc("private_outside"));
-  addFlags(detail.flags);
-  if (!ofEvents) return warnings;
-  for (const auto& event : ValuesOf(detail.events)) {
-    addFlags(event.flags);
-  }
+  const auto& warnings = ValuesOf(detail.warnings);
+  return std::any_of(fields.begin(), fields.end(), IsTainted) &&
+         std::none_of(warnings.begin(), warnings.end(), [](const auto& note) {
+           return note.id == urnet::SidecarApprovalNoteRequestReadOutside;
+         });
+}
+
+// What stands over the buttons while some of the page is out of sight: why there is no
+// Approve, or all that the item and its events warn of.
+std::vector<hstring> WarningsOf(const Detail& detail) {
+  if (const auto reasons = ApprovalNoteTexts(detail.reasons); !reasons.empty()) return reasons;
+  std::vector<hstring> warnings;
+  const auto add = [&warnings](const std::vector<hstring>& texts) {
+    for (const hstring& text : texts) {
+      if (std::find(warnings.begin(), warnings.end(), text) == warnings.end()) warnings.push_back(text);
+    }
+  };
+  if (WarnsOfOutside(detail)) add({Loc("private_outside")});
+  add(ApprovalNoteTexts(detail.warnings));
+  for (const auto& event : ValuesOf(detail.events)) add(ApprovalNoteTexts(event.warnings));
   return warnings;
 }
 
-// The lines, each that changes something with what it replaces. An item's proposal is
-// an id, and stands with the other ids.
-void AddFields(kit::Facts& facts, const std::optional<urnet::SidecarApprovalFieldList>& fields, bool proposal) {
-  for (const Field& field : ValuesOf(fields)) {
-    if ((field.label_id == urnet::SidecarApprovalFieldProposal) != proposal) continue;
-    // a warning, which stands over all this
-    if (IsTainted(field)) continue;
-    facts.facts.push_back({ApprovalFieldLabel(field.label_id),
-                           ApprovalFieldValue(field.label_id, field.text, field.before, field.changes)});
+// The item's lines, without the warning, which stands over them, and the proposal, which
+// is an id and stands with the other ids.
+urnet::SidecarApprovalFieldList LinesOf(const Detail& detail) {
+  urnet::SidecarApprovalFieldList lines;
+  for (const Field& field : ValuesOf(detail.fields)) {
+    if (!IsTainted(field) && field.label_id != urnet::SidecarApprovalFieldProposal) lines.push_back(field);
   }
+  return lines;
 }
 
 kit::Facts AboutOf(const Detail& detail) {
@@ -75,7 +82,6 @@ kit::Facts AboutOf(const Detail& detail) {
     add(Loc("settings_approval_uses"), CountText(detail.use_count));
   }
   if (detail.asks_presence) add(Loc("approval_field_confirm"), Loc("other_device_presence_required"));
-  AddFields(about, detail.fields, false);
   return about;
 }
 
@@ -84,7 +90,7 @@ kit::Facts AboutOf(const Detail& detail) {
 kit::Facts IdsOf(const Detail& detail) {
   kit::Facts ids;
   const auto add = [&ids](const hstring& label, const std::string& id) {
-    if (!id.empty()) ids.facts.push_back({label, winrt::to_hstring(id)});
+    if (!id.empty()) ids.facts.push_back({label, winrt::to_hstring(id), true});
   };
   if (const hstring act = UnnamedApprovalAct(detail.kind_id, detail.action_id); !act.empty()) {
     ids.facts.push_back({Loc("approval_field_act"), act});
@@ -92,41 +98,22 @@ kit::Facts IdsOf(const Detail& detail) {
   add(Loc("settings_approval_id"), detail.approval_id);
   add(Loc("approval_field_device_id"), detail.device_id);
   add(Loc("team_people_member_id"), detail.member_id);
-  AddFields(ids, detail.fields, true);
+  for (const Field& field : ValuesOf(detail.fields)) {
+    if (field.label_id == urnet::SidecarApprovalFieldProposal) add(ApprovalFieldLabel(field.label_id), field.text);
+  }
   return ids;
 }
 
-// All that an item asks for. The controller closes one that changed, and this holds where
-// it is opened again before the page heard of that. Not whether an event is on, which the
-// person says here.
-std::string RequestOf(const Detail& detail) {
-  std::string request;
-  const auto add = [&request](const std::string& text) { request += std::to_string(text.size()) + ":" + text; };
-  const auto addFields = [&add](const std::optional<urnet::SidecarApprovalFieldList>& fields) {
-    for (const Field& field : ValuesOf(fields)) {
-      add(field.label_id);
-      add(field.text);
-      add(field.changes ? field.before : std::string());
-    }
-  };
-  const auto addAll = [&add](const std::optional<urnet::StringList>& texts) {
-    for (const std::string& text : ValuesOf(texts)) add(text);
-  };
-  for (const std::string& text : {detail.key, detail.kind_id, detail.action_id, detail.device_name, detail.device_id,
-                                  detail.text, std::to_string(detail.use_count)}) {
-    add(text);
-  }
-  add(detail.safety_number);
-  addFields(detail.fields);
-  addAll(detail.flags);
-  for (const auto& event : ValuesOf(detail.events)) {
-    add(event.title);
-    add(event.operation_id);
-    addFields(event.fields);
-    addAll(event.flags);
-  }
-  for (const auto& worker : ValuesOf(detail.workers)) add(worker.device_id);
-  return request;
+// The start of somebody's words, for a row that says more after them.
+hstring StartOf(const std::string& text) {
+  constexpr size_t kLetters = 60;
+  std::wstring start{NameText(text)};
+  std::replace(start.begin(), start.end(), L'\n', L' ');
+  if (start.size() <= kLetters) return hstring{start};
+  size_t end = kLetters;
+  // not through a letter of two parts
+  if (0xDC00 <= start[end] && start[end] <= 0xDFFF) --end;
+  return hstring{start.substr(0, end) + L"\x2026"};
 }
 
 // "Nothing waits" is said of an answer that just came. An older one, or none for want of a
@@ -173,7 +160,7 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
   kit::Row RowOf(const Item& item) {
     return {.key = item.key,
             .title = ApprovalTitle(item.kind_id, item.action_id),
-            .supporting = FactsLine({NameText(item.device_name), AgoText(item.at_millis),
+            .supporting = FactsLine({StartOf(item.subject), NameText(item.device_name), AgoText(item.at_millis),
                                      item.refused ? Loc("approval_refused_here") : hstring{}}),
             .end = kit::End::Go(),
             .press = [this, key = item.key] { Act([key](const Controller& c) { c.open(key); }); }};
@@ -199,12 +186,11 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
               [this] { Act([](const Controller& c) { c.closeDetail(); }); }, item_->root());
     std::vector<kit::Item> items;
     AddOutcome(items, snapshot);
-    if (!detail.refused_text.empty()) {
-      items.push_back(MessageItem("refused", winrt::to_hstring(detail.refused_text)));
-    }
+    AddApprovalMeanings(items, "meaning", detail.meanings);
     // before what they are about, so they are read first
-    AddWarnings(items, "warning-", WarningsOf(detail, false));
-    items.push_back({.key = "about", .part = AboutOf(detail)});
+    if (WarnsOfOutside(detail)) AddSaid(items, "outside", Loc("private_outside"), kit::Tone::Caution);
+    AddApprovalWarnings(items, "warning", detail.warnings);
+    AddApprovalLines(items, "about", LinesOf(detail), AboutOf(detail));
     if (!detail.safety_number.empty()) {
       items.push_back({.key = "safety-title", .part = kit::SectionTitle{Loc("team_wait_number")}});
       items.push_back({.key = "safety",
@@ -224,25 +210,22 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
                                                         }),
                                 .enabled = idle}}}});
     }
-    // what is approved to the letter, so it wraps as a command does
-    const hstring text = NameText(detail.text);
-    if (!text.empty()) items.push_back({.key = "text", .part = kit::Words{text, kit::WordsUse::Code}});
+    // the core's own text of it, to the letter, where the lines don't say it all
+    if (!ApprovalIsWorded(detail) && !detail.text.empty()) {
+      items.push_back({.key = "text", .part = kit::Words{NameText(detail.text), kit::WordsUse::Code}});
+    }
     AddEvents(items, detail, idle);
     AddWorkers(items, detail);
+    // where Approve would be
+    AddApprovalWarnings(items, "reason", detail.reasons);
     kit::Facts ids = IdsOf(detail);
-    if (!ids.facts.empty()) {
+    if (!ids.facts.empty() || !ValuesOf(detail.support_fields).empty()) {
       items.push_back({.key = kIdsTitle, .part = kit::SectionTitle{Loc("approval_for_support")}});
-      items.push_back({.key = "ids", .part = std::move(ids)});
+      AddApprovalLines(items, "ids", detail.support_fields, std::move(ids));
     }
-    Asked asked;
-    if (detail.offers_approve) asked = {RequestOf(detail), WarningsOf(detail, true), kIdsTitle};
+    Asked asked{.warnings = WarningsOf(detail), .endsBefore = kIdsTitle};
+    if (detail.offers_approve) asked.request = ApprovalAsked(detail);
     item_->Show(std::move(items), std::move(asked), DecisionsOf(detail, deciding));
-  }
-
-  static void AddWarnings(std::vector<kit::Item>& items, const std::string& key, const std::vector<hstring>& warnings) {
-    for (size_t i = 0; i < warnings.size(); ++i) {
-      AddSaid(items, key + std::to_string(i), warnings[i], kit::Tone::Caution);
-    }
   }
 
   // A calendar write's events, each with the switch that says whether it goes.
@@ -262,12 +245,8 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
         });
       }
       items.push_back({.key = key, .part = kit::Group{{std::move(row)}}});
-      std::vector<hstring> warnings;
-      for (const std::string& flag : ValuesOf(event.flags)) warnings.push_back(winrt::to_hstring(flag));
-      AddWarnings(items, key + "-warning-", warnings);
-      kit::Facts facts;
-      AddFields(facts, event.fields, false);
-      items.push_back({.key = key + "-facts", .part = std::move(facts)});
+      AddApprovalWarnings(items, key + "-warning", event.warnings);
+      AddApprovalLines(items, key + "-facts", event.fields);
     }
   }
 
@@ -372,6 +351,7 @@ Snapshot Sample(int count) {
     item.device_name = i % 2 == 0 ? "studio" : "sam-phone";
     item.at_millis = 1'766'000'000'000;
     item.refused = i % 7 == 3;
+    if (i % 5 == 0) item.subject = "Invoice 4417";
     rows.push_back(item);
   }
   SampleRows(snapshot.list, snapshot.rows, std::move(rows));
@@ -400,6 +380,41 @@ Field SampleField(const char* label, const char* text, const char* before = "", 
   field.before = before;
   field.changes = changes;
   return field;
+}
+
+urnet::SidecarApprovalNoteValue SampleValue(const char* kind, const char* id, const char* text, int64_t number = 0) {
+  urnet::SidecarApprovalNoteValue value;
+  value.kind_id = kind;
+  value.id = id;
+  value.text = text;
+  value.number = number;
+  return value;
+}
+
+Field SampleLine(const char* label, std::vector<urnet::SidecarApprovalNoteValue> values, int64_t entry = 0,
+                 bool outside = false) {
+  Field field;
+  field.label_id = label;
+  field.name = label;
+  field.values = urnet::SidecarApprovalNoteValueList(std::move(values));
+  field.entry_number = entry;
+  field.outside = outside;
+  return field;
+}
+
+urnet::SidecarApprovalNote SampleNote(const char* id, const char* field = "",
+                                      std::vector<urnet::SidecarApprovalNoteValue> values = {},
+                                      const char* text = "") {
+  urnet::SidecarApprovalNote note;
+  note.id = id;
+  note.field_id = field;
+  note.values = urnet::SidecarApprovalNoteValueList(std::move(values));
+  note.text = text;
+  return note;
+}
+
+void SetWorded(auto& detail) {
+  if constexpr (requires { detail.worded; }) detail.worded = true;
 }
 
 void AddSamples(Areas& areas) {
@@ -436,6 +451,86 @@ void AddSamples(Areas& areas) {
   outside.detail->fields = urnet::SidecarApprovalFieldList{SampleField(urnet::SidecarApprovalFieldTainted, "true")};
   add("approval-outside", outside);
 
+  // the parts by their ids, which say all of it
+  Snapshot record = Sample(5);
+  record.detail = SampleDetail(0, "request", "dns_set");
+  record.detail->meanings = urnet::SidecarApprovalNoteList{SampleNote(urnet::SidecarApprovalNoteDoesSetRecord)};
+  record.detail->warnings = urnet::SidecarApprovalNoteList{
+      SampleNote(urnet::SidecarApprovalNoteRequestHighRisk),
+      SampleNote(urnet::SidecarApprovalNoteHostInternational, "",
+                 {SampleValue("content", urnet::SidecarApprovalFieldHost, "xn--mnchen-3ya.example")})};
+  record.detail->fields = urnet::SidecarApprovalFieldList{
+      SampleLine(urnet::SidecarApprovalFieldRecordName, {SampleValue("content", "", "www.example.com")}),
+      SampleLine(urnet::SidecarApprovalFieldRecordType, {SampleValue("content", "", "TXT")}),
+      SampleLine(urnet::SidecarApprovalFieldRecordValue,
+                 {SampleValue("content", "", "v=spf1 include:mail.example.com -all")}),
+      SampleLine(urnet::SidecarApprovalFieldBudget, {SampleValue("amount", "", "USD", 12'500'000'000)}),
+      SampleLine(urnet::SidecarApprovalFieldReadOnly, {SampleValue("word", urnet::SidecarApprovalWordYes, "true")}),
+      SampleLine(urnet::SidecarApprovalFieldAgentReason,
+                 {SampleValue("content", "", "The mail provider asks for this record.")}, 0, true),
+      SampleLine(urnet::SidecarApprovalFieldAnswerBy, {SampleValue("time", "", "", 1'766'003'600'000)})};
+  record.detail->support_fields = urnet::SidecarApprovalFieldList{
+      SampleLine(urnet::SidecarApprovalFieldRunId, {SampleValue("code", "", "5b1f0a34-99c1-4b1e-8a57-0f6b7f2f1c11")}),
+      SampleLine(urnet::SidecarApprovalFieldContentHash,
+                 {SampleValue("code", "", "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08")})};
+  SetWorded(*record.detail);
+  add("approval-record", record);
+
+  // several entries, each with a long text
+  Snapshot files = Sample(5);
+  files.detail = SampleDetail(0, "request", "program_share");
+  files.detail->meanings = urnet::SidecarApprovalNoteList{SampleNote(urnet::SidecarApprovalNoteDoesShareProgram)};
+  urnet::SidecarApprovalFieldList lines;
+  for (int64_t i = 1; i <= 2; ++i) {
+    lines.push_back(SampleLine(urnet::SidecarApprovalFieldFile,
+                               {SampleValue("content", "", i == 1 ? "/plans/weekly.md" : "/plans/notes.md")}, i));
+    lines.push_back(SampleLine(urnet::SidecarApprovalFieldVersion, {SampleValue("count", "", "", 1200 + i)}, i));
+    lines.push_back(SampleLine(urnet::SidecarApprovalFieldFileText,
+                               {SampleValue("content", "", "# Every week\n\n- Read the open requests\n- Answer them")},
+                               i, i == 2));
+  }
+  files.detail->fields = std::move(lines);
+  SetWorded(*files.detail);
+  add("approval-files", files);
+
+  // a push to a git host: what becomes of each branch, and the files that the host runs
+  Snapshot push = Sample(5);
+  push.detail = SampleDetail(0, "request", "git_push");
+  push.detail->meanings = urnet::SidecarApprovalNoteList{SampleNote("does_push")};
+  push.detail->warnings = urnet::SidecarApprovalNoteList{SampleNote("does_replace_commits"), SampleNote("does_host_runs")};
+  push.detail->fields = urnet::SidecarApprovalFieldList{
+      SampleLine("repository", {SampleValue("content", "", "git@git.example.com:sam/site.git")}),
+      SampleLine("branch", {SampleValue("content", "", "main")}, 1),
+      SampleLine("ref_change", {SampleValue("word", "ref_replaces", "replaces")}, 1),
+      SampleLine("replaced_commits_at_least", {SampleValue("count", "", "", 200)}, 1),
+      SampleLine("new_commits", {SampleValue("count", "", "", 1)}, 1),
+      SampleLine("commits", {SampleValue("content", "", "Read the prices from the new file")}, 1, true),
+      // two letters of this name aren't Latin ones
+      SampleLine("branch", {SampleValue("content", "", "f\u0456x-pr\u0456ces")}, 2),
+      SampleLine("plain_letters", {SampleValue("content", "", "\"f\\u0456x-pr\\u0456ces\"")}, 2),
+      SampleLine("ref_change", {SampleValue("word", "ref_new", "new")}, 2),
+      SampleLine("new_commits", {SampleValue("count", "", "", 14)}, 2),
+      SampleLine("commits", {SampleValue("content", "", "Build the page again"), SampleValue("content", "", "Prices by country")},
+                 2, true),
+      SampleLine("older_commits", {SampleValue("count", "", "", 12)}, 2),
+      SampleLine("host_runs", {SampleValue("content", "", ".github/workflows/build.yml")}, 0, true),
+      SampleLine("also_read", {SampleValue("content", "", "git@git.example.com:sam/notes.git")})};
+  SetWorded(*push.detail);
+  add("approval-push", push);
+
+  // a later core's ids, and what this device takes no approval of
+  Snapshot refused = Sample(5);
+  refused.detail = SampleDetail(3, "request", "something_new");
+  refused.detail->offers_approve = refused.detail->can_approve = false;
+  refused.detail->reasons = urnet::SidecarApprovalNoteList{
+      SampleNote(urnet::SidecarApprovalNoteRequestNewer),
+      SampleNote("of_a_later_core", "", {}, "A sentence of a later core, in English.")};
+  Field later = SampleLine("of_a_later_core", {SampleValue("of_a_later_core", "", "", 3)});
+  later.name = "retries";
+  later.text = "3 times";
+  refused.detail->fields = urnet::SidecarApprovalFieldList{later};
+  refused.detail->text = "Something new\nretries: 3 times";
+  add("approval-refused", refused);
   // an act of a later version, whose name is for support alone
   Snapshot unknown = Sample(5);
   unknown.detail = SampleDetail(3, "request", "something_new");
@@ -456,7 +551,13 @@ void AddSamples(Areas& areas) {
         SampleField(urnet::SidecarApprovalFieldStart, "2027-01-04 10:00", "2027-01-04 09:00", i == 1),
         SampleField(urnet::SidecarApprovalFieldAllDay, "false"),
         SampleField(urnet::SidecarApprovalFieldAttendees, "")};
-    if (i == 1) event.flags = urnet::StringList{"events[1].title holds characters shown escaped as \\u{...}"};
+    if (i == 1) {
+      event.warnings = urnet::SidecarApprovalNoteList{
+          SampleNote(urnet::SidecarApprovalNoteEventHidden, urnet::SidecarApprovalFieldTitle),
+          SampleNote(urnet::SidecarApprovalNoteEventLink, "",
+                     {SampleValue("content", "url", "https://example.com/a?b=c"),
+                      SampleValue("content", "host", "example.com")})};
+    }
     events.push_back(event);
   }
   calendar.detail->events = events;

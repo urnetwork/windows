@@ -1513,7 +1513,7 @@ class FactsView final : public ItemView {
   }
   FrameworkElement root() const override { return root_; }
   void Show(const Item& item, const Pane&) override {
-    facts_ = std::get<Facts>(item.part).facts;
+    const std::vector<Fact> before = std::exchange(facts_, std::get<Facts>(item.part).facts);
     while (facts_.size() < values_.size()) {
       values_.pop_back();
       lines_.Children().RemoveAtEnd();
@@ -1537,6 +1537,7 @@ class FactsView final : public ItemView {
     for (size_t i = 0; i < facts_.size(); ++i) {
       SetText(lines_.Children().GetAt(static_cast<uint32_t>(i)).as<Grid>().Children().GetAt(0).as<TextBlock>(),
               facts_[i].label);
+      if (facts_[i].code != (i < before.size() && before[i].code)) values_[i].Style(StyleOf(ValueStyleKey(facts_[i])));
       SetText(values_[i], facts_[i].value);
       // the value alone says nothing
       SetName(values_[i], JoinSpoken({facts_[i].label, facts_[i].value}));
@@ -1545,12 +1546,15 @@ class FactsView final : public ItemView {
   }
 
  private:
+  static const wchar_t* ValueStyleKey(const Fact& fact) {
+    return fact.code ? L"KitFactCodeTextStyle" : L"KitDetailStrongTextStyle";
+  }
   void Split() {
     const double width = lines_.ActualWidth();
     if (width <= 0) return;
     for (size_t i = 0; i < facts_.size(); ++i) {
       const bool under = SplitFor(WidthOfText(L"KitDetailTextStyle", facts_[i].label),
-                                  WidthOfText(L"KitDetailStrongTextStyle", facts_[i].value), kEdge,
+                                  WidthOfText(ValueStyleKey(facts_[i]), facts_[i].value), kEdge,
                                   width) == kit::Split::Under;
       Grid::SetRow(values_[i], under ? 1 : 0);
       Grid::SetColumn(values_[i], under ? 0 : 1);
@@ -2584,6 +2588,13 @@ Page::Page()
 }
 
 void Page::SetTitle(const hstring& title) { SetText(title_, title); }
+
+void Page::SetTitleWhole(bool whole) {
+  title_.TextWrapping(whole ? xaml::TextWrapping::Wrap : xaml::TextWrapping::NoWrap);
+  title_.TextTrimming(whole ? xaml::TextTrimming::None : xaml::TextTrimming::CharacterEllipsis);
+  const double over = whole ? kTight : 0;
+  title_.Margin(ThicknessHelper::FromLengths(12, over, 12, over));
+}
 
 void Page::SetHead(const FrameworkElement& head) {
   if (head_.Child() != head) head_.Child(head);

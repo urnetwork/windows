@@ -18,6 +18,8 @@ kit::hstring ApprovalActWords(std::string_view action);
 kit::hstring ApprovalTitle(const std::string& kind, const std::string& action);
 // The name of an act without words, "" for one that has them.
 kit::hstring UnnamedApprovalAct(const std::string& kind, const std::string& action);
+// Whether this build has a name for the line `label`, and the name; without one, the id.
+bool HasApprovalFieldLabel(const std::string& label);
 kit::hstring ApprovalFieldLabel(const std::string& label);
 // A field's value as a person reads it: a yes or no, a time, or its own words.
 kit::hstring ApprovalFieldText(const std::string& label, const std::string& text);

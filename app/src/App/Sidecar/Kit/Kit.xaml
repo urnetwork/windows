@@ -211,6 +211,10 @@
         <Setter Property="Foreground" Value="{ThemeResource KitTextBrush}" />
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
+    <!-- a fact that is an id or a hash -->
+    <Style x:Key="KitFactCodeTextStyle" TargetType="TextBlock" BasedOn="{StaticResource KitDetailStrongTextStyle}">
+        <Setter Property="FontFamily" Value="Consolas" />
+    </Style>
     <Style x:Key="KitSectionTextStyle" TargetType="TextBlock" BasedOn="{StaticResource UrCaptionTextStyle}">
         <Setter Property="Foreground" Value="{ThemeResource KitMutedBrush}" />
         <Setter Property="TextWrapping" Value="Wrap" />

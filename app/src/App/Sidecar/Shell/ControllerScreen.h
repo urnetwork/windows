@@ -69,6 +69,12 @@ class ControllerScreen : public Screen {
     holder_ = &Hold<Controller, Snapshot>(
         std::move(open), [this](const Snapshot* snapshot) { Draw(snapshot); }, std::move(beforeStart));
   }
+  // The same for a controller of the sign-in alone: its page is there without a sidecar.
+  void OpenWithoutSidecar(std::function<Controller(const urnet::Api&)> open) {
+    this->ShowsWithoutSidecar();
+    holder_ = &this->template HoldWithoutSidecar<Controller, Snapshot>(
+        std::move(open), [this](const Snapshot* snapshot) { Draw(snapshot); });
+  }
   void Act(std::function<void(const Controller&)> action) {
     if (holder_) holder_->Act(std::move(action));
   }

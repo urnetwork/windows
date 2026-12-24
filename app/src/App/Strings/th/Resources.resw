@@ -1345,6 +1345,14 @@
     <value>ส่งต่อพอร์ต</value>
     <comment>What an agent asks to do: forward a network port</comment>
   </data>
+  <data name="approval_act_git_push" xml:space="preserve">
+    <value>พุชไปยังโฮสต์ Git</value>
+    <comment>What an agent asks to do: push commits to a repository on a git host outside URnetwork</comment>
+  </data>
+  <data name="approval_act_git_repository_use" xml:space="preserve">
+    <value>ใช้ที่เก็บ Git</value>
+    <comment>What an agent asks to do: use a repository on a git host outside URnetwork</comment>
+  </data>
   <data name="approval_act_invite" xml:space="preserve">
     <value>เชิญบุคคล</value>
     <comment>What an agent asks to do: invite a person to the network</comment>
@@ -1429,45 +1437,401 @@
     <value>การดำเนินการ</value>
     <comment>Pending approvals, one item: the name of an act this version of the app has no words for</comment>
   </data>
+  <data name="approval_field_agent" xml:space="preserve">
+    <value>เอเจนต์</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the agent a task goes to.</comment>
+  </data>
+  <data name="approval_field_agent_id" xml:space="preserve">
+    <value>รหัสเอเจนต์</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the id of the agent that asks.</comment>
+  </data>
+  <data name="approval_field_agent_reason" xml:space="preserve">
+    <value>สิ่งที่เอเจนต์บอก</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the agent’s own words about what it asks. The agent wrote them, not the app.</comment>
+  </data>
+  <data name="approval_field_also_read" xml:space="preserve">
+    <value>เซสชันนี้อ่านที่เก็บเหล่านี้ด้วย</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the other git repositories outside URnetwork that the session has read, a hint that something may be carried from them into this one.</comment>
+  </data>
+  <data name="approval_field_amount_kept" xml:space="preserve">
+    <value>กันไว้</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the amount of money set aside for an enclave’s month.</comment>
+  </data>
+  <data name="approval_field_answer_by" xml:space="preserve">
+    <value>ตอบภายใน</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the date and time when the request ends if nobody answers it.</comment>
+  </data>
+  <data name="approval_field_branch" xml:space="preserve">
+    <value>สาขา</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a git branch’s name, which a push changes.</comment>
+  </data>
+  <data name="approval_field_budget" xml:space="preserve">
+    <value>งบประมาณ</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before an amount of money, the most an agent may spend.</comment>
+  </data>
+  <data name="approval_field_budget_now" xml:space="preserve">
+    <value>งบตอนนี้</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before an amount of money: the budget as it is now, before the change.</comment>
+  </data>
+  <data name="approval_field_budget_period" xml:space="preserve">
+    <value>งบนี้สำหรับ</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Each day, Each month or Each run: how long a budget lasts.</comment>
+  </data>
+  <data name="approval_field_commits" xml:space="preserve">
+    <value>คอมมิตล่าสุด</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the first line of each of the newest commits a push sends.</comment>
+  </data>
   <data name="approval_field_confirm" xml:space="preserve">
     <value>การยืนยัน</value>
     <comment>Pending approvals and Other devices: the label before the check of the person's presence that is needed</comment>
+  </data>
+  <data name="approval_field_connection" xml:space="preserve">
+    <value>การเชื่อมต่อ</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name the person gave to a connected service.</comment>
+  </data>
+  <data name="approval_field_content" xml:space="preserve">
+    <value>สิ่งที่จะส่ง</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the whole text that would be sent to an agent, a command or a service.</comment>
+  </data>
+  <data name="approval_field_content_hash" xml:space="preserve">
+    <value>SHA-256</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the hash of what would be sent. The name of a hash function, the same in every language.</comment>
+  </data>
+  <data name="approval_field_criterion" xml:space="preserve">
+    <value>สิ่งที่ตรวจสอบ</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a question the reviewer of a result asked.</comment>
+  </data>
+  <data name="approval_field_criterion_met" xml:space="preserve">
+    <value>ตรวจแล้ว ไม่มีปัญหา</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the questions a reviewer asked and found nothing wrong with.</comment>
+  </data>
+  <data name="approval_field_details" xml:space="preserve">
+    <value>รายละเอียด</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the text of a request this app can’t read in parts.</comment>
+  </data>
+  <data name="approval_field_device" xml:space="preserve">
+    <value>อุปกรณ์</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the device a message goes to, or a file was written on.</comment>
   </data>
   <data name="approval_field_device_id" xml:space="preserve">
     <value>รหัสอุปกรณ์</value>
     <comment>Pending approvals, one item: the id of the device, for support</comment>
   </data>
+  <data name="approval_field_effect" xml:space="preserve">
+    <value>สิ่งที่จะเปลี่ยน</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what a call to a connected service does.</comment>
+  </data>
+  <data name="approval_field_effort" xml:space="preserve">
+    <value>ระดับความพยายาม</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before how hard the AI model thinks.</comment>
+  </data>
+  <data name="approval_field_enclave" xml:space="preserve">
+    <value>เอนเคลฟ</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of an enclave, a private cloud machine.</comment>
+  </data>
+  <data name="approval_field_evidence" xml:space="preserve">
+    <value>หลักฐานที่อ้างอิง</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what the reviewer’s finding rests on: a file and a line, or a source.</comment>
+  </data>
+  <data name="approval_field_file" xml:space="preserve">
+    <value>ไฟล์</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a file’s path.</comment>
+  </data>
+  <data name="approval_field_file_text" xml:space="preserve">
+    <value>ข้อความในไฟล์</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the whole text of a file that would be sent.</comment>
+  </data>
   <data name="approval_field_filed_by" xml:space="preserve">
     <value>ผู้ขอ</value>
     <comment>Pending approvals, one item: who asked</comment>
+  </data>
+  <data name="approval_field_finding" xml:space="preserve">
+    <value>สิ่งที่ผิด</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what a reviewer found wrong with a result.</comment>
+  </data>
+  <data name="approval_field_folder" xml:space="preserve">
+    <value>โฟลเดอร์</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the folder a command or an agent’s task runs in.</comment>
   </data>
   <data name="approval_field_for" xml:space="preserve">
     <value>สำหรับใคร</value>
     <comment>Pending approvals, one item: the person or agent that the access is for</comment>
   </data>
+  <data name="approval_field_from" xml:space="preserve">
+    <value>จาก</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the person’s own address an email would go out from.</comment>
+  </data>
+  <data name="approval_field_gateway_access" xml:space="preserve">
+    <value>สิทธิ์ใช้โมเดลของ</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the id of a permission to use the network’s AI models from another app; the budget belongs to it.</comment>
+  </data>
+  <data name="approval_field_group" xml:space="preserve">
+    <value>กลุ่ม</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the group that a new email address joins.</comment>
+  </data>
+  <data name="approval_field_harness" xml:space="preserve">
+    <value>สภาพแวดล้อมการทำงาน</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the software that runs the agent’s session, such as Codex.</comment>
+  </data>
+  <data name="approval_field_host_runs" xml:space="preserve">
+    <value>ไฟล์ที่เปลี่ยนซึ่งเซิร์ฟเวอร์ Git เรียกใช้</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the names of changed files that tell the git host what to run, a build or a test.</comment>
+  </data>
+  <data name="approval_field_host_runs_more" xml:space="preserve">
+    <value>ไฟล์ลักษณะนี้อีก</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: more changed files that tell the git host what to run, beside those listed.</comment>
+  </data>
+  <data name="approval_field_input" xml:space="preserve">
+    <value>ข้อมูลที่ป้อนให้คำสั่ง</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the text a command reads as its input.</comment>
+  </data>
+  <data name="approval_field_internet" xml:space="preserve">
+    <value>การเข้าถึงอินเทอร์เน็ต</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before how programs on a cloud machine reach the internet.</comment>
+  </data>
+  <data name="approval_field_keeps_versions" xml:space="preserve">
+    <value>เก็บเวอร์ชันก่อนหน้า</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before No: the file’s earlier versions would not be kept.</comment>
+  </data>
+  <data name="approval_field_mail_domain" xml:space="preserve">
+    <value>อีเมลถึง</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a domain, the part of an email address after the @: mail to it could go through a server that can’t prove who it is.</comment>
+  </data>
+  <data name="approval_field_member" xml:space="preserve">
+    <value>สมาชิก</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the person of the team whose agent gets a message.</comment>
+  </data>
+  <data name="approval_field_method" xml:space="preserve">
+    <value>ประเภทการเรียก</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a word such as POST: the technical name of what a call to a service does.</comment>
+  </data>
+  <data name="approval_field_mode" xml:space="preserve">
+    <value>วิธีเริ่ม</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before whether a task starts new work or goes into work that runs.</comment>
+  </data>
+  <data name="approval_field_model" xml:space="preserve">
+    <value>โมเดล</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the AI model an agent is asked to use.</comment>
+  </data>
+  <data name="approval_field_month_kept" xml:space="preserve">
+    <value>กันเงินไว้หนึ่งเดือน</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Yes or No: whether the money for a whole month is set aside for a cloud machine.</comment>
+  </data>
+  <data name="approval_field_new_commits" xml:space="preserve">
+    <value>คอมมิตใหม่</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: the commits a branch on the git host gets.</comment>
+  </data>
+  <data name="approval_field_older_commits" xml:space="preserve">
+    <value>คอมมิตเก่ากว่าที่ไม่ได้แสดง</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: the commits a push sends that aren’t listed above, older than those.</comment>
+  </data>
+  <data name="approval_field_path" xml:space="preserve">
+    <value>พาธ</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the path of a file in a repository.</comment>
+  </data>
+  <data name="approval_field_permissions" xml:space="preserve">
+    <value>สิทธิ์</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the permissions an agent’s session runs with, as its software calls them.</comment>
+  </data>
+  <data name="approval_field_plain_letters" xml:space="preserve">
+    <value>ชื่อในตัวอักษรพื้นฐาน</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a branch’s or a tag’s name again, with each letter outside A to Z written as its code, since other letters can look like these.</comment>
+  </data>
   <data name="approval_field_ports" xml:space="preserve">
     <value>พอร์ต</value>
     <comment>Pending approvals, one item: the network ports that are asked for</comment>
+  </data>
+  <data name="approval_field_preview" xml:space="preserve">
+    <value>ดูตัวอย่าง</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the beginning of the email that an agent wants to send. A noun.</comment>
+  </data>
+  <data name="approval_field_price_per_hour" xml:space="preserve">
+    <value>ราคาต่อชั่วโมง</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before an amount of money.</comment>
+  </data>
+  <data name="approval_field_project" xml:space="preserve">
+    <value>โปรเจ็กต์</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the project a session works on.</comment>
+  </data>
+  <data name="approval_field_protection" xml:space="preserve">
+    <value>การป้องกัน</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the short code for how a cloud machine is protected from those who run it.</comment>
+  </data>
+  <data name="approval_field_provider" xml:space="preserve">
+    <value>ผู้ให้บริการ</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the company or network that runs a cloud machine.</comment>
+  </data>
+  <data name="approval_field_query" xml:space="preserve">
+    <value>เพิ่มต่อท้ายที่อยู่</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the technical details that a call to a service adds to its address.</comment>
   </data>
   <data name="approval_field_raised" xml:space="preserve">
     <value>ขอเมื่อ</value>
     <comment>Pending approvals, one item: when it was asked for</comment>
   </data>
+  <data name="approval_field_read_only" xml:space="preserve">
+    <value>อ่านอย่างเดียว</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Yes or No: whether the task may only read files and change none.</comment>
+  </data>
   <data name="approval_field_reason" xml:space="preserve">
     <value>เหตุผล</value>
     <comment>Pending approvals and Other devices: why it is asked for, or why a device is taken away</comment>
+  </data>
+  <data name="approval_field_record_kept" xml:space="preserve">
+    <value>จำไว้นาน (วินาที)</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number of seconds: for how long other computers remember a DNS record before they ask again.</comment>
+  </data>
+  <data name="approval_field_record_name" xml:space="preserve">
+    <value>ชื่อ</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of a DNS record, such as www.</comment>
+  </data>
+  <data name="approval_field_record_type" xml:space="preserve">
+    <value>ประเภท</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the type of a DNS record, such as A or TXT.</comment>
+  </data>
+  <data name="approval_field_record_value" xml:space="preserve">
+    <value>ค่า</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what a DNS record says, such as an IP address.</comment>
+  </data>
+  <data name="approval_field_ref_change" xml:space="preserve">
+    <value>สิ่งที่จะเกิดขึ้นที่นั่น</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what a push does to the branch or the tag on the git host: New there, Deleted there.</comment>
+  </data>
+  <data name="approval_field_region" xml:space="preserve">
+    <value>ภูมิภาค</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the cloud region an enclave runs in.</comment>
+  </data>
+  <data name="approval_field_replaced_commits" xml:space="preserve">
+    <value>คอมมิตที่ถูกแทนที่</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: the commits a branch on the git host no longer has after the push.</comment>
+  </data>
+  <data name="approval_field_replaced_commits_at_least" xml:space="preserve">
+    <value>คอมมิตที่ถูกแทนที่ อย่างน้อย</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. As Commits replaced, where the device could only count that there are at least so many.</comment>
+  </data>
+  <data name="approval_field_repository" xml:space="preserve">
+    <value>ที่เก็บ</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the host and path of a git repository, as an agent asks to use it or to push to it.</comment>
+  </data>
+  <data name="approval_field_repository_id" xml:space="preserve">
+    <value>รหัสที่เก็บ</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the id of the repository that holds what would change.</comment>
+  </data>
+  <data name="approval_field_restored" xml:space="preserve">
+    <value>ไฟล์ที่จะคืนกลับ</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the paths of the files that would be put back as they were.</comment>
+  </data>
+  <data name="approval_field_restored_run" xml:space="preserve">
+    <value>ย้อนการเปลี่ยนแปลงของ</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the id of an agent’s run, whose changes to files would be undone.</comment>
+  </data>
+  <data name="approval_field_result" xml:space="preserve">
+    <value>ผลลัพธ์</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the result of an agent’s work, which a reviewer read.</comment>
+  </data>
+  <data name="approval_field_review_cost" xml:space="preserve">
+    <value>ค่าใช้จ่ายในการตรวจ</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before an amount of money.</comment>
+  </data>
+  <data name="approval_field_reviewer" xml:space="preserve">
+    <value>ผู้ตรวจสอบ</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the AI model that checked a result before it was sent.</comment>
+  </data>
+  <data name="approval_field_run_id" xml:space="preserve">
+    <value>รหัสการทำงาน</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the id of the run, one piece of work of an agent, that asks.</comment>
+  </data>
+  <data name="approval_field_service" xml:space="preserve">
+    <value>บริการ</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of a connected service, such as a notes app.</comment>
+  </data>
+  <data name="approval_field_session" xml:space="preserve">
+    <value>เซสชัน</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the session a task goes to.</comment>
+  </data>
+  <data name="approval_field_severity" xml:space="preserve">
+    <value>ร้ายแรงแค่ไหน</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Major issue or Blocking issue: how bad a reviewer’s finding is.</comment>
+  </data>
+  <data name="approval_field_size" xml:space="preserve">
+    <value>ขนาดเครื่อง</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of a cloud machine’s size, such as cpu-2.</comment>
+  </data>
+  <data name="approval_field_tag" xml:space="preserve">
+    <value>แท็ก Git</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a git tag’s name, which a push changes. Not a label for sorting.</comment>
   </data>
   <data name="approval_field_tainted" xml:space="preserve">
     <value>อ่านเนื้อหาภายนอก</value>
     <comment>Pending approvals, one item: whether the agent read content from outside, which may have misled it. The value is Yes or No</comment>
   </data>
+  <data name="approval_field_takes" xml:space="preserve">
+    <value>ใช้ทำอะไร</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what an earlier run’s content would be used for.</comment>
+  </data>
+  <data name="approval_field_takes_events" xml:space="preserve">
+    <value>กิจกรรมในปฏิทินที่อยู่ในนั้น</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: how many calendar events the content that goes along holds.</comment>
+  </data>
+  <data name="approval_field_takes_flagged" xml:space="preserve">
+    <value>ในจำนวนนี้ถูกทำเครื่องหมาย</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: how many of these steps were marked as suspicious.</comment>
+  </data>
+  <data name="approval_field_takes_mails" xml:space="preserve">
+    <value>อีเมลที่อยู่ในนั้น</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: how many emails the content that goes along holds.</comment>
+  </data>
+  <data name="approval_field_takes_outside" xml:space="preserve">
+    <value>ในจำนวนนี้มาจากภายนอก</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: how many of these steps hold text that somebody else wrote.</comment>
+  </data>
+  <data name="approval_field_takes_pages" xml:space="preserve">
+    <value>หน้าเว็บที่อยู่ในนั้น</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: how many web pages the content that goes along holds.</comment>
+  </data>
+  <data name="approval_field_takes_results" xml:space="preserve">
+    <value>คำตอบจากบริการที่อยู่ในนั้น</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: how many answers of connected services the content that goes along holds.</comment>
+  </data>
+  <data name="approval_field_takes_steps" xml:space="preserve">
+    <value>ขั้นตอนที่นำไปด้วย</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: how many steps of an earlier run go along.</comment>
+  </data>
   <data name="approval_field_target" xml:space="preserve">
     <value>เป้าหมาย</value>
     <comment>Pending approvals, one item: what the act is on, such as an address or a host</comment>
   </data>
+  <data name="approval_field_to" xml:space="preserve">
+    <value>ถึง</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the addresses an email would go to.</comment>
+  </data>
+  <data name="approval_field_tool" xml:space="preserve">
+    <value>เครื่องมือ</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the technical name of the tool that would send this.</comment>
+  </data>
+  <data name="approval_field_tools" xml:space="preserve">
+    <value>เครื่องมือ</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the tools an agent may use.</comment>
+  </data>
   <data name="approval_field_until" xml:space="preserve">
     <value>จนถึง</value>
     <comment>Pending approvals, one item: when the access ends, or the recovery can last be refused</comment>
+  </data>
+  <data name="approval_field_url" xml:space="preserve">
+    <value>ลิงก์</value>
+    <comment>Pending approvals: the label of a line under a warning, on which the link that the warning is about stands as it is. Never one to tap.</comment>
+  </data>
+  <data name="approval_field_version" xml:space="preserve">
+    <value>เวอร์ชัน</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the version of a file that the agent had read.</comment>
+  </data>
+  <data name="approval_field_when_busy" xml:space="preserve">
+    <value>หากเอเจนต์ไม่ว่าง</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what happens with the task when the agent is already working.</comment>
+  </data>
+  <data name="approval_field_why" xml:space="preserve">
+    <value>เหตุผลที่ถาม</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the reasons why this needs the person’s answer.</comment>
   </data>
   <data name="approval_for_support" xml:space="preserve">
     <value>สำหรับฝ่ายสนับสนุน</value>
@@ -1501,6 +1865,362 @@
     <value>มีต่อด้านล่าง</value>
     <comment>Where a person approves what an AI agent asks (a card in a run, the approval page, a mail's text, a list of files), and the request is longer than its place. Stands at the line where the text is cut, and says that it goes on further down. It is also a button: a press scrolls to the end. Approve can't be pressed until the end was on screen. Short, as it stands on one line.</comment>
   </data>
+  <data name="approval_note_calendar_host" xml:space="preserve">
+    <value>ชื่อโฮสต์ของปฏิทินไม่ถูกต้อง</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. About the calendar itself, not one event. Its server’s name is not a valid internet name, so it may pass for another. The name stands on a line of its own under the sentence, never in it.</comment>
+  </data>
+  <data name="approval_note_calendar_link_changed" xml:space="preserve">
+    <value>ลิงก์ปฏิทินนำไปยังปฏิทินหรือบัญชีอื่นแล้ว</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. An agent asks to write to a calendar the person connected; the connection is called calendar link (settings_calendar_link). It was changed since the agent asked, so the events would go to another calendar than the one the request names.</comment>
+  </data>
+  <data name="approval_note_calendar_link_gone" xml:space="preserve">
+    <value>ลิงก์ปฏิทินไม่อยู่ในอุปกรณ์นี้แล้ว</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. An agent asks to write to a calendar the person connected; the connection is called calendar link (settings_calendar_link). It was removed since the agent asked, or this device never had it.</comment>
+  </data>
+  <data name="approval_note_calendar_link_unread" xml:space="preserve">
+    <value>อุปกรณ์นี้อ่านลิงก์ปฏิทินไม่ได้</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. An agent asks to write to a calendar the person connected; the connection is called calendar link (settings_calendar_link). This device could not read it, so it can’t tell which calendar would be written to.</comment>
+  </data>
+  <data name="approval_note_cathedral_commands" xml:space="preserve">
+    <value>Cathedral: URnetwork และ Cathedral เรียกใช้คำสั่งภายในได้</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. Who can run commands inside the enclave. Cathedral is the proper name of a provider. The same words as compute_holder_cathedral.</comment>
+  </data>
+  <data name="approval_note_cathedral_reads_mail" xml:space="preserve">
+    <value>Cathedral และทุกคนที่มีคีย์บัญชีของ URnetwork อ่านอีเมลนี้ได้ รวมถึงข้อความรีเซ็ตรหัสผ่าน</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. For an enclave that sorts the network’s mail on Cathedral’s machines. Cathedral is the proper name of a provider.</comment>
+  </data>
+  <data name="approval_note_disclosure_missing" xml:space="preserve">
+    <value>อุปกรณ์นี้แสดงคำชี้แจงที่มากับคำขอนี้ไม่ได้</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. A signed notice about who can see the person’s data belongs to it (the page “Disclosures” in Settings), and this device could not show it.</comment>
+  </data>
+  <data name="approval_note_does_admit_device" xml:space="preserve">
+    <value>อุปกรณ์ใหม่จะเข้าถึงเครือข่ายของคุณได้ อนุมัติเฉพาะเมื่อแสดงหมายเลขความปลอดภัยเดียวกัน</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A new device waits to join; its safety number stands on the page.</comment>
+  </data>
+  <data name="approval_note_does_attached_task" xml:space="preserve">
+    <value>งานทั้งหมดจะส่งไปยังเซสชันบนอุปกรณ์นั้น ทำงานด้วยแพ็กเกจของคุณและสิทธิ์ของอุปกรณ์นั้น</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A task for a coding agent’s session that runs on another of the person’s devices.</comment>
+  </data>
+  <data name="approval_note_does_call_service" xml:space="preserve">
+    <value>สิ่งนี้จะส่งไปยังบริการที่คุณเชื่อมต่อ ในนามบัญชีของคุณ</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A call to a service such as a notes app, which the person connected.</comment>
+  </data>
+  <data name="approval_note_does_create_address" xml:space="preserve">
+    <value>เมื่ออนุมัติ ที่อยู่นี้จะถูกสร้างขึ้น</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A new email address at the network’s domain.</comment>
+  </data>
+  <data name="approval_note_does_create_enclave" xml:space="preserve">
+    <value>สิ่งนี้จะสร้างเครื่องส่วนตัวบนคลาวด์</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A private cloud machine for the person’s agents.</comment>
+  </data>
+  <data name="approval_note_does_delete_enclave" xml:space="preserve">
+    <value>เครื่องจะถูกทำลายพร้อมทุกอย่างในเครื่อง และการตั้งค่าจะถูกลบ</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A private cloud machine is deleted for good.</comment>
+  </data>
+  <data name="approval_note_does_delete_record" xml:space="preserve">
+    <value>ลบทุกระเบียนที่มีชื่อและประเภทนี้</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A DNS record that an agent deletes.</comment>
+  </data>
+  <data name="approval_note_does_delete_ref" xml:space="preserve">
+    <value>การพุชนี้ลบสาขาหรือแท็กบนเซิร์ฟเวอร์ Git</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, the first of a push that deletes a branch or a tag on the git host.</comment>
+  </data>
+  <data name="approval_note_does_finish_work" xml:space="preserve">
+    <value>เมื่ออนุมัติ งานนี้จะถูกรวมและส่งตามแผนที่นี่</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Open pieces of an agent’s work are merged and pushed; each step stands on the page.</comment>
+  </data>
+  <data name="approval_note_does_git_cloud" xml:space="preserve">
+    <value>นับจากนี้เอเจนต์บนคอมพิวเตอร์คลาวด์ของคุณอ่านที่เก็บนี้ได้ สิ่งที่อ่านที่นั่นอาจไปถึงอินเทอร์เน็ต</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: what approving does, for a repository that agents on the person’s cloud computers ask for.</comment>
+  </data>
+  <data name="approval_note_does_git_list" xml:space="preserve">
+    <value>นับจากนี้เอเจนต์ของคุณอ่านที่เก็บนี้ได้จนกว่าคุณจะนำออกจากรายการ และจะยังถามคุณทุกครั้งที่พุช</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: what approving does, for a repository on a git host outside URnetwork that isn’t on the person’s list yet.</comment>
+  </data>
+  <data name="approval_note_does_git_run" xml:space="preserve">
+    <value>ที่เก็บนี้อยู่ในรายการของคุณ แต่คุณไม่ได้เลือกไว้สำหรับโปรแกรมตามกำหนดเวลานี้ การอนุมัติจะอนุญาตสำหรับการทำงานครั้งนี้ หากต้องการอนุญาตทุกครั้ง ให้เปลี่ยนกำหนดเวลาของโปรแกรม</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: why a scheduled program’s run asks for a repository the person already allowed, and what approving does.</comment>
+  </data>
+  <data name="approval_note_does_git_session" xml:space="preserve">
+    <value>ที่เก็บนี้อยู่ในรายการของคุณ แต่เซสชันนี้ได้อ่านข้อความจากภายนอกซึ่งอาจทำให้เอเจนต์เข้าใจผิด การอนุมัติจะอนุญาตสำหรับเซสชันนี้</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: why a session asks again for a repository the person already allowed, and what approving does.</comment>
+  </data>
+  <data name="approval_note_does_git_use" xml:space="preserve">
+    <value>เอเจนต์ขอใช้ที่เก็บ Git ที่ระบุไว้ที่นี่</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, for a repository whose request this device can’t read whole.</comment>
+  </data>
+  <data name="approval_note_does_host_runs" xml:space="preserve">
+    <value>มีการเปลี่ยนไฟล์ที่บอกเซิร์ฟเวอร์ Git ว่าให้เรียกใช้อะไร</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, after the one that says what the push does: it changes build or test files, which the git host runs.</comment>
+  </data>
+  <data name="approval_note_does_import" xml:space="preserve">
+    <value>เครื่องจะรันสิ่งที่นำเข้า ภายในงบประมาณรายเดือนที่ระบุไว้ที่นี่ ขณะหยุดอยู่จะไม่มีค่าใช้จ่าย</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An app the person imports runs in the new machine; the budget stands on the page.</comment>
+  </data>
+  <data name="approval_note_does_internet_after" xml:space="preserve">
+    <value>อุปกรณ์นี้เคยอ่านเนื้อหาภายนอกขณะที่เข้าถึงอินเทอร์เน็ตไม่ได้</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A device was without internet while it read mail, web pages or files from outside.</comment>
+  </data>
+  <data name="approval_note_does_internet_change" xml:space="preserve">
+    <value>สิ่งนี้เปลี่ยนวิธีที่อุปกรณ์นี้เข้าถึงอินเทอร์เน็ต</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A change this version of the app has no closer word for.</comment>
+  </data>
+  <data name="approval_note_does_internet_exits" xml:space="preserve">
+    <value>อุปกรณ์นี้เข้าถึงอินเทอร์เน็ตผ่านทางออกที่ระบุไว้ที่นี่เท่านั้น</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. The person’s own devices or enclaves that send a device’s traffic on; each stands on a line.</comment>
+  </data>
+  <data name="approval_note_does_internet_kept" xml:space="preserve">
+    <value>ต้องเปิดการเข้าถึงอินเทอร์เน็ตผ่าน URnetwork ไว้เสมอ</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. The device that asks has to keep the default setting.</comment>
+  </data>
+  <data name="approval_note_does_internet_none" xml:space="preserve">
+    <value>หลังจากนี้อุปกรณ์นี้จะเข้าถึงอินเทอร์เน็ตไม่ได้</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A device asks to cut its own internet access.</comment>
+  </data>
+  <data name="approval_note_does_internet_open" xml:space="preserve">
+    <value>อุปกรณ์นี้เข้าถึงอินเทอร์เน็ตผ่าน URnetwork ได้อีกครั้ง</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A device whose internet access was off or limited.</comment>
+  </data>
+  <data name="approval_note_does_mail_unverified" xml:space="preserve">
+    <value>อีเมลไปยังโดเมนนี้จะถูกส่งแม้เซิร์ฟเวอร์พิสูจน์ตัวตนไม่ได้ ใครบางคนระหว่างทางอาจอ่านได้</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Mail to a domain whose server has no valid certificate.</comment>
+  </data>
+  <data name="approval_note_does_manage_agents" xml:space="preserve">
+    <value>อุปกรณ์นี้สั่งงาน ชี้แนะ และหยุดเอเจนต์ที่นั่นได้ เอเจนต์ใช้งบประมาณของผู้สนับสนุน แต่เริ่มเอเจนต์ใหม่หรือเปิดเชลล์ไม่ได้</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. One device asks to work with the agents that run on another.</comment>
+  </data>
+  <data name="approval_note_does_move_tag" xml:space="preserve">
+    <value>การพุชนี้ย้ายแท็กที่เซิร์ฟเวอร์ Git มีอยู่ตอนนี้</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, the first of a push that moves a tag to another commit on the git host.</comment>
+  </data>
+  <data name="approval_note_does_open_address" xml:space="preserve">
+    <value>เอเจนต์แต่งที่อยู่นี้ขึ้นเอง เว็บไซต์จะได้รับที่อยู่ทั้งหมด รวมถึงทุกอย่างที่เอเจนต์เขียนลงไป</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An agent asks to open a web address that no page or person gave it.</comment>
+  </data>
+  <data name="approval_note_does_own_cloud" xml:space="preserve">
+    <value>ค่าใช้จ่ายจะเรียกเก็บจากบัญชีคลาวด์ของคุณเอง</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. The machine runs in the person’s own account at a cloud provider.</comment>
+  </data>
+  <data name="approval_note_does_price_unknown" xml:space="preserve">
+    <value>ไม่ทราบราคาที่นี่</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. No price stands on the page, since the cloud provider’s is not known.</comment>
+  </data>
+  <data name="approval_note_does_push" xml:space="preserve">
+    <value>เมื่ออนุมัติ การพุชนี้จะถูกส่งไปยังเซิร์ฟเวอร์ Git หนึ่งครั้ง</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: what approving a push to a git host does, where nothing there is taken away.</comment>
+  </data>
+  <data name="approval_note_does_push_again" xml:space="preserve">
+    <value>เซสชันนี้เคยขอการพุชเดียวกันนี้มาก่อน</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, the last: the session has had an answer to exactly this push before.</comment>
+  </data>
+  <data name="approval_note_does_raise_budget" xml:space="preserve">
+    <value>หลังจากนี้จะใช้จ่ายได้ถึงงบประมาณใหม่</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An agent asks for more money to spend; the new amount stands on the page.</comment>
+  </data>
+  <data name="approval_note_does_replace_commits" xml:space="preserve">
+    <value>การพุชนี้แทนที่คอมมิตที่เซิร์ฟเวอร์ Git มีอยู่ตอนนี้</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, the first of a push that takes commits away on the git host (a forced push).</comment>
+  </data>
+  <data name="approval_note_does_schedule" xml:space="preserve">
+    <value>โปรแกรมจะทำงานตามเวลาเหล่านี้โดยไม่ถามคุณ ภายในขอบเขตที่ระบุไว้ที่นี่ จนกว่าจะมีการเปลี่ยนแปลง</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A program runs by the clock; the times and the limits stand on the page.</comment>
+  </data>
+  <data name="approval_note_does_scheduled" xml:space="preserve">
+    <value>กำหนดการของโปรแกรมขอการอนุมัติจากคุณตรงนี้</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A program that runs by the clock asks before this act, each time.</comment>
+  </data>
+  <data name="approval_note_does_send_device" xml:space="preserve">
+    <value>สิ่งนี้จะส่งไปยังอุปกรณ์ที่ระบุไว้ที่นี่</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A message for an agent on another device named on the page.</comment>
+  </data>
+  <data name="approval_note_does_send_enclave" xml:space="preserve">
+    <value>สิ่งนี้จะเข้าไปในเอนเคลฟที่ระบุไว้ที่นี่</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A message for an agent, or a command, in a private cloud machine named on the page.</comment>
+  </data>
+  <data name="approval_note_does_send_mail" xml:space="preserve">
+    <value>เมื่ออนุมัติ อีเมลนี้จะถูกส่ง</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An email that an agent wrote.</comment>
+  </data>
+  <data name="approval_note_does_send_member" xml:space="preserve">
+    <value>สิ่งนี้จะส่งถึงเอเจนต์ของสมาชิกคนอื่น</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A message for the agent of another person in the network.</comment>
+  </data>
+  <data name="approval_note_does_send_reviewed" xml:space="preserve">
+    <value>ผู้ตรวจไม่ให้ผ่าน หากคุณอนุมัติ ก็ยังต้องมีการอนุมัติอื่นตามปกติ</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A second AI model read the result before it is sent, and found a problem.</comment>
+  </data>
+  <data name="approval_note_does_set_record" xml:space="preserve">
+    <value>แทนที่ทุกระเบียนที่มีชื่อและประเภทนี้</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A DNS record that an agent writes.</comment>
+  </data>
+  <data name="approval_note_does_share_in" xml:space="preserve">
+    <value>หลังจากนี้อีกเครือข่ายหนึ่งจะเข้าถึงสิ่งที่ระบุไว้ที่นี่ได้</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Access from another network to what stands on the page.</comment>
+  </data>
+  <data name="approval_note_does_share_out" xml:space="preserve">
+    <value>หลังจากนี้อุปกรณ์ของคุณจะเข้าถึงอีกเครือข่ายหนึ่งได้</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Access from this person’s device to a service of another network.</comment>
+  </data>
+  <data name="approval_note_does_share_program" xml:space="preserve">
+    <value>ผู้ที่มีลิงก์จะเห็นโปรแกรมตามที่เป็นอยู่ตอนนี้ ไม่ใช่สิ่งที่คุณแก้ไขภายหลัง</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A program the person built is shared by a link.</comment>
+  </data>
+  <data name="approval_note_does_straight" xml:space="preserve">
+    <value>ข้อมูลจะออกสู่อินเทอร์เน็ตโดยตรงจากผู้ให้บริการ ซึ่งเห็นได้ว่าเชื่อมต่อไปที่อยู่ใด</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A private cloud machine’s traffic would no longer go through URnetwork.</comment>
+  </data>
+  <data name="approval_note_does_support" xml:space="preserve">
+    <value>เมื่ออนุมัติ ข้อความนี้จะถูกส่งถึงฝ่ายสนับสนุน</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A message that an agent wrote to URnetwork’s support.</comment>
+  </data>
+  <data name="approval_note_does_unsubscribe" xml:space="preserve">
+    <value>ขอให้รายชื่ออีเมลหยุดส่งถึงที่อยู่ที่ได้รับข้อความนี้ รายชื่อจะไม่รู้อะไรอีก แม้แต่ที่อยู่ IP ของคุณ</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Leaving a mailing list through its own link.</comment>
+  </data>
+  <data name="approval_note_does_write_events" xml:space="preserve">
+    <value>เมื่ออนุมัติ จะบันทึกเฉพาะกิจกรรมที่เปิดสวิตช์ไว้</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Each event is a card with a switch.</comment>
+  </data>
+  <data name="approval_note_event_address" xml:space="preserve">
+    <value>{}: โดเมนของที่อยู่นี้ไม่ถูกต้อง</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. {field} is the name of the line it is about as the page writes it, such as Title or Location: it stands first, so that no language has to bend it. An email address on the line has a domain, the part after the @, that is not a valid internet name, so it may pass for another. The address stands on a line of its own under the sentence, never in it.</comment>
+  </data>
+  <data name="approval_note_event_address_before" xml:space="preserve">
+    <value>{} ก่อนเปลี่ยน: โดเมนของที่อยู่นี้ไม่ถูกต้อง</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. {field} is the name of the line it is about as the page writes it, such as Title or Location: it stands first, so that no language has to bend it. An email address on the line has a domain, the part after the @, that is not a valid internet name, so it may pass for another. The address stands on a line of its own under the sentence, never in it. This one is about what stands in the calendar now, which the change replaces.</comment>
+  </data>
+  <data name="approval_note_event_hidden" xml:space="preserve">
+    <value>{}: อักขระที่ซ่อนอยู่แสดงที่นี่เป็นรหัส</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. {field} is the name of the line it is about as the page writes it, such as Title or Location: it stands first, so that no language has to bend it. The line holds characters that can’t be seen, or that turn the direction of the text. The page writes each as a code such as \u{200B}, so that the person sees that they are there.</comment>
+  </data>
+  <data name="approval_note_event_hidden_before" xml:space="preserve">
+    <value>{} ก่อนเปลี่ยน: อักขระที่ซ่อนอยู่แสดงที่นี่เป็นรหัส</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. {field} is the name of the line it is about as the page writes it, such as Title or Location: it stands first, so that no language has to bend it. The line holds characters that can’t be seen, or that turn the direction of the text. The page writes each as a code such as \u{200B}, so that the person sees that they are there. This one is about what stands in the calendar now, which the change replaces.</comment>
+  </data>
+  <data name="approval_note_event_link" xml:space="preserve">
+    <value>กิจกรรมนี้มีลิงก์ที่เปิดได้จากแอปปฏิทิน</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. Its title, location or description holds a link, and calendar apps make a link in an event one to open. The link and its host each stand on a line of their own under the sentence, never in it.</comment>
+  </data>
+  <data name="approval_note_event_link_host" xml:space="preserve">
+    <value>กิจกรรมนี้มีลิงก์ไปยังโฮสต์ที่มีชื่อไม่ถูกต้อง</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. A link in its title, location or description leads to a host whose name is not a valid internet name, so it may pass for another. The link stands on a line of its own under the sentence, never in it.</comment>
+  </data>
+  <data name="approval_note_event_link_unknown" xml:space="preserve">
+    <value>กิจกรรมนี้มีลิงก์ และอุปกรณ์นี้บอกไม่ได้ว่าลิงก์นำไปที่ใด</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. Its title, location or description holds a link, and the app could not work out which host it leads to. The link stands on a line of its own under the sentence, never in it.</comment>
+  </data>
+  <data name="approval_note_event_source_location" xml:space="preserve">
+    <value>สถานที่มีลิงก์ที่ไม่มีอยู่ในข้อความที่เอเจนต์อ้างถึง</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. The agent says that the event comes from an email message, and the app looked: a link in the event’s location is nowhere in it, so it may lead somewhere the sender never named.</comment>
+  </data>
+  <data name="approval_note_event_source_title" xml:space="preserve">
+    <value>ชื่อเรื่องนี้ไม่มีอยู่ในข้อความที่เอเจนต์อ้างถึง</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. The agent says that the event comes from an email message, and the app looked: the event’s title is nowhere in it, so the agent may have made it up or have it from somewhere else.</comment>
+  </data>
+  <data name="approval_note_event_source_unread" xml:space="preserve">
+    <value>อุปกรณ์นี้อ่านข้อความที่เอเจนต์อ้างถึงไม่ได้</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. The agent says that the event comes from an email message. The app could not find or read that message on this device, so nothing here confirms what the agent says.</comment>
+  </data>
+  <data name="approval_note_holder_reads" xml:space="preserve">
+    <value>ผู้ที่ครอบครองเครื่องนี้อาจอ่านข้อมูลทั้งหมดในอุปกรณ์ของคุณได้ด้วยการโจมตีที่ไม่มีการตรวจสอบใดตรวจพบ</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The holder is whoever physically controls the machine the enclave runs on. The same words as compute_holder_notice.</comment>
+  </data>
+  <data name="approval_note_holder_reads_mail" xml:space="preserve">
+    <value>ผู้ครอบครองอาจอ่านอีเมลที่เครื่องนี้รับให้สมาชิกแต่ละคนได้</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. Under approval_note_holder_reads, for an enclave that sorts the network’s mail. The same words as compute_holder_indexer.</comment>
+  </data>
+  <data name="approval_note_host_international" xml:space="preserve">
+    <value>ชื่อโฮสต์นี้มีตัวอักษรพิเศษ ที่นี่แสดงในรูปแบบเข้ารหัส</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. A host of the request has letters outside a to z, such as ü or Cyrillic ones, which can look like another host’s. The page writes it in its encoded form, which begins with xn--. The host stands on a line of its own under the sentence, never in it.</comment>
+  </data>
+  <data name="approval_note_import_offline" xml:space="preserve">
+    <value>ทำงานในเอนเคลฟของตัวเอง โดยไม่มีอินเทอร์เน็ต</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own.</comment>
+  </data>
+  <data name="approval_note_import_online" xml:space="preserve">
+    <value>ทำงานในเอนเคลฟของตัวเองและใช้อินเทอร์เน็ตของเครือข่ายคุณ เหมือนเอนเคลฟอื่นของคุณ</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own.</comment>
+  </data>
+  <data name="approval_note_import_reads_all" xml:space="preserve">
+    <value>อ่านไฟล์ อีเมล ปฏิทิน และประวัติของคุณได้ และจะถามก่อนเขียนหรือส่ง</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own. Under approval_note_import_offline: what the imported skills can read in this version.</comment>
+  </data>
+  <data name="approval_note_import_reads_repos" xml:space="preserve">
+    <value>อ่านที่เก็บและประวัติของคุณได้ และจะถามก่อนอ่านอีเมล ปฏิทิน บริการ หรือไฟล์ส่วนตัวของคุณ รวมถึงก่อนเขียนหรือส่ง</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own. Under approval_note_import_online: what the imported skills can read in this version. Repos are the person’s own, stored in URnetwork.</comment>
+  </data>
+  <data name="approval_note_indexer_reads_mail" xml:space="preserve">
+    <value>จะอ่านอีเมลขาเข้าของสมาชิกทุกคน และทุกกล่องจดหมายที่สมาชิกให้สิทธิ์เข้าถึง</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The enclave would sort mail for the whole network. A mailbox is read only where its member gives access.</comment>
+  </data>
+  <data name="approval_note_instead_git_list" xml:space="preserve">
+    <value>อุปกรณ์เครื่องอื่นอนุมัติรายการนี้ได้ หรือเพิ่มที่เก็บด้วยตัวเองในการตั้งค่า</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence in place of Approve, on a computer where nobody can say yes to an agent’s request to use a git repository that isn’t on the person’s list. Settings is the app’s settings page, named as in settings.</comment>
+  </data>
+  <data name="approval_note_link_host" xml:space="preserve">
+    <value>ชื่อโฮสต์ในลิงก์นี้ไม่ถูกต้อง</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. The link’s host is not a valid internet name, so it may pass for another. The link stands on a line of its own on the page.</comment>
+  </data>
+  <data name="approval_note_link_unknown" xml:space="preserve">
+    <value>อุปกรณ์นี้บอกไม่ได้ว่าลิงก์นี้นำไปที่ใด</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. The app could not work out which host the link leads to. The link stands on a line of its own on the page.</comment>
+  </data>
+  <data name="approval_note_request_hidden" xml:space="preserve">
+    <value>อักขระที่ซ่อนอยู่ในคำขอนี้แสดงเป็นรหัส</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. Some text of the request holds characters that can’t be seen, or that turn the direction of the text. The page writes each as a code such as \u{200B}.</comment>
+  </data>
+  <data name="approval_note_request_high_risk" xml:space="preserve">
+    <value>คำขอนี้ถือว่ามีความเสี่ยงสูง</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The network’s rules, or the agent that asks, count this request as high risk.</comment>
+  </data>
+  <data name="approval_note_request_long" xml:space="preserve">
+    <value>คำขอนี้ยาวเกินกว่าจะแสดงทั้งหมดบนอุปกรณ์นี้</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. A text of it, or a list, is longer than the app shows whole, and nothing is approved that was not shown.</comment>
+  </data>
+  <data name="approval_note_request_mismatch" xml:space="preserve">
+    <value>สิ่งที่คำขอนี้แสดงไม่ตรงกับสิ่งที่จะทำจริง</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. The app checked it: the words it shows are not what it holds, so approving could allow something else than what the person reads.</comment>
+  </data>
+  <data name="approval_note_request_name" xml:space="preserve">
+    <value>อุปกรณ์นี้ตรวจสอบชื่อในคำขอนี้ไม่ได้</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. An agent asks to receive connections under a name, and this device could not confirm which service the name stands for.</comment>
+  </data>
+  <data name="approval_note_request_newer" xml:space="preserve">
+    <value>แอปเวอร์ชันนี้แสดงคำขอทั้งหมดไม่ได้</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. It was made by a newer version and holds something this version does not know how to show.</comment>
+  </data>
+  <data name="approval_note_request_read_outside" xml:space="preserve">
+    <value>เอเจนต์อ่านเนื้อหาจากภายนอกก่อนขอสิ่งนี้ เนื้อหานั้นอาจสั่งให้ขอก็ได้</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. Content from outside is a web page, an email or a file somebody else wrote. It can hold hidden instructions for the agent.</comment>
+  </data>
+  <data name="approval_note_request_sealed" xml:space="preserve">
+    <value>อุปกรณ์นี้เปิดบางส่วนของคำขอนี้ไม่ได้</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. A part of it is encrypted for the person’s devices, and this device could not open it.</comment>
+  </data>
+  <data name="approval_note_request_unread" xml:space="preserve">
+    <value>อุปกรณ์นี้อ่านทุกอย่างที่คำขอนี้เกี่ยวข้องไม่ได้</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. Something it holds or names, such as the versions of files it would release, could not be read or checked on this device.</comment>
+  </data>
+  <data name="approval_note_runs_unwatched" xml:space="preserve">
+    <value>ไม่มีใครเฝ้าดูการทำงานเหล่านี้ ข้อกำหนดของแพ็กเกจคุณมีผล และคุณต้องปฏิบัติตามเอง</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person’s program would run on a schedule and use a plan they pay another company for, such as ChatGPT. That company’s terms apply to these runs.</comment>
+  </data>
+  <data name="approval_note_support_files" xml:space="preserve">
+    <value>แสดงไฟล์ในข้อความนี้ที่นี่ไม่ได้</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. An agent asks to send a message with files to URnetwork’s support, and this page can’t show the files, so they can’t be approved here.</comment>
+  </data>
+  <data name="approval_note_support_readers" xml:space="preserve">
+    <value>ฝ่ายสนับสนุนของ URnetwork และบริษัทที่ระบุในคำชี้แจงจะอ่านข้อความนี้</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. An agent asks to send a message to URnetwork’s support. The disclosure is the notice on the Support page, which names the companies that handle support for URnetwork.</comment>
+  </data>
+  <data name="approval_note_support_readers_person" xml:space="preserve">
+    <value>เจ้าหน้าที่ในทีมสนับสนุนของ URnetwork จะอ่านข้อความนี้</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. An agent asks to send a message to URnetwork’s support.</comment>
+  </data>
+  <data name="approval_note_support_readers_triage" xml:space="preserve">
+    <value>เจ้าหน้าที่ในทีมสนับสนุนของ URnetwork เอเจนต์ AI และผู้ให้บริการโมเดลจะอ่านข้อความนี้</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. An agent asks to send a message to URnetwork’s support. An AI agent sorts the messages first; the company that runs its model sees them too.</comment>
+  </data>
   <data name="approval_old_devices" xml:space="preserve">
     <value>อุปกรณ์ที่ควรนำออก</value>
     <comment>Pending approvals, old browser devices near the network's cap: the title over the devices to remove</comment>
@@ -1528,6 +2248,174 @@
   <data name="approval_revoke_title" xml:space="preserve">
     <value>เพิกถอนสิทธิ์ของอุปกรณ์นี้ไหม</value>
     <comment>Pending approvals: asks before the device that was just added is revoked</comment>
+  </data>
+  <data name="approval_word_afterwards" xml:space="preserve">
+    <value>หลังงานที่กำลังทำ</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After How it starts.</comment>
+  </data>
+  <data name="approval_word_blocker" xml:space="preserve">
+    <value>ปัญหาที่ขัดขวางการส่งมอบ</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After How serious: a finding that has to be put right before anything is sent.</comment>
+  </data>
+  <data name="approval_word_calendar_viewers" xml:space="preserve">
+    <value>ทุกคนที่ดูปฏิทินนี้ได้</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Audience, on a calendar’s request: who would see the events.</comment>
+  </data>
+  <data name="approval_word_crosses" xml:space="preserve">
+    <value>คำสั่งบนอุปกรณ์นั้นจะได้เนื้อหาของการทำงานนี้</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What it’s for. The command runs on another machine.</comment>
+  </data>
+  <data name="approval_word_from_container" xml:space="preserve">
+    <value>มาจากคอนเทนเนอร์ในเอนเคลฟ</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. A container is a closed-off program on an enclave, a private cloud machine.</comment>
+  </data>
+  <data name="approval_word_from_enclave" xml:space="preserve">
+    <value>มาจากเอนเคลฟ</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. An enclave is a private cloud machine.</comment>
+  </data>
+  <data name="approval_word_goes_on" xml:space="preserve">
+    <value>เอเจนต์จะทำงานนี้ต่อ</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What it’s for. The agent there gets what the earlier run holds.</comment>
+  </data>
+  <data name="approval_word_internet_chosen" xml:space="preserve">
+    <value>ผ่านทางออกที่คุณเลือก</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Internet access. An exit is a device whose internet connection others use.</comment>
+  </data>
+  <data name="approval_word_internet_exits" xml:space="preserve">
+    <value>ผ่าน URnetwork</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Internet access.</comment>
+  </data>
+  <data name="approval_word_internet_none" xml:space="preserve">
+    <value>ไม่มี</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Internet access.</comment>
+  </data>
+  <data name="approval_word_internet_straight" xml:space="preserve">
+    <value>ตรงจากผู้ให้บริการ</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Internet access. The company that runs the machine sees where its traffic goes.</comment>
+  </data>
+  <data name="approval_word_into_running" xml:space="preserve">
+    <value>ระหว่างงานที่กำลังทำ</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After How it starts. The agent gets the text while it works, and it changes what it does.</comment>
+  </data>
+  <data name="approval_word_it_decides" xml:space="preserve">
+    <value>อุปกรณ์อีกเครื่องเป็นผู้ตัดสิน</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the agent is busy: the software on that device chooses to wait or to start a new session.</comment>
+  </data>
+  <data name="approval_word_major" xml:space="preserve">
+    <value>ปัญหาร้ายแรง</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After How serious: a serious finding of a reviewer.</comment>
+  </data>
+  <data name="approval_word_new_session" xml:space="preserve">
+    <value>เซสชันใหม่</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the agent is busy: the task starts a new session.</comment>
+  </data>
+  <data name="approval_word_new_task" xml:space="preserve">
+    <value>เป็นงานใหม่</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After How it starts.</comment>
+  </data>
+  <data name="approval_word_no" xml:space="preserve">
+    <value>ไม่</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. The answer to what the line’s label asks.</comment>
+  </data>
+  <data name="approval_word_no_end" xml:space="preserve">
+    <value>ไม่มีกำหนดสิ้นสุด</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After the label Until: what the request allows stays allowed for good.</comment>
+  </data>
+  <data name="approval_word_nobody" xml:space="preserve">
+    <value>ไม่มีใคร</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After The calendar mails: the provider sends no mail about the event.</comment>
+  </data>
+  <data name="approval_word_not_read" xml:space="preserve">
+    <value>อ่านบนอุปกรณ์นี้ไม่ได้</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After a label: this device has no copy of it to show.</comment>
+  </data>
+  <data name="approval_word_own_data" xml:space="preserve">
+    <value>ข้อมูลของคุณเองในบริการ</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What it changes.</comment>
+  </data>
+  <data name="approval_word_per_day" xml:space="preserve">
+    <value>ทุกวัน</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After The budget is for.</comment>
+  </data>
+  <data name="approval_word_per_month" xml:space="preserve">
+    <value>ทุกเดือน</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After The budget is for.</comment>
+  </data>
+  <data name="approval_word_per_run" xml:space="preserve">
+    <value>ทุกการทำงาน</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After The budget is for. A run is one piece of work of an agent.</comment>
+  </data>
+  <data name="approval_word_program_not_trusted" xml:space="preserve">
+    <value>คุณยังไม่ได้เชื่อถือโปรแกรมนี้</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. A program is a saved set of agents, tools and limits.</comment>
+  </data>
+  <data name="approval_word_reaches_people" xml:space="preserve">
+    <value>ไปถึงคนอื่น</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What it changes.</comment>
+  </data>
+  <data name="approval_word_read_outside" xml:space="preserve">
+    <value>เอเจนต์อ่านเนื้อหาจากภายนอก</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. A web page, an email or a file somebody else wrote.</comment>
+  </data>
+  <data name="approval_word_reads_unseen" xml:space="preserve">
+    <value>URnetwork มองไม่เห็นว่าเซสชันนี้อ่านอะไร</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. The agent runs in another app, whose own reading URnetwork does not see.</comment>
+  </data>
+  <data name="approval_word_record_unread" xml:space="preserve">
+    <value>อ่านบันทึกงานของเอเจนต์ไม่ได้</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks.</comment>
+  </data>
+  <data name="approval_word_ref_adds" xml:space="preserve">
+    <value>เพิ่มคอมมิตใหม่</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What happens there: the branch keeps what it has and gets new commits.</comment>
+  </data>
+  <data name="approval_word_ref_deletes" xml:space="preserve">
+    <value>ถูกลบที่นั่น</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What happens there: the branch or the tag is gone from the git host afterwards.</comment>
+  </data>
+  <data name="approval_word_ref_moves" xml:space="preserve">
+    <value>ย้ายไปยังคอมมิตอื่น</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What happens there: the tag names another commit afterwards.</comment>
+  </data>
+  <data name="approval_word_ref_new" xml:space="preserve">
+    <value>ใหม่ที่นั่น</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What happens there: the branch or the tag doesn’t exist on the git host yet.</comment>
+  </data>
+  <data name="approval_word_ref_replaces" xml:space="preserve">
+    <value>คอมมิตที่นั่นถูกแทนที่</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What happens there: commits the branch has on the git host are gone from it afterwards.</comment>
+  </data>
+  <data name="approval_word_same_program" xml:space="preserve">
+    <value>เซสชันอื่นของแอปเดียวกันอ่านเนื้อหาจากภายนอก</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. Another session of the software that runs this agent.</comment>
+  </data>
+  <data name="approval_word_scheduled" xml:space="preserve">
+    <value>กำหนดการของโปรแกรมขอการอนุมัติจากคุณตรงนี้</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why this asks: nothing is wrong with the request, the program’s schedule asks for an answer each time.</comment>
+  </data>
+  <data name="approval_word_session_folder" xml:space="preserve">
+    <value>โฟลเดอร์ของเซสชัน</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Folder.</comment>
+  </data>
+  <data name="approval_word_settings_changed" xml:space="preserve">
+    <value>การตั้งค่าของเอเจนต์เปลี่ยนไป</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. The settings of the software that runs the agent.</comment>
+  </data>
+  <data name="approval_word_unwatched" xml:space="preserve">
+    <value>งานบางส่วนของเอเจนต์ไม่ได้ถูกบันทึก</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. The app could not follow all that the agent did.</comment>
+  </data>
+  <data name="approval_word_waits" xml:space="preserve">
+    <value>งานจะรอ</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the agent is busy.</comment>
+  </data>
+  <data name="approval_word_web_tool" xml:space="preserve">
+    <value>เอเจนต์ใช้เว็บ</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks.</comment>
+  </data>
+  <data name="approval_word_yes" xml:space="preserve">
+    <value>ใช่</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. The answer to what the line’s label asks.</comment>
   </data>
   <data name="approvals_failed" xml:space="preserve">
     <value>โหลดการอนุมัติไม่ได้</value>
@@ -4030,10 +4918,6 @@
     <value>อยู่ในรายการ</value>
     <comment>Android Account Bridge BR1 status for an endpoint that this device publishes in its list.</comment>
   </data>
-  <data name="bridge_live_updates" xml:space="preserve">
-    <value>การอัปเดตแบบเรียลไทม์</value>
-    <comment>Account Bridge. Review the listeners publishing disclosure for live updates.</comment>
-  </data>
   <data name="bridge_member_device" xml:space="preserve">
     <value>อุปกรณ์ของสมาชิก</value>
     <comment>Android Account Bridge BR1 ownership label for a device belonging to another network member.</comment>
@@ -4053,6 +4937,18 @@
   <data name="bridge_no_matching" xml:space="preserve">
     <value>ไม่พบปลายทางที่เผยแพร่ซึ่งตรงกัน</value>
     <comment>Account Bridge endpoint and device controls. No matching published endpoints.</comment>
+  </data>
+  <data name="bridge_not_live" xml:space="preserve">
+    <value>รายการนี้ไม่ได้อัปเดตสด</value>
+    <comment>Bridge (BR1). The title of a card over the devices: the list doesn't follow the network until this device shares its own.</comment>
+  </data>
+  <data name="bridge_not_live_admin" xml:space="preserve">
+    <value>การเปลี่ยนแปลงจะไม่แสดงที่นี่จนกว่าเจ้าของหรือผู้ดูแลระบบจะยินยอมแชร์รายการของอุปกรณ์</value>
+    <comment>Bridge (BR1). Under “This list isn’t live”, where only an Owner or Admin can agree.</comment>
+  </data>
+  <data name="bridge_not_live_you" xml:space="preserve">
+    <value>การเปลี่ยนแปลงจะไม่แสดงที่นี่จนกว่าคุณจะยินยอมแชร์รายการของอุปกรณ์นี้</value>
+    <comment>Bridge (BR1). Under “This list isn’t live”, over a button that opens what is shared.</comment>
   </data>
   <data name="bridge_own_device" xml:space="preserve">
     <value>อุปกรณ์อื่นของคุณ</value>
@@ -4141,6 +5037,10 @@
   <data name="bridge_service_type" xml:space="preserve">
     <value>ประเภทบริการ DNS-SD</value>
     <comment>Account Bridge endpoint and device controls. DNS-SD service type</comment>
+  </data>
+  <data name="bridge_share_list" xml:space="preserve">
+    <value>แชร์รายการของอุปกรณ์นี้</value>
+    <comment>Bridge (BR1). The title of the page that says what sharing this device's list tells other devices.</comment>
   </data>
   <data name="bridge_tagged_device" xml:space="preserve">
     <value>อุปกรณ์ที่มีแท็ก</value>
@@ -5204,9 +6104,13 @@
     <value>ใครส่งอีเมลมาบ้าง</value>
     <comment>Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. The menu action of a login, and the title of the sheet it opens, which lists who has sent mail to that login's address.</comment>
   </data>
+  <data name="burner_logins" xml:space="preserve">
+    <value>ข้อมูลเข้าสู่ระบบ</value>
+    <comment>Burner, a product name, is the app's private email and password manager. The title over the person's saved logins that have no category: a list on Burner's home (B1 in DESIGN-UI.md), and the page of that list (B6).</comment>
+  </data>
   <data name="burner_logins_failed" xml:space="preserve">
     <value>อ่านข้อมูลเข้าสู่ระบบของคุณไม่ได้</value>
-    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A line over the categories: the saved logins could not be read.</comment>
+    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A line over the categories, or in place of the logins while mail is off: the saved logins could not be read.</comment>
   </data>
   <data name="burner_logins_not_consented" xml:space="preserve">
     <value>อุปกรณ์นี้อ่านข้อมูลเข้าสู่ระบบของคุณไม่ได้</value>
@@ -5218,7 +6122,11 @@
   </data>
   <data name="burner_mail_off" xml:space="preserve">
     <value>ยังไม่ได้เปิดใช้อีเมลสำหรับเครือข่ายนี้</value>
-    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Shown in place of everything while the network has no mail.</comment>
+    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Shown at the top while mail is off for the network, in place of the inboxes, groups and categories. The person's saved logins, where there are any, stand below it.</comment>
+  </data>
+  <data name="burner_mail_off_gives" xml:space="preserve">
+    <value>อีเมลให้ที่อยู่และที่เก็บข้อมูลเข้าสู่ระบบแก่คุณ</value>
+    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. It stands under the line that mail isn't on for this network yet, where the network never had mail: what mail brings. A login can't be saved before.</comment>
   </data>
   <data name="burner_mail_tools" xml:space="preserve">
     <value>เครื่องมืออีเมล</value>
@@ -8560,6 +9468,22 @@
     <value>เปิด {0} ({1}) แล้วตั้งสมาชิกคนอื่นเป็นเจ้าของก่อนลบบัญชี</value>
     <comment>Android Account and Team deletion, A3. Open {team} ({id}) and make another member an Owner before deleting your account.</comment>
   </data>
+  <data name="delete_account_save_first" xml:space="preserve">
+    <value>บันทึกสิ่งที่คุณต้องการเก็บไว้ก่อน สำเนาที่ส่งออกจะยังเข้ารหัสอยู่ และไม่มีสิ่งใดเปิดได้เมื่อบัญชีถูกลบแล้ว</value>
+    <comment>The same page, right after each of the three sentences delete_account_storage_*. A copy exported from the app opens only with keys that go with the account, so the person has to save what they want to keep in another way, before they delete.</comment>
+  </data>
+  <data name="delete_account_storage_either" xml:space="preserve">
+    <value>หากเครือข่ายส่วนตัวของคุณมีอีเมล ข้อมูลเข้าสู่ระบบที่บันทึกไว้ เซสชันบอต หรือไฟล์ คุณจะเสียข้อมูลเหล่านั้นถาวร สิ่งที่ URnetwork เก็บไว้และสิ่งที่อยู่ในอุปกรณ์นี้จะถูกลบ และแอปจะเปิดสิ่งที่อยู่ในอุปกรณ์อื่นของคุณไม่ได้อีก</value>
+    <comment>The page that deletes the person's account, under the question and before the delete button. One sentence for both places: it isn't known where these things are, or whether there are any, or a part is in each place. “Personal network” is the person's own, not a Team's.</comment>
+  </data>
+  <data name="delete_account_storage_hosted" xml:space="preserve">
+    <value>อีเมล ข้อมูลเข้าสู่ระบบที่บันทึกไว้ เซสชันบอต และไฟล์ของคุณบน URnetwork จะถูกลบถาวร ไม่มีใครกู้คืนได้</value>
+    <comment>The page that deletes the person's account, under the question and before the delete button. Their mail, saved logins, bot sessions and files are stored by URnetwork, which deletes them with the account, with no way back.</comment>
+  </data>
+  <data name="delete_account_storage_own_devices" xml:space="preserve">
+    <value>อีเมล ข้อมูลเข้าสู่ระบบที่บันทึกไว้ เซสชันบอต และไฟล์ของคุณอยู่ในอุปกรณ์ของคุณเอง และ URnetwork ไม่มีสำเนา การลบบัญชีจะลบข้อมูลเหล่านี้ออกจากอุปกรณ์นี้ถาวร ในอุปกรณ์อื่นของคุณข้อมูลจะยังอยู่จนกว่าคุณจะลบที่นั่น แต่แอปจะเปิดไม่ได้อีก</value>
+    <comment>The page that deletes the person's account, under the question and before the delete button. The same things are stored on the person's own devices alone. Never say that removing the app erases them.</comment>
+  </data>
   <data name="delete_account_subscription_app_store" xml:space="preserve">
     <value>การสมัครสมาชิก App Store ของคุณจะต่ออายุในวันที่ {}</value>
     <comment>Delete account sheet: the warning's line for an App Store subscription that will bill again. {date} is the end of its current period, already formatted by the app ("Jan 8, 2027"), inserted as is.</comment>
@@ -8958,7 +9882,7 @@
   </data>
   <data name="dev_export_all_logs" xml:space="preserve">
     <value>ส่งออกล็อกทั้งหมด (ดิบ)</value>
-    <comment>Developer tools screen: action for exporting all diagnostic logs without redaction.</comment>
+    <comment>Developer tools screen: action for exporting all diagnostic logs as they were logged, addresses and ids included. Sign-in secrets alone are masked. “Raw” is the opposite of “redacted”.</comment>
   </data>
   <data name="dev_export_failed" xml:space="preserve">
     <value>ส่งออกไม่สำเร็จ: {}</value>
@@ -17046,8 +17970,8 @@
     <comment>Description under the add-widgets settings row.</comment>
   </data>
   <data name="settings_approval_admission" xml:space="preserve">
-    <value>การรับอุปกรณ์เข้าระบบ</value>
-    <comment>Account Settings, pending approvals for the enrolled device. Device admission</comment>
+    <value>ให้อุปกรณ์เข้าร่วม</value>
+    <comment>Pending approvals: the name of a request in the list, and the title of its page: a new device waits to join the network.</comment>
   </data>
   <data name="settings_approval_id" xml:space="preserve">
     <value>รหัสการอนุมัติ</value>
@@ -17317,6 +18241,18 @@
     <value>แสดง URnetwork</value>
     <comment>Tray menu item that brings the app window back to the front.</comment>
   </data>
+  <data name="sidecar_add_sign_in_first" xml:space="preserve">
+    <value>เพิ่มวิธีลงชื่อเข้าใช้ให้บัญชีนี้ก่อน เพื่อให้คุณกลับมาใช้บัญชีนี้ได้</value>
+    <comment>The app's sidecar pages (Burner, Bot, Support, Storage), where only a new sign-in on this device brings them back (session_ended and person_unknown in sidecar/SidecarStatePresentation.kt), to a guest: someone on an account with no way to sign in. It follows "Signed out from another device. Sign in again to use this." or "Sign in to use this." and stands over the button Add sign-in method. Signing out first would leave them no way back to the account.</comment>
+  </data>
+  <data name="sidecar_sign_in_again_body" xml:space="preserve">
+    <value>คุณจะออกจากระบบบนอุปกรณ์นี้และการเชื่อมต่อ VPN จะสิ้นสุดลง จากนั้นคุณลงชื่อเข้าใช้อีกครั้งได้</value>
+    <comment>The app's sidecar pages (Burner, Bot, Support, Storage), where only a new sign-in on this device brings them back (session_ended and person_unknown in sidecar/SidecarStatePresentation.kt). The question after "Sign in", before the app signs the person out; its buttons are Sign out and Cancel. The body: signing out also ends the VPN connection.</comment>
+  </data>
+  <data name="sidecar_sign_in_again_title" xml:space="preserve">
+    <value>ลงชื่อเข้าใช้อีกครั้งไหม</value>
+    <comment>The app's sidecar pages (Burner, Bot, Support, Storage), where only a new sign-in on this device brings them back (session_ended and person_unknown in sidecar/SidecarStatePresentation.kt). The question after "Sign in", before the app signs the person out; its buttons are Sign out and Cancel. The title.</comment>
+  </data>
   <data name="sidecar_state_enroll_refused" xml:space="preserve">
     <value>ตั้งค่าส่วนนี้ในอุปกรณ์นี้ไม่ได้</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. Joining the network from this device was refused; the service's own message is shown beneath it. "this" is the screen's feature.</comment>
@@ -17332,6 +18268,14 @@
   <data name="sidecar_state_locked" xml:space="preserve">
     <value>ปลดล็อกอุปกรณ์นี้เพื่อใช้งานส่วนนี้</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. The device has not been unlocked since it started, so the sidecar's keys cannot be opened yet. "this" is the screen's feature.</comment>
+  </data>
+  <data name="sidecar_state_no_answer" xml:space="preserve">
+    <value>เซิร์ฟเวอร์ไม่ตอบสนอง ระบบจะลองอีกครั้งโดยอัตโนมัติ</value>
+    <comment>Why Burner, Bot, Storage or Support can't open on this device yet: the device has a network, but URnetwork's server gave no answer while this device was being set up. The app asks again by itself, and the page has a Retry button beside it for somebody who doesn't want to wait. The server is one of ours, not a mail or web server of the person's.</comment>
+  </data>
+  <data name="sidecar_state_no_connection" xml:space="preserve">
+    <value>ไม่มีการเชื่อมต่อ การตั้งค่าจะดำเนินต่อทันทีที่คุณกลับมาออนไลน์</value>
+    <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot, Storage and Settings screens in place of their content and above Support's message field, with a Retry button, and on the Developer screen's sidecar line. The feature isn't set up on this phone yet, and the phone has no network. It goes on by itself once there is one.</comment>
   </data>
   <data name="sidecar_state_not_preview" xml:space="preserve">
     <value>ยังไม่พร้อมใช้งานสำหรับเครือข่ายนี้</value>
@@ -17356,6 +18300,10 @@
   <data name="sidecar_state_open_failed" xml:space="preserve">
     <value>เริ่มทำงานในอุปกรณ์นี้ไม่ได้</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. The sidecar could not start on this device; the cause is shown beneath it.</comment>
+  </data>
+  <data name="sidecar_state_other_sign_in" xml:space="preserve">
+    <value>อุปกรณ์นี้ตั้งค่าไว้สำหรับคนอื่นในเครือข่ายของคุณ</value>
+    <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content, with no button, and on the Developer screen's sidecar line. A team is one network of several people, and what is set up on this device belongs to another of them, so it stays closed to the person who is signed in.</comment>
   </data>
   <data name="sidecar_state_paused" xml:space="preserve">
     <value>หยุดชั่วคราวขณะที่แอปทำงานอยู่เบื้องหลัง</value>
@@ -18751,6 +19699,10 @@
     <value>รวมไว้ในข้อมูลสำรองของโทรศัพท์นี้</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): a switch, on by default, for whether the storage this phone holds goes into the phone's own operating-system backup.</comment>
   </data>
+  <data name="storage_being_set_up" xml:space="preserve">
+    <value>ยังตั้งค่าพื้นที่จัดเก็บส่วนตัวของคุณอยู่ ลองอีกครั้งในอีกสักครู่</value>
+    <comment>In place of a person's saved chats, programs and the like, in the Bot tab and on ur.io, while there is nowhere to keep them yet. Their private storage, which only their own devices can read, is made by the device they set up first. That is still running and finishes by itself.</comment>
+  </data>
   <data name="storage_cache_cap" xml:space="preserve">
     <value>แคชของอุปกรณ์นี้: {0} จาก {1}</value>
     <comment>Account › Storage (ST3, ST4 in DESIGN-UI.md): another device holds the network's store; this device keeps a cache of it, {size} of its cap {cap} (sizes such as 400 MB and 2 GB).</comment>
@@ -18891,6 +19843,10 @@
     <value>กำลังคัดลอก · {}</value>
     <comment>Account &gt; Storage, the Export row while it runs; {size} is how much was written so far</comment>
   </data>
+  <data name="storage_finish_first_device" xml:space="preserve">
+    <value>เปิด URnetwork บนอุปกรณ์ที่คุณตั้งค่าเป็นเครื่องแรก อุปกรณ์นั้นจะตั้งค่าพื้นที่จัดเก็บส่วนตัวของคุณให้เสร็จ</value>
+    <comment>In place of a person's saved chats, programs and the like, in the Bot tab and on ur.io, while there is nowhere to keep them yet. Their private storage, which only their own devices can read, is made by the device they set up first. This device can't make it, so the person has to open the app on the other one. "The device you set up first" is the first one of theirs that they signed in on and set up, not the first in a list.</comment>
+  </data>
   <data name="storage_full_body" xml:space="preserve">
     <value>ไฟล์ อีเมล และประวัติใหม่จะไม่ถูกบันทึกที่นั่นจนกว่าจะมีพื้นที่ว่าง การอ่านและการลบยังใช้ได้ และอีเมลขาเข้าจะรออยู่ที่ผู้ส่ง</value>
     <comment>Account &gt; Storage, under "Storage full on nas": what still works</comment>
@@ -18910,6 +19866,14 @@
   <data name="storage_indexer" xml:space="preserve">
     <value>ตัวจัดทำดัชนีที่เก็บข้อมูล</value>
     <comment>Account &gt; Storage: the row for the device that keeps one storage for all the person's devices, a feature name</comment>
+  </data>
+  <data name="storage_key_no_device" xml:space="preserve">
+    <value>เราไม่พบว่ามีอุปกรณ์เครื่องอื่นของคุณที่มีคีย์ของพื้นที่จัดเก็บส่วนตัวของคุณ ลองเปิดอุปกรณ์เครื่องอื่นของคุณ เพราะอาจมีเครื่องหนึ่งที่ยังมีคีย์อยู่</value>
+    <comment>In place of a person's saved chats, programs and the like, in the Bot tab and on ur.io, on a device they added. Their private storage exists, but this device doesn't have the key that opens it, and we know of no other device of theirs that has it. We can't be sure: a device that was turned off early may have the key and not be known. So never say here that the key or the storage is lost. Opening a device that has the key passes it on by itself. The key is a cryptographic one: nobody types it or sees it. storage_key_other_device is the sentence when such a device is known.</comment>
+  </data>
+  <data name="storage_key_other_device" xml:space="preserve">
+    <value>เปิด URnetwork บนอุปกรณ์เครื่องอื่นของคุณ อุปกรณ์นั้นจะส่งคีย์ของพื้นที่จัดเก็บส่วนตัวให้อุปกรณ์นี้</value>
+    <comment>In place of a person's saved chats, programs and the like, in the Bot tab and on ur.io, on a device they added. Their private storage exists, and only their own devices hold the key that opens it. This device doesn't have that key yet. Any other device of theirs that has it passes it on by itself once the app is open there. The key is a cryptographic one: nobody types it or sees it.</comment>
   </data>
   <data name="storage_keys_missing" xml:space="preserve">
     <value>ที่เก็บข้อมูลของโทรศัพท์นี้กลับมาจากข้อมูลสำรองแล้ว แต่กุญแจยังไม่กลับมา การกู้คืนของคุณจะนำกุญแจกลับมา หากไม่มีจะอ่านที่เก็บนี้ไม่ได้</value>
@@ -19062,6 +20026,18 @@
   <data name="storage_move_which" xml:space="preserve">
     <value>การย้ายใด</value>
     <comment>Moving storage: the title over several moves, one of which is shown</comment>
+  </data>
+  <data name="storage_moving" xml:space="preserve">
+    <value>กำลังย้ายพื้นที่จัดเก็บของคุณ ลองอีกครั้งในอีกสักครู่</value>
+    <comment>In place of an error, on the pages of a person's saved chats, programs and settings in the Bot tab and on ur.io, when something can't be saved or read because this device is changing over from its own storage to the network's shared storage. It ends by itself. Storage is where the person's data is kept, on a device or with URnetwork; it doesn't mean free space on a disk. The page has a Try again button beside it.</comment>
+  </data>
+  <data name="storage_moving_waits" xml:space="preserve">
+    <value>ยังย้ายพื้นที่จัดเก็บของคุณอยู่ การย้ายจะดำเนินต่อเมื่อ {} ออนไลน์</value>
+    <comment>On the Storage page (ST3 in DESIGN-UI.md), and in place of an error on the pages of a person's saved chats, programs and settings. This device is changing over from its own storage to the network's shared storage, and has waited more than a minute for the device that holds that storage, which is off or away. Nothing is lost, and the move goes on by itself. Storage is where the person's data is kept; it doesn't mean free space on a disk. {device} is the name its owner gave that device; the app shortens it and isolates its direction. Before that minute: storage_moving; where the name isn't known: storage_moving_waits_unnamed.</comment>
+  </data>
+  <data name="storage_moving_waits_unnamed" xml:space="preserve">
+    <value>ยังย้ายพื้นที่จัดเก็บของคุณอยู่ การย้ายจะดำเนินต่อเมื่ออุปกรณ์ที่เก็บข้อมูลไว้ออนไลน์</value>
+    <comment>On the Storage page (ST3 in DESIGN-UI.md), and in place of an error on the pages of a person's saved chats, programs and settings. This device is changing over from its own storage to the network's shared storage, and has waited more than a minute for the device that holds that storage, which is off or away. Nothing is lost, and the move goes on by itself. Storage is where the person's data is kept; it doesn't mean free space on a disk. storage_moving_waits is the same sentence with the device's name, which isn't known here.</comment>
   </data>
   <data name="storage_on_cloud_vm_aws" xml:space="preserve">
     <value>บน {0} VM ของคุณในบัญชี AWS {1}</value>
@@ -19411,6 +20387,14 @@
     <value>ก่อนข้อความแรกของคุณ</value>
     <comment>The Support tab's notice of who reads what is sent to support (S3 in DESIGN-UI.md), shown whole before the first message and whenever its facts change. The notice's own text comes from a signed policy, not from here. The sheet's title the first time.</comment>
   </data>
+  <data name="support_form_goes_to" xml:space="preserve">
+    <value>ข้อความนี้จะส่งถึงทีม URnetwork พร้อมกับสิ่งที่ล้มเหลวในอุปกรณ์นี้ คำตอบจะไม่แสดงที่นี่ หากต้องการคำตอบ โปรดส่งอีเมลไปที่ support@ur.io</value>
+    <comment>The Support page while Burner and Bot can't start on this device: a line above the Send button of a plain message field. The page shows, below this line, exactly what goes along with the message: a short code for what failed and the app's version. Nobody answers in the app: the message is only stored for the team. support@ur.io is an address, to be kept as it is.</comment>
+  </data>
+  <data name="support_form_offline" xml:space="preserve">
+    <value>คุณออฟไลน์อยู่ ข้อความของคุณจะอยู่ที่นี่จนกว่าคุณจะส่ง</value>
+    <comment>The Support page while Burner and Bot can't start on this device: the device has no network, so the Send button is off. What the person typed stays in the field, and nothing is sent later without a press of the button.</comment>
+  </data>
   <data name="support_image_limit.other" xml:space="preserve">
     <value>แนบภาพหน้าจอได้ไม่เกิน {} ภาพต่อข้อความ</value>
     <comment>The Support tab's sheet for adding to a message (S2 in DESIGN-UI.md), opened by the paperclip. The person chose more screenshots than one message takes. {count} is the number.</comment>
@@ -19723,9 +20707,249 @@
     <value>เพิ่มเข้าทีม</value>
     <comment>Android Team TM2 title and primary Team action</comment>
   </data>
+  <data name="team_audit_api_key_created" xml:space="preserve">
+    <value>สร้างคีย์ API แล้ว</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_api_key_deleted" xml:space="preserve">
+    <value>ลบคีย์ API แล้ว</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_app_disconnected" xml:space="preserve">
+    <value>ยกเลิกการเชื่อมต่อแอปของบุคคลหนึ่งแล้ว</value>
+    <comment>Team, the audit log. An Owner or Admin disconnected an app that another member had connected.</comment>
+  </data>
+  <data name="team_audit_auth_key_created" xml:space="preserve">
+    <value>สร้างคีย์การตรวจสอบสิทธิ์แล้ว</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_auth_key_revoked" xml:space="preserve">
+    <value>เพิกถอนคีย์การตรวจสอบสิทธิ์แล้ว</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_by" xml:space="preserve">
+    <value>ทำโดย</value>
+    <comment>Team, the audit log. In an event's details: the person, device or key that did it.</comment>
+  </data>
+  <data name="team_audit_certificate_changed" xml:space="preserve">
+    <value>เปลี่ยนใบรับรองที่กำหนดเองแล้ว</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_certificate_due" xml:space="preserve">
+    <value>ต้องต่ออายุใบรับรองที่กำหนดเอง</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_change_due" xml:space="preserve">
+    <value>ดำเนินการเปลี่ยนแปลงตามแผนแล้ว</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_change_proposed" xml:space="preserve">
+    <value>เสนอการเปลี่ยนแปลงแล้ว</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_change_signed" xml:space="preserve">
+    <value>ลงนามการเปลี่ยนแปลงแล้ว</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_charges_off" xml:space="preserve">
+    <value>ปิดการจ่ายค่าข้อมูลบนเว็บไซต์อื่นแล้ว</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_charges_on" xml:space="preserve">
+    <value>เปิดการจ่ายค่าข้อมูลบนเว็บไซต์อื่นแล้ว</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_device_access_ended" xml:space="preserve">
+    <value>การเข้าถึงของอุปกรณ์สิ้นสุดแล้ว</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_device_owner_changed" xml:space="preserve">
+    <value>เปลี่ยนเจ้าของอุปกรณ์แล้ว</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_domain_added" xml:space="preserve">
+    <value>เพิ่มโดเมนแล้ว</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_domain_dropped" xml:space="preserve">
+    <value>โดเมนถูกตัดออก</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_domain_removed" xml:space="preserve">
+    <value>นำโดเมนออกแล้ว</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_domain_verified" xml:space="preserve">
+    <value>ยืนยันโดเมนแล้ว</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_event" xml:space="preserve">
+    <value>เหตุการณ์</value>
+    <comment>Team, the audit log. In an event's details: the server's own word for it, such as auth_key.create.</comment>
+  </data>
+  <data name="team_audit_group_changed" xml:space="preserve">
+    <value>เปลี่ยนกลุ่มในไดเรกทอรีแล้ว</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
   <data name="team_audit_log" xml:space="preserve">
     <value>บันทึกการตรวจสอบ</value>
     <comment>Android Account and Team: Audit log section; status appears on the next line.</comment>
+  </data>
+  <data name="team_audit_mail_records_asked" xml:space="preserve">
+    <value>ขอแก้ไขระเบียนอีเมลแล้ว</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_mail_records_changed" xml:space="preserve">
+    <value>เปลี่ยนระเบียนอีเมลแล้ว</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_mail_records_fault" xml:space="preserve">
+    <value>ต้องแก้ไขระเบียนอีเมล</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_mail_records_fixed" xml:space="preserve">
+    <value>แก้ไขระเบียนอีเมลแล้ว</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_network_alias_changed" xml:space="preserve">
+    <value>เปลี่ยนชื่อแทนของเครือข่ายแล้ว</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_network_name_returned" xml:space="preserve">
+    <value>คืนชื่อเครือข่ายแล้ว</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_network_renamed" xml:space="preserve">
+    <value>เปลี่ยนชื่อเครือข่ายแล้ว</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_oauth_client_created" xml:space="preserve">
+    <value>สร้างไคลเอนต์ OAuth แล้ว</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_oauth_client_revoked" xml:space="preserve">
+    <value>เพิกถอนไคลเอนต์ OAuth แล้ว</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_person_access_ended" xml:space="preserve">
+    <value>การเข้าถึงของบุคคลสิ้นสุดแล้ว</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_person_added" xml:space="preserve">
+    <value>เพิ่มบุคคลแล้ว</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_person_approved" xml:space="preserve">
+    <value>อนุมัติบุคคลแล้ว</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_person_asked" xml:space="preserve">
+    <value>ขอเพิ่มบุคคลแล้ว</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_person_invited" xml:space="preserve">
+    <value>เชิญบุคคลแล้ว</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_person_removed" xml:space="preserve">
+    <value>นำบุคคลออกแล้ว</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_person_withdrawn" xml:space="preserve">
+    <value>ถอนคำขอเพิ่มบุคคลแล้ว</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_preapproval_added" xml:space="preserve">
+    <value>เพิ่มการอนุมัติล่วงหน้าแล้ว</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_project_not_restored" xml:space="preserve">
+    <value>ไม่ได้กู้คืนโปรเจ็กต์</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_project_partly_restored" xml:space="preserve">
+    <value>กู้คืนโปรเจ็กต์บางส่วนแล้ว</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_provider_added" xml:space="preserve">
+    <value>เพิ่มผู้ให้บริการข้อมูลประจำตัวแล้ว</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_records_changed" xml:space="preserve">
+    <value>เปลี่ยนระเบียน DNS แล้ว</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_records_paused" xml:space="preserve">
+    <value>หยุดระเบียน DNS ชั่วคราวแล้ว</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_records_restored" xml:space="preserve">
+    <value>การกู้คืนเปลี่ยนระเบียน DNS</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_records_resumed" xml:space="preserve">
+    <value>ใช้ระเบียน DNS ต่อแล้ว</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_removal_signed" xml:space="preserve">
+    <value>ลงนามการนำออกแล้ว</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_restriction_added" xml:space="preserve">
+    <value>เพิ่มข้อจำกัดแล้ว</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_restriction_lifted" xml:space="preserve">
+    <value>ยกเลิกข้อจำกัดแล้ว</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_result" xml:space="preserve">
+    <value>ผลลัพธ์</value>
+    <comment>Team, the audit log. In an event's details: the server's own word for how it ended.</comment>
+  </data>
+  <data name="team_audit_roles_changed" xml:space="preserve">
+    <value>เปลี่ยนบทบาทแล้ว</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_sync_token_created" xml:space="preserve">
+    <value>สร้างโทเค็นการซิงค์ไดเรกทอรีแล้ว</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_sync_turned_off" xml:space="preserve">
+    <value>ปิดการซิงค์ไดเรกทอรีแล้ว</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_target" xml:space="preserve">
+    <value>มีผลกับ</value>
+    <comment>Team, the audit log. In an event's details: the person, device or key it was done to.</comment>
+  </data>
+  <data name="team_audit_team_created" xml:space="preserve">
+    <value>สร้างทีมแล้ว</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_web_name_added" xml:space="preserve">
+    <value>เพิ่มชื่อสาธารณะแล้ว</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_web_name_checked" xml:space="preserve">
+    <value>ตรวจสอบชื่อสาธารณะแล้ว</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_web_name_removed" xml:space="preserve">
+    <value>นำชื่อสาธารณะออกแล้ว</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_webhook_added" xml:space="preserve">
+    <value>เพิ่มเว็บฮุกแล้ว</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_webhook_removed" xml:space="preserve">
+    <value>นำเว็บฮุกออกแล้ว</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_webhook_skipped" xml:space="preserve">
+    <value>เว็บฮุกพลาดเหตุการณ์</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
   </data>
   <data name="team_auth_client_secret" xml:space="preserve">
     <value>ข้อมูลลับไคลเอนต์</value>
@@ -19746,6 +20970,30 @@
   <data name="team_billing" xml:space="preserve">
     <value>การเรียกเก็บเงิน</value>
     <comment>Team (TM1). The row for the team's seats and bill.</comment>
+  </data>
+  <data name="team_charges" xml:space="preserve">
+    <value>จ่ายค่าข้อมูลบนเว็บไซต์ของผู้อื่น</value>
+    <comment>Team (TM1). A switch: the team pays for its members' data on sites of other networks that ask visitors to pay. On by default.</comment>
+  </data>
+  <data name="team_charges_about" xml:space="preserve">
+    <value>บางเว็บไซต์ขอให้ผู้เข้าชมจ่ายค่าข้อมูลของตนเอง เมื่อมีคนในทีมของคุณตกลง ทีมจะเป็นผู้จ่าย เว็บไซต์ของทีมคุณเองไม่ได้รับผลกระทบ</value>
+    <comment>Team (TM1). Under the switch “Pay for data on other people’s sites”.</comment>
+  </data>
+  <data name="team_charges_off_done" xml:space="preserve">
+    <value>เว็บไซต์ที่เปิดอยู่ตอนนี้จะหยุดภายในประมาณ 10 นาที</value>
+    <comment>Team (TM1). Under the switch, just after it was turned off.</comment>
+  </data>
+  <data name="team_charges_off_effect" xml:space="preserve">
+    <value>การปิดจะยุติสิ่งที่สมาชิกตกลงไว้แล้วด้วย การเปิดอีกครั้งจะไม่นำกลับมา เว็บไซต์ที่กำหนดให้ผู้เข้าชมจ่ายจะเปิดไม่ได้สำหรับทีมของคุณ เว็บไซต์ที่เปิดอยู่ตอนนี้อาจใช้เวลาประมาณ 10 นาทีกว่าจะหยุด</value>
+    <comment>Team (TM1). What turning it off does. Never say that it stops at once.</comment>
+  </data>
+  <data name="team_charges_off_title" xml:space="preserve">
+    <value>หยุดจ่ายให้เว็บไซต์ของผู้อื่นไหม</value>
+    <comment>Team (TM1). The question before the switch is turned off.</comment>
+  </data>
+  <data name="team_charges_who" xml:space="preserve">
+    <value>เจ้าของ ผู้ดูแล หรือผู้ดูแลการเรียกเก็บเงินเปลี่ยนการตั้งค่านี้ได้</value>
+    <comment>Team (TM1). Under the same switch, for a member who can only see it. The three are roles.</comment>
   </data>
   <data name="team_create_continuity" xml:space="preserve">
     <value>อัปเกรดเครือข่ายส่วนบุคคลเดิม อุปกรณ์ ที่อยู่ และอีเมลยังคงอยู่ในเครือข่าย และคุณจะเป็นเจ้าของคนแรก</value>
@@ -19786,6 +21034,10 @@
   <data name="team_delete_key_warning" xml:space="preserve">
     <value>การลบทีมจะลบคีย์ Bittensor ที่ยังไม่ได้สำรองจากอุปกรณ์นี้ URnetwork กู้คืนไม่ได้</value>
     <comment>Android Account and Team deletion, A3. Deleting this Team removes its unsaved Bittensor key from this device. URnetwork can’t recover it.</comment>
+  </data>
+  <data name="team_delete_storage" xml:space="preserve">
+    <value>อีเมล ข้อมูลเข้าสู่ระบบที่บันทึกไว้ เซสชันบอต และไฟล์ของทีมบน URnetwork จะถูกลบถาวร ไม่มีใครกู้คืนได้</value>
+    <comment>The question before a whole Team is deleted (A3, TM1). The Team's own mail, saved logins, bot sessions and files are deleted with it, with no way back.</comment>
   </data>
   <data name="team_domain_add" xml:space="preserve">
     <value>เพิ่มโดเมน</value>
@@ -19963,6 +21215,10 @@
     <value>คุณ</value>
     <comment>Team People (TM1): label on the Team directory row for the signed-in member.</comment>
   </data>
+  <data name="team_person_no_email" xml:space="preserve">
+    <value>ไม่มีที่อยู่อีเมล</value>
+    <comment>Team (TM1, TM3). The name of a person whose email address isn't known; the start of their id stands under it.</comment>
+  </data>
   <data name="team_plan_services" xml:space="preserve">
     <value>วางแผนกับเรา</value>
     <comment>Team overview (TM1): the Owner/Admin link to professional deployment and migration services on ur.io.</comment>
@@ -20103,13 +21359,13 @@
     <value>ไดเรกทอรีของคุณจะไม่เพิ่มหรือนำคนออกอีก ตอนนี้ไม่มีใครถูกนำออก</value>
     <comment>Team, directory sync (TM8). Under the question whether to end it.</comment>
   </data>
+  <data name="team_wait_admitted" xml:space="preserve">
+    <value>อุปกรณ์นี้ได้รับการอนุมัติแล้ว</value>
+    <comment>The approval of a new device, when another of the person's devices approved it meanwhile.</comment>
+  </data>
   <data name="team_wait_compare" xml:space="preserve">
     <value>ฉันเปรียบเทียบหมายเลขความปลอดภัยกับอุปกรณ์อีกเครื่องแล้ว</value>
     <comment>Team waiting for approval (TM3): checkbox before approving the specific device.</comment>
-  </data>
-  <data name="team_wait_compare_own" xml:space="preserve">
-    <value>ดูหมายเลขนี้บนอุปกรณ์เครื่องใหม่ของคุณ อนุมัติเฉพาะเมื่อเป็นหมายเลขเดียวกัน</value>
-    <comment>Team waiting for approval (TM3), the person's own waiting device, under its safety number.</comment>
   </data>
   <data name="team_wait_compare_person" xml:space="preserve">
     <value>ถามบุคคลนี้ว่าอุปกรณ์เครื่องใหม่แสดงหมายเลขอะไร อนุมัติเฉพาะเมื่อเป็นหมายเลขเดียวกัน</value>
@@ -20131,6 +21387,18 @@
     <value>ยังปฏิเสธอุปกรณ์ไม่ได้ หากไม่รู้จักเครื่องนี้ ให้ปล่อยไว้ จะเข้าถึงไม่ได้จนกว่าจะมีคนอนุมัติ</value>
     <comment>Team, a waiting device’s request (TM3), under the check of its safety number. No app can refuse a device yet, and this one line says so.</comment>
   </data>
+  <data name="team_wait_matches" xml:space="preserve">
+    <value>ตรงกัน อนุมัติ</value>
+    <comment>The approval of a new device. The button: the person says that the number is the same, and approves the device with it.</comment>
+  </data>
+  <data name="team_wait_no_match" xml:space="preserve">
+    <value>ไม่ตรงกัน</value>
+    <comment>The approval of a new device. The button that leads to a warning. It refuses nothing.</comment>
+  </data>
+  <data name="team_wait_no_match_warning" xml:space="preserve">
+    <value>อย่าอนุมัติ อาจมีคนอื่นกำลังพยายามเข้ามา</value>
+    <comment>The approval of a new device, after “It doesn’t match”. The device wasn't refused and still waits: never say that it was refused.</comment>
+  </data>
   <data name="team_wait_no_number" xml:space="preserve">
     <value>ยังไม่มีหมายเลขความปลอดภัย จึงไม่มีอะไรให้เปรียบเทียบ</value>
     <comment>Team, waiting devices (TM3). A device whose safety number is not known here cannot be approved.</comment>
@@ -20142,6 +21410,22 @@
   <data name="team_wait_other" xml:space="preserve">
     <value>เจ้าของ ผู้ดูแล หรือผู้ดูแลไอทีต้องอนุมัติอุปกรณ์นี้</value>
     <comment>Team, waiting devices (TM3). Who can approve a device that this person can't.</comment>
+  </data>
+  <data name="team_wait_own_device" xml:space="preserve">
+    <value>อุปกรณ์เครื่องใหม่ของคุณ</value>
+    <comment>Team (TM3) and Other devices. The name of the person's own device that waits to be approved.</comment>
+  </data>
+  <data name="team_wait_question" xml:space="preserve">
+    <value>อุปกรณ์เครื่องใหม่แสดงหมายเลขนี้ไหม</value>
+    <comment>The approval of a new device, under its safety number, over the buttons “It matches. Approve” and “It doesn’t match”.</comment>
+  </data>
+  <data name="team_wait_reads_all" xml:space="preserve">
+    <value>ผู้ที่ถืออุปกรณ์นั้นจะอ่านอีเมล รหัสผ่าน และเซสชันบอตของคุณได้</value>
+    <comment>The approval of the person's own new device, in a network of their own. What it can read once it is approved.</comment>
+  </data>
+  <data name="team_wait_reads_mail" xml:space="preserve">
+    <value>ผู้ที่ถืออุปกรณ์นั้นจะอ่านอีเมลและรหัสผ่านของคุณได้</value>
+    <comment>The approval of the person's own new device, in a team. What it can read once it is approved.</comment>
   </data>
   <data name="team_webhook_add" xml:space="preserve">
     <value>เพิ่มเว็บฮุก</value>
@@ -21026,6 +22310,10 @@
     <value>อัปเกรดด้วย Stripe</value>
     <comment>Button that opens the Stripe checkout to upgrade the plan.</comment>
   </data>
+  <data name="ur_busy_other" xml:space="preserve">
+    <value>คอมพิวเตอร์เครื่องนี้กำลังทำงานอื่นอยู่ชั่วครู่</value>
+    <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. Another person who was signed in to the app before pressed something that still runs, for example a setup. Says neither what runs nor for whom.</comment>
+  </data>
   <data name="ur_ended" xml:space="preserve">
     <value>ur หยุดก่อนที่จะเสร็จสิ้น</value>
     <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. ur ended while it did what the person asked, setting this computer up or restarting.</comment>
@@ -21063,8 +22351,8 @@
     <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. The version of ur is older than the app's, and only an update of ur helps.</comment>
   </data>
   <data name="ur_other_sign_in" xml:space="preserve">
-    <value>คอมพิวเตอร์เครื่องนี้ตั้งค่าไว้ด้วยการลงชื่อเข้าใช้อื่น</value>
-    <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. ur holds the signed-in network for another sign-in, an earlier one or another person's. The button beside it, Set up this computer, moves it to this sign-in.</comment>
+    <value>ur ในคอมพิวเตอร์เครื่องนี้เป็นของคนอื่นในเครือข่ายของคุณ ลงชื่อเข้าใช้คอมพิวเตอร์ด้วยบัญชีของคุณเองเพื่อใช้ ur ของคุณ</value>
+    <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. A network can be a team of several people. Someone else of that team set up ur under this computer account, and their mail, agents and sessions are in it, so it is not opened and there is no button. The account in the second sentence is the one of the computer (Windows, macOS, Linux), not of URnetwork: each computer account has a ur of its own.</comment>
   </data>
   <data name="ur_refused" xml:space="preserve">
     <value>แอปนี้เปิด ur ในคอมพิวเตอร์เครื่องนี้ไม่ได้</value>

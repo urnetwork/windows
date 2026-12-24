@@ -6,6 +6,7 @@
 #include <charconv>
 
 #include "PageContext.h"
+#include "Sidecar/Areas/Settings/ApprovalKeys.h"
 
 namespace urnw::sidecar::settings {
 
@@ -46,6 +47,8 @@ hstring ApprovalActWords(std::string_view action) {
   if (action == "mail_unsubscribe") return Loc("approval_act_mail_unsubscribe");
   if (action == "delivery_review") return Loc("approval_act_delivery_review");
   if (action == "threads_finish") return Loc("approval_act_threads_finish");
+  if (action == "git_push") return Loc("approval_act_git_push");
+  if (action == "git_repository_use") return Loc("approval_act_git_repository_use");
   return {};
 }
 
@@ -70,7 +73,10 @@ hstring UnnamedApprovalAct(const std::string& kind, const std::string& action) {
   return NameText(action);
 }
 
-hstring ApprovalFieldLabel(const std::string& label) {
+namespace {
+
+// "" for a line this build has no name for.
+hstring KnownFieldLabel(const std::string& label) {
   if (label == "name") return Loc("name_label");
   if (label == "link") return Loc("settings_calendar_link");
   if (label == "host") return Loc("bot_agent_host");
@@ -103,7 +109,18 @@ hstring ApprovalFieldLabel(const std::string& label) {
   if (label == "until") return Loc("approval_field_until");
   if (label == "proposal") return Loc("settings_approval_proposal");
   if (label == "tainted") return Loc("approval_field_tainted");
-  return winrt::to_hstring(label);
+  if (label == "address") return Loc("burner_address_label");
+  const std::string_view key = ApprovalKey("approval_field_", label);
+  return key.empty() ? hstring{} : Loc(key);
+}
+
+}  // namespace
+
+bool HasApprovalFieldLabel(const std::string& label) { return !KnownFieldLabel(label).empty(); }
+
+hstring ApprovalFieldLabel(const std::string& label) {
+  const hstring words = KnownFieldLabel(label);
+  return words.empty() ? winrt::to_hstring(label) : words;
 }
 
 hstring ApprovalFieldText(const std::string& label, const std::string& text) {

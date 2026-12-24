@@ -31,6 +31,9 @@ constexpr double kControlHeight = 36;
 constexpr double kLinesShare = 0.4;
 constexpr wchar_t kGlyphAttach[] = L"\uE723";
 constexpr wchar_t kGlyphRemove[] = L"\uE711";
+constexpr wchar_t kGlyphUp[] = L"\uE74A";
+constexpr wchar_t kGlyphDown[] = L"\uE74B";
+constexpr double kArrowSize = 12;
 
 void SetShown(const xaml::UIElement& element, bool shown) {
   element.Visibility(shown ? Visibility::Visible : Visibility::Collapsed);
@@ -60,9 +63,20 @@ SupportComposer::SupportComposer(Acts acts)
   root_.Spacing(kTight);
   root_.MaxWidth(kReadableWidth);
 
-  newest_ = kit::MakeButton({.run = [this] { acts_.newest(); }}, kit::Weight::Text);
-  newest_.HorizontalAlignment(xaml::HorizontalAlignment::Center);
-  SetShown(newest_, false);
+  unread_ = kit::MakeButton({.run = [this] { acts_.unread(); }}, kit::Weight::Text);
+  unread_.HorizontalAlignment(xaml::HorizontalAlignment::Center);
+  // the button's own text style and colour
+  unreadWords_ = controls::TextBlock();
+  unreadWords_.TextWrapping(xaml::TextWrapping::Wrap);
+  unreadArrow_.FontSize(kArrowSize);
+  unreadArrow_.VerticalAlignment(xaml::VerticalAlignment::Center);
+  controls::StackPanel unread;
+  unread.Orientation(controls::Orientation::Horizontal);
+  unread.Spacing(kTight);
+  unread.Children().Append(unreadArrow_);
+  unread.Children().Append(unreadWords_);
+  unread_.Content(unread);
+  SetShown(unread_, false);
   tags_ = winrt::make<kit::FlowPanel>(kTight, kTight);
 
   attach_ = MakeIconButton(kGlyphAttach, Loc("support_attach_title"), [this] { acts_.attach(); });
@@ -105,7 +119,7 @@ SupportComposer::SupportComposer(Acts acts)
   linesView_.VerticalScrollBarVisibility(controls::ScrollBarVisibility::Auto);
   linesView_.IsTabStop(false);
   linesView_.Content(lines_);
-  for (const kit::FrameworkElement& part : std::vector<kit::FrameworkElement>{newest_, linesView_, tags_, line_}) {
+  for (const kit::FrameworkElement& part : std::vector<kit::FrameworkElement>{unread_, linesView_, tags_, line_}) {
     root_.Children().Append(part);
   }
 }
@@ -121,8 +135,7 @@ void SupportComposer::ShowLines() {
 
 void SupportComposer::Show(const Snapshot& snapshot) {
   const std::string& composer = snapshot.composer_id;
-  unread_ = snapshot.counts ? snapshot.counts->unread_count : 0;
-  ShowNewest();
+  ShowUnread(snapshot);
   // shown before its lines, or a screen reader isn't told of a new one
   SetShown(linesView_, true);
   // a connection that comes back is noticed by itself
@@ -240,14 +253,15 @@ void SupportComposer::ShowTags(const Snapshot& snapshot) {
   tags_.IsHitTestVisible(!snapshot.sending);
 }
 
-void SupportComposer::SetAway(bool away) {
-  away_ = away;
-  ShowNewest();
-}
-
-void SupportComposer::ShowNewest() {
-  SetShown(newest_, away_ && 0 < unread_);
-  if (0 < unread_) newest_.Content(winrt::box_value(SayCount("support_unread", unread_, unread_)));
+// The sdk says whether there is a link, and which way it leads.
+void SupportComposer::ShowUnread(const Snapshot& snapshot) {
+  SetShown(unread_, snapshot.unread.has_value());
+  if (!snapshot.unread) return;
+  const int64_t count = snapshot.counts ? snapshot.counts->unread_count : 0;
+  const hstring words = SayCount("support_unread", count, count);
+  if (unreadWords_.Text() != words) unreadWords_.Text(words);
+  unreadArrow_.Glyph(snapshot.unread->direction_id == urnet::SidecarSupportUnreadUp ? kGlyphUp : kGlyphDown);
+  xaml::Automation::AutomationProperties::SetName(unread_, words);
 }
 
 }  // namespace urnw::sidecar::support

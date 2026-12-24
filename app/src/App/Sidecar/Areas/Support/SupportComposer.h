@@ -29,7 +29,8 @@ class SupportComposer {
     std::function<void()> send;
     std::function<void()> notice;
     std::function<void()> attach;
-    std::function<void()> newest;
+    // to the oldest unread reply
+    std::function<void()> unread;
     std::function<void()> refresh;
     std::function<void()> clearReply;
     std::function<void(std::string key)> removeFile;
@@ -44,15 +45,13 @@ class SupportComposer {
   // The lines over the field take a share of the page and scroll within it, so the
   // field stays in sight in a low window or with large text.
   void Fit(double pageHeight);
-  // Whether the newest message is out of sight.
-  void SetAway(bool away);
   // The draft in the field is the sdk's again: of another controller, or sent.
   void SetDraft(const std::string& draft) { field_.SetText(draft); }
 
  private:
   void ShowFailure(const urnet::SidecarSupportSnapshot& snapshot);
   void ShowTags(const urnet::SidecarSupportSnapshot& snapshot);
-  void ShowNewest();
+  void ShowUnread(const urnet::SidecarSupportSnapshot& snapshot);
   void ShowLines();
   // A handler that does nothing once this is gone.
   template <class Handler>
@@ -65,7 +64,9 @@ class SupportComposer {
   const std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
   const Acts acts_;
   winrt::Microsoft::UI::Xaml::Controls::StackPanel root_;
-  winrt::Microsoft::UI::Xaml::Controls::Button newest_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::Button unread_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::FontIcon unreadArrow_;
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock unreadWords_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::ScrollViewer linesView_;
   winrt::Microsoft::UI::Xaml::Controls::StackPanel lines_;
   Line banner_;
@@ -85,9 +86,7 @@ class SupportComposer {
   winrt::Microsoft::UI::Xaml::Controls::Button send_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::ProgressRing sending_;
 
-  bool away_ = false;
   bool canSend_ = false;
-  int64_t unread_ = 0;
   std::string replyTo_;
   std::string tagsShown_;
 };
