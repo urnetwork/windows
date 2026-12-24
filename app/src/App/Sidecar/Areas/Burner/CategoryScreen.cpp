@@ -61,9 +61,11 @@ class CategoryScreen final : public ControllerScreen<Category, CategorySnapshot>
 
   void Draw(const CategorySnapshot* snapshot) override {
     if (!snapshot) {
+      // what the last controller gave goes, and the sheet that may show it
       held_ = {};
       ReadSecret();
       ReadPassword();
+      DrawSheet();
       TellSecret();
       page().SetMenu({});
       Show({{.key = "read", .part = kit::Read{.view = ViewOf(std::optional<urnet::SidecarReadState>{}, {})}}});

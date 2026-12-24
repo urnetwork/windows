@@ -35,6 +35,9 @@ class NewCategoryScreen final : public ControllerScreen<NewCategory, NewCategory
 
   void Draw(const NewCategorySnapshot* snapshot) override {
     if (!snapshot) {
+      held_ = {};
+      ReadPassword();
+      ShowsSecret(false);
       page().SetFoot({});
       Show({{.key = "read", .part = kit::Read{.view = ViewOf(std::optional<urnet::SidecarReadState>{}, {})}}});
       return;

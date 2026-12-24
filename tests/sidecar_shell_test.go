@@ -151,6 +151,8 @@ func TestSidecarSecretWiring(t *testing.T) {
 	category := source("Sidecar/Areas/Burner/CategoryScreen.cpp")
 	provideRequire(t, "CategoryScreen", category, "category.hideReveal();",
 		"ShowsSecret(!secret_.empty() || !drawnPassword_.empty() ||")
+	// no controller any more: a sheet with a password goes before the protection does
+	provideRequireOrder(t, "CategoryScreen::Draw", category, "held_ = {};", "DrawSheet();\n      TellSecret();")
 	provideRequire(t, "NewCategoryScreen", source("Sidecar/Areas/Burner/NewCategoryScreen.cpp"),
 		"ShowsSecret(!password_.empty());")
 }
