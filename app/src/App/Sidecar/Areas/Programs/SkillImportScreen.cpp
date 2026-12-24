@@ -254,7 +254,13 @@ class ImportScreen final : public ControllerScreen<Controller, Snapshot> {
   // The one button of an act: its review's, or Done once it was made.
   kit::Action ActButton() {
     if (shown_->result) return {.label = Loc("done"), .run = [this] { CloseAct(); }};
-    return ReviewButton(shown_->review, ActWords(shown_->act), Acts(), shown_->act == urnet::SidecarSkillActRemove);
+    kit::Action act =
+        ReviewButton(shown_->review, ActWords(shown_->act), Acts(), shown_->act == urnet::SidecarSkillActRemove);
+    // another wrote the update and the pull request, and why the version was withdrawn
+    act.agrees = IsReviewed(shown_->review) &&
+                 (shown_->act == urnet::SidecarSkillActUpdate || shown_->act == urnet::SidecarSkillActPull ||
+                  shown_->act == urnet::SidecarSkillActKeep);
+    return act;
   }
   void ShowUpdate() {
     if (!ImportNow() || shown_->act != urnet::SidecarSkillActUpdate) {
@@ -272,9 +278,18 @@ class ImportScreen final : public ControllerScreen<Controller, Snapshot> {
     } else if (review.problem.empty()) {
       items.push_back(ReviewOutline());
     }
-    update_.Show(std::move(items), shown_->result ? hstring{} : ReviewProblemWords(review.problem));
+    const bool asks = !shown_->result && shown_->terms && shown_->terms->update;
+    update_.Show(std::move(items), shown_->result ? hstring{} : ReviewProblemWords(review.problem),
+                 asks ? AskedOf(shown_->terms->update->after) : std::string());
+    ShowUpdateFoot();
+  }
+  void ShowUpdateFoot() {
+    if (!ImportNow() || shown_->act != urnet::SidecarSkillActUpdate) return;
     kit::Action act = ActButton();
-    inner().SetFoot(act.label.empty() ? std::vector<kit::Action>{} : std::vector<kit::Action>{std::move(act)});
+    std::vector<kit::Action> foot;
+    if (!act.label.empty()) foot.push_back(std::move(act));
+    update_.Hold(foot);
+    inner().SetFoot(std::move(foot));
   }
   // What it asks by itself first, then what can run by itself, then the rest.
   void AddUpdate(std::vector<kit::Item>& items, const urnet::SidecarSkillUpdate& update, const urnet::SidecarReview& review) {
@@ -382,6 +397,7 @@ class ImportScreen final : public ControllerScreen<Controller, Snapshot> {
     if (shown_->terms) {
       if (const hstring line = ActLine(act); !line.empty()) parts.items.push_back({.key = "line", .part = kit::Words{line}});
       AddTerms(parts.items, *shown_->terms);
+      parts.asked = AskedOfTerms(*shown_->terms);
       AddReviewAsks(parts.items, review, Acts());
     } else if (act == urnet::SidecarSkillActRaise) {
       parts.items.push_back({.key = "limit",
@@ -400,6 +416,18 @@ class ImportScreen final : public ControllerScreen<Controller, Snapshot> {
     }
     AddReviewState(parts.items, shown_->review);
     return parts;
+  }
+  // What the skill wrote for the repository, or why its version was withdrawn.
+  static std::string AskedOfTerms(const Terms& terms) {
+    std::string asked;
+    if (const auto& pull = terms.pull) {
+      asked = pull->repository + "\n" + pull->target + "\n" + pull->branch + "\n" + pull->base + "\n" + pull->head + "\n" +
+              pull->title + "\n" + pull->body;
+    }
+    if (const auto& warning = terms.warning) {
+      asked += "\n" + warning->code + "\n" + warning->reason + "\n" + warning->advice + "\n" + warning->commit;
+    }
+    return asked;
   }
   static void AddTerms(std::vector<kit::Item>& items, const Terms& terms) {
     if (terms.pull) AddPull(items, *terms.pull);
@@ -462,7 +490,7 @@ class ImportScreen final : public ControllerScreen<Controller, Snapshot> {
   bool left_ = false;
   // its setup log is open
   bool log_ = false;
-  ReviewBody update_;
+  ReviewBody update_{[this] { ShowUpdateFoot(); }};
   // last, so it closes while what it draws still stands
   OneSheet sheet_;
 };

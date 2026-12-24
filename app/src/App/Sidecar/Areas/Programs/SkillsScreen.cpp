@@ -196,12 +196,21 @@ class SkillGetScreen final
     } else if (IsReviewing(now.review)) {
       items.push_back(ReviewOutline());
     }
-    body_.Show(std::move(items), ReviewProblemWords(review.problem));
-    kit::Action act = ReviewButton(now.review, now.skill ? Loc("skills_get") : Loc("skills_import"), Acts());
-    page().SetFoot(act.label.empty() ? std::vector<kit::Action>{} : std::vector<kit::Action>{std::move(act)});
+    body_.Show(std::move(items), ReviewProblemWords(review.problem), AskedOf(now.preview));
+    ShowFoot();
   }
 
  private:
+  // Another wrote it: the end of what it holds and reaches is read before it is taken.
+  void ShowFoot() {
+    if (!shown_ || shown_->receipt || (shown_->read && !HasContent(*shown_))) return;
+    kit::Action act = ReviewButton(shown_->review, shown_->skill ? Loc("skills_get") : Loc("skills_import"), Acts());
+    act.agrees = IsReviewed(shown_->review);
+    std::vector<kit::Action> foot;
+    if (!act.label.empty()) foot.push_back(std::move(act));
+    body_.Hold(foot);
+    page().SetFoot(std::move(foot));
+  }
   ReviewActs Acts() {
     return {.review = [this] { Act([](const Controller& c) { c.review(); }); },
             .act = [this](int64_t version) { Act([version](const Controller& c) { c.get(version); }); },
@@ -333,7 +342,7 @@ class SkillGetScreen final
   const bool ofRelease_;
   std::optional<Snapshot> shown_;
   bool editing_ = false;
-  ReviewBody body_;
+  ReviewBody body_{[this] { ShowFoot(); }};
 };
 
 }  // namespace

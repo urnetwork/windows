@@ -28,6 +28,8 @@ kit::Row ImportRow(const urnet::SidecarSkillImport& import, std::function<void()
 hstring SkillFieldWords(const std::string& key);
 // What a source calls its parts: "Skills", "Hooks".
 hstring ItemKindWords(const std::string& kind);
+// Which version of which source a yes is to, whatever the person sets on it.
+std::string AskedOf(const std::optional<urnet::SidecarSkillPreview>& preview);
 // A source, its ref and its version, whole.
 kit::Row SourceRow(const urnet::SidecarSkillValues& values);
 

@@ -95,6 +95,12 @@ hstring ItemKindWords(const std::string& kind) {
   return NameText(kind);
 }
 
+std::string AskedOf(const std::optional<urnet::SidecarSkillPreview>& preview) {
+  if (!preview || !preview->values) return {};
+  const urnet::SidecarSkillValues& values = *preview->values;
+  return values.source + "\n" + values.ref + "\n" + values.commit;
+}
+
 kit::Row SourceRow(const urnet::SidecarSkillValues& values) {
   return {.key = "source",
           .title = PathText(values.source),
