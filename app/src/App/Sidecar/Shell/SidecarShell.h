@@ -28,6 +28,7 @@
 #include <winrt/Windows.UI.ViewManagement.h>
 
 #include "Sidecar/Areas/Compute/PlanSheet.h"
+#include "Sidecar/Areas/Settings/PrivateInput.h"
 #include "Sidecar/Areas/Settings/SettingsRows.h"
 #include "Sidecar/Core/InSight.h"
 #include "Sidecar/Core/Navigator.h"
@@ -199,6 +200,7 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
   int64_t paneOpenChanged_ = 0;
 
   std::unique_ptr<compute::PlanSheet> planSheet_;
+  std::unique_ptr<settings::PrivateInput> privateInput_;
   // the question or the sheet that is open
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog sheet_{nullptr};
   std::unique_ptr<MigrationBar> migrationBar_;
