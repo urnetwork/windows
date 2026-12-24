@@ -102,6 +102,22 @@ void TestLists() {
   CHECK(LocalPart("sam@lee.ur.xyz") == "sam@");
 }
 
+// Why messages stay in Trash: the table of every app (Android's MailTrashWordsTest.kt).
+void TestTrash() {
+  CHECK(!TrashKey("", false, ""));
+  CHECK(!TrashKey("", true, "Desk"));
+  CHECK(Is(TrashKey("clock", false, ""), "burner_trash_clock"));
+  CHECK(Is(TrashKey("clock", true, "Desk"), "burner_trash_clock_device"));
+  CHECK(Is(TrashKey("clock", true, ""), "burner_trash_clock_other"));
+  CHECK(Is(TrashKey("offline", false, ""), "burner_trash_offline"));
+  CHECK(Is(TrashKey("offline", true, "Desk"), "burner_trash_offline_device"));
+  CHECK(Is(TrashKey("offline", true, ""), "burner_trash_offline_other"));
+  CHECK(Is(TrashKey("busy", true, "Desk"), "burner_trash_busy"));
+  CHECK(Is(TrashKey("queued", false, ""), "burner_trash_queued"));
+  CHECK(Is(TrashKey("unreadable", false, ""), "burner_trash_unreadable"));
+  CHECK(Is(TrashKey("failed", true, ""), "burner_trash_failed"));
+}
+
 // An id this app does not know is never said to be done, sent, running or nothing.
 void TestUnknownIds() {
   const char* const kNew = "new_state";
@@ -113,6 +129,8 @@ void TestUnknownIds() {
   CHECK(!NoticeKey("done", kNew, false));
   CHECK(Is(UnsubscribeKey(kNew, ""), "burner_cleanup_unsafe"));
   CHECK(Is(SpamKey(kNew, -1), "burner_folder_spam"));
+  CHECK(Is(TrashKey(kNew, false, ""), "burner_trash_failed"));
+  CHECK(Is(TrashKey(kNew, true, "Desk"), "burner_trash_failed"));
   CHECK(Is(RoleKey(kNew), "team_people_role_member"));
   CHECK(Is(DecisionKey(kNew), "burner_unavailable"));
   CHECK(Is(UnsubscribeFailureKey(kNew), "burner_cleanup_unsafe"));
@@ -252,6 +270,7 @@ int main() {
   TestRoutes();
   TestTypedText();
   TestLists();
+  TestTrash();
   TestUnknownIds();
   TestWhen();
   TestNothingToSay();
