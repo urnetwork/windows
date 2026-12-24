@@ -76,6 +76,14 @@ void SidecarHost::Do(const std::string& actionId) {
   }
 }
 
+void SidecarHost::ShowDevices() const {
+  if (callbacks_.showDevices) callbacks_.showDevices();
+}
+
+void SidecarHost::SwitchNetwork(const std::string& byJwt) const {
+  if (callbacks_.switchNetwork) callbacks_.switchNetwork(byJwt);
+}
+
 std::function<urnet::Api()> SidecarHost::ApiOpener() const {
   return [open = callbacks_.openApi, signIn = signIn()] { return open && signIn ? open(*signIn) : urnet::Api{}; };
 }

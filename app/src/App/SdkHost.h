@@ -1236,6 +1236,11 @@ class SdkHost {
   // one that began before the click installs nothing, so the tail never signs
   // out an account that signed in after it began.
   void Logout();
+  // To another of the person's networks, by the token the server gave this session for it:
+  // signs this network out as Logout does, and that one in once the sign-out has ended.
+  // UI thread. `done` as a sign-in's, on an sdk thread; a client step that failed is kept
+  // like any other (HasUnregisteredSignIn, HasRefusedSignIn).
+  void SwitchNetwork(const std::string& byJwt, std::function<void(AuthResult)> done);
   // The user closed the account sign-in notice: the sdk keeps the notice in
   // the device's local state, and reports it again after a restart, until this
   // ends it there (Api::dismissAccountSignInNotice). Asked on the UI thread and

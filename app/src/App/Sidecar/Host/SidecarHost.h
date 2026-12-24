@@ -95,6 +95,10 @@ class SidecarHost {
     std::function<void(const urnet::Sidecar&)> bindDevice;
     // looks for a newer release of this app, and shows the person what it found
     std::function<void()> updateApp;
+    // shows the network's devices, the list the app has always had
+    std::function<void()> showDevices;
+    // signs this network out and in to another of the person's, by its token
+    std::function<void(const std::string& byJwt)> switchNetwork;
     // the shell, or where the daemon stands, changed
     std::function<void()> onChanged;
   };
@@ -125,6 +129,11 @@ class SidecarHost {
   // The daemon's action for the person, by its id: the ones DaemonActionKey has a
   // button for. The others the person does elsewhere, and this does nothing for them.
   void Do(const std::string& actionId);
+
+  // Team's: the network's devices, and another of the person's networks in this one's
+  // place. After the second this sign-in is over, and every page with it.
+  void ShowDevices() const;
+  void SwitchNetwork(const std::string& byJwt) const;
 
   // The open sidecar with the member's Api, or null: gate closed, signed out, or none
   // here.
