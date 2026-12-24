@@ -15443,6 +15443,14 @@
     <value>1 GiB/يوم</value>
     <comment>Call to action</comment>
   </data>
+  <data name="only_device_hosted" xml:space="preserve">
+    <value>إذا فقدت هذا الجهاز، فلن تتمكن من استخدام Burner وBot على هذا الحساب مرة أخرى. أنشئ رمز استرداد.</value>
+    <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. A warning, after Later, and on top of the Burner and Storage screens while the person has one device and no recovery code. A recovery code is 12 words to write down.</comment>
+  </data>
+  <data name="only_device_store_computer" xml:space="preserve">
+    <value>إذا فقدت هذا الكمبيوتر، فستفقد بريده وجلساته.</value>
+    <comment>On the free plan, the line on top of Burner and Storage, and what the first set-up ends with: the mail and the sessions (the runs of coding agents) are on this device alone. On a computer.</comment>
+  </data>
   <data name="open_nested_link" xml:space="preserve">
     <value>الاتصال بـ {0} وفتح الرابط {1}</value>
     <comment>Call to action</comment>
@@ -15484,8 +15492,8 @@
     <comment>Android Settings L18 other-device revocation review. Someone may have used it</comment>
   </data>
   <data name="other_device_compromise_effect" xml:space="preserve">
-    <value>يُلغى أيضًا ما فعله الجهاز منذ آخر مرة كان معك.</value>
-    <comment>Settings &gt; Other devices: under the reason "Someone may have used it"</comment>
+    <value>ما فعله منذ آخر مرة كان معك لم يعد يُحتسب.</value>
+    <comment>Other devices, under "Lost or stolen": what the device did after the person last had it is not taken into account any more. Not "undone": a deletion that ran cannot be.</comment>
   </data>
   <data name="other_device_confirm" xml:space="preserve">
     <value>هل تريد إبطال وصول {}؟</value>
@@ -15502,6 +15510,14 @@
   <data name="other_device_done" xml:space="preserve">
     <value>تم إبطال وصول {}.</value>
     <comment>Settings &gt; Other devices: the device was revoked. {name} is the device</comment>
+  </data>
+  <data name="other_device_gone" xml:space="preserve">
+    <value>مفقود أو مسروق</value>
+    <comment>Other devices, removing one: the answer for a device the person no longer has.</comment>
+  </data>
+  <data name="other_device_have" xml:space="preserve">
+    <value>ما زال معي</value>
+    <comment>Other devices, removing one: the answer for a device the person still has.</comment>
   </data>
   <data name="other_device_inactive" xml:space="preserve">
     <value>غير نشط</value>
@@ -15547,13 +15563,21 @@
     <value>يلزم إثبات الحضور، ولا يملك هذا الجهاز مفتاحًا لذلك. استخدم جهازًا آخر.</value>
     <comment>Settings &gt; Other devices: the revocation asks for a check of presence, and this device has no key for it</comment>
   </data>
+  <data name="other_device_not_sure" xml:space="preserve">
+    <value>لست متأكدًا؟ اختر آخر يوم أنت متأكد من أنه كان معك فيه. ما فعله بعد ذلك لن يُحتسب.</value>
+    <comment>Other devices, under the date "When did you last have this device?".</comment>
+  </data>
   <data name="other_device_park" xml:space="preserve">
     <value>موقوف مؤقتًا حتى التأكيد</value>
     <comment>Android Settings L18 other-device revocation review. Paused until confirmed</comment>
   </data>
   <data name="other_device_parks_self" xml:space="preserve">
-    <value>سيؤدي ذلك إلى إيقاف هذا الجهاز أيضًا. اختر وقتًا لاحقًا إذا كان الجهاز الآخر معك حينها، أو اختر «فقدت الجهاز»، أو ألغِ الوصول من جهاز آخر.</value>
-    <comment>Android Settings L18 device review guidance. This would pause this device too. Pick a later time if you still had the other device then, choose “It’s lost”, or use another device to revoke it.</comment>
+    <value>سيؤدي ذلك إلى إيقاف هذا الجهاز أيضًا. اختر وقتًا لاحقًا إذا كان الجهاز الآخر لا يزال معك حينها.</value>
+    <comment>Other devices: the chosen time would pause this device as well, because the other device added it after that time. Shown where no third device can remove it.</comment>
+  </data>
+  <data name="other_device_parks_self_another" xml:space="preserve">
+    <value>سيؤدي ذلك إلى إيقاف هذا الجهاز أيضًا. اختر وقتًا لاحقًا إذا كان الجهاز الآخر لا يزال معك حينها، أو أزِله باستخدام جهاز آخر.</value>
+    <comment>other_device_parks_self, where the person has a third device that can remove the lost one.</comment>
   </data>
   <data name="other_device_pending" xml:space="preserve">
     <value>بانتظار مشرف آخر</value>
@@ -15567,9 +15591,17 @@
     <value>يلزم إثبات الحضور</value>
     <comment>Android Settings L18. Presence requirement on the read-only selection summary.</comment>
   </data>
+  <data name="other_device_question" xml:space="preserve">
+    <value>هل ما زال هذا الجهاز معك؟</value>
+    <comment>Other devices, removing one: the question whose answers are other_device_gone and other_device_have. Neither is chosen in advance.</comment>
+  </data>
   <data name="other_device_refused" xml:space="preserve">
     <value>لم تقبل الشبكة هذه الخطة.</value>
     <comment>Android Settings L18 device review guidance. The network did not accept this plan.</comment>
+  </data>
+  <data name="other_device_removal_ordinary" xml:space="preserve">
+    <value>إزالة عادية</value>
+    <comment>The kind of removal, as a fact, for a device the person still has: what the device did before still counts.</comment>
   </data>
   <data name="other_device_reseal" xml:space="preserve">
     <value>قد يحتوي على نسخة احتياطية قابلة للقراءة. راجع هذا الجهاز أيضًا.</value>
@@ -15604,8 +15636,8 @@
     <comment>Android Settings L18 other-device revocation review. Other devices</comment>
   </data>
   <data name="other_device_undone_from" xml:space="preserve">
-    <value>الإلغاء اعتبارًا من</value>
-    <comment>Settings &gt; Other devices, the plan: the label before the time from which the device's acts are undone</comment>
+    <value>لا يُحتسب اعتبارًا من</value>
+    <comment>Other devices, the label of a date and time: what the device did from then on is not taken into account any more.</comment>
   </data>
   <data name="other_device_unknown" xml:space="preserve">
     <value>لم يصل رد. تحقق من القائمة قبل المحاولة مجددًا.</value>
@@ -15618,6 +15650,10 @@
   <data name="other_device_void" xml:space="preserve">
     <value>يتوقف عن العمل</value>
     <comment>Android Settings L18 other-device revocation review. Stops working</comment>
+  </data>
+  <data name="other_device_was_gone" xml:space="preserve">
+    <value>كان مفقودًا أو مسروقًا</value>
+    <comment>Other devices, on a device that was already removed the ordinary way: reports it as lost or stolen afterwards.</comment>
   </data>
   <data name="other_devices_none" xml:space="preserve">
     <value>لا توجد أجهزة أخرى.</value>
@@ -18512,6 +18548,78 @@
     <value>تم قطع اتصال نفق VPN 😓</value>
     <comment>Call to action</comment>
   </data>
+  <data name="recovery_code" xml:space="preserve">
+    <value>رمز الاسترداد</value>
+    <comment>The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Also on the page of a new device that waits to be let in, where the code is the person's own way. The recovery code: 12 words a person wrote down, which open their data when a device lost its keys and let a new device in. Here the label of the field that takes it, the title of the page that makes one, and that page's row in Settings.</comment>
+  </data>
+  <data name="recovery_code_active" xml:space="preserve">
+    <value>رمز الاسترداد الخاص بك مفعّل.</value>
+    <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. At the end: the recovery code, 12 words that the person wrote down, counts from now on.</comment>
+  </data>
+  <data name="recovery_code_active_unknown" xml:space="preserve">
+    <value>لا يمكننا بعد معرفة ما إذا كان هذا الرمز مفعّلًا. احتفظ بهذه الكلمات حتى تؤكد هذه الصفحة ذلك.</value>
+    <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Over the 12 words, which stay on the page: the app doesn't know yet whether they count, since it has no answer.</comment>
+  </data>
+  <data name="recovery_code_checksum" xml:space="preserve">
+    <value>هذه الكلمات لا تشكل رمز استرداد صالحًا. تحقق من كل كلمة ومن الترتيب.</value>
+    <comment>The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Also on the page of a new device that waits to be let in, where the code is the person's own way. Under the field for the recovery code: every word is on the list, but together they are no code, as when two are swapped.</comment>
+  </data>
+  <data name="recovery_code_create" xml:space="preserve">
+    <value>إنشاء رمز استرداد</value>
+    <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. A button: makes a recovery code, 12 words that the page then shows.</comment>
+  </data>
+  <data name="recovery_code_create_new" xml:space="preserve">
+    <value>إنشاء رمز جديد</value>
+    <comment>The page that makes a recovery code, 12 words that get a person back into Burner and Bot, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The button that makes a new code, where there is one already or the last one didn't come into force.</comment>
+  </data>
+  <data name="recovery_code_free_plan" xml:space="preserve">
+    <value>تفتح هذه الكلمات الـ 12 البريد والجلسات على هذا الجهاز إذا فقد مفاتيحه. لكنها لا تستطيع استعادتها إذا فقدت الجهاز.</value>
+    <comment>The page that makes a recovery code, 12 words to write down, on the free plan. Its keys are what the device opens its own data with; they can be lost while the device is still there.</comment>
+  </data>
+  <data name="recovery_code_leave" xml:space="preserve">
+    <value>هل تريد المغادرة من دون تفعيل هذا الرمز؟</value>
+    <comment>The page that makes a recovery code, 12 words that get a person back into Burner and Bot, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. A question, when the person goes back while the 12 words of a new code are shown and the code isn't in force. The buttons under it are "Stay" and "Leave".</comment>
+  </data>
+  <data name="recovery_code_leave_words" xml:space="preserve">
+    <value>لن تعمل هذه الكلمات.</value>
+    <comment>The page that makes a recovery code, 12 words that get a person back into Burner and Bot, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Under the question "Leave without turning this code on?": the 12 words on this page then never work.</comment>
+  </data>
+  <data name="recovery_code_length" xml:space="preserve">
+    <value>يتكون رمز الاسترداد من 12 كلمة.</value>
+    <comment>The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Also on the page of a new device that waits to be let in, where the code is the person's own way. Under the field for the recovery code, when what was typed has fewer or more words.</comment>
+  </data>
+  <data name="recovery_code_needs_admin" xml:space="preserve">
+    <value>يجب أن يوافق مسؤول آخر على هذا الرمز. حتى ذلك الحين لن يكون مفعّلًا.</value>
+    <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. In a team with several admins: the new recovery code counts only once another one of them approved it.</comment>
+  </data>
+  <data name="recovery_code_not_active" xml:space="preserve">
+    <value>هذا الرمز غير مفعّل. أنشئ رمزًا جديدًا.</value>
+    <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. At the end: the 12 words that were just shown don't count. Under it a button makes a new code.</comment>
+  </data>
+  <data name="recovery_code_not_yours" xml:space="preserve">
+    <value>هذا ليس رمز الاسترداد المفعّل لديك.</value>
+    <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Under the field: a real code, but not the one that is in effect for this person.</comment>
+  </data>
+  <data name="recovery_code_old_stays" xml:space="preserve">
+    <value>يبقى رمزك القديم مفعّلًا.</value>
+    <comment>The page that makes a recovery code, 12 words that get a person back into Burner and Bot, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. After "These words won't work.", or after "This code isn't active. Create a new one.": the code the person had before stays in force.</comment>
+  </data>
+  <data name="recovery_code_old_until" xml:space="preserve">
+    <value>يبقى رمزك القديم صالحًا إلى أن يُفعَّل هذا الرمز.</value>
+    <comment>The page that makes a recovery code, 12 words that get a person back into Burner and Bot, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Under the 12 words of a new code, or under the line that this code isn't in force yet, when the person has an older code. "This one" is the new code.</comment>
+  </data>
+  <data name="recovery_code_three_days" xml:space="preserve">
+    <value>بجهاز ثانٍ تستعيد الوصول فورًا. أما بالكلمات وحدها فيستغرق ذلك ثلاثة أيام.</value>
+    <comment>The page that shows the 12 words of a recovery code to write down, and an export of the storage. Burner is an email and password manager, Bot has the coding agents. What helps a person whose device is gone to open both again on a new device: another device of theirs, which approves the new one at once, or these words, after a wait of three days.</comment>
+  </data>
+  <data name="recovery_code_use" xml:space="preserve">
+    <value>استخدام رمز الاسترداد</value>
+    <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. A button that opens the field for the code.</comment>
+  </data>
+  <data name="recovery_code_word" xml:space="preserve">
+    <value>الكلمة رقم {} ليست في القائمة. تحقق من كتابتها.</value>
+    <comment>The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Also on the page of a new device that waits to be let in, where the code is the person's own way. Under the field for the recovery code, whose words come from a fixed list. {position} is the place of the word that isn't on it, from 1 to 12; the word itself is never shown.</comment>
+  </data>
   <data name="redeem" xml:space="preserve">
     <value>استرداد</value>
     <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
@@ -19531,6 +19639,70 @@
   <data name="set_coldkey_to_get_paid" xml:space="preserve">
     <value>عيّن coldkey الخاص بك على Bittensor لتحصل على أرباحك</value>
     <comment>Earnings card: shown in place of sn_payout_schedule while no Bittensor coldkey is set. SN payouts go only to a coldkey; the set_coldkey action next to it opens the coldkey (connect wallet) flow.</comment>
+  </data>
+  <data name="set_up_action" xml:space="preserve">
+    <value>إعداد</value>
+    <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The button that begins it.</comment>
+  </data>
+  <data name="set_up_error_failed" xml:space="preserve">
+    <value>تعذّر إعداد Burner وBot. حاول مرة أخرى.</value>
+    <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The set-up was refused, and nothing changed.</comment>
+  </data>
+  <data name="set_up_error_presence" xml:space="preserve">
+    <value>تعذّر علينا التأكد من هويتك. حاول مرة أخرى.</value>
+    <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The device asked for a fingerprint, a face or the screen lock, and it failed or was closed.</comment>
+  </data>
+  <data name="set_up_error_sign_in" xml:space="preserve">
+    <value>سجّل الدخول من جديد لإعداد Burner وBot.</value>
+    <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. This device's sign-in is of an older kind, which can't set up. The person signs out and in again.</comment>
+  </data>
+  <data name="set_up_free_plan_computer" xml:space="preserve">
+    <value>في خطتك، يحتفظ كل جهاز ببريده وجلساته الخاصة. ولا تتم مشاركتها بين الأجهزة. إذا فقدت هذا الكمبيوتر، فستفقدها.</value>
+    <comment>The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. On a computer.</comment>
+  </data>
+  <data name="set_up_intro" xml:space="preserve">
+    <value>ينشئ هذا الجهاز مفاتيح بريدك وكلمات مرورك وجلسات Bot. لا يستطيع URnetwork قراءتها ولا استعادتها.</value>
+    <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Its first words, over the button Set up. The keys are cryptographic keys, made on this device and kept there. Bot sessions are the conversations with coding agents.</comment>
+  </data>
+  <data name="set_up_later" xml:space="preserve">
+    <value>لاحقًا</value>
+    <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Beside "I wrote it down", under the 12 words of a recovery code: sets up without the code, which can be made later.</comment>
+  </data>
+  <data name="set_up_later_text" xml:space="preserve">
+    <value>إذا فقدت الوصول على جميع أجهزتك، فلا يمكن استعادة أي شيء من دون هذه الكلمات.</value>
+    <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. After "Later" was pressed beside "I wrote them down", under the 12 words of a new recovery code, over the buttons "Back" and "Continue without them": what going on without the words costs. "These words" are the 12 words shown on the same page.</comment>
+  </data>
+  <data name="set_up_not_yours" xml:space="preserve">
+    <value>ليس جهازك؟ لا توافق على أي شيء، وغيّر كلمة مرورك.</value>
+    <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Under the name of the device that was first. If the person doesn't know that device, somebody else may be signed in to their account. To approve is to let a device or a request in.</comment>
+  </data>
+  <data name="set_up_other_first" xml:space="preserve">
+    <value>بدأ جهاز آخر من أجهزتك أولًا.</value>
+    <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Two devices of the same person were set up at the same time, and the other one was sooner. So this one isn't the first device.</comment>
+  </data>
+  <data name="set_up_owner_first" xml:space="preserve">
+    <value>يجب أن يُعدّ أحد المالكين Burner وBot أولًا.</value>
+    <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. In a team, to a member who isn't an Owner, before anybody set it up. Owner is a role in the team.</comment>
+  </data>
+  <data name="set_up_started_by" xml:space="preserve">
+    <value>بدأه {}.</value>
+    <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Under "Another of your devices started first." {device} is the name of that device, such as Pixel 9.</comment>
+  </data>
+  <data name="set_up_title" xml:space="preserve">
+    <value>إعداد Burner وBot</value>
+    <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Its title, and the line on the Burner, Bot and Storage screens until it is done, over a button Set up.</comment>
+  </data>
+  <data name="set_up_without_words" xml:space="preserve">
+    <value>تابع من دونها</value>
+    <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The button that sets everything up without the 12 words of a recovery code, under set_up_later_text, beside "Back". "Them" are the words.</comment>
+  </data>
+  <data name="set_up_words" xml:space="preserve">
+    <value>اكتب هذه الكلمات الـ12 واحفظها في مكان آمن. لا تُعرض إلا مرة واحدة.</value>
+    <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Over the 12 words of the person's new recovery code, which are drawn under it. 12 is the number of words.</comment>
+  </data>
+  <data name="set_up_wrote_down" xml:space="preserve">
+    <value>كتبتها</value>
+    <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The button under the 12 words of a new recovery code: the person says that they wrote the words down.</comment>
   </data>
   <data name="settings" xml:space="preserve">
     <value>الإعدادات</value>
@@ -26267,6 +26439,70 @@
     <value>انتظر التجديد</value>
     <comment>Upgrade screen, when a connect blocked by insufficient balance opened it: closes the screen to wait for the free daily data instead of upgrading.</comment>
   </data>
+  <data name="waiting_ask_admin" xml:space="preserve">
+    <value>اطلب من مالك أو مشرف أو مشرف تقنية المعلومات الموافقة على هذا الجهاز. وقارن هذا الرقم معه:</value>
+    <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. In a team, above a number of 60 digits. Owner, Admin and IT admin are roles of a team.</comment>
+  </data>
+  <data name="waiting_code_admin" xml:space="preserve">
+    <value>تم قبول رمزك. ويجب أن يوافق مشرف أيضًا على هذا الجهاز.</value>
+    <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. In a team, after the code was entered.</comment>
+  </data>
+  <data name="waiting_code_after" xml:space="preserve">
+    <value>رمز الاسترداد الخاص بك يوافق على هذا الجهاز بعد {} ساعة. وحتى ذلك الحين يمكن لأجهزتك الأخرى إيقاف ذلك. وستحتاج إلى الرمز مرة أخرى حينها.</value>
+    <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Above the field for the code. The person enters the same code a second time after the wait.</comment>
+  </data>
+  <data name="waiting_code_again" xml:space="preserve">
+    <value>أدخل رمز الاسترداد مرة أخرى للإنهاء.</value>
+    <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. The wait is over. Above the field for the code.</comment>
+  </data>
+  <data name="waiting_code_counts" xml:space="preserve">
+    <value>ستتم الموافقة على هذا الجهاز في {}، ما لم يوقف جهاز آخر ذلك. يمكن أن يبقى التطبيق مغلقًا. بعد ذلك أدخل كلماتك الـ 12 مرة أخرى.</value>
+    <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The person entered their recovery code, which is 12 words they wrote down. The server lets the device in by itself on {from}, a date with its time, such as Dec 26, 8:20 PM. The person enters the same 12 words a second time after that, with no end date.</comment>
+  </data>
+  <data name="waiting_code_counts_holder" xml:space="preserve">
+    <value>ستتم الموافقة على هذا الجهاز ابتداءً من {0}، بمجرد فتح التطبيق على الجهاز الذي يحتفظ بمساحة تخزينك، ما لم يوقف جهاز آخر ذلك. افتحه هناك في موعد أقصاه {1}. بعد ذلك أدخل كلماتك الـ 12 مرة أخرى.</value>
+    <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The person entered their recovery code, which is 12 words they wrote down. The network's storage is on another device of the person, and only that device can let this one in, while its app is open. {from} is a date with its time, such as Dec 26, 8:20 PM. {until} is the last day on which it still works, a date alone, such as Dec 30, and that whole day counts. 'Open it' is the app on that other device. The person enters the same 12 words a second time after that, with no end date.</comment>
+  </data>
+  <data name="waiting_code_ended" xml:space="preserve">
+    <value>لم يكتمل ذلك. أدخل رمز الاسترداد مرة أخرى.</value>
+    <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. The request ran out, or the code was replaced meanwhile. Above the field for the code.</comment>
+  </data>
+  <data name="waiting_code_now" xml:space="preserve">
+    <value>رمز الاسترداد الخاص بك يكفي للموافقة على هذا الجهاز.</value>
+    <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Above the field for the code, where it counts at once.</comment>
+  </data>
+  <data name="waiting_code_other" xml:space="preserve">
+    <value>أدخل الرمز نفسه الذي أدخلته في المرة الأولى.</value>
+    <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Under the field, at the second entry: another code than the first one.</comment>
+  </data>
+  <data name="waiting_code_other_network" xml:space="preserve">
+    <value>رمز الاسترداد الخاص بك لا يطابق ما يعرضه الخادم. لا تدخله مرة أخرى، ولا تستخدم Burner أو Bot على هذا الجهاز.</value>
+    <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. A warning: the server may not be the one that the person thinks it is. Nothing can be entered after it. Burner and Bot are product names.</comment>
+  </data>
+  <data name="waiting_code_refused" xml:space="preserve">
+    <value>لا يمكن لرمز الاسترداد الموافقة على هذا الجهاز الآن.</value>
+    <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Under the field: the network does not take the code at the moment.</comment>
+  </data>
+  <data name="waiting_code_removed" xml:space="preserve">
+    <value>تمت إزالة هذا الجهاز من شبكتك. سجّل الدخول عليه مرة أخرى، ثم أدخل كلماتك الـ 12.</value>
+    <comment>A signed-in device that the person's recovery code, 12 words they wrote down, let into their network. Another device removed it before the words were entered the second time. Every page shows this in place of its content, with a button that signs in again. 'On it' is this same device.</comment>
+  </data>
+  <data name="waiting_code_stopped" xml:space="preserve">
+    <value>أوقف جهاز آخر ذلك. ما زال هذا الجهاز في الانتظار.</value>
+    <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Another device of the person's refused what the code had asked for.</comment>
+  </data>
+  <data name="waiting_code_unanswered" xml:space="preserve">
+    <value>لا تُظهر شبكتك أي رد على هذا الطلب، وقد انقضت أيامه السبعة. تحقق مرة أخرى، أو أدخل كلماتك الـ 12 لتقديم طلب جديد. وتبدأ الأيام الثلاثة من جديد.</value>
+    <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The person entered their recovery code, which is 12 words they wrote down. The device was not let in within seven days, as far as the network shows: a server that hides entries can make it look so, so the text never says as a fact that the request ran out. Above the button Look again and the field for the 12 words, which starts it all again.</comment>
+  </data>
+  <data name="waiting_device_not_provable" xml:space="preserve">
+    <value>لا يمكن الموافقة على هذا الجهاز. سجّل الخروج عليه، ثم سجّل الدخول من جديد.</value>
+    <comment>The page Other devices, on a device that is in its network. A device that waits to be let in, which is to approve it. It is an old device that has no number to compare. "There" is on that device.</comment>
+  </data>
+  <data name="waiting_device_says" xml:space="preserve">
+    <value>{0}: {1}</value>
+    <comment>The page Other devices: why a waiting device can't be opened, a sentence of its own ({message}), after the name of the device it is about ({device}). For example: "Mara’s laptop: This device is no longer waiting."</comment>
+  </data>
   <data name="waiting_for_approval" xml:space="preserve">
     <value>في انتظار الموافقة</value>
     <comment>Something waits for a person to approve it. Apple, Windows, Linux: the upgrade sheet, a purchase waiting for approval (Shared/Views/UpgradeSubscriptionSheet.swift). Android: the Support tab, the status of an agent's message that waits for the person's approval before it is sent.</comment>
@@ -26278,6 +26514,38 @@
   <data name="waiting_for_wallet_signature" xml:space="preserve">
     <value>في انتظار توقيع المحفظة...</value>
     <comment>A message displayed when waiting for a wallet signature.</comment>
+  </data>
+  <data name="waiting_let_in" xml:space="preserve">
+    <value>تمت الموافقة على هذا الجهاز. جارٍ إعداده…</value>
+    <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Another device approved it, and its keys are on their way.</comment>
+  </data>
+  <data name="waiting_line_admin" xml:space="preserve">
+    <value>يجب أن يوافق مشرف على هذا الجهاز.</value>
+    <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. The line on the Burner, Bot and Storage screens of a team, over a button Continue.</comment>
+  </data>
+  <data name="waiting_line_device" xml:space="preserve">
+    <value>يجب أن يوافق جهاز آخر من أجهزتك على هذا الجهاز.</value>
+    <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. The line on the Burner, Bot and Storage screens, over a button Continue.</comment>
+  </data>
+  <data name="waiting_look_again" xml:space="preserve">
+    <value>التحقق مرة أخرى</value>
+    <comment>A button under waiting_code_unanswered, on the page of a device that waits to be let into its network: it asks the network once more whether the request was answered.</comment>
+  </data>
+  <data name="waiting_no_number" xml:space="preserve">
+    <value>سيظهر الرقم عند اتصالك بالإنترنت.</value>
+    <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. In place of the number that the person compares, while there is no connection.</comment>
+  </data>
+  <data name="waiting_nobody" xml:space="preserve">
+    <value>لا أحد يمكنه الموافقة على هذا الجهاز: لا يوجد جهاز آخر مسجّل الدخول ولا رمز استرداد. وتعمل بقية التطبيق كما كانت.</value>
+    <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. In place of the number. The rest of the app is the VPN, earnings and payments.</comment>
+  </data>
+  <data name="waiting_or_ur" xml:space="preserve">
+    <value>أو على كمبيوتر عليه ur، شغّل:</value>
+    <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Under the number, above a command to copy. ur is the name of the command-line program, always in lower case.</comment>
+  </data>
+  <data name="waiting_where" xml:space="preserve">
+    <value>على جهاز يفتح عليه Burner، انتقل إلى {0}، ثم {1}، واختر هذا الجهاز. لا توافق عليه إلا إذا عرض هذا الرقم:</value>
+    <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Above a number of 60 digits. {settings} and {devices} are the names of the two pages as the app shows them. Burner is a product name.</comment>
   </data>
   <data name="wallet" xml:space="preserve">
     <value>المحفظة</value>

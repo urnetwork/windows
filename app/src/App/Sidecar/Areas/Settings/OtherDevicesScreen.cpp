@@ -1,11 +1,13 @@
-// Other devices: the person's others, and taking one away. Why it goes, what that
-// undoes, whole, and only then the button that does it.
+// Other devices: those that wait to be let in, the person's others, and taking one away.
+// Whether the person still has it, what removing it undoes, whole, and only then the
+// button that does it.
 //
 // SPDX-License-Identifier: MPL-2.0
 #include "pch.h"
 
 #include <optional>
 
+#include "Sidecar/Areas/Account/Account.h"
 #include "Sidecar/Areas/Settings/Settings.h"
 #include "Sidecar/Shell/TimeItem.h"
 
@@ -17,6 +19,8 @@ using Snapshot = urnet::SidecarOtherDevicesSnapshot;
 using Device = urnet::SidecarOtherDeviceRow;
 using Revocation = urnet::SidecarDeviceRevocation;
 using Line = urnet::SidecarRevokeRow;
+using WaitingController = urnet::SidecarWaitingDevicesViewController;
+using Waiting = urnet::SidecarWaitingDevicesSnapshot;
 using kit::hstring;
 
 hstring DeviceName(const std::string& name) {
@@ -67,15 +71,34 @@ hstring KindWords(const std::string& kind) {
 }
 
 hstring RefusalWords(const Revocation& revocation) {
-  if (revocation.refusal_id == urnet::SidecarCodeRevokeParksSelf) return Loc("other_device_parks_self");
+  if (revocation.refusal_id == urnet::SidecarCodeRevokeParksSelf) {
+    return revocation.another_can_revoke ? Loc("other_device_parks_self_another") : Loc("other_device_parks_self");
+  }
   if (revocation.refusal_id == urnet::SidecarCodeRevokeStale) return Loc("other_device_stale_plan");
   if (revocation.refusal_id == urnet::SidecarCodeUnavailable) return Loc("other_device_unreachable");
   return revocation.refusal_text.empty() ? Loc("other_device_refused") : winrt::to_hstring(revocation.refusal_text);
 }
 
 hstring ReasonWords(const std::string& reason) {
-  return reason == urnet::SidecarRevokeCompromise ? Loc("other_device_compromise") : Loc("other_device_lost");
+  return reason == urnet::SidecarRevokeCompromise ? Loc("other_device_gone") : Loc("other_device_removal_ordinary");
 }
+
+// The day it was added: when it was last used nobody knows.
+hstring AddedText(int64_t atMillis) {
+  return atMillis == 0 ? hstring{} : Say("approval_device_added", InSentence(DayText(atMillis)));
+}
+
+// Why the last press led to no request.
+hstring WaitingErrorWords(const std::string& error) {
+  if (error == urnet::SidecarWaitingDeviceApproved) return Loc("team_wait_admitted");
+  if (error == urnet::SidecarWaitingDeviceGone) return Loc("team_wait_gone");
+  if (error == urnet::SidecarWaitingDeviceOther) return Loc("team_wait_other");
+  if (error == urnet::SidecarWaitingDeviceUnproven) return Loc("waiting_device_not_provable");
+  if (error == urnet::SidecarWaitingDeviceOffline) return Loc("load_failed");
+  return Loc("something_went_wrong");
+}
+
+std::string WaitingKey(const std::string& device) { return "waiting:" + device; }
 
 class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device> {
  public:
@@ -91,21 +114,39 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
       return sidecar.openOtherDevicesViewController(api);
     });
+    waitingHolder_ = &Hold<WaitingController, Waiting>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+          return sidecar.openWaitingDevicesViewController(api);
+        },
+        [this](const Waiting* waiting) { ShowWaiting(waiting); });
+  }
+
+  // The devices that wait, which have a controller of their own.
+  void ShowWaiting(const Waiting* waiting) {
+    waiting_ = waiting ? std::optional(*waiting) : std::nullopt;
+    const std::string approval = waiting_ ? waiting_->approval_id : std::string();
+    if (approval != approval_) {
+      approval_ = approval;
+      if (!approval.empty()) {
+        // told before the page goes, so that coming back doesn't open it again
+        ActOnWaiting([](const WaitingController& c) { c.shown(); });
+        context().open({account::kDeviceApproval, approval + "/" + waiting_->approval_key});
+      }
+    }
+    list().ShowHead(Head());
+  }
+
+  bool FocusRow(const Route& closed) override {
+    const size_t slash = closed.argument.find('/');
+    if (closed.screen != account::kDeviceApproval || slash == std::string::npos) return ListScreen::FocusRow(closed);
+    return list().view().Focus(WaitingKey(closed.argument.substr(slash + 1)));
   }
 
  protected:
   void Draw(const Snapshot* snapshot) override {
-    std::vector<kit::Item> head;
-    const hstring outcome = snapshot ? OutcomeWords(snapshot->outcome_id, snapshot->outcome_name) : hstring{};
-    if (!outcome.empty()) {
-      head.push_back(
-          MessageItem("outcome", outcome, kit::Action{.label = Loc("dismiss"), .run = [this] {
-                                                        Act([](const Controller& c) { c.dismissOutcome(); });
-                                                      }}));
-    }
-    head.push_back(ReadItem(snapshot, {.empty = std::wstring(Loc("other_devices_none")),
-                                       .failed = std::wstring(Loc("manage_devices_load_failed"))}));
-    ShowList(snapshot, std::move(head));
+    read_ = snapshot ? snapshot->read : std::nullopt;
+    outcome_ = snapshot ? OutcomeWords(snapshot->outcome_id, snapshot->outcome_name) : hstring{};
+    ShowList(snapshot, Head());
 
     if (!snapshot || !snapshot->revocation) {
       open_.reset();
@@ -113,10 +154,6 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
       return;
     }
     const Revocation& revocation = *snapshot->revocation;
-    if (!open_ || open_->device_key != revocation.device_key) {
-      reason_ = revocation.reason_id.empty() ? urnet::SidecarRevokeLost : revocation.reason_id;
-      heldAt_ = revocation.held_at_millis;
-    }
     open_ = revocation;
     open_->rows.reset();
     const std::string& step = revocation.step_id;
@@ -128,11 +165,58 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
   }
 
  private:
-  kit::Row RowOf(const Device& device) {
-    kit::Row row{.key = device.key, .title = DeviceName(device.name)};
-    if (device.changed_at_millis != 0) {
-      row.supporting = Say("bot_sessions_last_active", InSentence(AgoText(device.changed_at_millis)));
+  std::vector<kit::Item> Head() {
+    std::vector<kit::Item> head;
+    if (!outcome_.empty()) {
+      head.push_back(
+          MessageItem("outcome", outcome_, kit::Action{.label = Loc("dismiss"), .run = [this] {
+                                                         Act([](const Controller& c) { c.dismissOutcome(); });
+                                                       }}));
     }
+    AddWaiting(head);
+    head.push_back(PartReadItem("read", read_,
+                                {.empty = std::wstring(Loc("other_devices_none")),
+                                 .failed = std::wstring(Loc("manage_devices_load_failed"))}));
+    return head;
+  }
+
+  void AddWaiting(std::vector<kit::Item>& head) {
+    if (!waiting_) return;
+    const std::vector<urnet::SidecarWaitingDeviceRow>& rows = ValuesOf(waiting_->rows);
+    if (rows.empty() && waiting_->error_id.empty()) return;
+    head.push_back({.key = "waiting-title", .part = kit::SectionTitle{Loc("waiting_for_approval")}});
+    kit::Group group;
+    for (const urnet::SidecarWaitingDeviceRow& device : rows) group.rows.push_back(WaitingRowOf(device));
+    if (!group.rows.empty()) head.push_back({.key = "waiting", .part = std::move(group)});
+    if (!waiting_->error_id.empty()) {
+      head.push_back(MessageItem("waiting-error", Say("waiting_device_says", InSentence(DeviceName(waiting_->error_name)),
+                                                      std::wstring(WaitingErrorWords(waiting_->error_id)))));
+    }
+    // the others have a name of their own only beside these
+    head.push_back({.key = "devices-title", .part = kit::SectionTitle{Loc("other_device_title")}});
+  }
+
+  // Whose it is nobody has signed, so the row doesn't say: the request's page does, with
+  // the number.
+  kit::Row WaitingRowOf(const urnet::SidecarWaitingDeviceRow& device) {
+    kit::Row row{.key = WaitingKey(device.key),
+                 .title = DeviceName(device.name),
+                 .supporting = AddedText(device.created_at_millis)};
+    row.end = device.key == waiting_->opening_key ? kit::End::Busy(Loc("loading")) : kit::End::Go();
+    if (waiting_->opening_key.empty()) {
+      row.press = [this, key = device.key] { ActOnWaiting([key](const WaitingController& c) { c.open(key); }); };
+    }
+    return row;
+  }
+
+  void ActOnWaiting(std::function<void(const WaitingController&)> act) {
+    if (waitingHolder_) waitingHolder_->Act(std::move(act));
+  }
+
+  kit::Row RowOf(const Device& device) {
+    kit::Row row{.key = device.key,
+                 .title = DeviceName(device.name),
+                 .supporting = AddedText(device.admitted_at_millis)};
     if (device.can_revoke) {
       row.end = kit::End::Go(device.state_id == urnet::SidecarDeviceLive ? hstring{} : StateWords(device.state_id));
       row.press = [this, key = device.key] { Act([key](const Controller& c) { c.choose(key); }); };
@@ -148,7 +232,8 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
     OpenInner(open_->device_key, DeviceName(open_->device_name), [this] { Act([](const Controller& c) { c.back(); }); }, body);
   }
 
-  // Why, and for a device someone may have used, since when.
+  // Whether the person still has it, and for one that is lost or stolen, since when. The
+  // controller holds the answers: none is chosen before the person gives it.
   void ShowReason() {
     if (!open_) return;
     const Revocation& revocation = *open_;
@@ -172,34 +257,33 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
       return;
     }
 
-    const bool used = reason_ == urnet::SidecarRevokeCompromise;
-    const auto row = [this](const char* id, const hstring& effect) {
-      return kit::Row{.key = id,
-                      .title = ReasonWords(id),
-                      .supporting = effect,
-                      .end = kit::End::Choice(reason_ == id),
-                      .press = [this, id] {
-                        reason_ = id;
-                        ShowReason();
-                      }};
-    };
-    items.push_back({.key = "reasons",
-                     .part = kit::Group{{row(urnet::SidecarRevokeLost, Loc("other_device_lost_effect")),
-                                         row(urnet::SidecarRevokeCompromise, Loc("other_device_compromise_effect"))}}});
-    if (used) {
-      items.push_back(TimeItem("held", Loc("other_device_last_held"), heldAt_, TimeRange::Past, [this](int64_t held) {
-        if (heldAt_ == held) return;
-        heldAt_ = held;
-        ShowReason();
-      }));
+    if (revocation.removed) {
+      items.push_back({.key = "question", .part = kit::SectionTitle{Loc("other_device_was_gone")}});
+      items.push_back({.key = "gone", .part = kit::Note{Loc("other_device_compromise_effect")}});
+    } else {
+      items.push_back({.key = "question", .part = kit::SectionTitle{Loc("other_device_question")}});
+      const auto row = [this, &revocation](const char* id, const hstring& answer, const hstring& effect) {
+        return kit::Row{.key = id,
+                        .title = answer,
+                        .supporting = effect,
+                        .end = kit::End::Choice(revocation.reason_id == id),
+                        .press = [this, id] { Act([id](const Controller& c) { c.answer(id); }); }};
+      };
+      items.push_back(
+          {.key = "reasons",
+           .part = kit::Group{
+               {row(urnet::SidecarRevokeCompromise, Loc("other_device_gone"), Loc("other_device_compromise_effect")),
+                row(urnet::SidecarRevokeLost, Loc("other_device_have"), Loc("other_device_lost_effect"))}}});
+    }
+    if (revocation.reason_id == urnet::SidecarRevokeCompromise) {
+      items.push_back(TimeItem("held", Loc("other_device_last_held"), revocation.held_at_millis, TimeRange::Past,
+                               [this](int64_t held) { Act([held](const Controller& c) { c.setHeldAt(held); }); }));
+      items.push_back({.key = "not-sure", .part = kit::Note{Loc("other_device_not_sure")}});
     }
     ShowInner(std::move(items));
     inner().SetFoot({{.label = Loc("continue_txt"),
-                     .run =
-                         [this, held = used ? heldAt_ : 0] {
-                           Act([reason = reason_, held](const Controller& c) { c.preview(reason, held, 0); });
-                         },
-                     .enabled = !used || heldAt_ != 0}});
+                     .run = [this] { Act([](const Controller& c) { c.preview(0); }); },
+                     .enabled = revocation.can_preview}});
   }
 
   // What taking it away does.
@@ -258,19 +342,25 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
 
   void AskRevoke(int64_t version) {
     if (!open_) return;
-    Ask({.title = Say("other_device_confirm", InSentence(DeviceName(open_->device_name))),
-         .text = Loc("other_device_confirm_body"),
+    const bool removed = open_->removed;
+    Ask({.title = removed ? Loc("other_device_was_gone")
+                          : Say("other_device_confirm", InSentence(DeviceName(open_->device_name))),
+         .text = removed ? Loc("other_device_compromise_effect") : Loc("other_device_confirm_body"),
          .action = {.label = Loc("agent_prefs_revoke"),
                     // the version of the plan the person read
                     .run = [this, version] { Act([version](const Controller& c) { c.revoke(version); }); },
                     .danger = true}});
   }
 
+  // the last snapshot's, for a head that is drawn again without it
+  std::optional<urnet::SidecarReadState> read_;
+  hstring outcome_;
+  ControllerHolder<WaitingController, Waiting>* waitingHolder_ = nullptr;
+  std::optional<Waiting> waiting_;
+  // the request whose page was opened
+  std::string approval_;
   // the one that is taken away, without its rows
   std::optional<Revocation> open_;
-  // chosen, until the plan is asked for
-  std::string reason_;
-  int64_t heldAt_ = 0;
   bool drawnRevoking_ = false;
   RowList<Line> plan_;
 };
@@ -287,14 +377,14 @@ Snapshot Sample() {
     device.name = name;
     device.state_id = state;
     device.can_revoke = can;
-    device.changed_at_millis = 1'766'000'000'000;
+    device.admitted_at_millis = 1'766'000'000'000;
     rows.push_back(device);
   };
   add("1", "sam-phone", urnet::SidecarDeviceLive, true);
   add("2", "nas", urnet::SidecarDeviceLive, true);
   add("3", "travel-laptop-with-a-long-name-from-the-office", urnet::SidecarDeviceParked, true);
   add("4", "", urnet::SidecarDevicePending, false);
-  add("5", "old-phone", urnet::SidecarDeviceRevoked, false);
+  add("5", "old-phone", urnet::SidecarDeviceRevoked, true);
   SampleRows(snapshot.list, snapshot.rows, std::move(rows));
   return snapshot;
 }
@@ -309,17 +399,58 @@ Snapshot SampleStep(const char* step, const char* reason) {
   revocation.step_id = step;
   revocation.reason_id = reason;
   revocation.held_at_millis = 1'765'900'000'000;
-  revocation.can_revoke = true;
+  revocation.can_preview = revocation.can_revoke = true;
   revocation.signature_count = 1;
   return snapshot;
+}
+
+Waiting SampleWaiting() {
+  Waiting waiting;
+  urnet::SidecarWaitingDeviceRowList rows;
+  for (const auto& [key, name] : std::initializer_list<std::pair<const char*, const char*>>{
+           {"11", "sam-laptop"}, {"12", "a-new-phone-with-a-long-name-from-the-office"}, {"13", ""}}) {
+    urnet::SidecarWaitingDeviceRow device;
+    device.key = key;
+    device.name = name;
+    device.created_at_millis = 1'766'000'000'000;
+    rows.push_back(std::move(device));
+  }
+  waiting.rows = std::move(rows);
+  return waiting;
 }
 
 void AddSamples(Areas& areas) {
   const auto add = [&areas](const char* name, const Snapshot& sample) {
     areas.AddPreview(name, {.section = Section::Account, .detail = MakesSample<OtherDevicesScreen>(sample)});
   };
+  const auto addWaiting = [&areas](const char* name, Waiting waiting) {
+    areas.AddPreview(name, {.section = Section::Account,
+                            .detail = [waiting = std::move(waiting)](const ScreenContext& context) {
+                              auto screen = std::make_shared<OtherDevicesScreen>(context);
+                              screen->ShowSample(Sample());
+                              screen->ShowWaiting(&waiting);
+                              return screen;
+                            }});
+  };
   add("devices", Sample());
+  addWaiting("devices-waiting", SampleWaiting());
+  Waiting opening = SampleWaiting();
+  opening.opening_key = "11";
+  addWaiting("devices-waiting-opening", std::move(opening));
+  Waiting gone = SampleWaiting();
+  gone.error_id = urnet::SidecarWaitingDeviceUnproven;
+  gone.error_name = "sam-laptop";
+  addWaiting("devices-waiting-refused", std::move(gone));
+  Snapshot question = SampleStep(urnet::SidecarRevokeStepReason, "");
+  question.revocation->can_preview = false;
+  question.revocation->held_at_millis = 0;
+  add("device-question", question);
   add("device-reason", SampleStep(urnet::SidecarRevokeStepReason, urnet::SidecarRevokeCompromise));
+  Snapshot removed = SampleStep(urnet::SidecarRevokeStepReason, urnet::SidecarRevokeCompromise);
+  removed.revocation->removed = true;
+  removed.revocation->can_preview = false;
+  removed.revocation->held_at_millis = 0;
+  add("device-was-gone", removed);
   Snapshot plan = SampleStep(urnet::SidecarRevokeStepPlan, urnet::SidecarRevokeCompromise);
   plan.revocation->asks_presence = true;
   plan.revocation->signature_count = 2;
@@ -345,6 +476,10 @@ void AddSamples(Areas& areas) {
   Snapshot refused = SampleStep(urnet::SidecarRevokeStepRefused, urnet::SidecarRevokeLost);
   refused.revocation->refusal_id = urnet::SidecarCodeRevokeStale;
   add("device-refused", refused);
+  Snapshot parks = SampleStep(urnet::SidecarRevokeStepRefused, urnet::SidecarRevokeCompromise);
+  parks.revocation->refusal_id = urnet::SidecarCodeRevokeParksSelf;
+  parks.revocation->another_can_revoke = true;
+  add("device-refused-here", parks);
 }
 
 }  // namespace

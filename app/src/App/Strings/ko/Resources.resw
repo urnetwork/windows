@@ -14352,6 +14352,14 @@
     <value>1 GiB/일</value>
     <comment>Call to action</comment>
   </data>
+  <data name="only_device_hosted" xml:space="preserve">
+    <value>이 기기를 잃어버리면 이 계정에서 Burner와 Bot을 다시 사용할 수 없습니다. 복구 코드를 만드세요.</value>
+    <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. A warning, after Later, and on top of the Burner and Storage screens while the person has one device and no recovery code. A recovery code is 12 words to write down.</comment>
+  </data>
+  <data name="only_device_store_computer" xml:space="preserve">
+    <value>이 컴퓨터를 잃어버리면 컴퓨터의 메일과 세션이 사라집니다.</value>
+    <comment>On the free plan, the line on top of Burner and Storage, and what the first set-up ends with: the mail and the sessions (the runs of coding agents) are on this device alone. On a computer.</comment>
+  </data>
   <data name="open_nested_link" xml:space="preserve">
     <value>{0}에 연결하고 링크 {1}을(를) 엽니다</value>
     <comment>Call to action</comment>
@@ -14393,8 +14401,8 @@
     <comment>Android Settings L18 other-device revocation review. Someone may have used it</comment>
   </data>
   <data name="other_device_compromise_effect" xml:space="preserve">
-    <value>마지막으로 가지고 있던 때 이후 기기가 한 일도 취소됩니다.</value>
-    <comment>Settings &gt; Other devices: under the reason "Someone may have used it"</comment>
+    <value>마지막으로 가지고 있던 때 이후 기기가 한 일은 더 이상 인정되지 않습니다.</value>
+    <comment>Other devices, under "Lost or stolen": what the device did after the person last had it is not taken into account any more. Not "undone": a deletion that ran cannot be.</comment>
   </data>
   <data name="other_device_confirm" xml:space="preserve">
     <value>{}의 접근 권한을 취소할까요?</value>
@@ -14411,6 +14419,14 @@
   <data name="other_device_done" xml:space="preserve">
     <value>{}에는 더 이상 접근 권한이 없습니다.</value>
     <comment>Settings &gt; Other devices: the device was revoked. {name} is the device</comment>
+  </data>
+  <data name="other_device_gone" xml:space="preserve">
+    <value>분실 또는 도난</value>
+    <comment>Other devices, removing one: the answer for a device the person no longer has.</comment>
+  </data>
+  <data name="other_device_have" xml:space="preserve">
+    <value>아직 가지고 있어요</value>
+    <comment>Other devices, removing one: the answer for a device the person still has.</comment>
   </data>
   <data name="other_device_inactive" xml:space="preserve">
     <value>비활성</value>
@@ -14456,13 +14472,21 @@
     <value>사용자 확인이 필요하지만 이 기기에는 키가 없습니다. 다른 기기를 사용하세요.</value>
     <comment>Settings &gt; Other devices: the revocation asks for a check of presence, and this device has no key for it</comment>
   </data>
+  <data name="other_device_not_sure" xml:space="preserve">
+    <value>확실하지 않나요? 분명히 가지고 있던 마지막 날을 선택하세요. 그 이후에 기기가 한 일은 더 이상 인정되지 않습니다.</value>
+    <comment>Other devices, under the date "When did you last have this device?".</comment>
+  </data>
   <data name="other_device_park" xml:space="preserve">
     <value>확인될 때까지 일시 중지</value>
     <comment>Android Settings L18 other-device revocation review. Paused until confirmed</comment>
   </data>
   <data name="other_device_parks_self" xml:space="preserve">
-    <value>이 기기도 일시 중지됩니다. 다른 기기를 더 늦게까지 가지고 있었다면 그 시각을 선택하거나, ‘기기를 분실했어요’를 선택하거나, 다른 기기에서 액세스를 취소하세요.</value>
-    <comment>Android Settings L18 device review guidance. This would pause this device too. Pick a later time if you still had the other device then, choose “It’s lost”, or use another device to revoke it.</comment>
+    <value>이 기기도 일시 중지됩니다. 그때 다른 기기를 아직 가지고 있었다면 더 늦은 시각을 선택하세요.</value>
+    <comment>Other devices: the chosen time would pause this device as well, because the other device added it after that time. Shown where no third device can remove it.</comment>
+  </data>
+  <data name="other_device_parks_self_another" xml:space="preserve">
+    <value>이 기기도 일시 중지됩니다. 그때 다른 기기를 아직 가지고 있었다면 더 늦은 시각을 선택하거나, 또 다른 기기에서 제거하세요.</value>
+    <comment>other_device_parks_self, where the person has a third device that can remove the lost one.</comment>
   </data>
   <data name="other_device_pending" xml:space="preserve">
     <value>다른 관리자 승인 대기 중</value>
@@ -14476,9 +14500,17 @@
     <value>사용자 확인이 필요합니다</value>
     <comment>Android Settings L18. Presence requirement on the read-only selection summary.</comment>
   </data>
+  <data name="other_device_question" xml:space="preserve">
+    <value>이 기기를 아직 가지고 있나요?</value>
+    <comment>Other devices, removing one: the question whose answers are other_device_gone and other_device_have. Neither is chosen in advance.</comment>
+  </data>
   <data name="other_device_refused" xml:space="preserve">
     <value>네트워크에서 이 계획을 수락하지 않았습니다.</value>
     <comment>Android Settings L18 device review guidance. The network did not accept this plan.</comment>
+  </data>
+  <data name="other_device_removal_ordinary" xml:space="preserve">
+    <value>일반 제거</value>
+    <comment>The kind of removal, as a fact, for a device the person still has: what the device did before still counts.</comment>
   </data>
   <data name="other_device_reseal" xml:space="preserve">
     <value>읽을 수 있는 백업이 남아 있을 수 있습니다. 이 기기도 검토하세요.</value>
@@ -14513,8 +14545,8 @@
     <comment>Android Settings L18 other-device revocation review. Other devices</comment>
   </data>
   <data name="other_device_undone_from" xml:space="preserve">
-    <value>취소 시작 시점</value>
-    <comment>Settings &gt; Other devices, the plan: the label before the time from which the device's acts are undone</comment>
+    <value>인정되지 않는 시작 시점</value>
+    <comment>Other devices, the label of a date and time: what the device did from then on is not taken into account any more.</comment>
   </data>
   <data name="other_device_unknown" xml:space="preserve">
     <value>응답이 없습니다. 다시 시도하기 전에 목록을 확인하세요.</value>
@@ -14527,6 +14559,10 @@
   <data name="other_device_void" xml:space="preserve">
     <value>작동 중지</value>
     <comment>Android Settings L18 other-device revocation review. Stops working</comment>
+  </data>
+  <data name="other_device_was_gone" xml:space="preserve">
+    <value>분실하거나 도난당했어요</value>
+    <comment>Other devices, on a device that was already removed the ordinary way: reports it as lost or stolen afterwards.</comment>
   </data>
   <data name="other_devices_none" xml:space="preserve">
     <value>다른 기기가 없습니다.</value>
@@ -17101,6 +17137,78 @@
     <value>VPN 터널 연결 해제됨 😓</value>
     <comment>Call to action</comment>
   </data>
+  <data name="recovery_code" xml:space="preserve">
+    <value>복구 코드</value>
+    <comment>The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Also on the page of a new device that waits to be let in, where the code is the person's own way. The recovery code: 12 words a person wrote down, which open their data when a device lost its keys and let a new device in. Here the label of the field that takes it, the title of the page that makes one, and that page's row in Settings.</comment>
+  </data>
+  <data name="recovery_code_active" xml:space="preserve">
+    <value>복구 코드가 활성화되었습니다.</value>
+    <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. At the end: the recovery code, 12 words that the person wrote down, counts from now on.</comment>
+  </data>
+  <data name="recovery_code_active_unknown" xml:space="preserve">
+    <value>이 코드가 활성화되었는지 아직 알 수 없습니다. 이 페이지에서 확인될 때까지 이 단어들을 보관하세요.</value>
+    <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Over the 12 words, which stay on the page: the app doesn't know yet whether they count, since it has no answer.</comment>
+  </data>
+  <data name="recovery_code_checksum" xml:space="preserve">
+    <value>이 단어들은 올바른 복구 코드가 아닙니다. 각 단어와 순서를 확인하세요.</value>
+    <comment>The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Also on the page of a new device that waits to be let in, where the code is the person's own way. Under the field for the recovery code: every word is on the list, but together they are no code, as when two are swapped.</comment>
+  </data>
+  <data name="recovery_code_create" xml:space="preserve">
+    <value>복구 코드 만들기</value>
+    <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. A button: makes a recovery code, 12 words that the page then shows.</comment>
+  </data>
+  <data name="recovery_code_create_new" xml:space="preserve">
+    <value>새 코드 만들기</value>
+    <comment>The page that makes a recovery code, 12 words that get a person back into Burner and Bot, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The button that makes a new code, where there is one already or the last one didn't come into force.</comment>
+  </data>
+  <data name="recovery_code_free_plan" xml:space="preserve">
+    <value>이 기기가 키를 잃으면 이 12개 단어로 기기의 메일과 세션을 열 수 있습니다. 기기 자체를 잃어버리면 되찾을 수 없습니다.</value>
+    <comment>The page that makes a recovery code, 12 words to write down, on the free plan. Its keys are what the device opens its own data with; they can be lost while the device is still there.</comment>
+  </data>
+  <data name="recovery_code_leave" xml:space="preserve">
+    <value>이 코드를 활성화하지 않고 나갈까요?</value>
+    <comment>The page that makes a recovery code, 12 words that get a person back into Burner and Bot, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. A question, when the person goes back while the 12 words of a new code are shown and the code isn't in force. The buttons under it are "Stay" and "Leave".</comment>
+  </data>
+  <data name="recovery_code_leave_words" xml:space="preserve">
+    <value>이 단어들은 쓸 수 없게 됩니다.</value>
+    <comment>The page that makes a recovery code, 12 words that get a person back into Burner and Bot, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Under the question "Leave without turning this code on?": the 12 words on this page then never work.</comment>
+  </data>
+  <data name="recovery_code_length" xml:space="preserve">
+    <value>복구 코드는 12개의 단어로 되어 있습니다.</value>
+    <comment>The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Also on the page of a new device that waits to be let in, where the code is the person's own way. Under the field for the recovery code, when what was typed has fewer or more words.</comment>
+  </data>
+  <data name="recovery_code_needs_admin" xml:space="preserve">
+    <value>다른 관리자가 이 코드를 승인해야 합니다. 그때까지는 활성화되지 않습니다.</value>
+    <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. In a team with several admins: the new recovery code counts only once another one of them approved it.</comment>
+  </data>
+  <data name="recovery_code_not_active" xml:space="preserve">
+    <value>이 코드는 활성화되지 않았습니다. 새로 만드세요.</value>
+    <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. At the end: the 12 words that were just shown don't count. Under it a button makes a new code.</comment>
+  </data>
+  <data name="recovery_code_not_yours" xml:space="preserve">
+    <value>활성 상태인 내 복구 코드가 아닙니다.</value>
+    <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Under the field: a real code, but not the one that is in effect for this person.</comment>
+  </data>
+  <data name="recovery_code_old_stays" xml:space="preserve">
+    <value>이전 코드는 계속 활성화되어 있습니다.</value>
+    <comment>The page that makes a recovery code, 12 words that get a person back into Burner and Bot, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. After "These words won't work.", or after "This code isn't active. Create a new one.": the code the person had before stays in force.</comment>
+  </data>
+  <data name="recovery_code_old_until" xml:space="preserve">
+    <value>이 코드가 활성화될 때까지 이전 코드를 쓸 수 있습니다.</value>
+    <comment>The page that makes a recovery code, 12 words that get a person back into Burner and Bot, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Under the 12 words of a new code, or under the line that this code isn't in force yet, when the person has an older code. "This one" is the new code.</comment>
+  </data>
+  <data name="recovery_code_three_days" xml:space="preserve">
+    <value>두 번째 기기가 있으면 바로 다시 사용할 수 있습니다. 단어만으로는 3일이 걸립니다.</value>
+    <comment>The page that shows the 12 words of a recovery code to write down, and an export of the storage. Burner is an email and password manager, Bot has the coding agents. What helps a person whose device is gone to open both again on a new device: another device of theirs, which approves the new one at once, or these words, after a wait of three days.</comment>
+  </data>
+  <data name="recovery_code_use" xml:space="preserve">
+    <value>복구 코드 사용</value>
+    <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. A button that opens the field for the code.</comment>
+  </data>
+  <data name="recovery_code_word" xml:space="preserve">
+    <value>{}번째 단어가 목록에 없습니다. 철자를 확인하세요.</value>
+    <comment>The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Also on the page of a new device that waits to be let in, where the code is the person's own way. Under the field for the recovery code, whose words come from a fixed list. {position} is the place of the word that isn't on it, from 1 to 12; the word itself is never shown.</comment>
+  </data>
   <data name="redeem" xml:space="preserve">
     <value>사용하기</value>
     <comment>Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.</comment>
@@ -18019,6 +18127,70 @@
   <data name="set_coldkey_to_get_paid" xml:space="preserve">
     <value>지급을 받으려면 Bittensor coldkey를 설정하세요</value>
     <comment>Earnings card: shown in place of sn_payout_schedule while no Bittensor coldkey is set. SN payouts go only to a coldkey; the set_coldkey action next to it opens the coldkey (connect wallet) flow.</comment>
+  </data>
+  <data name="set_up_action" xml:space="preserve">
+    <value>설정</value>
+    <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The button that begins it.</comment>
+  </data>
+  <data name="set_up_error_failed" xml:space="preserve">
+    <value>Burner와 Bot을 설정하지 못했습니다. 다시 시도하세요.</value>
+    <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The set-up was refused, and nothing changed.</comment>
+  </data>
+  <data name="set_up_error_presence" xml:space="preserve">
+    <value>본인인지 확인하지 못했습니다. 다시 시도하세요.</value>
+    <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The device asked for a fingerprint, a face or the screen lock, and it failed or was closed.</comment>
+  </data>
+  <data name="set_up_error_sign_in" xml:space="preserve">
+    <value>Burner와 Bot을 설정하려면 다시 로그인하세요.</value>
+    <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. This device's sign-in is of an older kind, which can't set up. The person signs out and in again.</comment>
+  </data>
+  <data name="set_up_free_plan_computer" xml:space="preserve">
+    <value>사용 중인 플랜에서는 메일과 세션이 기기마다 따로 저장됩니다. 기기 간에 공유되지 않습니다. 이 컴퓨터를 잃어버리면 사라집니다.</value>
+    <comment>The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. On a computer.</comment>
+  </data>
+  <data name="set_up_intro" xml:space="preserve">
+    <value>이 기기에서 메일, 비밀번호, Bot 세션의 키를 만듭니다. URnetwork는 이를 읽거나 복원할 수 없습니다.</value>
+    <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Its first words, over the button Set up. The keys are cryptographic keys, made on this device and kept there. Bot sessions are the conversations with coding agents.</comment>
+  </data>
+  <data name="set_up_later" xml:space="preserve">
+    <value>나중에</value>
+    <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Beside "I wrote it down", under the 12 words of a recovery code: sets up without the code, which can be made later.</comment>
+  </data>
+  <data name="set_up_later_text" xml:space="preserve">
+    <value>모든 기기에서 접근할 수 없게 되면 이 단어 없이는 아무것도 복구할 수 없습니다.</value>
+    <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. After "Later" was pressed beside "I wrote them down", under the 12 words of a new recovery code, over the buttons "Back" and "Continue without them": what going on without the words costs. "These words" are the 12 words shown on the same page.</comment>
+  </data>
+  <data name="set_up_not_yours" xml:space="preserve">
+    <value>내 기기가 아닌가요? 아무것도 승인하지 말고 비밀번호를 변경하세요.</value>
+    <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Under the name of the device that was first. If the person doesn't know that device, somebody else may be signed in to their account. To approve is to let a device or a request in.</comment>
+  </data>
+  <data name="set_up_other_first" xml:space="preserve">
+    <value>다른 내 기기가 먼저 시작했습니다.</value>
+    <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Two devices of the same person were set up at the same time, and the other one was sooner. So this one isn't the first device.</comment>
+  </data>
+  <data name="set_up_owner_first" xml:space="preserve">
+    <value>먼저 소유자가 Burner와 Bot을 설정해야 합니다.</value>
+    <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. In a team, to a member who isn't an Owner, before anybody set it up. Owner is a role in the team.</comment>
+  </data>
+  <data name="set_up_started_by" xml:space="preserve">
+    <value>시작한 기기: {}.</value>
+    <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Under "Another of your devices started first." {device} is the name of that device, such as Pixel 9.</comment>
+  </data>
+  <data name="set_up_title" xml:space="preserve">
+    <value>Burner 및 Bot 설정</value>
+    <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Its title, and the line on the Burner, Bot and Storage screens until it is done, over a button Set up.</comment>
+  </data>
+  <data name="set_up_without_words" xml:space="preserve">
+    <value>단어 없이 계속</value>
+    <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The button that sets everything up without the 12 words of a recovery code, under set_up_later_text, beside "Back". "Them" are the words.</comment>
+  </data>
+  <data name="set_up_words" xml:space="preserve">
+    <value>이 단어 12개를 적어 안전하게 보관하세요. 한 번만 표시됩니다.</value>
+    <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Over the 12 words of the person's new recovery code, which are drawn under it. 12 is the number of words.</comment>
+  </data>
+  <data name="set_up_wrote_down" xml:space="preserve">
+    <value>적었습니다</value>
+    <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The button under the 12 words of a new recovery code: the person says that they wrote the words down.</comment>
   </data>
   <data name="settings" xml:space="preserve">
     <value>설정</value>
@@ -22943,6 +23115,70 @@
     <value>갱신 기다리기</value>
     <comment>Upgrade screen, when a connect blocked by insufficient balance opened it: closes the screen to wait for the free daily data instead of upgrading.</comment>
   </data>
+  <data name="waiting_ask_admin" xml:space="preserve">
+    <value>소유자, 관리자 또는 IT 관리자에게 이 기기를 승인해 달라고 요청하세요. 이 번호를 함께 비교하세요:</value>
+    <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. In a team, above a number of 60 digits. Owner, Admin and IT admin are roles of a team.</comment>
+  </data>
+  <data name="waiting_code_admin" xml:space="preserve">
+    <value>코드가 승인되었습니다. 관리자도 이 기기를 승인해야 합니다.</value>
+    <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. In a team, after the code was entered.</comment>
+  </data>
+  <data name="waiting_code_after" xml:space="preserve">
+    <value>복구 코드를 사용하면 {}시간 후에 이 기기가 승인됩니다. 그 전까지는 다른 내 기기에서 중지할 수 있습니다. 그때 코드가 다시 필요합니다.</value>
+    <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Above the field for the code. The person enters the same code a second time after the wait.</comment>
+  </data>
+  <data name="waiting_code_again" xml:space="preserve">
+    <value>완료하려면 복구 코드를 한 번 더 입력하세요.</value>
+    <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. The wait is over. Above the field for the code.</comment>
+  </data>
+  <data name="waiting_code_counts" xml:space="preserve">
+    <value>다른 기기가 중지하지 않으면 이 기기는 {}에 승인됩니다. 앱은 닫아 두어도 됩니다. 그런 다음 12개 단어를 한 번 더 입력하세요.</value>
+    <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The person entered their recovery code, which is 12 words they wrote down. The server lets the device in by itself on {from}, a date with its time, such as Dec 26, 8:20 PM. The person enters the same 12 words a second time after that, with no end date.</comment>
+  </data>
+  <data name="waiting_code_counts_holder" xml:space="preserve">
+    <value>다른 기기가 중지하지 않으면 {0}부터, 저장 공간을 보관하는 기기에서 앱이 열려 있을 때 이 기기가 승인됩니다. 늦어도 {1}까지 그 기기에서 앱을 여세요. 그런 다음 12개 단어를 한 번 더 입력하세요.</value>
+    <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The person entered their recovery code, which is 12 words they wrote down. The network's storage is on another device of the person, and only that device can let this one in, while its app is open. {from} is a date with its time, such as Dec 26, 8:20 PM. {until} is the last day on which it still works, a date alone, such as Dec 30, and that whole day counts. 'Open it' is the app on that other device. The person enters the same 12 words a second time after that, with no end date.</comment>
+  </data>
+  <data name="waiting_code_ended" xml:space="preserve">
+    <value>완료되지 않았습니다. 복구 코드를 다시 입력하세요.</value>
+    <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. The request ran out, or the code was replaced meanwhile. Above the field for the code.</comment>
+  </data>
+  <data name="waiting_code_now" xml:space="preserve">
+    <value>복구 코드로 이 기기를 승인할 수 있습니다.</value>
+    <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Above the field for the code, where it counts at once.</comment>
+  </data>
+  <data name="waiting_code_other" xml:space="preserve">
+    <value>처음과 같은 코드를 입력하세요.</value>
+    <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Under the field, at the second entry: another code than the first one.</comment>
+  </data>
+  <data name="waiting_code_other_network" xml:space="preserve">
+    <value>복구 코드가 서버에 표시된 내용과 일치하지 않습니다. 다시 입력하지 말고 이 기기에서 Burner나 Bot을 사용하지 마세요.</value>
+    <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. A warning: the server may not be the one that the person thinks it is. Nothing can be entered after it. Burner and Bot are product names.</comment>
+  </data>
+  <data name="waiting_code_refused" xml:space="preserve">
+    <value>지금은 복구 코드로 이 기기를 승인할 수 없습니다.</value>
+    <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Under the field: the network does not take the code at the moment.</comment>
+  </data>
+  <data name="waiting_code_removed" xml:space="preserve">
+    <value>이 기기가 네트워크에서 제거되었습니다. 이 기기에서 다시 로그인한 다음 12개 단어를 입력하세요.</value>
+    <comment>A signed-in device that the person's recovery code, 12 words they wrote down, let into their network. Another device removed it before the words were entered the second time. Every page shows this in place of its content, with a button that signs in again. 'On it' is this same device.</comment>
+  </data>
+  <data name="waiting_code_stopped" xml:space="preserve">
+    <value>다른 기기가 이를 중지했습니다. 이 기기는 아직 대기 중입니다.</value>
+    <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Another device of the person's refused what the code had asked for.</comment>
+  </data>
+  <data name="waiting_code_unanswered" xml:space="preserve">
+    <value>네트워크에 이 요청에 대한 응답이 없고 7일이 지났습니다. 다시 확인하거나 12개 단어를 입력해 새로 요청하세요. 3일이 처음부터 다시 시작됩니다.</value>
+    <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The person entered their recovery code, which is 12 words they wrote down. The device was not let in within seven days, as far as the network shows: a server that hides entries can make it look so, so the text never says as a fact that the request ran out. Above the button Look again and the field for the 12 words, which starts it all again.</comment>
+  </data>
+  <data name="waiting_device_not_provable" xml:space="preserve">
+    <value>이 기기는 승인할 수 없습니다. 그 기기에서 로그아웃한 후 다시 로그인하세요.</value>
+    <comment>The page Other devices, on a device that is in its network. A device that waits to be let in, which is to approve it. It is an old device that has no number to compare. "There" is on that device.</comment>
+  </data>
+  <data name="waiting_device_says" xml:space="preserve">
+    <value>{0}: {1}</value>
+    <comment>The page Other devices: why a waiting device can't be opened, a sentence of its own ({message}), after the name of the device it is about ({device}). For example: "Mara’s laptop: This device is no longer waiting."</comment>
+  </data>
   <data name="waiting_for_approval" xml:space="preserve">
     <value>승인 대기 중</value>
     <comment>Something waits for a person to approve it. Apple, Windows, Linux: the upgrade sheet, a purchase waiting for approval (Shared/Views/UpgradeSubscriptionSheet.swift). Android: the Support tab, the status of an agent's message that waits for the person's approval before it is sent.</comment>
@@ -22954,6 +23190,38 @@
   <data name="waiting_for_wallet_signature" xml:space="preserve">
     <value>지갑 서명을 기다리는 중...</value>
     <comment>A message displayed when waiting for a wallet signature.</comment>
+  </data>
+  <data name="waiting_let_in" xml:space="preserve">
+    <value>이 기기가 승인되었습니다. 설정하는 중…</value>
+    <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Another device approved it, and its keys are on their way.</comment>
+  </data>
+  <data name="waiting_line_admin" xml:space="preserve">
+    <value>관리자가 이 기기를 승인해야 합니다.</value>
+    <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. The line on the Burner, Bot and Storage screens of a team, over a button Continue.</comment>
+  </data>
+  <data name="waiting_line_device" xml:space="preserve">
+    <value>다른 내 기기에서 이 기기를 승인해야 합니다.</value>
+    <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. The line on the Burner, Bot and Storage screens, over a button Continue.</comment>
+  </data>
+  <data name="waiting_look_again" xml:space="preserve">
+    <value>다시 확인</value>
+    <comment>A button under waiting_code_unanswered, on the page of a device that waits to be let into its network: it asks the network once more whether the request was answered.</comment>
+  </data>
+  <data name="waiting_no_number" xml:space="preserve">
+    <value>연결되면 번호가 표시됩니다.</value>
+    <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. In place of the number that the person compares, while there is no connection.</comment>
+  </data>
+  <data name="waiting_nobody" xml:space="preserve">
+    <value>이 기기를 승인할 수 있는 대상이 없습니다. 로그인된 다른 기기도, 복구 코드도 없습니다. 앱의 나머지 기능은 이전과 같이 작동합니다.</value>
+    <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. In place of the number. The rest of the app is the VPN, earnings and payments.</comment>
+  </data>
+  <data name="waiting_or_ur" xml:space="preserve">
+    <value>또는 ur이 있는 컴퓨터에서 실행하세요:</value>
+    <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Under the number, above a command to copy. ur is the name of the command-line program, always in lower case.</comment>
+  </data>
+  <data name="waiting_where" xml:space="preserve">
+    <value>Burner가 열리는 기기에서 {0}, {1}(으)로 이동해 이 기기를 선택하세요. 이 번호가 표시될 때만 승인하세요:</value>
+    <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Above a number of 60 digits. {settings} and {devices} are the names of the two pages as the app shows them. Burner is a product name.</comment>
   </data>
   <data name="wallet" xml:space="preserve">
     <value>지갑</value>
