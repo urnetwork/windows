@@ -306,6 +306,7 @@ Settings SampleModelSettings() {
   now.residency->rule = urnet::SidecarModelResidencyAllow;
   now.residency->places = {"DE", "FR"};
   now.residency_saved = now.residency;
+  now.places = {urnet::SidecarModelPlaceEurope, "CA", "CH", "DE", "FI", "FR", "GB", "JP", "NO", "US"};
   now.unnamed_holders = {"Contoso"};
   now.no_tee_providers = {"Contoso", "Example Cloud"};
   urnet::SidecarModelExit every;

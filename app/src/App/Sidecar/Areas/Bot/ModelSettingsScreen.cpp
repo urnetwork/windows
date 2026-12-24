@@ -62,8 +62,9 @@ class PlacesPage {
 
   kit::FrameworkElement root() const { return list_->root(); }
 
-  void Show(const Snapshot& now, const std::vector<std::string>& places) {
+  void Show(const Snapshot& now) {
     now_ = now;
+    const std::vector<std::string>& places = ValuesOf(now.places);
     if (places.size() != places_.size()) SetPlaces(places);
     Draw();
   }
@@ -278,9 +279,9 @@ class ModelSettingsScreen final : public ControllerScreen<Controller, Snapshot> 
     });
   }
 
-  void ShowPlaces(std::vector<std::string> places) {
+  void OpenPlaces() {
     placesOpen_ = true;
-    places_ = std::move(places);
+    Act([](const Controller& c) { c.cancelAllowed(); });
     DrawDetail();
   }
 
@@ -461,22 +462,6 @@ class ModelSettingsScreen final : public ControllerScreen<Controller, Snapshot> 
 
   // ---- the page beside it ----
 
-  void OpenPlaces() {
-    placesOpen_ = true;
-    Act([](const Controller& c) { c.cancelAllowed(); });
-    if (places_.empty()) {
-      Query<std::vector<std::string>>(
-          [](const Controller& c) {
-            const auto places = c.getPlaces();
-            return places ? std::vector<std::string>(places->begin(), places->end()) : std::vector<std::string>();
-          },
-          [this](const std::vector<std::string>& places) {
-            places_ = places;
-            DrawDetail();
-          });
-    }
-    DrawDetail();
-  }
   // What was chosen and not saved goes.
   void ClosePlaces() {
     if (!std::exchange(placesOpen_, false)) return;
@@ -510,7 +495,7 @@ class ModelSettingsScreen final : public ControllerScreen<Controller, Snapshot> 
     if (shown_ && placesOpen_ && shown_->residency) {
       if (!placesPage_) placesPage_ = std::make_unique<PlacesPage>(ask);
       OpenInner(kPlacesRow, Loc("models_residency"), [this] { ClosePlaces(); }, placesPage_->root());
-      placesPage_->Show(*shown_, places_);
+      placesPage_->Show(*shown_);
       inner().SetFoot({{.label = Loc("save"),
                         .run =
                             [this] {
@@ -560,7 +545,6 @@ class ModelSettingsScreen final : public ControllerScreen<Controller, Snapshot> 
   const std::shared_ptr<RunLink> link_;
   std::optional<Snapshot> shown_;
   bool placesOpen_ = false;
-  std::vector<std::string> places_;
   std::unique_ptr<PlacesPage> placesPage_;
   std::unique_ptr<AllowedPage> allowed_;
   // last, so it closes while what it draws still stands
@@ -591,7 +575,7 @@ void AddModelSettings(Areas& areas, std::shared_ptr<RunLink> link) {
   AddBotPreview(areas, "bot.model-settings-places", {}, [](const ScreenContext& context) {
     auto screen = std::make_shared<ModelSettingsScreen>(context);
     screen->ShowSample(SampleModelSettings());
-    screen->ShowPlaces({urnet::SidecarModelPlaceEurope, "CA", "CH", "DE", "FI", "FR", "GB", "JP", "NO", "US"});
+    screen->OpenPlaces();
     return screen;
   });
 }
