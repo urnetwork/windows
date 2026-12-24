@@ -35,6 +35,9 @@ class NewCategoryScreen final : public ControllerScreen<NewCategory, NewCategory
 
   void Draw(const NewCategorySnapshot* snapshot) override {
     if (!snapshot) {
+      held_ = {};
+      ReadPassword();
+      ShowsSecret(false);
       page().SetFoot({});
       Show({{.key = "read", .part = kit::Read{.view = ViewOf(std::optional<urnet::SidecarReadState>{}, {})}}});
       return;
@@ -44,6 +47,7 @@ class NewCategoryScreen final : public ControllerScreen<NewCategory, NewCategory
     SetTitle(Loc(held_.created ? "burner_category_created" : "burner_new_category"));
     ReadPassword();
     Redraw();
+    ShowsSecret(!password_.empty());
   }
 
  private:
@@ -182,6 +186,7 @@ class NewCategoryScreen final : public ControllerScreen<NewCategory, NewCategory
                          if (!asked_ || !held_.created) return;
                          password_ = winrt::to_hstring(text);
                          Redraw();
+                         ShowsSecret(!password_.empty());
                        });
   }
 

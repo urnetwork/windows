@@ -23,6 +23,8 @@
 // - SetShown(false) stops the controller while its page is out of sight, and
 //   SetShown(true) starts it. Each reads once more, so what a stop cleared leaves
 //   the page too. The last snapshot stays.
+// - SetDrawing(false) leaves the controller going and only marks its changes, for a
+//   page nobody sees now. SetDrawing(true) reads and draws once for all of them.
 // - After Close, or the holder's destruction, nothing is drawn. The listener goes
 //   first, so the sdk calls nobody that is being torn down.
 //
@@ -81,7 +83,7 @@ class ControllerHolder {
   // on the worker; one that returns an empty handle leaves the holder empty.
   void Open(std::function<Controller()> open) {
     Close();
-    auto held = std::make_shared<Held>(loops_, beforeStart_);
+    auto held = std::make_shared<Held>(loops_, beforeStart_, drawing_);
     // its own copy of the callback: drawing may close the page, and this with it
     held->deliver = [this, draw = onSnapshot_](const SnapshotPtr& snapshot) {
       snapshot_ = snapshot;
@@ -117,6 +119,13 @@ class ControllerHolder {
     });
   }
 
+  // Whether a change of the controller is drawn, or waits.
+  void SetDrawing(bool drawing) {
+    if (drawing_ == drawing) return;
+    drawing_ = drawing;
+    if (held_) Held::SetDrawing(held_, drawing);
+  }
+
   void Close() {
     snapshot_.reset();
     if (!held_) return;
@@ -138,8 +147,8 @@ class ControllerHolder {
 
   // One open controller.
   struct Held {
-    Held(Loops loops, std::function<void(const Controller&)> beforeStart)
-        : loops(std::move(loops)), beforeStart(std::move(beforeStart)) {}
+    Held(Loops loops, std::function<void(const Controller&)> beforeStart, bool drawing)
+        : loops(std::move(loops)), beforeStart(std::move(beforeStart)), drawing(drawing) {}
 
     const Loops loops;
     const std::function<void(const Controller&)> beforeStart;
@@ -157,8 +166,9 @@ class ControllerHolder {
     std::mutex stateLock;
     // a snapshot is asked for, being read or on its way to the page
     bool reading = false;
-    // the controller changed since that read began
+    // the controller changed since that read began, or while nothing is drawn
     bool changed = false;
+    bool drawing = true;
 
     template <class Call>
     void Try(const char* what, Call&& call) {
@@ -200,10 +210,20 @@ class ControllerHolder {
     static void Heard(const std::shared_ptr<Held>& held) {
       {
         std::scoped_lock lock(held->stateLock);
-        if (held->reading) {
+        if (held->reading || !held->drawing) {
           held->changed = true;
           return;
         }
+        held->reading = true;
+      }
+      held->loops.worker([held] { Read(held); });
+    }
+
+    static void SetDrawing(const std::shared_ptr<Held>& held, bool drawing) {
+      {
+        std::scoped_lock lock(held->stateLock);
+        held->drawing = drawing;
+        if (!drawing || held->reading || !held->changed) return;
         held->reading = true;
       }
       held->loops.worker([held] { Read(held); });
@@ -248,7 +268,7 @@ class ControllerHolder {
     static void ReadEnded(const std::shared_ptr<Held>& held) {
       {
         std::scoped_lock lock(held->stateLock);
-        if (!held->changed) {
+        if (!held->changed || !held->drawing) {
           held->reading = false;
           return;
         }
@@ -263,6 +283,7 @@ class ControllerHolder {
   std::shared_ptr<Held> held_;
   SnapshotPtr snapshot_;
   bool shown_ = true;
+  bool drawing_ = true;
 };
 
 }  // namespace urnw::sidecar

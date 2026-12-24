@@ -35,6 +35,7 @@
 
 #include "Localization.h"
 #include "Sidecar/Core/ControllerHolder.h"
+#include "Sidecar/Core/InSight.h"
 #include "Sidecar/Core/ReadState.h"
 #include "Sidecar/Host/SidecarHost.h"
 #include "Sidecar/Kit/Kit.h"
@@ -65,8 +66,12 @@ class Screen : public std::enable_shared_from_this<Screen> {
   // Back, where a page of the screen's own is open over its first: asks to close it
   // and answers true. False where Back is the shell's.
   bool GoBack();
-  // In sight, in a window that shows.
-  void SetShown(bool shown);
+  // How the window stands that has it in sight, or {} once it has left.
+  void SetSight(const Sight& sight);
+  // Windows locked the session. What a press showed for a while hides now, as at its own
+  // time. What can't be shown again stays: the shell covers it until the unlock.
+  virtual void OnLock() {}
+  bool showsSecret() const { return showsSecret_; }
   // The host's state, its sidecar or the shell's snapshot changed.
   void OnHost();
   // It was opened: the keyboard and a screen reader start here.
@@ -122,6 +127,11 @@ class Screen : public std::enable_shared_from_this<Screen> {
   virtual void OnShell() {}
   // It reads nothing of the sidecar, so it shows without one.
   void ShowsWithoutSidecar();
+  // Said by each drawing: a password, a code, a key or the like stands on the screen, or
+  // none does any more. While one does, the window is left out of screenshots, recordings
+  // and shared screens, and the screen draws on in a minimized window, so that the secret
+  // goes at its time.
+  void ShowsSecret(bool shows);
   // Asks before what can't be undone. The screen may be gone by the answer, and
   // then nothing runs.
   void Ask(kit::Question question);
@@ -141,7 +151,7 @@ class Screen : public std::enable_shared_from_this<Screen> {
     auto held = std::make_unique<Held<Controller, Snapshot>>(host().MakeLoops(), std::move(open),
                                                              std::move(draw), std::move(beforeStart));
     ControllerHolder<Controller, Snapshot>& holder = held->holder;
-    held->SetShown(shown_);
+    held->SetSight(sight_, showsSecret_);
     held->Attach(host().attached());
     held_.push_back(std::move(held));
     return holder;
@@ -154,7 +164,7 @@ class Screen : public std::enable_shared_from_this<Screen> {
                                                              std::function<void(const Snapshot*)> draw) {
     auto held = std::make_unique<HeldWithoutSidecar<Controller, Snapshot>>(host().MakeLoops(), std::move(draw));
     ControllerHolder<Controller, Snapshot>& holder = held->holder;
-    holder.SetShown(shown_);
+    held->SetSight(sight_, showsSecret_);
     holder.Open([openApi = host().ApiOpener(), open = std::move(open)] {
       const urnet::Api api = openApi();
       return api ? open(api) : Controller{};
@@ -174,8 +184,14 @@ class Screen : public std::enable_shared_from_this<Screen> {
   struct HeldBase {
     virtual ~HeldBase() = default;
     virtual void Attach(const std::shared_ptr<const Attached>& attached) = 0;
-    virtual void SetShown(bool shown) = 0;
+    virtual void SetSight(const Sight& sight, bool showsSecret) = 0;
   };
+  template <class Holder>
+  static void Tell(Holder& holder, const Sight& sight, bool showsSecret) {
+    // the drawing first: what a stop clears is drawn
+    holder.SetDrawing(DrawsIn(sight, showsSecret));
+    holder.SetShown(sight.shown);
+  }
   template <class Controller, class Snapshot>
   struct Held final : HeldBase {
     using Opener = std::function<Controller(const urnet::Sidecar&, const urnet::Api&)>;
@@ -194,7 +210,7 @@ class Screen : public std::enable_shared_from_this<Screen> {
         holder.Close();
       }
     }
-    void SetShown(bool shown) override { holder.SetShown(shown); }
+    void SetSight(const Sight& sight, bool showsSecret) override { Tell(holder, sight, showsSecret); }
 
     const Opener open;
     ControllerHolder<Controller, Snapshot> holder;
@@ -216,7 +232,7 @@ class Screen : public std::enable_shared_from_this<Screen> {
         });
       }
     }
-    void SetShown(bool shown) override { holder.SetShown(shown); }
+    void SetSight(const Sight& sight, bool showsSecret) override { Tell(holder, sight, showsSecret); }
 
     ControllerHolder<Controller, Snapshot> holder;
   };
@@ -253,7 +269,8 @@ class Screen : public std::enable_shared_from_this<Screen> {
   bool canGoBack_ = false;
   winrt::Microsoft::UI::Xaml::FrameworkElement::SizeChanged_revoker sizeChanged_;
   bool needsSidecar_ = true;
-  bool shown_ = false;
+  Sight sight_;
+  bool showsSecret_ = false;
   // the host's, when the controllers were opened
   uint64_t generation_ = 0;
   // last, so the controllers close while what they draw still stands

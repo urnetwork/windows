@@ -51,6 +51,8 @@ struct ScreenContext {
   std::function<void(const winrt::hstring& line)> tell;
   // Whether Account's list has Developer: Advanced Mode.
   std::function<bool()> developer;
+  // Screen::ShowsSecret said something new.
+  std::function<void()> secret;
 };
 
 class Areas {

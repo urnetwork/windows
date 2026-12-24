@@ -6,6 +6,7 @@
 #include "pch.h"
 
 #include <algorithm>
+#include <optional>
 
 #include "Sidecar/Areas/Settings/ApprovalParts.h"
 #include "Sidecar/Areas/Settings/ApprovalWords.h"
@@ -73,7 +74,6 @@ kit::Facts AboutOf(const Detail& detail) {
   const auto add = [&about](const hstring& label, const hstring& value) {
     if (!value.empty()) about.facts.push_back({label, value});
   };
-  add(Loc("approval_field_act"), UnnamedApprovalAct(detail.kind_id, detail.action_id));
   add(Loc("device"), NameText(detail.device_name));
   add(Loc("approval_field_raised"), AgoText(detail.at_millis));
   if (detail.template_ || 1 < detail.use_count) {
@@ -83,12 +83,16 @@ kit::Facts AboutOf(const Detail& detail) {
   return about;
 }
 
-// An id tells a person nothing, and says to support which item it was.
+// An id tells a person nothing, and says to support which item it was. So does the name
+// of an act that this build has no words for.
 kit::Facts IdsOf(const Detail& detail) {
   kit::Facts ids;
   const auto add = [&ids](const hstring& label, const std::string& id) {
     if (!id.empty()) ids.facts.push_back({label, winrt::to_hstring(id), true});
   };
+  if (const hstring act = UnnamedApprovalAct(detail.kind_id, detail.action_id); !act.empty()) {
+    ids.facts.push_back({Loc("approval_field_act"), act});
+  }
   add(Loc("settings_approval_id"), detail.approval_id);
   add(Loc("approval_field_device_id"), detail.device_id);
   add(Loc("team_people_member_id"), detail.member_id);
@@ -110,6 +114,19 @@ hstring StartOf(const std::string& text) {
   return hstring{start.substr(0, end) + L"\x2026"};
 }
 
+// "Nothing waits" is said of an answer that just came. An older one, or none for want of a
+// connection, shows the line that says so, with its Retry.
+std::optional<urnet::SidecarReadState> ReadOf(const Snapshot* snapshot) {
+  if (!snapshot || !snapshot->read) return std::nullopt;
+  urnet::SidecarReadState read = *snapshot->read;
+  const bool offline = read.stale == urnet::SidecarStaleOffline;
+  const bool old = offline || read.stale == urnet::SidecarStaleRefreshFailed;
+  if ((old && read.state == urnet::SidecarReadEmpty) || (offline && read.state == urnet::SidecarReadFailed)) {
+    read.state = urnet::SidecarReadContent;
+  }
+  return read;
+}
+
 class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
  public:
   explicit ApprovalsScreen(const ScreenContext& context)
@@ -124,8 +141,9 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
     std::vector<kit::Item> head;
     // on the open item, where there is one
     if (snapshot && !snapshot->detail) AddOutcome(head, *snapshot);
-    head.push_back(ReadItem(snapshot, {.empty = std::wstring(Loc("settings_approvals_empty")),
-                                       .failed = std::wstring(Loc("approvals_failed"))}));
+    head.push_back(PartReadItem("read", ReadOf(snapshot),
+                                {.empty = std::wstring(Loc("settings_approvals_empty")),
+                                 .failed = std::wstring(Loc("approvals_failed"))}));
     ShowList(snapshot, std::move(head));
     if (snapshot && snapshot->detail) {
       ShowDetail(*snapshot, *snapshot->detail);
@@ -140,9 +158,7 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
   kit::Row RowOf(const Item& item) {
     return {.key = item.key,
             .title = ApprovalTitle(item.kind_id, item.action_id),
-            .supporting = FactsLine({UnnamedApprovalAct(item.kind_id, item.action_id), StartOf(item.subject),
-                                     NameText(item.device_name),
-                                     AgoText(item.at_millis),
+            .supporting = FactsLine({StartOf(item.subject), NameText(item.device_name), AgoText(item.at_millis),
                                      item.refused ? Loc("approval_refused_here") : hstring{}}),
             .end = kit::End::Go(),
             .press = [this, key = item.key] { Act([key](const Controller& c) { c.open(key); }); }};
@@ -394,6 +410,17 @@ void AddSamples(Areas& areas) {
   Snapshot none;
   none.read = SampleRead("empty");
   add("approvals-none", none);
+  // without a connection: what was read before, that nothing waited then, and nothing read
+  Snapshot offline = Sample(5);
+  offline.read = SampleRead("content", "offline", true);
+  add("approvals-offline", offline);
+  none.read = SampleRead("empty", "offline", true);
+  add("approvals-offline-none", none);
+  none.read = SampleRead("failed", "offline", true);
+  none.read->updated_at_millis = 0;
+  add("approvals-offline-unread", none);
+  none.read = SampleRead("failed", "none", true);
+  add("approvals-failed", none);
 
   Snapshot mail = Sample(5);
   mail.detail = SampleDetail(0, "request", "mail_send");
@@ -463,6 +490,11 @@ void AddSamples(Areas& areas) {
   refused.detail->fields = urnet::SidecarApprovalFieldList{later};
   refused.detail->text = "Something new\nretries: 3 times";
   add("approval-refused", refused);
+  // an act of a later version, whose name is for support alone
+  Snapshot unknown = Sample(5);
+  unknown.detail = SampleDetail(3, "request", "something_new");
+  unknown.detail->text = "Something new\nretries: 3";
+  add("approval-unknown", unknown);
 
   Snapshot calendar = Sample(5);
   calendar.detail = SampleDetail(1, "request", "calendar_write");

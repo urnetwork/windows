@@ -205,8 +205,13 @@ class ArchiveScreen final : public ControllerScreen<Controller, Snapshot> {
       AddReviewPending(items, shown_->review);
       AddLeaving(items, true);
     }
-    step_.Show(std::move(items), ProblemWords());
-    inner().SetFoot(Foot());
+    step_.Show(std::move(items), ProblemWords(), Decides() ? AskedOf(*shown_->proposal) : std::string());
+    ShowStepFoot();
+  }
+  void ShowStepFoot() {
+    std::vector<kit::Action> foot = Foot();
+    step_.Hold(foot);
+    inner().SetFoot(std::move(foot));
   }
   void Back() {
     if (!shown_) return;
@@ -254,17 +259,15 @@ class ArchiveScreen final : public ControllerScreen<Controller, Snapshot> {
                      Act([version](const Controller& c) { c.acceptProposal(version); });
                    },
                .enabled = shown_->proposal->can_accept || shown_->deciding,
-               .busy = shown_->deciding},
+               .busy = shown_->deciding,
+               .agrees = true},
               {.label = Loc("programs_discard"), .run = [this] { AskDiscard(); }, .enabled = !shown_->deciding}};
     }
     kit::Action act = Asks() ? ReviewButton(shown_->editor, Loc("programs_propose"), EditorActs())
                              : ReviewButton(shown_->review, sharing_ ? Loc("share") : Loc("programs_export"), Acts());
     if (act.label.empty()) return {};
     // no link before the page has said whom it is for
-    if (sharing_ && !Asks() && shown_->review->stage == urnet::SidecarReviewStageReview &&
-        Audience() == LinkFor::Unsaid) {
-      act.enabled = false;
-    }
+    if (sharing_ && !Asks() && IsReviewed(shown_->review) && Audience() == LinkFor::Unsaid) act.enabled = false;
     return {std::move(act)};
   }
   ReviewActs EditorActs() {
@@ -399,7 +402,10 @@ class ArchiveScreen final : public ControllerScreen<Controller, Snapshot> {
   std::shared_ptr<SavedFile> file_;
   Saved saved_ = Saved::No;
   ReviewBody body_;
-  ReviewBody step_;
+  // a model wrote the proposal, and the end of it is read before it is accepted
+  ReviewBody step_{[this] {
+    if (shown_ && HasStepBack(StateNow())) ShowStepFoot();
+  }};
   // last, so it closes while what it draws still stands
   OneSheet sheet_;
 };

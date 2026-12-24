@@ -76,8 +76,13 @@ void AddReviewState(std::vector<kit::Item>& items, const std::optional<urnet::Si
   if (review) AddSaid(items, "problem", ReviewProblemWords(review->problem), kit::Tone::Danger);
 }
 
-void ReviewBody::Show(std::vector<kit::Item> items, const hstring& problem) {
+void ReviewBody::Show(std::vector<kit::Item> items, const hstring& problem, const std::string& asked) {
   column_->Show(std::move(items));
+  if (read_ && asked.empty()) {
+    read_->Rest();
+  } else if (read_) {
+    read_->Ask(asked);
+  }
   std::vector<kit::Item> said;
   AddSaid(said, "problem", problem, kit::Tone::Danger);
   problem_->Show(std::move(said));
@@ -98,6 +103,10 @@ kit::Action ReviewButton(const std::optional<urnet::SidecarReview>& review, cons
           .danger = danger,
           .enabled = review->can_act || busy,
           .busy = busy};
+}
+
+bool IsReviewed(const std::optional<urnet::SidecarReview>& review) {
+  return review && review->stage == urnet::SidecarReviewStageReview;
 }
 
 bool IsReviewing(const std::optional<urnet::SidecarReview>& review) { return review && review->reviewing; }
