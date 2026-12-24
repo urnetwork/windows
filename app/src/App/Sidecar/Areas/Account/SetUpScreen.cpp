@@ -428,6 +428,13 @@ class WaitingScreen final : public ControllerScreen<Wait, WaitSnapshot> {
                                                // not known yet: the number alone
                                                : Loc("team_wait_number")));
     items.push_back({.key = "number", .part = kit::Words{winrt::to_hstring(now.safety_number), kit::WordsUse::Code}});
+    if (admin) {
+      // a Team's invitation is what this device asks its admins with
+      items.push_back({.key = "ask",
+                       .part = kit::Actions{.actions = {{.label = Loc("team_ask"),
+                                                         .run = [this] { context().open({kTeamAsk}); },
+                                                         .plain = true}}}});
+    }
     if (!device || now.ur_command.empty()) return;
     items.push_back(NoteItem("or-ur", Loc("waiting_or_ur")));
     items.push_back({.key = "ur", .part = kit::Words{winrt::to_hstring(now.ur_command), kit::WordsUse::Code}});

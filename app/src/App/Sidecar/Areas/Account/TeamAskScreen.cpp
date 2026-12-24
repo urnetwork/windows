@@ -7,6 +7,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "pch.h"
 
+#include <optional>
 #include <utility>
 
 #include "PageContext.h"
@@ -40,6 +41,30 @@ class TeamAskScreen final : public ControllerScreen<Controller, Snapshot> {
 
  protected:
   void Draw(const Snapshot* snapshot) override {
+    now_ = snapshot ? std::optional(*snapshot) : std::nullopt;
+    if (now_ && HasContent(*now_)) {
+      TakeInvite();
+      if (sent_ && now_->state_id == urnet::SidecarTeamStepDone) {
+        invite_ = {};
+        sent_ = again_ = false;
+        ++fill_;
+      }
+    }
+    DrawNow();
+  }
+
+ private:
+  // The invitation that the person joined this Team with stands in the entry already.
+  void TakeInvite() {
+    std::string invite = host().TakeJoinedWith();
+    if (invite.empty() || now_->device_id == urnet::SidecarTeamAskIn) return;
+    invite_ = std::move(invite);
+    ++fill_;
+    Act([text = invite_](const Controller& c) { c.setInvite(text); });
+  }
+
+  void DrawNow() {
+    const Snapshot* snapshot = now_ ? &*now_ : nullptr;
     std::vector<kit::Item> items;
     items.push_back(ReadItem(snapshot, TeamReadWords(snapshot ? snapshot->read : std::nullopt)));
     canAsk_ = false;
@@ -50,11 +75,6 @@ class TeamAskScreen final : public ControllerScreen<Controller, Snapshot> {
       return;
     }
     const bool sending = snapshot->state_id == urnet::SidecarTeamStepSending;
-    if (sent_ && snapshot->state_id == urnet::SidecarTeamStepDone) {
-      invite_ = {};
-      sent_ = false;
-      ++fill_;
-    }
     if (snapshot->device_id == urnet::SidecarTeamAskIn) {
       invite_ = {};
       items.push_back(MessageItem("in", Loc("team_ask_in")));
@@ -68,9 +88,22 @@ class TeamAskScreen final : public ControllerScreen<Controller, Snapshot> {
     if (waits) {
       items.push_back(WordsItem("waits", Loc("team_ask_waits")));
       if (const hstring number = NumberLines(snapshot->safety_number); !number.empty()) {
-        items.push_back({.key = "number-title", .part = kit::SectionTitle{Loc("team_wait_number")}});
+        items.push_back(WordsItem("compare", Loc("team_ask_compare")));
         items.push_back({.key = "number", .part = kit::Words{number, kit::WordsUse::Code}});
-        items.push_back(NoteItem("compare", Loc("team_ask_compare")));
+      }
+      if (!again_) {
+        items.push_back({.key = "again",
+                         .part = kit::Actions{.actions = {{.label = Loc("team_ask_again"),
+                                                           .run =
+                                                               [this] {
+                                                                 again_ = true;
+                                                                 DrawNow();
+                                                               },
+                                                           .plain = true}}}});
+        column_.Show(std::move(items));
+        column_.SetWords({});
+        page().SetFoot({});
+        return;
       }
     } else {
       items.push_back(WordsItem("about", Loc("team_ask_about")));
@@ -78,17 +111,17 @@ class TeamAskScreen final : public ControllerScreen<Controller, Snapshot> {
     items.push_back(InviteField(*snapshot, sending));
     column_.Show(std::move(items));
     column_.SetWords(RefusalText(snapshot->error_id, snapshot->error_message));
-    page().SetFoot({{.label = waits ? Loc("team_ask_again") : Loc("team_ask"),
+    page().SetFoot({{.label = Loc("team_ask"),
                      .run = [this] { AskNow(); },
                      .enabled = canAsk_,
                      .busy = sending}});
   }
 
- private:
   kit::Item InviteField(const Snapshot& snapshot, bool sending) {
     const hstring wrong = InviteWords(snapshot.invite_error_id);
     return {.key = "invite",
             .part = kit::Field{.label = Loc("team_join_invitation"),
+                               .text = winrt::to_hstring(invite_),
                                .fill = fill_,
                                .enabled = !sending,
                                .line = wrong,
@@ -110,10 +143,13 @@ class TeamAskScreen final : public ControllerScreen<Controller, Snapshot> {
   }
 
   FootedColumn column_;
+  std::optional<Snapshot> now_;
   // what stands in the entry, and the entry's fill, which empties it once it was used
   std::string invite_;
   int64_t fill_ = 0;
   bool sent_ = false;
+  // a device that waits asks once more: the field is back
+  bool again_ = false;
   bool canAsk_ = false;
 };
 

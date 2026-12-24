@@ -18,6 +18,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <utility>
 
 #include "Sdk.h"
 #include "Sidecar/Core/Connection.h"
@@ -104,8 +105,9 @@ class SidecarHost {
     std::function<void()> updateApp;
     // shows the network's devices, the list the app has always had
     std::function<void()> showDevices;
-    // signs this network out and in to another of the person's, by its token
-    std::function<void(const std::string& byJwt)> switchNetwork;
+    // signs this network out and in to another of the person's, by its token; `done`
+    // hears on the UI thread whether they are in
+    std::function<void(const std::string& byJwt, std::function<void(bool in)> done)> switchNetwork;
     // the shell, or where the daemon stands, changed
     std::function<void()> onChanged;
   };
@@ -139,7 +141,15 @@ class SidecarHost {
   // Team's: the network's devices, and another of the person's networks in this one's
   // place. After the second this sign-in is over, and every page with it.
   void ShowDevices() const;
-  void SwitchNetwork(const std::string& byJwt) const;
+  // `joinedWith` is the invitation that the person joined that Team with, or nothing: the
+  // server knows no more than its first part, and this device asks to be let in with the
+  // whole of it. It is a secret: held for this process alone until the page that asks
+  // takes it, and dropped where they didn't get in or signed out.
+  void SwitchNetwork(const std::string& byJwt, std::string joinedWith = {});
+  // True once, as the person is in the Team that they joined: the page that asks comes by
+  // itself then.
+  bool AsksToBeLetIn();
+  std::string TakeJoinedWith() { return joined_.in ? std::exchange(joined_, {}).invite : std::string(); }
 
   // The open sidecar with the member's Api, or null: gate closed, signed out, or none
   // here.
@@ -159,6 +169,14 @@ class SidecarHost {
   bool End();
 
  private:
+  struct Joined {
+    std::string invite;
+    // they are signed in to that Team
+    bool in = false;
+    // the page that asks was opened
+    bool asked = false;
+  };
+
   // Writes where the daemon stands into the app's log, by the sdk's ids.
   void OnChanged();
 
@@ -166,6 +184,9 @@ class SidecarHost {
   const Callbacks callbacks_;
   Workers workers_;
   std::string logged_ = "closed";
+  Joined joined_;
+  // counts the changes of network, so that a late answer is told from the last one's
+  uint64_t switches_ = 0;
   Gate<urnet::SidecarShellViewController, urnet::SidecarShellSnapshot, DesktopDaemon, Attached> gate_;
 };
 
