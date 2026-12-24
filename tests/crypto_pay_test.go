@@ -471,7 +471,7 @@ func TestCryptoPayRefundCode(t *testing.T) {
 	requireCryptoPayOrder(t, "RefundCodeBlock::Build", block,
 		`MakeCopyBlock(Loc("crypto_refund_code_label"),14,state.codeText,state.copy);`,
 		"state.codeText.FlowDirection(FlowDirection::LeftToRight);",
-		"CopyText(self->code);",
+		"if(CopyText(self->code))self->taken=true;",
 		`self->copy.Content(winrt::box_value(Loc("crypto_invoice_copied")));`,
 		"self->copiedTimer.Start();",
 		`MakeText(Loc("crypto_refund_code_why"),`,

@@ -4,6 +4,7 @@
 #include "ControlDohSettings.h"
 
 #include <algorithm>
+#include <any>
 
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
 
@@ -32,6 +33,14 @@ namespace automation = winrt::Microsoft::UI::Xaml::Automation;
 
 hstring H(std::string const& s) { return winrt::to_hstring(s); }
 hstring Loc(std::string_view key) { return hstring{Localized(key)}; }
+
+// What a dismissed sheet's box held (dismiss::KeepDraft), with the text it was
+// typed over.
+struct ControlDohDraft {
+  hstring read;
+  hstring typed;
+};
+constexpr const char* kControlDohDraft = "control-doh";
 
 // Muted prose at the block's inset, wrapping. The inset is the Account pane's
 // row inset, which the pane's action buttons carry as their margin too.
@@ -153,12 +162,28 @@ void ControlDohBlock::ApplyLoaded(std::optional<std::vector<std::string>> const&
     ShowStatus(Loc("something_went_wrong"), kit::ValidationState::Invalid);
     return;
   }
-  if (!loaded_) {
+  const bool first = !loaded_;
+  if (first) {
     loaded_ = true;
     ShowStatus({}, kit::ValidationState::NotChecked);
   }
   urlsBox_.Text(H(ControlDohText(*urls)));
+  read_ = urlsBox_.Text();  // as the box gives it back, with its own line ends
+  if (first && keepsDraft_) {
+    const std::any kept = dismiss::TakeDraft(kControlDohDraft);
+    const auto* draft = std::any_cast<ControlDohDraft>(&kept);
+    if (draft != nullptr && draft->read == read_) urlsBox_.Text(draft->typed);
+  }
   SetBusy(busy_);
+}
+
+void ControlDohBlock::KeepDraft(ContentDialog const& dialog) {
+  keepsDraft_ = true;
+  dismiss::KeepDraft(dialog, kControlDohDraft, [weak = weak_from_this()]() -> std::any {
+    auto self = weak.lock();
+    if (!self || !self->loaded_ || self->urlsBox_.Text() == self->read_) return {};
+    return ControlDohDraft{self->read_, self->urlsBox_.Text()};
+  });
 }
 
 winrt::fire_and_forget ControlDohBlock::UseChinaResolvers() {
@@ -276,7 +301,7 @@ std::shared_ptr<ControlDohSheet> ControlDohSheet::Create(XamlRoot const& root, S
   content.MinWidth(420);
   content.Children().Append(sheet->block_->Root());
   sheet->dialog_.Content(content);
-  dismiss::KeepDraft(sheet->dialog_, "control-doh", sheet->block_->Box());
+  sheet->block_->KeepDraft(sheet->dialog_);
 
   sheet->block_->Load();
   return sheet;
