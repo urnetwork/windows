@@ -343,7 +343,9 @@ Snapshot Sample() {
   snapshot.children = {child};
   snapshot.child_count = 1;
   snapshot.runs_read = SampleRead(urnet::SidecarReadContent);
-  snapshot.runs = {{"r1", "Qwen3.8 27B", Ago(130), Ago(1), 212, true}, {"r2", "Qwen3.8 27B", Ago(3'000), Ago(2'900), 41, false}};
+  snapshot.runs = urnet::SidecarAgentRunList{
+      {.key = "r1", .model = "Qwen3.8 27B", .first_millis = Ago(130), .last_millis = Ago(1), .entry_count = 212, .open = true},
+      {.key = "r2", .model = "Qwen3.8 27B", .first_millis = Ago(3'000), .last_millis = Ago(2'900), .entry_count = 41}};
   snapshot.run_count = 2;
   snapshot.can_message = true;
   return snapshot;
