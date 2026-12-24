@@ -533,6 +533,10 @@ struct MainWindow : MainWindowT<MainWindow> {
   void OnStartWaitChanged(urnw::StartWaitChange change);
   // A sign-out's tail is running (SdkHost::Logout): its controls are disabled.
   void SetSigningOut(bool signingOut);
+  // What the sidecar's Team pages ask of the window: another of the person's networks,
+  // by its token, and the list of the network's devices.
+  void SwitchNetwork(std::string const& byJwt);
+  void ShowDevices();
   // A tap the session slot recorded (TapHold.h), for the connect page.
   void OnTapRecorded(std::uint64_t gesture, urnw::taphold::Kind kind);
   // The window is hiding to the tray (AppController::HideWindow): close whatever

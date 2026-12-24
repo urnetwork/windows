@@ -11659,6 +11659,20 @@ void SdkHost::Logout() {
   signOutWorker_.Request();
 }
 
+void SdkHost::SwitchNetwork(const std::string& byJwt, std::function<void(AuthResult)> done) {
+  Logout();
+  // The sign-out's own epoch, so the sign-in waits for its tail and another sign-out
+  // ends it. The registration takes mutex_ where the tail has ended already: on the
+  // write worker, never on the ui thread. Nothing says Authenticating: ahead of the
+  // tail's LoggedOut that would hide the sign-out from the account's stores.
+  const std::uint64_t authEpoch = signOutRun_.Epoch();
+  PostWrite("sign in to the chosen network", [this, byJwt, authEpoch, done = std::move(done)] {
+    if (!ContinueAuthAttempt(authEpoch, done)) return;
+    LogInfo("sdkhost: switching to another of the account's networks");
+    RegisterNetworkClient(byJwt, done, authEpoch);
+  });
+}
+
 void SdkHost::SignOutTail() {
   {
     std::scoped_lock lock(mutex_);

@@ -4582,6 +4582,10 @@ void MainWindow::SetSigningOut(bool signingOut) {
   if (settings_) settings_->SetSigningOut(signingOut);
 }
 
+void MainWindow::SwitchNetwork(std::string const& byJwt) { login_->SwitchNetwork(byJwt); }
+
+void MainWindow::ShowDevices() { ShowManageDevicesSheet(/*forSignIn=*/false); }
+
 void MainWindow::OnTapRecorded(std::uint64_t gesture, urnw::taphold::Kind kind) {
   connect_->OnTapRecorded(gesture, kind);
 }
