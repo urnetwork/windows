@@ -81,7 +81,17 @@ func TestSidecarShellWiring(t *testing.T) {
 	provideRequire(t, "OpenSidecarShell",
 		definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OpenSidecarShell() {"),
 		"settings_->ShowSurveyRow(true);")
-	provideRequire(t, "SettingsPage.h", readAppSource(t, "SettingsPage.h"), "bool surveyRowShown_ = false;")
+	provideRequire(t, "SettingsPage.h", readAppSource(t, "SettingsPage.h"), "bool surveyRowShown_ = false;",
+		"bool startupSidecarLineShown_ = false;")
+	// so does the line that says what a start at the sign-in is good for
+	provideRequireOrder(t, "OnSidecarChanged", changed, "sidecarShell_->End()", "settings_->ShowStartupSidecarLine(false);")
+	provideRequire(t, "OpenSidecarShell",
+		definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OpenSidecarShell() {"),
+		"settings_->ShowStartupSidecarLine(true);")
+	provideRequireOrder(t, "BuildGeneralSection",
+		definitionBody(t, "SettingsPage.cpp", stripComments(readAppSource(t, "SettingsPage.cpp")),
+			"void SettingsPage::BuildGeneralSection("),
+		`Loc("launch_urnetwork_on_system_startup")`, `Supporting(startupSidecarLine_, Loc("settings_startup_sidecar_line"));`)
 	provideRequireOrder(t, "BuildGeneralSection",
 		definitionBody(t, "SettingsPage.cpp", stripComments(readAppSource(t, "SettingsPage.cpp")),
 			"void SettingsPage::BuildGeneralSection("),

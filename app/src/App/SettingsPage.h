@@ -76,6 +76,10 @@ class SettingsPage {
   // General > Rate URnetwork, which opens the feedback page. It shows while the
   // sidecar's shell has Support's place for the conversation (Q-UI-16).
   void ShowSurveyRow(bool shown);
+  // Under "Launch URnetwork on system startup", while the sidecar's shell is open: the
+  // sidecar runs in this app, so mail and Bot go on in the tray and end with Quit
+  // (owner decision, 2026-12-24; there is no second switch for it).
+  void ShowStartupSidecarLine(bool shown);
   // Brings the row that says whether this build is current into view.
   void ShowUpdateRow();
   // The sidecar's rows, in their titled groups after Connections. Which there are is
@@ -442,6 +446,9 @@ class SettingsPage {
   winrt::Microsoft::UI::Xaml::Controls::TextBlock updateStateValue_{nullptr};
   // "Launch URnetwork on system startup" (StartupRegistration.h)
   winrt::Microsoft::UI::Xaml::Controls::ToggleSwitch launchAtStartup_{nullptr};
+  // the line under it (ShowStartupSidecarLine)
+  winrt::Microsoft::UI::Xaml::Controls::StackPanel startupSidecarLine_{nullptr};
+  bool startupSidecarLineShown_ = false;
   // "Rate URnetwork" (ShowSurveyRow)
   winrt::Microsoft::UI::Xaml::Controls::Button surveyRow_{nullptr};
   bool surveyRowShown_ = false;

@@ -2402,6 +2402,7 @@ void MainWindow::OnSidecarChanged() {
     sidecarShell_.reset();
     sidecarShown_ = false;
     settings_->ShowSurveyRow(false);
+    settings_->ShowStartupSidecarLine(false);
     settings_->ShowSidecarRows({});
     ApplyDeveloperNavItem(advancedMode_);
     SelectDestination(tag);
@@ -2420,6 +2421,7 @@ void MainWindow::OpenSidecarShell() {
   sidecarShown_ = true;
   // Support's section is the conversation, so the survey is Settings'
   settings_->ShowSurveyRow(true);
+  settings_->ShowStartupSidecarLine(true);
   auto weak = get_weak();
   sidecarShell_ = urnw::sidecar::SidecarShell::Open(
       urnw::App().sidecarHost(),

@@ -546,6 +546,11 @@ void SettingsPage::BuildGeneralSection(Panel const& host) {
   launchAtStartup_ = ToggleRow(card, Loc("launch_urnetwork_on_system_startup"), hstring{});
   ApplyLaunchAtStartup();
   launchAtStartup_.Toggled([this](auto const&, auto const&) { OnLaunchAtStartupToggled(); });
+  startupSidecarLine_ = StackPanel();
+  card.Children().Append(startupSidecarLine_);
+  // whole, not a row's note, which a pane cuts to one line
+  Supporting(startupSidecarLine_, Loc("settings_startup_sidecar_line"));
+  ShowStartupSidecarLine(startupSidecarLineShown_);
 
   TextBlock unused{nullptr};
   surveyRow_ = NavRow(card, Loc("settings_rate_urnetwork"), unused);
@@ -556,6 +561,11 @@ void SettingsPage::BuildGeneralSection(Panel const& host) {
 void SettingsPage::ShowSurveyRow(bool shown) {
   surveyRowShown_ = shown;
   if (surveyRow_) surveyRow_.Visibility(shown ? Visibility::Visible : Visibility::Collapsed);
+}
+
+void SettingsPage::ShowStartupSidecarLine(bool shown) {
+  startupSidecarLineShown_ = shown;
+  if (startupSidecarLine_) startupSidecarLine_.Visibility(shown ? Visibility::Visible : Visibility::Collapsed);
 }
 
 void SettingsPage::ShowUpdateRow() {
