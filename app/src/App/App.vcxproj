@@ -1088,6 +1088,7 @@
   </ItemGroup>
   <!-- pages that Android had and this app did not -->
   <ItemGroup Label="Sidecar Missing">
+    <ClCompile Include="Sidecar\Areas\Account\LostKeysScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\PrivateInput.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\SecretField.cpp" />
     <ClInclude Include="Sidecar\Areas\Settings\PrivateInput.h" />

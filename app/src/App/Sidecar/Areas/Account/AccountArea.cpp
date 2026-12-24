@@ -14,6 +14,7 @@ namespace urnw::sidecar {
 // Until a page is added its route says it isn't available.
 void AddAccount(Areas& areas) {
   account::AddConnectedApps(areas);
+  account::AddLostKeys(areas);
   compute::AddBalance(areas);
   compute::AddPlanSamples(areas);
   compute::AddCloudSetup(areas);

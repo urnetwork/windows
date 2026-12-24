@@ -8,5 +8,6 @@
 namespace urnw::sidecar::account {
 
 void AddConnectedApps(Areas& areas);
+void AddLostKeys(Areas& areas);
 
 }  // namespace urnw::sidecar::account
