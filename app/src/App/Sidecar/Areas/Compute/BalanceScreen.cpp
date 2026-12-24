@@ -213,8 +213,8 @@ class BalanceScreen final : public ControllerScreen<Controller, Snapshot> {
     }
     items.push_back(
         {.key = "balance", .part = kit::Words{BalanceText(now.balance_nano_usd), kit::WordsUse::Figure}});
-    const auto note = [&items](const char* key, const hstring& words) {
-      if (!words.empty()) items.push_back({.key = key, .part = kit::Note{words}});
+    const auto note = [&items](const char* id, const hstring& words) {
+      if (!words.empty()) items.push_back({.key = id, .part = kit::Note{words}});
     };
     if (now.read->stale != "none") {
       note("as-of", Say("compute_balance_as_of", InSentence(DateTimeText(now.update_millis))));
