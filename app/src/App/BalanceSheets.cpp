@@ -784,11 +784,14 @@ std::shared_ptr<UpgradeSheet> UpgradeSheet::CreateForCrypto(XamlRoot const& root
 void UpgradeSheet::Build(XamlRoot const& root) {
   // Escape and a click outside leave two pages, and their button closes them:
   // the card page (the typed card would be lost, or the bank's check broken
-  // off) and a refund code not copied or saved yet, which is shown this once
+  // off) and a refund code not copied or saved yet, which is shown this once.
+  // And they wait for the answer to a yes to the trial question, a minute at most.
   dismiss::Dismissal dismissal;
   dismissal.allowed = [weak = weak_from_this()] {
     auto self = weak.lock();
-    return !self || (self->page_ != Page::Checkout && !self->paidRefund_.Unsaved());
+    return !self || (self->page_ != Page::Checkout && !self->paidRefund_.Unsaved() &&
+                     !trialquestion::HoldsSheet(self->trialView_,
+                                                std::chrono::steady_clock::now() - self->answeringSince_));
   };
   dialog_ = MakeDialog(root, hstring{L""}, std::move(dismissal));
 
@@ -2028,6 +2031,9 @@ void UpgradeSheet::ApplyTrialQuestion(trialquestion::TrialQuestionView view) {
   if (closed_ || !trialQuestion_) return;
   const bool confirm = trialquestion::OpensConfirmation(trialView_, view);
   if (view.phase != trialView_.phase) LogInfo("trial question: {}", view.phase);
+  if (trialquestion::Answering(view) && !trialquestion::Answering(trialView_)) {
+    answeringSince_ = std::chrono::steady_clock::now();
+  }
   trialView_ = std::move(view);
   switch (trialquestion::EndFor(trialView_)) {
     case trialquestion::End::Subscribed:

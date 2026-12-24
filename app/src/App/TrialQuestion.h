@@ -11,6 +11,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <chrono>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -139,6 +140,15 @@ inline bool ShowsClose(const TrialQuestionView& view) {
 // The sheet closed without a button: no answer is a no. An answer on its way, or
 // a payment at the bank, isn't taken back.
 inline bool ClosingSaysNo(const TrialQuestionView& view) { return view.phase == kPhaseAsking; }
+
+// How long Escape and a click outside wait for an answer on its way.
+inline constexpr std::chrono::seconds kAnswerHold{60};
+
+// Whether they wait: only the sheet shows that answer, so a stray click would
+// lose a declined card. `answering` is how long it has been on its way.
+inline bool HoldsSheet(const TrialQuestionView& view, std::chrono::steady_clock::duration answering) {
+  return Answering(view) && answering < kAnswerHold;
+}
 
 // What follows when the question ends by itself.
 enum class End {

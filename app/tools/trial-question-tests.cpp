@@ -9,6 +9,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+#include <chrono>
 #include <iostream>
 #include <string>
 #include <string_view>
@@ -118,6 +119,18 @@ void Closing() {
   }
 }
 
+// A click outside while a yes was on its way closed the sheet, and nobody heard
+// that the card was declined: the sheet waits for the answer, a minute at most.
+void WaitingForTheAnswer() {
+  using namespace std::chrono_literals;
+  Check(HoldsSheet(At(kPhaseAnswering), 0s) && HoldsSheet(At(kPhaseAnswering), 59999ms), "waits for the answer");
+  Check(!HoldsSheet(At(kPhaseAnswering), 60s) && !HoldsSheet(At(kPhaseAnswering), 1h), "a minute at most");
+  for (const std::string_view phase :
+       {kPhaseNone, kPhaseAsking, kPhaseConfirm, kPhaseSubscribed, kPhaseOtherPlan, kPhaseClosed, kPhaseCheckout}) {
+    Check(!HoldsSheet(At(phase), 0s), std::string("closes at once: ") + std::string(phase));
+  }
+}
+
 void Ending() {
   Check(EndFor(At(kPhaseSubscribed)) == End::Subscribed, "paid");
   Check(EndFor(At(kPhaseOtherPlan)) == End::OtherPlan, "another plan by now");
@@ -147,6 +160,7 @@ int main() {
   Buttons();
   TheOtherWay();
   Closing();
+  WaitingForTheAnswer();
   Ending();
   TheBanksPage();
   std::cout << (gCases - gFailures) << "/" << gCases << " trial question checks passed\n";

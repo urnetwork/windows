@@ -82,6 +82,9 @@ func TestTrialQuestionEnds(t *testing.T) {
 	requireCryptoPayOrder(t, "UpgradeSheet::ApplyTrialQuestion", apply,
 		"if(closed_||!trialQuestion_)return;",
 		"trialquestion::OpensConfirmation(trialView_,view);",
+		// how long the sheet waits for the answer (dialog_dismiss_test.go)
+		"if(trialquestion::Answering(view)&&!trialquestion::Answering(trialView_)){answeringSince_=std::chrono::steady_clock::now();}",
+		"trialView_=std::move(view);",
 		"casetrialquestion::End::Subscribed:EndTrialQuestion();cardAttempt_=balance_.BeginPaidAttempt(plans_.Yearly(),trialSubscriptionId_);",
 		"withoutTrial_=true;",
 		"purchaseEmitted_=false;",
