@@ -70,7 +70,8 @@ class ConnectedAppsScreen final : public ListScreen<Controller, Snapshot, Site> 
                                                                                       : Loc("connected_apps_sign_in_only");
                         }},
                    {.atNewest = [this](bool at) { Act([at](const Controller& c) { c.setAtStart(at); }); }}) {
-    Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openConnectedAppsViewController(api); });
+    // the sites are the sign-in's own, so `ur` has no part in the page
+    OpenWithoutSidecar([](const urnet::Api& api) { return urnet::newSidecarConnectedAppsViewController(api); });
   }
 
  protected:
