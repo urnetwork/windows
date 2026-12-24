@@ -40,20 +40,24 @@ void CloseOnDismiss(winrt::Microsoft::UI::Xaml::Controls::ContentDialog const& d
                     Dismissal dismissal = {});
 
 // The same for a layer of the window itself: `close` runs on Escape and on a
-// click beside `card`. The keyboard focus moves to the layer while it shows, and
-// back after it.
+// click beside `card`. The keyboard focus moves to its `closeButton` while it
+// shows, and back after it, but never out of an open dialog.
 void CloseOnDismiss(winrt::Microsoft::UI::Xaml::FrameworkElement const& layer,
                     winrt::Microsoft::UI::Xaml::FrameworkElement const& card,
+                    winrt::Microsoft::UI::Xaml::Controls::Control const& closeButton,
                     std::function<void()> close);
 
 // Keeps what the user typed into `box` when the dialog is dismissed with the box
 // on screen, and puts it back when the dialog opens again in this session as it
-// opened then. Never for a password, a code, a key or card data.
+// opened then. The box must hold its text as the dialog opens: one that a read
+// fills later takes the form below. Never for a password, a code, a key or card
+// data.
 void KeepDraft(winrt::Microsoft::UI::Xaml::Controls::ContentDialog const& dialog,
                std::string const& name,
                winrt::Microsoft::UI::Xaml::Controls::TextBox const& box);
-// For an editor whose draft is more than one text: `read` gives it as the dialog
-// is dismissed (none when empty), and TakeDraft hands it out once, or none.
+// For an editor whose draft is more than one text, or goes over what a read
+// brings after the dialog opened: `read` gives it as the dialog is dismissed
+// (none when empty), and TakeDraft hands it out once, or none.
 void KeepDraft(winrt::Microsoft::UI::Xaml::Controls::ContentDialog const& dialog,
                std::string const& name, std::function<std::any()> read);
 std::any TakeDraft(std::string const& name);

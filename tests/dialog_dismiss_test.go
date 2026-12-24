@@ -73,16 +73,37 @@ func TestDialogDismissHelper(t *testing.T) {
 		DefinitionBody(t, "DialogDismiss.cpp", source, "void CloseOnDismiss(ContentDialog const& dialog, Dismissal dismissal) {"),
 		regexp.QuoteMeta("dialog.Hide();"),
 		regexp.QuoteMeta("dialog.Opened("),
-		regexp.QuoteMeta("SmokeLayerOf(opened);"),
+		regexp.QuoteMeta("SmokeLayerOf(opened.XamlRoot());"),
 		regexp.QuoteMeta("ListenForClick(layer, state,"),
 		regexp.QuoteMeta("dialog.PreviewKeyDown("),
+		regexp.QuoteMeta("if (args.KeyStatus().WasKeyDown ||"),
 		regexp.QuoteMeta("|| !Allowed(state->dismissal)) {"),
 		regexp.QuoteMeta("args.Handled(true);"))
+
+	// the second half of a double click presses nothing under the closed dialog
+	signOutRequireInOrder(t, "ListenForClick",
+		DefinitionBody(t, "DialogDismiss.cpp", source, "void ListenForClick("),
+		regexp.QuoteMeta("if (!Allowed(state->dismissal)) return;"),
+		regexp.QuoteMeta("HoldClicks(root.Content());"),
+		regexp.QuoteMeta("RunClose(*state);"))
+	signOutRequireInOrder(t, "HoldClicks",
+		DefinitionBody(t, "DialogDismiss.cpp", source, "winrt::fire_and_forget HoldClicks("),
+		regexp.QuoteMeta("content.IsHitTestVisible(false);"),
+		regexp.QuoteMeta("::GetDoubleClickTime()"),
+		regexp.QuoteMeta("content.IsHitTestVisible(true);"))
+	// a layer of the window takes the focus to its close button, never out of a
+	// dialog someone types in, and a held Escape closes it once
+	signOutRequireInOrder(t, "dismiss::CloseOnDismiss for a layer",
+		DefinitionBody(t, "DialogDismiss.cpp", source, "void CloseOnDismiss(FrameworkElement const& layer, FrameworkElement const& card,"),
+		regexp.QuoteMeta("if (!args.KeyStatus().WasKeyDown) RunClose(*state);"),
+		regexp.QuoteMeta("if (SmokeLayerOf(shown.XamlRoot())) return;"),
+		regexp.QuoteMeta("button.Focus(FocusState::Programmatic);"))
 
 	window := StripComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
 	ProvideRequire(t, "MainWindow.xaml.cpp", window,
 		"urnw::dismiss::AppReturned();",
-		"urnw::dismiss::CloseOnDismiss(ReferralCelebrationOverlay(), ReferralCelebrationCard(),")
+		"urnw::dismiss::CloseOnDismiss(ReferralCelebrationOverlay(), ReferralCelebrationCard(),",
+		"ReferralCelebrationClose(), [weak] {")
 	ProvideRequire(t, "MainWindow::ApplyAuthState",
 		DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::ApplyAuthState("),
 		"if (!loggedIn) urnw::dismiss::ForgetDrafts();")
@@ -123,10 +144,30 @@ func TestDialogDraftsHoldNoSecret(t *testing.T) {
 		}
 	}
 	slices.Sort(names)
-	want := []string{"add-sign-in", "api-key-name", "control-doh", "email-change", "extender-import",
-		"guest-conversion", "kDnsDraft", "network-server-api", "network-server-connect",
+	want := []string{"add-sign-in", "api-key-name", "email-change", "extender-import",
+		"guest-conversion", "kControlDohDraft", "kDnsDraft", "network-server-api", "network-server-connect",
 		"network-server-host", "payout-address", "referral-network", "top200-binding"}
 	if !slices.Equal(names, want) {
 		t.Errorf("the dialogs keep the drafts %q; want %q", names, want)
 	}
+	// The Control DoH list lands after its sheet opened, off a read on another
+	// thread: its draft is of the text that read brought, and only the first read
+	// takes it back. Kept with the box alone it would be lost, or be one nobody
+	// typed.
+	doh := StripComments(ReadAppSource(t, "ControlDohSettings.cpp"))
+	signOutRequireInOrder(t, "ControlDohBlock::ApplyLoaded",
+		DefinitionBody(t, "ControlDohSettings.cpp", doh, "void ControlDohBlock::ApplyLoaded("),
+		regexp.QuoteMeta("urlsBox_.Text(H(ControlDohText(*urls)));"),
+		regexp.QuoteMeta("read_ = urlsBox_.Text();"),
+		regexp.QuoteMeta("if (first && keepsDraft_) {"),
+		regexp.QuoteMeta("dismiss::TakeDraft(kControlDohDraft);"),
+		regexp.QuoteMeta("draft->read == read_"))
+	ProvideRequire(t, "ControlDohBlock::KeepDraft",
+		DefinitionBody(t, "ControlDohSettings.cpp", doh, "void ControlDohBlock::KeepDraft("),
+		"if (!self || !self->loaded_ || self->urlsBox_.Text() == self->read_) return {};",
+		"return ControlDohDraft{self->read_, self->urlsBox_.Text()};")
+	signOutRequireInOrder(t, "ControlDohSheet::Create",
+		DefinitionBody(t, "ControlDohSettings.cpp", doh, "std::shared_ptr<ControlDohSheet> ControlDohSheet::Create("),
+		regexp.QuoteMeta("sheet->block_->KeepDraft(sheet->dialog_);"),
+		regexp.QuoteMeta("sheet->block_->Load();"))
 }

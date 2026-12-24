@@ -2526,7 +2526,8 @@ void MainWindow::ShowReferralCelebration(urnw::ReferralCelebration const& celebr
     ReferralCelebrationClose().Click([weak](auto const&, auto const&) {
       if (auto self = weak.get()) self->HideReferralCelebration();
     });
-    urnw::dismiss::CloseOnDismiss(ReferralCelebrationOverlay(), ReferralCelebrationCard(), [weak] {
+    urnw::dismiss::CloseOnDismiss(ReferralCelebrationOverlay(), ReferralCelebrationCard(),
+                                  ReferralCelebrationClose(), [weak] {
       if (auto self = weak.get()) self->HideReferralCelebration();
     });
     ReferralCelebrationCopy().Click([weak](auto const&, auto const&) {
