@@ -26,6 +26,10 @@
 #include "Sidecar/Areas/Bot/RunScreen.h"
 #include "Sidecar/Areas/Bot/SessionsScreen.h"
 #include "Sidecar/Areas/Bot/TuningScreen.h"
+#include "Sidecar/Areas/GoApps/GoAppBuildScreen.h"
+#include "Sidecar/Areas/GoApps/GoAppLogScreen.h"
+#include "Sidecar/Areas/GoApps/GoAppScreen.h"
+#include "Sidecar/Areas/GoApps/GoAppsGroup.h"
 #include "Sidecar/Areas/Programs/ProgramsArea.h"
 #include "Sidecar/Shell/Areas.h"
 
@@ -55,6 +59,10 @@ void AddBot(Areas& areas) {
   bot::AddGit(areas);
   bot::AddFiles(areas);
   bot::AddPrograms(areas, link);
+  bot::AddGoAppsPage(areas);
+  bot::AddGoApp(areas);
+  bot::AddGoAppBuild(areas);
+  bot::AddGoAppLog(areas);
   bot::AddRunSamples(areas);
   bot::AddSessionSamples(areas);
 }

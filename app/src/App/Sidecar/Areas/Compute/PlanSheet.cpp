@@ -9,7 +9,6 @@
 #include <string_view>
 #include <utility>
 
-#include <winrt/Microsoft.UI.Xaml.Automation.h>
 #include <winrt/Windows.Foundation.h>
 #include <winrt/Windows.System.h>
 
@@ -27,7 +26,6 @@ namespace urnw::sidecar::compute {
 
 namespace xaml = winrt::Microsoft::UI::Xaml;
 namespace controls = winrt::Microsoft::UI::Xaml::Controls;
-namespace automation = winrt::Microsoft::UI::Xaml::Automation;
 
 using bot::LeftToRight;
 using winrt::Microsoft::UI::Dispatching::DispatcherQueue;
@@ -41,7 +39,6 @@ namespace {
 // where the monthly cap of pay as you go is set
 constexpr char kWebPage[] = "https://ur.io/app/account/compute";
 constexpr std::chrono::seconds kTryAgainAfter{1};
-constexpr double kStepGap = 8;
 
 const PlanRow* PlanOf(const Snapshot& now, const std::string& plan) {
   if (plan.empty()) return nullptr;
@@ -187,12 +184,6 @@ std::string UpperOf(std::string text) {
     if ('a' <= letter && letter <= 'z') letter -= 'a' - 'A';
   }
   return text;
-}
-
-controls::ColumnDefinition ColumnOf(double value, xaml::GridUnitType unit) {
-  controls::ColumnDefinition column;
-  column.Width(xaml::GridLengthHelper::FromValueAndType(value, unit));
-  return column;
 }
 
 }  // namespace
@@ -537,48 +528,11 @@ void PlanSheet::StepCredits(int direction) {
 void PlanSheet::AddCredits(Items& items, const Snapshot& now) {
   const std::vector<std::string>& methods = ValuesOf(now.methods);
   if (!methods.empty()) {
-    const auto make = [this]() -> kit::FrameworkElement {
-      const controls::Button fewer =
-          kit::MakeButton({.label = L"\x2212", .run = [this] { StepCredits(-1); }}, kit::Weight::Secondary);
-      const controls::Button more =
-          kit::MakeButton({.label = L"+", .run = [this] { StepCredits(1); }}, kit::Weight::Secondary);
-      automation::AutomationProperties::SetName(fewer, Loc("advanced_fewer"));
-      automation::AutomationProperties::SetName(more, Loc("advanced_more"));
-      controls::StackPanel words;
-      words.Children().Append(kit::MakeText(L"KitFigureTextStyle"));
-      words.Children().Append(kit::MakeText(L"KitDetailTextStyle"));
-      controls::StackPanel buttons;
-      buttons.Orientation(controls::Orientation::Horizontal);
-      buttons.Spacing(kStepGap);
-      buttons.VerticalAlignment(xaml::VerticalAlignment::Center);
-      buttons.Children().Append(fewer);
-      buttons.Children().Append(more);
-      controls::Grid line;
-      line.ColumnDefinitions().Append(ColumnOf(1, xaml::GridUnitType::Star));
-      line.ColumnDefinitions().Append(ColumnOf(0, xaml::GridUnitType::Auto));
-      line.Children().Append(words);
-      controls::Grid::SetColumn(buttons, 1);
-      line.Children().Append(buttons);
-      return line;
-    };
-    // each snapshot draws the element that an earlier one made
-    const bool canLess = now.credits_min <= now.credits - now.credits_step;
-    const bool canMore = now.credits + now.credits_step <= now.credits_max;
-    const auto update = [canLess, canMore, amount = ExactText(NanoOfCredits(now.credits)),
-                         credits = Say("compute_tier_credits", now.credits)](const kit::FrameworkElement& root) {
-      const auto line = root.as<controls::Grid>();
-      const auto words = line.Children().GetAt(0).as<controls::StackPanel>();
-      const auto figure = words.Children().GetAt(0).as<controls::TextBlock>();
-      if (figure.Text() != amount) {
-        kit::SetText(figure, amount);
-        Announce(figure);
-      }
-      kit::SetText(words.Children().GetAt(1).as<controls::TextBlock>(), credits);
-      const auto buttons = line.Children().GetAt(1).as<controls::StackPanel>();
-      buttons.Children().GetAt(0).as<controls::Button>().IsEnabled(canLess);
-      buttons.Children().GetAt(1).as<controls::Button>().IsEnabled(canMore);
-    };
-    items.push_back({.key = "credits-amount", .part = kit::Custom{.make = make, .update = update}});
+    items.push_back(StepperItem("credits-amount", {.figure = ExactText(NanoOfCredits(now.credits)),
+                                                   .words = Say("compute_tier_credits", now.credits),
+                                                   .canLess = now.credits_min <= now.credits - now.credits_step,
+                                                   .canMore = now.credits + now.credits_step <= now.credits_max,
+                                                   .step = [this](int direction) { StepCredits(direction); }}));
     if (now.credits_lowered) {
       items.push_back({.key = "lowered",
                        .part = kit::Note{Say("compute_credits_lowered", ExactIn(NanoOfCredits(now.credits_max)))}});

@@ -181,6 +181,9 @@ struct Row {
   bool selected = false;
   // off: `supporting` says why
   bool enabled = true;
+  // What a thing does now, among the row's words: a screen reader says the row when this
+  // changes. "" for a row that is only read where the person is
+  hstring says;
   std::function<void()> press;
   // as an action's: a card holds it until all it agrees to was in view
   bool agrees = false;

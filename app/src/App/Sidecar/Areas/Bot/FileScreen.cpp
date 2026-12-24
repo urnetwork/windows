@@ -23,6 +23,7 @@
 #include "Sidecar/Areas/Bot/FeedScreen.h"
 #include "Sidecar/Areas/Bot/FileCards.h"
 #include "Sidecar/Areas/Bot/FileField.h"
+#include "Sidecar/Areas/GoApps/GoAppRules.h"
 #include "Sidecar/Areas/Programs/DiffParts.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/Pickers.h"
@@ -149,11 +150,13 @@ class FileScreen final : public ControllerScreen<FileEditor, FileShown>, private
   void OpenController() {
     const std::vector<std::string> ids = IdsOf(route().argument);
     const auto id = [&ids](size_t at) { return at < ids.size() ? ids[at] : std::string(); };
-    Open([agent = id(0), path = id(1), draft = id(2)](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+    Open([agent = id(0), path = id(1), draft = id(2), line = LineOf(id(3))](const urnet::Sidecar& sidecar, const urnet::Api& api) {
       auto editor = sidecar.openFileEditorViewController(api);
       if (!editor) return FileEditor();
-      return FileEditor(std::move(editor), [agent, path, draft](const urnet::FileEditorViewController& c) {
-        if (draft.empty()) {
+      return FileEditor(std::move(editor), [agent, path, draft, line](const urnet::FileEditorViewController& c) {
+        if (0 < line) {
+          c.showLine(path, agent, line);
+        } else if (draft.empty()) {
           c.show(path, agent, true);
         } else {
           c.showDraft(path, agent, draft);
@@ -367,6 +370,12 @@ class FileScreen final : public ControllerScreen<FileEditor, FileShown>, private
       inner().SetAction({});
     }
     std::vector<kit::Action> menu;
+    // the source of a Go app: its build is of what is saved
+    if (IsGoSource(now.file->path)) {
+      menu.push_back({.label = Loc("go_app_build"),
+                      .run = [this, path = now.file->path] { context().open({"T73", path}); },
+                      .enabled = !now.dirty});
+    }
     if (now.can_export) {
       menu.push_back({.label = Loc("bot_file_export"), .run = [this] {
                         Ask({.title = Loc("bot_file_export"),

@@ -348,6 +348,10 @@ class PickerScreen final : public ControllerScreen<Controller, Snapshot> {
     if (row.fix == urnet::SidecarModelFixProviders) {
       return {.label = Loc("overrun_title"), .run = [this] { this->context().open({"T60", ""}); }};
     }
+    // a Google AI plan comes from a computer, and not from a sign-in here
+    if (row.fix == urnet::SidecarModelFixGoogle) {
+      return {.label = Loc("plans_connect"), .run = [this] { this->context().open({"A6", "google"}); }};
+    }
     if (row.fix == urnet::SidecarModelFixPlans) {
       return {.label = Loc("plans_connect"), .run = [this] { this->context().open({"A6", ""}); }};
     }

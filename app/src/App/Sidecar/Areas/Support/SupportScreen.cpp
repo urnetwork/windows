@@ -15,7 +15,6 @@
 #include <utility>
 
 #include <winrt/Microsoft.UI.Dispatching.h>
-#include <winrt/Windows.Networking.Connectivity.h>
 
 #include "PageContext.h"
 #include "Sidecar/Areas/Settings/DisclosureText.h"
@@ -26,13 +25,13 @@
 #include "Sidecar/Areas/Support/SupportSheets.h"
 #include "Sidecar/Areas/Support/SupportWords.h"
 #include "Sidecar/Shell/ControllerScreen.h"
+#include "Sidecar/Shell/NetworkWatch.h"
 #include "Sidecar/Shell/Parts.h"
 #include "Sidecar/Shell/Pickers.h"
 #include "Version.h"
 
 namespace urnw::sidecar::support {
 
-namespace connectivity = winrt::Windows::Networking::Connectivity;
 namespace dispatching = winrt::Microsoft::UI::Dispatching;
 namespace xaml = winrt::Microsoft::UI::Xaml;
 namespace controls = xaml::Controls;
@@ -184,18 +183,14 @@ class SupportScreen final : public ControllerScreen<Controller, Snapshot> {
       formHolder_ = &HoldWithoutSidecar<FormController, FormSnapshot>(
           open, [this](const FormSnapshot* snapshot) { DrawForm(snapshot); });
     }
-    // told on a thread of Windows' own
-    network_ = connectivity::NetworkInformation::NetworkStatusChanged(
-        winrt::auto_revoke, [this, main = host().MakeLoops().main, alive = std::weak_ptr<bool>(alive_)](const auto&) {
-          main([this, alive] {
-            if (alive.lock()) ActForm([](const FormController& c) { c.setOffline(HasNoNetwork()); });
-          });
-        });
+    network_ = std::make_unique<NetworkWatch>(host().MakeLoops().main, [this] {
+      ActForm([](const FormController& c) { c.setOffline(HasNoNetwork()); });
+    });
   }
 
   // Its message goes to the conversation, which may have opened before this is saved.
   void EndForm() {
-    network_.revoke();
+    network_.reset();
     ActForm([kept = kept_, main = host().MakeLoops().main, weak = weak_from_this(), this](const FormController& c) {
       kept->Put(c.save());
       main([weak, this] {
@@ -639,12 +634,10 @@ class SupportScreen final : public ControllerScreen<Controller, Snapshot> {
   SupportForm form_;
   ControllerHolder<FormController, FormSnapshot>* formHolder_ = nullptr;
   xaml::FrameworkElement::SizeChanged_revoker formSized_;
-  connectivity::NetworkInformation::NetworkStatusChanged_revoker network_;
+  std::unique_ptr<NetworkWatch> network_;
   const std::shared_ptr<std::atomic<int>> formOpened_ = std::make_shared<std::atomic<int>>(0);
   int formDraftOf_ = 0;
   int64_t formDraftVersion_ = 0;
-  // gone with the screen, which has no weak_from_this while it is made
-  const std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
 
   const std::shared_ptr<SupportImages> images_;
   std::optional<std::set<std::string>> swept_;

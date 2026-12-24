@@ -16,8 +16,11 @@ void AddAccount(Areas& areas) {
   account::AddConnectedApps(areas);
   account::AddDeletedNetwork(areas);
   account::AddLostKeys(areas);
+  account::AddSetUp(areas);
+  account::AddSignOutSamples(areas);
   account::AddTeam(areas);
   account::AddTeamPeople(areas);
+  account::AddTeamPlan(areas);
   account::AddTeamAccess(areas);
   account::AddTeamJoin(areas);
   account::AddTeamWaiting(areas);

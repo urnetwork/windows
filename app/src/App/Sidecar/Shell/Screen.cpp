@@ -79,7 +79,7 @@ bool Screen::Covers() const { return closeInner_ && page_.root().Visibility() ==
 void Screen::TakeFocus() { (Covers() ? *innerPage_ : page_).FocusTitle(); }
 
 bool Screen::GoBack() {
-  if (!closeInner_) return false;
+  if (!closeInner_) return AsksToLeave();
   // its own copy: what it asks may close the page at once
   const std::function<void()> back = closeInner_;
   back();

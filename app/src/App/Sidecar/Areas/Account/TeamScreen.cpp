@@ -1,6 +1,6 @@
 // Team (TM1): what waits for the person first, then the Team with its people, its ways in
 // and its settings, each a page of its own; and in a network of the person's own what a
-// Team adds (A4). The network switcher (A3) is a page over it.
+// Team adds (A4), and the way to buy it. The network switcher (A3) is a page over it.
 //
 // SPDX-License-Identifier: MPL-2.0
 #include "pch.h"
@@ -10,6 +10,7 @@
 #include "PageContext.h"
 #include "Sidecar/Areas/Account/Account.h"
 #include "Sidecar/Areas/Account/TeamParts.h"
+#include "Sidecar/Areas/Account/TeamPlan.h"
 #include "Sidecar/Areas/Account/TeamWords.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/Links.h"
@@ -51,6 +52,7 @@ std::string RowPage(const std::string& id) {
   if (id == urnet::SidecarTeamRowIdentityProvider) return kTeamSignIn;
   if (id == urnet::SidecarTeamRowCustomDomain) return kTeamDomains;
   if (id == urnet::SidecarTeamRowAuditLog) return kTeamAudit;
+  if (id == urnet::SidecarTeamRowBilling) return kTeamPlan;
   return {};
 }
 
@@ -75,12 +77,27 @@ class TeamScreen final : public ControllerScreen<Controller, Snapshot> {
   explicit TeamScreen(const ScreenContext& context) : ControllerScreen(context, Loc("account_team")) {
     SetBody(column_.root());
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openTeamViewController(api); });
+    HoldWithoutSidecar<PlanController, PlanSnapshot>(OpensPlan(context),
+                                                     [this](const PlanSnapshot* plan) { ShowPlan(plan); });
+  }
+
+  // What the plan's own controller says, beside the Team's.
+  void ShowPlan(const PlanSnapshot* plan) {
+    plan_ = plan ? std::optional(*plan) : std::nullopt;
+    DrawNow();
   }
 
   bool FocusRow(const Route& closed) override { return column_.FocusRow(closed); }
 
  protected:
   void Draw(const Snapshot* snapshot) override {
+    now_ = snapshot ? std::optional(*snapshot) : std::nullopt;
+    DrawNow();
+  }
+
+ private:
+  void DrawNow() {
+    const Snapshot* snapshot = now_ ? &*now_ : nullptr;
     std::vector<kit::Item> items;
     items.push_back(ReadItem(snapshot, TeamReadWords(snapshot ? snapshot->read : std::nullopt)));
     const bool shown = snapshot && HasContent(*snapshot);
@@ -98,7 +115,6 @@ class TeamScreen final : public ControllerScreen<Controller, Snapshot> {
     AskCharges(shown && snapshot->charges ? snapshot->charges->change : std::nullopt);
   }
 
- private:
   void AddContent(std::vector<kit::Item>& items, const Snapshot& now) {
     AddWaits(items, now);
     if (now.show_join) {
@@ -108,8 +124,13 @@ class TeamScreen final : public ControllerScreen<Controller, Snapshot> {
       items.push_back(MessageItem("standing", Loc("team_standing")));
     }
     if (now.account_id == urnet::SidecarTeamAccountPersonal) {
-      items.push_back(NoteItem("soon", Loc("coming_soon")));
+      const bool soon = plan_ && plan_->button && plan_->button->reason == urnet::SidecarTeamReasonComingSoon;
+      if (soon) items.push_back(NoteItem("soon", Loc("coming_soon")));
       items.push_back(WordsItem("plan", Loc("team_create_features")));
+      // not before it is known whether it is for sale
+      if (!soon && PlanAnswered()) {
+        items.push_back({.key = "buy", .part = kit::Group{{PageRow(kTeamPlan, Loc("team_create_upgrade"))}}});
+      }
     }
     if (now.account_id == urnet::SidecarTeamAccountMember) {
       items.push_back(
@@ -137,6 +158,17 @@ class TeamScreen final : public ControllerScreen<Controller, Snapshot> {
   kit::Row PageRow(const char* page, const hstring& title) {
     return {.key = page, .title = title, .end = kit::End::Go(), .press = [this, page] { context().open({page}); }};
   }
+
+  // What the plan's own controller says of it, under Billing. "" until it is read.
+  hstring BillingWords() const {
+    if (!PlanAnswered() || plan_->read->state != urnet::SidecarReadContent) return {};
+    const int64_t waiting = plan_->seats ? plan_->seats->waiting_count : 0;
+    return FactsLine({plan_->plan_on ? hstring{} : Loc("team_plan_none"),
+                      0 < waiting ? Say("team_seats_waiting", waiting) : hstring{},
+                      plan_->payment_due ? Loc("team_plan_payment_due") : hstring{}});
+  }
+
+  bool PlanAnswered() const { return plan_ && plan_->read && plan_->read->state != urnet::SidecarReadLoading; }
 
   // The most urgent first. A person removed at the server keeps their devices' access
   // until this one signs it, and a device waits for someone to look at it.
@@ -177,6 +209,7 @@ class TeamScreen final : public ControllerScreen<Controller, Snapshot> {
                  .supporting = TeamReason(state.reason_id),
                  .enabled = state.enabled};
     if (!state.enabled) return row;
+    if (state.id == urnet::SidecarTeamRowBilling && row.supporting.empty()) row.supporting = BillingWords();
     row.end = kit::End::Go(Tally(state));
     if (state.id == urnet::SidecarTeamRowDevices) {
       row.press = [this] { host().ShowDevices(); };
@@ -235,6 +268,8 @@ class TeamScreen final : public ControllerScreen<Controller, Snapshot> {
                 [this, id] { Act([id](const Controller& c) { c.closeCharges(id); }); });
   }
 
+  std::optional<Snapshot> now_;
+  std::optional<PlanSnapshot> plan_;
   FootedColumn column_;
   // last, so it closes while what it draws still stands
   SheetSlot sheet_;
@@ -359,7 +394,7 @@ Snapshot SampleTeam(const char* role) {
     snapshot.attention = urnet::SidecarTeamAttentionList{removals, waiting};
     add(urnet::SidecarTeamSectionAccess,
         {SampleRow(urnet::SidecarTeamRowAuthKeys, 4), SampleRow(urnet::SidecarTeamRowOauthClients),
-         SampleRow(urnet::SidecarTeamRowRoles)});
+         SampleRow(urnet::SidecarTeamRowRoles), SampleRow(urnet::SidecarTeamRowAccessRules)});
     add(urnet::SidecarTeamSectionSettings,
         {SampleRow(urnet::SidecarTeamRowIdentityProvider), SampleRow(urnet::SidecarTeamRowCustomDomain, 1),
          SampleRow(urnet::SidecarTeamRowAuditLog), SampleRow(urnet::SidecarTeamRowBilling),
@@ -404,7 +439,24 @@ void AddTeam(Areas& areas) {
                             .detail = MakesSample<TeamScreen>(std::move(sample)),
                             .at = {{kTeam, ""}}});
   };
+  const auto addWithPlan = [&areas](const char* name, Snapshot sample, PlanSnapshot plan) {
+    areas.AddPreview(name, {.section = Section::Account,
+                            .detail =
+                                [sample = std::move(sample), plan = std::move(plan)](const ScreenContext& context) {
+                                  auto screen = std::make_shared<TeamScreen>(context);
+                                  screen->ShowSample(sample);
+                                  screen->ShowPlan(&plan);
+                                  return screen;
+                                },
+                            .at = {{kTeam, ""}}});
+  };
   add("team", SampleTeam(urnet::SidecarTeamRoleOwner));
+  PlanSnapshot plan;
+  plan.read = SampleRead("content");
+  plan.team = plan.plan_on = true;
+  plan.seats = urnet::SidecarTeamPlanSeats{};
+  plan.seats->waiting_count = 2;
+  addWithPlan("team-billing", SampleTeam(urnet::SidecarTeamRoleOwner), plan);
   add("team-member", SampleTeam(urnet::SidecarTeamRoleMember));
   Snapshot asks = SampleTeam(urnet::SidecarTeamRoleOwner);
   asks.charges->change = urnet::SidecarTeamChargesChange{};
@@ -421,7 +473,12 @@ void AddTeam(Areas& areas) {
   Snapshot personal = SampleOf(urnet::SidecarTeamAccountPersonal);
   personal.show_join = true;
   personal.show_services = true;
-  add("team-personal", std::move(personal));
+  PlanSnapshot soon;
+  soon.read = SampleRead("content");
+  soon.button = urnet::SidecarComputeButton{};
+  addWithPlan("team-personal", personal, soon);
+  soon.button->reason = urnet::SidecarTeamReasonComingSoon;
+  addWithPlan("team-personal-soon", std::move(personal), std::move(soon));
   add("team-standing", SampleOf(urnet::SidecarTeamAccountStanding));
 
   const auto addNetworks = [&areas](const char* name, Snapshot sample) {

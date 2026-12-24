@@ -14,6 +14,7 @@ namespace {
 
 // The rest of the warnings is in the page.
 constexpr int kWarningLines = 3;
+constexpr double kOverGap = 8;
 
 }  // namespace
 
@@ -22,7 +23,7 @@ std::shared_ptr<AskedPage> AskedPage::Make(SetFoot setFoot) {
   page->column_->root().RegisterPropertyChangedCallback(
       controls::ScrollViewer::ScrollableHeightProperty(),
       [weak = page->weak_from_this()](const auto&, const auto&) {
-        if (const auto self = weak.lock()) self->ShowWarning();
+        if (const auto self = weak.lock()) self->ShowOver();
       });
   return page;
 }
@@ -37,6 +38,9 @@ AskedPage::AskedPage(SetFoot setFoot)
   warning_.TextWrapping(xaml::TextWrapping::Wrap);
   warning_.MaxLines(kWarningLines);
   warning_.TextTrimming(xaml::TextTrimming::CharacterEllipsis);
+  over_.Spacing(kOverGap);
+  over_.Children().Append(warning_);
+  over_.Children().Append(said_->root());
 }
 
 void AskedPage::Show(std::vector<kit::Item> items, Asked asked, std::vector<kit::Action> foot) {
@@ -44,7 +48,8 @@ void AskedPage::Show(std::vector<kit::Item> items, Asked asked, std::vector<kit:
   for (const kit::hstring& warning : asked.warnings) words = words.empty() ? warning : words + L"\n" + warning;
   warning_.Text(words);
   column_->Show(std::move(items));
-  ShowWarning();
+  said_->Show(std::move(asked.said));
+  ShowOver();
   endsBefore_ = std::move(asked.endsBefore);
   if (asked.request.empty()) {
     read_.Rest();
@@ -55,9 +60,13 @@ void AskedPage::Show(std::vector<kit::Item> items, Asked asked, std::vector<kit:
   DrawFoot();
 }
 
-void AskedPage::ShowWarning() {
+void AskedPage::ShowOver() {
   const bool goesOn = 0 < column_->root().as<controls::ScrollViewer>().ScrollableHeight();
-  body_.SetFoot(goesOn && !warning_.Text().empty() ? kit::FrameworkElement(warning_) : nullptr, true);
+  const bool warns = goesOn && !warning_.Text().empty();
+  const bool says = !said_->empty();
+  warning_.Visibility(warns ? xaml::Visibility::Visible : xaml::Visibility::Collapsed);
+  said_->root().Visibility(says ? xaml::Visibility::Visible : xaml::Visibility::Collapsed);
+  body_.SetFoot(warns || says ? kit::FrameworkElement(over_) : nullptr, true);
 }
 
 void AskedPage::DrawFoot() {

@@ -41,9 +41,6 @@ class KeptMessage {
   std::string message_;
 };
 
-// Windows says that this computer has no network. Off the UI thread: it may wait.
-bool HasNoNetwork();
-
 class SupportForm {
  public:
   struct Acts {

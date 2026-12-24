@@ -20,11 +20,17 @@ using Removal = urnet::SidecarTeamRemoval;
 using kit::hstring;
 using pages::Loc;
 
+// What keeps a person out until now: a seat, or an admin. The sdk never says both.
+hstring OutsideFor(const Person& person) {
+  if (person.waiting_for_seat) return Loc("team_seat_waiting");
+  return person.pending ? Loc("team_people_pending") : hstring{};
+}
+
 // The person's own mark, what tells one without an address apart, the role, and what is
 // not finished about them.
 hstring FactsOf(const Person& person) {
   return FactsLine({person.me ? Loc("team_people_you") : hstring{}, PersonId(person.email, person.key),
-                    TeamRole(person.role_id), person.pending ? Loc("team_people_pending") : hstring{}});
+                    TeamRole(person.role_id), OutsideFor(person)});
 }
 
 class TeamPeopleScreen final : public ListScreen<Controller, Snapshot, Person> {
@@ -95,7 +101,7 @@ class TeamPeopleScreen final : public ListScreen<Controller, Snapshot, Person> {
                .title = TeamRole(person.role_id),
                .supporting = FactsLine({person.me ? Loc("team_people_you") : hstring{},
                                         person.role_signed ? Loc("team_people_signed_role") : hstring{},
-                                        person.pending ? Loc("team_people_pending") : hstring{}})},
+                                        OutsideFor(person)})},
               // the page's name is cut where it is long, and this one never
               {.key = "address", .title = Loc("site_app_email"), .supporting = PersonName(person.email)},
               {.key = "id", .title = Loc("team_people_member_id"), .supporting = NameText(person.key)}}}});
@@ -159,6 +165,7 @@ class TeamPeopleScreen final : public ListScreen<Controller, Snapshot, Person> {
 
   static void AddEffect(std::vector<kit::Item>& items, const Removal& removal) {
     items.push_back(WordsItem("effect", Loc("team_remove_effect")));
+    items.push_back(WordsItem("invites", Loc("team_remove_invites")));
     kit::Facts facts{{{Loc("team_remove_devices"), CountText(removal.device_count)}}};
     if (0 < removal.agent_count) facts.facts.push_back({Loc("team_remove_agents"), CountText(removal.agent_count)});
     if (0 < removal.project_count) {
@@ -198,6 +205,7 @@ Snapshot Sample() {
       SamplePerson("0190a1f2-88f1-7a4f-9d10-2f6c1b7e0005", "lee@northwind.example", urnet::SidecarTeamRoleAuditor)};
   people[0].me = true;
   people[3].pending = true;
+  people[4].waiting_for_seat = true;
   SampleRows(snapshot.list, snapshot.rows, std::move(people));
   return snapshot;
 }
@@ -241,6 +249,7 @@ void AddTeamPeople(Areas& areas) {
   add("team-people-owed", std::move(owed));
   add("team-person", SampleOpen(2, ""));
   add("team-person-off", SampleOpen(3, urnet::SidecarTeamNotOffline));
+  add("team-person-waits", SampleOpen(4, ""));
   add("team-remove", SampleRemoval(urnet::SidecarTeamStepConfirm));
   add("team-removed", SampleRemoval(urnet::SidecarTeamStepDone));
   Snapshot refused;
