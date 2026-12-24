@@ -834,6 +834,7 @@
     <ClCompile Include="Sidecar\Shell\MigrationBar.cpp" />
     <ClCompile Include="Sidecar\Shell\Links.cpp" />
     <ClCompile Include="Sidecar\Shell\Parts.cpp" />
+    <ClCompile Include="Sidecar\Shell\NetworkWatch.cpp" />
     <ClCompile Include="Sidecar\Shell\ReadThrough.cpp" />
     <ClCompile Include="Sidecar\Shell\Pickers.cpp" />
     <ClCompile Include="Sidecar\Shell\Plans.cpp" />
@@ -850,6 +851,7 @@
     <ClInclude Include="Sidecar\Shell\Links.h" />
     <ClInclude Include="Sidecar\Shell\Parts.h" />
     <ClInclude Include="Sidecar\Shell\Plans.h" />
+    <ClInclude Include="Sidecar\Shell\NetworkWatch.h" />
     <ClInclude Include="Sidecar\Shell\ReadThrough.h" />
     <ClInclude Include="Sidecar\Shell\Pickers.h" />
     <ClInclude Include="Sidecar\Shell\RowList.h" />

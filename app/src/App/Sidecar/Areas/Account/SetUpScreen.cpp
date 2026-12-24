@@ -20,6 +20,7 @@
 #include "Sidecar/Areas/Account/TeamParts.h"
 #include "Sidecar/Areas/Settings/AskedPage.h"
 #include "Sidecar/Shell/ControllerScreen.h"
+#include "Sidecar/Shell/NetworkWatch.h"
 #include "Sidecar/Shell/Parts.h"
 
 namespace urnw::sidecar::account {
@@ -82,7 +83,8 @@ class SetUpScreen final : public ControllerScreen<SetUp, SetUpSnapshot> {
       : ControllerScreen(context, Loc("set_up_title")),
         asked_(settings::AskedPage::Make([this](std::vector<kit::Action> foot) { page().SetFoot(std::move(foot)); })) {
     SetBody(asked_->root());
-    Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openSetUpViewController(api); });
+    Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openSetUpViewController(api); },
+         [](const SetUp& c) { c.setOffline(HasNoNetwork()); });
   }
   ~SetUpScreen() override { Forget(); }
 
@@ -295,6 +297,8 @@ class SetUpScreen final : public ControllerScreen<SetUp, SetUpSnapshot> {
   std::vector<std::string> words_;
   // Windows locked or the window was left: Show brings them back
   bool hidden_ = false;
+  const NetworkWatch network_{host().MakeLoops().main,
+                              [this] { Act([](const SetUp& c) { c.setOffline(HasNoNetwork()); }); }};
 };
 
 // ---- a device that waits -------------------------------------------------------
@@ -350,7 +354,8 @@ bool AsksForCode(const WaitSnapshot& now) {
 class WaitingScreen final : public ControllerScreen<Wait, WaitSnapshot> {
  public:
   explicit WaitingScreen(const ScreenContext& context) : ControllerScreen(context, Loc("waiting_for_approval")) {
-    Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openWaitingViewController(api); });
+    Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openWaitingViewController(api); },
+         [](const Wait& c) { c.setOffline(HasNoNetwork()); });
   }
   ~WaitingScreen() override { apikeys::Wipe(typed_); }
 
@@ -509,6 +514,8 @@ class WaitingScreen final : public ControllerScreen<Wait, WaitSnapshot> {
   std::string typed_;
   // the person asked for the field
   bool opened_ = false;
+  const NetworkWatch network_{host().MakeLoops().main,
+                              [this] { Act([](const Wait& c) { c.setOffline(HasNoNetwork()); }); }};
 };
 
 // ---- to look at with no account ------------------------------------------------
