@@ -68,7 +68,7 @@ void AddReviewAsks(std::vector<kit::Item>& items, const urnet::SidecarReview& re
 void AddReviewPending(std::vector<kit::Item>& items, const std::optional<urnet::SidecarReview>& review) {
   if (!review || review->stage != urnet::SidecarReviewStagePending) return;
   items.push_back({.key = "pending",
-                   .part = kit::Attention{.title = Loc("bot_run_approval_title"), .text = Loc("bot_run_approval_elsewhere")}});
+                   .part = kit::Attention{.title = Loc("bot_run_approval_title"), .text = Loc("bot_run_request_elsewhere")}});
 }
 
 void AddReviewState(std::vector<kit::Item>& items, const std::optional<urnet::SidecarReview>& review) {

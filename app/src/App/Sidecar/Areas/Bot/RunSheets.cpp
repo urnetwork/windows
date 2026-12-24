@@ -161,8 +161,9 @@ SheetParts CompactSheet(const urnet::SidecarBotRunCompact& compact, const std::s
                                             .edited = [focus](std::string text) { *focus = std::move(text); }}});
   if (compact.offline) sheet.items.push_back({.key = "offline", .part = kit::Note{Loc("sidecar_state_offline")}});
   if (compact.failed) {
-    AddSaid(sheet.items, "failed", FactsLine({Loc("bot_run_compact_failed"), NameText(compact.failed_text)}),
-            kit::Tone::Danger);
+    const bool isShort = compact.failed_id == urnet::SidecarBotFailedNothingToCompact;
+    AddSaid(sheet.items, "failed", isShort ? Loc("bot_run_compact_nothing") : Loc("bot_run_compact_failed"),
+            isShort ? kit::Tone::Neutral : kit::Tone::Danger);
   }
   sheet.action = {.label = Loc("bot_run_compact"),
                   .run = [run, focus] { run([text = *focus](const RunController& c) { c.compact(text); }); },
@@ -175,16 +176,16 @@ SheetParts ModelChangeSheet(const urnet::SidecarBotRunModelChange& change, const
   SheetParts sheet{.title = Loc("bot_run_models_title")};
   sheet.items.push_back({.key = "models",
                          .part = kit::Group{{{.key = "model",
-                                              .title = NameText(change.to_model),
+                                              .title = ModelName(change.to_model_name, change.to_model),
                                               .whole = true,
-                                              .supporting = NameText(change.from_model)}}}});
+                                              .supporting = ModelName(change.from_model_name, change.from_model)}}}});
   if (change.state == urnet::SidecarBotModelChangeReading) {
     sheet.items.push_back({.key = "reading",
                            .part = kit::Read{.view = {.body = ReadBody::Loading}, .skeletonRowCount = 1}});
   } else if (change.state == urnet::SidecarBotModelChangeFailed) {
     AddSaid(sheet.items, "failed",
             FactsLine({Loc("bot_run_model_failed"),
-                       change.offline ? Loc("bot_agent_status_offline") : NameText(change.failed_text)}),
+                       change.offline ? Loc("bot_agent_status_offline") : hstring{}}),
             kit::Tone::Danger);
   } else {
     // each digit of what is charged: the person agrees to it here

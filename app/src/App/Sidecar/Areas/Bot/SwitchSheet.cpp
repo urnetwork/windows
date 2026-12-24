@@ -9,6 +9,14 @@ namespace urnw::sidecar::bot {
 
 namespace {
 
+// Why it can't be switched to, with the device that works on it where one is named.
+hstring RefusedWords(const urnet::SidecarSessionSwitch& switching, const hstring& other) {
+  if (switching.error_id == urnet::SidecarSessionErrorLive && !switching.here && !switching.device_name.empty()) {
+    return Say("bot_sessions_switch_live_on", InSentence(switching.device_name));
+  }
+  return SessionErrorWords(switching.error_id, other);
+}
+
 // `model` opens the choice of another model.
 SheetParts SwitchSheet(const urnet::SidecarSessionSwitch& switching, const AsksSessions& ask,
                        std::function<void()> model) {
@@ -22,12 +30,12 @@ SheetParts SwitchSheet(const urnet::SidecarSessionSwitch& switching, const AsksS
   }
   if (state == urnet::SidecarSessionSwitchRefused) {
     sheet.items.push_back(
-        MessageItem("refused", SessionErrorWords(switching.error_id, Loc("bot_sessions_switch_failed"))));
+        MessageItem("refused", RefusedWords(switching, Loc("bot_sessions_switch_failed"))));
     return sheet;
   }
   const hstring here = Loc("bot_run_this_device");
   if (state == urnet::SidecarSessionSwitchFailed) {
-    AddSaid(sheet.items, "failed", SessionErrorWords(switching.error_id, Loc("bot_run_start_failed")),
+    AddSaid(sheet.items, "failed", RefusedWords(switching, Loc("bot_run_start_failed")),
             kit::Tone::Danger);
   }
   sheet.items.push_back(
@@ -37,13 +45,13 @@ SheetParts SwitchSheet(const urnet::SidecarSessionSwitch& switching, const AsksS
   sheet.items.push_back({.key = "model",
                          .part = kit::Group{{{.key = "model",
                                               .title = Loc("bot_run_models_title"),
-                                              .supporting = NameText(switching.model),
+                                              .supporting = ModelName(switching.model_name, switching.model),
                                               .end = kit::End::Go(),
                                               .enabled = !sending,
                                               .press = std::move(model)}}}});
   std::vector<hstring> lines{Loc("bot_sessions_switch_line")};
   if (!switching.old_model_here) {
-    lines.push_back(Say("bot_sessions_switch_model_elsewhere", InSentence(switching.old_model)));
+    lines.push_back(Say("bot_sessions_switch_model_elsewhere", InSentence(ModelName(switching.old_model_name, switching.old_model))));
   }
   if (switching.tainted) lines.push_back(Loc("bot_sessions_switch_tainted"));
   if (switching.private_) lines.push_back(Loc("bot_sessions_switch_private"));

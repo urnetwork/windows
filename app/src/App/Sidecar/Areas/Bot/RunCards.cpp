@@ -13,6 +13,8 @@
 #include <winrt/Microsoft.UI.Xaml.Automation.Peers.h>
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
 
+#include <nlohmann/json.hpp>
+
 #include "Sidecar/Areas/Bot/WorkWords.h"
 #include "Sidecar/Areas/Settings/ApprovalWords.h"
 #include "Sidecar/Shell/Parts.h"
@@ -130,7 +132,8 @@ void AddSent(std::vector<kit::Item>& items, const std::string& key, const urnet:
 hstring ChoiceWords(const urnet::SidecarRunRequestOption& option) {
   const std::string& choice = option.choice;
   if (choice == urnet::SidecarRunChoicePaidModel && option.has_price) {
-    return Say("plan_limit_paid", InSentence(option.model), PriceIn(option.input_nano_usd_per_million),
+    return Say("plan_limit_paid", InSentence(ModelName(option.model_name, option.model)),
+               PriceIn(option.input_nano_usd_per_million),
                PriceIn(option.output_nano_usd_per_million));
   }
   if (choice == urnet::SidecarRunChoiceRetry) return Loc("retry");
@@ -138,7 +141,7 @@ hstring ChoiceWords(const urnet::SidecarRunRequestOption& option) {
   if (choice == urnet::SidecarRunChoiceStop) return Loc("bot_run_stop");
   if (choice == urnet::SidecarRunChoiceSteer) return Loc("plan_steer");
   if (choice == urnet::SidecarRunChoiceSendAnyway) return Loc("delivery_review_send_anyway");
-  return NameText(option.option);
+  return NameText(option.label.empty() ? option.option : option.label);
 }
 
 std::vector<kit::Row> ChoiceRows(const urnet::SidecarRunRequest& request,
@@ -537,7 +540,7 @@ WaitingCard ApprovalCard(const urnet::SidecarAgentApproval& approval, const RunC
       AddSaid(items, key + "-outcome", words, kit::Tone::Neutral);
     }
   } else if (actions.empty()) {
-    AddNote(items, key + "-elsewhere", Loc("bot_run_approval_elsewhere"));
+    AddNote(items, key + "-elsewhere", AnswerOnWords(approval.answer_devices, approval.answer_devices_more));
   }
   items.push_back({.key = key + "-acts", .part = kit::Actions{.actions = std::move(actions), .equal = true}});
   return card;
@@ -548,8 +551,81 @@ WaitingCard ApprovalElsewhereCard(const std::string& key, const urnet::SidecarTh
   card.items.push_back({.key = "text", .part = kit::Words{NameText(approval.text), kit::WordsUse::Code}});
   if (approval.tainted) card.warning = Loc("private_outside");
   AddNote(card.items, "notes", Paragraphs({approval.parked ? Loc("bot_run_carries_on") : hstring{},
-                                           Loc("bot_run_approval_elsewhere"),
+                                           AnswerOnWords(approval.answer_devices, approval.answer_devices_more),
                                            approval.shortened ? Loc("bot_run_approval_cut") : hstring{}}));
+  return card;
+}
+
+WaitingCard DialogCard(const urnet::SidecarThreadRow& row, const DialogState& state, TypedFields& fields) {
+  const urnet::SidecarThreadRequestView& request = *row.request;
+  const std::string& id = request.request_id;
+  const std::string key = "dialog-" + id;
+  WaitingCard card{.key = key,
+                   .title = request.title.empty() ? Loc("bot_run_request_title") : NameText(request.title)};
+  card.asked = request.title + "\n" + request.message;
+  for (const std::string& option : ValuesOf(request.options)) card.asked += "\n" + option;
+  if (row.untrusted) card.warning = Loc("bot_run_untrusted_text");
+  card.problem = state.problem;
+  if (!request.message.empty()) {
+    card.items.push_back({.key = key + "-text", .part = kit::Words{NameText(request.message)}});
+  }
+  const auto answer = [&](const char* field, const auto& value) {
+    nlohmann::json response;
+    response[field] = value;
+    return [answer = state.answer, id, json = response.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace)] {
+      answer(id, json);
+    };
+  };
+  const kit::Action cancel{.label = Loc("cancel"), .run = answer("cancelled", true), .enabled = state.idle};
+  kit::Actions actions;
+  // what a review found is on that device alone, and so is a connection's page
+  if (!state.answer || request.is_delivery_review) {
+    AddNote(card.items, key + "-where", Loc("bot_run_request_elsewhere"));
+  } else if (request.method == urnet::SidecarRunRequestSelect) {
+    std::vector<kit::Row> rows;
+    for (const std::string& option : ValuesOf(request.options)) {
+      rows.push_back({.key = key + "-" + std::to_string(rows.size()),
+                      .title = NameText(option),
+                      .whole = true,
+                      .enabled = state.idle,
+                      .press = answer("value", option)});
+    }
+    card.items.push_back(GroupOf(key + "-choices", std::move(rows)));
+    actions.actions = {cancel};
+  } else if (request.method == urnet::SidecarRunRequestConfirm) {
+    // No first, as an approval has Deny
+    actions.equal = true;
+    actions.actions = {{.label = Loc("no"), .run = answer("confirmed", false), .enabled = state.idle},
+                       {.label = Loc("yes"),
+                        .run = answer("confirmed", true),
+                        .enabled = state.idle,
+                        .busy = state.sending,
+                        .agrees = true}};
+  } else if (request.method == urnet::SidecarRunRequestInput) {
+    const TypedFields::Fill fill = fields.Of(key, state.text);
+    const bool has = state.text.find_first_not_of(" \t\r\n") != std::string::npos;
+    card.items.push_back({.key = key + "-field",
+                          .part = kit::Field{.label = Loc("bot_thr_reply"),
+                                             .text = fill.text,
+                                             .fill = fill.number,
+                                             .placeholder = NameText(request.placeholder),
+                                             .enabled = state.idle,
+                                             .edited =
+                                                 [&fields, key, id, edited = state.edited](std::string text) {
+                                                   fields.Typed(key, text);
+                                                   edited(id, text);
+                                                 },
+                                             .entered = has ? std::function<void()>(answer("value", state.text))
+                                                            : std::function<void()>()}});
+    actions.actions = {{.label = Loc("send"),
+                        .run = answer("value", state.text),
+                        .enabled = state.idle && has,
+                        .busy = state.sending},
+                       cancel};
+  } else {
+    AddNote(card.items, key + "-where", Loc("bot_run_request_elsewhere"));
+  }
+  if (!actions.actions.empty()) card.items.push_back({.key = key + "-acts", .part = std::move(actions)});
   return card;
 }
 

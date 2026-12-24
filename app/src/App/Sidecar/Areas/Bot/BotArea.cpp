@@ -19,6 +19,7 @@
 #include "Sidecar/Areas/Bot/PickerScreen.h"
 #include "Sidecar/Areas/Bot/PlansScreen.h"
 #include "Sidecar/Areas/Bot/ProvidersScreen.h"
+#include "Sidecar/Areas/Bot/RemoteScreen.h"
 #include "Sidecar/Areas/Bot/RunSamples.h"
 #include "Sidecar/Areas/Bot/RunScreen.h"
 #include "Sidecar/Areas/Bot/SessionsScreen.h"
@@ -38,6 +39,7 @@ void AddBot(Areas& areas) {
   bot::AddLeftOpen(areas, link);
   bot::AddInstructions(areas);
   bot::AddAttachedRuns(areas);
+  bot::AddRemoteSession(areas);
   bot::AddExits(areas);
   bot::AddPicker(areas, link);
   bot::AddMentor(areas, link);

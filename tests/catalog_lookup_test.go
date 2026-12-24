@@ -243,9 +243,8 @@ var catalogRetiredTaggedKeyReasons = map[string]string{
 // their keys, each with the area that adds them. The store has them before the
 // screens. A prefix goes with the last screen that needed it.
 var catalogComingKeyPrefixReasons = map[string]string{
-	"bot_session_files_elsewhere": "whose computer has a joined session's files, once the sdk says it (T9, app/src/App/Sidecar/Areas/Bot)",
-	"bot_work_not_known":          "why a plan can't be shown, once the sdk tells a run without one from other faults (T25, app/src/App/Sidecar/Areas/Programs)",
-	"not_available_yet":           "in place of a template's and a skill's button, once the sdk says that none can be installed yet (T51, T54 to T59, app/src/App/Sidecar/Areas/Programs)",
+	"bot_work_not_known": "why a plan can't be shown, once the sdk tells a run without one from other faults (T25, app/src/App/Sidecar/Areas/Programs)",
+	"not_available_yet":  "in place of a template's and a skill's button, once the sdk says that none can be installed yet (T51, T54 to T59, app/src/App/Sidecar/Areas/Programs)",
 }
 
 // The prefix of catalogComingKeyPrefixReasons `key` starts with, "" for none.

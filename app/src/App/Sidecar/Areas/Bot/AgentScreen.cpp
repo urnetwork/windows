@@ -98,7 +98,7 @@ class AgentScreen final : public ControllerScreen<Controller, Snapshot> {
     add("bot_agent_status", FactsLine({AgentStateWords(facts.state, facts.retired), UnverifiedWords(facts.trusted)}));
     add("bot_agent_task", FactsLine({NameText(facts.task), NameText(facts.activity)}));
     add("bot_agent_runs_on", NameText(facts.host_name));
-    add("bot_agent_model", NameText(facts.model));
+    add("bot_agent_model", ModelName(facts.model_name, facts.model));
     hstring strength;
     if (facts.strength == "strong") strength = Loc("bot_harness_strong");
     if (facts.strength == "weak") strength = Loc("bot_harness_weak");
@@ -261,7 +261,7 @@ class AgentScreen final : public ControllerScreen<Controller, Snapshot> {
   kit::Row RowOf(const urnet::SidecarAgentRun& run) {
     return {.key = run.key,
             .title = AgoText(run.last_millis),
-            .supporting = FactsLine({NameText(run.model),
+            .supporting = FactsLine({ModelName(run.model_name, run.model),
                                      SayCount("bot_agent_run_entries", run.entry_count, CountIn(run.entry_count))}),
             .end = run.open ? kit::End::Chip(Loc("bot_agent_run_open"), kit::Tone::Info) : kit::End::Go(),
             .press = [this, id = run.key] { opener_.Open(id, name_); }};

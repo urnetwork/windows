@@ -208,7 +208,8 @@ hstring WayRefusalWords(const urnet::SidecarModelExitRow& way) {
   if (way.refused_by == "page") return Loc("models_exits_refused_page");
   if (way.refused_by == "egress_mode") return Loc("models_exits_refused_egress_mode");
   if (way.refused_by == "policy" || way.refusal.empty()) return Loc("models_exits_refused_policy");
-  return NameText(way.refusal);
+  // the core's own words for it are for a log
+  return {};
 }
 
 hstring ResidencyRuleWords(const std::string& rule) {

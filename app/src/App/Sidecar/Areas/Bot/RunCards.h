@@ -165,6 +165,20 @@ class WaitingCards : private Lives {
 WaitingCard ApprovalCard(const urnet::SidecarAgentApproval& approval, const RunCardActs& acts);
 // One that this device may not decide: what is asked, and where to decide.
 WaitingCard ApprovalElsewhereCard(const std::string& key, const urnet::SidecarThreadApprovalView& approval);
+// A question that a session on another device asks. `answer` takes the answer as the sdk
+// does (RespondUi's JSON). Without it, the card says where to answer.
+struct DialogState {
+  std::function<void(const std::string& requestId, const std::string& responseJson)> answer;
+  // an answer to a dialog is on its way, to this one where `sending`
+  bool idle = true;
+  bool sending = false;
+  // why the last answer was not taken, "" for none
+  hstring problem;
+  // what is typed in it, and what runs with each change of that
+  std::string text;
+  std::function<void(const std::string& requestId, const std::string& text)> edited;
+};
+WaitingCard DialogCard(const urnet::SidecarThreadRow& row, const DialogState& state, TypedFields& fields);
 // In a run `openRun` is null: it is the run.
 WaitingCard DeliveryCard(const urnet::SidecarDelivery& delivery, const RunCardActs& acts,
                          std::function<void()> openRun = {});

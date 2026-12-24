@@ -60,6 +60,11 @@ hstring Paragraphs(const std::vector<hstring>& parts);
 // Its name, or "Run 6c5d2f43".
 hstring SessionName(const std::string& label, const std::string& key);
 hstring DeviceName(const std::string& name);
+// Why nothing of another device can be opened from here: a setting of the network, or what
+// this computer can't do. "" for none, and for an id without words.
+hstring DeniedWords(const std::string& deniedBy);
+// A model as every screen names it, else its id.
+hstring ModelName(const std::string& name, const std::string& model);
 // Why a session can't go on or be shown; `other` for an id without words.
 hstring SessionErrorWords(const std::string& errorId, const hstring& other);
 // Who sees what is sent to a model. "" for not known.
@@ -78,6 +83,14 @@ hstring LineWords(const urnet::SidecarThreadLineView& line);
 kit::Tone LineTone(const std::string& what);
 // What came of an approval that no longer waits, and of a call that waited for one.
 hstring ApprovalOutcomeWords(const urnet::SidecarThreadApprovalView& approval);
+// Where the person can answer, by the names of their other devices; none of them is said
+// to be on, which nobody knows.
+hstring AnswerOnWords(const std::optional<urnet::StringList>& devices, bool more);
+// Why a run or its compacting failed, by the id of the cause. "" for one without words:
+// the core's own text is for a log.
+hstring RunFailedWords(const std::string& failedId);
+// What a call waits for, or was refused for want of. "" for none.
+hstring NeedsWords(const urnet::SidecarThreadToolView& tool);
 hstring ParkedOutcomeWords(const std::string& outcome);
 hstring StepWords(const std::string& state);
 hstring SeverityWords(const std::string& severity);

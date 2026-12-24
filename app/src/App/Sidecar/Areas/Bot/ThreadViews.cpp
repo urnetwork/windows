@@ -259,7 +259,10 @@ class ThreadRowView::CallPart final : public Part {
     const bool another = std::exchange(key_, row.key) != row.key;
     const std::vector<urnet::SidecarThreadDiffLine>& lines =
         tool.diff ? ValuesOf(tool.diff->lines) : ValuesOf(std::optional<urnet::SidecarThreadDiffLineList>{});
-    const bool showsText = !tool.diff && !tool.search;
+    // the sentence for it takes the place of the output, which is the core's own English
+    const bool isRefused = tool.state == urnet::SidecarThreadToolFailed &&
+                           tool.needs == urnet::SidecarThreadNeedsPrivateInputNotHere;
+    const bool showsText = !tool.diff && !tool.search && !isRefused;
     const std::optional<std::string_view> folded =
         showsText ? FoldedLines(text.text, kOutputLineCount, true) : std::nullopt;
     const bool folds = folded || static_cast<size_t>(kOutputLineCount) < lines.size();
@@ -271,7 +274,7 @@ class ThreadRowView::CallPart final : public Part {
       open_ = open;
       SetHead(tool, open, folds);
       ShowDiff(tool, lines, open);
-      SetShown(all_, open && tool.can_read_output && 0 < tool.omitted_line_count && links_.output != nullptr);
+      SetShown(all_, open && !isRefused && tool.can_read_output && 0 < tool.omitted_line_count && links_.output != nullptr);
     }
     ShowOutput(row.key, text, folded, whole, tool.state == urnet::SidecarThreadToolRunning, showsText);
     ShowFound(tool);
@@ -304,8 +307,7 @@ class ThreadRowView::CallPart final : public Part {
       facts.push_back(
           LeftToRight(L"+" + CountIn(tool.diff->added_count) + L" \x2212" + CountIn(tool.diff->removed_count)));
     }
-    facts.push_back(NameText(tool.job_reason));
-    facts.push_back(NameText(tool.job_error));
+    facts.push_back(NeedsWords(tool));
     if (tool.state == urnet::SidecarThreadToolParked) facts.push_back(Loc("bot_run_carries_on"));
     facts.push_back(ParkedOutcomeWords(tool.parked_outcome));
     SetWords(line_, FactsLine(facts));
@@ -433,7 +435,7 @@ namespace {
 
 // After each answer: how its model was seen, what it cost and what the run did.
 std::vector<QuietLine> LinesOf(const urnet::SidecarThreadStatusView& status) {
-  return {{FactsLine({NameText(status.model), EvidenceWords(status.label),
+  return {{FactsLine({ModelName(status.model_name, status.model), EvidenceWords(status.label),
                       0 < status.nano_usd ? Say("bot_run_cost_answer", PriceIn(status.nano_usd)) : hstring{},
                       0 < status.run_nano_usd ? Say("bot_run_cost_run", PriceIn(status.run_nano_usd)) : hstring{},
                       0 < status.mentor_count ? Say("amp_mentor_count", CountIn(status.mentor_count)) : hstring{},
@@ -461,10 +463,12 @@ std::vector<QuietLine> LinesOf(const urnet::SidecarThreadLineView& line, bool un
   if (words.empty()) return {};
   std::vector<QuietLine> lines{
       {FactsLine({words, untrusted ? Loc("bot_run_untrusted_text") : hstring{}}), LineTone(line.what)}};
-  const std::string& what = line.what;
-  if (what == urnet::SidecarThreadLineCompactFailed || what == urnet::SidecarThreadLineProblem ||
-      what == urnet::SidecarThreadLineFailed) {
+  // A problem's text can come from outside, and the line says so. That of a failure is
+  // the core's own, and its cause has words here.
+  if (line.what == urnet::SidecarThreadLineProblem) {
     lines.push_back({.text = NameText(line.text), .selects = true});
+  } else if (const hstring cause = RunFailedWords(line.failed_id); !cause.empty()) {
+    lines.push_back({.text = cause});
   }
   return lines;
 }
@@ -530,7 +534,7 @@ std::vector<kit::Item> ItemsOf(const urnet::SidecarThreadReviewView& review) {
       .key = "verdict",
       .title = review.passed ? Loc("delivery_review_passed") : Loc("delivery_review_failed"),
       .whole = true,
-      .supporting = FactsLine({NameText(review.model), Loc("delivery_review_check"), PriceText(review.nano_usd)})};
+      .supporting = FactsLine({ModelName(review.model_name, review.model), Loc("delivery_review_check"), PriceText(review.nano_usd)})};
   if (!severity.empty()) {
     verdict.end = kit::End::Chip(severity, review.passed ? kit::Tone::Neutral : kit::Tone::Danger);
   }
