@@ -24,15 +24,11 @@ func TestSidecarKitRules(t *testing.T) {
 	if err != nil {
 		t.Fatal("the sidecar kit spec requires a C++20 compiler: ", err)
 	}
-	jsonDir, found := jsonIncludeDir(root)
-	if !found {
-		t.Skip("nlohmann/json is not installed: set URNETWORK_JSON_INCLUDE to run the kit's vectors")
-	}
+	// the committed nlohmann/json.hpp (app/third_party/README.md)
+	jsonDir := filepath.Join(root, "app", "third_party", "vendor-include")
 	args := []string{"-std=c++20", "-Wall", "-Wextra", "-Werror", "-I" + filepath.Join(root, "app", "src", "App")}
-	if jsonDir != "" {
-		// as a system directory: its warnings are not ours
-		args = append(args, "-isystem", jsonDir)
-	}
+	// as a system directory: its warnings are not ours
+	args = append(args, "-isystem", jsonDir)
 	program := filepath.Join(t.TempDir(), "sidecar-kit-tests")
 	args = append(args, filepath.Join(root, "app", "tools", "sidecar-kit-tests.cpp"), "-o", program)
 	if output, err := exec.Command(compiler, args...).CombinedOutput(); err != nil {

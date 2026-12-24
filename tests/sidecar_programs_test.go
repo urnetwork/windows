@@ -87,7 +87,7 @@ func TestSidecarProgramsRejects(t *testing.T) {
 // nothing on them can be pressed (T51, T54 to T56). Both draw their button from ReviewOf,
 // which knows that; the snapshot's own review doesn't always say it.
 func TestSidecarProgramsNotYet(t *testing.T) {
-	areas := filepath.Join(repositoryRoot(t), "app", "src", "App", "Sidecar", "Areas")
+	areas := filepath.Join(RepositoryRoot(t), "app", "src", "App", "Sidecar", "Areas")
 	for _, screen := range []string{"TemplatesScreen.cpp", "SkillsScreen.cpp"} {
 		content, err := os.ReadFile(filepath.Join(areas, "Programs", screen))
 		if err != nil {

@@ -218,7 +218,7 @@ func TestSidecarBotApprovalsWaitForTheEnd(t *testing.T) {
 // nothing again, and what is still being read asks for nothing. A plain question waits too,
 // where its words don't fit the window.
 func TestSidecarYesAsksByWhatIsShown(t *testing.T) {
-	sidecar := filepath.Join(repositoryRoot(t), "app", "src", "App", "Sidecar")
+	sidecar := filepath.Join(RepositoryRoot(t), "app", "src", "App", "Sidecar")
 	for _, asks := range []struct{ file, step string }{
 		{"Areas/Bot/SwitchSheet.cpp",
 			`sheet.asked = AskedBy(switching, {"state", "error_id", "plan", "can_switch", "model", "model_name"});`},
