@@ -869,9 +869,37 @@ void MainWindow::SetPresentationActive(bool active) {
   if (!active) welcomeBackShown_ = false;
 }
 
-void MainWindow::SetSidecarInSight(bool inSight) {
-  sidecarInSight_ = inSight;
-  if (sidecarShell_) sidecarShell_->SetShown(inSight);
+void MainWindow::SetSidecarSight(urnw::sidecar::Sight const& sight) {
+  sidecarSight_ = sight;
+  if (sidecarShell_) sidecarShell_->SetSight(sight);
+}
+
+void MainWindow::SetSidecarLocked(bool locked) {
+  if (sidecarShell_) sidecarShell_->SetLocked(locked);
+}
+
+void MainWindow::LeaveOutOfCapture(bool leave) {
+  // a preview's secrets are written in it, and it is there to be photographed
+  if (previewUi_) return;
+  if (sidecarCaptureEnds_) sidecarCaptureEnds_.Stop();
+  if (leave) {
+    if (sidecarCapture_) return;
+    HWND hwnd{};
+    if (auto native = get_strong().try_as<::IWindowNative>()) native->get_WindowHandle(&hwnd);
+    sidecarCapture_ = std::make_unique<urnw::btkeyplatform::CaptureExclusion>(hwnd);
+    return;
+  }
+  if (!sidecarCapture_) return;
+  if (!sidecarCaptureEnds_) {
+    // the picture without the secret is drawn first, and a sheet that had it fades
+    sidecarCaptureEnds_ = DispatcherQueue().CreateTimer();
+    sidecarCaptureEnds_.Interval(std::chrono::milliseconds(300));
+    sidecarCaptureEnds_.IsRepeating(false);
+    sidecarCaptureEnds_.Tick([weak = get_weak()](auto const&, auto const&) {
+      if (auto self = weak.get()) self->sidecarCapture_.reset();
+    });
+  }
+  sidecarCaptureEnds_.Start();
 }
 
 // ---- strings -------------------------------------------------------------
@@ -2411,8 +2439,12 @@ void MainWindow::OpenSidecarShell() {
        .setSheetOpen =
            [weak](bool opened) {
              if (auto self = weak.get()) self->sheetOpen_ = opened;
+           },
+       .leaveOutOfCapture =
+           [weak](bool leave) {
+             if (auto self = weak.get()) self->LeaveOutOfCapture(leave);
            }},
-      urnw::sidecar::MakeAreas(), advancedMode_, sidecarInSight_, urnw::Narrow(currentTag_));
+      urnw::sidecar::MakeAreas(), advancedMode_, sidecarSight_, urnw::Narrow(currentTag_));
 }
 
 // The per-destination API loads, keyed off whatever destination is selected NOW.

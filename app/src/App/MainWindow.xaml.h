@@ -18,6 +18,7 @@
 #include "AuthLogoutNotice.h"
 #include "BalanceGate.h"
 #include "BalanceSheets.h"
+#include "BittensorKeyPlatform.h"
 #include "ClientLimitNotice.h"
 #include "ConnectPage.h"
 #include "ManageDevicesSheet.h"
@@ -60,9 +61,11 @@ struct MainWindow : MainWindowT<MainWindow> {
   MainWindow();
   ~MainWindow();
   void SetPresentationActive(bool active);
-  // The window is not in the tray. Minimized it counts as in sight for the sidecar's
-  // pages (AppController::ReconcileWindowPresentation).
-  void SetSidecarInSight(bool inSight);
+  // How the window stands, for the sidecar's pages: only the tray stops them, and in a
+  // minimized window they draw nothing new (Sidecar/Core/InSight.h).
+  void SetSidecarSight(urnw::sidecar::Sight const& sight);
+  // Windows locked the session, or it was unlocked.
+  void SetSidecarLocked(bool locked);
 
   // ---- page units ----
   // Public because the pages' own UI-thread callbacks resolve the window's weak
@@ -636,6 +639,8 @@ struct MainWindow : MainWindowT<MainWindow> {
   // the sidecar shell's.
   void SelectDestination(winrt::hstring const& tag);
   void OpenSidecarShell();
+  // Keeps the window out of screenshots, recordings and shared screens, or no more.
+  void LeaveOutOfCapture(bool leave);
   // Developer in the shipped navigation's footer, or not
   void ApplyDeveloperNavItem(bool on);
   void ApplyAuthState(urnw::AuthState state, std::string const& error);
@@ -879,7 +884,10 @@ struct MainWindow : MainWindowT<MainWindow> {
   // The last nav tag OnNavSelectionChanged applied; the destination-swap fade
   // plays only when this actually changes (a SameItem re-selection plays none).
   winrt::hstring currentTag_{L""};
-  bool sidecarInSight_ = false;  // SetSidecarInSight's last word
+  urnw::sidecar::Sight sidecarSight_;  // SetSidecarSight's last word
+  // while a sidecar page shows a secret, and a moment after (LeaveOutOfCapture)
+  std::unique_ptr<urnw::btkeyplatform::CaptureExclusion> sidecarCapture_;
+  winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer sidecarCaptureEnds_{nullptr};
   // The five-section shell while the sidecar's gate is open, else null
   // (OnSidecarChanged). `sidecarShown_` is set before it is made: the navigation is
   // the shell's from then on.

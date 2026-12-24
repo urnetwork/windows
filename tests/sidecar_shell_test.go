@@ -95,11 +95,11 @@ func TestSidecarShellWiring(t *testing.T) {
 	// a page's controllers stop when it has left, not where a width gives it another place
 	// or the window is minimized (tools/sidecar-core-tests.cpp InSightCases)
 	provideRequire(t, "SidecarShell::Show", definitionBody(t, "SidecarShell.cpp", shell, "void SidecarShell::Show() {"),
-		"Put(list, page);", "inSight_.Show(list, page, shown_);")
+		"Put(list, page);", "inSight_.Show(list, page, sight_);", "OnSecret();")
 	reconcile := definitionBody(t, "AppController.cpp", stripComments(readAppSource(t, "AppController.cpp")),
 		"void AppController::ReconcileWindowPresentation() {")
 	provideRequireOrder(t, "ReconcileWindowPresentation", reconcile,
-		"self->SetSidecarInSight(windowShown_);", "if (windowVisible_ == active) return;")
+		"self->SetSidecarSight({.shown = windowShown_, .minimized = windowMinimized_});", "if (windowVisible_ == active) return;")
 	presentation := definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::SetPresentationActive(bool active) {")
 	if strings.Contains(presentation, "sidecarShell_") {
 		t.Error("a minimized window must not stop the sidecar's pages")
@@ -113,6 +113,46 @@ func TestSidecarShellWiring(t *testing.T) {
 			t.Errorf("MainWindow selects a destination past SelectDestination: %s", direct)
 		}
 	}
+}
+
+// A secret on a page: Win+L hides one that can be shown again and covers the rest, and the
+// window is left out of captures while one shows. The rules are tools/sidecar-core-tests.cpp
+// SecretCases'.
+func TestSidecarSecretWiring(t *testing.T) {
+	source := func(name string) string { return stripComments(readAppSource(t, name)) }
+	tray := source("TrayIcon.cpp")
+	provideRequireOrder(t, "TrayIcon::Create", definitionBody(t, "TrayIcon.cpp", tray, "bool TrayIcon::Create("),
+		"hwnd_ = ::CreateWindowExW(", "::WTSRegisterSessionNotification(hwnd_, NOTIFY_FOR_THIS_SESSION)")
+	provideRequireOrder(t, "TrayIcon::Destroy", definitionBody(t, "TrayIcon.cpp", tray, "void TrayIcon::Destroy() {"),
+		"::WTSUnRegisterSessionNotification(hwnd_);", "::DestroyWindow(hwnd_);")
+	provideRequire(t, "TrayIcon::WndProc", tray, "case WM_WTSSESSION_CHANGE:",
+		"self->cb_.onSessionLock(wParam == WTS_SESSION_LOCK);")
+	provideRequire(t, "App.vcxproj", readAppSource(t, "App.vcxproj"), "wtsapi32.lib;")
+	provideRequire(t, "AppController.cpp", source("AppController.cpp"),
+		"cb.onSessionLock = [this](bool locked) { SetSidecarLocked(locked); };",
+		"if (windowFocused_) SetSidecarLocked(false);")
+
+	shell := source("Sidecar/Shell/SidecarShell.cpp")
+	provideRequireOrder(t, "SidecarShell::SetLocked", definitionBody(t, "SidecarShell.cpp", shell, "void SidecarShell::SetLocked(bool locked) {"),
+		"if (locked) inSight_.OnLock();", "Cover();")
+	provideRequire(t, "SidecarShell::Cover", definitionBody(t, "SidecarShell.cpp", shell, "void SidecarShell::Cover() {"),
+		"screens_.Opacity(opacity);", "if (sheet_) sheet_.Opacity(opacity);")
+	provideRequireOrder(t, "SidecarShell::RunDialog", definitionBody(t, "SidecarShell.cpp", shell, "SidecarShell::RunDialog("),
+		"Cover();", "co_await dialog.ShowAsync();")
+	provideRequireOrder(t, "SidecarShell::End", definitionBody(t, "SidecarShell.cpp", shell, "std::string SidecarShell::End() {"),
+		"inSight_ = {};", "callbacks_.leaveOutOfCapture(false);")
+	provideRequireOrder(t, "Screen::Tell", source("Sidecar/Shell/Screen.h"),
+		"holder.SetDrawing(DrawsIn(sight, showsSecret));", "holder.SetShown(sight.shown);")
+	// a preview's secrets are written in it, and its picture is what it is for
+	provideRequireOrder(t, "MainWindow::LeaveOutOfCapture",
+		definitionBody(t, "MainWindow.xaml.cpp", source("MainWindow.xaml.cpp"), "void MainWindow::LeaveOutOfCapture(bool leave) {"),
+		"if (previewUi_) return;", "std::make_unique<urnw::btkeyplatform::CaptureExclusion>(hwnd);")
+
+	category := source("Sidecar/Areas/Burner/CategoryScreen.cpp")
+	provideRequire(t, "CategoryScreen", category, "category.hideReveal();",
+		"ShowsSecret(!secret_.empty() || !drawnPassword_.empty() ||")
+	provideRequire(t, "NewCategoryScreen", source("Sidecar/Areas/Burner/NewCategoryScreen.cpp"),
+		"ShowsSecret(!password_.empty());")
 }
 
 // The sidecar's one copy (kit::Copy and Screen::Copy) against a clipboard that takes the

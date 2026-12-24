@@ -150,6 +150,15 @@ func TestSidecarCoreRejects(t *testing.T) {
 			"another form is no leave for the page"},
 		{"a second feed in the narrow window", "Navigator.h", "== InfoFor(panes.section).side ? Standing::Side", "== \"\" ? Standing::Side",
 			"the feed is one screen in both places"},
+		{"a minimized window that draws on", "InSight.h", "return !sight.shown || !sight.minimized || showsSecret;", "return true;",
+			"FAIL secret: a minimized page reads and draws nothing"},
+		{"a secret that waits in a minimized window", "InSight.h", "!sight.minimized || showsSecret;", "!sight.minimized;",
+			"FAIL secret: it hides at its own time in a minimized window"},
+		{"a stop that isn't drawn", "InSight.h", "return !sight.shown || !sight.minimized", "return !sight.minimized",
+			"FAIL secret: what a stop clears leaves a page that waited"},
+		{"a window that is back with the old page", "ControllerHolder.h",
+			"if (!drawing || held->reading || !held->changed) return;", "return;",
+			"FAIL secret: back, it reads and draws once for all of it"},
 	} {
 		t.Run(control.name, func(t *testing.T) {
 			program := sidecarCoreProgram(t, control.header, func(source string) string {

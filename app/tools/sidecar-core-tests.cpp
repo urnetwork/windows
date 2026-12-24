@@ -693,6 +693,7 @@ struct Held {
   Turned ui;
   std::shared_ptr<ControllerRecord> record = std::make_shared<ControllerRecord>();
   std::vector<std::string> drawn;
+  std::function<void(const std::string& text)> onDraw;
   std::vector<std::string> failures;
   std::unique_ptr<ControllerHolder<FakeController, FakeSnapshot>> holder =
       std::make_unique<ControllerHolder<FakeController, FakeSnapshot>>(
@@ -700,6 +701,7 @@ struct Held {
                 [this](const char* call) { failures.push_back(call); }},
           [this](const std::shared_ptr<const FakeSnapshot>& snapshot) {
             drawn.push_back(snapshot ? snapshot->text : "none");
+            if (onDraw) onDraw(drawn.back());
           });
 
   void Open() {
@@ -1178,14 +1180,36 @@ struct FakeRead {
 // A page with its controller, as the shell's screens have them.
 struct FakeScreen {
   Held held;
+  // what stands on it
+  std::string on;
+  Sight sight;
+  int locks = 0;
 
   FakeScreen() {
+    held.onDraw = [this](const std::string& text) {
+      on = text;
+      Tell();
+    };
     held.holder->SetShown(false);
     held.Open();
     held.Settle();
   }
-  void SetShown(bool shown) {
-    held.holder->SetShown(shown);
+  // a text that starts with "key" shows once, and one with "secret" can be shown again
+  bool showsSecret() const { return on.starts_with("key") || on.starts_with("secret"); }
+  // Shell/Screen.h Tell
+  void Tell() {
+    held.holder->SetDrawing(DrawsIn(sight, showsSecret()));
+    held.holder->SetShown(sight.shown);
+  }
+  void SetSight(const Sight& now) {
+    sight = now;
+    Tell();
+    held.Settle();
+  }
+  void OnLock() { ++locks; }
+  // The controller has something new.
+  void Become(int64_t version, std::string text) {
+    held.Become(version, std::move(text));
     held.Settle();
   }
   int Count(const std::string& call) const {
@@ -1221,7 +1245,7 @@ struct FakeWindow {
   void Show() {
     const Panes panes = navigator.Current();
     const Stands stands = StandsOf(panes);
-    inSight.Show(At(panes, stands.list), At(panes, stands.page), true);
+    inSight.Show(At(panes, stands.list), At(panes, stands.page), {.shown = true});
   }
   void Resize(bool wide) {
     navigator.SetTwoPanes(wide);
@@ -1289,9 +1313,9 @@ void InSightCases() {
     w.Open(Section::Account, Route{"A2", ""});
     const auto page = w.At("detail A2");
     const auto list = w.At("first A1");
-    w.inSight.SetShown(false);
+    w.inSight.SetSight({});
     Check(page->Count("stop") == 1 && list->Count("stop") == 1, "sight: a window in the tray stops both");
-    w.inSight.SetShown(true);
+    w.inSight.SetSight({.shown = true});
     Check(page->Count("start") == 2 && list->Count("start") == 2, "sight: and back they start");
     // a destination of the app as it ships has the page's place
     w.navigator.OpenFrom({"A1", ""}, {"settings", ""});
@@ -1301,6 +1325,84 @@ void InSightCases() {
     Check(StandsOf(w.navigator.Current()).destination == Route{"settings", ""}, "sight: and is the one opened");
     w.Resize(false);
     Check(!w.inSight.page() && !w.inSight.list() && list->Count("stop") == 2, "sight: narrow, it stands alone");
+  }
+}
+
+// Minimized, a page goes on and draws nothing, but for a secret that goes at its time. A
+// locked session hides a secret that can be shown again.
+void SecretCases() {
+  const Sight open{.shown = true};
+  const Sight minimized{.shown = true, .minimized = true};
+  const auto screen = [&](InSight<FakeScreen>& inSight, const std::string& text) {
+    auto made = std::make_shared<FakeScreen>();
+    inSight.Show(nullptr, made, open);
+    if (!text.empty()) made->Become(2, text);
+    return made;
+  };
+  {
+    InSight<FakeScreen> inSight;
+    const auto page = screen(inSight, "two");
+    const int readCount = page->held.record->readCount;
+    inSight.SetSight(minimized);
+    for (int version = 3; version < 40; ++version) page->Become(version, "text " + std::to_string(version));
+    Check(page->on == "two" && page->held.record->readCount == readCount,
+          "secret: a minimized page reads and draws nothing");
+    Check(page->Count("stop") == 0, "secret: and goes on");
+    inSight.SetSight(open);
+    Check(page->on == "text 39" && page->held.record->readCount == readCount + 1,
+          "secret: back, it reads and draws once for all of it");
+  }
+  {
+    InSight<FakeScreen> inSight;
+    const auto page = screen(inSight, "secret password");
+    Check(inSight.showsSecret(), "secret: a revealed one is told of");
+    inSight.SetSight(minimized);
+    page->Become(3, "hidden");
+    Check(page->on == "hidden" && !inSight.showsSecret(), "secret: it hides at its own time in a minimized window");
+    page->Become(4, "later");
+    Check(page->on == "hidden", "secret: and after it nothing is drawn");
+    inSight.SetSight(open);
+    Check(page->on == "later", "secret: until the window is back");
+  }
+  {
+    // the press was made, and the window minimized before the answer
+    InSight<FakeScreen> inSight;
+    const auto page = screen(inSight, "waits");
+    inSight.SetSight(minimized);
+    page->Become(3, "secret password");
+    Check(page->on == "waits", "secret: one that comes to a minimized window waits too");
+    page->Become(4, "hidden");
+    inSight.SetSight(open);
+    Check(std::count(page->held.drawn.begin(), page->held.drawn.end(), "secret password") == 0,
+          "secret: and is never drawn once its time is over");
+  }
+  {
+    InSight<FakeScreen> inSight;
+    const auto page = screen(inSight, "key once");
+    inSight.SetSight(minimized);
+    inSight.OnLock();
+    Check(page->locks == 1 && page->on == "key once" && page->Count("stop") == 0,
+          "secret: a key that shows only once stays through a minimize and a lock");
+    // from the taskbar to the tray: the stop clears it, and that is drawn
+    inSight.SetSight({.minimized = true});
+    page->Become(3, "cleared");
+    Check(page->Count("stop") == 1 && page->on == "cleared", "secret: the tray's stop clears it from the page");
+  }
+  {
+    InSight<FakeScreen> inSight;
+    const auto page = screen(inSight, "two");
+    inSight.SetSight(minimized);
+    page->held.record->snapshot = FakeSnapshot{3, "cleared"};
+    inSight.SetSight({.minimized = true});
+    Check(page->on == "cleared", "secret: what a stop clears leaves a page that waited");
+  }
+  {
+    // signed out: the shell goes, and its screens with it
+    InSight<FakeScreen> inSight;
+    const std::weak_ptr<FakeScreen> page = screen(inSight, "secret password");
+    inSight.SetSight(minimized);
+    inSight = {};
+    Check(page.expired() && !inSight.showsSecret(), "secret: signed out, no page has it");
   }
 }
 
@@ -1497,6 +1599,7 @@ int main() {
   ListEdgeCases();
   NavigatorCases();
   InSightCases();
+  SecretCases();
   ReadStateCases();
   KeyedViewsCases();
   StoredSizeCases();

@@ -55,8 +55,16 @@ class CategoryScreen final : public ControllerScreen<Category, CategorySnapshot>
   // The text a preview shows of a secret, which no controller gives it.
   void ShowSecret(const hstring& text) { secret_ = drawnPassword_ = text; }
 
+  void OnLock() override {
+    Act([](const Category& category) { category.hideReveal(); });
+  }
+
   void Draw(const CategorySnapshot* snapshot) override {
     if (!snapshot) {
+      held_ = {};
+      ReadSecret();
+      ReadPassword();
+      TellSecret();
       page().SetMenu({});
       Show({{.key = "read", .part = kit::Read{.view = ViewOf(std::optional<urnet::SidecarReadState>{}, {})}}});
       return;
@@ -70,6 +78,7 @@ class CategoryScreen final : public ControllerScreen<Category, CategorySnapshot>
     ReadPassword();
     Redraw();
     DrawSheet();
+    TellSecret();
     // the form of a new login over it, where the person came for one
     if (adds_ && snapshot->can_add_login) {
       adds_ = false;
@@ -78,6 +87,10 @@ class CategoryScreen final : public ControllerScreen<Category, CategorySnapshot>
   }
 
  private:
+  void TellSecret() {
+    ShowsSecret(!secret_.empty() || !drawnPassword_.empty() || (held_.form && notes_ && !notes_->empty()));
+  }
+
   void Redraw() {
     ReadWords words;
     words.empty = Localized("burner_category_unavailable");
@@ -314,6 +327,7 @@ class CategoryScreen final : public ControllerScreen<Category, CategorySnapshot>
                          if (secretNumber_ != number) return;
                          secret_ = winrt::to_hstring(text);
                          Redraw();
+                         TellSecret();
                        });
   }
 
@@ -428,6 +442,7 @@ class CategoryScreen final : public ControllerScreen<Category, CategorySnapshot>
                          if (!held_.form || notes_) return;
                          notes_ = winrt::to_hstring(text);
                          DrawLoginForm(*held_.form);
+                         TellSecret();
                        });
   }
 
@@ -576,6 +591,7 @@ class CategoryScreen final : public ControllerScreen<Category, CategorySnapshot>
                          if (drawNumber_ != number || !held_.password_rotation) return;
                          drawnPassword_ = winrt::to_hstring(text);
                          DrawPasswordRotation(*held_.password_rotation);
+                         TellSecret();
                        });
   }
 

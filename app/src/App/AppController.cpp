@@ -304,6 +304,7 @@ void AppController::Start() {
     LogInfo("app: tray -> the Windows session is ending");
     Shutdown(lifetime::Ending::SessionEnd);
   };
+  cb.onSessionLock = [this](bool locked) { SetSidecarLocked(locked); };
   // The tray icon is the app's ONLY affordance on launch — no icon means no way
   // in, and from outside that is indistinguishable from a process that died. Say
   // so on screen. The app keeps running: TrayIcon re-adds itself on
@@ -2003,6 +2004,8 @@ void AppController::ShowWindowImpl(const POINT* anchor) {
       windowFocused_ = args.WindowActivationState() != WindowActivationState::Deactivated;
       balance_.SetFocused(windowFocused_);
       sidecar_.SetForeground(windowFocused_);
+      // a person is at the window: no cover stays that an unheard unlock left
+      if (windowFocused_) SetSidecarLocked(false);
       if (windowFocused_) RefreshProFeatures();
       // back from Windows' notification settings, say: the Hotspot proxy
       // sheet's controller hears Windows' answer again (nothing while closed)
@@ -2172,13 +2175,18 @@ void AppController::SyncWindowMinimized() {
   windowMinimized_ = windowHwnd_ != nullptr && ::IsIconic(windowHwnd_) != FALSE;
 }
 
+void AppController::SetSidecarLocked(bool locked) {
+  if (!window_) return;
+  if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>()) self->SetSidecarLocked(locked);
+}
+
 void AppController::ReconcileWindowPresentation() {
   // The sidecar's pages stop only for the tray, not in a minimized window: a stop
   // clears a key that its page shows only once, and the person may have minimized the
   // window to paste it.
   if (window_) {
     if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>()) {
-      self->SetSidecarInSight(windowShown_);
+      self->SetSidecarSight({.shown = windowShown_, .minimized = windowMinimized_});
     }
   }
   const bool active =

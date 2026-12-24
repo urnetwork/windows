@@ -60,11 +60,11 @@ std::optional<Section> SectionOfItem(const IInspectable& item) {
 }  // namespace
 
 std::shared_ptr<SidecarShell> SidecarShell::Open(SidecarHost& host, ShellFrame frame, Callbacks callbacks,
-                                                 Areas areas, bool developer, bool shown,
+                                                 Areas areas, bool developer, const Sight& sight,
                                                  const std::string& tag) {
   kit::Load();
   std::shared_ptr<SidecarShell> shell(
-      new SidecarShell(host, std::move(frame), std::move(callbacks), std::move(areas), developer, shown));
+      new SidecarShell(host, std::move(frame), std::move(callbacks), std::move(areas), developer, sight));
   shell->Build();
   // the survey's tab is the conversation's now (Q-UI-16)
   if (tag == "support") {
@@ -76,13 +76,13 @@ std::shared_ptr<SidecarShell> SidecarShell::Open(SidecarHost& host, ShellFrame f
 }
 
 SidecarShell::SidecarShell(SidecarHost& host, ShellFrame frame, Callbacks callbacks, Areas areas,
-                           bool developer, bool shown)
+                           bool developer, const Sight& sight)
     : host_(host),
       frame_(std::move(frame)),
       callbacks_(std::move(callbacks)),
       areas_(std::move(areas)),
       developer_(developer),
-      shown_(shown) {}
+      sight_(sight) {}
 
 SidecarShell::~SidecarShell() = default;
 
@@ -297,6 +297,7 @@ std::string SidecarShell::End() {
   // the screens first, with their controllers
   inSight_ = {};
   places_ = {};
+  callbacks_.leaveOutOfCapture(false);
 
   frame_.nav.SelectionChanged(selectionChanged_);
   frame_.nav.ItemInvoked(itemInvoked_);
@@ -375,6 +376,10 @@ std::shared_ptr<Screen> SidecarShell::ScreenFor(const Route& route) {
             const auto self = weak.lock();
             return self && self->developer_;
           },
+      .secret =
+          [weak] {
+            if (const auto self = weak.lock()) self->OnSecret();
+          },
   };
   const Areas::Factory* make = areas_.Find(route.screen);
   std::shared_ptr<Screen> screen;
@@ -430,7 +435,8 @@ void SidecarShell::Show() {
   Put(list, page);
   if (list) list->SetCanGoBack(false);
   if (page) page->SetCanGoBack(panes.canGoBack);
-  inSight_.Show(list, page, shown_);
+  inSight_.Show(list, page, sight_);
+  OnSecret();
 
   dockedWidth_ = panes.hasDetailPane ? PaneSettingsFor(kit::TextScale()).listWidth : 0;
   for (const controls::ColumnDefinition& column : {listColumn_, screensListColumn_}) {
@@ -639,9 +645,27 @@ void SidecarShell::ShowBadges() {
   }
 }
 
-void SidecarShell::SetShown(bool shown) {
-  shown_ = shown;
-  inSight_.SetShown(shown);
+void SidecarShell::SetSight(const Sight& sight) {
+  sight_ = sight;
+  inSight_.SetSight(sight);
+}
+
+void SidecarShell::SetLocked(bool locked) {
+  if (locked_ == locked) return;
+  locked_ = locked;
+  if (locked) inSight_.OnLock();
+  Cover();
+}
+
+void SidecarShell::Cover() {
+  // unseen, and not collapsed: the focus, the scroll and what is typed stay
+  const double opacity = locked_ ? 0 : 1;
+  screens_.Opacity(opacity);
+  if (sheet_) sheet_.Opacity(opacity);
+}
+
+void SidecarShell::OnSecret() {
+  if (!ended_) callbacks_.leaveOutOfCapture(inSight_.showsSecret());
 }
 
 void SidecarShell::SetDeveloper(bool developer) {
@@ -667,11 +691,14 @@ winrt::fire_and_forget SidecarShell::RunDialog(controls::ContentDialog dialog) {
   const auto self = shared_from_this();
   if (callbacks_.sheetOpen()) co_return;  // only one ContentDialog can show at a time
   callbacks_.setSheetOpen(true);
+  sheet_ = dialog;
+  Cover();
   try {
     co_await dialog.ShowAsync();
   } catch (const winrt::hresult_error& e) {
     LogWarn("sidecar: a question did not show: {}", winrt::to_string(e.message()));
   }
+  self->sheet_ = nullptr;
   self->callbacks_.setSheetOpen(false);
 }
 
