@@ -197,6 +197,9 @@ func TestSidecarBotApprovalsWaitForTheEnd(t *testing.T) {
 		// the words of a recovery code, and a storage that nothing brings back
 		{"../Account/SetUpScreen.cpp", `.label = Loc("set_up_wrote_down")`, ".agrees = true}"},
 		{"../Account/SetUpScreen.cpp", `.label = Loc("set_up_action")`, ".agrees = now.own_store}"},
+		// leaving the network, and its storage with it
+		{"../Account/SignOutQuestion.cpp", `kit::Action signOut{.label = Loc("sign_out")`, ".agrees = true}"},
+		{"../Account/SignOutQuestion.cpp", `.label = Loc("sign_out_storage_delete")`, ".agrees = true}"},
 	} {
 		source, err := os.ReadFile(filepath.Join(area, yes.file))
 		if err != nil {
