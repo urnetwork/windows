@@ -33,6 +33,11 @@ constexpr int kMigrationRow = 1;
 constexpr int kDestinationBarRow = 2;
 constexpr int kContentRow = 3;
 
+// a tab's icon, and the one that fills the empty side of a list
+constexpr double kIconSize = 20;
+constexpr double kEmptyIconSize = 48;
+constexpr const wchar_t* kIconBoxHeight = L"NavigationViewItemOnLeftIconBoxHeight";
+
 controls::RowDefinition RowOf(xaml::GridUnitType unit) {
   controls::RowDefinition row;
   row.Height(xaml::GridLengthHelper::FromValueAndType(1, unit));
@@ -115,13 +120,13 @@ void SidecarShell::BuildNavigation() {
   frame_.nav.SelectedItem(nullptr);
   frame_.nav.MenuItems().Clear();
   frame_.nav.FooterMenuItems().Clear();
+  // the control draws every icon at the height of its own box, which is 16
+  frame_.nav.Resources().Insert(winrt::box_value(kIconBoxHeight), winrt::box_value(kIconSize));
   for (const Section section : kSections) {
     const SectionInfo info = InfoFor(section);
-    controls::FontIcon icon;
-    icon.Style(kit::StyleOf(L"KitSectionIconStyle"));
-    icon.Glyph(hstring(std::wstring(1, info.glyph)));
     controls::NavigationViewItem item;
-    item.Icon(icon);
+    icons_[static_cast<size_t>(section)] = kit::SectionIcon::Make(section, kIconSize);
+    item.Icon(icons_[static_cast<size_t>(section)]->root());
     item.Content(winrt::box_value(Loc(info.titleKey)));
     item.Tag(winrt::box_value(winrt::to_hstring(info.id)));
     automation::AutomationProperties::SetAutomationId(item, L"sidecar.tab." + winrt::to_hstring(info.id));
@@ -215,11 +220,6 @@ void SidecarShell::BuildContent() {
   emptyPane_ = controls::Grid();
   emptyPane_.Style(kit::StyleOf(L"KitPageStyle"));
   emptyPane_.Visibility(xaml::Visibility::Collapsed);
-  emptyIcon_ = controls::FontIcon();
-  emptyIcon_.Style(kit::StyleOf(L"KitEmptyIconStyle"));
-  // it says nothing the tab hasn't
-  automation::AutomationProperties::SetAccessibilityView(emptyIcon_, automation::Peers::AccessibilityView::Raw);
-  emptyPane_.Children().Append(emptyIcon_);
   place(emptyPane_, kContentRow, 1, 1);
 
   toldBar_ = controls::InfoBar();
@@ -254,7 +254,7 @@ void SidecarShell::BuildContent() {
       controls::NavigationView::IsPaneOpenProperty(),
       [weak = weak_from_this()](const xaml::DependencyObject&, const xaml::DependencyProperty&) {
         const auto self = weak.lock();
-        if (self && !self->ended_) self->ShowBadges();
+        if (self && !self->ended_) self->ShowTabs();
       });
 }
 
@@ -265,7 +265,7 @@ void SidecarShell::Fit() {
   constexpr double kMostPaneLength = 320;
   frame_.nav.OpenPaneLength(std::min(openPaneLength_ * ScaleOfSizes(textScale), kMostPaneLength));
   navigator_.SetTwoPanes(HasTwoPanes(frame_.content.ActualWidth(), PaneSettingsFor(textScale)));
-  ShowBadges();
+  ShowTabs();
 }
 
 void SidecarShell::BuildKeys() {
@@ -352,6 +352,7 @@ std::string SidecarShell::End() {
   selecting_ = true;
   frame_.nav.SelectedItem(nullptr);
   frame_.nav.MenuItems().Clear();
+  frame_.nav.Resources().Remove(winrt::box_value(kIconBoxHeight));
   for (const auto& item : menuItems_) frame_.nav.MenuItems().Append(item);
   for (const auto& item : footerItems_) frame_.nav.FooterMenuItems().Append(item);
   dockedWidth_ = 0;
@@ -472,7 +473,13 @@ void SidecarShell::Show() {
   }
   listLine_.Visibility(list ? xaml::Visibility::Visible : xaml::Visibility::Collapsed);
   const bool empty = panes.hasDetailPane && !page && destination.screen.empty();
-  emptyIcon_.Glyph(hstring(std::wstring(1, info.glyph)));
+  if (empty && emptyIconOf_ != panes.section) {
+    emptyIconOf_ = panes.section;
+    emptyIcon_ = kit::SectionIcon::Make(panes.section, kEmptyIconSize);
+    emptyIcon_->root().Style(kit::StyleOf(L"KitEmptyIconStyle"));
+    emptyPane_.Children().Clear();
+    emptyPane_.Children().Append(emptyIcon_->root());
+  }
   emptyPane_.Visibility(empty ? xaml::Visibility::Visible : xaml::Visibility::Collapsed);
   destinationBar_.Visibility(!destination.screen.empty() && panes.canGoBack ? xaml::Visibility::Visible
                                                                             : xaml::Visibility::Collapsed);
@@ -634,7 +641,7 @@ void SidecarShell::ShowPreview(const std::string& name) {
 
 void SidecarShell::OnHost() {
   plans_->OnHost();
-  ShowBadges();
+  ShowTabs();
   migrationBar_->Show(Snapshot().bar.value_or(urnet::SidecarShellBar{}));
   for (Place& place : places_) {
     if (place.first) place.first->OnHost();
@@ -645,21 +652,27 @@ void SidecarShell::OnHost() {
 
 std::vector<SettingsGroup> SidecarShell::SettingsGroups() const { return SettingsGroupsOf(Snapshot(), areas_); }
 
-void SidecarShell::ShowBadges() {
+void SidecarShell::ShowTabs() {
+  // a window that nobody sees has nothing to move
+  const bool seen = sight_.shown && !sight_.minimized;
   const auto& tabs = Snapshot().tabs;
   for (const Section section : kSections) {
     const SectionInfo info = InfoFor(section);
     std::wstring text;
+    bool working = false;
     if (tabs) {
       for (const auto& tab : *tabs) {
-        if (tab.id == info.id && tab.has_badge) {
-          text = std::wstring{CountText(tab.badge_count)} + (tab.badge_over ? L"+" : L"");
-        }
+        if (tab.id != info.id) continue;
+        working = tab.working;
+        if (tab.has_badge) text = std::wstring{CountText(tab.badge_count)} + (tab.badge_over ? L"+" : L"");
       }
     }
+    icons_[static_cast<size_t>(section)]->SetWorking(working && seen);
     const controls::NavigationViewItem& item = items_[static_cast<size_t>(section)];
-    const hstring title = Loc(info.titleKey);
-    automation::AutomationProperties::SetName(item, text.empty() ? title : title + L", " + text);
+    hstring name = Loc(info.titleKey);
+    if (!text.empty()) name = name + L", " + text;
+    if (working) name = name + L", " + Loc("program_status_working");
+    automation::AutomationProperties::SetName(item, name);
     if (text.empty()) {
       item.InfoBadge(nullptr);
       continue;
@@ -681,6 +694,7 @@ void SidecarShell::SetSight(const Sight& sight) {
   inSight_.SetSight(sight);
   if (leaves) inSight_.HideSecrets();
   Cover();
+  ShowTabs();
 }
 
 void SidecarShell::SetLocked(bool locked) {
