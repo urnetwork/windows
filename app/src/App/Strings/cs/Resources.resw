@@ -19802,8 +19802,8 @@ jaký by měl být.</value>
     <comment>Account &gt; Storage: the storage a compute plan or Team keeps for the network</comment>
   </data>
   <data name="storage_hosted_line" xml:space="preserve">
-    <value>Pro a Team uchovávají hostovanou kopii vašeho úložiště, šifrovanou tak, aby ji mohla číst jen vaše zařízení.</value>
-    <comment>Account › Storage (ST3 in DESIGN-UI.md) on the paid plans: what hosted storage is. Pro and Team are plan names.</comment>
+    <value>Výpočetní plány a Team uchovávají hostovanou kopii vašeho úložiště, šifrovanou tak, aby ji mohla číst jen vaše zařízení.</value>
+    <comment>Account › Storage (ST3 in DESIGN-UI.md) on a compute plan and on Team: what hosted storage is. Pro has none, its storage stays on the person’s devices. The compute plans are named as in compute_plans_title; Team is a plan’s name.</comment>
   </data>
   <data name="storage_indexer" xml:space="preserve">
     <value>Indexer úložiště</value>
@@ -20156,6 +20156,10 @@ jaký by měl být.</value>
   <data name="storage_where_devices_only" xml:space="preserve">
     <value>Vaše data jsou na vašich zařízeních.</value>
     <comment>Account &gt; Storage, where the data lives when no backup holds it: each device keeps its own</comment>
+  </data>
+  <data name="storage_where_not_known" xml:space="preserve">
+    <value>Zatím není známo, kde jsou vaše data uložena.</value>
+    <comment>Account › Storage (ST3 in DESIGN-UI.md): in the place where the page says where the person’s mail and sessions are kept (on this device, hosted, on another computer). The app doesn’t know the network’s plan yet, a moment after it opened or without a connection. Nothing failed, and the line goes by itself. In ur storage it says the same.</comment>
   </data>
   <data name="store_paywall_pay_crypto" xml:space="preserve">
     <value>Zaplatit kryptoměnou na ur.io</value>
