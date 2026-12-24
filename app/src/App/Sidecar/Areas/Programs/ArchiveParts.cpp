@@ -8,6 +8,7 @@
 
 #include "Sidecar/Areas/Bot/BotParts.h"
 #include "Sidecar/Areas/Programs/DiffParts.h"
+#include "Sidecar/Areas/Programs/ProgramRules.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 
 namespace urnw::sidecar::bot {
@@ -105,13 +106,14 @@ void AddProposal(std::vector<kit::Item>& items, const urnet::SidecarProgramPropo
 }
 
 void AddAudience(std::vector<kit::Item>& items, const urnet::SidecarProgramContents& contents) {
-  if (contents.audience.empty()) return;
+  const LinkFor audience = LinkForOf(contents.audience);
+  if (audience == LinkFor::Unsaid) return;
   const std::string& warning = contents.warning;
   const hstring answers = warning.empty()                               ? hstring{}
                           : warning == urnet::SidecarShareNoneAlwaysOn ? Loc("programs_share_not_always")
                           : warning == urnet::SidecarShareNone         ? Loc("programs_share_none")
                                                                        : Loc("programs_share_unproved");
-  const hstring who = contents.audience == urnet::SidecarShareTeam ? Loc("your_network") : Loc("programs_share_anyone");
+  const hstring who = audience == LinkFor::Team ? Loc("your_network") : Loc("bridge_visitor_accounts");
   items.push_back(
       {.key = "audience",
        .part = kit::Group{{{.key = "audience",

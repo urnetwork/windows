@@ -309,23 +309,28 @@ urnet::SidecarProgramArchiveSnapshot SampleProposal() {
   return snapshot;
 }
 
-urnet::SidecarProgramArchiveSnapshot SampleShare() {
+urnet::SidecarProgramArchiveSnapshot SampleShare(const char* audience) {
   urnet::SidecarProgramArchiveSnapshot snapshot = Archive(urnet::SidecarProgramShare);
   urnet::SidecarProgramContents& contents = *snapshot.contents;
-  contents.audience = urnet::SidecarShareTeam;
+  contents.audience = audience;
   contents.link = "https://programs-example.example.com/7Qm3vK2pX9";
   contents.warning = urnet::SidecarShareNoneAlwaysOn;
   urnet::SidecarProgramServer server;
   server.key = "nas";
   server.name = "nas";
   contents.servers = urnet::SidecarProgramServerList{server};
-  contents.lines = urnet::StringList{"Share Weekly dependency update with your network",
-                                     "Its description can be read by anyone who has the link"};
+  // as the core writes them
+  contents.lines = urnet::StringList{
+      "Shares the whole program",
+      audience == std::string_view{urnet::SidecarShareTeam}
+          ? "Anyone with the link sees the description; the team's members, signed in, see the graph and the file"
+          : "Anyone with the link sees the description; anyone signed in with a URnetwork account sees the graph and the "
+            "file"};
   return snapshot;
 }
 
 urnet::SidecarProgramArchiveSnapshot SampleSentShare(const char* stage) {
-  urnet::SidecarProgramArchiveSnapshot snapshot = SampleShare();
+  urnet::SidecarProgramArchiveSnapshot snapshot = SampleShare(urnet::SidecarShareAnyone);
   snapshot.review->stage = stage;
   snapshot.review->can_act = false;
   return snapshot;

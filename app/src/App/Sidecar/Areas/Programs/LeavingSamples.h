@@ -24,7 +24,7 @@ urnet::SidecarProgramArchiveSnapshot SampleExport();
 urnet::SidecarProgramArchiveSnapshot SampleGoal();
 urnet::SidecarProgramArchiveSnapshot SampleEditor();
 urnet::SidecarProgramArchiveSnapshot SampleProposal();
-urnet::SidecarProgramArchiveSnapshot SampleShare();
+urnet::SidecarProgramArchiveSnapshot SampleShare(const char* audience);
 urnet::SidecarProgramArchiveSnapshot SampleSentShare(const char* stage);
 
 urnet::SidecarProgramImportSnapshot SampleImport();
