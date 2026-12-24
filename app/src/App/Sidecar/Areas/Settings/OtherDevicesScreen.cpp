@@ -322,7 +322,7 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
   // Each effect with how much it reaches, over its rows.
   hstring EffectTitle(const std::string& effect) const {
     if (!open_) return EffectWords(effect);
-    return FactsLine({EffectWords(effect), winrt::to_hstring(CountOf(*open_, effect))});
+    return FactsLine({EffectWords(effect), CountText(CountOf(*open_, effect))});
   }
 
   kit::Row LineOf(const Line& line) {
