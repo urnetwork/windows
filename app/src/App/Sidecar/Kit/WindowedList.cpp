@@ -84,7 +84,7 @@ void CardRow::Show(const RowPlace& at) {
   card_.CornerRadius(xaml::CornerRadiusHelper::FromRadii(12 * top, 12 * top, 12 * bottom, 12 * bottom));
   card_.BorderThickness(xaml::ThicknessHelper::FromLengths(1, top, 1, bottom));
   const bool titled = first && !at.title.empty();
-  if (titled) title_.Text(at.title);
+  if (titled) SetText(title_, at.title);
   title_.Visibility(titled ? xaml::Visibility::Visible : xaml::Visibility::Collapsed);
   // the first card stands where the list begins
   const double gap = !first || at.index == 0 ? 0 : titled ? kSection : kBlock;

@@ -31,8 +31,12 @@ var (
 	// into a part of the kit, which draws it with kit::SetText or kit::CodeText.
 	orderHolders = map[string]bool{"InSentence": true, "FactsLine": true, "SetText": true, "kit::SetText": true,
 		"add": true, "facts.push_back": true, "facts.facts.push_back": true, "kit::Facts": true, "kit::End::Value": true,
-		"kit::Words": true, "kit::Note": true, "kit::SectionTitle": true, ".title =": true, ".supporting =": true,
-		"code_.Show": true}
+		"kit::Words": true, "kit::Note": true, "kit::SectionTitle": true, ".title =": true, ".text =": true,
+		".supporting =": true,
+		"code_.Show":    true}
+	// Functions that give a windowed list the title over a day, which it draws with
+	// kit::SetText.
+	orderTitles = map[string]bool{"DayTitle": true}
 	// Plain text that leaves the screen, in a message that is sent and in a login's own
 	// notes: marks would stay in it.
 	orderPlain = map[string]string{
@@ -43,8 +47,8 @@ var (
 	orderShown = regexp.MustCompile(`(?:[^\w:.>](` + strings.Join(orderDates, "|") + `)\(|[\w)\]](?:\.|->)(` +
 		strings.Join(orderCodes, "|") + `)\b)`)
 	orderFormats   = regexp.MustCompile(`\b(` + strings.Join(orderFormatters, "|") + `)\b\s*\w*\(`)
-	orderFunction  = regexp.MustCompile(`(?m)^(?:kit::)?(?:hstring|std::wstring) (\w+)\(`)
-	orderDefined   = regexp.MustCompile(`(?m)^(?:kit::)?(?:hstring|std::wstring) $`)
+	orderFunction  = regexp.MustCompile(`(?m)^ *(?:kit::)?(?:hstring|std::wstring) (\w+)\(`)
+	orderDefined   = regexp.MustCompile(`(?m)^ *(?:kit::)?(?:hstring|std::wstring) $`)
 	orderCallee    = regexp.MustCompile(`([\w:.>-]*\w)\s*(?:<[\w:, ]*>)?\s*$`)
 	orderAssigned  = regexp.MustCompile(`(\.?\w+)\s*$`)
 	orderReturned  = regexp.MustCompile(`\breturn\s*$`)
@@ -135,7 +139,7 @@ func orderOf(sources map[string]string) (places, faults []string) {
 					fault(at, "%s is not shown as a code", what)
 				}
 			case holder == "Format" && orderPlain[name] != "" && strings.Contains(source[max(0, at-120):at], orderPlain[name]):
-			case (holder == "return" || strings.HasSuffix(holder, " =")) && isDate[inside(at)]:
+			case (holder == "return" || strings.HasSuffix(holder, " =")) && (isDate[inside(at)] || orderTitles[inside(at)]):
 			case strings.HasSuffix(holder, " =") &&
 				strings.Contains(source[end:], "SetText("+strings.TrimSuffix(holder, " =")+"_, "+strings.TrimSuffix(holder, " =")+")"):
 			default:
@@ -155,6 +159,7 @@ func orderOf(sources map[string]string) (places, faults []string) {
 		{"Kit/Kit.cpp", "shown = hstring{LeftToRightText(text)};", "kit::SetText gives a text without letters its order"},
 		{"Kit/Kit.cpp", "if (fromLeft) {\n          block.FlowDirection(xaml::FlowDirection::LeftToRight);",
 			"and one that can be copied"},
+		{"Kit/WindowedList.cpp", "SetText(title_, at.title);", "the title over a day in a list gets its order"},
 		{"Kit/CodeText.cpp", "root_.FlowDirection(xaml::FlowDirection::LeftToRight);", "a code of the kit reads from the left"},
 		{"Areas/Burner/BurnerParts.cpp", "button_.FlowDirection(xaml::FlowDirection::LeftToRight);",
 			"so does the chip with a sign-in code"},
