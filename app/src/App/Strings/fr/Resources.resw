@@ -22176,7 +22176,7 @@ comme il devrait être.</value>
     <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): what was shown before the payment no longer holds, and nothing was paid.</comment>
   </data>
   <data name="team_seats_charge_now" xml:space="preserve">
-    <value>Débité maintenant, taxes comprises : {}</value>
+    <value>Débité maintenant : {}</value>
     <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): before the person agrees to more seats. {amount} is money, such as $6.45.</comment>
   </data>
   <data name="team_seats_for_waiting" xml:space="preserve">

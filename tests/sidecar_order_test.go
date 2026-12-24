@@ -20,7 +20,9 @@ import (
 var (
 	// The functions that make a day or a time to show, and those that hand one on.
 	orderDates = []string{"DayText", "DateTimeText", "ClockText", "HourText", "MailTime", "MomentText", "MailDayText",
-		"DayWords", "MonthWords", "ApprovalFieldText", "DateWords", "TimeOfDayWords", "ModelDayText"}
+		"DayWords", "MonthWords", "ApprovalFieldText", "DateWords", "TimeOfDayWords", "ModelDayText",
+		// an approval's value, which may be a time (ApprovalParts.cpp)
+		"ValueText"}
 	// The fields of the sdk that hold a code or a number to compare.
 	orderCodes = []string{"code_text", "number_text", "safety_number", "fingerprint", "Tail"}
 	// What makes a date of a time, which only the functions above do.
@@ -30,7 +32,8 @@ var (
 	// Where a text goes through the rule: into a sentence or a line of facts, or whole
 	// into a part of the kit, which draws it with kit::SetText or kit::CodeText.
 	orderHolders = map[string]bool{"InSentence": true, "FactsLine": true, "SetText": true, "kit::SetText": true,
-		"add": true, "facts.push_back": true, "facts.facts.push_back": true, "kit::Facts": true, "kit::End::Value": true,
+		"add": true, "facts.push_back": true, "facts.facts.push_back": true,
+		"about.facts.push_back": true, "kit::Facts": true, "kit::End::Value": true,
 		"kit::Words": true, "kit::Note": true, "kit::SectionTitle": true, ".title =": true, ".text =": true,
 		".supporting =": true,
 		"code_.Show":    true,
@@ -53,13 +56,16 @@ var (
 	orderShown = regexp.MustCompile(`(?:[^\w:.>](` + strings.Join(orderDates, "|") + `)\(|[\w)\]](?:\.|->)(` +
 		strings.Join(orderCodes, "|") + `)\b)`)
 	orderFormats   = regexp.MustCompile(`\b(` + strings.Join(orderFormatters, "|") + `)\b\s*\w*\(`)
-	orderFunction  = regexp.MustCompile(`(?m)^ *(?:kit::)?(?:hstring|std::wstring) (\w+)\(`)
-	orderDefined   = regexp.MustCompile(`(?m)^ *(?:kit::)?(?:hstring|std::wstring) $`)
+	orderFunction  = regexp.MustCompile(`(?m)^ *` + orderText + ` (\w+)\(`)
+	orderDefined   = regexp.MustCompile(`(?m)^ *` + orderText + ` $`)
 	orderCallee    = regexp.MustCompile(`([\w:.>-]*\w)\s*(?:<[\w:, ]*>)?\s*$`)
 	orderAssigned  = regexp.MustCompile(`(\.?\w+)\s*$`)
 	orderReturned  = regexp.MustCompile(`\breturn\s*$`)
 	orderOwnSetter = regexp.MustCompile(`\.Text\(\) != (\w+)\) \w+\.Text\((\w+)\)`)
 )
+
+// What a function that makes a text gives back.
+const orderText = `(?:std::optional<)?(?:kit::)?(?:hstring|std::wstring)>?`
 
 // What only turns one string type into another, or a name into text to show.
 var orderWrappers = map[string]bool{"": true, "hstring": true, "kit::hstring": true, "std::wstring": true,
@@ -103,6 +109,16 @@ func orderHolder(source string, at int) string {
 	return "nothing"
 }
 
+// Whether a text that a variable holds first, `text = ValueText(...)`, goes through the
+// rule wherever its function uses it after `at`: into a sentence, or whole where it is
+// `alone`. What makes it alone is held by orderOf.
+func orderKept(source string, at int, variable string) bool {
+	body, _, _ := strings.Cut(source[at:], "\n}\n")
+	uses := strings.Count(body, "*"+variable)
+	return 0 < uses && strings.Count(body, variable+"->") == strings.Count(body, variable+"->empty()") &&
+		uses == strings.Count(body, "InSentence(*"+variable+")")+strings.Count(body, "alone ? std::wstring{*"+variable+"}")
+}
+
 // Every place that shows one, and what is wrong with them.
 func orderOf(sources map[string]string) (places, faults []string) {
 	names := make([]string, 0, len(sources))
@@ -134,7 +150,7 @@ func orderOf(sources map[string]string) (places, faults []string) {
 				if strings.HasPrefix(source[end:], ".empty()") || strings.HasPrefix(strings.TrimSpace(source[end:]), "= ") {
 					continue
 				}
-			} else if orderDefined.MatchString(source[max(0, at-20):at]) {
+			} else if orderDefined.MatchString(source[strings.LastIndexByte(source[:at], '\n')+1 : at]) {
 				continue
 			}
 			what, holder := source[at:end], orderHolder(source, at)
@@ -146,6 +162,7 @@ func orderOf(sources map[string]string) (places, faults []string) {
 				}
 			case holder == "Format" && orderPlain[name] != "" && strings.Contains(source[max(0, at-120):at], orderPlain[name]):
 			case (holder == "return" || strings.HasSuffix(holder, " =")) && (isDate[inside(at)] || orderTitles[inside(at)]):
+			case strings.HasSuffix(holder, " =") && orderKept(source, end, strings.TrimSuffix(holder, " =")):
 			case strings.HasSuffix(holder, " =") &&
 				strings.Contains(source[end:], "SetText("+strings.TrimSuffix(holder, " =")+"_, "+strings.TrimSuffix(holder, " =")+")"):
 			default:
@@ -171,6 +188,8 @@ func orderOf(sources map[string]string) (places, faults []string) {
 			"so does the chip with a sign-in code"},
 		{"Areas/Account/TeamWaitingScreen.cpp", "kit::Words{number, kit::WordsUse::Code}",
 			"a waiting device's number is shown as a code"},
+		{"Areas/Settings/ApprovalParts.cpp", "const bool alone = values.size() == 1 && !field.changes;",
+			"an approval's value goes without the rule only where it is the whole text"},
 		{"Areas/Burner/MessageScreen.cpp", `block = kit::MakeText(L"BurnerMessageTextStyle");`,
 			"and a line of digits in a message"},
 		{"Areas/Burner/MessageScreen.cpp", "for (const TextRun& run : RunsOfBlock(texts)) {",
@@ -243,6 +262,12 @@ func TestSidecarOrderRejects(t *testing.T) {
 			"safety_number is not shown as a code"},
 		{"a date made somewhere else", "Areas/Storage/StoragePairScreen.cpp", "winrt::to_hstring(number.number_text)",
 			"winrt::to_hstring(FormatLocalDateTime(number.version))", "FormatLocalDateTime makes a date"},
+		{"an approval's time beside another line", "Areas/Settings/ApprovalParts.cpp",
+			"(alone ? std::wstring{*text} : InSentence(*text))", "std::wstring{*text}",
+			"ValueText goes to text = without the rule"},
+		{"an approval's new time over the one before", "Areas/Settings/ApprovalParts.cpp",
+			"values.size() == 1 && !field.changes", "values.size() == 1",
+			"an approval's value goes without the rule only where it is the whole text"},
 		{"a chip that follows the page", "Areas/Burner/BurnerParts.cpp",
 			"button_.FlowDirection(xaml::FlowDirection::LeftToRight);", "", "so does the chip with a sign-in code"},
 		{"an area's own way to set a text", "Areas/Burner/MailRow.cpp", "kit::SetText(block, text);",

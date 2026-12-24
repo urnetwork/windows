@@ -136,7 +136,11 @@ class SetUpScreen final : public ControllerScreen<SetUp, SetUpSnapshot> {
     if (shown_->replaces) text = text + L"\n" + Loc("recovery_code_old_stays");
     Ask({.title = Loc("recovery_code_leave"),
          .text = text,
-         .action = {.label = Loc("bot_sessions_leave"), .run = [this] { context().back(); }}});
+         .action = {.label = Loc("bot_sessions_leave"), .run = [this] {
+                      // beside its list the page has nowhere to go back to: it lets go of the words
+                      Act([](const SetUp& c) { c.later(); });
+                      if (canGoBack()) context().back();
+                    }}});
     return true;
   }
 
@@ -234,7 +238,8 @@ class SetUpScreen final : public ControllerScreen<SetUp, SetUpSnapshot> {
                     .agrees = true});
     foot.push_back({.label = Loc("set_up_later"),
                     .run = [this] { AskLater(); },
-                    .enabled = now.code_only || !now.offline,
+                    // offline the controller takes no answer, but the page can still be left
+                    .enabled = !now.offline || (now.code_only && canGoBack()),
                     .plain = true});
   }
 
