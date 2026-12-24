@@ -370,6 +370,16 @@ void AddPreviews(Areas& areas) {
   // a tab's home with nothing open beside its list
   areas.AddPreview("home", {.section = Section::Burner, .first = Make<KitPreview>()});
 
+  // and one while an agent is at work and mail comes in
+  Areas::Preview busy{.section = Section::Burner, .first = Make<KitPreview>()};
+  busy.shell.open = true;
+  busy.shell.tabs = std::vector<urnet::SidecarShellTab>(2);
+  (*busy.shell.tabs)[0].id = "burner";
+  (*busy.shell.tabs)[0].working = true;
+  (*busy.shell.tabs)[1].id = "bot";
+  (*busy.shell.tabs)[1].working = true;
+  areas.AddPreview("busy", std::move(busy));
+
   const Areas::Factory account = [](const ScreenContext& context) {
     return std::make_shared<AccountList>(context, AccountRows());
   };

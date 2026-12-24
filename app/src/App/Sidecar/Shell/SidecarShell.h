@@ -148,7 +148,8 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
   void Show();
   void OnSecret();
   void Cover();
-  void ShowBadges();
+  // The tabs' unread counts, and whether their icons move.
+  void ShowTabs();
   const urnet::SidecarShellSnapshot& Snapshot() const { return preview_ ? *preview_ : host_.shell(); }
   void DropClosed();
   bool ShowDialog(const winrt::Microsoft::UI::Xaml::Controls::ContentDialog& dialog);

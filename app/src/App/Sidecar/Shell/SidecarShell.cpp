@@ -254,7 +254,7 @@ void SidecarShell::BuildContent() {
       controls::NavigationView::IsPaneOpenProperty(),
       [weak = weak_from_this()](const xaml::DependencyObject&, const xaml::DependencyProperty&) {
         const auto self = weak.lock();
-        if (self && !self->ended_) self->ShowBadges();
+        if (self && !self->ended_) self->ShowTabs();
       });
 }
 
@@ -265,7 +265,7 @@ void SidecarShell::Fit() {
   constexpr double kMostPaneLength = 320;
   frame_.nav.OpenPaneLength(std::min(openPaneLength_ * ScaleOfSizes(textScale), kMostPaneLength));
   navigator_.SetTwoPanes(HasTwoPanes(frame_.content.ActualWidth(), PaneSettingsFor(textScale)));
-  ShowBadges();
+  ShowTabs();
 }
 
 void SidecarShell::BuildKeys() {
@@ -641,7 +641,7 @@ void SidecarShell::ShowPreview(const std::string& name) {
 
 void SidecarShell::OnHost() {
   plans_->OnHost();
-  ShowBadges();
+  ShowTabs();
   migrationBar_->Show(Snapshot().bar.value_or(urnet::SidecarShellBar{}));
   for (Place& place : places_) {
     if (place.first) place.first->OnHost();
@@ -652,21 +652,27 @@ void SidecarShell::OnHost() {
 
 std::vector<SettingsGroup> SidecarShell::SettingsGroups() const { return SettingsGroupsOf(Snapshot(), areas_); }
 
-void SidecarShell::ShowBadges() {
+void SidecarShell::ShowTabs() {
+  // a window that nobody sees has nothing to move
+  const bool seen = sight_.shown && !sight_.minimized;
   const auto& tabs = Snapshot().tabs;
   for (const Section section : kSections) {
     const SectionInfo info = InfoFor(section);
     std::wstring text;
+    bool working = false;
     if (tabs) {
       for (const auto& tab : *tabs) {
-        if (tab.id == info.id && tab.has_badge) {
-          text = std::wstring{CountText(tab.badge_count)} + (tab.badge_over ? L"+" : L"");
-        }
+        if (tab.id != info.id) continue;
+        working = tab.working;
+        if (tab.has_badge) text = std::wstring{CountText(tab.badge_count)} + (tab.badge_over ? L"+" : L"");
       }
     }
+    icons_[static_cast<size_t>(section)]->SetWorking(working && seen);
     const controls::NavigationViewItem& item = items_[static_cast<size_t>(section)];
-    const hstring title = Loc(info.titleKey);
-    automation::AutomationProperties::SetName(item, text.empty() ? title : title + L", " + text);
+    hstring name = Loc(info.titleKey);
+    if (!text.empty()) name = name + L", " + text;
+    if (working) name = name + L", " + Loc("program_status_working");
+    automation::AutomationProperties::SetName(item, name);
     if (text.empty()) {
       item.InfoBadge(nullptr);
       continue;
@@ -688,6 +694,7 @@ void SidecarShell::SetSight(const Sight& sight) {
   inSight_.SetSight(sight);
   if (leaves) inSight_.HideSecrets();
   Cover();
+  ShowTabs();
 }
 
 void SidecarShell::SetLocked(bool locked) {

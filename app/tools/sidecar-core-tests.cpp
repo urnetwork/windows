@@ -47,6 +47,7 @@
 #include "Sidecar/Core/Posting.h"
 #include "Sidecar/Core/ReadState.h"
 #include "Sidecar/Core/SectionDrawing.h"
+#include "Sidecar/Core/SectionMotion.h"
 #include "Sidecar/Core/StateWords.h"
 #include "Sidecar/Core/StoredSize.h"
 #include "Sidecar/Core/Strand.h"
@@ -1270,8 +1271,6 @@ struct FakeWindow {
   bool HasBoth() const { return navigator.Current().hasDetailPane; }
 };
 
-// A controller's stop clears what its page shows only once, a new key say. So it comes
-// when the page has left, and not where the window's width gives it another place.
 void SectionDrawingCases() {
   Check(DrawsTiny(20, 1) && DrawsTiny(20, 1.25), "icons: a tab's is tiny on a plain screen");
   Check(!DrawsTiny(20, 1.5) && !DrawsTiny(20, 2) && !DrawsTiny(20, 3), "icons: and small from 150% up");
@@ -1288,6 +1287,110 @@ void SectionDrawingCases() {
   }
 }
 
+bool Near(double a, double b, double by = 0.01) { return std::abs(a - b) <= by; }
+
+void SpiralCases() {
+  SpiralClock spiral;
+  Check(spiral.AngleAt(5) == 0 && spiral.SpeedAt(5) == 0 && spiral.RestsAt() <= 5, "spiral: it rests until there is work");
+  spiral.SetWorking(true, 10);
+  Check(spiral.AngleAt(10) == 0 && spiral.SpeedAt(10) == 0, "spiral: it starts from rest");
+  Check(85 < spiral.SpeedAt(11) && spiral.SpeedAt(11) <= 90, "spiral: at full speed within a second or so");
+  Check(Near(spiral.AngleAt(24) - spiral.AngleAt(20), 360), "spiral: a turn takes 4 s");
+  // the way of the approved page, step by step
+  const auto runs = [](SpiralClock clock, double from) {
+    double angle = std::fmod(clock.AngleAt(from), 360), speed = clock.SpeedAt(from), seconds = 0;
+    while (angle < 360 && seconds < 20) {
+      constexpr double kStep = 0.0005;
+      speed = std::min({90.0, std::max(speed, 27.0), (360 - angle) * 2 + 8});
+      angle += speed * kStep;
+      seconds += kStep;
+    }
+    return seconds;
+  };
+  for (const double after : {0.4, 1.0, 1.7, 3.9, 4.3, 9.0}) {
+    const std::string when = " " + std::to_string(after);
+    SpiralClock stopped = spiral;
+    const double now = 10 + after, page = runs(spiral, now);
+    stopped.SetWorking(false, now);
+    Check(Near(stopped.AngleAt(now), std::fmod(spiral.AngleAt(now), 360)), "spiral: the stop starts where it is" + when);
+    Check(Near(stopped.RestsAt() - now, page, 0.02), "spiral: and takes as long as the approved one" + when);
+    Check(stopped.AngleAt(stopped.RestsAt()) == 360 && stopped.SpeedAt(stopped.RestsAt()) == 0,
+          "spiral: it always rests in the same place" + when);
+    double last = stopped.AngleAt(now);
+    bool forward = true;
+    for (double t = now; t < stopped.RestsAt(); t += 0.02) {
+      forward = forward && last <= stopped.AngleAt(t);
+      last = stopped.AngleAt(t);
+    }
+    Check(forward, "spiral: and never turns back" + when);
+  }
+  // it came to work again before it had come to rest
+  spiral.SetWorking(false, 20);
+  const double angle = spiral.AngleAt(20.5), speed = spiral.SpeedAt(20.5);
+  spiral.SetWorking(true, 20.5);
+  Check(Near(spiral.AngleAt(20.5), std::fmod(angle, 360)) && Near(spiral.SpeedAt(20.5), speed),
+        "spiral: new work takes it from where it is, at its speed");
+  spiral.SetWorking(true, 25);
+  Check(Near(spiral.AngleAt(28.5) - spiral.AngleAt(24.5), 360), "spiral: the same again changes nothing");
+}
+
+void WheelCases() {
+  const auto advance = [](WheelClock& wheel, double seconds) {
+    for (double t = 0; t < seconds - 1e-9; t += 0.01) wheel.Advance(0.01);
+  };
+  WheelClock wheel;
+  advance(wheel, 3);
+  Check(wheel.turn() == 0 && !wheel.moves(), "wheel: it rests until there is work");
+  wheel.SetWorking(true);
+  Check(wheel.moves(), "wheel: work moves it at once");
+  advance(wheel, 0.41);
+  Check(0.4 < wheel.turn() && wheel.turn() < 0.6, "wheel: the next face is on its way");
+  advance(wheel, 0.5);
+  Check(wheel.turn() == 1 && !wheel.moves(), "wheel: it is on top within 0.9 s, and holds");
+  Check(Near(wheel.holdSeconds(), 1.5 - 0.91), "wheel: until the next one starts");
+  wheel.EndHold();
+  Check(wheel.turn() == 1 && wheel.moves(), "wheel: the next one starts from there");
+  advance(wheel, 0.05);
+  Check(1 < wheel.turn() && wheel.moves(), "wheel: and goes on while there is work");
+  wheel.SetWorking(false);
+  Check(wheel.moves(), "wheel: work that ends lets the face come to the top");
+  advance(wheel, 0.9);
+  Check(wheel.turn() == 2 && !wheel.moves(), "wheel: where it rests");
+  advance(wheel, 5);
+  Check(wheel.turn() == 2, "wheel: and stays");
+  // one message: the sdk holds its word for a second
+  WheelClock once;
+  once.SetWorking(true);
+  advance(once, 1);
+  once.SetWorking(false);
+  advance(once, 2);
+  Check(once.turn() == 1 && !once.moves(), "wheel: one message brings the next face to the top");
+  for (int i = 0; i < 5; ++i) {
+    once.SetWorking(true);
+    advance(once, 1);
+    once.SetWorking(false);
+    advance(once, 1);
+  }
+  Check(once.turn() == 0, "wheel: the sixth is the first again");
+
+  for (const bool tiny : {false, true}) {
+    const std::string which = tiny ? " (tiny)" : "";
+    const auto faces = WheelAt(0, tiny);
+    // burner.svg and burner-tiny.svg: 16 off, for their box starts at 0
+    Check(Near(faces[0].x, 0) && Near(faces[0].y, (tiny ? 7.3 : 7.1) - 16) && Near(faces[0].radius, tiny ? 6.2 : 5.2) &&
+              faces[0].lit == 1 && faces[0].waiting == 0,
+          "wheel: at rest the first face is the drawing's" + which);
+    Check(Near(faces[1].x, 24.3138 - 16) && Near(faces[1].y, 12.3 - 16) && Near(faces[1].radius, tiny ? 2.5 : 3.45) &&
+              faces[1].lit == 0 && Near(faces[1].waiting, 0.8),
+          "wheel: and so is the second" + which);
+    const auto next = WheelAt(1, tiny);
+    Check(Near(next[5].x, faces[0].x) && Near(next[5].y, faces[0].y) && next[5].lit == 1 && Near(next[0].lit, 0),
+          "wheel: a turn later the one before it is on top" + which);
+  }
+}
+
+// A controller's stop clears what its page shows only once, a new key say. So it comes
+// when the page has left, and not where the window's width gives it another place.
 void InSightCases() {
   for (const bool wide : {false, true}) {
     const std::string from = wide ? "sight, from wide: " : "sight, from narrow: ";
@@ -1737,6 +1840,8 @@ int main() {
   ListEdgeCases();
   NavigatorCases();
   SectionDrawingCases();
+  SpiralCases();
+  WheelCases();
   InSightCases();
   SecretCases();
   CoverCases();

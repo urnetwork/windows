@@ -692,6 +692,20 @@
 
   <!-- loose image assets, copied next to the exe for ms-appx:/// XAML sources -->
   <ItemGroup>
+    <!-- The approved drawings of Bot's and Burner's icons. SectionPaths.h holds their paths,
+         and nothing reads them beside the program. -->
+    <None Include="Assets\SectionIcons\bot.svg" />
+    <None Include="Assets\SectionIcons\bot-tiny.svg" />
+    <None Include="Assets\SectionIcons\burner.svg" />
+    <None Include="Assets\SectionIcons\burner-tiny.svg" />
+    <None Include="Assets\SectionIcons\burner-faces.svg" />
+    <!-- Bot's spiral while an agent works, which Sidecar/Kit/SectionIcon.cpp turns -->
+    <CopyFileToFolders Include="Assets\SectionIcons\bot-busy.png">
+      <DestinationFolders>$(OutDir)Assets\SectionIcons</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="Assets\SectionIcons\bot-tiny-busy.png">
+      <DestinationFolders>$(OutDir)Assets\SectionIcons</DestinationFolders>
+    </CopyFileToFolders>
     <CopyFileToFolders Include="Assets\ReferralFrog.png">
       <DestinationFolders>$(OutDir)Assets</DestinationFolders>
     </CopyFileToFolders>
@@ -792,6 +806,7 @@
     <ClInclude Include="Sidecar\Core\StoredSize.h" />
     <ClInclude Include="Sidecar\Core\Strand.h" />
     <ClInclude Include="Sidecar\Core\SectionDrawing.h" />
+    <ClInclude Include="Sidecar\Core\SectionMotion.h" />
   </ItemGroup>
   <ItemGroup Label="Sidecar Host">
     <ClCompile Include="Sidecar\Host\SidecarHost.cpp" />

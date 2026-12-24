@@ -29,6 +29,19 @@ func sectionIconConstant(t *testing.T, header, name string) string {
 	return text
 }
 
+// Each of `wants` comes in the text after the one before it.
+func sectionIconInOrder(t *testing.T, where, text string, wants ...string) {
+	t.Helper()
+	for _, want := range wants {
+		_, rest, found := strings.Cut(text, want)
+		if !found {
+			t.Errorf("%s has no %q in its place", where, want)
+			return
+		}
+		text = rest
+	}
+}
+
 func TestSidecarSectionIconPaths(t *testing.T) {
 	header := stripComments(readAppSource(t, "Sidecar/Kit/SectionPaths.h"))
 	for file, names := range map[string][]string{
@@ -68,6 +81,76 @@ func TestSidecarSectionIconPaths(t *testing.T) {
 	} {
 		if !strings.Contains(source, want) {
 			t.Errorf("SectionIcon.cpp has no %q", want)
+		}
+	}
+}
+
+// The wheel's six heads and the ring, while it moves, are those of the approved file, in its
+// order, and a dot is the ring's rim filled.
+func TestSidecarSectionIconFaces(t *testing.T) {
+	header := stripComments(readAppSource(t, "Sidecar/Kit/SectionPaths.h"))
+	svg := readAppSource(t, "Assets/SectionIcons/burner-faces.svg")
+	drawn := regexp.MustCompile(`<path id="(\w+)" d="([^"]+)" fill="white" fill-rule="evenodd"/>`).FindAllStringSubmatch(svg, -1)
+	if len(drawn) != 7 || strings.Count(svg, "<path") != 7 || drawn[0][1] != "ring" {
+		t.Fatalf("burner-faces.svg has other paths than the ring and six heads: %d", len(drawn))
+	}
+	if ring := sectionIconConstant(t, header, "kFaceRingPath"); ring != drawn[0][2] {
+		t.Error("kFaceRingPath is not the ring")
+	}
+	rim, _, _ := strings.Cut(drawn[0][2], "Z")
+	if sectionIconConstant(t, header, "kFaceDotPath") != rim+"Z" {
+		t.Error("kFaceDotPath is not the ring's rim")
+	}
+	_, heads, _ := strings.Cut(header, "const wchar_t* kFacePaths[] = {")
+	heads, _, _ = strings.Cut(heads, "};")
+	faces := strings.Split(heads, "\",\n")
+	if len(faces) != 6 {
+		t.Fatalf("the wheel has %d heads", len(faces))
+	}
+	for i, face := range faces {
+		text := ""
+		for _, part := range regexp.MustCompile(`L"([^"]*)"?`).FindAllStringSubmatch(face, -1) {
+			text += part[1]
+		}
+		if text != drawn[i+1][2] {
+			t.Errorf("head %d is not %s", i, drawn[i+1][1])
+		}
+	}
+}
+
+// Movement means work, so an icon moves by the sdk's word alone, only in a window that can
+// be seen, and never where the system's animations are off. The tab says it in words too.
+func TestSidecarSectionIconMotion(t *testing.T) {
+	shell := stripComments(readAppSource(t, "Sidecar/Shell/SidecarShell.cpp"))
+	sectionIconInOrder(t, "the tabs", definitionBody(t, "SidecarShell.cpp", shell, "void SidecarShell::ShowTabs()"),
+		"const bool seen = sight_.shown && !sight_.minimized;",
+		"working = tab.working;",
+		"SetWorking(working && seen);",
+		`if (working) name = name + L", " + Loc("program_status_working");`,
+		"AutomationProperties::SetName(item, name);")
+	if sight := definitionBody(t, "SidecarShell.cpp", shell, "void SidecarShell::SetSight(const Sight& sight)"); !strings.Contains(sight, "ShowTabs();") {
+		t.Error("a window that goes or comes back leaves the icons as they are")
+	}
+	icon := stripComments(readAppSource(t, "Sidecar/Kit/SectionIcon.cpp"))
+	sectionIconInOrder(t, "the icon", definitionBody(t, "SectionIcon.cpp", icon, "void SectionIcon::Move()"),
+		"const bool moves = MotionAllowed();",
+		"spiral_ = {};",
+		"ShowBusy(working_, moves);",
+		"if (!moves) {",
+		"wheel_.SetWorking(false);")
+	// what stands still costs nothing: no picture is drawn between two faces, nor at rest
+	sectionIconInOrder(t, "the wheel's wait", definitionBody(t, "SectionIcon.cpp", icon, "void SectionIcon::WaitForFace()"),
+		"if (wheel_.moves()) {",
+		"CompositionTarget::Rendering(",
+		"StopRolling();",
+		"if (!wheel_.working()) return;")
+	project := readAppSource(t, "App.vcxproj")
+	for _, picture := range []string{"bot-busy.png", "bot-tiny-busy.png"} {
+		if !strings.Contains(project, `<CopyFileToFolders Include="Assets\SectionIcons\`+picture+`">`) {
+			t.Errorf("%s doesn't come with the app", picture)
+		}
+		if !strings.Contains(icon, "ms-appx:///Assets/SectionIcons/"+picture) {
+			t.Errorf("%s is not drawn", picture)
 		}
 	}
 }
