@@ -53,7 +53,11 @@ SidecarHost::SidecarHost(const SidecarHostSettings& settings, Callbacks callback
 
 SidecarHost::~SidecarHost() = default;
 
-void SidecarHost::SetSignIn(std::optional<uint64_t> signIn) { gate_.SetSignIn(signIn); }
+void SidecarHost::SetSignIn(std::optional<uint64_t> signIn) {
+  // what the person who leaves joined with isn't the next one's
+  if (joined_.in && (!signIn || (this->signIn() && *this->signIn() != *signIn))) joined_ = {};
+  gate_.SetSignIn(signIn);
+}
 
 void SidecarHost::SetForeground(bool foreground) { gate_.SetForeground(foreground); }
 
@@ -77,8 +81,24 @@ void SidecarHost::ShowDevices() const {
   if (callbacks_.showDevices) callbacks_.showDevices();
 }
 
-void SidecarHost::SwitchNetwork(const std::string& byJwt) const {
-  if (callbacks_.switchNetwork) callbacks_.switchNetwork(byJwt);
+void SidecarHost::SwitchNetwork(const std::string& byJwt, std::string joinedWith) {
+  if (!callbacks_.switchNetwork) return;
+  joined_ = {.invite = std::move(joinedWith)};
+  callbacks_.switchNetwork(byJwt, [this, at = ++switches_](bool in) {
+    if (at != switches_) return;
+    if (!in) {
+      joined_ = {};
+      return;
+    }
+    joined_.in = true;
+    if (callbacks_.onChanged) callbacks_.onChanged();
+  });
+}
+
+bool SidecarHost::AsksToBeLetIn() {
+  if (!joined_.in || joined_.asked || joined_.invite.empty() || !signIn()) return false;
+  joined_.asked = true;
+  return true;
 }
 
 std::function<urnet::Api()> SidecarHost::ApiOpener() const {

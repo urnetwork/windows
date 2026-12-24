@@ -2439,6 +2439,10 @@ void MainWindow::OnSidecarChanged() {
     OpenSidecarShell();
   }
   settings_->ShowSidecarRows(sidecarShell_->SettingsGroups());
+  if (urnw::App().sidecarHost().AsksToBeLetIn()) {
+    sidecarShell_->Follow(urnw::sidecar::Section::Account,
+                          {{urnw::sidecar::account::kTeam, ""}, {urnw::sidecar::account::kTeamAsk, ""}});
+  }
 }
 
 void MainWindow::OpenSidecarShell() {
@@ -4608,7 +4612,9 @@ void MainWindow::SetSigningOut(bool signingOut) {
   if (settings_) settings_->SetSigningOut(signingOut);
 }
 
-void MainWindow::SwitchNetwork(std::string const& byJwt) { login_->SwitchNetwork(byJwt); }
+void MainWindow::SwitchNetwork(std::string const& byJwt, std::function<void(bool)> done) {
+  login_->SwitchNetwork(byJwt, std::move(done));
+}
 
 void MainWindow::ShowDevices() { ShowManageDevicesSheet(/*forSignIn=*/false); }
 

@@ -15,6 +15,7 @@
 #include "Sidecar/Areas/Account/Account.h"
 #include "Sidecar/Areas/Account/TeamParts.h"
 #include "Sidecar/Areas/Account/TeamWords.h"
+#include "Sidecar/Core/LeftToRight.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/RowList.h"
 
@@ -31,7 +32,7 @@ using kit::hstring;
 using pages::Loc;
 
 // How many rows stand without a search over them.
-constexpr size_t kSmallListRowCount = 12;
+constexpr size_t kSmallListRowCount = 100;
 
 bool IsGroup(const Role& role) { return role.kind_id == urnet::SidecarTeamAccessGroup; }
 bool IsTag(const Role& role) { return role.kind_id == urnet::SidecarTeamAccessTag; }
@@ -44,7 +45,6 @@ hstring RoleName(const Role& role) {
 
 hstring RoleFacts(const Role& role) {
   std::vector<hstring> facts;
-  if (IsGroup(role)) facts.push_back(Loc("approval_field_group"));
   if (IsTag(role)) facts.push_back(Loc("team_role_tag"));
   facts.push_back(IsTag(role) ? SayCount("team_roles_devices", role.device_count, role.device_count)
                               : SayCount("burner_group_people", role.person_count, role.person_count));
@@ -69,10 +69,11 @@ hstring ManagesWords(const std::string& id) {
 }
 
 hstring DeviceStateWords(const std::string& id) {
-  if (id == urnet::SidecarTeamAccessDeviceSuspended) return Loc("connections_suspended");
-  if (id == urnet::SidecarTeamAccessDeviceParked) return Loc("bot_wait_parked");
+  if (id.empty()) return {};
+  if (id == urnet::SidecarTeamAccessDeviceSuspended) return Loc("bridge_device_suspended");
+  if (id == urnet::SidecarTeamAccessDeviceParked) return Loc("waiting_for_approval");
   if (id == urnet::SidecarTeamAccessDeviceExpired) return Loc("claim_expired");
-  return {};
+  return Loc("sidecar_state_unavailable");
 }
 
 // Why this device can't show the policy, in the place of the common words for it.
@@ -87,33 +88,31 @@ ReadWords WordsOf(const Snapshot* snapshot) {
   return words;
 }
 
-std::vector<hstring> NamesOf(const std::optional<urnet::StringList>& names) {
-  std::vector<hstring> shown;
-  for (const std::string& name : ValuesOf(names)) shown.push_back(NameText(name));
-  return shown;
+// What a rule names, such as group:design and tag:db, as the policy writes it.
+hstring Selectors(const std::optional<urnet::StringList>& names) {
+  std::wstring line;
+  for (const std::string& name : ValuesOf(names)) line += (line.empty() ? L"" : L", ") + std::wstring(NameText(name));
+  return hstring{LeftToRightText(line)};
 }
 
 // ---- rows ----
 
 // One rule: what it reaches, by which ports, and under which conditions.
 kit::Row RuleRow(const Rule& rule) {
-  hstring lines = FactsLine(NamesOf(rule.to));
+  hstring lines = Selectors(rule.to);
   const auto add = [&lines](const hstring& line) {
     if (!line.empty()) lines = lines.empty() ? line : lines + L"\n" + line;
   };
-  if (std::vector<hstring> ports = NamesOf(rule.ports); !ports.empty()) {
-    ports.insert(ports.begin(), Loc("approval_field_ports"));
-    add(FactsLine(ports));
+  add(FactsLine({Selectors(rule.allow), Selectors(rule.ports)}));
+  if (rule.kind_id == urnet::SidecarTeamAccessRuleRequest) add(Loc("team_role_rule_request"));
+  if (rule.expired) {
+    add(Loc("claim_expired"));
+  } else if (0 < rule.expires_millis) {
+    add(FactsLine({Loc("expires"), DateTimeText(rule.expires_millis)}));
   }
-  add(FactsLine(NamesOf(rule.allow)));
-  add(FactsLine(
-      {rule.kind_id == urnet::SidecarTeamAccessRuleRequest ? Loc("team_role_rule_request") : hstring{},
-       rule.expired               ? Loc("claim_expired")
-       : 0 < rule.expires_millis ? Say("bot_thr_until", std::wstring{DateTimeText(rule.expires_millis)})
-                                  : hstring{}}));
   add(NameText(rule.note));
   return {.key = "rule-" + rule.key,
-          .title = rule.name.empty() ? Say("team_role_rule_number", rule.number) : NameText(rule.name),
+          .title = FactsLine({Say("team_role_rule_number", rule.number), NameText(rule.name)}),
           .whole = true,
           .supporting = lines};
 }
@@ -124,15 +123,16 @@ kit::Row HolderRow(const Holder& holder) {
             .title = PersonName(holder.email),
             .supporting = FactsLine(
                 {holder.me ? Loc("team_people_you") : hstring{}, PersonId(holder.email, holder.member_id),
-                 holder.in_team ? hstring{} : Loc("team_role_not_in_team"),
-                 holder.in_team && !holder.in_force ? Loc("team_role_not_in_force") : hstring{},
                  0 < holder.device_count
                      ? SayCount("team_roles_devices", holder.device_count, holder.device_count)
-                     : hstring{}})};
+                     : hstring{},
+                 !holder.in_team    ? Loc("team_role_not_in_team")
+                 : !holder.in_force ? Loc("team_role_not_in_force")
+                                    : hstring{}})};
   }
   return {.key = holder.key,
           .title = holder.device_name.empty() ? ShortId(holder.device_id) : NameText(holder.device_name),
-          .supporting = FactsLine({NameText(holder.email), NameText(holder.address),
+          .supporting = FactsLine({NameText(holder.address), NameText(holder.email),
                                    holder.ephemeral ? Loc("team_role_temporary_device") : hstring{},
                                    DeviceStateWords(holder.state_id)})};
 }
@@ -144,7 +144,7 @@ class TeamRolesScreen final : public ControllerScreen<Controller, Snapshot> {
         list_(Loc("team_roles"), Loc("team_failed"),
               {.row = [this](const Role& role) { return RowOf(role); },
                // the Team's groups and tags are no roles, so they stand under words of
-               // their own. A kind that a later sdk adds keeps its place in the sdk's order
+               // their own
                .group = [](const Role& role) { return IsTag(role) ? urnet::SidecarTeamAccessGroup : role.kind_id; },
                .title = [](const Role& role) {
                  return IsGroup(role) || IsTag(role) ? Loc("team_roles_policy_groups") : hstring{};
@@ -172,23 +172,31 @@ class TeamRolesScreen final : public ControllerScreen<Controller, Snapshot> {
       items.push_back({.key = "search",
                        .part = kit::Search{.name = Loc("team_roles_search"),
                                            .query = winrt::to_hstring(snapshot->query),
-                                           .changed = [this](std::string query) {
-                                             Act([query = std::move(query)](const Controller& c) { c.setQuery(query); });
+                                           .changed = [this](std::string words) {
+                                             Act([words = std::move(words)](const Controller& c) { c.setQuery(words); });
                                            }}});
     }
     items.push_back(ReadItem(snapshot, WordsOf(snapshot)));
     if (!shown) return items;
+    if (!snapshot->query.empty()) {
+      if (list_.count() == 0) items.push_back(MessageItem("no-match", Loc("bot_agents_no_match")));
+      return items;
+    }
+    if (snapshot->addresses) items.push_back(AddressRows(*snapshot->addresses));
     if (!snapshot->has_policy) items.push_back(NoteItem("default", Loc("team_roles_default_policy")));
-    if (snapshot->addresses) items.push_back(AddressFacts(*snapshot->addresses));
     return items;
   }
 
-  static kit::Item AddressFacts(const urnet::SidecarTeamAddresses& addresses) {
+  static kit::Item AddressRows(const urnet::SidecarTeamAddresses& addresses) {
     return {.key = "addresses",
-            .part = kit::Facts{{{Loc("team_roles_block"), NameText(addresses.block), true},
-                                {Loc("team_roles_block_services"), NameText(addresses.services), true},
-                                {Loc("team_roles_range"),
-                                 Say("team_roles_block_taken", addresses.taken_count, addresses.device_limit)}}}};
+            .part = kit::Group{std::vector<kit::Row>{
+                {.key = "block",
+                 .title = Loc("team_roles_block"),
+                 .supporting = Say("team_roles_block_taken", addresses.taken_count, addresses.device_limit),
+                 .end = kit::End::Value(NameText(addresses.block))},
+                {.key = "services",
+                 .title = Loc("team_roles_block_services"),
+                 .end = kit::End::Value(NameText(addresses.services))}}}};
   }
 
   kit::Row RowOf(const Role& role) {
@@ -225,57 +233,49 @@ class TeamRolesScreen final : public ControllerScreen<Controller, Snapshot> {
 
   std::vector<kit::Item> RoleHead(const RolePage& page, const Role& role, const std::string& query) {
     std::vector<kit::Item> items;
-    kit::Facts facts;
-    if (IsGroup(role)) facts.facts.push_back({Loc("approval_field_group"), NameText(role.name)});
-    if (IsTag(role)) facts.facts.push_back({Loc("team_role_tag"), NameText(role.name)});
     if (role.range_id == urnet::SidecarTeamRangeNone) {
-      facts.facts.push_back({Loc("team_roles_range"), Loc("team_roles_range_none")});
+      items.push_back({.key = "range",
+                       .part = kit::Facts{{kit::Fact{Loc("team_roles_range"), Loc("team_roles_range_none")}}}});
     }
-    if (!facts.facts.empty()) items.push_back({.key = "facts", .part = std::move(facts)});
     if (role.directory) items.push_back(NoteItem("directory", Loc("team_role_directory")));
-
-    AddNames(items, "manages", Loc("team_role_manages"), ManagedBy(page));
-    AddNames(items, "owners", Loc("team_role_tag_owners"), NamesOf(page.owners));
     AddRules(items, page, role);
-
+    AddLine(items, "manages", Loc("team_role_manages"), ManagedBy(page));
+    AddLine(items, "owners", Loc("team_role_tag_owners"), Selectors(page.owners));
     items.push_back({.key = "holders-title",
                      .part = kit::SectionTitle{IsTag(role)     ? Loc("team_role_tag_devices")
                                                : IsGroup(role) ? Loc("team_role_group_people")
                                                                : Loc("team_role_people")}});
     if (!query.empty() || kSmallListRowCount < holders_->count()) {
       items.push_back({.key = "holder-search",
-                       .part = kit::Search{.name = IsTag(role) ? Loc("bridge_search_devices") : Loc("team_people_search"),
+                       .part = kit::Search{.name = Loc("team_people_search"),
                                            .query = winrt::to_hstring(query),
-                                           .changed = [this](std::string text) {
-                                             Act([text = std::move(text)](const Controller& c) { c.setHolderQuery(text); });
+                                           .changed = [this](std::string words) {
+                                             Act([words = std::move(words)](const Controller& c) {
+                                               c.setHolderQuery(words);
+                                             });
                                            }}});
     }
-    if (query.empty() && holders_->count() == 0) {
-      items.push_back(NoteItem("nobody", IsTag(role)     ? Loc("team_role_tag_empty")
+    if (holders_->count() == 0) {
+      items.push_back(NoteItem("nobody", !query.empty()  ? Loc("bot_agents_no_match")
+                                         : IsTag(role)   ? Loc("team_role_tag_empty")
                                          : IsGroup(role) ? Loc("team_role_group_empty")
                                                          : Loc("team_role_empty")));
     }
     return items;
   }
 
-  static std::vector<hstring> ManagedBy(const RolePage& page) {
+  static hstring ManagedBy(const RolePage& page) {
     std::vector<hstring> names;
-    for (const std::string& id : ValuesOf(page.manages)) {
-      if (hstring name = ManagesWords(id); !name.empty()) names.push_back(std::move(name));
-    }
-    return names;
+    for (const std::string& id : ValuesOf(page.manages)) names.push_back(ManagesWords(id));
+    return FactsLine(names);
   }
 
-  // One card of names under its title, or nothing.
-  static void AddNames(std::vector<kit::Item>& items, const std::string& key, const hstring& title,
-                       const std::vector<hstring>& names) {
-    if (names.empty()) return;
+  // One card with a line under its title, or nothing.
+  static void AddLine(std::vector<kit::Item>& items, const std::string& key, const hstring& title,
+                      const hstring& line) {
+    if (line.empty()) return;
     items.push_back({.key = key + "-title", .part = kit::SectionTitle{title}});
-    kit::Group group;
-    for (const hstring& name : names) {
-      group.rows.push_back({.key = key + "-" + std::to_string(group.rows.size()), .title = name, .whole = true});
-    }
-    items.push_back({.key = key, .part = std::move(group)});
+    items.push_back({.key = key, .part = kit::Group{{{.key = key, .title = line, .whole = true}}}});
   }
 
   static void AddRules(std::vector<kit::Item>& items, const RolePage& page, const Role& role) {

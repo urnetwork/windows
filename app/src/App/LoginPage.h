@@ -129,8 +129,8 @@ class LoginPage {
   void SignInWithAuthCode(std::string code);
   // Out of this network and in to another of the person's (Team, A3 and TM2). The page
   // says so in the sign-in's place until it is there; one that failed says why on the
-  // first step and is not tried again by itself.
-  void SwitchNetwork(std::string const& byJwt);
+  // first step and is not tried again by itself. `done` hears which, on the UI thread.
+  void SwitchNetwork(std::string const& byJwt, std::function<void(bool in)> done);
 
   // ---- XAML event handlers (forwarded from MainWindow) ----
   void OnGetStarted(winrt::Windows::Foundation::IInspectable const&,
