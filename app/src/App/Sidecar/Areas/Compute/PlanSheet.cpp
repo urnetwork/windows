@@ -597,9 +597,7 @@ void PlanSheet::AddCredits(Items& items, const Snapshot& now) {
 }
 
 kit::Action PlanSheet::CopyOf(const hstring& label, const hstring& text) {
-  return {.label = label, .run = [this, text] {
-            if (kit::Copy(text)) context_.tell(Loc("copied"));
-          }};
+  return {.label = label, .run = [this, text] { CopyAndSay(context_, text); }};
 }
 
 // A coin's invoice exactly as it was given: each part copies, and none is rounded.

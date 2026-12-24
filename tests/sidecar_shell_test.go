@@ -211,10 +211,11 @@ using ::hstring;
 
 hstring Loc(const char* key) { return hstring(key, key + std::char_traits<char>::length(key)); }
 
+struct ScreenContext {
+  std::function<void(hstring)> tell;
+};
 struct Screen {
-  struct {
-    std::function<void(hstring)> tell;
-  } context_;
+  ScreenContext context_;
   bool Copy(const kit::hstring& text, bool secret);
 };
 /*screen*/
@@ -246,12 +247,14 @@ int main() {
 `
 
 // "Copied" is said only once the clipboard has the text, by every copy button of the
-// sidecar's screens: they have one copy between them.
+// sidecar's screens and sheets: they have one copy between them.
 func TestSidecarSaysCopiedOnlyWhenItIs(t *testing.T) {
 	copies := definitionBody(t, "Kit.cpp", stripComments(readAppSource(t, "Sidecar/Kit/Kit.cpp")),
 		"bool Copy(const hstring& text, bool secret) {")
-	says := definitionBody(t, "Screen.cpp", stripComments(readAppSource(t, "Sidecar/Shell/Screen.cpp")),
-		"bool Screen::Copy(const kit::hstring& text, bool secret) {")
+	screen := stripComments(readAppSource(t, "Sidecar/Shell/Screen.cpp"))
+	says := definitionBody(t, "Screen.cpp", screen,
+		"bool CopyAndSay(const ScreenContext& context, const kit::hstring& text, bool secret) {") + "\n" +
+		definitionBody(t, "Screen.cpp", screen, "bool Screen::Copy(const kit::hstring& text, bool secret) {")
 	run := func(says string) (string, error) {
 		return runUiWaitFixture(t, "sidecar-copy", fillFixture(sidecarCopyFixture, map[string]string{
 			"/*copy*/": copies, "/*screen*/": says,
@@ -276,7 +279,7 @@ func TestSidecarSaysCopiedOnlyWhenItIs(t *testing.T) {
 			t.Errorf("%s sets the clipboard past kit::Copy", file)
 		}
 		if strings.Contains(code, "\"copied\"") && file != "Sidecar/Shell/Screen.cpp" {
-			t.Errorf("%s says that something was copied past Screen::Copy", file)
+			t.Errorf("%s says that something was copied past CopyAndSay", file)
 		}
 	}
 	// the approved value's card, which has a sentence of its own for it
