@@ -370,6 +370,19 @@ inline const char* VaultKey(std::string_view errorId) {
   return errorId == "MAIL_NOT_CONSENTED" ? "burner_logins_not_consented" : "burner_logins_failed";
 }
 
+// What a saved login is called: by its site, else by who signs in with it, else by its
+// address. `under` is the username where the title doesn't say it already.
+struct LoginWords {
+  std::string title;
+  bool isAddress = false;
+  std::string under;
+};
+inline LoginWords WordsOfLogin(const std::string& name, const std::string& username, const std::string& address) {
+  if (!name.empty()) return {name, false, username == name ? std::string{} : username};
+  if (!username.empty()) return {username, false, {}};
+  return {address, true, {}};
+}
+
 // Why a change to a category or a login was refused.
 inline const char* CategoryRefusalKey(std::string_view errorId) {
   if (errorId == "login_unavailable") return "burner_category_login_unavailable";

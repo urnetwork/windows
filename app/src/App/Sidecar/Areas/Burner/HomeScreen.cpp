@@ -34,6 +34,7 @@ using Records = urnet::SidecarMailRecordsViewController;
 using RecordsSnapshot = urnet::SidecarMailRecordsSnapshot;
 using InboxRow = urnet::SidecarBurnerInboxRow;
 using CategoryRow = urnet::SidecarBurnerCategoryRow;
+using LoginRow = urnet::SidecarMailLogin;
 
 constexpr const wchar_t* kGlyphSearch = L"\xE721";
 constexpr const wchar_t* kGlyphSettings = L"\xE713";
@@ -57,22 +58,38 @@ hstring InboxNote(const InboxRow& row) {
   return FactsLine({row.name.empty() || row.name == row.address ? hstring{} : AddressText(row.address), what});
 }
 
-kit::Row CategoryLine(const CategoryRow& row) {
-  std::vector<std::string> sites;
-  for (const std::string& site : ValuesOf(row.sites)) sites.push_back(winrt::to_string(NameText(site)));
-  const std::string names = NamesText(sites, row.more_sites_count);
-  // what its logins hold, never a value
+// What a login or a category's logins hold, never a value.
+template <class Holder>
+hstring HoldsText(const Holder& row) {
   std::vector<std::string> holds;
   if (row.has_password) holds.push_back(Narrow(Localized("password_label")));
   if (row.has_passkey) holds.push_back(Narrow(Localized("burner_category_passkey")));
   if (row.has_code) holds.push_back(Narrow(Localized("burner_code")));
   if (row.has_notes) holds.push_back(Narrow(Localized("burner_notes")));
+  return winrt::to_hstring(NamesText(holds, 0));
+}
+
+kit::Row CategoryLine(const CategoryRow& row) {
+  std::vector<std::string> sites;
+  for (const std::string& site : ValuesOf(row.sites)) sites.push_back(winrt::to_string(NameText(site)));
+  const std::string names = NamesText(sites, row.more_sites_count);
   return {.key = "category:" + row.key,
           .title = names.empty() ? AddressText(row.key) : winrt::to_hstring(names),
           .supporting = FactsLine({row.paused ? Loc("burner_paused") : hstring{},
                                 row.address != row.key || !names.empty() ? AddressText(row.address) : hstring{},
-                                winrt::to_hstring(NamesText(holds, 0))}),
+                                HoldsText(row)}),
           .end = UnreadEnd(row.unread, false)};
+}
+
+// A login of its own on the home. What it opens is its page (B6).
+kit::Row LoginLine(const LoginRow& row) {
+  const LoginWords words = WordsOfLogin(row.name, row.username, row.address);
+  return {.key = "login:" + row.key,
+          .title = words.isAddress ? AddressText(words.title) : NameText(words.title),
+          .supporting = FactsLine({NameText(words.under),
+                                   row.group == urnet::SidecarMailLoginArchived ? Loc("burner_category_burned") : hstring{},
+                                   HoldsText(row)}),
+          .end = kit::End::Go()};
 }
 
 // The home's own screens: the first of those beside it is the one its row opened.
@@ -125,6 +142,7 @@ class HomeScreen final : public ControllerScreen<Home, HomeSnapshot> {
       groups_.Take(snapshot->group_list, snapshot->groups);
       categories_.Take(snapshot->category_list, snapshot->categories);
       burned_.Take(snapshot->burned_list, snapshot->burned);
+      logins_.Take(snapshot->login_list, snapshot->logins);
     }
     if (writes_ != (snapshot && snapshot->can_write)) {
       writes_ = !writes_;
@@ -194,11 +212,7 @@ class HomeScreen final : public ControllerScreen<Home, HomeSnapshot> {
                        .part = MailElsewhere(
                            held_.receiver, [this] { OpenPairing(context()); }, [this] { OpenStoreIndexer(context()); })});
     } else if (held_.body == urnet::SidecarBurnerHomeOff) {
-      items.push_back(MessageItem("off", Loc("burner_mail_off"),
-                               canTurnOn_ ? std::optional<kit::Action>(kit::Action{
-                                                .label = Loc("burner_records_enable"),
-                                                .run = [this] { Go({place::kRecords}); }})
-                                          : std::nullopt));
+      AddOff(items);
     } else {
       // one this build does not know is not drawn as an empty mailbox
       items.push_back(MessageItem("unknown", Loc("burner_unavailable")));
@@ -215,17 +229,77 @@ class HomeScreen final : public ControllerScreen<Home, HomeSnapshot> {
       compute::AddFirstSuggestion(items, context(), urnet::SidecarComputeSuggestionBurner,
                                   [this] { FocusItem("create-name"); });
     }
-    if (kit::TierFor(held_.category_count + held_.inbox_count + held_.group_count) == kit::Tier::Large) {
-      items.push_back({.key = "filter",
-                       .part = kit::Search{.name = Loc("burner_filter_home"),
-                                           .query = winrt::to_hstring(held_.query),
-                                           .changed = [this](std::string query) {
-                                             Act([query = std::move(query)](const Home& home) { home.search(query); });
-                                           }}});
+    if (kit::TierFor(held_.category_count + held_.inbox_count + held_.group_count + held_.login_count) ==
+        kit::Tier::Large) {
+      AddFilter(items, "burner_filter_home");
     }
     AddInboxes(items);
     AddGroups(items);
     AddCategories(items);
+    AddLogins(items);
+  }
+
+  // Mail is off: that line, and under it the logins the person saved, which stay theirs
+  // without any mail (owner decision 1159).
+  void AddOff(std::vector<kit::Item>& items) {
+    std::optional<kit::Action> turnOn;
+    if (canTurnOn_) {
+      turnOn = kit::Action{.label = Loc("burner_records_enable"), .run = [this] { Go({place::kRecords}); }};
+    }
+    if (held_.logins_need_mail) {
+      // there never was any, and so no place for a login either
+      kit::Attention off{.title = Loc("burner_mail_off"), .text = Loc("burner_mail_off_gives")};
+      if (turnOn) off.actions.push_back(std::move(*turnOn));
+      items.push_back({.key = "off", .part = std::move(off)});
+    } else {
+      items.push_back(MessageItem("off", Loc("burner_mail_off"), std::move(turnOn)));
+    }
+    const kit::Tier tier = kit::TierFor(held_.login_count);
+    if (tier == kit::Tier::Medium || tier == kit::Tier::Large) AddFilter(items, "burner_search_title");
+    if (!held_.logins_error_id.empty()) {
+      items.push_back({.key = "logins-title", .part = kit::SectionTitle{.text = Loc("burner_logins")}});
+      AddLoginsUnread(items);
+    }
+    AddLogins(items);
+    if (logins_.rows().empty() && 0 < held_.login_count) {
+      items.push_back(MessageItem("no-match", Loc("bot_agents_no_match")));
+    }
+  }
+
+  void AddFilter(std::vector<kit::Item>& items, const char* name) {
+    items.push_back({.key = "filter",
+                     .part = kit::Search{.name = Loc(name),
+                                         .query = winrt::to_hstring(held_.query),
+                                         .changed = [this](std::string query) {
+                                           Act([query = std::move(query)](const Home& home) { home.search(query); });
+                                         }}});
+  }
+
+  // The logins no category holds, and every one while mail is off.
+  void AddLogins(std::vector<kit::Item>& items) {
+    const bool adds = !held_.add_login_key.empty();
+    if (logins_.rows().empty() && (0 < held_.login_count || !adds)) return;
+    kit::SectionTitle title{.text = Loc("burner_logins")};
+    if (adds) {
+      title.action = kit::Action{.label = Loc("burner_category_add_site"), .run = [this, key = held_.add_login_key] {
+                                   Go({place::kCategory, JoinParts({key, "add"})});
+                                 }};
+    }
+    items.push_back({.key = "logins-title", .part = std::move(title)});
+    std::vector<kit::Row> rows;
+    for (const auto& row : logins_.rows()) rows.push_back(Opens(LoginLine(*row), {place::kCategory, row->page_key}));
+    AddRows(items, "logins", std::move(rows));
+    AddMore(items, "logins-more", logins_.end(), [this] { Act([](const Home& home) { home.loadMoreLogins(); }); });
+  }
+
+  // Why the saved logins are not here. One this device may not read is not read by trying
+  // again.
+  void AddLoginsUnread(std::vector<kit::Item>& items) {
+    const bool mayRead = held_.logins_error_id != urnet::SidecarMailErrorNotConsented;
+    items.push_back(MessageItem(
+        "logins-failed", WordsOf(VaultKey(held_.logins_error_id)),
+        mayRead ? std::optional<kit::Action>(kit::Action{.label = Loc("retry"), .run = [this] { Refresh(); }})
+                : std::nullopt));
   }
 
   // B2: the person's first address.
@@ -344,7 +418,7 @@ class HomeScreen final : public ControllerScreen<Home, HomeSnapshot> {
                                                .action = kit::Action{.label = Loc("burner_new_category"),
                                                                      .run = [this] { Go({place::kNewCategory}); }}}});
     AddFailed(items, "categories-failed", held_.categories_error_id);
-    if (!held_.logins_error_id.empty()) items.push_back(MessageItem("logins", WordsOf(VaultKey(held_.logins_error_id))));
+    if (!held_.logins_error_id.empty()) AddLoginsUnread(items);
     if (held_.category_count == 0 && held_.categories_error_id.empty()) {
       items.push_back(MessageItem("categories-none", Loc("burner_categories_empty")));
     }
@@ -463,6 +537,7 @@ class HomeScreen final : public ControllerScreen<Home, HomeSnapshot> {
   HeldList<InboxRow> groups_;
   HeldList<CategoryRow> categories_;
   HeldList<CategoryRow> burned_;
+  HeldList<LoginRow> logins_;
   int64_t outboxCount_ = 0;
   std::string outboxState_;
   bool canTurnOn_ = false;

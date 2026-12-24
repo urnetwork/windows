@@ -197,6 +197,16 @@ void TestWords() {
   CHECK(LinesOf("").empty());
 }
 
+void TestLoginWords() {
+  const LoginWords named = WordsOfLogin("Library", "sam.lee", "a@lee.ur.xyz");
+  CHECK(named.title == "Library" && !named.isAddress && named.under == "sam.lee");
+  CHECK(WordsOfLogin("sam.lee", "sam.lee", "").under.empty());
+  const LoginWords who = WordsOfLogin("", "sam.lee", "a@lee.ur.xyz");
+  CHECK(who.title == "sam.lee" && !who.isAddress && who.under.empty());
+  const LoginWords address = WordsOfLogin("", "", "a@lee.ur.xyz");
+  CHECK(address.title == "a@lee.ur.xyz" && address.isAddress && address.under.empty());
+}
+
 // A message's block as its texts, "<" before those that read from the left.
 std::vector<std::wstring> Drawn(const std::vector<std::wstring>& parts) {
   std::vector<std::wstring> texts;
@@ -247,6 +257,7 @@ int main() {
   TestNothingToSay();
   TestWords();
   TestMessageText();
+  TestLoginWords();
   std::cout << (gChecks - gFailures) << " of " << gChecks << " checks passed\n";
   return gFailures == 0 ? 0 : 1;
 }

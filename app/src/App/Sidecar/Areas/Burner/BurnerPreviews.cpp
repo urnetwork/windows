@@ -52,6 +52,17 @@ std::string FullHome() {
     "codes":[{"category_key":"p4k2.lee.ur.xyz","code":"418302","code_text":"418 302"}]})";
 }
 
+// Saved logins that no category holds: with a site's name, without one, without an
+// address or a username, and one of a burned category.
+const char* const kLogins = R"("logins":[
+      {"key":"e7","version":1,"page_key":"login:e7","name":"Library","username":"sam.lee","has_password":true,"has_notes":true,"group":"current"},
+      {"key":"e8","version":1,"page_key":"login:e8","username":"sam@example.com","has_password":true,"has_code":true,"group":"current"},
+      {"key":"e9","version":1,"page_key":"login:e9","address":"old@h7d3.lee.ur.xyz","has_password":true,"group":"archived"}])";
+
+std::string OffHome(const std::string& more) {
+  return std::string("{\"version\":1,") + kContent + R"(,"body":"off")" + more + "}";
+}
+
 const char* const kOutbox = R"({"version":1,"count":2,"state":"waiting"})";
 const char* const kRecords = R"({"version":1,"need_count":1,"can_turn_on":false})";
 
@@ -358,8 +369,16 @@ void AddPreviews(Areas& areas) {
   AddHome(areas, "home-elsewhere",
           std::string("{\"version\":1,") + kContent + R"(,"body":"elsewhere",
     "receiver":{"mode":"elsewhere","name":"sam-laptop","can_pair":true,"can_store_indexer":true}})");
-  AddHome(areas, "home-off", std::string("{\"version\":1,") + kContent + R"(,"body":"off"})", {},
-          R"({"version":1,"need_count":0,"can_turn_on":true})");
+  const char* const canTurnOn = R"({"version":1,"need_count":0,"can_turn_on":true})";
+  AddHome(areas, "home-off", OffHome(R"(,"logins_need_mail":true)"), {}, canTurnOn);
+  const std::string saved = R"(,"add_login_key":"login:","login_count":3,"login_list":)" + List(3) + "," + kLogins;
+  AddHome(areas, "home-off-logins", OffHome(saved), {}, canTurnOn);
+  AddHome(areas, "home-off-no-match",
+          OffHome(R"(,"query":"zebra","add_login_key":"login:","login_count":40,"login_list":)" + List(0)));
+  AddHome(areas, "home-off-unread", OffHome(R"(,"logins_error_id":"vault_failed")"), {}, canTurnOn);
+  std::string own = FullHome();
+  own.insert(own.size() - 1, R"(,"login_count":3,"login_list":)" + List(3) + "," + kLogins);
+  AddHome(areas, "home-logins", own);
   std::string offline = FullHome();
   offline.replace(
       offline.find(kContent), std::string(kContent).size(),
@@ -512,6 +531,16 @@ void AddPreviews(Areas& areas) {
       },
       Category(
           R"(,"password_rotation":{"entry_id":"e1","name":"Shop","drawn":{"state":"content","stale":"none"},"has_password":true,"draw_number":0,"can_draw":true,"can_rotate":true,"length":24,"capital":true,"digits":true,"symbols":true})"));
+  const char* const alone = R"("label":"login:e7","name":"Library","state":"logins","can_edit_logins":true,
+    "login_count":1,"login_list":)";
+  const char* const library = R"(,"logins":[
+      {"key":"e7","version":1,"name":"Library","username":"sam.lee","has_password":true,"has_notes":true,"can_rotate":true}])";
+  add("login", {place::kCategory, "login:e7"}, drawCategory, With(alone + List(1) + library));
+  add("login-gone", {place::kCategory, "login:e7"}, drawCategory,
+      R"({"version":1,"read":{"state":"empty","stale":"none"},"state":"logins"})");
+  add("logins-add", {place::kCategory, "login:"}, drawCategory,
+      With(R"("label":"login:","state":"logins","can_add_login":true,"can_edit_logins":true,"login_count":3,"login_list":)" +
+           List(3) + "," + kLogins + R"(,"form":{"can_save":false})"));
   add("category-loading", category, drawCategory, Only(kReading));
   add("category-failed", category, drawCategory, Only(kFailed));
 
