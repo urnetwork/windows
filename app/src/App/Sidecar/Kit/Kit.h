@@ -204,6 +204,8 @@ struct Words {
 struct Fact {
   hstring label;
   hstring value;
+  // an id or a hash, in letters of equal width
+  bool code = false;
 };
 struct Facts {
   std::vector<Fact> facts;
