@@ -51,7 +51,7 @@ class SupportComposer {
  private:
   void ShowFailure(const urnet::SidecarSupportSnapshot& snapshot);
   void ShowTags(const urnet::SidecarSupportSnapshot& snapshot);
-  void ShowUnread(const Snapshot& snapshot);
+  void ShowUnread(const urnet::SidecarSupportSnapshot& snapshot);
   void ShowLines();
   // A handler that does nothing once this is gone.
   template <class Handler>
