@@ -429,6 +429,9 @@ void AddArchives(Areas& areas) {
   add("programs.export-instructions", SampleProposal(), "tests");
   add("programs.share", SampleShare(urnet::SidecarShareAnyone));
   add("programs.share-team", SampleShare(urnet::SidecarShareTeam));
+  // a word that this version doesn't know
+  add("programs.share-unknown", SampleShare("friends"));
+  add("programs.share-smaller", SampleSmallerShare());
   add("programs.share-pending", SampleSentShare(urnet::SidecarReviewStagePending));
   add("programs.share-link", SampleSentShare(urnet::SidecarReviewStageDone));
 }

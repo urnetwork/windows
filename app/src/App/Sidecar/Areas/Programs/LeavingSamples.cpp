@@ -335,6 +335,17 @@ urnet::SidecarProgramArchiveSnapshot SampleShare(const char* audience) {
   return snapshot;
 }
 
+urnet::SidecarProgramArchiveSnapshot SampleSmallerShare() {
+  urnet::SidecarProgramArchiveSnapshot snapshot = SampleShare(urnet::SidecarShareAnyone);
+  snapshot.for_goal = true;
+  snapshot.goal = "Update only the dependencies that have a known security fault";
+  snapshot.contents->name = "Security updates";
+  snapshot.contents->description = "Updates the dependencies that have a known fault, and nothing else.";
+  snapshot.contents->goal = snapshot.goal;
+  snapshot.contents->lines->front() = "Shares the part of the program for the goal: " + snapshot.goal;
+  return snapshot;
+}
+
 urnet::SidecarProgramArchiveSnapshot SampleSentShare(const char* stage) {
   urnet::SidecarProgramArchiveSnapshot snapshot = SampleShare(urnet::SidecarShareAnyone);
   snapshot.review->stage = stage;
