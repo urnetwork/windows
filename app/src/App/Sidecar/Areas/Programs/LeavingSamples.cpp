@@ -245,7 +245,13 @@ urnet::SidecarProgramArchiveSnapshot SampleExport() {
   urnet::SidecarProgramArchiveSnapshot snapshot = Archive(urnet::SidecarProgramExport);
   snapshot.history = true;
   snapshot.contents->history = true;
-  snapshot.contents->counts->push_back(Count("sessions", 4));
+  // each kind a history holds
+  for (const auto& kind :
+       {Count("sessions", 4), Count("messages", 212), Count("untrusted", 9), Count("files", 6), Count("omitted", 2),
+        Count("private runs", 1), Count("outside mail", 3), Count("calendar events", 5), Count("fetched pages", 14),
+        Count("file reads", 88), Count("web searches", 7), Count("connected services", 2)}) {
+    snapshot.contents->counts->push_back(kind);
+  }
   urnet::SidecarProgramBinary file;
   file.key = kDigest;
   file.type = "image/png";
@@ -309,23 +315,39 @@ urnet::SidecarProgramArchiveSnapshot SampleProposal() {
   return snapshot;
 }
 
-urnet::SidecarProgramArchiveSnapshot SampleShare() {
+urnet::SidecarProgramArchiveSnapshot SampleShare(const char* audience) {
   urnet::SidecarProgramArchiveSnapshot snapshot = Archive(urnet::SidecarProgramShare);
   urnet::SidecarProgramContents& contents = *snapshot.contents;
-  contents.audience = urnet::SidecarShareTeam;
+  contents.audience = audience;
   contents.link = "https://programs-example.example.com/7Qm3vK2pX9";
   contents.warning = urnet::SidecarShareNoneAlwaysOn;
   urnet::SidecarProgramServer server;
   server.key = "nas";
   server.name = "nas";
   contents.servers = urnet::SidecarProgramServerList{server};
-  contents.lines = urnet::StringList{"Share Weekly dependency update with your network",
-                                     "Its description can be read by anyone who has the link"};
+  // as the core writes them
+  contents.lines = urnet::StringList{
+      "Shares the whole program",
+      audience == std::string_view{urnet::SidecarShareTeam}
+          ? "Anyone with the link sees the description; the team's members, signed in, see the graph and the file"
+          : "Anyone with the link sees the description; anyone signed in with a URnetwork account sees the graph and the "
+            "file"};
+  return snapshot;
+}
+
+urnet::SidecarProgramArchiveSnapshot SampleSmallerShare() {
+  urnet::SidecarProgramArchiveSnapshot snapshot = SampleShare(urnet::SidecarShareAnyone);
+  snapshot.for_goal = true;
+  snapshot.goal = "Update only the dependencies that have a known security fault";
+  snapshot.contents->name = "Security updates";
+  snapshot.contents->description = "Updates the dependencies that have a known fault, and nothing else.";
+  snapshot.contents->goal = snapshot.goal;
+  snapshot.contents->lines->front() = "Shares the part of the program for the goal: " + snapshot.goal;
   return snapshot;
 }
 
 urnet::SidecarProgramArchiveSnapshot SampleSentShare(const char* stage) {
-  urnet::SidecarProgramArchiveSnapshot snapshot = SampleShare();
+  urnet::SidecarProgramArchiveSnapshot snapshot = SampleShare(urnet::SidecarShareAnyone);
   snapshot.review->stage = stage;
   snapshot.review->can_act = false;
   return snapshot;

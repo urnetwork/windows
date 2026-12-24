@@ -786,6 +786,7 @@
     <ClInclude Include="Sidecar\Core\LeftToRight.h" />
     <ClInclude Include="Sidecar\Core\StateWords.h" />
     <ClInclude Include="Sidecar\Core\Evidence.h" />
+    <ClInclude Include="Sidecar\Core\EndSeen.h" />
     <ClInclude Include="Sidecar\Core\StoredSize.h" />
     <ClInclude Include="Sidecar\Core\Strand.h" />
   </ItemGroup>
@@ -812,6 +813,7 @@
     <ClCompile Include="Sidecar\Shell\MigrationBar.cpp" />
     <ClCompile Include="Sidecar\Shell\Links.cpp" />
     <ClCompile Include="Sidecar\Shell\Parts.cpp" />
+    <ClCompile Include="Sidecar\Shell\ReadThrough.cpp" />
     <ClCompile Include="Sidecar\Shell\Pickers.cpp" />
     <ClCompile Include="Sidecar\Shell\Previews.cpp" />
     <ClCompile Include="Sidecar\Shell\Screen.cpp" />
@@ -825,6 +827,7 @@
     <ClInclude Include="Sidecar\Shell\MigrationBar.h" />
     <ClInclude Include="Sidecar\Shell\Links.h" />
     <ClInclude Include="Sidecar\Shell\Parts.h" />
+    <ClInclude Include="Sidecar\Shell\ReadThrough.h" />
     <ClInclude Include="Sidecar\Shell\Pickers.h" />
     <ClInclude Include="Sidecar\Shell\RowList.h" />
     <ClInclude Include="Sidecar\Shell\Screen.h" />
@@ -869,6 +872,7 @@
   <ItemGroup Label="Sidecar Bot">
     <ClCompile Include="Sidecar\Areas\Bot\AgentParts.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\AgentScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\AgentSettingsScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\AgentStrip.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\AttachedParts.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\AttachedScreen.cpp" />
@@ -880,10 +884,17 @@
     <ClCompile Include="Sidecar\Areas\Bot\EnclaveSheet.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\ExitsScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\FeedScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\FileField.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\HarnessesScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\InstructionsScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\LeftOpenReview.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\LeftOpenScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\ModelSamples.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\ModelSettingsScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\PlansScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\ProvidersScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\ModelWords.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\PickerScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\ReviewParts.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\RunCards.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\RunHead.cpp" />
@@ -898,6 +909,7 @@
     <ClCompile Include="Sidecar\Areas\Bot\WorkWords.cpp" />
     <ClInclude Include="Sidecar\Areas\Bot\AgentParts.h" />
     <ClInclude Include="Sidecar\Areas\Bot\AgentScreen.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\AgentSettingsScreen.h" />
     <ClInclude Include="Sidecar\Areas\Bot\AgentStrip.h" />
     <ClInclude Include="Sidecar\Areas\Bot\AttachedParts.h" />
     <ClInclude Include="Sidecar\Areas\Bot\AttachedScreen.h" />
@@ -908,11 +920,19 @@
     <ClInclude Include="Sidecar\Areas\Bot\EnclaveSheet.h" />
     <ClInclude Include="Sidecar\Areas\Bot\ExitsScreen.h" />
     <ClInclude Include="Sidecar\Areas\Bot\FeedScreen.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\FileField.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\FileText.h" />
     <ClInclude Include="Sidecar\Areas\Bot\HarnessesScreen.h" />
     <ClInclude Include="Sidecar\Areas\Bot\InstructionsScreen.h" />
     <ClInclude Include="Sidecar\Areas\Bot\LeftOpenReview.h" />
     <ClInclude Include="Sidecar\Areas\Bot\LeftOpenScreen.h" />
     <ClInclude Include="Sidecar\Areas\Bot\ModelLink.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\ModelSamples.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\ModelSettingsScreen.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\PlansScreen.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\ProvidersScreen.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\ModelWords.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\PickerScreen.h" />
     <ClInclude Include="Sidecar\Areas\Bot\ReviewParts.h" />
     <ClInclude Include="Sidecar\Areas\Bot\RunCards.h" />
     <ClInclude Include="Sidecar\Areas\Bot\RunHead.h" />

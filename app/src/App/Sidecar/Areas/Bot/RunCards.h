@@ -21,6 +21,7 @@
 
 #include "Sidecar/Areas/Bot/BotParts.h"
 #include "Sidecar/Core/KeyedViews.h"
+#include "Sidecar/Shell/ReadThrough.h"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::bot {
@@ -76,11 +77,15 @@ class WorkBar : private Lives {
   const std::shared_ptr<kit::Column> lines_ = kit::Column::MakeHead();
 };
 
+// How much room the deadline has: all it says, one row whose actions are in its menu, or
+// that row with one line.
+enum class DeadlineSize { Whole, Row, Line };
+
 // The run's deadline with what the person can do about it, or for a run without one
-// what it understood. Nothing where it has neither. `folded` it is one row, whose actions
-// are in its menu, unless it waits for the person.
+// what it understood. Nothing where it has neither. It is Whole where it waits for the
+// person, whatever the room.
 void AddDeadline(std::vector<kit::Item>& items, const urnet::SidecarRunDeadlineSnapshot& deadline, bool running,
-                 bool folded, const RunCardActs& acts);
+                 DeadlineSize size, const RunCardActs& acts);
 
 // One thing that waits on the person: everything they decide by, and last what they can
 // do about it.
@@ -99,14 +104,23 @@ struct WaitingCard {
   // in a low window only its first action stands and the others are in its menu. Not for
   // a card whose actions are different answers
   bool folds = false;
+  // In a low window what agrees stands after the text and not beside its first line: the
+  // reasons come before it, and only what refuses is always in sight.
+  bool yesAfter = false;
+  // What is asked, where it can change under the same key: another request starts again
+  // (decision 1155), and what came of the last answer doesn't make it one.
+  std::string asked;
+  // The item or the row that ends what is agreed to, as the recommended answer does with
+  // others under it; "" for the end of the text.
+  std::string lastAsked;
 };
 
 // Those cards one under another, each outlined. One that is still there keeps what is
 // typed in it, and the focus. Where a card has less room than it needs, its text scrolls
-// in it, its warning and its buttons stay, and an arrow beside them says that there is more.
+// in it, its warning and its buttons stay, and what agrees waits for the end of the text.
 class WaitingCards : private Lives {
  public:
-  // `resized` runs when a card's buttons take another height.
+  // `resized` runs when a card's text or its buttons take another height.
   explicit WaitingCards(std::function<void()> resized = {});
   kit::FrameworkElement root() const { return panel_; }
   void Show(const std::vector<WaitingCard>& cards);
@@ -123,12 +137,19 @@ class WaitingCards : private Lives {
     winrt::Microsoft::UI::Xaml::Controls::Border root;
     winrt::Microsoft::UI::Xaml::Controls::TextBlock title{nullptr};
     winrt::Microsoft::UI::Xaml::Controls::ScrollViewer text;
+    std::unique_ptr<ReadThrough> read;
     std::shared_ptr<kit::Column> parts;
+    std::string lastAsked;
     // the warning and the problem
     winrt::Microsoft::UI::Xaml::Controls::TextBlock pinned{nullptr};
     std::shared_ptr<kit::Column> acts;
+    // its text and its buttons as the card has them, before any waits
+    std::vector<kit::Item> texts;
+    std::vector<kit::Item> given;
   };
   std::shared_ptr<Card> Make();
+  // Draws both, with what agrees off until the end of the text was in view.
+  static void Draw(const Card& card);
   // its edge, what is pinned and its buttons
   static double Fixed(const Card& card);
   void ShowTitles();

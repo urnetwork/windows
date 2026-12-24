@@ -108,6 +108,12 @@ void ArchiveCases() {
   const ArchiveState last = state(true, true, true, true);
   Check(ArchiveStepOf(last) == ArchiveStep::Contents && HasStepBack(last), "and last what leaves, with a way back");
   Check(!HasStepBack(state(true, true, true, true, true, true)), "nothing goes back from a file that is written");
+
+  Check(LinkForOf("team") == LinkFor::Team, "a link for the team says so");
+  Check(LinkForOf("anyone") == LinkFor::AnyAccount, "and one for any account");
+  for (const char* const other : {"", "Team", "anyone ", "friends"}) {
+    Check(LinkForOf(other) == LinkFor::Unsaid, "any other word claims nothing about who can read it");
+  }
 }
 
 }  // namespace

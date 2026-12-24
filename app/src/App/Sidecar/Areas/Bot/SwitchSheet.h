@@ -26,7 +26,8 @@ using AsksSessions = std::function<void(std::function<void(const urnet::SidecarS
 // The sheet over a screen's page, while the sessions' controller has a switch.
 class SwitchSlot {
  public:
-  SwitchSlot(kit::FrameworkElement over, const ScreenContext& context, AsksSessions ask);
+  SwitchSlot(kit::FrameworkElement over, const ScreenContext& context, std::shared_ptr<ModelLink> models,
+             AsksSessions ask);
   void Show(const std::optional<urnet::SidecarSessionSwitch>& switching);
   // The choice of a model took the sheet's place, and is closed: it shows again. False
   // where there was none.
@@ -38,9 +39,12 @@ class SwitchSlot {
 
   const kit::FrameworkElement over_;
   const ScreenContext context_;
+  const std::shared_ptr<ModelLink> models_;
   const AsksSessions ask_;
   std::optional<urnet::SidecarSessionSwitch> switching_;
   bool picking_ = false;
+  // a model that was asked for is this slot's only while it is there
+  const std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
   // last, so it closes while what it draws still stands
   OneSheet sheet_;
 };

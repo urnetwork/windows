@@ -78,6 +78,9 @@ struct Action {
   // in a menu, a setting of the page, on or off. `run` asks for the change, and it
   // shows this until the menu is set again
   std::optional<bool> checked;
+  // It lets an agent do what it asks: off until the end of the request was on the screen
+  // (Shell/ReadThrough.h).
+  bool agrees = false;
 };
 
 // What a chip or a strip says by its colour, beside the words that say it too.
@@ -171,6 +174,8 @@ struct Row {
   // off: `supporting` says why
   bool enabled = true;
   std::function<void()> press;
+  // as an action's: a card holds it until all it agrees to was in view
+  bool agrees = false;
   std::optional<Under> under;
 };
 
@@ -369,6 +374,8 @@ class GroupView {
   void Show(const std::vector<Row>& rows);
   // Gives the row the keyboard's focus; false where it is not here.
   bool Focus(const std::string& key);
+  // The row's element, null where it is not here.
+  FrameworkElement At(const std::string& key);
 
  private:
   winrt::Microsoft::UI::Xaml::Controls::Border card_;
@@ -402,6 +409,8 @@ class Column : public std::enable_shared_from_this<Column> {
   // Gives the row the keyboard's focus, as Back does with the row a page was
   // opened from. A Search and a Field take it by their item's key.
   bool Focus(const std::string& rowKey);
+  // What is drawn for the item or a group's row `key`, null for none.
+  FrameworkElement At(const std::string& key) const;
 
  private:
   explicit Column(Surface surface) : surface_(surface) {}
@@ -545,7 +554,7 @@ class Sheet {
  public:
   static std::shared_ptr<Sheet> Make(const winrt::Microsoft::UI::Xaml::XamlRoot& root, const hstring& title,
                                      const std::shared_ptr<Column>& column, Action action,
-                                     std::function<void()> closed = {});
+                                     std::function<void()> closed = {}, const FrameworkElement& body = nullptr);
   const winrt::Microsoft::UI::Xaml::Controls::ContentDialog& dialog() const { return dialog_; }
   // The button as it stands. Busy shows that it works, and takes no press.
   void SetAction(Action action);

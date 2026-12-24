@@ -159,6 +159,15 @@ void EnclaveSheet::AddButton(SheetParts& sheet) {
                   .run = [this, offer = button.offer_id] { Act([offer](const Controller& c) { c.proceed(offer); }); },
                   .enabled = ready,
                   .busy = busy};
+  const urnet::SidecarComputeLaunch& launch = *shown_->launch;
+  if (!launch.terms || button.act == urnet::SidecarComputeActRetry) return;
+  // a price, and who can read what runs there: agreed to once it was in view
+  sheet.action.agrees = true;
+  const urnet::SidecarComputeLaunchTerms& terms = *launch.terms;
+  sheet.asked = terms.name + "\n" + terms.shape + "\n" + terms.provider + "\n" + terms.label + "\n" +
+                terms.region_claim + "\n" + std::to_string(terms.hour_nano_usd) + "\n" +
+                (terms.reserve ? std::to_string(terms.reserve_nano_usd) : std::string("-"));
+  if (const auto& text = launch.disclosure) sheet.asked += "\n" + text->id + "\n" + std::to_string(text->version);
 }
 
 void EnclaveSheet::AddChoice(std::vector<kit::Item>& items) {

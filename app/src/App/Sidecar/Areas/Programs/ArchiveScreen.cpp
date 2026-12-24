@@ -69,8 +69,6 @@ class ArchiveScreen final : public ControllerScreen<Controller, Snapshot> {
     const ArchiveState state = StateNow();
     const ArchiveStep step = ArchiveStepOf(state);
     std::vector<kit::Item> items;
-    // first, and before there is a link: whoever has it reads what stands under this
-    if (sharing_) items.push_back({.key = "link-notice", .part = kit::Words{Loc("programs_link_warning")}});
     if (HasStepBack(state)) {
       AddChoices(items, false);
       body_.Show(std::move(items), {});
@@ -78,6 +76,7 @@ class ArchiveScreen final : public ControllerScreen<Controller, Snapshot> {
       ShowStep(step);
     } else {
       CloseInner();
+      AddLinkWords(items);
       if (step == ArchiveStep::Contents) {
         AddSent(items);
       } else {
@@ -103,6 +102,19 @@ class ArchiveScreen final : public ControllerScreen<Controller, Snapshot> {
             .done = done};
   }
 
+  LinkFor Audience() const { return shown_->contents ? LinkForOf(shown_->contents->audience) : LinkFor::Unsaid; }
+  // First, and before there is a link: what it shows, and to whom. Nothing while that is
+  // unsaid.
+  void AddLinkWords(std::vector<kit::Item>& items) {
+    if (!sharing_ || Audience() == LinkFor::Unsaid) return;
+    if (Audience() == LinkFor::Team) {
+      items.push_back({.key = "link-notice", .part = kit::Words{Loc("programs_link_warning")}});
+      return;
+    }
+    items.push_back({.key = "link-notice", .part = kit::Words{Loc("programs_link_warning_accounts")}});
+    items.push_back({.key = "accounts-notice", .part = kit::Words{Loc("programs_share_accounts_notice")}});
+  }
+
   // ---- what to take ----
 
   void AddChoices(std::vector<kit::Item>& items, bool open) {
@@ -115,9 +127,10 @@ class ArchiveScreen final : public ControllerScreen<Controller, Snapshot> {
                                            Act([goal = which == kSmaller](const Controller& c) { c.setForGoal(goal); });
                                          }}});
     if (!shown_->for_goal) {
-      items.push_back({.key = "history",
-                       .part = kit::Group{{SwitchRow("history", Loc("programs_include_history"), shown_->history, open,
-                                                     [](const Controller& c, bool on) { c.setHistory(on); })}}});
+      kit::Row history = SwitchRow("history", Loc("programs_include_history"), shown_->history, open,
+                                   [](const Controller& c, bool on) { c.setHistory(on); });
+      if (sharing_ && Audience() == LinkFor::AnyAccount) history.supporting = Loc("programs_share_accounts_history");
+      items.push_back({.key = "history", .part = kit::Group{{std::move(history)}}});
       return;
     }
     items.push_back({.key = "goal",
@@ -188,11 +201,17 @@ class ArchiveScreen final : public ControllerScreen<Controller, Snapshot> {
       AddProposal(items, *shown_->proposal, !shown_->deciding, ProposalActsOf(shown_->proposal->version));
       if (IsReviewing(shown_->review)) items.push_back(ReviewOutline());
     } else {
+      AddLinkWords(items);
       AddReviewPending(items, shown_->review);
       AddLeaving(items, true);
     }
-    step_.Show(std::move(items), ProblemWords());
-    inner().SetFoot(Foot());
+    step_.Show(std::move(items), ProblemWords(), Decides() ? AskedOf(*shown_->proposal) : std::string());
+    ShowStepFoot();
+  }
+  void ShowStepFoot() {
+    std::vector<kit::Action> foot = Foot();
+    step_.Hold(foot);
+    inner().SetFoot(std::move(foot));
   }
   void Back() {
     if (!shown_) return;
@@ -240,12 +259,15 @@ class ArchiveScreen final : public ControllerScreen<Controller, Snapshot> {
                      Act([version](const Controller& c) { c.acceptProposal(version); });
                    },
                .enabled = shown_->proposal->can_accept || shown_->deciding,
-               .busy = shown_->deciding},
+               .busy = shown_->deciding,
+               .agrees = true},
               {.label = Loc("programs_discard"), .run = [this] { AskDiscard(); }, .enabled = !shown_->deciding}};
     }
     kit::Action act = Asks() ? ReviewButton(shown_->editor, Loc("programs_propose"), EditorActs())
                              : ReviewButton(shown_->review, sharing_ ? Loc("share") : Loc("programs_export"), Acts());
     if (act.label.empty()) return {};
+    // no link before the page has said whom it is for
+    if (sharing_ && !Asks() && IsReviewed(shown_->review) && Audience() == LinkFor::Unsaid) act.enabled = false;
     return {std::move(act)};
   }
   ReviewActs EditorActs() {
@@ -291,7 +313,7 @@ class ArchiveScreen final : public ControllerScreen<Controller, Snapshot> {
       const std::string path = file_->path();
       if (path.empty()) {
         file_.reset();
-        context().tell(Loc("bridge_part_unsaved"));
+        context().tell(Loc("file_not_saved_there"));
         return;
       }
       Act([version, path](const Controller& c) { c.export_(version, path); });
@@ -316,7 +338,7 @@ class ArchiveScreen final : public ControllerScreen<Controller, Snapshot> {
   }
   void AddWritten(std::vector<kit::Item>& items) {
     if (saved_ == Saved::Failed) {
-      items.push_back(MessageItem("saved", Loc("bridge_part_unsaved"), kit::Action{.label = Loc("retry"), .run = [this] {
+      items.push_back(MessageItem("saved", Loc("file_not_saved_there"), kit::Action{.label = Loc("retry"), .run = [this] {
                                                                                      PlaceAgain();
                                                                                    }}));
     } else if (saved_ == Saved::Yes) {
@@ -380,7 +402,10 @@ class ArchiveScreen final : public ControllerScreen<Controller, Snapshot> {
   std::shared_ptr<SavedFile> file_;
   Saved saved_ = Saved::No;
   ReviewBody body_;
-  ReviewBody step_;
+  // a model wrote the proposal, and the end of it is read before it is accepted
+  ReviewBody step_{[this] {
+    if (shown_ && HasStepBack(StateNow())) ShowStepFoot();
+  }};
   // last, so it closes while what it draws still stands
   OneSheet sheet_;
 };
@@ -408,7 +433,11 @@ void AddArchives(Areas& areas) {
   add("programs.export-editor", SampleEditor());
   add("programs.export-proposal", SampleProposal());
   add("programs.export-instructions", SampleProposal(), "tests");
-  add("programs.share", SampleShare());
+  add("programs.share", SampleShare(urnet::SidecarShareAnyone));
+  add("programs.share-team", SampleShare(urnet::SidecarShareTeam));
+  // a word that this version doesn't know
+  add("programs.share-unknown", SampleShare("friends"));
+  add("programs.share-smaller", SampleSmallerShare());
   add("programs.share-pending", SampleSentShare(urnet::SidecarReviewStagePending));
   add("programs.share-link", SampleSentShare(urnet::SidecarReviewStageDone));
 }

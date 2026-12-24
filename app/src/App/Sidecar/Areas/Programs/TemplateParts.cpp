@@ -18,9 +18,6 @@ namespace {
 
 using Plan = urnet::SidecarTemplatePlan;
 
-// the one template whose rules a model may draft: the sdk takes no draft model for another
-constexpr char kDrafting[] = "evals";
-
 hstring ExactText(int64_t nanoUsd) { return kit::MoneyText(nanoUsd, kit::MoneyForm::Exact); }
 
 hstring MissingPinsWords(const Plan& plan) {
@@ -174,11 +171,11 @@ void AddCosts(std::vector<kit::Item>& items, const Plan& plan, bool open, const 
 
 bool HasDrafts(const Plan& plan, const std::string& change) {
   return change == urnet::SidecarTemplateDrafts || !plan.draft_model.empty() ||
-         (plan.template_ && plan.template_->key == kDrafting);
+         (plan.template_ && plan.template_->can_draft);
 }
 bool HasDrafts(const urnet::SidecarTemplateForm& form) {
   return form.change == urnet::SidecarTemplateDrafts || !form.draft_model.empty() ||
-         (form.template_ && form.template_->key == kDrafting);
+         (form.template_ && form.template_->can_draft);
 }
 
 void AddDraftRows(kit::Group& group, const std::string& model, const std::string& label, bool open, const PlanActs& acts) {

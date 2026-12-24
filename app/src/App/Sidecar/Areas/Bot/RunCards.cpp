@@ -155,10 +155,14 @@ std::vector<kit::Row> ChoiceRows(const urnet::SidecarRunRequest& request,
                     .enabled = enabled,
                     .press = [requests = acts.requests, key = request.key, answer = option.option] {
                       requests([key, answer](const auto& c) { c.choose(key, answer); });
-                    }});
+                    },
+                    .agrees = option.choice == urnet::SidecarRunChoiceSendAnyway});
   }
   return rows;
 }
+
+// A review's last line before its choices: what one agrees to ends there.
+std::string ReadingKey(const std::string& key) { return key + "-reading"; }
 
 // What the run made did not pass its review (T70): why, what would go out, and then
 // what to do with it.
@@ -171,7 +175,7 @@ void AddReviewRequest(std::vector<kit::Item>& items, const urnet::SidecarRunRequ
   } else {
     items.push_back({.key = key + "-text", .part = kit::Words{NameText(request.message), kit::WordsUse::Code}});
   }
-  AddNote(items, key + "-reading", Loc("delivery_review_reading"));
+  AddNote(items, ReadingKey(key), Loc("delivery_review_reading"));
   // T70's order; one that the app doesn't know stands first, in its own words
   constexpr std::array<const char*, 3> kOrder{urnet::SidecarRunChoiceSendAnyway, urnet::SidecarRunChoiceRetry,
                                               urnet::SidecarRunChoiceStop};
@@ -250,7 +254,7 @@ void WorkBar::Show(const urnet::SidecarWorkStatus* status, bool low) {
 }
 
 void AddDeadline(std::vector<kit::Item>& items, const urnet::SidecarRunDeadlineSnapshot& deadline, bool running,
-                 bool folded, const RunCardActs& acts) {
+                 DeadlineSize size, const RunCardActs& acts) {
   if (!deadline.card) return;
   const urnet::SidecarRunCard& card = *deadline.card;
   if (!HasDeadline(card)) {
@@ -275,15 +279,21 @@ void AddDeadline(std::vector<kit::Item>& items, const urnet::SidecarRunDeadlineS
   }
   std::vector<kit::Action> actions = DeadlineActions(card, idle, acts);
   // what the person has to answer keeps its buttons
-  const bool oneRow = folded && !card.can_review && !actions.empty();
+  const bool oneRow = size != DeadlineSize::Whole && !card.can_review && !actions.empty();
+  // in a low window with large text the row has one line's room: by when, unless there is
+  // something newer to say
+  const bool oneLine = oneRow && size == DeadlineSize::Line;
+  const bool due = oneLine && 0 < card.due_millis && !ready && card.overdue_minutes <= 0 &&
+                   card.phase != urnet::SidecarRunStopped;
+  const hstring facts =
+      FactsLine({ready && card.due_millis <= 0 ? hstring{} : DueWords(card),
+                 ready ? Say("bot_deadline_delivered", InSentence(ClockText(card.ready_millis))) : hstring{}, parts});
   items.push_back(GroupOf(
       "deadline",
       {{.key = "deadline",
-        .title = DeadlineTitle(card),
-        .whole = true,
-        .supporting = FactsLine(
-            {ready && card.due_millis <= 0 ? hstring{} : DueWords(card),
-             ready ? Say("bot_deadline_delivered", InSentence(ClockText(card.ready_millis))) : hstring{}, parts}),
+        .title = due ? Say("bot_deadline_due", InSentence(ClockText(card.due_millis))) : DeadlineTitle(card),
+        .whole = !oneLine,
+        .supporting = oneLine ? hstring{} : facts,
         .end = !idle    ? kit::End::Busy(Loc("loading"))
                : oneRow ? kit::End::Menu(actions)
                         : kit::End::Go(),
@@ -312,48 +322,19 @@ std::shared_ptr<WaitingCards::Card> WaitingCards::Make() {
   made->text.HorizontalScrollMode(xaml::Controls::ScrollMode::Disabled);
   // a card that comes is said once, by its title
   made->text.Loaded([](const auto& sender, const auto&) { Announce(sender.template as<kit::FrameworkElement>()); });
-  // with text out of sight it takes the keyboard's focus, and its arrow keys scroll it
-  made->text.UseSystemFocusVisuals(true);
-  made->text.IsTabStop(false);
-  made->text.RegisterPropertyChangedCallback(
-      ScrollViewer::ScrollableHeightProperty(), [](const xaml::DependencyObject& sender, const xaml::DependencyProperty&) {
-        const auto view = sender.as<ScrollViewer>();
-        view.IsTabStop(0 < view.ScrollableHeight());
-      });
-  // Without it nothing says that the text goes on under the edge. The keyboard has the
-  // text itself, and a screen reader all of it.
-  const xaml::Controls::Button more = MakeDownButton(Loc("bot_run_show_more"));
-  more.Margin(xaml::ThicknessHelper::FromLengths(kTight, kTight, 0, 0));
-  more.IsTabStop(false);
-  xaml::Automation::AutomationProperties::SetAccessibilityView(more, xaml::Automation::Peers::AccessibilityView::Raw);
-  SetShown(more, false);
-  const auto showMore = [arrow = winrt::make_weak(more)](const ScrollViewer& view) {
-    const auto button = arrow.get();
-    if (!button) return;
-    SetShown(button, 0 < view.ScrollableHeight());
-    // at the end it keeps its room: a button must not move under the pointer
-    const bool goesOn = view.VerticalOffset() + 1 < view.ScrollableHeight();
-    button.Opacity(goesOn ? 1 : 0);
-    button.IsHitTestVisible(goesOn);
+  const auto seen = [card = std::weak_ptr<Card>(made)] {
+    if (const auto shown = card.lock()) Draw(*shown);
   };
-  made->text.ViewChanged([showMore](const auto& sender, const auto&) { showMore(sender.template as<ScrollViewer>()); });
-  made->text.RegisterPropertyChangedCallback(
-      ScrollViewer::ScrollableHeightProperty(),
-      [showMore](const xaml::DependencyObject& sender, const xaml::DependencyProperty&) {
-        showMore(sender.as<ScrollViewer>());
-      });
-  more.Click([text = winrt::make_weak(made->text)](const auto&, const auto&) {
-    // a line stays in view, so the eye finds where it was
-    const auto view = text.get();
-    if (!view) return;
-    const double step = std::max(LinesHigh(1), view.ViewportHeight() - LinesHigh(1));
-    view.ChangeView(nullptr, view.VerticalOffset() + step, nullptr);
+  made->read = std::make_unique<ReadThrough>(made->text, seen, ReadThrough::On::Card);
+  made->read->EndsWith([card = made.get()]() -> kit::FrameworkElement {
+    return card->lastAsked.empty() ? nullptr : card->parts->At(card->lastAsked);
   });
   made->pinned = kit::MakeText(L"KitDetailTextStyle");
   made->acts = kit::Column::MakeHead();
   const kit::FrameworkElement acts = made->acts->root();
-  for (const kit::FrameworkElement& part : {kit::FrameworkElement(made->pinned), acts}) {
-    part.Margin(xaml::ThicknessHelper::FromLengths(0, kTight, 0, 0));
+  made->pinned.Margin(xaml::ThicknessHelper::FromLengths(0, kTight, 0, 0));
+  acts.Margin(xaml::ThicknessHelper::FromLengths(0, kTight, 0, 0));
+  for (const kit::FrameworkElement& part : {kit::FrameworkElement(made->pinned), acts, made->parts->root()}) {
     part.SizeChanged(Living([this](const auto&, const auto&) {
       if (resized_) resized_();
     }));
@@ -365,20 +346,11 @@ std::shared_ptr<WaitingCards::Card> WaitingCards::Make() {
     row.Height(xaml::GridLengthHelper::Auto());
     content.RowDefinitions().Append(row);
   }
-  content.ColumnDefinitions().Append(xaml::Controls::ColumnDefinition());
-  xaml::Controls::ColumnDefinition end;
-  end.Width(xaml::GridLengthHelper::Auto());
-  content.ColumnDefinitions().Append(end);
-  const auto place = [&content](const kit::FrameworkElement& part, int row, int column, int columns) {
-    xaml::Controls::Grid::SetRow(part, row);
-    xaml::Controls::Grid::SetColumn(part, column);
-    xaml::Controls::Grid::SetColumnSpan(part, columns);
-    content.Children().Append(part);
-  };
-  place(made->text, 0, 0, 2);
-  place(made->pinned, 1, 0, 2);
-  place(acts, 2, 0, 1);
-  place(more, 2, 1, 1);
+  const kit::FrameworkElement parts[] = {made->read->root(), made->pinned, acts};
+  for (int row = 0; row < 3; ++row) {
+    xaml::Controls::Grid::SetRow(parts[row], row);
+    content.Children().Append(parts[row]);
+  }
   made->root.Child(content);
   return made;
 }
@@ -404,20 +376,44 @@ void WaitingCards::Show(const std::vector<WaitingCard>& cards) {
     // the card is one thing to a screen reader, by its title
     xaml::Automation::AutomationProperties::SetName(card->root, cards[i].title);
     xaml::Automation::AutomationProperties::SetName(card->text, cards[i].title);
-    std::vector<kit::Item> items = cards[i].items;
-    std::vector<kit::Item> acts;
+    std::vector<kit::Item>& items = card->texts = cards[i].items;
+    card->given.clear();
+    std::vector<kit::Action> after;
     if (!items.empty() && std::holds_alternative<kit::Actions>(items.back().part)) {
-      auto& bar = std::get<kit::Actions>(items.back().part);
-      bar.folded = low_ && cards[i].folds;
-      if (!bar.actions.empty()) acts.push_back(std::move(items.back()));
+      kit::Item bar = std::move(items.back());
       items.pop_back();
+      auto& acts = std::get<kit::Actions>(bar.part);
+      acts.folded = low_ && cards[i].folds;
+      if (low_ && cards[i].yesAfter) {
+        for (const kit::Action& action : acts.actions) {
+          if (action.agrees) after.push_back(action);
+        }
+        std::erase_if(acts.actions, [](const kit::Action& action) { return action.agrees; });
+      }
+      if (!acts.actions.empty()) card->given.push_back(std::move(bar));
     }
     if (brief) AddNote(items, cards[i].key + "-warning", cards[i].warning);
-    card->parts->Show(std::move(items));
-    SetShown(card->acts->root(), !acts.empty());
-    card->acts->Show(std::move(acts));
+    if (!after.empty()) items.push_back({.key = cards[i].key + "-yes", .part = kit::Actions{std::move(after)}});
+    card->lastAsked = cards[i].lastAsked;
+    Draw(*card);
+    card->read->Ask(cards[i].key + "\n" + cards[i].asked);
+    // off again where this is another request than before
+    Draw(*card);
   }
   ShowTitles();
+}
+
+void WaitingCards::Draw(const Card& card) {
+  const auto held = [&card](std::vector<kit::Item> items) {
+    for (kit::Item& item : items) {
+      if (auto* acts = std::get_if<kit::Actions>(&item.part)) card.read->Hold(acts->actions);
+      if (auto* group = std::get_if<kit::Group>(&item.part)) card.read->Hold(group->rows);
+    }
+    return items;
+  };
+  card.parts->Show(held(card.texts));
+  SetShown(card.acts->root(), !card.given.empty());
+  card.acts->Show(held(card.given));
 }
 
 void WaitingCards::SetRoom(double height) {
@@ -446,8 +442,43 @@ double WaitingCards::Fixed(const Card& card) {
 }
 
 double WaitingCards::least(int lines) {
-  return panel_.Children().Size() == 0 ? 0 : Fixed(*cards_.ViewAt(0)) + LinesHigh(lines);
+  if (panel_.Children().Size() == 0) return 0;
+  const Card& first = *cards_.ViewAt(0);
+  return Fixed(first) + LinesHigh(lines);
 }
+
+namespace {
+
+// All a person decides by: with another word in it, it is another request.
+std::string AskedOf(const urnet::SidecarApprovalDetail& detail) {
+  std::string asked = detail.action_id + "\n" + detail.text;
+  for (const std::string& flag : ValuesOf(detail.flags)) asked += "\n" + flag;
+  for (const auto& field : ValuesOf(detail.fields)) {
+    asked += "\n" + field.label_id + "\n" + field.text + "\n" + field.before;
+  }
+  return asked;
+}
+
+// The same of what a run asks. A review is another one when it was made again.
+std::string AskedOf(const urnet::SidecarRunRequest& request) {
+  return request.title + "\n" + request.message + "\n" +
+         (request.review ? std::to_string(request.review->created_millis) : std::string());
+}
+
+// The same of a question: what the person chose and typed in it doesn't make it another.
+std::string AskedOf(const std::vector<urnet::SidecarRunQuestionPart>& parts) {
+  std::string asked;
+  for (const auto& part : parts) {
+    asked += part.question + "\n";
+    for (const auto& option : ValuesOf(part.options)) {
+      asked += option.recommended ? "*" : "-";
+      asked += option.label + "\n" + option.description + "\n" + option.preview + "\n";
+    }
+  }
+  return asked;
+}
+
+}  // namespace
 
 WaitingCard ApprovalCard(const urnet::SidecarAgentApproval& approval, const RunCardActs& acts) {
   const std::string key = "approval-" + approval.key;
@@ -458,6 +489,7 @@ WaitingCard ApprovalCard(const urnet::SidecarAgentApproval& approval, const RunC
   }
   if (!approval.detail) return card;
   const urnet::SidecarApprovalDetail& detail = *approval.detail;
+  card.asked = AskedOf(detail);
   std::vector<kit::Item>& items = card.items;
   // what to look out for comes before what it is about: that can be longer than the card
   std::vector<hstring> notes;
@@ -470,12 +502,8 @@ WaitingCard ApprovalCard(const urnet::SidecarAgentApproval& approval, const RunC
   // the parts of what it does, where it has any beside its text
   kit::Facts facts;
   for (const auto& field : ValuesOf(detail.fields)) {
-    hstring value = settings::ApprovalFieldText(field.label_id, field.text);
-    if (field.changes) {
-      value = value + L"\n" + Loc("settings_calendar_before") + L": " +
-              settings::ApprovalFieldText(field.label_id, field.before);
-    }
-    facts.facts.push_back({settings::ApprovalFieldLabel(field.label_id), value});
+    facts.facts.push_back({settings::ApprovalFieldLabel(field.label_id),
+                           settings::ApprovalFieldValue(field.label_id, field.text, field.before, field.changes)});
   }
   items.push_back({.key = key + "-facts", .part = std::move(facts)});
 
@@ -492,7 +520,10 @@ WaitingCard ApprovalCard(const urnet::SidecarAgentApproval& approval, const RunC
   };
   std::vector<kit::Action> actions;
   if (detail.can_deny) actions.push_back(decision("bot_run_deny", urnet::SidecarDecisionDeny));
-  if (detail.can_approve) actions.push_back(decision("bot_run_approve", urnet::SidecarDecisionApprove));
+  if (detail.can_approve) {
+    actions.push_back(decision("bot_run_approve", urnet::SidecarDecisionApprove));
+    actions.back().agrees = true;
+  }
   // who may decide it where this device may not, or what came of the last decision
   const std::string& outcome = approval.outcome_id;
   if (!outcome.empty()) {
@@ -528,7 +559,8 @@ WaitingCard DeliveryCard(const urnet::SidecarDelivery& delivery, const RunCardAc
   const std::string& id = delivery.key;
   const std::string key = "delivery-" + id;
   const int64_t revision = delivery.revision;
-  WaitingCard card{.key = key, .title = Loc("delivery_review_failed")};
+  WaitingCard card{
+      .key = key, .title = Loc("delivery_review_failed"), .yesAfter = true, .asked = std::to_string(revision)};
   std::vector<kit::Item>& items = card.items;
   if (delivery.review) {
     AddReasons(items, key, *delivery.review);
@@ -556,7 +588,8 @@ WaitingCard DeliveryCard(const urnet::SidecarDelivery& delivery, const RunCardAc
                          [deliveries = acts.deliveries, id, revision] {
                            deliveries([id, revision](const Controller& c) { c.send(id, revision); });
                          },
-                     .enabled = delivery.can_send && !delivery.acting});
+                     .enabled = delivery.can_send && !delivery.acting,
+                     .agrees = true});
   if (openRun) actions.push_back({.label = Loc("delivery_review_open"), .run = std::move(openRun)});
   items.push_back({.key = key + "-acts", .part = kit::Actions{std::move(actions)}});
   return card;
@@ -577,9 +610,11 @@ WaitingCard RequestCard(const urnet::SidecarRunRequest& request, const RunCardAc
                             : limit                 ? Say("plan_limit_title", InSentence(request.plan))
                             : request.title.empty() ? Loc("bot_run_request_title")
                                                     : NameText(request.title)};
+  card.asked = AskedOf(request);
   std::vector<kit::Item>& items = card.items;
   if (review) {
     AddReviewRequest(items, request, enabled, acts);
+    card.lastAsked = ReadingKey(key);
   } else {
     if (request.untrusted) card.warning = Loc("bot_run_untrusted_text");
     if (!request.message.empty()) items.push_back({.key = key + "-text", .part = kit::Words{NameText(request.message)}});
@@ -618,7 +653,8 @@ WaitingCard RequestCard(const urnet::SidecarRunRequest& request, const RunCardAc
                         .enabled = enabled},
                        {.label = Loc("yes"),
                         .run = act([key](const Controller& c) { c.confirm(key, true); }),
-                        .enabled = enabled}};
+                        .enabled = enabled,
+                        .agrees = true}};
   } else if (request.kind == urnet::SidecarRunRequestInput) {
     const TypedFields::Fill fill = fields.Of(key, request.text);
     items.push_back({.key = key + "-field",
@@ -660,6 +696,16 @@ bool WaitsForAnswer(const urnet::SidecarRunQuestion& question) {
   return question.state == urnet::SidecarRunQuestionWaiting || question.state == urnet::SidecarRunQuestionSending;
 }
 
+namespace {
+
+std::string OptionKey(const std::string& key, size_t part, const urnet::SidecarRunQuestionOption& option) {
+  return key + "-" + std::to_string(part) + "-" + std::to_string(option.option);
+}
+
+std::string PreviewKey(const std::string& optionKey) { return optionKey + "-preview"; }
+
+}  // namespace
+
 void AddQuestionParts(std::vector<kit::Item>& items, const std::string& key,
                       const std::vector<urnet::SidecarRunQuestionPart>& parts, bool named, bool enabled,
                       const QuestionActs& acts, TypedFields& fields) {
@@ -677,7 +723,7 @@ void AddQuestionParts(std::vector<kit::Item>& items, const std::string& key,
     }
     std::vector<kit::Row> rows;
     for (const auto& option : ValuesOf(part.options)) {
-      const std::string optionKey = partKey + "-" + std::to_string(option.option);
+      const std::string optionKey = OptionKey(key, at, option);
       rows.push_back({.key = optionKey,
                       .title = NameText(option.label),
                       .whole = true,
@@ -691,7 +737,8 @@ void AddQuestionParts(std::vector<kit::Item>& items, const std::string& key,
       // under the answer it shows, which starts a card of its own again
       items.push_back(GroupOf(optionKey + "-row", std::move(rows)));
       rows.clear();
-      items.push_back({.key = optionKey + "-preview", .part = kit::Words{NameText(option.preview), kit::WordsUse::Code}});
+      items.push_back({.key = PreviewKey(optionKey),
+                       .part = kit::Words{NameText(option.preview), kit::WordsUse::Code}});
     }
     if (!rows.empty()) items.push_back(GroupOf(partKey + "-options", std::move(rows)));
     const std::string fieldKey = partKey + "-other";
@@ -718,6 +765,14 @@ WaitingCard QuestionCard(const urnet::SidecarRunQuestion& question, const RunCar
   WaitingCard card{.key = "question-" + key, .title = one ? NameText(parts[0].question) : hstring{}};
   // the second of its actions only sends the answer that is marked in the list
   card.folds = true;
+  card.asked = AskedOf(parts);
+  for (size_t part = 0; part < parts.size(); ++part) {
+    for (const auto& option : ValuesOf(parts[part].options)) {
+      if (!option.recommended) continue;
+      card.lastAsked = OptionKey(key, part, option);
+      if (!option.preview.empty()) card.lastAsked = PreviewKey(card.lastAsked);
+    }
+  }
   std::vector<kit::Item>& items = card.items;
   if (question.tainted) card.warning = Loc("bot_run_untrusted_text");
   AddQuestionParts(items, key, parts, one, idle,
@@ -751,7 +806,8 @@ WaitingCard QuestionCard(const urnet::SidecarRunQuestion& question, const RunCar
                                    [questions = acts.questions, key] {
                                      questions([key](const Controller& c) { c.sendRecommended(key); });
                                    },
-                               .enabled = idle});
+                               .enabled = idle,
+                               .agrees = true});
   }
   items.push_back({.key = key + "-acts", .part = std::move(actions)});
   return card;

@@ -261,11 +261,14 @@ class LeftOpenScreen final : public ListScreen<Controller, Snapshot, Row> {
       const urnet::SidecarLeftOpenReview& review = *shown_->review;
       if (!review_) {
         review_ = std::make_unique<LeftOpenReview>(
-            [this](std::function<void(const Controller&)> act) { Act(std::move(act)); });
+            [this](std::function<void(const Controller&)> act) { Act(std::move(act)); },
+            [this] {
+              if (review_) inner().SetFoot(review_->actions());
+            });
       }
       OpenInner(review.item_key + kReview, LeftOpenVerb(review.verb, review.kind), back, review_->root());
       review_->Show(review);
-      inner().SetFoot({review_->action()});
+      inner().SetFoot(review_->actions());
       return;
     }
     if (!shown_ || (!shown_->item && !shown_->opening && !shown_->gone)) {
@@ -352,10 +355,16 @@ class LeftOpenScreen final : public ListScreen<Controller, Snapshot, Row> {
     if (row.page_id == urnet::SidecarLeftOpenPagePrivacy) {
       foot.push_back({.label = Loc("bot_thr_privacy"), .run = [this] { context().open({"privacy", ""}); }});
     } else if (row.page_id == urnet::SidecarLeftOpenPageEditor) {
-      std::string file = ValuesOf(shown_->item->paths).empty() ? std::string() : ValuesOf(shown_->item->paths).front();
-      foot.push_back({.label = Loc("bot_thr_editor"), .run = [this, argument = ArgumentOf({row.agent_id, file})] {
-                        context().open({"T44", argument});
-                      }});
+      if constexpr (kOpensFiles) {
+        // one that is still the person's own draft of one file
+        const std::vector<std::string>& paths = ValuesOf(shown_->item->paths);
+        if (!row.untrusted && paths.size() == 1) {
+          foot.push_back({.label = Loc("bot_thr_editor"),
+                          .run = [this, argument = ArgumentOf({row.agent_id, paths.front(), key})] {
+                            context().open({"T44", argument});
+                          }});
+        }
+      }
     } else if (row.can_restore) {
       foot.push_back({.label = Loc("bot_thr_restore"), .run = act(&Controller::restore)});
     } else if (row.can_finish) {
@@ -583,7 +592,7 @@ Snapshot SampleAnswer() {
 Snapshot SampleState(const char* state) {
   Snapshot snapshot;
   snapshot.version = 1;
-  snapshot.read = SampleRead(state, "none", true);
+  snapshot.read = SampleRead(state, "none", state == std::string_view(urnet::SidecarReadFailed));
   return snapshot;
 }
 

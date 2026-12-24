@@ -621,8 +621,8 @@ FeedSample SampleMany() {
 FeedSample SampleState(const char* state) {
   FeedSample sample;
   sample.feed.version = 1;
-  sample.feed.read = SampleRead(state, "none", true);
-  sample.feed.agents_read = SampleRead(state, "none", true);
+  sample.feed.read = SampleRead(state, "none", state == std::string_view(urnet::SidecarReadFailed));
+  sample.feed.agents_read = SampleRead(state, "none", state == std::string_view(urnet::SidecarReadFailed));
   return sample;
 }
 

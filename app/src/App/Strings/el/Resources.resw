@@ -815,6 +815,10 @@
     <value>Κάθε εκτέλεση αρχίζει με τις οδηγίες σας. Μαζί με τις προτιμήσεις σας πηγαίνουν στο μοντέλο που αναγράφεται. Ο πράκτορας διαβάζει και το AGENTS.md του αποθετηρίου και το εμπιστεύεται μόνο από δικές σας συσκευές ή καθαρές εκτελέσεις.</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. Your instructions start every run. They and your preferences go to the model named for that run. The agent also reads the repository’s AGENTS.md and trusts it only if it came from your own devices or clean runs.</comment>
   </data>
+  <data name="agent_prefs_folder_refused" xml:space="preserve">
+    <value>Δεν είναι δυνατή η παρακολούθηση του προσωπικού σας φακέλου ή ολόκληρου δίσκου. Επιλέξτε έναν φάκελο μέσα σε αυτούς.</value>
+    <comment>Settings, Agents (T72 in DESIGN-UI.md), on a computer: the person chose a folder to be watched that can't be, their home folder or the top of a drive. A folder inside either can.</comment>
+  </data>
   <data name="agent_prefs_folders" xml:space="preserve">
     <value>Φάκελοι</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. Folders</comment>
@@ -3962,6 +3966,14 @@
     <value>Δεν αναφέρθηκε στόχος</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The plan screen's heading when the agent reported no goal.</comment>
   </data>
+  <data name="bot_work_not_here" xml:space="preserve">
+    <value>Αυτή η εκτέλεση δεν βρίσκεται σε αυτή τη συσκευή ή έχει τελειώσει. Ανοίξτε εδώ τη συνεδρία της για να παρακολουθείτε το πλάνο της.</value>
+    <comment>The Bot tab's plan screen (T25 in DESIGN-UI.md): what an AI agent reports of its work, a goal and its steps. The agent can be on this device, on another of the person's devices or on a computer in the cloud. "Run" is one stretch of the agent's work; "session" is the conversation it is part of, which the person can open on this device too. In place of the plan, when the run is not on this device and its session isn't open here either, or the run has ended.</comment>
+  </data>
+  <data name="bot_work_not_known" xml:space="preserve">
+    <value>Αυτή η εκτέλεση δεν έχει στείλει ακόμη πλάνο. Θα εμφανιστεί εδώ όταν το αλλάξει ξανά ο πράκτορας.</value>
+    <comment>The Bot tab's plan screen (T25 in DESIGN-UI.md): what an AI agent reports of its work, a goal and its steps. The agent can be on this device, on another of the person's devices or on a computer in the cloud. "Run" is one stretch of the agent's work; "session" is the conversation it is part of, which the person can open on this device too. In place of the plan, when the session is open here and the other device or computer has an earlier version of the app, which says nothing of a plan until the agent changes it. Whether the run has a plan is not known until then.</comment>
+  </data>
   <data name="bot_work_of" xml:space="preserve">
     <value>{0} από {1}</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. How far along: {done} steps finished of {total} in all, as "12 of 20".</comment>
@@ -4220,7 +4232,7 @@
   </data>
   <data name="bridge_visitor_accounts" xml:space="preserve">
     <value>Όλοι με λογαριασμό URnetwork</value>
-    <comment>Android Bridge BR5. Anyone with a URnetwork account</comment>
+    <comment>One of the choices of who may open something: everyone who signs in with a URnetwork account, in any network. For a website that the person's own computer serves (BR5 in DESIGN-UI.md), and for the link to a program, a saved set of AI agents (T16, under programs_audience).</comment>
   </data>
   <data name="bridge_visitor_ask" xml:space="preserve">
     <value>Ερώτηση</value>
@@ -6027,6 +6039,10 @@
   <data name="burner_send_again" xml:space="preserve">
     <value>Αποστολή ξανά</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. The button that sends an email once more: after another device approved it, or after a try that may not have worked.</comment>
+  </data>
+  <data name="burner_send_busy" xml:space="preserve">
+    <value>Δεν στάλθηκε ακόμη. Δοκιμάστε ξανά σε λίγο.</value>
+    <comment>Writing an email in the Burner tab, in the five-tab app, also once it is opened from the Outbox. Burner, a product name, is the app's private email and password manager. The person pressed Send while the app's mail was busy for a moment: the email surely did not go, nothing is wrong with it, and Send is still there.</comment>
   </data>
   <data name="burner_send_when_approved" xml:space="preserve">
     <value>Αποστολή μετά την έγκριση</value>
@@ -7843,6 +7859,10 @@
   <data name="connected_apps_month_usage" xml:space="preserve">
     <value>{0} πληρωμένων δεδομένων τον μήνα {1}</value>
     <comment>Account Connected apps (A5): the paid data this site used in the reported UTC month. {bytes} is a formatted size including its unit, and {month} is a localized month and year.</comment>
+  </data>
+  <data name="connected_apps_no_matches" xml:space="preserve">
+    <value>Δεν βρέθηκαν ιστότοποι.</value>
+    <comment>Connected apps (A5). In place of the list, under the search field, when a search matches none of the sites.</comment>
   </data>
   <data name="connected_apps_paying" xml:space="preserve">
     <value>Πληρώνονται από το υπόλοιπο δεδομένων σας</value>
@@ -11432,6 +11452,10 @@
     <value>Τα σχόλιά σας στάλθηκαν.</value>
     <comment>Feedback screen: the heading of the overlay shown after feedback is sent.</comment>
   </data>
+  <data name="file_not_saved_there" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η αποθήκευση του αρχείου εκεί.</value>
+    <comment>The Bot tab's program pages (T15 in DESIGN-UI.md): the member exported a program and picked a place for its file. The file could not be written to that place; another place may work.</comment>
+  </data>
   <data name="finish_signing_in" xml:space="preserve">
     <value>Ολοκλήρωση σύνδεσης</value>
     <comment>Button: repeats only the client step (registering this device) for an account whose token is saved but has no device client, after a failed client step or after a restart (owner decision 10). It never creates the account again.</comment>
@@ -11693,7 +11717,7 @@
   </data>
   <data name="hotspot_proxy_allow" xml:space="preserve">
     <value>Να επιτρέπεται</value>
-    <comment>Hotspot proxy screen: the button on a row of Blocked devices that lifts the block, so the device can connect again. Not tagged apple: there the same source text is the direct_update_allow key.</comment>
+    <comment>Hotspot proxy screen: the button on a row of Blocked devices that lifts the block, so the device can connect again. ur.io: the button on the card that asks to allow a mail host its weak mode. Not tagged apple: there the same source text is the direct_update_allow key.</comment>
   </data>
   <data name="hotspot_proxy_blocked_devices" xml:space="preserve">
     <value>Αποκλεισμένες συσκευές</value>
@@ -12916,9 +12940,17 @@
     <value>Δεν υπάρχει αρκετός χώρος σε αυτό το τηλέφωνο.</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where a download stopped for lack of storage on the phone.</comment>
   </data>
+  <data name="models_pull_no_space_device" xml:space="preserve">
+    <value>Δεν υπάρχει αρκετός χώρος σε αυτή τη συσκευή.</value>
+    <comment>The words of models_pull_no_space for an app on a computer. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where a download stopped for lack of storage on the device.</comment>
+  </data>
   <data name="models_pull_refused" xml:space="preserve">
     <value>Αυτό το μοντέλο δεν μπορεί να εκτελεστεί σε αυτό το τηλέφωνο.</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where the sdk refused a download because the model can't run on this phone.</comment>
+  </data>
+  <data name="models_pull_refused_device" xml:space="preserve">
+    <value>Αυτό το μοντέλο δεν μπορεί να εκτελεστεί σε αυτή τη συσκευή.</value>
+    <comment>The words of models_pull_refused for an app on a computer. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where the sdk refused a download because the model can't run on this device.</comment>
   </data>
   <data name="models_pull_resume" xml:space="preserve">
     <value>Συνέχιση λήψης</value>
@@ -12935,6 +12967,10 @@
   <data name="models_remove_line" xml:space="preserve">
     <value>Τα αρχεία του θα διαγραφούν από το τηλέφωνο. Μπορείτε να το κατεβάσετε ξανά.</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. The remove dialog's text.</comment>
+  </data>
+  <data name="models_remove_line_device" xml:space="preserve">
+    <value>Τα αρχεία του θα διαγραφούν από αυτή τη συσκευή. Μπορείτε να το κατεβάσετε ξανά.</value>
+    <comment>The words of models_remove_line for an app on a computer. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. The remove dialog's text.</comment>
   </data>
   <data name="models_remove_title" xml:space="preserve">
     <value>Αφαίρεση του {};</value>
@@ -13403,6 +13439,10 @@
   <data name="none" xml:space="preserve">
     <value>Κανένα</value>
     <comment>Empty value: the VLESS settings show it for no security and no flow (all apps), and the Referrals section shows it on windows and linux when no referral network is linked.</comment>
+  </data>
+  <data name="not_available_yet" xml:space="preserve">
+    <value>Αυτό δεν είναι ακόμη διαθέσιμο.</value>
+    <comment>What the app can't do on any device yet, though its page is already there. The whole sentence, drawn where the button that would do it stands, with no button, price or form beside it. First on a template's page (T51) and on the pages of the skills and imports (T54 to T59), for as long as nobody provides a secure enclave to install them in. Not for something that may work again later today: that is sidecar_state_unavailable (Not available right now).</comment>
   </data>
   <data name="not_now" xml:space="preserve">
     <value>Όχι τώρα</value>
@@ -15117,6 +15157,42 @@
     <value>Χρήση του {0} για τον {1} στο {2} με το πρόγραμμά μου</value>
     <comment>Android Programs. Consent to use a specific plan model for an agent in a derived program.</comment>
   </data>
+  <data name="programs_count_calendar" xml:space="preserve">
+    <value>Συμβάντα ημερολογίου</value>
+    <comment>The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. What the agents read in or wrote to calendars.</comment>
+  </data>
+  <data name="programs_count_mail" xml:space="preserve">
+    <value>Μηνύματα email</value>
+    <comment>The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. What the agents read in or from mailboxes.</comment>
+  </data>
+  <data name="programs_count_messages" xml:space="preserve">
+    <value>Μηνύματα</value>
+    <comment>The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. Messages in the program’s past sessions: what the person and the agents wrote and what the tools answered.</comment>
+  </data>
+  <data name="programs_count_omitted" xml:space="preserve">
+    <value>Αρχεία που εξαιρέθηκαν</value>
+    <comment>The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. Files that stay out, such as pictures: the safety check can’t look into them and nobody chose them.</comment>
+  </data>
+  <data name="programs_count_pages" xml:space="preserve">
+    <value>Ιστοσελίδες</value>
+    <comment>The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. Web pages the agents read.</comment>
+  </data>
+  <data name="programs_count_private" xml:space="preserve">
+    <value>Ιδιωτικές συνεδρίες που εξαιρέθηκαν</value>
+    <comment>The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. Sessions that the person kept private, so they are not in the file.</comment>
+  </data>
+  <data name="programs_count_reads" xml:space="preserve">
+    <value>Αναγνώσεις αρχείων</value>
+    <comment>The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. How many times the agents read a file.</comment>
+  </data>
+  <data name="programs_count_searches" xml:space="preserve">
+    <value>Αναζητήσεις στον ιστό</value>
+    <comment>The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. Searches the agents made on the web.</comment>
+  </data>
+  <data name="programs_count_untrusted" xml:space="preserve">
+    <value>Μηνύματα με εξωτερικό κείμενο</value>
+    <comment>The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. Those of the messages that hold words from outside, such as a web page or an email, which nobody has checked.</comment>
+  </data>
   <data name="programs_daily" xml:space="preserve">
     <value>Κάθε μέρα</value>
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A choice of how often a program starts: once a day.</comment>
@@ -15327,7 +15403,11 @@
   </data>
   <data name="programs_link_warning" xml:space="preserve">
     <value>Όποιος έχει τον σύνδεσμο βλέπει το όνομα του προγράμματος, την περιγραφή του και το όνομα του δικτύου σας. Μόνο συνδεδεμένα μέλη του δικτύου σας μπορούν να δουν τους πράκτορές του και να το εισαγάγουν, όσο μια επαληθευμένη συσκευή εξυπηρετεί τον σύνδεσμο.</value>
-    <comment>The Bot tab’s page that shares a program by link (T18 in DESIGN-UI.md): a warning under the choices, before the link is made. A program is a saved set of AI agents. Without a sign-in the page at the link shows the program’s name, description, number of agents, date and the sharing network’s name. Its agents and its file open only to signed-in members of that network. The link works only while one of the network’s own devices, whose identity was checked, is online to answer it.</comment>
+    <comment>The Bot tab’s page that shares a program by link (T16 in DESIGN-UI.md): a warning under the choices, before the link is made. A program is a saved set of AI agents. Without a sign-in the page at the link shows the program’s name, description, number of agents, date and the sharing network’s name. Its agents and its file open only to signed-in members of that network; programs_link_warning_accounts is its other version, for a link for anyone with an account. The link works only while one of the network’s own devices, whose identity was checked, is online to answer it.</comment>
+  </data>
+  <data name="programs_link_warning_accounts" xml:space="preserve">
+    <value>Όποιος έχει τον σύνδεσμο βλέπει το όνομα του προγράμματος, την περιγραφή του και το όνομα του δικτύου σας. Όποιος συνδεθεί με λογαριασμό URnetwork, σε οποιοδήποτε δίκτυο, μπορεί να δει τους πράκτορές του και να το εισαγάγει, όσο μια επαληθευμένη συσκευή εξυπηρετεί τον σύνδεσμο.</value>
+    <comment>The Bot tab’s page that shares a program by link (T16 in DESIGN-UI.md). A program is a saved set of AI agents. The warning under the choices once the person has picked that anyone with a URnetwork account may open the link, in place of programs_link_warning. Without a sign-in the page at the link shows the name, description, number of agents, date and the sharing network’s name. The link works only while one of the network’s own devices, whose identity was checked, is online to answer it.</comment>
   </data>
   <data name="programs_local_month_saving" xml:space="preserve">
     <value>Εξοικονόμηση {} με αναμονή σε αυτή τη συσκευή αυτόν τον μήνα (UTC)</value>
@@ -15653,9 +15733,33 @@
     <value>Εξυπηρετείται από</value>
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program by link: the heading over the member's devices that answer the link.</comment>
   </data>
-  <data name="programs_share_anyone" xml:space="preserve">
-    <value>Όποιος έχει τον σύνδεσμο</value>
-    <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program by link: a choice. Everyone who has the link can read and import the program.</comment>
+  <data name="programs_share_accounts_history" xml:space="preserve">
+    <value>Όλοι με λογαριασμό URnetwork θα μπορούσαν τότε να διαβάσουν τις προηγούμενες συνεδρίες του και τα αρχεία τους.</value>
+    <comment>The Bot tab’s page that shares a program by link (T16 in DESIGN-UI.md). A program is a saved set of AI agents. Under the switch that puts the program’s history in the file, while the link is for anyone with a URnetwork account. The history is what the agents and the person wrote in past sessions, with the files they used.</comment>
+  </data>
+  <data name="programs_share_accounts_notice" xml:space="preserve">
+    <value>Διαβάζουν τις πλήρεις οδηγίες κάθε πράκτορα. Το αρχείο κοινοποιείται όπως είναι γραμμένο: ονόματα, διευθύνσεις, ονόματα φακέλων και σημειώσεις δεν αφαιρούνται.</value>
+    <comment>The Bot tab’s page that shares a program by link (T16 in DESIGN-UI.md). A program is a saved set of AI agents. A warning right under the choice of who can open the link, once it is anyone with a URnetwork account, people outside the network included. The safety check takes out only passwords, keys and other secrets, so everything else in the file reaches them.</comment>
+  </data>
+  <data name="programs_share_closed" xml:space="preserve">
+    <value>Κανείς δεν μπορεί να τον ανοίξει τώρα: το δίκτυό σας έχει απενεργοποιήσει την κοινοποίηση ή αυτή η συσκευή δεν έχει διαβάσει ακόμη τη ρύθμισή του</value>
+    <comment>The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. Beside a link that opens for nobody at the moment: the network’s own setting has turned the sharing of programs off, or this device has not read that setting yet.</comment>
+  </data>
+  <data name="programs_share_held" xml:space="preserve">
+    <value>Η ρύθμιση του δικτύου σας επιτρέπει τώρα μόνο στα μέλη του να τον ανοίξουν</value>
+    <comment>The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. Beside a link that was shared with anyone with a URnetwork account, while the network’s own setting lets only its members open shared programs. The link opens to everyone again if the setting changes back.</comment>
+  </data>
+  <data name="programs_share_narrow" xml:space="preserve">
+    <value>Μόνο μέλη</value>
+    <comment>The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. The button beside a link that anyone with a URnetwork account may open: from then on only the network’s own members can. Also the button of the question that follows (programs_share_narrow_title).</comment>
+  </data>
+  <data name="programs_share_narrow_body" xml:space="preserve">
+    <value>Όλοι οι άλλοι απορρίπτονται από εδώ και πέρα. Ό,τι έχει ήδη ανοίξει ή αποθηκεύσει κάποιος δεν μπορεί να ανακληθεί. Για να το κοινοποιήσετε ξανά σε οποιονδήποτε λογαριασμό, δημιουργήστε νέο σύνδεσμο.</value>
+    <comment>The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. Under programs_share_narrow_title: what changes and what doesn’t. A link can never be opened to more people again; that takes a new link.</comment>
+  </data>
+  <data name="programs_share_narrow_title" xml:space="preserve">
+    <value>Να μείνει αυτός ο σύνδεσμος μόνο για τα μέλη του δικτύου σας;</value>
+    <comment>The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. The question before a link that anyone with a URnetwork account may open is left to the network’s own members alone.</comment>
   </data>
   <data name="programs_share_none" xml:space="preserve">
     <value>Καμία συσκευή δεν μπορεί να εξυπηρετήσει τον σύνδεσμο τώρα, οπότε δεν απαντά ακόμη.</value>
@@ -17671,6 +17775,22 @@
     <value>Αποσύνδεση</value>
     <comment>Used in NetworkApp.swift.</comment>
   </data>
+  <data name="sign_out_browser_still_listed" xml:space="preserve">
+    <value>Τα δεδομένα αυτού του προγράμματος περιήγησης διαγράφηκαν. Δεν ήταν δυνατή η ενημέρωση του δικτύου σας, οπότε θα παραμείνει στις συσκευές σας μέχρι να το καταργήσετε από άλλη συσκευή.</value>
+    <comment>On ur.io in a browser, after the person chose Also remove this browser while signing out without a connection: what this browser kept is deleted, but the person’s network still shows the browser among their devices. A Sign out button follows.</comment>
+  </data>
+  <data name="sign_out_remove_browser" xml:space="preserve">
+    <value>Κατάργηση και αυτού του προγράμματος περιήγησης</value>
+    <comment>On ur.io in a browser, in the dialog that Sign out opens. A switch, off at first: signing out also takes this browser off the person’s devices and deletes what it keeps. Short.</comment>
+  </data>
+  <data name="sign_out_remove_browser_detail" xml:space="preserve">
+    <value>Διαγράφει τα email, τις συνομιλίες και τα αρχεία που φυλάει για εσάς. Ό,τι δεν υπάρχει ακόμη σε άλλη συσκευή χάνεται.</value>
+    <comment>On ur.io in a browser, in the dialog that Sign out opens, under the switch Also remove this browser. “It” is this browser. What only this browser has is gone for good.</comment>
+  </data>
+  <data name="sign_out_remove_unavailable" xml:space="preserve">
+    <value>Αυτό το πρόγραμμα περιήγησης δεν μπορεί να καταργηθεί αυτή τη στιγμή.</value>
+    <comment>On ur.io in a browser, in the dialog that Sign out opens, when the switch Also remove this browser can’t be used, or removing the browser failed. The person can still sign out without it.</comment>
+  </data>
   <data name="sign_with_wallet" xml:space="preserve">
     <value>Υπογραφή με πορτοφόλι</value>
     <comment>Button text for signing in with a wallet.</comment>
@@ -17870,6 +17990,38 @@
   <data name="site_data_limit_pro" xml:space="preserve">
     <value>Τα δεδομένα Pro αυτού του κύκλου εξαντλήθηκαν. Εξακολουθείτε να λαμβάνετε τα δωρεάν ημερήσια δεδομένα σας κάθε μέρα στις 00:00 UTC, τα δεδομένα Pro ανανεώνονται στην αρχή του επόμενου κύκλου συνδρομής σας, και ένα πακέτο δεδομένων προσθέτει περισσότερα τώρα.</value>
     <comment>ur.io Connect screen and the browser extension popup: out-of-balance notice for a Pro account whose plan data is used up (title: Data limit reached). Pro's 10 TiB is granted at the start of each of the network's own subscription cycles, not on a fixed day of the month. Every account, Pro included, also gets the free daily data at 00:00 UTC, which a Pro account uses once its plan data is used up. A data pack (sold on ur.io, the Buy data button beside this line) adds data at once. Keep Pro and 00:00 UTC as is.</comment>
+  </data>
+  <data name="site_desktop_body" xml:space="preserve">
+    <value>Η εφαρμογή για {} συνδέει ολόκληρο τον υπολογιστή σας στο URnetwork. Η εφαρμογή ιστού συνδέει μόνο αυτό το πρόγραμμα περιήγησης.</value>
+    <comment>On ur.io/app in a browser on a Mac, Windows or Linux computer, the page before the web app that suggests the desktop app. The text below the heading. {system} is Mac, Windows or Linux and is never translated.</comment>
+  </data>
+  <data name="site_desktop_body_none" xml:space="preserve">
+    <value>Η εφαρμογή για {} συνδέει ολόκληρο τον υπολογιστή σας στο URnetwork. Η εφαρμογή ιστού δεν μπορεί να συνδέσει αυτό το πρόγραμμα περιήγησης, αλλά μπορείτε να διαχειριστείτε σε αυτήν τον λογαριασμό σας.</value>
+    <comment>On ur.io/app in a browser on a Mac, Windows or Linux computer, the page before the web app that suggests the desktop app. The text below the heading in a browser that can’t run the URnetwork extension, such as Safari: the web app can’t connect it. {system} is Mac, Windows or Linux and is never translated.</comment>
+  </data>
+  <data name="site_desktop_get" xml:space="preserve">
+    <value>Λήψη εφαρμογής για {}</value>
+    <comment>On ur.io/app in a browser on a Mac, Windows or Linux computer, the page before the web app that suggests the desktop app. The main button; it leads to the install page of that system. {system} is Mac, Windows or Linux and is never translated.</comment>
+  </data>
+  <data name="site_desktop_linux" xml:space="preserve">
+    <value>Για Ubuntu 24.04 ή νεότερο. Υπάρχουν επίσης πακέτα για Debian, Fedora, RHEL και Arch, καθώς και σενάριο εγκατάστασης για άλλα συστήματα.</value>
+    <comment>On the page before the web app that suggests the desktop app, on Linux only, below the text about the app: which Linux systems the app is made for. The button beside it leads to the page with every package. Ubuntu, Debian, Fedora, RHEL and Arch are names.</comment>
+  </data>
+  <data name="site_desktop_remember" xml:space="preserve">
+    <value>Απομνημόνευση της επιλογής μου</value>
+    <comment>On ur.io/app in a browser on a Mac, Windows or Linux computer, the page before the web app that suggests the desktop app. A checkbox, off at first: this browser keeps which of the two buttons the person then presses, and doesn’t ask again.</comment>
+  </data>
+  <data name="site_desktop_settings" xml:space="preserve">
+    <value>Εφαρμογή ιστού ή εφαρμογή για {}</value>
+    <comment>ur.io/app › Account › Settings in a browser on a Mac, Windows or Linux computer: a row that opens the page that suggests the desktop app again, with the choice open. {system} is Mac, Windows or Linux and is never translated.</comment>
+  </data>
+  <data name="site_desktop_title" xml:space="preserve">
+    <value>URnetwork για {}</value>
+    <comment>On ur.io/app in a browser on a Mac, Windows or Linux computer, the page before the web app that suggests the desktop app. Its heading, four words at most. {system} is Mac, Windows or Linux and is never translated.</comment>
+  </data>
+  <data name="site_desktop_web" xml:space="preserve">
+    <value>Χρήση της εφαρμογής ιστού</value>
+    <comment>On ur.io/app in a browser on a Mac, Windows or Linux computer, the page before the web app that suggests the desktop app. The second button: goes on to the web app, in this browser.</comment>
   </data>
   <data name="site_ext_setting_up" xml:space="preserve">
     <value>Ρύθμιση…</value>
@@ -19535,6 +19687,10 @@
     <value>Ρωτήστε ό,τι θέλετε, αναφέρετε ένα πρόβλημα ή επισυνάψτε αρχεία καταγραφής. Οι απαντήσεις εμφανίζονται εδώ.</value>
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. Shown while the person has written nothing yet. Logs as in the app's diagnostic logs.</comment>
   </data>
+  <data name="support_empty_page" xml:space="preserve">
+    <value>Ρωτήστε ό,τι θέλετε ή αναφέρετε ένα πρόβλημα. Οι απαντήσεις εμφανίζονται εδώ.</value>
+    <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md) on ur.io/app, where nothing can be attached to a message. Support is the support team, not backing. Shown while the person has written nothing yet.</comment>
+  </data>
   <data name="support_erase" xml:space="preserve">
     <value>Διαγραφή εγγραφής μου</value>
     <comment>The Support tab (S1). The button that erases the person's own record of a deleted item.</comment>
@@ -20034,6 +20190,10 @@
   <data name="team_join_open" xml:space="preserve">
     <value>Άνοιγμα ομάδας</value>
     <comment>Join a team (TM2): goes to the team the person joined, which signs this device in to it.</comment>
+  </data>
+  <data name="team_join_sign_in" xml:space="preserve">
+    <value>Συνδεθείτε με τη διεύθυνση email στην οποία στάλθηκε η πρόσκλησή σας.</value>
+    <comment>Join a team (TM2): on the page that an invitation’s link opens on ur.io, for a person who is not signed in. The Sign in button is under it.</comment>
   </data>
   <data name="team_key_ephemeral" xml:space="preserve">
     <value>Προσωρινές συσκευές</value>
@@ -20969,6 +21129,58 @@
   <data name="unlink_referral_network" xml:space="preserve">
     <value>Αποσύνδεση δικτύου παραπομπών</value>
     <comment>Call to action</comment>
+  </data>
+  <data name="unlock_changed" xml:space="preserve">
+    <value>Αυτή η σύνδεση άλλαξε όσο σας ζητούσαμε να ξεκλειδώσετε, οπότε δεν εμφανίστηκε τίποτα. Δοκιμάστε ξανά.</value>
+    <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The login's site, account or address was changed while the prompt was open, so it was not the login the person had allowed (UNLOCK_CHANGED).</comment>
+  </data>
+  <data name="unlock_failed" xml:space="preserve">
+    <value>Το μήνυμα ξεκλειδώματος του συστήματος απέτυχε, οπότε δεν εμφανίστηκε τίποτα. Δοκιμάστε ξανά.</value>
+    <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The system's prompt could not open or ended in an error of its own (UNLOCK_FAILED).</comment>
+  </data>
+  <data name="unlock_keys_lost" xml:space="preserve">
+    <value>Οι κωδικοί πρόσβασης δεν μπορούν να εμφανιστούν όσο το «{}» έχει χάσει τα κλειδιά του σε αυτόν τον υπολογιστή. Πρώτα ανοίξτε το ή ξεκινήστε το από την αρχή.</value>
+    <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B7, B8). A line under a saved login, in the place of what the person asked to see or to change. The network that is signed in to the app has lost the keys that open its data on this computer. Until the person opens that network again with its recovery code, or starts it new as a new device, URnetwork shows no password, one-time code or notes of any network on this computer (UNLOCK_KEYS_LOST). {network} is that network's name.</comment>
+  </data>
+  <data name="unlock_keys_lost_other" xml:space="preserve">
+    <value>Οι κωδικοί πρόσβασης δεν μπορούν να εμφανιστούν όσο ένα άλλο δίκτυο σε αυτόν τον υπολογιστή έχει χάσει τα κλειδιά του. Πρώτα ανοίξτε το ή ξεκινήστε το από την αρχή.</value>
+    <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B7, B8). A line under a saved login, in the place of what the person asked to see or to change. Another network than the app's own has lost the keys that open its data on this computer, and its name can't be read without them; the app shows its id in the details. Until the person opens that network again with its recovery code, or starts it new as a new device, URnetwork shows no password, one-time code or notes of any network on this computer (UNLOCK_KEYS_LOST_OTHER).</comment>
+  </data>
+  <data name="unlock_never_asks" xml:space="preserve">
+    <value>Αυτός ο υπολογιστής είναι ρυθμισμένος να το επιτρέπει χωρίς να σας ρωτά, οπότε δεν εμφανίστηκε τίποτα. Ο διαχειριστής του μπορεί να το αλλάξει.</value>
+    <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: the computer's own rules say yes to such requests without asking anyone, which proves nothing, so URnetwork refuses (UNLOCK_NEVER_ASKS).</comment>
+  </data>
+  <data name="unlock_no_agent" xml:space="preserve">
+    <value>Τίποτα σε αυτή την επιφάνεια εργασίας δεν μπορεί να ζητήσει τον κωδικό σας. Σε ένα τερματικό, εκτελέστε ur burner password με το όνομα της σύνδεσης.</value>
+    <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: nothing in this desktop session shows the system's password prompts (no polkit agent). The command `ur burner password`, typed in a terminal with the login's name, asks there. Keep the words `ur burner password` as they are (UNLOCK_NO_AGENT).</comment>
+  </data>
+  <data name="unlock_no_display" xml:space="preserve">
+    <value>Δεν υπάρχει οθόνη για να σας ζητηθεί το ξεκλείδωμα. Συνδεθείτε στον ίδιο τον υπολογιστή και δοκιμάστε ξανά.</value>
+    <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. ur runs where nobody could see a prompt: started over a remote terminal, as a service, or with the screen locked (UNLOCK_NO_DISPLAY).</comment>
+  </data>
+  <data name="unlock_not_installed" xml:space="preserve">
+    <value>Για να εμφανιστεί, χρειάζεται το πακέτο URnetwork για το σύστημά σας. Εγκαθιστά το τμήμα που ζητά τον κωδικό σας.</value>
+    <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: URnetwork came as a plain archive, an AppImage or a flatpak. Only its packages for Debian and Ubuntu, Fedora and Arch install the part that asks for the password (UNLOCK_NOT_INSTALLED).</comment>
+  </data>
+  <data name="unlock_not_set_up" xml:space="preserve">
+    <value>Ο λογαριασμός σας σε αυτόν τον υπολογιστή δεν έχει κωδικό για ξεκλείδωμα. Ορίστε έναν στις ρυθμίσεις του συστήματος και δοκιμάστε ξανά.</value>
+    <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The person's account on the computer has no password, so there is nothing to unlock with (UNLOCK_NOT_SET_UP).</comment>
+  </data>
+  <data name="unlock_other_asked" xml:space="preserve">
+    <value>Ένα άλλο πρόγραμμα σε αυτόν τον υπολογιστή ζήτησε την ίδια στιγμή μια αποθηκευμένη σύνδεση, οπότε δεν εμφανίστηκε τίποτα. Δοκιμάστε ξανά.</value>
+    <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Another program on the computer asked for a login at the same moment, so neither got anything (UNLOCK_OTHER_ASKED).</comment>
+  </data>
+  <data name="unlock_still_open" xml:space="preserve">
+    <value>Ένα προηγούμενο μήνυμα ξεκλειδώματος είναι ακόμη στην οθόνη. Κλείστε το και δοκιμάστε ξανά.</value>
+    <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The system's prompt of an earlier request is still open, and only the person can close it (UNLOCK_STILL_OPEN).</comment>
+  </data>
+  <data name="unlock_too_many" xml:space="preserve">
+    <value>Πάρα πολλά μηνύματα ξεκλειδώματος σε λίγη ώρα. Περιμένετε λίγα λεπτά και δοκιμάστε ξανά.</value>
+    <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Several prompts came within a minute, or the person turned three down, so the computer asks no more for up to five minutes (UNLOCK_TOO_MANY).</comment>
+  </data>
+  <data name="unlock_unsupported" xml:space="preserve">
+    <value>Το URnetwork δεν μπορεί να ζητήσει ξεκλείδωμα σε αυτόν τον υπολογιστή, οπότε δεν μπορεί να το εμφανίσει εδώ.</value>
+    <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The computer's system has no unlock that a program can ask for and check (UNLOCK_UNSUPPORTED).</comment>
   </data>
   <data name="unpaid_data_provided" xml:space="preserve">
     <value>Παρέχονται μη πληρωμένα δεδομένα</value>
