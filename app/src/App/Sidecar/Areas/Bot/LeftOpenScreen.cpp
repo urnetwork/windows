@@ -3,10 +3,12 @@
 
 #include "Sidecar/Areas/Bot/LeftOpenScreen.h"
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <optional>
 #include <utility>
+#include <variant>
 
 #include "Sidecar/Areas/Bot/BotParts.h"
 #include "Sidecar/Areas/Bot/FeedScreen.h"
@@ -29,6 +31,7 @@ using Deliveries = urnet::SidecarDeliveriesSnapshot;
 // the page of one that is looked up, before its row is known
 constexpr char kOpening[] = "opening";
 constexpr char kReview[] = "\nreview";
+constexpr char kWaiting[] = "waiting";
 // the core's names in closed_by
 constexpr char kClosedTakenBack[] = "taken_back";
 constexpr char kClosedStarted[] = "started";
@@ -176,7 +179,9 @@ class LeftOpenScreen final : public ListScreen<Controller, Snapshot, Row> {
       if (now.no_match) items.push_back(MessageItem("no-match", Loc("bot_agents_no_match")));
       AddBatches(items);
     }
-    kit::Item read = ReadItem(&now, Words(&now));
+    // what a run would send is left too, and the sdk's word doesn't cover it
+    const bool holds = std::ranges::any_of(items, [](const kit::Item& item) { return item.key == kWaiting; });
+    kit::Item read = ReadItem(&now, Words(holds && now.nothing_left ? nullptr : &now));
     // nothing to check, and nobody knows whether something else is left: only that the
     // read is old, where it is
     if (ReadView& view = std::get<kit::Read>(read.part).view; view.body == ReadBody::Message && view.message.empty()) {
@@ -198,7 +203,7 @@ class LeftOpenScreen final : public ListScreen<Controller, Snapshot, Row> {
     }
     waiting_.Show(cards);
     if (cards.empty()) return;
-    items.push_back({.key = "waiting",
+    items.push_back({.key = kWaiting,
                      .part = kit::Custom{.make = [this] { return waiting_.root(); },
                                          .update = [](const kit::FrameworkElement&) {}}});
   }
