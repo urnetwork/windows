@@ -2126,6 +2126,8 @@ class SectionsView final : public ItemView {
     auto part = std::make_shared<GroupPart>(surface_);
     part->root.Spacing(4);
     part->header.Style(StyleOf(L"KitFoldButtonStyle"));
+    // its words begin where the page's other titles do; its edge and padding are 4
+    part->header.Margin(ThicknessHelper::FromLengths(-4, 0, -4, 0));
     Grid words;
     words.ColumnSpacing(kTight);
     words.ColumnDefinitions().Append(ColumnOf(1, GridUnitType::Star));
