@@ -256,11 +256,7 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
       rows.push_back({.key = worker.device_id,
                       .title = winrt::to_hstring(worker.device_id),
                       .whole = true,
-                      .supporting = FactsLine(
-                          {Say("approval_device_added", InSentence(AgoText(worker.admitted_at_millis))),
-                           worker.changed_at_millis != 0
-                               ? Say("bot_sessions_last_active", InSentence(AgoText(worker.changed_at_millis)))
-                               : hstring{}})});
+                      .supporting = Say("approval_device_added", InSentence(AgoText(worker.admitted_at_millis)))});
     }
     if (rows.empty()) return;
     items.push_back({.key = "workers-title", .part = kit::SectionTitle{Loc("approval_old_devices")}});
