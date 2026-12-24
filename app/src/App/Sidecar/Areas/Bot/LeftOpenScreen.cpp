@@ -35,6 +35,7 @@ using Kept = urnet::SidecarKeptSnapshot;
 constexpr char kOpening[] = "opening";
 constexpr char kReview[] = "\nreview";
 constexpr char kWaiting[] = "waiting";
+constexpr char kKept[] = "kept";
 // the core's names in closed_by
 constexpr char kClosedTakenBack[] = "taken_back";
 constexpr char kClosedStarted[] = "started";
@@ -204,7 +205,9 @@ class LeftOpenScreen final : public ListScreen<Controller, Snapshot, Row> {
     }
     // what a run would send is left too, and the sdk's word doesn't cover it
     const bool holds = std::ranges::any_of(items, [](const kit::Item& item) { return item.key == kWaiting; });
-    kit::Item read = ReadItem(&now, Words(holds && now.nothing_left ? nullptr : &now));
+    // that unsaved work is left, its own row says
+    const bool said = std::ranges::any_of(items, [](const kit::Item& item) { return item.key == kKept; });
+    kit::Item read = ReadItem(&now, Words((holds && now.nothing_left) || (said && OnlyKeptWork(now)) ? nullptr : &now));
     // nothing to check, and nobody knows whether something else is left: only that the
     // read is old, where it is
     if (ReadView& view = std::get<kit::Read>(read.part).view; view.body == ReadBody::Message && view.message.empty()) {
@@ -250,7 +253,7 @@ class LeftOpenScreen final : public ListScreen<Controller, Snapshot, Row> {
                                                            }}}}});
     }
     if (keptCount_ == 0 && !keptFailed_) return;
-    items.push_back({.key = "kept",
+    items.push_back({.key = kKept,
                      .part = kit::Group{{{.key = "to-kept",
                                           .title = Loc("kept_title"),
                                           .supporting = keptFailed_ ? Loc("load_failed") : hstring{},
@@ -713,6 +716,16 @@ void AddLeftOpen(Areas& areas, std::shared_ptr<RunLink> link) {
     kept.read = SampleRead(urnet::SidecarReadContent);
     kept.count = 3;
     screen->ShowWithWaits(SampleState(urnet::SidecarReadEmpty), kept);
+    return screen;
+  });
+  AddBotPreview(areas, "bot.left-kept", {}, [](const ScreenContext& context) {
+    auto screen = std::make_shared<LeftOpenScreen>(context);
+    Kept kept;
+    kept.read = SampleRead(urnet::SidecarReadContent);
+    kept.count = 3;
+    Snapshot left = SampleState(urnet::SidecarReadEmpty);
+    left.kept_id = urnet::SidecarLeftOpenKeptWork;
+    screen->ShowWithWaits(left, kept);
     return screen;
   });
   add("bot.left-item", SampleItem());

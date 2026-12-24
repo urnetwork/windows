@@ -133,6 +133,12 @@ bool TakesNoMessage(const std::optional<urnet::SidecarReadState>& read) {
          state == urnet::SidecarReadUnavailable || state == urnet::SidecarReadNotAllowed;
 }
 
+bool OnlyKeptWork(const urnet::SidecarLeftOpenSnapshot& open) {
+  const bool counted = open.read && (open.read->state == urnet::SidecarReadContent ||
+                                     open.read->state == urnet::SidecarReadEmpty);
+  return counted && open.open_count == 0 && open.kept_id == urnet::SidecarLeftOpenKeptWork;
+}
+
 hstring LeftOpenWords(const urnet::SidecarLeftOpenSnapshot& open, bool byName) {
   // a person may wipe the device on this, and a count of 0 doesn't cover its folders
   if (open.nothing_left) return Loc("bot_thr_zero");

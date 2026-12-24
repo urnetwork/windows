@@ -43,7 +43,7 @@ class RunScreen final : public Screen {
                .models = [this] { GoToModels(); },
                .agents = [this] { Go("T5"); },
                .balance = [this] { Go("T7"); },
-               .leftOpen = [this] { Go("T35"); }}),
+               .leftOpen = [this] { Go(view_.leftOpen && OnlyKeptWork(*view_.leftOpen) ? "T85" : "T35"); }}),
         work_([this] { Go("T25", ArgumentOf({agentId_, runId_})); }),
         redact_([this](const hstring& selected) {
           if (view_.secrets) PreviewRedaction(AskPrivacy(), view_.secrets->version, selected);

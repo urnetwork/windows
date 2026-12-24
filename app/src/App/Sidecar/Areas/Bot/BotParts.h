@@ -185,5 +185,7 @@ inline hstring CountOf(std::string_view key, int64_t count) {
 // unsaved work. "" where there is nothing to check and nobody knows whether something
 // else is left.
 hstring LeftOpenWords(const urnet::SidecarLeftOpenSnapshot& open, bool byName);
+// Nothing is open, and folders with unsaved work are left: their page is the one to open.
+bool OnlyKeptWork(const urnet::SidecarLeftOpenSnapshot& open);
 
 }  // namespace urnw::sidecar::bot
