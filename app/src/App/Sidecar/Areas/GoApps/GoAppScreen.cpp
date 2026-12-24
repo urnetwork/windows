@@ -188,8 +188,9 @@ class GoAppScreen final : public GoAppPage {
     for (const auto& run : runs) {
       if (!run.slow) continue;
       items.push_back({.key = "slow:" + run.device_id,
-                       .part = kit::Note{run.this_device ? Loc("go_app_slow_here")
-                                                         : Say("go_app_slow", InSentence(run.device_name))}});
+                       .part = kit::Note{run.this_device || run.device_name.empty()
+                                             ? Loc("go_app_slow_here")
+                                             : Say("go_app_slow", InSentence(run.device_name))}});
     }
     AddCannotBuild(items, now);
     if (now.build && !now.build->phase_id.empty()) AddPhase(items, now);
