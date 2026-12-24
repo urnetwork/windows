@@ -30,6 +30,7 @@
 #include "Paths.h"
 #include "ReferralShare.h"
 #include "SessionLimitNotice.h"  // a refused sign-in's retry, in the device list
+#include "Sidecar/Areas/Account/Account.h"
 #include "StatsFormat.h"
 #include "Top200Binding.h"
 #include "UrColors.h"
