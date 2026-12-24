@@ -23,6 +23,7 @@ void AddAccount(Areas& areas) {
   account::AddTeamPlan(areas);
   account::AddTeamAccess(areas);
   account::AddTeamJoin(areas);
+  account::AddTeamAsk(areas);
   account::AddTeamWaiting(areas);
   account::AddTeamSignIn(areas);
   account::AddTeamDomains(areas);

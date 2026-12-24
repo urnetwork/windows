@@ -50,6 +50,17 @@ kit::Item CodeItem(std::string key, const std::string& text) {
                               .update = [text](const kit::FrameworkElement& code) { compute::DrawPayCode(code, text); }}};
 }
 
+hstring NumberLines(const std::optional<urnet::StringList>& number) {
+  constexpr size_t kPerLine = 4;
+  if (!number) return {};
+  std::string lines;
+  for (size_t i = 0; i < number->size(); ++i) {
+    if (i) lines += i % kPerLine ? " " : "\n";
+    lines += (*number)[i];
+  }
+  return winrt::to_hstring(lines);
+}
+
 int64_t WholeNumber(const std::string& text) {
   constexpr int kMostDigits = 7;
   const hstring typed = winrt::to_hstring(text);

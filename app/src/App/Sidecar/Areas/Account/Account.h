@@ -18,6 +18,8 @@ inline constexpr const char* kTeamPeople = "team_people";
 inline constexpr const char* kTeamPlan = "A4";
 inline constexpr const char* kTeamAdd = "TM2";
 inline constexpr const char* kTeamJoin = "team_join";
+// this device asks to be let in to the Team that the person joined
+inline constexpr const char* kTeamAsk = "team_ask";
 inline constexpr const char* kTeamWaiting = "TM3";
 inline constexpr const char* kTeamAuthKeys = "TM4";
 inline constexpr const char* kTeamOauthClients = "team_oauth_clients";
@@ -50,6 +52,7 @@ void AddTeamPeople(Areas& areas);
 void AddTeamPlan(Areas& areas);
 void AddTeamAccess(Areas& areas);
 void AddTeamJoin(Areas& areas);
+void AddTeamAsk(Areas& areas);
 void AddTeamWaiting(Areas& areas);
 void AddTeamSignIn(Areas& areas);
 void AddTeamDomains(Areas& areas);

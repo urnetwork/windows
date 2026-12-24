@@ -24,6 +24,7 @@ using Snapshot = urnet::SidecarTeamSnapshot;
 using TeamRow = urnet::SidecarTeamRow;
 using Network = urnet::SidecarTeamNetworkRow;
 using Charges = urnet::SidecarTeamCharges;
+using AskSnapshot = urnet::SidecarTeamAskSnapshot;
 using kit::hstring;
 using pages::Loc;
 
@@ -79,6 +80,18 @@ class TeamScreen final : public ControllerScreen<Controller, Snapshot> {
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openTeamViewController(api); });
     HoldWithoutSidecar<PlanController, PlanSnapshot>(OpensPlan(context),
                                                      [this](const PlanSnapshot* plan) { ShowPlan(plan); });
+    Hold<urnet::SidecarTeamAskViewController, AskSnapshot>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openTeamAskViewController(api); },
+        [this](const AskSnapshot* ask) { ShowOutside(ask); });
+  }
+
+  // Whether the Team's network has this device: until then nothing of the Team is verified
+  // here, and the way in stands first.
+  void ShowOutside(const AskSnapshot* ask) {
+    const std::string device = ask ? ask->device_id : std::string();
+    if (device == outside_) return;
+    outside_ = device;
+    DrawNow();
   }
 
   // What the plan's own controller says, beside the Team's.
@@ -116,6 +129,7 @@ class TeamScreen final : public ControllerScreen<Controller, Snapshot> {
   }
 
   void AddContent(std::vector<kit::Item>& items, const Snapshot& now) {
+    if (now.account_id == urnet::SidecarTeamAccountMember) AddOutside(items);
     AddWaits(items, now);
     if (now.show_join) {
       items.push_back({.key = "join", .part = kit::Group{{PageRow(kTeamJoin, Loc("team_join"))}}});
@@ -169,6 +183,14 @@ class TeamScreen final : public ControllerScreen<Controller, Snapshot> {
   }
 
   bool PlanAnswered() const { return plan_ && plan_->read && plan_->read->state != urnet::SidecarReadLoading; }
+
+  void AddOutside(std::vector<kit::Item>& items) {
+    const bool waits = outside_ == urnet::SidecarTeamAskWaits;
+    if (!waits && outside_ != urnet::SidecarTeamAskNone) return;
+    kit::Row row = PageRow(kTeamAsk, Loc("team_ask"));
+    if (waits) row.supporting = Loc("team_ask_waits");
+    items.push_back({.key = "ask", .part = kit::Group{{std::move(row)}}});
+  }
 
   // The most urgent first. A person removed at the server keeps their devices' access
   // until this one signs it, and a device waits for someone to look at it.
@@ -270,6 +292,8 @@ class TeamScreen final : public ControllerScreen<Controller, Snapshot> {
 
   std::optional<Snapshot> now_;
   std::optional<PlanSnapshot> plan_;
+  // this device's standing with the Team's network, as the asking's controller says it
+  std::string outside_;
   FootedColumn column_;
   // last, so it closes while what it draws still stands
   SheetSlot sheet_;
@@ -458,6 +482,22 @@ void AddTeam(Areas& areas) {
   plan.seats->waiting_count = 2;
   addWithPlan("team-billing", SampleTeam(urnet::SidecarTeamRoleOwner), plan);
   add("team-member", SampleTeam(urnet::SidecarTeamRoleMember));
+  const auto addOutside = [&areas](const char* name, const char* device) {
+    // nothing of the Team is verified on a device that isn't in its network
+    AskSnapshot ask;
+    ask.device_id = device;
+    areas.AddPreview(name, {.section = Section::Account,
+                            .detail =
+                                [sample = SampleTeam(""), ask = std::move(ask)](const ScreenContext& context) {
+                                  auto screen = std::make_shared<TeamScreen>(context);
+                                  screen->ShowSample(sample);
+                                  screen->ShowOutside(&ask);
+                                  return screen;
+                                },
+                            .at = {{kTeam, ""}}});
+  };
+  addOutside("team-outside", urnet::SidecarTeamAskNone);
+  addOutside("team-outside-waits", urnet::SidecarTeamAskWaits);
   Snapshot asks = SampleTeam(urnet::SidecarTeamRoleOwner);
   asks.charges->change = urnet::SidecarTeamChargesChange{};
   asks.charges->change->id = 1;

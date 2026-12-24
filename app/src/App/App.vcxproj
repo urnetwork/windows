@@ -1130,6 +1130,7 @@
   <ItemGroup Label="Sidecar Missing">
     <ClCompile Include="Sidecar\Areas\Account\DeletedNetworkPane.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\DeletedNetworkScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\TeamAskScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\LostKeysScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\GitKeyForm.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\GitScreen.cpp" />

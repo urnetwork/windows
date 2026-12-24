@@ -58,19 +58,6 @@ hstring ReadsWords(const std::string& id) {
   return {};
 }
 
-// Three lines of four groups, read left to right in every language and never in other
-// digits: the person compares them with the ones on the device.
-hstring NumberLines(const std::optional<urnet::StringList>& number) {
-  constexpr size_t kPerLine = 4;
-  const std::vector<std::string>& groups = ValuesOf(number);
-  std::string lines;
-  for (size_t i = 0; i < groups.size(); ++i) {
-    if (i) lines += i % kPerLine ? " " : "\n";
-    lines += groups[i];
-  }
-  return winrt::to_hstring(lines);
-}
-
 struct RequestActs {
   std::function<void()> approve;
   std::function<void()> mismatch;
