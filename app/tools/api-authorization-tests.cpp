@@ -1,0 +1,115 @@
+// The api's credential across a session teardown (App/SdkHost.cpp). A session's
+// DeviceRemote owns the api's credential, and closing it leaves the api with
+// none (sdk Api.closeDeviceOwner), while the balance, the referral code, the
+// preferences and the wallet are read with no session too. So every teardown
+// that leaves the person signed in puts the stored user jwt back. SdkHost
+// needs the SDK and Windows, so this reads its source, on any host with a
+// C++20 compiler:
+//
+//   c++ -std=c++20 api-authorization-tests.cpp -o /tmp/api-authorization-tests && /tmp/api-authorization-tests ..
+//
+// Linux's app/tests/ApiAuthorizationWiringTest.cpp holds its app to the same.
+//
+// SPDX-License-Identifier: MPL-2.0
+
+#include <cctype>
+#include <cstddef>
+#include <fstream>
+#include <iostream>
+#include <sstream>
+#include <string>
+
+namespace {
+
+int gFailures = 0;
+
+void Expect(bool ok, const std::string& message) {
+  if (ok) return;
+  ++gFailures;
+  std::cout << "  FAIL " << message << "\n";
+}
+
+std::string ReadFile(const std::string& path) {
+  std::ifstream in(path, std::ios::binary);
+  Expect(static_cast<bool>(in), "cannot read " + path);
+  std::ostringstream out;
+  out << in.rdbuf();
+  return out.str();
+}
+
+// `text` without its line comments, every run of whitespace one space.
+std::string Squeezed(const std::string& text) {
+  std::string out;
+  for (std::size_t i = 0; i < text.size(); ++i) {
+    if (text[i] == '/' && i + 1 < text.size() && text[i + 1] == '/') {
+      while (i < text.size() && text[i] != '\n') ++i;
+      if (!out.empty() && out.back() != ' ') out += ' ';
+      continue;
+    }
+    if (!std::isspace(static_cast<unsigned char>(text[i]))) {
+      out += text[i];
+    } else if (!out.empty() && out.back() != ' ') {
+      out += ' ';
+    }
+  }
+  return out;
+}
+
+// The function whose definition starts with `signature`, to its closing brace
+// in the first column; "" when the source has none.
+std::string FunctionBody(const std::string& source, const std::string& signature) {
+  const std::size_t begin = source.find("\n" + signature);
+  if (begin == std::string::npos) return {};
+  const std::size_t end = source.find("\n}", begin);
+  return source.substr(begin, end == std::string::npos ? end : end - begin);
+}
+
+std::size_t CountOf(const std::string& text, const std::string& needle) {
+  std::size_t count = 0;
+  for (std::size_t at = text.find(needle); at != std::string::npos;
+       at = text.find(needle, at + needle.size())) {
+    ++count;
+  }
+  return count;
+}
+
+}  // namespace
+
+int main(int argc, char** argv) {
+  const std::string appDir = 1 < argc ? argv[1] : "..";
+  const std::string host = ReadFile(appDir + "/src/App/SdkHost.cpp");
+  const std::string restored = "RestoreApiAuthorizationLocked();";
+
+  // the published stored sign-in, and never an empty one
+  const std::string restore =
+      Squeezed(FunctionBody(host, "void SdkHost::RestoreApiAuthorizationLocked()"));
+  Expect(restore.find("byJwt = storedSignIn_.byJwt;") != std::string::npos,
+         "the stored user jwt is what goes back");
+  Expect(restore.find("if (!byJwt.empty()) api_->setByJwt(byJwt);") != std::string::npos,
+         "an empty stored jwt is never installed");
+
+  // each teardown that leaves the person signed in, by its arguments: a dead
+  // service's session, a Disconnect or a stale session, a refused device rpc
+  const std::string code = Squeezed(host);
+  for (const char* log : {"teardown of the dead session failed",
+                          "teardown of the stale session failed",
+                          "teardown of the refused rpc session failed"}) {
+    const std::size_t failed = code.find(log);
+    const std::size_t begin =
+        failed == std::string::npos ? failed : code.rfind("TeardownSessionLocked(", failed);
+    const bool found = begin != std::string::npos;
+    Expect(found, std::string("no teardown logs \"") + log + "\"");
+    if (!found) continue;
+    const std::size_t end = code.find(';', begin);
+    Expect(code.compare(end, restored.size() + 2, "; " + restored) == 0,
+           std::string("the api's credential goes back right after the teardown that logs \"") +
+               log + "\"");
+  }
+
+  // and no other: a sign-out and a quit leave the api without one, a network
+  // switch and a registration install their own
+  Expect(CountOf(code, restored) == 3, "three teardowns leave the person signed in");
+
+  std::cout << (gFailures == 0 ? "api-authorization-tests: ok\n" : "api-authorization-tests: FAILED\n");
+  return gFailures == 0 ? 0 : 1;
+}
