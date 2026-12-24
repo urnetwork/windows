@@ -1123,6 +1123,7 @@ void UpgradeSheet::Build(XamlRoot const& root) {
   trialRing_.Width(24);
   trialRing_.Height(24);
   trialPanel_.Children().Append(trialRing_);
+  trialPanel_.Children().Append(trialStillWorking_.Line());
   trialPayButton_ = Button();
   trialPayButton_.HorizontalAlignment(HorizontalAlignment::Stretch);
   if (auto style = AccentButtonStyle()) trialPayButton_.Style(*style);
@@ -2031,8 +2032,11 @@ void UpgradeSheet::ApplyTrialQuestion(trialquestion::TrialQuestionView view) {
   if (closed_ || !trialQuestion_) return;
   const bool confirm = trialquestion::OpensConfirmation(trialView_, view);
   if (view.phase != trialView_.phase) LogInfo("trial question: {}", view.phase);
-  if (trialquestion::Answering(view) && !trialquestion::Answering(trialView_)) {
+  if (!trialquestion::Answering(view)) {
+    trialStillWorking_.Stop();
+  } else if (!trialquestion::Answering(trialView_)) {
     answeringSince_ = std::chrono::steady_clock::now();
+    trialStillWorking_.Start();
   }
   trialView_ = std::move(view);
   switch (trialquestion::EndFor(trialView_)) {
@@ -2175,6 +2179,7 @@ void UpgradeSheet::EndTrialQuestion() {
 void UpgradeSheet::LeaveTrialQuestion() {
   if (!trialQuestion_) return;
   if (trialquestion::ClosingSaysNo(trialView_)) trialQuestion_->notNow();
+  trialStillWorking_.Stop();
   EndTrialQuestion();
   // asked once: the next Get Pro opens on its products, with whatever plan the
   // answer on its way brings

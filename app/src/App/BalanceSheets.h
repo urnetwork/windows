@@ -453,7 +453,10 @@ class UpgradeSheet : public std::enable_shared_from_this<UpgradeSheet> {
   std::optional<urnet::TrialQuestionViewController> trialQuestion_;
   std::optional<urnet::Sub> trialQuestionSub_;
   trialquestion::TrialQuestionView trialView_;
-  std::chrono::steady_clock::time_point answeringSince_;  // the answer on its way
+  // the answer on its way: since when, and "Still working" under its ring while
+  // it runs long (owner decision 8)
+  std::chrono::steady_clock::time_point answeringSince_;
+  StillWorkingLine trialStillWorking_;
   std::string trialSubscriptionId_;  // the question's, for the purchase event
   bool withoutTrial_ = false;        // the attempt has no free days: it skips them, or is a yes
   bool skipTrial_ = false;           // what this attempt's checkouts ask of the server
