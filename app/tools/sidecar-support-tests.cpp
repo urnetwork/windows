@@ -54,10 +54,26 @@ void PictureCases() {
   Check(ScaledTo({0, 0}, 3200) == ImageSize{0, 0}, "no picture stays none");
 }
 
+void FormCases() {
+  const auto says = [](const char* state, const char* error, bool offline, std::string_view key, const char* what) {
+    Check(FormWordsKey(state, error, offline) == key, what);
+  };
+  says("writing", "", false, "", "a form being written in says nothing");
+  says("sending", "", false, "", "nor does one on its way");
+  says("sent", "", false, "sent_thanks_for_your_feedback", "a message that arrived is thanked for");
+  says("writing", "failed", false, "feedback_send_failed", "one that wasn't sent says so");
+  says("writing", "unknown", false, "feedback_send_outcome_unknown", "one with no answer may have arrived");
+  says("writing", "", true, "support_form_offline", "without a network the message waits");
+  says("writing", "failed", true, "support_form_offline", "and that is why it wasn't sent");
+  says("writing", "unknown", true, "feedback_send_outcome_unknown", "but one that may have arrived is never told as waiting");
+  says("writing", "newer", false, "feedback_send_failed", "an error this app doesn't know is one");
+}
+
 }  // namespace
 
 int main() {
   DayCases();
+  FormCases();
   PictureCases();
   std::cout << "sidecar support: " << gChecks << " checks, " << gFailures << " failed\n";
   return gFailures == 0 ? 0 : 1;

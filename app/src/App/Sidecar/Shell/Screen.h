@@ -133,6 +133,12 @@ class Screen : public std::enable_shared_from_this<Screen> {
   virtual void Mark(const std::string& rowKey) { column_->Mark(rowKey); }
   // For a screen that draws from host().shell().
   virtual void OnShell() {}
+  // The sidecar goes, or is another now: what is asked of a controller here comes before
+  // it closes.
+  virtual void OnLeavingSidecar() {}
+  // What stands at the page's foot while there is no sidecar, under why, as Support's
+  // form. Its own size: an empty one takes no room.
+  void SetHostFoot(const kit::FrameworkElement& foot);
   // It reads nothing of the sidecar, so it shows without one.
   void ShowsWithoutSidecar();
   // Said by each drawing: a password, a code, a key or the like stands on the screen, or
@@ -263,6 +269,8 @@ class Screen : public std::enable_shared_from_this<Screen> {
   const std::shared_ptr<kit::Column> column_;
   // why there is no sidecar, in the content's place
   const std::shared_ptr<kit::Column> hostState_;
+  // it with a foot, where the screen has one
+  kit::FrameworkElement hostPage_{nullptr};
   // the first page's body
   winrt::Microsoft::UI::Xaml::Controls::Border first_;
   // while a page is open from the first
@@ -287,5 +295,10 @@ class Screen : public std::enable_shared_from_this<Screen> {
 // The words for where the daemon stands, and what helps, as a page's body.
 // `restart` is asked first: it stops what `ur` runs.
 std::vector<kit::Item> HostStateItems(SidecarHost& host, std::function<void()> restart);
+// The same of any view of it: `act` gets the id of an action that needs no question.
+std::vector<kit::Item> HostStateItems(const DesktopDaemon::View& daemon, std::function<void(const std::string&)> act,
+                                      std::function<void()> restart);
+// `body`, which scrolls itself, over `foot`.
+kit::FrameworkElement OverFoot(const kit::FrameworkElement& body, const kit::FrameworkElement& foot);
 
 }  // namespace urnw::sidecar

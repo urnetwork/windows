@@ -21,6 +21,7 @@ DesktopDaemon::View DesktopDaemon::getSnapshot() const {
   view.state = snapshot->state;
   view.reasonId = snapshot->reason;
   view.actionId = snapshot->action;
+  view.helpReasonId = snapshot->help_reason_id;
   view.busyId = snapshot->busy;
   view.actionErrorId = snapshot->action_error;
   view.generation = snapshot->generation;

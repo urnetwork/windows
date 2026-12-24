@@ -167,6 +167,7 @@ void Screen::ShowsSecret(bool shows) {
 void Screen::OnHost() {
   if (generation_ != host().generation()) {
     generation_ = host().generation();
+    OnLeavingSidecar();
     for (const auto& held : held_) held->Attach(host().attached());
   }
   ShowHostState();
@@ -224,11 +225,34 @@ void Screen::ShowHostState() {
     }));
   }
   page_.SetCovered(covered);
-  page_.SetBody(covered ? hostState_->root() : first_);
+  page_.SetBody(!covered ? first_ : hostPage_ ? hostPage_ : hostState_->root());
+}
+
+void Screen::SetHostFoot(const kit::FrameworkElement& foot) {
+  // out of the page first: an element has one parent
+  page_.SetBody(first_);
+  hostPage_ = OverFoot(hostState_->root(), foot);
+  ShowHostState();
+}
+
+kit::FrameworkElement OverFoot(const kit::FrameworkElement& body, const kit::FrameworkElement& foot) {
+  controls::Grid page;
+  controls::RowDefinition last;
+  last.Height(xaml::GridLengthHelper::Auto());
+  page.RowDefinitions().Append(controls::RowDefinition());
+  page.RowDefinitions().Append(last);
+  controls::Grid::SetRow(foot, 1);
+  page.Children().Append(body);
+  page.Children().Append(foot);
+  return page;
 }
 
 std::vector<kit::Item> HostStateItems(SidecarHost& host, std::function<void()> restart) {
-  const DesktopDaemon::View& daemon = host.daemon();
+  return HostStateItems(host.daemon(), [&host](const std::string& actionId) { host.Do(actionId); }, std::move(restart));
+}
+
+std::vector<kit::Item> HostStateItems(const DesktopDaemon::View& daemon, std::function<void(const std::string&)> act,
+                                      std::function<void()> restart) {
   kit::Read read;
   // the first look has said nothing yet: a placeholder, as for any first read
   if (daemon.state != "starting" || !daemon.busyId.empty()) {
@@ -239,7 +263,7 @@ std::vector<kit::Item> HostStateItems(SidecarHost& host, std::function<void()> r
           .label = Loc(label),
           .run = daemon.actionId == "restart"
                      ? std::move(restart)
-                     : [&host, actionId = daemon.actionId] { host.Do(actionId); },
+                     : [act = std::move(act), actionId = daemon.actionId] { act(actionId); },
           .busy = !daemon.busyId.empty()};
     }
   }

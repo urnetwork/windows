@@ -39,6 +39,21 @@ class Line {
   winrt::Microsoft::UI::Xaml::Controls::Button help_{nullptr};
 };
 
+// Send beside a field, with a ring in its place while the message is on its way.
+class SendButton {
+ public:
+  explicit SendButton(std::function<void()> run);
+  kit::FrameworkElement root() const { return root_; }
+  bool canSend() const { return canSend_; }
+  void Show(bool canSend, bool sending);
+
+ private:
+  winrt::Microsoft::UI::Xaml::Controls::Grid root_;
+  winrt::Microsoft::UI::Xaml::Controls::Button send_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::ProgressRing sending_;
+  bool canSend_ = false;
+};
+
 // One message, and under the last of its item the item's number and status with what
 // can be done.
 class MessageRow final : public kit::WindowRow {
