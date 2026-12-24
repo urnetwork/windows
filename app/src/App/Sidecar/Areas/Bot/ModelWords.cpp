@@ -132,13 +132,12 @@ hstring ModelMemberWords(const urnet::SidecarModelMember& member, bool named) {
   hstring strength;
   if (member.harness == "strong") strength = Loc("picker_strong");
   if (member.harness == "weak") strength = Loc("picker_weak");
-  hstring since;
-  if (!strength.empty()) {
-    since = member.harness_measured ? ModelDayText(member.harness_measured_on) : Loc("models_default");
-  }
   return FactsLine({named ? NameText(member.name) : hstring{}, NameText(member.provider_name),
                     NameText(member.label), member.label_signed ? hstring{} : Loc("models_unsigned"), strength,
-                    since, NameText(member.disclosure)});
+                    strength.empty()          ? hstring{}
+                    : member.harness_measured ? ModelDayText(member.harness_measured_on)
+                                              : Loc("models_default"),
+                    NameText(member.disclosure)});
 }
 
 hstring ModelFiguresWords(const urnet::SidecarModelFigures& figures) {
