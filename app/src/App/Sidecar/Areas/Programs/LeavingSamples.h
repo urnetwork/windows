@@ -25,6 +25,8 @@ urnet::SidecarProgramArchiveSnapshot SampleGoal();
 urnet::SidecarProgramArchiveSnapshot SampleEditor();
 urnet::SidecarProgramArchiveSnapshot SampleProposal();
 urnet::SidecarProgramArchiveSnapshot SampleShare(const char* audience);
+// a smaller one, at the step before its link is made
+urnet::SidecarProgramArchiveSnapshot SampleSmallerShare();
 urnet::SidecarProgramArchiveSnapshot SampleSentShare(const char* stage);
 
 urnet::SidecarProgramImportSnapshot SampleImport();
