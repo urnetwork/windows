@@ -1501,6 +1501,10 @@
     <value>Borttagning av enhet behöver din signatur</value>
     <comment>Pending approvals: another admin asks for this person's signature to take a device away</comment>
   </data>
+  <data name="approval_more_below" xml:space="preserve">
+    <value>Mer nedanför</value>
+    <comment>Where a person approves what an AI agent asks (a card in a run, the approval page, a mail's text, a list of files), and the request is longer than its place. Stands at the line where the text is cut, and says that it goes on further down. It is also a button: a press scrolls to the end. Approve can't be pressed until the end was on screen. Short, as it stands on one line.</comment>
+  </data>
   <data name="approval_old_devices" xml:space="preserve">
     <value>Enheter att ta bort</value>
     <comment>Pending approvals, old browser devices near the network's cap: the title over the devices to remove</comment>
@@ -6832,10 +6836,6 @@ rätt sätt</value>
     <value>Ditt beräkningssaldo och vad det har gått till de senaste 30 dagarna och totalt.</value>
     <comment>Account &gt; Compute balance (T7) before it is built: one line, under Coming soon, on what it will show. All time as in since the network's first charge.</comment>
   </data>
-  <data name="coming_connected_apps_line" xml:space="preserve">
-    <value>Webbplatserna du har loggat in på med URnetwork, med ett sätt att återkalla var och en.</value>
-    <comment>Account &gt; Connected apps (A5) before it is built: one line, under Coming soon, on what it will show. Revoke as in take back a site's sign-in.</comment>
-  </data>
   <data name="coming_plans_line" xml:space="preserve">
     <value>Dina egna ChatGPT- och Grok-planer: logga in en gång och använd deras modeller i Bot på alla dina enheter.</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Before the sdk serves the screen: one line, under Coming soon, on what it will do.</comment>
@@ -7137,8 +7137,12 @@ rätt sätt</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside Check again, where whether the payment went through could not be read just now. It says nothing of the payment itself.</comment>
   </data>
   <data name="compute_pay_close_page" xml:space="preserve">
-    <value>Om en betalningssida fortfarande är öppen i webbläsaren, stäng den. Om du betalar där debiteras du igen.</value>
-    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: under the line that a payment went through, when the person had opened a second payment page before the first payment was heard of. That page can still take money, and the app can’t close it.</comment>
+    <value>Om en betalningssida fortfarande är öppen i webbläsaren, stäng den. En betalning där debiteras separat.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: under the line that a plan is on or that credit was added, when a payment page that this person opened may still be open. That page can still take money, and the app can’t close it. The person may not have paid yet, so a translation must not say that they are charged again.</comment>
+  </data>
+  <data name="compute_pay_credit_came" xml:space="preserve">
+    <value>Kredit har lagts till på saldot.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after someone went to pay for credit, the network’s balance shows that credit was added. The balance as it is now stands under it. Another member may have paid for that credit, so a translation must not say that this person’s payment went through.</comment>
   </data>
   <data name="compute_pay_daily_limit" xml:space="preserve">
     <value>Det här nätverket kan inte lägga till mer kredit i dag. Försök igen i morgon.</value>
@@ -14602,6 +14606,10 @@ som körs på communityns enheter i ett stort urval av länder.</value>
     <value>Den här adressen kan inte läsas. Se till att du vet vart den går.</value>
     <comment>The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a warning under the address that the secret would be sent to: what stands there is no address that this device can read.</comment>
   </data>
+  <data name="private_already_sent" xml:space="preserve">
+    <value>Redan skickat till {}</value>
+    <comment>T38 and T39 (DESIGN-UI.md): where a secret found in a run already went, before the question whether to redact it. {place} is the provider, the model, how it is protected and when, joined with middle dots.</comment>
+  </data>
   <data name="private_call_length" xml:space="preserve">
     <value>Tecken: {}</value>
     <comment>The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a quiet line under the exact command or request that the agent wants to run, when it is too long to be seen whole and scrolls. {count} is how many characters it has, so the person knows there is more to read.</comment>
@@ -15319,8 +15327,8 @@ som körs på communityns enheter i ett stort urval av länder.</value>
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over what was not put into a program file that is being saved or shared, such as passwords.</comment>
   </data>
   <data name="programs_link_warning" xml:space="preserve">
-    <value>Alla med länken kan läsa beskrivningen. Inloggade kan importera när en verifierad enhet tillhandahåller länken.</value>
-    <comment>Android Programs, T13 through T18. Anyone with the link can read the description. Signed-in viewers can import while a verified device serves the link.</comment>
+    <value>Alla med länken ser programmets namn, dess beskrivning och namnet på ditt nätverk. Bara inloggade medlemmar i ditt nätverk kan se dess agenter och importera det, medan en verifierad enhet tillhandahåller länken.</value>
+    <comment>The Bot tab’s page that shares a program by link (T18 in DESIGN-UI.md): a warning under the choices, before the link is made. A program is a saved set of AI agents. Without a sign-in the page at the link shows the program’s name, description, number of agents, date and the sharing network’s name. Its agents and its file open only to signed-in members of that network. The link works only while one of the network’s own devices, whose identity was checked, is online to answer it.</comment>
   </data>
   <data name="programs_local_month_saving" xml:space="preserve">
     <value>Sparade {} genom att vänta på den här enheten den här månaden (UTC)</value>

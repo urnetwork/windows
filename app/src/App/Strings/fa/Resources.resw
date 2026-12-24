@@ -776,7 +776,7 @@
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. When a harness session is busy</comment>
   </data>
   <data name="agent_prefs_busy_help" xml:space="preserve">
-    <value>در حالت خودکار فقط کار مستقل در پوشه‌ای دیگر یا کار فقط‌خواندنی نشست تازه می‌گیرد. بقیه در صف می‌مانند. حداکثر ۲ نشست اضافه در هر دستگاه.</value>
+    <value>در حالت خودکار فقط کار مستقل در پوشه‌ای دیگر یا کار فقط‌خواندنی نشست تازه می‌گیرد. بقیه در صف می‌مانند. حداکثر دو نشست اضافه در هر دستگاه.</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. Auto starts a new session only for separate work in another folder, or work that only reads, and queues everything else. At most 2 extra sessions run on a device.</comment>
   </data>
   <data name="agent_prefs_byte_count" xml:space="preserve">
@@ -840,7 +840,7 @@
     <comment>T34 Agents settings beside exact counts from a folder that uses periodic scans.</comment>
   </data>
   <data name="agent_prefs_index_totals" xml:space="preserve">
-    <value>فایل‌ها {0} · مخزن‌ها {1}</value>
+    <value>فایل‌ها {0}، مخزن‌ها {1}</value>
     <comment>T34 Agents settings after a completed scan. {files} and {repositories} are exact, already formatted nonnegative counts. Either can be zero.</comment>
   </data>
   <data name="agent_prefs_index_unavailable" xml:space="preserve">
@@ -1058,7 +1058,7 @@
     <comment>Bot amplifier controls and checked run results. Repair.</comment>
   </data>
   <data name="amp_retries" xml:space="preserve">
-    <value>اگر بررسی ناموفق باشد عامل با توجه به خطا تا ۳ بار دیگر تلاش می‌کند.</value>
+    <value>اگر بررسی ناموفق باشد عامل با توجه به خطا تا سه بار دیگر تلاش می‌کند.</value>
     <comment>The Bot shows how these amplifiers affect a run. Retries.</comment>
   </data>
   <data name="amp_retry_model" xml:space="preserve">
@@ -1500,6 +1500,10 @@
   <data name="approval_kind_revocation_proposal" xml:space="preserve">
     <value>حذف دستگاه به امضای شما نیاز دارد</value>
     <comment>Pending approvals: another admin asks for this person's signature to take a device away</comment>
+  </data>
+  <data name="approval_more_below" xml:space="preserve">
+    <value>ادامه در پایین</value>
+    <comment>Where a person approves what an AI agent asks (a card in a run, the approval page, a mail's text, a list of files), and the request is longer than its place. Stands at the line where the text is cut, and says that it goes on further down. It is also a button: a press scrolls to the end. Approve can't be pressed until the end was on screen. Short, as it stands on one line.</comment>
   </data>
   <data name="approval_old_devices" xml:space="preserve">
     <value>دستگاه‌های قابل حذف</value>
@@ -3755,7 +3759,7 @@
     <comment>Bot thread review (T35 through T37). Enter the full proposed answer to a question.</comment>
   </data>
   <data name="bot_thr_reports" xml:space="preserve">
-    <value>اجراهای گزارش‌دهندهٔ این مشکل · {}</value>
+    <value>اجراهای گزارش‌دهندهٔ این مشکل: {}</value>
     <comment>Bot thread review (T35 through T37). Runs reporting this problem · {count}. Number of distinct runs reporting this one problem.</comment>
   </data>
   <data name="bot_thr_restore" xml:space="preserve">
@@ -4605,7 +4609,7 @@
     <comment>Draft Android Burner cleanup text for email owners. Preserve all placeholders.</comment>
   </data>
   <data name="burner_cleanup_capacity" xml:space="preserve">
-    <value>{} از ۵٬۰۰۰ مسدود شده‌اند</value>
+    <value>{} از پنج هزار مسدود شده‌اند</value>
     <comment>Draft Android Burner cleanup text for email owners. Preserve all placeholders.</comment>
   </data>
   <data name="burner_cleanup_cleaned" xml:space="preserve">
@@ -4613,7 +4617,7 @@
     <comment>Draft Android Burner cleanup text for email owners. Preserve all placeholders.</comment>
   </data>
   <data name="burner_cleanup_count" xml:space="preserve">
-    <value>راهنمای مسدودسازی · {} فرستنده برای بررسی</value>
+    <value>راهنمای مسدودسازی، {} فرستنده برای بررسی</value>
     <comment>Draft Android Burner cleanup text for email owners. Preserve all placeholders.</comment>
   </data>
   <data name="burner_cleanup_delivery" xml:space="preserve">
@@ -4709,7 +4713,7 @@
     <comment>Draft Android Burner cleanup text for email owners. Preserve all placeholders.</comment>
   </data>
   <data name="burner_cleanup_stats" xml:space="preserve">
-    <value>{0} ایمیل در ۶۰ روز · {1} مورد باز شده</value>
+    <value>{0} ایمیل در شصت روز، {1} مورد باز شده</value>
     <comment>Draft Android Burner cleanup text for email owners. Preserve all placeholders.</comment>
   </data>
   <data name="burner_cleanup_subscribe" xml:space="preserve">
@@ -4717,7 +4721,7 @@
     <comment>Draft Android Burner cleanup text for email owners. Preserve all placeholders.</comment>
   </data>
   <data name="burner_cleanup_summary" xml:space="preserve">
-    <value>{0} مسدود · {1} نگه داشته · {2} بعداً</value>
+    <value>{0} مسدود، {1} نگه داشته، {2} بعداً</value>
     <comment>Draft Android Burner cleanup text for email owners. Preserve all placeholders.</comment>
   </data>
   <data name="burner_cleanup_timeout" xml:space="preserve">
@@ -5217,7 +5221,7 @@
     <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Its state: it is being stopped.</comment>
   </data>
   <data name="burner_indexer_unfunded" xml:space="preserve">
-    <value>موجودی برای ۳۰ روز آینده کافی نیست.</value>
+    <value>موجودی برای سی روز آینده کافی نیست.</value>
     <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. After the person turned on setting a month aside: the balance is too small. Beside it, a button adds credit.</comment>
   </data>
   <data name="burner_indexer_unknown" xml:space="preserve">
@@ -5625,7 +5629,7 @@
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
   </data>
   <data name="burner_records_current" xml:space="preserve">
-    <value>مقدار کنونی · {}</value>
+    <value>مقدار کنونی: {}</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
   </data>
   <data name="burner_records_delegate" xml:space="preserve">
@@ -5665,7 +5669,7 @@
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
   </data>
   <data name="burner_records_fix_count" xml:space="preserve">
-    <value>رکوردهای نیازمند اصلاح · {}</value>
+    <value>رکوردهای نیازمند اصلاح: {}</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
   </data>
   <data name="burner_records_fixed" xml:space="preserve">
@@ -5689,7 +5693,7 @@
     <comment>Android mail settings. The administrator can approve copying a suggested DMARC step. DNS remains unchanged.</comment>
   </data>
   <data name="burner_records_history" xml:space="preserve">
-    <value>تغییرات ۳۰ روز گذشته</value>
+    <value>تغییرات سی روز گذشته</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
   </data>
   <data name="burner_records_history_bogus" xml:space="preserve">
@@ -5725,7 +5729,7 @@
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
   </data>
   <data name="burner_records_managed" xml:space="preserve">
-    <value>مدیریت با URnetwork · {}</value>
+    <value>مدیریت با URnetwork: {}</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
   </data>
   <data name="burner_records_missing" xml:space="preserve">
@@ -5833,7 +5837,7 @@
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
   </data>
   <data name="burner_records_unsigned" xml:space="preserve">
-    <value>{0} ایمیل بدون امضا از {1} در ۳۰ روز گذشته</value>
+    <value>{0} ایمیل بدون امضا از {1} در سی روز گذشته</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
   </data>
   <data name="burner_records_wait" xml:space="preserve">
@@ -5861,7 +5865,7 @@
     <comment>Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. In place of the reply form for a message that arrived at a category's address: the app cannot send from there yet, and an answer from another address would give that address to the sender.</comment>
   </data>
   <data name="burner_rotate_address_line" xml:space="preserve">
-    <value>نشانی قبلی تا ۳۰ روز دیگر دریافت می‌کند. ایمیل‌های موجود می‌مانند.</value>
+    <value>نشانی قبلی تا سی روز دیگر دریافت می‌کند. ایمیل‌های موجود می‌مانند.</value>
     <comment>Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. Before the person replaces a category's address with a new one: what happens to the old address.</comment>
   </data>
   <data name="burner_rotate_another" xml:space="preserve">
@@ -6565,7 +6569,7 @@
     <comment>An enclave on Google Cloud with AMD SEV-SNP: its label, its holder and what the label means. AP is the label. A disclosure: keep every part.</comment>
   </data>
   <data name="cloud_label_tdx" xml:space="preserve">
-    <value>A1 · Google Cloud. دستگاه‌های شما هر آنچه را راه‌اندازی می‌کند بررسی می‌کنند.</value>
+    <value>A1، Google Cloud. دستگاه‌های شما هر آنچه را راه‌اندازی می‌کند بررسی می‌کنند.</value>
     <comment>An enclave on Google Cloud with Intel TDX: its label, its holder and what the label means. A1 is the label. A disclosure: keep every part.</comment>
   </data>
   <data name="cloud_machines_none" xml:space="preserve">
@@ -6829,12 +6833,8 @@
     <comment>Account &gt; Bridge (BR1) before it is built: one line, under Coming soon, on what it will show: the network's devices, their private addresses, and the services, ports and forwards each one offers.</comment>
   </data>
   <data name="coming_compute_balance_line" xml:space="preserve">
-    <value>موجودی پردازش شما و اینکه در 30 روز گذشته و از ابتدا صرف چه شده است.</value>
+    <value>موجودی پردازش شما و اینکه در سی روز گذشته و از ابتدا صرف چه شده است.</value>
     <comment>Account &gt; Compute balance (T7) before it is built: one line, under Coming soon, on what it will show. All time as in since the network's first charge.</comment>
-  </data>
-  <data name="coming_connected_apps_line" xml:space="preserve">
-    <value>سایت‌هایی که با URnetwork وارد آن‌ها شده‌اید، با امکان لغو دسترسی هر کدام.</value>
-    <comment>Account &gt; Connected apps (A5) before it is built: one line, under Coming soon, on what it will show. Revoke as in take back a site's sign-in.</comment>
   </data>
   <data name="coming_plans_line" xml:space="preserve">
     <value>طرح‌های ChatGPT و Grok خودتان: یک بار وارد شوید و مدل‌هایشان را در Bot روی همهٔ دستگاه‌هایتان به کار ببرید.</value>
@@ -6905,11 +6905,11 @@
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A heading: the spend split by AI agent.</comment>
   </data>
   <data name="compute_by_agent_month" xml:space="preserve">
-    <value>برای عامل‌ها فقط ۳۰ روز گذشته نشان داده می‌شود.</value>
+    <value>برای عامل‌ها فقط سی روز گذشته نشان داده می‌شود.</value>
     <comment>The Bot tab's compute balance screen (T30 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the agent heading when the all-time window is chosen: agents' figures cover 30 days only.</comment>
   </data>
   <data name="compute_by_agent_week" xml:space="preserve">
-    <value>برای عامل‌ها فقط ۷ روز گذشته نشان داده می‌شود.</value>
+    <value>برای عامل‌ها فقط هفت روز گذشته نشان داده می‌شود.</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the agent heading when the all-time window is chosen: agents' figures cover 7 days only.</comment>
   </data>
   <data name="compute_by_model" xml:space="preserve">
@@ -6985,11 +6985,11 @@
     <comment>The enclave selector. The holder is whoever physically controls a machine. A seller claim does not prove location. Cathedral is the proper name of a provider.</comment>
   </data>
   <data name="compute_inference_models.one" xml:space="preserve">
-    <value>مدل‌های محلی رایگان · {} مدل راه‌دور</value>
+    <value>مدل‌های محلی رایگان، {} مدل راه‌دور</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the inference service: models on the phone cost nothing, and {count} models run by providers were charged in the window.</comment>
   </data>
   <data name="compute_inference_models.other" xml:space="preserve">
-    <value>مدل‌های محلی رایگان · {} مدل راه‌دور</value>
+    <value>مدل‌های محلی رایگان، {} مدل راه‌دور</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the inference service: models on the phone cost nothing, and {count} models run by providers were charged in the window.</comment>
   </data>
   <data name="compute_launch_already_running" xml:space="preserve">
@@ -7137,8 +7137,12 @@
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside Check again, where whether the payment went through could not be read just now. It says nothing of the payment itself.</comment>
   </data>
   <data name="compute_pay_close_page" xml:space="preserve">
-    <value>اگر صفحهٔ پرداختی هنوز در مرورگرتان باز است، آن را ببندید. اگر آنجا پرداخت کنید، دوباره مبلغی از شما کسر می‌شود.</value>
-    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: under the line that a payment went through, when the person had opened a second payment page before the first payment was heard of. That page can still take money, and the app can’t close it.</comment>
+    <value>اگر صفحهٔ پرداختی هنوز در مرورگرتان باز است، آن را ببندید. پرداخت در آنجا جداگانه حساب می‌شود.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: under the line that a plan is on or that credit was added, when a payment page that this person opened may still be open. That page can still take money, and the app can’t close it. The person may not have paid yet, so a translation must not say that they are charged again.</comment>
+  </data>
+  <data name="compute_pay_credit_came" xml:space="preserve">
+    <value>اعتبار به موجودی اضافه شد.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after someone went to pay for credit, the network’s balance shows that credit was added. The balance as it is now stands under it. Another member may have paid for that credit, so a translation must not say that this person’s payment went through.</comment>
   </data>
   <data name="compute_pay_daily_limit" xml:space="preserve">
     <value>این شبکه امروز نمی‌تواند اعتبار بیشتری اضافه کند. فردا دوباره امتحان کنید.</value>
@@ -7233,7 +7237,7 @@
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the app store hasn't finished the purchase, for example because a parent must approve it.</comment>
   </data>
   <data name="compute_paygo_state" xml:space="preserve">
-    <value>افزودن {0} هم‌زمان با استفاده · {1} از {2} در این ماه</value>
+    <value>افزودن {0} هم‌زمان با استفاده، {1} از {2} در این ماه</value>
     <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time the balance runs low. {block} is that amount, {added} is what was charged so this month, and {cap} is the most it may charge in a month, each a dollar amount such as "$5.00".</comment>
   </data>
   <data name="compute_per_month" xml:space="preserve">
@@ -7377,7 +7381,7 @@
     <comment>The compute balance page (T7 in DESIGN-UI.md): under an enclave (a private server): turning on or off that its next 30 days are set aside didn't go through.</comment>
   </data>
   <data name="compute_reserve_needs" xml:space="preserve">
-    <value>برای ۳۰ روز آینده {} دیگر لازم است.</value>
+    <value>برای سی روز آینده {} دیگر لازم است.</value>
     <comment>The compute balance page (T7 in DESIGN-UI.md): under an enclave (a private server) whose next 30 days can't be set aside. {amount} is the money missing from the balance, such as $4.32.</comment>
   </data>
   <data name="compute_reserved" xml:space="preserve">
@@ -7525,7 +7529,7 @@
     <comment>Compute plans, balance and storage (T7 and T63–T68). Set up Burner to use your address on your devices</comment>
   </data>
   <data name="compute_tier_cache" xml:space="preserve">
-    <value>ذخیره در حافظهٔ نهان {0} · {1} توکن نوشته شد</value>
+    <value>ذخیره در حافظهٔ نهان {0}، {1} توکن نوشته شد</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). Cached the first value · the second value tokens written to cache</comment>
   </data>
   <data name="compute_tier_charge_now" xml:space="preserve">
@@ -7553,7 +7557,7 @@
     <comment>Compute plans, balance and storage (T7 and T63–T68). Includes Pro and your mail enclave all month</comment>
   </data>
   <data name="compute_tier_indexer" xml:space="preserve">
-    <value>cpu-1 · در Compute Mini گنجانده شده</value>
+    <value>cpu-1، در Compute Mini گنجانده شده</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). cpu-1 · Included in Compute Mini</comment>
   </data>
   <data name="compute_tier_local" xml:space="preserve">
@@ -7601,11 +7605,11 @@
     <comment>Compute plans, balance and storage (T7 and T63–T68). Renews the first value</comment>
   </data>
   <data name="compute_tier_reserve" xml:space="preserve">
-    <value>رزرو این ماه · {} برای ۳۰ روز</value>
+    <value>رزرو این ماه، {} برای سی روز</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). Reserve this month · the first value for 30 days</comment>
   </data>
   <data name="compute_tier_reserved" xml:space="preserve">
-    <value>رزرو تا {0} · {1}</value>
+    <value>رزرو تا {0}: {1}</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). Reserved until the first value · the second value</comment>
   </data>
   <data name="compute_tier_retention" xml:space="preserve">
@@ -7625,7 +7629,7 @@
     <comment>Compute plans, balance and storage (T7 and T63–T68). Run your mail around the clock and use bigger models</comment>
   </data>
   <data name="compute_tier_switch" xml:space="preserve">
-    <value>با تغییر مدل، نوشتن {0} توکن {1} هزینه دارد. خواندن حافظهٔ نهان فعلی {2} هزینه دارد. ذخیره‌شده تا کنون · {3}</value>
+    <value>با تغییر مدل، نوشتن {0} توکن {1} هزینه دارد. خواندن حافظهٔ نهان فعلی {2} هزینه دارد. ذخیره‌شده تا کنون، {3}</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). Switching writes the first value tokens for the second value. Reading the current cache costs the third value. Cached so far · the fourth value</comment>
   </data>
   <data name="compute_tier_team" xml:space="preserve">
@@ -7645,11 +7649,11 @@
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. The 7 days the spend covers, counted as UTC days: {first} and {last} are the phone's own words for two dates.</comment>
   </data>
   <data name="compute_window_month" xml:space="preserve">
-    <value>۳۰ روز گذشته</value>
+    <value>سی روز گذشته</value>
     <comment>The Bot tab's compute balance screen (T30 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A segment of a two-way switch over the spend: the last 30 days.</comment>
   </data>
   <data name="compute_window_week" xml:space="preserve">
-    <value>۷ روز گذشته</value>
+    <value>هفت روز گذشته</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A segment of a two-way switch over the spend: the last 7 days.</comment>
   </data>
   <data name="confirm_with_passkey" xml:space="preserve">
@@ -8709,7 +8713,7 @@
     <comment>Independent AI review of a result before delivery, in a private run. The cost line is for one check.</comment>
   </data>
   <data name="delivery_review_check" xml:space="preserve">
-    <value>بازبین · ۱ بررسی</value>
+    <value>بازبین · یک بررسی</value>
     <comment>Independent AI review of a result before delivery, in a private run. The cost line is for one check.</comment>
   </data>
   <data name="delivery_review_criterion" xml:space="preserve">
@@ -11562,7 +11566,7 @@
     <comment>Android account plans and the Google AI connection screen. Paste the code Google shows</comment>
   </data>
   <data name="google_plan_remaining" xml:space="preserve">
-    <value>مانده {0} · بازنشانی {1}</value>
+    <value>مانده {0}، بازنشانی {1}</value>
     <comment>Android account plans and the Google AI connection screen. {share} left · Resets {reset} {share} is a formatted percentage. {reset} is the local reset time.</comment>
   </data>
   <data name="google_plan_restart" xml:space="preserve">
@@ -12769,7 +12773,7 @@
     <comment>Settings for the model picker and where computing is permitted. TEE means trusted execution environment. Holder means the organization in physical possession of a machine.</comment>
   </data>
   <data name="models_cache_share" xml:space="preserve">
-    <value>خوانده‌شده از حافظهٔ نهان در ۳۰ روز گذشته</value>
+    <value>خوانده‌شده از حافظهٔ نهان در سی روز گذشته</value>
     <comment>Settings &gt; Models (T49 and T62 in DESIGN-UI.md), where a person sets which AI models do their work and where those may run: under a model's name, beside a percentage: the part of what it read in the last 30 days that came from the provider's cache.</comment>
   </data>
   <data name="models_change_failed" xml:space="preserve">
@@ -12893,7 +12897,7 @@
     <comment>Settings &gt; Models (T49 and T62 in DESIGN-UI.md), where a person sets which AI models do their work and where those may run: the title over the types of task, such as Chat and Big builds, each with the model that runs it.</comment>
   </data>
   <data name="models_price" xml:space="preserve">
-    <value>ورودی {0} · خروجی {1} برای هر میلیون توکن</value>
+    <value>ورودی {0}، خروجی {1} برای هر میلیون توکن</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A remote model's price: {input} for the text it reads and {output} for the text it writes, each a dollar amount such as "$0.60".</comment>
   </data>
   <data name="models_pull" xml:space="preserve">
@@ -13738,7 +13742,7 @@
     <comment>Android Model providers and the charge summary on Compute balance. Your network’s admins were asked whether to keep using {provider}. {provider} is a direct model provider name.</comment>
   </data>
   <data name="overrun_calls_none" xml:space="preserve">
-    <value>در ۳۰ روز گذشته هیچ فراخوانی از بودجه نگذشت.</value>
+    <value>در سی روز گذشته هیچ فراخوانی از بودجه نگذشت.</value>
     <comment>The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: in place of one provider's calls that cost more than their budget, when there were none.</comment>
   </data>
   <data name="overrun_calls_unread" xml:space="preserve">
@@ -13754,7 +13758,7 @@
     <comment>Android Model providers and the charge summary on Compute balance. The provider changed or the choice couldn’t be verified. Review it again.</comment>
   </data>
   <data name="overrun_charged" xml:space="preserve">
-    <value>هزینهٔ {0} برابر {1}. اضافه {2} · {3}</value>
+    <value>هزینهٔ {0} برابر {1}. اضافه {2}، {3}</value>
     <comment>Android Model providers and the charge summary on Compute balance. {provider} charged {amount}. {over} over budget · {budget} {provider} is a direct model provider name. {amount} is a USD amount already formatted. {over} is the excess in USD. {budget} is a budget description.</comment>
   </data>
   <data name="overrun_daily" xml:space="preserve">
@@ -13798,7 +13802,7 @@
     <comment>The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: over the list of providers when none of them is stopped or paused.</comment>
   </data>
   <data name="overrun_notice" xml:space="preserve">
-    <value>درخواست {0} · ماندهٔ {1} برابر {2} بود.</value>
+    <value>درخواست {0}، ماندهٔ {1} برابر {2} بود.</value>
     <comment>Android Model providers and the charge summary on Compute balance. {amount} for a call · {budget} had {left} left. {amount} is a USD amount already formatted. {budget} is a budget description. {left} is the reserved USD amount.</comment>
   </data>
   <data name="overrun_pause_title" xml:space="preserve">
@@ -13830,11 +13834,11 @@
     <comment>Asking before a choice about a company that sells answers of AI models (T60 in DESIGN-UI.md): the title of the question before the network uses a stopped one again; {provider} is its name.</comment>
   </data>
   <data name="overrun_served" xml:space="preserve">
-    <value>اجرا {0} · اعلام {1}</value>
+    <value>اجرا {0}، اعلام {1}</value>
     <comment>Android Model providers and the charge summary on Compute balance. Served {model} · Declared {declared} {model} is a served model. {declared} is the declared model.</comment>
   </data>
   <data name="overrun_since" xml:space="preserve">
-    <value>{0} · {1} بار عبور پس از پاسخ</value>
+    <value>{0}، {1} بار عبور پس از پاسخ</value>
     <comment>Android Model providers and the charge summary on Compute balance. {provider} · {count} over budget since your answer {provider} is a direct model provider name. {count} is the overrun count.</comment>
   </data>
   <data name="overrun_stop" xml:space="preserve">
@@ -13870,7 +13874,7 @@
     <comment>Android Model providers and the charge summary on Compute balance. {provider} charged past your budget {provider} is a direct model provider name.</comment>
   </data>
   <data name="overrun_total" xml:space="preserve">
-    <value>۳۰ روز گذشته · {0} بار عبور · جمع اضافه {1}</value>
+    <value>سی روز گذشته، {0} بار عبور، جمع اضافه {1}</value>
     <comment>Android Model providers and the charge summary on Compute balance. Last 30 days · {count} over budget · {amount} total excess {count} is the overrun count. {amount} is a USD amount already formatted.</comment>
   </data>
   <data name="overrun_unread" xml:space="preserve">
@@ -14051,7 +14055,7 @@
     <comment>The Bot model picker, T4, T47 to T49. One example of a task in this group on the explanation screen.</comment>
   </data>
   <data name="picker_explanation" xml:space="preserve">
-    <value>N× کار انجام‌شده در برابر هزینه و زمان را با عملکرد مستقل Opus 5.5 مقایسه می‌کند. برآوردها از نتایج منتشرشده و قیمت‌های نسخه استفاده می‌کنند. 8 کار هر کدام 3 بار سنجیده می‌شوند. هزینهٔ کمتر می‌تواند امتیاز را بالا ببرد و کندی آن را کاهش می‌دهد. مدل‌های محلی داده‌ها را روی این دستگاه نگه می‌دارند و هزینهٔ توکن ندارند. فقط برق محاسبه می‌شود.</value>
+    <value>N× کار انجام‌شده در برابر هزینه و زمان را با عملکرد مستقل Opus 5.5 مقایسه می‌کند. برآوردها از نتایج منتشرشده و قیمت‌های نسخه استفاده می‌کنند. هشت کار هر کدام سه بار سنجیده می‌شوند. هزینهٔ کمتر می‌تواند امتیاز را بالا ببرد و کندی آن را کاهش می‌دهد. مدل‌های محلی داده‌ها را روی این دستگاه نگه می‌دارند و هزینهٔ توکن ندارند. فقط برق محاسبه می‌شود.</value>
     <comment>The Bot model picker, T4, T47 to T49. How to interpret scores. N× and Opus 5.5 are the score notation and reference model.</comment>
   </data>
   <data name="picker_files" xml:space="preserve">
@@ -14131,7 +14135,7 @@
     <comment>The Bot model picker, T4, T47 to T49. One example of a task in this group on the explanation screen.</comment>
   </data>
   <data name="picker_parts" xml:space="preserve">
-    <value>{0} برای هر کار تکمیل‌شده · موفقیت {1} · {2} دقیقه</value>
+    <value>{0} برای هر کار تکمیل‌شده، موفقیت {1}، {2} دقیقه</value>
     <comment>The Bot model picker, T4, T47 to T49. What went into a measured score. {price} is the cost per task in USD, {success} a percentage, and {time} minutes per completed task.</comment>
   </data>
   <data name="picker_projected" xml:space="preserve">
@@ -14163,7 +14167,7 @@
     <comment>The Bot model picker, T4, T47 to T49. Restore the best eligible choice for every task after asking the member to confirm.</comment>
   </data>
   <data name="picker_rounds" xml:space="preserve">
-    <value>سنجش {} · 8 کار، هر کدام 3 دور</value>
+    <value>سنجش {}، هشت کار، هر کدام سه دور</value>
     <comment>The Bot model picker, T4, T47 to T49. The date and scope of an observed score. {date} is the signed results date.</comment>
   </data>
   <data name="picker_sources" xml:space="preserve">
@@ -14359,11 +14363,11 @@
     <comment>Android T32, a question from the agent working on this run. Still working on what this answer won’t change</comment>
   </data>
   <data name="plans_change_from" xml:space="preserve">
-    <value>حساب فعلی · {}</value>
+    <value>حساب فعلی: {}</value>
     <comment>Android account plans replacement confirmation. Current account · {account} {account} is the displayed account name.</comment>
   </data>
   <data name="plans_change_to" xml:space="preserve">
-    <value>حساب جدید · {}</value>
+    <value>حساب جدید: {}</value>
     <comment>Android account plans replacement confirmation. New account · {account} {account} is the displayed account name.</comment>
   </data>
   <data name="plans_connect" xml:space="preserve">
@@ -14602,6 +14606,10 @@
     <value>این نشانی خوانا نیست. مطمئن شوید می‌دانید به کجا می‌رود.</value>
     <comment>The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a warning under the address that the secret would be sent to: what stands there is no address that this device can read.</comment>
   </data>
+  <data name="private_already_sent" xml:space="preserve">
+    <value>پیش‌تر فرستاده شده به: {}</value>
+    <comment>T38 and T39 (DESIGN-UI.md): where a secret found in a run already went, before the question whether to redact it. {place} is the provider, the model, how it is protected and when, joined with middle dots.</comment>
+  </data>
   <data name="private_call_length" xml:space="preserve">
     <value>تعداد نویسه‌ها: {}</value>
     <comment>The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a quiet line under the exact command or request that the agent wants to run, when it is too long to be seen whole and scrolls. {count} is how many characters it has, so the person knows there is more to read.</comment>
@@ -14623,7 +14631,7 @@
     <comment>Android privacy settings and secure prompts. The copies text.</comment>
   </data>
   <data name="private_counts" xml:space="preserve">
-    <value>{0} مورد · {1} اجرا · {2} خروجی</value>
+    <value>{0} مورد، {1} اجرا، {2} خروجی</value>
     <comment>Android privacy settings and secure prompts. The counts text.</comment>
   </data>
   <data name="private_decision" xml:space="preserve">
@@ -15099,7 +15107,7 @@
     <comment>Android Programs, T13 through T18. Catch up after offline time</comment>
   </data>
   <data name="programs_cheapest_by" xml:space="preserve">
-    <value>ارزان‌ترین تا مهلت مقرر · {0} از شروع · حدود {1} کمتر در هر اجرا</value>
+    <value>ارزان‌ترین تا مهلت مقرر، {0} از شروع، حدود {1} کمتر در هر اجرا</value>
     <comment>Android T18. Wait within the approved deadline. The interval starts at actual run start. Amount is the estimated saving in USD.</comment>
   </data>
   <data name="programs_choose_model" xml:space="preserve">
@@ -15319,8 +15327,8 @@
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over what was not put into a program file that is being saved or shared, such as passwords.</comment>
   </data>
   <data name="programs_link_warning" xml:space="preserve">
-    <value>هرکس پیوند را دارد توضیح را می‌بیند. کاربران واردشده تا وقتی دستگاه تأییدشده پیوند را ارائه کند می‌توانند وارد کنند.</value>
-    <comment>Android Programs, T13 through T18. Anyone with the link can read the description. Signed-in viewers can import while a verified device serves the link.</comment>
+    <value>هرکس پیوند را دارد نام برنامه، توضیح آن و نام شبکهٔ شما را می‌بیند. فقط اعضای شبکهٔ شما که وارد شوند می‌توانند عامل‌های آن را ببینند و آن را وارد کنند، تا وقتی دستگاه تأییدشده پیوند را ارائه کند.</value>
+    <comment>The Bot tab’s page that shares a program by link (T18 in DESIGN-UI.md): a warning under the choices, before the link is made. A program is a saved set of AI agents. Without a sign-in the page at the link shows the program’s name, description, number of agents, date and the sharing network’s name. Its agents and its file open only to signed-in members of that network. The link works only while one of the network’s own devices, whose identity was checked, is online to answer it.</comment>
   </data>
   <data name="programs_local_month_saving" xml:space="preserve">
     <value>این ماه (UTC) با انتظار در این دستگاه {} صرفه‌جویی شد</value>
@@ -15499,7 +15507,7 @@
     <comment>Program refinement, T14. Each run is tried in copies that act on nothing, then once for real.</comment>
   </data>
   <data name="programs_refine_estimate" xml:space="preserve">
-    <value>حدود ۶ تا ۸ برابر توکن و سه برابر زمان انتظار. برای این مدل اندازه‌گیری نشده است.</value>
+    <value>حدود شش تا هشت برابر توکن و سه برابر زمان انتظار. برای این مدل اندازه‌گیری نشده است.</value>
     <comment>Program refinement, T14. About 6 to 8 times as many tokens and three times the wait. Not measured for this model.</comment>
   </data>
   <data name="programs_refine_off" xml:space="preserve">
@@ -19008,7 +19016,7 @@
     <comment>Account &gt; Storage, Export: it runs</comment>
   </data>
   <data name="storage_export_done" xml:space="preserve">
-    <value>برون‌بری شد · {}</value>
+    <value>برون‌بری شد: {}</value>
     <comment>Account &gt; Storage, Export: it is done; {size} is how much was written</comment>
   </data>
   <data name="storage_export_open_app" xml:space="preserve">
@@ -19024,7 +19032,7 @@
     <comment>Account &gt; Storage: {device} holds the network's storage and is offline, so an export or a move waits for it</comment>
   </data>
   <data name="storage_exporting" xml:space="preserve">
-    <value>در حال رونوشت · {}</value>
+    <value>در حال رونوشت: {}</value>
     <comment>Account &gt; Storage, the Export row while it runs; {size} is how much was written so far</comment>
   </data>
   <data name="storage_full_body" xml:space="preserve">
@@ -19336,7 +19344,7 @@
     <comment>Moving storage: this item stays where it is, as the person chose</comment>
   </data>
   <data name="storage_size_and_room" xml:space="preserve">
-    <value>{0} ذخیره‌شده · {1} آزاد روی دیسک</value>
+    <value>{0} ذخیره‌شده، {1} آزاد روی دیسک</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): the size of the network's store ({size}, such as 1.2 GB) and the free room left ({free}) on the disk of the device that holds it.</comment>
   </data>
   <data name="storage_store_cap" xml:space="preserve">
@@ -19348,11 +19356,11 @@
     <comment>Account &gt; Storage: {holder} is the device that holds the network's storage</comment>
   </data>
   <data name="storage_sync_offline_waiting.one" xml:space="preserve">
-    <value>{0} آفلاین است · {1} تغییر در انتظار</value>
+    <value>{0} آفلاین است، {1} تغییر در انتظار</value>
     <comment>Android Storage sync status (ST2 in DESIGN-UI.md). The named storage holder is offline and {count} changes are waiting.</comment>
   </data>
   <data name="storage_sync_offline_waiting.other" xml:space="preserve">
-    <value>{0} آفلاین است · {1} تغییر در انتظار</value>
+    <value>{0} آفلاین است، {1} تغییر در انتظار</value>
     <comment>Android Storage sync status (ST2 in DESIGN-UI.md). The named storage holder is offline and {count} changes are waiting.</comment>
   </data>
   <data name="storage_sync_waiting_for_holder.one" xml:space="preserve">
@@ -19700,7 +19708,7 @@
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. A small label above a message on the person's side, beside the name of what sent it: one of the person's AI agents wrote and sent it.</comment>
   </data>
   <data name="support_sent_by_agent_approved" xml:space="preserve">
-    <value>ارسال‌شده توسط عامل · با تأیید شما</value>
+    <value>ارسال‌شده توسط عامل، با تأیید شما</value>
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. A small label above a message on the person's side, beside the name of what sent it: one of the person's AI agents wrote it, and the person approved sending it.</comment>
   </data>
   <data name="support_status_closed" xml:space="preserve">
@@ -20432,7 +20440,7 @@
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. On an update of a ready made program: it is installed.</comment>
   </data>
   <data name="templates_interval" xml:space="preserve">
-    <value>بازه ۹۵٪</value>
+    <value>بازه نود و پنج درصد</value>
     <comment>Android Programs private checks and evaluation report. 95% interval.</comment>
   </data>
   <data name="templates_kept" xml:space="preserve">
@@ -20472,7 +20480,7 @@
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The heading over the files a new version adds. Files on a computer.</comment>
   </data>
   <data name="templates_nine_in_ten" xml:space="preserve">
-    <value>۹ اجرا از هر ۱۰ اجرا حداکثر {} طول می‌کشد</value>
+    <value>نُه اجرا از هر ده اجرا حداکثر {} طول می‌کشد</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. Under the time a program takes: nine of ten runs take this long or less.</comment>
   </data>
   <data name="templates_no_checks" xml:space="preserve">
