@@ -1058,6 +1058,25 @@
     <ClInclude Include="Sidecar\Areas\Programs\TimeParts.h" />
     <Page Include="Sidecar\Areas\Programs\Programs.xaml"><SubType>Designer</SubType></Page>
   </ItemGroup>
+  <ItemGroup Label="Sidecar Go apps">
+    <ClCompile Include="Sidecar\Areas\GoApps\GoAppBuildScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\GoApps\GoAppLogScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\GoApps\GoAppPage.cpp" />
+    <ClCompile Include="Sidecar\Areas\GoApps\GoAppSamples.cpp" />
+    <ClCompile Include="Sidecar\Areas\GoApps\GoAppScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\GoApps\GoAppWords.cpp" />
+    <ClCompile Include="Sidecar\Areas\GoApps\GoAppsGroup.cpp" />
+    <ClCompile Include="Sidecar\Areas\GoApps\GoCompilerRow.cpp" />
+    <ClInclude Include="Sidecar\Areas\GoApps\GoAppBuildScreen.h" />
+    <ClInclude Include="Sidecar\Areas\GoApps\GoAppLogScreen.h" />
+    <ClInclude Include="Sidecar\Areas\GoApps\GoAppPage.h" />
+    <ClInclude Include="Sidecar\Areas\GoApps\GoAppRules.h" />
+    <ClInclude Include="Sidecar\Areas\GoApps\GoAppSamples.h" />
+    <ClInclude Include="Sidecar\Areas\GoApps\GoAppScreen.h" />
+    <ClInclude Include="Sidecar\Areas\GoApps\GoAppWords.h" />
+    <ClInclude Include="Sidecar\Areas\GoApps\GoAppsGroup.h" />
+    <ClInclude Include="Sidecar\Areas\GoApps\GoCompilerRow.h" />
+  </ItemGroup>
   <ItemGroup Label="Sidecar Support">
     <ClCompile Include="Sidecar\Areas\Support\SupportComposer.cpp" />
     <ClCompile Include="Sidecar\Areas\Support\SupportForm.cpp" />

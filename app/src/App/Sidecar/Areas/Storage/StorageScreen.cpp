@@ -6,6 +6,7 @@
 
 #include <optional>
 
+#include "Sidecar/Areas/GoApps/GoCompilerRow.h"
 #include "Sidecar/Areas/Storage/CapChoices.h"
 #include "Sidecar/Areas/Storage/Storage.h"
 #include "Sidecar/Shell/Pickers.h"
@@ -114,7 +115,12 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
 
   explicit StorageScreen(const ScreenContext& context) : ControllerScreen(context, Loc("account_storage")) {
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openStorageViewController(api); });
+    compiler_.SetHolder(&Hold<bot::GoCompilerRow::Controller, bot::GoCompilerRow::Snapshot>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openGoCompilerViewController(api); },
+        [this](const bot::GoCompilerRow::Snapshot* snapshot) { compiler_.Draw(snapshot); }));
   }
+
+  void ShowCompiler(const bot::GoCompilerRow::Snapshot& sample) { compiler_.Draw(&sample); }
 
   void Go(Page page) {
     page_ = page;
@@ -190,6 +196,7 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
       items.push_back({.key = "part-title", .part = kit::SectionTitle{Loc("manage_devices_this_device")}});
       items.push_back({.key = "part", .part = kit::Group{{PartRow(storage)}}});
     }
+    compiler_.AddTo(items);
     items.push_back({.key = "more", .part = kit::Group{MoreRows(storage)}});
     Show(std::move(items));
   }
@@ -339,6 +346,7 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
     });
   }
 
+  bot::GoCompilerRow compiler_{[this] { DrawHome(); }};
   std::optional<Snapshot> shown_;
   Page page_ = Page::Home;
   int64_t chosen_ = 0;
@@ -384,6 +392,16 @@ void AddSamples(Areas& areas) {
   island.can_pair = true;
   island.paired_count = 2;
   add("storage", MakesSample<StorageScreen>(island));
+  add("storage-compiler", [island](const ScreenContext& context) {
+    auto screen = std::make_shared<StorageScreen>(context);
+    bot::GoCompilerRow::Snapshot compiler;
+    compiler.kept_byte_count = 179'000'000;
+    compiler.can_remove = true;
+    compiler.error_id = urnet::SidecarGoAppErrorNotAllowed;
+    screen->ShowCompiler(compiler);
+    screen->ShowSample(island);
+    return screen;
+  });
 
   Snapshot indexer = Sample(urnet::SidecarStorageWhereIndexer);
   indexer.part->id = urnet::SidecarStoragePartCache;
