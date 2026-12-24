@@ -3,6 +3,9 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <string>
+
+#include "Sidecar/Kit/Kit.h"
 #include "Sidecar/Shell/Areas.h"
 
 namespace urnw::sidecar::account {
@@ -23,6 +26,13 @@ inline constexpr const char* kTeamWebhooks = "team_webhooks";
 // a device of the person's own that asks to be let in; its argument is
 // "<approval id>/<sidecar id>"
 inline constexpr const char* kDeviceApproval = "device_approval";
+// Bridge: the devices with what each offers, a device's endpoints and one endpoint.
+inline constexpr const char* kBridge = "BR1";
+// a public name's sign-in; its argument is "443 app.example"
+inline constexpr const char* kBridgeSignIn = "BR5";
+
+// Who gets in at a public name, "" for one that is not known.
+kit::hstring BridgeAudience(const std::string& id);
 
 void AddConnectedApps(Areas& areas);
 void AddTeam(Areas& areas);
@@ -33,5 +43,7 @@ void AddTeamWaiting(Areas& areas);
 void AddTeamSignIn(Areas& areas);
 void AddTeamDomains(Areas& areas);
 void AddTeamAudit(Areas& areas);
+void AddBridge(Areas& areas);
+void AddBridgeSignIn(Areas& areas);
 
 }  // namespace urnw::sidecar::account

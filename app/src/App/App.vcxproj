@@ -1075,6 +1075,8 @@
   </ItemGroup>
   <ItemGroup Label="Sidecar Account">
     <ClCompile Include="Sidecar\Areas\Account\AccountArea.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\BridgeScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\BridgeSignInScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\ConnectedAppsScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamAccessScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamAuditScreen.cpp" />

@@ -22,6 +22,8 @@ void AddAccount(Areas& areas) {
   account::AddTeamSignIn(areas);
   account::AddTeamDomains(areas);
   account::AddTeamAudit(areas);
+  account::AddBridge(areas);
+  account::AddBridgeSignIn(areas);
   compute::AddBalance(areas);
   compute::AddPlanSamples(areas);
   compute::AddCloudSetup(areas);
