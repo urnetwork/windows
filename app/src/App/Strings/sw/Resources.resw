@@ -20454,6 +20454,22 @@ kama inavyopaswa kuwa.</value>
     <value>Siri iliyohifadhiwa</value>
     <comment>Moving storage: a repo that holds a secret the person saved</comment>
   </data>
+  <data name="storage_left_delete_body" xml:space="preserve">
+    <value>Ni ya kuingia kwa awali na huenda ni ya mtu mwingine aliyetumia kifaa hiki. Vifaa vingine huenda bado vinaihitaji.</value>
+    <comment>Under "Delete this storage for good?". Whoever is signed in now may be somebody else than the person the storage belongs to.</comment>
+  </data>
+  <data name="storage_left_delete_title" xml:space="preserve">
+    <value>Ufute hifadhi hii kabisa?</value>
+    <comment>Asked once, before a storage from an earlier sign-in is deleted from this device.</comment>
+  </data>
+  <data name="storage_left_person" xml:space="preserve">
+    <value>Ni mtu aliyeiacha hapa pekee anayeweza kuifungua au kuifuta, baada ya kuingia kwenye kifaa hiki.</value>
+    <comment>A note under storage that somebody left on this device when they signed out, where only that person can act on it. "It" is the storage. Whoever reads this may be somebody else.</comment>
+  </data>
+  <data name="storage_left_row" xml:space="preserve">
+    <value>Hifadhi ya kuingia kwa awali</value>
+    <comment>Storage page, under "On this device": a storage that somebody left here when they signed out of the app. The row names nobody. Under it stand the day and the size, and a button Delete.</comment>
+  </data>
   <data name="storage_merge_addresses" xml:space="preserve">
     <value>Anwani kutoka zote mbili. Iliyo kwenye zote mbili huweka mipangilio ya inakoelekea.</value>
     <comment>Moving storage, under "Merge" for the network's mail addresses</comment>
@@ -20589,6 +20605,18 @@ kama inavyopaswa kuwa.</value>
   <data name="storage_moving_waits_unnamed" xml:space="preserve">
     <value>Hifadhi yako bado inahamishwa. Itaendelea wakati kifaa kinachoihifadhi kiko mtandaoni.</value>
     <comment>On the Storage page (ST3 in DESIGN-UI.md), and in place of an error on the pages of a person's saved chats, programs and settings. This device is changing over from its own storage to the network's shared storage, and has waited more than a minute for the device that holds that storage, which is off or away. Nothing is lost, and the move goes on by itself. Storage is where the person's data is kept; it doesn't mean free space on a disk. storage_moving_waits is the same sentence with the device's name, which isn't known here.</comment>
+  </data>
+  <data name="storage_old_delete_body" xml:space="preserve">
+    <value>Ina kile ambacho kifaa hiki kilihifadhi kabla ya kuanza upya: faili, barua pepe, taarifa za kuingia zilizohifadhiwa na vipindi.</value>
+    <comment>Under "Delete this storage for good?". The storage is what this same device kept before it lost its keys and started over.</comment>
+  </data>
+  <data name="storage_old_delete_final" xml:space="preserve">
+    <value>Baada ya hapo, msimbo wako wa urejeshaji hauwezi kuirudisha.</value>
+    <comment>The second paragraph under "Delete this storage for good?", where the person's recovery code could still open that storage. "It" is the storage.</comment>
+  </data>
+  <data name="storage_old_row" xml:space="preserve">
+    <value>Hifadhi ya kifaa cha zamani</value>
+    <comment>A row on Storage: what this device stored before it lost its keys and started over as a new device. The old device is this same phone or computer, under the number it had before.</comment>
   </data>
   <data name="storage_on_cloud_vm_aws" xml:space="preserve">
     <value>Kwenye {0}, VM yako katika akaunti ya AWS {1}</value>
@@ -20729,6 +20757,10 @@ kama inavyopaswa kuwa.</value>
   <data name="storage_size_and_room" xml:space="preserve">
     <value>{0} zimehifadhiwa · {1} wazi kwenye diski yake</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): the size of the network's store ({size}, such as 1.2 GB) and the free room left ({free}) on the disk of the device that holds it.</comment>
+  </data>
+  <data name="storage_start_own" xml:space="preserve">
+    <value>Kifaa hiki pekee ndicho kilikuwa na hifadhi ya mtandao wako, kwa hiyo kimeanza mpya. Hifadhi ya zamani inabaki hapa hadi uifungue tena au uifute.</value>
+    <comment>On Storage, after this device lost its keys and started over: no other device had the network's storage, so this device made a new, empty one. The old one is listed further down the page.</comment>
   </data>
   <data name="storage_store_cap" xml:space="preserve">
     <value>Kifaa hiki kinahifadhi {0}, kikomo ni {1}</value>

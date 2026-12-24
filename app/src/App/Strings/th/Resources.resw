@@ -20147,6 +20147,22 @@
     <value>ความลับที่บันทึกไว้</value>
     <comment>Moving storage: a repo that holds a secret the person saved</comment>
   </data>
+  <data name="storage_left_delete_body" xml:space="preserve">
+    <value>เป็นของการเข้าสู่ระบบก่อนหน้านี้ และอาจเป็นของคนอื่นที่เคยใช้อุปกรณ์นี้ อุปกรณ์อื่นอาจยังต้องใช้</value>
+    <comment>Under "Delete this storage for good?". Whoever is signed in now may be somebody else than the person the storage belongs to.</comment>
+  </data>
+  <data name="storage_left_delete_title" xml:space="preserve">
+    <value>ลบพื้นที่จัดเก็บนี้อย่างถาวรไหม</value>
+    <comment>Asked once, before a storage from an earlier sign-in is deleted from this device.</comment>
+  </data>
+  <data name="storage_left_person" xml:space="preserve">
+    <value>เฉพาะคนที่ทิ้งไว้ที่นี่เท่านั้นที่เปิดหรือลบได้ หลังจากเข้าสู่ระบบบนอุปกรณ์นี้</value>
+    <comment>A note under storage that somebody left on this device when they signed out, where only that person can act on it. "It" is the storage. Whoever reads this may be somebody else.</comment>
+  </data>
+  <data name="storage_left_row" xml:space="preserve">
+    <value>พื้นที่จัดเก็บจากการเข้าสู่ระบบก่อนหน้านี้</value>
+    <comment>Storage page, under "On this device": a storage that somebody left here when they signed out of the app. The row names nobody. Under it stand the day and the size, and a button Delete.</comment>
+  </data>
   <data name="storage_merge_addresses" xml:space="preserve">
     <value>ที่อยู่จากทั้งสอง รายการที่มีทั้งสองที่จะใช้การตั้งค่าของปลายทาง</value>
     <comment>Moving storage, under "Merge" for the network's mail addresses</comment>
@@ -20282,6 +20298,18 @@
   <data name="storage_moving_waits_unnamed" xml:space="preserve">
     <value>ยังย้ายพื้นที่จัดเก็บของคุณอยู่ การย้ายจะดำเนินต่อเมื่ออุปกรณ์ที่เก็บข้อมูลไว้ออนไลน์</value>
     <comment>On the Storage page (ST3 in DESIGN-UI.md), and in place of an error on the pages of a person's saved chats, programs and settings. This device is changing over from its own storage to the network's shared storage, and has waited more than a minute for the device that holds that storage, which is off or away. Nothing is lost, and the move goes on by itself. Storage is where the person's data is kept; it doesn't mean free space on a disk. storage_moving_waits is the same sentence with the device's name, which isn't known here.</comment>
+  </data>
+  <data name="storage_old_delete_body" xml:space="preserve">
+    <value>ในนี้มีสิ่งที่อุปกรณ์นี้จัดเก็บไว้ก่อนเริ่มต้นใหม่ ได้แก่ ไฟล์ อีเมล ข้อมูลเข้าสู่ระบบที่บันทึกไว้ และเซสชัน</value>
+    <comment>Under "Delete this storage for good?". The storage is what this same device kept before it lost its keys and started over.</comment>
+  </data>
+  <data name="storage_old_delete_final" xml:space="preserve">
+    <value>หลังจากนั้น รหัสกู้คืนของคุณจะนำกลับมาไม่ได้</value>
+    <comment>The second paragraph under "Delete this storage for good?", where the person's recovery code could still open that storage. "It" is the storage.</comment>
+  </data>
+  <data name="storage_old_row" xml:space="preserve">
+    <value>พื้นที่จัดเก็บของอุปกรณ์เดิม</value>
+    <comment>A row on Storage: what this device stored before it lost its keys and started over as a new device. The old device is this same phone or computer, under the number it had before.</comment>
   </data>
   <data name="storage_on_cloud_vm_aws" xml:space="preserve">
     <value>บน {0} VM ของคุณในบัญชี AWS {1}</value>
@@ -20422,6 +20450,10 @@
   <data name="storage_size_and_room" xml:space="preserve">
     <value>จัดเก็บ {0} · ว่างบนดิสก์ {1}</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): the size of the network's store ({size}, such as 1.2 GB) and the free room left ({free}) on the disk of the device that holds it.</comment>
+  </data>
+  <data name="storage_start_own" xml:space="preserve">
+    <value>มีเพียงอุปกรณ์นี้ที่มีพื้นที่จัดเก็บของเครือข่ายคุณ จึงเริ่มพื้นที่ใหม่ พื้นที่จัดเก็บเดิมจะอยู่ที่นี่จนกว่าคุณจะเปิดอีกครั้งหรือลบออก</value>
+    <comment>On Storage, after this device lost its keys and started over: no other device had the network's storage, so this device made a new, empty one. The old one is listed further down the page.</comment>
   </data>
   <data name="storage_store_cap" xml:space="preserve">
     <value>อุปกรณ์นี้เก็บ {0} จำกัดที่ {1}</value>

@@ -20146,6 +20146,22 @@
     <value>저장된 비밀</value>
     <comment>Moving storage: a repo that holds a secret the person saved</comment>
   </data>
+  <data name="storage_left_delete_body" xml:space="preserve">
+    <value>이전 로그인에서 남은 것으로, 이 기기를 사용한 다른 사람의 것일 수 있습니다. 다른 기기에서 아직 필요할 수 있습니다.</value>
+    <comment>Under "Delete this storage for good?". Whoever is signed in now may be somebody else than the person the storage belongs to.</comment>
+  </data>
+  <data name="storage_left_delete_title" xml:space="preserve">
+    <value>이 저장소를 영구적으로 삭제할까요?</value>
+    <comment>Asked once, before a storage from an earlier sign-in is deleted from this device.</comment>
+  </data>
+  <data name="storage_left_person" xml:space="preserve">
+    <value>여기에 남겨 둔 사람만 이 기기에서 로그인한 후 열거나 삭제할 수 있습니다.</value>
+    <comment>A note under storage that somebody left on this device when they signed out, where only that person can act on it. "It" is the storage. Whoever reads this may be somebody else.</comment>
+  </data>
+  <data name="storage_left_row" xml:space="preserve">
+    <value>이전 로그인의 저장소</value>
+    <comment>Storage page, under "On this device": a storage that somebody left here when they signed out of the app. The row names nobody. Under it stand the day and the size, and a button Delete.</comment>
+  </data>
   <data name="storage_merge_addresses" xml:space="preserve">
     <value>양쪽의 주소. 양쪽에 있는 주소는 대상의 설정을 유지합니다.</value>
     <comment>Moving storage, under "Merge" for the network's mail addresses</comment>
@@ -20281,6 +20297,18 @@
   <data name="storage_moving_waits_unnamed" xml:space="preserve">
     <value>저장 공간을 아직 옮기는 중입니다. 저장 공간이 있는 기기가 온라인 상태가 되면 계속됩니다.</value>
     <comment>On the Storage page (ST3 in DESIGN-UI.md), and in place of an error on the pages of a person's saved chats, programs and settings. This device is changing over from its own storage to the network's shared storage, and has waited more than a minute for the device that holds that storage, which is off or away. Nothing is lost, and the move goes on by itself. Storage is where the person's data is kept; it doesn't mean free space on a disk. storage_moving_waits is the same sentence with the device's name, which isn't known here.</comment>
+  </data>
+  <data name="storage_old_delete_body" xml:space="preserve">
+    <value>이 기기가 새로 시작하기 전에 저장한 파일, 메일, 저장된 로그인 정보, 세션이 들어 있습니다.</value>
+    <comment>Under "Delete this storage for good?". The storage is what this same device kept before it lost its keys and started over.</comment>
+  </data>
+  <data name="storage_old_delete_final" xml:space="preserve">
+    <value>그 후에는 복구 코드로도 되돌릴 수 없습니다.</value>
+    <comment>The second paragraph under "Delete this storage for good?", where the person's recovery code could still open that storage. "It" is the storage.</comment>
+  </data>
+  <data name="storage_old_row" xml:space="preserve">
+    <value>이전 기기의 저장소</value>
+    <comment>A row on Storage: what this device stored before it lost its keys and started over as a new device. The old device is this same phone or computer, under the number it had before.</comment>
   </data>
   <data name="storage_on_cloud_vm_aws" xml:space="preserve">
     <value>{0}(AWS 계정 {1}의 VM)에</value>
@@ -20421,6 +20449,10 @@
   <data name="storage_size_and_room" xml:space="preserve">
     <value>{0} 저장됨 · 디스크 여유 공간 {1}</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): the size of the network's store ({size}, such as 1.2 GB) and the free room left ({free}) on the disk of the device that holds it.</comment>
+  </data>
+  <data name="storage_start_own" xml:space="preserve">
+    <value>네트워크의 저장소가 이 기기에만 있었기 때문에 새 저장소를 시작했습니다. 이전 저장소는 다시 열거나 삭제할 때까지 여기에 남습니다.</value>
+    <comment>On Storage, after this device lost its keys and started over: no other device had the network's storage, so this device made a new, empty one. The old one is listed further down the page.</comment>
   </data>
   <data name="storage_store_cap" xml:space="preserve">
     <value>이 기기가 {0}를 보관합니다(한도 {1})</value>

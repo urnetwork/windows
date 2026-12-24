@@ -19,6 +19,7 @@
 #include "Sidecar/Areas/Account/Account.h"
 #include "Sidecar/Areas/Account/TeamParts.h"
 #include "Sidecar/Areas/Settings/AskedPage.h"
+#include "Sidecar/Areas/Storage/LeftStorage.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/NetworkWatch.h"
 #include "Sidecar/Shell/Parts.h"
@@ -85,6 +86,9 @@ class SetUpScreen final : public ControllerScreen<SetUp, SetUpSnapshot> {
     SetBody(asked_->root());
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openSetUpViewController(api); },
          [](const SetUp& c) { c.setOffline(HasNoNetwork()); });
+    left_ = &Hold<storage::KeptController, storage::KeptSnapshot>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api&) { return sidecar.openKeptStorageViewController(); },
+        [this](const storage::KeptSnapshot* kept) { ShowLeft(kept ? std::optional(*kept) : std::nullopt); });
   }
   ~SetUpScreen() override { Forget(); }
 
@@ -97,6 +101,12 @@ class SetUpScreen final : public ControllerScreen<SetUp, SetUpSnapshot> {
   }
 
   void OnCanGoBack() override { DrawNow(); }
+
+  // What an earlier sign-in, the old device or another person left here, under the start.
+  void ShowLeft(std::optional<storage::KeptSnapshot> kept) {
+    kept_ = std::move(kept);
+    DrawNow();
+  }
 
   // The words the page shows, by the controller or a sample.
   void ShowWords(const std::vector<std::string>& words) {
@@ -187,12 +197,20 @@ class SetUpScreen final : public ControllerScreen<SetUp, SetUpSnapshot> {
     items.push_back(WordsItem("line", Loc("set_up_intro")));
     if (now.own_store) items.push_back(WordsItem("more", Loc("set_up_free_plan_computer")));
     AddError(asked.said);
+    storage::AddLeftStorage(items, kept_, [this](const storage::KeptStorage& left) { AskToDelete(left); });
+    asked.endsBefore = storage::kLeftStorage;
     // an older sign-in can't, and another press wouldn't mend it
     if (now.error_id == urnet::SidecarSetUpErrorSignIn) return;
     if (now.own_store) asked.request = "own store";
     foot.push_back({.label = Loc("set_up_action"),
                     .run = [this] { Act([](const SetUp& c) { c.setUp(); }); },
                     .agrees = now.own_store});
+  }
+
+  void AskToDelete(const storage::KeptStorage& storage) {
+    Ask(storage::LeftStorageQuestion(storage, [this, key = storage.key] {
+      if (left_) left_->Act([key](const storage::KeptController& c) { c.delete_(key); });
+    }));
   }
 
   // The words, and the person's word that they have them: only once the last one was in view.
@@ -293,6 +311,8 @@ class SetUpScreen final : public ControllerScreen<SetUp, SetUpSnapshot> {
 
   const std::shared_ptr<settings::AskedPage> asked_;
   std::optional<SetUpSnapshot> shown_;
+  std::optional<storage::KeptSnapshot> kept_;
+  ControllerHolder<storage::KeptController, storage::KeptSnapshot>* left_ = nullptr;
   // while they show
   std::vector<std::string> words_;
   // Windows locked or the window was left: Show brings them back
@@ -565,6 +585,14 @@ void AddSetUpSamples(Areas& areas) {
                             }});
   };
   add("set-up", SampleSetUp(urnet::SidecarSetUpIntro));
+  areas.AddPreview("set-up-left", {.section = Section::Account, .detail = [](const ScreenContext& context) {
+                                     auto screen = std::make_shared<SetUpScreen>(context);
+                                     SetUpSnapshot start = SampleSetUp(urnet::SidecarSetUpIntro);
+                                     start.own_store = true;
+                                     screen->ShowSample(start);
+                                     screen->ShowLeft(storage::SampleLeftStorage());
+                                     return screen;
+                                   }});
   SetUpSnapshot own = SampleSetUp(urnet::SidecarSetUpIntro);
   own.own_store = true;
   own.error_id = urnet::SidecarSetUpErrorPresence;

@@ -1098,11 +1098,13 @@
     <ClInclude Include="Sidecar\Areas\Account\TeamWords.h" />
   </ItemGroup>
   <ItemGroup Label="Sidecar Storage">
+    <ClCompile Include="Sidecar\Areas\Storage\LeftStorage.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\StorageArea.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\StorageMoveScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\StoragePairScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\StorageScreen.cpp" />
     <ClInclude Include="Sidecar\Areas\Storage\CapChoices.h" />
+    <ClInclude Include="Sidecar\Areas\Storage\LeftStorage.h" />
     <ClInclude Include="Sidecar\Areas\Storage\Storage.h" />
   </ItemGroup>
   <ItemGroup Label="Sidecar Settings">

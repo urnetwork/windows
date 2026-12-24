@@ -4094,6 +4094,10 @@ storage_kind_listeners
 storage_kind_mail
 storage_kind_record
 storage_kind_secret
+storage_left_delete_body
+storage_left_delete_title
+storage_left_person
+storage_left_row
 storage_merge_addresses
 storage_merge_entries
 storage_merge_files
@@ -4127,6 +4131,9 @@ storage_move_which
 storage_moving
 storage_moving_waits
 storage_moving_waits_unnamed
+storage_old_delete_body
+storage_old_delete_final
+storage_old_row
 storage_on_cloud_vm_aws
 storage_on_cloud_vm_gcp
 storage_on_enclave
@@ -4162,6 +4169,7 @@ storage_repo_moved
 storage_repo_moving
 storage_repo_stays
 storage_size_and_room
+storage_start_own
 storage_sync_offline
 storage_sync_offline_waiting
 storage_sync_waiting_for_holder
