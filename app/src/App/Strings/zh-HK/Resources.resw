@@ -807,6 +807,10 @@
     <value>每次執行都由你的指示開始。指示和偏好設定會傳送至該次執行標示的模型。代理亦會讀取儲存庫的 AGENTS.md，但只信任來自你自己裝置或無污染執行的版本。</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. Your instructions start every run. They and your preferences go to the model named for that run. The agent also reads the repository’s AGENTS.md and trusts it only if it came from your own devices or clean runs.</comment>
   </data>
+  <data name="agent_prefs_folder_refused" xml:space="preserve">
+    <value>無法監視你的主資料夾或整個磁碟機。請選擇其中的一個資料夾。</value>
+    <comment>Settings, Agents (T72 in DESIGN-UI.md), on a computer: the person chose a folder to be watched that can't be, their home folder or the top of a drive. A folder inside either can.</comment>
+  </data>
   <data name="agent_prefs_folders" xml:space="preserve">
     <value>資料夾</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. Folders</comment>
@@ -1492,6 +1496,10 @@
   <data name="approval_kind_revocation_proposal" xml:space="preserve">
     <value>移除裝置需要你的簽署</value>
     <comment>Pending approvals: another admin asks for this person's signature to take a device away</comment>
+  </data>
+  <data name="approval_more_below" xml:space="preserve">
+    <value>下方還有內容</value>
+    <comment>Where a person approves what an AI agent asks (a card in a run, the approval page, a mail's text, a list of files), and the request is longer than its place. Stands at the line where the text is cut, and says that it goes on further down. It is also a button: a press scrolls to the end. Approve can't be pressed until the end was on screen. Short, as it stands on one line.</comment>
   </data>
   <data name="approval_old_devices" xml:space="preserve">
     <value>待移除的裝置</value>
@@ -5932,6 +5940,10 @@
     <value>再次傳送</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. The button that sends an email once more: after another device approved it, or after a try that may not have worked.</comment>
   </data>
+  <data name="burner_send_busy" xml:space="preserve">
+    <value>尚未傳送。請稍後再試。</value>
+    <comment>Writing an email in the Burner tab, in the five-tab app, also once it is opened from the Outbox. Burner, a product name, is the app's private email and password manager. The person pressed Send while the app's mail was busy for a moment: the email surely did not go, nothing is wrong with it, and Send is still there.</comment>
+  </data>
   <data name="burner_send_when_approved" xml:space="preserve">
     <value>批准後傳送</value>
     <comment>Burner, a product name, is the app's private email and password manager. The name of a switch, off at first, kept on this device: in the menu of the page that writes an email (B12 in DESIGN-UI.md), and beside the button that makes an email address (B2 and B9). Some emails need the person's yes on another device first. With the switch on, that yes sends the email at once; off, the person presses Send again after it.</comment>
@@ -6732,10 +6744,6 @@
     <value>你的算力餘額，以及過去 30 天和全部時間裡花在了哪裡。</value>
     <comment>Account &gt; Compute balance (T7) before it is built: one line, under Coming soon, on what it will show. All time as in since the network's first charge.</comment>
   </data>
-  <data name="coming_connected_apps_line" xml:space="preserve">
-    <value>你用 URnetwork 登入過的網站，以及逐一撤銷存取權限的方式。</value>
-    <comment>Account &gt; Connected apps (A5) before it is built: one line, under Coming soon, on what it will show. Revoke as in take back a site's sign-in.</comment>
-  </data>
   <data name="coming_plans_line" xml:space="preserve">
     <value>你自己的 ChatGPT 和 Grok 計劃：登入一次，即可在所有裝置上的 Bot 中使用它們的模型。</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Before the sdk serves the screen: one line, under Coming soon, on what it will do.</comment>
@@ -7029,8 +7037,12 @@
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside Check again, where whether the payment went through could not be read just now. It says nothing of the payment itself.</comment>
   </data>
   <data name="compute_pay_close_page" xml:space="preserve">
-    <value>如果瀏覽器中仍開着付款頁面，請將其關閉。在那裏付款會再次扣款。</value>
-    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: under the line that a payment went through, when the person had opened a second payment page before the first payment was heard of. That page can still take money, and the app can’t close it.</comment>
+    <value>如果瀏覽器中仍開着付款頁面，請將其關閉。在那裏付款會另行扣款。</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: under the line that a plan is on or that credit was added, when a payment page that this person opened may still be open. That page can still take money, and the app can’t close it. The person may not have paid yet, so a translation must not say that they are charged again.</comment>
+  </data>
+  <data name="compute_pay_credit_came" xml:space="preserve">
+    <value>餘額已增值。</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after someone went to pay for credit, the network’s balance shows that credit was added. The balance as it is now stands under it. Another member may have paid for that credit, so a translation must not say that this person’s payment went through.</comment>
   </data>
   <data name="compute_pay_daily_limit" xml:space="preserve">
     <value>此網絡今天無法再增值。請明天再試。</value>
@@ -12740,9 +12752,17 @@
     <value>此手機儲存空間不足。</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where a download stopped for lack of storage on the phone.</comment>
   </data>
+  <data name="models_pull_no_space_device" xml:space="preserve">
+    <value>此裝置儲存空間不足。</value>
+    <comment>The words of models_pull_no_space for an app on a computer. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where a download stopped for lack of storage on the device.</comment>
+  </data>
   <data name="models_pull_refused" xml:space="preserve">
     <value>此模型無法在此手機上運行。</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where the sdk refused a download because the model can't run on this phone.</comment>
+  </data>
+  <data name="models_pull_refused_device" xml:space="preserve">
+    <value>此模型無法在此裝置上運行。</value>
+    <comment>The words of models_pull_refused for an app on a computer. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where the sdk refused a download because the model can't run on this device.</comment>
   </data>
   <data name="models_pull_resume" xml:space="preserve">
     <value>繼續下載</value>
@@ -12759,6 +12779,10 @@
   <data name="models_remove_line" xml:space="preserve">
     <value>其檔案將從此手機中刪除。你可以再次下載。</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. The remove dialog's text.</comment>
+  </data>
+  <data name="models_remove_line_device" xml:space="preserve">
+    <value>其檔案將從此裝置中刪除。你可以再次下載。</value>
+    <comment>The words of models_remove_line for an app on a computer. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. The remove dialog's text.</comment>
   </data>
   <data name="models_remove_title" xml:space="preserve">
     <value>移除 {}？</value>
@@ -14394,6 +14418,10 @@
     <value>無法讀取此地址。請確認你知道它通往哪裡。</value>
     <comment>The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a warning under the address that the secret would be sent to: what stands there is no address that this device can read.</comment>
   </data>
+  <data name="private_already_sent" xml:space="preserve">
+    <value>已傳送至：{}</value>
+    <comment>T38 and T39 (DESIGN-UI.md): where a secret found in a run already went, before the question whether to redact it. {place} is the provider, the model, how it is protected and when, joined with middle dots.</comment>
+  </data>
   <data name="private_call_length" xml:space="preserve">
     <value>字元數：{}</value>
     <comment>The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a quiet line under the exact command or request that the agent wants to run, when it is too long to be seen whole and scrolls. {count} is how many characters it has, so the person knows there is more to read.</comment>
@@ -15083,8 +15111,8 @@
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over what was not put into a program file that is being saved or shared, such as passwords.</comment>
   </data>
   <data name="programs_link_warning" xml:space="preserve">
-    <value>任何擁有連結的人都可以閱讀說明。已驗證的裝置提供連結服務時，登入用戶可以匯入。</value>
-    <comment>Android Programs, T13 through T18. Anyone with the link can read the description. Signed-in viewers can import while a verified device serves the link.</comment>
+    <value>任何擁有連結的人都能看到程式的名稱、說明和你的網絡名稱。只有已登入的你的網絡成員才能查看其智能體並匯入，且需有已驗證的裝置提供連結服務。</value>
+    <comment>The Bot tab’s page that shares a program by link (T18 in DESIGN-UI.md): a warning under the choices, before the link is made. A program is a saved set of AI agents. Without a sign-in the page at the link shows the program’s name, description, number of agents, date and the sharing network’s name. Its agents and its file open only to signed-in members of that network. The link works only while one of the network’s own devices, whose identity was checked, is online to answer it.</comment>
   </data>
   <data name="programs_local_month_saving" xml:space="preserve">
     <value>本月（UTC）在此裝置上等候節省了 {}</value>
@@ -18042,6 +18070,10 @@
   <data name="skills_talk" xml:space="preserve">
     <value>對話</value>
     <comment>Android personal skill review, talk.</comment>
+  </data>
+  <data name="skills_terms" xml:space="preserve">
+    <value>檢視變更後的授權條款</value>
+    <comment>Android personal skill review, terms.</comment>
   </data>
   <data name="skills_update_available" xml:space="preserve">
     <value>有可用更新</value>

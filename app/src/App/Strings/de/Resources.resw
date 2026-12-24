@@ -815,6 +815,10 @@
     <value>Jeder Lauf beginnt mit deinen Anweisungen. Sie und deine Einstellungen gehen an das angegebene Modell. Der Agent liest auch AGENTS.md im Repository und vertraut nur Versionen von deinen Geräten oder aus sauberen Läufen.</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. Your instructions start every run. They and your preferences go to the model named for that run. The agent also reads the repository’s AGENTS.md and trusts it only if it came from your own devices or clean runs.</comment>
   </data>
+  <data name="agent_prefs_folder_refused" xml:space="preserve">
+    <value>Dein Benutzerordner und ein ganzes Laufwerk können nicht überwacht werden. Wähle einen Ordner darin.</value>
+    <comment>Settings, Agents (T72 in DESIGN-UI.md), on a computer: the person chose a folder to be watched that can't be, their home folder or the top of a drive. A folder inside either can.</comment>
+  </data>
   <data name="agent_prefs_folders" xml:space="preserve">
     <value>Ordner</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. Folders</comment>
@@ -1500,6 +1504,10 @@
   <data name="approval_kind_revocation_proposal" xml:space="preserve">
     <value>Geräteentfernung braucht deine Unterschrift</value>
     <comment>Pending approvals: another admin asks for this person's signature to take a device away</comment>
+  </data>
+  <data name="approval_more_below" xml:space="preserve">
+    <value>Mehr weiter unten</value>
+    <comment>Where a person approves what an AI agent asks (a card in a run, the approval page, a mail's text, a list of files), and the request is longer than its place. Stands at the line where the text is cut, and says that it goes on further down. It is also a button: a press scrolls to the end. Approve can't be pressed until the end was on screen. Short, as it stands on one line.</comment>
   </data>
   <data name="approval_old_devices" xml:space="preserve">
     <value>Zu entfernende Geräte</value>
@@ -4187,7 +4195,7 @@
     <comment>Account Bridge endpoint and device controls. No matching published endpoints.</comment>
   </data>
   <data name="bridge_own_device" xml:space="preserve">
-    <value>Ihr anderes Gerät</value>
+    <value>Dein anderes Gerät</value>
     <comment>Android Account Bridge BR1 ownership label for one of the person's other devices.</comment>
   </data>
   <data name="bridge_own_only" xml:space="preserve">
@@ -4303,7 +4311,7 @@
     <comment>Android Bridge BR5. Members with a verified device</comment>
   </data>
   <data name="bridge_visitor_grant" xml:space="preserve">
-    <value>Prüfen und speichern Sie die Anmeldung, um die Freigabe der neuen Routen zu beantragen.</value>
+    <value>Prüfe und speichere die Anmeldung, um die Freigabe der neuen Routen zu beantragen.</value>
     <comment>Android Bridge BR5. Review and save sign-in to request approval for the new routes.</comment>
   </data>
   <data name="bridge_visitor_invited" xml:space="preserve">
@@ -4331,7 +4339,7 @@
     <comment>Android Bridge BR5. Visitors pay for data</comment>
   </data>
   <data name="bridge_visitor_pending" xml:space="preserve">
-    <value>Die Zahlungen werden noch beendet. Prüfen und speichern Sie erneut, um den Vorgang abzuschließen.</value>
+    <value>Die Zahlungen werden noch beendet. Prüfe und speichere erneut, um den Vorgang abzuschließen.</value>
     <comment>Android Bridge BR5. Visitor payments are still ending. Review and save again to finish.</comment>
   </data>
   <data name="bridge_visitor_public" xml:space="preserve">
@@ -4339,7 +4347,7 @@
     <comment>Android Bridge BR5. Public</comment>
   </data>
   <data name="bridge_visitor_publisher" xml:space="preserve">
-    <value>Ändern Sie die Anmeldung auf dem Gerät, das diesen Namen veröffentlicht.</value>
+    <value>Ändere die Anmeldung auf dem Gerät, das diesen Namen veröffentlicht.</value>
     <comment>Android Bridge BR5. Change sign-in on the device publishing this name.</comment>
   </data>
   <data name="bridge_visitor_required" xml:space="preserve">
@@ -6096,6 +6104,10 @@ richtig auf</value>
     <value>Erneut senden</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. The button that sends an email once more: after another device approved it, or after a try that may not have worked.</comment>
   </data>
+  <data name="burner_send_busy" xml:space="preserve">
+    <value>Noch nicht gesendet. Versuche es gleich noch einmal.</value>
+    <comment>Writing an email in the Burner tab, in the five-tab app, also once it is opened from the Outbox. Burner, a product name, is the app's private email and password manager. The person pressed Send while the app's mail was busy for a moment: the email surely did not go, nothing is wrong with it, and Send is still there.</comment>
+  </data>
   <data name="burner_send_when_approved" xml:space="preserve">
     <value>Nach Freigabe senden</value>
     <comment>Burner, a product name, is the app's private email and password manager. The name of a switch, off at first, kept on this device: in the menu of the page that writes an email (B12 in DESIGN-UI.md), and beside the button that makes an email address (B2 and B9). Some emails need the person's yes on another device first. With the switch on, that yes sends the email at once; off, the person presses Send again after it.</comment>
@@ -6665,7 +6677,7 @@ richtig auf</value>
     <comment>A step of making a cloud machine: the machine, its disk and its network are made in the person's account.</comment>
   </data>
   <data name="cloud_make_designate" xml:space="preserve">
-    <value>Ihrem Zweck zuweisen</value>
+    <value>In Betrieb nehmen</value>
     <comment>A step of making a cloud machine: it is given what it was made for.</comment>
   </data>
   <data name="cloud_make_enroll" xml:space="preserve">
@@ -6904,12 +6916,8 @@ richtig auf</value>
     <value>Dein Rechenguthaben und wofür es in den letzten 30 Tagen und insgesamt ausgegeben wurde.</value>
     <comment>Account &gt; Compute balance (T7) before it is built: one line, under Coming soon, on what it will show. All time as in since the network's first charge.</comment>
   </data>
-  <data name="coming_connected_apps_line" xml:space="preserve">
-    <value>Die Websites, bei denen du dich mit URnetwork angemeldet hast, mit der Möglichkeit, jede einzeln zu widerrufen.</value>
-    <comment>Account &gt; Connected apps (A5) before it is built: one line, under Coming soon, on what it will show. Revoke as in take back a site's sign-in.</comment>
-  </data>
   <data name="coming_plans_line" xml:space="preserve">
-    <value>Ihre eigenen ChatGPT- und Grok-Abos: einmal anmelden und ihre Modelle im Bot auf allen Ihren Geräten nutzen.</value>
+    <value>Deine eigenen ChatGPT- und Grok-Abos: einmal anmelden und ihre Modelle im Bot auf allen deinen Geräten nutzen.</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Before the sdk serves the screen: one line, under Coming soon, on what it will do.</comment>
   </data>
   <data name="coming_soon" xml:space="preserve">
@@ -7209,8 +7217,12 @@ richtig auf</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside Check again, where whether the payment went through could not be read just now. It says nothing of the payment itself.</comment>
   </data>
   <data name="compute_pay_close_page" xml:space="preserve">
-    <value>Falls in deinem Browser noch eine Zahlungsseite offen ist, schließe sie. Wenn du dort bezahlst, wird dir noch einmal etwas berechnet.</value>
-    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: under the line that a payment went through, when the person had opened a second payment page before the first payment was heard of. That page can still take money, and the app can’t close it.</comment>
+    <value>Falls in deinem Browser noch eine Zahlungsseite offen ist, schließe sie. Eine Zahlung dort wird extra berechnet.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: under the line that a plan is on or that credit was added, when a payment page that this person opened may still be open. That page can still take money, and the app can’t close it. The person may not have paid yet, so a translation must not say that they are charged again.</comment>
+  </data>
+  <data name="compute_pay_credit_came" xml:space="preserve">
+    <value>Es wurde Guthaben aufgeladen.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after someone went to pay for credit, the network’s balance shows that credit was added. The balance as it is now stands under it. Another member may have paid for that credit, so a translation must not say that this person’s payment went through.</comment>
   </data>
   <data name="compute_pay_daily_limit" xml:space="preserve">
     <value>Dieses Netzwerk kann heute kein weiteres Guthaben aufladen. Versuche es morgen erneut.</value>
@@ -12881,7 +12893,7 @@ gesendet haben, um deine Identität zu überprüfen.</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. A way: the calls leave by an exit URnetwork picks in the country {country} (the country's name, such as "Germany").</comment>
   </data>
   <data name="models_exits_away" xml:space="preserve">
-    <value>{} ist nicht erreichbar. Anfragen gehen nie über einen anderen Weg: Wählen Sie einen.</value>
+    <value>{} ist nicht erreichbar. Anfragen gehen nie über einen anderen Weg: Wähle einen.</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. When the way the person chose, {way} (such as "office, an exit of your network"), is away: calls wait for it and never leave another way; the person picks one, the app never does.</comment>
   </data>
   <data name="models_exits_device" xml:space="preserve">
@@ -12889,19 +12901,19 @@ gesendet haben, um deine Identität zu überprüfen.</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. A way: the calls leave from this phone itself.</comment>
   </data>
   <data name="models_exits_enclave" xml:space="preserve">
-    <value>{}, Ihre Enklave</value>
+    <value>{}, deine Enklave</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. A way: one of the person's enclaves by its name {name}.</comment>
   </data>
   <data name="models_exits_exit" xml:space="preserve">
-    <value>{}, ein Ausgang Ihres Netzwerks</value>
+    <value>{}, ein Ausgang deines Netzwerks</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. A way: an exit of the person's network by its name {name} (a computer they or their Team run as an exit, such as "office").</comment>
   </data>
   <data name="models_exits_not_chosen" xml:space="preserve">
-    <value>Die Standardeinstellung, da Sie nichts gewählt haben</value>
+    <value>Die Standardeinstellung, da du nichts gewählt hast</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under the way in force: the person has not chosen one, so the default holds.</comment>
   </data>
   <data name="models_exits_refused_egress_mode" xml:space="preserve">
-    <value>Ihr Netzwerk bietet keinen automatischen Ausgang</value>
+    <value>Dein Netzwerk bietet keinen automatischen Ausgang</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under URnetwork when it cannot be picked: the network's settings offer no automatic exit.</comment>
   </data>
   <data name="models_exits_refused_page" xml:space="preserve">
@@ -12909,7 +12921,7 @@ gesendet haben, um deine Identität zu überprüfen.</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under This device on the web app ur.io, where it cannot be picked: a web page opens no connection of its own. ur.io is a domain name.</comment>
   </data>
   <data name="models_exits_refused_policy" xml:space="preserve">
-    <value>Die Richtlinie Ihres Teams erlaubt das nicht</value>
+    <value>Die Richtlinie deines Teams erlaubt das nicht</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under a way that cannot be picked: the Team's compute policy does not allow it.</comment>
   </data>
   <data name="models_exits_row" xml:space="preserve">
@@ -12917,11 +12929,11 @@ gesendet haben, um deine Identität zu überprüfen.</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. The row's title: where calls to remote models leave from.</comment>
   </data>
   <data name="models_exits_sees_device" xml:space="preserve">
-    <value>Das Unternehmen sieht die Adresse dieses Geräts, über Ihr VPN, solange es aktiv ist</value>
+    <value>Das Unternehmen sieht die Adresse dieses Geräts, über dein VPN, solange es aktiv ist</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under This device: what the AI company sees. With the phone's VPN on, the call goes through the VPN.</comment>
   </data>
   <data name="models_exits_sees_enclave" xml:space="preserve">
-    <value>Das Unternehmen sieht die Adresse Ihrer Enklave</value>
+    <value>Das Unternehmen sieht die Adresse deiner Enklave</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under an enclave: what the AI company sees.</comment>
   </data>
   <data name="models_exits_sees_exit" xml:space="preserve">
@@ -12929,7 +12941,7 @@ gesendet haben, um deine Identität zu überprüfen.</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under URnetwork or an exit: what the AI company sees.</comment>
   </data>
   <data name="models_exits_tee" xml:space="preserve">
-    <value>Der Anbieter sieht Ihre Adresse nie: Der Broker von URnetwork ruft ihn auf</value>
+    <value>Der Anbieter sieht deine Adresse nie: Der Broker von URnetwork ruft ihn auf</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. For a provider whose models run in a TEE: URnetwork's broker calls the provider, so the provider never sees the person's address; the way chosen covers only the path to the broker.</comment>
   </data>
   <data name="models_exits_title" xml:space="preserve">
@@ -12984,9 +12996,17 @@ gesendet haben, um deine Identität zu überprüfen.</value>
     <value>Auf diesem Telefon ist nicht genug Speicher frei.</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where a download stopped for lack of storage on the phone.</comment>
   </data>
+  <data name="models_pull_no_space_device" xml:space="preserve">
+    <value>Auf diesem Gerät ist nicht genug Speicher frei.</value>
+    <comment>The words of models_pull_no_space for an app on a computer. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where a download stopped for lack of storage on the device.</comment>
+  </data>
   <data name="models_pull_refused" xml:space="preserve">
     <value>Dieses Modell läuft nicht auf diesem Telefon.</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where the sdk refused a download because the model can't run on this phone.</comment>
+  </data>
+  <data name="models_pull_refused_device" xml:space="preserve">
+    <value>Dieses Modell läuft nicht auf diesem Gerät.</value>
+    <comment>The words of models_pull_refused for an app on a computer. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where the sdk refused a download because the model can't run on this device.</comment>
   </data>
   <data name="models_pull_resume" xml:space="preserve">
     <value>Download fortsetzen</value>
@@ -13003,6 +13023,10 @@ gesendet haben, um deine Identität zu überprüfen.</value>
   <data name="models_remove_line" xml:space="preserve">
     <value>Seine Dateien werden von diesem Telefon gelöscht. Du kannst es erneut herunterladen.</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. The remove dialog's text.</comment>
+  </data>
+  <data name="models_remove_line_device" xml:space="preserve">
+    <value>Seine Dateien werden von diesem Gerät gelöscht. Du kannst es erneut herunterladen.</value>
+    <comment>The words of models_remove_line for an app on a computer. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. The remove dialog's text.</comment>
   </data>
   <data name="models_remove_title" xml:space="preserve">
     <value>{} entfernen?</value>
@@ -13845,7 +13869,7 @@ gesendet haben, um deine Identität zu überprüfen.</value>
     <comment>Android Model providers and the charge summary on Compute balance. Keep using</comment>
   </data>
   <data name="overrun_keep_effect" xml:space="preserve">
-    <value>Aufrufe Ihres Netzwerks können an {} gehen. Überschreitet einer erneut ein Budget, werden Sie informiert.</value>
+    <value>Aufrufe deines Netzwerks können an {} gehen. Überschreitet einer erneut ein Budget, wirst du informiert.</value>
     <comment>Asking before a choice about a company that sells answers of AI models (T60 in DESIGN-UI.md): what happens after the network's admin chose to keep using it, or to use it again; {provider} is its name.</comment>
   </data>
   <data name="overrun_kept" xml:space="preserve">
@@ -14330,7 +14354,7 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
     <comment>The Bot run's card when the person's ChatGPT or Grok plan reached its limit (T23 in DESIGN-UI.md): the run stopped, and the person picks wait, a local model, or a paid model with its price; nothing runs or is charged until they pick. ChatGPT and Grok are product names. A checkbox: make waiting the person's standing answer to a plan's limit (never a paid model).</comment>
   </data>
   <data name="plan_limit_nothing_yet" xml:space="preserve">
-    <value>Bis Sie wählen, läuft nichts und es wird nichts berechnet.</value>
+    <value>Bis du wählst, läuft nichts und es wird nichts berechnet.</value>
     <comment>The Bot run's card when the person's ChatGPT or Grok plan reached its limit (T23 in DESIGN-UI.md): the run stopped, and the person picks wait, a local model, or a paid model with its price; nothing runs or is charged until they pick. ChatGPT and Grok are product names. Under the reset time: nothing happens until the person picks.</comment>
   </data>
   <data name="plan_limit_paid" xml:space="preserve">
@@ -14346,7 +14370,7 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
     <comment>The Bot run's card when the person's ChatGPT or Grok plan reached its limit (T23 in DESIGN-UI.md): the run stopped, and the person picks wait, a local model, or a paid model with its price; nothing runs or is charged until they pick. ChatGPT and Grok are product names. In place of the reset time, when ChatGPT or Grok gave none.</comment>
   </data>
   <data name="plan_limit_title" xml:space="preserve">
-    <value>Ihr {}-Abo hat sein Limit erreicht</value>
+    <value>Dein {}-Abo hat sein Limit erreicht</value>
     <comment>The Bot run's card when the person's ChatGPT or Grok plan reached its limit (T23 in DESIGN-UI.md): the run stopped, and the person picks wait, a local model, or a paid model with its price; nothing runs or is charged until they pick. ChatGPT and Grok are product names. The card's title: the person's plan at {name}, ChatGPT or Grok, reached its limit.</comment>
   </data>
   <data name="plan_limit_wait" xml:space="preserve">
@@ -14450,7 +14474,7 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. The button under the plan's disclosure: go on to the sign-in page of {company} (OpenAI or xAI, company names).</comment>
   </data>
   <data name="plans_device_code" xml:space="preserve">
-    <value>Öffnen Sie {} in einem beliebigen Browser und geben Sie diesen Code ein:</value>
+    <value>Öffne {} in einem beliebigen Browser und gib diesen Code ein:</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Above a short code shown for Grok's sign-in: open the address {address} (a web address) in any browser, on any device, and type the code there.</comment>
   </data>
   <data name="plans_disconnect" xml:space="preserve">
@@ -14458,7 +14482,7 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's button: end the plan's login on every device and remove it.</comment>
   </data>
   <data name="plans_disconnect_body" xml:space="preserve">
-    <value>Damit endet die Anmeldung bei {} auf allen Ihren Geräten und wird entfernt.</value>
+    <value>Damit endet die Anmeldung bei {} auf allen deinen Geräten und wird entfernt.</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Under that question: the login at {company} (OpenAI or xAI) ends on all the person's devices and is removed.</comment>
   </data>
   <data name="plans_disconnect_title" xml:space="preserve">
@@ -14494,11 +14518,11 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
     <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: for an enclave (a private server) that is stopped, so nothing can be done on it.</comment>
   </data>
   <data name="plans_failed" xml:space="preserve">
-    <value>Ihre Abos konnten nicht gelesen werden.</value>
+    <value>Deine Abos konnten nicht gelesen werden.</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. When the plans could not be read; a Retry button follows.</comment>
   </data>
   <data name="plans_gateway_recorded" xml:space="preserve">
-    <value>URnetwork bewahrt eine vollständige, verschlüsselte Kopie dieser Anfragen in Ihrem eigenen Tresor auf.</value>
+    <value>URnetwork bewahrt eine vollständige, verschlüsselte Kopie dieser Anfragen in deinem eigenen Tresor auf.</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. After that warning (owner decision QD-1770): the calls another app makes through the plan are recorded whole, encrypted, in the person's own vault, the store of their own records.</comment>
   </data>
   <data name="plans_gateway_row" xml:space="preserve">
@@ -14510,11 +14534,11 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A heading over the other AI apps (such as Codex) on the person's computers that may use the plan through URnetwork.</comment>
   </data>
   <data name="plans_gateway_warning" xml:space="preserve">
-    <value>{} gibt diese Anmeldung einer einzigen App und kann Ihr Konto sperren, wenn Sie sie in einer anderen nutzen.</value>
+    <value>{} gibt diese Anmeldung einer einzigen App und kann dein Konto sperren, wenn du sie in einer anderen nutzt.</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Shown when a computer allowed another app: the company {company} (OpenAI or xAI, company names) gives this login to one app, and may block the account for using it in another.</comment>
   </data>
   <data name="plans_grok_notice" xml:space="preserve">
-    <value>Auf der Seite von xAI steht Grok Build, nicht URnetwork. xAI hat URnetwork nicht genehmigt und kann dies blockieren oder Ihr Grok-Konto sperren.</value>
+    <value>Auf der Seite von xAI steht Grok Build, nicht URnetwork. xAI hat URnetwork nicht genehmigt und kann dies blockieren oder dein Grok-Konto sperren.</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Shown before anything else when the person connects Grok, in the design's exact words: xAI's sign-in page names xAI's own app, Grok Build, and xAI has not approved URnetwork. Grok, Grok Build, xAI and URnetwork are names.</comment>
   </data>
   <data name="plans_limit_reached" xml:space="preserve">
@@ -14526,7 +14550,7 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line: the company's usage limit was reached, and resets at {time} (a time, such as "3:30 PM", or a day and a time, in the person's own format).</comment>
   </data>
   <data name="plans_off" xml:space="preserve">
-    <value>Die Richtlinie Ihres Netzwerks hat dieses Abo ausgeschaltet.</value>
+    <value>Die Richtlinie deines Netzwerks hat dieses Abo ausgeschaltet.</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line: the network's signed policy turned the plan off; its login is kept and unused.</comment>
   </data>
   <data name="plans_refused" xml:space="preserve">
@@ -14534,7 +14558,7 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. The title of the note when an act on the plan {name} (ChatGPT or Grok) did not take; the reason follows under it in the words the app's core gave.</comment>
   </data>
   <data name="plans_rejected" xml:space="preserve">
-    <value>Diese Anmeldung funktioniert nicht mehr. Ersetzen Sie sie, um sich erneut anzumelden.</value>
+    <value>Diese Anmeldung funktioniert nicht mehr. Ersetze sie, um dich erneut anzumelden.</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line: the company no longer accepts the login; Replace (another key) signs in again.</comment>
   </data>
   <data name="plans_replace" xml:space="preserve">
@@ -14542,11 +14566,11 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's button: end the plan's login on every device and sign in again.</comment>
   </data>
   <data name="plans_replace_body" xml:space="preserve">
-    <value>Damit endet die Anmeldung bei {} auf allen Ihren Geräten. Danach melden Sie sich erneut an.</value>
+    <value>Damit endet die Anmeldung bei {} auf allen deinen Geräten. Danach meldest du dich erneut an.</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Under that question: the login at {company} (OpenAI or xAI) ends on all the person's devices, and they then sign in again.</comment>
   </data>
   <data name="plans_replace_title" xml:space="preserve">
-    <value>Ihre {}-Anmeldung ersetzen?</value>
+    <value>Deine {}-Anmeldung ersetzen?</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. The question before Replace: the plan {name} (ChatGPT or Grok, product names).</comment>
   </data>
   <data name="plans_sign_in_here" xml:space="preserve">
@@ -14554,7 +14578,7 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's button on a device that has no copy of the login yet: sign in on this device instead of waiting.</comment>
   </data>
   <data name="plans_signing_in_browser" xml:space="preserve">
-    <value>Schließen Sie die Anmeldung auf der Seite von {} ab.</value>
+    <value>Schließe die Anmeldung auf der Seite von {} ab.</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. While the company's sign-in page is open in the browser: the person finishes there, and the app comes back by itself. {company} is OpenAI or xAI (company names).</comment>
   </data>
   <data name="plans_wait_limit" xml:space="preserve">
@@ -14562,7 +14586,7 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
     <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: a switch: when the plan's limit is reached, runs wait until it resets, and the person isn't asked each time.</comment>
   </data>
   <data name="plans_waiting_for_copy" xml:space="preserve">
-    <value>Warten auf ein anderes Ihrer Geräte</value>
+    <value>Warten auf ein anderes deiner Geräte</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line on a device still waiting for another of the person's devices to share the login with it.</comment>
   </data>
   <data name="please_install_phantom_or_solflare_to_use_this" xml:space="preserve">
@@ -14672,6 +14696,10 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
   <data name="private_address_unreadable" xml:space="preserve">
     <value>Diese Adresse lässt sich nicht lesen. Stelle sicher, dass du weißt, wohin sie führt.</value>
     <comment>The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a warning under the address that the secret would be sent to: what stands there is no address that this device can read.</comment>
+  </data>
+  <data name="private_already_sent" xml:space="preserve">
+    <value>Bereits gesendet an {}</value>
+    <comment>T38 and T39 (DESIGN-UI.md): where a secret found in a run already went, before the question whether to redact it. {place} is the provider, the model, how it is protected and when, joined with middle dots.</comment>
   </data>
   <data name="private_call_length" xml:space="preserve">
     <value>Zeichen: {}</value>
@@ -15390,8 +15418,8 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over what was not put into a program file that is being saved or shared, such as passwords.</comment>
   </data>
   <data name="programs_link_warning" xml:space="preserve">
-    <value>Wer den Link hat, sieht die Beschreibung. Angemeldete Personen können importieren, solange ein verifiziertes Gerät den Link bereitstellt.</value>
-    <comment>Android Programs, T13 through T18. Anyone with the link can read the description. Signed-in viewers can import while a verified device serves the link.</comment>
+    <value>Wer den Link hat, sieht den Namen des Programms, seine Beschreibung und den Namen deines Netzwerks. Nur angemeldete Mitglieder deines Netzwerks können seine Agenten sehen und es importieren, solange ein verifiziertes Gerät den Link bereitstellt.</value>
+    <comment>The Bot tab’s page that shares a program by link (T18 in DESIGN-UI.md): a warning under the choices, before the link is made. A program is a saved set of AI agents. Without a sign-in the page at the link shows the program’s name, description, number of agents, date and the sharing network’s name. Its agents and its file open only to signed-in members of that network. The link works only while one of the network’s own devices, whose identity was checked, is online to answer it.</comment>
   </data>
   <data name="programs_local_month_saving" xml:space="preserve">
     <value>Diesen Monat (UTC) durch Warten auf diesem Gerät {} gespart</value>
@@ -15686,7 +15714,7 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
     <comment>A program is a set of AI agents that work on a goal. Under a schedule the person just gave it, on Windows, Linux and the Mac, while the setting "Keep running in the background" is off. A link to that setting follows.</comment>
   </data>
   <data name="programs_schedule_notice" xml:space="preserve">
-    <value>Aktionen außerhalb der Freigabe oder nach nicht vertrauenswürdigen Eingaben halten den Lauf an und benachrichtigen Sie.</value>
+    <value>Aktionen außerhalb der Freigabe oder nach nicht vertrauenswürdigen Eingaben halten den Lauf an und benachrichtigen dich.</value>
     <comment>Android Programs, T13 through T18. Actions beyond this approval or after untrusted input pause the run and notify you.</comment>
   </data>
   <data name="programs_search" xml:space="preserve">
@@ -15798,7 +15826,7 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
     <comment>Android Programs, T13 through T18. Trust</comment>
   </data>
   <data name="programs_trust_warning" xml:space="preserve">
-    <value>Alle Anweisungen lesen. Vertrauenswürdige Läufe können Ihre Berechtigungen nutzen.</value>
+    <value>Alle Anweisungen lesen. Vertrauenswürdige Läufe können deine Berechtigungen nutzen.</value>
     <comment>Android Programs, T13 through T18. Read all instructions. Trusted runs can act with your permissions.</comment>
   </data>
   <data name="programs_unread_files" xml:space="preserve">
@@ -19890,6 +19918,10 @@ der Welt</value>
   <data name="skills_talk" xml:space="preserve">
     <value>Chatten</value>
     <comment>Android personal skill review, talk.</comment>
+  </data>
+  <data name="skills_terms" xml:space="preserve">
+    <value>Geänderte Lizenz prüfen</value>
+    <comment>Android personal skill review, terms.</comment>
   </data>
   <data name="skills_update_available" xml:space="preserve">
     <value>Update verfügbar</value>

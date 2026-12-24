@@ -807,6 +807,10 @@
     <value>Mỗi lần chạy bắt đầu với chỉ dẫn của bạn. Chỉ dẫn và tùy chọn được gửi đến mô hình ghi trên lần chạy đó. Tác nhân cũng đọc AGENTS.md của kho và chỉ tin bản từ thiết bị của bạn hoặc lần chạy sạch.</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. Your instructions start every run. They and your preferences go to the model named for that run. The agent also reads the repository’s AGENTS.md and trusts it only if it came from your own devices or clean runs.</comment>
   </data>
+  <data name="agent_prefs_folder_refused" xml:space="preserve">
+    <value>Không thể theo dõi thư mục chính của bạn hoặc cả ổ đĩa. Hãy chọn một thư mục bên trong.</value>
+    <comment>Settings, Agents (T72 in DESIGN-UI.md), on a computer: the person chose a folder to be watched that can't be, their home folder or the top of a drive. A folder inside either can.</comment>
+  </data>
   <data name="agent_prefs_folders" xml:space="preserve">
     <value>Thư mục</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. Folders</comment>
@@ -1492,6 +1496,10 @@
   <data name="approval_kind_revocation_proposal" xml:space="preserve">
     <value>Việc gỡ thiết bị cần chữ ký của bạn</value>
     <comment>Pending approvals: another admin asks for this person's signature to take a device away</comment>
+  </data>
+  <data name="approval_more_below" xml:space="preserve">
+    <value>Còn tiếp bên dưới</value>
+    <comment>Where a person approves what an AI agent asks (a card in a run, the approval page, a mail's text, a list of files), and the request is longer than its place. Stands at the line where the text is cut, and says that it goes on further down. It is also a button: a press scrolls to the end. Approve can't be pressed until the end was on screen. Short, as it stands on one line.</comment>
   </data>
   <data name="approval_old_devices" xml:space="preserve">
     <value>Thiết bị cần gỡ</value>
@@ -5932,6 +5940,10 @@ cách đúng đắn</value>
     <value>Gửi lại</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. The button that sends an email once more: after another device approved it, or after a try that may not have worked.</comment>
   </data>
+  <data name="burner_send_busy" xml:space="preserve">
+    <value>Chưa gửi. Hãy thử lại sau giây lát.</value>
+    <comment>Writing an email in the Burner tab, in the five-tab app, also once it is opened from the Outbox. Burner, a product name, is the app's private email and password manager. The person pressed Send while the app's mail was busy for a moment: the email surely did not go, nothing is wrong with it, and Send is still there.</comment>
+  </data>
   <data name="burner_send_when_approved" xml:space="preserve">
     <value>Gửi khi được phê duyệt</value>
     <comment>Burner, a product name, is the app's private email and password manager. The name of a switch, off at first, kept on this device: in the menu of the page that writes an email (B12 in DESIGN-UI.md), and beside the button that makes an email address (B2 and B9). Some emails need the person's yes on another device first. With the switch on, that yes sends the email at once; off, the person presses Send again after it.</comment>
@@ -6732,10 +6744,6 @@ cách đúng đắn</value>
     <value>Số dư điện toán của bạn, và đã chi vào đâu trong 30 ngày qua và từ trước đến nay.</value>
     <comment>Account &gt; Compute balance (T7) before it is built: one line, under Coming soon, on what it will show. All time as in since the network's first charge.</comment>
   </data>
-  <data name="coming_connected_apps_line" xml:space="preserve">
-    <value>Các trang bạn đã đăng nhập bằng URnetwork, cùng cách thu hồi quyền của từng trang.</value>
-    <comment>Account &gt; Connected apps (A5) before it is built: one line, under Coming soon, on what it will show. Revoke as in take back a site's sign-in.</comment>
-  </data>
   <data name="coming_plans_line" xml:space="preserve">
     <value>Gói ChatGPT và Grok của riêng bạn: đăng nhập một lần và dùng các mô hình của chúng trong Bot trên mọi thiết bị của bạn.</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Before the sdk serves the screen: one line, under Coming soon, on what it will do.</comment>
@@ -7029,8 +7037,12 @@ cách đúng đắn</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside Check again, where whether the payment went through could not be read just now. It says nothing of the payment itself.</comment>
   </data>
   <data name="compute_pay_close_page" xml:space="preserve">
-    <value>Nếu trang thanh toán vẫn mở trong trình duyệt, hãy đóng lại. Nếu bạn thanh toán ở đó, bạn sẽ bị tính phí lần nữa.</value>
-    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: under the line that a payment went through, when the person had opened a second payment page before the first payment was heard of. That page can still take money, and the app can’t close it.</comment>
+    <value>Nếu trang thanh toán vẫn mở trong trình duyệt, hãy đóng lại. Thanh toán ở đó sẽ được tính phí riêng.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: under the line that a plan is on or that credit was added, when a payment page that this person opened may still be open. That page can still take money, and the app can’t close it. The person may not have paid yet, so a translation must not say that they are charged again.</comment>
+  </data>
+  <data name="compute_pay_credit_came" xml:space="preserve">
+    <value>Đã nạp thêm tín dụng vào số dư.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after someone went to pay for credit, the network’s balance shows that credit was added. The balance as it is now stands under it. Another member may have paid for that credit, so a translation must not say that this person’s payment went through.</comment>
   </data>
   <data name="compute_pay_daily_limit" xml:space="preserve">
     <value>Hôm nay mạng này không thể nạp thêm tín dụng. Hãy thử lại vào ngày mai.</value>
@@ -12740,9 +12752,17 @@ gặp lại bạn</value>
     <value>Điện thoại này không đủ dung lượng.</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where a download stopped for lack of storage on the phone.</comment>
   </data>
+  <data name="models_pull_no_space_device" xml:space="preserve">
+    <value>Thiết bị này không đủ dung lượng.</value>
+    <comment>The words of models_pull_no_space for an app on a computer. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where a download stopped for lack of storage on the device.</comment>
+  </data>
   <data name="models_pull_refused" xml:space="preserve">
     <value>Mô hình này không chạy được trên điện thoại này.</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where the sdk refused a download because the model can't run on this phone.</comment>
+  </data>
+  <data name="models_pull_refused_device" xml:space="preserve">
+    <value>Mô hình này không chạy được trên thiết bị này.</value>
+    <comment>The words of models_pull_refused for an app on a computer. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where the sdk refused a download because the model can't run on this device.</comment>
   </data>
   <data name="models_pull_resume" xml:space="preserve">
     <value>Tiếp tục tải xuống</value>
@@ -12759,6 +12779,10 @@ gặp lại bạn</value>
   <data name="models_remove_line" xml:space="preserve">
     <value>Các tệp của mô hình sẽ bị xóa khỏi điện thoại này. Bạn có thể tải xuống lại.</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. The remove dialog's text.</comment>
+  </data>
+  <data name="models_remove_line_device" xml:space="preserve">
+    <value>Các tệp của mô hình sẽ bị xóa khỏi thiết bị này. Bạn có thể tải xuống lại.</value>
+    <comment>The words of models_remove_line for an app on a computer. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. The remove dialog's text.</comment>
   </data>
   <data name="models_remove_title" xml:space="preserve">
     <value>Xóa {}?</value>
@@ -14394,6 +14418,10 @@ chạy trên thiết bị của cộng đồng tại nhiều quốc gia.</value>
     <value>Không đọc được địa chỉ này. Hãy chắc chắn rằng bạn biết nó dẫn đến đâu.</value>
     <comment>The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a warning under the address that the secret would be sent to: what stands there is no address that this device can read.</comment>
   </data>
+  <data name="private_already_sent" xml:space="preserve">
+    <value>Đã gửi đến {}</value>
+    <comment>T38 and T39 (DESIGN-UI.md): where a secret found in a run already went, before the question whether to redact it. {place} is the provider, the model, how it is protected and when, joined with middle dots.</comment>
+  </data>
   <data name="private_call_length" xml:space="preserve">
     <value>Số ký tự: {}</value>
     <comment>The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a quiet line under the exact command or request that the agent wants to run, when it is too long to be seen whole and scrolls. {count} is how many characters it has, so the person knows there is more to read.</comment>
@@ -15083,8 +15111,8 @@ chạy trên thiết bị của cộng đồng tại nhiều quốc gia.</value>
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over what was not put into a program file that is being saved or shared, such as passwords.</comment>
   </data>
   <data name="programs_link_warning" xml:space="preserve">
-    <value>Ai có liên kết cũng đọc được mô tả. Người đã đăng nhập có thể nhập khi thiết bị đã xác minh cung cấp liên kết.</value>
-    <comment>Android Programs, T13 through T18. Anyone with the link can read the description. Signed-in viewers can import while a verified device serves the link.</comment>
+    <value>Ai có liên kết cũng thấy tên chương trình, mô tả và tên mạng của bạn. Chỉ thành viên trong mạng của bạn đã đăng nhập mới xem được các tác tử và nhập chương trình, khi thiết bị đã xác minh cung cấp liên kết.</value>
+    <comment>The Bot tab’s page that shares a program by link (T18 in DESIGN-UI.md): a warning under the choices, before the link is made. A program is a saved set of AI agents. Without a sign-in the page at the link shows the program’s name, description, number of agents, date and the sharing network’s name. Its agents and its file open only to signed-in members of that network. The link works only while one of the network’s own devices, whose identity was checked, is online to answer it.</comment>
   </data>
   <data name="programs_local_month_saving" xml:space="preserve">
     <value>Đã tiết kiệm {} nhờ chờ trên thiết bị này trong tháng này (UTC)</value>
@@ -18042,6 +18070,10 @@ nội dung thế giới</value>
   <data name="skills_talk" xml:space="preserve">
     <value>Trò chuyện</value>
     <comment>Android personal skill review, talk.</comment>
+  </data>
+  <data name="skills_terms" xml:space="preserve">
+    <value>Xem lại giấy phép đã thay đổi</value>
+    <comment>Android personal skill review, terms.</comment>
   </data>
   <data name="skills_update_available" xml:space="preserve">
     <value>Có bản cập nhật</value>
