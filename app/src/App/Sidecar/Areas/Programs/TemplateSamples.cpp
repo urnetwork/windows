@@ -27,9 +27,9 @@ urnet::SidecarProgramScheduleForm When(const char* every, int64_t hour) {
   return when;
 }
 
-urnet::SidecarTemplate Template(const char* key, const char* name, const char* version, const char* summary) {
+urnet::SidecarTemplate Template(const char* id, const char* name, const char* version, const char* summary) {
   urnet::SidecarTemplate one;
-  one.key = key;
+  one.key = id;
   one.name = name;
   one.version = version;
   one.summary = summary;
@@ -235,9 +235,9 @@ urnet::SidecarTemplateResultsSnapshot SampleTemplateChecks() {
   snapshot.program_id = "lint-parser";
   snapshot.read = SampleRead(urnet::SidecarReadContent);
   snapshot.checks_version = 1;
-  const auto finding = [](const char* key, const char* rule, const char* place, const char* message, const char* fix) {
+  const auto finding = [](const char* id, const char* rule, const char* place, const char* message, const char* fix) {
     urnet::SidecarTemplateFinding made;
-    made.key = key;
+    made.key = id;
     made.rule = rule;
     made.place = place;
     made.message = message;
