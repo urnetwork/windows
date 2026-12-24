@@ -21,6 +21,8 @@ inline constexpr const char* kTeamJoin = "team_join";
 // this device asks to be let in to the Team that the person joined
 inline constexpr const char* kTeamAsk = "team_ask";
 inline constexpr const char* kTeamWaiting = "TM3";
+// the roles; one of them, a group or a tag opens over them (TM6)
+inline constexpr const char* kTeamRoles = "TM5";
 inline constexpr const char* kTeamAuthKeys = "TM4";
 inline constexpr const char* kTeamOauthClients = "team_oauth_clients";
 inline constexpr const char* kTeamSignIn = "TM8";
@@ -53,6 +55,7 @@ void AddTeamPlan(Areas& areas);
 void AddTeamAccess(Areas& areas);
 void AddTeamJoin(Areas& areas);
 void AddTeamAsk(Areas& areas);
+void AddTeamRoles(Areas& areas);
 void AddTeamWaiting(Areas& areas);
 void AddTeamSignIn(Areas& areas);
 void AddTeamDomains(Areas& areas);
