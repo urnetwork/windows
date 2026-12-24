@@ -477,6 +477,31 @@ void AddSamples(Areas& areas) {
   SetWorded(*files.detail);
   add("approval-files", files);
 
+  // a push to a git host: what becomes of each branch, and the files that the host runs
+  Snapshot push = Sample(5);
+  push.detail = SampleDetail(0, "request", "git_push");
+  push.detail->meanings = urnet::SidecarApprovalNoteList{SampleNote("does_push")};
+  push.detail->warnings = urnet::SidecarApprovalNoteList{SampleNote("does_replace_commits"), SampleNote("does_host_runs")};
+  push.detail->fields = urnet::SidecarApprovalFieldList{
+      SampleLine("repository", {SampleValue("content", "", "git@git.example.com:sam/site.git")}),
+      SampleLine("branch", {SampleValue("content", "", "main")}, 1),
+      SampleLine("ref_change", {SampleValue("word", "ref_replaces", "replaces")}, 1),
+      SampleLine("replaced_commits_at_least", {SampleValue("count", "", "", 200)}, 1),
+      SampleLine("new_commits", {SampleValue("count", "", "", 1)}, 1),
+      SampleLine("commits", {SampleValue("content", "", "Read the prices from the new file")}, 1, true),
+      // two letters of this name aren't Latin ones
+      SampleLine("branch", {SampleValue("content", "", "f\u0456x-pr\u0456ces")}, 2),
+      SampleLine("plain_letters", {SampleValue("content", "", "\"f\\u0456x-pr\\u0456ces\"")}, 2),
+      SampleLine("ref_change", {SampleValue("word", "ref_new", "new")}, 2),
+      SampleLine("new_commits", {SampleValue("count", "", "", 14)}, 2),
+      SampleLine("commits", {SampleValue("content", "", "Build the page again"), SampleValue("content", "", "Prices by country")},
+                 2, true),
+      SampleLine("older_commits", {SampleValue("count", "", "", 12)}, 2),
+      SampleLine("host_runs", {SampleValue("content", "", ".github/workflows/build.yml")}, 0, true),
+      SampleLine("also_read", {SampleValue("content", "", "git@git.example.com:sam/notes.git")})};
+  SetWorded(*push.detail);
+  add("approval-push", push);
+
   // a later core's ids, and what this device takes no approval of
   Snapshot refused = Sample(5);
   refused.detail = SampleDetail(3, "request", "something_new");
