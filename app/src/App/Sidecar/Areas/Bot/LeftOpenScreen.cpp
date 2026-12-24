@@ -3,10 +3,12 @@
 
 #include "Sidecar/Areas/Bot/LeftOpenScreen.h"
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <optional>
 #include <utility>
+#include <variant>
 
 #include "Sidecar/Areas/Bot/BotParts.h"
 #include "Sidecar/Areas/Bot/FeedScreen.h"
@@ -29,6 +31,7 @@ using Deliveries = urnet::SidecarDeliveriesSnapshot;
 // the page of one that is looked up, before its row is known
 constexpr char kOpening[] = "opening";
 constexpr char kReview[] = "\nreview";
+constexpr char kWaiting[] = "waiting";
 // the core's names in closed_by
 constexpr char kClosedTakenBack[] = "taken_back";
 constexpr char kClosedStarted[] = "started";
@@ -152,8 +155,8 @@ class LeftOpenScreen final : public ListScreen<Controller, Snapshot, Row> {
   }
 
  private:
-  static ReadWords Words() {
-    return {.empty = std::wstring(Loc("bot_thr_zero")),
+  static ReadWords Words(const Snapshot* now) {
+    return {.empty = now ? std::wstring(LeftOpenWords(*now, false)) : std::wstring(),
             .failed = std::wstring(Loc("something_went_wrong")),
             .unavailable = std::wstring(Loc("sidecar_state_unavailable")),
             .notAllowed = std::wstring(Loc("sidecar_state_unavailable"))};
@@ -164,7 +167,7 @@ class LeftOpenScreen final : public ListScreen<Controller, Snapshot, Row> {
 
   std::vector<kit::Item> Head() {
     std::vector<kit::Item> items;
-    if (!shown_) return {ReadItem(nullptr, Words())};
+    if (!shown_) return {ReadItem(nullptr, Words(nullptr))};
     const Snapshot& now = *shown_;
     if (now.outcome) {
       AddSaid(items, "outcome", OutcomeWords(*now.outcome),
@@ -176,7 +179,15 @@ class LeftOpenScreen final : public ListScreen<Controller, Snapshot, Row> {
       if (now.no_match) items.push_back(MessageItem("no-match", Loc("bot_agents_no_match")));
       AddBatches(items);
     }
-    items.push_back(ReadItem(&now, Words()));
+    // what a run would send is left too, and the sdk's word doesn't cover it
+    const bool holds = std::ranges::any_of(items, [](const kit::Item& item) { return item.key == kWaiting; });
+    kit::Item read = ReadItem(&now, Words(holds && now.nothing_left ? nullptr : &now));
+    // nothing to check, and nobody knows whether something else is left: only that the
+    // read is old, where it is
+    if (ReadView& view = std::get<kit::Read>(read.part).view; view.body == ReadBody::Message && view.message.empty()) {
+      view.body = ReadBody::Content;
+    }
+    items.push_back(std::move(read));
     return items;
   }
 
@@ -192,7 +203,7 @@ class LeftOpenScreen final : public ListScreen<Controller, Snapshot, Row> {
     }
     waiting_.Show(cards);
     if (cards.empty()) return;
-    items.push_back({.key = "waiting",
+    items.push_back({.key = kWaiting,
                      .part = kit::Custom{.make = [this] { return waiting_.root(); },
                                          .update = [](const kit::FrameworkElement&) {}}});
   }
@@ -647,7 +658,17 @@ void AddLeftOpen(Areas& areas, std::shared_ptr<RunLink> link) {
   add("bot.left-finish", SampleFinish());
   add("bot.left-drop", SampleDrop());
   add("bot.left-answer", SampleAnswer());
-  add("bot.left-none", SampleState(urnet::SidecarReadEmpty));
+  Snapshot none = SampleState(urnet::SidecarReadEmpty);
+  none.kept_id = urnet::SidecarLeftOpenKeptNone;
+  none.nothing_left = true;
+  add("bot.left-none", none);
+  // nobody knows whether something else is left
+  Snapshot unsure = SampleState(urnet::SidecarReadEmpty);
+  add("bot.left-none-new", unsure);
+  unsure.read = SampleRead(urnet::SidecarReadEmpty, urnet::SidecarStaleOffline);
+  add("bot.left-none-offline", unsure);
+  unsure.kept_id = urnet::SidecarLeftOpenKeptUnread;
+  add("bot.left-none-unread", unsure);
   add("bot.left-failed", SampleState(urnet::SidecarReadFailed));
   Snapshot done = Sample();
   urnet::SidecarLeftOpenOutcome outcome;

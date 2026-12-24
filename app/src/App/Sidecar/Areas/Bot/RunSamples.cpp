@@ -354,6 +354,21 @@ RunSample Sample(urnet::SidecarBotRunSnapshot run, std::shared_ptr<const urnet::
   return sample;
 }
 
+// Of unsaved work, beside `questions` that wait: a `kept` id of the sdk's.
+RunSample Kept(const char* kept, int64_t questions, bool failed = false) {
+  urnet::SidecarLeftOpenSnapshot open;
+  open.version = 1;
+  open.read = SampleRead(failed ? urnet::SidecarReadFailed
+                                : (questions == 0 ? urnet::SidecarReadEmpty : urnet::SidecarReadContent));
+  open.open_count = open.question_count = questions;
+  open.kept_id = kept;
+  open.kept_count = kept == std::string_view(urnet::SidecarLeftOpenKeptWork) ? 2 : 0;
+  open.nothing_left = !failed && questions == 0 && kept == std::string_view(urnet::SidecarLeftOpenKeptNone);
+  RunSample sample = Sample(Working(), Thread(Talk(), true));
+  sample.view.leftOpen = Said(std::move(open));
+  return sample;
+}
+
 // ---- what waits on the person ----
 
 RunSample WithRequests(urnet::SidecarRunRequestList requests) {
@@ -795,6 +810,10 @@ void AddRunSamples(Areas& areas) {
   add("bot.run-details", working);
   working.sheet = "due";
   add("bot.run-due", working);
+  add("bot.run-kept", Kept(urnet::SidecarLeftOpenKeptWork, 0));
+  add("bot.run-kept-beside", Kept(urnet::SidecarLeftOpenKeptWork, 2));
+  add("bot.run-kept-unread", Kept(urnet::SidecarLeftOpenKeptUnread, 0, true));
+  add("bot.run-nothing-left", Kept(urnet::SidecarLeftOpenKeptNone, 0));
   add("bot.run-kinds", Kinds());
   add("bot.run-long", Long());
   add("bot.run-files", Files());
