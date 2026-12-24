@@ -2337,6 +2337,10 @@
     <value>इस डिवाइस पर पढ़ा नहीं जा सका</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After a label: this device has no copy of it to show.</comment>
   </data>
+  <data name="approval_word_once" xml:space="preserve">
+    <value>एक बार</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After When, before a date and a time.</comment>
+  </data>
   <data name="approval_word_own_data" xml:space="preserve">
     <value>सेवा में आपका अपना डेटा</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What it changes.</comment>
@@ -3810,6 +3814,14 @@
     <value>सक्रिय एजेंट: {}. एक आपका इंतज़ार कर रहा है।</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Read aloud for the agents pill when a dot shows on it: how many agents are active, and that one of them waits for the person's answer. {count} is the number.</comment>
   </data>
+  <data name="bot_run_another_model" xml:space="preserve">
+    <value>कोई और मॉडल</value>
+    <comment>An answer of a run whose AI model failed: it asks next which other model goes on. Also the title of that list.</comment>
+  </data>
+  <data name="bot_run_another_provider" xml:space="preserve">
+    <value>कोई और प्रदाता</value>
+    <comment>An answer of a run whose AI model failed: the same model, run by another company; it asks next which one. Also the title of that list.</comment>
+  </data>
   <data name="bot_run_answer_failed" xml:space="preserve">
     <value>आपका जवाब दर्ज नहीं हुआ</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A red line above the message field: the person's answer to the agent's question did not go through; the system's reason shows below it.</comment>
@@ -3890,6 +3902,10 @@
     <value>इस बीच एजेंट काम जारी रखे हुए है।</value>
     <comment>The Bot’s run (T1).</comment>
   </data>
+  <data name="bot_run_choose_paid" xml:space="preserve">
+    <value>सशुल्क मॉडल चुनें</value>
+    <comment>An answer of a run whose model can't go on: it asks next which paid model to use, each with its price.</comment>
+  </data>
   <data name="bot_run_compact" xml:space="preserve">
     <value>संक्षिप्त करें</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. The button on the compact sheet: compacts the session now.</comment>
@@ -3937,6 +3953,10 @@
   <data name="bot_run_cost_run" xml:space="preserve">
     <value>यह रन {}</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Part of the line under each of the agent's answers: what the whole run has cost so far. {amount} is a US dollar amount such as $0.04, already formatted.</comment>
+  </data>
+  <data name="bot_run_credit_from" xml:space="preserve">
+    <value>{} क्रेडिट जोड़ सकते हैं।</value>
+    <comment>Under bot_run_model_stopped, where the network's credit ran out and the person may not buy more: who in the network can. person is that person's name.</comment>
   </data>
   <data name="bot_run_denied" xml:space="preserve">
     <value>अस्वीकार किया गया</value>
@@ -4018,9 +4038,17 @@
     <value>पहले के संदेश अभी यहाँ नहीं आए हैं</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent work to do and watches it happen, like a terminal. A quiet line at the top of a run's text on a device that has not received all of it yet: earlier messages exist and are still on their way. "Here" is this device.</comment>
   </data>
+  <data name="bot_run_maybe_charged" xml:space="preserve">
+    <value>हो सकता है कि पहली कोशिश का शुल्क लग चुका हो। फिर से कोशिश करने पर दूसरी बार शुल्क लग सकता है।</value>
+    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): an AI agent's call to its model failed, and the app asks what to do now, with Retry as one answer. This line stands above the answers where nobody can tell whether the failed call was charged: its answer was lost on the way. The payment is the person's compute balance or their own account at the model's provider, so name neither.</comment>
+  </data>
   <data name="bot_run_model_failed" xml:space="preserve">
     <value>मॉडल नहीं बदला</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A red line above the message field: the session's AI model could not be changed; the system's reason shows below it.</comment>
+  </data>
+  <data name="bot_run_model_stopped" xml:space="preserve">
+    <value>{} जवाब नहीं दे सका</value>
+    <comment>Title of the question that a run asks when a call to its AI model failed; the cause stands under it and the answers below, such as Retry or Another model. model is the model's name.</comment>
   </data>
   <data name="bot_run_models_empty" xml:space="preserve">
     <value>अभी कोई मॉडल नहीं चुना जा सकता</value>
@@ -4114,9 +4142,17 @@
     <value>समस्या की रिपोर्ट की गई</value>
     <comment>A program run reports a broken task or environment. Label for Problem reported.</comment>
   </data>
+  <data name="bot_run_provider_for" xml:space="preserve">
+    <value>{1} के लिए {0} का इस्तेमाल करें?</value>
+    <comment>Title of the question after bot_run_another_provider, with the answers Once and Always: whether the company named runs this model from now on, or for this run alone.</comment>
+  </data>
   <data name="bot_run_queue" xml:space="preserve">
     <value>कतार में</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A button beside the message field while the agent works: the message waits and reaches the agent once its current work is done.</comment>
+  </data>
+  <data name="bot_run_raise_budget" xml:space="preserve">
+    <value>बजट बढ़ाएँ</value>
+    <comment>An answer of a run whose agent used up its budget: it asks the person to approve a higher one, and the run goes on after that.</comment>
   </data>
   <data name="bot_run_read_notice" xml:space="preserve">
     <value>पढ़ें</value>
@@ -4221,6 +4257,10 @@
   <data name="bot_run_untrusted_text" xml:space="preserve">
     <value>अविश्वसनीय टेक्स्ट</value>
     <comment>A program run reports a broken task or environment. Label for Untrusted text.</comment>
+  </data>
+  <data name="bot_run_use_local" xml:space="preserve">
+    <value>लोकल मॉडल इस्तेमाल करें</value>
+    <comment>An answer of a run whose model can't go on: use a model that runs on this device, which costs nothing.</comment>
   </data>
   <data name="bot_run_waiting_to_go" xml:space="preserve">
     <value>भेजे जाने की प्रतीक्षा में: {}</value>
@@ -4585,6 +4625,10 @@
   <data name="bot_thr_ignored" xml:space="preserve">
     <value>अनदेखी फ़ाइलें, संग्रहित नहीं होतीं</value>
     <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_kept_unread" xml:space="preserve">
+    <value>बिना सेव किए काम की जाँच नहीं हो सकी</value>
+    <comment>Open thread indicator beside the balance (T1 in DESIGN-UI.md), in the place of “Nothing left behind” or beside the counts: the app could not find out whether this device still keeps folders of agents' sessions with work that isn't saved anywhere else (kept_title). It must not read as if there were none, since the person may wipe the device on it. Keep it short.</comment>
   </data>
   <data name="bot_thr_lost" xml:space="preserve">
     <value>इसकी ब्रांच या फ़ोल्डर अब नहीं है</value>
@@ -13141,6 +13185,10 @@
   <data name="join_urnetwork" xml:space="preserve">
     <value>शामिल हों URnetwork</value>
     <comment>Join URnetwork title on the Create Network screen</comment>
+  </data>
+  <data name="kept_title" xml:space="preserve">
+    <value>बिना सेव किया काम</value>
+    <comment>Left open &gt; Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. A page's title, and the row that opens it: folders of agents' sessions with work that isn't saved anywhere else.</comment>
   </data>
   <data name="key" xml:space="preserve">
     <value>कुंजी</value>

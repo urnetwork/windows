@@ -354,6 +354,21 @@ RunSample Sample(urnet::SidecarBotRunSnapshot run, std::shared_ptr<const urnet::
   return sample;
 }
 
+// Of unsaved work, beside `questions` that wait: a `kept` id of the sdk's.
+RunSample Kept(const char* kept, int64_t questions, bool failed = false) {
+  urnet::SidecarLeftOpenSnapshot open;
+  open.version = 1;
+  open.read = SampleRead(failed ? urnet::SidecarReadFailed
+                                : (questions == 0 ? urnet::SidecarReadEmpty : urnet::SidecarReadContent));
+  open.open_count = open.question_count = questions;
+  open.kept_id = kept;
+  open.kept_count = kept == std::string_view(urnet::SidecarLeftOpenKeptWork) ? 2 : 0;
+  open.nothing_left = !failed && questions == 0 && kept == std::string_view(urnet::SidecarLeftOpenKeptNone);
+  RunSample sample = Sample(Working(), Thread(Talk(), true));
+  sample.view.leftOpen = Said(std::move(open));
+  return sample;
+}
+
 // ---- what waits on the person ----
 
 RunSample WithRequests(urnet::SidecarRunRequestList requests) {
@@ -395,6 +410,42 @@ RunSample PlanLimit() {
   paid.input_nano_usd_per_million = 1'250'000'000;
   paid.output_nano_usd_per_million = 10'000'000'000;
   request.options = {Choice(urnet::SidecarRunChoiceWaitForReset, "wait"), paid, Choice(urnet::SidecarRunChoiceStop, "stop")};
+  return WithRequests({request});
+}
+
+// The call to the model failed, and nobody can tell whether it was charged.
+RunSample MaybeCharged() {
+  urnet::SidecarRunRequest request = Request(urnet::SidecarRunRequestSelect, urnet::SidecarRunPurposeModelFailure);
+  request.title = "The model didn't answer";
+  request.message = "GPT-5.4 stopped in the middle of its answer.";
+  request.model = "GPT-5.4";
+  request.maybe_charged = true;
+  request.options = {Choice(urnet::SidecarRunChoiceRetry, "retry"),
+                     Choice(urnet::SidecarRunChoiceAnotherProvider, "another provider"),
+                     Choice(urnet::SidecarRunChoiceAnotherModel, "another model"),
+                     Choice(urnet::SidecarRunChoiceStop, "stop")};
+  return WithRequests({request});
+}
+
+// The network's credit ran out, and somebody else buys it.
+RunSample ModelStopped() {
+  urnet::SidecarRunRequest request = Request(urnet::SidecarRunRequestSelect, urnet::SidecarRunPurposeModelFailure);
+  request.title = "The model failed";
+  request.message = "insufficient_quota";
+  request.model = "GPT-5.4";
+  request.code = urnet::SidecarThreadFailedInsufficientQuota;
+  request.buyer = "Dana";
+  request.options = {Choice(urnet::SidecarRunChoiceRetry, "retry"), Choice(urnet::SidecarRunChoiceLocalModel, "local"),
+                     Choice(urnet::SidecarRunChoiceRaiseBudget, "budget"), Choice(urnet::SidecarRunChoiceStop, "stop")};
+  return WithRequests({request});
+}
+
+RunSample ProviderScope() {
+  urnet::SidecarRunRequest request = Request(urnet::SidecarRunRequestSelect, urnet::SidecarRunPurposeProviderScope);
+  request.title = "Use this provider?";
+  request.model = "DeepSeek R2";
+  request.provider = "Northwind";
+  request.options = {Choice(urnet::SidecarRunChoiceOnce, "once"), Choice(urnet::SidecarRunChoiceAlways, "always")};
   return WithRequests({request});
 }
 
@@ -759,6 +810,10 @@ void AddRunSamples(Areas& areas) {
   add("bot.run-details", working);
   working.sheet = "due";
   add("bot.run-due", working);
+  add("bot.run-kept", Kept(urnet::SidecarLeftOpenKeptWork, 0));
+  add("bot.run-kept-beside", Kept(urnet::SidecarLeftOpenKeptWork, 2));
+  add("bot.run-kept-unread", Kept(urnet::SidecarLeftOpenKeptUnread, 0, true));
+  add("bot.run-nothing-left", Kept(urnet::SidecarLeftOpenKeptNone, 0));
   add("bot.run-kinds", Kinds());
   add("bot.run-long", Long());
   add("bot.run-files", Files());
@@ -789,6 +844,9 @@ void AddRunSamples(Areas& areas) {
   add("bot.run-commands", Commands());
   add("bot.run-compact", Compact());
   add("bot.run-model", ModelChange());
+  add("bot.run-maybe-charged", MaybeCharged());
+  add("bot.run-model-stopped", ModelStopped());
+  add("bot.run-provider-scope", ProviderScope());
   RunSample secret = Sample(Working(), Thread(Talk(), true));
   secret.view.secrets = Secrets(false);
   add("bot.run-secrets", secret);

@@ -530,6 +530,7 @@ approval_word_no
 approval_word_no_end
 approval_word_nobody
 approval_word_not_read
+approval_word_once
 approval_word_own_data
 approval_word_per_day
 approval_word_per_month
@@ -847,6 +848,8 @@ bot_programs_title
 bot_question_answer_by
 bot_run_agents_active
 bot_run_agents_waiting
+bot_run_another_model
+bot_run_another_provider
 bot_run_answer_failed
 bot_run_answer_on_more
 bot_run_answer_on_one
@@ -867,6 +870,7 @@ bot_run_badge_provider
 bot_run_badge_tee
 bot_run_badge_tee_holder
 bot_run_carries_on
+bot_run_choose_paid
 bot_run_compact
 bot_run_compact_context
 bot_run_compact_failed
@@ -879,6 +883,7 @@ bot_run_compacting
 bot_run_context_percent
 bot_run_cost_answer
 bot_run_cost_run
+bot_run_credit_from
 bot_run_denied
 bot_run_deny
 bot_run_duration
@@ -899,7 +904,9 @@ bot_run_gone_erased
 bot_run_gone_expired
 bot_run_gone_invalid
 bot_run_incomplete
+bot_run_maybe_charged
 bot_run_model_failed
+bot_run_model_stopped
 bot_run_models_empty
 bot_run_models_title
 bot_run_needs_approval
@@ -922,7 +929,9 @@ bot_run_output_start
 bot_run_placeholder
 bot_run_private
 bot_run_problem_reported
+bot_run_provider_for
 bot_run_queue
+bot_run_raise_budget
 bot_run_read_notice
 bot_run_reply_to
 bot_run_request_answered
@@ -949,6 +958,7 @@ bot_run_understand
 bot_run_unknown_command
 bot_run_unknown_model
 bot_run_untrusted_text
+bot_run_use_local
 bot_run_waiting_to_go
 bot_runs
 bot_session_files_elsewhere
@@ -1040,6 +1050,7 @@ bot_thr_folder
 bot_thr_goes_on
 bot_thr_gone
 bot_thr_ignored
+bot_thr_kept_unread
 bot_thr_lost
 bot_thr_merge
 bot_thr_note_action_dropped
@@ -2706,6 +2717,7 @@ ipv6
 its_nice_to_see_you_again
 join_the_community_on_discord_https_discord_com
 join_urnetwork
+kept_title
 kill_switch
 kill_switch_exception
 kill_switch_exception_smtp_detail
