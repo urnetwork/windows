@@ -19,6 +19,16 @@ using kit::hstring;
 
 bool IsStore(const urnet::SidecarStoragePart& part) { return part.id == urnet::SidecarStoragePartStore; }
 
+// Where the data lives isn't known before the network's plan is, and nothing failed. From
+// sdk 0bcd534c3 on the snapshot says so.
+bool WhereNotKnown(const auto& storage) {
+  if constexpr (requires { storage.where_not_known; }) {
+    return storage.where_not_known;
+  } else {
+    return false;
+  }
+}
+
 hstring CapWords(int64_t byteCount) {
   return byteCount == 0 ? Loc("storage_cap_none") : Say("storage_cap_of", SizeInSentence(byteCount));
 }
@@ -171,6 +181,8 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
       for (size_t i = 0; i < about.size(); ++i) {
         items.push_back({.key = "about-" + std::to_string(i), .part = kit::Note{about[i]}});
       }
+    } else if (WhereNotKnown(storage)) {
+      items.push_back(MessageItem("where-not-known", Loc("storage_where_not_known")));
     } else {
       items.push_back(Unread("where-unread", Loc("storage_unread")));
     }
@@ -391,6 +403,13 @@ void AddSamples(Areas& areas) {
   cloud.unread_part_ids = urnet::StringList{"cache"};
   add("storage-cloud", MakesSample<StorageScreen>(cloud));
 
+  Snapshot starting;
+  starting.read = SampleRead("content", "offline", true);
+  starting.part = island.part;
+  [](auto& storage) {
+    if constexpr (requires { storage.where_not_known; }) storage.where_not_known = true;
+  }(starting);
+  add("storage-starting", MakesSample<StorageScreen>(starting));
   Snapshot loading;
   loading.read = SampleRead("loading");
   add("storage-loading", MakesSample<StorageScreen>(loading));

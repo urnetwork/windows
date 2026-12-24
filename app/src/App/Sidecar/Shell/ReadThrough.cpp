@@ -117,8 +117,7 @@ ReadThrough::ReadThrough(const ScrollViewer& text, std::function<void()> seen, O
   text_.UseSystemFocusVisuals(true);
   text_.IsTabStop(false);
   text_.ViewChanged(living([this] {
-    Look();
-    Cut();
+    if (!Look()) Lay();
   }));
   for (const auto& property : {ScrollViewer::ExtentHeightProperty(), ScrollViewer::ViewportHeightProperty()}) {
     text_.RegisterPropertyChangedCallback(property, living([this] { Lay(); }));
@@ -178,10 +177,8 @@ void ReadThrough::Lay() {
       const double top = text.TransformToVisual(text_).TransformPoint({0, 0}).Y + text_.VerticalOffset();
       texts_.push_back({text, {top, top + text.ActualHeight()}});
     }
-    Look();
-    Cut();
     // last: what this holds can go with it
-    drawn_.revoke();
+    if (Look()) drawn_.revoke();
   });
 }
 
@@ -196,39 +193,47 @@ double ReadThrough::End() const {
   return rest && 0 < rest.ActualHeight() ? topOf(rest) : text_.ExtentHeight();
 }
 
-void ReadThrough::Look() {
-  if (!end_.asks()) return;
-  const double inView = text_.ViewportHeight();
-  const bool now = end_.Look(text_.VerticalOffset(), inView, End());
-  const bool goesOn = end_.GoesOn(text_.VerticalOffset(), inView, text_.ExtentHeight());
-  const bool words = kWordsFrom * std::max(1.0, kit::TextScale()) <= inView;
-  words_.Visibility(words ? xaml::Visibility::Visible : xaml::Visibility::Collapsed);
-  text_.IsTabStop(0 < text_.ScrollableHeight());
-  // the button goes with the rest of the text, and the focus would go astray with it
-  if (!goesOn && more_.FocusState() != xaml::FocusState::Unfocused) text_.Focus(xaml::FocusState::Programmatic);
-  more_.Visibility(goesOn ? xaml::Visibility::Visible : xaml::Visibility::Collapsed);
-  if (!now || !seen_) return;
-  // not from within the layout, where nothing may be drawn
-  text_.DispatcherQueue().TryEnqueue([this, alive = std::weak_ptr<bool>(alive_)] {
-    if (alive.lock()) seen_();
-  });
-}
-
-void ReadThrough::Cut() {
-  if (more_.Visibility() != xaml::Visibility::Visible) return;
+// Where the text in sight ends: over "More below", and no line there is cut.
+double ReadThrough::Edge() const {
+  const double offset = text_.VerticalOffset();
+  const double bottom = offset + text_.ViewportHeight();
+  if (more_.Visibility() != xaml::Visibility::Visible) return bottom;
   // what "More below" itself takes, whatever it covers
   const xaml::Thickness around = more_.Padding();
   const double line =
       std::max(kLeast, more_.Content().as<kit::FrameworkElement>().ActualHeight() + around.Top + around.Bottom);
-  const double offset = text_.VerticalOffset();
-  const double cut = offset + text_.ViewportHeight() - line;
+  const double cut = bottom - line;
   std::vector<TextSpan> spans;
   spans.reserve(texts_.size());
   for (const Text& text : texts_) spans.push_back(text.at);
-  const double end = WholeLines(cut, (cut - offset) / 2, spans, [this](size_t i, double at) {
+  return WholeLines(cut, (cut - offset) / 2, spans, [this](size_t i, double at) {
     return texts_[i].at.top + LineAt(texts_[i].block, at - texts_[i].at.top);
   });
-  more_.MinHeight(offset + text_.ViewportHeight() - end);
+}
+
+bool ReadThrough::Look() {
+  if (!end_.asks()) return true;
+  const double offset = text_.VerticalOffset();
+  const double inView = text_.ViewportHeight();
+  const bool goesOn = end_.GoesOn(offset, inView, text_.ExtentHeight());
+  const auto shownIf = [](bool shows) { return shows ? xaml::Visibility::Visible : xaml::Visibility::Collapsed; };
+  const xaml::Visibility words = shownIf(kWordsFrom * std::max(1.0, kit::TextScale()) <= inView);
+  const bool isNew = goesOn && (more_.Visibility() != xaml::Visibility::Visible || words_.Visibility() != words);
+  words_.Visibility(words);
+  text_.IsTabStop(0 < text_.ScrollableHeight());
+  // the button goes with the rest of the text, and the focus would go astray with it
+  if (!goesOn && more_.FocusState() != xaml::FocusState::Unfocused) text_.Focus(xaml::FocusState::Programmatic);
+  more_.Visibility(shownIf(goesOn));
+  // how much it covers is known once it is laid out, and nothing counts as seen before
+  if (isNew) return false;
+  const double edge = Edge();
+  if (goesOn) more_.MinHeight(offset + inView - edge);
+  if (!end_.Look(offset, edge - offset, End()) || !seen_) return true;
+  // not from within the layout, where nothing may be drawn
+  text_.DispatcherQueue().TryEnqueue([this, alive = std::weak_ptr<bool>(alive_)] {
+    if (alive.lock()) seen_();
+  });
+  return true;
 }
 
 }  // namespace urnw::sidecar

@@ -175,7 +175,8 @@ func TestSidecarBotApprovalsWaitForTheEnd(t *testing.T) {
 		// a notice too: who sees the person's words, and a price
 		{"RunSheets.cpp", `Loc("bot_run_understand")`, ".agrees = true}"},
 		{"AttachedParts.cpp", `Loc("bot_run_understand")`, ".agrees = true}"},
-		{"EnclaveSheet.cpp", `ActWords(button.act)`, "sheet.action.agrees = true;"},
+		{"../Compute/PlanSheet.cpp", `if (button.act != urnet::SidecarComputeActAcknowledge || !now.launch) return;`,
+			"sheet.action.agrees = true;"},
 		{"PlansScreen.cpp", `goesOn(Say("plans_continue_to", company));`, "agrees();"},
 		{"PlansScreen.cpp", `Loc("plans_grok_notice")`, "agrees();"},
 		{"PlansScreen.cpp", `Say("plans_gateway_warning", company)`, "agrees();"},

@@ -3,6 +3,7 @@
 
 #include "Sidecar/Shell/Parts.h"
 
+#include <algorithm>
 #include <utility>
 
 #include <winrt/Microsoft.UI.Dispatching.h>
@@ -20,6 +21,10 @@ namespace {
 constexpr double kEdge = 16;
 // as wide as the kit's lists and pages
 constexpr double kReadableWidth = 640;
+constexpr double kGap = 12;
+// how much of the window what stays in view over a sheet's buttons may take
+constexpr double kFootShare = 0.35;
+constexpr double kLeastFoot = 72;
 
 }  // namespace
 
@@ -80,19 +85,16 @@ void FootedBody::SetFoot(const kit::FrameworkElement& foot, bool overButtons) {
   foot_.Visibility(foot ? xaml::Visibility::Visible : xaml::Visibility::Collapsed);
 }
 
-void SheetSlot::Show(const kit::FrameworkElement& over, const ScreenContext& context, const kit::hstring& title,
-                     std::vector<kit::Item> items, kit::Action action, std::function<void()> left,
-                     std::string asked) {
+void SheetSlot::Show(const kit::FrameworkElement& over, const ScreenContext& context, SheetParts parts,
+                     std::function<void()> left) {
   if (sheet_) {
-    column_->Show(std::move(items));
-    SetAction(std::move(action), asked);
+    Draw(std::move(parts));
     return;
   }
   const xaml::XamlRoot root = over.XamlRoot();
   if (closing_ || !root) {
-    next_ = [this, over, context, title, items = std::move(items), action = std::move(action),
-             left = std::move(left), asked = std::move(asked)] {
-      Show(over, context, title, items, action, left, asked);
+    next_ = [this, over, context, parts = std::move(parts), left = std::move(left)] {
+      Show(over, context, parts, left);
     };
     if (!root) {
       // the screen is not in the window yet
@@ -105,17 +107,41 @@ void SheetSlot::Show(const kit::FrameworkElement& over, const ScreenContext& con
   }
   left_ = std::move(left);
   column_ = kit::Column::Make(kit::Surface::Sheet);
-  column_->Show(std::move(items));
   read_ = std::make_unique<ReadThrough>(column_->root().as<controls::ScrollViewer>(), [this] { DrawAction(); },
                                         ReadThrough::On::Sheet);
+  foot_ = kit::Column::MakeHead();
+  footPlace_ = controls::ScrollViewer();
+  footPlace_.HorizontalScrollMode(controls::ScrollMode::Disabled);
+  footPlace_.VerticalScrollBarVisibility(controls::ScrollBarVisibility::Auto);
+  footPlace_.Margin(xaml::ThicknessHelper::FromLengths(0, kGap, 0, 0));
+  // what the sheet is about keeps the larger part of a low window
+  footPlace_.MaxHeight(std::max(kLeastFoot, root.Size().Height * kFootShare));
+  footPlace_.Content(foot_->root());
+  controls::Grid body;
+  controls::RowDefinition under;
+  under.Height(xaml::GridLengthHelper::Auto());
+  body.RowDefinitions().Append(controls::RowDefinition());
+  body.RowDefinitions().Append(under);
+  body.Children().Append(read_->root());
+  controls::Grid::SetRow(footPlace_, 1);
+  body.Children().Append(footPlace_);
   const int64_t number = *number_;
-  sheet_ = kit::Sheet::Make(root, title, column_, {},
+  sheet_ = kit::Sheet::Make(root, parts.title, column_, {},
                             [this, alive = std::weak_ptr<int64_t>(number_), number] {
                               if (alive.lock()) Closed(number);
                             },
-                            read_->root());
-  SetAction(std::move(action), asked);
+                            body);
+  Draw(std::move(parts));
   if (!context.show(sheet_->dialog())) Left(number);
+}
+
+void SheetSlot::Draw(SheetParts parts) {
+  column_->Show(std::move(parts.items));
+  footPlace_.Visibility(parts.foot.empty() ? xaml::Visibility::Collapsed : xaml::Visibility::Visible);
+  foot_->Show(std::move(parts.foot));
+  sheet_->SetTitle(parts.title);
+  sheet_->SetLeave(parts.leave, parts.canLeave);
+  SetAction(std::move(parts.action), parts.asked);
 }
 
 void SheetSlot::SetAction(kit::Action action, const std::string& asked) {

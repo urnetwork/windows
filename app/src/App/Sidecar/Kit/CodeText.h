@@ -2,7 +2,8 @@
 // an agent wants to send. It goes on in a next line where Core/CodeLines.h says. A line
 // that goes on has a small arrow at its end, and where a word goes on the next line
 // begins with one. The arrows are drawn in the margin beside root(), kCodeMargin wide:
-// they are no part of what is selected, copied or read aloud, which is the text itself.
+// they are no part of what is selected, copied or read aloud, which is the text itself. A
+// tab is drawn as spaces up to its stop, and copied as the tab it is.
 //
 // UI thread only.
 //
@@ -11,6 +12,7 @@
 
 #include <cstddef>
 #include <memory>
+#include <string>
 #include <vector>
 
 #include <winrt/Microsoft.UI.Xaml.Controls.h>
@@ -41,6 +43,8 @@ class CodeText : public std::enable_shared_from_this<CodeText> {
 
   explicit CodeText(const wchar_t* styleKey);
   void Break();
+  std::wstring DrawnOf(const CodeLine& line) const;
+  size_t SpacesOf(size_t tab) const;
   void Mark();
   void CopySelected();
   size_t PlaceOf(const winrt::Microsoft::UI::Xaml::Documents::TextPointer& at) const;
@@ -52,6 +56,7 @@ class CodeText : public std::enable_shared_from_this<CodeText> {
   hstring text_;
   // of text_, at the text scale they were measured with
   std::vector<double> widths_;
+  double column_ = 0;
   double scale_ = 0;
   std::vector<CodeLine> lines_;
   std::vector<winrt::Microsoft::UI::Xaml::Documents::Run> runs_;

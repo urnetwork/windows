@@ -86,7 +86,7 @@ class ThreadRowView::Part : protected Lives {
 // another agent's quieter, an answer, and what the model thought, folded.
 class ThreadRowView::TextPart final : public Part {
  public:
-  explicit TextPart(const ThreadLinks& links) {
+  explicit TextPart(const ThreadLinks& links) : links_(links) {
     root_ = MakeAcross({0, 1});
     mark_ = kit::MakeText(L"BotPromptMarkStyle");
     PutAt(root_, mark_, 0);
@@ -110,7 +110,7 @@ class ThreadRowView::TextPart final : public Part {
     OfferMenu(whole_, links);
     for (const xaml::UIElement& element :
          {xaml::UIElement{title_}, xaml::UIElement{fold_}, xaml::UIElement{working_}, xaml::UIElement{whole_},
-          xaml::UIElement{growing_.root()}}) {
+          xaml::UIElement{growing_.root()}, xaml::UIElement{files_->root()}}) {
       stack.Children().Append(element);
     }
     PutAt(root_, stack, 1);
@@ -144,6 +144,14 @@ class ThreadRowView::TextPart final : public Part {
                               : !asks              ? L"KitBodyTextStyle"
                               : row.person         ? L"BotPromptTextStyle"
                                                    : L"KitBodyMutedTextStyle";
+    const NamedFiles* files =
+        links_.files && !asks && !thinks && !writes ? links_.files(row.key, text.text) : nullptr;
+    const bool hasFiles = files && !files->empty();
+    SetShown(files_->root(), hasFiles);
+    std::vector<kit::Item> items;
+    if (hasFiles) items = NamedFileItems(*files, links_.file);
+    firstFile_ = items.empty() ? std::string() : items.front().key;
+    files_->Show(std::move(items));
     const bool grows = writes && !(folded && !open);
     SetShown(growing_.root(), grows);
     if (grows) {
@@ -169,11 +177,13 @@ class ThreadRowView::TextPart final : public Part {
 
   hstring Name() const override { return name_; }
   bool Focus() override {
+    if (!firstFile_.empty()) return files_->Focus(firstFile_);
     return fold_.Visibility() == xaml::Visibility::Visible && fold_.Focus(xaml::FocusState::Programmatic);
   }
 
  private:
   std::string key_;
+  std::string firstFile_;
   std::wstring styleKey_;
   hstring name_;
   controls::Grid root_{nullptr};
@@ -185,6 +195,8 @@ class ThreadRowView::TextPart final : public Part {
   controls::Grid working_{nullptr};
   TextBlock whole_{nullptr};
   GrowingText growing_;
+  const ThreadLinks& links_;
+  const std::shared_ptr<kit::Column> files_ = kit::Column::MakeHead();
 };
 
 // A call: its name and what it was called with, how it stands, and under that the end

@@ -55,8 +55,19 @@ class CategoryScreen final : public ControllerScreen<Category, CategorySnapshot>
   // The text a preview shows of a secret, which no controller gives it.
   void ShowSecret(const hstring& text) { secret_ = drawnPassword_ = text; }
 
-  void OnLock() override {
-    Act([](const Category& category) { category.hideReveal(); });
+  void HideSecret() override {
+    // not one that is still asked for: ur's own unlock comes in front of this window
+    if (!secret_.empty()) {
+      secret_ = {};
+      held_.reveal.reset();
+      Redraw();
+      Act([](const Category& category) { category.hideReveal(); });
+    }
+    if (!drawnPassword_.empty() && held_.password_rotation) {
+      hidesPassword_ = true;
+      DrawPasswordRotation(*held_.password_rotation);
+    }
+    TellSecret();
   }
 
   void Draw(const CategorySnapshot* snapshot) override {
@@ -98,7 +109,7 @@ class CategoryScreen final : public ControllerScreen<Category, CategorySnapshot>
   bool Uncategorized() const { return held_.state == urnet::SidecarMailCategoryLogins; }
 
   void TellSecret() {
-    ShowsSecret(!secret_.empty() || !drawnPassword_.empty() || (held_.form && notes_ && !notes_->empty()));
+    ShowsSecret(!secret_.empty() || (!drawnPassword_.empty() && !hidesPassword_) || (held_.form && notes_ && !notes_->empty()));
   }
 
   void Redraw() {
@@ -529,10 +540,20 @@ class CategoryScreen final : public ControllerScreen<Category, CategorySnapshot>
         label.end = kit::End::Act({.label = Loc("burner_rotate_another"), .run = redraw});
       }
       rows.push_back(std::move(label));
-      rows.push_back({.key = "new-password",
-                      .title = drawnPassword_,
-                      .code = true,
-                      .end = CopyEnd(drawnPassword_, true)});
+      if (hidesPassword_) {
+        rows.push_back({.key = "hidden-password",
+                        .title = Loc("password_label"),
+                        .end = kit::End::Act({.label = Loc("burner_category_show"), .run = [this] {
+                                                hidesPassword_ = false;
+                                                if (held_.password_rotation) DrawPasswordRotation(*held_.password_rotation);
+                                                TellSecret();
+                                              }})});
+      } else {
+        rows.push_back({.key = "new-password",
+                        .title = drawnPassword_,
+                        .code = true,
+                        .end = CopyEnd(drawnPassword_, true)});
+      }
       items.push_back({.key = "drawn", .part = kit::Group{std::move(rows)}});
     }
     if (rotation.can_draw && !rules_) {
@@ -608,6 +629,7 @@ class CategoryScreen final : public ControllerScreen<Category, CategorySnapshot>
                        [this, number = rotation->draw_number](const std::string& text) {
                          if (drawNumber_ != number || !held_.password_rotation) return;
                          drawnPassword_ = winrt::to_hstring(text);
+                         hidesPassword_ = false;
                          DrawPasswordRotation(*held_.password_rotation);
                          TellSecret();
                        });
@@ -644,6 +666,8 @@ class CategoryScreen final : public ControllerScreen<Category, CategorySnapshot>
   // the password that Rotate password drew
   hstring drawnPassword_;
   std::optional<int64_t> drawNumber_;
+  // it is behind its Show
+  bool hidesPassword_ = false;
   // the person is changing how it is drawn
   bool rules_ = false;
   // the notes of the login whose form is open, once the person asked for them

@@ -42,6 +42,9 @@ hstring ModelFiguresWords(const urnet::SidecarModelFigures& figures);
 // no day.
 hstring ModelDayText(const std::string& day);
 
+// "81.25%": the part of a model's input that came from its cache, by its ten-thousandths.
+hstring ShareOfBasisPoints(int64_t basisPoints);
+
 // The file of a model of this device: its size, the memory it needs, and its speed.
 hstring ModelFileWords(const urnet::SidecarModelLocal& file);
 hstring ModelFileErrorWords(const std::string& errorId);

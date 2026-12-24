@@ -27,6 +27,7 @@
 #include <winrt/Microsoft.UI.Xaml.Controls.h>
 #include <winrt/Windows.UI.ViewManagement.h>
 
+#include "Sidecar/Areas/Compute/PlanSheet.h"
 #include "Sidecar/Areas/Settings/SettingsRows.h"
 #include "Sidecar/Core/InSight.h"
 #include "Sidecar/Core/Navigator.h"
@@ -34,6 +35,7 @@
 #include "Sidecar/Kit/Kit.h"
 #include "Sidecar/Shell/Areas.h"
 #include "Sidecar/Shell/MigrationBar.h"
+#include "Sidecar/Shell/Plans.h"
 #include "Sidecar/Shell/Screen.h"
 #include "UrComponents.h"
 
@@ -59,6 +61,8 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
     std::function<void(bool open)> setSheetOpen;
     // keeps the window out of screenshots, recordings and shared screens, or no more
     std::function<void(bool leave)> leaveOutOfCapture;
+    // what the plans need of the app around the sidecar (Plans.h)
+    Plans::Callbacks plans;
   };
 
   // Opens over `frame`, at the destination on show, `tag`.
@@ -76,12 +80,17 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
 
   // The host's state, its sidecar or the shell's snapshot changed.
   void OnHost();
-  // The window went to the tray, was minimized, or came back.
+  // The window went to the tray, was minimized, went behind another, or came back. Away,
+  // a secret hides behind its Show.
   void SetSight(const Sight& sight);
-  // Windows locked the session, or it was unlocked: a revealed secret hides, and what
-  // stands on the screens is covered meanwhile, a key that shows only once say.
+  // Windows locked the session, or it was unlocked: a secret hides, and the screens are
+  // covered meanwhile.
   void SetLocked(bool locked);
+  // The window came to the front.
+  void OnActivated() { plans_->OnReturn(); }
   void SetDeveloper(bool developer);
+  // What the app's balance says of the network, at each change.
+  void SetPlanAccount(const PlanAccount& account) { plans_->SetAccount(account); }
   // The width of the list beside the window's destinations, 0 for none.
   double DockedWidth() const { return dockedWidth_; }
 
@@ -119,6 +128,7 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
   void BuildNavigation();
   void BuildContent();
   void BuildKeys();
+  void MakePlans();
   // The sizes of the navigation, the panes and the counts, for the person's text size.
   void Fit();
   void Press(Section section);
@@ -127,6 +137,8 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
   bool GoBack();
   void Back();
   void OpenFrom(const Route& from, Route route);
+  // What a screen opened by `route` may ask, or, without one, the sheet over them all.
+  ScreenContext ContextFor(std::optional<Route> route);
   std::shared_ptr<Screen> ScreenFor(const Route& route);
   std::shared_ptr<Screen> FirstOf(Section section);
   std::shared_ptr<Screen> SideOf(Section section);
@@ -152,6 +164,9 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
   Sight sight_;
   bool locked_ = false;
   bool ended_ = false;
+
+  // before the screens, which listen to it
+  std::shared_ptr<Plans> plans_;
 
   Navigator navigator_;
   std::array<Place, kSections.size()> places_;
@@ -180,6 +195,7 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
   winrt::event_token textScaleChanged_{};
   int64_t paneOpenChanged_ = 0;
 
+  std::unique_ptr<compute::PlanSheet> planSheet_;
   // the question or the sheet that is open
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog sheet_{nullptr};
   std::unique_ptr<MigrationBar> migrationBar_;

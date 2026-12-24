@@ -2004,6 +2004,7 @@ void AppController::ShowWindowImpl(const POINT* anchor) {
       windowFocused_ = args.WindowActivationState() != WindowActivationState::Deactivated;
       balance_.SetFocused(windowFocused_);
       sidecar_.SetForeground(windowFocused_);
+      SetSidecarSight();
       // a person is at the window: no cover stays that an unheard unlock left
       if (windowFocused_) SetSidecarLocked(false);
       if (windowFocused_) RefreshProFeatures();
@@ -2175,6 +2176,13 @@ void AppController::SyncWindowMinimized() {
   windowMinimized_ = windowHwnd_ != nullptr && ::IsIconic(windowHwnd_) != FALSE;
 }
 
+void AppController::SetSidecarSight() {
+  if (!window_) return;
+  if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>()) {
+    self->SetSidecarSight({.shown = windowShown_, .minimized = windowMinimized_, .behind = !windowFocused_});
+  }
+}
+
 void AppController::SetSidecarLocked(bool locked) {
   if (!window_) return;
   if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>()) self->SetSidecarLocked(locked);
@@ -2184,11 +2192,7 @@ void AppController::ReconcileWindowPresentation() {
   // The sidecar's pages stop only for the tray, not in a minimized window: a stop
   // clears a key that its page shows only once, and the person may have minimized the
   // window to paste it.
-  if (window_) {
-    if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>()) {
-      self->SetSidecarSight({.shown = windowShown_, .minimized = windowMinimized_});
-    }
-  }
+  SetSidecarSight();
   const bool active =
       WindowPresentationShouldRun(windowShown_, windowMinimized_);
   if (windowVisible_ == active) return;

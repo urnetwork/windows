@@ -12,6 +12,7 @@
 #include "Sidecar/Areas/Bot/BotParts.h"
 #include "Sidecar/Areas/Bot/Conversation.h"
 #include "Sidecar/Areas/Bot/FeedScreen.h"
+#include "Sidecar/Areas/Bot/MentorScreen.h"
 #include "Sidecar/Areas/Bot/SwitchSheet.h"
 #include "Sidecar/Areas/Bot/WorkWords.h"
 #include "Sidecar/Areas/Programs/ProgramGraph.h"
@@ -416,6 +417,7 @@ class ProgramScreen final : public ControllerScreen<Controller, Snapshot>, priva
                           .press = opens});
     items.push_back({.key = "amplifiers-title", .part = kit::SectionTitle{Loc("amp_title")}});
     items.push_back({.key = "amplifiers", .part = std::move(group)});
+    AddAlwaysOn(items);
   }
   // On asks for the model first, and either way its terms are read before anything is.
   kit::Row RefineRow(const Page& now) {

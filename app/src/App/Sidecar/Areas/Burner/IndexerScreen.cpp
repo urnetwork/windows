@@ -11,6 +11,8 @@
 #include "PageContext.h"
 #include "Sidecar/Areas/Burner/BurnerParts.h"
 #include "Sidecar/Areas/Burner/BurnerScreens.h"
+#include "Sidecar/Areas/Compute/PlanCards.h"
+#include "Sidecar/Shell/Plans.h"
 
 namespace urnw::sidecar::burner {
 
@@ -114,7 +116,8 @@ class IndexerScreen final : public ControllerScreen<Indexer, IndexerSnapshot> {
       add("CL1", "cloud_setup_entry", Loc("cloud_setup_entry_line"),
           [this, what] { context().follow(Section::Account, {{"CL1", what}}); });
     } else if (way == urnet::SidecarMailIndexerSellers) {
-      add("T67", "compute_service_enclaves", {}, [this] { context().follow(Section::Bot, {{"T67", "indexer"}}); });
+      add("T67", "compute_service_enclaves", compute::IndexerOfferWords(context()),
+          [this] { context().plans->OpenEnclave(true); });
     } else if (way == urnet::SidecarMailIndexerPair) {
       add("ST18", "burner_provider_pair", {}, [this] { OpenPairing(context()); });
     } else if (way == urnet::SidecarMailIndexerMove) {
