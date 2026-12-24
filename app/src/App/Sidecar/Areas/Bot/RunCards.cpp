@@ -136,12 +136,31 @@ hstring ChoiceWords(const urnet::SidecarRunRequestOption& option) {
                PriceIn(option.input_nano_usd_per_million),
                PriceIn(option.output_nano_usd_per_million));
   }
+  if (choice == urnet::SidecarRunChoicePaidModel) return Loc("bot_run_choose_paid");
+  if (choice == urnet::SidecarRunChoiceLocalModel) return Loc("bot_run_use_local");
   if (choice == urnet::SidecarRunChoiceRetry) return Loc("retry");
   if (choice == urnet::SidecarRunChoiceWaitForReset) return Loc("plan_limit_wait");
   if (choice == urnet::SidecarRunChoiceStop) return Loc("bot_run_stop");
   if (choice == urnet::SidecarRunChoiceSteer) return Loc("plan_steer");
   if (choice == urnet::SidecarRunChoiceSendAnyway) return Loc("delivery_review_send_anyway");
   return NameText(option.label.empty() ? option.option : option.label);
+}
+
+// Why a run stopped at one of the person's own provider keys.
+hstring KeyStopWords(const urnet::SidecarRunRequest& request) {
+  const std::wstring name = InSentence(request.provider_key_name);
+  if (request.provider_key_stop == urnet::SidecarRunKeyStopLimit) return Say("provider_key_run_limit", name);
+  if (request.provider_key_stop == urnet::SidecarRunKeyStopProviderLimit) return Say("provider_key_error_limit", name);
+  return Say("provider_key_refused", name);
+}
+
+// What makes that key work again, on its page.
+hstring KeyMendWords(const urnet::SidecarRunRequest& request) {
+  if (request.provider_key_stop == urnet::SidecarRunKeyStopLimit) return Loc("provider_key_raise");
+  if (request.provider_key_stop == urnet::SidecarRunKeyStopProviderLimit) {
+    return Say("provider_key_raise_there", InSentence(request.provider_key_name));
+  }
+  return Loc("provider_key_replace_it");
 }
 
 std::vector<kit::Row> ChoiceRows(const urnet::SidecarRunRequest& request,
@@ -681,9 +700,11 @@ WaitingCard RequestCard(const urnet::SidecarRunRequest& request, const RunCardAc
   };
   const bool limit = request.purpose == urnet::SidecarRunPurposePlanLimit;
   const bool review = request.purpose == urnet::SidecarRunPurposeDeliveryReview;
+  const bool ofKey = request.purpose == urnet::SidecarRunPurposeProviderKey;
   WaitingCard card{.key = "request-" + key,
                    .title = review                  ? Loc("delivery_review_failed")
                             : limit                 ? Say("plan_limit_title", InSentence(request.plan))
+                            : ofKey                 ? KeyStopWords(request)
                             : request.title.empty() ? Loc("bot_run_request_title")
                                                     : NameText(request.title)};
   card.asked = AskedOf(request);
@@ -693,7 +714,14 @@ WaitingCard RequestCard(const urnet::SidecarRunRequest& request, const RunCardAc
     card.lastAsked = ReadingKey(key);
   } else {
     if (request.untrusted) card.warning = Loc("bot_run_untrusted_text");
-    if (!request.message.empty()) items.push_back({.key = key + "-text", .part = kit::Words{NameText(request.message)}});
+    // of a key the title says it, in the person's language
+    if (!request.message.empty() && !ofKey) {
+      items.push_back({.key = key + "-text", .part = kit::Words{NameText(request.message)}});
+    }
+  }
+  if (ofKey && !request.provider_text.empty()) {
+    AddNote(items, key + "-said-by", Say("provider_key_said", InSentence(request.provider_key_name)));
+    items.push_back({.key = key + "-said", .part = kit::Words{NameText(request.provider_text)}});
   }
   if (limit) {
     AddNote(items, key + "-reset",
@@ -710,6 +738,15 @@ WaitingCard RequestCard(const urnet::SidecarRunRequest& request, const RunCardAc
     // each of its choices is a row
   } else if (request.kind == urnet::SidecarRunRequestSelect) {
     std::vector<kit::Row> rows = ChoiceRows(request, ValuesOf(request.options), enabled, acts);
+    if (ofKey && acts.providerKey && !request.provider_key.empty()) {
+      // it is mended on its own page, and "Try again" goes on with it after that
+      rows.insert(rows.begin(), {.key = key + "-mend",
+                                 .title = KeyMendWords(request),
+                                 .whole = true,
+                                 .end = kit::End::Go(),
+                                 .enabled = enabled,
+                                 .press = [open = acts.providerKey, slug = request.provider_key] { open(slug); }});
+    }
     if (request.can_always_wait) {
       rows.push_back({.key = key + "-always",
                       .title = Loc("plan_limit_always_wait"),

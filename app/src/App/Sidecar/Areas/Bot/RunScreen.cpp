@@ -417,7 +417,8 @@ class RunScreen final : public Screen {
                 [this](const std::string& key) {
                   disclosing_ = key;
                   DrawSheet();
-                }};
+                },
+            .providerKey = [this](const std::string& key) { Go("A6", ArgumentOf({"key", key})); }};
   }
 
   // ---- drawing ----

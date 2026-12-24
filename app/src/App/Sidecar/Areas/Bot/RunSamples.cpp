@@ -398,6 +398,17 @@ RunSample PlanLimit() {
   return WithRequests({request});
 }
 
+RunSample ProviderKeyStopped() {
+  urnet::SidecarRunRequest request = Request(urnet::SidecarRunRequestSelect, urnet::SidecarRunPurposeProviderKey);
+  request.provider_key = "example";
+  request.provider_key_name = "Example AI";
+  request.provider_key_stop = urnet::SidecarRunKeyStopProviderLimit;
+  request.provider_text = "You exceeded your current quota.";
+  request.options = {Choice(urnet::SidecarRunChoiceRetry, "retry"), Choice(urnet::SidecarRunChoiceLocalModel, "local"),
+                     Choice(urnet::SidecarRunChoicePaidModel, "paid")};
+  return WithRequests({request});
+}
+
 urnet::SidecarDeliveryReview RefusedReview() {
   urnet::SidecarDeliveryReview review;
   review.severity = urnet::SidecarReviewSeverityMajor;
@@ -772,6 +783,7 @@ void AddRunSamples(Areas& areas) {
   two.view.questions = Question().view.questions;
   add("bot.run-two", two);
   add("bot.run-limit", PlanLimit());
+  add("bot.run-key", ProviderKeyStopped());
   add("bot.run-held", HeldDelivery());
   add("bot.run-delivery", Delivery());
   add("bot.run-disclosure", Disclosure());

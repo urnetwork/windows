@@ -153,6 +153,11 @@ class PickerScreen final : public ControllerScreen<Controller, Snapshot> {
       AddRecommended(items);
       if (kSearchFrom < TotalCount() || !now.query.empty()) AddSearch(items);
       AddModels(items);
+      items.push_back({.key = "add-key",
+                       .part = kit::Group{{{.key = "add-key-row",
+                                            .title = Loc("provider_keys_add"),
+                                            .end = kit::End::Go(),
+                                            .press = [this] { this->context().open({"A6", ArgumentOf({"key", ""})}); }}}}});
       AddSearches(items);
     }
     // what "TEE only" is set to says who reads the person's work, so it stands only once it is read
@@ -345,6 +350,11 @@ class PickerScreen final : public ControllerScreen<Controller, Snapshot> {
     }
     if (row.fix == urnet::SidecarModelFixPlans) {
       return {.label = Loc("plans_connect"), .run = [this] { this->context().open({"A6", ""}); }};
+    }
+    // its page says what the key needs
+    if (row.fix == urnet::SidecarModelFixKey) {
+      return {.label = Loc("migration_bar_open"),
+              .run = [this, key = row.provider] { this->context().open({"A6", ArgumentOf({"key", key})}); }};
     }
     return {};
   }
