@@ -339,11 +339,11 @@ class TeamWebhooksScreen final : public ControllerScreen<Controller, Snapshot> {
 
 // ---- to look at with no account ------------------------------------------------
 
-Event SampleEvent(const char* key, const char* word, const char* action, const char* kind, const char* actor,
+Event SampleEvent(const char* id, const char* word, const char* action, const char* kind, const char* actor,
                   const char* target, int64_t hoursAgo) {
   constexpr int64_t kHour = 60 * 60 * 1000;
   Event event;
-  event.key = key;
+  event.key = id;
   event.event_millis =
       std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count() -
       hoursAgo * kHour;

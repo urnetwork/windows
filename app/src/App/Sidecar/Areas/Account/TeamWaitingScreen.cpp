@@ -244,9 +244,9 @@ class DeviceApprovalScreen final : public ControllerScreen<Controller, Snapshot>
 
 // ---- to look at with no account ------------------------------------------------
 
-Device SampleDevice(const char* key, const char* email, bool mine, const char* reason = "") {
+Device SampleDevice(const char* id, const char* email, bool mine, const char* reason = "") {
   Device device;
-  device.key = key;
+  device.key = id;
   device.member_id = "4be81c70-88f1-7a4f-9d10-2f6c1b7e0004";
   device.member_email = email;
   device.mine = mine;
