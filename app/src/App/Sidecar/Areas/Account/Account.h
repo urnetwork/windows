@@ -41,6 +41,8 @@ kit::hstring BridgeAudience(const std::string& id);
 
 void AddConnectedApps(Areas& areas);
 void AddSetUp(Areas& areas);
+// The question before a sign-out has no page of its own: only its previews.
+void AddSignOutSamples(Areas& areas);
 void AddTeam(Areas& areas);
 void AddTeamPeople(Areas& areas);
 void AddTeamPlan(Areas& areas);

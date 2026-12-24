@@ -1087,6 +1087,7 @@
     <ClCompile Include="Sidecar\Areas\Account\TeamParts.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamPeopleScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\SetUpScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\SignOutQuestion.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamPlanScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamSignInScreen.cpp" />
@@ -1103,6 +1104,11 @@
     <ClCompile Include="Sidecar\Areas\Storage\StoragePairScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\StorageScreen.cpp" />
     <ClInclude Include="Sidecar\Areas\Storage\CapChoices.h" />
+<<<<<<< HEAD
+=======
+    <ClInclude Include="Sidecar\Areas\Account\SignOutQuestion.h" />
+    <ClInclude Include="Sidecar\Areas\Storage\LeftStorage.h" />
+>>>>>>> 6b7ccade (The question before this computer is signed out of its network, drawn from its snapshot and linked from nowhere yet)
     <ClInclude Include="Sidecar\Areas\Storage\Storage.h" />
   </ItemGroup>
   <ItemGroup Label="Sidecar Settings">
