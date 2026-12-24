@@ -807,6 +807,7 @@ void AppController::SignOutOfDeletedNetwork(const std::string& networkId, std::f
     // not somebody who signed in meanwhile
     if (sdk_.IsLoggedIn() && (!signIn || sdk_.AuthEventIsCurrent(*signIn))) {
       signedOutNotice_.Deleted(notice);
+      KeepDeletedNetworkName();
       sdk_.Logout();
     }
   };
@@ -855,7 +856,13 @@ void AppController::OnAuthInvalid(const std::string& cause) {
   // sign-in page its notice.
   if (!signedOutNotice_.Rejected(sdk_.IsLoggedIn(), cause)) return;
   LogInfo("app: the server ended this sign-in (cause \"{}\"); signing out", cause);
+  if (cause == authlogout::kCauseNetworkDeleted) KeepDeletedNetworkName();
   sdk_.Logout();
+}
+
+void AppController::KeepDeletedNetworkName() {
+  const std::optional<urnet::ByJwt> jwt = sdk_.ParsedJwt();
+  deletedNetworkName_ = jwt ? jwt->NetworkName : std::string();
 }
 
 void AppController::OnAccountSignInRequired(const std::string& cause) {
@@ -920,6 +927,7 @@ void AppController::OnAuthState(AuthState state, const std::string& error) {
     balance_.Start();
     // signed in again: an earlier sign-out's notice is not shown
     signedOutNotice_.Clear();
+    deletedNetworkName_.clear();
   } else if (state == AuthState::LoggedOut && wasLoggedIn) {
     balance_.Stop();
   }

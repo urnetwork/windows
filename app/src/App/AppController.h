@@ -150,6 +150,9 @@ class AppController {
   // (AuthLogoutNotice.h): the window takes it whenever it shows that page,
   // so a window opened after the sign-out still says it. UI thread.
   authlogout::Notice TakeSignedOutNotice() { return signedOutNotice_.Take(); }
+  // The network of the sign-in that ended with its account, for the page that offers to
+  // erase what this computer keeps of it. "" for none, and after another start. UI thread.
+  const std::string& DeletedNetworkName() const { return deletedNetworkName_; }
   // The person's account or team was deleted from here, and the server said so: the
   // sidecar erases what this computer kept of it, while the sign-in is still there to
   // ask with, and then the app signs out. `done` runs right before that, at once where there
@@ -436,6 +439,9 @@ class AppController {
   bool authErrorUndelivered_ = false;
   // the one sign-out a rejection takes, and the sign-in page's notice for it
   authlogout::SignedOutNotice signedOutNotice_;
+  std::string deletedNetworkName_;
+  // Before that sign-out, while the sign-in still names it.
+  void KeepDeletedNetworkName();
   // from a deletion confirmed here until its sign-out, and its erase alone
   authlogout::DeletionHere deletion_;
   bool signingOutDeleted_ = false;

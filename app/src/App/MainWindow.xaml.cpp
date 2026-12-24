@@ -828,6 +828,7 @@ void MainWindow::ApplyServiceKeepsStopping(bool keepsStopping) {
 MainWindow::~MainWindow() {
   // its screens' controllers close first
   sidecarShell_.reset();
+  deletedNetwork_.reset();
   // the page dtors stop their own timers; order them explicitly rather than
   // relying on member declaration order
   connect_.reset();
@@ -873,6 +874,26 @@ void MainWindow::SetPresentationActive(bool active) {
 void MainWindow::SetSidecarSight(urnw::sidecar::Sight const& sight) {
   sidecarSight_ = sight;
   if (sidecarShell_) sidecarShell_->SetSight(sight);
+  if (deletedNetwork_) deletedNetwork_->SetSight(sight);
+}
+
+void MainWindow::ApplyDeletedNetwork(bool signedOut) {
+  if (signedOut && !deletedNetwork_) {
+    deletedNetwork_ = std::make_unique<urnw::sidecar::account::DeletedNetworkPane>(
+        urnw::App().sidecarHost(), [weak = get_weak()] {
+          if (auto self = weak.get()) self->ApplyLoginRoot();
+        });
+    const FrameworkElement page = deletedNetwork_->root();
+    Controls::Grid::SetRow(page, Controls::Grid::GetRow(LoginRoot()));
+    LoginRoot().Parent().as<Controls::Grid>().Children().Append(page);
+    deletedNetwork_->SetSight(sidecarSight_);
+  }
+  if (deletedNetwork_) deletedNetwork_->SetSignedOut(signedOut, urnw::App().DeletedNetworkName());
+}
+
+void MainWindow::ApplyLoginRoot() {
+  const bool covered = HomeNav().Visibility() == Visibility::Visible || (deletedNetwork_ && deletedNetwork_->shows());
+  LoginRoot().Visibility(covered ? Visibility::Collapsed : Visibility::Visible);
 }
 
 void MainWindow::SetSidecarLocked(bool locked) {
@@ -4258,8 +4279,9 @@ void MainWindow::ApplyAuthState(urnw::AuthState state, std::string const& error)
   // --preview-ui pins the home view; every other branch below still keys off
   // the real auth state, because preview never logs in.
   const bool showHome = loggedIn || previewUi_;
-  LoginRoot().Visibility(showHome ? Visibility::Collapsed : Visibility::Visible);
   HomeNav().Visibility(showHome ? Visibility::Visible : Visibility::Collapsed);
+  ApplyDeletedNetwork(!showHome);
+  ApplyLoginRoot();
   if (!error.empty()) {
     // surface the error on the sign-in step the user is looking at (raw: the
     // page maps the machine tokens it knows to their friendly copy)

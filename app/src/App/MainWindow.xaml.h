@@ -38,6 +38,7 @@
 #include "ServiceSetup.h"
 #include "SessionsPage.h"
 #include "SettingsPage.h"
+#include "Sidecar/Areas/Account/DeletedNetworkPane.h"
 #include "Sidecar/Shell/SidecarShell.h"
 #include "SubscriptionBalance.h"
 #include "Theme.h"
@@ -901,6 +902,12 @@ struct MainWindow : MainWindowT<MainWindow> {
   // the shell's from then on.
   std::shared_ptr<urnw::sidecar::SidecarShell> sidecarShell_;
   bool sidecarShown_ = false;
+  // Over the sign-in page while nobody is signed in: what this computer still keeps of an
+  // account or a team that was deleted (Areas/Account/DeletedNetworkPane.h). The sign-in
+  // page goes from sight while that has something to say.
+  std::unique_ptr<urnw::sidecar::account::DeletedNetworkPane> deletedNetwork_;
+  void ApplyDeletedNetwork(bool signedOut);
+  void ApplyLoginRoot();
 
   // balance / plan state (UI thread only; pushed by the store via AppController)
   urnw::BalanceSnapshot balance_;

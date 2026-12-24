@@ -3,13 +3,12 @@
 // erase. It stands in the sign-in page's place, and asks no second question: the page
 // itself says what goes.
 //
-// No sidecar is there once the sign-in ended, so the page is given its controller's opener.
-//
 // SPDX-License-Identifier: MPL-2.0
 #include "pch.h"
 
-#include <string>
-#include <vector>
+#include "Sidecar/Areas/Account/DeletedNetworkScreen.h"
+
+#include <utility>
 
 #include "PageContext.h"
 #include "Sidecar/Areas/Account/Account.h"
@@ -18,7 +17,6 @@
 namespace urnw::sidecar::account {
 namespace {
 
-using Controller = urnet::SidecarDeletedNetworkViewController;
 using Snapshot = urnet::SidecarDeletedNetworkSnapshot;
 using kit::hstring;
 using pages::Loc;
@@ -55,49 +53,6 @@ std::vector<hstring> LinesOf(const Snapshot& now) {
   return lines;
 }
 
-class DeletedNetworkScreen final : public ControllerScreen<Controller, Snapshot> {
- public:
-  explicit DeletedNetworkScreen(const ScreenContext& context) : ControllerScreen(context, Loc("app_name")) {
-    ShowsWithoutSidecar();
-  }
-
- protected:
-  void Draw(const Snapshot* snapshot) override {
-    if (!snapshot || snapshot->state_id == urnet::SidecarDeletedNetworkNone) {
-      // nothing to say: the sign-in page is what shows
-      page().SetFoot({});
-      Show({});
-      return;
-    }
-    SetTitle(snapshot->network_name.empty() ? Loc("app_name") : NameText(snapshot->network_name));
-    std::vector<kit::Item> items;
-    items.push_back({.key = "title", .part = kit::Words{TitleWords(snapshot->kind_id), kit::WordsUse::Heading}});
-    int at = 0;
-    for (const hstring& line : LinesOf(*snapshot)) {
-      items.push_back({.key = "line-" + std::to_string(at++), .part = kit::Words{line}});
-    }
-    Show(std::move(items));
-    page().SetFoot(FootOf(*snapshot));
-  }
-
- private:
-  std::vector<kit::Action> FootOf(const Snapshot& now) {
-    // the press means the network that the person read about, whichever stands here by then
-    const auto dismiss = [this, key = now.key] { Act([key](const Controller& c) { c.dismiss(key); }); };
-    if (now.state_id == urnet::SidecarDeletedNetworkErasing) return {};
-    if (now.state_id == urnet::SidecarDeletedNetworkErased) return {{.label = Loc("done"), .run = dismiss}};
-    if (now.state_id == urnet::SidecarDeletedNetworkWaits) {
-      return {{.label = Loc("not_now"), .run = dismiss, .plain = true}};
-    }
-    const bool again = now.state_id == urnet::SidecarDeletedNetworkFailed;
-    return {{.label = again ? Loc("try_again") : Loc("deleted_network_erase"),
-             .run = [this, key = now.key] { Act([key](const Controller& c) { c.erase(key); }); },
-             .danger = true,
-             .enabled = now.can_erase},
-            {.label = Loc("not_now"), .run = dismiss}};
-  }
-};
-
 // ---- to look at with no account ------------------------------------------------
 
 Snapshot Sample(const char* stateId) {
@@ -113,8 +68,44 @@ Snapshot Sample(const char* stateId) {
 
 }  // namespace
 
-// TODO(windows-missing): the page over the sign-in page, once the sdk opens its controller
-// for a computer where nobody is signed in.
+DeletedNetworkScreen::DeletedNetworkScreen(const ScreenContext& context, Acts acts)
+    : Screen(context, Loc("app_name")), acts_(std::move(acts)) {
+  ShowsWithoutSidecar();
+}
+
+void DeletedNetworkScreen::Draw(const Snapshot& now) {
+  SetTitle(now.network_name.empty() ? Loc("app_name") : NameText(now.network_name));
+  std::vector<kit::Item> items;
+  items.push_back({.key = "title", .part = kit::Words{TitleWords(now.kind_id), kit::WordsUse::Heading}});
+  int at = 0;
+  for (const hstring& line : LinesOf(now)) {
+    items.push_back({.key = "line-" + std::to_string(at++), .part = kit::Words{line}});
+  }
+  Show(std::move(items));
+  page().SetFoot(FootOf(now));
+}
+
+std::vector<kit::Action> DeletedNetworkScreen::FootOf(const Snapshot& now) const {
+  const auto with = [key = now.key](const std::function<void(const std::string&)>& act) {
+    return [act, key] {
+      if (act) act(key);
+    };
+  };
+  if (now.state_id == urnet::SidecarDeletedNetworkErasing) return {};
+  if (now.state_id == urnet::SidecarDeletedNetworkErased) {
+    return {{.label = Loc("done"), .run = with(acts_.dismiss)}};
+  }
+  if (now.state_id == urnet::SidecarDeletedNetworkWaits) {
+    return {{.label = Loc("not_now"), .run = with(acts_.dismiss), .plain = true}};
+  }
+  const bool again = now.state_id == urnet::SidecarDeletedNetworkFailed;
+  return {{.label = again ? Loc("try_again") : Loc("deleted_network_erase"),
+           .run = with(acts_.erase),
+           .danger = true,
+           .enabled = now.can_erase},
+          {.label = Loc("not_now"), .run = with(acts_.dismiss)}};
+}
+
 void AddDeletedNetwork(Areas& areas) {
   const auto add = [&areas](const char* name, Snapshot sample) {
     areas.AddPreview(name,

@@ -1102,6 +1102,7 @@
   </ItemGroup>
   <!-- pages that Android had and this app did not -->
   <ItemGroup Label="Sidecar Missing">
+    <ClCompile Include="Sidecar\Areas\Account\DeletedNetworkPane.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\DeletedNetworkScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\LostKeysScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\GitKeyForm.cpp" />
@@ -1115,6 +1116,8 @@
     <ClCompile Include="Sidecar\Areas\Programs\ProgramNotices.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\PrivateInput.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\SecretField.cpp" />
+    <ClInclude Include="Sidecar\Areas\Account\DeletedNetworkPane.h" />
+    <ClInclude Include="Sidecar\Areas\Account\DeletedNetworkScreen.h" />
     <ClInclude Include="Sidecar\Areas\Bot\GitKeyForm.h" />
     <ClInclude Include="Sidecar\Areas\Bot\GitScreen.h" />
     <ClInclude Include="Sidecar\Areas\Bot\GitWords.h" />
