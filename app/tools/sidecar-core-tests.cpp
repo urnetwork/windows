@@ -1185,7 +1185,7 @@ struct FakeScreen {
   // what stands on it
   std::string on;
   Sight sight;
-  int locks = 0;
+  int hides = 0;
 
   FakeScreen() {
     held.onDraw = [this](const std::string& text) {
@@ -1208,7 +1208,7 @@ struct FakeScreen {
     Tell();
     held.Settle();
   }
-  void OnLock() { ++locks; }
+  void HideSecret() { ++hides; }
   // The controller has something new.
   void Become(int64_t version, std::string text) {
     held.Become(version, std::move(text));
@@ -1382,8 +1382,8 @@ void SecretCases() {
     InSight<FakeScreen> inSight;
     const auto page = screen(inSight, "key once");
     inSight.SetSight(minimized);
-    inSight.OnLock();
-    Check(page->locks == 1 && page->on == "key once" && page->Count("stop") == 0,
+    inSight.HideSecrets();
+    Check(page->hides == 1 && page->on == "key once" && page->Count("stop") == 0,
           "secret: a key that shows only once stays through a minimize and a lock");
     // from the taskbar to the tray: the stop clears it, and that is drawn
     inSight.SetSight({.minimized = true});
@@ -1406,6 +1406,22 @@ void SecretCases() {
     inSight = {};
     Check(page.expired() && !inSight.showsSecret(), "secret: signed out, no page has it");
   }
+}
+
+// When the shell covers its screens, and when the window's small pictures can't be trusted
+// with what is on it.
+void CoverCases() {
+  const Sight open{.shown = true};
+  const Sight behind{.shown = true, .behind = true};
+  const Sight minimized{.shown = true, .minimized = true};
+  Check(!IsAway(open) && IsAway(behind) && IsAway(minimized), "cover: away is behind another window or minimized");
+  Check(Covers(open, true, false) && Covers(open, true, true), "cover: a locked session covers every page");
+  Check(Covers(behind, false, true) && Covers(minimized, false, true),
+        "cover: a secret that stays on an away page is covered");
+  Check(!Covers(behind, false, false) && !Covers(minimized, false, false),
+        "cover: a page without one stays in sight behind another window");
+  Check(!Covers(open, false, true), "cover: in front, a secret is there to be read");
+  Check(DrawsIn(behind, false), "cover: a page behind another window goes on drawing");
 }
 
 void ReadStateCases() {
@@ -1681,6 +1697,7 @@ int main() {
   NavigatorCases();
   InSightCases();
   SecretCases();
+  CoverCases();
   ReadStateCases();
   KeyedViewsCases();
   StoredSizeCases();
