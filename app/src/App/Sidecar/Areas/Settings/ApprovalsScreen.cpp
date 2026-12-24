@@ -130,6 +130,13 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
               [this] { Act([](const Controller& c) { c.closeDetail(); }); }, item_->root());
     std::vector<kit::Item> items;
     AddOutcome(items, snapshot);
+    // this computer can't sign the answer, so another of the person's devices decides it
+    // and there is no button here. What `instead` says is what to do about it.
+    // TODO: a key that is gone has a sentence of its own, once the approval keys have
+    // their page here (decision 1272)
+    if (!detail.elsewhere_id.empty() && !detail.instead) {
+      items.push_back(MessageItem("elsewhere", Loc("other_device_no_key_here")));
+    }
     AddApprovalRequest(items, detail);
     if (!detail.safety_number.empty()) {
       items.push_back({.key = "safety-title", .part = kit::SectionTitle{Loc("team_wait_number")}});
@@ -469,6 +476,12 @@ void AddSamples(Areas& areas) {
   use.detail->instead = SampleNote(urnet::SidecarApprovalNoteInsteadGitList);
   SetWorded(*use.detail);
   add("approval-repository", use);
+
+  // this computer has no key to answer with
+  Snapshot elsewhere = push;
+  elsewhere.detail->elsewhere_id = urnet::SidecarPresenceKeyNone;
+  elsewhere.detail->can_deny = elsewhere.detail->offers_approve = elsewhere.detail->can_approve = false;
+  add("approval-elsewhere", elsewhere);
 
   // a later core's ids, and what this device takes no approval of
   Snapshot refused = Sample(5);
