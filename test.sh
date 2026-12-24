@@ -57,8 +57,8 @@ if [ -z "${URNETWORK_SDK_INCLUDE:-}" ] && [ -d "$root/sdk/cgo/include" ]; then
 fi
 export URNETWORK_WINDOWS_TESTS_STRICT="${URNETWORK_WINDOWS_TESTS_STRICT:-1}"
 
-# The C++ specification and mutation census is two packages, ./tests and
-# ./tests/sdkpresentation (below), each with its own package alarm.
+# The C++ specification and mutation census is two packages, ./tests, in three
+# parts, and ./tests/sdkpresentation (below); each part has its own alarm.
 # Declare their aggregate budgets and one compiler slot per CPU the suite is
 # granted: GOMAXPROCS when it is set (RUN-ALL sets it to the suite's share of
 # the host), else the host's CPU count (nproc or getconf; Windows'
@@ -73,7 +73,15 @@ compiler_slots="$(positive_count "${GOMAXPROCS:-}" ||
 # reason: RUN-ALL counts skips and fails a run on one its allowlist doesn't
 # name (tests/run-all-skip-allowlist/windows.tsv). Without -v Go prints only
 # failures, so the json.hpp skips went unseen.
-(cd "$here" && go test -timeout 30m -parallel "$compiler_slots" -v "$@" ./tests)
+#
+# ./tests runs in three parts by test name: in one it took 1,715 of its alarm's
+# 1,800 seconds at host load 32 to 43 with a GOMAXPROCS of 4, nearly all of it
+# C++ compiles with every slot busy. The first runs the tests named from A to K,
+# the second those from L to Si, and the last every other name. Each part names
+# what it leaves out, so a caller's -run still selects.
+(cd "$here" && go test -timeout 30m -parallel "$compiler_slots" -skip '^([^T]|Test([^A-K]|$))' -v "$@" ./tests)
+(cd "$here" && go test -timeout 30m -parallel "$compiler_slots" -skip '^([^T]|Test([^L-S]|S[j-z]|$))' -v "$@" ./tests)
+(cd "$here" && go test -timeout 30m -parallel "$compiler_slots" -skip '^Test([A-R]|S([^j-z]|$))' -v "$@" ./tests)
 # the insufficient-balance acceptance driver (test-insufficient-balance-driver)
 (cd "$here" && go test -v "$@" ./tests/insufficientbalance)
 (cd "$root/build/all/windows" && go test -v "$@" ./...)
