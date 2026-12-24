@@ -168,4 +168,14 @@ inline bool HasStepBack(const ArchiveState& state) {
   return state.forGoal && !state.done && ArchiveStepOf(state) != ArchiveStep::Choices;
 }
 
+// Whom a link is for, by the sdk's SidecarShare* audience. The page says who can read
+// what only for the two words it knows. For any other it says nothing, and makes no link.
+enum class LinkFor { Unsaid, Team, AnyAccount };
+
+inline LinkFor LinkForOf(std::string_view audience) {
+  if (audience == "team") return LinkFor::Team;
+  if (audience == "anyone") return LinkFor::AnyAccount;
+  return LinkFor::Unsaid;
+}
+
 }  // namespace urnw::sidecar::bot

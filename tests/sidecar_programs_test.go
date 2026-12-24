@@ -66,6 +66,7 @@ func TestSidecarProgramsRejects(t *testing.T) {
 		{"a line without its sign", `"\xE2\x88\x92 "`, `"  "`, "FAIL each line taken out has its sign"},
 		{"a day there never is", "return day.ok() ? std::optional(day) : std::nullopt;", "return day;", "FAIL a day there never is, is none"},
 		{"choices beside what was sent", "(state.forGoal || state.sent)", "state.forGoal", "FAIL nothing is chosen once it was sent"},
+		{"a link for a word that isn't known", "return LinkFor::Unsaid;", "return LinkFor::Team;", "FAIL any other word claims nothing about who can read it"},
 	} {
 		t.Run(control.name, func(t *testing.T) {
 			program := sidecarProgramsProgram(t, func(source string) string {

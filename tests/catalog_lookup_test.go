@@ -244,8 +244,10 @@ var catalogRetiredTaggedKeyReasons = map[string]string{
 var catalogComingKeyPrefixReasons = map[string]string{
 	"agent_prefs_":                "Settings, Agents (app/src/App/Sidecar/Areas/Bot)",
 	"bot_session_files_elsewhere": "whose computer has a joined session's files, once the sdk says it (T9, app/src/App/Sidecar/Areas/Bot)",
+	"bot_work_not_":               "why a plan can't be shown, once the sdk tells a run elsewhere from one without a plan (T25, app/src/App/Sidecar/Areas/Programs)",
 	"compute_":                    "Bot's compute pages and plan sheets (app/src/App/Sidecar/Areas/Bot)",
 	"models_":                     "Bot's model picker (app/src/App/Sidecar/Areas/Bot)",
+	"not_available_yet":           "in place of a template's and a skill's button, once the sdk says that none can be installed yet (T51, T54 to T59, app/src/App/Sidecar/Areas/Programs)",
 	"overrun_":                    "Bot's overrun page (app/src/App/Sidecar/Areas/Bot)",
 	"picker_":                     "Bot's model picker (app/src/App/Sidecar/Areas/Bot)",
 	"plans_":                      "Account, Plans (app/src/App/Sidecar/Areas/Account)",
