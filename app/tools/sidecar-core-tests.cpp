@@ -625,7 +625,7 @@ void WorkerCases() {
     strand([&] { closed = true; });
     entered.wait();
     Check(!workers.Settle(0) && !closed, "workers: the first wait gives up at its limit");
-    Check(!strand([] {}), "workers: and takes nothing more");
+    Check(!workers.Poster()([] {}), "workers: and takes nothing from outside");
     release.count_down();
     Check(workers.Settle(60'000) && closed, "workers: what was queued runs, and the next wait sees it");
   }
