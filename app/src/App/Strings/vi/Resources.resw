@@ -3914,6 +3914,42 @@
     <value>Có thể bị lộ</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A heading on the notice's sheet, above what could be exposed when the person goes ahead.</comment>
   </data>
+  <data name="bot_run_failed_busy" xml:space="preserve">
+    <value>Mô hình hiện không còn chỗ. Hãy thử lại sau vài phút.</value>
+    <comment>The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. The model’s provider is at capacity.</comment>
+  </data>
+  <data name="bot_run_failed_credit" xml:space="preserve">
+    <value>Số dư hoặc ngân sách không đủ cho việc này.</value>
+    <comment>The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. The network’s balance, or a budget the person or an admin set, is too small for the next call of the model.</comment>
+  </data>
+  <data name="bot_run_failed_disclosure" xml:space="preserve">
+    <value>Trước tiên hãy chấp nhận ai sẽ thấy những gì được gửi đến mô hình này.</value>
+    <comment>The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. Before the first text goes to a model that is not private, the person reads a page about who sees it, and accepts it.</comment>
+  </data>
+  <data name="bot_run_failed_engine" xml:space="preserve">
+    <value>Mô hình đã dừng hoặc không thể kết nối. Hãy thử lại.</value>
+    <comment>The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. The model’s own side failed, or no way to it was found in time.</comment>
+  </data>
+  <data name="bot_run_failed_long" xml:space="preserve">
+    <value>Phiên này quá dài đối với mô hình này. Hãy rút gọn hoặc chọn mô hình khác.</value>
+    <comment>The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. The session holds more than the model can read at once. Compacting replaces old messages with a summary.</comment>
+  </data>
+  <data name="bot_run_failed_model" xml:space="preserve">
+    <value>Không thể dùng mô hình này ở đây. Hãy chọn mô hình khác.</value>
+    <comment>The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. The model isn’t there for this agent, or the person’s plan can’t use it.</comment>
+  </data>
+  <data name="bot_run_failed_paused" xml:space="preserve">
+    <value>Các lệnh gọi mô hình trả phí hiện đang tạm dừng với mọi người.</value>
+    <comment>The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. Calls that cost credit are stopped for all networks for a while.</comment>
+  </data>
+  <data name="bot_run_failed_plan_limit" xml:space="preserve">
+    <value>Gói của bạn với công ty của mô hình này đã hết cho đến khi giới hạn được đặt lại.</value>
+    <comment>The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. The subscription that the person has with the company of the model, such as a chat plan, reached its limit.</comment>
+  </data>
+  <data name="bot_run_failed_unproved" xml:space="preserve">
+    <value>Máy của mô hình không chứng minh được nó đang chạy gì, nên không có gì được gửi.</value>
+    <comment>The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. A private model runs on a machine that proves its software before anything is sent. This one failed the check.</comment>
+  </data>
   <data name="bot_run_gone_away" xml:space="preserve">
     <value>Phần này nằm trên thiết bị hiện không kết nối được.</value>
     <comment>The Bot’s run (T1): in place of older text.</comment>
@@ -4418,6 +4454,18 @@
     <value>Bỏ</value>
     <comment>Bot thread review (T35 through T37). Drop. Open a preview before changing the selected work, answering a question or resolving a reported problem.</comment>
   </data>
+  <data name="bot_thr_drop_late" xml:space="preserve">
+    <value>Hành động đã bắt đầu.</value>
+    <comment>Bot, left open (T35). What became of an action that a person dropped too late: it had already started, so it was not dropped. It may have finished, failed or been interrupted.</comment>
+  </data>
+  <data name="bot_thr_drop_taken" xml:space="preserve">
+    <value>Yêu cầu đã được rút lại.</value>
+    <comment>Bot, left open (T35). What became of an action that a person dropped: the request for its approval was taken back, so nothing runs it any more.</comment>
+  </data>
+  <data name="bot_thr_drop_unconfirmed" xml:space="preserve">
+    <value>Yêu cầu đã được rút lại. Thiết bị kia chưa xác nhận.</value>
+    <comment>Bot, left open (T35). A person dropped an action that waits on another of their devices. The request for its approval is taken back at once; the other device says so itself once it is online.</comment>
+  </data>
   <data name="bot_thr_dropped" xml:space="preserve">
     <value>Đã bỏ</value>
     <comment>What the Bot left open, and finishing or dropping it (T35 to T37): a group.</comment>
@@ -4493,6 +4541,10 @@
   <data name="bot_thr_merge" xml:space="preserve">
     <value>Hợp nhất và đẩy</value>
     <comment>Bot thread review (T35 through T37). Merge and push. Open a preview before changing the selected work, answering a question or resolving a reported problem.</comment>
+  </data>
+  <data name="bot_thr_note_action_dropped" xml:space="preserve">
+    <value>Phê duyệt sau đó sẽ không có tác dụng. Tác tử phải yêu cầu lại.</value>
+    <comment>Bot, left open (T37). Said before a person drops an action of an agent that still waits for an approval: approving it afterwards has no effect, and the agent has to ask for it once more.</comment>
   </data>
   <data name="bot_thr_note_archive_bytes" xml:space="preserve">
     <value>Bản lưu trữ chiếm {}.</value>
@@ -4613,6 +4665,10 @@
   <data name="bot_thr_review_search" xml:space="preserve">
     <value>Tìm trong bản xem trước này</value>
     <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_run_reports.other" xml:space="preserve">
+    <value>{} lượt chạy báo lỗi này</value>
+    <comment>Bot, left open (T35). How many different runs report one and the same problem, in the row of the problem and over the list of those runs.</comment>
   </data>
   <data name="bot_thr_search" xml:space="preserve">
     <value>Tìm trong những việc còn mở</value>
@@ -15383,7 +15439,7 @@ chạy trên thiết bị của cộng đồng tại nhiều quốc gia.</value>
     <comment>Android privacy settings and secure prompts. The copies text.</comment>
   </data>
   <data name="private_counts" xml:space="preserve">
-    <value>{0} kết quả · {1} lượt chạy · {2} lần xuất</value>
+    <value>Kết quả {0} · Lượt chạy {1} · Lần xuất {2}</value>
     <comment>Android privacy settings and secure prompts. The counts text.</comment>
   </data>
   <data name="private_decision" xml:space="preserve">

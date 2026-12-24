@@ -3950,6 +3950,42 @@
     <value>Kinaweza kufichuliwa</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A heading on the notice's sheet, above what could be exposed when the person goes ahead.</comment>
   </data>
+  <data name="bot_run_failed_busy" xml:space="preserve">
+    <value>Modeli haina nafasi sasa hivi. Jaribu tena baada ya dakika chache.</value>
+    <comment>The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. The model’s provider is at capacity.</comment>
+  </data>
+  <data name="bot_run_failed_credit" xml:space="preserve">
+    <value>Salio au bajeti haitoshi kwa hili.</value>
+    <comment>The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. The network’s balance, or a budget the person or an admin set, is too small for the next call of the model.</comment>
+  </data>
+  <data name="bot_run_failed_disclosure" xml:space="preserve">
+    <value>Kwanza kubali ni nani anayeona kinachotumwa kwa modeli hii.</value>
+    <comment>The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. Before the first text goes to a model that is not private, the person reads a page about who sees it, and accepts it.</comment>
+  </data>
+  <data name="bot_run_failed_engine" xml:space="preserve">
+    <value>Modeli ilisimama au haikuweza kufikiwa. Jaribu tena.</value>
+    <comment>The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. The model’s own side failed, or no way to it was found in time.</comment>
+  </data>
+  <data name="bot_run_failed_long" xml:space="preserve">
+    <value>Kipindi ni kirefu mno kwa modeli hii. Kifupishe au chagua modeli nyingine.</value>
+    <comment>The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. The session holds more than the model can read at once. Compacting replaces old messages with a summary.</comment>
+  </data>
+  <data name="bot_run_failed_model" xml:space="preserve">
+    <value>Modeli hii haiwezi kutumika hapa. Chagua nyingine.</value>
+    <comment>The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. The model isn’t there for this agent, or the person’s plan can’t use it.</comment>
+  </data>
+  <data name="bot_run_failed_paused" xml:space="preserve">
+    <value>Miito ya modeli ya kulipia imesitishwa kwa kila mtu sasa hivi.</value>
+    <comment>The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. Calls that cost credit are stopped for all networks for a while.</comment>
+  </data>
+  <data name="bot_run_failed_plan_limit" xml:space="preserve">
+    <value>Mpango wako kwa kampuni ya modeli hii umeisha hadi kikomo chake kiwekwe upya.</value>
+    <comment>The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. The subscription that the person has with the company of the model, such as a chat plan, reached its limit.</comment>
+  </data>
+  <data name="bot_run_failed_unproved" xml:space="preserve">
+    <value>Mashine ya modeli haikuweza kuthibitisha inachoendesha, kwa hiyo hakuna kilichotumwa.</value>
+    <comment>The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. A private model runs on a machine that proves its software before anything is sent. This one failed the check.</comment>
+  </data>
   <data name="bot_run_gone_away" xml:space="preserve">
     <value>Sehemu hii iko kwenye kifaa kisichofikika sasa.</value>
     <comment>The Bot’s run (T1): in place of older text.</comment>
@@ -4454,6 +4490,18 @@
     <value>Tupa</value>
     <comment>Bot thread review (T35 through T37). Drop. Open a preview before changing the selected work, answering a question or resolving a reported problem.</comment>
   </data>
+  <data name="bot_thr_drop_late" xml:space="preserve">
+    <value>Kitendo kilikuwa kimeshaanza.</value>
+    <comment>Bot, left open (T35). What became of an action that a person dropped too late: it had already started, so it was not dropped. It may have finished, failed or been interrupted.</comment>
+  </data>
+  <data name="bot_thr_drop_taken" xml:space="preserve">
+    <value>Ombi lake liliondolewa.</value>
+    <comment>Bot, left open (T35). What became of an action that a person dropped: the request for its approval was taken back, so nothing runs it any more.</comment>
+  </data>
+  <data name="bot_thr_drop_unconfirmed" xml:space="preserve">
+    <value>Ombi limeondolewa. Kifaa kingine bado hakijathibitisha.</value>
+    <comment>Bot, left open (T35). A person dropped an action that waits on another of their devices. The request for its approval is taken back at once; the other device says so itself once it is online.</comment>
+  </data>
   <data name="bot_thr_dropped" xml:space="preserve">
     <value>Yaliyoachwa</value>
     <comment>What the Bot left open, and finishing or dropping it (T35 to T37): a group.</comment>
@@ -4529,6 +4577,10 @@
   <data name="bot_thr_merge" xml:space="preserve">
     <value>Unganisha na utume</value>
     <comment>Bot thread review (T35 through T37). Merge and push. Open a preview before changing the selected work, answering a question or resolving a reported problem.</comment>
+  </data>
+  <data name="bot_thr_note_action_dropped" xml:space="preserve">
+    <value>Idhini itakayotolewa baadaye haifanyi chochote. Wakala lazima aombe tena.</value>
+    <comment>Bot, left open (T37). Said before a person drops an action of an agent that still waits for an approval: approving it afterwards has no effect, and the agent has to ask for it once more.</comment>
   </data>
   <data name="bot_thr_note_archive_bytes" xml:space="preserve">
     <value>Hifadhi inachukua {}.</value>
@@ -4661,6 +4713,14 @@
   <data name="bot_thr_review_search" xml:space="preserve">
     <value>Tafuta katika mapitio haya</value>
     <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_run_reports.one" xml:space="preserve">
+    <value>Uendeshaji {} unaripoti tatizo hili</value>
+    <comment>Bot, left open (T35). How many different runs report one and the same problem, in the row of the problem and over the list of those runs.</comment>
+  </data>
+  <data name="bot_thr_run_reports.other" xml:space="preserve">
+    <value>Uendeshaji {} unaripoti tatizo hili</value>
+    <comment>Bot, left open (T35). How many different runs report one and the same problem, in the row of the problem and over the list of those runs.</comment>
   </data>
   <data name="bot_thr_search" xml:space="preserve">
     <value>Tafuta katika yaliyobaki wazi</value>
@@ -15590,7 +15650,7 @@ inayoendeshwa kwenye vifaa vya jamii katika nchi nyingi.</value>
     <comment>Android privacy settings and secure prompts. The copies text.</comment>
   </data>
   <data name="private_counts" xml:space="preserve">
-    <value>Sehemu {0} · utekelezaji {1} · uhamishaji {2}</value>
+    <value>Sehemu {0} · Utekelezaji {1} · Uhamishaji {2}</value>
     <comment>Android privacy settings and secure prompts. The counts text.</comment>
   </data>
   <data name="private_decision" xml:space="preserve">

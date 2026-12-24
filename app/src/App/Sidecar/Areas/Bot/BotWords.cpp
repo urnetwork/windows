@@ -348,6 +348,24 @@ hstring AnswerOnWords(const std::optional<urnet::StringList>& devices, bool more
   return Say("bot_run_answer_on_three", first, second, InSentence(names[2]));
 }
 
+hstring RunFailedWords(const std::string& failedId) {
+  if (failedId == urnet::SidecarThreadFailedPlanNotAllowed || failedId == urnet::SidecarThreadFailedModelRefused) {
+    return Loc("bot_run_failed_model");
+  }
+  if (failedId == urnet::SidecarThreadFailedPlanLimit) return Loc("bot_run_failed_plan_limit");
+  if (failedId == urnet::SidecarThreadFailedInsufficientQuota) return Loc("bot_run_failed_credit");
+  if (failedId == urnet::SidecarThreadFailedCapacity) return Loc("bot_run_failed_busy");
+  if (failedId == urnet::SidecarThreadFailedPaused) return Loc("bot_run_failed_paused");
+  if (failedId == urnet::SidecarThreadFailedContextLength) return Loc("bot_run_failed_long");
+  if (failedId == urnet::SidecarThreadFailedEngineFailed ||
+      failedId == urnet::SidecarThreadFailedEgressUnavailable) {
+    return Loc("bot_run_failed_engine");
+  }
+  if (failedId == urnet::SidecarThreadFailedDisclosureRequired) return Loc("bot_run_failed_disclosure");
+  if (failedId == urnet::SidecarThreadFailedTeeUnverified) return Loc("bot_run_failed_unproved");
+  return {};
+}
+
 hstring NeedsWords(const urnet::SidecarThreadToolView& tool) {
   const std::string& needs = tool.needs;
   if (needs == urnet::SidecarThreadNeedsApproval) return Loc("bot_run_needs_approval");

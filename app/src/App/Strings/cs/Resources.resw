@@ -4022,6 +4022,42 @@
     <value>Může být odhaleno</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A heading on the notice's sheet, above what could be exposed when the person goes ahead.</comment>
   </data>
+  <data name="bot_run_failed_busy" xml:space="preserve">
+    <value>Model teď nemá volnou kapacitu. Zkuste to znovu za několik minut.</value>
+    <comment>The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. The model’s provider is at capacity.</comment>
+  </data>
+  <data name="bot_run_failed_credit" xml:space="preserve">
+    <value>Zůstatek nebo rozpočet na to nestačí.</value>
+    <comment>The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. The network’s balance, or a budget the person or an admin set, is too small for the next call of the model.</comment>
+  </data>
+  <data name="bot_run_failed_disclosure" xml:space="preserve">
+    <value>Nejprve přijměte, kdo vidí, co se tomuto modelu posílá.</value>
+    <comment>The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. Before the first text goes to a model that is not private, the person reads a page about who sees it, and accepts it.</comment>
+  </data>
+  <data name="bot_run_failed_engine" xml:space="preserve">
+    <value>Model se zastavil nebo nebyl dostupný. Zkuste to znovu.</value>
+    <comment>The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. The model’s own side failed, or no way to it was found in time.</comment>
+  </data>
+  <data name="bot_run_failed_long" xml:space="preserve">
+    <value>Relace je na tento model příliš dlouhá. Zhustěte ji, nebo vyberte jiný model.</value>
+    <comment>The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. The session holds more than the model can read at once. Compacting replaces old messages with a summary.</comment>
+  </data>
+  <data name="bot_run_failed_model" xml:space="preserve">
+    <value>Tento model tu nelze použít. Vyberte jiný.</value>
+    <comment>The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. The model isn’t there for this agent, or the person’s plan can’t use it.</comment>
+  </data>
+  <data name="bot_run_failed_paused" xml:space="preserve">
+    <value>Placená volání modelů jsou teď pozastavena pro všechny.</value>
+    <comment>The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. Calls that cost credit are stopped for all networks for a while.</comment>
+  </data>
+  <data name="bot_run_failed_plan_limit" xml:space="preserve">
+    <value>Váš tarif u společnosti tohoto modelu je vyčerpán, dokud se jeho limit neobnoví.</value>
+    <comment>The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. The subscription that the person has with the company of the model, such as a chat plan, reached its limit.</comment>
+  </data>
+  <data name="bot_run_failed_unproved" xml:space="preserve">
+    <value>Stroj modelu nedokázal prokázat, co na něm běží, takže nebylo nic odesláno.</value>
+    <comment>The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. A private model runs on a machine that proves its software before anything is sent. This one failed the check.</comment>
+  </data>
   <data name="bot_run_gone_away" xml:space="preserve">
     <value>Tato část je na zařízení, které teď není dostupné.</value>
     <comment>The Bot’s run (T1): in place of older text.</comment>
@@ -4526,6 +4562,18 @@
     <value>Zahodit</value>
     <comment>Bot thread review (T35 through T37). Drop. Open a preview before changing the selected work, answering a question or resolving a reported problem.</comment>
   </data>
+  <data name="bot_thr_drop_late" xml:space="preserve">
+    <value>Akce už začala.</value>
+    <comment>Bot, left open (T35). What became of an action that a person dropped too late: it had already started, so it was not dropped. It may have finished, failed or been interrupted.</comment>
+  </data>
+  <data name="bot_thr_drop_taken" xml:space="preserve">
+    <value>Jeho žádost byla vzata zpět.</value>
+    <comment>Bot, left open (T35). What became of an action that a person dropped: the request for its approval was taken back, so nothing runs it any more.</comment>
+  </data>
+  <data name="bot_thr_drop_unconfirmed" xml:space="preserve">
+    <value>Žádost je vzata zpět. Druhé zařízení to zatím nepotvrdilo.</value>
+    <comment>Bot, left open (T35). A person dropped an action that waits on another of their devices. The request for its approval is taken back at once; the other device says so itself once it is online.</comment>
+  </data>
   <data name="bot_thr_dropped" xml:space="preserve">
     <value>Zahozené</value>
     <comment>What the Bot left open, and finishing or dropping it (T35 to T37): a group.</comment>
@@ -4601,6 +4649,10 @@
   <data name="bot_thr_merge" xml:space="preserve">
     <value>Sloučit a odeslat</value>
     <comment>Bot thread review (T35 through T37). Merge and push. Open a preview before changing the selected work, answering a question or resolving a reported problem.</comment>
+  </data>
+  <data name="bot_thr_note_action_dropped" xml:space="preserve">
+    <value>Pozdější schválení nic neudělá. Agent musí požádat znovu.</value>
+    <comment>Bot, left open (T37). Said before a person drops an action of an agent that still waits for an approval: approving it afterwards has no effect, and the agent has to ask for it once more.</comment>
   </data>
   <data name="bot_thr_note_archive_bytes" xml:space="preserve">
     <value>Archiv zabere {}.</value>
@@ -4757,6 +4809,22 @@
   <data name="bot_thr_review_search" xml:space="preserve">
     <value>Hledat v tomto přehledu</value>
     <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
+  </data>
+  <data name="bot_thr_run_reports.one" xml:space="preserve">
+    <value>{} běh hlásí tento problém</value>
+    <comment>Bot, left open (T35). How many different runs report one and the same problem, in the row of the problem and over the list of those runs.</comment>
+  </data>
+  <data name="bot_thr_run_reports.few" xml:space="preserve">
+    <value>{} běhy hlásí tento problém</value>
+    <comment>Bot, left open (T35). How many different runs report one and the same problem, in the row of the problem and over the list of those runs.</comment>
+  </data>
+  <data name="bot_thr_run_reports.many" xml:space="preserve">
+    <value>{} běhu hlásí tento problém</value>
+    <comment>Bot, left open (T35). How many different runs report one and the same problem, in the row of the problem and over the list of those runs.</comment>
+  </data>
+  <data name="bot_thr_run_reports.other" xml:space="preserve">
+    <value>{} běhů hlásí tento problém</value>
+    <comment>Bot, left open (T35). How many different runs report one and the same problem, in the row of the problem and over the list of those runs.</comment>
   </data>
   <data name="bot_thr_search" xml:space="preserve">
     <value>Hledat v otevřených věcech</value>
@@ -16005,7 +16073,7 @@ který běží na zařízeních komunity ve velkém výběru zemí.</value>
     <comment>Android privacy settings and secure prompts. The copies text.</comment>
   </data>
   <data name="private_counts" xml:space="preserve">
-    <value>{0} shod · {1} spuštění · {2} exportů</value>
+    <value>Shody {0} · Spuštění {1} · Exporty {2}</value>
     <comment>Android privacy settings and secure prompts. The counts text.</comment>
   </data>
   <data name="private_decision" xml:space="preserve">

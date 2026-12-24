@@ -619,6 +619,9 @@ RunSample Kinds() {
                          "human input: use a device with a secure dialog");
   refused.first.tool->needs = urnet::SidecarThreadNeedsPrivateInputNotHere;
   rows.push_back(std::move(refused));
+  RowText failed = Line(35, urnet::SidecarThreadLineFailed, "inference capacity: the engine answered 529");
+  failed.first.line->failed_id = urnet::SidecarThreadFailedCapacity;
+  rows.push_back(std::move(failed));
   rows.push_back(Gone(27));
   rows.push_back(Review(28));
   rows.push_back(Answer(29, "Laptops stay signed in overnight. The check allows for a clock that is up to 5 minutes off."));

@@ -463,10 +463,12 @@ std::vector<QuietLine> LinesOf(const urnet::SidecarThreadLineView& line, bool un
   if (words.empty()) return {};
   std::vector<QuietLine> lines{
       {FactsLine({words, untrusted ? Loc("bot_run_untrusted_text") : hstring{}}), LineTone(line.what)}};
-  // Why the run or compacting failed is the core's own text, for a log. A problem's can
-  // come from outside, and the line says so.
+  // A problem's text can come from outside, and the line says so. That of a failure is
+  // the core's own, and its cause has words here.
   if (line.what == urnet::SidecarThreadLineProblem) {
     lines.push_back({.text = NameText(line.text), .selects = true});
+  } else if (const hstring cause = RunFailedWords(line.failed_id); !cause.empty()) {
+    lines.push_back({.text = cause});
   }
   return lines;
 }

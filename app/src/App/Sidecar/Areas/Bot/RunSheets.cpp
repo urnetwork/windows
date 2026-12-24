@@ -161,7 +161,9 @@ SheetParts CompactSheet(const urnet::SidecarBotRunCompact& compact, const std::s
                                             .edited = [focus](std::string text) { *focus = std::move(text); }}});
   if (compact.offline) sheet.items.push_back({.key = "offline", .part = kit::Note{Loc("sidecar_state_offline")}});
   if (compact.failed) {
-    AddSaid(sheet.items, "failed", Loc("bot_run_compact_failed"), kit::Tone::Danger);
+    const bool isShort = compact.failed_id == urnet::SidecarBotFailedNothingToCompact;
+    AddSaid(sheet.items, "failed", isShort ? Loc("bot_run_compact_nothing") : Loc("bot_run_compact_failed"),
+            isShort ? kit::Tone::Neutral : kit::Tone::Danger);
   }
   sheet.action = {.label = Loc("bot_run_compact"),
                   .run = [run, focus] { run([text = *focus](const RunController& c) { c.compact(text); }); },

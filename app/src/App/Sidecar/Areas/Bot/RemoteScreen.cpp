@@ -238,6 +238,12 @@ class RemoteScreen final : public ControllerScreen<Controller, Snapshot> {
     if (Can().prompt && !Can().steer && told.sent_count <= 0 && !known_) {
       items.push_back({.key = "scope", .part = kit::Note{Loc("bot_sessions_join_scope")}});
     }
+    if (shown_->files_elsewhere) {
+      items.push_back({.key = "files",
+                       .part = kit::Note{session_.harnessName.empty()
+                                             ? Loc("bot_session_files_elsewhere_unnamed")
+                                             : Say("bot_session_files_elsewhere", InSentence(session_.harnessName))}});
+    }
     talk_.ShowFoot(std::move(items));
   }
   void Know() {
@@ -350,6 +356,7 @@ void AddRemoteSession(Areas& areas) {
   // another device's own session takes a prompt alone
   Snapshot unsure = SampleThread(false);
   unsure.can = urnet::SidecarThreadCan{.prompt = true};
+  unsure.files_elsewhere = true;
   add("bot.session-joined", unsure);
   unsure.told = urnet::SidecarThreadTold{.failed = urnet::SidecarThreadToldSay,
                                          .failed_id = urnet::SidecarThreadTellUnsure};
