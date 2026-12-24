@@ -207,8 +207,8 @@ class SetUpScreen final : public ControllerScreen<SetUp, SetUpSnapshot> {
                     .agrees = now.own_store});
   }
 
-  void AskToDelete(const storage::KeptStorage& storage) {
-    Ask(storage::LeftStorageQuestion(storage, [this, key = storage.key] {
+  void AskToDelete(const storage::KeptStorage& left) {
+    Ask(storage::LeftStorageQuestion(left, [this, key = left.key] {
       if (left_) left_->Act([key](const storage::KeptController& c) { c.delete_(key); });
     }));
   }
