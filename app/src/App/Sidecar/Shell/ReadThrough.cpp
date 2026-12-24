@@ -158,6 +158,12 @@ void ReadThrough::Hold(std::vector<kit::Action>& actions) const {
   }
 }
 
+void ReadThrough::Hold(std::vector<kit::Row>& rows) const {
+  for (kit::Row& row : rows) {
+    if (row.agrees && !end_.seen()) row.enabled = false;
+  }
+}
+
 void ReadThrough::Lay() {
   if (!end_.asks() || drawn_) return;
   const std::weak_ptr<bool> alive = alive_;

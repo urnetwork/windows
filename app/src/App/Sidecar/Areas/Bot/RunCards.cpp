@@ -230,10 +230,14 @@ std::vector<kit::Row> ChoiceRows(const urnet::SidecarRunRequest& request,
                     .enabled = enabled,
                     .press = [requests = acts.requests, key = request.key, answer = option.option] {
                       requests([key, answer](const auto& c) { c.choose(key, answer); });
-                    }});
+                    },
+                    .agrees = option.choice == urnet::SidecarRunChoiceSendAnyway});
   }
   return rows;
 }
+
+// A review's last line before its choices: what one agrees to ends there.
+std::string ReadingKey(const std::string& key) { return key + "-reading"; }
 
 // What the run made did not pass its review (T70): why, what would go out, and then
 // what to do with it.
@@ -246,7 +250,7 @@ void AddReviewRequest(std::vector<kit::Item>& items, const urnet::SidecarRunRequ
   } else {
     items.push_back({.key = key + "-text", .part = kit::Words{NameText(request.message), kit::WordsUse::Code}});
   }
-  AddNote(items, key + "-reading", Loc("delivery_review_reading"));
+  AddNote(items, ReadingKey(key), Loc("delivery_review_reading"));
   // T70's order; one that the app doesn't know stands first, in its own words
   constexpr std::array<const char*, 3> kOrder{urnet::SidecarRunChoiceSendAnyway, urnet::SidecarRunChoiceRetry,
                                               urnet::SidecarRunChoiceStop};
@@ -478,6 +482,7 @@ void WaitingCards::Draw(const Card& card) {
   const auto held = [&card](std::vector<kit::Item> items) {
     for (kit::Item& item : items) {
       if (auto* acts = std::get_if<kit::Actions>(&item.part)) card.read->Hold(acts->actions);
+      if (auto* group = std::get_if<kit::Group>(&item.part)) card.read->Hold(group->rows);
     }
     return items;
   };
@@ -527,6 +532,12 @@ std::string AskedOf(const urnet::SidecarApprovalDetail& detail) {
     asked += "\n" + field.label_id + "\n" + field.text + "\n" + field.before;
   }
   return asked;
+}
+
+// The same of what a run asks. A review is another one when it was made again.
+std::string AskedOf(const urnet::SidecarRunRequest& request) {
+  return request.title + "\n" + request.message + "\n" +
+         (request.review ? std::to_string(request.review->created_millis) : std::string());
 }
 
 // The same of a question: what the person chose and typed in it doesn't make it another.
@@ -674,9 +685,11 @@ WaitingCard RequestCard(const urnet::SidecarRunRequest& request, const RunCardAc
                             : limit                 ? Say("plan_limit_title", InSentence(request.plan))
                             : request.title.empty() ? Loc("bot_run_request_title")
                                                     : NameText(request.title)};
+  card.asked = AskedOf(request);
   std::vector<kit::Item>& items = card.items;
   if (review) {
     AddReviewRequest(items, request, enabled, acts);
+    card.lastAsked = ReadingKey(key);
   } else {
     if (request.untrusted) card.warning = Loc("bot_run_untrusted_text");
     if (!request.message.empty()) items.push_back({.key = key + "-text", .part = kit::Words{NameText(request.message)}});

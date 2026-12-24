@@ -151,6 +151,8 @@ struct Row {
   // off: `supporting` says why
   bool enabled = true;
   std::function<void()> press;
+  // as an action's: a card holds it until all it agrees to was in view
+  bool agrees = false;
 };
 
 struct SectionTitle {

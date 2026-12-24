@@ -46,6 +46,7 @@ class ReadThrough {
   void EndsWith(std::function<kit::FrameworkElement()> part) { last_ = std::move(part); }
   // Turns off what agrees to the request, while it isn't due.
   void Hold(std::vector<kit::Action>& actions) const;
+  void Hold(std::vector<kit::Row>& rows) const;
 
  private:
   // How far down the request goes.

@@ -166,7 +166,9 @@ func TestSidecarBotApprovalsWaitForTheEnd(t *testing.T) {
 	area := filepath.Join(repositoryRoot(t), "app", "src", "App", "Sidecar", "Areas", "Bot")
 	for _, yes := range []struct{ file, words, mark string }{
 		{"RunCards.cpp", `decision("bot_run_approve",`, "agrees = true;"},
-		{"RunCards.cpp", `Loc("delivery_review_send_anyway")`, ".agrees = true}"},
+		{"RunCards.cpp", `.label = Loc("delivery_review_send_anyway")`, ".agrees = true}"},
+		// the same as one of a review's choices
+		{"RunCards.cpp", `.title = ChoiceWords(option)`, ".agrees = option.choice == urnet::SidecarRunChoiceSendAnyway}"},
 		{"RunCards.cpp", `Loc("yes")`, ".agrees = true}"},
 		{"RunCards.cpp", `Loc("plan_use_recommendation")`, ".agrees = true}"},
 		{"AttachedParts.cpp", `Loc("hotspot_proxy_allow")`, ".agrees = allow}"},
@@ -196,7 +198,7 @@ func TestSidecarBotApprovalsWaitForTheEnd(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, step := range []string{"card->read->Ask(", "card.read->Hold("} {
+	for _, step := range []string{"card->read->Ask(", "card.read->Hold(acts->actions)", "card.read->Hold(group->rows)"} {
 		if strings.Count(string(cards), step) != 1 {
 			t.Errorf("RunCards.cpp: no %q", step)
 		}
