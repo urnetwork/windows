@@ -176,9 +176,9 @@ class TeamPeopleScreen final : public ListScreen<Controller, Snapshot, Person> {
 
 // ---- to look at with no account ------------------------------------------------
 
-Person SamplePerson(const char* key, const char* email, const char* role) {
+Person SamplePerson(const char* id, const char* email, const char* role) {
   Person person;
-  person.key = key;
+  person.key = id;
   person.email = email;
   person.role_id = role;
   person.role_signed = true;
