@@ -2389,6 +2389,10 @@ void MainWindow::OpenSidecarSetting(std::string const& screen) {
   if (!sidecarShell_) return;
   sidecarShell_->Follow(urnw::sidecar::Section::Account, {{"settings", ""}, {screen, ""}});
 }
+void MainWindow::OpenSidecarProgram(std::string const& programId) {
+  if (!sidecarShell_) return;
+  sidecarShell_->Follow(urnw::sidecar::Section::Bot, {{"T13", ""}, {"T14", programId}});
+}
 
 // ---- the sidecar's shell (Sidecar/Shell/SidecarShell.h) ----------------------
 // Made as the sidecar's gate opens and ended as it closes. The gate is closed as

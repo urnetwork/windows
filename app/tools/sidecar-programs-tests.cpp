@@ -116,6 +116,33 @@ void ArchiveCases() {
   }
 }
 
+void NoticeCases() {
+  NoticeLine line;
+  Check(line.Next().empty(), "nothing ended, nothing is told");
+  line.Take({"a", "b"});
+  Check(line.Next() == "a", "the first end is told first");
+  line.Asked("a", true);
+  Check(line.Next().empty(), "the next one waits: Windows shows one at a time");
+  // the snapshot was on its way as the first was told
+  line.Take({"a", "b", "c"});
+  Check(line.Next().empty(), "a snapshot doesn't shorten that wait");
+  line.Rested();
+  Check(line.Next() == "b", "none is told twice");
+  line.Asked("b", false);
+  Check(line.Next().empty(), "one that Windows refused isn't asked for at once");
+  line.Rested();
+  Check(line.Next() == "b", "but it is asked for again");
+  line.Asked("b", true);
+  line.Rested();
+  line.Take({"c"});
+  Check(line.Next() == "c", "the last one follows");
+  line.Asked("c", true);
+  line.Rested();
+  line.Take({});
+  line.Take({"c"});
+  Check(line.Next() == "c", "an end that the sdk gives anew is told anew");
+}
+
 }  // namespace
 
 int main() {
@@ -125,6 +152,7 @@ int main() {
   DiffCases();
   DayCases();
   ArchiveCases();
+  NoticeCases();
   std::cout << "sidecar programs: " << gChecks << " checks, " << gFailures << " failed\n";
   return gFailures == 0 ? 0 : 1;
 }

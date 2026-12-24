@@ -149,6 +149,8 @@ struct MainWindow : MainWindowT<MainWindow> {
   void CheckForUpdate();
   // Settings' sidecar rows: opens the page of one, over Settings.
   void OpenSidecarSetting(std::string const& screen);
+  // One of the Bot's programs, over their list; nothing without the sidecar's shell.
+  void OpenSidecarProgram(std::string const& programId);
   // The Licenses page: shown in place of the Settings panes the same way (no
   // rail item), opened from Settings' Licenses row and closed from its own
   // "‹ Settings"; any rail navigation closes it too.

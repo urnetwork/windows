@@ -1098,6 +1098,7 @@
     <ClCompile Include="Sidecar\Areas\Bot\ProviderKeys.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\TuningScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\TuningWords.cpp" />
+    <ClCompile Include="Sidecar\Areas\Programs\ProgramNotices.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\PrivateInput.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\SecretField.cpp" />
     <ClInclude Include="Sidecar\Areas\Bot\GitKeyForm.h" />
@@ -1107,6 +1108,7 @@
     <ClInclude Include="Sidecar\Areas\Bot\ProviderKeys.h" />
     <ClInclude Include="Sidecar\Areas\Bot\TuningScreen.h" />
     <ClInclude Include="Sidecar\Areas\Bot\TuningWords.h" />
+    <ClInclude Include="Sidecar\Areas\Programs\ProgramNotices.h" />
     <ClInclude Include="Sidecar\Areas\Settings\PrivateInput.h" />
     <!-- header-only and WinRT-free: tools/sidecar-settings-tests.cpp runs it -->
     <ClInclude Include="Sidecar\Areas\Settings\PrivateInputRules.h" />

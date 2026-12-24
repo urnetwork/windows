@@ -71,6 +71,9 @@ constexpr int kBalloonDataLow = 7;
 // A Pro that ends without renewing (DataPlanAlerts.h): its click opens
 // Account's plan pane, where the plan and its Renew are.
 constexpr int kBalloonProEnding = 8;
+// A program of the Bot ended (Sidecar/Areas/Programs/ProgramNotices.h): its click opens
+// the program.
+constexpr int kBalloonProgram = 9;
 std::unique_ptr<AppController> g_app;
 
 // The controller, and the SdkHost in it, outlive a thread still running inside
@@ -218,6 +221,7 @@ void AppController::Start() {
     if (tag == kBalloonLowDataWarning) ShowWindow(nullptr);
     if (tag == kBalloonDataLow) ShowWindow(nullptr);
     if (tag == kBalloonProEnding) OpenAccountPlan();
+    if (tag == kBalloonProgram) OpenProgram(noticedProgram_);
     // the notification's link, by the route a protocol activation's takes
     if (tag == kBalloonHotspotProxyDeviceJoined) {
       OpenHotspotProxyLink(proxyJoinLink_.empty() ? std::string(urnet::HotspotProxyDevicesLink) : proxyJoinLink_);
@@ -317,6 +321,15 @@ void AppController::Start() {
         L"URnetwork.exe from Task Manager.",
         L"See the log for the failing Shell_NotifyIcon call.");
   }
+  programNotices_ = std::make_unique<sidecar::bot::ProgramNotices>(
+      sidecar_, sidecar::bot::ProgramNotices::Callbacks{
+                    .show =
+                        [this](const std::wstring& title, const std::wstring& text, const std::string& programId) {
+                          // what its click opens (the tray's click names no notification of its own)
+                          noticedProgram_ = programId;
+                          return tray_.ShowBalloon(title, text, kBalloonProgram);
+                        },
+                    .isPermitted = [] { return ReengageNotificationsPermitted(); }});
 
   // Every connect entry point (button, hero, tray, location and peer rows)
   // asks the sdk's start gate before it starts anything (SdkHost::
@@ -691,6 +704,7 @@ void AppController::Shutdown(lifetime::Ending ending) {
   window_ = nullptr;
   windowHwnd_ = nullptr;
   // after its pages, which hold its controllers; at once while the gate is closed
+  programNotices_.reset();
   const bool sidecarEnded = sidecar_.End();
   // The user's Quit ends the tunnel and the provider too (owner decision,
   // 2026-10-05). Last before the exit, with the window and the tray already
@@ -752,6 +766,8 @@ sidecar::SidecarHost::Callbacks AppController::SidecarCallbacks() {
           [this] {
             if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>())
               self->OnSidecarChanged();
+            // after the tray, which shows them, and not once the app is quitting
+            if (programNotices_) programNotices_->OnHost();
           },
   };
 }
@@ -1345,6 +1361,11 @@ void AppController::OpenHotspotProxySheet(const std::string& link) {
   if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>()) {
     self->OpenHotspotProxySheet(link);
   }
+}
+
+void AppController::OpenProgram(const std::string& programId) {
+  ShowWindow(nullptr);
+  if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>()) self->OpenSidecarProgram(programId);
 }
 
 void AppController::OpenAccountPlan() {
@@ -2243,6 +2264,7 @@ void AppController::SetSidecarSight() {
 }
 
 void AppController::SetSidecarLocked(bool locked) {
+  if (programNotices_) programNotices_->SetLocked(locked);
   if (!window_) return;
   if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>()) self->SetSidecarLocked(locked);
 }

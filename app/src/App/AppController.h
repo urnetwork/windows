@@ -23,6 +23,7 @@
 #include "InstanceHandover.h"
 #include "ReengageReminders.h"
 #include "SdkHost.h"
+#include "Sidecar/Areas/Programs/ProgramNotices.h"
 #include "Sidecar/Host/SidecarHost.h"
 #include "SlowInternet.h"
 #include "StatsReadOrder.h"
@@ -293,6 +294,8 @@ class AppController {
   void KeepTrialReminder(substate::TrialReminderKept const& kept);
   // The reminder's click: the window, at Account's plan pane.
   void OpenAccountPlan();
+  // A program's notification was clicked: the window, on the program.
+  void OpenProgram(const std::string& programId);
   // A hotspot proxy devices link (sdk PROXY-DEVICES.md), the one route of a
   // protocol activation's (HandleDeepLink) and of the join notification's
   // click: when the sdk's parser takes it, the window on Settings with the
@@ -385,6 +388,9 @@ class AppController {
   // after sdk_, which it attaches through
   sidecar::SidecarHost::Callbacks SidecarCallbacks();
   sidecar::SidecarHost sidecar_{sidecar::DefaultSidecarHostSettings(), SidecarCallbacks()};
+  // after sidecar_, which it follows; the program whose notification was shown last
+  std::unique_ptr<sidecar::bot::ProgramNotices> programNotices_;
+  std::string noticedProgram_;
   // The open sidecar if it is this sign-in's, else null.
   std::shared_ptr<const urnet::Sidecar> CurrentSidecar() const;
   UpdateChecker updates_;
