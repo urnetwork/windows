@@ -138,7 +138,9 @@ SheetParts NoticeSheet(const Snapshot& snapshot, const Asks& ask) {
                             c.acknowledgeNotice(version, revision, locale);
                           });
                         },
-                    .busy = snapshot.notice_busy};
+                    .busy = snapshot.notice_busy,
+                    .agrees = true};
+    sheet.asked = DisclosureKey(notice);
   }
   return sheet;
 }

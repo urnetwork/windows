@@ -1,5 +1,6 @@
 // Pending approvals: what waits for this device's decision, and one of them whole.
-// What it does stands before its decisions, which stay in view under it.
+// What it does stands before its decisions, which stay in view under it, and Approve waits
+// until all of it was on the screen.
 //
 // SPDX-License-Identifier: MPL-2.0
 #include "pch.h"
@@ -9,6 +10,7 @@
 
 #include "Sidecar/Areas/Compute/PlanCards.h"
 #include "Sidecar/Areas/Settings/ApprovalWords.h"
+#include "Sidecar/Areas/Settings/AskedPage.h"
 #include "Sidecar/Areas/Settings/Settings.h"
 #include "Sidecar/Shell/Parts.h"
 #include "Sidecar/Shell/Plans.h"
@@ -16,15 +18,15 @@
 namespace urnw::sidecar::settings {
 namespace {
 
-namespace xaml = winrt::Microsoft::UI::Xaml;
-namespace controls = xaml::Controls;
-
 using Controller = urnet::SidecarApprovalsViewController;
 using Snapshot = urnet::SidecarApprovalsSnapshot;
 using Item = urnet::SidecarApprovalRow;
 using Detail = urnet::SidecarApprovalDetail;
 using Field = urnet::SidecarApprovalField;
 using kit::hstring;
+
+// The ids for support, after all that is asked.
+constexpr char kIdsTitle[] = "ids-title";
 
 // The agent read text from outside before it asked.
 bool IsTainted(const Field& field) {
@@ -50,46 +52,6 @@ std::vector<hstring> WarningsOf(const Detail& detail, bool ofEvents) {
   return warnings;
 }
 
-// An item's page. While some of it is out of sight, what it warns of also stands over
-// the buttons: nobody presses Approve without a sign that there is a warning.
-class ItemPage : public std::enable_shared_from_this<ItemPage> {
- public:
-  static std::shared_ptr<ItemPage> Make() {
-    const std::shared_ptr<ItemPage> page(new ItemPage());
-    page->column_->root().RegisterPropertyChangedCallback(
-        controls::ScrollViewer::ScrollableHeightProperty(),
-        [weak = page->weak_from_this()](const auto&, const auto&) {
-          if (const auto self = weak.lock()) self->ShowWarning();
-        });
-    return page;
-  }
-  kit::FrameworkElement root() const { return body_.root(); }
-  void Show(std::vector<kit::Item> items, const std::vector<hstring>& warnings) {
-    hstring words;
-    for (const hstring& warning : warnings) words = words.empty() ? warning : words + L"\n" + warning;
-    warning_.Text(words);
-    column_->Show(std::move(items));
-    ShowWarning();
-  }
-
- private:
-  ItemPage() {
-    warning_.TextWrapping(xaml::TextWrapping::Wrap);
-    warning_.MaxLines(kWarningLines);
-    warning_.TextTrimming(xaml::TextTrimming::CharacterEllipsis);
-  }
-  void ShowWarning() {
-    const bool goesOn = 0 < column_->root().as<controls::ScrollViewer>().ScrollableHeight();
-    body_.SetFoot(goesOn && !warning_.Text().empty() ? kit::FrameworkElement(warning_) : nullptr, true);
-  }
-
-  // the rest of it is in the page
-  static constexpr int kWarningLines = 3;
-  const std::shared_ptr<kit::Column> column_ = kit::Column::Make();
-  FootedBody body_{column_->root()};
-  controls::TextBlock warning_ = kit::MakeText(ToneStyleKey(kit::Tone::Caution));
-};
-
 // The lines, each that changes something with what it replaces. An item's proposal is
 // an id, and stands with the other ids.
 void AddFields(kit::Facts& facts, const std::optional<urnet::SidecarApprovalFieldList>& fields, bool proposal) {
@@ -107,7 +69,6 @@ kit::Facts AboutOf(const Detail& detail) {
   const auto add = [&about](const hstring& label, const hstring& value) {
     if (!value.empty()) about.facts.push_back({label, value});
   };
-  add(Loc("approval_field_act"), UnnamedApprovalAct(detail.kind_id, detail.action_id));
   add(Loc("device"), NameText(detail.device_name));
   add(Loc("approval_field_raised"), AgoText(detail.at_millis));
   if (detail.template_ || 1 < detail.use_count) {
@@ -118,17 +79,66 @@ kit::Facts AboutOf(const Detail& detail) {
   return about;
 }
 
-// An id tells a person nothing, and says to support which item it was.
+// An id tells a person nothing, and says to support which item it was. So does the name
+// of an act that this build has no words for.
 kit::Facts IdsOf(const Detail& detail) {
   kit::Facts ids;
   const auto add = [&ids](const hstring& label, const std::string& id) {
     if (!id.empty()) ids.facts.push_back({label, winrt::to_hstring(id)});
   };
+  if (const hstring act = UnnamedApprovalAct(detail.kind_id, detail.action_id); !act.empty()) {
+    ids.facts.push_back({Loc("approval_field_act"), act});
+  }
   add(Loc("settings_approval_id"), detail.approval_id);
   add(Loc("approval_field_device_id"), detail.device_id);
   add(Loc("team_people_member_id"), detail.member_id);
   AddFields(ids, detail.fields, true);
   return ids;
+}
+
+// All that an item asks for. The controller closes one that changed, and this holds where
+// it is opened again before the page heard of that. Not whether an event is on, which the
+// person says here.
+std::string RequestOf(const Detail& detail) {
+  std::string request;
+  const auto add = [&request](const std::string& text) { request += std::to_string(text.size()) + ":" + text; };
+  const auto addFields = [&add](const std::optional<urnet::SidecarApprovalFieldList>& fields) {
+    for (const Field& field : ValuesOf(fields)) {
+      add(field.label_id);
+      add(field.text);
+      add(field.changes ? field.before : std::string());
+    }
+  };
+  const auto addAll = [&add](const std::optional<urnet::StringList>& texts) {
+    for (const std::string& text : ValuesOf(texts)) add(text);
+  };
+  for (const std::string& text : {detail.key, detail.kind_id, detail.action_id, detail.device_name, detail.device_id,
+                                  detail.safety_number, detail.text, std::to_string(detail.use_count)}) {
+    add(text);
+  }
+  addFields(detail.fields);
+  addAll(detail.flags);
+  for (const auto& event : ValuesOf(detail.events)) {
+    add(event.title);
+    add(event.operation_id);
+    addFields(event.fields);
+    addAll(event.flags);
+  }
+  for (const auto& worker : ValuesOf(detail.workers)) add(worker.device_id);
+  return request;
+}
+
+// "Nothing waits" is said of an answer that just came. An older one, or none for want of a
+// connection, shows the line that says so, with its Retry.
+std::optional<urnet::SidecarReadState> ReadOf(const Snapshot* snapshot) {
+  if (!snapshot || !snapshot->read) return std::nullopt;
+  urnet::SidecarReadState read = *snapshot->read;
+  const bool offline = read.stale == urnet::SidecarStaleOffline;
+  const bool old = offline || read.stale == urnet::SidecarStaleRefreshFailed;
+  if ((old && read.state == urnet::SidecarReadEmpty) || (offline && read.state == urnet::SidecarReadFailed)) {
+    read.state = urnet::SidecarReadContent;
+  }
+  return read;
 }
 
 class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
@@ -162,8 +172,7 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
   kit::Row RowOf(const Item& item) {
     return {.key = item.key,
             .title = ApprovalTitle(item.kind_id, item.action_id),
-            .supporting = FactsLine({UnnamedApprovalAct(item.kind_id, item.action_id), NameText(item.device_name),
-                                     AgoText(item.at_millis),
+            .supporting = FactsLine({NameText(item.device_name), AgoText(item.at_millis),
                                      item.refused ? Loc("approval_refused_here") : hstring{}}),
             .end = kit::End::Go(),
             .press = [this, key = item.key] { Act([key](const Controller& c) { c.open(key); }); }};
@@ -183,7 +192,7 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
     const bool idle = deciding.empty();
     if (!item_ || itemKey_ != detail.key) {
       itemKey_ = detail.key;
-      item_ = ItemPage::Make();
+      item_ = AskedPage::Make([this](std::vector<kit::Action> foot) { inner().SetFoot(std::move(foot)); });
     }
     OpenInner(detail.key, ApprovalTitle(detail.kind_id, detail.action_id),
               [this] { Act([](const Controller& c) { c.closeDetail(); }); }, item_->root());
@@ -221,11 +230,12 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
     AddWorkers(items, detail);
     kit::Facts ids = IdsOf(detail);
     if (!ids.facts.empty()) {
-      items.push_back({.key = "ids-title", .part = kit::SectionTitle{Loc("approval_for_support")}});
+      items.push_back({.key = kIdsTitle, .part = kit::SectionTitle{Loc("approval_for_support")}});
       items.push_back({.key = "ids", .part = std::move(ids)});
     }
-    item_->Show(std::move(items), detail.offers_approve ? WarningsOf(detail, true) : std::vector<hstring>{});
-    ShowDecisions(detail, deciding);
+    Asked asked;
+    if (detail.offers_approve) asked = {RequestOf(detail), WarningsOf(detail, true), kIdsTitle};
+    item_->Show(std::move(items), std::move(asked), DecisionsOf(detail, deciding));
   }
 
   static void AddWarnings(std::vector<kit::Item>& items, const std::string& key, const std::vector<hstring>& warnings) {
@@ -282,7 +292,7 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
     Act([version, decision](const Controller& c) { c.decide(version, decision); });
   }
 
-  void ShowDecisions(const Detail& detail, const std::string& deciding) {
+  std::vector<kit::Action> DecisionsOf(const Detail& detail, const std::string& deciding) {
     const bool idle = deciding.empty();
     const int64_t version = detail.version;
     const kit::Action deny{.label = Loc("bot_run_deny"),
@@ -293,7 +303,8 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
     const kit::Action approve{.label = Loc("bot_run_approve"),
                               .run = [this, version] { Decide(version, urnet::SidecarDecisionApprove); },
                               .enabled = detail.can_approve && idle,
-                              .busy = deciding == urnet::SidecarDecisionApprove};
+                              .busy = deciding == urnet::SidecarDecisionApprove,
+                              .agrees = true};
     const kit::Action revoke{.label = Loc("agent_prefs_revoke"),
                              .run = [this, version] { AskRevoke(version); },
                              .danger = true,
@@ -311,7 +322,7 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
     } else if (detail.can_revoke && detail.offers_approve) {
       buttons.push_back(approve);
     }
-    inner().SetFoot(std::move(buttons));
+    return buttons;
   }
 
   void AskRevoke(int64_t version) {
@@ -329,14 +340,15 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
     compute::AddPlanRequests(head, context());
     // on the open item, where there is one
     if (now && !now->detail) AddOutcome(head, *now);
-    head.push_back(ReadItem(now, {.empty = std::wstring(Loc("settings_approvals_empty")),
-                                  .failed = std::wstring(Loc("approvals_failed"))}));
+    head.push_back(PartReadItem("read", ReadOf(now),
+                                {.empty = std::wstring(Loc("settings_approvals_empty")),
+                                 .failed = std::wstring(Loc("approvals_failed"))}));
     return head;
   }
 
   std::optional<Snapshot> shown_;
   std::string itemKey_;
-  std::shared_ptr<ItemPage> item_;
+  std::shared_ptr<AskedPage> item_;
   Plans::Listening listening_;
 };
 
@@ -398,6 +410,17 @@ void AddSamples(Areas& areas) {
   Snapshot none;
   none.read = SampleRead("empty");
   add("approvals-none", none);
+  // without a connection: what was read before, that nothing waited then, and nothing read
+  Snapshot offline = Sample(5);
+  offline.read = SampleRead("content", "offline", true);
+  add("approvals-offline", offline);
+  none.read = SampleRead("empty", "offline", true);
+  add("approvals-offline-none", none);
+  none.read = SampleRead("failed", "offline", true);
+  none.read->updated_at_millis = 0;
+  add("approvals-offline-unread", none);
+  none.read = SampleRead("failed", "none", true);
+  add("approvals-failed", none);
 
   Snapshot mail = Sample(5);
   mail.detail = SampleDetail(0, "request", "mail_send");
@@ -411,6 +434,12 @@ void AddSamples(Areas& areas) {
   for (int i = 1; i <= 24; ++i) outside.detail->text += "\nLine " + std::to_string(i) + " of a long message.";
   outside.detail->fields = urnet::SidecarApprovalFieldList{SampleField(urnet::SidecarApprovalFieldTainted, "true")};
   add("approval-outside", outside);
+
+  // an act of a later version, whose name is for support alone
+  Snapshot unknown = Sample(5);
+  unknown.detail = SampleDetail(3, "request", "something_new");
+  unknown.detail->text = "Something new\nretries: 3";
+  add("approval-unknown", unknown);
 
   Snapshot calendar = Sample(5);
   calendar.detail = SampleDetail(1, "request", "calendar_write");

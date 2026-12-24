@@ -5,6 +5,7 @@
 #include "pch.h"
 
 #include "Sidecar/Areas/Settings/ApprovalWords.h"
+#include "Sidecar/Areas/Settings/AskedPage.h"
 #include "Sidecar/Areas/Settings/DisclosureText.h"
 #include "Sidecar/Areas/Settings/Settings.h"
 
@@ -26,7 +27,7 @@ kit::Row RowOf(const Approved& approved) {
   const std::string kind = urnet::SidecarApprovalKindRequest;
   return {.key = approved.key,
           .title = ApprovalTitle(kind, approved.action_id),
-          .supporting = FactsLine({UnnamedApprovalAct(kind, approved.action_id), AgoText(approved.at_millis),
+          .supporting = FactsLine({AgoText(approved.at_millis),
                                    NameText(approved.device_name), NameText(approved.review_text)})};
 }
 
@@ -56,6 +57,7 @@ class AutoApprovalsScreen final : public ListScreen<Controller, Snapshot, Approv
       ShowReview(*snapshot, *snapshot->review);
     } else {
       CloseInner();
+      review_ = nullptr;
     }
   }
 
@@ -109,25 +111,38 @@ class AutoApprovalsScreen final : public ListScreen<Controller, Snapshot, Approv
   }
 
   void ShowReview(const Snapshot& snapshot, const urnet::SidecarAutoApprovalReview& review) {
-    OpenInner(urnet::SidecarAutoApprovalAuto, Loc("auto_approvals_turn_on"), [this] { Act([](const Controller& c) { c.cancelReview(); }); });
+    if (!review_) {
+      review_ = AskedPage::Make([this](std::vector<kit::Action> foot) { inner().SetFoot(std::move(foot)); });
+    }
+    OpenInner(urnet::SidecarAutoApprovalAuto, Loc("auto_approvals_turn_on"),
+              [this] { Act([](const Controller& c) { c.cancelReview(); }); }, review_->root());
     std::vector<kit::Item> items;
     AddNotice(items, snapshot);
     if (!review.can_save) items.push_back({.key = "first", .part = kit::Note{Loc("auto_approvals_read_first")}});
     AddDisclosure(items, *review.disclosure);
-    ShowInner(std::move(items));
+    Asked asked;
+    std::vector<kit::Action> foot;
     if (review.can_save) {
-      inner().SetFoot({{.label = Loc("compute_auto_renew_turn_on"),
-                       .run =
-                           [this, version = review.version] {
-                             Act([version](const Controller& c) { c.save(version); });
-                           },
-                       .busy = snapshot.saving}});
+      // from then on it approves for the person, by what this says
+      asked.request = DisclosureKey(*review.disclosure);
+      foot.push_back({.label = Loc("compute_auto_renew_turn_on"),
+                      .run =
+                          [this, version = review.version] {
+                            Act([version](const Controller& c) { c.save(version); });
+                          },
+                      .busy = snapshot.saving,
+                      .agrees = true});
     } else {
-      inner().SetFoot({{.label = Loc("settings_auto_approval_review"), .run = [this, id = review.disclosure->id] {
-                         this->context().open({"disclosures", id});
-                       }}});
+      foot.push_back({.label = Loc("settings_auto_approval_review"),
+                      .run = [this, id = review.disclosure->id] {
+                        this->context().open({"disclosures", id});
+                      }});
     }
+    review_->Show(std::move(items), std::move(asked), std::move(foot));
   }
+
+  // while the review is open
+  std::shared_ptr<AskedPage> review_;
 };
 
 Snapshot Sample(int count) {

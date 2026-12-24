@@ -1058,6 +1058,7 @@
   <ItemGroup Label="Sidecar Settings">
     <ClCompile Include="Sidecar\Areas\Settings\ApprovalWords.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\ApprovalsScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Settings\AskedPage.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\AutoApprovalsScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\ConnectionsScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\DisclosureText.cpp" />
@@ -1068,6 +1069,7 @@
     <ClCompile Include="Sidecar\Areas\Settings\SettingsArea.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\SettingsRows.cpp" />
     <ClInclude Include="Sidecar\Areas\Settings\ApprovalWords.h" />
+    <ClInclude Include="Sidecar\Areas\Settings\AskedPage.h" />
     <ClInclude Include="Sidecar\Areas\Settings\DisclosureText.h" />
     <ClInclude Include="Sidecar\Areas\Settings\PrivacyReading.h" />
     <ClInclude Include="Sidecar\Areas\Settings\Settings.h" />
