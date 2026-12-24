@@ -10,27 +10,19 @@
 
 #include "Localization.h"
 #include "Sidecar/Core/Evidence.h"
+#include "Sidecar/Core/LeftToRight.h"
 #include "Sidecar/Core/StoredSize.h"
 #include "StatsFormat.h"
 #include "UrComponents.h"
 
 namespace urnw::sidecar {
 
-namespace {
-
-// U+2068 and U+2069: what is between reads in its own direction
-std::wstring Isolated(std::wstring_view words) {
-  return words.empty() ? std::wstring() : L"\x2068" + std::wstring(words) + L"\x2069";
-}
-
-}  // namespace
-
 kit::hstring NameText(std::string_view name) {
   return winrt::to_hstring(urnw::kit::SanitizeExternalDisplayText(name));
 }
 
-std::wstring InSentence(std::string_view name) { return Isolated(NameText(name)); }
-std::wstring InSentence(const kit::hstring& words) { return Isolated(words); }
+std::wstring InSentence(std::string_view name) { return OwnDirectionText(NameText(name)); }
+std::wstring InSentence(const kit::hstring& words) { return OwnDirectionText(words); }
 
 kit::hstring SizeText(int64_t byteCount) {
   const StoredSize size = StoredSizeOf(byteCount);
@@ -39,7 +31,7 @@ kit::hstring SizeText(int64_t byteCount) {
   return kit::hstring{std::wstring(formatter.FormatDouble(size.value)) + L"\x00A0" + size.unit};
 }
 
-std::wstring SizeInSentence(int64_t byteCount) { return Isolated(SizeText(byteCount)); }
+std::wstring SizeInSentence(int64_t byteCount) { return OwnDirectionText(SizeText(byteCount)); }
 
 kit::hstring AgoText(int64_t atMillis) {
   if (atMillis <= 0) return {};
@@ -65,7 +57,7 @@ kit::hstring EvidenceWords(const std::string& label, bool alone) {
 kit::hstring FactsLine(const std::vector<kit::hstring>& facts) {
   std::vector<std::string> narrow;
   narrow.reserve(facts.size());
-  for (const kit::hstring& fact : facts) narrow.push_back(winrt::to_string(Isolated(fact)));
+  for (const kit::hstring& fact : facts) narrow.push_back(winrt::to_string(OwnDirectionText(fact)));
   const kit::hstring line = winrt::to_hstring(kit::JoinFacts(narrow, kit::LanguageZero()));
   return kit::hstring{kit::Directed(std::wstring{line}, kit::ReadsFromRight())};
 }

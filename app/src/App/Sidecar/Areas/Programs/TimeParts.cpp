@@ -33,15 +33,10 @@ constexpr std::array<const char*, 7> kDays{"mon", "tue", "wed", "thu", "fri", "s
 
 // The day's short name in the app's language, 0 for Monday.
 hstring WeekdayWords(size_t index) {
-  // 2024 began on a Monday
-  SYSTEMTIME day{};
-  day.wYear = 2024;
-  day.wMonth = 1;
-  day.wDay = static_cast<WORD>(1 + index);
-  wchar_t text[64] = {};
+  wchar_t text[80] = {};
   const std::wstring language{winrt::to_hstring(PrimaryLanguage())};
-  if (!::GetDateFormatEx(language.c_str(), 0, &day, L"ddd", text, 64, nullptr)) return winrt::to_hstring(kDays[index]);
-  return hstring{text};
+  const LCTYPE name = LOCALE_SABBREVDAYNAME1 + static_cast<LCTYPE>(index);
+  return ::GetLocaleInfoEx(language.c_str(), name, text, 80) ? hstring{text} : winrt::to_hstring(kDays[index]);
 }
 
 bool HasDay(const urnet::SidecarProgramScheduleForm& when, std::string_view day) {
@@ -156,7 +151,7 @@ hstring TimeOfDayWords(int64_t hour, int64_t minute) {
 
 hstring DateWords(const std::string& date) {
   const auto noon = NoonOf(date);
-  if (!noon) return {};
+  if (!noon) return winrt::to_hstring(date);
   return DayText(std::chrono::duration_cast<std::chrono::milliseconds>(winrt::clock::to_sys(*noon).time_since_epoch()).count());
 }
 
@@ -177,8 +172,7 @@ hstring WhenWords(const urnet::SidecarProgramScheduleForm& when) {
   } else if (when.every == urnet::SidecarScheduleHourly) {
     first = HoursWords(when.hours);
   } else if (when.every == urnet::SidecarScheduleOnce) {
-    const hstring date = DateWords(when.date);
-    first = Say("programs_once_at", InSentence(date.empty() ? winrt::to_hstring(when.date) : date), at);
+    first = Say("programs_once_at", InSentence(DateWords(when.date)), at);
   }
   hstring due;
   if (when.has_due && when.every == urnet::SidecarScheduleHourly) {

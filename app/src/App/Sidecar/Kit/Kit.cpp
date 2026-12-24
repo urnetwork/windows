@@ -23,6 +23,7 @@
 
 #include "Localization.h"
 #include "Log.h"
+#include "Sidecar/Core/LeftToRight.h"
 #include "Sidecar/Kit/CodeText.h"
 #include "Sidecar/Kit/FlowPanel.h"
 #include "StatsFormat.h"
@@ -87,11 +88,6 @@ hstring Loc(std::string_view key) { return hstring{Localized(key)}; }
 
 void SetShown(const UIElement& element, bool shown) {
   element.Visibility(shown ? Visibility::Visible : Visibility::Collapsed);
-}
-
-// The same words again are no change, to the layout or to a screen reader.
-void SetText(const TextBlock& block, const hstring& text) {
-  if (block.Text() != text) block.Text(text);
 }
 
 void SetName(const xaml::DependencyObject& element, const hstring& name) {
@@ -407,8 +403,32 @@ xaml::Style StyleOf(const wchar_t* key) {
 TextBlock MakeText(const wchar_t* styleKey, const hstring& text) {
   TextBlock block;
   block.Style(StyleOf(styleKey));
-  block.Text(text);
+  SetText(block, text);
   return block;
+}
+
+void SetText(const TextBlock& block, const hstring& text) {
+  hstring shown = text;
+  if (LaidOutFromRight()) {
+    const bool fromLeft = !HasLetter(text);
+    if (!block.IsTextSelectionEnabled()) {
+      if (fromLeft) shown = hstring{LeftToRightText(text)};
+    } else {
+      // no marks here, for a copy would carry them
+      block.ClearValue(TextBlock::TextAlignmentProperty());
+      // a style with this one reads from the left as it is
+      if (block.TextAlignment() != xaml::TextAlignment::DetectFromContent) {
+        if (fromLeft) {
+          block.FlowDirection(xaml::FlowDirection::LeftToRight);
+          // the side where the page's lines begin
+          block.TextAlignment(xaml::TextAlignment::Right);
+        } else {
+          block.ClearValue(FrameworkElement::FlowDirectionProperty());
+        }
+      }
+    }
+  }
+  if (block.Text() != shown) block.Text(shown);
 }
 
 bool MotionAllowed() { return winrt::Windows::UI::ViewManagement::UISettings().AnimationsEnabled(); }

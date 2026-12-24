@@ -19,7 +19,7 @@ namespace urnw::sidecar::bot {
 
 // "9:30 AM"
 hstring TimeOfDayWords(int64_t hour, int64_t minute);
-// A day as the sdk writes it, YYYY-MM-DD, in the person's own way. "" for none.
+// A day as the sdk writes it, YYYY-MM-DD, in the person's own way; another text as it is.
 hstring DateWords(const std::string& date);
 // "Weekly on Mon, Wed at 11:55 PM", with when it is due.
 hstring WhenWords(const urnet::SidecarProgramScheduleForm& when);
