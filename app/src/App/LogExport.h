@@ -9,6 +9,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <cstdint>
 #include <filesystem>
 #include <fstream>
 #include <istream>
@@ -35,14 +36,15 @@ std::string MaskedLog(std::string_view log, const Mask& mask) {
   }
 }
 
-// Everything that `in` has left. False when a read broke off, so that what was read is not
-// taken for the whole.
-inline bool ReadAll(std::istream& in, std::string& bytes) {
+// Everything that `in` has left, `size` bytes or more: a log grows while it is read. False when
+// a read broke off, so that what was read is not taken for the whole. A file stream can give a
+// failed read as the file's end, so fewer bytes than `size` are a read that broke off too.
+inline bool ReadAll(std::istream& in, std::uintmax_t size, std::string& bytes) {
   std::string chunk(64 * 1024, '\0');
   while (in.read(chunk.data(), static_cast<std::streamsize>(chunk.size())) || in.gcount() > 0) {
     bytes.append(chunk, 0, static_cast<size_t>(in.gcount()));
   }
-  return !in.bad();
+  return !in.bad() && bytes.size() >= size;
 }
 
 // The log through MaskedLog, written to `destination`. False when either file could not be used.
@@ -61,8 +63,10 @@ bool CopyMasked(const std::filesystem::path& source, const std::filesystem::path
   std::ifstream in(source, std::ios::binary);
   if (!in) return false;
   if (std::filesystem::equivalent(source, destination, unknown)) return false;
+  const std::uintmax_t size = std::filesystem::file_size(source, unknown);
+  if (unknown) return false;
   std::string log;
-  if (!ReadAll(in, log)) return false;
+  if (!ReadAll(in, size, log)) return false;
   const std::string masked = MaskedLog(log, mask);
   std::ofstream out(destination, std::ios::binary | std::ios::trunc);
   if (!out) return false;

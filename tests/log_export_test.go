@@ -77,7 +77,7 @@ func TestLogExport(t *testing.T) {
 func TestLogExportHeaderIsPureAndOnlyReadsTheLog(t *testing.T) {
 	source := Lf(ReadAppSource(t, "LogExport.h"))
 	allowed := map[string]bool{
-		"<filesystem>": true, "<fstream>": true, "<istream>": true, "<string>": true, "<string_view>": true, "<system_error>": true, `"AuthLink.h"`: true,
+		"<cstdint>": true, "<filesystem>": true, "<fstream>": true, "<istream>": true, "<string>": true, "<string_view>": true, "<system_error>": true, `"AuthLink.h"`: true,
 	}
 	for _, include := range regexp.MustCompile(`(?m)^[ \t]*#[ \t]*include[ \t]*([<"][^>"]+[>"])`).FindAllStringSubmatch(source, -1) {
 		if !allowed[include[1]] {
@@ -94,7 +94,9 @@ func TestLogExportHeaderIsPureAndOnlyReadsTheLog(t *testing.T) {
 		regexp.QuoteMeta("std::ifstream in(source, std::ios::binary);"),
 		regexp.QuoteMeta("if (!in) return false;"),
 		regexp.QuoteMeta("std::filesystem::equivalent(source, destination, unknown)"),
-		regexp.QuoteMeta("if (!ReadAll(in, log)) return false;"),
+		regexp.QuoteMeta("const std::uintmax_t size = std::filesystem::file_size(source, unknown);"),
+		regexp.QuoteMeta("if (unknown) return false;"),
+		regexp.QuoteMeta("if (!ReadAll(in, size, log)) return false;"),
 		regexp.QuoteMeta("const std::string masked = MaskedLog(log, mask);"),
 		regexp.QuoteMeta("std::ofstream out(destination, std::ios::binary | std::ios::trunc);"),
 		regexp.QuoteMeta("out.write(masked.data(), static_cast<std::streamsize>(masked.size()));"))
@@ -123,8 +125,8 @@ func TestLogExportSpecDetectsEachDefectPutBack(t *testing.T) {
 		},
 		{
 			name: "the destination is opened before the source",
-			old:  "  std::error_code unknown;\n  if (!std::filesystem::is_regular_file(source, unknown)) return false;\n  std::ifstream in(source, std::ios::binary);\n  if (!in) return false;\n  if (std::filesystem::equivalent(source, destination, unknown)) return false;\n  std::string log;\n  if (!ReadAll(in, log)) return false;\n  const std::string masked = MaskedLog(log, mask);\n  std::ofstream out(destination, std::ios::binary | std::ios::trunc);\n  if (!out) return false;\n",
-			new:  "  std::ofstream out(destination, std::ios::binary | std::ios::trunc);\n  std::error_code unknown;\n  if (!std::filesystem::is_regular_file(source, unknown)) return false;\n  std::ifstream in(source, std::ios::binary);\n  if (!in || !out) return false;\n  if (std::filesystem::equivalent(source, destination, unknown)) return false;\n  std::string log;\n  if (!ReadAll(in, log)) return false;\n  const std::string masked = MaskedLog(log, mask);\n",
+			old:  "  std::error_code unknown;\n  if (!std::filesystem::is_regular_file(source, unknown)) return false;\n  std::ifstream in(source, std::ios::binary);\n  if (!in) return false;\n  if (std::filesystem::equivalent(source, destination, unknown)) return false;\n  const std::uintmax_t size = std::filesystem::file_size(source, unknown);\n  if (unknown) return false;\n  std::string log;\n  if (!ReadAll(in, size, log)) return false;\n  const std::string masked = MaskedLog(log, mask);\n  std::ofstream out(destination, std::ios::binary | std::ios::trunc);\n  if (!out) return false;\n",
+			new:  "  std::ofstream out(destination, std::ios::binary | std::ios::trunc);\n  std::error_code unknown;\n  if (!std::filesystem::is_regular_file(source, unknown)) return false;\n  std::ifstream in(source, std::ios::binary);\n  if (!in || !out) return false;\n  if (std::filesystem::equivalent(source, destination, unknown)) return false;\n  const std::uintmax_t size = std::filesystem::file_size(source, unknown);\n  if (unknown) return false;\n  std::string log;\n  if (!ReadAll(in, size, log)) return false;\n  const std::string masked = MaskedLog(log, mask);\n",
 			want: "an export that was already there is as it was",
 		},
 		{
@@ -147,9 +149,15 @@ func TestLogExportSpecDetectsEachDefectPutBack(t *testing.T) {
 		},
 		{
 			name: "a read that broke off is taken for the whole log",
-			old:  "  return !in.bad();\n",
-			new:  "  return true;\n",
+			old:  "  return !in.bad() && bytes.size() >= size;\n",
+			new:  "  return bytes.size() >= size;\n",
 			want: "a read that broke off is not the whole log",
+		},
+		{
+			name: "a read that ends early is taken for the whole log",
+			old:  "  return !in.bad() && bytes.size() >= size;\n",
+			new:  "  (void)size;\n  return !in.bad();\n",
+			want: "fewer bytes than the log has are not the whole log",
 		},
 		{
 			name: "the destination is opened before the mask has been through the log",

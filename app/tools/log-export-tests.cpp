@@ -14,6 +14,7 @@
 #include <fstream>
 #include <iostream>
 #include <iterator>
+#include <sstream>
 #include <stdexcept>
 #include <streambuf>
 #include <string>
@@ -125,12 +126,19 @@ void TestAReadThatBreaksOffIsNoLog() {
   BreakingBuffer breaking;
   std::istream in(&breaking);
   std::string read;
-  Check(!urnw::logexport::ReadAll(in, read), "read: a read that broke off is not the whole log");
+  Check(!urnw::logexport::ReadAll(in, 4, read), "read: a read that broke off is not the whole log");
+  // a file stream can give a failed read as the file's end
+  std::istringstream shorter("line");
+  read.clear();
+  Check(!urnw::logexport::ReadAll(shorter, 5, read), "read: fewer bytes than the log has are not the whole log");
+  std::istringstream grown("line and more");
+  read.clear();
+  Check(urnw::logexport::ReadAll(grown, 4, read) && read == "line and more", "read: what the log grew by while it was read is read too");
   const std::string large(200 * 1024 + 7, 'x');
   Write(gDir / "large.log", large);
   std::ifstream whole(gDir / "large.log", std::ios::binary);
   read.clear();
-  Check(urnw::logexport::ReadAll(whole, read) && read == large, "read: a log of several chunks is read whole");
+  Check(urnw::logexport::ReadAll(whole, large.size(), read) && read == large, "read: a log of several chunks is read whole");
 }
 
 void TestALongLogIsCopiedInOnePass() {
