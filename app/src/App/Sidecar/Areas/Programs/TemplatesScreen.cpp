@@ -151,11 +151,10 @@ class TemplatesScreen final : public ControllerScreen<Controller, Snapshot> {
   }
   kit::Action ReceiptAction(const std::string& programId) {
     if (programId.empty()) return {.label = Loc("done"), .run = [this] { context().back(); }};
-    return {.label = Loc("programs_open"), .run = [this, programId] {
-              const ScreenContext go = context();
+    // an update was opened from the program's own page
+    return {.label = Loc("programs_open"), .run = [go = context(), programId, opens = !offered_] {
               go.back();
-              // an update was opened from the program's own page
-              if (!offered_) go.open({"T14", programId});
+              if (opens) go.open({"T14", programId});
             }};
   }
   void ShowFoot(kit::Page& on, bool shows) {
@@ -336,13 +335,12 @@ class TemplatesScreen final : public ControllerScreen<Controller, Snapshot> {
 }  // namespace
 
 void AddTemplates(Areas& areas, std::shared_ptr<RunLink> link, std::shared_ptr<ReviewerLink> reviewers) {
-  for (const bool offered : {false, true}) {
-    areas.AddScreen(offered ? "T51" : "T50", [link, reviewers, offered](const ScreenContext& context) {
-      auto screen = std::make_shared<TemplatesScreen>(context, link, reviewers, offered);
-      screen->OpenController();
-      return screen;
-    });
-  }
+  // nothing opens T51, an update or the drafts, until the sdk says that nobody can install one yet
+  areas.AddScreen("T50", [link, reviewers](const ScreenContext& context) {
+    auto screen = std::make_shared<TemplatesScreen>(context, link, reviewers, false);
+    screen->OpenController();
+    return screen;
+  });
   const auto add = [&](const char* name, Snapshot sample, const std::string& sheet = {}) {
     const bool offered = sample.form && sample.form->change != urnet::SidecarTemplateInstall;
     AddBotPreview(areas, name, {}, [=](const ScreenContext& context) {

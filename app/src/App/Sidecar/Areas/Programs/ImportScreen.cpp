@@ -86,12 +86,11 @@ class ImportScreen final : public ControllerScreen<Controller, Snapshot> {
   // pack of them: the same bytes, by their digest.
   void Leave() {
     const ScreenContext go = context();
+    const Route next = shown_->program_id.empty()
+                           ? Route{"T56", ArgumentOf({"file", route().argument, shown_->pack_sha256})}
+                           : Route{"T14", shown_->program_id};
     go.back();
-    if (!shown_->program_id.empty()) {
-      go.open({"T14", shown_->program_id});
-    } else {
-      go.open({"T56", ArgumentOf({"file", route().argument, shown_->pack_sha256})});
-    }
+    go.open(next);
   }
   kit::Item Unread(const std::string& problem) {
     if (problem == urnet::SidecarReviewProblemRefused) {
