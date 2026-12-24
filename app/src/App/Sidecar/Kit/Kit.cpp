@@ -983,8 +983,10 @@ class RowView : public std::enable_shared_from_this<RowView> {
   }
 
   void ShowWords() {
-    // a code is never cut, nor what the person decides by
-    const int titleLines = row_.code || row_.whole ? 0 : std::max(row_.titleLines, TitleLines(TextScale()));
+    // a code is never cut, nor what the person decides by: a switch's title says what it
+    // turns on
+    const bool whole = row_.code || row_.whole || (row_.end.kind == End::Kind::Switch && row_.titleLines == 0);
+    const int titleLines = whole ? 0 : std::max(row_.titleLines, TitleLines(TextScale()));
     title_.MaxLines(titleLines);
     title_.TextWrapping(titleLines == 1 ? xaml::TextWrapping::NoWrap : xaml::TextWrapping::Wrap);
     if (row_.code) {

@@ -163,7 +163,7 @@ struct Row {
   // others
   bool code = false;
   // the title is what the person decides by: a price, an answer to choose, a line that
-  // is accepted. It takes as many lines as it needs
+  // is accepted. It takes as many lines as it needs, as a switch's does
   bool whole = false;
   // the lines it may take before it is cut; 0 for the kit's own number
   int titleLines = 0;
