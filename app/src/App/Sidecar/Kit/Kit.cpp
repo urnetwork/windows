@@ -2589,6 +2589,13 @@ Page::Page()
 
 void Page::SetTitle(const hstring& title) { SetText(title_, title); }
 
+void Page::SetTitleWhole(bool whole) {
+  title_.TextWrapping(whole ? xaml::TextWrapping::Wrap : xaml::TextWrapping::NoWrap);
+  title_.TextTrimming(whole ? xaml::TextTrimming::None : xaml::TextTrimming::CharacterEllipsis);
+  const double over = whole ? kTight : 0;
+  title_.Margin(ThicknessHelper::FromLengths(12, over, 12, over));
+}
+
 void Page::SetHead(const FrameworkElement& head) {
   if (head_.Child() != head) head_.Child(head);
   SetShown(head_, static_cast<bool>(head));

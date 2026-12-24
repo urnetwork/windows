@@ -4,6 +4,8 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "pch.h"
 
+#include <utility>
+
 #include "Sidecar/Areas/Settings/AskedPage.h"
 #include "Sidecar/Areas/Settings/DisclosureText.h"
 #include "Sidecar/Areas/Settings/Settings.h"
@@ -76,13 +78,17 @@ class DisclosuresScreen final : public ListScreen<Controller, Snapshot, Service>
 
  private:
   // A service, what it could expose in its one line, and a chip only where the person
-  // has something to read.
+  // has something to read. One without a name goes by that line: an id names nothing to a
+  // person.
   kit::Row RowOf(const Service& service) {
     const bool needed = service.standing_id == urnet::SidecarDisclosureNeeded;
+    const bool named = !service.label_text.empty();
     const hstring updated = service.changed ? Loc("settings_disclosure_changed") : hstring{};
     kit::Row row{.key = service.key,
-                 .title = winrt::to_hstring(service.label_text.empty() ? service.disclosure_id : service.label_text),
-                 .supporting = FactsLine({winrt::to_hstring(service.summary), needed ? updated : hstring{}}),
+                 .title = winrt::to_hstring(named ? service.label_text : service.summary),
+                 .whole = !named,
+                 .supporting = FactsLine({named ? winrt::to_hstring(service.summary) : hstring{},
+                                          needed ? updated : hstring{}}),
                  .end = kit::End::Go(),
                  .press = [this, key = service.key] { Act([key](const Controller& c) { c.open(key); }); }};
     if (needed) {
@@ -108,8 +114,13 @@ class DisclosuresScreen final : public ListScreen<Controller, Snapshot, Service>
       textKey_ = detail.key;
       text_ = AskedPage::Make([this](std::vector<kit::Action> foot) { inner().SetFoot(std::move(foot)); });
     }
-    OpenInner(detail.key, winrt::to_hstring(text.label_text.empty() ? text.id : text.label_text),
-              [this] { Act([](const Controller& c) { c.closeDetail(); }); }, text_->root());
+    // what the title says isn't said again under it
+    urnet::SidecarDisclosureText rest = text;
+    const bool named = !text.label_text.empty();
+    const std::string title = std::exchange(named ? rest.label_text : rest.summary, {});
+    OpenInner(detail.key, winrt::to_hstring(title), [this] { Act([](const Controller& c) { c.closeDetail(); }); },
+              text_->root());
+    inner().SetTitleWhole(!named);
     std::vector<kit::Item> items;
     AddNotice(items, snapshot);
     kit::Facts standing;
@@ -120,7 +131,7 @@ class DisclosuresScreen final : public ListScreen<Controller, Snapshot, Service>
     add(Loc("disclosures_acknowledged_at"), AgoText(detail.acknowledged_at_millis));
     add(Loc("device"), NameText(detail.acknowledged_device_name));
     if (!standing.facts.empty()) items.push_back({.key = "standing", .part = std::move(standing)});
-    AddDisclosure(items, text);
+    AddDisclosure(items, rest);
     std::vector<kit::Action> foot = ActsOf(detail);
     Asked asked;
     // one that was agreed to is there to read, and asks nothing
@@ -186,6 +197,8 @@ Snapshot Sample() {
       urnet::SidecarDisclosureNeeded, true);
   add("models", person, "Models", "A model provider sees the conversation.", urnet::SidecarDisclosureAcknowledged,
       true);
+  add("search:page", person, "", "The sites an agent opens see your computer's address.",
+      urnet::SidecarDisclosureNeeded, false);
   add("mail", urnet::SidecarDisclosureGroupNetwork, "Mail", "Mail servers on the way see who writes to whom.",
       urnet::SidecarDisclosureNeeded, false);
   SampleRows(snapshot.list, snapshot.rows, std::move(rows));
@@ -206,6 +219,10 @@ void AddDisclosures(Areas& areas) {
   open.detail->can_acknowledge = true;
   open.detail->text = SampleDisclosure();
   areas.AddPreview("disclosure", {.section = Section::Account, .detail = MakesSample<DisclosuresScreen>(open)});
+  // without a name: its own sentence stands for it
+  open.detail->key = open.detail->text->id = "search:page";
+  open.detail->text->label_text.clear();
+  areas.AddPreview("disclosure-plain", {.section = Section::Account, .detail = MakesSample<DisclosuresScreen>(open)});
 }
 
 }  // namespace urnw::sidecar::settings
