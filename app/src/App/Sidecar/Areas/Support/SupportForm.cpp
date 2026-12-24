@@ -3,8 +3,6 @@
 
 #include "Sidecar/Areas/Support/SupportForm.h"
 
-#include <winrt/Windows.Networking.Connectivity.h>
-
 #include "PageContext.h"
 #include "Sidecar/Areas/Support/SupportRules.h"
 #include "Sidecar/Core/LeftToRight.h"
@@ -12,7 +10,6 @@
 
 namespace urnw::sidecar::support {
 
-namespace connectivity = winrt::Windows::Networking::Connectivity;
 namespace xaml = winrt::Microsoft::UI::Xaml;
 namespace controls = xaml::Controls;
 using pages::Loc;
@@ -26,8 +23,6 @@ constexpr double kReadableWidth = 720;
 constexpr double kLinesShare = 0.4;
 
 }  // namespace
-
-bool HasNoNetwork() { return !connectivity::NetworkInformation::GetInternetConnectionProfile(); }
 
 SupportForm::SupportForm(Acts acts)
     : acts_(std::move(acts)),

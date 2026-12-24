@@ -14,8 +14,11 @@ namespace urnw::sidecar {
 // Until a page is added its route says it isn't available.
 void AddAccount(Areas& areas) {
   account::AddConnectedApps(areas);
+  account::AddSetUp(areas);
+  account::AddSignOutSamples(areas);
   account::AddTeam(areas);
   account::AddTeamPeople(areas);
+  account::AddTeamPlan(areas);
   account::AddTeamAccess(areas);
   account::AddTeamJoin(areas);
   account::AddTeamWaiting(areas);

@@ -142,6 +142,9 @@ class Screen : public std::enable_shared_from_this<Screen> {
   // Whether an inner page stands beside the first where there is room. False for an
   // editor, which takes the whole width. It stays the same while one is open.
   virtual bool InnerBeside() const { return true; }
+  // Back would leave the screen: true where it asks the person first, and leaves by itself
+  // once they say so.
+  virtual bool AsksToLeave() { return false; }
   // Marks the first page's row whose page is open, "" for none.
   virtual void Mark(const std::string& rowKey) { column_->Mark(rowKey); }
   // For a screen that draws from host().shell().

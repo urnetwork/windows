@@ -14,6 +14,8 @@ namespace urnw::sidecar::account {
 inline constexpr const char* kTeam = "TM1";
 inline constexpr const char* kTeamNetworks = "team_networks";
 inline constexpr const char* kTeamPeople = "team_people";
+// what the plan costs, and its seats once a Team has it
+inline constexpr const char* kTeamPlan = "A4";
 inline constexpr const char* kTeamAdd = "TM2";
 inline constexpr const char* kTeamJoin = "team_join";
 inline constexpr const char* kTeamWaiting = "TM3";
@@ -26,6 +28,9 @@ inline constexpr const char* kTeamWebhooks = "team_webhooks";
 // a device of the person's own that asks to be let in; its argument is
 // "<approval id>/<sidecar id>"
 inline constexpr const char* kDeviceApproval = "device_approval";
+// the first set-up of Burner, Bot and Storage here, and a device that waits to be let in
+inline constexpr const char* kSetUp = "set_up";
+inline constexpr const char* kWaiting = "waiting";
 // Bridge: the devices with what each offers, a device's endpoints and one endpoint.
 inline constexpr const char* kBridge = "BR1";
 // a public name's sign-in; its argument is "443 app.example"
@@ -35,8 +40,12 @@ inline constexpr const char* kBridgeSignIn = "BR5";
 kit::hstring BridgeAudience(const std::string& id);
 
 void AddConnectedApps(Areas& areas);
+void AddSetUp(Areas& areas);
+// The question before a sign-out has no page of its own: only its previews.
+void AddSignOutSamples(Areas& areas);
 void AddTeam(Areas& areas);
 void AddTeamPeople(Areas& areas);
+void AddTeamPlan(Areas& areas);
 void AddTeamAccess(Areas& areas);
 void AddTeamJoin(Areas& areas);
 void AddTeamWaiting(Areas& areas);
