@@ -3,11 +3,13 @@
 
 #include "Sidecar/Areas/Bot/FileCards.h"
 
+#include <string_view>
 #include <utility>
 
 #include <winrt/Microsoft.UI.Xaml.Controls.h>
 
 #include "Sidecar/Areas/Bot/BotParts.h"
+#include "Sidecar/Core/CodeLines.h"
 
 namespace urnw::sidecar::bot {
 
@@ -19,7 +21,8 @@ namespace {
 // what a card shows of a file
 constexpr int kPreviewLines = 5;
 
-// The first lines as they are, none of them wrapped: a look, and nothing to decide by.
+// The first lines as they are, none of them wrapped: a look, and nothing to decide by or
+// to copy.
 kit::Item PreviewItem(std::string key, const std::string& preview) {
   const auto make = [] {
     controls::Border well;
@@ -28,10 +31,11 @@ kit::Item PreviewItem(std::string key, const std::string& preview) {
     lines.TextWrapping(xaml::TextWrapping::NoWrap);
     lines.TextTrimming(xaml::TextTrimming::CharacterEllipsis);
     lines.MaxLines(kPreviewLines);
+    lines.IsTextSelectionEnabled(false);
     well.Child(lines);
     return well.as<kit::FrameworkElement>();
   };
-  const auto update = [words = NameText(preview)](const kit::FrameworkElement& element) {
+  const auto update = [words = hstring{TabsAsSpaces(std::wstring_view(NameText(preview)))}](const kit::FrameworkElement& element) {
     SetWords(element.as<controls::Border>().Child().as<controls::TextBlock>(), words);
   };
   return {.key = std::move(key), .part = kit::Custom{.make = make, .update = update}};

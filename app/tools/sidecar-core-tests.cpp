@@ -1510,6 +1510,8 @@ void TabCases() {
   Check(columnsOf(u"-\t\tx") == std::vector<int>{3, 4}, "tabs: the second goes on from the first one's stop");
   Check(columnsOf(u"abcd\te") == std::vector<int>{4}, "tabs: one that stands on a stop goes on to the next");
   Check(columnsOf(u"abc\n+\tx\ty") == std::vector<int>{3, 3}, "tabs: each line counts from its start");
+  Check(TabsAsSpaces(std::u16string_view(u"a\tb\n\t\tc\nabcd\te")) == u"a   b\n        c\nabcd    e",
+        "tabs: a file's first lines stand at the same stops");
 }
 
 // Android's KitCodeBreaksTest, case by case.

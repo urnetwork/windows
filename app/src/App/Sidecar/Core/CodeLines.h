@@ -13,6 +13,7 @@
 #include <cmath>
 #include <cstddef>
 #include <initializer_list>
+#include <string>
 #include <string_view>
 #include <vector>
 
@@ -75,6 +76,19 @@ void SetTabWidths(std::basic_string_view<Char> text, double column, std::vector<
     if (text[i] == Char('\t')) widths[i] = (std::floor(at / stop + 0.05) + 1) * stop - at;
     at += widths[i];
   }
+}
+
+// The same by characters, for a text that is only looked at: nobody copies these spaces.
+template <class Char>
+std::basic_string<Char> TabsAsSpaces(std::basic_string_view<Char> text) {
+  std::basic_string<Char> drawn;
+  size_t column = 0;
+  for (const Char c : text) {
+    const size_t wide = c == Char('\t') ? kTabColumns - column % kTabColumns : 1;
+    drawn.append(wide, c == Char('\t') ? Char(' ') : c);
+    column = c == Char('\n') ? 0 : column + wide;
+  }
+  return drawn;
 }
 
 // `widths` has one width for each unit of `text`, 0 for one that belongs to the one
