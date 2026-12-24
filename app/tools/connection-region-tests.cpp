@@ -237,6 +237,10 @@ int main(int argc, char** argv) {
   }
   if (Contains(window, "IsCantReachFailure")) Fail("the window keeps its own failure list");
   if (!Contains(xaml, "x:Name=\"RegionPromptBar\"")) Fail("no can't-reach prompt bar");
+  if (!Contains(window, "bar.CloseButtonClick([](Microsoft::UI::Xaml::Controls::InfoBar const&, IInspectable const&) {\n"
+                        "      urnet::noteCantReachClosed();")) {
+    Fail("the person's close of the prompt is not told to the sdk");
+  }
   for (const char* site : {"w_.NoteReachFailure(routing.error)", "w_.NoteReachFailure(error)",
                            "self->NoteReachFailure(r.error)"}) {
     if (!Contains(login, site)) Fail(std::string("login does not report ") + site);

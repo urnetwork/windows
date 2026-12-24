@@ -4657,6 +4657,11 @@ void MainWindow::ShowCantReachPrompt(bool byDiagnosis) {
       if (auto self = weak.get()) self->OpenConnectionRegion();
     });
     bar.ActionButton(action);
+    // the person's own close alone: failed calls don't raise it again until
+    // URnetwork answers, or a sign-in fails (sdk cant_reach.go)
+    bar.CloseButtonClick([](Microsoft::UI::Xaml::Controls::InfoBar const&, IInspectable const&) {
+      urnet::noteCantReachClosed();
+    });
   }
   bar.ActionButton().as<Button>().Content(
       winrt::box_value(Loc(urnw::connection_region::kTitleKey)));
