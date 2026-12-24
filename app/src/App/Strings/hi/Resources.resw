@@ -18976,6 +18976,42 @@
     <value>इस ब्राउज़र का डेटा मिटा दिया गया है। आपके नेटवर्क को बताया नहीं जा सका, इसलिए यह ब्राउज़र आपके डिवाइसों में तब तक रहेगा जब तक आप इसे किसी दूसरे डिवाइस से नहीं हटाते।</value>
     <comment>On ur.io in a browser, after the person chose Also remove this browser while signing out without a connection: what this browser kept is deleted, but the person’s network still shows the browser among their devices. A Sign out button follows.</comment>
   </data>
+  <data name="sign_out_device_leaves" xml:space="preserve">
+    <value>यह डिवाइस आपके नेटवर्क से निकल जाता है और इसकी कुंजियाँ मिटा दी जाती हैं। जब आप यहाँ फिर से साइन इन करेंगे, तो आपके किसी दूसरे डिवाइस या आपके रिकवरी कोड को इसे मंज़ूरी देनी होगी।</value>
+    <comment>Under "Sign out?": what happens to this device. "Let it in" is to approve the device, not to open a door. The keys are the ones that open the person's mail and sessions.</comment>
+  </data>
+  <data name="sign_out_device_stays" xml:space="preserve">
+    <value>यह डिवाइस अभी आपके नेटवर्क से नहीं निकल सकता। आप फिर भी साइन आउट कर सकते हैं और सब कुछ यहीं छोड़ सकते हैं।</value>
+    <comment>In place of "Sign out?" where the device's keys are gone or locked, or it was removed from the network. The buttons are "Sign out and leave it here" and Cancel.</comment>
+  </data>
+  <data name="sign_out_failed" xml:space="preserve">
+    <value>आप साइन आउट नहीं हुए। कुछ नहीं बदला। फिर से कोशिश करें।</value>
+    <comment>Signing out didn't go through. The person is still signed in, and nothing was deleted.</comment>
+  </data>
+  <data name="sign_out_found_again" xml:space="preserve">
+    <value>यहाँ इस नेटवर्क में फिर से साइन इन करने पर सब कुछ दोबारा मिल जाएगा।</value>
+    <comment>After "You can still sign out and leave everything here.": nothing is lost by it. "Everything" is this device's keys and what it stores for this network.</comment>
+  </data>
+  <data name="sign_out_last_device" xml:space="preserve">
+    <value>यह आपका अकेला डिवाइस है और आपके पास कोई रिकवरी कोड नहीं है। अगर आप साइन आउट करते हैं, तो इस खाते पर Burner और Bot फिर कभी इस्तेमाल नहीं कर पाएँगे।</value>
+    <comment>Under "Sign out?", in place of what would let the device in again: nothing could. The button above Sign out is "Create a recovery code". Burner and Bot are names.</comment>
+  </data>
+  <data name="sign_out_leave" xml:space="preserve">
+    <value>साइन आउट करें और इसे यहीं छोड़ें</value>
+    <comment>A button: ends the sign-in on this device alone. The device stays one of the person's devices, with its keys and its storage.</comment>
+  </data>
+  <data name="sign_out_no_answer" xml:space="preserve">
+    <value>इस कंप्यूटर पर Burner और Bot जवाब नहीं दे रहे हैं। अगर आप अभी साइन आउट करते हैं, तो यह कंप्यूटर आपके डिवाइसों में बना रहेगा, सब कुछ यहीं रहेगा और हो सकता है कि Burner और Bot चलते रहें।</value>
+    <comment>Signing out of the desktop app, in place of the question what goes with it: the part of the app or of ur that runs Burner and Bot does not answer, so the app does not know what would stay. The buttons are "Try again", "Sign out and leave it here" and Cancel.</comment>
+  </data>
+  <data name="sign_out_offline" xml:space="preserve">
+    <value>आप ऑफ़लाइन हैं, इसलिए यह डिवाइस आपके डिवाइसों में बना रहेगा। इसकी कुंजियाँ और इसमें रखा सब कुछ यहीं रहेगा, और यहाँ अगली बार साइन इन करने पर मिल जाएगा। इस डिवाइस को हटाने के लिए ऑनलाइन रहते हुए साइन आउट करें।</value>
+    <comment>In place of the question when there is no connection: only the sign-in on this device ends. The buttons are "Sign out and leave it here" and Cancel.</comment>
+  </data>
+  <data name="sign_out_own_ur" xml:space="preserve">
+    <value>इस कंप्यूटर पर आपका इंस्टॉल किया हुआ ur ही Burner और Bot चलाता है, इसलिए यह कंप्यूटर आपके डिवाइसों में बना रहेगा। इसकी कुंजियाँ और इसमें रखा सब कुछ यहीं रहेगा और ur चलता रहेगा। इस कंप्यूटर को अपने नेटवर्क से निकालने के लिए {command} चलाएँ।</value>
+    <comment>Signing out of the desktop app, in place of the question what goes with it: the person has installed our command-line program ur on this computer themselves, and it, not the app, runs Burner and Bot. {command} is the command to type in a terminal, ur logout. The buttons are "Sign out and leave it here" and Cancel.</comment>
+  </data>
   <data name="sign_out_remove_browser" xml:space="preserve">
     <value>इस ब्राउज़र को भी हटाएँ</value>
     <comment>On ur.io in a browser, in the dialog that Sign out opens. A switch, off at first: signing out also takes this browser off the person’s devices and deletes what it keeps. Short.</comment>
@@ -18987,6 +19023,102 @@
   <data name="sign_out_remove_unavailable" xml:space="preserve">
     <value>इस ब्राउज़र को अभी नहीं हटाया जा सकता।</value>
     <comment>On ur.io in a browser, in the dialog that Sign out opens, when the switch Also remove this browser can’t be used, or removing the browser failed. The person can still sign out without it.</comment>
+  </data>
+  <data name="sign_out_storage_delete" xml:space="preserve">
+    <value>स्टोरेज मिटाएँ और साइन आउट करें</value>
+    <comment>ur.io/app, the dialog that Sign out opens, the button of "Delete this network's storage?"</comment>
+  </data>
+  <data name="sign_out_storage_elsewhere" xml:space="preserve">
+    <value>आपके नेटवर्क का स्टोरेज {} पर है। वह वहीं रहेगा।</value>
+    <comment>Under "Sign out?": which of the person's other devices holds their network's storage. {device} is its name.</comment>
+  </data>
+  <data name="sign_out_storage_folders.one" xml:space="preserve">
+    <value>{} फ़ोल्डर</value>
+    <comment>Part of the line that counts what is in a network's storage before it is deleted: "12 folders, 2 mailboxes, 1 vault of saved logins · 3.4 GB"</comment>
+  </data>
+  <data name="sign_out_storage_folders.other" xml:space="preserve">
+    <value>{} फ़ोल्डर</value>
+    <comment>Part of the line that counts what is in a network's storage before it is deleted: "12 folders, 2 mailboxes, 1 vault of saved logins · 3.4 GB"</comment>
+  </data>
+  <data name="sign_out_storage_hosted" xml:space="preserve">
+    <value>URnetwork आपके नेटवर्क का स्टोरेज रखता है। वह वहीं रहेगा।</value>
+    <comment>Under "Sign out?": the network's storage is on URnetwork's servers, so signing out on this device deletes nothing of it.</comment>
+  </data>
+  <data name="sign_out_storage_mailboxes.one" xml:space="preserve">
+    <value>{} मेलबॉक्स</value>
+    <comment>Part of the line that counts what is in a network's storage before it is deleted: "12 folders, 2 mailboxes, 1 vault of saved logins · 3.4 GB"</comment>
+  </data>
+  <data name="sign_out_storage_mailboxes.other" xml:space="preserve">
+    <value>{} मेलबॉक्स</value>
+    <comment>Part of the line that counts what is in a network's storage before it is deleted: "12 folders, 2 mailboxes, 1 vault of saved logins · 3.4 GB"</comment>
+  </data>
+  <data name="sign_out_storage_more_devices.one" xml:space="preserve">
+    <value>{} और डिवाइस</value>
+    <comment>Ends the list of who else uses a network's storage, after the devices whose names are known: "nas, sam-phone and 1 more device"</comment>
+  </data>
+  <data name="sign_out_storage_more_devices.other" xml:space="preserve">
+    <value>{} और डिवाइस</value>
+    <comment>Ends the list of who else uses a network's storage, after the devices whose names are known: "nas, sam-phone and 1 more device"</comment>
+  </data>
+  <data name="sign_out_storage_more_people.one" xml:space="preserve">
+    <value>{} और व्यक्ति</value>
+    <comment>Ends the list of who else uses a network's storage, after the devices whose names are known: "nas, sam-phone and 1 more person"</comment>
+  </data>
+  <data name="sign_out_storage_more_people.other" xml:space="preserve">
+    <value>{} और लोग</value>
+    <comment>Ends the list of who else uses a network's storage, after the devices whose names are known: "nas, sam-phone and 1 more person"</comment>
+  </data>
+  <data name="sign_out_storage_moving" xml:space="preserve">
+    <value>आपका स्टोरेज दूसरी जगह ले जाया जा रहा है। यह पूरा होने पर यह डिवाइस आपके नेटवर्क से निकल सकता है। आप फिर भी साइन आउट कर सकते हैं और सब कुछ यहीं छोड़ सकते हैं।</value>
+    <comment>In place of "Sign out?" while the network's storage is on its way from or to this device. The buttons are "Sign out and leave it here" and Cancel.</comment>
+  </data>
+  <data name="sign_out_storage_own" xml:space="preserve">
+    <value>इस नेटवर्क का स्टोरेज सिर्फ़ यही डिवाइस इस्तेमाल करता है। साइन आउट करने से वह हमेशा के लिए मिट जाएगा: फ़ाइलें, मेल, सहेजे गए लॉगिन और सत्र। URnetwork के पास कोई कॉपी नहीं है।</value>
+    <comment>Under "Delete this network's storage?", which comes after "Sign out?" where this device alone uses the storage it holds. The button is "Delete storage and sign out".</comment>
+  </data>
+  <data name="sign_out_storage_shared" xml:space="preserve">
+    <value>इस डिवाइस पर आपके नेटवर्क का स्टोरेज दूसरे भी इस्तेमाल करते हैं: {}। इसलिए इस डिवाइस को आपके नेटवर्क में ही रहना होगा। आप फिर भी साइन आउट कर सकते हैं और सब कुछ यहीं छोड़ सकते हैं।</value>
+    <comment>In place of "Sign out?" where this device holds the storage of a network that others use too. {others} is a list: device names, then "1 more device" or "1 more person". The buttons are "Sign out and leave it here", Devices and Cancel.</comment>
+  </data>
+  <data name="sign_out_storage_shared_reach" xml:space="preserve">
+    <value>जब तक आप फिर से साइन इन नहीं करते, वे उस तक नहीं पहुँच सकते।</value>
+    <comment>After sign_out_storage_shared: what signing out means for the others, whose storage is on this device. "They" are those devices and people.</comment>
+  </data>
+  <data name="sign_out_storage_title" xml:space="preserve">
+    <value>इस नेटवर्क का स्टोरेज मिटाएँ?</value>
+    <comment>ur.io/app, the dialog that Sign out opens, the second question: the network's storage is in this browser and goes with it</comment>
+  </data>
+  <data name="sign_out_storage_unreadable" xml:space="preserve">
+    <value>इस डिवाइस का स्टोरेज पढ़ा नहीं जा सकता। अगर आप साइन आउट करते हैं, तो वह यहीं रहेगा, और आपके नेटवर्क के दूसरे डिवाइसों को उसकी अब भी ज़रूरत हो सकती है। यहाँ इस नेटवर्क में फिर से साइन इन करने पर वह दोबारा मिल जाएगा। दूसरे डिवाइस के बिना उसे खोलने के लिए रिकवरी कोड चाहिए।</value>
+    <comment>In place of "Sign out?" where the storage on this device can't be read, so nobody can tell who uses it. Signing out leaves it. "It" in the last sentence is the storage. The buttons are Try again, "Sign out and leave it here" and Cancel.</comment>
+  </data>
+  <data name="sign_out_storage_vaults.one" xml:space="preserve">
+    <value>सहेजे गए लॉगिन की {} तिजोरी</value>
+    <comment>Part of the line that counts what is in a network's storage before it is deleted: "12 folders, 2 mailboxes, 1 vault of saved logins · 3.4 GB"</comment>
+  </data>
+  <data name="sign_out_storage_vaults.other" xml:space="preserve">
+    <value>सहेजे गए लॉगिन की {} तिजोरियाँ</value>
+    <comment>Part of the line that counts what is in a network's storage before it is deleted: "12 folders, 2 mailboxes, 1 vault of saved logins · 3.4 GB"</comment>
+  </data>
+  <data name="sign_out_title" xml:space="preserve">
+    <value>साइन आउट करें?</value>
+    <comment>The title of the question before a person signs out of the app on this device.</comment>
+  </data>
+  <data name="sign_out_unlock_first" xml:space="preserve">
+    <value>पहले Burner और Bot को अनलॉक करें, फिर साइन आउट करें।</value>
+    <comment>Signing out needs the device's keys, which are locked. Burner and Bot are names.</comment>
+  </data>
+  <data name="sign_out_unsaved.one" xml:space="preserve">
+    <value>{} सत्र में ऐसा काम है जो सहेजा नहीं गया है। साइन आउट करने से वह मिट जाएगा।</value>
+    <comment>Under "Sign out?": how many Bot sessions on this device have work that is saved nowhere else. Signing out deletes it for good.</comment>
+  </data>
+  <data name="sign_out_unsaved.other" xml:space="preserve">
+    <value>{} सत्रों में ऐसा काम है जो सहेजा नहीं गया है। साइन आउट करने से वह मिट जाएगा।</value>
+    <comment>Under "Sign out?": how many Bot sessions on this device have work that is saved nowhere else. Signing out deletes it for good.</comment>
+  </data>
+  <data name="sign_out_unsaved_unknown" xml:space="preserve">
+    <value>कुछ सत्रों की जाँच नहीं हो सकी। उनमें ऐसा काम हो सकता है जो सहेजा नहीं गया है।</value>
+    <comment>Under "Sign out?": the app couldn't look into every Bot session's folder. Never say that nothing is lost.</comment>
   </data>
   <data name="sign_with_wallet" xml:space="preserve">
     <value>वॉलेट से हस्ताक्षर करें</value>
