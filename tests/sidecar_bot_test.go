@@ -188,6 +188,15 @@ func TestSidecarBotApprovalsWaitForTheEnd(t *testing.T) {
 		{"../Burner/RecordsScreen.cpp", `.label = Loc("burner_records_fix")`, ".agrees = true}"},
 		{"../Storage/StoragePairScreen.cpp", `.label = Loc("storage_pair_match")`, ".agrees = true}"},
 		{"../Settings/ApprovalsScreen.cpp", `.label = Loc("bot_run_approve")`, ".agrees = true}"},
+		// the same where they are asked on a page of Account
+		{"../Account/TeamWaitingScreen.cpp", `.label = Loc("team_wait_matches")`, ".agrees = true}"},
+		{"../Account/BridgeScreen.cpp", `c.acknowledgeDisclosure`, ".agrees = true}"},
+		{"../Account/TeamPlanScreen.cpp", `.busy = button.state == urnet::SidecarComputeButtonBusy`,
+			".agrees = Buys(button) && !asked.request.empty()}"},
+		{"../Account/TeamPlanScreen.cpp", `c.confirmS`, ".agrees = true}"},
+		// the words of a recovery code, and a storage that nothing brings back
+		{"../Account/SetUpScreen.cpp", `.label = Loc("set_up_wrote_down")`, ".agrees = true}"},
+		{"../Account/SetUpScreen.cpp", `.label = Loc("set_up_action")`, ".agrees = now.own_store}"},
 	} {
 		source, err := os.ReadFile(filepath.Join(area, yes.file))
 		if err != nil {

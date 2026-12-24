@@ -21955,6 +21955,10 @@ zoals het hoort te zijn.</value>
     <value>Deze persoon verliest op alle apparaten de toegang tot dit team. Het eigen account blijft.</value>
     <comment>Team. Under the question whether to remove a person: what they lose and keep.</comment>
   </data>
+  <data name="team_remove_invites" xml:space="preserve">
+    <value>Open uitnodigingen die deze persoon heeft verstuurd of ontvangen, eindigen ook.</value>
+    <comment>Team. Under the question whether to remove a person, after what they lose and keep: invitations into this team that this person sent, or got from others, and that nobody has accepted yet, stop working too.</comment>
+  </data>
   <data name="team_remove_key_admits" xml:space="preserve">
     <value>Met een kopie van een authenticatiesleutel kan nog een apparaat worden toegevoegd tot de sleutel verloopt.</value>
     <comment>Team. After removing a person or revoking an auth key: a copy of the key may still be used until it expires.</comment>

@@ -4428,6 +4428,7 @@ team_remove
 team_remove_agents
 team_remove_devices
 team_remove_effect
+team_remove_invites
 team_remove_key_admits
 team_remove_pending
 team_remove_projects

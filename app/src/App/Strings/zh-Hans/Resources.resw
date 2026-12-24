@@ -23179,6 +23179,10 @@
     <value>对方将在所有设备上失去对此团队的访问权限，但会保留自己的账户。</value>
     <comment>Team. Under the question whether to remove a person: what they lose and keep.</comment>
   </data>
+  <data name="team_remove_invites" xml:space="preserve">
+    <value>对方发出或收到的未接受邀请也会失效。</value>
+    <comment>Team. Under the question whether to remove a person, after what they lose and keep: invitations into this team that this person sent, or got from others, and that nobody has accepted yet, stop working too.</comment>
+  </data>
   <data name="team_remove_key_admits" xml:space="preserve">
     <value>在密钥过期之前，认证密钥的副本仍可添加设备。</value>
     <comment>Team. After removing a person or revoking an auth key: a copy of the key may still be used until it expires.</comment>

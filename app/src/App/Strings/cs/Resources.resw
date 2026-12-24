@@ -22633,6 +22633,10 @@ jaký by měl být.</value>
     <value>Ztratí přístup k tomuto týmu na všech svých zařízeních. Vlastní účet jim zůstane.</value>
     <comment>Team. Under the question whether to remove a person: what they lose and keep.</comment>
   </data>
+  <data name="team_remove_invites" xml:space="preserve">
+    <value>Skončí i otevřené pozvánky, které odeslali nebo dostali.</value>
+    <comment>Team. Under the question whether to remove a person, after what they lose and keep: invitations into this team that this person sent, or got from others, and that nobody has accepted yet, stop working too.</comment>
+  </data>
   <data name="team_remove_key_admits" xml:space="preserve">
     <value>Kopie ověřovacího klíče může přidat zařízení, dokud klíč nevyprší.</value>
     <comment>Team. After removing a person or revoking an auth key: a copy of the key may still be used until it expires.</comment>

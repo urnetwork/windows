@@ -165,6 +165,7 @@ class TeamPeopleScreen final : public ListScreen<Controller, Snapshot, Person> {
 
   static void AddEffect(std::vector<kit::Item>& items, const Removal& removal) {
     items.push_back(WordsItem("effect", Loc("team_remove_effect")));
+    items.push_back(WordsItem("invites", Loc("team_remove_invites")));
     kit::Facts facts{{{Loc("team_remove_devices"), CountText(removal.device_count)}}};
     if (0 < removal.agent_count) facts.facts.push_back({Loc("team_remove_agents"), CountText(removal.agent_count)});
     if (0 < removal.project_count) {

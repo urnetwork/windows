@@ -22635,6 +22635,10 @@
     <value>הגישה לצוות הזה תיפסק בכל המכשירים שלו. החשבון האישי נשאר.</value>
     <comment>Team. Under the question whether to remove a person: what they lose and keep.</comment>
   </data>
+  <data name="team_remove_invites" xml:space="preserve">
+    <value>גם הזמנות פתוחות שהאדם שלח או קיבל יפסיקו לפעול.</value>
+    <comment>Team. Under the question whether to remove a person, after what they lose and keep: invitations into this team that this person sent, or got from others, and that nobody has accepted yet, stop working too.</comment>
+  </data>
   <data name="team_remove_key_admits" xml:space="preserve">
     <value>עותק של מפתח אימות עדיין יכול להוסיף מכשיר עד שתוקף המפתח יפוג.</value>
     <comment>Team. After removing a person or revoking an auth key: a copy of the key may still be used until it expires.</comment>

@@ -21955,6 +21955,10 @@ som det borde vara.</value>
     <value>Personen förlorar åtkomsten till teamet på alla enheter. Det egna kontot finns kvar.</value>
     <comment>Team. Under the question whether to remove a person: what they lose and keep.</comment>
   </data>
+  <data name="team_remove_invites" xml:space="preserve">
+    <value>Öppna inbjudningar som personen har skickat eller fått slutar också gälla.</value>
+    <comment>Team. Under the question whether to remove a person, after what they lose and keep: invitations into this team that this person sent, or got from others, and that nobody has accepted yet, stop working too.</comment>
+  </data>
   <data name="team_remove_key_admits" xml:space="preserve">
     <value>En kopia av en autentiseringsnyckel kan lägga till en enhet tills nyckeln går ut.</value>
     <comment>Team. After removing a person or revoking an auth key: a copy of the key may still be used until it expires.</comment>

@@ -22635,6 +22635,10 @@
     <value>Людина втратить доступ до цієї команди на всіх пристроях. Її обліковий запис залишиться.</value>
     <comment>Team. Under the question whether to remove a person: what they lose and keep.</comment>
   </data>
+  <data name="team_remove_invites" xml:space="preserve">
+    <value>Відкриті запрошення, які людина надіслала або отримала, теж перестануть діяти.</value>
+    <comment>Team. Under the question whether to remove a person, after what they lose and keep: invitations into this team that this person sent, or got from others, and that nobody has accepted yet, stop working too.</comment>
+  </data>
   <data name="team_remove_key_admits" xml:space="preserve">
     <value>Копія ключа автентифікації ще може додати пристрій, доки ключ не спливе.</value>
     <comment>Team. After removing a person or revoking an auth key: a copy of the key may still be used until it expires.</comment>

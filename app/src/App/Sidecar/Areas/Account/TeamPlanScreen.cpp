@@ -466,7 +466,7 @@ class TeamPlanScreen final : public ControllerScreen<PlanController, Snapshot> {
                                  .agrees = true});
     parts.asked = change.quote_id;
     if (fewer) {
-      parts.items.push_back(WordsItem("stay", Say("team_seats_stay", renews)));
+      parts.items.push_back(WordsItem("next-seats", Say("team_seats_stay", renews)));
     } else {
       parts.items.push_back(WordsItem("now", price.empty() ? Loc("team_seats_no_charge")
                                                            : Say("team_seats_charge_now", InSentence(price))));
