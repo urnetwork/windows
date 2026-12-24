@@ -1345,19 +1345,25 @@ void CodeLinesCases() {
 }  // namespace
 
 void LeftToRightCases() {
-  Check(LeftToRightText(L"+1 \x2212" L"1") == L"\x2066+1 \x2212" L"1\x2069", "a count of changes keeps its order");
+  const auto marked = [](const std::wstring& text) { return L"\x2066\x200E" + text + L"\x200E\x2069"; };
+  Check(LeftToRightText(L"+1 \x2212" L"1") == marked(L"+1 \x2212" L"1"), "a count of changes keeps its order");
   Check(LeftToRightText(L"").empty(), "no text needs no mark");
-  Check(OwnDirectionText(L"418 302") == L"\x2066" L"418 302\x2069", "a code's groups keep their order");
-  Check(OwnDirectionText(L"+1 555\x00A0" L"010") == L"\x2066+1 555\x00A0" L"010\x2069", "a phone number");
+  Check(LeftToRightText(marked(L"418 302")) == marked(L"418 302"), "a text is marked once");
+  Check(OwnDirectionText(L"418 302") == marked(L"418 302"), "a code's groups keep their order");
+  Check(OwnDirectionText(L"2027-01-04 10:00") == marked(L"2027-01-04 10:00"), "a day and its time");
+  Check(OwnDirectionText(L"999+") == marked(L"999+"), "a sign behind a number");
+  Check(OwnDirectionText(L"+1 555\x00A0" L"010") == marked(L"+1 555\x00A0" L"010"), "a phone number");
   Check(OwnDirectionText(L"418 302 is your code") == L"\x2068" L"418 302 is your code\x2069", "a code before words");
   Check(OwnDirectionText(L"\x0634 418") == L"\x2068\x0634 418\x2069", "Arabic keeps its own direction");
   Check(OwnDirectionText(L"").empty(), "no text needs no mark here either");
-  Check(SignedText(L'+', L"15 min", U'0') == L"\x2066+15\x2069 min", "the sign stands at the number's left");
-  Check(SignedText(L'+', L"15", U'0') == L"\x2066+15\x2069", "a number alone");
+  Check(BeginsFromRight(L"418 \x0634 a") && !BeginsFromRight(L"418 a \x0634") && !BeginsFromRight(L"418 302"),
+        "the first letter gives a text its side");
+  Check(SignedText(L'+', L"15 min", U'0') == marked(L"+15") + L" min", "the sign stands at the number's left");
+  Check(SignedText(L'+', L"15", U'0') == marked(L"+15"), "a number alone");
   // Arabic, with its own digits, and a language that has the unit first
-  Check(SignedText(L'+', L"\x0661\x0665 \x062F", U'\u0660') == L"\x2066+\x0661\x0665\x2069 \x062F",
+  Check(SignedText(L'+', L"\x0661\x0665 \x062F", U'\u0660') == marked(L"+\x0661\x0665") + L" \x062F",
         "the language's own digits");
-  Check(SignedText(L'+', L"dakika 15", U'0') == L"dakika \x2066+15\x2069", "a number behind its unit");
+  Check(SignedText(L'+', L"dakika 15", U'0') == L"dakika " + marked(L"+15"), "a number behind its unit");
 }
 
 int main() {
