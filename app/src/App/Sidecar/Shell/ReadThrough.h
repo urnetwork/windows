@@ -51,11 +51,12 @@ class ReadThrough {
  private:
   // How far down the request goes.
   double End() const;
-  void Look();
+  // How far down it is in sight: "More below" is as high as it has to be to cut no line.
+  double Edge() const;
+  // False where "More below" just came up and has to be laid out first.
+  bool Look();
   // Once the layout is done: where the texts stand, and then the edge.
   void Lay();
-  // Makes the edge as high as it has to be to cut no line.
-  void Cut();
 
   // A text, from the top of all that scrolls.
   struct Text {

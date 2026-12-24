@@ -41,7 +41,7 @@ class EndSeen {
     return drawn_ && 0 < inView && offset + inView + 1 < length;
   }
   // True where the request's end, this far down, came into view with this for the first
-  // time.
+  // time. What "More below" covers is not in view.
   bool Look(double offset, double inView, double end) {
     if (!drawn_ || seen_ || inView <= 0 || end <= 0 || offset + inView + 1 < end) return false;
     seen_ = true;
