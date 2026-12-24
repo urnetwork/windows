@@ -125,6 +125,15 @@ void StateWordsCases() {
       {{"offline", "subprotocol_store_failed"}, "sidecar_state_store_failed"},
       {{"online", ""}, "sidecar_state_online"},
       {{"revoked", ""}, "sidecar_state_revoked"},
+      {{"set_up", ""}, "set_up_title"},
+      {{"set_up", "asked"}, "sidecar_state_setting_up"},
+      {{"waiting", ""}, "waiting_for_approval"},
+      {{"waiting", "device"}, "waiting_line_device"},
+      {{"waiting", "admin"}, "waiting_line_admin"},
+      {{"waiting", "code"}, "waiting_code_now"},
+      {{"waiting", "nobody"}, "waiting_nobody"},
+      {{"waiting", "removed"}, "waiting_code_removed"},
+      {{"waiting", "a_newer_reason"}, "waiting_for_approval"},
       {{"unavailable", "not_preview"}, "sidecar_state_not_preview"},
       {{"unavailable", "enroll_refused"}, "sidecar_state_enroll_refused"},
       {{"unavailable", "keystore_failed"}, "sidecar_state_keystore_failed"},
@@ -143,6 +152,22 @@ void StateWordsCases() {
             "words: nothing but online reads as working: " + state.first);
     }
   }
+}
+
+// A computer with a sidecar that isn't in the person's network yet.
+void NetworkStateCases() {
+  using State = std::pair<std::string, std::string>;
+  Check(NetworkState("absent", false, "") == State("set_up", ""), "network: nobody has started it");
+  Check(NetworkState("absent", true, "device") == State("set_up", ""), "network: the start comes before the wait");
+  Check(NetworkState("asked", false, "") == State("set_up", "asked") &&
+            NetworkState("return", false, "") == State("set_up", "asked"),
+        "network: this computer starts it, until it is back in its place");
+  Check(NetworkState("started", true, "admin") == State("waiting", "admin") &&
+            NetworkState("", true, "") == State("waiting", ""),
+        "network: who lets this computer in, or that it isn't known");
+  Check(NetworkState("started", false, "") == State() && NetworkState("", false, "") == State() &&
+            NetworkState("a_newer_state", false, "") == State(),
+        "network: in it, or nothing read yet, covers no page");
 }
 
 // Why there is no ur here, the actions this app offers as a button and those it only
@@ -1898,6 +1923,7 @@ void WholeLinesCases() {
 
 int main() {
   StateWordsCases();
+  NetworkStateCases();
   DaemonWordsCases();
   ConnectionCases();
   GateCases();

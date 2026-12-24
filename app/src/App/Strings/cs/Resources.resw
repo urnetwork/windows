@@ -18999,6 +18999,10 @@ kontent světa</value>
     <value>Burner a Bot se nepodařilo nastavit. Zkuste to znovu.</value>
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The set-up was refused, and nothing changed.</comment>
   </data>
+  <data name="set_up_error_no_unlock" xml:space="preserve">
+    <value>Tento počítač nedokáže ověřit, že jste to vy, a kód pro obnovu to vyžaduje. Pokračujte zatím bez slov a kód si vytvořte později na jiném zařízení.</value>
+    <comment>The page that sets up Burner, Bot and Storage on the first device of an account, on a computer. It can't ask for the person's password, fingerprint or face there, which making a recovery code needs. "The words" are the 12 words of that code, and the button is set_up_without_words.</comment>
+  </data>
   <data name="set_up_error_presence" xml:space="preserve">
     <value>Nepodařilo se ověřit, že jste to vy. Zkuste to znovu.</value>
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The device asked for a fingerprint, a face or the screen lock, and it failed or was closed.</comment>
@@ -21033,6 +21037,18 @@ jaký by měl být.</value>
     <value>Tuto změnu se nepodařilo provést.</value>
     <comment>Account › Storage (ST3, ST4 in DESIGN-UI.md): a change the person made (such as a cap or the backup switch) was refused, and the app gave no words of its own for why.</comment>
   </data>
+  <data name="storage_aside_delete_body" xml:space="preserve">
+    <value>Je v něm to, co toto zařízení uložilo do {}: soubory, pošta, uložená přihlášení i relace.</value>
+    <comment>Under "Delete this storage for good?". The storage is this device's own, from before its person went back to an older one. {date} is a day.</comment>
+  </data>
+  <data name="storage_aside_delete_final" xml:space="preserve">
+    <value>Potom se k němu toto zařízení už nemůže vrátit.</value>
+    <comment>The second paragraph under "Delete this storage for good?", for a storage of this device's own that it could use again. "It" is the storage.</comment>
+  </data>
+  <data name="storage_aside_row" xml:space="preserve">
+    <value>Úložiště, které toto zařízení používalo dřív</value>
+    <comment>A row on Storage: a storage of this device's own that it doesn't use now, since its person went back to an older one. They can use it again.</comment>
+  </data>
   <data name="storage_backup_line" xml:space="preserve">
     <value>Záloha u Googlu obsahuje jen zapečetěné kopie a klíče jdou s ní, jen pokud je nese záloha vašeho telefonu.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md), under the switch that puts this phone's storage in its operating-system backup with Google: the backup holds only sealed (encrypted) copies, and the keys that open them go with it only if the phone's own backup carries them. Google is a company name.</comment>
@@ -21212,6 +21228,14 @@ jaký by měl být.</value>
   <data name="storage_indexer" xml:space="preserve">
     <value>Indexer úložiště</value>
     <comment>Account &gt; Storage: the row for the device that keeps one storage for all the person's devices, a feature name</comment>
+  </data>
+  <data name="storage_kept_shared" xml:space="preserve">
+    <value>Používají ho i další, takže zde zůstane.</value>
+    <comment>In the row of a storage that this device keeps beside the one it uses, after a try to delete it: other devices or people use it, so nothing was deleted.</comment>
+  </data>
+  <data name="storage_kept_unread" xml:space="preserve">
+    <value>Teď ho nejde přečíst, takže zde zůstane. Zkuste to později.</value>
+    <comment>In the row of a storage that this device keeps beside the one it uses, after a try to delete it: the device can't look into it, so it can't tell who uses it, and nothing was deleted.</comment>
   </data>
   <data name="storage_key_no_device" xml:space="preserve">
     <value>Nevíme o žádném jiném vašem zařízení, které by mělo klíč k vašemu soukromému úložišti. Otevřete svá ostatní zařízení: některé z nich ho ještě může mít.</value>
@@ -21600,6 +21624,10 @@ jaký by měl být.</value>
   <data name="storage_unread" xml:space="preserve">
     <value>Úložiště se nepodařilo načíst.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): the app could not read where the network's data lives. A Retry button follows.</comment>
+  </data>
+  <data name="storage_use" xml:space="preserve">
+    <value>Použít toto úložiště</value>
+    <comment>A button beside one of two storages that this device keeps: from then on the device uses this one.</comment>
   </data>
   <data name="storage_used_now" xml:space="preserve">
     <value>Teď se používá {}</value>
@@ -22160,6 +22188,14 @@ jaký by měl být.</value>
   <data name="system" xml:space="preserve">
     <value>Systém</value>
     <comment>Used in Main/Account/Settings/SettingsForm-macOS.swift.</comment>
+  </data>
+  <data name="take_back_shared" xml:space="preserve">
+    <value>Úložiště na tomto zařízení používají i další. Nejdřív odeberte jejich zařízení a zkuste to znovu.</value>
+    <comment>The answer of the page "Go back to the old device" while other devices or people use the storage that this device keeps: they would lose it. "Remove" is to take a device out of the network, on the page Devices.</comment>
+  </data>
+  <data name="take_back_stays" xml:space="preserve">
+    <value>To, co toto zařízení uložilo od {}, zde zůstane také. Obě úložiště se nespojí. Vy vyberete, které toto zařízení používá.</value>
+    <comment>On "Go back to the old device": the storage made since this device started over isn't lost. The two storages are the old device's and the newer one. {date} is a day and a time.</comment>
   </data>
   <data name="tao_amount_linux" xml:space="preserve">
     <value>{} TAO</value>

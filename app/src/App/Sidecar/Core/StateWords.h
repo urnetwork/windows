@@ -13,7 +13,9 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <string>
 #include <string_view>
+#include <utility>
 
 namespace urnw::sidecar {
 
@@ -43,6 +45,16 @@ inline const char* StateWordsKey(std::string_view state, std::string_view reason
       {"offline", "subprotocol_store_failed", "sidecar_state_store_failed"},
       {"online", "", "sidecar_state_online"},
       {"revoked", "", "sidecar_state_revoked"},
+      // nobody has started the person's network yet, or this device does now
+      {"set_up", "", "set_up_title"},
+      {"set_up", "asked", "sidecar_state_setting_up"},
+      // it isn't in the network yet, and who lets it in
+      {"waiting", "", "waiting_for_approval"},
+      {"waiting", "device", "waiting_line_device"},
+      {"waiting", "admin", "waiting_line_admin"},
+      {"waiting", "code", "waiting_code_now"},
+      {"waiting", "nobody", "waiting_nobody"},
+      {"waiting", "removed", "waiting_code_removed"},
       {"unavailable", "", "sidecar_state_unavailable"},
       {"unavailable", "not_preview", "sidecar_state_not_preview"},
       {"unavailable", "enroll_refused", "sidecar_state_enroll_refused"},
@@ -60,6 +72,17 @@ inline const char* StateWordsKey(std::string_view state, std::string_view reason
     if (row.reason.empty()) fallback = row.key;
   }
   return fallback ? fallback : "sidecar_state_unavailable";
+}
+
+// Where a computer with a sidecar stands in the person's network, as a state and a reason
+// of StateWordsKey: "set_up" or "waiting", "" once it is in it, and while the daemon hasn't
+// read that. The start comes first: only the network's first device can be at it.
+inline std::pair<std::string, std::string> NetworkState(std::string_view networkStart, bool waiting,
+                                                        std::string_view waitingBy) {
+  if (networkStart == "absent") return {"set_up", ""};
+  if (networkStart == "asked" || networkStart == "return") return {"set_up", "asked"};
+  if (waiting) return {"waiting", std::string(waitingBy)};
+  return {};
 }
 
 // The key of why the person's storage can't be used now, for a read's error and a review's

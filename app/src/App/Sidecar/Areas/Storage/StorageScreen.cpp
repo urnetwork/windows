@@ -6,6 +6,7 @@
 
 #include <optional>
 
+#include "Sidecar/Areas/Account/Account.h"
 #include "Sidecar/Areas/Storage/CapChoices.h"
 #include "Sidecar/Areas/Storage/LeftStorage.h"
 #include "Sidecar/Areas/Storage/Storage.h"
@@ -115,8 +116,8 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
 
   explicit StorageScreen(const ScreenContext& context) : ControllerScreen(context, Loc("account_storage")) {
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openStorageViewController(api); });
-    left_ = &Hold<KeptController, KeptSnapshot>(
-        [](const urnet::Sidecar& sidecar, const urnet::Api&) { return sidecar.openKeptStorageViewController(); },
+    left_ = &HoldFromDaemon<KeptController, KeptSnapshot>(
+        [](const urnet::SidecarDaemon& daemon) { return daemon.openKeptStorageViewController(); },
         [this](const KeptSnapshot* kept) { ShowLeft(kept ? std::optional(*kept) : std::nullopt); });
   }
 
@@ -208,7 +209,9 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
   }
 
   void AddLeft(std::vector<kit::Item>& items) {
-    AddLeftStorage(items, kept_, [this](const KeptStorage& storage) { AskToDelete(storage); });
+    AddLeftStorage(items, kept_,
+                   {.ask = [this](const KeptStorage& storage) { AskToDelete(storage); },
+                    .use = [this](const std::string& id) { context().open({account::kTakeBack, id}); }});
   }
 
   void AskToDelete(const KeptStorage& storage) {

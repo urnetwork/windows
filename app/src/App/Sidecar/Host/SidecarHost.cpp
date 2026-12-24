@@ -3,9 +3,11 @@
 
 #include "Sidecar/Host/SidecarHost.h"
 
+#include <tuple>
 #include <utility>
 
 #include "Log.h"
+#include "Sidecar/Core/StateWords.h"
 
 namespace urnw::sidecar {
 
@@ -35,6 +37,8 @@ DesktopDaemon::View DesktopDaemon::getSnapshot() const {
     generation_ = view.generation;
   }
   view.sidecar = attached_;
+  std::tie(view.networkState, view.networkReason) =
+      NetworkState(snapshot->network_start, snapshot->waiting, snapshot->waiting_by);
   return view;
 }
 

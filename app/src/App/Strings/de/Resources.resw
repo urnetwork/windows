@@ -18497,6 +18497,10 @@ der Welt</value>
     <value>Burner und Bot konnten nicht eingerichtet werden. Versuche es erneut.</value>
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The set-up was refused, and nothing changed.</comment>
   </data>
+  <data name="set_up_error_no_unlock" xml:space="preserve">
+    <value>Dieser Computer kann nicht prüfen, ob du es bist, und ein Wiederherstellungscode braucht das. Mach erst einmal ohne die Wörter weiter und erstelle später auf einem anderen Gerät einen Code.</value>
+    <comment>The page that sets up Burner, Bot and Storage on the first device of an account, on a computer. It can't ask for the person's password, fingerprint or face there, which making a recovery code needs. "The words" are the 12 words of that code, and the button is set_up_without_words.</comment>
+  </data>
   <data name="set_up_error_presence" xml:space="preserve">
     <value>Wir konnten nicht bestätigen, dass du es bist. Versuche es erneut.</value>
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The device asked for a fingerprint, a face or the screen lock, and it failed or was closed.</comment>
@@ -21939,6 +21943,18 @@ wie es sein sollte.</value>
     <value>Diese Änderung wurde nicht übernommen.</value>
     <comment>Account › Storage (ST3, ST4 in DESIGN-UI.md): a change the person made (such as a cap or the backup switch) was refused, and the app gave no words of its own for why.</comment>
   </data>
+  <data name="storage_aside_delete_body" xml:space="preserve">
+    <value>Darin ist, was dieses Gerät bis {} gespeichert hat: Dateien, E-Mails, gespeicherte Anmeldungen und Sitzungen.</value>
+    <comment>Under "Delete this storage for good?". The storage is this device's own, from before its person went back to an older one. {date} is a day.</comment>
+  </data>
+  <data name="storage_aside_delete_final" xml:space="preserve">
+    <value>Danach kann dieses Gerät nicht mehr zu ihm zurück.</value>
+    <comment>The second paragraph under "Delete this storage for good?", for a storage of this device's own that it could use again. "It" is the storage.</comment>
+  </data>
+  <data name="storage_aside_row" xml:space="preserve">
+    <value>Speicher, den dieses Gerät vorher genutzt hat</value>
+    <comment>A row on Storage: a storage of this device's own that it doesn't use now, since its person went back to an older one. They can use it again.</comment>
+  </data>
   <data name="storage_backup_line" xml:space="preserve">
     <value>Die Sicherung bei Google enthält nur versiegelte Kopien; die Schlüssel kommen nur mit, wenn die Sicherung deines Telefons sie enthält.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md), under the switch that puts this phone's storage in its operating-system backup with Google: the backup holds only sealed (encrypted) copies, and the keys that open them go with it only if the phone's own backup carries them. Google is a company name.</comment>
@@ -22118,6 +22134,14 @@ wie es sein sollte.</value>
   <data name="storage_indexer" xml:space="preserve">
     <value>Speicherindexer</value>
     <comment>Account &gt; Storage: the row for the device that keeps one storage for all the person's devices, a feature name</comment>
+  </data>
+  <data name="storage_kept_shared" xml:space="preserve">
+    <value>Andere nutzen ihn, deshalb bleibt er hier.</value>
+    <comment>In the row of a storage that this device keeps beside the one it uses, after a try to delete it: other devices or people use it, so nothing was deleted.</comment>
+  </data>
+  <data name="storage_kept_unread" xml:space="preserve">
+    <value>Er kann gerade nicht gelesen werden, deshalb bleibt er hier. Versuche es später erneut.</value>
+    <comment>In the row of a storage that this device keeps beside the one it uses, after a try to delete it: the device can't look into it, so it can't tell who uses it, and nothing was deleted.</comment>
   </data>
   <data name="storage_key_no_device" xml:space="preserve">
     <value>Wir kennen kein anderes deiner Geräte, das den Schlüssel zu deinem privaten Speicher hat. Öffne deine anderen Geräte: Eines davon hat ihn vielleicht noch.</value>
@@ -22490,6 +22514,10 @@ wie es sein sollte.</value>
   <data name="storage_unread" xml:space="preserve">
     <value>Dein Speicher konnte nicht gelesen werden.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): the app could not read where the network's data lives. A Retry button follows.</comment>
+  </data>
+  <data name="storage_use" xml:space="preserve">
+    <value>Diesen Speicher nutzen</value>
+    <comment>A button beside one of two storages that this device keeps: from then on the device uses this one.</comment>
   </data>
   <data name="storage_used_now" xml:space="preserve">
     <value>{} jetzt genutzt</value>
@@ -23002,6 +23030,14 @@ wie es sein sollte.</value>
   <data name="system" xml:space="preserve">
     <value>System</value>
     <comment>Used in Main/Account/Settings/SettingsForm-macOS.swift.</comment>
+  </data>
+  <data name="take_back_shared" xml:space="preserve">
+    <value>Andere nutzen den Speicher auf diesem Gerät. Entferne zuerst ihre Geräte und versuche es dann erneut.</value>
+    <comment>The answer of the page "Go back to the old device" while other devices or people use the storage that this device keeps: they would lose it. "Remove" is to take a device out of the network, on the page Devices.</comment>
+  </data>
+  <data name="take_back_stays" xml:space="preserve">
+    <value>Was dieses Gerät seit {} gespeichert hat, bleibt ebenfalls hier. Die beiden Speicher werden nicht zusammengeführt. Du wählst, welchen dieses Gerät nutzt.</value>
+    <comment>On "Go back to the old device": the storage made since this device started over isn't lost. The two storages are the old device's and the newer one. {date} is a day and a time.</comment>
   </data>
   <data name="tao_amount_linux" xml:space="preserve">
     <value>{} TAO</value>

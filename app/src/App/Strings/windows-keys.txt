@@ -3749,6 +3749,7 @@ set_coldkey
 set_coldkey_to_get_paid
 set_up_action
 set_up_error_failed
+set_up_error_no_unlock
 set_up_error_presence
 set_up_error_sign_in
 set_up_free_plan_computer
@@ -4075,6 +4076,9 @@ staying_on_this_exit_through_extender
 still_working
 storage_act_check
 storage_act_refused
+storage_aside_delete_body
+storage_aside_delete_final
+storage_aside_row
 storage_being_set_up
 storage_cap
 storage_cap_cache_note
@@ -4115,6 +4119,8 @@ storage_full_on_holder
 storage_hosted
 storage_hosted_line
 storage_indexer
+storage_kept_shared
+storage_kept_unread
 storage_key_no_device
 storage_key_other_device
 storage_kind_directory
@@ -4203,6 +4209,7 @@ storage_sync_offline
 storage_sync_offline_waiting
 storage_sync_waiting_for_holder
 storage_unread
+storage_use
 storage_used_now
 storage_where_devices_only
 storage_where_not_known
@@ -4305,6 +4312,8 @@ svc_update_message
 svc_update_title
 tab_bot
 tab_burner
+take_back_shared
+take_back_stays
 team_access
 team_add
 team_audit_api_key_created

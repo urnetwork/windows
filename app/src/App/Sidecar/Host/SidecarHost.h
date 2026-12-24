@@ -55,6 +55,10 @@ class DesktopDaemon {
     // (Screen::HoldFromDaemon): never close it. Null before the first look, and with nobody
     // signed in
     std::shared_ptr<const urnet::SidecarDaemon> daemon;
+    // with a sidecar on a computer that isn't in the person's network yet: "set_up" or
+    // "waiting", and who can let it in (NetworkState, Core/StateWords.h)
+    std::string networkState;
+    std::string networkReason;
   };
 
   DesktopDaemon() = default;

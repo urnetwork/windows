@@ -5,6 +5,7 @@
 
 #include <utility>
 
+#include "Sidecar/Areas/Account/Account.h"
 #include "Sidecar/Areas/Account/SignOutQuestion.h"
 #include "Sidecar/Host/SidecarHost.h"
 
@@ -72,13 +73,18 @@ void SignOutAsk::Draw(const Snapshot& now) {
   const auto act = [this, version = now.version](void (Controller::*yes)(int64_t) const) {
     return [this, version, yes] { Act([version, yes](const Controller& c) { (c.*yes)(version); }); };
   };
-  // TODO: the way to a recovery code, once its page opens from Settings (SetUpScreen.cpp)
   sheet_.Show(over_, context_,
               account::SignOutSheet(now, {.signOut = act(&Controller::signOut),
                                           .deleteStorage = act(&Controller::deleteStorageAndSignOut),
                                           .leaveStorage = act(&Controller::leaveStorageAndSignOut),
                                           .leave = act(&Controller::signOutAndLeave),
                                           .tryAgain = [this] { Act([](const Controller& c) { c.tryAgain(); }); },
+                                          .recoveryCode =
+                                              [this] {
+                                                Stay([follow = context_.follow] {
+                                                  follow(Section::Account, {{"settings"}, {account::kRecoveryCode}});
+                                                });
+                                              },
                                           .devices = [this] { Stay([&host = context_.host] { host.ShowDevices(); }); }}),
               [this] { Stay(); });
 }

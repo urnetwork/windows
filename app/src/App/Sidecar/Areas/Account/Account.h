@@ -31,6 +31,12 @@ inline constexpr const char* kDeviceApproval = "device_approval";
 // the first set-up of Burner, Bot and Storage here, and a device that waits to be let in
 inline constexpr const char* kSetUp = "set_up";
 inline constexpr const char* kWaiting = "waiting";
+// Settings' row for a later recovery code, by the sdk's id
+inline constexpr const char* kRecoveryCode = "recovery_code";
+// a device whose keys are lost, and the way back to an older one that is kept here; the
+// argument is that one's id, or "" for whichever the code or the pass opens
+inline constexpr const char* kLostKeys = "lost_keys";
+inline constexpr const char* kTakeBack = "take_back";
 // Bridge: the devices with what each offers, a device's endpoints and one endpoint.
 inline constexpr const char* kBridge = "BR1";
 // a public name's sign-in; its argument is "443 app.example"

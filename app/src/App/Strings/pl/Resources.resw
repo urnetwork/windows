@@ -19000,6 +19000,10 @@ treść świata</value>
     <value>Nie udało się skonfigurować Burner i Bot. Spróbuj ponownie.</value>
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The set-up was refused, and nothing changed.</comment>
   </data>
+  <data name="set_up_error_no_unlock" xml:space="preserve">
+    <value>Ten komputer nie może sprawdzić, że to Ty, a kod odzyskiwania tego wymaga. Na razie kontynuuj bez słów i utwórz kod później na innym urządzeniu.</value>
+    <comment>The page that sets up Burner, Bot and Storage on the first device of an account, on a computer. It can't ask for the person's password, fingerprint or face there, which making a recovery code needs. "The words" are the 12 words of that code, and the button is set_up_without_words.</comment>
+  </data>
   <data name="set_up_error_presence" xml:space="preserve">
     <value>Nie udało się potwierdzić, że to Ty. Spróbuj ponownie.</value>
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The device asked for a fingerprint, a face or the screen lock, and it failed or was closed.</comment>
@@ -21034,6 +21038,18 @@ takiego, jakim powinien być.</value>
     <value>Ta zmiana nie została wprowadzona.</value>
     <comment>Account › Storage (ST3, ST4 in DESIGN-UI.md): a change the person made (such as a cap or the backup switch) was refused, and the app gave no words of its own for why.</comment>
   </data>
+  <data name="storage_aside_delete_body" xml:space="preserve">
+    <value>Zawiera to, co to urządzenie zapisało do {}: pliki, pocztę, zapisane loginy i sesje.</value>
+    <comment>Under "Delete this storage for good?". The storage is this device's own, from before its person went back to an older one. {date} is a day.</comment>
+  </data>
+  <data name="storage_aside_delete_final" xml:space="preserve">
+    <value>Potem to urządzenie nie będzie mogło do niej wrócić.</value>
+    <comment>The second paragraph under "Delete this storage for good?", for a storage of this device's own that it could use again. "It" is the storage.</comment>
+  </data>
+  <data name="storage_aside_row" xml:space="preserve">
+    <value>Pamięć, z której to urządzenie korzystało wcześniej</value>
+    <comment>A row on Storage: a storage of this device's own that it doesn't use now, since its person went back to an older one. They can use it again.</comment>
+  </data>
   <data name="storage_backup_line" xml:space="preserve">
     <value>Kopia zapasowa w Google zawiera tylko zapieczętowane kopie, a klucze trafiają do niej tylko wtedy, gdy zawiera je kopia zapasowa telefonu.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md), under the switch that puts this phone's storage in its operating-system backup with Google: the backup holds only sealed (encrypted) copies, and the keys that open them go with it only if the phone's own backup carries them. Google is a company name.</comment>
@@ -21213,6 +21229,14 @@ takiego, jakim powinien być.</value>
   <data name="storage_indexer" xml:space="preserve">
     <value>Indekser magazynu</value>
     <comment>Account &gt; Storage: the row for the device that keeps one storage for all the person's devices, a feature name</comment>
+  </data>
+  <data name="storage_kept_shared" xml:space="preserve">
+    <value>Korzystają z niej inni, więc zostaje tutaj.</value>
+    <comment>In the row of a storage that this device keeps beside the one it uses, after a try to delete it: other devices or people use it, so nothing was deleted.</comment>
+  </data>
+  <data name="storage_kept_unread" xml:space="preserve">
+    <value>Nie można jej teraz odczytać, więc zostaje tutaj. Spróbuj ponownie później.</value>
+    <comment>In the row of a storage that this device keeps beside the one it uses, after a try to delete it: the device can't look into it, so it can't tell who uses it, and nothing was deleted.</comment>
   </data>
   <data name="storage_key_no_device" xml:space="preserve">
     <value>Nie wiemy o żadnym innym Twoim urządzeniu, które ma klucz do Twojej prywatnej pamięci. Otwórz pozostałe urządzenia: któreś z nich może go jeszcze mieć.</value>
@@ -21601,6 +21625,10 @@ takiego, jakim powinien być.</value>
   <data name="storage_unread" xml:space="preserve">
     <value>Nie udało się odczytać pamięci.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): the app could not read where the network's data lives. A Retry button follows.</comment>
+  </data>
+  <data name="storage_use" xml:space="preserve">
+    <value>Użyj tej pamięci</value>
+    <comment>A button beside one of two storages that this device keeps: from then on the device uses this one.</comment>
   </data>
   <data name="storage_used_now" xml:space="preserve">
     <value>Teraz używane: {}</value>
@@ -22161,6 +22189,14 @@ takiego, jakim powinien być.</value>
   <data name="system" xml:space="preserve">
     <value>System</value>
     <comment>Used in Main/Account/Settings/SettingsForm-macOS.swift.</comment>
+  </data>
+  <data name="take_back_shared" xml:space="preserve">
+    <value>Z pamięci na tym urządzeniu korzystają inni. Najpierw usuń ich urządzenia, a potem spróbuj ponownie.</value>
+    <comment>The answer of the page "Go back to the old device" while other devices or people use the storage that this device keeps: they would lose it. "Remove" is to take a device out of the network, on the page Devices.</comment>
+  </data>
+  <data name="take_back_stays" xml:space="preserve">
+    <value>To, co to urządzenie zapisało od {}, też tu zostaje. Obie pamięci nie są łączone. Wybierasz, z której korzysta to urządzenie.</value>
+    <comment>On "Go back to the old device": the storage made since this device started over isn't lost. The two storages are the old device's and the newer one. {date} is a day and a time.</comment>
   </data>
   <data name="tao_amount_linux" xml:space="preserve">
     <value>{} TAO</value>

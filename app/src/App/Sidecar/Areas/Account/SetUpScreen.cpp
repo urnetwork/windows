@@ -44,6 +44,7 @@ hstring SetUpErrorWords(const std::string& error) {
   if (error == urnet::SidecarSetUpErrorPresence) return Loc("set_up_error_presence");
   if (error == urnet::SidecarSetUpErrorOffline) return Loc("sidecar_state_offline");
   if (error == urnet::SidecarSetUpErrorSignIn) return Loc("set_up_error_sign_in");
+  if (error == urnet::SidecarSetUpErrorNoUnlock) return Loc("set_up_error_no_unlock");
   return Loc("set_up_error_failed");
 }
 
@@ -83,11 +84,12 @@ class SetUpScreen final : public ControllerScreen<SetUp, SetUpSnapshot> {
   explicit SetUpScreen(const ScreenContext& context)
       : ControllerScreen(context, Loc("set_up_title")),
         asked_(settings::AskedPage::Make([this](std::vector<kit::Action> foot) { page().SetFoot(std::move(foot)); })) {
+    ShowsBeforeNetwork();
     SetBody(asked_->root());
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openSetUpViewController(api); },
          [](const SetUp& c) { c.setOffline(HasNoNetwork()); });
-    left_ = &Hold<storage::KeptController, storage::KeptSnapshot>(
-        [](const urnet::Sidecar& sidecar, const urnet::Api&) { return sidecar.openKeptStorageViewController(); },
+    left_ = &HoldFromDaemon<storage::KeptController, storage::KeptSnapshot>(
+        [](const urnet::SidecarDaemon& daemon) { return daemon.openKeptStorageViewController(); },
         [this](const storage::KeptSnapshot* kept) { ShowLeft(kept ? std::optional(*kept) : std::nullopt); });
   }
   ~SetUpScreen() override { Forget(); }
@@ -201,7 +203,9 @@ class SetUpScreen final : public ControllerScreen<SetUp, SetUpSnapshot> {
     items.push_back(WordsItem("line", Loc("set_up_intro")));
     if (now.own_store) items.push_back(WordsItem("more", Loc("set_up_free_plan_computer")));
     AddError(asked.said);
-    storage::AddLeftStorage(items, kept_, [this](const storage::KeptStorage& left) { AskToDelete(left); });
+    storage::AddLeftStorage(items, kept_,
+                            {.ask = [this](const storage::KeptStorage& left) { AskToDelete(left); },
+                             .use = [this](const std::string& id) { context().open({account::kTakeBack, id}); }});
     asked.endsBefore = storage::kLeftStorage;
     // an older sign-in can't, and another press wouldn't mend it
     if (now.error_id == urnet::SidecarSetUpErrorSignIn) return;
@@ -379,6 +383,7 @@ bool AsksForCode(const WaitSnapshot& now) {
 class WaitingScreen final : public ControllerScreen<Wait, WaitSnapshot> {
  public:
   explicit WaitingScreen(const ScreenContext& context) : ControllerScreen(context, Loc("waiting_for_approval")) {
+    ShowsBeforeNetwork();
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openWaitingViewController(api); },
          [](const Wait& c) { c.setOffline(HasNoNetwork()); });
   }
@@ -602,6 +607,9 @@ void AddSetUpSamples(Areas& areas) {
   own.own_store = true;
   own.error_id = urnet::SidecarSetUpErrorPresence;
   add("set-up-free", std::move(own));
+  SetUpSnapshot noUnlock = SampleSetUp(urnet::SidecarSetUpWords);
+  noUnlock.error_id = urnet::SidecarSetUpErrorNoUnlock;
+  add("set-up-no-unlock", std::move(noUnlock));
   SetUpSnapshot signIn = SampleSetUp(urnet::SidecarSetUpIntro);
   signIn.error_id = urnet::SidecarSetUpErrorSignIn;
   add("set-up-sign-in", std::move(signIn));
@@ -619,6 +627,39 @@ void AddSetUpSamples(Areas& areas) {
   add("recovery-code-off", SampleEnd(urnet::SidecarSetUpCodeOff, true));
   add("recovery-code-unknown", SampleEnd(urnet::SidecarSetUpCodeUnknown, false));
   add("recovery-code-approval", SampleEnd(urnet::SidecarSetUpCodeApproval, false));
+}
+
+// What stands over Burner, Bot and Storage before this computer is in the network.
+class PlacePreview final : public Screen {
+ public:
+  PlacePreview(const ScreenContext& context, const DesktopDaemon::View& daemon)
+      : Screen(context, Loc("account_storage")) {
+    ShowsWithoutSidecar();
+    const auto nothing = [](const std::string&) {};
+    Show(HostStateItems(daemon, {.act = nothing, .restart = [] {}, .open = nothing}));
+  }
+};
+
+void AddPlaceSamples(Areas& areas) {
+  const auto add = [&areas](const char* name, const char* state, const char* reason) {
+    DesktopDaemon::View daemon;
+    daemon.state = "ready";
+    daemon.networkState = state;
+    daemon.networkReason = reason;
+    areas.AddPreview(name, {.section = Section::Account, .detail = [daemon](const ScreenContext& context) {
+                              return std::make_shared<PlacePreview>(context, daemon);
+                            }});
+  };
+  add("place-set-up", "set_up", "");
+  add("place-setting-up", "set_up", "asked");
+  add("place-waiting", "waiting", urnet::SidecarWaitingByDevice);
+  add("place-removed", "waiting", urnet::SidecarWaitingRemoved);
+  DesktopDaemon::View lost;
+  lost.state = "unavailable";
+  lost.reasonId = urnet::SidecarDaemonReasonKeystoreLost;
+  areas.AddPreview("place-lost-keys", {.section = Section::Account, .detail = [lost](const ScreenContext& context) {
+                                         return std::make_shared<PlacePreview>(context, lost);
+                                       }});
 }
 
 void AddWaitingSamples(Areas& areas) {
@@ -658,11 +699,12 @@ void AddWaitingSamples(Areas& areas) {
 void AddSetUp(Areas& areas) {
   areas.AddScreen(kSetUp, MakesScreen<SetUpScreen>());
   areas.AddScreen(kWaiting, MakesScreen<WaitingScreen>());
-  // TODO(windows-pages): Settings' row "recovery_code" opens the set-up page too. It shows as
-  // soon as a screen has its id, and stays off until the sdk's controller has a way over the
-  // desktop's daemon: without one the page would read for ever.
+  // in a network that runs it is the page of a later code; Settings' row shows as soon as a
+  // screen has its id
+  areas.AddScreen(kRecoveryCode, MakesScreen<SetUpScreen>());
   AddSetUpSamples(areas);
   AddWaitingSamples(areas);
+  AddPlaceSamples(areas);
 }
 
 }  // namespace urnw::sidecar::account
