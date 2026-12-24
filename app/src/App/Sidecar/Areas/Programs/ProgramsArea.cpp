@@ -11,6 +11,7 @@
 #include "Sidecar/Areas/Programs/ProgramScreen.h"
 #include "Sidecar/Areas/Programs/ProgramsScreen.h"
 #include "Sidecar/Areas/Programs/ReviewerLink.h"
+#include "Sidecar/Areas/Programs/ReviewerScreen.h"
 #include "Sidecar/Areas/Programs/ScheduleScreen.h"
 #include "Sidecar/Areas/Programs/TemplateResultsScreen.h"
 #include "Sidecar/Areas/Programs/TemplatesScreen.h"
@@ -26,6 +27,7 @@ void AddPrograms(Areas& areas, std::shared_ptr<RunLink> link) {
   AddImport(areas);
   const auto reviewers = std::make_shared<ReviewerLink>();
   AddTemplates(areas, link, reviewers);
+  AddReviewer(areas, link, reviewers);
   AddTemplateResults(areas);
 }
 

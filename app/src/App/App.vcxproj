@@ -944,6 +944,7 @@
     <ClCompile Include="Sidecar\Areas\Programs\ProgramScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Programs\ProgramSheets.cpp" />
     <ClCompile Include="Sidecar\Areas\Programs\ProgramsScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Programs\ReviewerScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Programs\SavedFile.cpp" />
     <ClCompile Include="Sidecar\Areas\Programs\ScheduleScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Programs\ScheduleTerms.cpp" />
@@ -968,6 +969,7 @@
     <ClInclude Include="Sidecar\Areas\Programs\ProgramSheets.h" />
     <ClInclude Include="Sidecar\Areas\Programs\ProgramsScreen.h" />
     <ClInclude Include="Sidecar\Areas\Programs\ReviewerLink.h" />
+    <ClInclude Include="Sidecar\Areas\Programs\ReviewerScreen.h" />
     <ClInclude Include="Sidecar\Areas\Programs\SavedFile.h" />
     <ClInclude Include="Sidecar\Areas\Programs\ScheduleScreen.h" />
     <ClInclude Include="Sidecar\Areas\Programs\ScheduleTerms.h" />
