@@ -878,6 +878,25 @@ void HolderCases() {
     Check(h.drawn == Texts({"none", "none", "one", "two"}), "holder: a failed read is not the last");
   }
   {
+    // an act that has to have an answer, also where no controller takes it
+    Held h;
+    Texts told;
+    const auto ask = [&] {
+      h.holder->Act([&](const FakeController&) { told.push_back("asked"); }, [&] { told.push_back("nobody"); });
+    };
+    ask();
+    Check(told == Texts{"nobody"}, "holder: with nothing open it is told at once");
+    h.holder->Open([] { return FakeController(); });
+    ask();
+    Check(told == Texts{"nobody"}, "holder: while it opens nobody knows yet");
+    h.Settle();
+    Check(told == Texts({"nobody", "nobody"}), "holder: an empty handle takes no act, and that is told");
+    h.Open();
+    ask();
+    h.Settle();
+    Check(told == Texts({"nobody", "nobody", "asked"}), "holder: a controller takes it, and nothing else is told");
+  }
+  {
     // another in place of the first: what the first still says is not drawn
     Held h;
     h.Open();
