@@ -68,6 +68,8 @@ class DesktopDaemon {
   void retry() const { daemon_.retry(); }
   void restart() const { daemon_.restart(); }
   void pair() const { daemon_.pair(); }
+  // The question before this computer is signed out: also where the daemon doesn't answer.
+  urnet::SidecarSignOutViewController openSignOut() const { return daemon_.openSignOutViewController(); }
 
  private:
   urnet::SidecarDaemon daemon_;
@@ -98,7 +100,8 @@ class SidecarHost {
     // shows the network's devices, the list the app has always had
     std::function<void()> showDevices;
     // signs this network out and in to another of the person's, by its token
-    std::function<void(const std::string& byJwt)> switchNetwork;
+    // `stayed` runs where they keep this one after all.
+    std::function<void(const std::string& byJwt, std::function<void()> stayed)> switchNetwork;
     // the shell, or where the daemon stands, changed
     std::function<void()> onChanged;
   };
@@ -130,9 +133,14 @@ class SidecarHost {
   void Do(const std::string& actionId);
 
   // Team's: the network's devices, and another of the person's networks in this one's
-  // place. After the second this sign-in is over, and every page with it.
+  // place. After the second this sign-in is over, and every page with it, but where the
+  // person `stayed`: they are asked first about what this computer would lose.
   void ShowDevices() const;
-  void SwitchNetwork(const std::string& byJwt) const;
+  void SwitchNetwork(const std::string& byJwt, std::function<void()> stayed) const;
+
+  // Opens the daemon's sign-out (Shell/SignOutAsk.h). It answers on the UI thread, with
+  // null where nobody is there to ask; the caller closes what it gets, off that thread.
+  void OpenSignOut(std::function<void(const std::shared_ptr<urnet::SidecarSignOutViewController>&)> opened);
 
   // The open sidecar with the member's Api, or null: gate closed, signed out, or none
   // here.

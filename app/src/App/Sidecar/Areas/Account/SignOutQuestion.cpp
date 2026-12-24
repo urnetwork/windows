@@ -21,9 +21,6 @@ using kit::hstring;
 using pages::Loc;
 using Snapshot = urnet::SidecarSignOutSnapshot;
 
-// TODO: the sdk's own constant, once its source over the daemon is there
-constexpr char kSignOutNoAnswer[] = "sign_out_no_answer";
-
 hstring CountOf(const char* key, int64_t count) { return count <= 0 ? hstring{} : SayCount(key, count, count); }
 
 // One paragraph each, less the empty ones. A yes is given to all of them.
@@ -92,7 +89,7 @@ void AddFailed(SheetParts& parts, const Snapshot& now, const SignOutActs& acts) 
     AddLines(parts, {Loc("sign_out_device_stays")});
   } else {
     // the services don't answer, so nobody can say what stays, or the sign-out failed
-    AddLines(parts, {error == kSignOutNoAnswer ? Loc("sign_out_no_answer") : Loc("sign_out_failed")});
+    AddLines(parts, {error == urnet::SidecarSignOutNoAnswer ? Loc("sign_out_no_answer") : Loc("sign_out_failed")});
     AddLinks(parts, {std::move(leave)});
     leave = {.label = Loc("try_again"), .run = acts.tryAgain};
   }
@@ -199,7 +196,7 @@ void AddSignOutSamples(Areas& areas) {
   add("sign-out-offline", SampleFailed(urnet::SidecarSignOutOffline));
   add("sign-out-failed", SampleFailed("internal"));
   add("sign-out-own-ur", SampleFailed(urnet::SidecarSignOutNotHere));
-  add("sign-out-no-answer", SampleFailed(kSignOutNoAnswer));
+  add("sign-out-no-answer", SampleFailed(urnet::SidecarSignOutNoAnswer));
   add("sign-out-leaving", Sample(urnet::SidecarSignOutStepSigningOut));
 }
 

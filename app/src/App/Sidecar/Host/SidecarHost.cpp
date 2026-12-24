@@ -76,8 +76,27 @@ void SidecarHost::ShowDevices() const {
   if (callbacks_.showDevices) callbacks_.showDevices();
 }
 
-void SidecarHost::SwitchNetwork(const std::string& byJwt) const {
-  if (callbacks_.switchNetwork) callbacks_.switchNetwork(byJwt);
+void SidecarHost::SwitchNetwork(const std::string& byJwt, std::function<void()> stayed) const {
+  if (callbacks_.switchNetwork) callbacks_.switchNetwork(byJwt, std::move(stayed));
+}
+
+void SidecarHost::OpenSignOut(
+    std::function<void(const std::shared_ptr<urnet::SidecarSignOutViewController>&)> opened) {
+  const auto answer = [ui = callbacks_.ui, opened = std::move(opened)](
+                          std::shared_ptr<urnet::SidecarSignOutViewController> controller) {
+    ui([opened, controller = std::move(controller)] { opened(controller); });
+  };
+  gate_.connection().Act(
+      [answer](const DesktopDaemon& daemon) {
+        std::shared_ptr<urnet::SidecarSignOutViewController> controller;
+        try {
+          controller = std::make_shared<urnet::SidecarSignOutViewController>(daemon.openSignOut());
+        } catch (...) {
+          LogWarn("sidecar: the question before a sign-out didn't open");
+        }
+        answer(controller && *controller ? std::move(controller) : nullptr);
+      },
+      [answer] { answer(nullptr); });
 }
 
 std::function<urnet::Api()> SidecarHost::ApiOpener() const {

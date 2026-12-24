@@ -288,9 +288,13 @@ class TeamNetworksScreen final : public ControllerScreen<Controller, Snapshot> {
  protected:
   void Draw(const Snapshot* snapshot) override {
     const urnet::SidecarTeamSwitch* change = snapshot && snapshot->switching ? &*snapshot->switching : nullptr;
+    // the person stayed, and may choose again
+    if (!change) went_ = false;
     if (change && !change->by_jwt.empty() && !went_) {
       went_ = true;
-      host().SwitchNetwork(change->by_jwt);
+      host().SwitchNetwork(change->by_jwt, [this, weak = weak_from_this()] {
+        if (weak.lock()) Act([](const Controller& c) { c.stayHere(); });
+      });
     }
     std::vector<kit::Item> items;
     kit::Read read;

@@ -94,11 +94,19 @@ class ControllerHolder {
   }
 
   // Runs `action` on the controller, after what was asked of it before. The sdk's
-  // actions return at once; what they did shows in a later snapshot.
-  void Act(std::function<void(const Controller&)> action) {
-    if (!held_) return;
-    loops_.worker([held = held_, action = std::move(action)] {
-      if (held->controller) held->Try("act", [&] { action(*held->controller); });
+  // actions return at once; what they did shows in a later snapshot. Where there is no
+  // controller `otherwise` runs in its place: on the worker, or at once with nothing open.
+  void Act(std::function<void(const Controller&)> action, std::function<void()> otherwise = {}) {
+    if (!held_) {
+      if (otherwise) otherwise();
+      return;
+    }
+    loops_.worker([held = held_, action = std::move(action), otherwise = std::move(otherwise)] {
+      if (held->controller) {
+        held->Try("act", [&] { action(*held->controller); });
+      } else if (otherwise) {
+        otherwise();
+      }
     });
   }
 

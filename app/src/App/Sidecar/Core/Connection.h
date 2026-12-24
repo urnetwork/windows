@@ -102,8 +102,11 @@ class Connection {
   void Retry() {
     Act([](const Daemon& daemon) { daemon.retry(); });
   }
-  // An action of the daemon's, in order, off the UI thread.
-  void Act(std::function<void(const Daemon&)> action) { daemon_.Act(std::move(action)); }
+  // An action of the daemon's, in order, off the UI thread. `otherwise` where there is none
+  // (ControllerHolder.h).
+  void Act(std::function<void(const Daemon&)> action, std::function<void()> otherwise = {}) {
+    daemon_.Act(std::move(action), std::move(otherwise));
+  }
 
   // Calls the sidecar in order with the daemon's own calls, off the UI thread.
   void With(std::function<void(const Sidecar&)> call) {

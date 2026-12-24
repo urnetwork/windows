@@ -106,6 +106,7 @@ void SidecarShell::Build() {
   BuildContent();
   BuildKeys();
   planSheet_ = std::make_unique<compute::PlanSheet>(frame_.content, ContextFor({}));
+  signOut_ = std::make_unique<SignOutAsk>(frame_.content, ContextFor({}));
   plans_->OnHost();
   Fit();
   migrationBar_->Show(Snapshot().bar.value_or(urnet::SidecarShellBar{}));
@@ -310,6 +311,7 @@ std::string SidecarShell::End() {
   ended_ = true;
   const Section section = navigator_.section();
 
+  signOut_.reset();
   planSheet_.reset();
   // the screens first, with their controllers
   inSight_ = {};
