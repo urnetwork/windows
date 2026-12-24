@@ -82,18 +82,42 @@ func TestLogUpload(t *testing.T) {
 	t.Logf("%s", output)
 }
 
+// A defect put back in a copy of one header, and the check that names it.
+type logUploadNegativeControl struct {
+	defect     string
+	headerName string
+	find       string
+	replace    string
+	want       string
+}
+
 // Put each defect back in a copy of its header and require the harness to
-// fail on the check that names it.
-func TestLogUploadNegativeControls(t *testing.T) {
-	t.Parallel()
-	type negativeControl struct {
-		defect     string
-		headerName string
-		find       string
-		replace    string
-		want       string
+// fail on the check that names it. Each control is a compile of its own, so
+// the controls are several tests, which run side by side.
+func requireLogUploadNegativeControls(t *testing.T, controls []logUploadNegativeControl) {
+	t.Helper()
+	for _, control := range controls {
+		find, replace := control.find, control.replace
+		program := logUploadTestProgram(t, map[string]func(string) string{
+			control.headerName: func(source string) string {
+				return strings.Replace(source, find, replace, 1)
+			},
+		})
+		output, err := exec.Command(program).CombinedOutput()
+		if err == nil || !strings.Contains(string(output), control.want) {
+			t.Errorf("negative control %q was not detected (want %q): %v\n%s", control.defect,
+				control.want, err, output)
+			continue
+		}
+		t.Logf("negative control detected: %s", control.defect)
 	}
-	controls := []negativeControl{
+}
+
+// Defects in the carrier, the standalone device's refusal and lifetime, and the app's
+// fallback.
+func TestLogUploadRejectsAWrongCarrier(t *testing.T) {
+	t.Parallel()
+	requireLogUploadNegativeControls(t, []logUploadNegativeControl{
 		{
 			defect:     "the provider-only device carries it while a session runs",
 			headerName: "LogUpload.h",
@@ -136,6 +160,14 @@ func TestLogUploadNegativeControls(t *testing.T) {
 			replace:    "  if (answer == ServiceAnswer::Accepted) return AppStep::Done;",
 			want:       "app: no second upload beside the one in flight",
 		},
+	})
+}
+
+// Defects in the upload in flight: its thread, one at a time, its device, its outcome
+// and its finish hook.
+func TestLogUploadRejectsAWrongFlight(t *testing.T) {
+	t.Parallel()
+	requireLogUploadNegativeControls(t, []logUploadNegativeControl{
 		{
 			defect:     "the flight runs the upload on the caller's thread",
 			headerName: "LogUpload.h",
@@ -192,6 +224,13 @@ func TestLogUploadNegativeControls(t *testing.T) {
 			replace:    "  if (pendingId == 0 || statusId == 0 || !IsFinished(statusState)) return std::nullopt;",
 			want:       "completion: never another upload's",
 		},
+	})
+}
+
+// Defects in the app's request thread and its exit rule.
+func TestLogUploadRejectsAWrongAppRequest(t *testing.T) {
+	t.Parallel()
+	requireLogUploadNegativeControls(t, []logUploadNegativeControl{
 		{
 			defect:     "the app's request runs on the caller's thread",
 			headerName: "FeedbackLogUpload.h",
@@ -213,6 +252,13 @@ func TestLogUploadNegativeControls(t *testing.T) {
 			replace:    "      (void)callJoinBudget_;\n      channel_->wake.wait(lock, [this] { return !channel_->running; });\n      return true;",
 			want:       "exit: destruction returns while the old path's call still runs",
 		},
+	})
+}
+
+// Defects in the feedback id check and the request, reply and status on the wire.
+func TestLogUploadRejectsAWrongWire(t *testing.T) {
+	t.Parallel()
+	requireLogUploadNegativeControls(t, []logUploadNegativeControl{
 		{
 			defect:     "a path separator in the feedback id",
 			headerName: "Protocol.h",
@@ -255,6 +301,13 @@ func TestLogUploadNegativeControls(t *testing.T) {
 			replace:    "",
 			want:       "app logs: the request names the app's directory",
 		},
+	})
+}
+
+// Defects in the app's own log files.
+func TestLogUploadRejectsAWrongAppFile(t *testing.T) {
+	t.Parallel()
+	requireLogUploadNegativeControls(t, []logUploadNegativeControl{
 		{
 			defect:     "a file glog did not write taken from the app's directory",
 			headerName: "AppLogFiles.h",
@@ -283,18 +336,5 @@ func TestLogUploadNegativeControls(t *testing.T) {
 			replace:    "    if (a.lastWriteTime != b.lastWriteTime) return a.lastWriteTime < b.lastWriteTime;",
 			want:       "app logs: then the newest first, files written at once in name order",
 		},
-	}
-	for _, control := range controls {
-		find, replace := control.find, control.replace
-		program := logUploadTestProgram(t, map[string]func(string) string{
-			control.headerName: func(source string) string {
-				return strings.Replace(source, find, replace, 1)
-			},
-		})
-		output, err := exec.Command(program).CombinedOutput()
-		if err == nil || !strings.Contains(string(output), control.want) {
-			t.Errorf("negative control %q was not detected (want %q): %v\n%s", control.defect,
-				control.want, err, output)
-		}
-	}
+	})
 }
