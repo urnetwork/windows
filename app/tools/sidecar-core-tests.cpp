@@ -1495,7 +1495,7 @@ void StoredSizeCases() {
 }
 
 void TabCases() {
-  constexpr double kColumn = 7.5;
+  static constexpr double kColumn = 7.5;
   const auto columnsOf = [](std::u16string_view text) {
     std::vector<double> widths(text.size(), kColumn);
     SetTabWidths(text, kColumn, widths);
@@ -1657,6 +1657,10 @@ void EndSeenCases() {
   Check(!end.asks() && !end.seen() && !end.GoesOn(0, 100, 500), "a step that asks nothing shows no edge");
   Check(!end.Look(0, 500, 500) && !end.seen(), "and nothing is seen of it");
   Check(end.Ask("long, and one word more") && !end.seen(), "the request that comes back starts again");
+  // the request ends at 280 of 500, in a view of 300 whose last 44 "More below" covers
+  end.Drawn();
+  Check(!end.Look(0, 300 - 44, 280) && !end.seen(), "an end under \"More below\" is not in view");
+  Check(end.Look(24, 300 - 44, 280) && end.seen(), "it is once it stands over it");
   EndSeen nameless;
   Check(nameless.Ask("") && !nameless.seen(), "a request without a name is one too");
 }
