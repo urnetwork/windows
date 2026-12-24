@@ -14,8 +14,8 @@
 #include "PageContext.h"
 #include "Sidecar/Areas/Account/Account.h"
 #include "Sidecar/Areas/Account/TeamParts.h"
+#include "Sidecar/Areas/Account/TeamRuleWords.h"
 #include "Sidecar/Areas/Account/TeamWords.h"
-#include "Sidecar/Core/LeftToRight.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/RowList.h"
 
@@ -76,26 +76,20 @@ hstring DeviceStateWords(const std::string& id) {
   return Loc("sidecar_state_unavailable");
 }
 
-// Why this device can't show the policy, in the place of the common words for it.
-ReadWords WordsOf(const Snapshot* snapshot) {
-  ReadWords words = TeamReadWords(snapshot ? snapshot->read : std::nullopt);
-  const std::string error = snapshot && snapshot->read ? snapshot->read->error_id : std::string();
-  hstring why;
-  if (error == urnet::SidecarTeamAccessNotHeld) why = Loc("team_roles_not_held");
-  if (error == urnet::SidecarTeamAccessUpgrade) why = Loc("team_roles_upgrade");
-  if (error == urnet::SidecarTeamAccessForked) why = Loc("team_roles_forked");
-  if (!why.empty()) words.failed = words.unavailable = why;
-  return words;
-}
-
-// What a rule names, such as group:design and tag:db, as the policy writes it.
-hstring Selectors(const std::optional<urnet::StringList>& names) {
-  std::wstring line;
-  for (const std::string& name : ValuesOf(names)) line += (line.empty() ? L"" : L", ") + std::wstring(NameText(name));
-  return hstring{LeftToRightText(line)};
-}
-
 // ---- rows ----
+
+// When a rule counts, and what its writer noted.
+std::vector<hstring> RuleNotes(const Rule& rule) {
+  std::vector<hstring> notes;
+  if (rule.kind_id == urnet::SidecarTeamAccessRuleRequest) notes.push_back(Loc("team_role_rule_request"));
+  if (rule.expired) {
+    notes.push_back(Loc("claim_expired"));
+  } else if (0 < rule.expires_millis) {
+    notes.push_back(FactsLine({Loc("expires"), DateTimeText(rule.expires_millis)}));
+  }
+  if (!rule.note.empty()) notes.push_back(NameText(rule.note));
+  return notes;
+}
 
 // One rule: what it reaches, by which ports, and under which conditions.
 kit::Row RuleRow(const Rule& rule) {
@@ -104,17 +98,8 @@ kit::Row RuleRow(const Rule& rule) {
     if (!line.empty()) lines = lines.empty() ? line : lines + L"\n" + line;
   };
   add(FactsLine({Selectors(rule.allow), Selectors(rule.ports)}));
-  if (rule.kind_id == urnet::SidecarTeamAccessRuleRequest) add(Loc("team_role_rule_request"));
-  if (rule.expired) {
-    add(Loc("claim_expired"));
-  } else if (0 < rule.expires_millis) {
-    add(FactsLine({Loc("expires"), DateTimeText(rule.expires_millis)}));
-  }
-  add(NameText(rule.note));
-  return {.key = "rule-" + rule.key,
-          .title = FactsLine({Say("team_role_rule_number", rule.number), NameText(rule.name)}),
-          .whole = true,
-          .supporting = lines};
+  for (const hstring& note : RuleNotes(rule)) add(note);
+  return {.key = "rule-" + rule.key, .title = RuleTitle(rule), .whole = true, .supporting = lines};
 }
 
 kit::Row HolderRow(const Holder& holder) {
@@ -173,10 +158,12 @@ class TeamRolesScreen final : public ControllerScreen<Controller, Snapshot> {
                        .part = kit::Search{.name = Loc("team_roles_search"),
                                            .query = winrt::to_hstring(snapshot->query),
                                            .changed = [this](std::string words) {
-                                             Act([words = std::move(words)](const Controller& c) { c.setQuery(words); });
+                                             Act([words = std::move(words)](const Controller& c) {
+                                               c.setQuery(words);
+                                             });
                                            }}});
     }
-    items.push_back(ReadItem(snapshot, WordsOf(snapshot)));
+    items.push_back(ReadItem(snapshot, PolicyReadWords(snapshot ? snapshot->read : std::nullopt)));
     if (!shown) return items;
     if (!snapshot->query.empty()) {
       if (list_.count() == 0) items.push_back(MessageItem("no-match", Loc("bot_agents_no_match")));
@@ -278,7 +265,7 @@ class TeamRolesScreen final : public ControllerScreen<Controller, Snapshot> {
     items.push_back({.key = key, .part = kit::Group{{{.key = key, .title = line, .whole = true}}}});
   }
 
-  static void AddRules(std::vector<kit::Item>& items, const RolePage& page, const Role& role) {
+  void AddRules(std::vector<kit::Item>& items, const RolePage& page, const Role& role) {
     items.push_back({.key = "rules-title", .part = kit::SectionTitle{Loc("approval_field_reaches")}});
     kit::Group group;
     for (const Rule& rule : ValuesOf(page.rules)) group.rows.push_back(RuleRow(rule));
@@ -286,6 +273,12 @@ class TeamRolesScreen final : public ControllerScreen<Controller, Snapshot> {
     if (shown == 0) {
       items.push_back(NoteItem("no-rules", Loc("team_role_no_rules")));
       return;
+    }
+    if (shown < role.rule_count) {
+      group.rows.push_back({.key = "all-rules",
+                            .title = Loc("bot_agents_show_all"),
+                            .end = kit::End::Go(),
+                            .press = [this, key = role.key] { context().open({kTeamRules, key}); }});
     }
     items.push_back({.key = "rules", .part = std::move(group)});
     if (shown < role.rule_count) {

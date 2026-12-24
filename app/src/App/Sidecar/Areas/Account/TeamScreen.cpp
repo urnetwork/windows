@@ -37,6 +37,7 @@ hstring RowTitle(const std::string& id) {
   if (id == urnet::SidecarTeamRowAuthKeys) return Loc("team_auth_keys");
   if (id == urnet::SidecarTeamRowOauthClients) return Loc("team_oauth_clients");
   if (id == urnet::SidecarTeamRowRoles) return Loc("team_roles");
+  if (id == urnet::SidecarTeamRowAccessRules) return Loc("team_scope_policy");
   if (id == urnet::SidecarTeamRowIdentityProvider) return Loc("team_identity_provider");
   if (id == urnet::SidecarTeamRowCustomDomain) return Loc("team_custom_domain");
   if (id == urnet::SidecarTeamRowAuditLog) return Loc("team_audit_log");
@@ -51,6 +52,7 @@ std::string RowPage(const std::string& id) {
   if (id == urnet::SidecarTeamRowAuthKeys) return kTeamAuthKeys;
   if (id == urnet::SidecarTeamRowOauthClients) return kTeamOauthClients;
   if (id == urnet::SidecarTeamRowRoles) return kTeamRoles;
+  if (id == urnet::SidecarTeamRowAccessRules) return kTeamRules;
   if (id == urnet::SidecarTeamRowIdentityProvider) return kTeamSignIn;
   if (id == urnet::SidecarTeamRowCustomDomain) return kTeamDomains;
   if (id == urnet::SidecarTeamRowAuditLog) return kTeamAudit;
@@ -198,6 +200,8 @@ class TeamScreen final : public ControllerScreen<Controller, Snapshot> {
   void AddWaits(std::vector<kit::Item>& items, const Snapshot& now) {
     for (const auto& waits : ValuesOf(now.attention)) {
       const bool removals = waits.id == urnet::SidecarTeamAttentionRemovals;
+      // one of a newer sdk has no words here
+      if (!removals && waits.id != urnet::SidecarTeamAttentionWaiting) continue;
       items.push_back(
           {.key = "waits-" + waits.id,
            .part = kit::Attention{
