@@ -516,7 +516,8 @@ func TestExportedLogsHaveNoLinks(t *testing.T) {
 	save := DefinitionBody(t, "SettingsPage.cpp", settings, "winrt::fire_and_forget SettingsPage::SaveLogsToFile() {")
 	signOutRequireInOrder(t, "SettingsPage::SaveLogsToFile", save,
 		regexp.QuoteMeta("PickSaveFileAsync()"),
-		regexp.QuoteMeta("if (!logexport::CopyWithoutLinks(source, std::filesystem::path{std::wstring{file.Path()}})) {"),
+		regexp.QuoteMeta("if (!logexport::CopyMasked(source, std::filesystem::path{std::wstring{file.Path()}},"),
+		regexp.QuoteMeta("[](const std::string& text) { return urnet::maskLogText(text); })) {"),
 		regexp.QuoteMeta(`throw std::runtime_error("the log could not be copied");`),
 		regexp.QuoteMeta(`snackbar_.Show(Loc("save_logs"), InfoBarSeverity::Success);`))
 	quitForbid(t, "SettingsPage::SaveLogsToFile", save, "the exported log is the redacted copy, and a copy that was refused is not reported as saved",
@@ -524,15 +525,15 @@ func TestExportedLogsHaveNoLinks(t *testing.T) {
 	ProvideRequire(t, "SettingsPage.cpp", settings, `#include "LogExport.h"`)
 	// the function that copies lives in the header, where its spec can run it; it is not written a second time here
 	if strings.Contains(settings, "CopyLogWithoutLinks") || strings.Contains(settings, "std::ofstream") {
-		t.Error("SettingsPage.cpp copies the log itself: the copy is logexport::CopyWithoutLinks (LogExport.h), whose spec writes real files")
+		t.Error("SettingsPage.cpp copies the log itself: the copy is logexport::CopyMasked (LogExport.h), whose spec writes real files")
 	}
 	// the log is exported nowhere else as it is
 	for name, code := range authLinkSourceFiles(t) {
 		if name != "App/SettingsPage.cpp" && strings.Contains(code, "LogFilePath()") && strings.Contains(code, "copy_file(") {
-			t.Errorf("%s copies the log file: an export goes through logexport::CopyWithoutLinks", name)
+			t.Errorf("%s copies the log file: an export goes through logexport::CopyMasked", name)
 		}
-		if name != "App/SettingsPage.cpp" && name != "App/LogExport.h" && strings.Contains(code, "CopyWithoutLinks(") {
-			t.Errorf("%s calls CopyWithoutLinks: Export logs (SettingsPage) is the one export", name)
+		if name != "App/SettingsPage.cpp" && name != "App/LogExport.h" && strings.Contains(code, "CopyMasked(") {
+			t.Errorf("%s calls CopyMasked: Export logs (SettingsPage) is the one export", name)
 		}
 	}
 }

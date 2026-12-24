@@ -2560,8 +2560,9 @@ winrt::fire_and_forget SettingsPage::SaveLogsToFile() {
 
     auto file = co_await picker.PickSaveFileAsync();
     if (!file) co_return;  // cancelled; not a failure
-    // the log with every link in it reduced (LogExport.h); saving over the log itself is refused
-    if (!logexport::CopyWithoutLinks(source, std::filesystem::path{std::wstring{file.Path()}})) {
+    // the log masked as every platform's export is (LogExport.h); saving over the log itself is refused
+    if (!logexport::CopyMasked(source, std::filesystem::path{std::wstring{file.Path()}},
+                               [](const std::string& text) { return urnet::maskLogText(text); })) {
       throw std::runtime_error("the log could not be copied");
     }
     snackbar_.Show(Loc("save_logs"), InfoBarSeverity::Success);
