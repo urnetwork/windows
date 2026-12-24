@@ -176,7 +176,13 @@ class LeftOpenScreen final : public ListScreen<Controller, Snapshot, Row> {
       if (now.no_match) items.push_back(MessageItem("no-match", Loc("bot_agents_no_match")));
       AddBatches(items);
     }
-    items.push_back(ReadItem(&now, Words(&now)));
+    kit::Item read = ReadItem(&now, Words(&now));
+    // nothing to check, and nobody knows whether something else is left: only that the
+    // read is old, where it is
+    if (ReadView& view = std::get<kit::Read>(read.part).view; view.body == ReadBody::Message && view.message.empty()) {
+      view.body = ReadBody::Content;
+    }
+    items.push_back(std::move(read));
     return items;
   }
 
@@ -651,8 +657,13 @@ void AddLeftOpen(Areas& areas, std::shared_ptr<RunLink> link) {
   none.kept_id = urnet::SidecarLeftOpenKeptNone;
   none.nothing_left = true;
   add("bot.left-none", none);
-  // nobody has looked for unsaved work yet
-  add("bot.left-none-open", SampleState(urnet::SidecarReadEmpty));
+  // nobody knows whether something else is left
+  Snapshot unsure = SampleState(urnet::SidecarReadEmpty);
+  add("bot.left-none-new", unsure);
+  unsure.read = SampleRead(urnet::SidecarReadEmpty, urnet::SidecarStaleOffline);
+  add("bot.left-none-offline", unsure);
+  unsure.kept_id = urnet::SidecarLeftOpenKeptUnread;
+  add("bot.left-none-unread", unsure);
   add("bot.left-failed", SampleState(urnet::SidecarReadFailed));
   Snapshot done = Sample();
   urnet::SidecarLeftOpenOutcome outcome;

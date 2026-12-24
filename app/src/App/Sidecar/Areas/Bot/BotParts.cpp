@@ -142,8 +142,7 @@ hstring LeftOpenWords(const urnet::SidecarLeftOpenSnapshot& open, bool byName) {
   if (open.kept_id == urnet::SidecarLeftOpenKeptUnread) kept = Loc("bot_thr_kept_unread");
   const bool counted = open.read && (open.read->state == urnet::SidecarReadContent ||
                                      open.read->state == urnet::SidecarReadEmpty);
-  if (!counted) return kept;
-  if (open.open_count == 0) return kept.empty() ? SayCount("bot_thr_open", 0, CountIn(0)) : kept;
+  if (!counted || open.open_count == 0) return kept;
   const hstring questions = CountOf("bot_thr_questions", open.question_count);
   const hstring work = CountOf("bot_thr_unmerged", open.work_count);
   const hstring problems = CountOf("bot_thr_problems", open.problem_count);
