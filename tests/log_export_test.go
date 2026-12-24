@@ -77,7 +77,7 @@ func TestLogExport(t *testing.T) {
 func TestLogExportHeaderIsPureAndOnlyReadsTheLog(t *testing.T) {
 	source := Lf(ReadAppSource(t, "LogExport.h"))
 	allowed := map[string]bool{
-		"<filesystem>": true, "<fstream>": true, "<iterator>": true, "<string>": true, "<string_view>": true, "<system_error>": true, `"AuthLink.h"`: true,
+		"<filesystem>": true, "<fstream>": true, "<istream>": true, "<string>": true, "<string_view>": true, "<system_error>": true, `"AuthLink.h"`: true,
 	}
 	for _, include := range regexp.MustCompile(`(?m)^[ \t]*#[ \t]*include[ \t]*([<"][^>"]+[>"])`).FindAllStringSubmatch(source, -1) {
 		if !allowed[include[1]] {
@@ -94,6 +94,7 @@ func TestLogExportHeaderIsPureAndOnlyReadsTheLog(t *testing.T) {
 		regexp.QuoteMeta("std::ifstream in(source, std::ios::binary);"),
 		regexp.QuoteMeta("if (!in) return false;"),
 		regexp.QuoteMeta("std::filesystem::equivalent(source, destination, unknown)"),
+		regexp.QuoteMeta("if (!ReadAll(in, log)) return false;"),
 		regexp.QuoteMeta("const std::string masked = MaskedLog(log, mask);"),
 		regexp.QuoteMeta("std::ofstream out(destination, std::ios::binary | std::ios::trunc);"),
 		regexp.QuoteMeta("out.write(masked.data(), static_cast<std::streamsize>(masked.size()));"))
@@ -122,8 +123,8 @@ func TestLogExportSpecDetectsEachDefectPutBack(t *testing.T) {
 		},
 		{
 			name: "the destination is opened before the source",
-			old:  "  std::error_code unknown;\n  if (!std::filesystem::is_regular_file(source, unknown)) return false;\n  std::ifstream in(source, std::ios::binary);\n  if (!in) return false;\n  if (std::filesystem::equivalent(source, destination, unknown)) return false;\n  const std::string log{std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};\n  if (in.bad()) return false;\n  const std::string masked = MaskedLog(log, mask);\n  std::ofstream out(destination, std::ios::binary | std::ios::trunc);\n  if (!out) return false;\n",
-			new:  "  std::ofstream out(destination, std::ios::binary | std::ios::trunc);\n  std::error_code unknown;\n  if (!std::filesystem::is_regular_file(source, unknown)) return false;\n  std::ifstream in(source, std::ios::binary);\n  if (!in || !out) return false;\n  if (std::filesystem::equivalent(source, destination, unknown)) return false;\n  const std::string log{std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};\n  const std::string masked = MaskedLog(log, mask);\n",
+			old:  "  std::error_code unknown;\n  if (!std::filesystem::is_regular_file(source, unknown)) return false;\n  std::ifstream in(source, std::ios::binary);\n  if (!in) return false;\n  if (std::filesystem::equivalent(source, destination, unknown)) return false;\n  std::string log;\n  if (!ReadAll(in, log)) return false;\n  const std::string masked = MaskedLog(log, mask);\n  std::ofstream out(destination, std::ios::binary | std::ios::trunc);\n  if (!out) return false;\n",
+			new:  "  std::ofstream out(destination, std::ios::binary | std::ios::trunc);\n  std::error_code unknown;\n  if (!std::filesystem::is_regular_file(source, unknown)) return false;\n  std::ifstream in(source, std::ios::binary);\n  if (!in || !out) return false;\n  if (std::filesystem::equivalent(source, destination, unknown)) return false;\n  std::string log;\n  if (!ReadAll(in, log)) return false;\n  const std::string masked = MaskedLog(log, mask);\n",
 			want: "an export that was already there is as it was",
 		},
 		{
@@ -143,6 +144,12 @@ func TestLogExportSpecDetectsEachDefectPutBack(t *testing.T) {
 			old:  "    if (end != 0 && !log.empty()) masked += mask(authlink::RedactLogText(log.substr(0, end)));\n    if (end == std::string_view::npos) return masked;\n",
 			new:  "    (void)end;\n    return mask(authlink::RedactLogText(log));\n",
 			want: "a NUL in a line is kept",
+		},
+		{
+			name: "a read that broke off is taken for the whole log",
+			old:  "  return !in.bad();\n",
+			new:  "  return true;\n",
+			want: "a read that broke off is not the whole log",
 		},
 		{
 			name: "the destination is opened before the mask has been through the log",

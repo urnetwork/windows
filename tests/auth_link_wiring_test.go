@@ -516,10 +516,12 @@ func TestExportedLogsHaveNoLinks(t *testing.T) {
 	save := DefinitionBody(t, "SettingsPage.cpp", settings, "winrt::fire_and_forget SettingsPage::SaveLogsToFile() {")
 	signOutRequireInOrder(t, "SettingsPage::SaveLogsToFile", save,
 		regexp.QuoteMeta("PickSaveFileAsync()"),
-		regexp.QuoteMeta("if (!logexport::CopyMasked(source, std::filesystem::path{std::wstring{file.Path()}},"),
-		regexp.QuoteMeta("[](const std::string& text) { return urnet::maskLogText(text); })) {"),
-		regexp.QuoteMeta(`throw std::runtime_error("the log could not be copied");`),
-		regexp.QuoteMeta(`snackbar_.Show(Loc("save_logs"), InfoBarSeverity::Success);`))
+		regexp.QuoteMeta("self = nullptr;"),
+		regexp.QuoteMeta("co_await winrt::resume_background();"),
+		regexp.QuoteMeta("saved = logexport::CopyMasked(source, destination,"),
+		regexp.QuoteMeta("[](const std::string& text) { return urnet::maskLogText(text); });"),
+		regexp.QuoteMeta("queue.TryEnqueue([weak, saved] {"),
+		regexp.QuoteMeta(`Loc(saved ? "save_logs" : "something_went_wrong")`))
 	quitForbid(t, "SettingsPage::SaveLogsToFile", save, "the exported log is the redacted copy, and a copy that was refused is not reported as saved",
 		"copy_file(", "std::ofstream", "std::ifstream")
 	ProvideRequire(t, "SettingsPage.cpp", settings, `#include "LogExport.h"`)

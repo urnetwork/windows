@@ -15,6 +15,7 @@
 #include <iostream>
 #include <iterator>
 #include <stdexcept>
+#include <streambuf>
 #include <string>
 #include <system_error>
 
@@ -105,6 +106,33 @@ void TestTheCopyIsTheLogWithoutItsLinks() {
   Check(Copy(already, copied) && copied == already, "copy: a line redacted when it was written is copied as it is");
 }
 
+// A file whose read breaks off after its first bytes, as a disk that is pulled out does.
+class BreakingBuffer : public std::streambuf {
+ protected:
+  int_type underflow() override {
+    if (given_) throw std::runtime_error("the read broke off");
+    given_ = true;
+    setg(bytes_, bytes_, bytes_ + sizeof(bytes_));
+    return traits_type::to_int_type(bytes_[0]);
+  }
+
+ private:
+  bool given_ = false;
+  char bytes_[4] = {'l', 'i', 'n', 'e'};
+};
+
+void TestAReadThatBreaksOffIsNoLog() {
+  BreakingBuffer breaking;
+  std::istream in(&breaking);
+  std::string read;
+  Check(!urnw::logexport::ReadAll(in, read), "read: a read that broke off is not the whole log");
+  const std::string large(200 * 1024 + 7, 'x');
+  Write(gDir / "large.log", large);
+  std::ifstream whole(gDir / "large.log", std::ios::binary);
+  read.clear();
+  Check(urnw::logexport::ReadAll(whole, read) && read == large, "read: a log of several chunks is read whole");
+}
+
 void TestALongLogIsCopiedInOnePass() {
   std::string log, want;
   for (int i = 0; i < 4000; ++i) {
@@ -188,11 +216,12 @@ int main(int argc, char** argv) {
   std::error_code ignored;
   fs::create_directories(gDir, ignored);
   TestTheCopyIsTheLogWithoutItsLinks();
+  TestAReadThatBreaksOffIsNoLog();
   TestALongLogIsCopiedInOnePass();
   TestTheLogItselfIsNeverEmptied();
   TestAnExistingExportSurvivesWhatCannotBeCopied();
   fs::remove_all(gDir / "sub", ignored);
-  for (const char* name : {"urnetwork-app.log", "exported.log", "elsewhere.log", "earlier.log", "out2.log"}) fs::remove(gDir / name, ignored);
+  for (const char* name : {"urnetwork-app.log", "exported.log", "elsewhere.log", "earlier.log", "out2.log", "large.log"}) fs::remove(gDir / name, ignored);
   std::cout << (gCases - gFailures) << "/" << gCases << " log export checks passed\n";
   return gFailures == 0 ? 0 : 1;
 }

@@ -11,7 +11,7 @@
 
 #include <filesystem>
 #include <fstream>
-#include <iterator>
+#include <istream>
 #include <string>
 #include <string_view>
 #include <system_error>
@@ -35,6 +35,16 @@ std::string MaskedLog(std::string_view log, const Mask& mask) {
   }
 }
 
+// Everything that `in` has left. False when a read broke off, so that what was read is not
+// taken for the whole.
+inline bool ReadAll(std::istream& in, std::string& bytes) {
+  std::string chunk(64 * 1024, '\0');
+  while (in.read(chunk.data(), static_cast<std::streamsize>(chunk.size())) || in.gcount() > 0) {
+    bytes.append(chunk, 0, static_cast<size_t>(in.gcount()));
+  }
+  return !in.bad();
+}
+
 // The log through MaskedLog, written to `destination`. False when either file could not be used.
 // What the mask throws goes to the caller, and leaves an existing destination as it was.
 //
@@ -51,8 +61,8 @@ bool CopyMasked(const std::filesystem::path& source, const std::filesystem::path
   std::ifstream in(source, std::ios::binary);
   if (!in) return false;
   if (std::filesystem::equivalent(source, destination, unknown)) return false;
-  const std::string log{std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
-  if (in.bad()) return false;
+  std::string log;
+  if (!ReadAll(in, log)) return false;
   const std::string masked = MaskedLog(log, mask);
   std::ofstream out(destination, std::ios::binary | std::ios::trunc);
   if (!out) return false;
