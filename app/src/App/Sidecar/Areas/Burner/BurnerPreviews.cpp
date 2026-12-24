@@ -451,6 +451,8 @@ void AddPreviews(Areas& areas) {
   add("compose-sending", compose, PreviewCompose, Form(Typed() + R"(,"locked":true,"sending":true)"));
   add("compose-refused", compose, PreviewCompose,
       Form(Typed() + R"(,"refused":true,"error_id":"MAIL_INVALID","can_send":true,"can_discard":true)"));
+  add("compose-busy", compose, PreviewCompose,
+      Form(Typed() + R"(,"refused":true,"error_id":"MAIL_BUSY","can_send":true,"can_discard":true)"));
   add("compose-waiting", compose, PreviewCompose,
       Form(
           Typed() +

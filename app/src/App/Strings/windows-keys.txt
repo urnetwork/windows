@@ -1208,6 +1208,7 @@ burner_search_update
 burner_search_verified_by
 burner_send
 burner_send_again
+burner_send_busy
 burner_send_when_approved
 burner_send_when_approved_address
 burner_sent_from
