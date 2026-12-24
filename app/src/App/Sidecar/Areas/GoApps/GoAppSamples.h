@@ -18,6 +18,8 @@ urnet::SidecarGoAppSnapshot SampleGoApp();
 urnet::SidecarGoAppSnapshot SampleNewGoApp();
 // The same where the app came without the compiler.
 urnet::SidecarGoAppSnapshot SampleGoAppNoCompiler();
+// The same while the app's compiler gets ready, before anybody asked for a build.
+urnet::SidecarGoAppSnapshot SampleGoAppPreparing();
 // It waits for two answers: a folder, and who may open its address.
 inline constexpr char kSamplePublishKey[] = "q2";
 urnet::SidecarGoAppSnapshot SampleGoAppAsks();

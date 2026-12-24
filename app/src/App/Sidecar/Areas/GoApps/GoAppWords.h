@@ -65,6 +65,8 @@ hstring GoAppAskWords(const std::string& name, const urnet::SidecarGoAppQuestion
 hstring GoAppProblemWords(const urnet::SidecarGoAppSnapshot& page);
 // Why none was made, for another reason than its name. "" for nothing.
 hstring GoAppMakeProblemWords(const urnet::SidecarGoAppMake& make);
+// Why the app's compiler wasn't removed. "" for nothing.
+hstring GoCompilerProblemWords(const urnet::SidecarGoCompilerSnapshot& compiler);
 // What a build does now. "" for none.
 hstring GoAppPhaseWords(const urnet::SidecarGoAppBuild& build);
 

@@ -55,7 +55,7 @@ class GoAppBuildScreen final : public GoAppPage {
 
   // Cancel while it builds, then the one thing that comes next.
   kit::Action ActOf(const Snapshot& now) override {
-    if (now.build && !now.build->phase_id.empty()) {
+    if (Builds(now)) {
       return {.label = Loc("cancel"),
               .run = [this] { Act([](const Controller& c) { c.cancelBuild(); }); },
               .enabled = now.can_cancel_build,
@@ -68,13 +68,16 @@ class GoAppBuildScreen final : public GoAppPage {
   }
 
  private:
+  // A build is out. The compiler that gets ready before one is none.
+  static bool Builds(const Snapshot& now) {
+    return now.build && !now.build->phase_id.empty() && !now.build->preparing;
+  }
+
   void AddBuild(std::vector<kit::Item>& items, const Snapshot& now) {
     if (!now.build) return;
     const urnet::SidecarGoAppBuild& build = *now.build;
-    if (!build.phase_id.empty()) {
-      items.push_back(PhaseItem(build));
-      return;
-    }
+    if (!build.phase_id.empty()) AddPhase(items, now);
+    if (Builds(now)) return;
     if (const auto& missing = ValuesOf(build.missing_modules); !missing.empty()) {
       AddSaid(items, "modules-missing", Loc("go_app_modules_missing"), kit::Tone::Danger);
       kit::Group group;
@@ -92,7 +95,7 @@ class GoAppBuildScreen final : public GoAppPage {
 
   void AddFaults(std::vector<kit::Item>& items, const Snapshot& now) {
     // while the next build runs, nothing is known to be wrong
-    if (!now.faults || now.faults->count == 0 || (now.build && !now.build->phase_id.empty())) return;
+    if (!now.faults || now.faults->count == 0 || Builds(now)) return;
     const Faults& faults = *now.faults;
     items.push_back({.key = "errors-title", .part = kit::SectionTitle{GoAppErrorsWords(faults.count)}});
     if (faults.can_search) {
@@ -265,6 +268,7 @@ void AddGoAppBuild(Areas& areas) {
   add("goapps.source-modules", SampleGoAppNoModules());
   add("goapps.source-new", SampleNewGoApp());
   add("goapps.source-no-compiler", SampleGoAppNoCompiler());
+  add("goapps.source-preparing", SampleGoAppPreparing());
 }
 
 }  // namespace urnw::sidecar::bot

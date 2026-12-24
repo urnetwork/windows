@@ -81,18 +81,18 @@ urnet::SidecarGoAppRun RunHere(const char* state) {
   return run;
 }
 
-urnet::SidecarGoAppPermission Permission(const char* key, const char* area, const char* thing, const char* access) {
+urnet::SidecarGoAppPermission Permission(const char* id, const char* area, const char* thing, const char* access) {
   urnet::SidecarGoAppPermission permission;
-  permission.key = key;
+  permission.key = id;
   permission.area = Area(area);
   permission.thing = thing;
   permission.access_id = access;
   return permission;
 }
 
-urnet::SidecarGoAppAct Did(const char* key, int64_t hoursAgo, const char* call, const char* thing, const char* outcome) {
+urnet::SidecarGoAppAct Did(const char* id, int64_t hoursAgo, const char* call, const char* thing, const char* outcome) {
   urnet::SidecarGoAppAct act;
-  act.key = key;
+  act.key = id;
   act.at_millis = Ago(hoursAgo * kHour);
   act.call = call;
   act.thing = thing;
@@ -215,6 +215,18 @@ urnet::SidecarGoAppSnapshot SampleGoAppNoCompiler() {
   sample.primary_id = sample.build_primary_id = "";
   urnet::SidecarGoAppBuild build;
   build.cannot_build_id = urnet::SidecarGoAppCannotBuildTools;
+  sample.build = std::move(build);
+  return sample;
+}
+
+urnet::SidecarGoAppSnapshot SampleGoAppPreparing() {
+  auto sample = SampleNewGoApp();
+  sample.can_cancel_build = true;
+  urnet::SidecarGoAppBuild build;
+  build.phase_id = urnet::SidecarGoAppPhasePrepare;
+  build.preparing = true;
+  build.done_count = 380;
+  build.total_count = 1000;
   sample.build = std::move(build);
   return sample;
 }

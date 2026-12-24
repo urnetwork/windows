@@ -52,8 +52,9 @@ class GoAppPage : public ControllerScreen<urnet::SidecarGoAppViewController, urn
   kit::Action BuildAgain();
   // "Rebuild", under a known hole of the file.
   kit::Item HoleItem(const Snapshot& now);
-  // What a build does now, and how far it is where that is known.
-  static kit::Item PhaseItem(const urnet::SidecarGoAppBuild& build);
+  // What a build does now, and how far it is where that is known. The app's compiler also
+  // gets ready before anybody asked for a build: with Stop, and Build and Run stay.
+  void AddPhase(std::vector<kit::Item>& items, const Snapshot& now);
   // Why no Go app can be built with this app, in the place of Build.
   static void AddCannotBuild(std::vector<kit::Item>& items, const Snapshot& now);
   // A file of the source in the editor (T44), at a line from 1, or 0 for none.

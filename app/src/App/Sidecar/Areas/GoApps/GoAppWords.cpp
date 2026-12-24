@@ -166,8 +166,16 @@ hstring GoAppMakeProblemWords(const urnet::SidecarGoAppMake& make) {
   return FactsLine({Loc("go_app_error_failed"), NameText(make.error_text)});
 }
 
+hstring GoCompilerProblemWords(const urnet::SidecarGoCompilerSnapshot& compiler) {
+  if (compiler.error_id.empty()) return {};
+  if (compiler.error_id == urnet::SidecarGoAppErrorNotAllowed) return Loc("go_app_compiler_busy");
+  if (compiler.error_id == urnet::SidecarStaleOffline) return Loc("connected_apps_unconfirmed");
+  return FactsLine({Loc("go_app_error_failed"), NameText(compiler.error_text)});
+}
+
 hstring GoAppPhaseWords(const urnet::SidecarGoAppBuild& build) {
   if (build.phase_id.empty()) return {};
+  if (build.phase_id == urnet::SidecarGoAppPhasePrepare) return Loc("go_app_preparing");
   if (build.phase_id == urnet::SidecarGoAppPhaseTools) return Loc("go_app_tools");
   if (build.phase_id == urnet::SidecarGoAppPhaseModules) {
     return build.total_count == 0 ? Loc("go_app_fetching_some")

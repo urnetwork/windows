@@ -108,10 +108,18 @@ kit::Item GoAppPage::HoleItem(const Snapshot& now) {
   return {.key = "hole", .part = std::move(card)};
 }
 
-kit::Item GoAppPage::PhaseItem(const urnet::SidecarGoAppBuild& build) {
-  return {.key = "building",
-          .part = kit::ProgressLines{.progress = kit::ProgressOfCount(build.done_count, 0, build.total_count),
-                                     .activity = GoAppPhaseWords(build)}};
+void GoAppPage::AddPhase(std::vector<kit::Item>& items, const Snapshot& now) {
+  const urnet::SidecarGoAppBuild& build = *now.build;
+  items.push_back({.key = "building",
+                   .part = kit::ProgressLines{.progress = kit::ProgressOfCount(build.done_count, 0, build.total_count),
+                                              .activity = GoAppPhaseWords(build)}});
+  if (!build.preparing) return;
+  items.push_back({.key = "preparing-stop",
+                   .part = kit::Actions{.actions = {{.label = Loc("bot_run_stop"),
+                                                     .run = [this] { Act([](const Controller& c) { c.cancelBuild(); }); },
+                                                     .enabled = now.can_cancel_build,
+                                                     .busy = Makes(urnet::SidecarGoAppDoCancelBuild),
+                                                     .plain = true}}}});
 }
 
 // A computer needs no engine of a browser, so what is missing here is the compiler.
@@ -394,7 +402,7 @@ SheetParts GoAppPage::BudgetSheet() {
   const bool bad = shown_->failed_id == urnet::SidecarGoAppDoBudget && shown_->error_id == urnet::SidecarGoAppErrorAmount;
   SheetParts sheet{.title = Loc("overrun_daily")};
   sheet.items.push_back({.key = "body", .part = kit::Note{Say("go_app_budget_body", InSentence(shown_->name))}});
-  sheet.items.push_back({.key = "amount",
+  sheet.items.push_back({.key = "budget-amount",
                          .part = kit::Field{.label = Loc("go_app_budget_field"),
                                             .text = winrt::to_hstring(budget_),
                                             .enabled = !busy,

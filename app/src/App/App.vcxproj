@@ -1064,6 +1064,7 @@
     <ClCompile Include="Sidecar\Areas\GoApps\GoAppScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\GoApps\GoAppWords.cpp" />
     <ClCompile Include="Sidecar\Areas\GoApps\GoAppsGroup.cpp" />
+    <ClCompile Include="Sidecar\Areas\GoApps\GoCompilerRow.cpp" />
     <ClInclude Include="Sidecar\Areas\GoApps\GoAppBuildScreen.h" />
     <ClInclude Include="Sidecar\Areas\GoApps\GoAppLogScreen.h" />
     <ClInclude Include="Sidecar\Areas\GoApps\GoAppPage.h" />
@@ -1072,6 +1073,7 @@
     <ClInclude Include="Sidecar\Areas\GoApps\GoAppScreen.h" />
     <ClInclude Include="Sidecar\Areas\GoApps\GoAppWords.h" />
     <ClInclude Include="Sidecar\Areas\GoApps\GoAppsGroup.h" />
+    <ClInclude Include="Sidecar\Areas\GoApps\GoCompilerRow.h" />
   </ItemGroup>
   <ItemGroup Label="Sidecar Support">
     <ClCompile Include="Sidecar\Areas\Support\SupportComposer.cpp" />

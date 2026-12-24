@@ -185,8 +185,14 @@ class GoAppScreen final : public GoAppPage {
     if (runs.empty()) group.rows.push_back({.key = "state", .title = GoAppStateWords(now.state_id)});
     for (const auto& run : runs) group.rows.push_back(RunRow(now, run, several));
     items.push_back({.key = "now", .part = std::move(group)});
+    for (const auto& run : runs) {
+      if (!run.slow) continue;
+      items.push_back({.key = "slow:" + run.device_id,
+                       .part = kit::Note{run.this_device ? Loc("go_app_slow_here")
+                                                         : Say("go_app_slow", InSentence(run.device_name))}});
+    }
     AddCannotBuild(items, now);
-    if (now.build && !now.build->phase_id.empty()) items.push_back(PhaseItem(*now.build));
+    if (now.build && !now.build->phase_id.empty()) AddPhase(items, now);
     if (now.can_run_on) {
       items.push_back({.key = "run-on",
                        .part = kit::Group{{{.key = "run-on",
@@ -345,7 +351,7 @@ class GoAppScreen final : public GoAppPage {
   void AddSource(std::vector<kit::Item>& items, const Snapshot& now) {
     const urnet::SidecarGoAppBuild build = now.build.value_or(urnet::SidecarGoAppBuild{});
     hstring line;
-    if (!build.phase_id.empty()) {
+    if (!build.phase_id.empty() && !build.preparing) {
       // it says what it does now, above
     } else if (now.faults && now.faults->count != 0) {
       line = GoAppErrorsWords(now.faults->count);
