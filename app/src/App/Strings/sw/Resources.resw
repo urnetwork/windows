@@ -2514,7 +2514,7 @@ kwa njia sahihi</value>
   </data>
   <data name="couldn_t_restore_purchases" xml:space="preserve">
     <value>Imeshindwa kurejesha ununuzi. Tafadhali jaribu tena.</value>
-    <comment>Restore-purchases outcome: the App Store sync failed (e.g. the user cancelled the credentials prompt or the store was unreachable) and no entitlement was found locally (Shared/ViewModels/AppStoreSubscriptionManager.swift).</comment>
+    <comment>Restore-purchases outcome: the store could not be read (e.g. on apple the user cancelled the credentials prompt) and no purchase was found locally, or on android the server gave no answer yet (Shared/ViewModels/AppStoreSubscriptionManager.swift).</comment>
   </data>
   <data name="couldnt_open_wallet" xml:space="preserve">
     <value>Imeshindwa kufungua pochi. Tafadhali isakinishe kisha ujaribu tena.</value>
@@ -7791,7 +7791,7 @@ inayoendeshwa kwenye vifaa vya jamii katika nchi nyingi.</value>
   </data>
   <data name="pro_ending_renew" xml:space="preserve">
     <value>Sasisha</value>
-    <comment>The action on the Pro-ending banner (pro_ending_title, pro_ending_body) in builds where the crypto Renew key (crypto_term_renew) is not available (Google Play). Same words as crypto_term_renew in every language.</comment>
+    <comment>The action on the Pro-ending banner (pro_ending_title, pro_ending_body) in builds where the crypto Renew key (crypto_term_renew) is not available (Google Play), and the Account screen's button that sells another year of Pro. Same words as crypto_term_renew in every language.</comment>
   </data>
   <data name="pro_ending_title" xml:space="preserve">
     <value>Mwaka wako wa Pro unaisha {}</value>
@@ -8737,7 +8737,7 @@ inayoendeshwa kwenye vifaa vya jamii katika nchi nyingi.</value>
   </data>
   <data name="restore_purchases" xml:space="preserve">
     <value>Rejesha ununuzi</value>
-    <comment>Action label that resyncs App Store purchases (AppStore.sync + entitlement scan). Shown in Settings and in the upgrade flow's failure states (Main/Account/Settings/SettingsForm-iOS.swift, SettingsForm-macOS.swift, Shared/Views/UpgradeSubscriptionSheet.swift, Shared/Views/PurchaseSuccessView.swift, Shared/Views/Introduction/IntroductionView.swift).</comment>
+    <comment>Action label that reads the store's purchases again and reports them to the server: the App Store on apple (AppStore.sync + entitlement scan), Google Play on android (settings/RestorePurchasesRow.kt). Shown in Settings and on apple in the upgrade flow's failure states (Main/Account/Settings/SettingsForm-iOS.swift, SettingsForm-macOS.swift, Shared/Views/UpgradeSubscriptionSheet.swift, Shared/Views/PurchaseSuccessView.swift, Shared/Views/Introduction/IntroductionView.swift).</comment>
   </data>
   <data name="retry" xml:space="preserve">
     <value>Jaribu tena</value>
@@ -9421,6 +9421,10 @@ maudhui ya dunia</value>
   </data>
   <data name="sign_in_with_seedphrase" xml:space="preserve">
     <value>Ingia kwa kifungu cha seed</value>
+  </data>
+  <data name="sign_in_with_urnetwork" xml:space="preserve">
+    <value>Ingia na {logo}</value>
+    <comment>The official Sign in with URnetwork button on the browser extension's sign-in screen. {logo} is where the button draws the URnetwork logo; a screen reader hears URnetwork there. Keep {logo} exactly once and never write the name in letters. The words are those of sign_in_with_google.</comment>
   </data>
   <data name="sign_in_with_x" xml:space="preserve">
     <value>Ingia na X</value>
@@ -10932,6 +10936,10 @@ kama inavyopaswa kuwa.</value>
   <data name="top200_claim_window_title" xml:space="preserve">
     <value>Usajili utafunguliwa baadaye</value>
     <comment>Top 200 screen of the one-tap claim, title while it's too early in the epoch to register.</comment>
+  </data>
+  <data name="top200_copy_address" xml:space="preserve">
+    <value>Nakili anwani</value>
+    <comment>Top 200 claim: button under the payout key's address that copies it to the clipboard. The claim is in every Android build, and the Google Play one may not use the crypto invoice's texts (crypto_invoice_copy_address). Same words as crypto_invoice_copy_address in every language.</comment>
   </data>
   <data name="top200_demotion_warning" xml:space="preserve">
     <value>Alama zako ziko karibu na kizingiti cha kuondolewa. Ongeza IP zinazoweza kupitishwa ili kubaki na nafasi.</value>
