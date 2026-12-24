@@ -481,6 +481,8 @@ RunSample Elsewhere() {
   row.approval->approval_id = "approval-2";
   row.approval->text = "gh release create v3.2.1 --title \"3.2.1\" --notes-file CHANGELOG.md dist/login-linux-amd64 dist/login-darwin-arm64";
   row.approval->parked = row.approval->shortened = true;
+  row.approval->answer_devices = {"Dana's phone", "Workstation"};
+  row.approval->answer_devices_more = true;
   return Sample(Working(), Thread(Talk(), true, {row}));
 }
 
@@ -607,7 +609,16 @@ RunSample Kinds() {
   // it leads to the card of the call that it waited for
   RowText waited = Line(32, urnet::SidecarThreadLineWaited, "", 4 * 60'000);
   waited.first.line->detail = "call-21";
+  waited.first.line->wait_cause = "approval";
   rows.push_back(std::move(waited));
+  RowText parked = Tool(33, "edit", "server/session/clock.go", urnet::SidecarThreadToolParked, "");
+  parked.first.tool->needs = urnet::SidecarThreadNeedsFile;
+  parked.first.tool->needs_of = "server/session/clock.go";
+  rows.push_back(std::move(parked));
+  RowText refused = Tool(34, "ask_private", "The staging database's password", urnet::SidecarThreadToolFailed,
+                         "human input: use a device with a secure dialog");
+  refused.first.tool->needs = urnet::SidecarThreadNeedsPrivateInputNotHere;
+  rows.push_back(std::move(refused));
   rows.push_back(Gone(27));
   rows.push_back(Review(28));
   rows.push_back(Answer(29, "Laptops stay signed in overnight. The check allows for a clock that is up to 5 minutes off."));

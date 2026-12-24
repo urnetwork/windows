@@ -174,9 +174,9 @@ SheetParts ModelChangeSheet(const urnet::SidecarBotRunModelChange& change, const
   SheetParts sheet{.title = Loc("bot_run_models_title")};
   sheet.items.push_back({.key = "models",
                          .part = kit::Group{{{.key = "model",
-                                              .title = NameText(change.to_model),
+                                              .title = ModelName(change.to_model_name, change.to_model),
                                               .whole = true,
-                                              .supporting = NameText(change.from_model)}}}});
+                                              .supporting = ModelName(change.from_model_name, change.from_model)}}}});
   if (change.state == urnet::SidecarBotModelChangeReading) {
     sheet.items.push_back({.key = "reading",
                            .part = kit::Read{.view = {.body = ReadBody::Loading}, .skeletonRowCount = 1}});

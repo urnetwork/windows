@@ -221,6 +221,18 @@ hstring DeviceName(const std::string& name) {
   return name.empty() ? Loc("bot_sessions_another_device") : NameText(name);
 }
 
+hstring DeniedWords(const std::string& deniedBy) {
+  if (deniedBy.empty()) return {};
+  if (deniedBy == urnet::SidecarHarnessDeniedByFeature) return Loc("bot_harnesses_denied_feature");
+  if (deniedBy == urnet::SidecarHarnessDeniedByPolicy) return Loc("bot_harnesses_denied_policy");
+  if (deniedBy == urnet::SidecarErrorUnsupported) return Loc("ur_older_than_app");
+  // this computer has no unlock to ask the person for
+  if (urnet::sidecarUnlockKindOf(deniedBy) == urnet::SidecarUnlockKindCannotAsk) return Loc("unlock_unsupported");
+  return {};
+}
+
+hstring ModelName(const std::string& name, const std::string& model) { return NameText(name.empty() ? model : name); }
+
 hstring SessionErrorWords(const std::string& errorId, const hstring& other) {
   if (errorId == urnet::SidecarSessionErrorNoHarness) return Loc("bot_sessions_no_harness");
   if (errorId == urnet::SidecarSessionErrorLive) return Loc("bot_sessions_switch_live");
@@ -296,10 +308,7 @@ hstring LineWords(const urnet::SidecarThreadLineView& line) {
   if (what == urnet::SidecarThreadLineCompactFailed) return Loc("bot_run_compact_failed");
   if (what == urnet::SidecarThreadLineAborted) return Loc("bot_run_stopped");
   if (what == urnet::SidecarThreadLineProblem) return Loc("bot_run_problem_reported");
-  if (what == urnet::SidecarThreadLineWaited) {
-    // for what isn't said while the line only has the core's own English for it
-    return WaitedWords({}, line.first);
-  }
+  if (what == urnet::SidecarThreadLineWaited) return WaitedWords(line.wait_cause, line.first);
   if (what == urnet::SidecarThreadLineFailed) return Loc("bot_run_run_failed");
   if (what == urnet::SidecarThreadLineRetrying) {
     return Say("bot_run_retrying", CountIn(line.first), CountIn(line.second));
@@ -326,6 +335,29 @@ hstring ApprovalOutcomeWords(const urnet::SidecarThreadApprovalView& approval) {
   if (approval.state == "denied") return Loc("bot_run_denied");
   if (approval.state.empty()) return Loc("bot_run_approval_title");
   return Loc("bot_run_approval_closed");
+}
+
+hstring AnswerOnWords(const std::optional<urnet::StringList>& devices, bool more) {
+  const std::vector<std::string>& names = ValuesOf(devices);
+  if (names.empty()) return Loc("bot_run_request_elsewhere");
+  const std::wstring first = InSentence(names[0]);
+  if (names.size() == 1) return Say("bot_run_answer_on_one", first);
+  const std::wstring second = InSentence(names[1]);
+  if (more) return Say("bot_run_answer_on_more", first, second);
+  if (names.size() == 2) return Say("bot_run_answer_on_two", first, second);
+  return Say("bot_run_answer_on_three", first, second, InSentence(names[2]));
+}
+
+hstring NeedsWords(const urnet::SidecarThreadToolView& tool) {
+  const std::string& needs = tool.needs;
+  if (needs == urnet::SidecarThreadNeedsApproval) return Loc("bot_run_needs_approval");
+  if (needs == urnet::SidecarThreadNeedsPrivateInput) return Loc("bot_run_needs_private_input");
+  if (needs == urnet::SidecarThreadNeedsPrivateInputNotHere) return Loc("bot_run_needs_private_input_not_here");
+  if (needs == urnet::SidecarThreadNeedsFile) return Say("bot_run_needs_file", InSentence(PathText(tool.needs_of)));
+  if (needs == urnet::SidecarThreadNeedsDisclosure) return Loc("bot_run_needs_disclosure");
+  if (needs == urnet::SidecarThreadNeedsConnection) return Loc("bot_run_needs_connection");
+  if (needs == urnet::SidecarThreadNeedsConfirmation) return Loc("bot_run_needs_confirmation");
+  return {};
 }
 
 hstring ParkedOutcomeWords(const std::string& outcome) {

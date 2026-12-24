@@ -139,7 +139,8 @@ class JoinedSession {
                                                : Say("bot_work_on_device", InSentence(join.device_name)));
     std::vector<kit::Item> head;
     if (join.state == urnet::SidecarSessionJoinEnded) {
-      head.push_back(MessageItem("ended", Loc("bot_agents_live_unavailable")));
+      const hstring denied = DeniedWords(join.error_id);
+      head.push_back(MessageItem("ended", denied.empty() ? Loc("bot_agents_live_unavailable") : denied));
     } else if (!live) {
       head.push_back({.key = "reading", .part = kit::Read{.view = {.body = ReadBody::Loading}}});
     }
@@ -153,9 +154,17 @@ class JoinedSession {
   // What can be done here, over the field, until the person did it once: they sent a
   // prompt, or read back.
   void ShowScope() {
-    const bool shows = join_.state == urnet::SidecarSessionJoinLive && join_.sent_count <= 0 && !known_;
-    talk_.ShowFoot(shows ? std::vector<kit::Item>{{.key = "scope", .part = kit::Note{Loc("bot_sessions_join_scope")}}}
-                         : std::vector<kit::Item>{});
+    std::vector<kit::Item> foot;
+    if (join_.state == urnet::SidecarSessionJoinLive && join_.sent_count <= 0 && !known_) {
+      foot.push_back({.key = "scope", .part = kit::Note{Loc("bot_sessions_join_scope")}});
+    }
+    if (join_.files_elsewhere) {
+      const std::string& device = join_.device_name;
+      foot.push_back({.key = "files",
+                      .part = kit::Note{device.empty() ? Loc("bot_session_files_elsewhere_unnamed")
+                                                       : Say("bot_session_files_elsewhere", InSentence(device))}});
+    }
+    talk_.ShowFoot(std::move(foot));
   }
   void Know() {
     if (std::exchange(known_, true)) return;
@@ -256,6 +265,9 @@ class SessionsScreen final : public ListScreen<Controller, Snapshot, Session> {
                       }});
     std::vector<kit::Item> head;
     if (HasContent(*snapshot)) AddSearch(head);
+    if (const hstring denied = DeniedWords(snapshot->join_denied_by); !denied.empty()) {
+      head.push_back({.key = "denied", .part = kit::Note{denied}});
+    }
     head.push_back(ReadItem(snapshot, Words(snapshot->read ? snapshot->read->error_id : std::string())));
     ShowList(snapshot, std::move(head));
     ShowJoined(*snapshot);
@@ -351,11 +363,14 @@ class SessionsScreen final : public ListScreen<Controller, Snapshot, Session> {
       where = session.here ? Loc("bot_run_this_device") : DeviceName(session.device_name);
     }
     const std::string& action = session.action;
+    // why it can't be joined stands over the list, and trying again changes nothing
+    const bool isDenied = !session.holder_device_id.empty() && shown_ && !shown_->join_denied_by.empty();
+    const bool isUnknown = action == urnet::SidecarSessionActionUnavailable && !isDenied;
     kit::Row row{.key = session.key,
                  .title = SessionName(session.label, session.key),
                  .supporting = FactsLine(
                      {session.current ? Loc("bot_sessions_current") : hstring{},
-                      action == urnet::SidecarSessionActionUnavailable ? Loc("remote_harnesses_state_unknown") : hstring{},
+                      isUnknown ? Loc("remote_harnesses_state_unknown") : hstring{},
                       where,
                       // how full it is shows once that is a reason to compact
                       session.context_near_full
@@ -381,7 +396,7 @@ class SessionsScreen final : public ListScreen<Controller, Snapshot, Session> {
       row.end = kit::End::Act({.label = Loc("bot_sessions_join"), .run = choose});
     } else if (action == urnet::SidecarSessionActionOpen || action == urnet::SidecarSessionActionSwitch) {
       row.end = kit::End::Act({.label = Loc("bot_sessions_switch"), .run = choose});
-    } else if (action == urnet::SidecarSessionActionUnavailable) {
+    } else if (isUnknown) {
       row.end = kit::End::Act({.label = Loc("retry"), .run = [this] { Refresh(); }});
     }
     std::vector<kit::Row> rows{std::move(row)};
@@ -515,6 +530,7 @@ Snapshot SampleJoined(const char* state) {
   join.label = "release-notes";
   join.device_name = "Dana's laptop";
   join.state = state;
+  join.files_elsewhere = true;
   snapshot.join = join;
   if (join.state != urnet::SidecarSessionJoinLive) return snapshot;
   SampleRows(snapshot.join_list, snapshot.join_rows,
@@ -571,6 +587,12 @@ void AddSessionSamples(Areas& areas) {
   Snapshot offline = Sample();
   offline.read = SampleRead(urnet::SidecarReadContent, "offline");
   add("bot.sessions-offline", offline);
+  Snapshot denied = Sample();
+  denied.join_denied_by = urnet::SidecarHarnessDeniedByPolicy;
+  for (Session& session : *denied.rows) {
+    if (session.action == urnet::SidecarSessionActionJoin) session.action = urnet::SidecarSessionActionUnavailable;
+  }
+  add("bot.sessions-denied", denied);
   add("bot.sessions-joined", SampleJoined(urnet::SidecarSessionJoinLive));
   add("bot.sessions-ended", SampleJoined(urnet::SidecarSessionJoinEnded));
   add("bot.sessions-switch", SampleSwitch(urnet::SidecarSessionSwitchPlanned));

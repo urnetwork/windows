@@ -93,7 +93,12 @@ class HarnessesScreen final : public ListScreen<Controller, Snapshot, Harness> {
     AddHere(head);
     head.push_back({.key = "devices", .part = kit::SectionTitle{Loc("remote_harnesses_devices")}});
     if (HasContent(*snapshot)) AddFound(head);
-    head.push_back(ReadItem(snapshot, Words(snapshot->read ? snapshot->read->error_id : std::string())));
+    // said where the devices stand, and then no list is told as empty
+    const hstring denied = DeniedWords(snapshot->devices_denied_by);
+    if (!denied.empty()) head.push_back({.key = "denied", .part = kit::Note{denied}});
+    if (denied.empty() || 0 < snapshot->device_count + snapshot->enclave_count) {
+      head.push_back(ReadItem(snapshot, Words(snapshot->read ? snapshot->read->error_id : std::string())));
+    }
     ShowList(snapshot, std::move(head));
     create_.Show({.label = Loc("bot_harnesses_create"), .run = [this] { context().plans->OpenEnclave(false); }});
     DrawAgents();
@@ -200,6 +205,7 @@ class HarnessesScreen final : public ListScreen<Controller, Snapshot, Harness> {
     const int64_t count = static_cast<int64_t>(ValuesOf(harness.agents).size());
     kit::Row row{.key = harness.key,
                  .title = HarnessName(harness),
+                 .supporting = DeniedWords(harness.denied_by),
                  .glyph = harness.kind == urnet::SidecarHarnessEnclave ? kEnclaveGlyph : kComputerGlyph,
                  .end = HarnessStatus(harness.status),
                  .selected = harness.key == openKey_};
@@ -229,7 +235,7 @@ class HarnessesScreen final : public ListScreen<Controller, Snapshot, Harness> {
     for (const auto& agent : *harness->agents) {
       agents.rows.push_back({.key = "agent-" + agent.agent_id,
                              .title = NameText(agent.name.empty() ? agent.agent_id : agent.name),
-                             .supporting = NameText(agent.model),
+                             .supporting = ModelName(agent.model_name, agent.model),
                              .end = AgentStatus(agent.status)});
     }
     ShowInner({{.key = "agents", .part = std::move(agents)}});
@@ -316,6 +322,9 @@ void AddHarnesses(Areas& areas) {
                                      "b1d7e3aa-1c34-4f5f-8a77-2e9d6c0f4a10",
                                      "SHA256:uNiVztksCsDhcc0u9e8BgrJXVGDZR3yKkqZ1aVw2X5E"};
   add("bot.harnesses-key", MakesHarnesses(key, nothing));
+  Snapshot denied = SampleState(urnet::SidecarReadEmpty);
+  denied.devices_denied_by = urnet::SidecarHarnessDeniedByFeature;
+  add("bot.harnesses-denied", MakesHarnesses(denied, nothing));
   add("bot.harnesses-empty", MakesHarnesses(SampleState(urnet::SidecarReadEmpty), nothing));
   // what a desktop shows: the daemon has no list of the member's other devices
   add("bot.harnesses-refused",

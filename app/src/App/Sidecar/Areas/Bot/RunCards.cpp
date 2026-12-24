@@ -130,7 +130,8 @@ void AddSent(std::vector<kit::Item>& items, const std::string& key, const urnet:
 hstring ChoiceWords(const urnet::SidecarRunRequestOption& option) {
   const std::string& choice = option.choice;
   if (choice == urnet::SidecarRunChoicePaidModel && option.has_price) {
-    return Say("plan_limit_paid", InSentence(option.model), PriceIn(option.input_nano_usd_per_million),
+    return Say("plan_limit_paid", InSentence(ModelName(option.model_name, option.model)),
+               PriceIn(option.input_nano_usd_per_million),
                PriceIn(option.output_nano_usd_per_million));
   }
   if (choice == urnet::SidecarRunChoiceRetry) return Loc("retry");
@@ -138,7 +139,7 @@ hstring ChoiceWords(const urnet::SidecarRunRequestOption& option) {
   if (choice == urnet::SidecarRunChoiceStop) return Loc("bot_run_stop");
   if (choice == urnet::SidecarRunChoiceSteer) return Loc("plan_steer");
   if (choice == urnet::SidecarRunChoiceSendAnyway) return Loc("delivery_review_send_anyway");
-  return NameText(option.option);
+  return NameText(option.label.empty() ? option.option : option.label);
 }
 
 std::vector<kit::Row> ChoiceRows(const urnet::SidecarRunRequest& request,
@@ -537,7 +538,7 @@ WaitingCard ApprovalCard(const urnet::SidecarAgentApproval& approval, const RunC
       AddSaid(items, key + "-outcome", words, kit::Tone::Neutral);
     }
   } else if (actions.empty()) {
-    AddNote(items, key + "-elsewhere", Loc("bot_run_approval_elsewhere"));
+    AddNote(items, key + "-elsewhere", AnswerOnWords(approval.answer_devices, approval.answer_devices_more));
   }
   items.push_back({.key = key + "-acts", .part = kit::Actions{.actions = std::move(actions), .equal = true}});
   return card;
@@ -548,7 +549,7 @@ WaitingCard ApprovalElsewhereCard(const std::string& key, const urnet::SidecarTh
   card.items.push_back({.key = "text", .part = kit::Words{NameText(approval.text), kit::WordsUse::Code}});
   if (approval.tainted) card.warning = Loc("private_outside");
   AddNote(card.items, "notes", Paragraphs({approval.parked ? Loc("bot_run_carries_on") : hstring{},
-                                           Loc("bot_run_approval_elsewhere"),
+                                           AnswerOnWords(approval.answer_devices, approval.answer_devices_more),
                                            approval.shortened ? Loc("bot_run_approval_cut") : hstring{}}));
   return card;
 }

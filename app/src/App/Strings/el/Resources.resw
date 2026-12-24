@@ -1437,45 +1437,401 @@
     <value>Ενέργεια</value>
     <comment>Pending approvals, one item: the name of an act this version of the app has no words for</comment>
   </data>
+  <data name="approval_field_agent" xml:space="preserve">
+    <value>Πράκτορας</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the agent a task goes to.</comment>
+  </data>
+  <data name="approval_field_agent_id" xml:space="preserve">
+    <value>Αναγνωριστικό πράκτορα</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the id of the agent that asks.</comment>
+  </data>
+  <data name="approval_field_agent_reason" xml:space="preserve">
+    <value>Τι λέει ο πράκτορας</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the agent’s own words about what it asks. The agent wrote them, not the app.</comment>
+  </data>
+  <data name="approval_field_also_read" xml:space="preserve">
+    <value>Αυτή η συνεδρία έχει διαβάσει επίσης</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the other git repositories outside URnetwork that the session has read, a hint that something may be carried from them into this one.</comment>
+  </data>
+  <data name="approval_field_amount_kept" xml:space="preserve">
+    <value>Δεσμευμένα</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the amount of money set aside for an enclave’s month.</comment>
+  </data>
+  <data name="approval_field_answer_by" xml:space="preserve">
+    <value>Απάντηση έως</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the date and time when the request ends if nobody answers it.</comment>
+  </data>
+  <data name="approval_field_branch" xml:space="preserve">
+    <value>Κλάδος</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a git branch’s name, which a push changes.</comment>
+  </data>
+  <data name="approval_field_budget" xml:space="preserve">
+    <value>Προϋπολογισμός</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before an amount of money, the most an agent may spend.</comment>
+  </data>
+  <data name="approval_field_budget_now" xml:space="preserve">
+    <value>Προϋπολογισμός τώρα</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before an amount of money: the budget as it is now, before the change.</comment>
+  </data>
+  <data name="approval_field_budget_period" xml:space="preserve">
+    <value>Ο προϋπολογισμός ισχύει για</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Each day, Each month or Each run: how long a budget lasts.</comment>
+  </data>
+  <data name="approval_field_commits" xml:space="preserve">
+    <value>Τα πιο πρόσφατα commits</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the first line of each of the newest commits a push sends.</comment>
+  </data>
   <data name="approval_field_confirm" xml:space="preserve">
     <value>Επιβεβαίωση</value>
     <comment>Pending approvals and Other devices: the label before the check of the person's presence that is needed</comment>
+  </data>
+  <data name="approval_field_connection" xml:space="preserve">
+    <value>Σύνδεση</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name the person gave to a connected service.</comment>
+  </data>
+  <data name="approval_field_content" xml:space="preserve">
+    <value>Τι στέλνεται</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the whole text that would be sent to an agent, a command or a service.</comment>
+  </data>
+  <data name="approval_field_content_hash" xml:space="preserve">
+    <value>SHA-256</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the hash of what would be sent. The name of a hash function, the same in every language.</comment>
+  </data>
+  <data name="approval_field_criterion" xml:space="preserve">
+    <value>Τι ελέγχθηκε</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a question the reviewer of a result asked.</comment>
+  </data>
+  <data name="approval_field_criterion_met" xml:space="preserve">
+    <value>Ελέγχθηκε, εντάξει</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the questions a reviewer asked and found nothing wrong with.</comment>
+  </data>
+  <data name="approval_field_details" xml:space="preserve">
+    <value>Λεπτομέρειες</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the text of a request this app can’t read in parts.</comment>
+  </data>
+  <data name="approval_field_device" xml:space="preserve">
+    <value>Συσκευή</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the device a message goes to, or a file was written on.</comment>
   </data>
   <data name="approval_field_device_id" xml:space="preserve">
     <value>Αναγνωριστικό συσκευής</value>
     <comment>Pending approvals, one item: the id of the device, for support</comment>
   </data>
+  <data name="approval_field_effect" xml:space="preserve">
+    <value>Τι αλλάζει</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what a call to a connected service does.</comment>
+  </data>
+  <data name="approval_field_effort" xml:space="preserve">
+    <value>Προσπάθεια</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before how hard the AI model thinks.</comment>
+  </data>
+  <data name="approval_field_enclave" xml:space="preserve">
+    <value>Enclave</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of an enclave, a private cloud machine.</comment>
+  </data>
+  <data name="approval_field_evidence" xml:space="preserve">
+    <value>Πού βασίζεται</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what the reviewer’s finding rests on: a file and a line, or a source.</comment>
+  </data>
+  <data name="approval_field_file" xml:space="preserve">
+    <value>Αρχείο</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a file’s path.</comment>
+  </data>
+  <data name="approval_field_file_text" xml:space="preserve">
+    <value>Κείμενο του αρχείου</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the whole text of a file that would be sent.</comment>
+  </data>
   <data name="approval_field_filed_by" xml:space="preserve">
     <value>Ζητήθηκε από</value>
     <comment>Pending approvals, one item: who asked</comment>
+  </data>
+  <data name="approval_field_finding" xml:space="preserve">
+    <value>Τι δεν είναι σωστό</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what a reviewer found wrong with a result.</comment>
+  </data>
+  <data name="approval_field_folder" xml:space="preserve">
+    <value>Φάκελος</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the folder a command or an agent’s task runs in.</comment>
   </data>
   <data name="approval_field_for" xml:space="preserve">
     <value>Για ποιον</value>
     <comment>Pending approvals, one item: the person or agent that the access is for</comment>
   </data>
+  <data name="approval_field_from" xml:space="preserve">
+    <value>Από</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the person’s own address an email would go out from.</comment>
+  </data>
+  <data name="approval_field_gateway_access" xml:space="preserve">
+    <value>Πρόσβαση στα μοντέλα για</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the id of a permission to use the network’s AI models from another app; the budget belongs to it.</comment>
+  </data>
+  <data name="approval_field_group" xml:space="preserve">
+    <value>Ομάδα</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the group that a new email address joins.</comment>
+  </data>
+  <data name="approval_field_harness" xml:space="preserve">
+    <value>Περιβάλλον εκτέλεσης</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the software that runs the agent’s session, such as Codex.</comment>
+  </data>
+  <data name="approval_field_host_runs" xml:space="preserve">
+    <value>Αλλαγμένα αρχεία που εκτελεί ο διακομιστής Git</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the names of changed files that tell the git host what to run, a build or a test.</comment>
+  </data>
+  <data name="approval_field_host_runs_more" xml:space="preserve">
+    <value>Περισσότερα τέτοια αρχεία</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: more changed files that tell the git host what to run, beside those listed.</comment>
+  </data>
+  <data name="approval_field_input" xml:space="preserve">
+    <value>Είσοδος της εντολής</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the text a command reads as its input.</comment>
+  </data>
+  <data name="approval_field_internet" xml:space="preserve">
+    <value>Πρόσβαση στο διαδίκτυο</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before how programs on a cloud machine reach the internet.</comment>
+  </data>
+  <data name="approval_field_keeps_versions" xml:space="preserve">
+    <value>Διατηρεί παλιότερες εκδόσεις</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before No: the file’s earlier versions would not be kept.</comment>
+  </data>
+  <data name="approval_field_mail_domain" xml:space="preserve">
+    <value>Αλληλογραφία προς</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a domain, the part of an email address after the @: mail to it could go through a server that can’t prove who it is.</comment>
+  </data>
+  <data name="approval_field_member" xml:space="preserve">
+    <value>Μέλος</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the person of the team whose agent gets a message.</comment>
+  </data>
+  <data name="approval_field_method" xml:space="preserve">
+    <value>Τύπος κλήσης</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a word such as POST: the technical name of what a call to a service does.</comment>
+  </data>
+  <data name="approval_field_mode" xml:space="preserve">
+    <value>Πώς ξεκινά</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before whether a task starts new work or goes into work that runs.</comment>
+  </data>
+  <data name="approval_field_model" xml:space="preserve">
+    <value>Μοντέλο</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the AI model an agent is asked to use.</comment>
+  </data>
+  <data name="approval_field_month_kept" xml:space="preserve">
+    <value>Ποσό ενός μήνα στην άκρη</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Yes or No: whether the money for a whole month is set aside for a cloud machine.</comment>
+  </data>
+  <data name="approval_field_new_commits" xml:space="preserve">
+    <value>Νέα commits</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: the commits a branch on the git host gets.</comment>
+  </data>
+  <data name="approval_field_older_commits" xml:space="preserve">
+    <value>Παλαιότερα commits εκτός λίστας</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: the commits a push sends that aren’t listed above, older than those.</comment>
+  </data>
+  <data name="approval_field_path" xml:space="preserve">
+    <value>Διαδρομή</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the path of a file in a repository.</comment>
+  </data>
+  <data name="approval_field_permissions" xml:space="preserve">
+    <value>Δικαιώματα</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the permissions an agent’s session runs with, as its software calls them.</comment>
+  </data>
+  <data name="approval_field_plain_letters" xml:space="preserve">
+    <value>Το όνομά του με απλά γράμματα</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a branch’s or a tag’s name again, with each letter outside A to Z written as its code, since other letters can look like these.</comment>
+  </data>
   <data name="approval_field_ports" xml:space="preserve">
     <value>Θύρες</value>
     <comment>Pending approvals, one item: the network ports that are asked for</comment>
+  </data>
+  <data name="approval_field_preview" xml:space="preserve">
+    <value>Προεπισκόπηση</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the beginning of the email that an agent wants to send. A noun.</comment>
+  </data>
+  <data name="approval_field_price_per_hour" xml:space="preserve">
+    <value>Τιμή ανά ώρα</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before an amount of money.</comment>
+  </data>
+  <data name="approval_field_project" xml:space="preserve">
+    <value>Έργο</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the project a session works on.</comment>
+  </data>
+  <data name="approval_field_protection" xml:space="preserve">
+    <value>Προστασία</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the short code for how a cloud machine is protected from those who run it.</comment>
+  </data>
+  <data name="approval_field_provider" xml:space="preserve">
+    <value>Πάροχος</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the company or network that runs a cloud machine.</comment>
+  </data>
+  <data name="approval_field_query" xml:space="preserve">
+    <value>Προστίθεται στη διεύθυνση</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the technical details that a call to a service adds to its address.</comment>
   </data>
   <data name="approval_field_raised" xml:space="preserve">
     <value>Ζητήθηκε</value>
     <comment>Pending approvals, one item: when it was asked for</comment>
   </data>
+  <data name="approval_field_read_only" xml:space="preserve">
+    <value>Μόνο ανάγνωση</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Yes or No: whether the task may only read files and change none.</comment>
+  </data>
   <data name="approval_field_reason" xml:space="preserve">
     <value>Αιτία</value>
     <comment>Pending approvals and Other devices: why it is asked for, or why a device is taken away</comment>
+  </data>
+  <data name="approval_field_record_kept" xml:space="preserve">
+    <value>Απομνημόνευση για (δευτερόλεπτα)</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number of seconds: for how long other computers remember a DNS record before they ask again.</comment>
+  </data>
+  <data name="approval_field_record_name" xml:space="preserve">
+    <value>Όνομα</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of a DNS record, such as www.</comment>
+  </data>
+  <data name="approval_field_record_type" xml:space="preserve">
+    <value>Τύπος</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the type of a DNS record, such as A or TXT.</comment>
+  </data>
+  <data name="approval_field_record_value" xml:space="preserve">
+    <value>Τιμή</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what a DNS record says, such as an IP address.</comment>
+  </data>
+  <data name="approval_field_ref_change" xml:space="preserve">
+    <value>Τι γίνεται εκεί</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what a push does to the branch or the tag on the git host: New there, Deleted there.</comment>
+  </data>
+  <data name="approval_field_region" xml:space="preserve">
+    <value>Περιοχή</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the cloud region an enclave runs in.</comment>
+  </data>
+  <data name="approval_field_replaced_commits" xml:space="preserve">
+    <value>Commits που αντικαθίστανται</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: the commits a branch on the git host no longer has after the push.</comment>
+  </data>
+  <data name="approval_field_replaced_commits_at_least" xml:space="preserve">
+    <value>Commits που αντικαθίστανται, τουλάχιστον</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. As Commits replaced, where the device could only count that there are at least so many.</comment>
+  </data>
+  <data name="approval_field_repository" xml:space="preserve">
+    <value>Αποθετήριο</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the host and path of a git repository, as an agent asks to use it or to push to it.</comment>
+  </data>
+  <data name="approval_field_repository_id" xml:space="preserve">
+    <value>Αναγνωριστικό αποθετηρίου</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the id of the repository that holds what would change.</comment>
+  </data>
+  <data name="approval_field_restored" xml:space="preserve">
+    <value>Αρχεία που επαναφέρονται</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the paths of the files that would be put back as they were.</comment>
+  </data>
+  <data name="approval_field_restored_run" xml:space="preserve">
+    <value>Αναιρεί τις αλλαγές του</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the id of an agent’s run, whose changes to files would be undone.</comment>
+  </data>
+  <data name="approval_field_result" xml:space="preserve">
+    <value>Αποτέλεσμα</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the result of an agent’s work, which a reviewer read.</comment>
+  </data>
+  <data name="approval_field_review_cost" xml:space="preserve">
+    <value>Κόστος του ελέγχου</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before an amount of money.</comment>
+  </data>
+  <data name="approval_field_reviewer" xml:space="preserve">
+    <value>Ελεγκτής</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the AI model that checked a result before it was sent.</comment>
+  </data>
+  <data name="approval_field_run_id" xml:space="preserve">
+    <value>Αναγνωριστικό εκτέλεσης</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the id of the run, one piece of work of an agent, that asks.</comment>
+  </data>
+  <data name="approval_field_service" xml:space="preserve">
+    <value>Υπηρεσία</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of a connected service, such as a notes app.</comment>
+  </data>
+  <data name="approval_field_session" xml:space="preserve">
+    <value>Συνεδρία</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the session a task goes to.</comment>
+  </data>
+  <data name="approval_field_severity" xml:space="preserve">
+    <value>Πόσο σοβαρό είναι</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Major issue or Blocking issue: how bad a reviewer’s finding is.</comment>
+  </data>
+  <data name="approval_field_size" xml:space="preserve">
+    <value>Μέγεθος μηχανήματος</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of a cloud machine’s size, such as cpu-2.</comment>
+  </data>
+  <data name="approval_field_tag" xml:space="preserve">
+    <value>Ετικέτα Git</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a git tag’s name, which a push changes. Not a label for sorting.</comment>
   </data>
   <data name="approval_field_tainted" xml:space="preserve">
     <value>Διάβασε εξωτερικό περιεχόμενο</value>
     <comment>Pending approvals, one item: whether the agent read content from outside, which may have misled it. The value is Yes or No</comment>
   </data>
+  <data name="approval_field_takes" xml:space="preserve">
+    <value>Σε τι χρησιμεύει</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what an earlier run’s content would be used for.</comment>
+  </data>
+  <data name="approval_field_takes_events" xml:space="preserve">
+    <value>Συμβάντα ημερολογίου μέσα σε αυτό</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: how many calendar events the content that goes along holds.</comment>
+  </data>
+  <data name="approval_field_takes_flagged" xml:space="preserve">
+    <value>Από αυτά, επισημασμένα</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: how many of these steps were marked as suspicious.</comment>
+  </data>
+  <data name="approval_field_takes_mails" xml:space="preserve">
+    <value>Email μέσα σε αυτό</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: how many emails the content that goes along holds.</comment>
+  </data>
+  <data name="approval_field_takes_outside" xml:space="preserve">
+    <value>Από αυτά, από έξω</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: how many of these steps hold text that somebody else wrote.</comment>
+  </data>
+  <data name="approval_field_takes_pages" xml:space="preserve">
+    <value>Ιστοσελίδες μέσα σε αυτό</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: how many web pages the content that goes along holds.</comment>
+  </data>
+  <data name="approval_field_takes_results" xml:space="preserve">
+    <value>Απαντήσεις υπηρεσιών μέσα σε αυτό</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: how many answers of connected services the content that goes along holds.</comment>
+  </data>
+  <data name="approval_field_takes_steps" xml:space="preserve">
+    <value>Βήματα που παίρνει μαζί</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: how many steps of an earlier run go along.</comment>
+  </data>
   <data name="approval_field_target" xml:space="preserve">
     <value>Στόχος</value>
     <comment>Pending approvals, one item: what the act is on, such as an address or a host</comment>
   </data>
+  <data name="approval_field_to" xml:space="preserve">
+    <value>Προς</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the addresses an email would go to.</comment>
+  </data>
+  <data name="approval_field_tool" xml:space="preserve">
+    <value>Εργαλείο</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the technical name of the tool that would send this.</comment>
+  </data>
+  <data name="approval_field_tools" xml:space="preserve">
+    <value>Εργαλεία</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the tools an agent may use.</comment>
+  </data>
   <data name="approval_field_until" xml:space="preserve">
     <value>Έως</value>
     <comment>Pending approvals, one item: when the access ends, or the recovery can last be refused</comment>
+  </data>
+  <data name="approval_field_url" xml:space="preserve">
+    <value>Σύνδεσμος</value>
+    <comment>Pending approvals: the label of a line under a warning, on which the link that the warning is about stands as it is. Never one to tap.</comment>
+  </data>
+  <data name="approval_field_version" xml:space="preserve">
+    <value>Έκδοση</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the version of a file that the agent had read.</comment>
+  </data>
+  <data name="approval_field_when_busy" xml:space="preserve">
+    <value>Αν ο πράκτορας είναι απασχολημένος</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what happens with the task when the agent is already working.</comment>
+  </data>
+  <data name="approval_field_why" xml:space="preserve">
+    <value>Γιατί ρωτά</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the reasons why this needs the person’s answer.</comment>
   </data>
   <data name="approval_for_support" xml:space="preserve">
     <value>Για την υποστήριξη</value>
@@ -1509,6 +1865,358 @@
     <value>Περισσότερα παρακάτω</value>
     <comment>Where a person approves what an AI agent asks (a card in a run, the approval page, a mail's text, a list of files), and the request is longer than its place. Stands at the line where the text is cut, and says that it goes on further down. It is also a button: a press scrolls to the end. Approve can't be pressed until the end was on screen. Short, as it stands on one line.</comment>
   </data>
+  <data name="approval_note_calendar_host" xml:space="preserve">
+    <value>Το όνομα του κεντρικού υπολογιστή του ημερολογίου δεν είναι έγκυρο.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. About the calendar itself, not one event. Its server’s name is not a valid internet name, so it may pass for another. The name stands on a line of its own under the sentence, never in it.</comment>
+  </data>
+  <data name="approval_note_calendar_link_changed" xml:space="preserve">
+    <value>Η σύνδεση ημερολογίου οδηγεί τώρα σε άλλο ημερολόγιο ή λογαριασμό.</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. An agent asks to write to a calendar the person connected; the connection is called calendar link (settings_calendar_link). It was changed since the agent asked, so the events would go to another calendar than the one the request names.</comment>
+  </data>
+  <data name="approval_note_calendar_link_gone" xml:space="preserve">
+    <value>Η σύνδεση ημερολογίου δεν υπάρχει πια σε αυτή τη συσκευή.</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. An agent asks to write to a calendar the person connected; the connection is called calendar link (settings_calendar_link). It was removed since the agent asked, or this device never had it.</comment>
+  </data>
+  <data name="approval_note_calendar_link_unread" xml:space="preserve">
+    <value>Αυτή η συσκευή δεν μπόρεσε να διαβάσει τη σύνδεση ημερολογίου.</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. An agent asks to write to a calendar the person connected; the connection is called calendar link (settings_calendar_link). This device could not read it, so it can’t tell which calendar would be written to.</comment>
+  </data>
+  <data name="approval_note_cathedral_commands" xml:space="preserve">
+    <value>Cathedral: Οι URnetwork και Cathedral μπορούν να εκτελούν εντολές στο εσωτερικό του</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. Who can run commands inside the enclave. Cathedral is the proper name of a provider. The same words as compute_holder_cathedral.</comment>
+  </data>
+  <data name="approval_note_cathedral_reads_mail" xml:space="preserve">
+    <value>Η Cathedral και όποιος έχει το κλειδί λογαριασμού του URnetwork μπορούν να διαβάσουν αυτή την αλληλογραφία, μαζί με τα μηνύματα επαναφοράς κωδικού.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. For an enclave that sorts the network’s mail on Cathedral’s machines. Cathedral is the proper name of a provider.</comment>
+  </data>
+  <data name="approval_note_disclosure_missing" xml:space="preserve">
+    <value>Αυτή η συσκευή δεν μπόρεσε να εμφανίσει μια ενημέρωση που ανήκει σε αυτό το αίτημα.</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. A signed notice about who can see the person’s data belongs to it (the page “Disclosures” in Settings), and this device could not show it.</comment>
+  </data>
+  <data name="approval_note_does_admit_device" xml:space="preserve">
+    <value>Η νέα συσκευή αποκτά πρόσβαση στο δίκτυό σας. Εγκρίνετε μόνο αν δείχνει τον ίδιο αριθμό ασφαλείας.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A new device waits to join; its safety number stands on the page.</comment>
+  </data>
+  <data name="approval_note_does_attached_task" xml:space="preserve">
+    <value>Ολόκληρη η εργασία πηγαίνει σε μια συνεδρία σε εκείνη τη συσκευή. Εκτελείται με το πρόγραμμά σας και τα δικαιώματα εκείνης της συσκευής.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A task for a coding agent’s session that runs on another of the person’s devices.</comment>
+  </data>
+  <data name="approval_note_does_call_service" xml:space="preserve">
+    <value>Πηγαίνει σε υπηρεσία που συνδέσατε, με τον λογαριασμό σας.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A call to a service such as a notes app, which the person connected.</comment>
+  </data>
+  <data name="approval_note_does_create_address" xml:space="preserve">
+    <value>Με την έγκριση δημιουργείται αυτή η διεύθυνση.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A new email address at the network’s domain.</comment>
+  </data>
+  <data name="approval_note_does_create_enclave" xml:space="preserve">
+    <value>Δημιουργεί ένα ιδιωτικό μηχάνημα στο cloud.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A private cloud machine for the person’s agents.</comment>
+  </data>
+  <data name="approval_note_does_delete_enclave" xml:space="preserve">
+    <value>Το μηχάνημα καταστρέφεται με ό,τι περιέχει και οι ρυθμίσεις του σβήνονται.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A private cloud machine is deleted for good.</comment>
+  </data>
+  <data name="approval_note_does_delete_record" xml:space="preserve">
+    <value>Διαγράφει κάθε εγγραφή με αυτό το όνομα και τον τύπο.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A DNS record that an agent deletes.</comment>
+  </data>
+  <data name="approval_note_does_delete_ref" xml:space="preserve">
+    <value>Αυτό το push διαγράφει έναν κλάδο ή μια ετικέτα στον διακομιστή Git.</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, the first of a push that deletes a branch or a tag on the git host.</comment>
+  </data>
+  <data name="approval_note_does_finish_work" xml:space="preserve">
+    <value>Με την έγκριση αυτή η δουλειά συγχωνεύεται και ανεβαίνει όπως λέει το σχέδιο εδώ.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Open pieces of an agent’s work are merged and pushed; each step stands on the page.</comment>
+  </data>
+  <data name="approval_note_does_git_cloud" xml:space="preserve">
+    <value>Οι πράκτορες στους υπολογιστές σας στο cloud μπορούν από τώρα να διαβάζουν αυτό το αποθετήριο. Ό,τι διαβάζουν εκεί μπορεί να φτάσει στο διαδίκτυο.</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: what approving does, for a repository that agents on the person’s cloud computers ask for.</comment>
+  </data>
+  <data name="approval_note_does_git_list" xml:space="preserve">
+    <value>Οι πράκτορές σας μπορούν από τώρα να διαβάζουν αυτό το αποθετήριο, μέχρι να το αφαιρέσετε από τη λίστα σας. Θα ερωτάστε ακόμη για κάθε push.</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: what approving does, for a repository on a git host outside URnetwork that isn’t on the person’s list yet.</comment>
+  </data>
+  <data name="approval_note_does_git_run" xml:space="preserve">
+    <value>Αυτό το αποθετήριο είναι στη λίστα σας, αλλά δεν το επιλέξατε για αυτό το προγραμματισμένο πρόγραμμα. Με την έγκριση επιτρέπεται για αυτή την εκτέλεση. Για να επιτρέπεται πάντα, αλλάξτε το πρόγραμμα εκτέλεσης.</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: why a scheduled program’s run asks for a repository the person already allowed, and what approving does.</comment>
+  </data>
+  <data name="approval_note_does_git_session" xml:space="preserve">
+    <value>Αυτό το αποθετήριο είναι στη λίστα σας, αλλά η συνεδρία έχει διαβάσει κείμενο από έξω, που μπορεί να παραπλανήσει έναν πράκτορα. Με την έγκριση επιτρέπεται για αυτή τη συνεδρία.</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: why a session asks again for a repository the person already allowed, and what approving does.</comment>
+  </data>
+  <data name="approval_note_does_git_use" xml:space="preserve">
+    <value>Ένας πράκτορας ζητά να χρησιμοποιήσει το αποθετήριο Git που αναφέρεται εδώ.</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, for a repository whose request this device can’t read whole.</comment>
+  </data>
+  <data name="approval_note_does_host_runs" xml:space="preserve">
+    <value>Αλλάζει αρχεία που λένε στον διακομιστή Git τι να εκτελέσει.</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, after the one that says what the push does: it changes build or test files, which the git host runs.</comment>
+  </data>
+  <data name="approval_note_does_import" xml:space="preserve">
+    <value>Εκτελεί ό,τι εισήχθη, μέσα στον μηνιαίο προϋπολογισμό που αναφέρεται εδώ. Όσο είναι σταματημένο δεν κοστίζει τίποτα.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An app the person imports runs in the new machine; the budget stands on the page.</comment>
+  </data>
+  <data name="approval_note_does_internet_after" xml:space="preserve">
+    <value>Είχε διαβάσει εξωτερικό περιεχόμενο όσο δεν είχε πρόσβαση στο διαδίκτυο.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A device was without internet while it read mail, web pages or files from outside.</comment>
+  </data>
+  <data name="approval_note_does_internet_change" xml:space="preserve">
+    <value>Αλλάζει τον τρόπο με τον οποίο συνδέεται αυτή η συσκευή στο διαδίκτυο.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A change this version of the app has no closer word for.</comment>
+  </data>
+  <data name="approval_note_does_internet_exits" xml:space="preserve">
+    <value>Αυτή η συσκευή συνδέεται στο διαδίκτυο μόνο μέσω των εξόδων που αναφέρονται εδώ.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. The person’s own devices or enclaves that send a device’s traffic on; each stands on a line.</comment>
+  </data>
+  <data name="approval_note_does_internet_kept" xml:space="preserve">
+    <value>Πρέπει να κρατά ενεργή την πρόσβασή της στο διαδίκτυο μέσω URnetwork.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. The device that asks has to keep the default setting.</comment>
+  </data>
+  <data name="approval_note_does_internet_none" xml:space="preserve">
+    <value>Μετά από αυτό η συσκευή δεν θα έχει πρόσβαση στο διαδίκτυο.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A device asks to cut its own internet access.</comment>
+  </data>
+  <data name="approval_note_does_internet_open" xml:space="preserve">
+    <value>Αυτή η συσκευή μπορεί ξανά να συνδεθεί στο διαδίκτυο μέσω URnetwork.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A device whose internet access was off or limited.</comment>
+  </data>
+  <data name="approval_note_does_mail_unverified" xml:space="preserve">
+    <value>Τα email προς αυτόν τον τομέα στέλνονται, αν και ο διακομιστής του δεν μπορεί να αποδείξει ποιος είναι. Κάποιος ενδιάμεσα θα μπορούσε να τα διαβάσει.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Mail to a domain whose server has no valid certificate.</comment>
+  </data>
+  <data name="approval_note_does_manage_agents" xml:space="preserve">
+    <value>Αυτή η συσκευή μπορεί να δίνει εργασίες στους πράκτορες εκεί, να τους καθοδηγεί και να τους σταματά. Ξοδεύουν τον προϋπολογισμό του χορηγού τους. Δεν μπορεί να ξεκινήσει νέους πράκτορες ούτε να ανοίξει κέλυφος.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. One device asks to work with the agents that run on another.</comment>
+  </data>
+  <data name="approval_note_does_move_tag" xml:space="preserve">
+    <value>Αυτό το push μετακινεί μια ετικέτα που έχει τώρα ο διακομιστής Git.</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, the first of a push that moves a tag to another commit on the git host.</comment>
+  </data>
+  <data name="approval_note_does_open_address" xml:space="preserve">
+    <value>Ο πράκτορας έφτιαξε μόνος του αυτή τη διεύθυνση. Ο ιστότοπος λαμβάνει ολόκληρη τη διεύθυνση, με ό,τι έγραψε μέσα της ο πράκτορας.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An agent asks to open a web address that no page or person gave it.</comment>
+  </data>
+  <data name="approval_note_does_own_cloud" xml:space="preserve">
+    <value>Χρεώνεται στον δικό σας λογαριασμό cloud.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. The machine runs in the person’s own account at a cloud provider.</comment>
+  </data>
+  <data name="approval_note_does_price_unknown" xml:space="preserve">
+    <value>Η τιμή του δεν είναι γνωστή εδώ.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. No price stands on the page, since the cloud provider’s is not known.</comment>
+  </data>
+  <data name="approval_note_does_push" xml:space="preserve">
+    <value>Με την έγκριση αυτό το push στέλνεται μία φορά στον διακομιστή Git.</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: what approving a push to a git host does, where nothing there is taken away.</comment>
+  </data>
+  <data name="approval_note_does_push_again" xml:space="preserve">
+    <value>Αυτή η συνεδρία έχει ζητήσει ξανά ακριβώς αυτό το push.</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, the last: the session has had an answer to exactly this push before.</comment>
+  </data>
+  <data name="approval_note_does_raise_budget" xml:space="preserve">
+    <value>Μετά από αυτό μπορεί να ξοδευτεί έως τον νέο προϋπολογισμό.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An agent asks for more money to spend; the new amount stands on the page.</comment>
+  </data>
+  <data name="approval_note_does_replace_commits" xml:space="preserve">
+    <value>Αυτό το push αντικαθιστά commits που έχει τώρα ο διακομιστής Git.</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, the first of a push that takes commits away on the git host (a forced push).</comment>
+  </data>
+  <data name="approval_note_does_schedule" xml:space="preserve">
+    <value>Το πρόγραμμα εκτελείται αυτές τις ώρες χωρίς να σας ρωτά, μέσα στα όρια που αναφέρονται εδώ, μέχρι να αλλάξει.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A program runs by the clock; the times and the limits stand on the page.</comment>
+  </data>
+  <data name="approval_note_does_scheduled" xml:space="preserve">
+    <value>Το πρόγραμμα εκτέλεσης ζητά εδώ την έγκρισή σας.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A program that runs by the clock asks before this act, each time.</comment>
+  </data>
+  <data name="approval_note_does_send_device" xml:space="preserve">
+    <value>Πηγαίνει στη συσκευή που αναφέρεται εδώ.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A message for an agent on another device named on the page.</comment>
+  </data>
+  <data name="approval_note_does_send_enclave" xml:space="preserve">
+    <value>Πηγαίνει στο Enclave που αναφέρεται εδώ.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A message for an agent, or a command, in a private cloud machine named on the page.</comment>
+  </data>
+  <data name="approval_note_does_send_mail" xml:space="preserve">
+    <value>Με την έγκριση στέλνεται αυτό το email.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An email that an agent wrote.</comment>
+  </data>
+  <data name="approval_note_does_send_member" xml:space="preserve">
+    <value>Πηγαίνει στον πράκτορα άλλου μέλους.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A message for the agent of another person in the network.</comment>
+  </data>
+  <data name="approval_note_does_send_reviewed" xml:space="preserve">
+    <value>Ο έλεγχος δεν το πέρασε. Αν το εγκρίνετε, χρειάζεται ακόμη κάθε άλλη έγκριση που χρειάζεται συνήθως.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A second AI model read the result before it is sent, and found a problem.</comment>
+  </data>
+  <data name="approval_note_does_set_record" xml:space="preserve">
+    <value>Αντικαθιστά κάθε εγγραφή με αυτό το όνομα και τον τύπο.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A DNS record that an agent writes.</comment>
+  </data>
+  <data name="approval_note_does_share_in" xml:space="preserve">
+    <value>Μετά από αυτό ένα άλλο δίκτυο μπορεί να φτάσει σε ό,τι αναφέρεται εδώ.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Access from another network to what stands on the page.</comment>
+  </data>
+  <data name="approval_note_does_share_out" xml:space="preserve">
+    <value>Μετά από αυτό η συσκευή σας μπορεί να φτάσει σε άλλο δίκτυο.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Access from this person’s device to a service of another network.</comment>
+  </data>
+  <data name="approval_note_does_share_program" xml:space="preserve">
+    <value>Όποιος έχει τον σύνδεσμο βλέπει το πρόγραμμα όπως είναι τώρα, όχι ό,τι αλλάξετε αργότερα.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A program the person built is shared by a link.</comment>
+  </data>
+  <data name="approval_note_does_straight" xml:space="preserve">
+    <value>Η κίνησή του πηγαίνει στο διαδίκτυο απευθείας από τον πάροχό του, που βλέπει σε ποιες διευθύνσεις συνδέεται.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A private cloud machine’s traffic would no longer go through URnetwork.</comment>
+  </data>
+  <data name="approval_note_does_support" xml:space="preserve">
+    <value>Με την έγκριση στέλνεται αυτό το μήνυμα στην υποστήριξη.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A message that an agent wrote to URnetwork’s support.</comment>
+  </data>
+  <data name="approval_note_does_unsubscribe" xml:space="preserve">
+    <value>Ζητά από τη λίστα να μη στέλνει πια στη διεύθυνση όπου ήρθε το μήνυμα. Η λίστα δεν μαθαίνει τίποτα άλλο, ούτε τη διεύθυνση IP σας.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Leaving a mailing list through its own link.</comment>
+  </data>
+  <data name="approval_note_does_write_events" xml:space="preserve">
+    <value>Με την έγκριση γράφονται τα συμβάντα με ενεργό διακόπτη και κανένα άλλο.</value>
+    <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Each event is a card with a switch.</comment>
+  </data>
+  <data name="approval_note_event_address" xml:space="preserve">
+    <value>{}: ο τομέας αυτής της διεύθυνσης δεν είναι έγκυρος.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. {field} is the name of the line it is about as the page writes it, such as Title or Location: it stands first, so that no language has to bend it. An email address on the line has a domain, the part after the @, that is not a valid internet name, so it may pass for another. The address stands on a line of its own under the sentence, never in it.</comment>
+  </data>
+  <data name="approval_note_event_address_before" xml:space="preserve">
+    <value>{}, πριν από την αλλαγή: ο τομέας αυτής της διεύθυνσης δεν είναι έγκυρος.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. {field} is the name of the line it is about as the page writes it, such as Title or Location: it stands first, so that no language has to bend it. An email address on the line has a domain, the part after the @, that is not a valid internet name, so it may pass for another. The address stands on a line of its own under the sentence, never in it. This one is about what stands in the calendar now, which the change replaces.</comment>
+  </data>
+  <data name="approval_note_event_hidden" xml:space="preserve">
+    <value>{}: οι κρυφοί χαρακτήρες εμφανίζονται εδώ ως κωδικοί.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. {field} is the name of the line it is about as the page writes it, such as Title or Location: it stands first, so that no language has to bend it. The line holds characters that can’t be seen, or that turn the direction of the text. The page writes each as a code such as \u{200B}, so that the person sees that they are there.</comment>
+  </data>
+  <data name="approval_note_event_hidden_before" xml:space="preserve">
+    <value>{}, πριν από την αλλαγή: οι κρυφοί χαρακτήρες εμφανίζονται εδώ ως κωδικοί.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. {field} is the name of the line it is about as the page writes it, such as Title or Location: it stands first, so that no language has to bend it. The line holds characters that can’t be seen, or that turn the direction of the text. The page writes each as a code such as \u{200B}, so that the person sees that they are there. This one is about what stands in the calendar now, which the change replaces.</comment>
+  </data>
+  <data name="approval_note_event_link" xml:space="preserve">
+    <value>Αυτό το συμβάν έχει έναν σύνδεσμο που μπορεί να ανοίξει από εφαρμογή ημερολογίου.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. Its title, location or description holds a link, and calendar apps make a link in an event one to open. The link and its host each stand on a line of their own under the sentence, never in it.</comment>
+  </data>
+  <data name="approval_note_event_link_host" xml:space="preserve">
+    <value>Αυτό το συμβάν έχει έναν σύνδεσμο προς κεντρικό υπολογιστή με μη έγκυρο όνομα.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. A link in its title, location or description leads to a host whose name is not a valid internet name, so it may pass for another. The link stands on a line of its own under the sentence, never in it.</comment>
+  </data>
+  <data name="approval_note_event_link_unknown" xml:space="preserve">
+    <value>Αυτό το συμβάν έχει έναν σύνδεσμο και αυτή η συσκευή δεν μπορεί να καταλάβει πού οδηγεί.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. Its title, location or description holds a link, and the app could not work out which host it leads to. The link stands on a line of its own under the sentence, never in it.</comment>
+  </data>
+  <data name="approval_note_event_source_location" xml:space="preserve">
+    <value>Η τοποθεσία έχει έναν σύνδεσμο που δεν υπάρχει στο μήνυμα που επικαλείται ο πράκτορας.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. The agent says that the event comes from an email message, and the app looked: a link in the event’s location is nowhere in it, so it may lead somewhere the sender never named.</comment>
+  </data>
+  <data name="approval_note_event_source_title" xml:space="preserve">
+    <value>Ο τίτλος δεν υπάρχει στο μήνυμα που επικαλείται ο πράκτορας.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. The agent says that the event comes from an email message, and the app looked: the event’s title is nowhere in it, so the agent may have made it up or have it from somewhere else.</comment>
+  </data>
+  <data name="approval_note_event_source_unread" xml:space="preserve">
+    <value>Αυτή η συσκευή δεν μπόρεσε να διαβάσει το μήνυμα που επικαλείται ο πράκτορας.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning about what an AI agent asks to write to the person’s calendar, above the buttons Deny and Approve. On the event’s own card. The agent says that the event comes from an email message. The app could not find or read that message on this device, so nothing here confirms what the agent says.</comment>
+  </data>
+  <data name="approval_note_holder_reads" xml:space="preserve">
+    <value>Όποιος κατέχει αυτό το μηχάνημα θα μπορούσε να διαβάσει όλα τα δεδομένα των συσκευών σας με μια επίθεση που κανένας έλεγχος δεν ανιχνεύει.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The holder is whoever physically controls the machine the enclave runs on. The same words as compute_holder_notice.</comment>
+  </data>
+  <data name="approval_note_holder_reads_mail" xml:space="preserve">
+    <value>Ο κάτοχος θα μπορούσε να διαβάσει την αλληλογραφία που λαμβάνει το μηχάνημα για κάθε μέλος.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. Under approval_note_holder_reads, for an enclave that sorts the network’s mail. The same words as compute_holder_indexer.</comment>
+  </data>
+  <data name="approval_note_host_international" xml:space="preserve">
+    <value>Αυτό το όνομα κεντρικού υπολογιστή έχει ειδικά γράμματα. Εμφανίζεται εδώ σε κωδικοποιημένη μορφή.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. A host of the request has letters outside a to z, such as ü or Cyrillic ones, which can look like another host’s. The page writes it in its encoded form, which begins with xn--. The host stands on a line of its own under the sentence, never in it.</comment>
+  </data>
+  <data name="approval_note_import_offline" xml:space="preserve">
+    <value>Εκτελείται στον δικό του θύλακα, χωρίς διαδίκτυο.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own.</comment>
+  </data>
+  <data name="approval_note_import_online" xml:space="preserve">
+    <value>Εκτελείται στον δικό του θύλακα και χρησιμοποιεί το διαδίκτυο του δικτύου σας, όπως οι άλλοι θύλακές σας.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own.</comment>
+  </data>
+  <data name="approval_note_import_reads_all" xml:space="preserve">
+    <value>Μπορεί να διαβάσει τα αρχεία, την αλληλογραφία, το ημερολόγιο και το ιστορικό σας. Ρωτά πριν γράψει ή στείλει κάτι.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own. Under approval_note_import_offline: what the imported skills can read in this version.</comment>
+  </data>
+  <data name="approval_note_import_reads_repos" xml:space="preserve">
+    <value>Μπορεί να διαβάσει τα αποθετήρια και το ιστορικό σας. Ρωτά πριν διαβάσει την αλληλογραφία, το ημερολόγιο, τις υπηρεσίες ή τα ιδιωτικά σας αρχεία και πριν γράψει ή στείλει κάτι.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own. Under approval_note_import_online: what the imported skills can read in this version. Repos are the person’s own, stored in URnetwork.</comment>
+  </data>
+  <data name="approval_note_indexer_reads_mail" xml:space="preserve">
+    <value>Θα διαβάζει την εισερχόμενη αλληλογραφία κάθε μέλους και κάθε γραμματοκιβώτιο στο οποίο ένα μέλος του δίνει πρόσβαση.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The enclave would sort mail for the whole network. A mailbox is read only where its member gives access.</comment>
+  </data>
+  <data name="approval_note_link_host" xml:space="preserve">
+    <value>Το όνομα κεντρικού υπολογιστή σε αυτόν τον σύνδεσμο δεν είναι έγκυρο.</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. The link’s host is not a valid internet name, so it may pass for another. The link stands on a line of its own on the page.</comment>
+  </data>
+  <data name="approval_note_link_unknown" xml:space="preserve">
+    <value>Αυτή η συσκευή δεν μπορεί να καταλάβει πού οδηγεί αυτός ο σύνδεσμος.</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. The app could not work out which host the link leads to. The link stands on a line of its own on the page.</comment>
+  </data>
+  <data name="approval_note_request_hidden" xml:space="preserve">
+    <value>Οι κρυφοί χαρακτήρες σε αυτό το αίτημα εμφανίζονται ως κωδικοί.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. Some text of the request holds characters that can’t be seen, or that turn the direction of the text. The page writes each as a code such as \u{200B}.</comment>
+  </data>
+  <data name="approval_note_request_high_risk" xml:space="preserve">
+    <value>Αυτό το αίτημα θεωρείται υψηλού κινδύνου.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The network’s rules, or the agent that asks, count this request as high risk.</comment>
+  </data>
+  <data name="approval_note_request_long" xml:space="preserve">
+    <value>Αυτό το αίτημα είναι πολύ μεγάλο για να εμφανιστεί ολόκληρο σε αυτή τη συσκευή.</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. A text of it, or a list, is longer than the app shows whole, and nothing is approved that was not shown.</comment>
+  </data>
+  <data name="approval_note_request_mismatch" xml:space="preserve">
+    <value>Αυτό που δείχνει αυτό το αίτημα δεν ταιριάζει με αυτό που θα έκανε.</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. The app checked it: the words it shows are not what it holds, so approving could allow something else than what the person reads.</comment>
+  </data>
+  <data name="approval_note_request_name" xml:space="preserve">
+    <value>Αυτή η συσκευή δεν μπόρεσε να ελέγξει το όνομα σε αυτό το αίτημα.</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. An agent asks to receive connections under a name, and this device could not confirm which service the name stands for.</comment>
+  </data>
+  <data name="approval_note_request_newer" xml:space="preserve">
+    <value>Αυτή η έκδοση της εφαρμογής δεν μπορεί να εμφανίσει ολόκληρο το αίτημα.</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. It was made by a newer version and holds something this version does not know how to show.</comment>
+  </data>
+  <data name="approval_note_request_read_outside" xml:space="preserve">
+    <value>Ο πράκτορας διάβασε εξωτερικό περιεχόμενο πριν το ζητήσει. Μπορεί εκείνο να του είπε να το ζητήσει.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. Content from outside is a web page, an email or a file somebody else wrote. It can hold hidden instructions for the agent.</comment>
+  </data>
+  <data name="approval_note_request_sealed" xml:space="preserve">
+    <value>Αυτή η συσκευή δεν μπόρεσε να ανοίξει μέρος αυτού του αιτήματος.</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. A part of it is encrypted for the person’s devices, and this device could not open it.</comment>
+  </data>
+  <data name="approval_note_request_unread" xml:space="preserve">
+    <value>Αυτή η συσκευή δεν μπόρεσε να διαβάσει όλα όσα αφορά αυτό το αίτημα.</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. Something it holds or names, such as the versions of files it would release, could not be read or checked on this device.</comment>
+  </data>
+  <data name="approval_note_runs_unwatched" xml:space="preserve">
+    <value>Κανείς δεν παρακολουθεί αυτές τις εκτελέσεις. Ισχύουν οι όροι του προγράμματός σας και η τήρησή τους είναι δική σας ευθύνη.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person’s program would run on a schedule and use a plan they pay another company for, such as ChatGPT. That company’s terms apply to these runs.</comment>
+  </data>
+  <data name="approval_note_support_files" xml:space="preserve">
+    <value>Τα αρχεία σε αυτό το μήνυμα δεν μπορούν να εμφανιστούν εδώ.</value>
+    <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. An agent asks to send a message with files to URnetwork’s support, and this page can’t show the files, so they can’t be approved here.</comment>
+  </data>
+  <data name="approval_note_support_readers" xml:space="preserve">
+    <value>Αυτό το μήνυμα θα το διαβάσουν η υποστήριξη του URnetwork και οι εταιρείες που αναφέρει η ενημέρωσή της.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. An agent asks to send a message to URnetwork’s support. The disclosure is the notice on the Support page, which names the companies that handle support for URnetwork.</comment>
+  </data>
+  <data name="approval_note_support_readers_person" xml:space="preserve">
+    <value>Ένα άτομο από την ομάδα υποστήριξης του URnetwork θα διαβάσει αυτό το μήνυμα.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. An agent asks to send a message to URnetwork’s support.</comment>
+  </data>
+  <data name="approval_note_support_readers_triage" xml:space="preserve">
+    <value>Ένα άτομο από την ομάδα υποστήριξης του URnetwork, ο πράκτορας ΤΝ και ο πάροχος του μοντέλου του θα διαβάσουν αυτό το μήνυμα.</value>
+    <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. An agent asks to send a message to URnetwork’s support. An AI agent sorts the messages first; the company that runs its model sees them too.</comment>
+  </data>
   <data name="approval_old_devices" xml:space="preserve">
     <value>Συσκευές προς αφαίρεση</value>
     <comment>Pending approvals, old browser devices near the network's cap: the title over the devices to remove</comment>
@@ -1536,6 +2244,174 @@
   <data name="approval_revoke_title" xml:space="preserve">
     <value>Ανάκληση πρόσβασης αυτής της συσκευής;</value>
     <comment>Pending approvals: asks before the device that was just added is revoked</comment>
+  </data>
+  <data name="approval_word_afterwards" xml:space="preserve">
+    <value>Μετά την τρέχουσα εργασία</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After How it starts.</comment>
+  </data>
+  <data name="approval_word_blocker" xml:space="preserve">
+    <value>Πρόβλημα που εμποδίζει την παράδοση</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After How serious: a finding that has to be put right before anything is sent.</comment>
+  </data>
+  <data name="approval_word_calendar_viewers" xml:space="preserve">
+    <value>Όποιος μπορεί να δει αυτό το ημερολόγιο</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Audience, on a calendar’s request: who would see the events.</comment>
+  </data>
+  <data name="approval_word_crosses" xml:space="preserve">
+    <value>Μια εντολή σε εκείνη τη συσκευή παίρνει το περιεχόμενο αυτής της εκτέλεσης</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What it’s for. The command runs on another machine.</comment>
+  </data>
+  <data name="approval_word_from_container" xml:space="preserve">
+    <value>Προέρχεται από κοντέινερ σε enclave</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. A container is a closed-off program on an enclave, a private cloud machine.</comment>
+  </data>
+  <data name="approval_word_from_enclave" xml:space="preserve">
+    <value>Προέρχεται από enclave</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. An enclave is a private cloud machine.</comment>
+  </data>
+  <data name="approval_word_goes_on" xml:space="preserve">
+    <value>Ένας πράκτορας συνεχίζει αυτή την εκτέλεση</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What it’s for. The agent there gets what the earlier run holds.</comment>
+  </data>
+  <data name="approval_word_internet_chosen" xml:space="preserve">
+    <value>Μέσω των εξόδων που επιλέξατε</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Internet access. An exit is a device whose internet connection others use.</comment>
+  </data>
+  <data name="approval_word_internet_exits" xml:space="preserve">
+    <value>Μέσω URnetwork</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Internet access.</comment>
+  </data>
+  <data name="approval_word_internet_none" xml:space="preserve">
+    <value>Καμία</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Internet access.</comment>
+  </data>
+  <data name="approval_word_internet_straight" xml:space="preserve">
+    <value>Απευθείας από τον πάροχο</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Internet access. The company that runs the machine sees where its traffic goes.</comment>
+  </data>
+  <data name="approval_word_into_running" xml:space="preserve">
+    <value>Στη μέση της τρέχουσας εργασίας</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After How it starts. The agent gets the text while it works, and it changes what it does.</comment>
+  </data>
+  <data name="approval_word_it_decides" xml:space="preserve">
+    <value>Αποφασίζει η άλλη συσκευή</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the agent is busy: the software on that device chooses to wait or to start a new session.</comment>
+  </data>
+  <data name="approval_word_major" xml:space="preserve">
+    <value>Σοβαρό πρόβλημα</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After How serious: a serious finding of a reviewer.</comment>
+  </data>
+  <data name="approval_word_new_session" xml:space="preserve">
+    <value>Νέα συνεδρία</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the agent is busy: the task starts a new session.</comment>
+  </data>
+  <data name="approval_word_new_task" xml:space="preserve">
+    <value>Ως νέα εργασία</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After How it starts.</comment>
+  </data>
+  <data name="approval_word_no" xml:space="preserve">
+    <value>Όχι</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. The answer to what the line’s label asks.</comment>
+  </data>
+  <data name="approval_word_no_end" xml:space="preserve">
+    <value>Χωρίς λήξη</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After the label Until: what the request allows stays allowed for good.</comment>
+  </data>
+  <data name="approval_word_nobody" xml:space="preserve">
+    <value>Κανέναν</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After The calendar mails: the provider sends no mail about the event.</comment>
+  </data>
+  <data name="approval_word_not_read" xml:space="preserve">
+    <value>Δεν διαβάστηκε σε αυτή τη συσκευή</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After a label: this device has no copy of it to show.</comment>
+  </data>
+  <data name="approval_word_own_data" xml:space="preserve">
+    <value>Τα δικά σας δεδομένα στην υπηρεσία</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What it changes.</comment>
+  </data>
+  <data name="approval_word_per_day" xml:space="preserve">
+    <value>Κάθε μέρα</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After The budget is for.</comment>
+  </data>
+  <data name="approval_word_per_month" xml:space="preserve">
+    <value>Κάθε μήνα</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After The budget is for.</comment>
+  </data>
+  <data name="approval_word_per_run" xml:space="preserve">
+    <value>Κάθε εκτέλεση</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After The budget is for. A run is one piece of work of an agent.</comment>
+  </data>
+  <data name="approval_word_program_not_trusted" xml:space="preserve">
+    <value>Δεν έχετε εμπιστευτεί αυτό το πρόγραμμα</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. A program is a saved set of agents, tools and limits.</comment>
+  </data>
+  <data name="approval_word_reaches_people" xml:space="preserve">
+    <value>Φτάνει σε άλλους ανθρώπους</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What it changes.</comment>
+  </data>
+  <data name="approval_word_read_outside" xml:space="preserve">
+    <value>Ο πράκτορας διάβασε εξωτερικό περιεχόμενο</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. A web page, an email or a file somebody else wrote.</comment>
+  </data>
+  <data name="approval_word_reads_unseen" xml:space="preserve">
+    <value>Το URnetwork δεν βλέπει τι διαβάζει αυτή η συνεδρία</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. The agent runs in another app, whose own reading URnetwork does not see.</comment>
+  </data>
+  <data name="approval_word_record_unread" xml:space="preserve">
+    <value>Το αρχείο της δουλειάς του πράκτορα δεν διαβάζεται</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks.</comment>
+  </data>
+  <data name="approval_word_ref_adds" xml:space="preserve">
+    <value>Προστίθενται νέα commits</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What happens there: the branch keeps what it has and gets new commits.</comment>
+  </data>
+  <data name="approval_word_ref_deletes" xml:space="preserve">
+    <value>Διαγράφεται εκεί</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What happens there: the branch or the tag is gone from the git host afterwards.</comment>
+  </data>
+  <data name="approval_word_ref_moves" xml:space="preserve">
+    <value>Μεταφέρεται σε άλλο commit</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What happens there: the tag names another commit afterwards.</comment>
+  </data>
+  <data name="approval_word_ref_new" xml:space="preserve">
+    <value>Νέο εκεί</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What happens there: the branch or the tag doesn’t exist on the git host yet.</comment>
+  </data>
+  <data name="approval_word_ref_replaces" xml:space="preserve">
+    <value>Τα commits εκεί αντικαθίστανται</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What happens there: commits the branch has on the git host are gone from it afterwards.</comment>
+  </data>
+  <data name="approval_word_same_program" xml:space="preserve">
+    <value>Άλλη συνεδρία της ίδιας εφαρμογής διάβασε εξωτερικό περιεχόμενο</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. Another session of the software that runs this agent.</comment>
+  </data>
+  <data name="approval_word_scheduled" xml:space="preserve">
+    <value>Το πρόγραμμα εκτέλεσης ζητά εδώ την έγκρισή σας</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why this asks: nothing is wrong with the request, the program’s schedule asks for an answer each time.</comment>
+  </data>
+  <data name="approval_word_session_folder" xml:space="preserve">
+    <value>Ο φάκελος της συνεδρίας</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Folder.</comment>
+  </data>
+  <data name="approval_word_settings_changed" xml:space="preserve">
+    <value>Οι ρυθμίσεις του πράκτορα άλλαξαν</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. The settings of the software that runs the agent.</comment>
+  </data>
+  <data name="approval_word_unwatched" xml:space="preserve">
+    <value>Μέρος της δουλειάς του πράκτορα δεν καταγράφηκε</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. The app could not follow all that the agent did.</comment>
+  </data>
+  <data name="approval_word_waits" xml:space="preserve">
+    <value>Η εργασία περιμένει</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After If the agent is busy.</comment>
+  </data>
+  <data name="approval_word_web_tool" xml:space="preserve">
+    <value>Ο πράκτορας χρησιμοποίησε τον ιστό</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks.</comment>
+  </data>
+  <data name="approval_word_yes" xml:space="preserve">
+    <value>Ναι</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. The answer to what the line’s label asks.</comment>
   </data>
   <data name="approvals_failed" xml:space="preserve">
     <value>Δεν ήταν δυνατή η φόρτωση των εγκρίσεων.</value>
@@ -2846,6 +3722,14 @@
     <value>Δημιουργία απομακρυσμένου harness</value>
     <comment>Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. The button that opens Create remote harness (T3), and that screen's title.</comment>
   </data>
+  <data name="bot_harnesses_denied_feature" xml:space="preserve">
+    <value>Το δίκτυό σας το έχει απενεργοποιήσει. Μπορεί να το αλλάξει ένας κάτοχος ή διαχειριστής.</value>
+    <comment>Harnesses (T2). In the place of the list of the person's other devices, or under one device: the network has turned it off that people open their own other devices (SidecarHarnessDeniedByFeature). Nothing on this page can change it.</comment>
+  </data>
+  <data name="bot_harnesses_denied_policy" xml:space="preserve">
+    <value>Δεν είναι διαθέσιμο στο δίκτυό σας.</value>
+    <comment>Harnesses (T2). In the place of the list of the person's other devices, or under one device: the network's access policy leaves it out (SidecarHarnessDeniedByPolicy). It names nobody who could change it.</comment>
+  </data>
   <data name="bot_harnesses_key_confirm" xml:space="preserve">
     <value>Καταχώριση κλειδιού SSH</value>
     <comment>Android Bot T2. Explicit one-time confirmation for this SSH key.</comment>
@@ -4106,10 +4990,6 @@
     <value>Στη λίστα</value>
     <comment>Android Account Bridge BR1 status for an endpoint that this device publishes in its list.</comment>
   </data>
-  <data name="bridge_live_updates" xml:space="preserve">
-    <value>Ζωντανές ενημερώσεις</value>
-    <comment>Account Bridge. Review the listeners publishing disclosure for live updates.</comment>
-  </data>
   <data name="bridge_member_device" xml:space="preserve">
     <value>Συσκευή μέλους</value>
     <comment>Android Account Bridge BR1 ownership label for a device belonging to another network member.</comment>
@@ -4129,6 +5009,18 @@
   <data name="bridge_no_matching" xml:space="preserve">
     <value>Δεν βρέθηκαν αντίστοιχα δημοσιευμένα τελικά σημεία.</value>
     <comment>Account Bridge endpoint and device controls. No matching published endpoints.</comment>
+  </data>
+  <data name="bridge_not_live" xml:space="preserve">
+    <value>Αυτή η λίστα δεν ενημερώνεται ζωντανά</value>
+    <comment>Bridge (BR1). The title of a card over the devices: the list doesn't follow the network until this device shares its own.</comment>
+  </data>
+  <data name="bridge_not_live_admin" xml:space="preserve">
+    <value>Οι αλλαγές δεν εμφανίζονται εδώ μέχρι ένας ιδιοκτήτης ή διαχειριστής να συμφωνήσει να κοινοποιούνται οι λίστες των συσκευών.</value>
+    <comment>Bridge (BR1). Under “This list isn’t live”, where only an Owner or Admin can agree.</comment>
+  </data>
+  <data name="bridge_not_live_you" xml:space="preserve">
+    <value>Οι αλλαγές δεν εμφανίζονται εδώ μέχρι να συμφωνήσετε να κοινοποιείται η λίστα αυτής της συσκευής.</value>
+    <comment>Bridge (BR1). Under “This list isn’t live”, over a button that opens what is shared.</comment>
   </data>
   <data name="bridge_own_device" xml:space="preserve">
     <value>Άλλη συσκευή σας</value>
@@ -4217,6 +5109,10 @@
   <data name="bridge_service_type" xml:space="preserve">
     <value>Τύπος υπηρεσίας DNS-SD</value>
     <comment>Account Bridge endpoint and device controls. DNS-SD service type</comment>
+  </data>
+  <data name="bridge_share_list" xml:space="preserve">
+    <value>Κοινοποίηση της λίστας αυτής της συσκευής</value>
+    <comment>Bridge (BR1). The title of the page that says what sharing this device's list tells other devices.</comment>
   </data>
   <data name="bridge_tagged_device" xml:space="preserve">
     <value>Συσκευή με ετικέτα</value>
@@ -5296,9 +6192,13 @@
     <value>Ποιος έχει στείλει</value>
     <comment>Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. The menu action of a login, and the title of the sheet it opens, which lists who has sent mail to that login's address.</comment>
   </data>
+  <data name="burner_logins" xml:space="preserve">
+    <value>Στοιχεία σύνδεσης</value>
+    <comment>Burner, a product name, is the app's private email and password manager. The title over the person's saved logins that have no category: a list on Burner's home (B1 in DESIGN-UI.md), and the page of that list (B6).</comment>
+  </data>
   <data name="burner_logins_failed" xml:space="preserve">
     <value>Δεν ήταν δυνατή η ανάγνωση των στοιχείων σύνδεσής σας.</value>
-    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A line over the categories: the saved logins could not be read.</comment>
+    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A line over the categories, or in place of the logins while mail is off: the saved logins could not be read.</comment>
   </data>
   <data name="burner_logins_not_consented" xml:space="preserve">
     <value>Αυτή η συσκευή δεν μπορεί να διαβάσει τα στοιχεία σύνδεσής σας.</value>
@@ -5310,7 +6210,11 @@
   </data>
   <data name="burner_mail_off" xml:space="preserve">
     <value>Η αλληλογραφία δεν έχει ενεργοποιηθεί ακόμη για αυτό το δίκτυο</value>
-    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Shown in place of everything while the network has no mail.</comment>
+    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Shown at the top while mail is off for the network, in place of the inboxes, groups and categories. The person's saved logins, where there are any, stand below it.</comment>
+  </data>
+  <data name="burner_mail_off_gives" xml:space="preserve">
+    <value>Με την αλληλογραφία αποκτάτε μια διεύθυνση και έναν χώρο για τα στοιχεία σύνδεσής σας.</value>
+    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. It stands under the line that mail isn't on for this network yet, where the network never had mail: what mail brings. A login can't be saved before.</comment>
   </data>
   <data name="burner_mail_tools" xml:space="preserve">
     <value>Εργαλεία αλληλογραφίας</value>
@@ -8684,6 +9588,22 @@
     <value>Ανοίξτε το {0} ({1}) και ορίστε άλλο μέλος ως κάτοχο πριν διαγράψετε τον λογαριασμό σας.</value>
     <comment>Android Account and Team deletion, A3. Open {team} ({id}) and make another member an Owner before deleting your account.</comment>
   </data>
+  <data name="delete_account_save_first" xml:space="preserve">
+    <value>Αποθηκεύστε πρώτα ό,τι θέλετε να κρατήσετε. Ένα εξαγόμενο αντίγραφο μένει κρυπτογραφημένο και τίποτα δεν μπορεί να το ανοίξει αφού διαγραφεί ο λογαριασμός.</value>
+    <comment>The same page, right after each of the three sentences delete_account_storage_*. A copy exported from the app opens only with keys that go with the account, so the person has to save what they want to keep in another way, before they delete.</comment>
+  </data>
+  <data name="delete_account_storage_either" xml:space="preserve">
+    <value>Αν το προσωπικό σας δίκτυο έχει μηνύματα, αποθηκευμένα στοιχεία σύνδεσης, συνεδρίες bot ή αρχεία, τα χάνετε οριστικά: ό,τι αποθηκεύει το URnetwork και ό,τι βρίσκεται σε αυτή τη συσκευή διαγράφεται, και ό,τι βρίσκεται στις άλλες συσκευές σας δεν θα μπορεί πια να το ανοίξει η εφαρμογή.</value>
+    <comment>The page that deletes the person's account, under the question and before the delete button. One sentence for both places: it isn't known where these things are, or whether there are any, or a part is in each place. “Personal network” is the person's own, not a Team's.</comment>
+  </data>
+  <data name="delete_account_storage_hosted" xml:space="preserve">
+    <value>Τα μηνύματα, τα αποθηκευμένα στοιχεία σύνδεσης, οι συνεδρίες bot και τα αρχεία σας στο URnetwork διαγράφονται οριστικά. Κανείς δεν μπορεί να τα επαναφέρει.</value>
+    <comment>The page that deletes the person's account, under the question and before the delete button. Their mail, saved logins, bot sessions and files are stored by URnetwork, which deletes them with the account, with no way back.</comment>
+  </data>
+  <data name="delete_account_storage_own_devices" xml:space="preserve">
+    <value>Τα μηνύματα, τα αποθηκευμένα στοιχεία σύνδεσης, οι συνεδρίες bot και τα αρχεία σας βρίσκονται στις δικές σας συσκευές και το URnetwork δεν έχει αντίγραφο. Η διαγραφή του λογαριασμού τα σβήνει οριστικά από αυτή τη συσκευή. Στις άλλες συσκευές σας μένουν μέχρι να τα σβήσετε εκεί, αλλά η εφαρμογή δεν θα μπορεί πια να τα ανοίξει.</value>
+    <comment>The page that deletes the person's account, under the question and before the delete button. The same things are stored on the person's own devices alone. Never say that removing the app erases them.</comment>
+  </data>
   <data name="delete_account_subscription_app_store" xml:space="preserve">
     <value>Η συνδρομή σας στο App Store ανανεώνεται στις {}.</value>
     <comment>Delete account sheet: the warning's line for an App Store subscription that will bill again. {date} is the end of its current period, already formatted by the app ("Jan 8, 2027"), inserted as is.</comment>
@@ -9082,7 +10002,7 @@
   </data>
   <data name="dev_export_all_logs" xml:space="preserve">
     <value>Εξαγωγή όλων των αρχείων καταγραφής (ακατέργαστα)</value>
-    <comment>Developer tools screen: action for exporting all diagnostic logs without redaction.</comment>
+    <comment>Developer tools screen: action for exporting all diagnostic logs as they were logged, addresses and ids included. Sign-in secrets alone are masked. “Raw” is the opposite of “redacted”.</comment>
   </data>
   <data name="dev_export_failed" xml:space="preserve">
     <value>Η εξαγωγή απέτυχε: {}</value>
@@ -17326,8 +18246,8 @@
     <comment>Description under the add-widgets settings row.</comment>
   </data>
   <data name="settings_approval_admission" xml:space="preserve">
-    <value>Αποδοχή συσκευής</value>
-    <comment>Account Settings, pending approvals for the enrolled device. Device admission</comment>
+    <value>Να μπει μια συσκευή</value>
+    <comment>Pending approvals: the name of a request in the list, and the title of its page: a new device waits to join the network.</comment>
   </data>
   <data name="settings_approval_id" xml:space="preserve">
     <value>Αναγνωριστικό έγκρισης</value>
@@ -17601,6 +18521,18 @@
     <value>Εμφάνιση URnetwork</value>
     <comment>Tray menu item that brings the app window back to the front.</comment>
   </data>
+  <data name="sidecar_add_sign_in_first" xml:space="preserve">
+    <value>Προσθέστε πρώτα έναν τρόπο σύνδεσης σε αυτόν τον λογαριασμό, ώστε να μπορείτε να επιστρέψετε σε αυτόν.</value>
+    <comment>The app's sidecar pages (Burner, Bot, Support, Storage), where only a new sign-in on this device brings them back (session_ended and person_unknown in sidecar/SidecarStatePresentation.kt), to a guest: someone on an account with no way to sign in. It follows "Signed out from another device. Sign in again to use this." or "Sign in to use this." and stands over the button Add sign-in method. Signing out first would leave them no way back to the account.</comment>
+  </data>
+  <data name="sidecar_sign_in_again_body" xml:space="preserve">
+    <value>Έτσι θα αποσυνδεθείτε σε αυτήν τη συσκευή και η σύνδεση VPN θα τερματιστεί. Μετά μπορείτε να συνδεθείτε ξανά.</value>
+    <comment>The app's sidecar pages (Burner, Bot, Support, Storage), where only a new sign-in on this device brings them back (session_ended and person_unknown in sidecar/SidecarStatePresentation.kt). The question after "Sign in", before the app signs the person out; its buttons are Sign out and Cancel. The body: signing out also ends the VPN connection.</comment>
+  </data>
+  <data name="sidecar_sign_in_again_title" xml:space="preserve">
+    <value>Σύνδεση ξανά;</value>
+    <comment>The app's sidecar pages (Burner, Bot, Support, Storage), where only a new sign-in on this device brings them back (session_ended and person_unknown in sidecar/SidecarStatePresentation.kt). The question after "Sign in", before the app signs the person out; its buttons are Sign out and Cancel. The title.</comment>
+  </data>
   <data name="sidecar_state_enroll_refused" xml:space="preserve">
     <value>Δεν ήταν δυνατή η ρύθμιση σε αυτή τη συσκευή</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. Joining the network from this device was refused; the service's own message is shown beneath it. "this" is the screen's feature.</comment>
@@ -17616,6 +18548,14 @@
   <data name="sidecar_state_locked" xml:space="preserve">
     <value>Ξεκλειδώστε αυτή τη συσκευή για να το χρησιμοποιήσετε</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. The device has not been unlocked since it started, so the sidecar's keys cannot be opened yet. "this" is the screen's feature.</comment>
+  </data>
+  <data name="sidecar_state_no_answer" xml:space="preserve">
+    <value>Ο διακομιστής δεν απάντησε. Η προσπάθεια θα επαναληφθεί αυτόματα.</value>
+    <comment>Why Burner, Bot, Storage or Support can't open on this device yet: the device has a network, but URnetwork's server gave no answer while this device was being set up. The app asks again by itself, and the page has a Retry button beside it for somebody who doesn't want to wait. The server is one of ours, not a mail or web server of the person's.</comment>
+  </data>
+  <data name="sidecar_state_no_connection" xml:space="preserve">
+    <value>Δεν υπάρχει σύνδεση. Η ρύθμιση θα συνεχιστεί μόλις συνδεθείτε ξανά στο διαδίκτυο.</value>
+    <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot, Storage and Settings screens in place of their content and above Support's message field, with a Retry button, and on the Developer screen's sidecar line. The feature isn't set up on this phone yet, and the phone has no network. It goes on by itself once there is one.</comment>
   </data>
   <data name="sidecar_state_not_preview" xml:space="preserve">
     <value>Δεν είναι ακόμη διαθέσιμο για αυτό το δίκτυο</value>
@@ -17640,6 +18580,10 @@
   <data name="sidecar_state_open_failed" xml:space="preserve">
     <value>Δεν ήταν δυνατή η εκκίνηση σε αυτή τη συσκευή</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. The sidecar could not start on this device; the cause is shown beneath it.</comment>
+  </data>
+  <data name="sidecar_state_other_sign_in" xml:space="preserve">
+    <value>Αυτή η συσκευή έχει ρυθμιστεί για άλλο άτομο στο δίκτυό σας</value>
+    <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content, with no button, and on the Developer screen's sidecar line. A team is one network of several people, and what is set up on this device belongs to another of them, so it stays closed to the person who is signed in.</comment>
   </data>
   <data name="sidecar_state_paused" xml:space="preserve">
     <value>Σε παύση όσο η εφαρμογή είναι στο παρασκήνιο</value>
@@ -19051,6 +19995,10 @@
     <value>Συμπερίληψη στο αντίγραφο ασφαλείας αυτού του τηλεφώνου</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): a switch, on by default, for whether the storage this phone holds goes into the phone's own operating-system backup.</comment>
   </data>
+  <data name="storage_being_set_up" xml:space="preserve">
+    <value>Ο ιδιωτικός χώρος αποθήκευσής σας ρυθμίζεται ακόμη. Δοκιμάστε ξανά σε λίγο.</value>
+    <comment>In place of a person's saved chats, programs and the like, in the Bot tab and on ur.io, while there is nowhere to keep them yet. Their private storage, which only their own devices can read, is made by the device they set up first. That is still running and finishes by itself.</comment>
+  </data>
   <data name="storage_cache_cap" xml:space="preserve">
     <value>Κρυφή μνήμη αυτής της συσκευής: {0} από {1}</value>
     <comment>Account › Storage (ST3, ST4 in DESIGN-UI.md): another device holds the network's store; this device keeps a cache of it, {size} of its cap {cap} (sizes such as 400 MB and 2 GB).</comment>
@@ -19191,6 +20139,10 @@
     <value>Αντιγραφή · {}</value>
     <comment>Account &gt; Storage, the Export row while it runs; {size} is how much was written so far</comment>
   </data>
+  <data name="storage_finish_first_device" xml:space="preserve">
+    <value>Ανοίξτε το URnetwork στη συσκευή που ρυθμίσατε πρώτη. Θα ολοκληρώσει τη ρύθμιση του ιδιωτικού χώρου αποθήκευσής σας.</value>
+    <comment>In place of a person's saved chats, programs and the like, in the Bot tab and on ur.io, while there is nowhere to keep them yet. Their private storage, which only their own devices can read, is made by the device they set up first. This device can't make it, so the person has to open the app on the other one. "The device you set up first" is the first one of theirs that they signed in on and set up, not the first in a list.</comment>
+  </data>
   <data name="storage_full_body" xml:space="preserve">
     <value>Νέα αρχεία, μηνύματα και ιστορικό δεν αποθηκεύονται εκεί μέχρι να υπάρξει χώρος. Η ανάγνωση και η διαγραφή λειτουργούν και τα εισερχόμενα περιμένουν στους αποστολείς τους.</value>
     <comment>Account &gt; Storage, under "Storage full on nas": what still works</comment>
@@ -19210,6 +20162,14 @@
   <data name="storage_indexer" xml:space="preserve">
     <value>Ευρετηριαστής αποθήκευσης</value>
     <comment>Account &gt; Storage: the row for the device that keeps one storage for all the person's devices, a feature name</comment>
+  </data>
+  <data name="storage_key_no_device" xml:space="preserve">
+    <value>Δεν γνωρίζουμε άλλη συσκευή σας που να έχει το κλειδί του ιδιωτικού χώρου αποθήκευσής σας. Ανοίξτε τις άλλες συσκευές σας: κάποια από αυτές μπορεί να το έχει ακόμη.</value>
+    <comment>In place of a person's saved chats, programs and the like, in the Bot tab and on ur.io, on a device they added. Their private storage exists, but this device doesn't have the key that opens it, and we know of no other device of theirs that has it. We can't be sure: a device that was turned off early may have the key and not be known. So never say here that the key or the storage is lost. Opening a device that has the key passes it on by itself. The key is a cryptographic one: nobody types it or sees it. storage_key_other_device is the sentence when such a device is known.</comment>
+  </data>
+  <data name="storage_key_other_device" xml:space="preserve">
+    <value>Ανοίξτε το URnetwork σε άλλη συσκευή σας. Θα δώσει σε αυτή εδώ το κλειδί του ιδιωτικού χώρου αποθήκευσής σας.</value>
+    <comment>In place of a person's saved chats, programs and the like, in the Bot tab and on ur.io, on a device they added. Their private storage exists, and only their own devices hold the key that opens it. This device doesn't have that key yet. Any other device of theirs that has it passes it on by itself once the app is open there. The key is a cryptographic one: nobody types it or sees it.</comment>
   </data>
   <data name="storage_keys_missing" xml:space="preserve">
     <value>Ο χώρος του τηλεφώνου επανήλθε από το αντίγραφο ασφαλείας, αλλά τα κλειδιά του όχι. Η ανάκτηση τα επαναφέρει. Χωρίς αυτήν ο χώρος δεν διαβάζεται.</value>
@@ -19362,6 +20322,18 @@
   <data name="storage_move_which" xml:space="preserve">
     <value>Ποια μετακίνηση</value>
     <comment>Moving storage: the title over several moves, one of which is shown</comment>
+  </data>
+  <data name="storage_moving" xml:space="preserve">
+    <value>Ο χώρος αποθήκευσής σας μετακινείται. Δοκιμάστε ξανά σε λίγο.</value>
+    <comment>In place of an error, on the pages of a person's saved chats, programs and settings in the Bot tab and on ur.io, when something can't be saved or read because this device is changing over from its own storage to the network's shared storage. It ends by itself. Storage is where the person's data is kept, on a device or with URnetwork; it doesn't mean free space on a disk. The page has a Try again button beside it.</comment>
+  </data>
+  <data name="storage_moving_waits" xml:space="preserve">
+    <value>Ο χώρος αποθήκευσής σας μετακινείται ακόμη. Η μετακίνηση θα συνεχιστεί όταν η συσκευή {} είναι συνδεδεμένη.</value>
+    <comment>On the Storage page (ST3 in DESIGN-UI.md), and in place of an error on the pages of a person's saved chats, programs and settings. This device is changing over from its own storage to the network's shared storage, and has waited more than a minute for the device that holds that storage, which is off or away. Nothing is lost, and the move goes on by itself. Storage is where the person's data is kept; it doesn't mean free space on a disk. {device} is the name its owner gave that device; the app shortens it and isolates its direction. Before that minute: storage_moving; where the name isn't known: storage_moving_waits_unnamed.</comment>
+  </data>
+  <data name="storage_moving_waits_unnamed" xml:space="preserve">
+    <value>Ο χώρος αποθήκευσής σας μετακινείται ακόμη. Η μετακίνηση θα συνεχιστεί όταν η συσκευή που τον κρατά είναι συνδεδεμένη.</value>
+    <comment>On the Storage page (ST3 in DESIGN-UI.md), and in place of an error on the pages of a person's saved chats, programs and settings. This device is changing over from its own storage to the network's shared storage, and has waited more than a minute for the device that holds that storage, which is off or away. Nothing is lost, and the move goes on by itself. Storage is where the person's data is kept; it doesn't mean free space on a disk. storage_moving_waits is the same sentence with the device's name, which isn't known here.</comment>
   </data>
   <data name="storage_on_cloud_vm_aws" xml:space="preserve">
     <value>Στο {0}, το VM σας στον λογαριασμό AWS {1}</value>
@@ -19731,6 +20703,14 @@
     <value>Πριν από το πρώτο σας μήνυμα</value>
     <comment>The Support tab's notice of who reads what is sent to support (S3 in DESIGN-UI.md), shown whole before the first message and whenever its facts change. The notice's own text comes from a signed policy, not from here. The sheet's title the first time.</comment>
   </data>
+  <data name="support_form_goes_to" xml:space="preserve">
+    <value>Αυτό πηγαίνει στην ομάδα του URnetwork, μαζί με το τι απέτυχε σε αυτή τη συσκευή. Οι απαντήσεις δεν εμφανίζονται εδώ. Για απάντηση, στείλτε email στο support@ur.io.</value>
+    <comment>The Support page while Burner and Bot can't start on this device: a line above the Send button of a plain message field. The page shows, below this line, exactly what goes along with the message: a short code for what failed and the app's version. Nobody answers in the app: the message is only stored for the team. support@ur.io is an address, to be kept as it is.</comment>
+  </data>
+  <data name="support_form_offline" xml:space="preserve">
+    <value>Είστε εκτός σύνδεσης. Το μήνυμά σας μένει εδώ μέχρι να το στείλετε.</value>
+    <comment>The Support page while Burner and Bot can't start on this device: the device has no network, so the Send button is off. What the person typed stays in the field, and nothing is sent later without a press of the button.</comment>
+  </data>
   <data name="support_image_limit.one" xml:space="preserve">
     <value>Το πολύ {} στιγμιότυπο οθόνης ανά μήνυμα</value>
     <comment>The Support tab's sheet for adding to a message (S2 in DESIGN-UI.md), opened by the paperclip. The person chose more screenshots than one message takes. {count} is the number.</comment>
@@ -20055,9 +21035,249 @@
     <value>Προσθήκη στην ομάδα</value>
     <comment>Android Team TM2 title and primary Team action</comment>
   </data>
+  <data name="team_audit_api_key_created" xml:space="preserve">
+    <value>Δημιουργήθηκε κλειδί API</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_api_key_deleted" xml:space="preserve">
+    <value>Διαγράφηκε κλειδί API</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_app_disconnected" xml:space="preserve">
+    <value>Αποσυνδέθηκε η εφαρμογή ενός ατόμου</value>
+    <comment>Team, the audit log. An Owner or Admin disconnected an app that another member had connected.</comment>
+  </data>
+  <data name="team_audit_auth_key_created" xml:space="preserve">
+    <value>Δημιουργήθηκε κλειδί ελέγχου ταυτότητας</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_auth_key_revoked" xml:space="preserve">
+    <value>Ανακλήθηκε κλειδί ελέγχου ταυτότητας</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_by" xml:space="preserve">
+    <value>Από</value>
+    <comment>Team, the audit log. In an event's details: the person, device or key that did it.</comment>
+  </data>
+  <data name="team_audit_certificate_changed" xml:space="preserve">
+    <value>Το προσαρμοσμένο πιστοποιητικό άλλαξε</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_certificate_due" xml:space="preserve">
+    <value>Το προσαρμοσμένο πιστοποιητικό χρειάζεται ανανέωση</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_change_due" xml:space="preserve">
+    <value>Έγινε προγραμματισμένη αλλαγή</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_change_proposed" xml:space="preserve">
+    <value>Προτάθηκε αλλαγή</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_change_signed" xml:space="preserve">
+    <value>Η αλλαγή υπογράφηκε</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_charges_off" xml:space="preserve">
+    <value>Απενεργοποιήθηκε η πληρωμή για δεδομένα σε άλλους ιστότοπους</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_charges_on" xml:space="preserve">
+    <value>Ενεργοποιήθηκε η πληρωμή για δεδομένα σε άλλους ιστότοπους</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_device_access_ended" xml:space="preserve">
+    <value>Η πρόσβαση συσκευής έληξε</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_device_owner_changed" xml:space="preserve">
+    <value>Ο κάτοχος της συσκευής άλλαξε</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_domain_added" xml:space="preserve">
+    <value>Προστέθηκε τομέας</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_domain_dropped" xml:space="preserve">
+    <value>Ο τομέας αποσύρθηκε</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_domain_removed" xml:space="preserve">
+    <value>Ο τομέας αφαιρέθηκε</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_domain_verified" xml:space="preserve">
+    <value>Ο τομέας επαληθεύτηκε</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_event" xml:space="preserve">
+    <value>Συμβάν</value>
+    <comment>Team, the audit log. In an event's details: the server's own word for it, such as auth_key.create.</comment>
+  </data>
+  <data name="team_audit_group_changed" xml:space="preserve">
+    <value>Η ομάδα του καταλόγου άλλαξε</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
   <data name="team_audit_log" xml:space="preserve">
     <value>Αρχείο ελέγχου</value>
     <comment>Android Account and Team: Audit log section; status appears on the next line.</comment>
+  </data>
+  <data name="team_audit_mail_records_asked" xml:space="preserve">
+    <value>Ζητήθηκε διόρθωση εγγραφών αλληλογραφίας</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_mail_records_changed" xml:space="preserve">
+    <value>Οι εγγραφές αλληλογραφίας άλλαξαν</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_mail_records_fault" xml:space="preserve">
+    <value>Οι εγγραφές αλληλογραφίας χρειάζονται διόρθωση</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_mail_records_fixed" xml:space="preserve">
+    <value>Οι εγγραφές αλληλογραφίας διορθώθηκαν</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_network_alias_changed" xml:space="preserve">
+    <value>Το ψευδώνυμο δικτύου άλλαξε</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_network_name_returned" xml:space="preserve">
+    <value>Το όνομα δικτύου επανήλθε</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_network_renamed" xml:space="preserve">
+    <value>Το δίκτυο μετονομάστηκε</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_oauth_client_created" xml:space="preserve">
+    <value>Δημιουργήθηκε πελάτης OAuth</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_oauth_client_revoked" xml:space="preserve">
+    <value>Ανακλήθηκε πελάτης OAuth</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_person_access_ended" xml:space="preserve">
+    <value>Η πρόσβαση ατόμου έληξε</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_person_added" xml:space="preserve">
+    <value>Προστέθηκε άτομο</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_person_approved" xml:space="preserve">
+    <value>Εγκρίθηκε άτομο</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_person_asked" xml:space="preserve">
+    <value>Ζητήθηκε προσθήκη ατόμου</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_person_invited" xml:space="preserve">
+    <value>Προσκλήθηκε άτομο</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_person_removed" xml:space="preserve">
+    <value>Αφαιρέθηκε άτομο</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_person_withdrawn" xml:space="preserve">
+    <value>Το αίτημα για άτομο αποσύρθηκε</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_preapproval_added" xml:space="preserve">
+    <value>Προστέθηκε προέγκριση</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_project_not_restored" xml:space="preserve">
+    <value>Το έργο δεν επαναφέρθηκε</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_project_partly_restored" xml:space="preserve">
+    <value>Το έργο επαναφέρθηκε εν μέρει</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_provider_added" xml:space="preserve">
+    <value>Προστέθηκε πάροχος ταυτότητας</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_records_changed" xml:space="preserve">
+    <value>Οι εγγραφές DNS άλλαξαν</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_records_paused" xml:space="preserve">
+    <value>Οι εγγραφές DNS τέθηκαν σε παύση</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_records_restored" xml:space="preserve">
+    <value>Μια επαναφορά άλλαξε εγγραφές DNS</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_records_resumed" xml:space="preserve">
+    <value>Οι εγγραφές DNS συνεχίζονται</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_removal_signed" xml:space="preserve">
+    <value>Η αφαίρεση υπογράφηκε</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_restriction_added" xml:space="preserve">
+    <value>Προστέθηκε περιορισμός</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_restriction_lifted" xml:space="preserve">
+    <value>Ο περιορισμός άρθηκε</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_result" xml:space="preserve">
+    <value>Αποτέλεσμα</value>
+    <comment>Team, the audit log. In an event's details: the server's own word for how it ended.</comment>
+  </data>
+  <data name="team_audit_roles_changed" xml:space="preserve">
+    <value>Οι ρόλοι άλλαξαν</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_sync_token_created" xml:space="preserve">
+    <value>Δημιουργήθηκε διακριτικό συγχρονισμού καταλόγου</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_sync_turned_off" xml:space="preserve">
+    <value>Ο συγχρονισμός καταλόγου απενεργοποιήθηκε</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_target" xml:space="preserve">
+    <value>Αφορά</value>
+    <comment>Team, the audit log. In an event's details: the person, device or key it was done to.</comment>
+  </data>
+  <data name="team_audit_team_created" xml:space="preserve">
+    <value>Η ομάδα δημιουργήθηκε</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_web_name_added" xml:space="preserve">
+    <value>Προστέθηκε δημόσιο όνομα</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_web_name_checked" xml:space="preserve">
+    <value>Ελέγχθηκε δημόσιο όνομα</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_web_name_removed" xml:space="preserve">
+    <value>Αφαιρέθηκε δημόσιο όνομα</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_webhook_added" xml:space="preserve">
+    <value>Προστέθηκε webhook</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_webhook_removed" xml:space="preserve">
+    <value>Αφαιρέθηκε webhook</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_webhook_skipped" xml:space="preserve">
+    <value>Το webhook έχασε συμβάντα</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
   </data>
   <data name="team_auth_client_secret" xml:space="preserve">
     <value>Μυστικό πελάτη</value>
@@ -20078,6 +21298,30 @@
   <data name="team_billing" xml:space="preserve">
     <value>Χρεώσεις</value>
     <comment>Team (TM1). The row for the team's seats and bill.</comment>
+  </data>
+  <data name="team_charges" xml:space="preserve">
+    <value>Πληρωμή για δεδομένα σε ιστότοπους άλλων</value>
+    <comment>Team (TM1). A switch: the team pays for its members' data on sites of other networks that ask visitors to pay. On by default.</comment>
+  </data>
+  <data name="team_charges_about" xml:space="preserve">
+    <value>Ορισμένοι ιστότοποι ζητούν από τους επισκέπτες να πληρώνουν για τα δεδομένα τους. Όταν συμφωνεί κάποιος από την ομάδα σας, πληρώνει η ομάδα. Οι ιστότοποι της ομάδας σας δεν επηρεάζονται.</value>
+    <comment>Team (TM1). Under the switch “Pay for data on other people’s sites”.</comment>
+  </data>
+  <data name="team_charges_off_done" xml:space="preserve">
+    <value>Οι ιστότοποι που είναι ανοιχτοί τώρα σταματούν μέσα σε περίπου 10 λεπτά.</value>
+    <comment>Team (TM1). Under the switch, just after it was turned off.</comment>
+  </data>
+  <data name="team_charges_off_effect" xml:space="preserve">
+    <value>Η απενεργοποίηση τερματίζει και όσα έχουν ήδη αποδεχτεί τα μέλη. Η επανενεργοποίηση δεν τα επαναφέρει. Οι ιστότοποι που απαιτούν πληρωμή από τους επισκέπτες δεν θα ανοίγουν για την ομάδα σας. Ένας ιστότοπος που είναι ανοιχτός τώρα μπορεί να χρειαστεί περίπου 10 λεπτά για να σταματήσει.</value>
+    <comment>Team (TM1). What turning it off does. Never say that it stops at once.</comment>
+  </data>
+  <data name="team_charges_off_title" xml:space="preserve">
+    <value>Να σταματήσει η πληρωμή για ιστότοπους άλλων;</value>
+    <comment>Team (TM1). The question before the switch is turned off.</comment>
+  </data>
+  <data name="team_charges_who" xml:space="preserve">
+    <value>Αυτό μπορεί να το αλλάξει ιδιοκτήτης, διαχειριστής ή διαχειριστής χρεώσεων.</value>
+    <comment>Team (TM1). Under the same switch, for a member who can only see it. The three are roles.</comment>
   </data>
   <data name="team_create_continuity" xml:space="preserve">
     <value>Αναβάθμισε το προσωπικό σου δίκτυο. Οι συσκευές, οι διευθύνσεις και η αλληλογραφία του παραμένουν σε αυτό και γίνεσαι ο πρώτος κάτοχος.</value>
@@ -20118,6 +21362,10 @@
   <data name="team_delete_key_warning" xml:space="preserve">
     <value>Η διαγραφή της ομάδας αφαιρεί το μη αποθηκευμένο κλειδί Bittensor από τη συσκευή. Το URnetwork δεν μπορεί να το ανακτήσει.</value>
     <comment>Android Account and Team deletion, A3. Deleting this Team removes its unsaved Bittensor key from this device. URnetwork can’t recover it.</comment>
+  </data>
+  <data name="team_delete_storage" xml:space="preserve">
+    <value>Τα μηνύματα, τα αποθηκευμένα στοιχεία σύνδεσης, οι συνεδρίες bot και τα αρχεία της ομάδας στο URnetwork διαγράφονται οριστικά. Κανείς δεν μπορεί να τα επαναφέρει.</value>
+    <comment>The question before a whole Team is deleted (A3, TM1). The Team's own mail, saved logins, bot sessions and files are deleted with it, with no way back.</comment>
   </data>
   <data name="team_domain_add" xml:space="preserve">
     <value>Προσθήκη τομέα</value>
@@ -20295,6 +21543,10 @@
     <value>Εσείς</value>
     <comment>Team People (TM1): label on the Team directory row for the signed-in member.</comment>
   </data>
+  <data name="team_person_no_email" xml:space="preserve">
+    <value>Χωρίς διεύθυνση email</value>
+    <comment>Team (TM1, TM3). The name of a person whose email address isn't known; the start of their id stands under it.</comment>
+  </data>
   <data name="team_plan_services" xml:space="preserve">
     <value>Σχεδιάστε το μαζί μας</value>
     <comment>Team overview (TM1): the Owner/Admin link to professional deployment and migration services on ur.io.</comment>
@@ -20435,13 +21687,13 @@
     <value>Ο κατάλογός σας δεν προσθέτει ούτε αφαιρεί πια άτομα. Κανείς δεν αφαιρείται τώρα.</value>
     <comment>Team, directory sync (TM8). Under the question whether to end it.</comment>
   </data>
+  <data name="team_wait_admitted" xml:space="preserve">
+    <value>Αυτή η συσκευή έχει ήδη εγκριθεί.</value>
+    <comment>The approval of a new device, when another of the person's devices approved it meanwhile.</comment>
+  </data>
   <data name="team_wait_compare" xml:space="preserve">
     <value>Συνέκρινα τον αριθμό ασφαλείας με εκείνον της άλλης συσκευής.</value>
     <comment>Team waiting for approval (TM3): checkbox before approving the specific device.</comment>
-  </data>
-  <data name="team_wait_compare_own" xml:space="preserve">
-    <value>Βρείτε αυτόν τον αριθμό στη νέα σας συσκευή. Εγκρίνετε μόνο αν είναι ο ίδιος.</value>
-    <comment>Team waiting for approval (TM3), the person's own waiting device, under its safety number.</comment>
   </data>
   <data name="team_wait_compare_person" xml:space="preserve">
     <value>Ρωτήστε αυτό το άτομο ποιον αριθμό δείχνει η νέα του συσκευή. Εγκρίνετε μόνο αν είναι ο ίδιος.</value>
@@ -20463,6 +21715,18 @@
     <value>Δεν μπορείτε ακόμη να απορρίψετε μια συσκευή. Αν δεν γνωρίζετε αυτήν, αφήστε την. Δεν έχει πρόσβαση μέχρι να την εγκρίνει κάποιος.</value>
     <comment>Team, a waiting device’s request (TM3), under the check of its safety number. No app can refuse a device yet, and this one line says so.</comment>
   </data>
+  <data name="team_wait_matches" xml:space="preserve">
+    <value>Ταιριάζει. Έγκριση</value>
+    <comment>The approval of a new device. The button: the person says that the number is the same, and approves the device with it.</comment>
+  </data>
+  <data name="team_wait_no_match" xml:space="preserve">
+    <value>Δεν ταιριάζει</value>
+    <comment>The approval of a new device. The button that leads to a warning. It refuses nothing.</comment>
+  </data>
+  <data name="team_wait_no_match_warning" xml:space="preserve">
+    <value>Μην την εγκρίνετε. Ίσως προσπαθεί να μπει κάποιος άλλος.</value>
+    <comment>The approval of a new device, after “It doesn’t match”. The device wasn't refused and still waits: never say that it was refused.</comment>
+  </data>
   <data name="team_wait_no_number" xml:space="preserve">
     <value>Δεν υπάρχει ακόμη αριθμός ασφαλείας, άρα δεν υπάρχει κάτι για σύγκριση.</value>
     <comment>Team, waiting devices (TM3). A device whose safety number is not known here cannot be approved.</comment>
@@ -20474,6 +21738,22 @@
   <data name="team_wait_other" xml:space="preserve">
     <value>Αυτή τη συσκευή πρέπει να την εγκρίνει ιδιοκτήτης, διαχειριστής ή διαχειριστής πληροφορικής.</value>
     <comment>Team, waiting devices (TM3). Who can approve a device that this person can't.</comment>
+  </data>
+  <data name="team_wait_own_device" xml:space="preserve">
+    <value>Η νέα σας συσκευή</value>
+    <comment>Team (TM3) and Other devices. The name of the person's own device that waits to be approved.</comment>
+  </data>
+  <data name="team_wait_question" xml:space="preserve">
+    <value>Δείχνει η νέα συσκευή αυτόν τον αριθμό;</value>
+    <comment>The approval of a new device, under its safety number, over the buttons “It matches. Approve” and “It doesn’t match”.</comment>
+  </data>
+  <data name="team_wait_reads_all" xml:space="preserve">
+    <value>Όποιος έχει εκείνη τη συσκευή θα μπορεί τότε να διαβάζει τα μηνύματα, τους κωδικούς και τις συνεδρίες bot σας.</value>
+    <comment>The approval of the person's own new device, in a network of their own. What it can read once it is approved.</comment>
+  </data>
+  <data name="team_wait_reads_mail" xml:space="preserve">
+    <value>Όποιος έχει εκείνη τη συσκευή θα μπορεί τότε να διαβάζει τα μηνύματα και τους κωδικούς σας.</value>
+    <comment>The approval of the person's own new device, in a team. What it can read once it is approved.</comment>
   </data>
   <data name="team_webhook_add" xml:space="preserve">
     <value>Προσθήκη webhook</value>
@@ -21184,7 +22464,7 @@
   </data>
   <data name="unlock_unsupported" xml:space="preserve">
     <value>Το URnetwork δεν μπορεί να ζητήσει ξεκλείδωμα σε αυτόν τον υπολογιστή, οπότε δεν μπορεί να το εμφανίσει εδώ.</value>
-    <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The computer's system has no unlock that a program can ask for and check (UNLOCK_UNSUPPORTED).</comment>
+    <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The computer's system has no unlock that a program can ask for and check (UNLOCK_UNSUPPORTED). Also in the Bot, over the list of sessions and in the list of devices (DESIGN-UI T2, T9): sessions of the person's other devices can't be opened from this computer, for the same reason.</comment>
   </data>
   <data name="unpaid_data_provided" xml:space="preserve">
     <value>Παρέχονται μη πληρωμένα δεδομένα</value>
@@ -21362,6 +22642,10 @@
     <value>Αναβάθμιση με Stripe</value>
     <comment>Button that opens the Stripe checkout to upgrade the plan.</comment>
   </data>
+  <data name="ur_busy_other" xml:space="preserve">
+    <value>Αυτός ο υπολογιστής είναι απασχολημένος για λίγο</value>
+    <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. Another person who was signed in to the app before pressed something that still runs, for example a setup. Says neither what runs nor for whom.</comment>
+  </data>
   <data name="ur_ended" xml:space="preserve">
     <value>Το ur σταμάτησε πριν ολοκληρωθεί αυτό</value>
     <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. ur ended while it did what the person asked, setting this computer up or restarting.</comment>
@@ -21399,8 +22683,8 @@
     <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. The version of ur is older than the app's, and only an update of ur helps.</comment>
   </data>
   <data name="ur_other_sign_in" xml:space="preserve">
-    <value>Αυτός ο υπολογιστής έχει ρυθμιστεί με άλλη σύνδεση λογαριασμού</value>
-    <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. ur holds the signed-in network for another sign-in, an earlier one or another person's. The button beside it, Set up this computer, moves it to this sign-in.</comment>
+    <value>Το ur σε αυτόν τον υπολογιστή ανήκει σε άλλο άτομο του δικτύου σας. Για να χρησιμοποιήσετε το δικό σας, συνδεθείτε στον υπολογιστή με τον δικό σας λογαριασμό.</value>
+    <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. A network can be a team of several people. Someone else of that team set up ur under this computer account, and their mail, agents and sessions are in it, so it is not opened and there is no button. The account in the second sentence is the one of the computer (Windows, macOS, Linux), not of URnetwork: each computer account has a ur of its own.</comment>
   </data>
   <data name="ur_refused" xml:space="preserve">
     <value>Αυτή η εφαρμογή δεν μπορεί να ανοίξει το ur σε αυτόν τον υπολογιστή</value>
