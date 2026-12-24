@@ -68,7 +68,7 @@ class ImportScreen final : public ControllerScreen<Controller, Snapshot> {
     if (shown_ && shown_->import) {
       items.push_back({.key = "notice", .part = kit::Words{Loc("programs_import_notice")}});
       AddFile(items, *shown_->import);
-      body_.Show(std::move(items), review ? ReviewProblemWords(review->problem) : hstring{}, shown_->import->sha256);
+      body_.Show(std::move(items), review ? review->problem : std::string(), shown_->import->sha256);
       ShowFoot();
     } else {
       page().SetFoot({});

@@ -246,7 +246,6 @@ var catalogRetiredTaggedKeyReasons = map[string]string{
 var catalogComingKeyPrefixReasons = map[string]string{
 	"bot_thr_drop_unconfirmed": "that another device hasn't confirmed yet that a waiting action was dropped, once the sdk says it (T35, app/src/App/Sidecar/Areas/Bot)",
 	"bot_work_not_known":       "why a plan can't be shown, once the sdk tells a run without one from other faults (T25, app/src/App/Sidecar/Areas/Programs)",
-	"not_available_yet":        "in place of a template's and a skill's button, once the sdk says that none can be installed yet (T51, T54 to T59, app/src/App/Sidecar/Areas/Programs)",
 }
 
 // The prefix of catalogComingKeyPrefixReasons `key` starts with, "" for none.
