@@ -212,9 +212,14 @@ struct FakeSidecar {
   int number = 0;
 };
 
+// The common fields and one of the daemon's own, as DesktopDaemon::View.
+struct FakeDaemonView : DaemonView<FakeSidecar> {
+  uint64_t openedFor = 0;
+};
+
 // The sdk's SidecarDaemon as a script: what it says, and what it was asked.
 struct FakeDaemonState {
-  DaemonView<FakeSidecar> view;
+  FakeDaemonView view;
   std::function<void()> listener;
   std::vector<std::string> calls;
   // of several, where their order matters
@@ -241,7 +246,7 @@ struct FakeDaemon {
     state->listener = std::move(listener);
     return std::make_shared<int>(0);
   }
-  DaemonView<FakeSidecar> getSnapshot() const { return state->view; }
+  FakeDaemonView getSnapshot() const { return state->view; }
   void start() const {}
   void stop() const {}
   void close() const {
@@ -266,6 +271,7 @@ struct Attaching {
                   [this](uint64_t signIn) {
                     if (passed) return FakeDaemon{};
                     auto state = std::make_shared<FakeDaemonState>();
+                    state->view.openedFor = signIn;
                     state->Say("starting");
                     opens.push_back({signIn, state});
                     return FakeDaemon{state};
@@ -324,6 +330,7 @@ void ConnectionCases() {
     a.Last().Say("unavailable", 0, "not_paired");
     a.Turn();
     Check(a.connection->view().reasonId == "not_paired" && !a.connection->sidecar(), "connection: none, and why");
+    Check(a.connection->view().openedFor == 1, "connection: the daemon's own fields come with its view, also with no sidecar");
     a.connection->SetForeground(true);
     a.connection->Retry();
     a.Turn();
@@ -342,7 +349,8 @@ void ConnectionCases() {
     a.connection->SetSignIn(2);
     Check(!a.connection->sidecar() && a.connection->generation() != generation,
           "connection: the first person's sidecar is gone at once");
-    Check(a.connection->view().state == "starting", "connection: the next starts afresh");
+    Check(a.connection->view().state == "starting" && a.connection->view().openedFor == 0,
+          "connection: the next starts afresh, with nothing of the first's daemon");
     a.Turn();
     Check(first->calls.back() == "close" && a.opens.size() == 2 && a.opens[1].first == 2,
           "connection: closed, then opened for the next");
