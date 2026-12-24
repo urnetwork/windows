@@ -9704,6 +9704,14 @@ richtig auf</value>
     <value>vor {} Tg.</value>
     <comment>Compact relative-time label with an abbreviated days unit ("3d ago"), shown by the windows and linux relative-time formatters (the Sessions screen's Last used) for events a day to 7 days old; older events show a date. The argument is the elapsed days. Not a plural: the abbreviated unit does not inflect, but the word order and the unit abbreviation localize.</comment>
   </data>
+  <data name="days_count.one" xml:space="preserve">
+    <value>{} Tag</value>
+    <comment>How long an invitation or a key of a team is good for, as the options of a choice named "Expires" (TM2, TM4): 1 day, 7 days, 30 days, 90 days. A number of days alone, short enough for a segment.</comment>
+  </data>
+  <data name="days_count.other" xml:space="preserve">
+    <value>{} Tage</value>
+    <comment>How long an invitation or a key of a team is good for, as the options of a choice named "Expires" (TM2, TM4): 1 day, 7 days, 30 days, 90 days. A number of days alone, short enough for a segment.</comment>
+  </data>
   <data name="default_daily_data" xml:space="preserve">
     <value>Standardmäßig erhältst du jeden Tag {}.</value>
     <comment>Onboarding data page: the daily free allowance, formatted from the server's balance (pro.yml free.data per data_period).</comment>
@@ -18598,7 +18606,7 @@ der Welt</value>
     <comment>The line under the Trial reminder switch in Settings (settings_trial_reminder, on by default): what the switch does. "Free trial" is the plan's state, as in offer_timeline_trial_starts.</comment>
   </data>
   <data name="share" xml:space="preserve">
-    <value>Teile</value>
+    <value>Teilen</value>
     <comment>Call to action</comment>
   </data>
   <data name="share_extenders" xml:space="preserve">

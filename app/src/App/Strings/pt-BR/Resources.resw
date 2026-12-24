@@ -9632,6 +9632,14 @@ maneira certa</value>
     <value>há {} d</value>
     <comment>Compact relative-time label with an abbreviated days unit ("3d ago"), shown by the windows and linux relative-time formatters (the Sessions screen's Last used) for events a day to 7 days old; older events show a date. The argument is the elapsed days. Not a plural: the abbreviated unit does not inflect, but the word order and the unit abbreviation localize.</comment>
   </data>
+  <data name="days_count.one" xml:space="preserve">
+    <value>{} dia</value>
+    <comment>How long an invitation or a key of a team is good for, as the options of a choice named "Expires" (TM2, TM4): 1 day, 7 days, 30 days, 90 days. A number of days alone, short enough for a segment.</comment>
+  </data>
+  <data name="days_count.other" xml:space="preserve">
+    <value>{} dias</value>
+    <comment>How long an invitation or a key of a team is good for, as the options of a choice named "Expires" (TM2, TM4): 1 day, 7 days, 30 days, 90 days. A number of days alone, short enough for a segment.</comment>
+  </data>
   <data name="default_daily_data" xml:space="preserve">
     <value>Por padrão, você recebe {} todos os dias.</value>
     <comment>Onboarding data page: the daily free allowance, formatted from the server's balance (pro.yml free.data per data_period).</comment>
