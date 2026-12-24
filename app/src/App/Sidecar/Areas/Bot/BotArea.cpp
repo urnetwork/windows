@@ -14,6 +14,7 @@
 #include "Sidecar/Areas/Bot/GitScreen.h"
 #include "Sidecar/Areas/Bot/HarnessesScreen.h"
 #include "Sidecar/Areas/Bot/InstructionsScreen.h"
+#include "Sidecar/Areas/Bot/KeptScreen.h"
 #include "Sidecar/Areas/Bot/LeftOpenScreen.h"
 #include "Sidecar/Areas/Bot/MentorScreen.h"
 #include "Sidecar/Areas/Bot/ModelSettingsScreen.h"
@@ -38,6 +39,7 @@ void AddBot(Areas& areas) {
   bot::AddAgent(areas, link, feed);
   bot::AddFeed(areas, link, feed);
   bot::AddLeftOpen(areas, link);
+  bot::AddKept(areas);
   bot::AddInstructions(areas);
   bot::AddAttachedRuns(areas);
   bot::AddRemoteSession(areas);
