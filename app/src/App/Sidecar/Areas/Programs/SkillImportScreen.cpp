@@ -19,6 +19,7 @@
 #include "Sidecar/Areas/Programs/DiffParts.h"
 #include "Sidecar/Areas/Programs/SkillParts.h"
 #include "Sidecar/Areas/Programs/SkillSamples.h"
+#include "Sidecar/Areas/Programs/TimeParts.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 
 namespace urnw::sidecar::bot {
@@ -58,7 +59,7 @@ hstring ActLine(const std::string& act) {
 // Why a skill was taken out of the release, what to do about it, and when.
 hstring WarningWords(const urnet::SidecarSkillWarning& warning) {
   return Paragraphs({NameText(warning.reason), NameText(warning.advice),
-                     FactsLine({SkillDayWords(warning.date), winrt::to_hstring(warning.commit)})});
+                     FactsLine({DateWords(warning.date), winrt::to_hstring(warning.commit)})});
 }
 
 // A price comes as a number of nano-dollars, all else as its own text.
@@ -335,7 +336,7 @@ class ImportScreen final : public ControllerScreen<Controller, Snapshot> {
                             .title = NameText(commit.message),
                             .whole = true,
                             .supporting = FactsLine({winrt::to_hstring(commit.commit.substr(0, kShortCommit)),
-                                                     SkillDayWords(commit.date), NameText(commit.author)})});
+                                                     DateWords(commit.date), NameText(commit.author)})});
     }
     if (group.rows.empty()) return;
     items.push_back({.key = "commits-title", .part = kit::SectionTitle{Loc("skills_commits")}});

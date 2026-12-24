@@ -95,11 +95,6 @@ hstring ItemKindWords(const std::string& kind) {
   return NameText(kind);
 }
 
-hstring SkillDayWords(const std::string& date) {
-  const hstring day = DateWords(date);
-  return day.empty() ? NameText(date) : day;
-}
-
 kit::Row SourceRow(const urnet::SidecarSkillValues& values) {
   return {.key = "source",
           .title = PathText(values.source),

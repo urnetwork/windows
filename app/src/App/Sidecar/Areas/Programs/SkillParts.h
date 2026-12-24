@@ -28,8 +28,6 @@ kit::Row ImportRow(const urnet::SidecarSkillImport& import, std::function<void()
 hstring SkillFieldWords(const std::string& key);
 // What a source calls its parts: "Skills", "Hooks".
 hstring ItemKindWords(const std::string& kind);
-// A day as the person's calendar writes it; what is no day keeps its own words.
-hstring SkillDayWords(const std::string& date);
 // A source, its ref and its version, whole.
 kit::Row SourceRow(const urnet::SidecarSkillValues& values);
 

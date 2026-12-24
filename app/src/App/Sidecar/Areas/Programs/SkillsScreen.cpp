@@ -14,6 +14,7 @@
 #include "Sidecar/Areas/Bot/ReviewParts.h"
 #include "Sidecar/Areas/Programs/SkillParts.h"
 #include "Sidecar/Areas/Programs/SkillSamples.h"
+#include "Sidecar/Areas/Programs/TimeParts.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 
 namespace urnw::sidecar::bot {
@@ -231,7 +232,7 @@ class SkillGetScreen final
                        .title = PathText(skill.repository),
                        .code = true,
                        .whole = true,
-                       .supporting = FactsLine({winrt::to_hstring(skill.commit), SkillDayWords(skill.date)})},
+                       .supporting = FactsLine({winrt::to_hstring(skill.commit), DateWords(skill.date)})},
                       {.key = "price",
                        .title = PerHourText(skill.price_per_hour_nano_usd),
                        .whole = true,
