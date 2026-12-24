@@ -1070,10 +1070,12 @@ burner_link_open
 burner_link_title
 burner_live_from
 burner_login_mail_from
+burner_logins
 burner_logins_failed
 burner_logins_not_consented
 burner_look_further
 burner_mail_off
+burner_mail_off_gives
 burner_mail_tools
 burner_mail_tools_checking_access
 burner_mail_tools_events

@@ -5296,9 +5296,13 @@ modo giusto</value>
     <value>Chi ha scritto</value>
     <comment>Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. The menu action of a login, and the title of the sheet it opens, which lists who has sent mail to that login's address.</comment>
   </data>
+  <data name="burner_logins" xml:space="preserve">
+    <value>Accessi</value>
+    <comment>Burner, a product name, is the app's private email and password manager. The title over the person's saved logins that have no category: a list on Burner's home (B1 in DESIGN-UI.md), and the page of that list (B6).</comment>
+  </data>
   <data name="burner_logins_failed" xml:space="preserve">
     <value>Impossibile leggere i tuoi accessi.</value>
-    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A line over the categories: the saved logins could not be read.</comment>
+    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A line over the categories, or in place of the logins while mail is off: the saved logins could not be read.</comment>
   </data>
   <data name="burner_logins_not_consented" xml:space="preserve">
     <value>Questo dispositivo non può leggere i tuoi accessi.</value>
@@ -5310,7 +5314,11 @@ modo giusto</value>
   </data>
   <data name="burner_mail_off" xml:space="preserve">
     <value>La posta non è ancora attiva per questa rete</value>
-    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Shown in place of everything while the network has no mail.</comment>
+    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Shown at the top while mail is off for the network, in place of the inboxes, groups and categories. The person's saved logins, where there are any, stand below it.</comment>
+  </data>
+  <data name="burner_mail_off_gives" xml:space="preserve">
+    <value>Con la posta hai un indirizzo e un posto per i tuoi accessi.</value>
+    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. It stands under the line that mail isn't on for this network yet, where the network never had mail: what mail brings. A login can't be saved before.</comment>
   </data>
   <data name="burner_mail_tools" xml:space="preserve">
     <value>Strumenti di posta</value>

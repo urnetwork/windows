@@ -75,7 +75,11 @@ class CategoryScreen final : public ControllerScreen<Category, CategorySnapshot>
     held_ = *snapshot;
     logins_.Take(snapshot->login_list, snapshot->logins);
     mail_.Take(snapshot->mail_list, snapshot->mail);
-    if (!snapshot->name.empty()) SetTitle(AddressText(snapshot->name));
+    if (Uncategorized()) {
+      SetTitle(snapshot->name.empty() ? Loc("burner_logins") : NameText(snapshot->name));
+    } else if (!snapshot->name.empty()) {
+      SetTitle(AddressText(snapshot->name));
+    }
     ReadSecret();
     ReadPassword();
     Redraw();
@@ -89,13 +93,17 @@ class CategoryScreen final : public ControllerScreen<Category, CategorySnapshot>
   }
 
  private:
+  // No category, but one saved login without one, or with no name the list of them
+  // (owner decision 1159): no address, no mail, and nothing to pause, rotate or burn.
+  bool Uncategorized() const { return held_.state == urnet::SidecarMailCategoryLogins; }
+
   void TellSecret() {
     ShowsSecret(!secret_.empty() || !drawnPassword_.empty() || (held_.form && notes_ && !notes_->empty()));
   }
 
   void Redraw() {
     ReadWords words;
-    words.empty = Localized("burner_category_unavailable");
+    words.empty = Localized(Uncategorized() ? "burner_category_login_unavailable" : "burner_category_unavailable");
     words.failed = Localized("load_failed");
     const ReadView view = ViewOf(held_.read, words);
     const bool shown = view.body == ReadBody::Content;
@@ -107,7 +115,7 @@ class CategoryScreen final : public ControllerScreen<Category, CategorySnapshot>
     if (shown) {
       AddAddresses(items);
       AddLogins(items);
-      AddMail(items);
+      if (!Uncategorized()) AddMail(items);
     }
     Show(std::move(items));
   }
@@ -170,14 +178,17 @@ class CategoryScreen final : public ControllerScreen<Category, CategorySnapshot>
   // ---- logins ----
 
   void AddLogins(std::vector<kit::Item>& items) {
-    items.push_back(
-        {.key = "sites",
-         .part = kit::SectionTitle{
-             .text = SayCount("burner_sites", held_.login_count, std::wstring{CountText(held_.login_count)}),
-             .action = held_.can_add_login
-                           ? std::optional<kit::Action>(kit::Action{.label = Loc("burner_category_add_site"),
-                                                                    .run = [this] { OpenLogin({}); }})
-                           : std::nullopt}});
+    // the page of one login is that login, and counts nothing
+    if (!Uncategorized() || held_.name.empty()) {
+      items.push_back(
+          {.key = "sites",
+           .part = kit::SectionTitle{
+               .text = SayCount("burner_sites", held_.login_count, std::wstring{CountText(held_.login_count)}),
+               .action = held_.can_add_login
+                             ? std::optional<kit::Action>(kit::Action{.label = Loc("burner_category_add_site"),
+                                                                      .run = [this] { OpenLogin({}); }})
+                             : std::nullopt}});
+    }
     if (!held_.vault_error_id.empty()) {
       items.push_back(MessageItem("vault", WordsOf(VaultKey(held_.vault_error_id)),
                                   kit::Action{.label = Loc("retry"), .run = [this] { Refresh(); }}));
@@ -211,14 +222,15 @@ class CategoryScreen final : public ControllerScreen<Category, CategorySnapshot>
 
   std::vector<kit::Row> LoginRows(const Login& login) {
     const bool archived = login.group == urnet::SidecarMailLoginArchived;
-    const hstring name = NameText(login.name);
+    const LoginWords words = WordsOfLogin(login.name, login.username, login.address);
+    std::vector<kit::Action> menu = LoginMenu(login);
     std::vector<kit::Row> rows;
     rows.push_back({.key = "login:" + login.key,
-                    .title = name.empty() ? AddressText(login.address) : name,
-                    .supporting = FactsLine({AddressText(login.username),
+                    .title = words.isAddress ? AddressText(words.title) : NameText(words.title),
+                    .supporting = FactsLine({AddressText(words.under),
                                              login.has_passkey ? Loc("burner_category_passkey") : hstring{},
                                              archived ? Loc("burner_category_burned") : hstring{}}),
-                    .end = kit::End::Menu(LoginMenu(login))});
+                    .end = menu.empty() ? kit::End{} : kit::End::Menu(std::move(menu))});
     if (login.group == urnet::SidecarMailLoginEarlier) {
       rows.push_back({.key = "earlier:" + login.key,
                       .title = Loc("burner_rotate_update_site"),
@@ -249,9 +261,12 @@ class CategoryScreen final : public ControllerScreen<Category, CategorySnapshot>
                         Act([key](const Category& category) { category.openPasswordRotation(key); });
                       }});
     }
-    menu.push_back({.label = Loc("burner_login_mail_from"), .run = [this, key = login.key] {
-                      Act([key](const Category& category) { category.showUses(key); });
-                    }});
+    // without an address no mail came for it
+    if (!login.address.empty()) {
+      menu.push_back({.label = Loc("burner_login_mail_from"), .run = [this, key = login.key] {
+                        Act([key](const Category& category) { category.showUses(key); });
+                      }});
+    }
     return menu;
   }
 
