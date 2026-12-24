@@ -243,12 +243,12 @@ class ArchiveScreen final : public ControllerScreen<Controller, Snapshot> {
   bool Decides() const { return !shown_->contents && shown_->proposal && !shown_->proposal->accepted; }
   // The model that makes a smaller one is still to be asked.
   bool Asks() const { return shown_->for_goal && !shown_->contents && !shown_->proposal; }
-  std::string Problem() const {
+  ReviewProblem Problem() const {
     // of a proposal that is gone too, where the goal stands again
     if ((Decides() || Asks()) && !shown_->proposal_problem.empty()) return shown_->proposal_problem;
     if (Decides()) return {};
     const auto& review = Asks() ? shown_->editor : shown_->review;
-    return review ? review->problem : std::string();
+    return review ? ReviewProblem(*review) : ReviewProblem();
   }
   std::vector<kit::Action> Foot() {
     if (StateNow().done) return {{.label = Loc("done"), .run = [this] { context().back(); }}};

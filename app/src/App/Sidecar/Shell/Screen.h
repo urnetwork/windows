@@ -40,6 +40,7 @@
 #include "Sidecar/Host/SidecarHost.h"
 #include "Sidecar/Kit/Kit.h"
 #include "Sidecar/Shell/Areas.h"
+#include "Sidecar/Shell/Words.h"
 
 namespace urnw::sidecar {
 
@@ -54,6 +55,18 @@ Zone LocalZone();
 // Copies, and says "Copied!": Windows itself says nothing. False where the clipboard
 // refused it, and then nothing says that it was copied.
 bool CopyAndSay(const ScreenContext& context, const kit::hstring& text, bool secret = false);
+
+// What one of the sdk's reads shows in the content's place, or beside it: in the page's
+// words, in the common ones where it has none, and where the person's storage is the
+// reason, in that one's.
+template <class Read>
+ReadView ViewOfRead(const std::optional<Read>& read, ReadWords words) {
+  if constexpr (requires(const Read& it) { it.error_device_name; }) {
+    if (read) words.storage = StorageWords(read->error_id, read->error_device_name);
+  }
+  return ReadViewOf(read ? *read : Read{}, words, Localized("sidecar_state_unavailable"),
+                    Localized("sidecar_state_locked"));
+}
 
 class Screen : public std::enable_shared_from_this<Screen> {
  public:
@@ -189,8 +202,7 @@ class Screen : public std::enable_shared_from_this<Screen> {
   // What a snapshot's `read` shows in the content's place, or beside it.
   template <class Read>
   static ReadView ViewOf(const std::optional<Read>& read, const ReadWords& words) {
-    return ReadViewOf(read ? *read : Read{}, words, Localized("sidecar_state_unavailable"),
-                      Localized("sidecar_state_locked"));
+    return ViewOfRead(read, words);
   }
 
  private:

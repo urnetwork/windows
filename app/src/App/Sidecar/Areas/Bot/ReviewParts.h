@@ -32,8 +32,17 @@ struct ReviewActs {
   std::function<void()> retry;
 };
 
-// Why a review or its act stopped. "" for nothing.
-hstring ReviewProblemWords(const std::string& problem);
+// Why a review or its act stopped, by its id, and the device that it is about. "" for
+// nothing.
+struct ReviewProblem {
+  ReviewProblem(std::string id = {}, std::string deviceName = {})
+      : id(std::move(id)), deviceName(std::move(deviceName)) {}
+  ReviewProblem(const urnet::SidecarReview& review) : ReviewProblem(review.problem, review.problem_device_name) {}
+
+  std::string id;
+  std::string deviceName;
+};
+hstring ReviewProblemWords(const ReviewProblem& problem);
 // A page's review as it stands there. While nobody can do what it is for, which the page's
 // snapshot says by its `installState`, that is why it stops, whatever it said before: then
 // its sentence stands where the button would, and nothing can be pressed.
@@ -64,9 +73,9 @@ class ReviewBody {
       : read_(std::make_unique<ReadThrough>(column_->root().as<winrt::Microsoft::UI::Xaml::Controls::ScrollViewer>(),
                                             std::move(seen))) {}
   kit::FrameworkElement root() const { return body_.root(); }
-  // `problem` is why the review stopped, by its id. "" is none, and so it is for `asked`:
-  // which text a button agrees to, by all that it says but not by what the person sets on it.
-  void Show(std::vector<kit::Item> items, const std::string& problem, const std::string& asked = {});
+  // `asked` is which text a button agrees to, by all that it says but not by what the
+  // person sets on it. "" for none.
+  void Show(std::vector<kit::Item> items, const ReviewProblem& problem, const std::string& asked = {});
   // What agrees, off until that was read.
   void Hold(std::vector<kit::Action>& actions) const {
     if (read_) read_->Hold(actions);

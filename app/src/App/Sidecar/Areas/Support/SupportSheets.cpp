@@ -96,9 +96,8 @@ SheetParts BundleSheet(const urnet::SidecarSupportBundle& bundle, const Asks& as
   SheetParts sheet{.title = Loc("support_attach_title")};
   sheet.items.push_back({.key = "bundle-title", .part = kit::SectionTitle{Loc("support_attach_bundle")}});
   const hstring events = SayCount("support_bundle_events", bundle.event_count, bundle.event_count);
-  const ReadView view = ReadViewOf(bundle.read ? *bundle.read : urnet::SidecarReadState{},
-                                   {.empty = std::wstring(events), .failed = std::wstring(Loc("load_failed"))},
-                                   Localized("sidecar_state_unavailable"), Localized("sidecar_state_locked"));
+  const ReadView view = ViewOfRead(
+      bundle.read, {.empty = std::wstring(events), .failed = std::wstring(Loc("load_failed"))});
   sheet.items.push_back(
       {.key = "bundle-read",
        .part = kit::Read{.view = view, .retry = [ask] { ask([](const Controller& c) { c.readBundle(); }); }}});

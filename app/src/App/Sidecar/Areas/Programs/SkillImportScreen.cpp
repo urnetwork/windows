@@ -279,7 +279,7 @@ class ImportScreen final : public ControllerScreen<Controller, Snapshot> {
       items.push_back(ReviewOutline());
     }
     const bool asks = !shown_->result && shown_->terms && shown_->terms->update;
-    update_.Show(std::move(items), shown_->result ? std::string() : review.problem,
+    update_.Show(std::move(items), shown_->result ? ReviewProblem() : ReviewProblem(review),
                  asks ? AskedOf(shown_->terms->update->after) : std::string());
     ShowUpdateFoot();
   }

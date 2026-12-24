@@ -313,6 +313,9 @@ void AddMemory(Areas& areas) {
   waiting.read->error_id = urnet::SidecarMemoryWaitingForDevice;
   waiting.can_act = false;
   add("memory-waiting", waiting, "");
+  waiting.read->error_id = urnet::SidecarStorageSwitchingWaits;
+  waiting.read->error_device_name = "Dana's laptop";
+  add("memory-moving", waiting, "");
 }
 
 }  // namespace urnw::sidecar::settings

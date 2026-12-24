@@ -201,9 +201,9 @@ class SkillGetScreen final
       if (now.skill) {
         AddSkill(items, *now.skill, false);
       } else {
-        items.push_back({.key = "not-yet", .part = kit::Note{ReviewProblemWords(review.problem)}});
+        items.push_back({.key = "not-yet", .part = kit::Note{ReviewProblemWords(review)}});
       }
-      body_.Show(std::move(items), now.skill ? review.problem : std::string());
+      body_.Show(std::move(items), now.skill ? ReviewProblem(review) : ReviewProblem());
       page().SetFoot({});
       return;
     }
@@ -216,7 +216,7 @@ class SkillGetScreen final
     } else if (IsReviewing(now.review)) {
       items.push_back(ReviewOutline());
     }
-    body_.Show(std::move(items), review.problem, AskedOf(now.preview));
+    body_.Show(std::move(items), review, AskedOf(now.preview));
     ShowFoot();
   }
 

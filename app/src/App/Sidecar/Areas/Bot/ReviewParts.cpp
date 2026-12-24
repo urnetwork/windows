@@ -27,14 +27,15 @@ hstring AskTitle(const std::string& kind) {
 }
 
 // What nobody can do yet is no fault of what was entered.
-void AddProblem(std::vector<kit::Item>& items, const std::string& problem) {
+void AddProblem(std::vector<kit::Item>& items, const ReviewProblem& problem) {
   AddSaid(items, "problem", ReviewProblemWords(problem),
-          problem == urnet::SidecarReviewProblemNotYet ? kit::Tone::Neutral : kit::Tone::Danger);
+          problem.id == urnet::SidecarReviewProblemNotYet ? kit::Tone::Neutral : kit::Tone::Danger);
 }
 
 }  // namespace
 
-hstring ReviewProblemWords(const std::string& problem) {
+hstring ReviewProblemWords(const ReviewProblem& stopped) {
+  const std::string& problem = stopped.id;
   if (problem.empty()) return {};
   if (problem == urnet::SidecarReviewProblemRefused) return Loc("review_refused");
   if (problem == urnet::SidecarReviewProblemExpired) return Loc("review_expired");
@@ -42,7 +43,8 @@ hstring ReviewProblemWords(const std::string& problem) {
   if (problem == urnet::SidecarReviewProblemUnavailable) return Loc("sidecar_state_unavailable");
   if (problem == urnet::SidecarReviewProblemNotYet) return Loc("not_available_yet");
   if (problem == urnet::SidecarReviewProblemNotAllowed) return Loc("models_not_allowed");
-  return Loc("connected_apps_unconfirmed");
+  const hstring storage = StorageWords(problem, stopped.deviceName);
+  return storage.empty() ? Loc("connected_apps_unconfirmed") : storage;
 }
 
 urnet::SidecarReview ReviewOf(const std::optional<urnet::SidecarReview>& review, const std::string& installState) {
@@ -86,10 +88,10 @@ void AddReviewPending(std::vector<kit::Item>& items, const std::optional<urnet::
 
 void AddReviewState(std::vector<kit::Item>& items, const std::optional<urnet::SidecarReview>& review) {
   AddReviewPending(items, review);
-  if (review) AddProblem(items, review->problem);
+  if (review) AddProblem(items, *review);
 }
 
-void ReviewBody::Show(std::vector<kit::Item> items, const std::string& problem, const std::string& asked) {
+void ReviewBody::Show(std::vector<kit::Item> items, const ReviewProblem& problem, const std::string& asked) {
   column_->Show(std::move(items));
   if (read_ && asked.empty()) {
     read_->Rest();
@@ -99,7 +101,7 @@ void ReviewBody::Show(std::vector<kit::Item> items, const std::string& problem, 
   std::vector<kit::Item> said;
   AddProblem(said, problem);
   problem_->Show(std::move(said));
-  body_.SetFoot(problem.empty() ? kit::FrameworkElement{nullptr} : problem_->root());
+  body_.SetFoot(problem.id.empty() ? kit::FrameworkElement{nullptr} : problem_->root());
 }
 
 kit::Action ReviewButton(const std::optional<urnet::SidecarReview>& review, const hstring& act, const ReviewActs& acts,

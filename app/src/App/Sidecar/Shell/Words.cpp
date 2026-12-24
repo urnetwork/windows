@@ -11,6 +11,7 @@
 #include "Localization.h"
 #include "Sidecar/Core/Evidence.h"
 #include "Sidecar/Core/LeftToRight.h"
+#include "Sidecar/Core/StateWords.h"
 #include "Sidecar/Core/StoredSize.h"
 #include "StatsFormat.h"
 #include "UrComponents.h"
@@ -23,6 +24,11 @@ kit::hstring NameText(std::string_view name) {
 
 std::wstring InSentence(std::string_view name) { return OwnDirectionText(NameText(name)); }
 std::wstring InSentence(const kit::hstring& words) { return OwnDirectionText(words); }
+
+kit::hstring StorageWords(const std::string& id, const std::string& deviceName) {
+  const std::string_view key = StorageWordsKey(id, !deviceName.empty());
+  return key.empty() ? kit::hstring{} : Say(key, InSentence(deviceName));
+}
 
 kit::hstring SizeText(int64_t byteCount) {
   const StoredSize size = StoredSizeOf(byteCount);

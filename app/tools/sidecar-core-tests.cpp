@@ -159,6 +159,20 @@ void DaemonWordsCases() {
   for (const auto& [reason, key] : reasons) {
     Check(DaemonWordsKey(reason, "", "") == key, "words: no ur, " + reason);
   }
+  for (const auto& [id, key] : std::initializer_list<std::pair<const char*, const char*>>{
+           {"vault_not_ready", "storage_being_set_up"},
+           {"vault_other_device", "storage_finish_first_device"},
+           {"vault_key_waiting", "storage_key_other_device"},
+           {"vault_key_no_device", "storage_key_no_device"},
+           {"storage_switching", "storage_moving"},
+           {"storage_switching_waits", "storage_moving_waits_unnamed"},
+           {"", ""},
+           {"timeout", ""}}) {
+    Check(StorageWordsKey(id, false) == std::string(key), std::string("words: storage, ") + id);
+  }
+  Check(StorageWordsKey("storage_switching_waits", true) == std::string("storage_moving_waits") &&
+            StorageWordsKey("storage_switching", true) == std::string("storage_moving"),
+        "words: storage that waits for a device names it, and no other does");
   Check(DaemonWordsKey("other_version", "restart", "") == std::string("ur_restart_needed") &&
             DaemonWordsKey("other_version", "update_ur", "") == std::string("ur_older_than_app") &&
             DaemonWordsKey("other_version", "update_app", "") == std::string("ur_newer_than_app"),
@@ -1569,6 +1583,21 @@ void ReadStateCases() {
   Check(view("locked").message == L"Unlock this device to use this", "read: locked, in the common ones");
   Check(view("unavailable").message == L"Not available right now", "read: unavailable");
   Check(view("a state of a later sdk") == view("unavailable"), "read: an unknown state is unavailable, not empty");
+
+  // the person's storage is the reason, which passes
+  ReadWords moving = words;
+  moving.unavailable = L"Sessions are off.";
+  moving.storage = L"Your storage is moving.";
+  const auto stored = [&](const char* state) {
+    FakeRead read;
+    read.state = state;
+    return ReadViewOf(read, moving, L"Not available right now", L"Unlock this device to use this").message;
+  };
+  Check(stored("failed") == moving.storage && stored("unavailable") == moving.storage,
+        "read: storage that can't be used is said in place of the screen's own words");
+  Check(stored("not_allowed") == words.notAllowed && stored("locked") == L"Unlock this device to use this" &&
+            stored("empty") == words.empty && stored("content").empty(),
+        "read: and never where the person may not see it, or where there is something to see");
 }
 
 // ---- keyed views -------------------------------------------------------------

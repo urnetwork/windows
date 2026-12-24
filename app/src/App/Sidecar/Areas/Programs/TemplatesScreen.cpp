@@ -87,7 +87,7 @@ class TemplatesScreen final : public ControllerScreen<Controller, Snapshot> {
         SetTitle(TitleOf(*form));
         AddForm(items, *form);
       }
-      first_.Show(std::move(items), open ? ReviewNow().problem : std::string());
+      first_.Show(std::move(items), open ? ReviewProblem(ReviewNow()) : ReviewProblem());
       ShowFoot(page(), open);
     } else {
       if (snapshot && HasContent(*snapshot)) AddTemplates(items);
@@ -136,14 +136,14 @@ class TemplatesScreen final : public ControllerScreen<Controller, Snapshot> {
     } else if (shown_->plan) {
       OpenInner(kPlan, title, [this] { Act([](const Controller& c) { c.back(); }); }, plan_.root());
       AddTemplatePlan(items, *shown_->plan, form->change, ReviewNow(), Acts(), PlanActsOf(*form));
-      plan_.Show(std::move(items), ReviewNow().problem);
+      plan_.Show(std::move(items), ReviewNow());
       // nothing is agreed to where it can only be read, or can't run
       ShowFoot(inner(), shown_->plan->blocked.empty());
     } else {
       OpenInner(RowKeyOf(form->template_ ? form->template_->key : std::string()), title,
                 [this] { Act([](const Controller& c) { c.choose(""); }); }, form_.root());
       AddForm(items, *form);
-      form_.Show(std::move(items), ReviewNow().problem);
+      form_.Show(std::move(items), ReviewNow());
       ShowFoot(inner(), true);
     }
     // the list says whose steps they are
