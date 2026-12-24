@@ -46,6 +46,7 @@
 #include "Sidecar/Core/Navigator.h"
 #include "Sidecar/Core/Posting.h"
 #include "Sidecar/Core/ReadState.h"
+#include "Sidecar/Core/SectionDrawing.h"
 #include "Sidecar/Core/StateWords.h"
 #include "Sidecar/Core/StoredSize.h"
 #include "Sidecar/Core/Strand.h"
@@ -1271,6 +1272,22 @@ struct FakeWindow {
 
 // A controller's stop clears what its page shows only once, a new key say. So it comes
 // when the page has left, and not where the window's width gives it another place.
+void SectionDrawingCases() {
+  Check(DrawsTiny(20, 1) && DrawsTiny(20, 1.25), "icons: a tab's is tiny on a plain screen");
+  Check(!DrawsTiny(20, 1.5) && !DrawsTiny(20, 2) && !DrawsTiny(20, 3), "icons: and small from 150% up");
+  Check(DrawsTiny(16, 1.75) && !DrawsTiny(16, 2), "icons: the mark in Bot's head is tiny under 200%");
+  Check(!DrawsTiny(48, 1), "icons: the empty side's never is");
+  Check(SizeBesideText(16, 1) == 16 && SizeBesideText(16, 0.9) == 16, "icons: beside words it keeps its size");
+  const double doubled = SizeBesideText(16, 2);
+  Check(19.9 < doubled && doubled < 20, "icons: and grows with larger text as a letter does");
+  Check(SizeBesideText(48, 2) == 48, "icons: a large one doesn't");
+  // the two sections that a font can't draw
+  for (const Section section : kSections) {
+    const bool drawn = section == Section::Burner || section == Section::Bot;
+    Check((InfoFor(section).glyph == 0) == drawn, "icons: a drawing for Burner and Bot, a glyph for the rest");
+  }
+}
+
 void InSightCases() {
   for (const bool wide : {false, true}) {
     const std::string from = wide ? "sight, from wide: " : "sight, from narrow: ";
@@ -1719,6 +1736,7 @@ int main() {
   TextGrowthCases();
   ListEdgeCases();
   NavigatorCases();
+  SectionDrawingCases();
   InSightCases();
   SecretCases();
   CoverCases();

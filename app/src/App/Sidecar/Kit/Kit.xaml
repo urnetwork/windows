@@ -306,8 +306,7 @@
         <Setter Property="FontSize" Value="20" />
     </Style>
     <!-- the empty side of a section's first screen -->
-    <Style x:Key="KitEmptyIconStyle" TargetType="FontIcon" BasedOn="{StaticResource KitSectionIconStyle}">
-        <Setter Property="FontSize" Value="48" />
+    <Style x:Key="KitEmptyIconStyle" TargetType="IconElement">
         <Setter Property="Foreground" Value="{ThemeResource KitFaintBrush}" />
         <Setter Property="HorizontalAlignment" Value="Center" />
         <Setter Property="VerticalAlignment" Value="Center" />

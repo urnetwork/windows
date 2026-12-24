@@ -11,6 +11,8 @@
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
 
 #include "Sidecar/Core/Navigator.h"
+#include "Sidecar/Core/SectionDrawing.h"
+#include "Sidecar/Kit/SectionIcon.h"
 #include "Sidecar/Shell/Parts.h"
 
 namespace urnw::sidecar::bot {
@@ -24,6 +26,7 @@ using xaml::Automation::AutomationProperties;
 namespace {
 
 constexpr const wchar_t* kGlyphOpen = L"\xE70D";
+constexpr double kMarkSize = 16;
 // from here on the agents are a number with its word
 constexpr double kWideHead = 600;
 // under this, by the text's size too, the session and the pills don't share a line
@@ -51,13 +54,15 @@ hstring LeftOpenWords(const urnet::SidecarLeftOpenSnapshot& open, bool byName) {
 // A short fact with its page behind it, whole unless a name is wider than half the row.
 struct RunHead::Pill {
   controls::Button button;
-  controls::FontIcon glyph;
+  // the Bot's own mark, where a count stands alone
+  std::shared_ptr<kit::SectionIcon> mark = kit::SectionIcon::Make(Section::Bot, kMarkSize);
   TextBlock words{nullptr};
 
   void Show(const hstring& text, const hstring& spoken = {}, bool waits = false) {
     words.Text(text);
     words.Style(kit::StyleOf(waits ? L"BotPillWaitingTextStyle" : L"BotPillTextStyle"));
-    glyph.Style(kit::StyleOf(waits ? L"BotPillWaitingGlyphStyle" : L"BotPillGlyphStyle"));
+    mark->root().Style(kit::StyleOf(waits ? L"BotPillWaitingMarkStyle" : L"BotPillMarkStyle"));
+    mark->SetSize(SizeBesideText(kMarkSize, kit::TextScale()));
     const hstring name = spoken.empty() ? text : spoken;
     AutomationProperties::SetName(button, name);
     controls::ToolTipService::SetToolTip(button, winrt::box_value(name));
@@ -69,15 +74,15 @@ std::shared_ptr<RunHead::Pill> RunHead::AddPill(const wchar_t* automationId, std
   auto pill = std::make_shared<Pill>();
   pill->words = kit::MakeText(L"BotPillTextStyle");
   pill->words.VerticalAlignment(xaml::VerticalAlignment::Center);
-  pill->glyph.Glyph(hstring{InfoFor(Section::Bot).glyph});
-  SetShown(pill->glyph, false);
+  const controls::IconElement mark = pill->mark->root();
+  SetShown(mark, false);
   // no stack: in one the words have no end to be cut at
   controls::Grid content;
   content.ColumnDefinitions().Append(ColumnOf(xaml::GridUnitType::Auto));
   content.ColumnDefinitions().Append(ColumnOf(xaml::GridUnitType::Star));
-  pill->glyph.Margin(xaml::ThicknessHelper::FromLengths(0, 0, 4, 0));
+  mark.Margin(xaml::ThicknessHelper::FromLengths(0, 0, 4, 0));
   controls::Grid::SetColumn(pill->words, 1);
-  content.Children().Append(pill->glyph);
+  content.Children().Append(mark);
   content.Children().Append(pill->words);
   pill->button.Style(kit::StyleOf(L"BotPillStyle"));
   pill->button.Content(content);
@@ -191,7 +196,7 @@ void RunHead::Show(const urnet::SidecarBotRunSnapshot* run, const urnet::Sidecar
 // A number alone says nothing: it has its word where there is room, and the Bot's own
 // mark where there isn't.
 void RunHead::ShowAgents() {
-  SetShown(agents_->glyph, !wide_ && 0 <= agentCount_);
+  SetShown(agents_->mark->root(), !wide_ && 0 <= agentCount_);
   if (agentCount_ < 0) {
     agents_->Show(Loc("support_agents"));
     return;

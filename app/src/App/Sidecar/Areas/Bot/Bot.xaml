@@ -136,12 +136,10 @@
     <Style x:Key="BotPillWaitingTextStyle" TargetType="TextBlock" BasedOn="{StaticResource BotPillTextStyle}">
         <Setter Property="Foreground" Value="{ThemeResource KitCautionBrush}" />
     </Style>
-    <Style x:Key="BotPillGlyphStyle" TargetType="FontIcon">
-        <Setter Property="FontFamily" Value="{StaticResource UrIconFontFamily}" />
-        <Setter Property="FontSize" Value="16" />
+    <Style x:Key="BotPillMarkStyle" TargetType="IconElement">
         <Setter Property="Foreground" Value="{ThemeResource KitTextBrush}" />
     </Style>
-    <Style x:Key="BotPillWaitingGlyphStyle" TargetType="FontIcon" BasedOn="{StaticResource BotPillGlyphStyle}">
+    <Style x:Key="BotPillWaitingMarkStyle" TargetType="IconElement">
         <Setter Property="Foreground" Value="{ThemeResource KitCautionBrush}" />
     </Style>
 </ResourceDictionary>
