@@ -59,6 +59,7 @@ class ThreadList : private Lives {
   void Clear();
   // Something the rows show that is in no row changed, such as a disclosure's words.
   void Redraw() { list_->RedrawRows(); }
+  void RedrawRow(const std::string& key) { list_->RedrawRow(key); }
   void GoToNewest() { list_->GoToNewest(); }
 
   size_t count() const { return rows_.rows().size(); }

@@ -2775,6 +2775,12 @@ std::shared_ptr<Sheet> Sheet::Make(const xaml::XamlRoot& root, const hstring& ti
     const std::function<void()> run = self->action_.run;
     if (run) run();
   });
+  // Escape too
+  sheet->dialog_.Closing([weak = std::weak_ptr<Sheet>(sheet)](const controls::ContentDialog&,
+                                                              const controls::ContentDialogClosingEventArgs& args) {
+    const auto self = weak.lock();
+    if (self && !self->canLeave_) args.Cancel(true);
+  });
   // while it is open, it is its own; a screen may let go of it
   sheet->dialog_.Opened([weak = std::weak_ptr<Sheet>(sheet)](const auto&, const auto&) {
     const auto self = weak.lock();
@@ -2796,13 +2802,28 @@ void Sheet::SetAction(Action action) {
   action_ = std::move(action);
   dialog_.PrimaryButtonText(action_.label);
   // nothing is given up where the sheet only shows, or each choice counts at once
-  dialog_.CloseButtonText(Loc(action_.label.empty() ? "close" : "cancel"));
+  const hstring leave = leave_.empty() ? Loc(action_.label.empty() ? "close" : "cancel") : leave_;
+  dialog_.CloseButtonText(canLeave_ ? leave : hstring{});
   dialog_.PrimaryButtonStyle(action_.plain ? dialog_.CloseButtonStyle()
                                            : StyleOf(ButtonStyleKey(Weight::Primary, action_.danger)));
   // off until the sheet is up, as a question's is: the keyboard starts in its first field
   // or at Cancel, and an Enter meant for what was there before does nothing
   dialog_.IsPrimaryButtonEnabled(open_ && action_.enabled && !action_.busy);
   SetShown(working_, action_.busy);
+}
+
+void Sheet::SetTitle(const hstring& title) {
+  if (winrt::unbox_value_or<hstring>(dialog_.Title(), {}) != title) dialog_.Title(winrt::box_value(title));
+}
+
+void Sheet::SetLeave(const hstring& label, bool can) {
+  leave_ = label;
+  canLeave_ = can;
+}
+
+void Sheet::Close() {
+  canLeave_ = true;
+  dialog_.Hide();
 }
 
 }  // namespace urnw::sidecar::kit

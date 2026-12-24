@@ -558,7 +558,11 @@ class Sheet {
   const winrt::Microsoft::UI::Xaml::Controls::ContentDialog& dialog() const { return dialog_; }
   // The button as it stands. Busy shows that it works, and takes no press.
   void SetAction(Action action);
-  void Close() { dialog_.Hide(); }
+  void SetTitle(const hstring& title);
+  // The words of what leaves it, "" for the kit's own. `can` false: the person can't
+  // leave it now, and nothing that would is shown.
+  void SetLeave(const hstring& label, bool can);
+  void Close();
 
  private:
   Sheet() = default;
@@ -566,6 +570,8 @@ class Sheet {
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog dialog_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::ProgressBar working_{nullptr};
   Action action_;
+  hstring leave_;
+  bool canLeave_ = true;
   // itself, while the dialog is open
   std::shared_ptr<Sheet> open_;
 };

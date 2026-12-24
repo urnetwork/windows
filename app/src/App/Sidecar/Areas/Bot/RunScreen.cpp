@@ -59,6 +59,9 @@ class RunScreen final : public Screen {
                  .leftOpen = [this](const std::string& key) { Go("T35", ArgumentOf({runId_, agentId_, key})); },
                  .plan = [this] { Go("T25", ArgumentOf({agentId_, runId_})); },
                  .model = [this] { GoToModels(); },
+                 .files = [this](const std::string& key,
+                                 const std::string& text) { return FilesIn(key, text); },
+                 .file = [this](const std::string& path) { Go("T44", ArgumentOf({agentId_, path})); },
                  .disclosure = [this](const std::string& id) { return DisclosureWords(id); },
                  .menu = redact_.flyout()}),
         composer_(L"message", {.edited = [this](std::string text) { OnDraft(text); },
@@ -144,6 +147,11 @@ class RunScreen final : public Screen {
           DrawFoot();
           DrawSheet();
         });
+    files_ = &Hold<FileNames, FileNames::Nothing>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+          return FileNames(sidecar.openFileEditorViewController(api));
+        },
+        [](const auto*) {});
     shown_ = &Followed<ThreadController, urnet::SidecarThreadSnapshot>([this] { DrawThread(shown_->snapshot()); });
     deadline_ = &Followed<urnet::SidecarRunDeadlineViewController, urnet::SidecarRunDeadlineSnapshot>([this] {
       view_.deadline = deadline_->snapshot();
@@ -191,6 +199,7 @@ class RunScreen final : public Screen {
     ShowsWithoutSidecar();
     known_ = true;
     view_ = sample.view;
+    sampleFiles_ = sample.files;
     TakeSession();
     if (view_.thread) DrawThread(view_.thread);
     if (sample.sheet == "details") details_ = true;
@@ -245,6 +254,7 @@ class RunScreen final : public Screen {
     view_.plan.reset();
     view_.secrets.reset();
     thread_.Clear();
+    found_.Clear();
     around_ = {};
     if (agentId_.empty()) {
       shown_->Close();
@@ -280,6 +290,24 @@ class RunScreen final : public Screen {
     disclosing_.clear();
     changing_.reset();
     return true;
+  }
+
+  // The files that the session's answers name, looked for once for each.
+  const NamedFiles* FilesIn(const std::string& key, const std::string& text) {
+    if (!files_) {
+      const bool names = !sampleFiles_.empty() && text.find(sampleFiles_.front().path) != std::string::npos;
+      return names ? &sampleFiles_ : nullptr;
+    }
+    bool isAsked = false;
+    const NamedFiles* found = found_.Of(key, text, isAsked);
+    if (isAsked) {
+      files_->Act([this, key, text, agent = agentId_, main = main_, weak = weak_from_this()](const FileNames& names) {
+        main([this, weak, key, text, agent, files = names.In(text, agent)]() mutable {
+          if (weak.lock() && agent == agentId_ && found_.Take(key, text, std::move(files))) thread_.RedrawRow(key);
+        });
+      });
+    }
+    return found;
   }
 
   // While an answer is on its way there is nothing to read, and what was there stays.
@@ -903,6 +931,8 @@ class RunScreen final : public Screen {
   RunHead head_;
   WorkBar work_;
   RedactMenu redact_;
+  NamedFilesFound found_;
+  NamedFiles sampleFiles_;
   ThreadList thread_;
   Composer composer_;
   Conversation talk_;
@@ -941,6 +971,7 @@ class RunScreen final : public Screen {
 
   ControllerHolder<RunController, urnet::SidecarBotRunSnapshot>* run_ = nullptr;
   ControllerHolder<ThreadController, urnet::SidecarThreadSnapshot>* shown_ = nullptr;
+  ControllerHolder<FileNames, FileNames::Nothing>* files_ = nullptr;
   ControllerHolder<urnet::SidecarRunDeadlineViewController, urnet::SidecarRunDeadlineSnapshot>* deadline_ = nullptr;
   ControllerHolder<urnet::SidecarRunQuestionsViewController, urnet::SidecarRunQuestionsSnapshot>* questions_ = nullptr;
   ControllerHolder<urnet::SidecarRunRequestsViewController, urnet::SidecarRunRequestsSnapshot>* requests_ = nullptr;

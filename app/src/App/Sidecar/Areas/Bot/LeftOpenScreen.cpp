@@ -355,15 +355,13 @@ class LeftOpenScreen final : public ListScreen<Controller, Snapshot, Row> {
     if (row.page_id == urnet::SidecarLeftOpenPagePrivacy) {
       foot.push_back({.label = Loc("bot_thr_privacy"), .run = [this] { context().open({"privacy", ""}); }});
     } else if (row.page_id == urnet::SidecarLeftOpenPageEditor) {
-      if constexpr (kOpensFiles) {
-        // one that is still the person's own draft of one file
-        const std::vector<std::string>& paths = ValuesOf(shown_->item->paths);
-        if (!row.untrusted && paths.size() == 1) {
-          foot.push_back({.label = Loc("bot_thr_editor"),
-                          .run = [this, argument = ArgumentOf({row.agent_id, paths.front(), key})] {
-                            context().open({"T44", argument});
-                          }});
-        }
+      // one that is still the person's own draft of one file
+      const std::vector<std::string>& paths = ValuesOf(shown_->item->paths);
+      if (!row.untrusted && paths.size() == 1) {
+        foot.push_back({.label = Loc("bot_thr_editor"),
+                        .run = [this, argument = ArgumentOf({row.agent_id, paths.front(), key})] {
+                          context().open({"T44", argument});
+                        }});
       }
     } else if (row.can_restore) {
       foot.push_back({.label = Loc("bot_thr_restore"), .run = act(&Controller::restore)});
