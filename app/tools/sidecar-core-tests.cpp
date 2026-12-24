@@ -165,7 +165,8 @@ void DaemonWordsCases() {
         "words: which of the two is older");
   Check(DaemonWordsKey("other_version", "restart", "restart") == std::string("ur_restarting") &&
             DaemonWordsKey("no_daemon", "retry", "start") == std::string("ur_starting") &&
-            DaemonWordsKey("not_paired", "pair", "pair") == std::string("sidecar_state_setting_up"),
+            DaemonWordsKey("not_paired", "pair", "pair") == std::string("sidecar_state_setting_up") &&
+            DaemonWordsKey("no_daemon", "retry", "other") == std::string("ur_busy_other"),
         "words: what is under way stands for the reason");
 
   Check(DaemonActionKey("retry") == std::string("retry") && DaemonActionKey("pair") == std::string("ur_set_up_computer") &&
