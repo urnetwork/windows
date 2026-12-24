@@ -6,12 +6,17 @@
 #include <memory>
 
 #include "Sidecar/Areas/Bot/AgentScreen.h"
+#include "Sidecar/Areas/Bot/AgentSettingsScreen.h"
 #include "Sidecar/Areas/Bot/AttachedScreen.h"
 #include "Sidecar/Areas/Bot/ExitsScreen.h"
 #include "Sidecar/Areas/Bot/FeedScreen.h"
 #include "Sidecar/Areas/Bot/HarnessesScreen.h"
 #include "Sidecar/Areas/Bot/InstructionsScreen.h"
 #include "Sidecar/Areas/Bot/LeftOpenScreen.h"
+#include "Sidecar/Areas/Bot/ModelSettingsScreen.h"
+#include "Sidecar/Areas/Bot/PickerScreen.h"
+#include "Sidecar/Areas/Bot/PlansScreen.h"
+#include "Sidecar/Areas/Bot/ProvidersScreen.h"
 #include "Sidecar/Areas/Bot/RunSamples.h"
 #include "Sidecar/Areas/Bot/RunScreen.h"
 #include "Sidecar/Areas/Bot/SessionsScreen.h"
@@ -31,6 +36,11 @@ void AddBot(Areas& areas) {
   bot::AddInstructions(areas);
   bot::AddAttachedRuns(areas);
   bot::AddExits(areas);
+  bot::AddPicker(areas, link);
+  bot::AddModelSettings(areas, link);
+  bot::AddProviders(areas);
+  bot::AddPlans(areas);
+  bot::AddAgentSettings(areas);
   bot::AddRunSamples(areas);
   bot::AddSessionSamples(areas);
 }

@@ -64,9 +64,11 @@ SheetParts SwitchSheet(const urnet::SidecarSessionSwitch& switching, const AsksS
 
 }  // namespace
 
-SwitchSlot::SwitchSlot(kit::FrameworkElement over, const ScreenContext& context, AsksSessions ask)
+SwitchSlot::SwitchSlot(kit::FrameworkElement over, const ScreenContext& context, std::shared_ptr<ModelLink> models,
+                       AsksSessions ask)
     : over_(std::move(over)),
       context_(context),
+      models_(std::move(models)),
       ask_(std::move(ask)),
       sheet_([this](const std::string&) { return SwitchSheet(*switching_, ask_, [this] { PickModel(); }); },
              [this](const std::string&) {
@@ -89,7 +91,10 @@ void SwitchSlot::Draw() { sheet_.Show(over_, context_, switching_ && !picking_ ?
 void SwitchSlot::PickModel() {
   picking_ = true;
   Draw();
-  context_.open({"T4", "switch"});
+  const auto chosen = [this](const std::string& model) {
+    ask_([model](const urnet::SidecarSessionsViewController& c) { c.chooseModel(model); });
+  };
+  context_.open({"T4", models_->Ask("", chosen, alive_)});
 }
 
 RunOpener::RunOpener(kit::FrameworkElement over, const ScreenContext& context, std::shared_ptr<RunLink> link,
@@ -97,9 +102,10 @@ RunOpener::RunOpener(kit::FrameworkElement over, const ScreenContext& context, s
     : context_(context),
       link_(std::move(link)),
       holds_(std::move(holds)),
-      slot_(std::move(over), context, [this](std::function<void(const urnet::SidecarSessionsViewController&)> act) {
-        if (holder_) holder_->Act(std::move(act));
-      }) {}
+      slot_(std::move(over), context, link_->models(),
+            [this](std::function<void(const urnet::SidecarSessionsViewController&)> act) {
+              if (holder_) holder_->Act(std::move(act));
+            }) {}
 
 void RunOpener::Open(const std::string& runId, const std::string& label) {
   if (runId.empty()) return;

@@ -38,7 +38,7 @@ class RunScreen final : public Screen {
         acts_(Acts()),
         head_({.sessions = [this] { Go("T9"); },
                .harnesses = [this] { Go("T2"); },
-               .models = [this] { Go("T4"); },
+               .models = [this] { GoToModels(); },
                .agents = [this] { Go("T5"); },
                .balance = [this] { Go("T7"); },
                .leftOpen = [this] { Go("T35"); }}),
@@ -58,7 +58,7 @@ class RunScreen final : public Screen {
                      },
                  .leftOpen = [this](const std::string& key) { Go("T35", ArgumentOf({runId_, agentId_, key})); },
                  .plan = [this] { Go("T25", ArgumentOf({agentId_, runId_})); },
-                 .model = [this] { Go("T4"); },
+                 .model = [this] { GoToModels(); },
                  .disclosure = [this](const std::string& id) { return DisclosureWords(id); },
                  .menu = redact_.flyout()}),
         composer_(L"message", {.edited = [this](std::string text) { OnDraft(text); },
@@ -86,7 +86,10 @@ class RunScreen final : public Screen {
   }
 
   ~RunScreen() override {
-    if (run_) link_->Detach();
+    if (run_) {
+      link_->Detach();
+      link_->models()->OnTask(nullptr);
+    }
     if (writing_) writing_.Stop();
   }
 
@@ -94,10 +97,11 @@ class RunScreen final : public Screen {
   // others read, so those that need it wait for its first word (Follow).
   void Open() {
     run_ = &Hold<RunController, urnet::SidecarBotRunSnapshot>(
-        [draft = draft_, opened = opened_](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+        [draft = draft_, nextTask = nextTask_, opened = opened_](const urnet::Sidecar& sidecar, const urnet::Api& api) {
           RunController controller = sidecar.openBotRunViewController(api, "", false);
           if (controller) {
             if (const std::string text = draft->Get(); !text.empty()) controller.setDraft(text);
+            if (const std::string task = nextTask->Get(); !task.empty()) controller.setTask(task);
           }
           ++*opened;
           return controller;
@@ -176,6 +180,11 @@ class RunScreen final : public Screen {
                          task_.clear();
                          DrawSheet();
                        }});
+    // the list of models leaves the type of task it was left on, which the next session is for
+    link_->models()->OnTask([this](const std::string& task) {
+      nextTask_->Set(task);
+      OnRun([task](const RunController& c) { c.setTask(task); });
+    });
   }
 
   void ShowSample(const RunSample& sample) {
@@ -761,15 +770,16 @@ class RunScreen final : public Screen {
       return DetailsSheet(*session, Of(view_.deadline), acts_);
     }
     // a page that opens from the sheet takes its place
-    const auto leaving = [this](std::string screen, std::string argument) {
+    const auto leaving = [this](std::string screen, std::function<std::string()> argument) {
       return [this, screen = std::move(screen), argument = std::move(argument)] {
         details_ = false;
         DrawSheet();
-        Go(screen, argument);
+        Go(screen, argument());
       };
     };
     return NextSessionSheet(view_.run->next.value_or(urnet::SidecarBotRunNext{}), ask,
-                            {.fallback = leaving("T4", "fallback"), .amplifiers = leaving("T31", {})});
+                            {.fallback = leaving("T4", [this] { return AsksFallback(); }),
+                             .amplifiers = leaving("T31", [] { return std::string(); })});
   }
 
   void OnSheetLeft(const std::string& sheet) {
@@ -812,6 +822,22 @@ class RunScreen final : public Screen {
   // ---- where it leads ----
 
   void Go(const std::string& screen, const std::string& argument = {}) { context().open({screen, argument}); }
+  // The list opens on the type of task of the session it was opened from.
+  void GoToModels() {
+    if (Session() && !Session()->task_id.empty()) link_->models()->SetTask(Session()->task_id);
+    Go("T4");
+  }
+  // Another model for where the next session's own fails.
+  std::string AsksFallback() {
+    return link_->models()->Ask(
+        "",
+        [this](const std::string& model) {
+          OnRun([model](const RunController& c) { c.setFallback(model); });
+          details_ = true;
+          DrawSheet();
+        },
+        weak_from_this());
+  }
 
   // A command that was typed for another page, and a first result that is ready.
   void FollowCommands() {
@@ -820,7 +846,7 @@ class RunScreen final : public Screen {
       const std::string id = view_.run->open->id;
       const std::string words = view_.run->open->text;
       OnRun([](const RunController& c) { c.screenOpened(); });
-      if (id == urnet::SidecarBotCommandModel) Go("T4");
+      if (id == urnet::SidecarBotCommandModel) GoToModels();
       if (id == urnet::SidecarBotCommandOpen) Go("T9", words);
       if (id == urnet::SidecarBotCommandSkills) Go("T54", words);
       if (id == urnet::SidecarBotCommandTemplates) Go("T50", words);
@@ -883,6 +909,8 @@ class RunScreen final : public Screen {
 
   // written here and read on the worker, by the next controller
   const std::shared_ptr<KeptText> draft_ = std::make_shared<KeptText>();
+  // the type of task the next session is for
+  const std::shared_ptr<KeptText> nextTask_ = std::make_shared<KeptText>();
   const std::shared_ptr<std::atomic<int>> opened_ = std::make_shared<std::atomic<int>>(0);
   int draftOf_ = 0;
   int64_t draftVersion_ = 0;

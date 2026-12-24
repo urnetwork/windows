@@ -204,7 +204,7 @@ class SessionsScreen final : public ListScreen<Controller, Snapshot, Session> {
         link_(std::move(link)),
         ask_([this](std::function<void(const Controller&)> act) { Act(std::move(act)); }),
         newSession_(page()),
-        switch_(root(), context, ask_) {
+        switch_(root(), context, link_->models(), ask_) {
     LoadLook();
     minute_ = dispatching::DispatcherQueue::GetForCurrentThread().CreateTimer();
     minute_.Interval(std::chrono::minutes(1));
