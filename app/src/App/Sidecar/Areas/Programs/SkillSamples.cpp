@@ -35,9 +35,9 @@ urnet::SidecarSkillLicence Licence(const char* folder, const char* licence, cons
   return made;
 }
 
-urnet::SidecarSkill Skill(const char* key, const char* category, const char* summary) {
+urnet::SidecarSkill Skill(const char* id, const char* category, const char* summary) {
   urnet::SidecarSkill skill;
-  skill.key = skill.name = key;
+  skill.key = skill.name = id;
   skill.category = category;
   skill.summary = summary;
   skill.repository = kSource;
@@ -58,9 +58,9 @@ urnet::SidecarSkill ReleaseNotes() {
   return skill;
 }
 
-urnet::SidecarSkillItem Item(const char* key, const char* name, const char* folder, bool enabled) {
+urnet::SidecarSkillItem Item(const char* id, const char* name, const char* folder, bool enabled) {
   urnet::SidecarSkillItem item;
-  item.key = key;
+  item.key = id;
   item.name = name;
   item.folder = folder;
   item.enabled = enabled;
@@ -110,9 +110,9 @@ urnet::SidecarSkillPreview Preview() {
   return preview;
 }
 
-urnet::SidecarSkillField Field(const char* key, const char* text, bool fits = true) {
+urnet::SidecarSkillField Field(const char* id, const char* text, bool fits = true) {
   urnet::SidecarSkillField field;
-  field.key = key;
+  field.key = id;
   field.text = text;
   field.fits = fits;
   return field;
@@ -307,16 +307,16 @@ urnet::SidecarSkillImportSnapshot SampleImportRemoval() { return Acting(urnet::S
 
 urnet::SidecarSkillImportSnapshot SampleImportUpdate() {
   urnet::SidecarSkillImportSnapshot snapshot = Acting(urnet::SidecarSkillActUpdate);
-  const auto change = [](const char* key, const char* before, const char* after) {
+  const auto change = [](const char* id, const char* before, const char* after) {
     urnet::SidecarSkillChange made;
-    made.key = key;
+    made.key = id;
     made.before = before;
     made.after = after;
     return made;
   };
-  const auto file = [](const char* key, bool isNew) {
+  const auto file = [](const char* id, bool isNew) {
     urnet::SidecarSkillFile made;
-    made.key = key;
+    made.key = id;
     made.is_new = isNew;
     return made;
   };
