@@ -12,9 +12,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"reflect"
-	"regexp"
 	"runtime"
-	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -199,7 +197,7 @@ func (self *windowsHostBudgetFixture) requireCensus(t *testing.T, calls []window
 		// Only the explicit override control accepts an optional default prefix.
 		// Copy the observation before normalization; retain all other exact args.
 		calls = append([]windowsHostBudgetCall(nil), calls...)
-		for index, budget := range map[int]string{0: "30m", 1: "30m", 2: "30m", 5: "35m"} {
+		for index, budget := range map[int]string{0: "30m", 1: "30m", 2: "30m", 5: "35m", 6: "35m"} {
 			if len(calls) > index && len(calls[index].arguments) >= 3 && calls[index].arguments[0] == "test" &&
 				calls[index].arguments[1] == "-timeout" && calls[index].arguments[2] == budget {
 				calls[index].arguments = append([]string{"test"}, calls[index].arguments[3:]...)
@@ -218,7 +216,7 @@ func (self *windowsHostBudgetFixture) requireCensus(t *testing.T, calls []window
 		return windowsHostBudgetCall{directory: filepath.Join(self.directory, "windows"), arguments: command}
 	}
 	var want []windowsHostBudgetCall
-	for _, skip := range windowsHostPartSkips(t) {
+	for _, skip := range HostPartSkips(t, "./tests", 3) {
 		want = append(want, census("30m", []string{"-skip", skip, "-v"}, "./tests"))
 	}
 	second := append([]string{"test", "-v"}, arguments...)
@@ -228,7 +226,11 @@ func (self *windowsHostBudgetFixture) requireCensus(t *testing.T, calls []window
 	want = append(want,
 		windowsHostBudgetCall{directory: filepath.Join(self.directory, "windows"), arguments: second},
 		windowsHostBudgetCall{directory: filepath.Join(self.directory, "build", "all", "windows"), arguments: third},
-		census("35m", []string{"-v"}, "./tests/sdkpresentation"),
+	)
+	for _, skip := range HostPartSkips(t, "./tests/sdkpresentation", 2) {
+		want = append(want, census("35m", []string{"-skip", skip, "-v"}, "./tests/sdkpresentation"))
+	}
+	want = append(want,
 		windowsHostBudgetCall{directory: filepath.Join(self.directory, "windows"), arguments: []string{"-C", filepath.Join(self.directory, "sdk"), "run", "./licenses", "-check", "windows"}},
 	)
 	if !reflect.DeepEqual(calls, want) {
@@ -241,46 +243,12 @@ func (self *windowsHostBudgetFixture) requireCensus(t *testing.T, calls []window
 	}
 }
 
-// What each part of ./tests leaves out, as test.sh spells it.
-func windowsHostPartSkips(t *testing.T) []string {
-	t.Helper()
-	source, err := os.ReadFile(filepath.Join(RepositoryRoot(t), "test.sh"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	var skips []string
-	for _, match := range regexp.MustCompile(`-skip '([^']+)' -v "\$@" \./tests\)`).FindAllStringSubmatch(string(source), -1) {
-		skips = append(skips, match[1])
-	}
-	if len(skips) != 3 {
-		t.Fatalf("test.sh runs ./tests in %d parts, want 3: %q", len(skips), skips)
-	}
-	return skips
-}
-
 // Each test this package's binary lists runs in one part of ./tests, and so
 // does a name that no test has yet: the last part takes what the others leave.
 func TestWindowsHostPartsRunEachTestOnce(t *testing.T) {
-	skips := windowsHostPartSkips(t)
-	output, err := exec.Command(os.Args[0], "-test.list", ".").Output()
-	if err != nil {
-		t.Fatalf("list the package's tests: %v", err)
-	}
-	names := strings.Fields(string(output))
-	if !slices.Contains(names, t.Name()) {
-		t.Fatalf("the test binary's list of %d tests lacks %s", len(names), t.Name())
-	}
-	for _, name := range append(names, "Test", "TestS", "TestSi", "TestSj", "TestSDK", "Test9", "Test_name", "TestÄ", "Example", "FuzzName") {
-		partCount := 0
-		for _, skip := range skips {
-			if !regexp.MustCompile(skip).MatchString(name) {
-				partCount += 1
-			}
-		}
-		if partCount != 1 {
-			t.Errorf("%s runs in %d parts of ./tests, want 1", name, partCount)
-		}
-	}
+	target := "./tests"
+	RequireHostPartsRunEachTestOnce(t, target, HostPartSkips(t, target, 3),
+		"Test", "TestS", "TestSi", "TestSj", "TestSDK", "Test9", "Test_name", "TestÄ", "Example", "FuzzName")
 }
 
 // The prior launcher implicitly installs 10m; this assertion fails immediately,
