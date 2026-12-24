@@ -77,6 +77,9 @@ class RemoteScreen final : public ControllerScreen<Controller, Snapshot> {
     holder_ = kit::MakeText(L"KitDetailTextStyle");
     SetWords(holder_, Say("bot_sessions_join_holder", InSentence(DeviceName(session_.harnessName))));
     talk_.AddOver(holder_);
+    // in the place a run's plan has: that stays where the session is
+    plan_ = kit::MakeText(L"KitDetailTextStyle");
+    talk_.AddOver(plan_);
     SetBody(talk_.root());
     DrawComposer();
   }
@@ -90,6 +93,7 @@ class RemoteScreen final : public ControllerScreen<Controller, Snapshot> {
  protected:
   void Draw(const Snapshot* snapshot) override {
     if (!snapshot) {
+      SetWords(plan_, {});
       // of another person, or of none
       if (std::exchange(shown_, std::nullopt)) {
         composer_.SetText({});
@@ -113,6 +117,10 @@ class RemoteScreen final : public ControllerScreen<Controller, Snapshot> {
     // what was typed since stays
     if (sentCount_ < sent && composer_.Text() == sentText_) composer_.SetText({});
     sentCount_ = sent;
+    SetWords(plan_, shown_->follow != urnet::SidecarThreadLive ? hstring{}
+                    : session_.harnessName.empty()
+                        ? Loc("bot_work_on_other_device")
+                        : Say("bot_work_on_device", InSentence(session_.harnessName)));
     DrawHead();
     DrawWaiting();
     DrawFoot();
@@ -284,6 +292,7 @@ class RemoteScreen final : public ControllerScreen<Controller, Snapshot> {
   // what can be done from here was read
   bool known_ = false;
   controls::TextBlock holder_{nullptr};
+  controls::TextBlock plan_{nullptr};
   ThreadList thread_;
   Composer composer_;
   Conversation talk_;
