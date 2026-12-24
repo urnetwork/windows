@@ -2740,7 +2740,10 @@ std::shared_ptr<Sheet> Sheet::Make(const xaml::XamlRoot& root, const hstring& ti
   });
   // while it is open, it is its own; a screen may let go of it
   sheet->dialog_.Opened([weak = std::weak_ptr<Sheet>(sheet)](const auto&, const auto&) {
-    if (const auto self = weak.lock()) self->open_ = self;
+    const auto self = weak.lock();
+    if (!self) return;
+    self->open_ = self;
+    self->SetAction(self->action_);
   });
   sheet->dialog_.Closed([weak = std::weak_ptr<Sheet>(sheet), closed = std::move(closed)](const auto&, const auto&) {
     if (const auto self = weak.lock()) self->open_.reset();
@@ -2757,7 +2760,9 @@ void Sheet::SetAction(Action action) {
   dialog_.CloseButtonText(Loc(action_.label.empty() ? "close" : "cancel"));
   dialog_.PrimaryButtonStyle(action_.plain ? dialog_.CloseButtonStyle()
                                            : StyleOf(ButtonStyleKey(Weight::Primary, action_.danger)));
-  dialog_.IsPrimaryButtonEnabled(action_.enabled && !action_.busy);
+  // off until the sheet is up, as a question's is: the keyboard starts in its first field
+  // or at Cancel, and an Enter meant for what was there before does nothing
+  dialog_.IsPrimaryButtonEnabled(open_ && action_.enabled && !action_.busy);
   SetShown(working_, action_.busy);
 }
 
