@@ -1495,7 +1495,7 @@ void StoredSizeCases() {
 }
 
 void TabCases() {
-  constexpr double kColumn = 7.5;
+  static constexpr double kColumn = 7.5;
   const auto columnsOf = [](std::u16string_view text) {
     std::vector<double> widths(text.size(), kColumn);
     SetTabWidths(text, kColumn, widths);
