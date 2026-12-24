@@ -4,9 +4,13 @@
 #pragma once
 
 #include "Sidecar/Shell/Areas.h"
+#include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::bot {
 
 void AddRunSamples(Areas& areas);
+// The same thread for other pages that show one: at work with a question that waits on the
+// person, or as it ended.
+urnet::SidecarThreadSnapshot SampleThread(bool asks);
 
 }  // namespace urnw::sidecar::bot

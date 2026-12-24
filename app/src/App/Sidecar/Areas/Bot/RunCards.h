@@ -165,6 +165,8 @@ class WaitingCards : private Lives {
 WaitingCard ApprovalCard(const urnet::SidecarAgentApproval& approval, const RunCardActs& acts);
 // One that this device may not decide: what is asked, and where to decide.
 WaitingCard ApprovalElsewhereCard(const std::string& key, const urnet::SidecarThreadApprovalView& approval);
+// The same of a question that a session on another device asks.
+WaitingCard RequestElsewhereCard(const std::string& key, const urnet::SidecarThreadRequestView& request);
 // In a run `openRun` is null: it is the run.
 WaitingCard DeliveryCard(const urnet::SidecarDelivery& delivery, const RunCardActs& acts,
                          std::function<void()> openRun = {});

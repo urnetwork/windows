@@ -554,6 +554,16 @@ WaitingCard ApprovalElsewhereCard(const std::string& key, const urnet::SidecarTh
   return card;
 }
 
+WaitingCard RequestElsewhereCard(const std::string& key, const urnet::SidecarThreadRequestView& request) {
+  WaitingCard card{.key = "elsewhere-" + key,
+                   .title = request.title.empty() ? Loc("bot_run_request_title") : NameText(request.title)};
+  if (!request.message.empty()) {
+    card.items.push_back({.key = "text", .part = kit::Words{NameText(request.message)}});
+  }
+  AddNote(card.items, "notes", Loc("bot_run_request_elsewhere"));
+  return card;
+}
+
 WaitingCard DeliveryCard(const urnet::SidecarDelivery& delivery, const RunCardActs& acts,
                          std::function<void()> openRun) {
   using Controller = urnet::SidecarDeliveriesViewController;

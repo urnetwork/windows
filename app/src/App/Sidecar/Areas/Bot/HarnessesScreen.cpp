@@ -10,6 +10,7 @@
 #include "Sidecar/Areas/Bot/BotParts.h"
 #include "Sidecar/Areas/Bot/Conversation.h"
 #include "Sidecar/Areas/Bot/FeedScreen.h"
+#include "Sidecar/Areas/Bot/RemoteScreen.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/Plans.h"
 
@@ -233,10 +234,19 @@ class HarnessesScreen final : public ListScreen<Controller, Snapshot, Harness> {
     });
     kit::Group agents;
     for (const auto& agent : *harness->agents) {
+      const hstring name = NameText(agent.name.empty() ? agent.agent_id : agent.name);
+      // the session it has open, where this computer may read it
+      std::function<void()> open;
+      if (!agent.run_id.empty() && harness->denied_by.empty()) {
+        open = [this, session = RemoteSession{harness->key, agent.agent_id, agent.run_id, harness->name, agent.name}] {
+          context().open(RouteOf(session));
+        };
+      }
       agents.rows.push_back({.key = "agent-" + agent.agent_id,
-                             .title = NameText(agent.name.empty() ? agent.agent_id : agent.name),
+                             .title = name,
                              .supporting = ModelName(agent.model_name, agent.model),
-                             .end = AgentStatus(agent.status)});
+                             .end = AgentStatus(agent.status),
+                             .press = std::move(open)});
     }
     ShowInner({{.key = "agents", .part = std::move(agents)}});
   }

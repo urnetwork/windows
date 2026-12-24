@@ -901,6 +901,7 @@
     <ClCompile Include="Sidecar\Areas\Bot\ProvidersScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\ModelWords.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\PickerScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\RemoteScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\ReviewParts.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\RunCards.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\RunHead.cpp" />
@@ -941,6 +942,7 @@
     <ClInclude Include="Sidecar\Areas\Bot\ProvidersScreen.h" />
     <ClInclude Include="Sidecar\Areas\Bot\ModelWords.h" />
     <ClInclude Include="Sidecar\Areas\Bot\PickerScreen.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\RemoteScreen.h" />
     <ClInclude Include="Sidecar\Areas\Bot\ReviewParts.h" />
     <ClInclude Include="Sidecar\Areas\Bot\RunCards.h" />
     <ClInclude Include="Sidecar\Areas\Bot\RunHead.h" />

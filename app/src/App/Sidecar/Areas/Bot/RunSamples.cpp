@@ -716,6 +716,19 @@ RunSample Files() {
 
 }  // namespace
 
+urnet::SidecarThreadSnapshot SampleThread(bool asks) {
+  std::vector<Row> waiting;
+  if (asks) {
+    Row row = RowOf(91, urnet::SidecarThreadRequest);
+    row.request = urnet::SidecarThreadRequestView{};
+    row.request->request_id = "request-9";
+    row.request->title = "Which notes go out?";
+    row.request->message = "The merged changes since 3.2.0 have two notes for people who use the app.";
+    waiting.push_back(std::move(row));
+  }
+  return *Thread(Talk(), asks, std::move(waiting));
+}
+
 void AddRunSamples(Areas& areas) {
   const auto add = [&areas](const char* name, RunSample sample) {
     AddBotPreview(areas, name, MakesRunSample(std::move(sample)));
