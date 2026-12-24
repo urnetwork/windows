@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "pch.h"
 
+#include "Sidecar/Areas/Settings/AskedPage.h"
 #include "Sidecar/Areas/Settings/DisclosureText.h"
 #include "Sidecar/Areas/Settings/Settings.h"
 
@@ -68,6 +69,8 @@ class DisclosuresScreen final : public ListScreen<Controller, Snapshot, Service>
       ShowDetail(snapshot, *snapshot->detail);
     } else {
       CloseInner();
+      text_ = nullptr;
+      textKey_.clear();
     }
   }
 
@@ -101,8 +104,12 @@ class DisclosuresScreen final : public ListScreen<Controller, Snapshot, Service>
 
   void ShowDetail(const Snapshot* snapshot, const Detail& detail) {
     const urnet::SidecarDisclosureText& text = *detail.text;
+    if (!text_ || textKey_ != detail.key) {
+      textKey_ = detail.key;
+      text_ = AskedPage::Make([this](std::vector<kit::Action> foot) { inner().SetFoot(std::move(foot)); });
+    }
     OpenInner(detail.key, winrt::to_hstring(text.label_text.empty() ? text.id : text.label_text),
-              [this] { Act([](const Controller& c) { c.closeDetail(); }); });
+              [this] { Act([](const Controller& c) { c.closeDetail(); }); }, text_->root());
     std::vector<kit::Item> items;
     AddNotice(items, snapshot);
     kit::Facts standing;
@@ -114,28 +121,29 @@ class DisclosuresScreen final : public ListScreen<Controller, Snapshot, Service>
     add(Loc("device"), NameText(detail.acknowledged_device_name));
     if (!standing.facts.empty()) items.push_back({.key = "standing", .part = std::move(standing)});
     AddDisclosure(items, text);
-    ShowInner(std::move(items));
-    ShowAct(detail);
+    std::vector<kit::Action> foot = ActsOf(detail);
+    Asked asked;
+    // one that was agreed to is there to read, and asks nothing
+    if (!foot.empty()) asked.request = DisclosureKey(text);
+    text_->Show(std::move(items), std::move(asked), std::move(foot));
   }
 
-  void ShowAct(const Detail& detail) {
-    if (!detail.can_acknowledge && !detail.acknowledging) {
-      inner().SetFoot({});
-      return;
-    }
+  std::vector<kit::Action> ActsOf(const Detail& detail) {
+    if (!detail.can_acknowledge && !detail.acknowledging) return {};
     const bool network = detail.group_id == urnet::SidecarDisclosureGroupNetwork;
     const hstring label = network ? Loc("network_disclosures_ack") : Loc("bot_run_understand");
-    inner().SetFoot({{.label = label,
-                     .run =
-                         [this, network, label, version = detail.version] {
-                           if (network) {
-                             AskNetwork(label, version);
-                           } else {
-                             Acknowledge(version);
-                           }
-                         },
-                     .enabled = detail.can_acknowledge,
-                     .busy = detail.acknowledging}});
+    return {{.label = label,
+             .run =
+                 [this, network, label, version = detail.version] {
+                   if (network) {
+                     AskNetwork(label, version);
+                   } else {
+                     Acknowledge(version);
+                   }
+                 },
+             .enabled = detail.can_acknowledge,
+             .busy = detail.acknowledging,
+             .agrees = true}};
   }
 
   // The version goes with it, so it is of the words the person read.
@@ -150,6 +158,9 @@ class DisclosuresScreen final : public ListScreen<Controller, Snapshot, Service>
 
   // opened at one of them, from what asks for it to be read
   std::string opening_;
+  // the open one's
+  std::string textKey_;
+  std::shared_ptr<AskedPage> text_;
 };
 
 Snapshot Sample() {

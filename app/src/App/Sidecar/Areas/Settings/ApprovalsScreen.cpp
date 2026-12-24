@@ -1,5 +1,6 @@
 // Pending approvals: what waits for this device's decision, and one of them whole.
-// What it does stands before its decisions, which stay in view under it.
+// What it does stands before its decisions, which stay in view under it, and Approve waits
+// until all of it was on the screen.
 //
 // SPDX-License-Identifier: MPL-2.0
 #include "pch.h"
@@ -7,14 +8,12 @@
 #include <algorithm>
 
 #include "Sidecar/Areas/Settings/ApprovalWords.h"
+#include "Sidecar/Areas/Settings/AskedPage.h"
 #include "Sidecar/Areas/Settings/Settings.h"
 #include "Sidecar/Shell/Parts.h"
 
 namespace urnw::sidecar::settings {
 namespace {
-
-namespace xaml = winrt::Microsoft::UI::Xaml;
-namespace controls = xaml::Controls;
 
 using Controller = urnet::SidecarApprovalsViewController;
 using Snapshot = urnet::SidecarApprovalsSnapshot;
@@ -22,6 +21,9 @@ using Item = urnet::SidecarApprovalRow;
 using Detail = urnet::SidecarApprovalDetail;
 using Field = urnet::SidecarApprovalField;
 using kit::hstring;
+
+// The ids for support, after all that is asked.
+constexpr char kIdsTitle[] = "ids-title";
 
 // The agent read text from outside before it asked.
 bool IsTainted(const Field& field) {
@@ -46,46 +48,6 @@ std::vector<hstring> WarningsOf(const Detail& detail, bool ofEvents) {
   }
   return warnings;
 }
-
-// An item's page. While some of it is out of sight, what it warns of also stands over
-// the buttons: nobody presses Approve without a sign that there is a warning.
-class ItemPage : public std::enable_shared_from_this<ItemPage> {
- public:
-  static std::shared_ptr<ItemPage> Make() {
-    const std::shared_ptr<ItemPage> page(new ItemPage());
-    page->column_->root().RegisterPropertyChangedCallback(
-        controls::ScrollViewer::ScrollableHeightProperty(),
-        [weak = page->weak_from_this()](const auto&, const auto&) {
-          if (const auto self = weak.lock()) self->ShowWarning();
-        });
-    return page;
-  }
-  kit::FrameworkElement root() const { return body_.root(); }
-  void Show(std::vector<kit::Item> items, const std::vector<hstring>& warnings) {
-    hstring words;
-    for (const hstring& warning : warnings) words = words.empty() ? warning : words + L"\n" + warning;
-    warning_.Text(words);
-    column_->Show(std::move(items));
-    ShowWarning();
-  }
-
- private:
-  ItemPage() {
-    warning_.TextWrapping(xaml::TextWrapping::Wrap);
-    warning_.MaxLines(kWarningLines);
-    warning_.TextTrimming(xaml::TextTrimming::CharacterEllipsis);
-  }
-  void ShowWarning() {
-    const bool goesOn = 0 < column_->root().as<controls::ScrollViewer>().ScrollableHeight();
-    body_.SetFoot(goesOn && !warning_.Text().empty() ? kit::FrameworkElement(warning_) : nullptr, true);
-  }
-
-  // the rest of it is in the page
-  static constexpr int kWarningLines = 3;
-  const std::shared_ptr<kit::Column> column_ = kit::Column::Make();
-  FootedBody body_{column_->root()};
-  controls::TextBlock warning_ = kit::MakeText(ToneStyleKey(kit::Tone::Caution));
-};
 
 // The lines, each that changes something with what it replaces. An item's proposal is
 // an id, and stands with the other ids.
@@ -126,6 +88,38 @@ kit::Facts IdsOf(const Detail& detail) {
   add(Loc("team_people_member_id"), detail.member_id);
   AddFields(ids, detail.fields, true);
   return ids;
+}
+
+// All that an item asks for. The controller closes one that changed, and this holds where
+// it is opened again before the page heard of that. Not whether an event is on, which the
+// person says here.
+std::string RequestOf(const Detail& detail) {
+  std::string request;
+  const auto add = [&request](const std::string& text) { request += std::to_string(text.size()) + ":" + text; };
+  const auto addFields = [&add](const std::optional<urnet::SidecarApprovalFieldList>& fields) {
+    for (const Field& field : ValuesOf(fields)) {
+      add(field.label_id);
+      add(field.text);
+      add(field.changes ? field.before : std::string());
+    }
+  };
+  const auto addAll = [&add](const std::optional<urnet::StringList>& texts) {
+    for (const std::string& text : ValuesOf(texts)) add(text);
+  };
+  for (const std::string& text : {detail.key, detail.kind_id, detail.action_id, detail.device_name, detail.device_id,
+                                  detail.safety_number, detail.text, std::to_string(detail.use_count)}) {
+    add(text);
+  }
+  addFields(detail.fields);
+  addAll(detail.flags);
+  for (const auto& event : ValuesOf(detail.events)) {
+    add(event.title);
+    add(event.operation_id);
+    addFields(event.fields);
+    addAll(event.flags);
+  }
+  for (const auto& worker : ValuesOf(detail.workers)) add(worker.device_id);
+  return request;
 }
 
 class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
@@ -179,7 +173,7 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
     const bool idle = deciding.empty();
     if (!item_ || itemKey_ != detail.key) {
       itemKey_ = detail.key;
-      item_ = ItemPage::Make();
+      item_ = AskedPage::Make([this](std::vector<kit::Action> foot) { inner().SetFoot(std::move(foot)); });
     }
     OpenInner(detail.key, ApprovalTitle(detail.kind_id, detail.action_id),
               [this] { Act([](const Controller& c) { c.closeDetail(); }); }, item_->root());
@@ -217,11 +211,12 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
     AddWorkers(items, detail);
     kit::Facts ids = IdsOf(detail);
     if (!ids.facts.empty()) {
-      items.push_back({.key = "ids-title", .part = kit::SectionTitle{Loc("approval_for_support")}});
+      items.push_back({.key = kIdsTitle, .part = kit::SectionTitle{Loc("approval_for_support")}});
       items.push_back({.key = "ids", .part = std::move(ids)});
     }
-    item_->Show(std::move(items), detail.offers_approve ? WarningsOf(detail, true) : std::vector<hstring>{});
-    ShowDecisions(detail, deciding);
+    Asked asked;
+    if (detail.offers_approve) asked = {RequestOf(detail), WarningsOf(detail, true), kIdsTitle};
+    item_->Show(std::move(items), std::move(asked), DecisionsOf(detail, deciding));
   }
 
   static void AddWarnings(std::vector<kit::Item>& items, const std::string& key, const std::vector<hstring>& warnings) {
@@ -278,7 +273,7 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
     Act([version, decision](const Controller& c) { c.decide(version, decision); });
   }
 
-  void ShowDecisions(const Detail& detail, const std::string& deciding) {
+  std::vector<kit::Action> DecisionsOf(const Detail& detail, const std::string& deciding) {
     const bool idle = deciding.empty();
     const int64_t version = detail.version;
     const kit::Action deny{.label = Loc("bot_run_deny"),
@@ -289,7 +284,8 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
     const kit::Action approve{.label = Loc("bot_run_approve"),
                               .run = [this, version] { Decide(version, urnet::SidecarDecisionApprove); },
                               .enabled = detail.can_approve && idle,
-                              .busy = deciding == urnet::SidecarDecisionApprove};
+                              .busy = deciding == urnet::SidecarDecisionApprove,
+                              .agrees = true};
     const kit::Action revoke{.label = Loc("agent_prefs_revoke"),
                              .run = [this, version] { AskRevoke(version); },
                              .danger = true,
@@ -307,7 +303,7 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
     } else if (detail.can_revoke && detail.offers_approve) {
       buttons.push_back(approve);
     }
-    inner().SetFoot(std::move(buttons));
+    return buttons;
   }
 
   void AskRevoke(int64_t version) {
@@ -320,7 +316,7 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
 
   // the open item's
   std::string itemKey_;
-  std::shared_ptr<ItemPage> item_;
+  std::shared_ptr<AskedPage> item_;
 };
 
 // ---- previews ------------------------------------------------------------------
