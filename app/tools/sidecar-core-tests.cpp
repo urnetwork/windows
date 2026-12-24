@@ -1109,6 +1109,13 @@ void NavigatorCases() {
     Check(n.Back() == agent && n.Current().showsFirst && !n.Current().canGoBack, "side: Back closes what was opened");
     n.SetTwoPanes(false);
     Check(n.Back() == feed && n.Current().showsFirst && !n.Back(), "side: and then the feed");
+    // the feed opened over an agent, then a wider window: the feed stands beside, so what
+    // closes is the agent
+    n.Follow(Section::Bot, {agent});
+    n.OpenFrom(agent, feed);
+    n.SetTwoPanes(true);
+    Check(n.Current().detail == agent && n.Back() == agent && n.Current().showsFirst,
+          "side: Back closes the agent under a feed that stands beside now");
     // a link into the section, and another person
     n.Follow(Section::Bot, {sessions});
     n.SetTwoPanes(true);
