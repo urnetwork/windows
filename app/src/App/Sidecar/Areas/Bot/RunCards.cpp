@@ -526,7 +526,10 @@ WaitingCard ApprovalCard(const urnet::SidecarAgentApproval& approval, const RunC
   const std::vector<hstring> reasons = settings::ApprovalNoteTexts(detail.reasons);
   settings::AddApprovalWarnings(items, key + "-reason", detail.reasons);
   if (detail.instead) AddNote(items, key + "-instead", settings::ApprovalNoteText(*detail.instead));
-  if (detail.can_approve) AddNote(items, key + "-code", settings::ApprovalCodeWords(detail));
+  if (detail.can_approve) {
+    if (detail.asks_key) settings::AddApprovalMeanings(items, key + "-key", detail.meanings);
+    AddNote(items, key + "-prompt", settings::ApprovalPromptWords(detail));
+  }
   std::vector<kit::Action> actions;
   if (detail.can_deny) actions.push_back(decision("bot_run_deny", urnet::SidecarDecisionDeny));
   if (detail.can_approve) {

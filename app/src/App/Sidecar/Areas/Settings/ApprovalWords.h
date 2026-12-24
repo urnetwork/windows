@@ -31,8 +31,9 @@ kit::hstring ApprovalFieldValue(const std::string& label, const std::string& tex
 // What an event of a calendar write does.
 kit::hstring ApprovalOperation(const std::string& operation);
 // Before Approve where Windows asks for the person's PIN, face or fingerprint: its prompt
-// shows the same code. "" for a request that asks for none.
-kit::hstring ApprovalCodeWords(const urnet::SidecarApprovalDetail& detail);
+// shows the same code, and a second one may ask for their approval key. "" for a request
+// that asks for none.
+kit::hstring ApprovalPromptWords(const urnet::SidecarApprovalDetail& detail);
 // What came of the last decision, or why the open item is no longer shown. `unlock`: why
 // the computer was not unlocked for it. "" for nothing to say, as for a prompt that the
 // person closed.

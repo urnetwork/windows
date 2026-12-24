@@ -149,9 +149,11 @@ hstring ApprovalOperation(const std::string& operation) {
   return winrt::to_hstring(operation);
 }
 
-hstring ApprovalCodeWords(const urnet::SidecarApprovalDetail& detail) {
+hstring ApprovalPromptWords(const urnet::SidecarApprovalDetail& detail) {
   if (!detail.asks_unlock || detail.unlock_code.empty()) return {};
-  return Say("approval_unlock_code", InSentence(winrt::to_hstring(detail.unlock_code)));
+  const hstring code = Say("approval_unlock_code", InSentence(winrt::to_hstring(detail.unlock_code)));
+  // the key's own prompt can't show the code
+  return detail.asks_key ? Loc("approval_unlock_then_key") + L"\n" + code : code;
 }
 
 namespace {

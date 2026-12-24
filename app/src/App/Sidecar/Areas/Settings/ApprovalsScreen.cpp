@@ -228,8 +228,8 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
     Asked asked{.warnings = WarningsOf(detail), .endsBefore = kIdsTitle};
     if (detail.offers_approve) {
       asked.request = ApprovalAsked(detail);
-      if (const hstring code = ApprovalCodeWords(detail); !code.empty()) {
-        asked.said.push_back({.key = "code", .part = kit::Note{code}});
+      if (const hstring prompt = ApprovalPromptWords(detail); !prompt.empty()) {
+        asked.said.push_back({.key = "prompt", .part = kit::Note{prompt}});
       }
     }
     item_->Show(std::move(items), std::move(asked), DecisionsOf(detail, deciding));
@@ -531,6 +531,14 @@ void AddSamples(Areas& areas) {
   unlock.outcome_id = urnet::SidecarApprovalsOutcomeUnlock;
   unlock.outcome_unlock_id = urnet::SidecarUnlockNotSetUp;
   add("approval-not-unlocked", unlock);
+  // what lasts, which the approval key approves after the unlock
+  Snapshot key = Sample(5);
+  key.detail = SampleDetail(0, "request", "share");
+  key.detail->meanings = urnet::SidecarApprovalNoteList{SampleNote(urnet::SidecarApprovalNoteKeyLasting)};
+  key.detail->asks_unlock = key.detail->asks_key = true;
+  key.detail->unlock_code = "4F7K9D";
+  key.detail->text = "Share a folder\nFolder: /plans\nWith: sam@example.com";
+  add("approval-unlock-key", key);
   Snapshot lasting = Sample(5);
   lasting.detail = SampleDetail(0, "request", "share");
   lasting.detail->offers_approve = lasting.detail->can_approve = false;
