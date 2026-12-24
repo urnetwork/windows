@@ -65,6 +65,8 @@ inline const char* DaemonWordsKey(std::string_view reason, std::string_view acti
   if (busy == "start") return "ur_starting";
   if (busy == "restart") return "ur_restarting";
   if (busy == "pair") return "sidecar_state_setting_up";
+  // what somebody signed in here before pressed still runs: neither what nor whose is said
+  if (busy == "other") return "ur_busy_other";
   if (reason == "other_version") {
     if (action == "restart") return "ur_restart_needed";
     if (action == "update_ur") return "ur_older_than_app";
