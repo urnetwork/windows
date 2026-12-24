@@ -27,7 +27,7 @@ kit::Row RowOf(const Approved& approved) {
   const std::string kind = urnet::SidecarApprovalKindRequest;
   return {.key = approved.key,
           .title = ApprovalTitle(kind, approved.action_id),
-          .supporting = FactsLine({UnnamedApprovalAct(kind, approved.action_id), AgoText(approved.at_millis),
+          .supporting = FactsLine({AgoText(approved.at_millis),
                                    NameText(approved.device_name), NameText(approved.review_text)})};
 }
 
