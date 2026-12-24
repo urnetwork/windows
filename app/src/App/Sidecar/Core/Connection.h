@@ -22,6 +22,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <type_traits>
 #include <utility>
 
 #include "ControllerHolder.h"
@@ -51,11 +52,11 @@ struct DaemonView {
 };
 
 // `Daemon` is the sdk's SidecarDaemon, or a fake of it: what a ControllerHolder
-// takes, whose snapshot is a DaemonView, with retry().
+// takes, whose snapshot is a DaemonView or has one's fields and more, with retry().
 template <class Daemon, class Sidecar>
 class Connection {
  public:
-  using View = DaemonView<Sidecar>;
+  using View = std::decay_t<decltype(std::declval<const Daemon&>().getSnapshot())>;
   using SignIn = uint64_t;
 
   struct Callbacks {

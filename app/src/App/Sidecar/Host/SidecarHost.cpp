@@ -15,7 +15,8 @@ SidecarHostSettings DefaultSidecarHostSettings() {
 
 DesktopDaemon::View DesktopDaemon::getSnapshot() const {
   View view;
-  const std::optional<urnet::SidecarDaemonSnapshot> snapshot = daemon_.getSnapshot();
+  view.daemon = daemon_;
+  const std::optional<urnet::SidecarDaemonSnapshot> snapshot = daemon_->getSnapshot();
   if (!snapshot) return view;
   view.version = snapshot->version;
   view.state = snapshot->state;
@@ -29,7 +30,7 @@ DesktopDaemon::View DesktopDaemon::getSnapshot() const {
     attached_.reset();
   } else if (!attached_ || generation_ != view.generation) {
     // gone again between the two calls: the change that took it brings a snapshot
-    urnet::Sidecar sidecar = daemon_.getSidecar();
+    urnet::Sidecar sidecar = daemon_->getSidecar();
     attached_ = sidecar ? std::make_shared<const Attached>(Attached{std::move(sidecar), api_}) : nullptr;
     generation_ = view.generation;
   }
