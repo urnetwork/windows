@@ -39,6 +39,8 @@ inline constexpr const char* kWaiting = "waiting";
 // argument is the old device's id or nothing
 inline constexpr const char* kLostKeys = "lost_keys";
 inline constexpr const char* kTakeBack = "take_back";
+// the storage from an export, for a person whose only device is this one
+inline constexpr const char* kRestore = "storage_restore";
 // Bridge: the devices with what each offers, a device's endpoints and one endpoint.
 inline constexpr const char* kBridge = "BR1";
 // a public name's sign-in; its argument is "443 app.example"
@@ -50,6 +52,7 @@ kit::hstring BridgeAudience(const std::string& id);
 void AddConnectedApps(Areas& areas);
 void AddDeletedNetwork(Areas& areas);
 void AddLostKeys(Areas& areas);
+void AddRestore(Areas& areas);
 void AddSetUp(Areas& areas);
 void AddTakeBack(Areas& areas);
 // The question before a sign-out has no page of its own: only its previews.
