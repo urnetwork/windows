@@ -210,8 +210,11 @@ class HomeScreen final : public ControllerScreen<Home, HomeSnapshot> {
     if (held_.create) AddCreate(items, *held_.create);
     if (held_.storage_full) items.push_back(MessageItem("storage-full", Loc("burner_storage_full")));
     items.push_back({.key = "top", .part = kit::Group{TopRows()}});
-    compute::AddFirstSuggestion(items, context(), urnet::SidecarComputeSuggestionBurner,
-                                [this] { FocusItem("create-name"); });
+    // with neither, nobody knows yet whether the person has an address
+    if (held_.create || held_.can_add_inbox) {
+      compute::AddFirstSuggestion(items, context(), urnet::SidecarComputeSuggestionBurner,
+                                  [this] { FocusItem("create-name"); });
+    }
     if (kit::TierFor(held_.category_count + held_.inbox_count + held_.group_count) == kit::Tier::Large) {
       items.push_back({.key = "filter",
                        .part = kit::Search{.name = Loc("burner_filter_home"),
