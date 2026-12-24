@@ -68,9 +68,8 @@ class ImportScreen final : public ControllerScreen<Controller, Snapshot> {
     if (shown_ && shown_->import) {
       items.push_back({.key = "notice", .part = kit::Words{Loc("programs_import_notice")}});
       AddFile(items, *shown_->import);
-      kit::Action act = ReviewButton(review, Loc("programs_add"), Acts());
-      page().SetFoot(act.label.empty() ? std::vector<kit::Action>{} : std::vector<kit::Action>{std::move(act)});
-      body_.Show(std::move(items), review ? ReviewProblemWords(review->problem) : hstring{});
+      body_.Show(std::move(items), review ? ReviewProblemWords(review->problem) : hstring{}, shown_->import->sha256);
+      ShowFoot();
     } else {
       page().SetFoot({});
       items.push_back(review && !review->problem.empty() && !review->reviewing ? Unread(review->problem) : ReviewOutline());
@@ -81,6 +80,17 @@ class ImportScreen final : public ControllerScreen<Controller, Snapshot> {
 
  private:
   static inline const std::optional<urnet::SidecarReview> kNone;
+
+  // Another wrote the file: the end of what it holds is read before it is added.
+  void ShowFoot() {
+    if (!shown_ || !shown_->import || left_) return;
+    kit::Action act = ReviewButton(shown_->review, Loc("programs_add"), Acts());
+    act.agrees = IsReviewed(shown_->review);
+    std::vector<kit::Action> foot;
+    if (!act.label.empty()) foot.push_back(std::move(act));
+    body_.Hold(foot);
+    page().SetFoot(std::move(foot));
+  }
 
   // The program's own page takes this one's place, and so does the review of a skill or a
   // pack of them: the same bytes, by their digest.
@@ -218,7 +228,7 @@ class ImportScreen final : public ControllerScreen<Controller, Snapshot> {
   bool left_ = false;
   // the agent whose model is being picked, "" for none
   std::string picking_;
-  ReviewBody body_;
+  ReviewBody body_{[this] { ShowFoot(); }};
   // last, so it closes while what it draws still stands
   OneSheet sheet_;
 };

@@ -54,6 +54,18 @@ void AddEditorTerms(std::vector<kit::Item>& items, const urnet::SidecarProgramEd
                                         .end = kit::End::Value(OnOff(terms.allow_history))}}}});
 }
 
+std::string AskedOf(const urnet::SidecarProgramProposal& proposal) {
+  std::string asked = proposal.name + "\n" + proposal.description + "\n" + proposal.goal + "\n" + proposal.model;
+  for (const auto& agent : ValuesOf(proposal.agents)) {
+    asked += "\n" + agent.name + "\n" + agent.role + "\n" + agent.model + "\n" + agent.profile + "\n" +
+             (agent.left_out ? "-" : "+") + agent.instructions;
+  }
+  for (const auto& edge : ValuesOf(proposal.edges)) {
+    asked += "\n" + edge.from + (edge.launches ? " > " : " - ") + edge.to;
+  }
+  return asked;
+}
+
 void AddProposal(std::vector<kit::Item>& items, const urnet::SidecarProgramProposal& proposal, bool open,
                  const ProposalActs& acts) {
   const bool changes = open && !proposal.accepted;
