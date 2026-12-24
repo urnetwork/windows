@@ -92,6 +92,18 @@ func TestSidecarShellWiring(t *testing.T) {
 		"frame_.nav.FlowDirection(", "frame_.destinations.FlowDirection(xaml::FlowDirection::LeftToRight);")
 	provideRequire(t, "SidecarShell::End", definitionBody(t, "SidecarShell.cpp", shell, "std::string SidecarShell::End() {"),
 		"part.ClearValue(xaml::FrameworkElement::FlowDirectionProperty());")
+	// a page's controllers stop when it has left, not where a width gives it another place
+	// or the window is minimized (tools/sidecar-core-tests.cpp InSightCases)
+	provideRequire(t, "SidecarShell::Show", definitionBody(t, "SidecarShell.cpp", shell, "void SidecarShell::Show() {"),
+		"Put(list, page);", "inSight_.Show(list, page, shown_);")
+	reconcile := definitionBody(t, "AppController.cpp", stripComments(readAppSource(t, "AppController.cpp")),
+		"void AppController::ReconcileWindowPresentation() {")
+	provideRequireOrder(t, "ReconcileWindowPresentation", reconcile,
+		"self->SetSidecarInSight(windowShown_);", "if (windowVisible_ == active) return;")
+	presentation := definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::SetPresentationActive(bool active) {")
+	if strings.Contains(presentation, "sidecarShell_") {
+		t.Error("a minimized window must not stop the sidecar's pages")
+	}
 	// a destination is opened by its tag, so that it opens in either navigation
 	for _, direct := range []string{"HomeNav().SelectedItem(ConnectNavItem())", "HomeNav().SelectedItem(WalletNavItem())",
 		"HomeNav().SelectedItem(AccountNavItem())", "HomeNav().SelectedItem(SupportNavItem())",

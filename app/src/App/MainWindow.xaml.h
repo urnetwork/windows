@@ -60,6 +60,9 @@ struct MainWindow : MainWindowT<MainWindow> {
   MainWindow();
   ~MainWindow();
   void SetPresentationActive(bool active);
+  // The window is not in the tray. Minimized it counts as in sight for the sidecar's
+  // pages (AppController::ReconcileWindowPresentation).
+  void SetSidecarInSight(bool inSight);
 
   // ---- page units ----
   // Public because the pages' own UI-thread callbacks resolve the window's weak
@@ -876,7 +879,7 @@ struct MainWindow : MainWindowT<MainWindow> {
   // The last nav tag OnNavSelectionChanged applied; the destination-swap fade
   // plays only when this actually changes (a SameItem re-selection plays none).
   winrt::hstring currentTag_{L""};
-  bool presenting_ = false;  // SetPresentationActive's last word
+  bool sidecarInSight_ = false;  // SetSidecarInSight's last word
   // The five-section shell while the sidecar's gate is open, else null
   // (OnSidecarChanged). `sidecarShown_` is set before it is made: the navigation is
   // the shell's from then on.

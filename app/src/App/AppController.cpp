@@ -2173,6 +2173,14 @@ void AppController::SyncWindowMinimized() {
 }
 
 void AppController::ReconcileWindowPresentation() {
+  // The sidecar's pages stop only for the tray, not in a minimized window: a stop
+  // clears a key that its page shows only once, and the person may have minimized the
+  // window to paste it.
+  if (window_) {
+    if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>()) {
+      self->SetSidecarInSight(windowShown_);
+    }
+  }
   const bool active =
       WindowPresentationShouldRun(windowShown_, windowMinimized_);
   if (windowVisible_ == active) return;

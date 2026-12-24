@@ -845,8 +845,6 @@ void MainWindow::SetPresentationActive(bool active) {
   // the one-tap key's words hide while the window doesn't present
   if (!active) wallet_->OnWindowDeactivated();
   connect_->SetPresentationActive(active);
-  presenting_ = active;
-  if (sidecarShell_) sidecarShell_->SetShown(active);
   // the Earnings statistics charts' clock (EXTENDER.md O8)
   wallet_->SetPresentationActive(active);
   developer_->SetPresentationActive(active);
@@ -869,6 +867,11 @@ void MainWindow::SetPresentationActive(bool active) {
   // the next return to the foreground is a new start for the prompt, which
   // waits only while the welcome back is this start's sheet
   if (!active) welcomeBackShown_ = false;
+}
+
+void MainWindow::SetSidecarInSight(bool inSight) {
+  sidecarInSight_ = inSight;
+  if (sidecarShell_) sidecarShell_->SetShown(inSight);
 }
 
 // ---- strings -------------------------------------------------------------
@@ -2409,7 +2412,7 @@ void MainWindow::OpenSidecarShell() {
            [weak](bool opened) {
              if (auto self = weak.get()) self->sheetOpen_ = opened;
            }},
-      urnw::sidecar::MakeAreas(), advancedMode_, presenting_, urnw::Narrow(currentTag_));
+      urnw::sidecar::MakeAreas(), advancedMode_, sidecarInSight_, urnw::Narrow(currentTag_));
 }
 
 // The per-destination API loads, keyed off whatever destination is selected NOW.

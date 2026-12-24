@@ -37,6 +37,7 @@
 #include "Sidecar/Core/Connection.h"
 #include "Sidecar/Core/ControllerHolder.h"
 #include "Sidecar/Core/Gate.h"
+#include "Sidecar/Core/InSight.h"
 #include "Sidecar/Core/KeyedViews.h"
 #include "Sidecar/Core/LeftToRight.h"
 #include "Sidecar/Core/ListWindow.h"
@@ -1174,6 +1175,135 @@ struct FakeRead {
   std::string error_id;
 };
 
+// A page with its controller, as the shell's screens have them.
+struct FakeScreen {
+  Held held;
+
+  FakeScreen() {
+    held.holder->SetShown(false);
+    held.Open();
+    held.Settle();
+  }
+  void SetShown(bool shown) {
+    held.holder->SetShown(shown);
+    held.Settle();
+  }
+  int Count(const std::string& call) const {
+    return static_cast<int>(std::count(held.record->calls.begin(), held.record->calls.end(), call));
+  }
+};
+
+// The shell's Show, without its elements.
+struct FakeWindow {
+  Navigator navigator;
+  InSight<FakeScreen> inSight;
+  std::map<std::string, std::shared_ptr<FakeScreen>> made;
+
+  std::shared_ptr<FakeScreen> At(const std::string& key) {
+    std::shared_ptr<FakeScreen>& screen = made[key];
+    if (!screen) screen = std::make_shared<FakeScreen>();
+    return screen;
+  }
+  std::shared_ptr<FakeScreen> At(const Panes& panes, Standing standing) {
+    const SectionInfo info = InfoFor(panes.section);
+    switch (standing) {
+      case Standing::First:
+        return At("first " + std::string(info.first));
+      case Standing::Side:
+        return At("side " + std::string(info.side));
+      case Standing::Detail:
+        return At("detail " + panes.detail->screen);
+      case Standing::None:
+        break;
+    }
+    return nullptr;
+  }
+  void Show() {
+    const Panes panes = navigator.Current();
+    const Stands stands = StandsOf(panes);
+    inSight.Show(At(panes, stands.list), At(panes, stands.page), true);
+  }
+  void Resize(bool wide) {
+    navigator.SetTwoPanes(wide);
+    Show();
+  }
+  void Open(Section section, std::optional<Route> route) {
+    navigator.Select(section);
+    if (route) navigator.OpenFrom({std::string(InfoFor(section).first), ""}, *route);
+    Show();
+  }
+  // Through both forms of the window and back, twice.
+  void ChangeForm() {
+    const bool wide = HasBoth();
+    for (int i = 0; i < 2; ++i) {
+      Resize(!wide);
+      Resize(wide);
+    }
+  }
+  bool HasBoth() const { return navigator.Current().hasDetailPane; }
+};
+
+// A controller's stop clears what its page shows only once, a new key say. So it comes
+// when the page has left, and not where the window's width gives it another place.
+void InSightCases() {
+  for (const bool wide : {false, true}) {
+    const std::string from = wide ? "sight, from wide: " : "sight, from narrow: ";
+    {
+      FakeWindow w;
+      w.Resize(wide);
+      w.Open(Section::Account, Route{"A2", ""});
+      const auto page = w.At("detail A2");
+      Check(page->Count("start") == 1 && page->Count("stop") == 0, from + "an opened page starts");
+      w.ChangeForm();
+      Check(page->Count("start") == 1 && page->Count("stop") == 0, from + "another form is no leave for the page");
+      Check(w.inSight.page() == page, from + "and it is on show");
+      w.navigator.Back();
+      w.navigator.Select(Section::Connect);
+      w.Show();
+      Check(page->Count("stop") == 1 && !w.inSight.page() && !w.inSight.list(), from + "another section is one");
+    }
+    {
+      // nothing open: the list is alone in the page's place, and beside it in a wide one
+      FakeWindow w;
+      w.Resize(wide);
+      w.Open(Section::Burner, std::nullopt);
+      const auto list = w.At("first B1");
+      w.ChangeForm();
+      Check(list->Count("start") == 1 && list->Count("stop") == 0, from + "a list that changes its place goes on");
+    }
+    {
+      // the agents' feed: over the run, and beside it
+      FakeWindow w;
+      w.Resize(false);
+      w.Open(Section::Bot, Route{"T5", ""});
+      w.Resize(wide);
+      const auto feed = w.At("side T5");
+      w.ChangeForm();
+      Check(feed->Count("start") == 1 && feed->Count("stop") == 0, from + "the feed is one screen in both places");
+      Check(w.made.count("detail T5") == 0, from + "and is made once");
+    }
+  }
+  {
+    FakeWindow w;
+    w.Resize(true);
+    w.Open(Section::Account, Route{"A2", ""});
+    const auto page = w.At("detail A2");
+    const auto list = w.At("first A1");
+    w.inSight.SetShown(false);
+    Check(page->Count("stop") == 1 && list->Count("stop") == 1, "sight: a window in the tray stops both");
+    w.inSight.SetShown(true);
+    Check(page->Count("start") == 2 && list->Count("start") == 2, "sight: and back they start");
+    // a destination of the app as it ships has the page's place
+    w.navigator.OpenFrom({"A1", ""}, {"settings", ""});
+    w.Show();
+    Check(!w.inSight.page() && w.inSight.list() == list && page->Count("stop") == 2 && list->Count("stop") == 1,
+          "sight: a destination takes the page's place beside the list");
+    Check(StandsOf(w.navigator.Current()).destination == Route{"settings", ""}, "sight: and is the one opened");
+    w.Resize(false);
+    Check(!w.inSight.page() && !w.inSight.list() && list->Count("stop") == 2, "sight: narrow, it stands alone");
+  }
+}
+
 void ReadStateCases() {
   const ReadWords words{L"No sessions yet.", L"Sessions couldn't be read.", L"", L"Only an admin can see this", L""};
   const auto view = [&](const char* state, const char* stale = "none", bool canRetry = false) {
@@ -1366,6 +1496,7 @@ int main() {
   TextGrowthCases();
   ListEdgeCases();
   NavigatorCases();
+  InSightCases();
   ReadStateCases();
   KeyedViewsCases();
   StoredSizeCases();

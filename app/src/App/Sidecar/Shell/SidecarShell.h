@@ -28,6 +28,7 @@
 #include <winrt/Windows.UI.ViewManagement.h>
 
 #include "Sidecar/Areas/Settings/SettingsRows.h"
+#include "Sidecar/Core/InSight.h"
 #include "Sidecar/Core/Navigator.h"
 #include "Sidecar/Host/SidecarHost.h"
 #include "Sidecar/Kit/Kit.h"
@@ -124,6 +125,8 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
   std::shared_ptr<Screen> ScreenFor(const Route& route);
   std::shared_ptr<Screen> FirstOf(Section section);
   std::shared_ptr<Screen> SideOf(Section section);
+  std::shared_ptr<Screen> OpenedAt(Place& place, const Route& route);
+  void Put(const std::shared_ptr<Screen>& list, const std::shared_ptr<Screen>& page);
   void Show();
   void ShowBadges();
   const urnet::SidecarShellSnapshot& Snapshot() const { return preview_ ? *preview_ : host_.shell(); }
@@ -144,9 +147,7 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
 
   Navigator navigator_;
   std::array<Place, kSections.size()> places_;
-  // the screens in sight
-  std::shared_ptr<Screen> listScreen_;
-  std::shared_ptr<Screen> detailScreen_;
+  InSight<Screen> inSight_;
   double dockedWidth_ = 0;
   // the destination on show, empty for none
   Route destination_;
@@ -176,11 +177,11 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
   winrt::Microsoft::UI::Xaml::Controls::InfoBar toldBar_{nullptr};
   std::unique_ptr<urnw::kit::Snackbar> told_;
   winrt::Microsoft::UI::Xaml::Controls::ColumnDefinition listColumn_{nullptr};
-  // the list beside its detail, with the hairline between
-  winrt::Microsoft::UI::Xaml::Controls::Grid listPane_{nullptr};
-  winrt::Microsoft::UI::Xaml::Controls::Border listHost_{nullptr};
-  // a screen in the destinations' place
-  winrt::Microsoft::UI::Xaml::Controls::Border screenHost_{nullptr};
+  // the screens in sight: a list beside its detail, with the hairline between, or a
+  // screen in the destinations' place
+  winrt::Microsoft::UI::Xaml::Controls::Grid screens_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::ColumnDefinition screensListColumn_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::Border listLine_{nullptr};
   // the section's icon beside its list, while nothing is chosen
   winrt::Microsoft::UI::Xaml::Controls::Grid emptyPane_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::FontIcon emptyIcon_{nullptr};

@@ -777,6 +777,7 @@
     <ClInclude Include="Sidecar\Core\Connection.h" />
     <ClInclude Include="Sidecar\Core\ControllerHolder.h" />
     <ClInclude Include="Sidecar\Core\Gate.h" />
+    <ClInclude Include="Sidecar\Core\InSight.h" />
     <ClInclude Include="Sidecar\Core\KeyedViews.h" />
     <ClInclude Include="Sidecar\Core\ListWindow.h" />
     <ClInclude Include="Sidecar\Core\Navigator.h" />
