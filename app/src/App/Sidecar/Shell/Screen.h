@@ -106,9 +106,9 @@ class Screen : public std::enable_shared_from_this<Screen> {
   // A page of the screen's own, opened from its first by the row `rowKey`: a detail
   // or a step, which the same controller holds. It stands beside the first where there
   // is room for both, the row marked, and else over it (UI-KIT.md "List beside
-  // detail"). That is not the screen's to say, and a change of the window's width
-  // moves nothing out of either: the scroll and what is typed stay. The focus comes
-  // back to the row it left.
+  // detail"). That is not the screen's to say, but for InnerBeside, and a change of the
+  // window's width moves nothing out of either: the scroll and what is typed stay. The
+  // focus comes back to the row it left.
   //
   // `back` asks for the page's end, and the snapshot that follows calls CloseInner.
   // `body` is one that scrolls itself; without one the page is a column, drawn with
@@ -118,6 +118,9 @@ class Screen : public std::enable_shared_from_this<Screen> {
                  const kit::FrameworkElement& body = nullptr);
   void ShowInner(std::vector<kit::Item> items);
   void CloseInner();
+  // Whether an inner page stands beside the first where there is room. False for an
+  // editor, which takes the whole width. It stays the same while one is open.
+  virtual bool InnerBeside() const { return true; }
   // Marks the first page's row whose page is open, "" for none.
   virtual void Mark(const std::string& rowKey) { column_->Mark(rowKey); }
   // For a screen that draws from host().shell().

@@ -11,7 +11,8 @@ namespace {
 
 void AddMessage(std::vector<kit::Item>& items, const std::string& key, const hstring& sender, bool verified,
                 int64_t atMillis, const std::string& text, bool withheld) {
-  items.push_back({.key = key + "-sender", .part = kit::Note{FactsLine({sender, UnverifiedWords(verified), AgoText(atMillis)})}});
+  const hstring who = FactsLine({sender, UnverifiedWords(verified), AgoText(atMillis)});
+  items.push_back({.key = key + "-sender", .part = kit::SectionTitle{who}});
   items.push_back({.key = key, .part = kit::Words{MessageWords(text, withheld)}});
 }
 

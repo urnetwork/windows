@@ -51,7 +51,7 @@ void Screen::SetCanGoBack(bool can) {
 void Screen::Arrange() {
   const bool open = static_cast<bool>(closeInner_);
   const PaneSettings settings = PaneSettingsFor(kit::TextScale());
-  const bool both = open && HasTwoPanes(root_.ActualWidth(), settings);
+  const bool both = open && InnerBeside() && HasTwoPanes(root_.ActualWidth(), settings);
   // a narrower window hides the list the focus is in
   const bool hidesFocus = sight_.shown && open && !both && HoldsFocus(page_.root());
   const auto star = xaml::GridLengthHelper::FromValueAndType(1, xaml::GridUnitType::Star);

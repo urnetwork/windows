@@ -53,6 +53,8 @@ class Conversation : private Lives {
   void Resize();
   void Place();
   void Fit();
+  // Whether the parts that scroll outside a card go on under their edge.
+  void ShowCuts();
 
   const kit::FrameworkElement page_;
   const std::function<void()> resized_;
@@ -65,6 +67,11 @@ class Conversation : private Lives {
   const std::shared_ptr<kit::Column> lead_ = kit::Column::MakeHead();
   bool hasLead_ = false;
   winrt::Microsoft::UI::Xaml::Controls::ScrollViewer waiting_;
+  // each of the two with the fade over its lower edge
+  winrt::Microsoft::UI::Xaml::Controls::Grid waitingSide_;
+  winrt::Microsoft::UI::Xaml::Controls::Border waitingCut_;
+  winrt::Microsoft::UI::Xaml::Controls::Grid footSide_;
+  winrt::Microsoft::UI::Xaml::Controls::Border footCut_;
   winrt::Microsoft::UI::Xaml::Controls::Border leadWaiting_;
   winrt::Microsoft::UI::Xaml::Controls::Border overWaiting_;
   WaitingCards cards_;

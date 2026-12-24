@@ -15,6 +15,10 @@ namespace urnw::sidecar {
 // After what is there, under keys of its own.
 void AddDisclosure(std::vector<kit::Item>& items, const urnet::SidecarDisclosureText& text);
 
+// Which text it is, with its wording and its language, for a button that agrees to it
+// (Shell/ReadThrough.h): another one is read again.
+std::string DisclosureKey(const urnet::SidecarDisclosureText& text);
+
 // One for a preview.
 urnet::SidecarDisclosureText SampleDisclosure();
 

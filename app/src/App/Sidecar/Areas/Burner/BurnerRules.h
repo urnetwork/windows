@@ -17,7 +17,67 @@
 #include <utility>
 #include <vector>
 
+#include "Sidecar/Core/LeftToRight.h"
+
 namespace urnw::sidecar::burner {
+
+// ---- a message's text ------------------------------------------------------------
+
+// A piece of a block of text, and the part of the content that it is from.
+struct TextPiece {
+  std::wstring text;
+  size_t part = 0;
+};
+struct TextRun {
+  std::vector<TextPiece> pieces;
+  // lines of digits alone, as a code or a phone number
+  bool fromLeft = false;
+};
+// So many texts one block makes at the most, whatever its sender wrote.
+inline constexpr size_t kTextRunMaxCount = 100;
+
+// A block, as the texts it is drawn with. Windows gives one text one direction, so in a
+// block that begins with Arabic the line "418 302" would read "302 418": its lines
+// without letters stand apart there. Marks would do it too, but a copy would carry them.
+inline std::vector<TextRun> RunsOfBlock(const std::vector<std::wstring>& parts) {
+  std::wstring whole;
+  std::vector<std::vector<TextPiece>> lines(1);
+  for (size_t i = 0; i < parts.size(); ++i) {
+    whole += parts[i];
+    for (size_t from = 0;;) {
+      const size_t to = parts[i].find(L'\n', from);
+      if (std::wstring piece = parts[i].substr(from, to == std::wstring::npos ? to : to - from); !piece.empty()) {
+        lines.back().push_back({std::move(piece), i});
+      }
+      if (to == std::wstring::npos) break;
+      lines.emplace_back();
+      from = to + 1;
+    }
+  }
+  std::vector<TextRun> runs;
+  if (!BeginsFromRight(whole)) {
+    runs.emplace_back();
+    for (size_t i = 0; i < parts.size(); ++i) runs.back().pieces.push_back({parts[i], i});
+    return runs;
+  }
+  for (std::vector<TextPiece>& line : lines) {
+    std::wstring text;
+    for (const TextPiece& piece : line) text += piece.text;
+    // a line with nothing in it goes with the one over it
+    const bool fromLeft = text.empty() ? !runs.empty() && runs.back().fromLeft
+                                       : !HasLetter(text) && text.find_first_of(L"0123456789") != std::wstring::npos;
+    if (runs.empty() || (runs.back().fromLeft != fromLeft && runs.size() < kTextRunMaxCount)) {
+      // the last one holds all the rest, letters too
+      runs.push_back({{}, fromLeft && runs.size() + 1 < kTextRunMaxCount});
+    } else if (runs.back().pieces.empty()) {
+      runs.back().pieces.push_back({L"\n", 0});
+    } else {
+      runs.back().pieces.back().text += L'\n';
+    }
+    for (TextPiece& piece : line) runs.back().pieces.push_back(std::move(piece));
+  }
+  return runs;
+}
 
 // ---- places --------------------------------------------------------------------
 

@@ -39,7 +39,7 @@ void SetShown(const xaml::UIElement& element, bool shown) {
 
 void SetText(const controls::TextBlock& block, const hstring& text) {
   SetShown(block, !text.empty());
-  if (block.Text() != text) block.Text(text);
+  kit::SetText(block, text);
 }
 
 controls::ColumnDefinition ColumnOf(double value, xaml::GridUnitType unit) {

@@ -152,7 +152,7 @@ class CategoryScreen final : public ControllerScreen<Category, CategorySnapshot>
       } else if (!address.receives) {
         state = Loc("burner_category_burned");
       } else if (address.ends_millis != 0) {
-        state = Say("burner_address_receives_until", std::wstring{DayText(address.ends_millis)});
+        state = Say("burner_address_receives_until", InSentence(DayText(address.ends_millis)));
       }
       rows.push_back({.key = "address:" + address.address,
                       .title = AddressText(address.address),
@@ -458,7 +458,7 @@ class CategoryScreen final : public ControllerScreen<Category, CategorySnapshot>
     if (!rotation.address.empty()) {
       const hstring until = rotation.ends_millis == 0
                                 ? Loc("burner_category_burned")
-                                : Say("burner_address_receives_until", std::wstring{DayText(rotation.ends_millis)});
+                                : Say("burner_address_receives_until", InSentence(DayText(rotation.ends_millis)));
       items.push_back({.key = "addresses",
                        .part = kit::Group{{{.key = "now",
                                             .title = AddressText(rotation.address),
@@ -549,9 +549,10 @@ class CategoryScreen final : public ControllerScreen<Category, CategorySnapshot>
       action = {.label = Loc("burner_category_rotate_password"),
                 .run =
                     [this] {
-                      // it goes into the login's notes, before the password it replaced
+                      // it goes into the login's notes, before the password it replaced, so it is
+                      // plain text, without the marks a sentence on the screen has
                       const std::string note =
-                          winrt::to_string(Say("burner_rotate_password_note", std::wstring{DayText(NowMillis())}));
+                          winrt::to_string(Format("burner_rotate_password_note", std::wstring{DayText(NowMillis())}));
                       Act([note](const Category& category) { category.rotatePassword(note); });
                     },
                 .enabled = rotation.can_rotate || running,

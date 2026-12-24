@@ -68,32 +68,36 @@ FootedBody::FootedBody(const kit::FrameworkElement& scrolls) {
   root_.RowDefinitions().Append(controls::RowDefinition());
   root_.RowDefinitions().Append(foot);
   root_.Children().Append(scrolls);
-  foot_.Padding(xaml::ThicknessHelper::FromUniformLength(kEdge));
   foot_.MaxWidth(kReadableWidth + 2 * kEdge);
   foot_.Visibility(xaml::Visibility::Collapsed);
   controls::Grid::SetRow(foot_, 1);
   root_.Children().Append(foot_);
 }
 
-void FootedBody::SetFoot(const kit::FrameworkElement& foot) {
+void FootedBody::SetFoot(const kit::FrameworkElement& foot, bool overButtons) {
   if (foot_.Child() != foot) foot_.Child(foot);
+  foot_.Padding(xaml::ThicknessHelper::FromLengths(kEdge, kEdge, kEdge, overButtons ? 0 : kEdge));
   foot_.Visibility(foot ? xaml::Visibility::Visible : xaml::Visibility::Collapsed);
 }
 
 void SheetSlot::Show(const kit::FrameworkElement& over, const ScreenContext& context, const kit::hstring& title,
-                     std::vector<kit::Item> items, kit::Action action, std::function<void()> left) {
+                     std::vector<kit::Item> items, kit::Action action, std::function<void()> left,
+                     std::string asked) {
   if (sheet_) {
     column_->Show(std::move(items));
-    sheet_->SetAction(std::move(action));
+    SetAction(std::move(action), asked);
     return;
   }
   const xaml::XamlRoot root = over.XamlRoot();
   if (closing_ || !root) {
     next_ = [this, over, context, title, items = std::move(items), action = std::move(action),
-             left = std::move(left)] { Show(over, context, title, items, action, left); };
+             left = std::move(left), asked = std::move(asked)] {
+      Show(over, context, title, items, action, left, asked);
+    };
     if (!root) {
       // the screen is not in the window yet
-      loaded_ = over.Loaded(winrt::auto_revoke, [this, alive = std::weak_ptr<int64_t>(number_)](const auto&, const auto&) {
+      loaded_ = over.Loaded(winrt::auto_revoke, [this, alive = std::weak_ptr<int64_t>(number_)](const auto&,
+                                                                                                const auto&) {
         if (alive.lock() && !closing_) Gone();
       });
     }
@@ -102,12 +106,33 @@ void SheetSlot::Show(const kit::FrameworkElement& over, const ScreenContext& con
   left_ = std::move(left);
   column_ = kit::Column::Make(kit::Surface::Sheet);
   column_->Show(std::move(items));
+  read_ = std::make_unique<ReadThrough>(column_->root().as<controls::ScrollViewer>(), [this] { DrawAction(); },
+                                        ReadThrough::On::Sheet);
   const int64_t number = *number_;
-  sheet_ = kit::Sheet::Make(root, title, column_, std::move(action),
+  sheet_ = kit::Sheet::Make(root, title, column_, {},
                             [this, alive = std::weak_ptr<int64_t>(number_), number] {
                               if (alive.lock()) Closed(number);
-                            });
+                            },
+                            read_->root());
+  SetAction(std::move(action), asked);
   if (!context.show(sheet_->dialog())) Left(number);
+}
+
+void SheetSlot::SetAction(kit::Action action, const std::string& asked) {
+  action_ = std::move(action);
+  if (action_.agrees) {
+    read_->Ask(asked);
+  } else {
+    read_->Rest();
+  }
+  DrawAction();
+}
+
+void SheetSlot::DrawAction() {
+  if (!sheet_) return;
+  std::vector<kit::Action> actions{action_};
+  read_->Hold(actions);
+  sheet_->SetAction(std::move(actions[0]));
 }
 
 void SheetSlot::Close(std::function<void()> then) {

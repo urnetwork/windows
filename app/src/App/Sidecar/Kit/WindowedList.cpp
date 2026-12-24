@@ -48,7 +48,7 @@ controls::ScrollViewer FindScroller(const xaml::DependencyObject& from) {
 class KitWindowRow final : public WindowRow {
  public:
   explicit KitWindowRow(std::function<Row(size_t)> rowAt)
-      : rowAt_(std::move(rowAt)), row_(MakeRowView()), card_(RootOf(row_)) {}
+      : rowAt_(std::move(rowAt)), row_(MakeRowView(true)), card_(RootOf(row_)) {}
   FrameworkElement root() const override { return card_.root(); }
   void Show(const RowPlace& at) override {
     card_.Show(at);
@@ -84,7 +84,7 @@ void CardRow::Show(const RowPlace& at) {
   card_.CornerRadius(xaml::CornerRadiusHelper::FromRadii(12 * top, 12 * top, 12 * bottom, 12 * bottom));
   card_.BorderThickness(xaml::ThicknessHelper::FromLengths(1, top, 1, bottom));
   const bool titled = first && !at.title.empty();
-  if (titled) title_.Text(at.title);
+  if (titled) SetText(title_, at.title);
   title_.Visibility(titled ? xaml::Visibility::Visible : xaml::Visibility::Collapsed);
   // the first card stands where the list begins
   const double gap = !first || at.index == 0 ? 0 : titled ? kSection : kBlock;
@@ -166,6 +166,10 @@ void WindowedList::OnLoaded() {
         [weak = weak_from_this()](const IInspectable&, const controls::ScrollViewerViewChangedEventArgs&) {
           if (const auto self = weak.lock()) self->OnMoved(true);
         });
+    // a higher window can show the end without any scrolling
+    scroller_.SizeChanged([weak = weak_from_this()](const IInspectable&, const xaml::SizeChangedEventArgs&) {
+      if (const auto self = weak.lock()) self->OnMoved(false);
+    });
   }
   if (panel_) {
     if (atFoot_) panel_.VerticalAlignment(xaml::VerticalAlignment::Bottom);
@@ -243,7 +247,7 @@ bool WindowedList::Focus(const std::string& key) {
     const std::shared_ptr<WindowRow> view = ViewOf(i);
     return view && view->Focus();
   }
-  return false;
+  return head_ && head_->Focus(key);
 }
 
 void WindowedList::DrawAgain(size_t index) {
@@ -312,6 +316,10 @@ void WindowedList::OnMoved(bool byPerson) {
   view.firstKey = rows_.entries().front().key;
   view.lastKey = rows_.entries().back().key;
   LookInSight(view);
+  // a screen's scale leaves parts of a pixel
+  const bool atEnd = scroller_ && view.lastVisibleIndex == view.rowCount - 1 &&
+                     scroller_.ExtentHeight() <= scroller_.VerticalOffset() + scroller_.ViewportHeight() + 1;
+  if (std::exchange(atEnd_, atEnd) != atEnd && callbacks_.atEnd) callbacks_.atEnd(atEnd);
   if (0 <= view.firstVisibleIndex) {
     // an edge that failed waits for the person's Retry
     view.hasOlder = older_.hasMore && !older_.failed;

@@ -94,6 +94,9 @@ class WindowedList : public std::enable_shared_from_this<WindowedList> {
     std::function<void(bool atNewest)> atNewest;
     // the rows in the person's view, each time they change: for read marks
     std::function<void(const std::vector<std::string>& keys)> inSight;
+    // the end of the last row held came into view, or left it: a row can be taller than
+    // the view
+    std::function<void(bool atEnd)> atEnd;
   };
 
   // `name` says what the list is to a screen reader, and `failedLine` what it says
@@ -139,7 +142,8 @@ class WindowedList : public std::enable_shared_from_this<WindowedList> {
   // Takes the person to the newest row held, and follows from there.
   void GoToNewest();
   void GoTo(const std::string& key);
-  // Gives a row in view the keyboard's focus; false where it is not.
+  // Gives a row in view, or one of the head's, the keyboard's focus; false where it is
+  // not.
   bool Focus(const std::string& key);
 
  private:
@@ -204,6 +208,7 @@ class WindowedList : public std::enable_shared_from_this<WindowedList> {
   bool edgesDrawn_ = false;
   bool atFoot_ = false;
   bool atNewest_ = true;
+  bool atEnd_ = false;
 };
 
 }  // namespace urnw::sidecar::kit

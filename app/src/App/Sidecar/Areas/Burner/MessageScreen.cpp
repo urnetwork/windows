@@ -258,13 +258,14 @@ class MessageScreen final : public ControllerScreen<Mail, MailSnapshot> {
     const urnet::SidecarMailMessage& message = *held_.message;
     circle_.Show(message.sender_initial, message.sender_color);
     const hstring name = NameText(message.sender_name);
-    const hstring address = AddressText(message.sender_address);
-    sender_.Text(!name.empty() ? name : !address.empty() ? address : Loc("burner_no_sender"));
+    const hstring address = NameText(message.sender_address);
+    // both can be copied, so they have no marks around them
+    kit::SetText(sender_, !name.empty() ? name : !address.empty() ? address : Loc("burner_no_sender"));
     // the name is the sender's own claim
-    address_.Text(name.empty() ? hstring{} : address);
+    kit::SetText(address_, name.empty() ? hstring{} : address);
     address_.Visibility(name.empty() ? xaml::Visibility::Collapsed : xaml::Visibility::Visible);
-    landed_.Text(FactsLine({Say("burner_to", InSentence(message.address)),
-                            DateTimeText(message.time_millis)}));
+    kit::SetText(landed_, FactsLine({Say("burner_to", InSentence(message.address)),
+                                      DateTimeText(message.time_millis)}));
     const hstring category = AddressText(message.category_name.empty() ? message.category : message.category_name);
     category_.Visibility(message.category.empty() ? xaml::Visibility::Collapsed : xaml::Visibility::Visible);
     category_.Content(winrt::box_value(category));
@@ -304,31 +305,25 @@ class MessageScreen final : public ControllerScreen<Mail, MailSnapshot> {
     text_.Children().Clear();
     headers_ = {};
     if (!content_) return;
-    controls::TextBlock block{nullptr};
-    int64_t last = -1;
-    for (const auto& part : ValuesOf(content_->parts)) {
-      // the blocks come in their order
-      if (!block || part.block != last) {
-        block = kit::MakeText(L"KitBodyTextStyle");
-        block.IsTextSelectionEnabled(true);
-        text_.Children().Append(block);
+    const auto parts = ValuesOf(content_->parts);
+    // the blocks come in their order
+    for (size_t from = 0, to = 0; from < parts.size(); from = to) {
+      std::vector<std::wstring> texts;
+      for (; to < parts.size() && parts[to].block == parts[from].block; ++to) {
+        texts.push_back(std::wstring{NameText(parts[to].text)});
       }
-      last = part.block;
-      documents::Run run;
-      run.Text(NameText(part.text));
-      if (part.url.empty()) {
-        block.Inlines().Append(run);
-        continue;
+      // the lines of one block stand close
+      controls::StackPanel lines;
+      for (const TextRun& run : RunsOfBlock(texts)) {
+        const controls::TextBlock block = kit::MakeText(L"BurnerMessageTextStyle");
+        // beside the lines around it, whose side is the right
+        if (run.fromLeft) block.TextAlignment(xaml::TextAlignment::Right);
+        for (const TextPiece& piece : run.pieces) AddPiece(block, piece.text, parts[from + piece.part]);
+        lines.Children().Append(block);
       }
-      const documents::Hyperlink link = MakeLink();
-      link.Inlines().Append(run);
-      link.Click([this, url = part.url, host = part.host](const documents::Hyperlink&,
-                                                         const documents::HyperlinkClickEventArgs&) {
-        AskLink(context(), root().XamlRoot(), url, host, [this](const hstring& text) { Copy(text); });
-      });
-      block.Inlines().Append(link);
+      text_.Children().Append(lines);
     }
-    if (!block) text_.Children().Append(kit::MakeText(L"KitDetailTextStyle", Loc("burner_no_text")));
+    if (parts.empty()) text_.Children().Append(kit::MakeText(L"KitDetailTextStyle", Loc("burner_no_text")));
     std::wstring lines;
     for (const auto& header : ValuesOf(content_->headers)) {
       // a field's own name, which no language changes
@@ -336,6 +331,23 @@ class MessageScreen final : public ControllerScreen<Mail, MailSnapshot> {
       lines += std::wstring(NameText(header.name)) + L": " + std::wstring(NameText(header.value));
     }
     headers_ = hstring{lines};
+  }
+
+  template <typename Part>
+  void AddPiece(const controls::TextBlock& block, const std::wstring& text, const Part& part) {
+    documents::Run run;
+    run.Text(text);
+    if (part.url.empty()) {
+      block.Inlines().Append(run);
+      return;
+    }
+    const documents::Hyperlink link = MakeLink();
+    link.Inlines().Append(run);
+    link.Click([this, url = part.url, host = part.host](const documents::Hyperlink&,
+                                                       const documents::HyperlinkClickEventArgs&) {
+      AskLink(context(), root().XamlRoot(), url, host, [this](const hstring& text) { Copy(text); });
+    });
+    block.Inlines().Append(link);
   }
 
   // What came with it (B19). Nothing in the sdk opens one yet, and the note says so.

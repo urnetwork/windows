@@ -27,25 +27,33 @@ using AsksLeftOpen = std::function<void(std::function<void(const urnet::SidecarL
 // of a kind.
 hstring LeftOpenVerb(const std::string& verb, const std::string& kind);
 
-class LeftOpenReview {
+class LeftOpenReview : private Lives {
  public:
-  explicit LeftOpenReview(AsksLeftOpen ask);
+  // `seen` runs when the end of all it would do was on the screen: its buttons are others
+  // then.
+  LeftOpenReview(AsksLeftOpen ask, std::function<void()> seen);
   LeftOpenReview(const LeftOpenReview&) = delete;
   LeftOpenReview& operator=(const LeftOpenReview&) = delete;
 
   // The body of the page it stands on.
   kit::FrameworkElement root() const { return body_.root(); }
   void Show(const urnet::SidecarLeftOpenReview& review);
-  // The page's button.
-  kit::Action action() const;
+  // The page's buttons. What does it waits for the end of the list (decision 1155).
+  std::vector<kit::Action> actions();
 
  private:
+  kit::Action Main() const;
+  // Whether the end of the last row is in view, and none is missing before or after it.
+  void Look();
   std::vector<kit::Item> Head();
   void AddNeeds(std::vector<kit::Item>& items);
   void AddSearch(std::vector<kit::Item>& items);
 
   const AsksLeftOpen ask_;
+  const std::function<void()> seen_;
   urnet::SidecarLeftOpenReview review_;  // without its rows
+  bool atEnd_ = false;
+  bool endSeen_ = false;
   TypedFields fields_;
   RowList<urnet::SidecarLeftOpenEffect> effects_;
   FootedBody body_;

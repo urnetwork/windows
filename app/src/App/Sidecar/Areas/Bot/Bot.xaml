@@ -64,6 +64,25 @@
     <Style x:Key="BotDiffRemovedStyle" TargetType="TextBlock" BasedOn="{StaticResource BotOutputTextStyle}">
         <Setter Property="Foreground" Value="{ThemeResource KitDangerBrush}" />
     </Style>
+    <!-- ===== a file (FileField.h) ===== -->
+    <!-- the text is code: nothing in it is corrected, and its lines begin at the left -->
+    <Style x:Key="BotFileTextStyle" TargetType="TextBox" BasedOn="{StaticResource KitFieldTextStyle}">
+        <Setter Property="FontFamily" Value="Consolas" />
+        <Setter Property="Foreground" Value="{ThemeResource KitTextBrush}" />
+        <Setter Property="AcceptsReturn" Value="True" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="IsSpellCheckEnabled" Value="False" />
+        <Setter Property="IsTextPredictionEnabled" Value="False" />
+        <Setter Property="FlowDirection" Value="LeftToRight" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="Padding" Value="12,0,0,0" />
+        <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+    </Style>
+    <Style x:Key="BotLineNumberStyle" TargetType="TextBlock" BasedOn="{StaticResource KitDetailTextStyle}">
+        <Setter Property="FontFamily" Value="Consolas" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="TextAlignment" Value="Right" />
+    </Style>
     <Style x:Key="BotNewestButtonStyle" TargetType="Button" BasedOn="{StaticResource KitIconButtonStyle}">
         <Setter Property="Background" Value="{ThemeResource KitCardBrush}" />
         <Setter Property="BorderBrush" Value="{ThemeResource KitOutlineBrush}" />

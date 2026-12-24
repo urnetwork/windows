@@ -197,6 +197,45 @@ void TestWords() {
   CHECK(LinesOf("").empty());
 }
 
+// A message's block as its texts, "<" before those that read from the left.
+std::vector<std::wstring> Drawn(const std::vector<std::wstring>& parts) {
+  std::vector<std::wstring> texts;
+  for (const TextRun& run : RunsOfBlock(parts)) {
+    texts.push_back(run.fromLeft ? L"<" : L"");
+    for (const TextPiece& piece : run.pieces) texts.back() += piece.text;
+  }
+  return texts;
+}
+
+void TestMessageText() {
+  using Texts = std::vector<std::wstring>;
+  const std::wstring arabic = L"\x0634\x0643\x0631";
+  // in English, and a code alone, one text has it right
+  CHECK((Drawn({L"Your code:\n418 302\nBye"}) == Texts{L"Your code:\n418 302\nBye"}));
+  CHECK((Drawn({L"418 302"}) == Texts{L"418 302"}));
+  CHECK((Drawn({arabic + L"\n418 302\n+1 555 010 0199\n" + arabic}) ==
+         Texts{arabic, L"<418 302\n+1 555 010 0199", arabic}));
+  // a line without digits, or with nothing, stands apart from nothing
+  CHECK((Drawn({arabic + L"\n---\n\n" + arabic}) == Texts{arabic + L"\n---\n\n" + arabic}));
+  CHECK((Drawn({arabic + L"\n418 302\n\n" + arabic}) == Texts{arabic, L"<418 302\n", arabic}));
+  // a line made of parts, one of them a link, keeps which is which
+  const std::vector<TextRun> runs = RunsOfBlock({arabic + L"\n418 ", L"302", L"\n" + arabic});
+  CHECK(runs.size() == 3 && runs[1].fromLeft && runs[1].pieces.size() == 2 && runs[1].pieces[1].part == 1);
+  CHECK(runs.size() == 3 && runs[2].pieces.size() == 1 && runs[2].pieces[0].part == 2);
+  CHECK(Drawn({}).size() == 1);
+  // a sender who changes sides at every line
+  std::wstring many;
+  for (int i = 0; i < 1000; ++i) many += arabic + L"\n1 2\n";
+  const std::vector<TextRun> all = RunsOfBlock({many});
+  CHECK(all.size() == kTextRunMaxCount && !all.back().fromLeft);
+  std::wstring back;
+  for (const TextRun& run : all) {
+    if (!back.empty()) back += L"\n";
+    for (const TextPiece& piece : run.pieces) back += piece.text;
+  }
+  CHECK(back == many);
+}
+
 }  // namespace
 
 int main() {
@@ -207,6 +246,7 @@ int main() {
   TestWhen();
   TestNothingToSay();
   TestWords();
+  TestMessageText();
   std::cout << (gChecks - gFailures) << " of " << gChecks << " checks passed\n";
   return gFailures == 0 ? 0 : 1;
 }
