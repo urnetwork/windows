@@ -22,8 +22,8 @@ kit::hstring NameText(std::string_view name) {
   return winrt::to_hstring(urnw::kit::SanitizeExternalDisplayText(name));
 }
 
-std::wstring InSentence(std::string_view name) { return OwnDirectionText(NameText(name)); }
-std::wstring InSentence(const kit::hstring& words) { return OwnDirectionText(words); }
+std::wstring InSentence(std::string_view name) { return InSentence(NameText(name)); }
+std::wstring InSentence(const kit::hstring& words) { return OwnDirectionText(words, kit::ReadsFromRight()); }
 
 kit::hstring StorageWords(const std::string& id, const std::string& deviceName) {
   const std::string_view key = StorageWordsKey(id, !deviceName.empty());
@@ -37,7 +37,7 @@ kit::hstring SizeText(int64_t byteCount) {
   return kit::hstring{std::wstring(formatter.FormatDouble(size.value)) + L"\x00A0" + size.unit};
 }
 
-std::wstring SizeInSentence(int64_t byteCount) { return OwnDirectionText(SizeText(byteCount)); }
+std::wstring SizeInSentence(int64_t byteCount) { return InSentence(SizeText(byteCount)); }
 
 kit::hstring AgoText(int64_t atMillis) {
   if (atMillis <= 0) return {};
@@ -63,7 +63,7 @@ kit::hstring EvidenceWords(const std::string& label, bool alone) {
 kit::hstring FactsLine(const std::vector<kit::hstring>& facts) {
   std::vector<std::string> narrow;
   narrow.reserve(facts.size());
-  for (const kit::hstring& fact : facts) narrow.push_back(winrt::to_string(OwnDirectionText(fact)));
+  for (const kit::hstring& fact : facts) narrow.push_back(winrt::to_string(InSentence(fact)));
   const kit::hstring line = winrt::to_hstring(kit::JoinFacts(narrow, kit::LanguageZero()));
   return kit::hstring{kit::Directed(std::wstring{line}, kit::ReadsFromRight())};
 }
