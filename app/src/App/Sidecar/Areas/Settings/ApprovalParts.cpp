@@ -20,6 +20,7 @@
 namespace urnw::sidecar::settings {
 namespace {
 
+using Detail = urnet::SidecarApprovalDetail;
 using Field = urnet::SidecarApprovalField;
 using Note = urnet::SidecarApprovalNote;
 using Value = urnet::SidecarApprovalNoteValue;
@@ -176,6 +177,72 @@ void AddApprovalLines(std::vector<kit::Item>& items, const std::string& key, con
     items.push_back({.key = at, .part = kit::Words{fact.value, kit::WordsUse::Code}});
   }
   endCard();
+}
+
+namespace {
+
+// The agent read text from outside before it asked: how a request for access says it.
+bool IsTainted(const Field& field) {
+  return field.label_id == urnet::SidecarApprovalFieldTainted && field.text == "true" &&
+         ValuesOf(field.values).empty();
+}
+
+// Whether the page has to say that itself, beside its notes.
+bool WarnsOfOutside(const Detail& detail) {
+  const auto& fields = ValuesOf(detail.fields);
+  const auto& warnings = ValuesOf(detail.warnings);
+  return std::any_of(fields.begin(), fields.end(), IsTainted) &&
+         std::none_of(warnings.begin(), warnings.end(), [](const auto& note) {
+           return note.id == urnet::SidecarApprovalNoteRequestReadOutside;
+         });
+}
+
+// The item's lines, without the warning, which stands over them, and the proposal, which
+// is an id and stands with the other ids.
+urnet::SidecarApprovalFieldList LinesOf(const Detail& detail) {
+  urnet::SidecarApprovalFieldList lines;
+  for (const Field& field : ValuesOf(detail.fields)) {
+    if (!IsTainted(field) && field.label_id != urnet::SidecarApprovalFieldProposal) lines.push_back(field);
+  }
+  return lines;
+}
+
+kit::Facts AboutOf(const Detail& detail) {
+  kit::Facts about;
+  const auto add = [&about](const hstring& label, const hstring& value) {
+    if (!value.empty()) about.facts.push_back({label, value});
+  };
+  add(Loc("device"), NameText(detail.device_name));
+  add(Loc("approval_field_raised"), AgoText(detail.at_millis));
+  if (detail.template_ || 1 < detail.use_count) {
+    add(Loc("settings_approval_uses"), CountText(detail.use_count));
+  }
+  if (detail.asks_presence) add(Loc("approval_field_confirm"), Loc("other_device_presence_required"));
+  return about;
+}
+
+}  // namespace
+
+void AddApprovalRequest(std::vector<kit::Item>& items, const Detail& detail) {
+  AddApprovalMeanings(items, "meaning", detail.meanings);
+  // before what they are about, so they are read first
+  if (WarnsOfOutside(detail)) AddSaid(items, "outside", Loc("private_outside"), kit::Tone::Caution);
+  AddApprovalWarnings(items, "warning", detail.warnings);
+  AddApprovalLines(items, "about", LinesOf(detail), AboutOf(detail));
+}
+
+std::vector<hstring> ApprovalWarningsOf(const Detail& detail) {
+  if (const auto reasons = ApprovalNoteTexts(detail.reasons); !reasons.empty()) return reasons;
+  std::vector<hstring> warnings;
+  const auto add = [&warnings](const std::vector<hstring>& texts) {
+    for (const hstring& text : texts) {
+      if (std::find(warnings.begin(), warnings.end(), text) == warnings.end()) warnings.push_back(text);
+    }
+  };
+  if (WarnsOfOutside(detail)) add({Loc("private_outside")});
+  add(ApprovalNoteTexts(detail.warnings));
+  for (const auto& event : ValuesOf(detail.events)) add(ApprovalNoteTexts(event.warnings));
+  return warnings;
 }
 
 std::string ApprovalAsked(const urnet::SidecarApprovalDetail& detail) {

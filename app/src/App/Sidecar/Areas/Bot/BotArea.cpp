@@ -11,6 +11,7 @@
 #include "Sidecar/Areas/Bot/ExitsScreen.h"
 #include "Sidecar/Areas/Bot/FeedScreen.h"
 #include "Sidecar/Areas/Bot/FileScreen.h"
+#include "Sidecar/Areas/Bot/GitScreen.h"
 #include "Sidecar/Areas/Bot/HarnessesScreen.h"
 #include "Sidecar/Areas/Bot/InstructionsScreen.h"
 #include "Sidecar/Areas/Bot/LeftOpenScreen.h"
@@ -47,6 +48,7 @@ void AddBot(Areas& areas) {
   bot::AddProviders(areas);
   bot::AddPlans(areas);
   bot::AddAgentSettings(areas);
+  bot::AddGit(areas);
   bot::AddFiles(areas);
   bot::AddPrograms(areas, link);
   bot::AddRunSamples(areas);

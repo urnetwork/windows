@@ -26,6 +26,8 @@ namespace urnw::sidecar::settings {
 class SecretBytes {
  public:
   explicit SecretBytes(std::wstring_view text);
+  // what a file has, as it is
+  SecretBytes(const uint8_t* bytes, size_t count) : bytes_(bytes, bytes + count) {}
   ~SecretBytes();
   SecretBytes(const SecretBytes&) = delete;
   SecretBytes& operator=(const SecretBytes&) = delete;

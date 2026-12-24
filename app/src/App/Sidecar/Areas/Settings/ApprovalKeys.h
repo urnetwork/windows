@@ -26,6 +26,8 @@ inline constexpr std::string_view kApprovalKeys[] = {
     "approval_field_budget",
     "approval_field_budget_now",
     "approval_field_budget_period",
+    "approval_field_commit_after",
+    "approval_field_commit_now",
     "approval_field_commits",
     "approval_field_connection",
     "approval_field_content",

@@ -29,62 +29,6 @@ using kit::hstring;
 // The ids for support, after all that is asked.
 constexpr char kIdsTitle[] = "ids-title";
 
-// The agent read text from outside before it asked: how a request for access says it.
-bool IsTainted(const Field& field) {
-  return field.label_id == urnet::SidecarApprovalFieldTainted && field.text == "true" &&
-         ValuesOf(field.values).empty();
-}
-
-// Whether the page has to say that itself, beside its notes.
-bool WarnsOfOutside(const Detail& detail) {
-  const auto& fields = ValuesOf(detail.fields);
-  const auto& warnings = ValuesOf(detail.warnings);
-  return std::any_of(fields.begin(), fields.end(), IsTainted) &&
-         std::none_of(warnings.begin(), warnings.end(), [](const auto& note) {
-           return note.id == urnet::SidecarApprovalNoteRequestReadOutside;
-         });
-}
-
-// What stands over the buttons while some of the page is out of sight: why there is no
-// Approve, or all that the item and its events warn of.
-std::vector<hstring> WarningsOf(const Detail& detail) {
-  if (const auto reasons = ApprovalNoteTexts(detail.reasons); !reasons.empty()) return reasons;
-  std::vector<hstring> warnings;
-  const auto add = [&warnings](const std::vector<hstring>& texts) {
-    for (const hstring& text : texts) {
-      if (std::find(warnings.begin(), warnings.end(), text) == warnings.end()) warnings.push_back(text);
-    }
-  };
-  if (WarnsOfOutside(detail)) add({Loc("private_outside")});
-  add(ApprovalNoteTexts(detail.warnings));
-  for (const auto& event : ValuesOf(detail.events)) add(ApprovalNoteTexts(event.warnings));
-  return warnings;
-}
-
-// The item's lines, without the warning, which stands over them, and the proposal, which
-// is an id and stands with the other ids.
-urnet::SidecarApprovalFieldList LinesOf(const Detail& detail) {
-  urnet::SidecarApprovalFieldList lines;
-  for (const Field& field : ValuesOf(detail.fields)) {
-    if (!IsTainted(field) && field.label_id != urnet::SidecarApprovalFieldProposal) lines.push_back(field);
-  }
-  return lines;
-}
-
-kit::Facts AboutOf(const Detail& detail) {
-  kit::Facts about;
-  const auto add = [&about](const hstring& label, const hstring& value) {
-    if (!value.empty()) about.facts.push_back({label, value});
-  };
-  add(Loc("device"), NameText(detail.device_name));
-  add(Loc("approval_field_raised"), AgoText(detail.at_millis));
-  if (detail.template_ || 1 < detail.use_count) {
-    add(Loc("settings_approval_uses"), CountText(detail.use_count));
-  }
-  if (detail.asks_presence) add(Loc("approval_field_confirm"), Loc("other_device_presence_required"));
-  return about;
-}
-
 // An id tells a person nothing, and says to support which item it was. So does the name
 // of an act that this build has no words for.
 kit::Facts IdsOf(const Detail& detail) {
@@ -186,11 +130,7 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
               [this] { Act([](const Controller& c) { c.closeDetail(); }); }, item_->root());
     std::vector<kit::Item> items;
     AddOutcome(items, snapshot);
-    AddApprovalMeanings(items, "meaning", detail.meanings);
-    // before what they are about, so they are read first
-    if (WarnsOfOutside(detail)) AddSaid(items, "outside", Loc("private_outside"), kit::Tone::Caution);
-    AddApprovalWarnings(items, "warning", detail.warnings);
-    AddApprovalLines(items, "about", LinesOf(detail), AboutOf(detail));
+    AddApprovalRequest(items, detail);
     if (!detail.safety_number.empty()) {
       items.push_back({.key = "safety-title", .part = kit::SectionTitle{Loc("team_wait_number")}});
       items.push_back({.key = "safety",
@@ -218,12 +158,14 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
     AddWorkers(items, detail);
     // where Approve would be
     AddApprovalWarnings(items, "reason", detail.reasons);
+    // and what the person can do here in its place
+    if (detail.instead) AddApprovalMeanings(items, "instead", urnet::SidecarApprovalNoteList{*detail.instead});
     kit::Facts ids = IdsOf(detail);
     if (!ids.facts.empty() || !ValuesOf(detail.support_fields).empty()) {
       items.push_back({.key = kIdsTitle, .part = kit::SectionTitle{Loc("approval_for_support")}});
       AddApprovalLines(items, "ids", detail.support_fields, std::move(ids));
     }
-    Asked asked{.warnings = WarningsOf(detail), .endsBefore = kIdsTitle};
+    Asked asked{.warnings = ApprovalWarningsOf(detail), .endsBefore = kIdsTitle};
     if (detail.offers_approve) asked.request = ApprovalAsked(detail);
     item_->Show(std::move(items), std::move(asked), DecisionsOf(detail, deciding));
   }
@@ -256,11 +198,7 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
       rows.push_back({.key = worker.device_id,
                       .title = winrt::to_hstring(worker.device_id),
                       .whole = true,
-                      .supporting = FactsLine(
-                          {Say("approval_device_added", InSentence(AgoText(worker.admitted_at_millis))),
-                           worker.changed_at_millis != 0
-                               ? Say("bot_sessions_last_active", InSentence(AgoText(worker.changed_at_millis)))
-                               : hstring{}})});
+                      .supporting = Say("approval_device_added", InSentence(AgoText(worker.admitted_at_millis)))});
     }
     if (rows.empty()) return;
     items.push_back({.key = "workers-title", .part = kit::SectionTitle{Loc("approval_old_devices")}});
@@ -504,6 +442,8 @@ void AddSamples(Areas& areas) {
       SampleLine("branch", {SampleValue("content", "", "main")}, 1),
       SampleLine("ref_change", {SampleValue("word", "ref_replaces", "replaces")}, 1),
       SampleLine("replaced_commits_at_least", {SampleValue("count", "", "", 200)}, 1),
+      SampleLine("commit_now", {SampleValue("content", "", "3f9c2ab17d40")}, 1),
+      SampleLine("commit_after", {SampleValue("content", "", "90be44d1c5a7")}, 1),
       SampleLine("new_commits", {SampleValue("count", "", "", 1)}, 1),
       SampleLine("commits", {SampleValue("content", "", "Read the prices from the new file")}, 1, true),
       // two letters of this name aren't Latin ones
@@ -518,6 +458,17 @@ void AddSamples(Areas& areas) {
       SampleLine("also_read", {SampleValue("content", "", "git@git.example.com:sam/notes.git")})};
   SetWorded(*push.detail);
   add("approval-push", push);
+
+  // a repository that this device takes no approval for: the person's own list has it
+  Snapshot use = Sample(5);
+  use.detail = SampleDetail(0, "request", "git_repository_use");
+  use.detail->meanings = urnet::SidecarApprovalNoteList{SampleNote("does_git_use")};
+  use.detail->fields = urnet::SidecarApprovalFieldList{
+      SampleLine("repository", {SampleValue("content", "", "git@git.example.com:sam/site.git")})};
+  use.detail->offers_approve = use.detail->can_approve = false;
+  use.detail->instead = SampleNote(urnet::SidecarApprovalNoteInsteadGitList);
+  SetWorded(*use.detail);
+  add("approval-repository", use);
 
   // a later core's ids, and what this device takes no approval of
   Snapshot refused = Sample(5);
