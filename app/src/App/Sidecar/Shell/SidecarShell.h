@@ -32,6 +32,7 @@
 #include "Sidecar/Core/Navigator.h"
 #include "Sidecar/Host/SidecarHost.h"
 #include "Sidecar/Kit/Kit.h"
+#include "Sidecar/Kit/SectionIcon.h"
 #include "Sidecar/Shell/Areas.h"
 #include "Sidecar/Shell/MigrationBar.h"
 #include "Sidecar/Shell/Screen.h"
@@ -168,6 +169,7 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
 
   std::array<winrt::Microsoft::UI::Xaml::Controls::NavigationViewItem, kSections.size()> items_{
       nullptr, nullptr, nullptr, nullptr, nullptr};
+  std::array<std::shared_ptr<kit::SectionIcon>, kSections.size()> icons_;
   // the shell sets the selection itself: what the navigation says of it is its own
   bool selecting_ = false;
   // the section a press just selected, until the press is over
@@ -194,7 +196,8 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
   winrt::Microsoft::UI::Xaml::Controls::Border listLine_{nullptr};
   // the section's icon beside its list, while nothing is chosen
   winrt::Microsoft::UI::Xaml::Controls::Grid emptyPane_{nullptr};
-  winrt::Microsoft::UI::Xaml::Controls::FontIcon emptyIcon_{nullptr};
+  std::shared_ptr<kit::SectionIcon> emptyIcon_;
+  std::optional<Section> emptyIconOf_;
   // Back over a destination, which has none of its own
   winrt::Microsoft::UI::Xaml::Controls::Grid destinationBar_{nullptr};
 };

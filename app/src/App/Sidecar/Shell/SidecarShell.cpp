@@ -33,6 +33,11 @@ constexpr int kMigrationRow = 1;
 constexpr int kDestinationBarRow = 2;
 constexpr int kContentRow = 3;
 
+// a tab's icon, and the one that fills the empty side of a list
+constexpr double kIconSize = 20;
+constexpr double kEmptyIconSize = 48;
+constexpr const wchar_t* kIconBoxHeight = L"NavigationViewItemOnLeftIconBoxHeight";
+
 controls::RowDefinition RowOf(xaml::GridUnitType unit) {
   controls::RowDefinition row;
   row.Height(xaml::GridLengthHelper::FromValueAndType(1, unit));
@@ -111,13 +116,13 @@ void SidecarShell::BuildNavigation() {
   frame_.nav.SelectedItem(nullptr);
   frame_.nav.MenuItems().Clear();
   frame_.nav.FooterMenuItems().Clear();
+  // the control draws every icon at the height of its own box, which is 16
+  frame_.nav.Resources().Insert(winrt::box_value(kIconBoxHeight), winrt::box_value(kIconSize));
   for (const Section section : kSections) {
     const SectionInfo info = InfoFor(section);
-    controls::FontIcon icon;
-    icon.Style(kit::StyleOf(L"KitSectionIconStyle"));
-    icon.Glyph(hstring(std::wstring(1, info.glyph)));
     controls::NavigationViewItem item;
-    item.Icon(icon);
+    icons_[static_cast<size_t>(section)] = kit::SectionIcon::Make(section, kIconSize);
+    item.Icon(icons_[static_cast<size_t>(section)]->root());
     item.Content(winrt::box_value(Loc(info.titleKey)));
     item.Tag(winrt::box_value(winrt::to_hstring(info.id)));
     automation::AutomationProperties::SetAutomationId(item, L"sidecar.tab." + winrt::to_hstring(info.id));
@@ -211,11 +216,6 @@ void SidecarShell::BuildContent() {
   emptyPane_ = controls::Grid();
   emptyPane_.Style(kit::StyleOf(L"KitPageStyle"));
   emptyPane_.Visibility(xaml::Visibility::Collapsed);
-  emptyIcon_ = controls::FontIcon();
-  emptyIcon_.Style(kit::StyleOf(L"KitEmptyIconStyle"));
-  // it says nothing the tab hasn't
-  automation::AutomationProperties::SetAccessibilityView(emptyIcon_, automation::Peers::AccessibilityView::Raw);
-  emptyPane_.Children().Append(emptyIcon_);
   place(emptyPane_, kContentRow, 1, 1);
 
   toldBar_ = controls::InfoBar();
@@ -335,6 +335,7 @@ std::string SidecarShell::End() {
   selecting_ = true;
   frame_.nav.SelectedItem(nullptr);
   frame_.nav.MenuItems().Clear();
+  frame_.nav.Resources().Remove(winrt::box_value(kIconBoxHeight));
   for (const auto& item : menuItems_) frame_.nav.MenuItems().Append(item);
   for (const auto& item : footerItems_) frame_.nav.FooterMenuItems().Append(item);
   dockedWidth_ = 0;
@@ -444,7 +445,13 @@ void SidecarShell::Show() {
   }
   listLine_.Visibility(list ? xaml::Visibility::Visible : xaml::Visibility::Collapsed);
   const bool empty = panes.hasDetailPane && !page && destination.screen.empty();
-  emptyIcon_.Glyph(hstring(std::wstring(1, info.glyph)));
+  if (empty && emptyIconOf_ != panes.section) {
+    emptyIconOf_ = panes.section;
+    emptyIcon_ = kit::SectionIcon::Make(panes.section, kEmptyIconSize);
+    emptyIcon_->root().Style(kit::StyleOf(L"KitEmptyIconStyle"));
+    emptyPane_.Children().Clear();
+    emptyPane_.Children().Append(emptyIcon_->root());
+  }
   emptyPane_.Visibility(empty ? xaml::Visibility::Visible : xaml::Visibility::Collapsed);
   destinationBar_.Visibility(!destination.screen.empty() && panes.canGoBack ? xaml::Visibility::Visible
                                                                             : xaml::Visibility::Collapsed);
