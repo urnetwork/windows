@@ -746,6 +746,10 @@ class DeleteAccountSheet : public std::enable_shared_from_this<DeleteAccountShee
   void CloseSubscriptions();
   void ApplySubscriptions(urnet::AccountDeletionSnapshot const& snapshot);
   void OpenCancelPage(std::string store);
+  // deleted: what this computer kept of the account is being erased, and then the app
+  // signs out (AppController::SignOutOfDeletedNetwork)
+  void ShowErasing();
+  void Close();
   winrt::fire_and_forget LaunchCancelPage(std::string url);
 
   SdkHost& sdk_;
@@ -757,6 +761,7 @@ class DeleteAccountSheet : public std::enable_shared_from_this<DeleteAccountShee
   winrt::Microsoft::UI::Xaml::Controls::TextBox confirmBox_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock errorText_{nullptr};
   bool deleting_ = false;
+  bool erasing_ = false;
   // the network the sheet opened over, whose one-tap key goes with the account
   std::string networkId_;
   bool backUpFirstChosen_ = false;

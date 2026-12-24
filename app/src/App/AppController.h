@@ -10,6 +10,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <vector>
 
 #include <winrt/Microsoft.UI.Dispatching.h>
 #include <winrt/Microsoft.Windows.AppLifecycle.h>
@@ -148,6 +149,17 @@ class AppController {
   // (AuthLogoutNotice.h): the window takes it whenever it shows that page,
   // so a window opened after the sign-out still says it. UI thread.
   authlogout::Notice TakeSignedOutNotice() { return signedOutNotice_.Take(); }
+  // The person's account or team was deleted from here, and the server said so: the
+  // sidecar erases what this computer kept of it, while the sign-in is still there to
+  // ask with, and then the app signs out. `done` runs right before that, at once where there
+  // is no sidecar. A page that waits for it may be gone by then. UI thread.
+  void SignOutOfDeletedNetwork(const std::string& networkId, std::function<void()> done);
+  // That deletion's request goes out now: the server's report that it ended the sign-in
+  // waits for the answer. UI thread.
+  void DeletionSent() { deletion_.Sent(); }
+  // It was refused, or nobody answered. True where the report that waited says the account
+  // is gone all the same; any other report signs out now, as it would have. UI thread.
+  bool DeletionFailed();
   // The Sessions page is signing this app's own session out (a confirmed
   // sign-out of the current session): the app's sign-out follows however the
   // sdk reports the rejection (OnAccountSignInRequired), with no notice. UI
@@ -418,6 +430,11 @@ class AppController {
   bool authErrorUndelivered_ = false;
   // the one sign-out a rejection takes, and the sign-in page's notice for it
   authlogout::SignedOutNotice signedOutNotice_;
+  // from a deletion confirmed here until its sign-out, and its erase alone
+  authlogout::DeletionHere deletion_;
+  bool signingOutDeleted_ = false;
+  // what runs before that sign-out: the sheets that wait for it
+  std::vector<std::function<void()>> deletedDone_;
   // NoteOwnSessionSignOut, until a sign-in or a sign-out
   bool ownSessionSignOut_ = false;
   // what the main window's account sign-in notice says, None for nothing:

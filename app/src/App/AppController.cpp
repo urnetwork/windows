@@ -373,6 +373,8 @@ void AppController::Start() {
         sidecar_.SetSignIn(epoch);
       } else if (s == AuthState::LoggedOut) {
         sidecar_.SetSignIn(std::nullopt);
+        // the person signed out themselves while the deletion was on its way
+        if (!signingOutDeleted_) deletion_.Over();
       }
       OnAuthState(s, e);
     });
@@ -764,7 +766,63 @@ std::shared_ptr<const urnet::Sidecar> AppController::CurrentSidecar() const {
   return {attached, &attached->sidecar};
 }
 
+void AppController::SignOutOfDeletedNetwork(const std::string& networkId, std::function<void()> done) {
+  static_assert(authlogout::kCauseNetworkDeleted == urnet::AuthLogoutCauseNetworkDeleted);
+  static_assert(authlogout::kEraseOtherMember == urnet::SidecarErrorOtherMember);
+  deletedDone_.push_back(std::move(done));
+  if (signingOutDeleted_) return;
+  signingOutDeleted_ = true;
+  const std::optional<std::uint64_t> signIn = sidecar_.signIn();
+  const auto finish = [this, signIn](authlogout::Notice notice) {
+    signingOutDeleted_ = false;
+    deletion_.Over();
+    // its sheet closes before the sign-in page comes
+    for (const auto& close : std::exchange(deletedDone_, {})) close();
+    // not somebody who signed in meanwhile
+    if (sdk_.IsLoggedIn() && (!signIn || sdk_.AuthEventIsCurrent(*signIn))) {
+      signedOutNotice_.Deleted(notice);
+      sdk_.Logout();
+    }
+  };
+  if (!CurrentSidecar()) {
+    finish(authlogout::Notice::None);
+    return;
+  }
+  // it stays open until the answer, which the sdk bounds
+  const auto attached = sidecar_.attached();
+  attached->sidecar.eraseDeletedNetwork(
+      *attached->api, networkId,
+      [this, attached, finish](std::optional<urnet::SidecarResult> result, std::optional<std::string>) {
+        const bool erased = result && result->ok;
+        const std::string code = result ? result->code.value_or(std::string()) : std::string();
+        OnUi([finish, erased, code] {
+          LogInfo("app: this computer's copy of the deleted network: {}", erased ? "erased" : "not erased (" + code + ")");
+          finish(authlogout::NoticeForErase(erased, code));
+        });
+      });
+}
+
+bool AppController::DeletionFailed() {
+  // the account's end is known, and this computer is being cleared of it
+  if (signingOutDeleted_) return true;
+  const std::optional<authlogout::DeletionHere::Held> held = deletion_.Failed();
+  if (!held) return false;
+  if (authlogout::SaysDeleted(held)) {
+    // as if it was answered: the erase asks the server itself whether it is gone
+    deletion_.Sent();
+    return true;
+  }
+  if (held->accountOnly) {
+    OnAccountSignInRequired(held->cause);
+  } else {
+    OnAuthInvalid(held->cause);
+  }
+  return false;
+}
+
 void AppController::OnAuthInvalid(const std::string& cause) {
+  // the sign-out follows the deletion's answer and the erase, which asks with this sign-in
+  if (deletion_.Holds(cause, /*accountOnly=*/false)) return;
   // With a session up the Api's listener and the device's both report the
   // rejection, and a sign-out the user made may have run before either: only
   // the first report to find the app signed in signs it out, and leaves the
@@ -775,6 +833,7 @@ void AppController::OnAuthInvalid(const std::string& cause) {
 }
 
 void AppController::OnAccountSignInRequired(const std::string& cause) {
+  if (deletion_.Holds(cause, /*accountOnly=*/true)) return;
   switch (authlogout::AccountSignInStepFor(sdk_.IsLoggedIn(), ownSessionSignOut_)) {
     case authlogout::AccountSignInStep::None:
       return;

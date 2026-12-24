@@ -303,7 +303,7 @@ func TestSessionsPresentationRejectsBrokenReadings(t *testing.T) {
 		return strings.Replace(source, "void Clear() { pending_ = Notice::None; }", "void Clear() {}", 1)
 	}, "a sign-in forgets an unshown notice")
 	requireSessionsFailure(t, "AuthLogoutNotice.h", func(source string) string {
-		return strings.Replace(source, `"sessions_signed_out_remotely" : ""`, `"sessions_sign_in_required" : ""`, 1)
+		return strings.Replace(source, `return "sessions_signed_out_remotely";`, `return "sessions_sign_in_required";`, 1)
 	}, "the sign-in page's notice")
 	requireSessionsFailure(t, "RelativeTimeSpan.h", func(source string) string {
 		return strings.Replace(source,

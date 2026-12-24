@@ -1088,6 +1088,7 @@
   </ItemGroup>
   <!-- pages that Android had and this app did not -->
   <ItemGroup Label="Sidecar Missing">
+    <ClCompile Include="Sidecar\Areas\Account\DeletedNetworkScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\LostKeysScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\ProviderKeySamples.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\ProviderKeys.cpp" />

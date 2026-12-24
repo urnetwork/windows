@@ -1523,6 +1523,17 @@ void TestSignedOutNotice() {
   }
   CheckText("This session was signed out from another device.",
             English(al::NoticeKey(al::Notice::SignedOutRemotely)), "the sign-in page's notice");
+  Check(al::NoticeFor("network_deleted") == al::Notice::NetworkDeleted, "network_deleted: the account or team is gone");
+  CheckText("deleted_network_either", al::NoticeKey(al::Notice::NetworkDeleted), "and the sign-in page says so");
+  Check(al::NoticeFor("network_deleted ") == al::Notice::None, "that cause too is spelled exactly");
+  // a deletion confirmed here, and what the erase of this computer's copy came to
+  Check(al::NoticeForErase(true, "") == al::Notice::None, "all of it is erased: nothing is left to say");
+  Check(al::NoticeForErase(false, "other_member") == al::Notice::None,
+        "a colleague's sidecar here keeps its own");
+  Check(al::NoticeForErase(false, "deletion_unheard") == al::Notice::NotErased &&
+            al::NoticeForErase(false, "") == al::Notice::NotErased,
+        "anything else left something here");
+  CheckText("deleted_network_failed", al::NoticeKey(al::Notice::NotErased), "and the sign-in page says that");
   CheckText("", al::NoticeKey(al::Notice::None), "nothing new has no words");
   CheckText(ss::SignInRequiredKey(/*signedOutRemotely=*/true),
             al::NoticeKey(al::Notice::SignedOutRemotely),
@@ -1572,6 +1583,56 @@ void TestSignedOutNotice() {
     CheckEq(1, app.signOuts, "signing this session out from the list signs the app out");
     Check(app.notice.Take() == al::Notice::None,
           "signing this session out here is not another device's sign-out");
+  }
+  // the account deleted here: its sign-out has the erase's notice, once
+  {
+    FakeApp app;
+    app.notice.Deleted(al::Notice::NotErased);
+    app.SignOut();
+    app.Report("network_deleted");
+    CheckEq(1, app.signOuts, "the server's report behind it signs nothing out again");
+    Check(app.notice.Take() == al::Notice::NotErased, "and leaves the erase's notice as it is");
+    Check(app.notice.Take() == al::Notice::None, "said once");
+  }
+  // the server ends the sign-in with the account, and says so before the deletion's answer
+  {
+    al::DeletionHere deletion;
+    Check(!deletion.Holds("network_deleted", false), "no deletion here: a report signs out at once");
+    Check(!deletion.Failed(), "and nothing waited");
+    deletion.Sent();
+    Check(deletion.Holds("network_deleted", false), "from the request on the report waits");
+    Check(deletion.Holds("", true), "so does the second report of the same rejection");
+    const auto held = deletion.Failed();
+    Check(held && held->cause == "network_deleted" && !held->accountOnly, "the first one is what waited");
+    Check(al::SaysDeleted(held), "an answer that was lost doesn't undo what the server said");
+    Check(!deletion.Holds("session_revoked", false), "after it nothing waits any more");
+    deletion.Sent();
+    Check(deletion.Holds("session_revoked", false), "another device's sign-out waits too");
+    const auto other = deletion.Failed();
+    Check(other && !al::SaysDeleted(other), "it says nothing of the account, and signs out after a refusal");
+    deletion.Sent();
+    Check(!al::SaysDeleted(deletion.Failed()), "a refused deletion with no report leaves the sign-in");
+    deletion.Sent();
+    (void)deletion.Holds("network_deleted", false);
+    deletion.Over();
+    Check(!deletion.Failed(), "what waited is over with the sign-out");
+  }
+  // its sheet was closed and opened again while the request was out: there are two
+  {
+    al::DeletionHere deletion;
+    deletion.Sent();
+    (void)deletion.Holds("network_deleted", false);
+    deletion.Sent();
+    Check(al::SaysDeleted(deletion.Failed()), "a second request forgets no report");
+    Check(deletion.Holds("network_deleted", false), "and the other's answer is still waited for");
+    deletion.Over();
+    Check(!deletion.Holds("network_deleted", false), "until the sign-out, which ends both");
+    deletion.Sent();
+    deletion.Sent();
+    (void)deletion.Holds("session_revoked", false);
+    Check(!deletion.Failed(), "one refusal signs out nobody while the other may have deleted it");
+    Check(deletion.Holds("network_deleted", false), "the account's end takes the place of another cause");
+    Check(al::SaysDeleted(deletion.Failed()), "and is what the last answer finds");
   }
   // the app's own Sign out, and a revocation that raced it
   {

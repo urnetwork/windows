@@ -676,7 +676,7 @@ func TestBittensorKeyCardLeadsAndBackUpFirst(t *testing.T) {
 		"if (BittensorKeyNeedsBackup(networkId_)) {", `keyWarning.Text(Loc("bittensor_key_delete_account_message_2"));`,
 		`dialog_.SecondaryButtonText(Loc("bittensor_key_back_up_first"));`, "self->backUpFirstChosen_ = true;")
 	requireBittensorKeyOrder(t, "DeleteAccountSheet::Submit", bittensorKeyBody(t, "SettingsSheets.cpp", deleteSheet, "void DeleteAccountSheet::Submit("),
-		"if (ok) {", "ForgetBittensorKey(networkId);", "sdk->Logout();")
+		"if (deleted) {", "ForgetBittensorKey(networkId);", "App().SignOutOfDeletedNetwork(deletedId,")
 	sessions := stripComments(readAppSource(t, "SessionsPage.cpp"))
 	requireBittensorKeyOrder(t, "SessionsPage::ConfirmSignOut", bittensorKeyBody(t, "SessionsPage.cpp", sessions, "winrt::fire_and_forget SessionsPage::ConfirmSignOut("),
 		"current = row->current;", "if (current) {", "if (BittensorKeyNeedsBackup(networkId)) {", `Loc("bittensor_key_sign_out_message")`)
