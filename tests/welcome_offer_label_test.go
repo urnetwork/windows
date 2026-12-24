@@ -17,7 +17,7 @@ import (
 // off. The months count no longer appears in any of it.
 
 func TestWelcomeOfferPageStatesThePercentOff(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	data, err := os.ReadFile(filepath.Join(root, "app", "src", "App", "Onboarding.cpp"))
 	if err != nil {
 		t.Fatal(err)
@@ -40,7 +40,7 @@ func TestWelcomeOfferPageStatesThePercentOff(t *testing.T) {
 }
 
 func TestWelcomeOfferCopyCatalog(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	want := map[string]map[string]string{
 		"en": {
 			"welcome_offer_eyebrow":             "Welcome offer",
@@ -53,13 +53,13 @@ func TestWelcomeOfferCopyCatalog(t *testing.T) {
 	}
 	for locale, values := range want {
 		for name, value := range values {
-			if got := reswValue(t, root, locale, name); got != value {
+			if got := ReswValue(t, root, locale, name); got != value {
 				t.Errorf("%s %s = %q, want %q", locale, name, got, value)
 			}
 		}
 	}
 	for _, retired := range []string{"offer_months_free_headline.other", "offer_cta_start_trial_months_free.other"} {
-		if got := reswValue(t, root, "en", retired); got != "" {
+		if got := ReswValue(t, root, "en", retired); got != "" {
 			t.Errorf("en catalog still carries %s = %q", retired, got)
 		}
 	}

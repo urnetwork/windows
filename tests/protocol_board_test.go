@@ -5,7 +5,6 @@ package tests
 import (
 	"html"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -22,148 +21,20 @@ import (
 // the card ahead of the list, the tile's reading of the card's answer, the
 // shared name switch, the detail sheet and what a screen reader hears.
 
-// Compile the Protocol board spec (app/tools/protocol-board-tests.cpp,
-// header-only). extra adds compiler arguments ahead of the source.
-func buildProtocolBoardTests(t *testing.T, extra ...string) string {
-	t.Helper()
-	compiler, err := exec.LookPath("c++")
-	if err != nil {
-		t.Fatal("protocol board tests require a C++20 compiler: ", err)
-	}
-	root := repositoryRoot(t)
-	program := filepath.Join(t.TempDir(), "protocol-board-tests")
-	arguments := []string{"-std=c++20", "-Wall", "-Wextra", "-Werror",
-		"-I" + filepath.Join(root, "app", "src", "App")}
-	arguments = append(arguments, extra...)
-	arguments = append(arguments, filepath.Join(root, "app", "tools", "protocol-board-tests.cpp"), "-o", program)
-	if output, err := exec.Command(compiler, arguments...).CombinedOutput(); err != nil {
-		t.Fatalf("build protocol board tests: %v\n%s", err, output)
-	}
-	return program
-}
-
-func runProtocolBoardTests(t *testing.T, program string) {
-	t.Helper()
-	if output, err := exec.Command(program).CombinedOutput(); err != nil {
-		t.Fatalf("protocol board: %v\n%s", err, output)
-	} else {
-		t.Logf("%s", output)
-	}
-}
-
 // Compile and execute the spec: the readers on both shapes a nullable number
 // can take, the words, the banners, the chart, the claim prompt, the card in
 // every state, the list with the line and the caller's row, the "you" bar,
 // the detail sheet, the tile, the list's geometry and the model's fences.
 func TestProtocolBoardPresentation(t *testing.T) {
-	runProtocolBoardTests(t, buildProtocolBoardTests(t))
-}
-
-// The same spec with the readers run on the generated header's result types,
-// and the board's two calls made through the generated Api over a fake of the
-// C ABI functions it calls: the JSON the wrapper sends (the page size and the
-// cursor) and the JSON the sdk answers with, as Go writes it, read the way the
-// board reads it. The header is git-ignored (fetch-deps unpacks it into
-// app/third_party/urnetwork-sdk/<arch>; URNETWORK_SDK_INCLUDE names another
-// directory) and needs nlohmann/json, so a host without them skips this, and
-// so does a header from before SnTop.
-func TestProtocolBoardPresentationAgainstSdkHeader(t *testing.T) {
-	root := repositoryRoot(t)
-	sdkDir := protocolBoardSdkHeaderDir(t, root)
-	if sdkDir == "" {
-		t.Skip("no urnetwork_sdk.hpp with SnTop and SnTopMe (set URNETWORK_SDK_INCLUDE)")
-	}
-	jsonDir, found := jsonIncludeDir(root)
-	if !found {
-		t.Skip("no nlohmann/json.hpp (set URNETWORK_JSON_INCLUDE)")
-	}
-	// System includes: the generated wrapper does not build with -Wextra -Werror.
-	extra := []string{"-DURNW_PROTOCOL_BOARD_TESTS_SDK", "-isystem", sdkDir}
-	if jsonDir != "" {
-		extra = append(extra, "-isystem", jsonDir)
-	}
-	t.Logf("against %s", filepath.Join(sdkDir, "urnetwork_sdk.hpp"))
-	runProtocolBoardTests(t, buildProtocolBoardTests(t, extra...))
-
-	// the sdk carries a null cutoff as 0 with has_claimed_cutoff false: a
-	// reader that ignores the flag shows 0
-	requireProtocolBoardFailureWith(t, extra, func(source string) string {
-		return strings.Replace(source,
-			"      return (s).has_##field ? Optional<V>((s).field) : std::nullopt;                   \\\n",
-			"      return Optional<V>((s).field);                                                   \\\n", 1)
-	}, "sdk header: a null cutoff and precision stay unknown, not 0")
-}
-
-// The directory of a urnetwork_sdk.hpp that has SnTop and SnTopMe, or "".
-func protocolBoardSdkHeaderDir(t *testing.T, root string) string {
-	t.Helper()
-	explicit := os.Getenv("URNETWORK_SDK_INCLUDE")
-	candidates := []string{}
-	if explicit != "" {
-		candidates = append(candidates, explicit)
-	}
-	for _, arch := range []string{"amd64", "arm64"} {
-		candidates = append(candidates, filepath.Join(root, "app", "third_party", "urnetwork-sdk", arch))
-	}
-	for _, dir := range candidates {
-		header, err := os.ReadFile(filepath.Join(dir, "urnetwork_sdk.hpp"))
-		if err != nil {
-			if dir == explicit {
-				t.Fatalf("URNETWORK_SDK_INCLUDE=%s: %v", explicit, err)
-			}
-			continue
-		}
-		missing := ""
-		for _, want := range []string{"struct SnTopResult {", "struct SnTopMeResult {",
-			"void snTop(const std::optional<SnTopArgs>& args, SnTopCallback callback) const;",
-			"void snTopMe(SnTopMeCallback callback) const;"} {
-			if !strings.Contains(string(header), want) {
-				missing = want
-				break
-			}
-		}
-		if missing == "" {
-			return dir
-		}
-		if dir == explicit {
-			t.Fatalf("URNETWORK_SDK_INCLUDE=%s: urnetwork_sdk.hpp has no %s", explicit, missing)
-		}
-		t.Logf("%s: urnetwork_sdk.hpp predates SnTop", dir)
-	}
-	return ""
+	t.Parallel()
+	RunProtocolBoardTests(t, BuildProtocolBoardTests(t))
 }
 
 // Run the spec against a rewritten copy of ProtocolBoardPresentation.h and
 // require that it fails, naming want.
 func requireProtocolBoardFailure(t *testing.T, mutate func(string) string, want string) {
 	t.Helper()
-	requireProtocolBoardFailureWith(t, nil, mutate, want)
-}
-
-// requireProtocolBoardFailure, with the spec built with extra arguments ahead
-// of the rewritten header's directory (the sdk header build's).
-func requireProtocolBoardFailureWith(t *testing.T, extra []string, mutate func(string) string, want string) {
-	t.Helper()
-	const header = "ProtocolBoardPresentation.h"
-	root := repositoryRoot(t)
-	source, err := os.ReadFile(filepath.Join(root, "app", "src", "App", header))
-	if err != nil {
-		t.Fatal(err)
-	}
-	changed := mutate(string(source))
-	if changed == string(source) {
-		t.Fatalf("negative control did not change the production %s", header)
-	}
-	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, header), []byte(changed), 0600); err != nil {
-		t.Fatal(err)
-	}
-	// -iquote: searched for the spec's quoted include ahead of the app's -I
-	program := buildProtocolBoardTests(t, append(append([]string{}, extra...), "-iquote", dir)...)
-	output, err := exec.Command(program).CombinedOutput()
-	if err == nil || !strings.Contains(string(output), want) {
-		t.Fatalf("negative control on %s was not detected (want %q): %v\n%s", header, want, err, output)
-	}
+	RequireProtocolBoardFailureWith(t, nil, mutate, want)
 }
 
 // The spec catches each way the board could misread the server or mislead a
@@ -185,6 +56,7 @@ func requireProtocolBoardFailureWith(t *testing.T, extra []string, mutate func(s
 // of the scroll position, a stale incentive shown as fresh, and an
 // unmeasurable network's card keeping a prompt.
 func TestProtocolBoardPresentationRejectsBrokenReadings(t *testing.T) {
+	t.Parallel()
 	controls := []struct {
 		old, new, want string
 	}{
@@ -273,7 +145,7 @@ func TestProtocolBoardPresentationRejectsBrokenReadings(t *testing.T) {
 // The spec's English is the catalog's: every key it reads, word for word, so
 // its cases read what the app shows.
 func TestProtocolBoardSpecEnglishIsTheCatalogs(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	spec, err := os.ReadFile(filepath.Join(root, "app", "tools", "protocol-board-tests.cpp"))
 	if err != nil {
 		t.Fatal(err)
@@ -312,7 +184,7 @@ func TestProtocolBoardSpecEnglishIsTheCatalogs(t *testing.T) {
 			})
 			english += text
 		}
-		if got := html.UnescapeString(reswValue(t, root, "en", key)); got != english {
+		if got := html.UnescapeString(ReswValue(t, root, "en", key)); got != english {
 			t.Errorf("protocol-board-tests.cpp's English for %s is %q; Strings/en/Resources.resw has %q", key, english, got)
 		}
 	}
@@ -348,11 +220,11 @@ var protocolBoardStoreKeys = []string{
 // every locale the store translates the screen into, and the sources read
 // every LEADERTOP key.
 func TestProtocolBoardStringsExist(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	keyPattern := regexp.MustCompile(`"((?:leaderboard_protocol|leaderboard_tab_protocol|earnings_top200)[a-z0-9_]*)"`)
 	keys := map[string]bool{}
 	for _, name := range []string{"ProtocolBoardPresentation.h", "ProtocolBoard.cpp", "WalletPage.cpp"} {
-		for _, match := range keyPattern.FindAllStringSubmatch(stripComments(readAppSource(t, name)), -1) {
+		for _, match := range keyPattern.FindAllStringSubmatch(StripComments(ReadAppSource(t, name)), -1) {
 			keys[match[1]] = true
 		}
 	}
@@ -363,20 +235,20 @@ func TestProtocolBoardStringsExist(t *testing.T) {
 	}
 	for key := range keys {
 		for _, locale := range []string{"en", "de", "ja", "ar", "zh-Hans"} {
-			if reswValue(t, root, locale, key) == "" {
+			if ReswValue(t, root, locale, key) == "" {
 				t.Errorf("the Protocol board reads %q, which %s/Resources.resw does not define", key, locale)
 			}
 		}
 	}
 	// the reused keys, by name (CONTRACT.md: the name switch, close and retry)
-	board := stripComments(readAppSource(t, "ProtocolBoard.cpp"))
+	board := StripComments(ReadAppSource(t, "ProtocolBoard.cpp"))
 	for _, key := range []string{"show_on_points_leaderboard", "retry", "close", "something_went_wrong",
 		"please_login_to_urnetwork", "leaderboard_position_indicator"} {
 		if !strings.Contains(board, `Loc("`+key+`")`) {
 			t.Errorf("ProtocolBoard.cpp no longer reads %s", key)
 		}
 	}
-	presentation := stripComments(readAppSource(t, "ProtocolBoardPresentation.h"))
+	presentation := StripComments(ReadAppSource(t, "ProtocolBoardPresentation.h"))
 	for _, key := range []string{"anonymous", "top200_bound_detail"} {
 		if !strings.Contains(presentation, `"`+key+`"`) {
 			t.Errorf("ProtocolBoardPresentation.h no longer reads %s", key)
@@ -384,7 +256,7 @@ func TestProtocolBoardStringsExist(t *testing.T) {
 	}
 	// the tile's old reading is gone with its keys (the store moves windows to
 	// deprecated for them)
-	wallet := stripComments(readAppSource(t, "WalletPage.cpp"))
+	wallet := StripComments(ReadAppSource(t, "WalletPage.cpp"))
 	for _, key := range []string{"top200_you_qualify", "top200_detail", "top200_bound_status"} {
 		if strings.Contains(wallet, `"`+key+`"`) {
 			t.Errorf("WalletPage.cpp still reads %s: the tile reads GET /sn/top/me now", key)
@@ -400,9 +272,9 @@ func TestProtocolBoardStringsExist(t *testing.T) {
 // only when it is the latest; a page from another snapshot reloads from the
 // top; a sign-out resets the board; the tile reads the card's answer.
 func TestProtocolBoardWiring(t *testing.T) {
-	board := stripComments(readAppSource(t, "ProtocolBoard.cpp"))
+	board := StripComments(ReadAppSource(t, "ProtocolBoard.cpp"))
 	body := func(signature string) string {
-		return definitionBody(t, "ProtocolBoard.cpp", board, signature)
+		return DefinitionBody(t, "ProtocolBoard.cpp", board, signature)
 	}
 	requireAll := func(name, source string, wants ...string) {
 		t.Helper()
@@ -458,7 +330,7 @@ func TestProtocolBoardWiring(t *testing.T) {
 	// the thumb's and the chart's pointer: PointerPoint::Position needs the
 	// complete Microsoft.UI.Input projection first (the build failure
 	// TestWalletPositionIndicatorIncludesCompletePointerPointType records)
-	rawBoard := readAppSource(t, "ProtocolBoard.cpp")
+	rawBoard := ReadAppSource(t, "ProtocolBoard.cpp")
 	projection := strings.Index(rawBoard, `#include <winrt/Microsoft.UI.Input.h>`)
 	pointer := strings.Index(rawBoard, ".GetCurrentPoint(")
 	if projection < 0 || pointer < 0 || projection > pointer {
@@ -468,10 +340,10 @@ func TestProtocolBoardWiring(t *testing.T) {
 	// the tile reads the card's answer, and only with a session
 	requireAll("ProtocolBoard::RenderTile", body("void ProtocolBoard::RenderTile() {"),
 		"w_.wallet().ApplyTop200(HasSession() ? pb::TileFor(state.me, snapshot, BoardText()) : pb::Tile{});")
-	// "Claim on Earnings": the tile when the wallet pane shows it, else the tile's own claim
+	// "Claim on Earnings": the tile when the wallet pane shows it, else the Top 200 screen
 	requireSessionsOrder(t, "ProtocolBoard::ClaimOnEarnings", body("void ProtocolBoard::ClaimOnEarnings() {"),
 		"w_.WalletPaneA().Visibility() == Visibility::Visible", "w_.Top200Panel().StartBringIntoView();",
-		"return;", "w_.wallet().OnClaimTop200(nullptr, nullptr);")
+		"return;", "w_.wallet().ShowTop200Claim();")
 	// the claimed row's sheet: one sheet at a time, read from the board's rows
 	requireSessionsOrder(t, "ProtocolBoard::ShowDetail",
 		body("winrt::fire_and_forget ProtocolBoard::ShowDetail(int64_t position) {"),
@@ -502,9 +374,9 @@ func TestProtocolBoardWiring(t *testing.T) {
 	}
 
 	// the page: three boards, Protocol first and the default
-	wallet := stripComments(readAppSource(t, "WalletPage.cpp"))
+	wallet := StripComments(ReadAppSource(t, "WalletPage.cpp"))
 	walletBody := func(signature string) string {
-		return definitionBody(t, "WalletPage.cpp", wallet, signature)
+		return DefinitionBody(t, "WalletPage.cpp", wallet, signature)
 	}
 	requireSessionsOrder(t, "WalletPage::ApplyPointsBoardStrings", walletBody("void WalletPage::ApplyPointsBoardStrings() {"),
 		`w_.ProtocolBoardItem().Text(Loc("leaderboard_tab_protocol"));`, `w_.PointsBoardItem().Text(Loc("points"));`,
@@ -553,17 +425,17 @@ func TestProtocolBoardWiring(t *testing.T) {
 		"RequestNamePublic(pointsPublicToggle_.IsOn());")
 
 	// the fold: the card ahead of the list below the three-pane width
-	window := stripComments(readAppSource(t, "MainWindow.xaml.cpp"))
-	fold := definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::ApplyWalletFold(bool earningsThree, bool earningsTwo) {")
+	window := StripComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
+	fold := DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::ApplyWalletFold(bool earningsThree, bool earningsTwo) {")
 	requireSessionsOrder(t, "MainWindow::ApplyWalletFold", fold,
 		"FoldBack(ProtocolNetworkHost(), ProtocolCompactHost(), protocolNetworkHome_.parent,",
 		"FoldBack(PointsNetworkHost(), fold,",
 		"FoldIn(ProtocolNetworkHost(), ProtocolCompactHost(), protocolNetworkHome_.parent);")
-	requireAll("MainWindow::RecordFoldHomes", definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::RecordFoldHomes() {"),
+	requireAll("MainWindow::RecordFoldHomes", DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::RecordFoldHomes() {"),
 		"record(ProtocolNetworkHost(), WalletPaneCStack(), protocolNetworkHome_);")
 
 	// the markup
-	markup := readAppSource(t, "MainWindow.xaml")
+	markup := ReadAppSource(t, "MainWindow.xaml")
 	for _, name := range []string{"ProtocolBoardItem", "ProtocolHost", "ProtocolScroll", "ProtocolScrollContent",
 		"ProtocolCompactHost", "ProtocolNotice", "ProtocolRows", "ProtocolFooterRing", "ProtocolFooterText",
 		"ProtocolRetryButton", "ProtocolYouHost", "ProtocolNetworkHost", "Top200ChipHost", "Top200Projected",
@@ -586,7 +458,7 @@ func TestProtocolBoardWiring(t *testing.T) {
 		t.Error("MainWindow.xaml: the Protocol block opens pane C, ahead of the points block")
 	}
 
-	project := readAppSource(t, "App.vcxproj")
+	project := ReadAppSource(t, "App.vcxproj")
 	for _, item := range []string{`<ClCompile Include="ProtocolBoard.cpp" />`, `<ClInclude Include="ProtocolBoard.h" />`,
 		`<ClInclude Include="ProtocolBoardPresentation.h" />`} {
 		if !strings.Contains(project, item) {

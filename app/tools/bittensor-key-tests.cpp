@@ -386,7 +386,28 @@ void TestStoreFormat() {
   Check(!btkeystore::EncodeItem({"5F3s", ""}).has_value(), "no protected phrase");
   Check(!btkeystore::DecodeItem(std::string(btkeystore::kMaxFileBytes + 1, 'x')).has_value(), "too big");
 
-  TEST_CASE("the notes: written, read back, removed by an empty value, and never more than a line");
+  TEST_CASE("the Top 200 spot's key: an item of its own, and anything else is not one");
+  const std::string blob("\x01\x00\x0a\xff", 4);
+  const auto spot = btkeystore::EncodeSpot(blob);
+  Check(spot.has_value() && btkeystore::DecodeSpot(*spot) == blob, "it round-trips");
+  Check(!btkeystore::EncodeSpot("").has_value(), "no protected seed");
+  Check(!btkeystore::DecodeSpot("").has_value(), "an empty file is not a key, and not \"no key\"");
+  Check(!btkeystore::DecodeSpot(btkeystore::kSpotMagic).has_value(), "no blob");
+  Check(!btkeystore::DecodeSpot(std::string(btkeystore::kSpotMagic) +
+                                std::string(btkeystore::kMaxFileBytes, 'x')).has_value(), "too big");
+  if (bytes && spot) {
+    Check(!btkeystore::DecodeSpot(*bytes).has_value() && !btkeystore::DecodeItem(*spot).has_value(),
+          "neither file reads as the other");
+  }
+  Check(btkeystore::SpotEntropy("a") != btkeystore::Entropy("a"), "the spot's own entropy");
+  Check(btkeystore::SpotEntropy("a") != btkeystore::SpotEntropy("b"), "and each network's own");
+  Check(btkeystore::SeedFits(std::string(64, 'a')) && btkeystore::SeedFits(std::string(64, 'F')), "a seed");
+  for (std::string const& seed : {std::string(), std::string(63, 'a'), std::string(65, 'a'), std::string(64, 'g'),
+                                  std::string(63, 'a') + "\n"}) {
+    Check(!btkeystore::SeedFits(seed), "a seed is 32 bytes of hex");
+  }
+
+  TEST_CASE("the notes: written, read back, removed by an empty value, and a name of one line");
   btkeystore::Notes notes;
   Check(btkeystore::WriteNote(notes, "saved_address", "5F3s"), "a note");
   Check(btkeystore::WriteNote(notes, "reminder_at_millis", "1800000000000"), "another");
@@ -395,11 +416,20 @@ void TestStoreFormat() {
   Check(btkeystore::WriteNote(notes, "saved_address", ""), "an empty value");
   Check(notes.count("saved_address") == 0 && notes.size() == 1, "removes the note");
   Check(!btkeystore::WriteNote(notes, "evil\tname", "x"), "a tab in the name");
-  Check(!btkeystore::WriteNote(notes, "name", "two\nlines"), "a line break in the value");
+  Check(!btkeystore::WriteNote(notes, "two\nlines", "x"), "a line break in the name");
+  Check(!btkeystore::WriteNote(notes, "name", std::string(btkeystore::kMaxNoteBytes + 1, 'x')), "too long a value");
   Check(!btkeystore::WriteNote(notes, "", "x"), "no name");
   Check(notes.size() == 1, "a refused note changes nothing");
   const btkeystore::Notes junk = btkeystore::DecodeNotes("no tab here\n\tno name\nempty\t\nok\tvalue\n");
   Check(junk.size() == 1 && junk.count("ok") == 1 && junk.at("ok") == "value", "lines that aren't notes are dropped");
+
+  TEST_CASE("a note's value is any text, 1 KB of it and more, on the file's one line");
+  const std::string any = std::string("{\"a\":\"b\\n\"}\n\ttwo\r\n\\") + std::string("\0end", 4);
+  btkeystore::Notes held;
+  Check(btkeystore::WriteNote(held, btkeystore::kNotePendingConvert, any), "any text is taken");
+  Check(btkeystore::WriteNote(held, "long", std::string(1024, 'x')), "1 KB is taken");
+  Check(btkeystore::DecodeNotes(btkeystore::EncodeNotes(held)) == held, "any text round-trips");
+  Check(btkeystore::DecodeNotes("saved_address\t5F3s\n").at("saved_address") == "5F3s", "an earlier build's file");
 }
 
 #if defined(URNW_BITTENSOR_KEY_TESTS_SDK)

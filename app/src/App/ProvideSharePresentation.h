@@ -25,6 +25,8 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
+#include <utility>
 #include <vector>
 
 namespace urnw::provideshare {
@@ -96,5 +98,47 @@ constexpr StatusLine StatusLineFor(const Status& status) {
   if (0 < status.monthly_byte_count) return StatusLine::UsedOfLimit;
   return StatusLine::Used;
 }
+
+// When a session's limits are known: once its DeviceRemote has synced with the
+// service's device. Until then the remote answers no limits and no data, which
+// reads as the owner's No limit. So the page gets no status, which hides the
+// pickers.
+//
+// Each session has its number (SdkHost::sessionGeneration_), and what comes
+// late for an older one is dropped. Not locked: SdkHost holds its own lock.
+template <typename Status>
+class LimitsFeed {
+ public:
+  // A session begins; 0 is none.
+  void Begin(std::uint64_t generation) {
+    generation_ = generation;
+    known_ = false;
+    told_.reset();
+  }
+
+  // The device told, or a read answered, `status`. Whether to show it now: one
+  // from before the sync is kept, and shows with it.
+  bool Tell(std::uint64_t generation, std::optional<Status> status) {
+    if (generation != generation_) return false;
+    told_ = std::move(status);
+    return known_;
+  }
+
+  // The remote has synced. Whether the status kept is to be shown now: at the
+  // first sync only, the limits staying known while the service is away.
+  bool Synced(std::uint64_t generation) {
+    if (generation != generation_ || known_) return false;
+    known_ = true;
+    return told_.has_value();
+  }
+
+  bool Known() const { return known_; }
+  const std::optional<Status>& Told() const { return told_; }
+
+ private:
+  std::uint64_t generation_ = 0;
+  bool known_ = false;
+  std::optional<Status> told_;
+};
 
 }  // namespace urnw::provideshare

@@ -30,9 +30,9 @@ func slowSpecProgram(t *testing.T, spec, header string, mutate func(string) stri
 	if err != nil {
 		t.Fatal("the slow-internet specs require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	includeDir := t.TempDir()
-	source := readAppSource(t, header)
+	source := ReadAppSource(t, header)
 	content := source
 	if mutate != nil {
 		content = mutate(source)
@@ -82,7 +82,8 @@ func replaceSlowOnce(t *testing.T, header, source, old, replacement string) stri
 // Execute the spec: the depth table and its interpolation, the tray's four
 // icons, the geometry at every size drawn, and the fades between depths.
 func TestTunnelIndicator(t *testing.T) {
-	if !strings.Contains(readAppSource(t, "App.vcxproj"), `<ClInclude Include="TunnelIndicator.h" />`) {
+	t.Parallel()
+	if !strings.Contains(ReadAppSource(t, "App.vcxproj"), `<ClInclude Include="TunnelIndicator.h" />`) {
 		t.Error("App.vcxproj does not list TunnelIndicator.h")
 	}
 	program := slowSpecProgram(t, "tunnel-indicator-tests.cpp", "TunnelIndicator.h", nil)
@@ -102,6 +103,7 @@ func requireTunnelFailure(t *testing.T, old, replacement string, wants ...string
 
 // A heavier outer stroke no longer fits the box at 0.094 S.
 func TestTunnelIndicatorRejectsAnotherOuterStroke(t *testing.T) {
+	t.Parallel()
 	requireTunnelFailure(t, "inline constexpr double kOuterStroke = 0.094;",
 		"inline constexpr double kOuterStroke = 0.1;",
 		"FAIL the outer square fits the box", "at 24.0000: the outer stroke is 2.4000",
@@ -110,6 +112,7 @@ func TestTunnelIndicatorRejectsAnotherOuterStroke(t *testing.T) {
 
 // The vanishing point at the centre gives even gaps: no tunnel.
 func TestTunnelIndicatorRejectsACentredVanishingPoint(t *testing.T) {
+	t.Parallel()
 	requireTunnelFailure(t, "inline constexpr double kVanishingPoint = 0.55;",
 		"inline constexpr double kVanishingPoint = 0.5;",
 		"FAIL the gaps", "the left gap is the wider")
@@ -117,6 +120,7 @@ func TestTunnelIndicatorRejectsACentredVanishingPoint(t *testing.T) {
 
 // A tunnel built from the inside outward.
 func TestTunnelIndicatorRejectsBuildingFromTheInside(t *testing.T) {
+	t.Parallel()
 	requireTunnelFailure(t, "      const int order = index - fromDepth;\n",
 		"      const int order = toDepth - 1 - index;\n",
 		"FAIL deeper fades in from the outside")
@@ -124,6 +128,7 @@ func TestTunnelIndicatorRejectsBuildingFromTheInside(t *testing.T) {
 
 // The fade-out's stagger on the fade-in.
 func TestTunnelIndicatorRejectsTheWrongStagger(t *testing.T) {
+	t.Parallel()
 	requireTunnelFailure(t, "inline constexpr int64_t kFadeInStaggerMillis = 110;",
 		"inline constexpr int64_t kFadeInStaggerMillis = 90;",
 		"FAIL deeper fades in from the outside", "0 to 6 builds in 870 ms, not 970")
@@ -131,6 +136,7 @@ func TestTunnelIndicatorRejectsTheWrongStagger(t *testing.T) {
 
 // A small quality at another step drew nothing.
 func TestTunnelIndicatorRejectsDroppingTheOneSquareFloor(t *testing.T) {
+	t.Parallel()
 	requireTunnelFailure(t, "  return std::clamp(static_cast<int>(std::lround(depth)), 1, kMaxDepth);\n",
 		"  return std::clamp(static_cast<int>(std::lround(depth)), 0, kMaxDepth);\n",
 		"FAIL another step interpolates", "quality 0.1000 interpolates to 0 squares, not 1")
@@ -138,6 +144,7 @@ func TestTunnelIndicatorRejectsDroppingTheOneSquareFloor(t *testing.T) {
 
 // A depth between two rows read as the shallower icon.
 func TestTunnelIndicatorRejectsTheShallowerIcon(t *testing.T) {
+	t.Parallel()
 	requireTunnelFailure(t, "    if (depth <= kDepthByLevel[level]) return level;\n",
 		"    if (depth < kDepthByLevel[level]) return level - 1;\n",
 		"FAIL the tray icons", "3 squares take icon 2, not 3")
@@ -145,6 +152,7 @@ func TestTunnelIndicatorRejectsTheShallowerIcon(t *testing.T) {
 
 // The pill faded with the first square to fade instead of the last.
 func TestTunnelIndicatorRejectsThePillLeavingEarly(t *testing.T) {
+	t.Parallel()
 	requireTunnelFailure(t, "  return fades.empty() ? 0 : fades.back().beginMillis;\n",
 		"  return fades.empty() ? 0 : fades.front().beginMillis;\n",
 		"FAIL the pill waits for the last square")
@@ -173,8 +181,8 @@ func tunnelGeneratorConstant(t *testing.T, generator, name string) string {
 // The tray's icons and the pill draw one tunnel: the generator's constants and
 // depth table are the header's.
 func TestTunnelIndicatorMatchesTheIconGenerator(t *testing.T) {
-	header := stripComments(readAppSource(t, "TunnelIndicator.h"))
-	data, err := os.ReadFile(filepath.Join(repositoryRoot(t), "app", "tools", "make-icons", "tunnel.go"))
+	header := StripComments(ReadAppSource(t, "TunnelIndicator.h"))
+	data, err := os.ReadFile(filepath.Join(RepositoryRoot(t), "app", "tools", "make-icons", "tunnel.go"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -236,9 +244,9 @@ func tunnelIconFrames(t *testing.T, path string) map[int]*image.NRGBA {
 // each in resource.h's order, a line each in App.rc, and TrayIcon taking them
 // in the state art's place while the tray says slow.
 func TestTunnelIndicatorTrayIcons(t *testing.T) {
-	root := repositoryRoot(t)
-	resource := stripComments(readAppSource(t, "resource.h"))
-	script := stripComments(readAppSource(t, "App.rc"))
+	root := RepositoryRoot(t)
+	resource := StripComments(ReadAppSource(t, "resource.h"))
+	script := StripComments(ReadAppSource(t, "App.rc"))
 	defines := map[string]int{}
 	for _, match := range regexp.MustCompile(`#define (IDI_TRAY_\w+) (\d+)`).FindAllStringSubmatch(resource, -1) {
 		var value int
@@ -277,20 +285,20 @@ func TestTunnelIndicatorTrayIcons(t *testing.T) {
 			}
 		}
 	}
-	tray := stripComments(readAppSource(t, "TrayIcon.cpp"))
-	icon := definitionBody(t, "TrayIcon.cpp", tray, "HICON TrayIcon::CurrentIcon() {")
-	provideRequire(t, "TrayIcon::CurrentIcon", icon,
+	tray := StripComments(ReadAppSource(t, "TrayIcon.cpp"))
+	icon := DefinitionBody(t, "TrayIcon.cpp", tray, "HICON TrayIcon::CurrentIcon() {")
+	ProvideRequire(t, "TrayIcon::CurrentIcon", icon,
 		"(darkTaskbar_ ? IDI_TRAY_DARK_SLOW_BASE : IDI_TRAY_LIGHT_SLOW_BASE) + slowIcon_ - 1",
 		"(darkTaskbar_ ? IDI_TRAY_DARK_BASE : IDI_TRAY_LIGHT_BASE) + static_cast<int>(state_)")
-	set := definitionBody(t, "TrayIcon.cpp", tray, "void TrayIcon::SetState(TrayState state, int slowIcon) {")
-	provideRequire(t, "TrayIcon::SetState", set, "slowIcon_ = 0 < slowIcon && slowIcon <= 4 ? slowIcon : 0;", "UpdateIcon();")
+	set := DefinitionBody(t, "TrayIcon.cpp", tray, "void TrayIcon::SetState(TrayState state, int slowIcon) {")
+	ProvideRequire(t, "TrayIcon::SetState", set, "slowIcon_ = 0 < slowIcon && slowIcon <= 4 ? slowIcon : 0;", "UpdateIcon();")
 }
 
 // The committed icons are what the generator draws now: regenerated into a
 // scratch folder, every frame's pixels match (one step of alpha apart at most,
 // for floating point that differs between machines).
 func TestTunnelIndicatorTrayIconsAreCurrent(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	output := t.TempDir()
 	generate := exec.Command("go", "run", "./app/tools/make-icons", "-only-tunnel", "-out", output)
 	generate.Dir = root

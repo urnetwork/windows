@@ -15,34 +15,9 @@ import (
 // stripped so prose cannot satisfy a contract: a decision with no caller is the
 // defect this repo keeps relearning.
 
-// Each needle must occur in text.
-func provideRequire(t *testing.T, where, text string, needles ...string) {
-	t.Helper()
-	for _, needle := range needles {
-		if !strings.Contains(text, needle) {
-			t.Errorf("%s is missing %q", where, needle)
-		}
-	}
-}
-
-// first must occur in text, and before second, which must occur too.
-func provideRequireOrder(t *testing.T, where, text, first, second string) {
-	t.Helper()
-	a := strings.Index(text, first)
-	b := strings.Index(text, second)
-	if a < 0 || b < 0 || a >= b {
-		t.Errorf("%s must have %q before %q", where, first, second)
-	}
-}
-
 // The service's TunnelController.cpp, comments stripped.
 func tunnelControllerSource(t *testing.T) string {
-	return stripComments(readServiceSource(t, "TunnelController.cpp"))
-}
-
-// The app's SdkHost.cpp, comments stripped.
-func sdkHostSource(t *testing.T) string {
-	return stripComments(readAppSource(t, "SdkHost.cpp"))
+	return StripComments(ReadServiceSource(t, "TunnelController.cpp"))
 }
 
 // The provider-only device is steps 3 and 4 of a bring-up and nothing after
@@ -51,9 +26,9 @@ func sdkHostSource(t *testing.T) string {
 // the tunnel session's device everywhere else.
 func TestProvideWiringProviderTouchesNoMachineState(t *testing.T) {
 	source := tunnelControllerSource(t)
-	start := definitionBody(t, "TunnelController.cpp", source,
+	start := DefinitionBody(t, "TunnelController.cpp", source,
 		"bool TunnelController::StartProvider(")
-	provideRequire(t, "StartProvider", start,
+	ProvideRequire(t, "StartProvider", start,
 		"providerSpace_ = ImportNetworkSpaceLocked(request.network_space_json);",
 		"providerDevice_ = std::make_unique<urnet::DeviceLocal>(",
 		"NewDeviceLocked(*providerSpace_",
@@ -78,9 +53,9 @@ func TestProvideWiringProviderTouchesNoMachineState(t *testing.T) {
 // Every refusal is decided with the shared helper, before anything is retired
 // or built: a tunnel session, the armed floor, a held device, a restart.
 func TestProvideWiringServiceRefusesBeforeBuilding(t *testing.T) {
-	start := definitionBody(t, "TunnelController.cpp", tunnelControllerSource(t),
+	start := DefinitionBody(t, "TunnelController.cpp", tunnelControllerSource(t),
 		"bool TunnelController::StartProvider(")
-	provideRequire(t, "StartProvider", start,
+	ProvideRequire(t, "StartProvider", start,
 		"lock.try_lock_for(kStopLockBudget)",
 		"proto::IsSessionLive(state_)",
 		"device_ != nullptr",
@@ -89,12 +64,12 @@ func TestProvideWiringServiceRefusesBeforeBuilding(t *testing.T) {
 		"state.deviceStillHeld = abandoned.outstanding > 0;",
 		"state.restartPending = SelfRestartPending();",
 		"provide::RefusalReason(refusal)")
-	provideRequireOrder(t, "StartProvider", start,
+	ProvideRequireOrder(t, "StartProvider", start,
 		"provide::ProviderStartRefusal(mode, state)", "RetireProviderDeviceLocked();")
-	provideRequireOrder(t, "StartProvider", start,
+	ProvideRequireOrder(t, "StartProvider", start,
 		"provide::ProviderStartRefusal(mode, state)", "NewDeviceLocked(")
 	// the same request keeps the device and only applies the mode
-	provideRequireOrder(t, "StartProvider", start,
+	ProvideRequireOrder(t, "StartProvider", start,
 		"proto::SameProviderDevice(providerRequest_, request)", "RetireProviderDeviceLocked();")
 }
 
@@ -105,20 +80,20 @@ func TestProvideWiringServiceRefusesBeforeBuilding(t *testing.T) {
 // devices come from one copy of the identity rules.
 func TestProvideWiringEveryTeardownRetiresTheProvider(t *testing.T) {
 	source := tunnelControllerSource(t)
-	stop := definitionBody(t, "TunnelController.cpp", source,
+	stop := DefinitionBody(t, "TunnelController.cpp", source,
 		"void TunnelController::StopLocked(bool finalDisarm, bool disconnect, bool selfInitiated)")
-	provideRequireOrder(t, "StopLocked", stop,
+	ProvideRequireOrder(t, "StopLocked", stop,
 		"RevertMachineStateLocked(finalDisarm, hadRoutes, selfInitiated);", "RetireProviderDeviceLocked();")
-	provideRequireOrder(t, "StopLocked", stop,
+	ProvideRequireOrder(t, "StopLocked", stop,
 		"RetireProviderDeviceLocked();", "TearDownSessionLocked(keepDevice, &kept);")
-	startLocked := definitionBody(t, "TunnelController.cpp", source,
+	startLocked := DefinitionBody(t, "TunnelController.cpp", source,
 		"proto::TunnelStatus TunnelController::StartLocked(")
 	// the provider-only device leaves its role before the opening teardown would
 	// retire it
-	provideRequireOrder(t, "StartLocked", startLocked,
+	ProvideRequireOrder(t, "StartLocked", startLocked,
 		"HandedOffDevice handedOff = TakeProviderDeviceLocked(config);", "StopLocked(")
-	provideRequireOrder(t, "StartLocked", startLocked, "StopLocked(", "NewDeviceLocked(")
-	provideRequire(t, "StartLocked", startLocked,
+	ProvideRequireOrder(t, "StartLocked", startLocked, "StopLocked(", "NewDeviceLocked(")
+	ProvideRequire(t, "StartLocked", startLocked,
 		"networkSpace_ = ImportNetworkSpaceLocked(config.network_space_json);",
 		"device_ = std::move(handedOff.device);",
 		"networkSpace_ = std::move(handedOff.space);")
@@ -126,17 +101,17 @@ func TestProvideWiringEveryTeardownRetiresTheProvider(t *testing.T) {
 		t.Error("StartLocked builds its DeviceLocal directly instead of through NewDeviceLocked: " +
 			"the tunnel and the provider-only device must share one copy of the identity rules")
 	}
-	retire := definitionBody(t, "TunnelController.cpp", source,
+	retire := DefinitionBody(t, "TunnelController.cpp", source,
 		"void TunnelController::RetireProviderDeviceLocked()")
-	provideRequire(t, "RetireProviderDeviceLocked", retire,
+	ProvideRequire(t, "RetireProviderDeviceLocked", retire,
 		"providerDevice_.reset();", "device->close();", "AbandonHazard::HoldsSessionDevice")
-	provideRequireOrder(t, "RetireProviderDeviceLocked", retire, "PublishStatusLocked();", "RunBounded(")
-	logout := definitionBody(t, "TunnelController.cpp", source,
+	ProvideRequireOrder(t, "RetireProviderDeviceLocked", retire, "PublishStatusLocked();", "RunBounded(")
+	logout := DefinitionBody(t, "TunnelController.cpp", source,
 		"bool TunnelController::Logout(const std::string& networkSpaceJson)")
-	provideRequire(t, "Logout", logout, "StopLocked(")
-	stopProvider := definitionBody(t, "TunnelController.cpp", source,
+	ProvideRequire(t, "Logout", logout, "StopLocked(")
+	stopProvider := DefinitionBody(t, "TunnelController.cpp", source,
 		"bool TunnelController::StopProvider()")
-	provideRequire(t, "StopProvider", stopProvider, "RetireProviderDeviceLocked();")
+	ProvideRequire(t, "StopProvider", stopProvider, "RetireProviderDeviceLocked();")
 	for _, forbidden := range []string{"StopLocked(", "ApplyWfpLocked(", "wfp_."} {
 		if strings.Contains(stopProvider, forbidden) {
 			t.Errorf("StopProvider must retire the provider-only device and touch nothing "+
@@ -150,9 +125,9 @@ func TestProvideWiringEveryTeardownRetiresTheProvider(t *testing.T) {
 // mode change.
 func TestProvideWiringStatusReportsTheProvider(t *testing.T) {
 	source := tunnelControllerSource(t)
-	compose := definitionBody(t, "TunnelController.cpp", source,
+	compose := DefinitionBody(t, "TunnelController.cpp", source,
 		"proto::TunnelStatus TunnelController::ComposeStatusLocked()")
-	provideRequire(t, "ComposeStatusLocked", compose,
+	ProvideRequire(t, "ComposeStatusLocked", compose,
 		"s.provider_running = providerDevice_ != nullptr;",
 		"s.provider_control_mode = providerRequest_.provide_mode;",
 		"s.provider_mode = providerTier_;",
@@ -161,9 +136,9 @@ func TestProvideWiringStatusReportsTheProvider(t *testing.T) {
 		t.Error("ComposeStatusLocked calls into the provider device: it runs on the teardown " +
 			"path and may not re-enter the SDK")
 	}
-	facts := definitionBody(t, "TunnelController.cpp", source,
+	facts := DefinitionBody(t, "TunnelController.cpp", source,
 		"void TunnelController::ReadProviderFactsLocked()")
-	provideRequire(t, "ReadProviderFactsLocked", facts,
+	ProvideRequire(t, "ReadProviderFactsLocked", facts,
 		"providerDevice_->getProvideMode()", "providerDevice_->getProvideSecretKeys()",
 		"urnet::ProvideModeNetwork")
 }
@@ -171,20 +146,20 @@ func TestProvideWiringStatusReportsTheProvider(t *testing.T) {
 // start_provider and stop_provider reach the controller, the request names the
 // device exactly before anything happens, and the new state is pushed.
 func TestProvideWiringControlServerVerbs(t *testing.T) {
-	server := stripComments(readServiceSource(t, "ControlServer.cpp"))
-	handle := definitionBody(t, "ControlServer.cpp", server,
+	server := StripComments(ReadServiceSource(t, "ControlServer.cpp"))
+	handle := DefinitionBody(t, "ControlServer.cpp", server,
 		"nlohmann::json ControlServer::Handle(")
-	provideRequireOrder(t, "Handle", handle, "proto::msg::kStartProvider", "tunnel_.StartProvider(req, error)")
-	provideRequireOrder(t, "Handle", handle,
+	ProvideRequireOrder(t, "Handle", handle, "proto::msg::kStartProvider", "tunnel_.StartProvider(req, error)")
+	ProvideRequireOrder(t, "Handle", handle,
 		"rpcsession::IsPairableInstanceId(req.instance_id)", "tunnel_.StartProvider(req, error)")
-	provideRequireOrder(t, "Handle", handle, "proto::msg::kStopProvider", "tunnel_.StopProvider()")
+	ProvideRequireOrder(t, "Handle", handle, "proto::msg::kStopProvider", "tunnel_.StopProvider()")
 	at := strings.Index(handle, "proto::msg::kStartProvider")
 	if at >= 0 {
 		branch := handle[at:]
 		if end := strings.Index(branch, "proto::msg::kStopProvider"); end >= 0 {
 			branch = branch[:end]
 		}
-		provideRequire(t, "the start_provider branch", branch,
+		ProvideRequire(t, "the start_provider branch", branch,
 			"reply.ok = tunnel_.StartProvider(req, error);", "reply.status = tunnel_.Status();",
 			"PushState();")
 	}
@@ -195,31 +170,31 @@ func TestProvideWiringControlServerVerbs(t *testing.T) {
 // after a launch, service recovery or network-server change that found nothing
 // to reattach to — and a provider request runs it without a gesture.
 func TestProvideWiringAppReconcilesAfterDisconnectAndLaunch(t *testing.T) {
-	source := sdkHostSource(t)
-	worker := definitionBody(t, "SdkHost.cpp", source, "void SdkHost::SessionWorkerLoop()")
+	source := SdkHostSource(t)
+	worker := DefinitionBody(t, "SdkHost.cpp", source, "void SdkHost::SessionWorkerLoop()")
 	reconcile := "if (!device_) ReconcileProviderLocked(req.reason);"
-	provideRequireOrder(t, "SessionWorkerLoop", worker, "service_.StopTunnel();", reconcile)
-	provideRequireOrder(t, "SessionWorkerLoop", worker,
+	ProvideRequireOrder(t, "SessionWorkerLoop", worker, "service_.StopTunnel();", reconcile)
+	ProvideRequireOrder(t, "SessionWorkerLoop", worker,
 		"ok = BootstrapSession(req.reason, attachOnly);", reconcile)
-	provideRequireOrder(t, "SessionWorkerLoop", worker, "if (req.kind == ConnectKind::Provider)",
+	ProvideRequireOrder(t, "SessionWorkerLoop", worker, "if (req.kind == ConnectKind::Provider)",
 		"const gesture::Plan plan = gesture::Decide(g, facts, app);")
 	provider := worker[strings.Index(worker, "if (req.kind == ConnectKind::Provider)")+1:]
 	if end := strings.Index(provider, "continue;"); end >= 0 {
 		provider = provider[:end]
-		provideRequire(t, "the provider pass", provider, "ReconcileProviderLocked(req.reason);")
+		ProvideRequire(t, "the provider pass", provider, "ReconcileProviderLocked(req.reason);")
 	} else {
 		t.Error("the provider pass must end the iteration (continue) before the gesture table")
 	}
-	initialize := definitionBody(t, "SdkHost.cpp", source, "bool SdkHost::Initialize()")
-	provideRequire(t, "Initialize", initialize, `EnsureSession("resume");`,
+	initialize := DefinitionBody(t, "SdkHost.cpp", source, "bool SdkHost::Initialize()")
+	ProvideRequire(t, "Initialize", initialize, `EnsureSession("resume");`,
 		`RequestProviderReconcile("launch, signed out");`)
-	request := definitionBody(t, "SdkHost.cpp", source,
+	request := DefinitionBody(t, "SdkHost.cpp", source,
 		"void SdkHost::RequestProviderReconcile(const char* reason)")
-	provideRequire(t, "RequestProviderReconcile", request, "r.kind = ConnectKind::Provider;",
+	ProvideRequire(t, "RequestProviderReconcile", request, "r.kind = ConnectKind::Provider;",
 		"RequestSession(std::move(r));")
-	session := definitionBody(t, "SdkHost.cpp", source,
+	session := DefinitionBody(t, "SdkHost.cpp", source,
 		"void SdkHost::RequestSession(SessionRequest request)")
-	provideRequire(t, "RequestSession", session,
+	ProvideRequire(t, "RequestSession", session,
 		"request.kind == ConnectKind::Provider && pending_.kind != ConnectKind::Provider",
 		"pending_.kind != ConnectKind::Provider")
 }
@@ -228,49 +203,49 @@ func TestProvideWiringAppReconcilesAfterDisconnectAndLaunch(t *testing.T) {
 // space change and an unexpected drop each keep the service in step — queued
 // on the worker, never on the calling (UI) thread.
 func TestProvideWiringAppReconcilesOnModePolicyAndKillSwitch(t *testing.T) {
-	source := sdkHostSource(t)
-	mode := definitionBody(t, "SdkHost.cpp", source,
+	source := SdkHostSource(t)
+	mode := DefinitionBody(t, "SdkHost.cpp", source,
 		"void SdkHost::SetProvideControlMode(const std::string& mode)")
-	provideRequireOrder(t, "SetProvideControlMode", mode,
+	ProvideRequireOrder(t, "SetProvideControlMode", mode,
 		"localState_->setProvideControlMode(mode);", `if (!device_) RequestProviderReconcile("provide mode changed");`)
-	transport := definitionBody(t, "SdkHost.cpp", source,
+	transport := DefinitionBody(t, "SdkHost.cpp", source,
 		"void SdkHost::ApplyTransportSettings(")
-	provideRequireOrder(t, "ApplyTransportSettings", transport,
+	ProvideRequireOrder(t, "ApplyTransportSettings", transport,
 		"localState_->setProviderTransportSettings(settings);",
 		"if (provider && !device_) RequestProviderReconcile(")
-	killSwitch := definitionBody(t, "SdkHost.cpp", source, "void SdkHost::SetKillSwitch(bool on,")
-	provideRequireOrder(t, "SetKillSwitch", killSwitch, "service_.SetKillSwitch(on)",
+	killSwitch := DefinitionBody(t, "SdkHost.cpp", source, "void SdkHost::SetKillSwitch(bool on,")
+	ProvideRequireOrder(t, "SetKillSwitch", killSwitch, "service_.SetKillSwitch(on)",
 		"if (!on && !device_) RequestProviderReconcile(")
-	register := definitionBody(t, "SdkHost.cpp", source, "void SdkHost::RegisterNetworkClient(")
-	provideRequireOrder(t, "RegisterNetworkClient", register,
+	register := DefinitionBody(t, "SdkHost.cpp", source, "void SdkHost::RegisterNetworkClient(")
+	ProvideRequireOrder(t, "RegisterNetworkClient", register,
 		"SetRegistrationAuthState(signOutEpoch,", "} else if (r.ok) {")
-	provideRequireOrder(t, "RegisterNetworkClient", register,
+	ProvideRequireOrder(t, "RegisterNetworkClient", register,
 		"} else if (r.ok) {", `RequestProviderReconcile("signed in");`)
-	provideRequireOrder(t, "RegisterNetworkClient", register,
+	ProvideRequireOrder(t, "RegisterNetworkClient", register,
 		"localState_->setByClientJwt(*result->by_client_jwt);", "if (!persistenceError.empty())")
-	provideRequireOrder(t, "RegisterNetworkClient", register,
+	ProvideRequireOrder(t, "RegisterNetworkClient", register,
 		`complete(AuthResult{false, false, persistenceError});`, "LogInfo(\"sdkhost: signed in;")
-	server := definitionBody(t, "SdkHost.cpp", source, "bool SdkHost::ApplyNetworkServer(")
-	provideRequire(t, "ApplyNetworkServer", server, `EnsureSession("network server change");`,
+	server := DefinitionBody(t, "SdkHost.cpp", source, "bool SdkHost::ApplyNetworkServer(")
+	ProvideRequire(t, "ApplyNetworkServer", server, `EnsureSession("network server change");`,
 		`RequestProviderReconcile("network server change, signed out");`)
-	initialize := definitionBody(t, "SdkHost.cpp", source, "bool SdkHost::Initialize()")
+	initialize := DefinitionBody(t, "SdkHost.cpp", source, "bool SdkHost::Initialize()")
 	handler := handlerSource(t, "SdkHost.cpp", initialize, "service_.SetStateHandler(")
-	provideRequireOrder(t, "the service state handler", handler,
+	ProvideRequireOrder(t, "the service state handler", handler,
 		"proto::IsFailsafeStop(st.stop_reason)", `EnsureSession("unexpected drop"`)
-	provideRequire(t, "the service state handler", handler, "proto::IsSessionLive(before)")
+	ProvideRequire(t, "the service state handler", handler, "proto::IsSessionLive(before)")
 }
 
 // The reconcile decides with the shared step from one get_state, sends the
 // stored identity, space, mode and provider policy, and leaves a session alone.
 func TestProvideWiringReconcileUsesTheSharedStep(t *testing.T) {
-	source := sdkHostSource(t)
-	reconcile := definitionBody(t, "SdkHost.cpp", source,
+	source := SdkHostSource(t)
+	reconcile := DefinitionBody(t, "SdkHost.cpp", source,
 		"void SdkHost::ReconcileProviderLocked(const char* reason)")
-	provideRequireOrder(t, "ReconcileProviderLocked", reconcile, "if (device_ || !localState_) return;",
+	ProvideRequireOrder(t, "ReconcileProviderLocked", reconcile, "if (device_ || !localState_) return;",
 		"CurrentServiceStatusLocked(answered)")
-	provideRequireOrder(t, "ReconcileProviderLocked", reconcile, "CurrentServiceStatusLocked(answered)",
+	ProvideRequireOrder(t, "ReconcileProviderLocked", reconcile, "CurrentServiceStatusLocked(answered)",
 		"provide::DisconnectedProviderStep(mode, proto::ProviderFactsFrom(st, answered))")
-	provideRequire(t, "ReconcileProviderLocked", reconcile,
+	ProvideRequire(t, "ReconcileProviderLocked", reconcile,
 		`std::string mode = "never";`,
 		"mode = localState_->getProvideControlMode();",
 		"request.by_jwt = clientJwt;",
@@ -281,10 +256,10 @@ func TestProvideWiringReconcileUsesTheSharedStep(t *testing.T) {
 		"service_.StartProvider(request, &after, &error)",
 		"service_.StopProvider(&after, &error)",
 		"AdoptServiceFacts(*after);")
-	client := stripComments(readAppSource(t, "ServiceClient.cpp"))
-	provideRequire(t, "ServiceClient.cpp", client, "proto::msg::kStartProvider",
+	client := StripComments(ReadAppSource(t, "ServiceClient.cpp"))
+	ProvideRequire(t, "ServiceClient.cpp", client, "proto::msg::kStartProvider",
 		"proto::msg::kStopProvider")
-	call := definitionBody(t, "ServiceClient.cpp", client, "bool ServiceClient::CallProvider(")
+	call := DefinitionBody(t, "ServiceClient.cpp", client, "bool ServiceClient::CallProvider(")
 	if strings.Contains(call, "TunnelState::Error") {
 		t.Error("CallProvider folds a refusal into the status state: a refused provider says " +
 			"nothing about the tunnel")
@@ -296,12 +271,12 @@ func TestProvideWiringReconcileUsesTheSharedStep(t *testing.T) {
 // count is its get_provider_stats answer, and one it does not know is not shown
 // as zero.
 func TestProvideWiringIndicatorShowsTheProvider(t *testing.T) {
-	source := sdkHostSource(t)
-	stats := definitionBody(t, "SdkHost.cpp", source, "LiveStats SdkHost::ReadStats()")
-	provideRequireOrder(t, "ReadStats", stats, "} else if (!device_) {", "FillProviderOnlyStats(s);")
-	fill := definitionBody(t, "SdkHost.cpp", source,
+	source := SdkHostSource(t)
+	stats := DefinitionBody(t, "SdkHost.cpp", source, "LiveStats SdkHost::ReadStats()")
+	ProvideRequireOrder(t, "ReadStats", stats, "} else if (!device_) {", "FillProviderOnlyStats(s);")
+	fill := DefinitionBody(t, "SdkHost.cpp", source,
 		"void SdkHost::FillProviderOnlyStats(LiveStats& stats) const")
-	provideRequire(t, "FillProviderOnlyStats", fill,
+	ProvideRequire(t, "FillProviderOnlyStats", fill,
 		"if (!serviceProviderRunning_.load()) return;",
 		"stats.provideMode = serviceProviderMode_.load();",
 		"stats.provideEnabled = stats.provideMode != 0;",
@@ -309,26 +284,26 @@ func TestProvideWiringIndicatorShowsTheProvider(t *testing.T) {
 		"const int64_t clients = serviceProviderClients_.load();",
 		"stats.provideClients = clients < 0 ? 0 : clients;",
 		"stats.provideClientsUnknown = stats.provideEnabled && clients < 0;")
-	adopt := definitionBody(t, "SdkHost.cpp", source,
+	adopt := DefinitionBody(t, "SdkHost.cpp", source,
 		"void SdkHost::AdoptServiceFacts(const proto::TunnelStatus& st)")
-	provideRequire(t, "AdoptServiceFacts", adopt,
+	ProvideRequire(t, "AdoptServiceFacts", adopt,
 		"serviceProviderRunning_.exchange(st.provider_running);",
 		"serviceProviderKnown_.store(true);")
 	for _, name := range []string{"void SdkHost::OnServiceDisconnected()", "void SdkHost::SignOutTailLocked()"} {
-		body := definitionBody(t, "SdkHost.cpp", source, name)
-		provideRequire(t, name, body, "serviceProviderRunning_.store(false);")
+		body := DefinitionBody(t, "SdkHost.cpp", source, name)
+		ProvideRequire(t, name, body, "serviceProviderRunning_.store(false);")
 	}
-	initialize := definitionBody(t, "SdkHost.cpp", source, "bool SdkHost::Initialize()")
+	initialize := DefinitionBody(t, "SdkHost.cpp", source, "bool SdkHost::Initialize()")
 	handler := handlerSource(t, "SdkHost.cpp", initialize, "service_.SetStateHandler(")
-	provideRequireOrder(t, "the service state handler", handler,
+	ProvideRequireOrder(t, "the service state handler", handler,
 		"if (!HasSession()) FillProviderOnlyStats(stats);", "onStats_(stats);")
-	page := stripComments(readAppSource(t, "ConnectPage.cpp"))
-	provideRequire(t, "ConnectPage.cpp", page,
+	page := StripComments(ReadAppSource(t, "ConnectPage.cpp"))
+	ProvideRequire(t, "ConnectPage.cpp", page,
 		"if (stats.provideEnabled && !stats.provideClientsUnknown) {",
 		"urnw::ProvideModeVisualFor(stats.provideMode, stats.providePaused)",
 		"stats.provideEnabled && stats.provideHasNetworkKey")
 	project := readCommonSource(t, "Common.vcxproj")
-	provideRequire(t, "Common.vcxproj", project, `<ClInclude Include="ProvideLifecycle.h" />`)
+	ProvideRequire(t, "Common.vcxproj", project, `<ClInclude Include="ProvideLifecycle.h" />`)
 }
 
 // A start_provider that replaces the running provider-only device says which
@@ -338,14 +313,14 @@ func TestProvideWiringIndicatorShowsTheProvider(t *testing.T) {
 // proto::JwtSubject, and the protocol spec holds it to that.)
 func TestProvideWiringReplacingTheDeviceNamesTheDifference(t *testing.T) {
 	source := tunnelControllerSource(t)
-	start := definitionBody(t, "TunnelController.cpp", source,
+	start := DefinitionBody(t, "TunnelController.cpp", source,
 		"bool TunnelController::StartProvider(")
-	provideRequireOrder(t, "StartProvider", start,
+	ProvideRequireOrder(t, "StartProvider", start,
 		"proto::SameProviderDevice(providerRequest_, request)", "provide::DifferingIdentityFields(")
-	provideRequireOrder(t, "StartProvider", start,
+	ProvideRequireOrder(t, "StartProvider", start,
 		"provide::DifferingIdentityFields(", "RetireProviderDeviceLocked();")
-	resume := definitionBody(t, "TunnelController.cpp", source,
+	resume := DefinitionBody(t, "TunnelController.cpp", source,
 		"void TunnelController::ResumeProvidingLocked(KeptSessionDevice kept)")
-	provideRequireOrder(t, "ResumeProvidingLocked", resume,
+	ProvideRequireOrder(t, "ResumeProvidingLocked", resume,
 		"providerRequest_ = sessionIdentity_;", "PublishStatusLocked();")
 }

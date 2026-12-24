@@ -23,7 +23,7 @@ func startupRegistrationTestProgram(t *testing.T, mutate func(string) string) st
 	if err != nil {
 		t.Fatal("startup registration tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	includeDir := t.TempDir()
 	for _, name := range []string{"StartupRegistration.h", "InstanceHandover.h"} {
 		source, err := os.ReadFile(filepath.Join(root, "app", "src", "Common", name))
@@ -57,6 +57,7 @@ func startupRegistrationTestProgram(t *testing.T, mutate func(string) string) st
 // clears that; and a launch brings an existing registration up to date
 // without ever creating one.
 func TestStartupRegistration(t *testing.T) {
+	t.Parallel()
 	if !strings.Contains(readCommonSource(t, "Common.vcxproj"), `<ClInclude Include="StartupRegistration.h" />`) {
 		t.Error("Common.vcxproj does not list StartupRegistration.h")
 	}
@@ -92,6 +93,7 @@ func startupRegistrationReplace(t *testing.T, source, old, replacement string) s
 // macOS's default is off. Turn it on by default, or let a launch create the
 // registration, and the spec must fail.
 func TestStartupRegistrationRejectsADefaultOtherThanMacOS(t *testing.T) {
+	t.Parallel()
 	requireStartupRegistrationFailure(t, func(source string) string {
 		return startupRegistrationReplace(t, source,
 			"inline constexpr bool kDefaultEnabled = false;", "inline constexpr bool kDefaultEnabled = true;")
@@ -106,6 +108,7 @@ func TestStartupRegistrationRejectsADefaultOtherThanMacOS(t *testing.T) {
 // Turning it off must remove what turning it on wrote, and Task Manager's
 // record of it. Leave either, and the spec must fail.
 func TestStartupRegistrationRejectsAnOffThatLeavesARegistration(t *testing.T) {
+	t.Parallel()
 	requireStartupRegistrationFailure(t, func(source string) string {
 		return startupRegistrationReplace(t, source,
 			"    plan.deleteCommand = registration.command.has_value();\n", "")
@@ -120,6 +123,7 @@ func TestStartupRegistrationRejectsAnOffThatLeavesARegistration(t *testing.T) {
 // turning it on here must clear it, and a launch must leave it alone. Break
 // any of those, and the spec must fail.
 func TestStartupRegistrationRejectsIgnoringTaskManager(t *testing.T) {
+	t.Parallel()
 	requireStartupRegistrationFailure(t, func(source string) string {
 		return startupRegistrationReplace(t, source,
 			"  return registration.command.has_value() && !DisabledInTaskManager(registration);\n",
@@ -139,6 +143,7 @@ func TestStartupRegistrationRejectsIgnoringTaskManager(t *testing.T) {
 // A launch brings an existing registration up to date: another path, or one
 // without --autostart. Skip that, and the spec must fail.
 func TestStartupRegistrationRejectsAStaleRegistration(t *testing.T) {
+	t.Parallel()
 	requireStartupRegistrationFailure(t, func(source string) string {
 		return startupRegistrationReplace(t, source,
 			"  if (registration.command && *registration.command != command) {\n    plan.writeCommand = std::wstring(command);\n  }\n",
@@ -150,6 +155,7 @@ func TestStartupRegistrationRejectsAStaleRegistration(t *testing.T) {
 // argument after it is read as --autostart. Drop the quotes, and the spec
 // must fail.
 func TestStartupRegistrationRejectsAnUnquotedCommand(t *testing.T) {
+	t.Parallel()
 	requireStartupRegistrationFailure(t, func(source string) string {
 		unquoted := startupRegistrationReplace(t, source,
 			"  std::wstring command = L\"\\\"\";\n", "  std::wstring command;\n")

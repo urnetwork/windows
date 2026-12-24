@@ -174,12 +174,15 @@ inline constexpr const char* kLookupResultKeys[] = {
 
 // Who answered a lookup (DnsLookupSummary.SourceKey) when it is not a
 // selection, which names it by a preset's name (kNameKeys) or by its pick's
-// label (kPickLabelKeys): no arguments.
+// label (kPickLabelKeys): no arguments. bypass_vpn is a name a host split rule
+// bypasses, answered by this device's own resolver (sdk phase 1b, the split
+// rule mode's own words).
 inline constexpr const char* kLookupSourceKeys[] = {
     "dns_lookup_source_failover",
     "fast_dns_on_connect",
     "dns_builtin_blocker_label",
     "dns_lookup_source_local",
+    "bypass_vpn",
 };
 
 // The pills the sdk puts over the summary (DnsSelectionSummary.PillKey), by

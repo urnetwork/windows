@@ -116,6 +116,14 @@ inline constexpr ThemeColor kSecondaryFill{{255, 0xFF, 0xFF, 0xFF}, {255, 0xF1, 
 // text's white (17.0:1)
 inline constexpr ThemeColor kSnackbarFill{{255, 0x1C, 0x1C, 0x1C}, {255, 0x10, 0x10, 0x10}};
 inline constexpr ThemeColor kSnackbarText{{255, 0xFF, 0xFF, 0xFF}, {255, 0xE9, 0xEB, 0xEF}};
+// the connect pill stack's hairline (pro-quality-speed-pill.html): the mode
+// and post-quantum pills' 1 px outline and the rule before the Auto tag
+inline constexpr ThemeColor kHairline{{255, 0x33, 0x33, 0x33}, {255, 0xC2, 0xC6, 0xCD}};
+// the pill stack's toast (the same mock): the light theme's card under the
+// dark page, the dark theme's card under the light one, its words the other
+// theme's primary text (#101010 on #E9EBEF 15.9:1, white on #1C1C1C 17.0:1)
+inline constexpr ThemeColor kToastFill{{255, 0xE9, 0xEB, 0xEF}, {255, 0x1C, 0x1C, 0x1C}};
+inline constexpr ThemeColor kToastText{{255, 0x10, 0x10, 0x10}, {255, 0xFF, 0xFF, 0xFF}};
 
 // ---- text ----
 // the primary text: white (the dark review: 19.0:1 on the page, 17.0:1 on a
@@ -170,8 +178,8 @@ inline constexpr ThemeColor kActionText{{255, 0x63, 0x8B, 0xFC}, {255, 0x00, 0x3
 // kUrAmber cover those. Light: a dark gold, since it is also the plan's words.
 inline constexpr ThemeColor kProGold{{255, 0xFF, 0xC4, 0x00}, {255, 0x6A, 0x51, 0x00}};
 inline constexpr ThemeColor kProGoldLight{{255, 0xFF, 0xE0, 0x82}, {255, 0x6A, 0x51, 0x00}};
-// the golds as fills under kInverseText (the plan picker's pill): bright in
-// both themes
+// the golds as fills, bright in both themes, kInverseText reading on both (the
+// plan picker's halo and gold wash)
 inline constexpr ThemeColor kProGoldFill{{255, 0xFF, 0xC4, 0x00}, {255, 0xFF, 0xC4, 0x00}};
 inline constexpr ThemeColor kProGoldLightFill{{255, 0xFF, 0xE0, 0x82}, {255, 0xFF, 0xE0, 0x82}};
 

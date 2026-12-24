@@ -21,18 +21,18 @@ import (
 //   - SdkHost keeps no writer or reader of its own for the value.
 
 func TestPrivateExtenderSavesThroughTheSdkController(t *testing.T) {
-	page := stripComments(readAppSource(t, "AccountPage.cpp"))
-	save := definitionBody(t, "AccountPage.cpp", page, "winrt::fire_and_forget AccountPage::SavePrivateExtender()")
-	provideRequireOrder(t, "SavePrivateExtender", save, "const auto controller = Sdk().ExtenderController();",
+	page := StripComments(ReadAppSource(t, "AccountPage.cpp"))
+	save := DefinitionBody(t, "AccountPage.cpp", page, "winrt::fire_and_forget AccountPage::SavePrivateExtender()")
+	ProvideRequireOrder(t, "SavePrivateExtender", save, "const auto controller = Sdk().ExtenderController();",
 		"if (!controller) co_return;")
-	provideRequireOrder(t, "SavePrivateExtender", save, "co_await winrt::resume_background();",
+	ProvideRequireOrder(t, "SavePrivateExtender", save, "co_await winrt::resume_background();",
 		"controller->setPrivateExtender(ip, secret);")
 	// the boxes show what the space holds once the sdk saved, read back
 	// through the controller off the UI thread
-	provideRequireOrder(t, "SavePrivateExtender", save, "controller->setPrivateExtender(ip, secret);",
+	ProvideRequireOrder(t, "SavePrivateExtender", save, "controller->setPrivateExtender(ip, secret);",
 		"controller->getPrivateExtender()")
-	provideRequireOrder(t, "SavePrivateExtender", save, "queue.TryEnqueue(", "page.privateIpBox_.Text(H(savedIp));")
-	provideRequireOrder(t, "SavePrivateExtender", save, "queue.TryEnqueue(",
+	ProvideRequireOrder(t, "SavePrivateExtender", save, "queue.TryEnqueue(", "page.privateIpBox_.Text(H(savedIp));")
+	ProvideRequireOrder(t, "SavePrivateExtender", save, "queue.TryEnqueue(",
 		"page.privateSecretBox_.Text(H(savedSecret));")
 	// the app's own write: the value built here and handed to the host
 	requireNone(t, "SavePrivateExtender", save, "SetNetExtender(", "urnet::NetExtender",
@@ -40,15 +40,15 @@ func TestPrivateExtenderSavesThroughTheSdkController(t *testing.T) {
 }
 
 func TestPrivateExtenderFormReadsTheSdkController(t *testing.T) {
-	page := stripComments(readAppSource(t, "AccountPage.cpp"))
-	read := definitionBody(t, "AccountPage.cpp", page, "ExtenderFormReading ReadExtenderForm(")
-	provideRequire(t, "ReadExtenderForm", read, "controller.getPrivateExtender()")
+	page := StripComments(ReadAppSource(t, "AccountPage.cpp"))
+	read := DefinitionBody(t, "AccountPage.cpp", page, "ExtenderFormReading ReadExtenderForm(")
+	ProvideRequire(t, "ReadExtenderForm", read, "controller.getPrivateExtender()")
 	requireNone(t, "ReadExtenderForm", read, "CurrentNetExtender(", "getNetExtender(")
 }
 
 func TestSdkHostKeepsNoPrivateExtenderWriter(t *testing.T) {
 	for _, name := range []string{"SdkHost.cpp", "SdkHost.h"} {
-		source := stripComments(readAppSource(t, name))
+		source := StripComments(ReadAppSource(t, name))
 		for _, copy := range []string{"SetNetExtender(", "CurrentNetExtender(", "net_extender =", "getNetExtender("} {
 			if strings.Contains(source, copy) {
 				t.Errorf("%s keeps its own private extender read or write (%s)", name, copy)

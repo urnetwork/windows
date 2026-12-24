@@ -21,6 +21,7 @@
 #include <thread>
 
 #include "AppLogHandles.h"
+#include "AppSplit.h"
 #include "CoalescedWorker.h"
 #include "EgressMonitor.h"
 #include "FlowOwner.h"
@@ -31,6 +32,7 @@
 #include "PacketPump.h"
 #include "Protocol.h"
 #include "Sdk.h"
+#include "SplitRules.h"
 #include "SplitTunnelClient.h"
 #include "TeardownPolicy.h"
 #include "TunnelWatchdog.h"
@@ -118,6 +120,26 @@ class TunnelController {
   // The status reports held_for_reconnect meanwhile. Bounded like Stop(); its
   // lock-free escape narrows to Armed instead of lifting.
   void Hold();
+  // An administrator stopped the service (the service manager's stop control,
+  // not a shutdown and not an installer's; ServiceStop.h, main.cpp): the
+  // system stop (owner decision 2026-12-18, "Yes, admin stop lifts it"). Stop()
+  // with the kill switch suspended: the floor and the persistent floor lift
+  // with the switch on too, and the stop is kept (PersistSystemStop) so that
+  // nothing arms again, at the service's next start or the machine's, until
+  // the user connects in the app (StartLocked) or signs out. The user's
+  // kill switch keeps its value. Bounded like Stop().
+  void SystemStop();
+  // THE BALANCE GATE'S HOLD (hold_start / release_start_hold; TeardownPolicy.h,
+  // owner 2026-12-18). The app's connect waits on a stale balance read before
+  // it sends start_tunnel, and the user's traffic is held meanwhile: from an
+  // idle service this puts the armed floor in force, kill switch on or off, and
+  // records the policy it found. The next start takes it over with no gap
+  // (StartLocked); a refusal gives that policy back (ReleaseStartGateHold),
+  // arming nothing new; the user's Disconnect or sign-out ends it by their own
+  // rule; and one nothing takes over or releases within kStartGateHoldMillis is
+  // released as a refusal. False when the floor could not be installed.
+  bool HoldForStartGate();
+  bool ReleaseStartGateHold();
 
   // THE DEAD-TUNNEL FAILSAFE'S ONLY ENTRY POINT. Called by TunnelWatchdog, from
   // the watchdog's own thread, for a verdict whose action is a teardown
@@ -166,9 +188,15 @@ class TunnelController {
   // push writes to: nothing it stops may then be reached by a push.
   void StopStatePushes() { egressPush_.Stop(); }
 
-  // Update the split-tunnel app set + mode (driver, if present). allowlist=false:
-  // excludedPaths bypass the tunnel; allowlist=true: ONLY excludedPaths tunnel.
-  bool SetSplitTunnel(const std::vector<std::string>& excludedPaths, bool allowlist);
+  // Update the split rules: the driver's app set and mode (allowlist false:
+  // excluded_app_paths bypass the tunnel; true: ONLY they tunnel), the
+  // firewall's split rules in whatever state it holds (the apps, and the
+  // hosts routed locally, go out directly in every state, the kill switch's
+  // included), and the pinned apps the flow-owner lookup answers for. Kept
+  // across this process for the kill switch's floor (split_rules.json), and
+  // the open connections the change moves are reset so they reconnect on
+  // their new path.
+  bool SetSplitTunnel(const proto::SetSplitTunnel& rules);
 
   // The user's kill-switch preference, pushed from the app, kept across this
   // process (PersistKillSwitch). LOCKDOWN (owner decision 2026-12-16, third
@@ -356,6 +384,11 @@ class TunnelController {
   // reports does not say it, and "on" over a firewall that is off is the
   // difference between a guarantee and a hope. Lock-free, like killSwitch_.
   bool KillSwitchPreference() const { return killSwitch_.load(); }
+  // The kill switch as every floor decision reads it: the user's switch, and
+  // no system stop holding it off (SystemStop). Lock-free, like killSwitch_.
+  bool KillSwitchInForce() const {
+    return urnw::KillSwitchInForce(killSwitch_.load(), systemStopped_.load());
+  }
 
   // upload_logs (Protocol.h; Common/LogUpload.h carries the lifecycle): "send
   // feedback with logs" uploads this service's glog files whether or not a
@@ -442,6 +475,13 @@ class TunnelController {
   static std::filesystem::path KillSwitchPath();
   static void PersistKillSwitch(bool on);
   static bool PersistedKillSwitch();
+  // The system stop (SystemStop), kept beside the kill switch preference until
+  // the user connects or signs out: while it is kept, the kill switch holds
+  // nothing (KillSwitchInForce) and a start of the service arms nothing.
+  // Removed by sign-out, `urnetworkd revert` and `purge-firewall` too.
+  static std::filesystem::path SystemStopPath();
+  static void PersistSystemStop(bool stopped);
+  static bool PersistedSystemStop();
   // At service start, before the control pipe serves: adopt the kept kill
   // switch and, when it is on, arm (lockdown: nobody is connected yet) with the
   // persistent floor refreshed; when it is off, make sure no floor is left.
@@ -592,10 +632,14 @@ class TunnelController {
   // some future path can forget half of.
   bool ApplyWfpLocked(WfpState state);
   // The parts of the WFP config that depend on NOTHING in the session: LAN, v6,
-  // and this executable's path. Static for the reason spelled out on the
-  // watchdog below — the armed policy has to be rebuildable from a thread that
-  // holds no lock and can read no session state.
-  static WfpConfig BaseWfpConfig();
+  // this executable's path, and the user's split rules (the apps and hosts
+  // that go out directly in every state, the kill switch's included; owner
+  // decisions 2026-12-21). The armed policy has to be rebuildable from a
+  // thread that holds no lock of the session's (the watchdog below): the
+  // split rules are not session state, the service keeps them across
+  // sessions and its own restarts, and they are read under
+  // splitRulesMutex_, a leaf held for a copy.
+  WfpConfig BaseWfpConfig() const;
 
   // --- the connecting window ------------------------------------------------
   //
@@ -618,6 +662,10 @@ class TunnelController {
   // Full path of THIS executable, for the ALE_APP_ID self-exemption. Resolved
   // once: without it the machine can be armed, blocked and unable to reconnect.
   static std::wstring ServiceImagePath();
+  // Full path of Windows' shared DNS Client host (svchost.exe in the system
+  // directory), for WfpConfig::dns_client_image_path. Empty when the system
+  // directory cannot be read.
+  static std::wstring DnsClientImagePath();
   // Full path of the UI process, for the bootstrap/connected app permit (WfpConfig::
   // app_image_path). Empty when it cannot be found, which is a supported answer
   // — the permit is then simply not emitted.
@@ -723,6 +771,28 @@ class TunnelController {
   // Retires the standalone log upload device, if any. Caller holds mutex_.
   void RetireLogUploadDeviceLocked();
   void PushExcludedToDriver(const std::vector<std::string>& paths, bool allowlist);
+  // --- the split rules (SplitRules.h; owner decisions 2026-12-21) -----------
+  // The rules as the firewall reads them: the app's, with the images of the
+  // running descendants of the apps they name.
+  split::Rules FirewallSplitRules() const;
+  // Replace the rules (and keep them in split_rules.json). True when they
+  // changed. Takes splitRulesMutex_.
+  bool StoreSplitRules(const split::Rules& rules);
+  void LoadSplitRules();
+  // A change of the firewall's split rules (`before` -> now) reaches the
+  // machine: the policy in force is applied again with them, and the open
+  // connections the change moves are reset (SplitConnections.h). Caller holds
+  // mutex_.
+  void ApplySplitRulesLocked(const split::Rules& before);
+  // Install the flow-owner lookup while an app is pinned, and only then (the
+  // seam's contract; FlowOwner.h). Caller holds mutex_.
+  void SyncFlowOwnerLookupLocked();
+  // The watch on the named apps' children (SplitConnections.h): while the
+  // rules name an app and a policy is in force, every kSplitWatchInterval
+  // it reads the process table and, when the descendant images change,
+  // applies the policy again with them. Started at the first rules that name
+  // an app; stops with this object.
+  void RunSplitWatch();
   // Follow a binding that moved: the interface Status() reports (and pushes, so
   // the app re-pins its own sdk), and the driver's physical interface and
   // source address. Runs from the egress monitor's change callback, on a system
@@ -746,6 +816,11 @@ class TunnelController {
   // mutex_ in budget and returns false when it could not.
   void RunHeldOrphanWatch();
   bool ReleaseOrphanedHold();
+  // The balance gate's hold, given back (caller holds mutex_), and its expiry
+  // from the same watch (takes mutex_ in budget; false when it could not).
+  void ReleaseStartGateHoldLocked(const char* why);
+  void SetStartGateDeadline(int64_t untilMillis);
+  bool ExpireStartGateHold();
   // The persistent floor follows the live policy and the kill switch: with the
   // switch on and a policy in force, the policy's shape on the persistent
   // provider (WfpPolicy::ApplyPersistentFloor), so the block survives this
@@ -947,6 +1022,22 @@ class TunnelController {
   SplitTunnelClient splitTunnel_;
   std::vector<std::string> excludedPaths_;
   bool allowlist_ = false;
+  // The pinned apps the app last sent (proto::SetSplitTunnel), and whether the
+  // lookup is installed on device_ now. Under mutex_.
+  std::vector<std::string> pinnedApps_;
+  bool flowOwnerInstalled_ = false;
+  // The tun's IPv4 address while a session's network configuration holds it,
+  // "" otherwise: which open connections run through the tunnel. Under mutex_.
+  std::string tunAddressV4_;
+  // The split rules the firewall enforces in every state (BaseWfpConfig), and
+  // the images of the named apps' running descendants. splitRulesMutex_ is a
+  // leaf, never held across anything else; the watch's state is under it too.
+  mutable std::mutex splitRulesMutex_;
+  split::Rules splitRules_;
+  std::vector<std::string> splitDescendants_;
+  std::condition_variable splitWatchWake_;
+  std::thread splitWatchThread_;
+  bool splitWatchStop_ = false;
 
   // The window trace (URNETWORK_SDK_TRACE). Inert unless the variable is set.
   //
@@ -981,6 +1072,12 @@ class TunnelController {
   // write still happens under mutex_; std::atomic<bool> is a superset, so
   // nothing else changes.
   std::atomic<bool> killSwitch_{false};
+  // The system stop (SystemStop, PersistSystemStop): an administrator stopped
+  // the service, and the kill switch holds nothing until the user connects.
+  // Set by SystemStop and at start from the kept file; cleared by a start and
+  // a sign-out. Atomic for killSwitch_'s reason: the lock-free escapes read
+  // KillSwitchInForce.
+  std::atomic<bool> systemStopped_{false};
   // A teardown the service or app began by itself while the user was
   // connected left the armed floor in force for the session's reconnect
   // (TeardownPolicy.h: HeldForReconnect). Reported as
@@ -1002,6 +1099,16 @@ class TunnelController {
   bool heldOrphanStop_ = false;
   int64_t heldSinceMillis_ = -1;
   uint64_t heldGeneration_ = 0;
+  // The balance gate's hold's deadline (steady ms, -1 for none), on the same
+  // watch and under the same leaf mutex.
+  int64_t startGateUntilMillis_ = -1;
+  // The balance gate's hold itself, under mutex_: whether one is in force, the
+  // policy and the kill switch it found, and, for the one StopLocked a start
+  // opens with, that the start is taking it over.
+  bool startGateHold_ = false;
+  WfpState startGateEntry_ = WfpState::Off;
+  bool startGateEntryKillSwitch_ = false;
+  bool startGateHandover_ = false;
 
   // --- what the app is told about the last teardown -------------------------
   //
@@ -1050,6 +1157,14 @@ class TunnelController {
   // interface it had left.
   std::atomic<int64_t> liveEgressIndex4_{0};
   std::atomic<int64_t> liveEgressIndex6_{0};
+  // Per-app split tunneling's availability (Common/AppSplit.h), one more
+  // lock-free publisher: whether the driver's image is installed, from the
+  // constructor, then what each capture's load of the driver said (written
+  // under mutex_). ComposeStatusLocked reports it and Status() overlays it live,
+  // so even a status served before the first publish, or while a connect holds
+  // mutex_, says whether the app's per-app rules can apply. Kept across
+  // sessions: the driver loads the same way at the next connect.
+  std::atomic<appsplit::State> appSplit_{};
 
   // The dead-tunnel failsafe. DECLARED LAST so that destruction order — members
   // die in reverse declaration order — stops its threads BEFORE device_ and the

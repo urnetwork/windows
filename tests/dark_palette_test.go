@@ -133,7 +133,7 @@ func TestDarkPaletteAsReviewed(t *testing.T) {
 
 	// the providers not added: grey, 3:1 on the connect shape at rest and
 	// under the pointer, never the failed coral
-	canvas := stripComments(readAppSource(t, "ConnectCanvas.cpp"))
+	canvas := StripComments(ReadAppSource(t, "ConnectCanvas.cpp"))
 	shapes := map[string]themeToken{}
 	for _, match := range themeLocalTokenPattern.FindAllStringSubmatch(canvas, -1) {
 		shapes[match[1]] = themeToken{parseColorParts(t, match[2]), parseColorParts(t, match[3])}
@@ -155,7 +155,7 @@ func TestDarkPaletteAsReviewed(t *testing.T) {
 	// darken; the primary text white; fields at the control outline with
 	// placeholders in the faint text; the rail the page's color behind a
 	// hairline, its selection pink
-	appXaml := stripXamlComments(readAppSource(t, "App.xaml"))
+	appXaml := stripXamlComments(ReadAppSource(t, "App.xaml"))
 	dictionary := themeDictionary(t, appXaml, "Default")
 	brushes := map[string]string{}
 	for _, match := range themeBrushPattern.FindAllStringSubmatch(dictionary, -1) {
@@ -265,7 +265,7 @@ func TestDarkPaletteAsReviewed(t *testing.T) {
 		"ConnectCanvas.cpp":  {"case PointState::NotAdded: return kNotAddedDot;"},
 		"Theme.cpp":          {`{L"UrDecorationBrush", colors::kDecoration},`},
 	} {
-		code := stripComments(readAppSource(t, file))
+		code := StripComments(ReadAppSource(t, file))
 		for _, want := range wants {
 			if !strings.Contains(code, want) {
 				t.Errorf("%s is missing %s", file, want)
@@ -280,14 +280,14 @@ func TestDarkPaletteAsReviewed(t *testing.T) {
 		"UsageBar.cpp":      {"kTextFaint", "kUrElectricBlue"},
 		"TransportBar.cpp":  {"kUrElectricBlue"},
 	} {
-		code := stripComments(readAppSource(t, file))
+		code := StripComments(ReadAppSource(t, file))
 		for _, gone := range gones {
 			if strings.Contains(code, gone) {
 				t.Errorf("%s still has %s", file, gone)
 			}
 		}
 	}
-	if regexp.MustCompile(`\bkOffWhite\b`).MatchString(stripComments(readAppSource(t, "UrColors.h"))) {
+	if regexp.MustCompile(`\bkOffWhite\b`).MatchString(StripComments(ReadAppSource(t, "UrColors.h"))) {
 		t.Error("UrColors.h still has kOffWhite: the primary text is kText, white")
 	}
 }
@@ -297,7 +297,7 @@ func TestDarkPaletteAsReviewed(t *testing.T) {
 // faint text, #989898 in the dark theme and #5C6066 in the light one, never
 // the decoration grey; an empty state's glyph stays decoration.
 func TestRowArrowsAreReadable(t *testing.T) {
-	appXaml := stripXamlComments(readAppSource(t, "App.xaml"))
+	appXaml := stripXamlComments(ReadAppSource(t, "App.xaml"))
 	style := func(key string) string {
 		start := strings.Index(appXaml, `<Style x:Key="`+key+`"`)
 		if start < 0 {
@@ -322,12 +322,12 @@ func TestRowArrowsAreReadable(t *testing.T) {
 		"TransportBar.cpp":      "chevron.Foreground(faintBrush_);",
 		"UrComponents.cpp":      "icon.Foreground(urnw::colors::DecorationBrush());",
 	} {
-		if !strings.Contains(stripComments(readAppSource(t, file)), want) {
+		if !strings.Contains(StripComments(ReadAppSource(t, file)), want) {
 			t.Errorf("%s is missing %s", file, want)
 		}
 	}
 	// the markup's chevrons: the style, or the faint text set on the icon
-	window := stripXamlComments(readAppSource(t, "MainWindow.xaml"))
+	window := stripXamlComments(ReadAppSource(t, "MainWindow.xaml"))
 	chevrons := 0
 	for _, icon := range regexp.MustCompile(`(?s)<FontIcon\b[^>]*>`).FindAllString(window, -1) {
 		if !regexp.MustCompile(`Glyph="&#x(E76C|E70D|E70E);"`).MatchString(icon) {
@@ -345,7 +345,7 @@ func TestRowArrowsAreReadable(t *testing.T) {
 	// no chevron anywhere on another grey
 	arrow := regexp.MustCompile(`(?:Glyph\(kChevronGlyph, \d+, ([^)]*\)?)\)|(?:chevron|caret)\.Foreground\(([^;]*)\);)`)
 	for name, source := range appSourceFiles(t, ".cpp") {
-		for _, match := range arrow.FindAllStringSubmatch(stripComments(source), -1) {
+		for _, match := range arrow.FindAllStringSubmatch(StripComments(source), -1) {
 			brush := match[1] + match[2]
 			if !strings.Contains(brush, "FaintBrush()") && brush != "faintBrush_" {
 				t.Errorf("%s draws a row's arrow in %s, not the faint text", name, brush)

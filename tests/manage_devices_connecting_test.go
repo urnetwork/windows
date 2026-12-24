@@ -17,13 +17,13 @@ import "testing"
 // tools/manage-devices-tests.cpp pins that the line goes when the sdk stops
 // saying it.
 func TestManageDevicesConnectingIsTheSdksTimedLine(t *testing.T) {
-	sheet := stripComments(readAppSource(t, "ManageDevicesSheet.cpp"))
-	plain := definitionBody(t, "ManageDevicesSheet.cpp", sheet, "managedevices::Snapshot PlainOf(")
-	provideRequire(t, "PlainOf", plain, "plain.connectingThisDevice = snapshot.ConnectingThisDevice;")
+	sheet := StripComments(ReadAppSource(t, "ManageDevicesSheet.cpp"))
+	plain := DefinitionBody(t, "ManageDevicesSheet.cpp", sheet, "managedevices::Snapshot PlainOf(")
+	ProvideRequire(t, "PlainOf", plain, "plain.connectingThisDevice = snapshot.ConnectingThisDevice;")
 	requireNone(t, "PlainOf", plain, "AddRetryCount")
 
-	presentation := stripComments(readAppSource(t, "ManageDevicesPresentation.h"))
-	status := definitionBody(t, "ManageDevicesPresentation.h", presentation, "inline Status StatusOf(")
-	provideRequire(t, "StatusOf", status, "} else if (snapshot.connectingThisDevice) {")
+	presentation := StripComments(ReadAppSource(t, "ManageDevicesPresentation.h"))
+	status := DefinitionBody(t, "ManageDevicesPresentation.h", presentation, "inline Status StatusOf(")
+	ProvideRequire(t, "StatusOf", status, "} else if (snapshot.connectingThisDevice) {")
 	requireNone(t, "ManageDevicesPresentation.h", presentation, "addRetryCount")
 }

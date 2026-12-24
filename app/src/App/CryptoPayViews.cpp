@@ -22,6 +22,7 @@
 #include <qrcodegen.hpp>
 
 #include "CryptoPaySdk.h"  // cryptopay::TermNoticeDue: the sdk's rule
+#include "GuestConversion.h"  // GuestSignsInFirst: who can hold a paid term
 #include "ExtenderPresentation.h"  // ExtenderQrRunsFor: one rectangle per run of dark modules
 #include "Localization.h"
 #include "Log.h"
@@ -1105,8 +1106,10 @@ StackPanel CryptoAccountRows::Build() {
 void CryptoAccountRows::ApplyBalance(BalanceSnapshot const& balance) {
   State& state = *state_;
   if (!state.root) return;
+  // a guest the server takes a payment from can hold a paid term too
+  const bool buys = !GuestSignsInFirst(balance.guest, balance.guestCanPay);
   // the sdk's rule: from the paid term's end until the grace ends, never before
-  const bool notice = !balance.guest && cryptopay::TermNoticeDue(balance.cryptoTerm);
+  const bool notice = buys && cryptopay::TermNoticeDue(balance.cryptoTerm);
   if (notice) {
     // "Renew by <the grace's last day>", in the user's locale and time zone
     std::wstring date;
@@ -1124,8 +1127,8 @@ void CryptoAccountRows::ApplyBalance(BalanceSnapshot const& balance) {
   state.termNotice.IsOpen(notice);
   Show(state.termNotice, notice);
   Show(state.doesNotRenewRow,
-       !balance.guest && cryptopay::DoesNotRenewShows(balance.subscriptionStoreFamily, notice));
-  Show(state.giftRow, !balance.guest && ShowsGiftDoesNotRenew(balance.subscriptionStoreFamily));
+       buys && cryptopay::DoesNotRenewShows(balance.subscriptionStoreFamily, notice));
+  Show(state.giftRow, buys && ShowsGiftDoesNotRenew(balance.subscriptionStoreFamily));
 }
 
 void CryptoAccountRows::ApplyInvoice(cryptopay::CryptoInvoiceView const& view) {

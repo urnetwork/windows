@@ -42,7 +42,7 @@
     <Link>
       <SubSystem>Console</SubSystem>
       <AdditionalLibraryDirectories>$(UrnSdkDir);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>URnetworkSdk.lib;iphlpapi.lib;wlanapi.lib;ws2_32.lib;advapi32.lib;shell32.lib;ntdll.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>URnetworkSdk.lib;iphlpapi.lib;wlanapi.lib;ws2_32.lib;advapi32.lib;shell32.lib;user32.lib;ntdll.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <!-- copy the SDK dll (and wintun) next to the service exe for local runs -->
     <PostBuildEvent>
@@ -60,11 +60,13 @@
     <ClCompile Include="NetworkConfig.cpp" />
     <ClCompile Include="EgressMonitor.cpp" />
     <ClCompile Include="SplitTunnelClient.cpp" />
+    <ClCompile Include="SplitConnections.cpp" />
     <ClCompile Include="WfpPolicy.cpp" />
     <ClCompile Include="WindowTrace.cpp" />
     <ClCompile Include="FlowOwner.cpp" />
     <ClCompile Include="ServiceDiagnostics.cpp" />
     <ClCompile Include="SelfTest.cpp" />
+    <ClCompile Include="StorageSecurity.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AppLogHandles.h" />
@@ -74,6 +76,7 @@
     <ClInclude Include="TunnelController.h" />
     <ClInclude Include="DeadTunnelVerdict.h" />
     <ClInclude Include="TeardownPolicy.h" />
+    <ClInclude Include="ServiceStop.h" />
     <ClInclude Include="TunnelWatchdog.h" />
     <ClInclude Include="TunnelWatchdogSettings.h" />
     <ClInclude Include="NetworkChangeNotify.h" />
@@ -83,14 +86,18 @@
     <ClInclude Include="PacketPump.h" />
     <ClInclude Include="NetworkConfig.h" />
     <ClInclude Include="NetPolicy.h" />
+    <ClInclude Include="TunnelDnsFallback.h" />
     <ClInclude Include="EgressMonitor.h" />
     <ClInclude Include="SplitTunnelClient.h" />
+    <ClInclude Include="SplitRules.h" />
+    <ClInclude Include="SplitConnections.h" />
     <ClInclude Include="WfpPolicy.h" />
     <ClInclude Include="WindowTrace.h" />
     <ClInclude Include="FlowOwner.h" />
     <ClInclude Include="ServiceDiagnostics.h" />
     <ClInclude Include="SelfTest.h" />
     <ClInclude Include="StopBudget.h" />
+    <ClInclude Include="StorageSecurity.h" />
   </ItemGroup>
   <ItemGroup>
     <!-- VERSIONINFO only (see Service.rc for why the service is stamped) -->

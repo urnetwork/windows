@@ -24,8 +24,8 @@ import (
 // in the installing session, for every install that does not close the app
 // itself (one run by hand), so those installs leave no file in use either.
 func TestSessionEndStopsAsQuit(t *testing.T) {
-	tray := stripComments(readAppSource(t, "TrayIcon.cpp"))
-	wndProc := definitionBody(t, "TrayIcon.cpp", tray, "LRESULT CALLBACK TrayIcon::WndProc(")
+	tray := StripComments(ReadAppSource(t, "TrayIcon.cpp"))
+	wndProc := DefinitionBody(t, "TrayIcon.cpp", tray, "LRESULT CALLBACK TrayIcon::WndProc(")
 	if count := strings.Count(wndProc, "case WM_ENDSESSION:"); count != 1 {
 		t.Fatalf("TrayIcon::WndProc handles WM_ENDSESSION %d times, want once", count)
 	}
@@ -50,22 +50,22 @@ func TestSessionEndStopsAsQuit(t *testing.T) {
 		t.Error("TrayIcon::WndProc handles WM_QUERYENDSESSION: the app must not hold a " +
 			"sign-out or a shutdown up")
 	}
-	header := stripComments(readAppSource(t, "TrayIcon.h"))
-	provideRequire(t, "TrayIcon.h", header, "std::function<void()> onSessionEnd;")
+	header := StripComments(ReadAppSource(t, "TrayIcon.h"))
+	ProvideRequire(t, "TrayIcon.h", header, "std::function<void()> onSessionEnd;")
 
 	controller := appControllerSource(t)
 	onSessionEnd := quitSourceFrom(t, "AppController::Start", controller,
 		"cb.onSessionEnd = [this] {", "};")
-	provideRequire(t, "the tray's session-end callback", onSessionEnd,
+	ProvideRequire(t, "the tray's session-end callback", onSessionEnd,
 		"Shutdown(lifetime::Ending::SessionEnd);")
 	quitForbid(t, "the tray's session-end callback", onSessionEnd,
 		"Shutdown stops the service, once, after the window and the tray",
 		"sdk_.", "OnUi(")
 	// Shutdown asks the plan, and the plan stops the service for this ending
 	// as for the Quit (app-lifetime-tests.cpp), through the one guarded call
-	shutdown := definitionBody(t, "AppController.cpp", controller,
+	shutdown := DefinitionBody(t, "AppController.cpp", controller,
 		"void AppController::Shutdown(lifetime::Ending ending) {")
-	provideRequire(t, "AppController::Shutdown", shutdown,
+	ProvideRequire(t, "AppController::Shutdown", shutdown,
 		"const lifetime::Plan plan = lifetime::PlanFor(ending);",
 		"if (plan.stopService) sdk_.Quit();")
 }

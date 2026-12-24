@@ -73,11 +73,8 @@ proto::TunnelStatus ServiceClient::GetState(bool* answered) {
   return CallStatus(proto::Request(proto::msg::kGetState), answered);
 }
 
-bool ServiceClient::SetSplitTunnel(const std::vector<std::string>& excludedPaths, bool allowlist) {
-  proto::SetSplitTunnel s;
-  s.excluded_app_paths = excludedPaths;
-  s.allowlist_mode = allowlist;
-  nlohmann::json body = s;
+bool ServiceClient::SetSplitTunnel(const proto::SetSplitTunnel& rules) {
+  nlohmann::json body = rules;
   try {
     nlohmann::json reply = pipe_.Call(proto::Request(proto::msg::kSetSplitTunnel, body));
     return reply.value("ok", false);
@@ -96,6 +93,27 @@ bool ServiceClient::SetKillSwitch(bool on) {
     return reply.value("ok", false);
   } catch (const std::exception& e) {
     LogError("service: set kill switch failed: {}", e.what());
+    return false;
+  }
+}
+
+bool ServiceClient::HoldStart() {
+  try {
+    nlohmann::json reply = pipe_.Call(proto::Request(proto::msg::kHoldStart, nlohmann::json::object()));
+    return reply.value("ok", false);
+  } catch (const std::exception& e) {
+    LogError("service: hold for the waiting connect failed: {}", e.what());
+    return false;
+  }
+}
+
+bool ServiceClient::ReleaseStartHold() {
+  try {
+    nlohmann::json reply =
+        pipe_.Call(proto::Request(proto::msg::kReleaseStartHold, nlohmann::json::object()));
+    return reply.value("ok", false);
+  } catch (const std::exception& e) {
+    LogError("service: release of the waiting connect's hold failed: {}", e.what());
     return false;
   }
 }

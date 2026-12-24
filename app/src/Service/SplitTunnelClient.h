@@ -3,7 +3,10 @@
 // service; the service owns the driver's lifecycle), opens its device, and
 // pushes the excluded-app set and physical-interface addresses via IOCTL.
 // Close() unloads + deregisters it. If the driver isn't shipped or won't load,
-// all operations are graceful no-ops so the tunnel still works.
+// all operations are graceful no-ops so the tunnel still works, and Open() says
+// why (Common/AppSplit.h): the service reports it in every status, so the app
+// shows per-app split tunneling as unavailable instead of drawing rules that
+// nothing applies.
 //
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
@@ -15,6 +18,8 @@
 #define WIN32_LEAN_AND_MEAN
 #endif
 #include <windows.h>
+
+#include "AppSplit.h"
 
 namespace urnw {
 
@@ -52,13 +57,18 @@ class SplitTunnelClient {
     return *this;
   }
 
-  // Try to open the driver device. Returns false (and disables all ops) if the
-  // driver is not present. A client whose device is already open keeps it and
-  // returns true: a session's prepare stage could run again with the same
-  // client (a stale provider proof did, before capture at Connect), and a
-  // second open used to replace the handle without closing it (see the
-  // definition).
-  bool Open();
+  // Load the driver and open its device. Returns per-app split tunneling's
+  // availability as this load says (appsplit::StateAfterLoad): Available with
+  // the device open, else Unavailable with the reason and the Windows error of
+  // the step that failed, every op disabled. A client whose device is already
+  // open keeps it, loads nothing and answers Available: a session's prepare
+  // stage could run again with the same client (a stale provider proof did,
+  // before capture at Connect), and a second open used to replace the handle
+  // without closing it (see the definition).
+  appsplit::State Open();
+  // Before any load: whether the driver's image is installed beside the
+  // service (appsplit::StateBeforeLoad). Loads nothing.
+  static appsplit::State InstalledState();
   bool IsAvailable() const { return device_ != nullptr && device_ != INVALID_HANDLE_VALUE; }
   void Close();
 

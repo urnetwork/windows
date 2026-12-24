@@ -25,7 +25,7 @@ var advancedTwinBuild = regexp.MustCompile(`([A-Za-z_][A-Za-z0-9_]*)\s*=\s*Toggl
 
 // What is wrong with the apply path in a SettingsPage.cpp source, if anything.
 func advancedTwinViolations(source string) (instances []string, violations []string) {
-	code := stripComments(lf(source))
+	code := StripComments(Lf(source))
 	for _, match := range advancedTwinBuild.FindAllStringSubmatch(code, -1) {
 		instances = append(instances, match[1])
 	}
@@ -72,7 +72,7 @@ func advancedTwinViolations(source string) (instances []string, violations []str
 }
 
 func TestAdvancedModeAppliesToEveryInstance(t *testing.T) {
-	instances, violations := advancedTwinViolations(readAppSource(t, "SettingsPage.cpp"))
+	instances, violations := advancedTwinViolations(ReadAppSource(t, "SettingsPage.cpp"))
 	t.Logf("the Advanced Mode toggles: %v", instances)
 	for _, violation := range violations {
 		t.Error(violation)
@@ -82,7 +82,7 @@ func TestAdvancedModeAppliesToEveryInstance(t *testing.T) {
 // The contract fires on the early return this replaced, on a write dropped,
 // on a write outside the guard, and on a third instance nobody writes.
 func TestAdvancedModeTwinsContractFires(t *testing.T) {
-	source := lf(readAppSource(t, "SettingsPage.cpp"))
+	source := Lf(ReadAppSource(t, "SettingsPage.cpp"))
 	guard := "  if (!advancedMode_) return;  // the section is not built yet\n"
 	if strings.Count(source, guard) != 1 {
 		t.Fatalf("SettingsPage.cpp: want the not-built guard once, as the mutations below expect")

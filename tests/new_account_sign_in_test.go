@@ -13,11 +13,12 @@ import (
 // (app/tools/new-account-sign-in-tests.cpp).
 
 func TestNewAccountSignIn(t *testing.T) {
+	t.Parallel()
 	requireApiSpecPasses(t, "new-account-sign-in-tests.cpp")
 }
 
 func TestNewAccountSignInHeaderIsInTheProject(t *testing.T) {
-	if !strings.Contains(readAppSource(t, "App.vcxproj"), `<ClInclude Include="NewAccountSignIn.h" />`) {
+	if !strings.Contains(ReadAppSource(t, "App.vcxproj"), `<ClInclude Include="NewAccountSignIn.h" />`) {
 		t.Error(`App.vcxproj does not list <ClInclude Include="NewAccountSignIn.h" />`)
 	}
 }
@@ -27,6 +28,7 @@ func TestNewAccountSignInHeaderIsInTheProject(t *testing.T) {
 // signing in that waits for a client already stored (none after a restart),
 // are each caught.
 func TestNewAccountSignInCatchesAMarkDroppedBySignIn(t *testing.T) {
+	t.Parallel()
 	requireApiSpecFailure(t, "new-account-sign-in-tests.cpp", "NewAccountSignIn.h", func(source string) string {
 		return replaceApiOnce(t, "NewAccountSignIn.h", source,
 			"  return current->phraseUnconfirmed ? current : std::nullopt;",
@@ -36,6 +38,7 @@ func TestNewAccountSignInCatchesAMarkDroppedBySignIn(t *testing.T) {
 }
 
 func TestNewAccountSignInCatchesNoFinishAfterARestart(t *testing.T) {
+	t.Parallel()
 	requireApiSpecFailure(t, "new-account-sign-in-tests.cpp", "NewAccountSignIn.h", func(source string) string {
 		return replaceApiOnce(t, "NewAccountSignIn.h", source,
 			"  offer.finishSigningIn = !clientStored && !record->byJwt.empty();",
@@ -51,7 +54,7 @@ func TestNewAccountSignInCatchesNoFinishAfterARestart(t *testing.T) {
 // bodies run in tests/sign_out_registration_test.go
 // (TestANewAccountsSignInIsSavedAsItIsCreated there).
 func TestNewAccountSignInSdkHostWiring(t *testing.T) {
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 	for _, check := range []struct {
 		signature string
 		wants     []string
@@ -101,13 +104,13 @@ func TestNewAccountSignInSdkHostWiring(t *testing.T) {
 // column offers Show recovery phrase, which warns, regenerates and shows the
 // phrase once, its words by kind.
 func TestNewAccountSignInPageWiring(t *testing.T) {
-	login := stripComments(readAppSource(t, "LoginPage.cpp"))
+	login := StripComments(ReadAppSource(t, "LoginPage.cpp"))
 	for _, check := range []struct{ signature, want string }{
 		{"void LoginPage::RenderFinishSignIn(", "newaccount::OffersFinishSigningIn(Sdk().HasUnregisteredSignIn(), Sdk().IsLoggedIn());"},
 		{"void LoginPage::RenderFinishSignIn(", "Loc(newaccount::kFinishSigningInNoticeKey)"},
 		{"void LoginPage::OnFinishSignIn(", "Sdk().RetryRegistration("},
 		{"void LoginPage::OnFinishSignIn(", "newaccount::FinishLineKey(r.failure.kind);"},
-		{"void LoginPage::OnFinishSignIn(", "page.SignInFailureLine(r.error, r.refusalText, Loc(newaccount::kClientFailedKey))"},
+		{"void LoginPage::OnFinishSignIn(", "page.SignInFailureLine(r.error, r.refusalText, Loc(newaccount::kClientFailedKey),\n                                          r.signInFailureKind)"},
 		{"void LoginPage::ShowLoginStep(", "if (step == LoginStep::Initial) RenderFinishSignIn();"},
 		{"void LoginPage::Initialize() {", "RenderFinishSignIn();"},
 	} {
@@ -118,7 +121,7 @@ func TestNewAccountSignInPageWiring(t *testing.T) {
 	if strings.Contains(functionBody(login, "void LoginPage::OnFinishSignIn("), "CreateNetwork(") {
 		t.Error("LoginPage::OnFinishSignIn creates the account again")
 	}
-	window := stripComments(readAppSource(t, "MainWindow.xaml.cpp"))
+	window := StripComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
 	for _, check := range []struct{ signature, want string }{
 		{"void MainWindow::ApplyAuthState(", "ApplyPhraseUnconfirmedNotice();"},
 		{"void MainWindow::ApplyPhraseUnconfirmedNotice(", "if (!Sdk().RecoveryPhraseUnconfirmed()) {"},
@@ -134,7 +137,7 @@ func TestNewAccountSignInPageWiring(t *testing.T) {
 			t.Errorf("%s: missing %s", check.signature, check.want)
 		}
 	}
-	markup := readAppSource(t, "MainWindow.xaml")
+	markup := ReadAppSource(t, "MainWindow.xaml")
 	notice := strings.Index(markup, `x:Name="LoginNotice"`)
 	finish := strings.Index(markup, `x:Name="FinishSignInPanel"`)
 	carousel := strings.Index(markup, `x:Name="LoginCarouselHost"`)
@@ -153,7 +156,7 @@ func TestNewAccountSignInPageWiring(t *testing.T) {
 // re-read of the account, Finish signing in's onboarding, and the verify's
 // save.
 func TestNewAccountSignInFollowUpsWiring(t *testing.T) {
-	window := stripComments(readAppSource(t, "MainWindow.xaml.cpp"))
+	window := StripComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
 	if !strings.Contains(functionBody(window, "winrt::fire_and_forget MainWindow::ShowRecoveryPhrase()"),
 		"if (urnw::newaccount::RereadBeforeOfferingAgain(failure.kind)) self->RereadAccountForPhrase();") {
 		t.Error("MainWindow::ShowRecoveryPhrase does not ask NewAccountSignIn.h whether to read the account again")
@@ -168,7 +171,7 @@ func TestNewAccountSignInFollowUpsWiring(t *testing.T) {
 		"phraseShowButton_.IsEnabled(!regeneratingPhrase_ && !phraseRereading_);") {
 		t.Error("MainWindow::ApplyPhraseUnconfirmedNotice offers Show recovery phrase while the account is read again")
 	}
-	login := stripComments(readAppSource(t, "LoginPage.cpp"))
+	login := StripComments(ReadAppSource(t, "LoginPage.cpp"))
 	finish := functionBody(login, "void LoginPage::OnFinishSignIn(")
 	for _, want := range []string{
 		"const bool onboards = newaccount::OnboardsAfterFinish(Sdk().UnregisteredSignInIsNewAccount());",
@@ -182,7 +185,7 @@ func TestNewAccountSignInFollowUpsWiring(t *testing.T) {
 	if !strings.Contains(functionBody(login, "void LoginPage::SubmitVerify("), "const bool newAccount = verifyIsNewNetwork_;") {
 		t.Error("LoginPage::SubmitVerify does not tell SdkHost whether the code verifies a new account")
 	}
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 	if !strings.Contains(functionBody(host, "void SdkHost::VerifyCode("),
 		"if (newaccount::SavesOnVerify(newAccount)) SaveNewAccountSignIn(result->network->by_jwt, false);") {
 		t.Error("SdkHost::VerifyCode does not ask NewAccountSignIn.h whether to save the verified account")
@@ -192,6 +195,7 @@ func TestNewAccountSignInFollowUpsWiring(t *testing.T) {
 // The negative control: a header that saves every verify, an existing
 // account's included, is caught.
 func TestNewAccountSignInCatchesAVerifySavedForAnExistingAccount(t *testing.T) {
+	t.Parallel()
 	requireApiSpecFailure(t, "new-account-sign-in-tests.cpp", "NewAccountSignIn.h", func(source string) string {
 		return replaceApiOnce(t, "NewAccountSignIn.h", source,
 			"constexpr bool SavesOnVerify(bool newAccount) { return newAccount; }",

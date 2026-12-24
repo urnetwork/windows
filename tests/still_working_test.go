@@ -24,7 +24,7 @@ func TestKeyedCallSheetsSayStillWorkingWhileTheirCallRuns(t *testing.T) {
 	for _, name := range []string{
 		"SettingsSheets.cpp", "ApiKeysPage.cpp", "SettingsPage.cpp", "BittensorKeySheets.cpp", "BalanceSheets.cpp",
 	} {
-		sources[name] = stripComments(readAppSource(t, name))
+		sources[name] = StripComments(ReadAppSource(t, name))
 	}
 	for _, c := range []struct {
 		file      string
@@ -120,7 +120,7 @@ func TestKeyedCallSheetsSayStillWorkingWhileTheirCallRuns(t *testing.T) {
 		{"BalanceSheets.h", "StillWorkingLine stillWorking_;", 1},
 		{"SettingsPage.h", "urnw::StillWorkingLine feedbackStillWorking_;", 1},
 	} {
-		header := stripComments(readAppSource(t, c.file))
+		header := StripComments(ReadAppSource(t, c.file))
 		if got := strings.Count(header, c.member); got != c.count {
 			t.Errorf("%s declares %s %d times, want %d", c.file, c.member, got, c.count)
 		}
@@ -131,7 +131,7 @@ func TestKeyedCallSheetsSayStillWorkingWhileTheirCallRuns(t *testing.T) {
 	if !strings.Contains(sources["SettingsPage.cpp"], "feedbackStillWorking_(window.FeedbackStillWorkingText())") {
 		t.Error("SettingsPage's feedback line is not the markup's FeedbackStillWorkingText")
 	}
-	markup := readAppSource(t, "MainWindow.xaml")
+	markup := ReadAppSource(t, "MainWindow.xaml")
 	send := strings.Index(markup, `<Button x:Name="SendFeedbackButton"`)
 	line := strings.Index(markup, `<TextBlock x:Name="FeedbackStillWorkingText"`)
 	info := strings.Index(markup, `<muxc:InfoBar x:Name="SupportInfo"`)
@@ -146,7 +146,7 @@ func TestKeyedCallSheetsSayStillWorkingWhileTheirCallRuns(t *testing.T) {
 // timer only draws it, holds it weakly and stops with its owner; and nothing
 // in it ends, repeats or cancels a call.
 func TestStillWorkingLineOnlyDrawsItsLine(t *testing.T) {
-	helper := stripComments(readAppSource(t, "StillWorkingLine.h"))
+	helper := StripComments(ReadAppSource(t, "StillWorkingLine.h"))
 	for _, want := range []string{
 		`#include "ApiErrorKind.h"`,
 		"apierror::DefaultKeyedCallProgressSettings()",
@@ -193,7 +193,7 @@ func TestStillWorkingLineOnlyDrawsItsLine(t *testing.T) {
 	if literal := regexp.MustCompile(`(?:milliseconds|seconds)\s*[({]\s*\d`).FindString(helper); literal != "" {
 		t.Errorf("StillWorkingLine.h waits a literal %s...; the delay is the setting's", literal)
 	}
-	if !strings.Contains(readAppSource(t, "App.vcxproj"), `<ClInclude Include="StillWorkingLine.h" />`) {
+	if !strings.Contains(ReadAppSource(t, "App.vcxproj"), `<ClInclude Include="StillWorkingLine.h" />`) {
 		t.Error(`App.vcxproj does not list <ClInclude Include="StillWorkingLine.h" />`)
 	}
 }

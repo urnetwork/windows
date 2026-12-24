@@ -26,9 +26,9 @@ func signOutRegistrationProgramWithUi(t *testing.T, mutate, mutateUi func(string
 	if err != nil {
 		t.Fatal("registration/logout tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	dir := t.TempDir()
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 	if mutate != nil {
 		before := host
 		host = mutate(host)
@@ -79,9 +79,9 @@ func signOutRegistrationProgramWithUi(t *testing.T, mutate, mutateUi func(string
 		"void SdkHost::HandleBrowserSignInReturn(",
 		"std::string SdkHost::SignInRefusalWords(",
 	} {
-		bodies = append(bodies, definitionBody(t, "SdkHost.cpp", host, signature))
+		bodies = append(bodies, DefinitionBody(t, "SdkHost.cpp", host, signature))
 	}
-	controller := stripComments(readAppSource(t, "AppController.cpp"))
+	controller := StripComments(ReadAppSource(t, "AppController.cpp"))
 	if mutateUi != nil {
 		before := controller
 		controller = mutateUi(controller)
@@ -118,6 +118,7 @@ func signOutRegistrationProgramWithUi(t *testing.T, mutate, mutateUi func(string
 }
 
 func TestSignOutRegistrationUsesTheOwningGeneration(t *testing.T) {
+	t.Parallel()
 	program := signOutRegistrationProgram(t, nil)
 	if output, err := exec.Command(program).CombinedOutput(); err != nil {
 		t.Fatalf("production registration/logout methods: %v\n%s", err, output)
@@ -133,6 +134,7 @@ func TestSignOutRegistrationUsesTheOwningGeneration(t *testing.T) {
 // without a confirmed email showed "Error signing in with X", and a refusal by
 // code showed the code.
 func TestSignInRefusalShowsTheServersWords(t *testing.T) {
+	t.Parallel()
 	program := signOutRegistrationProgram(t, nil)
 	if output, err := exec.Command(program, "sign-in-refusal").CombinedOutput(); err != nil {
 		t.Fatalf("a refused sign-in's words: %v\n%s", err, output)
@@ -145,6 +147,7 @@ func TestSignInRefusalShowsTheServersWords(t *testing.T) {
 // included, and a refused browser return shown as the provider's line in place
 // of the server's words, are both caught.
 func TestSignInRefusalRejectsTheMessageAsSent(t *testing.T) {
+	t.Parallel()
 	requireSignOutRegistrationFailure(t,
 		"std::string words = urnet::signInRefusalText(message);",
 		"std::string words = message;",
@@ -152,6 +155,7 @@ func TestSignInRefusalRejectsTheMessageAsSent(t *testing.T) {
 }
 
 func TestSignInRefusalRejectsTheProviderLineOverTheServersWords(t *testing.T) {
+	t.Parallel()
 	requireSignOutRegistrationFailure(t,
 		"refusal = urnet::browserSignInRefusalText(e.what());",
 		"(void)refusal;",
@@ -165,6 +169,7 @@ func TestSignInRefusalRejectsTheProviderLineOverTheServersWords(t *testing.T) {
 // as Go wrote it ("Post ...: dial tcp ...", "400 Bad Request:
 // invalid_request") and a bare code as it came.
 func TestSignInErrorWordsAreTheSdks(t *testing.T) {
+	t.Parallel()
 	program := signOutRegistrationProgram(t, nil)
 	if output, err := exec.Command(program, "sign-in-error-words").CombinedOutput(); err != nil {
 		t.Fatalf("a failed sign-in's words: %v\n%s", err, output)
@@ -176,6 +181,7 @@ func TestSignInErrorWordsAreTheSdks(t *testing.T) {
 // The negative controls: the raw error relayed, and a refusal's words dropped,
 // are both caught.
 func TestSignInErrorWordsRejectTheRawErrorRelayed(t *testing.T) {
+	t.Parallel()
 	requireSignOutRegistrationFailure(t,
 		"return sessionlimit::SignInRefusalKey(r.error) ? r.error : r.refusalText;",
 		"return r.error;",
@@ -183,6 +189,7 @@ func TestSignInErrorWordsRejectTheRawErrorRelayed(t *testing.T) {
 }
 
 func TestSignInErrorWordsRejectARefusalWithoutItsWords(t *testing.T) {
+	t.Parallel()
 	requireSignOutRegistrationFailure(t,
 		"r.refusalText = urnet::signInErrorText(std::string(), error);",
 		"(void)error;",
@@ -192,6 +199,7 @@ func TestSignInErrorWordsRejectARefusalWithoutItsWords(t *testing.T) {
 // The old catch logged the storage exception and continued with a successful
 // sign-in. Removing only the error assignment must reproduce that failure.
 func TestSignOutRegistrationRejectsFailedCredentialStorage(t *testing.T) {
+	t.Parallel()
 	program := signOutRegistrationProgram(t, func(source string) string {
 		old := `persistenceError = "could not store the device credentials";`
 		if strings.Count(source, old) != 1 {
@@ -220,6 +228,7 @@ func requireSignOutRegistrationFailure(t *testing.T, old, replacement, want stri
 }
 
 func TestSignOutRegistrationRejectsAnAuthResponseThatBorrowsTheNextEpoch(t *testing.T) {
+	t.Parallel()
 	requireSignOutRegistrationFailure(t,
 		"const std::uint64_t signOutEpoch = authEpoch;",
 		"(void)authEpoch; const std::uint64_t signOutEpoch = signOutRun_.Epoch();",
@@ -227,6 +236,7 @@ func TestSignOutRegistrationRejectsAnAuthResponseThatBorrowsTheNextEpoch(t *test
 }
 
 func TestSignOutRegistrationRejectsAnOutstandingCredentialDelete(t *testing.T) {
+	t.Parallel()
 	requireSignOutRegistrationFailure(t,
 		"if (localState_) localState_->logout();",
 		"if (asyncLocalState_) asyncLocalState_->logout([](bool) {});",
@@ -234,6 +244,7 @@ func TestSignOutRegistrationRejectsAnOutstandingCredentialDelete(t *testing.T) {
 }
 
 func TestSignOutRegistrationRejectsDeferredReleaseUnderANewerEpoch(t *testing.T) {
+	t.Parallel()
 	requireSignOutRegistrationFailure(t,
 		"RegisterNetworkClient(next->byJwt, std::move(next->done), next->epoch);",
 		"RegisterNetworkClient(next->byJwt, std::move(next->done), signOutRun_.Epoch());",
@@ -241,6 +252,7 @@ func TestSignOutRegistrationRejectsDeferredReleaseUnderANewerEpoch(t *testing.T)
 }
 
 func TestSignOutRegistrationRejectsAnAuthResponseWithoutItsOriginalGuard(t *testing.T) {
+	t.Parallel()
 	requireSignOutRegistrationFailure(t,
 		"if (AuthEventIsCurrent(epoch)) return true;",
 		"const bool current = AuthEventIsCurrent(epoch); (void)current; if (true) return true;",
@@ -248,6 +260,7 @@ func TestSignOutRegistrationRejectsAnAuthResponseWithoutItsOriginalGuard(t *test
 }
 
 func TestSignOutRegistrationRejectsQueuedProgressFromAnOlderTail(t *testing.T) {
+	t.Parallel()
 	program := signOutRegistrationProgramWithUi(t, nil, func(source string) string {
 		old := "sdk_.SetSignOutProgressHandler([this](bool) {\n    OnUi([this] {"
 		if strings.Count(source, old) != 1 {
@@ -277,6 +290,7 @@ func TestSignOutRegistrationRejectsQueuedProgressFromAnOlderTail(t *testing.T) {
 // Both server cleanup dependencies execute their extracted production bodies.
 // Immediate local callbacks expose call ordering without sleeping or networking.
 func TestSignOutRegistrationKeepsServerCleanupBeforeCredentialDisposal(t *testing.T) {
+	t.Parallel()
 	program := signOutRegistrationProgram(t, nil)
 	if output, err := exec.Command(program, "server-cleanup").CombinedOutput(); err != nil {
 		t.Fatalf("production server cleanup ordering: %v\n%s", err, output)
@@ -286,6 +300,7 @@ func TestSignOutRegistrationKeepsServerCleanupBeforeCredentialDisposal(t *testin
 }
 
 func TestSignOutRegistrationRemovesTheAbandonedResultClient(t *testing.T) {
+	t.Parallel()
 	program := signOutRegistrationProgram(t, nil)
 	if output, err := exec.Command(program, "abandoned-client").CombinedOutput(); err != nil {
 		t.Fatalf("production abandoned-client cleanup: %v\n%s", err, output)
@@ -299,6 +314,7 @@ func TestSignOutRegistrationRemovesTheAbandonedResultClient(t *testing.T) {
 // it after their write and before their auth push. A registration or a tail
 // that no longer reads it is caught at its runtime assertion.
 func TestSignOutRegistrationReadsTheStoredSignInBeforeTheUiIsTold(t *testing.T) {
+	t.Parallel()
 	for _, control := range []struct {
 		name, after, want string
 	}{

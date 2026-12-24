@@ -59,11 +59,19 @@ class LocationChooserSheet : public std::enable_shared_from_this<LocationChooser
                      std::optional<urnet::ConnectLocationList> const& items,
                      std::optional<urnet::ConnectLocation> const& selected);
   // `note` replaces the provider count line when it is not empty.
-  winrt::Microsoft::UI::Xaml::Controls::Grid MakeLocationRow(
+  //
+  // Each row is a Button whose Content is the visual grid, the same shell the
+  // Network page's list rows use (NetworkPage::MakeRow): a Button whose Content
+  // is a Panel gets no automatic name, so the name each builder sets is the
+  // row's only accessible node and carries everything the row draws in colour.
+  // A Grid with a Tapped handler, which is what these were, has no automation
+  // peer at all: it is neither focusable nor announceable, so a screen reader
+  // could not reach a single row of the location list.
+  winrt::Microsoft::UI::Xaml::Controls::Button MakeLocationRow(
       const urnet::ConnectLocation& location, bool selected, winrt::hstring const& note = {});
-  winrt::Microsoft::UI::Xaml::Controls::Grid MakePeerRow(const urnet::NetworkPeer& peer,
-                                                         bool selected);
-  winrt::Microsoft::UI::Xaml::Controls::Grid MakeBestAvailableRow(bool selected);
+  winrt::Microsoft::UI::Xaml::Controls::Button MakePeerRow(const urnet::NetworkPeer& peer,
+                                                            bool selected);
+  winrt::Microsoft::UI::Xaml::Controls::Button MakeBestAvailableRow(bool selected);
 
   SdkHost& sdk_;
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog dialog_{nullptr};

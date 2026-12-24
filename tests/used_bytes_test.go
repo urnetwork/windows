@@ -13,8 +13,8 @@ import (
 // and pending counts on their own, so the raw difference went negative for a
 // moment and Account showed "-N B".
 func TestUsedBytesAreTheSdksRule(t *testing.T) {
-	source := readAppSource(t, "SubscriptionBalance.cpp")
-	apply := cryptoPayCode(definitionBody(t, "SubscriptionBalance.cpp", stripComments(source), "void SubscriptionBalanceStore::Apply("))
+	source := ReadAppSource(t, "SubscriptionBalance.cpp")
+	apply := cryptoPayCode(DefinitionBody(t, "SubscriptionBalance.cpp", StripComments(source), "void SubscriptionBalanceStore::Apply("))
 	if !strings.Contains(apply, "snapshot_.usedByteCount=urnet::usedBalanceByteCount(result);") {
 		t.Error("SubscriptionBalanceStore::Apply: the used data is not the sdk's urnet::usedBalanceByteCount")
 	}

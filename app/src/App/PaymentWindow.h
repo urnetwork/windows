@@ -20,8 +20,11 @@
 // A bank's pages cannot be listed in advance, since any issuer can run them,
 // so a window that a bank's page opens by itself still goes to the system
 // browser. Stripe shows its 3D Secure challenge in a frame of the payment page,
-// and a redirect to the bank moves the web view itself (only urnetwork:// is
-// intercepted), so neither of those needs a window.
+// and a redirect to the bank moves the web view itself (the sdk's pay web view
+// rules keep a payment step's redirects loading: BalanceSheets.cpp
+// RoutePayNavigation), so neither of those needs a window. A window that goes
+// to the system browser goes only on a web or mail link
+// (urnet::isPayWebViewSystemBrowserUri).
 //
 // Only https, the host exactly as listed (in any letter case), with no user
 // info and no port. Anything that does not read cleanly goes to the system

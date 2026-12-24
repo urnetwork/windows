@@ -110,7 +110,7 @@
   </data>
   <data name="account_too_many_tries" xml:space="preserve">
     <value>محاولات كثيرة جدًا. يرجى المحاولة مرة أخرى لاحقًا.</value>
-    <comment>Email change and payout wallet disconnect: too many requests or codes were sent (rate limited); the person tries again later.</comment>
+    <comment>Email change, payout wallet disconnect, and the sign-in verify step (a 429: the sdk's VerifyRefusalKindForError too_many_tries): too many requests or codes were sent (rate limited); the person tries again later.</comment>
   </data>
   <data name="active_extenders" xml:space="preserve">
     <value>الموسّعات النشطة</value>
@@ -364,8 +364,8 @@
     <comment>Settings, kill switch: Disconnect always restores the internet; the switch only covers drops the user did not ask for.</comment>
   </data>
   <data name="adv_kill_switch_dns_window" xml:space="preserve">
-    <value>عندما يكون مفعّلًا ولا يوجد اتصال جارٍ، لا يغادر أي شيء هذا الجهاز - بما في ذلك استعلامات الأسماء. أثناء محاولة الاتصال، يمكن لاستعلامات الأسماء من أي تطبيق على هذا الجهاز الخروج دون تشفير ليتمكن URnetwork من الوصول إلى خوادمه؛ ويبقى كل شيء آخر محجوبًا.</value>
-    <comment>Settings, kill switch: what may leave the device while the switch is on, and the name-lookup window during a connection attempt.</comment>
+    <value>عندما يكون مفعّلًا ولا يوجد اتصال جارٍ، تبقى حركة البيانات محجوزة، بما في ذلك استعلامات الأسماء. لا يمكن الاتصال إلا للتطبيقات والمواقع التي اخترت أن تتجاوز VPN. أثناء محاولة الاتصال، يمكن لاستعلامات الأسماء من أي تطبيق على هذا الجهاز الخروج دون تشفير ليتمكن URnetwork من الوصول إلى خوادمه؛ ويبقى كل شيء آخر محجوزًا.</value>
+    <comment>Settings, kill switch: what may leave the device while the switch is on, and the name-lookup window during a connection attempt. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="adv_kill_switch_note" xml:space="preserve">
     <value>إذا انقطع النفق فجأة، فاحجب حركة هذا الجهاز بدلًا من تركها تخرج دون حماية.</value>
@@ -376,12 +376,12 @@
     <comment>Kill switch: how to remove a block that is still in place when the device cannot reach the network; {command} is the shell command.</comment>
   </data>
   <data name="adv_kill_switch_state_armed" xml:space="preserve">
-    <value>ساري المفعول: لا يغادر هذا الجهاز سوى حركة الشبكة المحلية حتى تتصل.</value>
-    <comment>Kill switch status: in force and armed, only local traffic leaves until connected.</comment>
+    <value>ساري المفعول: حتى تتصل، لا يغادر هذا الجهاز سوى حركة الشبكة المحلية والتطبيقات والمواقع التي اخترت أن تتجاوز VPN.</value>
+    <comment>Kill switch status: in force and armed, only local traffic leaves until connected. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="adv_kill_switch_state_connected" xml:space="preserve">
-    <value>ساري المفعول: إذا انقطع النفق، تُحجب حركة هذا الجهاز بدلًا من الخروج دون حماية.</value>
-    <comment>Kill switch status: in force while connected, traffic is blocked if the tunnel drops.</comment>
+    <value>ساري المفعول: إذا انقطع النفق، تبقى حركة البيانات محجوزة بدلًا من الخروج دون حماية. لا يمكن الاتصال إلا للتطبيقات والمواقع التي اخترت أن تتجاوز VPN.</value>
+    <comment>Kill switch status: in force while connected, traffic is blocked if the tunnel drops. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="adv_kill_switch_state_failed" xml:space="preserve">
     <value>تعذّر على خدمة نظام URnetwork تثبيت مفتاح الإيقاف، لذا لا تُحجب حركة البيانات.</value>
@@ -1265,6 +1265,14 @@
     <value>لا يوجد تقسيم للتطبيقات — جميع التطبيقات تستخدم VPN</value>
     <comment>transfer stats and split rules</comment>
   </data>
+  <data name="app_split_include_launcher_note_linux" xml:space="preserve">
+    <value>يستخدم التطبيق المضمَّن VPN عندما تفتحه من مشغّله (عبر VPN فقط).</value>
+    <comment>Linux, App split rules sheet: shown after app_split_precedence_note while any app is included (include mode). On Linux an app's rule takes effect through a launcher copy: an included app keeps the VPN only when opened from its "(VPN only)" launcher (include_app_launcher_name); every other app leaves outside the VPN. The suffix in parentheses must match include_app_launcher_name. Keep VPN unchanged.</comment>
+  </data>
+  <data name="app_split_lockdown_note" xml:space="preserve">
+    <value>إعداد Android «حظر الاتصالات بدون VPN» مفعّل: لا يمكن للتطبيقات خارج VPN الاتصال. أوقفه في إعدادات VPN في Android للسماح لها بالاتصال.</value>
+    <comment>App split rules screen (Android): shown while Android's Always-on VPN setting "Block connections without VPN" is on, which blocks every app outside the VPN, so apps set to bypass it (or, with an included app, every other app) cannot connect at all.</comment>
+  </data>
   <data name="app_split_precedence_note" xml:space="preserve">
     <value>التطبيقات المشمولة لها الأولوية: عند تضمين أي تطبيق، تستخدم التطبيقات المشمولة فقط VPN ولا يكون للاستثناءات أي تأثير.</value>
     <comment>transfer stats and split rules</comment>
@@ -1276,6 +1284,22 @@
   <data name="app_split_starter" xml:space="preserve">
     <value>0 تطبيقات مقسّمة</value>
     <comment>Generic starter label on the app-split panel when no apps are included or excluded yet (shown instead of "0 apps excluded").</comment>
+  </data>
+  <data name="app_split_unavailable" xml:space="preserve">
+    <value>غير متاح على هذا الكمبيوتر</value>
+    <comment>Windows, App split rules: per-app split tunneling cannot work on this PC, because the driver it needs is not installed or Windows did not load it. Shown as the sheet's summary line and under the App split rules row in Settings. Keep PC as the usual word for the user's Windows computer.</comment>
+  </data>
+  <data name="app_split_unavailable_blocked_note" xml:space="preserve">
+    <value>لم يحمّل Windows برنامج التشغيل الذي يحتاجه تقسيم النفق لكل تطبيق، لذلك لا تُطبَّق قواعد التطبيقات على هذا الكمبيوتر. تُحفظ قواعد التطبيقات الخاصة بك.</value>
+    <comment>Windows, App split rules sheet: the line under "Not available on this PC" when Windows did not load the driver per-app split tunneling needs for another reason than its signature (a security policy blocked it, or loading it failed). The user's app rules are kept. Keep Windows unchanged.</comment>
+  </data>
+  <data name="app_split_unavailable_linux_note" xml:space="preserve">
+    <value>لا يدعم نظام Linux هذا قواعد nftables التي يحتاجها استثناء التطبيقات، لذلك تبقى التطبيقات التي تُفتح من مشغّلاتها (خارج VPN) داخل VPN. تُحفظ مشغّلاتك.</value>
+    <comment>Linux, Exclude apps from the VPN sheet: the line under "Not available on this PC" (app_split_unavailable) when this Linux system cannot let excluded apps out of the VPN: its kernel rejects the nftables socket cgroupv2 match, nftables is not installed, or the kernel refused the rules. Apps opened from their (outside VPN) launchers then stay in the VPN; the launchers the user made are kept. The suffix in parentheses must match exclude_app_launcher_name, and launcher the word exclude_apps_launcher_note uses. Keep Linux and nftables unchanged.</comment>
+  </data>
+  <data name="app_split_unavailable_unsigned_note" xml:space="preserve">
+    <value>يحتاج تقسيم النفق لكل تطبيق إلى برنامج تشغيل Windows يجب أن توقّعه Microsoft أولاً. ستتوفر الميزة بمجرد توقيع برنامج التشغيل. تُحفظ قواعد التطبيقات الخاصة بك وستُطبَّق حينها.</value>
+    <comment>Windows, App split rules sheet: the line under "Not available on this PC" when per-app split tunneling cannot work yet because its Windows driver is not signed by Microsoft (the app does not install it until it is, or Windows refused it). It will work once Microsoft signs the driver; the user's app rules are kept until then. Keep Windows and Microsoft unchanged.</comment>
   </data>
   <data name="app_start_failed_detail" xml:space="preserve">
     <value>تعذّر تشغيل URnetwork. سجلاته موجودة في {}.</value>
@@ -2794,10 +2818,6 @@
     <value>أفضل النتائج المطابقة</value>
     <comment>Label for a list or section showing the best matching results.</comment>
   </data>
-  <data name="best_value" xml:space="preserve">
-    <value>أفضل قيمة</value>
-    <comment>Gold pill on the recommended (annual) plan card.</comment>
-  </data>
   <data name="beta_channel_line" xml:space="preserve">
     <value>تصل إصدارات النسخة التجريبية عبر TestFlight على iPhone وiPad وMac، وعبر اختبار Google Play على Android، وعلى الويب.</value>
     <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card's channel line: how beta builds reach people. TestFlight, iPhone, iPad, Mac, Google Play and Android are product names; "the web" is ur.io/app's beta mode in a browser. The owner's wording, word for word (SB-4, 2026-12-16), approved for translation; gen/beta-strings.test.mjs pins the English.</comment>
@@ -2837,6 +2857,142 @@
   <data name="bittensor_continue_in_browser" xml:space="preserve">
     <value>تابع في متصفحك ووافق على الطلب في إضافة {}.</value>
     <comment>Desktop: shown while the browser is open on the wallet page. The argument is the wallet product name (Talisman).</comment>
+  </data>
+  <data name="bittensor_convert_action" xml:space="preserve">
+    <value>حوّل إلى TAO</value>
+    <comment>Earnings screen, the payout card: link that opens the Convert SN25α to TAO screen.</comment>
+  </data>
+  <data name="bittensor_convert_balance" xml:space="preserve">
+    <value>في هذا المفتاح</value>
+    <comment>Convert SN25α to TAO screen, label before the SN25α this key holds.</comment>
+  </data>
+  <data name="bittensor_convert_body" xml:space="preserve">
+    <value>يصل TAO إلى المفتاح نفسه. لإرساله، استخدم محفظة Bittensor مع عبارة النسخ الاحتياطي الخاصة بك.</value>
+    <comment>Convert SN25α to TAO screen, under the title. The TAO stays on the key in this app, which can't send it.</comment>
+  </data>
+  <data name="bittensor_convert_confirm" xml:space="preserve">
+    <value>حوّل</value>
+    <comment>Convert SN25α to TAO screen, the button that sends the conversion.</comment>
+  </data>
+  <data name="bittensor_convert_done_body" xml:space="preserve">
+    <value>أصبح {0} الآن {1}.</value>
+    <comment>Convert SN25α to TAO screen, under bittensor_convert_done_title. Both amounts come with their unit, like 5 SN25α and 0.0208 TAO.</comment>
+  </data>
+  <data name="bittensor_convert_done_title" xml:space="preserve">
+    <value>تم التحويل</value>
+    <comment>Convert SN25α to TAO screen, title when the conversion is done.</comment>
+  </data>
+  <data name="bittensor_convert_error_amount" xml:space="preserve">
+    <value>أدخل مبلغًا، مثل 1.5.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount: what was typed isn't a number.</comment>
+  </data>
+  <data name="bittensor_convert_error_amount_high" xml:space="preserve">
+    <value>يمكنك تحويل ما يصل إلى {}.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount. The amount comes with its unit, SN25α.</comment>
+  </data>
+  <data name="bittensor_convert_error_amount_low" xml:space="preserve">
+    <value>أصغر تحويل هو نحو {}.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount. The amount comes with its unit, SN25α.</comment>
+  </data>
+  <data name="bittensor_convert_error_chain" xml:space="preserve">
+    <value>تعذّر الوصول إلى Bittensor. حاول مرة أخرى بعد دقيقة.</value>
+    <comment>Convert SN25α to TAO screen, an error when Bittensor can't be reached.</comment>
+  </data>
+  <data name="bittensor_convert_error_expired" xml:space="preserve">
+    <value>لم يكتمل هذا التحويل في الوقت المحدد، ولا يمكن أن يكتمل الآن. لم يُخصم أي شيء.</value>
+    <comment>Convert SN25α to TAO screen, an error under bittensor_convert_failed_title: the time in which the transaction counts is over.</comment>
+  </data>
+  <data name="bittensor_convert_error_failed" xml:space="preserve">
+    <value>تعذّر على Bittensor إكمال هذا التحويل، لذلك لم يُبع أي شيء. ومع ذلك خُصمت رسوم الشبكة.</value>
+    <comment>Convert SN25α to TAO screen, an error under bittensor_convert_failed_title. Unlike the other errors, the fee is gone.</comment>
+  </data>
+  <data name="bittensor_convert_error_impact" xml:space="preserve">
+    <value>تحويل هذا القدر دفعة واحدة سيحرّك السعر أكثر من اللازم. حوّل مبلغًا أقل في كل مرة.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount: a sale of this size would lower the price too much.</comment>
+  </data>
+  <data name="bittensor_convert_error_nothing" xml:space="preserve">
+    <value>لا يوجد SN25α في هذا المفتاح بعد.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount.</comment>
+  </data>
+  <data name="bittensor_convert_error_pending" xml:space="preserve">
+    <value>لا تزال معاملة أخرى من هذا المفتاح في الطريق. حاول مرة أخرى بعد بضع دقائق.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount.</comment>
+  </data>
+  <data name="bittensor_convert_error_price" xml:space="preserve">
+    <value>تغيّر السعر، لذلك لم يُرسل أي شيء. راجع الأرقام الجديدة وحاول مرة أخرى.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount: the price changed before the conversion was sent.</comment>
+  </data>
+  <data name="bittensor_convert_error_refused" xml:space="preserve">
+    <value>رفضت Bittensor هذا التحويل. لم يُخصم أي شيء.</value>
+    <comment>Convert SN25α to TAO screen, an error under bittensor_convert_failed_title.</comment>
+  </data>
+  <data name="bittensor_convert_error_too_little" xml:space="preserve">
+    <value>في هذا المفتاح قدر قليل جدًا من SN25α لا يكفي للتحويل. يجب أن يغطي الرسوم وأصغر تحويل تقبله Bittensor.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount: even everything on the key is too little.</comment>
+  </data>
+  <data name="bittensor_convert_error_update" xml:space="preserve">
+    <value>غيّرت Bittensor طريقة عمل التحويل. يحتاج التطبيق إلى تحديث قبل أن يتمكن من التحويل.</value>
+    <comment>Convert SN25α to TAO screen, an error: Bittensor's software changed and this version of the app can't convert.</comment>
+  </data>
+  <data name="bittensor_convert_failed_title" xml:space="preserve">
+    <value>لم يُحوَّل أي شيء</value>
+    <comment>Convert SN25α to TAO screen, title when nothing was converted. The text under it says why.</comment>
+  </data>
+  <data name="bittensor_convert_fee" xml:space="preserve">
+    <value>رسوم الشبكة</value>
+    <comment>Convert SN25α to TAO screen, label before Bittensor's network fee.</comment>
+  </data>
+  <data name="bittensor_convert_fee_in_alpha" xml:space="preserve">
+    <value>في هذا المفتاح قدر قليل جدًا من TAO لا يكفي للرسوم، لذلك يدفع نحو {} بدلًا من ذلك.</value>
+    <comment>Convert SN25α to TAO screen, a note under the numbers. The amount comes with its unit, SN25α.</comment>
+  </data>
+  <data name="bittensor_convert_max" xml:space="preserve">
+    <value>الأقصى</value>
+    <comment>Convert SN25α to TAO screen, short button in the amount field that fills in the most that can be converted.</comment>
+  </data>
+  <data name="bittensor_convert_minimum" xml:space="preserve">
+    <value>البيع مقابل ما لا يقل عن</value>
+    <comment>Convert SN25α to TAO screen, label before the lowest amount of TAO the sale accepts, before a fee paid in TAO. Below it nothing is sold.</comment>
+  </data>
+  <data name="bittensor_convert_price" xml:space="preserve">
+    <value>سعر 1 SN25α</value>
+    <comment>Convert SN25α to TAO screen, label before the TAO that one SN25α is worth now.</comment>
+  </data>
+  <data name="bittensor_convert_receive" xml:space="preserve">
+    <value>تحصل على نحو</value>
+    <comment>Convert SN25α to TAO screen, label before the TAO that should arrive.</comment>
+  </data>
+  <data name="bittensor_convert_remainder" xml:space="preserve">
+    <value>يُحوَّل المتبقي {} أيضًا، لأن Bittensor لا تحتفظ برصيد بهذا الصغر.</value>
+    <comment>Convert SN25α to TAO screen, a note under the numbers: what would be left is so small that Bittensor sells it too. The amount comes with its unit, SN25α.</comment>
+  </data>
+  <data name="bittensor_convert_sending_body" xml:space="preserve">
+    <value>يستغرق هذا عادةً بضع ثوانٍ.</value>
+    <comment>Convert SN25α to TAO screen, under bittensor_convert_sending_title.</comment>
+  </data>
+  <data name="bittensor_convert_sending_title" xml:space="preserve">
+    <value>جارٍ إرسال التحويل</value>
+    <comment>Convert SN25α to TAO screen, title while the conversion is being sent.</comment>
+  </data>
+  <data name="bittensor_convert_title" xml:space="preserve">
+    <value>حوّل SN25α إلى TAO</value>
+    <comment>Convert SN25α to TAO screen, title.</comment>
+  </data>
+  <data name="bittensor_convert_unknown_body" xml:space="preserve">
+    <value>لم نتمكن من تأكيد نتيجة هذا التحويل. تحقق من رصيدك قبل أن تحوّل مرة أخرى.</value>
+    <comment>Convert SN25α to TAO screen, under bittensor_convert_unknown_title.</comment>
+  </data>
+  <data name="bittensor_convert_unknown_title" xml:space="preserve">
+    <value>تحقق من رصيدك</value>
+    <comment>Convert SN25α to TAO screen, title when the app couldn't confirm what a sent conversion did.</comment>
+  </data>
+  <data name="bittensor_convert_waiting_body" xml:space="preserve">
+    <value>أُرسل التحويل. يستغرق عادةً نحو دقيقة. يمكنك إغلاق التطبيق والعودة لاحقًا للتحقق.</value>
+    <comment>Convert SN25α to TAO screen, under bittensor_convert_waiting_title.</comment>
+  </data>
+  <data name="bittensor_convert_waiting_title" xml:space="preserve">
+    <value>في انتظار Bittensor</value>
+    <comment>Convert SN25α to TAO screen, title after sending, until Bittensor has confirmed.</comment>
   </data>
   <data name="bittensor_error_address_not_in_wallet" xml:space="preserve">
     <value>محفظة {} لديك لا تحتوي على العنوان الذي أدخلته. أضف هذا الحساب أو اربطه في المحفظة، أو أدخل عنوانًا موجودًا فيها.</value>
@@ -3264,7 +3420,7 @@
   </data>
   <data name="bittensor_manual_copy_command" xml:space="preserve">
     <value>نسخ أمر btcli</value>
-    <comment>Button in ur.io's manual signing form: copies the full btcli command, which contains the message to sign.</comment>
+    <comment>Button that copies a full btcli command: in ur.io's manual signing form, and on the Top 200 screen of the one-tap claim in the apps.</comment>
   </data>
   <data name="bittensor_manual_copy_message" xml:space="preserve">
     <value>نسخ الرسالة</value>
@@ -7660,17 +7816,37 @@
     <value>أمس</value>
     <comment>A list of mail in the Burner tab (B3 and B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The heading over the mail that came yesterday.</comment>
   </data>
+  <data name="buy_pro_add_year" xml:space="preserve">
+    <value>إضافة سنة</value>
+    <comment>A small button beside the plan on the Account screen, for someone whose Pro renews by itself: buys one more year of Pro. The line under it is buy_pro_new_year_note.</comment>
+  </data>
+  <data name="buy_pro_change_to_yearly" xml:space="preserve">
+    <value>التغيير إلى الخطة السنوية</value>
+    <comment>A small button beside the plan on the Account screen, for someone who pays for Pro by card every month: changes the plan to yearly billing. Also the title of the screen it opens. The line under the button is buy_pro_difference_note.</comment>
+  </data>
+  <data name="buy_pro_difference_note" xml:space="preserve">
+    <value>تدفع الفرق فقط اليوم.</value>
+    <comment>The line under the button buy_pro_change_to_yearly: today's payment is the yearly price less what is left of the month already paid for.</comment>
+  </data>
+  <data name="buy_pro_new_plan_note" xml:space="preserve">
+    <value>تبدأ خطتك الجديدة عند انتهاء مدتك الحالية.</value>
+    <comment>Under the button that buys the monthly plan by card while paid Pro time is left: charged today, starts later. Beside buy_pro_new_year_note, which is about a year.</comment>
+  </data>
+  <data name="buy_pro_new_year_note" xml:space="preserve">
+    <value>تبدأ سنتك الجديدة من Pro عند انتهاء مدتك الحالية.</value>
+    <comment>The line under buy_pro_add_year, and under crypto_term_renew (Renew) for someone whose Pro ends by itself. A year bought now starts when the time already paid for ends, so no paid day is lost. New year = the year of Pro bought now, never the holiday on January 1.</comment>
+  </data>
   <data name="by_default_you_get_10_gib_month_here_s_how_you" xml:space="preserve">
     <value>بشكل افتراضي، تحصل على 10 غيغابايت/شهر. إليك كيف يمكنك كسب عرض نطاق إضافي:</value>
     <comment>Used in Shared/Views/Introduction/IntroductionUsageBar.swift.</comment>
   </data>
   <data name="by_subscribing_you_agree_to_urnetwork_s_terms" xml:space="preserve">
-    <value>بالاشتراك ، أنت توافق على [شروط خدمة] URnetwork (https://ur.io/terms) و [سياسة الخصوصية] (https://ur.io/privacy)</value>
+    <value>بالاشتراك ، أنت توافق على [شروط خدمة](https://ur.io/terms) URnetwork و [سياسة الخصوصية](https://ur.io/privacy)</value>
     <comment>Used in Shared/Views/UpgradeSubscriptionSheet.swift.</comment>
   </data>
   <data name="bypass_vpn" xml:space="preserve">
     <value>تجاوز VPN</value>
-    <comment>App split rules: rule choice sending the app around the VPN (local route).</comment>
+    <comment>App split rules: rule choice sending the app around the VPN (local route). Also the DNS lookups list: the source of a lookup a bypass rule answered with the device's own resolver.</comment>
   </data>
   <data name="calendar_links_default" xml:space="preserve">
     <value>التقويم الافتراضي</value>
@@ -7874,7 +8050,7 @@
   </data>
   <data name="claim_unavailable_linux" xml:space="preserve">
     <value>المطالبة غير متاحة على هذا الجهاز بعد.</value>
-    <comment>Shown when the device cannot send claims (no gas key on this host).</comment>
+    <comment>Shown when the device cannot send claims (no gas key on this host). Linux and Windows.</comment>
   </data>
   <data name="claim_your_spot" xml:space="preserve">
     <value>احجز مكانك</value>
@@ -7919,6 +8095,30 @@
   <data name="client_limit_upgrade_message" xml:space="preserve">
     <value>تتيح خطتك المجانية توصيل عدد محدود من الأجهزة في الوقت نفسه. قم بالترقية إلى UR Pro لتوصيل المزيد، أو افصل URnetwork على جهاز آخر.</value>
     <comment>Body under client_limit_reached, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. UR Pro allows more; Get Pro is the button beside it. Also shown when a sign-in on a new device is refused for the same limit. Keep UR Pro and URnetwork as they are.</comment>
+  </data>
+  <data name="client_limit_upgrade_message_count.zero" xml:space="preserve">
+    <value>تتيح خطتك المجانية توصيل {} جهاز في الوقت نفسه. قم بالترقية إلى UR Pro لتوصيل المزيد، أو افصل URnetwork على جهاز آخر.</value>
+    <comment>Body under client_limit_reached at the device-limit gate, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. Also shown when a sign-in on a new device is refused for the same limit. Replaces client_limit_upgrade_message there (English approved by the owner 2026-12-21). {count} is the free plan's connected-device limit (pro.yml concurrent_clients, today 2). UR Pro allows more; Get Pro is the button beside it. Keep UR Pro and URnetwork as they are.</comment>
+  </data>
+  <data name="client_limit_upgrade_message_count.one" xml:space="preserve">
+    <value>تتيح خطتك المجانية توصيل جهاز واحد في الوقت نفسه. قم بالترقية إلى UR Pro لتوصيل المزيد، أو افصل URnetwork على جهاز آخر.</value>
+    <comment>Body under client_limit_reached at the device-limit gate, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. Also shown when a sign-in on a new device is refused for the same limit. Replaces client_limit_upgrade_message there (English approved by the owner 2026-12-21). {count} is the free plan's connected-device limit (pro.yml concurrent_clients, today 2). UR Pro allows more; Get Pro is the button beside it. Keep UR Pro and URnetwork as they are.</comment>
+  </data>
+  <data name="client_limit_upgrade_message_count.two" xml:space="preserve">
+    <value>تتيح خطتك المجانية توصيل جهازين في الوقت نفسه. قم بالترقية إلى UR Pro لتوصيل المزيد، أو افصل URnetwork على جهاز آخر.</value>
+    <comment>Body under client_limit_reached at the device-limit gate, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. Also shown when a sign-in on a new device is refused for the same limit. Replaces client_limit_upgrade_message there (English approved by the owner 2026-12-21). {count} is the free plan's connected-device limit (pro.yml concurrent_clients, today 2). UR Pro allows more; Get Pro is the button beside it. Keep UR Pro and URnetwork as they are.</comment>
+  </data>
+  <data name="client_limit_upgrade_message_count.few" xml:space="preserve">
+    <value>تتيح خطتك المجانية توصيل {} أجهزة في الوقت نفسه. قم بالترقية إلى UR Pro لتوصيل المزيد، أو افصل URnetwork على جهاز آخر.</value>
+    <comment>Body under client_limit_reached at the device-limit gate, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. Also shown when a sign-in on a new device is refused for the same limit. Replaces client_limit_upgrade_message there (English approved by the owner 2026-12-21). {count} is the free plan's connected-device limit (pro.yml concurrent_clients, today 2). UR Pro allows more; Get Pro is the button beside it. Keep UR Pro and URnetwork as they are.</comment>
+  </data>
+  <data name="client_limit_upgrade_message_count.many" xml:space="preserve">
+    <value>تتيح خطتك المجانية توصيل {} جهازًا في الوقت نفسه. قم بالترقية إلى UR Pro لتوصيل المزيد، أو افصل URnetwork على جهاز آخر.</value>
+    <comment>Body under client_limit_reached at the device-limit gate, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. Also shown when a sign-in on a new device is refused for the same limit. Replaces client_limit_upgrade_message there (English approved by the owner 2026-12-21). {count} is the free plan's connected-device limit (pro.yml concurrent_clients, today 2). UR Pro allows more; Get Pro is the button beside it. Keep UR Pro and URnetwork as they are.</comment>
+  </data>
+  <data name="client_limit_upgrade_message_count.other" xml:space="preserve">
+    <value>تتيح خطتك المجانية توصيل {} جهاز في الوقت نفسه. قم بالترقية إلى UR Pro لتوصيل المزيد، أو افصل URnetwork على جهاز آخر.</value>
+    <comment>Body under client_limit_reached at the device-limit gate, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. Also shown when a sign-in on a new device is refused for the same limit. Replaces client_limit_upgrade_message there (English approved by the owner 2026-12-21). {count} is the free plan's connected-device limit (pro.yml concurrent_clients, today 2). UR Pro allows more; Get Pro is the button beside it. Keep UR Pro and URnetwork as they are.</comment>
   </data>
   <data name="client_statistics" xml:space="preserve">
     <value>إحصائيات العميل</value>
@@ -9233,12 +9433,12 @@
     <comment>Windows and Linux Connect page reason line when connecting failed.</comment>
   </data>
   <data name="conn_failsafe_armed" xml:space="preserve">
-    <value>إذا لم يستجب URnetwork قريبًا، فستتم إعادة تشغيل الاتصال تلقائيًا. تبقى حركة بياناتك محجوبة حتى يُعاد الاتصال.</value>
-    <comment>Connect page notice while the service counts down to restarting a connection that stopped responding (Windows: appended to the line above; Linux: on its own on the notice line under the connect controls while no other notice is there). The user stays connected through the restart, and their traffic stays blocked until it reconnects, kill switch on or off (owner rule 2026-12-16: connected apps hold traffic, and restarts the app starts on its own keep it held).</comment>
+    <value>إذا لم يستجب URnetwork قريبًا، فستتم إعادة تشغيل الاتصال تلقائيًا. حتى يُعاد الاتصال، تبقى حركة البيانات محجوزة، باستثناء التطبيقات والمواقع التي اخترت أن تتجاوز VPN.</value>
+    <comment>Connect page notice while the service counts down to restarting a connection that stopped responding (Windows: appended to the line above; Linux: on its own on the notice line under the connect controls while no other notice is there). The user stays connected through the restart, and their traffic stays blocked until it reconnects, kill switch on or off (owner rule 2026-12-16: connected apps hold traffic, and restarts the app starts on its own keep it held). Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="conn_failsafe_blocked" xml:space="preserve">
-    <value>لم يتمكن النفق من نقل حركة البيانات، لذا أوقفه URnetwork. مفتاح الإيقاف مفعّل، لذا لا يغادر أي شيء هذا الكمبيوتر حتى تتصل مجددًا أو تعطّل مفتاح الإيقاف — لا يوجد أي تسرب.</value>
-    <comment>Windows and Linux Connect page line after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked.</comment>
+    <value>لم يتمكن النفق من نقل حركة البيانات، لذا أوقفه URnetwork. مفتاح الإيقاف مفعّل، لذا تبقى حركة البيانات محجوزة حتى تتصل مجددًا أو تعطّل مفتاح الإيقاف. لا يمكن الاتصال إلا للتطبيقات والمواقع التي اخترت أن تتجاوز VPN.</value>
+    <comment>Windows and Linux Connect page line after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="conn_failsafe_restored" xml:space="preserve">
     <value>قطع URnetwork اتصالك ليبقيك متصلًا بالإنترنت: كان النفق قائمًا لكن لم يكن يمر عبره أي شيء. حركة بياناتك تخرج الآن بشكل عادي وهي غير محمية. اضغط اتصال لإعادة المحاولة.</value>
@@ -9269,8 +9469,8 @@
     <comment>Windows and Linux Connect page reason line while the platform asks the app to slow down.</comment>
   </data>
   <data name="conn_traffic_blocked" xml:space="preserve">
-    <value>لا يوجد مزود يعمل الآن — حركة بياناتك محجوبة وليست مكشوفة. اقطع الاتصال للعودة إلى اتصالك العادي.</value>
-    <comment>Windows and Linux Connect page line while connected but no provider carries traffic, with leak protection in force (on Linux, the kill switch's block floor).</comment>
+    <value>لا يوجد مزود يعمل الآن — حركة بياناتك محجوزة وليست مكشوفة، باستثناء التطبيقات والمواقع التي اخترت أن تتجاوز VPN. اقطع الاتصال للعودة إلى اتصالك العادي.</value>
+    <comment>Windows and Linux Connect page line while connected but no provider carries traffic, with leak protection in force (on Linux, the kill switch's block floor). Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="conn_traffic_blocked_unprotected" xml:space="preserve">
     <value>لا يوجد مزود يعمل الآن — حركة البيانات المرسلة إلى النفق لا تصل إلى أي مكان، والحماية من التسرب معطّلة، لذا قد يتجاوزها جزء من حركة البيانات. اقطع الاتصال للعودة إلى اتصالك العادي.</value>
@@ -9289,8 +9489,8 @@
     <comment>Windows tray tooltip while the tunnel is being stopped but its routes are still installed.</comment>
   </data>
   <data name="conn_tray_failsafe_blocked" xml:space="preserve">
-    <value>لم يتمكن النفق من نقل حركة البيانات، لذا أوقفه URnetwork. مفتاح الإيقاف مفعّل، لذا يبقى هذا الكمبيوتر محجوبًا ولا يوجد أي تسرب. أعد الاتصال، أو عطّل مفتاح الإيقاف من هذه القائمة.</value>
-    <comment>Windows tray notification after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked. "This menu" is the tray icon's menu.</comment>
+    <value>لم يتمكن النفق من نقل حركة البيانات، لذا أوقفه URnetwork. يحجز مفتاح الإيقاف حركة البيانات، باستثناء التطبيقات والمواقع التي اخترت أن تتجاوز VPN. أعد الاتصال، أو عطّله من هذه القائمة.</value>
+    <comment>Windows tray notification after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked. "This menu" is the tray icon's menu. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="conn_tray_failsafe_stopped" xml:space="preserve">
     <value>غير متصل (فشل النفق)</value>
@@ -9331,6 +9531,34 @@
   <data name="connect_options" xml:space="preserve">
     <value>خيارات الاتصال</value>
     <comment>A label displayed above the options for connecting to a tunnel.</comment>
+  </data>
+  <data name="connect_pill_auto_accessibility" xml:space="preserve">
+    <value>وضع الاتصال تلقائي، باستخدام مزوّدي الجودة. التبديل إلى السرعة.</value>
+    <comment>What VoiceOver, TalkBack and other screen readers say for the connection mode pill at the top right of the connect screen while a UR Pro member's connection mode is Auto (the pill reads "Quality" with an "Auto" tag). Auto uses Quality providers for Pro members; activating the pill switches the mode to Speed. Use the same words for Auto, Quality and Speed as the pill and the connection mode settings.</comment>
+  </data>
+  <data name="connect_pill_post_quantum" xml:space="preserve">
+    <value>ما بعد الكمومي</value>
+    <comment>The words on a small status pill at the top right of the connect screen (iPhone, iPad, Mac, Android, Windows, Linux), beside a lock icon, while the connection is connected with post-quantum encryption on: the connection is protected against future quantum computers. Screen readers say the same words. Keep it short, an adjective or short label: the pill has very little room. Use the same term as the Post-quantum encryption setting.</comment>
+  </data>
+  <data name="connect_pill_quality" xml:space="preserve">
+    <value>الجودة</value>
+    <comment>The words on the connection mode pill at the top right of the connect screen (iPhone, iPad, Mac, Android, Windows, Linux) for a UR Pro member whose connection mode is Auto: Auto uses Quality providers, the higher tier of providers Pro includes, so the pill names the tier, followed by a small "Auto" tag. One word, a noun naming the provider tier; keep it short, the pill has little room. Use the same word as in the pill's spoken label and in the Auto toast.</comment>
+  </data>
+  <data name="connect_pill_speed" xml:space="preserve">
+    <value>السرعة</value>
+    <comment>The words on the connection mode pill at the top right of the connect screen (iPhone, iPad, Mac, Android, Windows, Linux) for a UR Pro member whose connection mode is Speed, which connects to more providers for the fastest setup. One word, the mode's name; keep it short, the pill has little room. Use the same word as in the pill's spoken label and in the Speed toast. Apple reads the word from advanced_speed (the same English "Speed").</comment>
+  </data>
+  <data name="connect_pill_speed_accessibility" xml:space="preserve">
+    <value>وضع الاتصال السرعة. العودة إلى تلقائي، الذي يستخدم الجودة.</value>
+    <comment>What VoiceOver, TalkBack and other screen readers say for the connection mode pill at the top right of the connect screen while a UR Pro member's connection mode is Speed (the pill reads "Speed"). Activating the pill switches back to Auto, which uses Quality providers for Pro members. Use the same words for Auto, Quality and Speed as the pill and the connection mode settings.</comment>
+  </data>
+  <data name="connect_pill_toast_auto" xml:space="preserve">
+    <value>تلقائي: بصفتك عضوًا في Pro، يستخدم الوضع التلقائي مزوّدي الجودة.</value>
+    <comment>A short message that shows for a few seconds at the bottom of the connect screen after a UR Pro member taps the connection mode pill (top right) and the mode switches from Speed back to Auto. For Pro members Auto uses Quality providers, the higher provider tier Pro includes. Keep "Pro" as is (the plan's name). Use the same words for Auto and Quality as the pill.</comment>
+  </data>
+  <data name="connect_pill_toast_speed" xml:space="preserve">
+    <value>السرعة: يتصل بمزيد من المزوّدين لأسرع إعداد. انقر مرة أخرى للعودة إلى تلقائي.</value>
+    <comment>A short message that shows for a few seconds at the bottom of the connect screen after a UR Pro member taps the connection mode pill (top right) and the mode switches from Auto to Speed. Speed connects to more providers so the connection is set up fastest; another tap on the pill switches back to Auto. Use the same words for Speed and Auto as the pill.</comment>
   </data>
   <data name="connect_seeker_wallet" xml:space="preserve">
     <value>قم بتوصيل محفظة برمز الطلب المسبق لـ Seeker</value>
@@ -9770,7 +9998,7 @@
   </data>
   <data name="couldn_t_restore_purchases" xml:space="preserve">
     <value>تعذّرت استعادة المشتريات. يرجى المحاولة مرة أخرى.</value>
-    <comment>Restore-purchases outcome: the App Store sync failed (e.g. the user cancelled the credentials prompt or the store was unreachable) and no entitlement was found locally (Shared/ViewModels/AppStoreSubscriptionManager.swift).</comment>
+    <comment>Restore-purchases outcome: the store could not be read (e.g. on apple the user cancelled the credentials prompt) and no purchase was found locally, or on android the server gave no answer yet (Shared/ViewModels/AppStoreSubscriptionManager.swift).</comment>
   </data>
   <data name="couldnt_open_wallet" xml:space="preserve">
     <value>تعذّر فتح المحفظة. يرجى تثبيتها والمحاولة مرة أخرى.</value>
@@ -10058,7 +10286,7 @@
   </data>
   <data name="crypto_term_renew" xml:space="preserve">
     <value>تجديد</value>
-    <comment>Button on the notice that a crypto-paid year of Pro has ended: opens the plan picker to pay for another year.</comment>
+    <comment>Button on the notice that a crypto-paid year of Pro has ended: opens the plan picker to pay for another year. Also a small button beside the plan on the Account screen, for someone whose Pro ends by itself (the line under it: buy_pro_new_year_note).</comment>
   </data>
   <data name="current_api_n" xml:space="preserve">
     <value>API الحالي: {}</value>
@@ -11620,6 +11848,18 @@
     <value>الجهاز</value>
     <comment>device</comment>
   </data>
+  <data name="device_clock_ahead" xml:space="preserve">
+    <value>ساعة هذا الجهاز متقدمة بمقدار {}. فعّل ضبط التاريخ والوقت تلقائيًا، ثم اتصل مجددًا.</value>
+    <comment>Shown when URnetwork measured this device's clock more than 5 minutes ahead of the real time (sdk WindowStatus.DeviceClockWrong with a positive DeviceClockSkewMillis): as a banner while connected, and in place of the "Can't reach URnetwork" prompt when the connection stalls with device-clock-wrong. Where the platform allows, tapping it opens the system's date and time settings. {duration} is how far ahead, written by the platform's own duration formatter in the UI language, in full words, rounded to the minute ("8 hours", "1 hour 12 minutes"), and inserted as it comes: a translation places it where it needs no case ending (ru, uk, pl and cs give the difference as its own phrase).</comment>
+  </data>
+  <data name="device_clock_behind" xml:space="preserve">
+    <value>ساعة هذا الجهاز متأخرة بمقدار {}. فعّل ضبط التاريخ والوقت تلقائيًا، ثم اتصل مجددًا.</value>
+    <comment>Shown when URnetwork measured this device's clock more than 5 minutes behind the real time (sdk WindowStatus.DeviceClockWrong with a negative DeviceClockSkewMillis): as a banner while connected, and in place of the "Can't reach URnetwork" prompt when the connection stalls with device-clock-wrong. Where the platform allows, tapping it opens the system's date and time settings. {duration} is how far behind, written by the platform's own duration formatter in the UI language, in full words, rounded to the minute ("8 hours", "1 hour 12 minutes"), and inserted as it comes: a translation places it where it needs no case ending (ru, uk, pl and cs give the difference as its own phrase).</comment>
+  </data>
+  <data name="device_clock_fix_dual_boot" xml:space="preserve">
+    <value>إذا كان هذا الكمبيوتر يشغّل أيضًا نظام تشغيل آخر، أو كان هذا جهازًا افتراضيًا، فقد يختلف النظامان حول المنطقة الزمنية لساعة العتاد: اضبط كليهما على إبقائها بتوقيت UTC.</value>
+    <comment>Windows and Linux only, under the device clock message (device_clock_ahead, device_clock_behind): the common cause of a clock off by whole hours on a computer that also runs another operating system (one keeps the hardware clock in local time, the other in UTC), or on a virtual machine that reads the host's hardware clock as local time. "They" are the two systems: this one and the other, or the virtual machine and its host. UTC stays as is.</comment>
+  </data>
   <data name="device_discoverable" xml:space="preserve">
     <value>هذا الجهاز قابل للاكتشاف</value>
     <comment>Status label shown when this device can be discovered by peers on the network.</comment>
@@ -11869,8 +12109,8 @@
     <comment>Connect drawer and DNS settings: label of the toggle for URnetwork's own ad and tracker blocker, which works on the device beside any DNS choice. It is named as URnetwork's own so it isn't mistaken for the adblock providers in "Block ads and trackers".</comment>
   </data>
   <data name="dns_builtin_blocker_note" xml:space="preserve">
-    <value>مانع URnetwork الخاص. يعمل مع أي خيار DNS ويتحقق من كل اسم أولًا.</value>
-    <comment>Connect drawer and DNS settings: line under the URnetwork ad blocker toggle. It can stay on with any DNS choice, an adblock provider that blocks ads included, and it checks each name before the chosen DNS is asked.</comment>
+    <value>مانع URnetwork الخاص. يعمل مع أي خيار DNS ويتحقق من كل اسم أولًا. لا تُفحص المواقع التي ترسلها قواعد التقسيم خارج VPN.</value>
+    <comment>Connect drawer and DNS settings: line under the URnetwork ad blocker toggle. It can stay on with any DNS choice, an adblock provider that blocks ads included, and it checks each name before the chosen DNS is asked. The last sentence: a site a split rule sends outside the VPN (bypass, route locally) skips the blocker, as if URnetwork were off.</comment>
   </data>
   <data name="dns_custom_mix_note" xml:space="preserve">
     <value>خلط خادم يقوم بالتصفية مع الخوادم الافتراضية لا يحقق التصفية: فالإجابة الأسرع هي التي تُعتمد.</value>
@@ -12516,6 +12756,10 @@
     <value>راسل الدعم على</value>
     <comment>Settings: label before the support email address link.</comment>
   </data>
+  <data name="embed_plan_many_proxies" xml:space="preserve">
+    <value>هل تشغّل عددًا كبيرًا من الوكلاء؟ اسأل عن خطة Embed: {}</value>
+    <comment>One line under a notice that hosted proxies are becoming part of Pro (hosted_proxies_grace, hosted_proxies_pro_required, pro_features_stopped_grace_message): someone who runs many hosted proxies can ask about the Embed plan, URnetwork's plan for companies. {address} is "ur.io/embed", shown as a link where the screen can; never translate it. It is a request that starts a review, so the line says ask, and names no price and no approval. Never shown in the iPhone, Mac App Store or Android apps, whose stores restrict pointing at other ways to pay. Embed is the plan's name: keep it as it is.</comment>
+  </data>
   <data name="emoji_group_activities" xml:space="preserve">
     <value>الأنشطة</value>
     <comment>Emoji keyboard group: sports, games and activities.</comment>
@@ -12728,25 +12972,13 @@
     <value>يتجاوز هذا التطبيق النفق.</value>
     <comment>transfer stats and split rules</comment>
   </data>
-  <data name="exclude_app_launcher_failed" xml:space="preserve">
-    <value>تعذّر تغيير المشغّل. تحقّق من إمكانية الكتابة في مجلد التطبيقات.</value>
-    <comment>Exclude apps from the VPN sheet: error when a launcher copy could not be written or removed in the user's applications folder.</comment>
-  </data>
   <data name="exclude_app_launcher_name" xml:space="preserve">
     <value>{} (خارج VPN)</value>
     <comment>Exclude apps from the VPN: the name of an app's launcher copy in the user's app menu. {app} is the app's own name.</comment>
   </data>
-  <data name="exclude_apps_from_vpn" xml:space="preserve">
-    <value>استثناء التطبيقات من VPN</value>
-    <comment>Settings, Connections: row and sheet title for the apps that get a launcher copy that starts them outside the VPN tunnel (urnetwork-exclude).</comment>
-  </data>
-  <data name="exclude_apps_from_vpn_note" xml:space="preserve">
-    <value>يضيف مشغّلًا إلى قائمة التطبيقات يفتح التطبيق خارج VPN.</value>
-    <comment>Settings, Connections: note under the Exclude apps from the VPN row.</comment>
-  </data>
   <data name="exclude_apps_launcher_note" xml:space="preserve">
-    <value>يحصل كل تطبيق تفعّله على مشغّل ثانٍ في قائمة التطبيقات، يتبع اسمه (خارج VPN). التطبيق الذي يُفتح من هذا المشغّل يتجاوز VPN ومفتاح الإيقاف. التطبيق الذي يعمل بالفعل يبقى داخل VPN حتى تغلقه، ولا تُدرج تطبيقات Flatpak وSnap.</value>
-    <comment>Exclude apps from the VPN sheet: how the launcher copies work and what stays in the VPN. The suffix in parentheses must match exclude_app_launcher_name.</comment>
+    <value>يحصل كل تطبيق تفعّله على مشغّل ثانٍ في قائمة التطبيقات، يتبع اسمه (خارج VPN). التطبيق الذي يُفتح من هذا المشغّل يتجاوز VPN ومفتاح الإيقاف، لكنه على بعض الأنظمة لا يستطيع تحليل أسماء النطاقات ما دام مفتاح الإيقاف يحجب حركة المرور. التطبيق الذي يعمل بالفعل يبقى داخل VPN حتى تغلقه، ولا تُدرج تطبيقات Flatpak وSnap.</value>
+    <comment>Exclude apps from the VPN sheet: how the launcher copies work and what stays in the VPN. On systems whose name lookups go through systemd-resolved's own socket (nss-resolve), an excluded app cannot resolve names (DNS) while the kill switch is blocking traffic. The suffix in parentheses must match exclude_app_launcher_name.</comment>
   </data>
   <data name="exclude_exit_location" xml:space="preserve">
     <value>استبعاد</value>
@@ -12928,6 +13160,10 @@
     <value>لشراء بيانات، اختر «قطع الاتصال» أولًا. لا يمكن إتمام الدفع قبل ذلك.</value>
     <comment>Browser extension popup, out-of-balance alert for a Pro account at its plan's data, while the extension holds the browser's traffic: ur.io's data packs (the Buy data button) can't load through URnetwork until the user disconnects, and nothing disconnects for them. Disconnect is the button above this line; name it by its own label (the disconnect key). The free plan's counterpart is insufficient_balance_disconnect_first.</comment>
   </data>
+  <data name="extension_grace" xml:space="preserve">
+    <value>تنتقل إضافة المتصفح إلى Pro. تعمل إضافتك حتى {}.</value>
+    <comment>What ur.io and the browser extension say to an account without Pro that keeps using the extension for a while: the extension is becoming a Pro feature, and it works for this account until {date}. Get Pro is the button beside it. {date} is the date the server sent, formatted in the reader's language; the text never names a date of its own. Keep Pro as it is.</comment>
+  </data>
   <data name="extension_ip_checking" xml:space="preserve">
     <value>جارٍ التحقق من عنوان IP…</value>
     <comment>Browser extension popup, the IP line at its top, while the popup asks which IP address the browser's requests leave from. IP is the IP address.</comment>
@@ -12951,6 +13187,30 @@
   <data name="extension_out_of_data_held" xml:space="preserve">
     <value>لن تُحمَّل الصفحات في هذا المتصفح حتى تتوفر بيانات أو تقطع الاتصال.</value>
     <comment>Browser extension popup, out-of-balance alert, and the body of the browser notification for it: the account has no data left, and the extension keeps its proxy set whatever the kill switch says, so pages fail rather than load without URnetwork, until the free refresh, an upgrade or a data pack makes data available, or the user presses Disconnect. The ur.io counterpart is site_out_of_data_browser_held, without its kill switch clause.</comment>
+  </data>
+  <data name="extension_payment_not_made" xml:space="preserve">
+    <value>لم أدفع</value>
+    <comment>Button of the browser extension while it waits for a payment on ur.io: the user says that they did not pay, and the extension offers Pro again. The user speaks.</comment>
+  </data>
+  <data name="extension_pro_finish_on_site" xml:space="preserve">
+    <value>أكمل عملية الشراء على ur.io. سيتم تحديث خطتك هنا تلقائيًا بمجرد تأكيد الدفع.</value>
+    <comment>The Pro step of the browser extension's sign-in, after it opened ur.io in a tab and while nothing is known of the payment. checkout_opened_in_browser says the same in the apps; the extension is in the browser itself, so this one names ur.io. Continue is the button beside it, the way back to that tab. Keep ur.io as it is.</comment>
+  </data>
+  <data name="extension_pro_opens_site" xml:space="preserve">
+    <value>يفتح ur.io في علامة تبويب جديدة، مع تسجيل الدخول إلى {}.</value>
+    <comment>The Pro step of the browser extension's sign-in, under its button: what the button does. {name} is the name of the account (network) the extension is signed in to; it can be long. Keep ur.io as it is.</comment>
+  </data>
+  <data name="extension_pro_price_on_site" xml:space="preserve">
+    <value>سترى السعر على ur.io قبل الدفع.</value>
+    <comment>The Pro step of the browser extension's sign-in, in place of the terms, when the extension could not read the price: ur.io shows it before anything is paid. Keep ur.io as it is.</comment>
+  </data>
+  <data name="extension_pro_required" xml:space="preserve">
+    <value>إضافة المتصفح جزء من Pro.</value>
+    <comment>What ur.io and the browser extension say to an account that needs Pro to use the extension. Get Pro, or Start free trial where the account can have one, is the button beside it. Shown only when the server says so. Keep Pro as it is.</comment>
+  </data>
+  <data name="extension_pro_trial_cancel" xml:space="preserve">
+    <value>ألغِ على {} قبل انتهاء التجربة ولن يتم تحصيل أي رسوم منك.</value>
+    <comment>The Pro step of the browser extension's sign-in, under the terms of a plan that starts with a free trial: where to cancel, and that a trial cancelled before its end costs nothing. {address} is the web address of the subscription page, ur.io/app/subscription, and is a link. No date: the server sends the length of the trial, not its end.</comment>
   </data>
   <data name="extension_proxy_active_network_unreachable" xml:space="preserve">
     <value>الوكيل نشط، لكن تعذّر الوصول إلى الشبكة.</value>
@@ -12976,6 +13236,10 @@
     <value>الوكيل مُدار بواسطة سياسة</value>
     <comment>Browser extension popup, status line at its foot: the browser's proxy settings are fixed by policy (set by an administrator or an organization), so no extension can set them and URnetwork is not connected. Short; use the word the browser itself uses for its managed settings in the language.</comment>
   </data>
+  <data name="extension_traffic_direct_now" xml:space="preserve">
+    <value>تخرج بيانات هذا المتصفح الآن مباشرةً، بدون URnetwork.</value>
+    <comment>Browser extension popup, the screen that says the browser extension is part of Pro, second line: only after the extension took its own proxy off because the server refuses it (the end of the 30 days, or Pro that ended). The browser is online on its own connection again, so sites see its real IP address. Say it plainly: this is the one place that tells the person. Keep URnetwork as it is.</comment>
+  </data>
   <data name="extension_turn_on_alerts" xml:space="preserve">
     <value>تفعيل التنبيهات</value>
     <comment>Browser extension popup: a small button, shown while the browser has not let the extension show notifications, that asks the browser for that permission. With it, the extension shows one browser notification when the account runs out of data; without it, the popup's alert and a ! on the toolbar icon show it. It sits under the settings toggles beside extension_out_of_data_alerts_note, and in the out-of-data alert beside Get Pro and Buy data. Short.</comment>
@@ -12983,6 +13247,14 @@
   <data name="extension_waiting_for_provider_held" xml:space="preserve">
     <value>لن تُحمَّل الصفحات في هذا المتصفح حتى يستجيب مزود أو تقطع الاتصال.</value>
     <comment>Browser extension popup, under the Disconnect button while the status line reads Finding providers… (conn_finding_providers): the browser is connected, the extension's proxy is set, and no provider answers through it. The extension keeps the proxy set, so pages fail rather than load without URnetwork, until a provider answers or the user presses Disconnect. Worded like extension_out_of_data_held.</comment>
+  </data>
+  <data name="extension_webrtc_not_limited" xml:space="preserve">
+    <value>لا يستطيع URnetwork تقييد WebRTC في هذا المتصفح، لذا لا يزال بإمكان المواقع رؤية عنوان IP الحقيقي الخاص بك عبر WebRTC.</value>
+    <comment>Browser extension popup, under the button while connected, when the browser does not let URnetwork limit WebRTC (policy fixes the setting, or the browser has none), so WebRTC can skip URnetwork's proxy and websites can read the user's real IP address. Keep URnetwork and WebRTC as is.</comment>
+  </data>
+  <data name="extension_webrtc_other_extension" xml:space="preserve">
+    <value>تتحكم إضافة أخرى في إعداد WebRTC في هذا المتصفح، لذا لا يزال بإمكان المواقع رؤية عنوان IP الحقيقي الخاص بك عبر WebRTC. أوقف تشغيل تلك الإضافة ليتمكن URnetwork من إخفائه.</value>
+    <comment>Browser extension popup, under the button while connected, when another extension holds the browser's WebRTC setting at a value that lets WebRTC skip URnetwork's proxy, so websites can read the user's real IP address. Turning the other extension off is done in the browser's extension settings. Keep URnetwork and WebRTC as is.</comment>
   </data>
   <data name="failed_to_connect" xml:space="preserve">
     <value>فشل الاتصال</value>
@@ -13024,6 +13296,10 @@
     <value>تواصل معنا</value>
     <comment>Feedback Screen</comment>
   </data>
+  <data name="feedback_id" xml:space="preserve">
+    <value>معرّف الملاحظات</value>
+    <comment>Feedback screen, the card shown after feedback is sent (under "Sent! Thanks for your feedback."): the small label above the sent feedback's id, which the user can copy with the Copy button beside it and quote to support. The id itself is shown as is.</comment>
+  </data>
   <data name="feedback_include_logs" xml:space="preserve">
     <value>إرفاق السجلات مع الملاحظات (اختياري)</value>
     <comment>Call to action</comment>
@@ -13031,6 +13307,26 @@
   <data name="feedback_label" xml:space="preserve">
     <value>مربع التعليقات</value>
     <comment>Feedback Screen</comment>
+  </data>
+  <data name="feedback_logs_rate_limited" xml:space="preserve">
+    <value>لم تُرفع السجلات: يُسمح برفع واحد فقط لكل شبكة كل 5 دقائق. حاول مرة أخرى لاحقًا.</value>
+    <comment>Feedback screen, the card shown after feedback is sent with logs attached: the status line when the server refused the attached device logs because it takes only one log upload per network (the user's URnetwork network) every 5 minutes. The feedback itself was sent; only its logs are missing.</comment>
+  </data>
+  <data name="feedback_logs_upload_failed" xml:space="preserve">
+    <value>تعذّر رفع السجلات.</value>
+    <comment>Feedback screen, the card shown after feedback is sent with logs attached: the status line when the attached device logs could not be uploaded. The feedback itself was sent; only its logs are missing.</comment>
+  </data>
+  <data name="feedback_logs_upload_unconfirmed" xml:space="preserve">
+    <value>أُرسلت السجلات، لكن تعذّر التأكد من اكتمال الرفع.</value>
+    <comment>Feedback screen, the card shown after feedback is sent with logs attached: the status line when the attached device logs were handed off for upload (by the VPN extension) but no answer came back to confirm the upload finished, so they may or may not have arrived. The feedback itself was sent.</comment>
+  </data>
+  <data name="feedback_logs_uploaded" xml:space="preserve">
+    <value>تم رفع السجلات.</value>
+    <comment>Feedback screen, the card shown after feedback is sent with logs attached: the status line once the attached device logs finished uploading.</comment>
+  </data>
+  <data name="feedback_logs_uploading" xml:space="preserve">
+    <value>جارٍ رفع السجلات…</value>
+    <comment>Feedback screen, the card shown after feedback is sent with logs attached: the status line while the attached device logs are still uploading. The feedback itself has already been sent.</comment>
   </data>
   <data name="feedback_placeholder" xml:space="preserve">
     <value>أخبرنا برأيك</value>
@@ -13309,6 +13605,22 @@
     <value>وضع الضيف</value>
     <comment>Account switcher: the row of the guest account, checked while the app runs in guest mode.</comment>
   </data>
+  <data name="guest_paid_add_sign_in_body" xml:space="preserve">
+    <value>ما دفعت مقابله مرتبط بهذا الجهاز. أضف طريقة تسجيل دخول كي لا تفقده إذا فقدت الجهاز.</value>
+    <comment>Body of the request a guest sees right after paying, and at each start, until a sign-in is added. A guest has no email or other sign-in, so only this device can open the account. Title and button: add_a_sign_in_method; to put it off: not_now. The last 'it' is what was paid for (Pro or data).</comment>
+  </data>
+  <data name="guest_paid_sign_out_anyway" xml:space="preserve">
+    <value>تسجيل الخروج على أي حال</value>
+    <comment>Button under guest_paid_sign_out_body: signs out although what was paid for is lost.</comment>
+  </data>
+  <data name="guest_paid_sign_out_body" xml:space="preserve">
+    <value>لا يمكنك تسجيل الدخول إلى هذه الشبكة مجددًا بعد، لذا ستفقد ما دفعت مقابله. أضف طريقة تسجيل دخول أولًا.</value>
+    <comment>Under guest_paid_sign_out_title. This network = the reader's own account. Method = email, Google, Apple or a wallet.</comment>
+  </data>
+  <data name="guest_paid_sign_out_title" xml:space="preserve">
+    <value>هل تريد تسجيل الخروج وفقدان ما دفعت مقابله؟</value>
+    <comment>Title of the question a guest who has paid sees before signing out (no sign-in method yet, so nobody can get back in). A question; the buttons are the add sign-in method button and Sign out anyway.</comment>
+  </data>
   <data name="hash_count" xml:space="preserve">
     <value>#{}</value>
   </data>
@@ -13366,6 +13678,34 @@
   <data name="host_count.other" xml:space="preserve">
     <value>{} مضيف</value>
     <comment>A label that shows the number of hosts for a split rule. The argument is the number of hosts.</comment>
+  </data>
+  <data name="hosted_proxies" xml:space="preserve">
+    <value>الوكلاء المستضافون</value>
+    <comment>Title of the notice about hosted proxies on the app's main screen and above the device list, which lists the network's hosted proxies: the body is hosted_proxies_grace or hosted_proxies_pro_required. A hosted proxy is a proxy that runs on URnetwork's servers.</comment>
+  </data>
+  <data name="hosted_proxies_grace" xml:space="preserve">
+    <value>ينتقل الوكلاء المستضافون إلى Pro. يعمل وكيلك حتى {}.</value>
+    <comment>What a surface says about hosted proxies to an account without Pro that keeps its hosted proxy for a while: hosted proxies are becoming a Pro feature, and the account's own one works until {date}. Get Pro is the button beside it. {date} is the date the server sent, formatted by the app in the reader's language; the text never names a date of its own. Keep Pro as it is.</comment>
+  </data>
+  <data name="hosted_proxies_pro_required" xml:space="preserve">
+    <value>الوكلاء المستضافون جزء من Pro.</value>
+    <comment>What every surface says about hosted proxies to an account that needs Pro for one: the notice's body, the note of the settings row that leads to them, and ur.io's Proxies page. Get Pro is the button beside it. Shown only when the server says so. Keep Pro as it is.</comment>
+  </data>
+  <data name="hosted_proxies_pro_required_message" xml:space="preserve">
+    <value>الوكلاء المستضافون جزء من Pro. قم بالترقية لاستخدامها من جديد.</value>
+    <comment>Body of the notice, titled hosted_proxies, for an account without Pro whose hosted proxies stopped working because hosted proxies are part of Pro. Get Pro is the button beside it. Them is hosted proxies in general: the text must not promise that the same proxy is still there. The first sentence is hosted_proxies_pro_required's. Keep Pro as it is.</comment>
+  </data>
+  <data name="hosted_proxy_smtp_warning_message" xml:space="preserve">
+    <value>يحظر الوكلاء المستضافون منفذ SMTP رقم 25، وهو المنفذ الذي تستخدمه خوادم البريد لتسليم الرسائل فيما بينها. في {0}، أوقف هذا الحظر اتصالًا من وكيل مستضاف على هذه الشبكة. هذا تحذير، ولم يتم تعليق شبكتك. يتحقق الحظر من رقم المنفذ فقط، ولا نحتفظ إلا بوقت هذا التحذير. لإرسال البريد الإلكتروني عبر وكيل مستضاف، استخدم منفذ الإرسال لدى مزوّد بريدك الإلكتروني (587 أو 465) أو خدمة بريد إلكتروني. يُرجى إجراء هذا التغيير قبل {1}.</value>
+    <comment>The device list (Manage devices): the first paragraph of the notice under hosted_proxy_smtp_warning_title. {warn} is the date and time the warning was recorded, and {start} is 24 hours later, both written by the platform's own date formatter in the UI language: from {start}, another block suspends the network (hosted_proxy_smtp_warning_repeat). Keep SMTP, 25, 587 and 465 as they are. Use the app's word for hosted proxies. Word it as the port rule hosted proxies enforce, never as if the network's traffic were watched (owner 2026-12-21).</comment>
+  </data>
+  <data name="hosted_proxy_smtp_warning_repeat" xml:space="preserve">
+    <value>إذا أوقف الحظر اتصالًا من وكيل مستضاف على هذه الشبكة مرة أخرى بين {0} و{1}، فسيتم تعليق الشبكة. وابتداءً من {1}، تحصل المرة التالية على تحذير جديد بدلًا من ذلك.</value>
+    <comment>The device list (Manage devices): the second paragraph of the notice under hosted_proxy_smtp_warning_title, after hosted_proxy_smtp_warning_message. {start} is 24 hours after the warning and {end} is 30 days after it, when the warning lapses, both written by the platform's own date formatter in the UI language. Use the app's word for hosted proxies. Word it as the port rule hosted proxies enforce, never as if the network's traffic were watched (owner 2026-12-21).</comment>
+  </data>
+  <data name="hosted_proxy_smtp_warning_title" xml:space="preserve">
+    <value>المنفذ 25 محظور على الوكلاء المستضافين</value>
+    <comment>The device list (Manage devices), above the network's devices and hosted proxies: the title of the notice shown for 30 days after a hosted proxy of the network hit the port 25 block (sdk ManageDevicesSnapshot.SmtpWarning). The connection was blocked and the network was warned, not suspended. hosted_proxy_smtp_warning_message and hosted_proxy_smtp_warning_repeat are the body. Keep 25 as it is. Use the app's word for hosted proxies. Word it as the port rule hosted proxies enforce, never as if the network's traffic were watched (owner 2026-12-21).</comment>
   </data>
   <data name="hotspot_proxy" xml:space="preserve">
     <value>وكيل نقطة الاتصال</value>
@@ -13508,7 +13848,7 @@
     <comment>Call to action</comment>
   </data>
   <data name="i_agree_to_urnetwork_s_terms_and_services_https" xml:space="preserve">
-    <value>أوافق على [شروط خدمة] URnetwork (https://ur.io/terms) و [سياسة الخصوصية] (https://ur.io/privacy)</value>
+    <value>أوافق على [شروط خدمة](https://ur.io/terms) URnetwork و [سياسة الخصوصية](https://ur.io/privacy)</value>
     <comment>Used in Authenticate/CreateNetwork/CreateNetworkView.swift.</comment>
   </data>
   <data name="i_ve_saved_my_seedphrase" xml:space="preserve">
@@ -13582,6 +13922,10 @@
   <data name="include_app_description" xml:space="preserve">
     <value>التطبيقات المشمولة فقط تستخدم النفق.</value>
     <comment>transfer stats and split rules</comment>
+  </data>
+  <data name="include_app_launcher_name" xml:space="preserve">
+    <value>{} (عبر VPN فقط)</value>
+    <comment>Linux, App split rules: the name of an included app's launcher copy in the user's app menu. While any app is included, only apps opened from these launchers use the VPN. {app} is the app's own name. The suffix in parentheses must match app_split_include_launcher_note_linux, and parallel exclude_app_launcher_name.</comment>
   </data>
   <data name="include_extender_settings" xml:space="preserve">
     <value>تضمين إعدادات الموسّع</value>
@@ -15293,7 +15637,7 @@
   </data>
   <data name="not_now" xml:space="preserve">
     <value>ليس الآن</value>
-    <comment>macOS button that dismisses the prompt to enable the VPN system extension for now. Also the dismiss button of the apps' welcome-back sheet and auto-connect offer.</comment>
+    <comment>macOS button that dismisses the prompt to enable the VPN system extension for now. Also the dismiss button of the apps' welcome-back sheet and auto-connect offer, and puts off the request to add a sign-in after a payment (guest_paid_add_sign_in_body).</comment>
   </data>
   <data name="notification_channel_data_plan_alerts" xml:space="preserve">
     <value>تنبيهات البيانات والخطة</value>
@@ -15438,6 +15782,10 @@
   <data name="opening_wallet_in_browser" xml:space="preserve">
     <value>جارٍ فتح محفظتك في المتصفح…</value>
     <comment>Status shown while the wallet-connect bridge opens the user's wallet in a browser.</comment>
+  </data>
+  <data name="opens_ur_io_in_browser" xml:space="preserve">
+    <value>يفتح ur.io في متصفحك.</value>
+    <comment>Muted note under the Use on a TV, console or router settings row (use_on_tv_console_router) once hosted proxies are part of Pro: the row leaves the app for ur.io. It names no plan, since a store app must not send a reader to a purchase outside the store. The first sentence of use_on_tv_console_router_note, which stands before then.</comment>
   </data>
   <data name="or" xml:space="preserve">
     <value>أو</value>
@@ -15595,6 +15943,46 @@
     <value>لا توجد أجهزة أخرى.</value>
     <comment>Settings &gt; Other devices: there is none but this one</comment>
   </data>
+  <data name="other_plan_cancel" xml:space="preserve">
+    <value>إلغاء الخطة الأخرى</value>
+    <comment>Button under other_plan_renews_*: opens the page where the other Pro plan (App Store, Google Play, card or Gamma) is canceled.</comment>
+  </data>
+  <data name="other_plan_card_renewal_off" xml:space="preserve">
+    <value>وصلت دفعتك بالبطاقة. أوقفنا تجديد خطة Pro الأخرى، لذا لن يتم تحصيل أي رسوم منك مقابلها مرة أخرى.</value>
+    <comment>Banner in the plan card after a payment by card was credited, for someone who already paid for Pro another way. We turned off the automatic renewal of that other plan ourselves, so nothing is left to do. 'It' is the other plan. Keep Pro as is.</comment>
+  </data>
+  <data name="other_plan_card_renews_apple" xml:space="preserve">
+    <value>لديك دفعتان نشطتان لـ Pro. وصلت دفعتك بالبطاقة، لكن خطتك عبر App Store ما زالت تتجدد. ألغِها كي لا يتم تحصيل رسوم منك مرة أخرى.</value>
+    <comment>Banner in the plan card after a payment by card was credited, for someone who already paid for Pro another way. The other plan was bought in the App Store and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep App Store and Pro as they are.</comment>
+  </data>
+  <data name="other_plan_card_renews_gamma" xml:space="preserve">
+    <value>لديك دفعتان نشطتان لـ Pro. وصلت دفعتك بالبطاقة، لكن خطتك المدفوعة عبر Gamma ما زالت تتجدد. ألغِها كي لا يتم تحصيل رسوم منك مرة أخرى.</value>
+    <comment>Banner in the plan card after a payment by card was credited, for someone who already paid for Pro another way. The other plan is paid with Gamma, a Bittensor payment feature, and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep Gamma and Pro as they are.</comment>
+  </data>
+  <data name="other_plan_card_renews_google" xml:space="preserve">
+    <value>لديك دفعتان نشطتان لـ Pro. وصلت دفعتك بالبطاقة، لكن خطتك عبر Google Play ما زالت تتجدد. ألغِها كي لا يتم تحصيل رسوم منك مرة أخرى.</value>
+    <comment>Banner in the plan card after a payment by card was credited, for someone who already paid for Pro another way. The other plan was bought in Google Play and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep Google Play and Pro as they are.</comment>
+  </data>
+  <data name="other_plan_renewal_off" xml:space="preserve">
+    <value>وصلت دفعتك بالعملات المشفّرة. أوقفنا تجديد خطة Pro الأخرى، لذا لن يتم تحصيل أي رسوم منك مقابلها مرة أخرى.</value>
+    <comment>Banner in the plan card after a payment with crypto was credited, for someone who already paid for Pro another way. We turned off the automatic renewal of that other plan ourselves, so nothing is left to do. 'It' is the other plan. Crypto = cryptocurrency; name no coin. Keep Pro as is.</comment>
+  </data>
+  <data name="other_plan_renews_apple" xml:space="preserve">
+    <value>لديك دفعتان نشطتان لـ Pro. وصلت دفعتك بالعملات المشفّرة، لكن خطتك عبر App Store ما زالت تتجدد. ألغِها كي لا يتم تحصيل رسوم منك مرة أخرى.</value>
+    <comment>Banner in the plan card after a payment with crypto was credited, for someone who already paid for Pro another way. The other plan was bought in the App Store and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep App Store and Pro as they are.</comment>
+  </data>
+  <data name="other_plan_renews_card" xml:space="preserve">
+    <value>لديك دفعتان نشطتان لـ Pro. وصلت دفعتك بالعملات المشفّرة، لكن خطتك المدفوعة بالبطاقة ما زالت تتجدد. ألغِها كي لا يتم تحصيل رسوم منك مرة أخرى.</value>
+    <comment>Banner in the plan card after a payment with crypto was credited, for someone who already paid for Pro another way. The other plan is paid by bank card and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep Pro as is.</comment>
+  </data>
+  <data name="other_plan_renews_gamma" xml:space="preserve">
+    <value>لديك دفعتان نشطتان لـ Pro. وصلت دفعتك بالعملات المشفّرة، لكن خطتك المدفوعة عبر Gamma ما زالت تتجدد. ألغِها كي لا يتم تحصيل رسوم منك مرة أخرى.</value>
+    <comment>Banner in the plan card after a payment with crypto was credited, for someone who already paid for Pro another way. The other plan is paid with Gamma, a Bittensor payment feature, and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep Gamma and Pro as they are.</comment>
+  </data>
+  <data name="other_plan_renews_google" xml:space="preserve">
+    <value>لديك دفعتان نشطتان لـ Pro. وصلت دفعتك بالعملات المشفّرة، لكن خطتك عبر Google Play ما زالت تتجدد. ألغِها كي لا يتم تحصيل رسوم منك مرة أخرى.</value>
+    <comment>Banner in the plan card after a payment with crypto was credited, for someone who already paid for Pro another way. The other plan was bought in Google Play and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep Google Play and Pro as they are.</comment>
+  </data>
   <data name="out_of_data_buy_data" xml:space="preserve">
     <value>شراء بيانات</value>
     <comment>Button on the out-of-data screen for a Pro account (out_of_data_pro_body): opens ur.io's data packs (https://ur.io/buy-data) in the browser. Never shown in App Store or Google Play builds, which show only Redeem a data code. Same words as the browser extension's extension_buy_data. Short.</comment>
@@ -15609,7 +15997,7 @@
   </data>
   <data name="out_of_data_free_body" xml:space="preserve">
     <value>يضيف UR Pro مساحة 10 TiB شهريًا، وفئة الجودة من المزوّدين، وملفات تعريف WireGuard وOpenVPN وSOCKS.</value>
-    <comment>Body under out_of_data_free_title: what UR Pro adds over the free plan, above the welcome offer or the regular free trial. 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through; 'profiles' are the WireGuard, OpenVPN and SOCKS connection profiles a Pro user creates on ur.io. Keep UR Pro, TiB, WireGuard, OpenVPN and SOCKS as they are. No superlatives, no added claims.</comment>
+    <comment>What UR Pro adds over the free plan. Shown as the body under out_of_data_free_title, above the welcome offer or the regular free trial, in the out-of-data notice and header. The Get Pro sheets carry their own benefits line, pro_benefits_tooltip. 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through; 'profiles' are the WireGuard, OpenVPN and SOCKS connection profiles a Pro user creates on ur.io. Keep UR Pro, TiB, WireGuard, OpenVPN and SOCKS as they are. No superlatives, no added claims.</comment>
   </data>
   <data name="out_of_data_free_title" xml:space="preserve">
     <value>لقد استخدمت بيانات اليوم المجانية</value>
@@ -15872,6 +16260,10 @@
     <value>نحن نؤكد دفعتك الآن. سيتم تحديث خطتك تلقائيًا — لا تحتاج إلى فعل أي شيء.</value>
     <comment>Body of the post-purchase overlay while the server has not yet confirmed the subscription. Replaces the optimistic 'You're premium.' claim until currentSubscription actually confirms.</comment>
   </data>
+  <data name="payment_failed_not_charged" xml:space="preserve">
+    <value>لم تنجح دفعتك، ولم يُخصم أي مبلغ. حاول مرة أخرى، أو ادفع بطريقة أخرى.</value>
+    <comment>Shown where a payment for Pro or for data was tried and certainly failed: the card was declined, the buyer closed the payment, or the payment was never sent. No money was taken. Didn't go through = failed. The ways to pay are still on the screen.</comment>
+  </data>
   <data name="payment_failed_pay_with_crypto" xml:space="preserve">
     <value>الدفع بالعملات المشفّرة</value>
     <comment>Button on the payment failed notice (payment_failed_trial_notice): opens the app's crypto payment, to pay with a coin instead of the card. Crypto = cryptocurrency; name no coin.</comment>
@@ -15884,9 +16276,9 @@
     <value>انتهت تجربتك المجانية، لكن الدفعة الأولى لم تنجح. أعد محاولة الدفع للاحتفاظ بـ Pro.</value>
     <comment>In-app notice while the first payment after a free trial has failed (a declined card, for example) and the store is retrying it. Its actions are payment_failed_retry and payment_failed_pay_with_crypto. A failed renewal of a paid plan shows payment_past_due_notice instead. "Free trial" is the plan's state, as in offer_timeline_trial_starts. Keep Pro (the plan's name) unchanged. Didn't go through = failed.</comment>
   </data>
-  <data name="payment_not_completed" xml:space="preserve">
-    <value>تعذّر إتمام دفعتك.</value>
-    <comment>Shown in the payment-problem dialog when the Stripe payment sheet reports a failure. The sheet's own error detail is appended by the caller.</comment>
+  <data name="payment_outcome_unknown" xml:space="preserve">
+    <value>لم نتمكن من معرفة ما إذا كانت دفعتك قد نجحت. تحقّق من خطتك بعد بضع دقائق قبل أن تدفع مرة أخرى.</value>
+    <comment>Shown where a payment for Pro or for data was sent and its outcome is not known: the app got no answer. Money may have been taken, so the reader checks the plan before paying again. Plan = Free or Pro, on the Account screen.</comment>
   </data>
   <data name="payment_past_due_notice" xml:space="preserve">
     <value>لم تنجح عملية الدفع لاشتراك UR Pro. حدّث طريقة الدفع للاحتفاظ بـ Pro.</value>
@@ -16160,6 +16552,26 @@
     <value>يُدفع مرة واحدة سنويًا · السعر لـ {}</value>
     <comment>Plan picker on the regional price tier: the line under the yearly price instead of a per-month equivalent; the placeholder is the storefront country's name.</comment>
   </data>
+  <data name="plan_change_bank_confirm" xml:space="preserve">
+    <value>يريد البنك الذي تتعامل معه تأكيد هذه الدفعة. أكمل التأكيد في المتصفح، ثم عد إلى هنا.</value>
+    <comment>Shown on the screen Change to yearly after Pay, when the buyer's bank asks for a confirmation (3-D Secure). The bank's page opens in the browser at the same moment. Here = this app, or this page.</comment>
+  </data>
+  <data name="plan_change_credit" xml:space="preserve">
+    <value>خصمنا {} مقابل الأيام غير المستخدمة من شهرك.</value>
+    <comment>The second line of the screen Change to yearly: how much less is paid today, because the month already paid for has days left. {amount} is that reduction, with its currency (for example $3.33). Your month = the current month of the monthly plan.</comment>
+  </data>
+  <data name="plan_change_pay" xml:space="preserve">
+    <value>ادفع {}</value>
+    <comment>The button of the screen Change to yearly. {amount} is what the card is charged today, with its currency (for example $36.67), the same as in plan_change_to_pay_today.</comment>
+  </data>
+  <data name="plan_change_to_pay_today" xml:space="preserve">
+    <value>المبلغ المستحق اليوم: {}</value>
+    <comment>The first line of the screen Change to yearly (title: buy_pro_change_to_yearly). {amount} is what the card is charged today, with its currency (for example $36.67).</comment>
+  </data>
+  <data name="plan_change_year_ends" xml:space="preserve">
+    <value>تنتهي سنتك في {0}، ثم تتجدد بسعر {1} سنويًا.</value>
+    <comment>The third line of the screen Change to yearly. {date} is the day the year being bought ends (for example Dec 22, 2027), and {price} the yearly price charged then, with its currency. Your year = the year of Pro being bought.</comment>
+  </data>
   <data name="plan_critical_path" xml:space="preserve">
     <value>المسار الحرج</value>
     <comment>Android T25 to T27, a live plan and the steps in it. Critical path</comment>
@@ -16231,10 +16643,6 @@
   <data name="plan_request" xml:space="preserve">
     <value>طلبك</value>
     <comment>Android T33, a first-write summary by the agent working on a run. Your request</comment>
-  </data>
-  <data name="plan_save_percent" xml:space="preserve">
-    <value>وفّر {}%</value>
-    <comment>Plan picker: the saving badge on the yearly card; the number is the whole percent saved against twelve monthly payments.</comment>
   </data>
   <data name="plan_simultaneous" xml:space="preserve">
     <value>تعمل معًا الآن {}</value>
@@ -16818,7 +17226,11 @@
   </data>
   <data name="pro_benefits_tooltip" xml:space="preserve">
     <value>يضيف UR Pro مساحة 10 TiB شهريًا، وفئة الجودة من المزوّدين، وملفات تعريف WireGuard وOpenVPN وSOCKS، والمزيد من الوكلاء المستضافين.</value>
-    <comment>Android Settings: the tooltip on what UR Pro adds over the free plan; replaces unlock_supporter_tooltip, whose claims were not true. 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through; 'profiles' are the WireGuard, OpenVPN and SOCKS connection profiles a Pro user creates on ur.io; 'more hosted proxies' than the free plan allows. Keep UR Pro, TiB, WireGuard, OpenVPN and SOCKS as they are. No superlatives, no added claims.</comment>
+    <comment>The benefits line on every Get Pro sheet: what UR Pro adds over the free plan, under the Get Pro title (android, apple, windows, linux and ur.io /app; owner 2026-12-21), and Android Settings' tooltip on Pro; replaces unlock_supporter_tooltip, whose claims were not true. The out-of-data notice keeps its own line (out_of_data_free_body). 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through; 'profiles' are the WireGuard, OpenVPN and SOCKS connection profiles a Pro user creates on ur.io; 'more hosted proxies' than the free plan allows. Keep UR Pro, TiB, WireGuard, OpenVPN and SOCKS as they are. No superlatives, no added claims.</comment>
+  </data>
+  <data name="pro_benefits_with_extension" xml:space="preserve">
+    <value>يضيف UR Pro مساحة 10 TiB شهريًا، وفئة الجودة من المزوّدين، وإضافة المتصفح، والوكلاء المستضافين: HTTPS وSOCKS وWireGuard وOpenVPN.</value>
+    <comment>The benefits line on every Get Pro sheet once hosted proxies are part of Pro, in place of pro_benefits_tooltip: the free plan then has no hosted proxy and no browser extension, so the line says both are what UR Pro adds. HTTPS, SOCKS, WireGuard and OpenVPN are the kinds of hosted proxy. 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through. Keep UR Pro, TiB, HTTPS, SOCKS, WireGuard and OpenVPN as they are. No superlatives, no added claims.</comment>
   </data>
   <data name="pro_ending_body" xml:space="preserve">
     <value>لا يتجدد تلقائيًا. جدّد للاحتفاظ بـ Pro.</value>
@@ -16826,7 +17238,7 @@
   </data>
   <data name="pro_ending_renew" xml:space="preserve">
     <value>تجديد</value>
-    <comment>The action on the Pro-ending banner (pro_ending_title, pro_ending_body) in builds where the crypto Renew key (crypto_term_renew) is not available (Google Play). Same words as crypto_term_renew in every language.</comment>
+    <comment>The action on the Pro-ending banner (pro_ending_title, pro_ending_body) in builds where the crypto Renew key (crypto_term_renew) is not available (Google Play), and the Account screen's button that sells another year of Pro. Same words as crypto_term_renew in every language.</comment>
   </data>
   <data name="pro_ending_title" xml:space="preserve">
     <value>تنتهي سنة Pro الخاصة بك في {}</value>
@@ -16839,6 +17251,10 @@
   <data name="pro_features_stopped" xml:space="preserve">
     <value>توقف SOCKS وWireGuard وOpenVPN عن العمل</value>
     <comment>Title of a notice on the app's main screen and above the list of proxies (the device list, ur.io's Proxies page), shown once the free plan no longer includes SOCKS, WireGuard and OpenVPN: the account is not on Pro, and its hosted proxies stopped accepting SOCKS, WireGuard and OpenVPN connections. pro_features_stopped_message is the body. Keep SOCKS, WireGuard and OpenVPN as they are.</comment>
+  </data>
+  <data name="pro_features_stopped_grace_message" xml:space="preserve">
+    <value>SOCKS وWireGuard وOpenVPN جزء من Pro، لذا لم تعد تعمل على وكلائك. ينتقل HTTP وHTTPS إلى Pro أيضًا: يعملان حتى {}. قم بالترقية لمواصلة استخدامها جميعًا. قد يستغرق WireGuard ما يصل إلى 30 دقيقة لإعادة الاتصال، ويجب إعادة توصيل أجهزة OpenVPN.</value>
+    <comment>Body under pro_features_stopped while hosted proxies are becoming a Pro feature: SOCKS, WireGuard and OpenVPN already stopped on the account's hosted proxies, and HTTP and HTTPS, which still work, stop at {date}. Upgrading to Pro turns the first back on and keeps the others. Get Pro is the button beside it. {date} is the date the server sent, formatted by the app in the reader's language. The first and the last sentence are pro_features_stopped_message's. Keep SOCKS, WireGuard, OpenVPN, HTTP, HTTPS and Pro as they are.</comment>
   </data>
   <data name="pro_features_stopped_message" xml:space="preserve">
     <value>SOCKS وWireGuard وOpenVPN جزء من Pro، لذا لم تعد تعمل على وكلائك. لا يزال HTTP وHTTPS يعملان. قم بالترقية لتشغيلها من جديد. قد يستغرق WireGuard ما يصل إلى 30 دقيقة لإعادة الاتصال، ويجب إعادة توصيل أجهزة OpenVPN.</value>
@@ -18960,7 +19376,7 @@
   </data>
   <data name="restore_purchases" xml:space="preserve">
     <value>استعادة المشتريات</value>
-    <comment>Action label that resyncs App Store purchases (AppStore.sync + entitlement scan). Shown in Settings and in the upgrade flow's failure states (Main/Account/Settings/SettingsForm-iOS.swift, SettingsForm-macOS.swift, Shared/Views/UpgradeSubscriptionSheet.swift, Shared/Views/PurchaseSuccessView.swift, Shared/Views/Introduction/IntroductionView.swift).</comment>
+    <comment>Action label that reads the store's purchases again and reports them to the server: the App Store on apple (AppStore.sync + entitlement scan), Google Play on android (settings/RestorePurchasesRow.kt). Shown in Settings and on apple in the upgrade flow's failure states (Main/Account/Settings/SettingsForm-iOS.swift, SettingsForm-macOS.swift, Shared/Views/UpgradeSubscriptionSheet.swift, Shared/Views/PurchaseSuccessView.swift, Shared/Views/Introduction/IntroductionView.swift).</comment>
   </data>
   <data name="retry" xml:space="preserve">
     <value>إعادة المحاولة</value>
@@ -19956,6 +20372,14 @@
     <value>فشل تسجيل الدخول</value>
     <comment>Generic error shown when signing in with email and password fails.</comment>
   </data>
+  <data name="sign_in_link_details" xml:space="preserve">
+    <value>سجّل الدخول فقط إذا فتحت هذا الرابط بنفسك: الرابط من شخص آخر يسجّل دخولك إلى شبكته.</value>
+    <comment>Body of the Sign in to {network_name}? prompt (sign_in_link_title): why a link from outside the app asks before it signs in.</comment>
+  </data>
+  <data name="sign_in_link_title" xml:space="preserve">
+    <value>تسجيل الدخول إلى {}؟</value>
+    <comment>Title of the prompt shown when a link from outside the app (an auth code link, or a wallet sign-in the app did not start) would sign a signed-out app or browser in to a network. {network_name} is the network the link signs in to, shown as typed. Its buttons are Sign in and Cancel.</comment>
+  </data>
   <data name="sign_in_method_add_failed" xml:space="preserve">
     <value>تعذّر علينا إضافة طريقة تسجيل الدخول. حاول مرة أخرى.</value>
     <comment>Account &gt; sign-in methods, Add: the add-auth call failed (the sdk's failed kind) and the server sent no words of its own. Shown in place of the call's text, which never reaches the screen (decision 5); a refusal the server worded may still show its words.</comment>
@@ -19997,6 +20421,10 @@
   </data>
   <data name="sign_in_with_seedphrase" xml:space="preserve">
     <value>تسجيل الدخول بعبارة الاسترداد</value>
+  </data>
+  <data name="sign_in_with_urnetwork" xml:space="preserve">
+    <value>تسجيل الدخول باستخدام {logo}</value>
+    <comment>The official Sign in with URnetwork button on the browser extension's sign-in screen. {logo} is where the button draws the URnetwork logo; a screen reader hears URnetwork there. Keep {logo} exactly once and never write the name in letters. The words are those of sign_in_with_google.</comment>
   </data>
   <data name="sign_in_with_x" xml:space="preserve">
     <value>تسجيل الدخول باستخدام X</value>
@@ -20570,6 +20998,14 @@
     <value>إضافة جهاز</value>
     <comment>App top200: post a device's binding payload</comment>
   </data>
+  <data name="site_app_top200_app_body" xml:space="preserve">
+    <value>في أحدث إصدار من تطبيق URnetwork، افتح {0} واضغط على «{1}». إذا كان مفتاح الدفع الخاص بك في محفظتك، فستوقّع أيضًا رسالة واحدة وتشغّل أمر btcli واحدًا على كمبيوتر.</value>
+    <comment>App top200: how the URnetwork app claims the spot; {path} is Earnings › Top 200 and {button} the button Claim your spot (claim_your_spot), both in the reader's language. The payout key is the Bittensor key the network is paid to</comment>
+  </data>
+  <data name="site_app_top200_app_title" xml:space="preserve">
+    <value>احجز في التطبيق</value>
+    <comment>App top200: heads the first card, for a network that may claim a spot, about claiming in the URnetwork app</comment>
+  </data>
   <data name="site_app_top200_apply_hotkey_sig" xml:space="preserve">
     <value>تطبيق توقيع hotkey</value>
     <comment>App top200: re-check every device with the hotkey signature</comment>
@@ -20685,6 +21121,14 @@
   <data name="site_app_top200_manifest_hotkey_mismatch" xml:space="preserve">
     <value>المفتاح الساخن في البيان ليس المفتاح الساخن الذي أُدخل في الخطوة 1.</value>
     <comment>App top200: the manifest's hotkey is not the ss58 hotkey entered in step 1</comment>
+  </data>
+  <data name="site_app_top200_manual_body" xml:space="preserve">
+    <value>استخدم الخطوات أدناه فقط إذا كنت تشغّل hotkey خاصًا بك. إذا كنت تحجز في التطبيق، فتخطَّها: التسجيل مرتين يكلّف مرتين.</value>
+    <comment>App top200: above the manual steps; someone who claims in the app must skip them, or pays the registration a second time</comment>
+  </data>
+  <data name="site_app_top200_manual_title" xml:space="preserve">
+    <value>شغّل hotkey خاصًا بك</value>
+    <comment>App top200: heads the card above the manual steps, for people who run their own hotkey</comment>
   </data>
   <data name="site_app_top200_next_epoch" xml:space="preserve">
     <value>تبدأ الحقبة التالية في حوالي {}.</value>
@@ -20830,10 +21274,6 @@
     <value>مسح الموقع</value>
     <comment>Account panel: clear the chosen location</comment>
   </data>
-  <data name="site_client_limit_upgrade" xml:space="preserve">
-    <value>بلغت خطتك الحد الأقصى للعملاء المتزامنين — يرفعه Pro إلى 1,000.</value>
-    <comment>Account panel: concurrent-client-limit upgrade prompt</comment>
-  </data>
   <data name="site_compute_paygo_bill" xml:space="preserve">
     <value>حد الفوترة (دولار أمريكي)</value>
     <comment>Account, compute billing</comment>
@@ -20949,6 +21389,14 @@
   <data name="site_connect_ext_unlinked_body" xml:space="preserve">
     <value>الإضافة مثبّتة لكن لم يتم تسجيل الدخول. أعدّها مع شبكتك للاتصال.</value>
     <comment>Connect: extension logged-out alert body</comment>
+  </data>
+  <data name="site_connect_free_app_body" xml:space="preserve">
+    <value>تطبيق URnetwork مجاني، ويغطي هذا الجهاز بالكامل. ثبّته وسجّل الدخول إلى هذا الحساب للاتصال.</value>
+    <comment>Connect card, blocker and onboarding step on ur.io, and the browser extension's Pro step, under site_connect_free_app_title: the URnetwork app is free to use and covers every app on the device, where the extension covers one browser. Keep URnetwork as it is.</comment>
+  </data>
+  <data name="site_connect_free_app_title" xml:space="preserve">
+    <value>اتصل باستخدام التطبيق المجاني</value>
+    <comment>Connect card and blocker on ur.io, and the browser extension's Pro step: the title when the browser extension needs Pro and the account has none. The URnetwork app connects on the free plan; site_connect_free_app_body is the body.</comment>
   </data>
   <data name="site_connect_ready" xml:space="preserve">
     <value>جاهز للاتصال</value>
@@ -21121,6 +21569,14 @@
   <data name="site_gift_gamma_outcome_unknown" xml:space="preserve">
     <value>تعذّر علينا التأكد من طلب الهدية. إذا كان إيداعك في Gamma يغطي الثمن، فربما دُفع بالفعل: تحقّق من بريدك الإلكتروني قبل الإهداء مرة أخرى.</value>
     <comment>ur.io gift dialog, Pay with Gamma: the gift order's start outcome is unknown and the server's re-check (GET /pay/gift/gamma-orders) could not tell. A deposit that already holds the price is charged on the biller's next run, so a second Give could pay twice. Keep Gamma as is.</comment>
+  </data>
+  <data name="site_hosted_smtp_warning_message" xml:space="preserve">
+    <value>يحظر الوكلاء المستضافون منفذ SMTP رقم 25، وهو المنفذ الذي تستخدمه خوادم البريد لتسليم الرسائل فيما بينها. في {0}، أوقف هذا الحظر اتصالًا من وكيل مستضاف على هذه الشبكة. هذا تحذير، ولم يتم تعليق شبكتك. يتحقق الحظر من رقم المنفذ فقط، ولا نحتفظ إلا بوقت هذا التحذير. لإرسال البريد الإلكتروني عبر وكيل مستضاف، استخدم منفذ الإرسال لدى مزوّد بريدك الإلكتروني (587 أو 465) أو خدمة بريد إلكتروني. يُرجى إجراء هذا التغيير قبل {1}. إذا أوقف الحظر اتصالًا من وكيل مستضاف على هذه الشبكة مرة أخرى بين {1} و{2}، فسيتم تعليق الشبكة. وابتداءً من {2}، تحصل المرة التالية على تحذير جديد بدلًا من ذلك.</value>
+    <comment>Proxies list: the body under site_hosted_smtp_warning_title. warn is the formatted date and time of the warning; start is 24 hours after it, when another block starts to suspend the network; end is 30 days after the warning, when the warning lapses. Keep SMTP, 25, 587 and 465 as they are. Word it as the port rule hosted proxies enforce, never as if the network's traffic were watched (owner 2026-12-21).</comment>
+  </data>
+  <data name="site_hosted_smtp_warning_title" xml:space="preserve">
+    <value>المنفذ 25 محظور على الوكلاء المستضافين</value>
+    <comment>Proxies list (ur.io/app/proxies and the account panel): the title of the notice shown for 30 days after a hosted proxy of the network hit the port 25 block. The connection was blocked and the network was warned, not suspended. Keep 25 as it is. Word it as the port rule hosted proxies enforce, never as if the network's traffic were watched (owner 2026-12-21).</comment>
   </data>
   <data name="site_https_socks_no_seal" xml:space="preserve">
     <value>لا جلسة مختومة في HTTPS وSOCKS: ينتهي الاتصال عند خوادمنا. وحيث يستطيع الجهاز تشغيل تطبيق URnetwork، فالتطبيق هو المسار الأكثر خصوصية.</value>
@@ -21516,7 +21972,7 @@
   </data>
   <data name="site_payment_error_network" xml:space="preserve">
     <value>تعذّر الاتصال. تحقق من اتصالك بالإنترنت وحاول مرة أخرى.</value>
-    <comment>Pay page (/app/pay-sheet) and the Pro upgrade sheet on ur.io: Stripe or URnetwork's server could not be reached (offline, timed out, or blocked by the network).</comment>
+    <comment>A call that got no answer (offline, timed out, or blocked by the network). ur.io: the pay page (/app/pay-sheet), the Pro upgrade sheet, and the sign-in verify step. Apps: the sign-in verify step, when the code was not checked because the call got no answer (the sdk's VerifyRefusalKindForError unreachable).</comment>
   </data>
   <data name="site_payment_error_network_name_required" xml:space="preserve">
     <value>أدخل الشبكة التي ستتلقى البيانات.</value>
@@ -21532,7 +21988,7 @@
   </data>
   <data name="site_payment_error_outcome_unknown" xml:space="preserve">
     <value>تعذّر علينا التأكد من بدء الدفع. لم يُخصم أي مبلغ، لذا يمكنك المحاولة مرة أخرى.</value>
-    <comment>ur.io payment screens (the Pro upgrade sheet, onboarding, the offer, the free trial, data packs, Buy data, the gift card start): a keyed checkout, order or invoice start ended without an answer (the sdk's outcome_unknown or in_progress). The session or order it may have opened was never shown, so nobody can pay it: nothing was charged, and a new attempt is safe.</comment>
+    <comment>The apps' and ur.io's payment screens (the Pro upgrade sheet, onboarding, the offer, the free trial, data packs, Buy data, the gift card start): a keyed checkout, order or invoice start ended without an answer (the sdk's outcome_unknown or in_progress). The session or order it may have opened was never shown, so nobody can pay it: nothing was charged, and a new attempt is safe.</comment>
   </data>
   <data name="site_payment_error_plan_unavailable" xml:space="preserve">
     <value>هذه الخطة غير متاحة حاليًا. حاول مرة أخرى لاحقًا.</value>
@@ -21582,10 +22038,6 @@
     <value>{} / سنة</value>
     <comment>Plan picker: the yearly price line. {price} is a formatted amount.</comment>
   </data>
-  <data name="site_plan_save_percent" xml:space="preserve">
-    <value>وفّر {}%</value>
-    <comment>Plan picker: the saving badge on the yearly card. {percent} is a whole number.</comment>
-  </data>
   <data name="site_plan_trial_terms.zero" xml:space="preserve">
     <value>{0} يوم مجانًا، ثم {1}/سنة. إلغاء في أي وقت.</value>
     <comment>Under the yearly CTA: the trial terms. {price} is the yearly amount.</comment>
@@ -21626,9 +22078,25 @@
     <value>الوكلاء</value>
     <comment>Account panel: proxies section heading</comment>
   </data>
+  <data name="site_proxy_get_pro_create" xml:space="preserve">
+    <value>احصل على Pro وأنشئ وكيل {}</value>
+    <comment>ur.io create-proxy flow: the create button's label for an account on the free plan that picked a type the free plan does not create (site_proxy_type_pro_note); it opens the Pro purchase and then creates the proxy. {type} is the picked protocol's name, SOCKS5, WireGuard or OpenVPN, inserted as it is: never translate it. Get Pro is the site's Get Pro (site_pay_sheet_title). English approved by the owner 2026-12-21.</comment>
+  </data>
+  <data name="site_proxy_limit_free" xml:space="preserve">
+    <value>تتضمن الخطة المجانية وكيلًا مستضافًا نشطًا واحدًا. ويتضمن UR Pro ما يصل إلى 20.</value>
+    <comment>ur.io create-proxy flow: the free plan's cap on active hosted proxies, against UR Pro's (server model/network_client_proxy_limit.go: 1 on the free plan, 20 on UR Pro). Shown to an account on the free plan. The numbers are those caps; a language may write the free plan's 1 as its word for one where that word agrees with the noun (ar). Keep UR Pro as it is. English approved by the owner 2026-12-21.</comment>
+  </data>
   <data name="site_proxy_type" xml:space="preserve">
     <value>نوع الوكيل</value>
     <comment>Account panel: proxy-type picker aria-label</comment>
+  </data>
+  <data name="site_proxy_type_part_of_pro" xml:space="preserve">
+    <value>وكلاء {} جزء من UR Pro.</value>
+    <comment>ur.io create-proxy flow: the note under the proxy-type picker (site_proxy_type) once hosted proxies are part of Pro, for an account without Pro that picks a type it cannot create now. {type} is the picked protocol's name, SOCKS5, WireGuard or OpenVPN, inserted as it is: never translate it. The second sentence of site_proxy_type_pro_note, which stands before then. Keep UR Pro as it is.</comment>
+  </data>
+  <data name="site_proxy_type_pro_note" xml:space="preserve">
+    <value>تُنشئ الخطة المجانية وكلاء HTTPS مستضافين. وكلاء {} جزء من UR Pro.</value>
+    <comment>ur.io create-proxy flow: the note under the proxy-type picker (site_proxy_type) for an account on the free plan, when it picks a type the free plan does not create. {type} is the picked protocol's name, SOCKS5, WireGuard or OpenVPN, inserted as it is: never translate it. HTTPS is the one type the free plan creates. Keep HTTPS and UR Pro as they are. English approved by the owner 2026-12-21.</comment>
   </data>
   <data name="site_redeem_outcome_unknown" xml:space="preserve">
     <value>تعذّر علينا التأكد من استرداد الرمز. تحقّق من رصيدك قبل المحاولة مرة أخرى.</value>
@@ -22686,6 +23154,18 @@
     <value>استخدم صيغة ASCII للاسم.</value>
     <comment>Split rules: validation error for a host name with non-ASCII characters; the rule wants the punycode form.</comment>
   </data>
+  <data name="split_rule_mode_allow_description" xml:space="preserve">
+    <value>لا تُحظر المضيفات المحددة أبدًا، حتى بواسطة قاعدة أمان.</value>
+    <comment>Split rule editor: description of the Allow mode, which a rule made from a blocked connection has; an allow overrides blocks, a safety rule included.</comment>
+  </data>
+  <data name="split_rule_mode_block_description" xml:space="preserve">
+    <value>تُحظر المضيفات المحددة مع مجموعة الشبكة التي تنتمي إليها بالكامل.</value>
+    <comment>Split rule editor: description of the Block mode; a block covers the network cluster the hosts belong to.</comment>
+  </data>
+  <data name="split_rule_mode_block_title" xml:space="preserve">
+    <value>حظر</value>
+    <comment>Split rule editor: title of the mode that blocks the selected hosts.</comment>
+  </data>
   <data name="split_rule_mode_excluded_description" xml:space="preserve">
     <value>يتجاوز المضيفون المحددون النفق.</value>
     <comment>Split rule editor: description of the Route locally mode.</comment>
@@ -22718,10 +23198,6 @@
     <value>يظهر نشاط التوجيه هنا أثناء الاتصال.</value>
     <comment>A description of the content of the "Activity" section of the split rules view.</comment>
   </data>
-  <data name="split_rules_connect_to_load" xml:space="preserve">
-    <value>اتصل مرة واحدة لتحميل القواعد الموجودة لديك.</value>
-    <comment>Split rules screen: note under the disabled Add a rule button before the app has connected once and loaded the saved rules.</comment>
-  </data>
   <data name="split_rules_hint" xml:space="preserve">
     <value>انقر على حركة المرور أدناه لتوجيهها محليًا وتجاوز النفق.</value>
     <comment>A description of how to route traffic locally.</comment>
@@ -22734,13 +23210,9 @@
     <value>أضف مضيفًا أعلاه، أو انقر على حركة المرور أدناه لتوجيهها محليًا أو إبقائها على مزود واحد.</value>
     <comment>Split rules screen: hint shown while there are no rules yet. Routing locally sends traffic outside the VPN; holding to one provider keeps a site on the same VPN exit.</comment>
   </data>
-  <data name="split_rules_info_note" xml:space="preserve">
-    <value>تنطبق الاستثناءات على مجموعة الشبكة المرتبطة بالكامل، لذا يتم استثناء حركة المرور ذات الصلة معًا.</value>
-    <comment>transfer stats and split rules</comment>
-  </data>
-  <data name="split_rules_info_note_modes" xml:space="preserve">
-    <value>تنطبق القواعد على مجموعة الشبكة المرتبطة بالكامل، لذا تُشمل حركة المرور ذات الصلة معًا.</value>
-    <comment>Split rules screen: note that a rule matches every host in the same network cluster (related hosts of one site or service), whatever the rule's mode.</comment>
+  <data name="split_rules_info_note_block_cluster" xml:space="preserve">
+    <value>يشمل الحظر مجموعة الشبكة المرتبطة بالكامل، لذا تُحظر حركة المرور ذات الصلة معًا. أما القواعد الأخرى فتنطبق فقط على المضيفين والعناوين المذكورة فيها.</value>
+    <comment>Split rules screen: note that a block rule covers every host in the same network cluster (related hosts of one site or service), while every other rule applies only to the values it lists.</comment>
   </data>
   <data name="split_rules_match_sites_and_apps_macos" xml:space="preserve">
     <value>تطابق قواعد التقسيم المواقع والعناوين. لإبقاء تطبيق خارج VPN على جهاز Mac هذا، أضفه ضمن التطبيقات. عناوين الشبكة المحلية تتجاوز VPN بالفعل.</value>
@@ -24014,6 +24486,18 @@
     <value>النظام</value>
     <comment>Used in Main/Account/Settings/SettingsForm-macOS.swift.</comment>
   </data>
+  <data name="system_stop_notice" xml:space="preserve">
+    <value>أوقف Android شبكة VPN</value>
+    <comment>Label in the small square notice at the top right of the connect screen on Android, in the kill switch notice's spot, shown after Android stopped the VPN from outside the app (its VPN settings, or another VPN app took the slot) while the network stays disconnected: nothing turns the VPN back on until the person connects in the app. It sits in amber in a black box with square corners. Name Android as what stopped the VPN, and keep it short: the notice has very little room.</comment>
+  </data>
+  <data name="system_stop_notice_outside_app" xml:space="preserve">
+    <value>تم إيقاف VPN من خارج التطبيق</value>
+    <comment>Label in the small square notice at the top right of the connect screen on iPhone, iPad and Mac, in the kill switch notice's spot, shown after the VPN was turned off outside the app (in Settings, in Control Center, or by another VPN) while the network stays disconnected: nothing turns the VPN back on until the person connects in the app. It sits in amber in a black box with square corners. Keep it short: the notice has very little room.</comment>
+  </data>
+  <data name="system_stop_notice_outside_app_accessibility" xml:space="preserve">
+    <value>تم إيقاف VPN من خارج التطبيق. اتصل لتشغيله مرة أخرى.</value>
+    <comment>What VoiceOver reads for the connect screen's system stop notice on iPhone, iPad and Mac (the notice reads "VPN turned off outside the app"): the VPN was turned off in Settings, in Control Center, or by another VPN, and it stays off until the person connects in the app. Use the same words as the notice for its first sentence.</comment>
+  </data>
   <data name="tao_amount_linux" xml:space="preserve">
     <value>{} TAO</value>
     <comment>A TAO amount with its unit (the gas key balance).</comment>
@@ -24658,6 +25142,22 @@
     <value>انسخه الآن. يظهر مرة واحدة فقط.</value>
     <comment>Team. Beside a new key, client secret, token or webhook secret with a Copy button.</comment>
   </data>
+  <data name="team_share_login_api_key" xml:space="preserve">
+    <value>مفتاح API</value>
+    <comment>Owner-approved word for word on 2026-12-21 (sidecar DESIGN-MCP.md §51.11, Q-AG-6; item 7 of AGENTS-HANDOFF.md). The kind of login a Team member shares with their Team's members' agents, named on the grant sheet before the member grants it and beside each shared model in harness_models: an API key of the model's vendor. Untagged until the grant sheet ships on a platform.</comment>
+  </data>
+  <data name="team_share_login_consumer_subscription" xml:space="preserve">
+    <value>اشتراك شخصي</value>
+    <comment>Owner-approved word for word on 2026-12-21 (sidecar DESIGN-MCP.md §51.11, Q-AG-6; item 7 of AGENTS-HANDOFF.md). The kind of login a Team member shares with their Team's members' agents, named on the grant sheet before the member grants it and beside each shared model in harness_models: a personal plan of the harness's vendor, such as a Claude, ChatGPT, Grok or Google AI plan. Untagged until the grant sheet ships on a platform.</comment>
+  </data>
+  <data name="team_share_login_team_plan" xml:space="preserve">
+    <value>خطة للفرق أو للأعمال</value>
+    <comment>Owner-approved word for word on 2026-12-21 (sidecar DESIGN-MCP.md §51.11, Q-AG-6; item 7 of AGENTS-HANDOFF.md). The kind of login a Team member shares with their Team's members' agents, named on the grant sheet before the member grants it and beside each shared model in harness_models: a team or business plan of the harness's vendor. Untagged until the grant sheet ships on a platform.</comment>
+  </data>
+  <data name="team_share_terms_notice" xml:space="preserve">
+    <value>تنطبق شروط الشركة المالكة للخدمة على كل استخدام لتسجيل الدخول هذا، وقد تؤدي مشاركة اشتراك شخصي داخل Team إلى مخالفتها.</value>
+    <comment>Owner-approved word for word on 2026-12-21 (sidecar DESIGN-MCP.md §51.11, Q-AG-6; CO-52's Q-HARN-17 disclosure, widened; item 7 of AGENTS-HANDOFF.md). Shown on the grant sheet, under the login's kind (team_share_login_*), before a Team member shares a connected harness's login or a model server with their Team's members' agents. The member decides; nothing is shared until they grant it. Untagged until the grant sheet ships on a platform.</comment>
+  </data>
   <data name="team_standing" xml:space="preserve">
     <value>أصبحت هذه الشبكة فريقًا. سجّل الدخول مجددًا لرؤية أعضائها وإعداداتها.</value>
     <comment>Team (TM1). The network became a team after this device signed in, so its sign-in names no member.</comment>
@@ -25074,10 +25574,6 @@
     <value>شكرًا على ملاحظاتك!</value>
     <comment>Confirmation shown after feedback is sent.</comment>
   </data>
-  <data name="the_purchase_could_not_be_completed" xml:space="preserve">
-    <value>تعذّر إتمام عملية الشراء. يرجى المحاولة مرة أخرى.</value>
-    <comment>Shown inline in the upgrade flow when a StoreKit purchase attempt throws (Shared/ViewModels/AppStoreSubscriptionManager.swift). Every purchase failure is shown to the user — a payment error they cannot see is one they will hit again. User cancellation is not an error and never shows this.</comment>
-  </data>
   <data name="there_was_an_error_logging_in" xml:space="preserve">
     <value>حدث خطأ أثناء تسجيل الدخول</value>
     <comment>Used in Authenticate/LoginInitial/LoginInitialView.swift.</comment>
@@ -25114,12 +25610,340 @@
     <comment>Badge text for the head mining spot.</comment>
   </data>
   <data name="top200_bound_detail" xml:space="preserve">
-    <value>تُدفع مكافآت الإصدار مباشرةً إلى coldkey الخاص بك. تتجدد عمليات الربط في كل فترة.</value>
+    <value>تُدفع مكافآت الإصدار مباشرةً إلى coldkey الخاص بك. يستمر الربط حتى 12 فترة، ثم يجب تجديده.</value>
     <comment>Detail under the bound status.</comment>
   </data>
   <data name="top200_bound_status" xml:space="preserve">
     <value>UID {0} · المرتبة #{1}</value>
     <comment>Status row once bound.</comment>
+  </data>
+  <data name="top200_claim_again_body" xml:space="preserve">
+    <value>حلّ تسجيل معدِّن آخر محل تسجيلك. الحجز مرة أخرى يعني دفع تكلفة التسجيل مجددًا، وهي لا تُسترد.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_again_title, above the Claim your spot button.</comment>
+  </data>
+  <data name="top200_claim_again_title" xml:space="preserve">
+    <value>لقد فقدت مكانك</value>
+    <comment>Top 200 screen of the one-tap claim, title when another registration replaced the network's.</comment>
+  </data>
+  <data name="top200_claim_choosing_body" xml:space="preserve">
+    <value>يستغرق هذا نحو 12 ساعة بعد الحجز. تسجّل أجهزتك حضورها، ثم يختار URnetwork جهازًا واحدًا لكل بادئة IP. افتح التطبيق مرة أخرى بعد ذلك لإنهاء العملية.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_choosing_title. An IP prefix is a block of internet addresses; use the term of leaderboard_protocol_explainer. No button.</comment>
+  </data>
+  <data name="top200_claim_choosing_title" xml:space="preserve">
+    <value>جارٍ اختيار أجهزتك</value>
+    <comment>Top 200 screen of the one-tap claim, title while URnetwork chooses the network's devices for the spot.</comment>
+  </data>
+  <data name="top200_claim_convert_all_body" xml:space="preserve">
+    <value>يحتاج التسجيل إلى TAO، ورصيدك من SN25α أصغر من أن يُحوَّل جزء منه فقط. سيتعين على التطبيق تحويل الرصيد كله، {0}، إلى نحو {1}. يستخدم التسجيل جزءًا منه، ويبقى الباقي في مفتاحك. أو أرسل نحو {2} TAO إلى العنوان أدناه، ثم افتح هذه الشاشة مرة أخرى.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_convert_all_title. sold is the whole SN25α balance and received the TAO it gives, both with their unit; amount is the TAO to send instead, without unit. The key's address with a copy button follows.</comment>
+  </data>
+  <data name="top200_claim_convert_all_confirm" xml:space="preserve">
+    <value>حوّل الكل واحجز المكان</value>
+    <comment>Top 200 screen of the one-tap claim, button under top200_claim_convert_all_body: converts the whole SN25α balance and goes on with the claim.</comment>
+  </data>
+  <data name="top200_claim_convert_all_title" xml:space="preserve">
+    <value>هل تريد تحويل كل SN25α؟</value>
+    <comment>Top 200 screen of the one-tap claim, title when the key's SN25α balance is so small that only all of it can be converted. A question; the button is top200_claim_convert_all_confirm.</comment>
+  </data>
+  <data name="top200_claim_converting_body" xml:space="preserve">
+    <value>يدفع هذا تكلفة التسجيل. وأي TAO متبقٍ يظل في مفتاحك.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_converting_title. No button.</comment>
+  </data>
+  <data name="top200_claim_converting_title" xml:space="preserve">
+    <value>جارٍ تحويل SN25α إلى TAO</value>
+    <comment>Top 200 screen of the one-tap claim, title while SN25α is being converted to pay the registration cost.</comment>
+  </data>
+  <data name="top200_claim_cost_body" xml:space="preserve">
+    <value>يكلّف التسجيل الآن أكثر من المعتاد. عادةً ما تنخفض التكلفة خلال ساعات، ويتابع التطبيق تلقائيًا ما دام مفتوحًا.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_cost_title. No button.</comment>
+  </data>
+  <data name="top200_claim_cost_title" xml:space="preserve">
+    <value>في انتظار تكلفة أقل</value>
+    <comment>Top 200 screen of the one-tap claim, title while the registration cost is unusually high.</comment>
+  </data>
+  <data name="top200_claim_device_in" xml:space="preserve">
+    <value>هذا الجهاز ضمن المكان، لذلك ليس في المجمّع.</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: it's in the spot. The pool is the provider pool.</comment>
+  </data>
+  <data name="top200_claim_device_joining" xml:space="preserve">
+    <value>ينضم هذا الجهاز إلى المكان في هذا الموعد: {}. وحتى ذلك الحين يبقى في المجمّع.</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: it signed, and joins the spot when the next epoch starts. The date has a time too. Don't promise earnings.</comment>
+  </data>
+  <data name="top200_claim_device_left" xml:space="preserve">
+    <value>غادر هذا الجهاز المكان. يعود إلى المجمّع في هذا الموعد: {}.</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: it left, and is back in the pool from the date.</comment>
+  </data>
+  <data name="top200_claim_device_left_now" xml:space="preserve">
+    <value>غادر هذا الجهاز المكان. وهو في المجمّع.</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: it left and is in the pool now.</comment>
+  </data>
+  <data name="top200_claim_device_stopped" xml:space="preserve">
+    <value>تغيّر مفتاح الدفع لشبكتك أو مفتاح المكان، لذلك توقف هذا الجهاز عن التوقيع. إذا كنت أنت من غيّره، فاسمح له بالانضمام مجددًا.</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: a key it knows changed, so it signs nothing until the user allows it.</comment>
+  </data>
+  <data name="top200_claim_devices_body" xml:space="preserve">
+    <value>تم التوقيع: {0} من {1}. يوقّع كل جهاز تلقائيًا ما دام متصلًا بالإنترنت.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_devices_title. Two counts: devices that signed, and devices that were picked. Written so that neither count needs a plural form.</comment>
+  </data>
+  <data name="top200_claim_devices_title" xml:space="preserve">
+    <value>أجهزتك توقّع الآن</value>
+    <comment>Top 200 screen of the one-tap claim, title while the picked devices sign, each by itself.</comment>
+  </data>
+  <data name="top200_claim_done_body.zero" xml:space="preserve">
+    <value>لا توجد فيه أي أجهزة ({}).</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_done_title: how many devices are in the spot. The count selects the plural form.</comment>
+  </data>
+  <data name="top200_claim_done_body.one" xml:space="preserve">
+    <value>فيه جهاز واحد ({}).</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_done_title: how many devices are in the spot. The count selects the plural form.</comment>
+  </data>
+  <data name="top200_claim_done_body.two" xml:space="preserve">
+    <value>فيه جهازان ({}).</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_done_title: how many devices are in the spot. The count selects the plural form.</comment>
+  </data>
+  <data name="top200_claim_done_body.few" xml:space="preserve">
+    <value>فيه {} أجهزة.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_done_title: how many devices are in the spot. The count selects the plural form.</comment>
+  </data>
+  <data name="top200_claim_done_body.many" xml:space="preserve">
+    <value>فيه {} جهازًا.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_done_title: how many devices are in the spot. The count selects the plural form.</comment>
+  </data>
+  <data name="top200_claim_done_body.other" xml:space="preserve">
+    <value>فيه {} جهاز.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_done_title: how many devices are in the spot. The count selects the plural form.</comment>
+  </data>
+  <data name="top200_claim_done_renew" xml:space="preserve">
+    <value>يتجدد تلقائيًا إذا فتحت التطبيق على هذا الجهاز مرة واحدة على الأقل أسبوعيًا.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_done_body.</comment>
+  </data>
+  <data name="top200_claim_done_title" xml:space="preserve">
+    <value>تم حجز مكانك</value>
+    <comment>Top 200 screen of the one-tap claim, title when the spot is claimed.</comment>
+  </data>
+  <data name="top200_claim_elsewhere_body" xml:space="preserve">
+    <value>مفتاح هذا المكان موجود على جهاز آخر في شبكتك. افتح التطبيق هناك مرة واحدة على الأقل أسبوعيًا ليستمر تجديد المكان.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_elsewhere_title. No button.</comment>
+  </data>
+  <data name="top200_claim_elsewhere_title" xml:space="preserve">
+    <value>محجوز على جهاز آخر</value>
+    <comment>Top 200 screen of the one-tap claim, title when another device of the network holds the spot's key.</comment>
+  </data>
+  <data name="top200_claim_error_chain" xml:space="preserve">
+    <value>تعذّر إنهاء هذه الخطوة على Bittensor. يحاول التطبيق مرة أخرى تلقائيًا.</value>
+    <comment>Top 200 screen of the one-tap claim, an error: a step on Bittensor failed.</comment>
+  </data>
+  <data name="top200_claim_error_closed" xml:space="preserve">
+    <value>لا تقبل Bittensor التسجيلات الآن، لذلك لم تُدفع تكلفة التسجيل. حاول مرة أخرى لاحقًا.</value>
+    <comment>Top 200 screen of the one-tap claim, an error: Bittensor takes no registrations now.</comment>
+  </data>
+  <data name="top200_claim_error_list" xml:space="preserve">
+    <value>لم تجتز قائمة الأجهزة عمليات التحقق في هذا الجهاز، لذلك لم يُوقَّع أي شيء. يحاول التطبيق مرة أخرى تلقائيًا.</value>
+    <comment>Top 200 screen of the one-tap claim, an error: the list of picked devices failed the checks on this device.</comment>
+  </data>
+  <data name="top200_claim_error_no_store" xml:space="preserve">
+    <value>لا يوجد في هذا الجهاز تخزين آمن لمفتاح المكان. احجز على جهاز آخر في شبكتك.</value>
+    <comment>Top 200 screen of the one-tap claim, an error: this device can't keep a key safely.</comment>
+  </data>
+  <data name="top200_claim_error_old_key" xml:space="preserve">
+    <value>هذا المكان تابع لمفتاح الدفع السابق، لذلك لا يمكن للمفتاح الجديد تسجيله. لم تُدفع تكلفة التسجيل.</value>
+    <comment>Top 200 screen of the one-tap claim, an error after the payout key changed.</comment>
+  </data>
+  <data name="top200_claim_error_refused" xml:space="preserve">
+    <value>لم يقبل URnetwork الموافقة على هذا المفتاح. حاول مرة أخرى.</value>
+    <comment>Top 200 screen of the one-tap claim, an error: URnetwork refused the approval that the payout key signed.</comment>
+  </data>
+  <data name="top200_claim_error_server" xml:space="preserve">
+    <value>تعذّر إنهاء هذه الخطوة مع URnetwork. يحاول التطبيق مرة أخرى تلقائيًا.</value>
+    <comment>Top 200 screen of the one-tap claim, an error: URnetwork wasn't reached, or the sign-in changed.</comment>
+  </data>
+  <data name="top200_claim_error_top_up" xml:space="preserve">
+    <value>لا يمكن لـ URnetwork تغطية تكلفة التسجيل الآن. حاول مرة أخرى لاحقًا.</value>
+    <comment>Top 200 screen of the one-tap claim, an error: URnetwork doesn't cover the registration cost now.</comment>
+  </data>
+  <data name="top200_claim_failed_title" xml:space="preserve">
+    <value>حدث خطأ ما</value>
+    <comment>Top 200 screen of the one-tap claim, title of every error. The text under it says what happened.</comment>
+  </data>
+  <data name="top200_claim_funds_body" xml:space="preserve">
+    <value>يحتاج مفتاح الدفع الخاص بك إلى نحو {} TAO إضافية للتسجيل. أرسلها إلى العنوان أدناه، ثم حاول مرة أخرى.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_funds_title, above the address and its copy button. The amount is a number, like 0.0006. The button is Try again.</comment>
+  </data>
+  <data name="top200_claim_funds_title" xml:space="preserve">
+    <value>لا يوجد TAO كافٍ</value>
+    <comment>Top 200 screen of the one-tap claim, title when the payout key can't pay the registration cost.</comment>
+  </data>
+  <data name="top200_claim_leave" xml:space="preserve">
+    <value>أخرج هذا الجهاز</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: link that takes only this device out of the spot, after a confirmation.</comment>
+  </data>
+  <data name="top200_claim_leave_body" xml:space="preserve">
+    <value>عندما تبدأ الفترة التالية ({})، سيكون خارج المكان وفي المجمّع. وتبقى أجهزتك الأخرى في المكان.</value>
+    <comment>Top 200 screen of the one-tap claim, the confirmation before this device leaves the spot. It is this device. The date has a time too.</comment>
+  </data>
+  <data name="top200_claim_leave_confirm" xml:space="preserve">
+    <value>أخرجه</value>
+    <comment>Top 200 screen of the one-tap claim, the confirmation's button. It is this device.</comment>
+  </data>
+  <data name="top200_claim_leave_failed" xml:space="preserve">
+    <value>تعذّر إخراج هذا الجهاز حتى الآن. لن يوقّع أي شيء جديد. حاول مرة أخرى.</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: leaving didn't finish.</comment>
+  </data>
+  <data name="top200_claim_leave_title" xml:space="preserve">
+    <value>هل تريد إخراج هذا الجهاز؟</value>
+    <comment>Top 200 screen of the one-tap claim, title of the confirmation before this device leaves the spot.</comment>
+  </data>
+  <data name="top200_claim_needs_device_online" xml:space="preserve">
+    <value>لا يمكن لأي من أجهزتك الانضمام إلى المكان بعد. شغّل التوفير على جهاز عليه أحدث إصدار من URnetwork، وأبقه متصلًا بالإنترنت. لا تُدفع تكلفة التسجيل حتى يصبح أحدها جاهزًا.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_needs_device_title when no providing device was seen.</comment>
+  </data>
+  <data name="top200_claim_needs_device_stopped" xml:space="preserve">
+    <value>تغيّر مفتاح الدفع الخاص بك أو مفتاح المكان، لذلك توقفت أجهزتك عن التوقيع. إذا كنت أنت من غيّره، فاسمح لكل جهاز بالانضمام مجددًا، من التطبيق على ذلك الجهاز. لا تُدفع تكلفة التسجيل حتى يصبح أحدها جاهزًا.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_needs_device_title when the devices stopped signing because the network's payout key or the spot's key changed. Joining again is top200_claim_rejoin.</comment>
+  </data>
+  <data name="top200_claim_needs_device_title" xml:space="preserve">
+    <value>لا يوجد جهاز جاهز بعد</value>
+    <comment>Top 200 screen of the one-tap claim, title while no device of the network can join the spot. No button.</comment>
+  </data>
+  <data name="top200_claim_needs_device_update" xml:space="preserve">
+    <value>لا يمكن لأي من أجهزتك الانضمام إلى المكان بعد. حدّث URnetwork على جهاز يوفّر، وأبقه متصلًا بالإنترنت. لا تُدفع تكلفة التسجيل حتى يصبح أحدها جاهزًا.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_needs_device_title when the network's devices run an older version.</comment>
+  </data>
+  <data name="top200_claim_new_key_body" xml:space="preserve">
+    <value>تغيّر مفتاح الدفع لشبكتك. نقرة واحدة تتيح للمفتاح الجديد الحفاظ على هذا المكان. وكل ما يكسبه المكان يظل يذهب إلى المفتاح السابق.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_new_key_title. The spot goes on paying the key that registered it.</comment>
+  </data>
+  <data name="top200_claim_new_key_title" xml:space="preserve">
+    <value>وافق على مفتاح الدفع الجديد</value>
+    <comment>Top 200 screen of the one-tap claim, title when the network's payout key changed while it has a spot. The button is Continue.</comment>
+  </data>
+  <data name="top200_claim_no_payout_body" xml:space="preserve">
+    <value>يحتاج المكان إلى مفتاح دفع، وليس لدى شبكتك مفتاح بعد.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_no_payout_title. The payout key is the Bittensor key the network is paid to.</comment>
+  </data>
+  <data name="top200_claim_no_payout_title" xml:space="preserve">
+    <value>أعدّ المدفوعات أولًا</value>
+    <comment>Top 200 screen of the one-tap claim, title when the network has no payout key. The button is bittensor_key_set_up.</comment>
+  </data>
+  <data name="top200_claim_not_yet_body" xml:space="preserve">
+    <value>يمكنك حجز مكان ما دامت شبكتك تُقاس ويُتوقع أن تكون ضمن أفضل 200. تعرض لوحة الصدارة موقعها.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_not_yet_title. The button opens the Protocol leaderboard.</comment>
+  </data>
+  <data name="top200_claim_not_yet_title" xml:space="preserve">
+    <value>غير متاح بعد</value>
+    <comment>Top 200 screen of the one-tap claim, title when the network isn't measured, or isn't projected in the top 200.</comment>
+  </data>
+  <data name="top200_claim_open" xml:space="preserve">
+    <value>اعرض مكانك</value>
+    <comment>Earnings Top 200 tile, once a spot is claimed: link that opens the Top 200 screen.</comment>
+  </data>
+  <data name="top200_claim_owner_body" xml:space="preserve">
+    <value>يمكن لمالك الشبكة فقط حجز مكان. إذا كنت أنت المالك، فسجّل الدخول بصفتك المالك.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_owner_title. No button.</comment>
+  </data>
+  <data name="top200_claim_owner_title" xml:space="preserve">
+    <value>اطلب من مالك الشبكة</value>
+    <comment>Top 200 screen of the one-tap claim, title for someone who isn't the network's owner. Four words or fewer in English; keep it short.</comment>
+  </data>
+  <data name="top200_claim_publishing_body" xml:space="preserve">
+    <value>تُسجَّل قائمة الأجهزة المختارة على Bittensor. يستمر هذا تلقائيًا.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_publishing_title. No button.</comment>
+  </data>
+  <data name="top200_claim_publishing_title" xml:space="preserve">
+    <value>جارٍ نشر أجهزتك</value>
+    <comment>Top 200 screen of the one-tap claim, title while the list of picked devices is being recorded.</comment>
+  </data>
+  <data name="top200_claim_ready_body" xml:space="preserve">
+    <value>نقرة واحدة تحجز مكانًا لشبكتك بأكملها. يختار URnetwork الأجهزة التي تزيد النقاط. تغادر هذه الأجهزة المجمّع عندما يبدأ المكان، ويبقى الباقي فيه. افتح التطبيق مرة أخرى بعد يوم أو أكثر لإنهاء العملية.</value>
+    <comment>Top 200 screen of the one-tap claim and the Earnings Top 200 tile, above the Claim your spot button: what the tap does. The pool is the provider pool (sn_ledger_provider_pool). Don't promise earnings.</comment>
+  </data>
+  <data name="top200_claim_ready_cost" xml:space="preserve">
+    <value>يكلّف التسجيل قليلًا من TAO ولا يُسترد. إذا كان في مفتاحك قدر قليل جدًا من TAO، فسيحوّل التطبيق جزءًا من SN25α الخاص به، أو قد يغطي URnetwork التكلفة مرة واحدة. يسألك التطبيق قبل أن يحوّل كل SN25α الخاص بك.</value>
+    <comment>Top 200 screen of the one-tap claim and the Earnings Top 200 tile, above the button, when the payout key is on this device: what the tap may spend. A small SN25α balance can be converted completely. Keep may: URnetwork doesn't always cover the cost.</comment>
+  </data>
+  <data name="top200_claim_ready_cost_wallet" xml:space="preserve">
+    <value>يكلّف التسجيل قليلًا من TAO ولا يُسترد. ستوقّع رسالة واحدة في محفظتك، ثم تشغّل أمر btcli واحدًا على كمبيوتر.</value>
+    <comment>Top 200 screen of the one-tap claim and the Earnings Top 200 tile, above the button, when the payout key is in the user's own wallet. btcli is a command-line tool and keeps its name.</comment>
+  </data>
+  <data name="top200_claim_registering_body" xml:space="preserve">
+    <value>تؤكد Bittensor التسجيل. يستغرق هذا عادةً نحو دقيقة.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_registering_title. No button.</comment>
+  </data>
+  <data name="top200_claim_registering_title" xml:space="preserve">
+    <value>جارٍ تسجيل مكانك</value>
+    <comment>Top 200 screen of the one-tap claim, title while the registration is being confirmed.</comment>
+  </data>
+  <data name="top200_claim_rejoin" xml:space="preserve">
+    <value>اسمح له بالانضمام مجددًا</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: link that lets the device take part in the spot again. It is this device.</comment>
+  </data>
+  <data name="top200_claim_reminder_body" xml:space="preserve">
+    <value>افتح URnetwork على هذا الجهاز للخطوة التالية.</value>
+    <comment>Text of the one local notification about a Top 200 claim that waits for this device.</comment>
+  </data>
+  <data name="top200_claim_reminder_title" xml:space="preserve">
+    <value>تابع حجز مكانك ضمن أفضل 200</value>
+    <comment>Title of the one local notification about a Top 200 claim that waits for this device.</comment>
+  </data>
+  <data name="top200_claim_still_to_update.zero" xml:space="preserve">
+    <value>لا توجد أجهزة ({}) يتعذّر اختيارها.</value>
+    <comment>Top 200 screen of the one-tap claim, a line under any state: devices of the network that can't be picked for the spot. The count selects the plural form.</comment>
+  </data>
+  <data name="top200_claim_still_to_update.one" xml:space="preserve">
+    <value>لا يمكن اختيار جهاز واحد ({}) بعد. قد يحتاج إلى تحديث.</value>
+    <comment>Top 200 screen of the one-tap claim, a line under any state: devices of the network that can't be picked for the spot. The count selects the plural form.</comment>
+  </data>
+  <data name="top200_claim_still_to_update.two" xml:space="preserve">
+    <value>لا يمكن اختيار جهازين ({}) بعد. قد يحتاجان إلى تحديث.</value>
+    <comment>Top 200 screen of the one-tap claim, a line under any state: devices of the network that can't be picked for the spot. The count selects the plural form.</comment>
+  </data>
+  <data name="top200_claim_still_to_update.few" xml:space="preserve">
+    <value>لا يمكن اختيار {} أجهزة بعد. قد تحتاج إلى تحديث.</value>
+    <comment>Top 200 screen of the one-tap claim, a line under any state: devices of the network that can't be picked for the spot. The count selects the plural form.</comment>
+  </data>
+  <data name="top200_claim_still_to_update.many" xml:space="preserve">
+    <value>لا يمكن اختيار {} جهازًا بعد. قد تحتاج إلى تحديث.</value>
+    <comment>Top 200 screen of the one-tap claim, a line under any state: devices of the network that can't be picked for the spot. The count selects the plural form.</comment>
+  </data>
+  <data name="top200_claim_still_to_update.other" xml:space="preserve">
+    <value>لا يمكن اختيار {} جهاز بعد. قد تحتاج إلى تحديث.</value>
+    <comment>Top 200 screen of the one-tap claim, a line under any state: devices of the network that can't be picked for the spot. The count selects the plural form.</comment>
+  </data>
+  <data name="top200_claim_top_up_body" xml:space="preserve">
+    <value>يغطي URnetwork تكلفة التسجيل. قد يستغرق هذا ما يصل إلى ساعة.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_top_up_title. No button.</comment>
+  </data>
+  <data name="top200_claim_top_up_title" xml:space="preserve">
+    <value>في انتظار TAO</value>
+    <comment>Top 200 screen of the one-tap claim, title while the TAO that URnetwork sent for the registration is on its way.</comment>
+  </data>
+  <data name="top200_claim_wallet_register_body" xml:space="preserve">
+    <value>شغّل أمر btcli هذا على الكمبيوتر الذي يحتوي على مفتاح الدفع الخاص بك. يكلّف نحو {} TAO، وهي لا تُسترد. يتابع التطبيق تلقائيًا بعد اكتمال التسجيل.</value>
+    <comment>Top 200 screen of the one-tap claim, above the btcli command and its copy button. The amount is a number, like 0.0006.</comment>
+  </data>
+  <data name="top200_claim_wallet_register_title" xml:space="preserve">
+    <value>سجّل من كمبيوتر</value>
+    <comment>Top 200 screen of the one-tap claim, title when the user has to run a btcli command on a computer.</comment>
+  </data>
+  <data name="top200_claim_wallet_sign_body" xml:space="preserve">
+    <value>وقّع رسالة واحدة بالمحفظة التي تحتوي على مفتاح الدفع الخاص بك. توافق الرسالة على مفتاح هذا الجهاز للمكان ولا تنقل أي أموال.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_wallet_sign_title. The button opens the list of wallets.</comment>
+  </data>
+  <data name="top200_claim_wallet_sign_title" xml:space="preserve">
+    <value>وافق في محفظتك</value>
+    <comment>Top 200 screen of the one-tap claim, title when the user's own wallet has to sign one message.</comment>
+  </data>
+  <data name="top200_claim_window_body" xml:space="preserve">
+    <value>افتح التطبيق بعد هذا الموعد وسيتابع تلقائيًا: {}. قد يؤدي التسجيل قبل ذلك إلى فقدان المكان قبل أن يبدأ. لم تُدفع تكلفة التسجيل بعد.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_window_title. The date has a time too, in the user's format.</comment>
+  </data>
+  <data name="top200_claim_window_title" xml:space="preserve">
+    <value>يُفتح التسجيل لاحقًا</value>
+    <comment>Top 200 screen of the one-tap claim, title while it's too early in the epoch to register.</comment>
+  </data>
+  <data name="top200_copy_address" xml:space="preserve">
+    <value>نسخ العنوان</value>
+    <comment>Top 200 claim: button under the payout key's address that copies it to the clipboard. The claim is in every Android build, and the Google Play one may not use the crypto invoice's texts (crypto_invoice_copy_address). Same words as crypto_invoice_copy_address in every language.</comment>
   </data>
   <data name="top200_demotion_warning" xml:space="preserve">
     <value>نتيجتك قريبة من حد الإقصاء. أضف عناوين IP قابلة للتوجيه للاحتفاظ بالمقعد.</value>

@@ -26,6 +26,7 @@
 #include <winrt/Microsoft.UI.Xaml.Controls.h>
 
 #include "HotspotProxySheet.h"
+#include "ProFeaturesNotice.h"
 #include "ServiceSetup.h"
 #include "SettingsSheets.h"
 #include "Sidecar/Areas/Settings/SettingsRows.h"
@@ -88,10 +89,14 @@ class SettingsPage {
   // (ShowsManageSubscription): the store family from the balance snapshot.
   void ApplySubscriptionStore(std::string const& storeFamily);
   // The sdk's subscription state from the balance snapshot (SubscriptionState.h):
-  // the free trial's line and the payment failed notice above Manage
-  // Subscription, each exactly while the state has one, whatever the plan and
-  // its store.
+  // the free trial's line, and the payment failed notice and the other-plan
+  // notice above Manage Subscription, each exactly while the state has one,
+  // whatever the plan and its store.
   void ApplySubscriptionState(substate::SubscriptionStateView const& state);
+  // What the server reports of hosted proxies (ProFeaturesNotice.h): the note
+  // under the row that leads to them, and whether its click opens the page or
+  // the app's Get Pro.
+  void ApplyHostedProxies(profeatures::HostedProxies const& hostedProxies);
   // The Hotspot proxy sheet's controller's snapshot as SdkHost pushed it, on the
   // UI thread (the page's constructor binds the push), drawn by the sheet that
   // shows. nullopt is no session. Nothing is kept: the controller is open only
@@ -104,6 +109,10 @@ class SettingsPage {
   // a sheet already showing takes it as it is. Nothing while another sheet
   // shows: one ContentDialog at a time, and the link waits for no later open.
   void OpenHotspotProxySheet(std::string const& link);
+  // Per-app split tunneling's availability on this PC changed, or the row was
+  // just built (SdkHost::CurrentAppSplit, read here on the UI thread): the line
+  // under the App split rules row and the sheet, if it shows, follow it.
+  void ApplyAppSplit();
 
   // The update checker's snapshot changed (beta spec §5): the "Update" value
   // row in the Device pane's version section reads the running build plus the
@@ -318,9 +327,20 @@ class SettingsPage {
   // Lay the notice's actions out for `notice` (substate::PaymentFailedActionsFor):
   // the primary as its action button, the others beside it.
   void ApplyPaymentFailedActions(substate::PaymentFailedView const& notice);
+  // The other-plan notice, as the state has it: it can be closed once we
+  // turned the other plan's renewal off, and offers Cancel the other plan while
+  // it still renews.
+  void ApplyOtherPlan(std::optional<substate::OtherPlanView> const& notice);
+  // "Cancel the other plan": the page where it is canceled, in the browser,
+  // observing the launch. ur.io's Manage Subscription opens signed in, as
+  // Update payment method opens it (OpenUpdatePayment).
+  winrt::fire_and_forget OpenOtherPlan();
   // Open the ur.io cloud proxies page (CloudProxyLink.h) in the browser, the
   // same observed launch: a failure shows something_went_wrong.
   winrt::fire_and_forget OpenCloudProxies();
+  // The hosted proxies row and the entry it shows (ApplyHostedProxies).
+  kit::PaneTwoLineRowButton cloudProxiesRow_;
+  std::string hostedProxiesEntry_;
   // Open the protocol page (the Support pane's last row) in the browser, the
   // same observed launch: a failure shows something_went_wrong.
   winrt::fire_and_forget OpenProtocolPage();
@@ -364,6 +384,11 @@ class SettingsPage {
   // bar, on the Support destination, is never on screen.
   urnw::kit::Snackbar accountSnackbar_;
   std::shared_ptr<urnw::AppRulesSheet> appRulesSheet_;
+  // the line under the App split rules row while per-app split tunneling is
+  // unavailable on this PC, in its own host so a pane row's box collapses with
+  // it; ApplyAppSplit is the only writer of both
+  winrt::Microsoft::UI::Xaml::Controls::StackPanel appSplitNoteHost_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock appSplitNote_{nullptr};
 
   bool built_ = false;
   // a feedback send is out (FeedbackSendState.h)
@@ -461,6 +486,11 @@ class SettingsPage {
   winrt::Microsoft::UI::Xaml::Controls::Button pastDueCrypto_{nullptr};
   // the page Retry payment opens, "" for none (the sdk's RetryUrl)
   std::string pastDueRetryUrl_;
+  // the other-plan notice under it and its action (ApplyOtherPlan)
+  winrt::Microsoft::UI::Xaml::Controls::InfoBar otherPlanNotice_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::Button otherPlanCancel_{nullptr};
+  // the notice shown now, for its action
+  std::optional<substate::OtherPlanView> otherPlan_;
   winrt::Microsoft::UI::Xaml::Controls::TextBlock versionValue_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Button deleteAccountButton_{nullptr};
   // the Licenses row, twice: About's, and General's while About is folded

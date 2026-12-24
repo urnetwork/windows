@@ -14,7 +14,7 @@ import (
 // every comment blanked.
 
 func TestExcludedLocationsNameCountriesInTheAppLanguage(t *testing.T) {
-	sheets := stripComments(readAppSource(t, "SettingsSheets.cpp"))
+	sheets := StripComments(ReadAppSource(t, "SettingsSheets.cpp"))
 	name := functionBody(sheets, "hstring ExcludedLocationName(")
 	quitRequireSequence(t, "ExcludedLocationName", name,
 		regexp.QuoteMeta("connection_region::LocationDisplayName("),

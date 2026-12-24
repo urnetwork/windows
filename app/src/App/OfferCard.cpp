@@ -108,7 +108,6 @@ PlanCardTexts ComposePlanCardTexts(const PriceTierView& tier, const OfferView& o
   if (auto computed = urnet::computePriceEquivalent(tier.yearly, tier.monthly, 2)) {
     eq.monthlyEquivalent = computed->monthly_equivalent;
     eq.showEquivalent = computed->show_equivalent;
-    eq.savingPercent = computed->saving_percent;
   }
   const std::wstring yearly = std::wstring{Money(tier.yearly, tier.currency)};
   const std::wstring monthly = std::wstring{Money(tier.monthly, tier.currency)};
@@ -119,9 +118,10 @@ PlanCardTexts ComposePlanCardTexts(const PriceTierView& tier, const OfferView& o
                                            std::wstring{Money(offer.regularYear, offer.currency)})};
     texts.yearlySecondaryRenews = true;
   } else {
+    // the billed price, and no saving under it (owner, 2026-12-19: "No badge
+    // at all"): the monthly equivalent is the only line between it and the
+    // trial
     texts.yearlyPrice = hstring{Format("plan_price_per_year", yearly)};
-    texts.yearlySecondary =
-        ShowSaving(eq) ? hstring{Format("plan_save_percent", eq.savingPercent)} : hstring{};
   }
   texts.yearlyEquivalent =
       ShowMonthlyEquivalent(tier, eq)
@@ -203,11 +203,13 @@ void OfferLines::Update(const OfferView& offer, const PriceTierView& tier) {
   if (!root_) return;
   const int64_t trialDays = tier.yearlyTrialDays;
   trialDays_ = trialDays;
-  const std::wstring first = std::wstring{Money(offer.firstYear, offer.currency)};
-  const std::wstring regular = std::wstring{
-      Money(0 < offer.regularYear ? offer.regularYear : tier.yearly,
-            offer.currency.empty() ? tier.currency : offer.currency)};
-  const hstring deadline = OfferDeadlineText(offer);
+  // the offer's numbers only while the server answered an active offer; with
+  // none, the regular year (OfferPageFor): no deadline, the yearly price on
+  // the charge day, the yearly plan's terms
+  const OfferPage page = OfferPageFor(offer, tier);
+  const std::wstring first = std::wstring{Money(page.firstCharge, page.currency)};
+  const std::wstring regular = std::wstring{Money(page.renewal, page.currency)};
+  const hstring deadline = page.offer ? OfferDeadlineText(offer) : hstring{};
   deadline_.Text(deadline);
   deadline_.Visibility(deadline.empty() ? Visibility::Collapsed : Visibility::Visible);
   if (chargeLine_) chargeLine_.Text(hstring{Format("offer_timeline_first_charge", first)});
@@ -220,10 +222,16 @@ void OfferLines::Update(const OfferView& offer, const PriceTierView& tier) {
   }
   if (chargeDay_) chargeDay_.Text(hstring{Format("offer_timeline_day", trialDays)});
   // the trial length selects the plural form ("1 day", "14 days"); with no
-  // trial, the first year and the renewal alone
-  terms_.Text(0 < trialDays
-                  ? hstring{PluralFormat("offer_terms_first_year", trialDays, trialDays, first, regular)}
-                  : hstring{Format("plan_terms_first_year_price", first, regular)});
+  // trial, the first year and the renewal alone. With no offer, the yearly
+  // plan's terms, as android's plan terms line says them.
+  if (page.offer) {
+    terms_.Text(0 < trialDays
+                    ? hstring{PluralFormat("offer_terms_first_year", trialDays, trialDays, first, regular)}
+                    : hstring{Format("plan_terms_first_year_price", first, regular)});
+  } else {
+    terms_.Text(0 < trialDays ? hstring{PluralFormat("plan_terms_yearly", trialDays, trialDays, first)}
+                              : hstring{Format("plan_terms_yearly_billed_today", first)});
+  }
   // the timeline only while there is a trial to describe
   SetCardTermsShown(cardTermsShown_);
 }

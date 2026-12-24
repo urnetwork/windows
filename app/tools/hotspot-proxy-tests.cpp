@@ -236,7 +236,12 @@ DeviceEvent MakeEvent(std::string_view type, bool notify, const Device& device) 
 // against the header and never run: SdkHost cannot be built off Windows, so
 // nothing else holds its calls to the binding. tests/hotspot_proxy_test.go
 // holds SdkHost.cpp to these same calls.
-[[maybe_unused]] void SdkHostCalls(const urnet::DeviceRemote& device) {
+// It is a template that is never instantiated: its calls name no template
+// parameter, so the compiler still checks each against the header, but emits
+// no code for them. An ordinary unused function is emitted by GCC at -O0, and
+// its calls then need the sdk library this spec does not link.
+template <typename NeverInstantiated = void>
+void SdkHostCalls(const urnet::DeviceRemote& device) {
   auto controller = std::make_shared<urnet::ProxyViewController>(device.openProxyViewController());
   std::weak_ptr<urnet::ProxyViewController> weak = controller;
   std::optional<urnet::Sub> sub = controller->addProxyDevicesListener([weak] {
@@ -281,8 +286,10 @@ DeviceEvent MakeEvent(std::string_view type, bool notify, const Device& device) 
 }
 
 // AppController.cpp's route of a urnetwork:// link to the sheet: the sdk's
-// parser, compiled against the header and never run.
-[[maybe_unused]] bool AppControllerCalls(const std::string& url) {
+// parser, compiled against the header and never run (a template never
+// instantiated, as SdkHostCalls is).
+template <typename NeverInstantiated = void>
+bool AppControllerCalls(const std::string& url) {
   const std::optional<urnet::HotspotProxyDevicesLinkTarget> target = urnet::parseHotspotProxyDevicesLink(url);
   return target.has_value() && !target->device_id.empty();
 }

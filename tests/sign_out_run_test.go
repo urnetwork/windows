@@ -21,7 +21,7 @@ func signOutRunProgram(t *testing.T, mutate func(string) string) string {
 	if err != nil {
 		t.Fatal("sign-out run tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	includeDir := t.TempDir()
 	source, err := os.ReadFile(filepath.Join(root, "app", "src", "App", "SignOutRun.h"))
 	if err != nil {
@@ -50,7 +50,8 @@ func signOutRunProgram(t *testing.T, mutate func(string) string) string {
 // after it; a registration from before the sign-out installs nothing; an exit
 // waits for the tail, bounded.
 func TestSignOutRun(t *testing.T) {
-	if !strings.Contains(readAppSource(t, "App.vcxproj"), `<ClInclude Include="SignOutRun.h" />`) {
+	t.Parallel()
+	if !strings.Contains(ReadAppSource(t, "App.vcxproj"), `<ClInclude Include="SignOutRun.h" />`) {
 		t.Error("App.vcxproj does not list SignOutRun.h")
 	}
 	if output, err := exec.Command(signOutRunProgram(t, nil)).CombinedOutput(); err != nil {
@@ -76,6 +77,7 @@ func requireSignOutRunFailure(t *testing.T, old, replacement, want string) {
 
 // Two clicks, two tails: the second signed out whatever had signed in between.
 func TestSignOutRunRejectsASecondSignOut(t *testing.T) {
+	t.Parallel()
 	requireSignOutRunFailure(t, "    if (running_) return false;\n    running_ = true;",
 		"    running_ = true;", "a second click joins the sign-out running")
 }
@@ -83,6 +85,7 @@ func TestSignOutRunRejectsASecondSignOut(t *testing.T) {
 // The defect a tail off the UI thread would bring without the wait: a sign-in
 // installs its credential and the tail's logout then clears it.
 func TestSignOutRunRejectsASignInThatDoesNotWait(t *testing.T) {
+	t.Parallel()
 	requireSignOutRunFailure(t, "    if (!running_) return false;\n    replaced =",
 		"    (void)signIn;\n    (void)replaced;\n    return false;\n    replaced =",
 		"the account that signed in after the sign-out began is not signed out")
@@ -91,11 +94,13 @@ func TestSignOutRunRejectsASignInThatDoesNotWait(t *testing.T) {
 // A registration that began before the click finishes after it and signs the
 // app back in.
 func TestSignOutRunRejectsAnEpochThatDoesNotMove(t *testing.T) {
+	t.Parallel()
 	requireSignOutRunFailure(t, "    running_ = true;\n    ++epoch_;", "    running_ = true;",
 		"a registration that began before the sign-out does not install its credential")
 }
 
 func TestSignOutRunRejectsAnOldAttemptReplacingTheWaitingSignIn(t *testing.T) {
+	t.Parallel()
 	requireSignOutRunFailure(t, "    if (epoch != epoch_) return false;\n    if (!running_)",
 		"    (void)epoch;\n    if (!running_)",
 		"an old auth response cannot displace the newer account waiting for logout")
@@ -103,12 +108,14 @@ func TestSignOutRunRejectsAnOldAttemptReplacingTheWaitingSignIn(t *testing.T) {
 
 // The sign-in that waited is never run.
 func TestSignOutRunRejectsATailThatDropsTheWaitingSignIn(t *testing.T) {
+	t.Parallel()
 	requireSignOutRunFailure(t, "next = std::exchange(deferred_, std::nullopt);",
 		"deferred_.reset();", "the sign-in runs after the tail's logout and signed-out state")
 }
 
 // An older sign-in waiting is dropped without being told.
 func TestSignOutRunRejectsAReplacedSignInThatIsNotTold(t *testing.T) {
+	t.Parallel()
 	requireSignOutRunFailure(t, "replaced = std::exchange(deferred_, std::move(signIn));",
 		"(void)replaced;\n    deferred_ = std::move(signIn);", "an older sign-in waiting is told it was replaced")
 }
@@ -132,7 +139,7 @@ func signOutSource(t *testing.T, host string) string {
 
 // The SdkHost lines the spec models, and the exits.
 func TestSignOutRunWiring(t *testing.T) {
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 
 	logout := functionBody(host, "void SdkHost::Logout(")
 	if logout == "" {
@@ -196,12 +203,12 @@ func TestSignOutRunWiring(t *testing.T) {
 // The window shows the sign-out running, the tray offers no action meanwhile,
 // and an exit waits for the tail.
 func TestSignOutRunViewWiring(t *testing.T) {
-	controller := stripComments(readAppSource(t, "AppController.cpp"))
+	controller := StripComments(ReadAppSource(t, "AppController.cpp"))
 
 	auth := handlerSource(t, "AppController.cpp", controller, "sdk_.SetAuthStateHandler(")
 	quitRequireSequence(t, "the auth state handler", auth,
 		`std::uint64_t epoch`, `OnUi\(`, `if \(!sdk_\.AuthEventIsCurrent\(epoch\)\) return;`, `OnAuthState\(s, e\)`)
-	header := stripComments(readAppSource(t, "SdkHost.h"))
+	header := StripComments(ReadAppSource(t, "SdkHost.h"))
 	quitRequireSequence(t, "SdkHost::AuthEventIsCurrent", header,
 		`bool AuthEventIsCurrent\(std::uint64_t epoch\) const`, `return signOutRun_\.Epoch\(\) == epoch;`)
 	handler := handlerSource(t, "AppController.cpp", controller, "sdk_.SetSignOutProgressHandler(")
@@ -217,11 +224,11 @@ func TestSignOutRunViewWiring(t *testing.T) {
 		`else sdk_\.SettleCommandsForExit\(`, `if \(!plan\.stopService\) \{\s*sdk_\.SettleSignOutForExit\(`,
 		`if \(!sdk_\.ExitSettled\(\)\) LeaveAppToProcessExit\(\);`)
 
-	window := stripComments(readAppSource(t, "MainWindow.xaml.cpp"))
+	window := StripComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
 	forward := functionBody(window, "void MainWindow::SetSigningOut(")
 	quitRequireSequence(t, "MainWindow::SetSigningOut", forward, `settings_->SetSigningOut\(signingOut\)`)
 
-	settings := stripComments(readAppSource(t, "SettingsPage.cpp"))
+	settings := StripComments(ReadAppSource(t, "SettingsPage.cpp"))
 	danger := functionBody(settings, "void SettingsPage::BuildDangerSection(")
 	quitRequireSequence(t, "SettingsPage::BuildDangerSection", danger,
 		`signOutRow_ = signOut;`, `signOutRow_\.IsEnabled\(!signingOut_\);`)

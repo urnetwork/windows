@@ -19,7 +19,7 @@ import (
 // from the source.
 
 func TestClaimsReadFailureKindIsTheSdks(t *testing.T) {
-	page := stripComments(readAppSource(t, "WalletPage.cpp"))
+	page := StripComments(ReadAppSource(t, "WalletPage.cpp"))
 	text := functionBody(page, "hstring ClaimsReadFailureText(")
 	if text == "" {
 		t.Fatal("WalletPage.cpp: no ClaimsReadFailureText")
@@ -37,7 +37,7 @@ func TestClaimsReadFailureKindIsTheSdks(t *testing.T) {
 }
 
 func TestClaimsReadFailureKeepsTheClaims(t *testing.T) {
-	page := stripComments(readAppSource(t, "WalletPage.cpp"))
+	page := StripComments(ReadAppSource(t, "WalletPage.cpp"))
 	apply := functionBody(page, "void WalletPage::ApplyClaims(")
 	if apply == "" {
 		t.Fatal("WalletPage.cpp: no WalletPage::ApplyClaims")

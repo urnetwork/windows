@@ -19,7 +19,6 @@ using namespace winrt::Microsoft::UI::Xaml;
 using namespace winrt::Microsoft::UI::Xaml::Controls;
 using namespace winrt::Microsoft::UI::Xaml::Media;
 using namespace winrt::Microsoft::UI::Xaml::Media::Animation;
-using winrt::Windows::Foundation::Point;
 using ShapeEllipse = winrt::Microsoft::UI::Xaml::Shapes::Ellipse;
 using ShapeRectangle = winrt::Microsoft::UI::Xaml::Shapes::Rectangle;
 using urnw::pages::Loc;
@@ -28,10 +27,6 @@ namespace urnw {
 namespace {
 
 constexpr winrt::Windows::UI::Color kTransparent{0, 0, 0, 0};
-
-// The Best value pill's rim: off-white here; white on the light theme's page,
-// so it stays a light rim on the gold.
-constexpr colors::ThemeColor kPillRim{{0x73, 0xF8, 0xF8, 0xF8}, {0x73, 0xFF, 0xFF, 0xFF}};
 
 // the halos' alpha at their centre
 constexpr uint8_t kHaloAlpha = 0x5C;
@@ -69,23 +64,6 @@ TextBlock MakeLead(hstring const& text, double size = 22) {
   lead.FontFamily(FontResource(L"UrWordmarkFontFamily"));
   lead.FontWeight(winrt::Windows::UI::Text::FontWeights::Bold());
   return lead;
-}
-
-// Pro gold, top to bottom light -> gold (the Best value pill).
-LinearGradientBrush GoldGradient(winrt::Windows::UI::Color light,
-                                 winrt::Windows::UI::Color gold) {
-  LinearGradientBrush brush;
-  brush.StartPoint(Point{0, 0});
-  brush.EndPoint(Point{0, 1});
-  GradientStop top;
-  top.Color(light);
-  top.Offset(0);
-  brush.GradientStops().Append(top);
-  GradientStop bottom;
-  bottom.Color(gold);
-  bottom.Offset(1);
-  brush.GradientStops().Append(bottom);
-  return brush;
 }
 
 // An even mix of two colours, channel by channel, in each theme: the selected
@@ -134,7 +112,8 @@ ShapeRectangle MakeHalo(winrt::Windows::UI::Color color, uint8_t alpha, double s
 
 Border PlanPicker::BuildCard(std::shared_ptr<State> const& state, bool yearly) {
   // the recommended plan wears the Pro-gold dress: halo, gold wash, gold
-  // border, the Best value pill; the other card is the plain selectable card
+  // border, and no badge (owner, 2026-12-19); the other card is the plain
+  // selectable card
   Border card;
   card.CornerRadius(CornerRadius{12, 12, 12, 12});
   card.BorderThickness(Thickness{2, 2, 2, 2});
@@ -276,7 +255,7 @@ void PlanPicker::ApplyHitTest(State const& state) {
 Grid PlanPicker::Build() {
   state_->onSelect = &onSelect;
 
-  // the plans: room for the halo and the pill is the host's margin to give
+  // the plans: room for the halo is the host's margin to give
   Grid plans;
   // the gold glow is the bright gold in both themes
   auto halo = MakeHalo(colors::kProGoldFill, kHaloAlpha, 28);
@@ -299,24 +278,11 @@ Grid PlanPicker::Build() {
 
   StackPanel cards;
   cards.Spacing(16);
+  // the yearly card carries no badge: no saving and no Best value pill
+  // (owner, 2026-12-19: "No badge at all"); its billed price leads, the
+  // monthly equivalent under it
   state_->yearlyCard = BuildCard(state_, /*yearly=*/true);
-  Grid recommended;
-  recommended.Children().Append(state_->yearlyCard);
-  Border pill;
-  pill.CornerRadius(CornerRadius{16, 16, 16, 16});
-  pill.Padding(Thickness{16, 6, 16, 6});
-  pill.HorizontalAlignment(HorizontalAlignment::Right);
-  pill.VerticalAlignment(VerticalAlignment::Top);
-  pill.Margin(Thickness{0, -16, 12, 0});
-  // a fill under the ink: the bright golds in both themes
-  pill.Background(GoldGradient(colors::kProGoldLightFill, colors::kProGoldFill));
-  pill.BorderThickness(Thickness{1, 1, 1, 1});
-  pill.BorderBrush(colors::MakeBrush(kPillRim));
-  auto pillText = MakeLead(Loc("best_value"), 20);
-  pillText.Foreground(colors::MakeBrush(colors::kInverseText));
-  pill.Child(pillText);
-  recommended.Children().Append(pill);
-  cards.Children().Append(recommended);
+  cards.Children().Append(state_->yearlyCard);
   state_->monthlyCard = BuildCard(state_, /*yearly=*/false);
   cards.Children().Append(state_->monthlyCard);
   plans.Children().Append(cards);

@@ -64,7 +64,7 @@ var browserApprovalSkippedDirs = map[string]bool{
 // is not text that names anything; a build log is not source.
 func browserApprovalAppFiles(t *testing.T) map[string][]byte {
 	t.Helper()
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	files := map[string][]byte{}
 	err := filepath.WalkDir(filepath.Join(root, "app"), func(path string, entry os.DirEntry, walkErr error) error {
 		if walkErr != nil {
@@ -151,7 +151,7 @@ func TestBrowserApprovalWordsAreGoneFromTheApp(t *testing.T) {
 // The approval's files are deleted, and nothing under app/ (App.vcxproj, an include, a
 // script) names one of them.
 func TestBrowserApprovalFilesAreGone(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	var baseNames []string
 	for _, file := range browserApprovalFiles {
 		if _, err := os.Stat(filepath.Join(root, filepath.FromSlash(file))); err == nil {
@@ -173,7 +173,7 @@ func TestBrowserApprovalFilesAreGone(t *testing.T) {
 		}
 	}
 	// the sheet that stays is the browser sign-in sheet, in its own file, and the project lists it
-	project := lf(readAppSource(t, "App.vcxproj"))
-	provideRequire(t, "App.vcxproj", project,
+	project := Lf(ReadAppSource(t, "App.vcxproj"))
+	ProvideRequire(t, "App.vcxproj", project,
 		`<ClCompile Include="BrowserSignInSheet.cpp" />`, `<ClInclude Include="BrowserSignInSheet.h" />`)
 }

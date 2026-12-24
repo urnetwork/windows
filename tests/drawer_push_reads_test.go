@@ -22,7 +22,7 @@ var drawerGetterReads = []string{
 }
 
 func TestDrawerPushesReadNothingOnTheUiThread(t *testing.T) {
-	page := stripComments(readAppSource(t, "ConnectPage.cpp"))
+	page := StripComments(ReadAppSource(t, "ConnectPage.cpp"))
 	why := "it takes mutex_ on the UI thread, behind a whole connect"
 	for _, signature := range []string{
 		"void ConnectPage::WireDrawerFeeds(",
@@ -56,7 +56,7 @@ func TestDrawerPushesReadNothingOnTheUiThread(t *testing.T) {
 		regexp.QuoteMeta("if (!PeerDiscoveryLive(peerLine_)) {"),
 		regexp.QuoteMeta("const int64_t count = peerLine_.connectedPeerCount;"))
 
-	sheets := stripComments(readAppSource(t, "LocationSheets.cpp"))
+	sheets := StripComments(ReadAppSource(t, "LocationSheets.cpp"))
 	reconcile := functionBody(sheets, "void NetworkPage::ReconcileFeeds(")
 	if reconcile == "" {
 		t.Fatal("NetworkPage::ReconcileFeeds is missing")
@@ -67,7 +67,7 @@ func TestDrawerPushesReadNothingOnTheUiThread(t *testing.T) {
 // EnsureLocations hands its work to a worker of its own, which stops with the
 // stats publisher before the teardown in the destructor and the quit.
 func TestEnsureLocationsRunsOffTheCallersThread(t *testing.T) {
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 	ensure := functionBody(host, "void SdkHost::EnsureLocations(")
 	quitRequireSequence(t, "SdkHost::EnsureLocations", ensure, regexp.QuoteMeta("locationsOpener_.Request();"))
 	quitForbid(t, "SdkHost::EnsureLocations", ensure,
@@ -82,7 +82,7 @@ func TestEnsureLocationsRunsOffTheCallersThread(t *testing.T) {
 	quit := functionBody(host, "void SdkHost::QuitInOrder(")
 	quitRequireSequence(t, "SdkHost::QuitInOrder", quit,
 		regexp.QuoteMeta("locationsOpener_.Stop();"), regexp.QuoteMeta("std::scoped_lock lock(mutex_);"))
-	header := stripComments(readAppSource(t, "SdkHost.h"))
+	header := StripComments(ReadAppSource(t, "SdkHost.h"))
 	if !regexp.MustCompile(regexp.QuoteMeta("CoalescedWorker locationsOpener_{[this] { EnsureLocationsOnWorker(); }};")).MatchString(header) {
 		t.Error("SdkHost.h does not run EnsureLocationsOnWorker on locationsOpener_")
 	}

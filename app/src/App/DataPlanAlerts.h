@@ -97,12 +97,6 @@ constexpr UpsellRoute OutOfDataRoute(bool issued, bool eligible, bool issueTried
   return UpsellRoute::Trial;
 }
 
-// How long an upsell the user asked for waits on the issue's answer before it
-// opens the trial (the monetize spec's P2, the same 4 s on every app). The
-// answer that comes later still publishes the offer to the plan surfaces; it
-// opens nothing more.
-inline constexpr int64_t kOfferIssueWaitMillis = 4'000;
-
 // ---- D3: a Pro network out of data --------------------------------------------
 
 // The out-of-data banner offers data (Buy data, Redeem a data code) at a paying

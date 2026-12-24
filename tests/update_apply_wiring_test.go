@@ -21,7 +21,7 @@ import (
 
 func readUpdaterSource(t *testing.T, name string) string {
 	t.Helper()
-	data, err := os.ReadFile(filepath.Join(repositoryRoot(t), "app", "src", "Updater", name))
+	data, err := os.ReadFile(filepath.Join(RepositoryRoot(t), "app", "src", "Updater", name))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -106,7 +106,7 @@ func checkUpdaterProject(project, solution, common string) []string {
 }
 
 func TestUpdateApplyHelperIsItsOwnProgram(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	solution, err := os.ReadFile(filepath.Join(root, "app", "URnetwork.sln"))
 	if err != nil {
 		t.Fatal(err)
@@ -176,9 +176,9 @@ func updaterSources(t *testing.T) map[string]string {
 	t.Helper()
 	sources := map[string]string{}
 	for _, name := range []string{"main.cpp", "ApplyUpdate.cpp", "Http.cpp", "HelperLog.cpp", "ShellStart.cpp"} {
-		sources[name] = stripComments(readUpdaterSource(t, name))
+		sources[name] = StripComments(readUpdaterSource(t, name))
 	}
-	sources["InstallLocationWin32.cpp"] = stripComments(readCommonSource(t, "InstallLocationWin32.cpp"))
+	sources["InstallLocationWin32.cpp"] = StripComments(readCommonSource(t, "InstallLocationWin32.cpp"))
 	return sources
 }
 
@@ -356,13 +356,13 @@ func TestUpdateApplyHelperChecksInOrder(t *testing.T) {
 func helperFiles(t *testing.T) map[string]string {
 	t.Helper()
 	files := updaterSources(t)
-	entries, err := os.ReadDir(filepath.Join(repositoryRoot(t), "app", "src", "Updater"))
+	entries, err := os.ReadDir(filepath.Join(RepositoryRoot(t), "app", "src", "Updater"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, entry := range entries {
 		if entry.Type().IsRegular() {
-			files[entry.Name()] = stripComments(readUpdaterSource(t, entry.Name()))
+			files[entry.Name()] = StripComments(readUpdaterSource(t, entry.Name()))
 		}
 	}
 	// these two come from the listing alone: without them it saw nothing
@@ -491,14 +491,14 @@ func TestUpdateApplyHelperTrustsOnlyTheMachine(t *testing.T) {
 
 // The UpgradeCode the helper requires is the one the package carries.
 func TestUpdateApplyUpgradeCodeIsThePackages(t *testing.T) {
-	document := parseXML(t, filepath.Join(repositoryRoot(t), "app", "installer", "Package.wxs"))
+	document := parseXML(t, filepath.Join(RepositoryRoot(t), "app", "installer", "Package.wxs"))
 	packages := document.descendants(wixNamespace, "Package")
 	if len(packages) != 1 {
 		t.Fatalf("Package.wxs has %d Package elements", len(packages))
 	}
 	upgradeCode, _ := packages[0].attribute("UpgradeCode")
 	want := `inline constexpr std::string_view kUpgradeCode = "{` + strings.ToUpper(upgradeCode) + `}";`
-	if !strings.Contains(stripComments(readCommonSource(t, "UpdateApply.h")), want) {
+	if !strings.Contains(StripComments(readCommonSource(t, "UpdateApply.h")), want) {
 		t.Errorf("UpdateApply.h does not require Package.wxs's UpgradeCode: want %s", want)
 	}
 }
@@ -577,7 +577,7 @@ func checkRunnerFeedIsTestOnly(inputs map[string]string, project, resources, app
 // skipped.
 func buildInputs(t *testing.T) map[string]string {
 	t.Helper()
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	kinds := map[string]bool{".props": true, ".targets": true, ".rsp": true, ".vcxproj": true, ".sln": true,
 		".wixproj": true, ".ps1": true, ".psm1": true, ".cmd": true, ".bat": true, ".sh": true, ".yml": true,
 		".yaml": true}
@@ -624,7 +624,7 @@ func TestUpdateApplyRunnerFeedIsTestOnly(t *testing.T) {
 	sources := updaterSources(t)
 	appSources := appSourceFiles(t, ".cpp", ".h")
 	for name, source := range appSources {
-		sources["App/"+name] = stripComments(source)
+		sources["App/"+name] = StripComments(source)
 	}
 	reportProblems(t, checkRunnerFeedIsTestOnly(buildInputs(t), readUpdaterSource(t, "Updater.vcxproj"),
 		readUpdaterSource(t, "Updater.rc"), sources["ApplyUpdate.cpp"], sources))
@@ -632,7 +632,7 @@ func TestUpdateApplyRunnerFeedIsTestOnly(t *testing.T) {
 
 // Each check above fails on a source that drops the defence it pins.
 func TestUpdateApplyWiringRejectsWeakerHelpers(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	solutionData, err := os.ReadFile(filepath.Join(root, "app", "URnetwork.sln"))
 	if err != nil {
 		t.Fatal(err)
@@ -972,7 +972,7 @@ func checkTrayRunsTheHelper(checker string) []string {
 }
 
 func TestUpdateApplyTrayRunsTheHelper(t *testing.T) {
-	reportProblems(t, checkTrayRunsTheHelper(stripComments(readAppSource(t, "UpdateChecker.cpp"))))
+	reportProblems(t, checkTrayRunsTheHelper(StripComments(ReadAppSource(t, "UpdateChecker.cpp"))))
 }
 
 // The helper's report is read from the admin-only install folder only, and
@@ -1023,7 +1023,7 @@ func checkTrayReadsTheReport(checker string) []string {
 }
 
 func TestUpdateApplyTrayReadsTheReport(t *testing.T) {
-	reportProblems(t, checkTrayReadsTheReport(stripComments(readAppSource(t, "UpdateChecker.cpp"))))
+	reportProblems(t, checkTrayReadsTheReport(StripComments(ReadAppSource(t, "UpdateChecker.cpp"))))
 }
 
 // A release the helper did not install is not a dead end. The report's
@@ -1105,8 +1105,8 @@ func checkTrayShowsTheInstaller(checker, window, connect string) []string {
 }
 
 func TestUpdateApplyTrayShowsTheInstallerWhenTheHelperCannot(t *testing.T) {
-	reportProblems(t, checkTrayShowsTheInstaller(stripComments(readAppSource(t, "UpdateChecker.cpp")),
-		stripComments(readAppSource(t, "MainWindow.xaml.cpp")), stripComments(readAppSource(t, "ConnectPage.cpp"))))
+	reportProblems(t, checkTrayShowsTheInstaller(StripComments(ReadAppSource(t, "UpdateChecker.cpp")),
+		StripComments(ReadAppSource(t, "MainWindow.xaml.cpp")), StripComments(ReadAppSource(t, "ConnectPage.cpp"))))
 }
 
 // The banner says what the update does: the VPN disconnects while it
@@ -1138,7 +1138,7 @@ func checkTraySaysWhatTheUpdateDoes(connect string) []string {
 }
 
 func TestUpdateApplyTraySaysWhatTheUpdateDoes(t *testing.T) {
-	reportProblems(t, checkTraySaysWhatTheUpdateDoes(stripComments(readAppSource(t, "ConnectPage.cpp"))))
+	reportProblems(t, checkTraySaysWhatTheUpdateDoes(StripComments(ReadAppSource(t, "ConnectPage.cpp"))))
 }
 
 // The report says "The VPN was disconnected for the update" as the note or the
@@ -1316,9 +1316,9 @@ func checkTrayRemembersTheVpn(controller, checker, header, glue, connect, marker
 }
 
 func TestUpdateApplyTrayRemembersTheVpn(t *testing.T) {
-	reportProblems(t, checkTrayRemembersTheVpn(appControllerSource(t), stripComments(readAppSource(t, "UpdateChecker.cpp")),
-		stripComments(readAppSource(t, "UpdateChecker.h")), stripComments(readAppSource(t, "SingleInstance.cpp")),
-		stripComments(readAppSource(t, "ConnectPage.cpp")), stripComments(readCommonSource(t, "UpdateMarker.h"))))
+	reportProblems(t, checkTrayRemembersTheVpn(appControllerSource(t), StripComments(ReadAppSource(t, "UpdateChecker.cpp")),
+		StripComments(ReadAppSource(t, "UpdateChecker.h")), StripComments(ReadAppSource(t, "SingleInstance.cpp")),
+		StripComments(ReadAppSource(t, "ConnectPage.cpp")), StripComments(readCommonSource(t, "UpdateMarker.h"))))
 }
 
 // Each part of the note about the VPN, taken away, fails the check, and so do
@@ -1327,11 +1327,11 @@ func TestUpdateApplyTrayRemembersTheVpn(t *testing.T) {
 // again, with no record.
 func TestUpdateApplyTrayRemembersTheVpnRejectsWeakerSources(t *testing.T) {
 	controller := appControllerSource(t)
-	checker := stripComments(readAppSource(t, "UpdateChecker.cpp"))
-	header := stripComments(readAppSource(t, "UpdateChecker.h"))
-	glue := stripComments(readAppSource(t, "SingleInstance.cpp"))
-	connect := stripComments(readAppSource(t, "ConnectPage.cpp"))
-	marker := stripComments(readCommonSource(t, "UpdateMarker.h"))
+	checker := StripComments(ReadAppSource(t, "UpdateChecker.cpp"))
+	header := StripComments(ReadAppSource(t, "UpdateChecker.h"))
+	glue := StripComments(ReadAppSource(t, "SingleInstance.cpp"))
+	connect := StripComments(ReadAppSource(t, "ConnectPage.cpp"))
+	marker := StripComments(readCommonSource(t, "UpdateMarker.h"))
 	replace := func(text, old, replacement string) string {
 		if strings.Count(text, old) != 1 {
 			t.Fatalf("negative control: %q is not in the source exactly once", old)
@@ -1464,15 +1464,15 @@ func checkTheServiceAnswersTheVpn(sdkHeader, sdkSource string) []string {
 }
 
 func TestUpdateApplyTheServiceAnswersTheVpn(t *testing.T) {
-	reportProblems(t, checkTheServiceAnswersTheVpn(stripComments(readAppSource(t, "SdkHost.h")),
-		stripComments(readAppSource(t, "SdkHost.cpp"))))
+	reportProblems(t, checkTheServiceAnswersTheVpn(StripComments(ReadAppSource(t, "SdkHost.h")),
+		StripComments(ReadAppSource(t, "SdkHost.cpp"))))
 }
 
 // An answer never marked known, none handed on, or a state handed on before
 // the service said any, fails the check.
 func TestUpdateApplyTheServiceAnswersTheVpnRejectsWeakerSources(t *testing.T) {
-	sdkHeader := stripComments(readAppSource(t, "SdkHost.h"))
-	sdkSource := stripComments(readAppSource(t, "SdkHost.cpp"))
+	sdkHeader := StripComments(ReadAppSource(t, "SdkHost.h"))
+	sdkSource := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 	replace := func(text, old, replacement string) string {
 		if strings.Count(text, old) != 1 {
 			t.Fatalf("negative control: %q is not in the source exactly once", old)
@@ -1547,18 +1547,18 @@ func checkRelaunchWaits(main, glue, handover string) []string {
 }
 
 func TestUpdateApplyTheRelaunchWaitsForTheUpdate(t *testing.T) {
-	reportProblems(t, checkRelaunchWaits(appMainSource(t), stripComments(readAppSource(t, "SingleInstance.cpp")),
-		stripComments(readCommonSource(t, "InstanceHandover.h"))))
+	reportProblems(t, checkRelaunchWaits(appMainSource(t), StripComments(ReadAppSource(t, "SingleInstance.cpp")),
+		StripComments(readCommonSource(t, "InstanceHandover.h"))))
 }
 
 // Each tray check fails on a source that drops what it pins.
 func TestUpdateApplyWiringRejectsWeakerTrays(t *testing.T) {
-	checker := stripComments(readAppSource(t, "UpdateChecker.cpp"))
-	window := stripComments(readAppSource(t, "MainWindow.xaml.cpp"))
-	connect := stripComments(readAppSource(t, "ConnectPage.cpp"))
+	checker := StripComments(ReadAppSource(t, "UpdateChecker.cpp"))
+	window := StripComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
+	connect := StripComments(ReadAppSource(t, "ConnectPage.cpp"))
 	main := appMainSource(t)
-	glue := stripComments(readAppSource(t, "SingleInstance.cpp"))
-	handover := stripComments(readCommonSource(t, "InstanceHandover.h"))
+	glue := StripComments(ReadAppSource(t, "SingleInstance.cpp"))
+	handover := StripComments(readCommonSource(t, "InstanceHandover.h"))
 	replace := func(text, old, replacement string) string {
 		if strings.Count(text, old) != 1 {
 			t.Fatalf("negative control: %q is not in the source exactly once", old)
@@ -1764,7 +1764,7 @@ func checkTrayFollowsTheFeed(checker string) []string {
 }
 
 func TestUpdateApplyTrayFollowsTheFeed(t *testing.T) {
-	reportProblems(t, checkTrayFollowsTheFeed(stripComments(readAppSource(t, "UpdateChecker.cpp"))))
+	reportProblems(t, checkTrayFollowsTheFeed(StripComments(ReadAppSource(t, "UpdateChecker.cpp"))))
 }
 
 // GitHub's answer to too many requests is honoured: a refused request's
@@ -1813,7 +1813,7 @@ func checkTrayHonoursGitHub(checker string) []string {
 }
 
 func TestUpdateApplyTrayHonoursGitHub(t *testing.T) {
-	reportProblems(t, checkTrayHonoursGitHub(stripComments(readAppSource(t, "UpdateChecker.cpp"))))
+	reportProblems(t, checkTrayHonoursGitHub(StripComments(ReadAppSource(t, "UpdateChecker.cpp"))))
 }
 
 // When no check has worked for 72 hours, the app says so: since the last one
@@ -1874,17 +1874,17 @@ func checkTraySaysWhenChecksFail(checker, connect, window, developer string) []s
 }
 
 func TestUpdateApplyTraySaysWhenChecksFail(t *testing.T) {
-	reportProblems(t, checkTraySaysWhenChecksFail(stripComments(readAppSource(t, "UpdateChecker.cpp")),
-		stripComments(readAppSource(t, "ConnectPage.cpp")), stripComments(readAppSource(t, "MainWindow.xaml.cpp")),
-		stripComments(readAppSource(t, "DeveloperPage.cpp"))))
+	reportProblems(t, checkTraySaysWhenChecksFail(StripComments(ReadAppSource(t, "UpdateChecker.cpp")),
+		StripComments(ReadAppSource(t, "ConnectPage.cpp")), StripComments(ReadAppSource(t, "MainWindow.xaml.cpp")),
+		StripComments(ReadAppSource(t, "DeveloperPage.cpp"))))
 }
 
 // Each worker check fails on a source that drops what it pins.
 func TestUpdateApplyWiringRejectsWeakerWorkers(t *testing.T) {
-	checker := stripComments(readAppSource(t, "UpdateChecker.cpp"))
-	connect := stripComments(readAppSource(t, "ConnectPage.cpp"))
-	window := stripComments(readAppSource(t, "MainWindow.xaml.cpp"))
-	developer := stripComments(readAppSource(t, "DeveloperPage.cpp"))
+	checker := StripComments(ReadAppSource(t, "UpdateChecker.cpp"))
+	connect := StripComments(ReadAppSource(t, "ConnectPage.cpp"))
+	window := StripComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
+	developer := StripComments(ReadAppSource(t, "DeveloperPage.cpp"))
 	replace := func(text, old, replacement string) string {
 		if strings.Count(text, old) != 1 {
 			t.Fatalf("negative control: %q is not in the source exactly once", old)
@@ -2243,7 +2243,7 @@ func checkInstallerCloseAndRelaunch(document xmlNode) []string {
 
 // Each installer check fails on a package that drops what it pins.
 func TestUpdateApplyInstallerRejectsWeakerPackages(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	data, err := os.ReadFile(filepath.Join(root, "app", "installer", "Package.wxs"))
 	if err != nil {
 		t.Fatal(err)

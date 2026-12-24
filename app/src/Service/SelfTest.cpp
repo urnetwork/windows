@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "SelfTest.h"
+#include "ServiceStop.h"
 
 #include <algorithm>
 #include <atomic>
@@ -11,6 +12,7 @@
 #include <filesystem>
 #include <iterator>
 #include <memory>
+#include <optional>
 #include <set>
 #include <stdexcept>
 #include <string>
@@ -22,6 +24,8 @@
 #include "ConnectionHealth.h"
 #include "ConsoleArgs.h"
 #include "CrashDumps.h"
+#include "DeviceClock.h"
+#include "DeviceClockFormat.h"
 #include "EgressMonitor.h"
 #include "FlowOwner.h"
 #include "Heartbeat.h"
@@ -35,6 +39,7 @@
 #include "ServiceRecoveryPolicy.h"
 #include "SplitTunnelClient.h"
 #include "StopBudget.h"
+#include "Strings.h"
 #include "ThreadGuard.h"
 #include "TeardownPolicy.h"
 #include "TunnelWatchdog.h"
@@ -613,21 +618,23 @@ void TestFilterSet() {
         "a connected DUAL-STACK tunnel keeps the IPv6 floor: the tun is the only "
         "v6 path, exactly as it is the only v4 path");
 
-  // The legacy v4-only tunnel (an SDK reporting no v6 address): Connected
-  // leaves IPv6 on the underlying network, as every release before dual-stack
-  // did, and advertises no v6 tunnel path at all. Its v6 LAN permit, which
-  // every state carries, changes nothing there: there is no v6 floor to lift
-  // it through.
+  // The v4-only tunnel (an SDK reporting no v6 address): Connected keeps the
+  // IPv6 floor with no tun lifted through it, so IPv6 fails at once rather
+  // than leaving around a tunnel that carries only IPv4 (owner, 2026-12-21:
+  // IPv6 inside the tunnel). The v6 LAN permit lifts the local ranges through
+  // it, as in every state. Before, Connected left IPv6 on the underlying
+  // network for every program.
   WfpConfig legacy = cfg;
   legacy.tunnel_ipv6 = false;
   legacy.tunnel_resolvers_v6.clear();
   const Specs connectedLegacy = BuildFilterSet(WfpState::Connected, legacy);
-  Check(!HasName(connectedLegacy, "urnetwork-block-all-v6-out") &&
-            !HasName(connectedLegacy, "urnetwork-block-all-v6-in") &&
+  Check(HasName(connectedLegacy, "urnetwork-block-all-v6-out") &&
+            HasName(connectedLegacy, "urnetwork-block-all-v6-in") &&
+            HasName(connectedLegacy, "urnetwork-permit-lan-v6-out") &&
             !HasName(connectedLegacy, "urnetwork-permit-tun-v6") &&
             !HasName(connectedLegacy, "urnetwork-permit-dns-tunnel-resolver-v6"),
-        "a connected v4-only tunnel does not capture or blackhole IPv6; it "
-        "remains on the underlying network outside the IPv4-only Wintun interface");
+        "a connected v4-only tunnel keeps the IPv6 floor, with the LAN lifted "
+        "through it and no tun: no IPv6 leaves around the IPv4-only tunnel");
   {
     // tunnel_ipv6 is the whole gate: v6 resolvers on a v4-only tun emit
     // nothing (NetworkConfig refuses that configuration upstream anyway)
@@ -794,10 +801,6 @@ void TestFilterSet() {
   // of Armed with NO exception. Any name present in Armed but absent from
   // Connected would be a transition window where the policy is briefly weaker
   // in the direction that breaks the machine.
-  const auto isDisconnectedIpv6Floor = [](const std::string& name) {
-    return name == "urnetwork-block-all-v6-out" ||
-           name == "urnetwork-block-all-v6-in";
-  };
   std::set<std::string> connectedNames;
   for (const auto& f : connected) connectedNames.insert(f.name);
   bool superset = true;
@@ -838,29 +841,18 @@ void TestFilterSet() {
           "and the tunnel-resolver DNS permits that Connected carries",
           std::format("armed={} connected={}", a.size(), c.size()));
   }
-  // The legacy v4-only tunnel keeps its historical exception: Connected removes
-  // exactly the inbound and outbound IPv6 block floor (a widening that leaves
-  // host IPv6 on the underlying network, not a leak window), and the failsafe
-  // Connected -> Armed transition adds exactly those two back.
+  // A v4-only tunnel keeps the IPv6 floor too (owner, 2026-12-21), so it
+  // has no exception left either: Connected -> Armed adds nothing.
   {
     const std::multiset<std::string> a = Names(armed);
     const std::multiset<std::string> c = Names(connectedLegacy);
     std::multiset<std::string> onlyInArmed;
     std::set_difference(a.begin(), a.end(), c.begin(), c.end(),
                         std::inserter(onlyInArmed, onlyInArmed.end()));
-    const std::multiset<std::string> expectedOnlyInArmed = {
-        "urnetwork-block-all-v6-in", "urnetwork-block-all-v6-out"};
-    Check(onlyInArmed == expectedOnlyInArmed,
-          "for a v4-only tunnel, Connected -> Armed adds exactly the inbound and "
-          "outbound IPv6 block floor and nothing else",
-          std::format("expected 2 IPv6 blocks, found {}", onlyInArmed.size()));
-    bool legacySuperset = true;
-    for (const auto& name : onlyInArmed) {
-      if (!isDisconnectedIpv6Floor(name)) legacySuperset = false;
-    }
-    Check(legacySuperset,
-          "a connected v4-only tunnel retains every Armed filter except that "
-          "floor");
+    Check(onlyInArmed.empty(),
+          "for a v4-only tunnel, Connected -> Armed adds nothing: the IPv6 floor "
+          "was already in force",
+          std::format("{} filter(s) only in Armed", onlyInArmed.size()));
   }
 
   // The Connecting -> Connected edge replaces the host-resolver permit with a
@@ -1057,10 +1049,10 @@ void TestFilterSet() {
 
   // --- config knobs actually do something ----------------------------------
   WfpConfig noV6 = NoTunnelConfig(cfg);
-  noV6.block_ipv6_when_disconnected = false;
+  noV6.block_ipv6_off_tunnel = false;
   const Specs v6Open = BuildFilterSet(WfpState::Armed, noV6);
   Check(!HasName(v6Open, "urnetwork-block-all-v6-out"),
-        "block_ipv6_when_disconnected=false removes the disconnected v6 floor");
+        "block_ipv6_off_tunnel=false removes the v6 floor where no tun carries v6");
 
   WfpConfig noNameBlock = cfg;
   noNameBlock.block_local_name_resolution = false;
@@ -1752,6 +1744,21 @@ void TestPersistentFloor() {
         leaked = true;
   }
   Check(!leaked, "no live state emits a persistent filter");
+
+  // A provider BFE disabled at boot (urnetworkd was not auto-start when BFE
+  // started) is registered again by a urnetworkd that runs with the kill switch
+  // on; BFE would otherwise keep it disabled, its filters blocking nothing, until
+  // the next boot (FloorProviderActionFor, WfpPolicy.h). Seen on a VM
+  // 2026-12-17: flags 0x11 after a boot with the service disabled, then started.
+  Check(FloorProviderActionFor(std::nullopt) == FloorProviderAction::Add,
+        "no persistent provider installed: it is added");
+  Check(FloorProviderActionFor(0x1u) == FloorProviderAction::Keep,
+        "a persistent, enabled provider (flags 0x1) is kept and its filters replaced");
+  Check(FloorProviderActionFor(0x11u) == FloorProviderAction::Reregister,
+        "a persistent provider BFE disabled at boot (flags 0x11) is registered again, "
+        "so the floor holds if urnetworkd then dies");
+  Check(FloorProviderActionFor(kFloorProviderFlagDisabled) == FloorProviderAction::Reregister,
+        "the disabled bit alone means registered again, whatever else is set");
 }
 
 // --- part 3b: the console flags, and what a typo must NOT become -------------
@@ -2904,6 +2911,137 @@ void TestInstallVerb() {
 // SDK's display state (owner, 2026-12-08: "Extras for all apps"; the sdk's own
 // tests pin the hold on a manual clock); every row below is a claim about what
 // this app adds to it: the pipe, the clamps, and the hidden window.
+void TestDeviceClock() {
+  Section("Device clock — the sdk's turn, the window status fields, and Windows' "
+          "words for how far off (sdk device_clock.go, Common/DeviceClock.h)");
+  namespace dclock = device_clock;
+  const std::string wrong{dclock::kStallReason};
+
+  // ---- the sdk's rule, from the SDK this build links ----
+  Check(wrong == "device-clock-wrong", "the stall reason is the sdk's device-clock-wrong");
+  Check(urnet::deviceClockWrongOnStall("platform-unreachable", wrong) &&
+            urnet::deviceClockWrongOnStall("", wrong) &&
+            urnet::deviceClockWrongOnStall("evaluating", wrong),
+        "the sdk: a turn to device-clock-wrong from anything else raises the clock message");
+  Check(!urnet::deviceClockWrongOnStall(wrong, wrong) &&
+            !urnet::deviceClockWrongOnStall("", "platform-unreachable") &&
+            !urnet::deviceClockWrongOnStall(wrong, ""),
+        "...once per turn, and for no other diagnosis");
+  Check(!urnet::cantReachOnStall("", wrong) && !urnet::cantReachOnStall("platform-unreachable", wrong),
+        "...and the can't-reach prompt, with its region picker, never opens for it");
+  Check(urnet::cantReachOnStall(wrong, "platform-unreachable"),
+        "...while platform-unreachable still raises the can't-reach prompt");
+
+  // ---- the window status carries the measure ----
+  constexpr int64_t kEightHours = 8LL * 3600 * 1000;
+  const auto status =
+      nlohmann::json::parse(
+          R"({"StallReason":"device-clock-wrong","DeviceClockWrong":true,"DeviceClockSkewMillis":-28800000})")
+          .get<urnet::WindowStatus>();
+  Check(status.StallReason == wrong && status.DeviceClockWrong &&
+            status.DeviceClockSkewMillis == -kEightHours,
+        "WindowStatus reads DeviceClockWrong and DeviceClockSkewMillis");
+  const auto older =
+      nlohmann::json::parse(R"({"StallReason":"platform-unreachable"})").get<urnet::WindowStatus>();
+  Check(!older.DeviceClockWrong && older.DeviceClockSkewMillis == 0,
+        "...and an older service's status, without them, reads as a right clock");
+
+  // ---- the app's turns, over the sdk's rule ----
+  dclock::Notice notice;
+  std::string previous;
+  const auto note = [&](const std::string& reason, bool connected, bool clockWrong, int64_t skew) {
+    const dclock::Shown shown =
+        notice.Note({.turned = urnet::deviceClockWrongOnStall(previous, reason),
+                     .diagnosis = urnet::deviceClockWrongOnStall("", reason),
+                     .connected = connected,
+                     .clockWrong = clockWrong,
+                     .skewMillis = skew});
+    previous = reason;
+    return shown;
+  };
+  Check(note("evaluating", false, true, kEightHours) == dclock::Shown{},
+        "a window still evaluating on a wrong clock shows nothing yet");
+  Check(note(wrong, false, true, kEightHours) ==
+            dclock::Shown{.prompt = true, .skewMillis = kEightHours},
+        "the turn to device-clock-wrong opens the prompt, with the skew");
+  Check(note(wrong, false, true, kEightHours).prompt, "...which stays open while the diagnosis holds");
+  notice.Closed();
+  Check(!note(wrong, false, true, kEightHours).prompt,
+        "closed by the user, it stays closed while the diagnosis holds");
+  Check(!note("evaluating", false, true, kEightHours).prompt && note(wrong, false, true, kEightHours).prompt,
+        "...and opens again at the next turn");
+  Check(note("", true, true, kEightHours) ==
+            dclock::Shown{.banner = true, .skewMillis = kEightHours},
+        "connected on a wrong clock: the prompt goes and the banner shows");
+  Check(note("", true, false, 0) == dclock::Shown{}, "connected on a right clock: nothing");
+
+  // ---- Windows' own words for the skew ----
+  using dclock::Formatter;
+  const auto words = [](Formatter formatter, int64_t skew, const char* language) {
+    return dclock::FormatSkewWith(formatter, skew, language);
+  };
+  const std::wstring eight = words(Formatter::Icu, kEightHours, "en-US");
+  Check(eight == L"8 hours", "Windows' ICU: 8 hours ahead is \"8 hours\"", Narrow(eight));
+  Check(words(Formatter::Icu, -kEightHours, "en-US") == eight,
+        "...and 8 hours behind the same: the sentence says which way");
+  const std::wstring rounded = words(Formatter::Icu, kEightHours - 29'000, "en-US");
+  Check(rounded == L"8 hours", "...to the nearest minute", Narrow(rounded));
+  const std::wstring minute = words(Formatter::Icu, 60'000, "en-US");
+  Check(minute == L"1 minute", "...one minute in the singular", Narrow(minute));
+  const std::wstring pair = words(Formatter::Icu, (60LL + 12) * 60'000, "en-US");
+  Check(pair == L"1 hour, 12 minutes", "...two units as the language lists units", Narrow(pair));
+  const std::wstring mixed = words(Formatter::Icu, (26LL * 60 + 12) * 60'000, "en-US");
+  Check(mixed == L"1 day, 2 hours",
+        "...at most the two largest units (owner 2026-12-19, \"Two largest units\")", Narrow(mixed));
+  // a clock reset to the epoch: years and months as the calendar counts them
+  // from the device's own date (DeviceClock.h PartsOf)
+  constexpr int64_t kDayMillis = 24LL * 3600 * 1000;
+  const int64_t epochToDecember = dclock::calendar::DaysFromCivil(2026, 12, 21) * kDayMillis;
+  const std::wstring years =
+      dclock::FormatSkewWith(Formatter::Icu, -epochToDecember, "en-US", /*nowMillis=*/0);
+  Check(years == L"56 years, 11 months", "...years and months for a clock years behind", Narrow(years));
+  const std::wstring skipped = dclock::FormatSkewWith(
+      Formatter::Icu, (366LL + 4) * kDayMillis, "en-US",
+      /*nowMillis=*/dclock::calendar::DaysFromCivil(2027, 1, 10) * kDayMillis);
+  Check(skipped == L"1 year, 5 days", "...a zero unit between them left out", Narrow(skipped));
+  // the owner's example, and the units truncated, never rounded up into the
+  // next (apple's formatter read "55 years, 12 months" and "1 day, 24 hours")
+  const int64_t from1971 = dclock::calendar::DaysFromCivil(1971, 1, 1) * kDayMillis;
+  const std::wstring owner = dclock::FormatSkewWith(
+      Formatter::Icu, -(dclock::calendar::DaysFromCivil(2026, 12, 21) * kDayMillis - from1971), "en-US",
+      from1971);
+  Check(owner == L"55 years, 11 months", "...55 years, 11 months for a clock at 1971", Narrow(owner));
+  const std::wstring almost = dclock::FormatSkewWith(
+      Formatter::Icu,
+      (dclock::calendar::DaysFromCivil(2026, 12, 31) * kDayMillis - from1971) + (23LL * 60 + 59) * 60'000,
+      "en-US", from1971);
+  Check(almost == L"55 years, 11 months", "...a minute short of 56 years is not rounded up", Narrow(almost));
+  const std::wstring nearly = words(Formatter::Icu, (24LL * 60 + 23 * 60 + 45) * 60'000, "en-US");
+  Check(nearly == L"1 day, 23 hours", "...1 day, 23 hours and 45 minutes is not 1 day, 24 hours",
+        Narrow(nearly));
+  const std::wstring german = words(Formatter::Icu, kEightHours, "de");
+  Check(german == L"8 Stunden", "...in the UI language (de)", Narrow(german));
+  const std::wstring brazil = words(Formatter::Icu, 2 * kEightHours, "pt-BR");
+  Check(brazil == L"16 horas", "...with MRT's language tag (pt-BR)", Narrow(brazil));
+  Check(dclock::FormatSkew(kEightHours, "en-US") == eight,
+        "FormatSkew uses Windows' ICU on this Windows");
+  // the fallbacks, for a Windows without ICU's formatters: each still words it
+  const std::wstring shell = words(Formatter::ShellInterval, kEightHours + 3 * 60'000, "en-US");
+  Check(!shell.empty() && shell.find(L'8') != std::wstring::npos && shell.find(L'3') != std::wstring::npos,
+        "the shell's duration words 8 h 3 min", Narrow(shell));
+  Check(words(Formatter::ShellInterval, 50LL * 24 * 3600 * 1000, "en-US").empty(),
+        "...and declines past its 49 days");
+  const std::wstring locale = words(Formatter::LocaleDuration, kEightHours + 3 * 60'000, "en-US");
+  Check(!locale.empty() && locale.find(L'8') != std::wstring::npos, "the locale's duration format words it",
+        Narrow(locale));
+  std::printf("  (8 h 3 min: ICU \"%s\", shell \"%s\", locale \"%s\")\n",
+              Narrow(words(Formatter::Icu, kEightHours + 3 * 60'000, "en-US")).c_str(),
+              Narrow(shell).c_str(), Narrow(locale).c_str());
+  Check(!dclock::FormatSkew(0, "en-US").empty() &&
+            !dclock::FormatSkew(400LL * 24 * 3600 * 1000, "en-US").empty(),
+        "FormatSkew is never empty");
+}
+
 void TestConnectionHealth() {
   Section("ConnectionHealth — the SDK's display state + this platform's facts");
   using health::Activity;
@@ -3034,146 +3172,80 @@ void TestConnectionHealth() {
         "ToString names every state");
 }
 
+// A FlowTableSource that holds no rows and no processes: the selftest never
+// reads this machine's tables (tools/flow-owner-tests.cpp drives the worker).
+class EmptyFlowTables final : public FlowTableSource {
+ public:
+  void CollectRows(std::vector<FlowRow>&) override { ++reads; }
+  bool ReadProcess(uint32_t, bool, FlowProcess&) override { return false; }
+  int reads = 0;
+};
+
 void TestFlowOwner() {
-  Section("FlowOwner — the cache-only fast path, its bound, and its 5-tuple key "
-          "(pure logic; no table enumeration, no process opened)");
+  Section("FlowOwner — the index a read builds and the lookup's no-pin and no-worker answers "
+          "(pure logic; no table read, no process opened)");
 
-  // ---- the bounded cache: eviction respects the bound -----------------------
+  FlowKey base;
+  base.version = FlowIpVersion::V4;
+  base.protocol = kFlowProtocolTcp;
+  base.sourceAddr = {169, 254, 2, 1};
+  base.sourcePort = 51000;
+  base.destAddr = {192, 0, 2, 34};
+  base.destPort = 443;
+
+  // ---- the index: every field of a TCP 4-tuple counts ------------------------
   {
-    BoundedCache<int, std::string> c(3);
-    c.Put(1, "a");
-    c.Put(2, "b");
-    c.Put(3, "c");
-    Check(c.Size() == 3, "a cache filled to its capacity holds exactly that many");
-
-    c.Put(4, "d");  // one over capacity: the OLDEST insert (key 1) must go
-    Check(c.Size() == 3, "inserting past capacity never grows the cache",
-          std::format("got {}", c.Size()));
-    Check(!c.Get(1).has_value(), "…the oldest-inserted entry is the one evicted");
-    Check(c.Get(4).value_or("") == "d", "…and the new entry landed");
-    Check(c.Get(2).value_or("") == "b" && c.Get(3).value_or("") == "c",
-          "…the two entries in between survive untouched");
-
-    // Updating an EXISTING key must not itself evict anything (Put's contract:
-    // only a NEW key can trigger eviction).
-    c.Put(2, "bb");
-    Check(c.Size() == 3 && c.Get(2).value_or("") == "bb",
-          "updating a key already in the cache does not evict — still 3 "
-          "entries, new value visible");
-
-    // Hammer well past capacity; the bound must hold throughout, not just once.
-    for (int i = 100; i < 200; ++i) c.Put(i, "x");
-    Check(c.Size() == 3, "the bound holds after 100 more inserts, not just the first overflow",
-          std::format("got {}", c.Size()));
-  }
-
-  // ReplaceAll's truncation policy (what the 5-tuple cache actually uses,
-  // since flows_ is rebuilt wholesale every refresh — see FlowOwner.h).
-  {
-    BoundedCache<int, int> c(2);
-    std::vector<std::pair<int, int>> entries = {{1, 10}, {2, 20}, {3, 30}, {4, 40}};
-    const size_t dropped = c.ReplaceAll(entries);
-    Check(dropped == 2, "ReplaceAll reports exactly how many did not fit",
-          std::format("got {}", dropped));
-    Check(c.Size() == 2, "…and the cache itself never exceeds capacity");
-    Check(c.Get(1).value_or(-1) == 10 && c.Get(2).value_or(-1) == 20,
-          "…the first `capacity` entries, in the order given, are the ones kept");
-    Check(!c.Get(3).has_value() && !c.Get(4).has_value(),
-          "…the rest are gone, not merely unreachable");
-  }
-
-  // ---- the 5-tuple key: port and ip-version both fully participate ----------
-  {
-    BoundedCache<FlowKey, int, FlowKeyHash> c(8);
-    FlowKey base;
-    base.version = FlowIpVersion::V4;
-    base.protocol = 6;  // IPPROTO_TCP, spelled numerically — this header pulls
-                        // in no Windows headers to name the constant
-    base.sourceAddr = {192, 168, 1, 5};
-    base.sourcePort = 51000;
-    base.destAddr = {93, 184, 216, 34};
-    base.destPort = 443;
-
+    FlowIndex index;
     FlowKey otherPort = base;
-    otherPort.sourcePort = 51001;  // differs ONLY in source port
-    c.Put(base, 111);
-    c.Put(otherPort, 222);
-    Check(c.Get(base).value_or(-1) == 111 && c.Get(otherPort).value_or(-1) == 222,
-          "two flows differing only in source port are DISTINCT cache entries, "
-          "not aliased onto one");
-    Check(c.Size() == 2, "…confirmed by the cache actually holding two entries");
-
-    FlowKey otherDestPort = base;
-    otherDestPort.destPort = 8443;  // differs ONLY in dest port
-    c.Put(otherDestPort, 333);
-    Check(c.Get(base).value_or(-1) == 111 && c.Get(otherDestPort).value_or(-1) == 333,
-          "…and differing only in DEST port is equally distinct");
-
-    // Same byte pattern, different declared version: must not conflate v4 with
-    // v6. This is the case a naive "compare the bytes" key would get wrong —
-    // FlowKey::operator== compares `version` too, so it can't.
+    otherPort.sourcePort = 51001;
     FlowKey asV6 = base;
     asV6.version = FlowIpVersion::V6;
-    c.Put(asV6, 444);
-    Check(c.Get(base).value_or(-1) == 111,
-          "inserting the v6 twin does not disturb the v4 original");
-    Check(c.Get(asV6).value_or(-1) == 444,
-          "…and the v6 entry is retrievable in its own right — v4/v6 are "
-          "never the same cache entry even with identical address bytes");
-    Check(c.Size() == 4, "all four keys occupy distinct slots",
-          std::format("got {}", c.Size()));
+    index.Add(FlowRow{base, 111}, FlowOwner::kMaxFlows);
+    index.Add(FlowRow{otherPort, 222}, FlowOwner::kMaxFlows);
+    index.Add(FlowRow{asV6, 444}, FlowOwner::kMaxFlows);
+    Check(index.Find(base).value_or(0) == 111 && index.Find(otherPort).value_or(0) == 222,
+          "two TCP flows differing only in source port are distinct");
+    Check(index.Find(asV6).value_or(0) == 444,
+          "the same bytes as IPv6 are a distinct flow, never the IPv4 one");
+    FlowKey unknown = base;
+    unknown.destPort = 8443;
+    Check(!index.Find(unknown).has_value(), "a flow the read did not have is not found");
+    Check(index.Add(FlowRow{unknown, 0}, FlowOwner::kMaxFlows) && !index.Find(unknown).has_value(),
+          "a row with no owner (pid 0, TIME_WAIT) names nothing");
+    FlowIndex full;
+    Check(full.Add(FlowRow{base, 1}, 1) && !full.Add(FlowRow{otherPort, 2}, 1),
+          "a full index leaves the next row out and says so");
   }
 
-  // ---- the cache-only fast path: miss schedules, never enumerates inline ----
-  //
-  // owner.Start() is NEVER called in this test, so there is no worker thread
-  // and no code path anywhere in this process could reach CollectTcp/
-  // CollectUdp/ResolveExePath — those are reachable only from WorkerLoop
-  // (FlowOwner.cpp), which only exists after Start(). That is the structural
-  // half of the proof. The behavioral half is what is actually checked below:
-  // a miss returns "" immediately and bumps RefreshRequestCount(), which is
-  // the ONLY thing LookupCached does on a miss — it never calls RefreshOnce
-  // itself. (This does not, and cannot, prove GetExtendedTcpTable is never
-  // invoked from the SDK's own packet-path thread in a live session — that
-  // needs a running tunnel and is out of reach for an unelevated selftest, the
-  // same honest limit TestWindowTraceFlag and TestConsoleArgs' --stop-after
-  // note for their own machine-touching halves.)
+  // ---- the index: UDP by local endpoint, then a bind to every address --------
   {
-    FlowOwner owner;
-    Check(owner.RefreshRequestCount() == 0,
-          "a freshly constructed FlowOwner has scheduled no refresh yet");
+    FlowIndex index;
+    FlowKey any;
+    any.version = FlowIpVersion::V4;
+    any.protocol = kFlowProtocolUdp;
+    any.sourcePort = 52000;
+    index.Add(FlowRow{any, 7}, FlowOwner::kMaxFlows);
+    FlowKey flow = base;
+    flow.protocol = kFlowProtocolUdp;
+    flow.sourcePort = 52000;
+    Check(index.Find(flow).value_or(0) == 7,
+          "a UDP flow from the tun's address matches a socket bound to 0.0.0.0 on its port");
+    FlowKey shared = any;
+    index.Add(FlowRow{shared, 8}, FlowOwner::kMaxFlows);
+    Check(index.Find(flow).value_or(0) == FlowIndex::kSharedPid,
+          "a UDP port two processes share names no single owner");
+  }
 
-    FlowKey miss1;
-    miss1.version = FlowIpVersion::V4;
-    miss1.protocol = 6;
-    miss1.sourceAddr = {10, 0, 0, 1};
-    miss1.sourcePort = 1234;
-    miss1.destAddr = {8, 8, 8, 8};
-    miss1.destPort = 53;
-
-    const std::string result = owner.LookupCached(miss1);
-    Check(result.empty(),
-          "a cache miss returns \"\" — never blocks trying to resolve it inline");
-    Check(owner.RefreshRequestCount() == 1,
-          "…and schedules exactly one background refresh rather than "
-          "performing one on this thread",
-          std::format("got {}", owner.RefreshRequestCount()));
-
-    // A second, DIFFERENT miss must keep scheduling — the contract is "every
-    // miss defers to the background", not "give up after the first".
-    FlowKey miss2 = miss1;
-    miss2.destPort = 443;
-    Check(owner.LookupCached(miss2).empty() && owner.RefreshRequestCount() == 2,
-          "a second distinct miss schedules a second refresh request",
-          std::format("got {}", owner.RefreshRequestCount()));
-
-    // Re-asking the SAME miss again also keeps scheduling — LookupCached has
-    // no de-dup of its own; that coalescing is WorkerLoop's job (a pending
-    // flag it clears once it actually runs), not this pure fast path's.
-    Check(owner.LookupCached(miss1).empty() && owner.RefreshRequestCount() == 3,
-          "re-missing the same key schedules again rather than being silently "
-          "swallowed",
-          std::format("got {}", owner.RefreshRequestCount()));
+  // ---- the lookup: no pin, no worker ------------------------------------------
+  {
+    EmptyFlowTables tables;
+    FlowOwner owner(tables);
+    Check(owner.LookupKey(base).empty() && tables.reads == 0,
+          "with no app pinned a lookup answers \"\" and reads nothing");
+    owner.SetPinnedApps({"C:\\Program Files\\Example\\pinned.exe"});
+    Check(owner.LookupKey(base).empty() && tables.reads == 0 && owner.GetStats().waits == 0,
+          "with no worker started a lookup answers \"\" at once: nothing waits for a read "
+          "that would never come");
   }
 }
 
@@ -4628,6 +4700,43 @@ void TestDeadTunnelHoldsConnectedTraffic() {
   Check(!heard.Open(), "a removed destination closes it");
 }
 
+// The system stop (owner decision 2026-12-18, "Yes, admin stop lifts it";
+// ServiceStop.h): the service manager's stop is a stop request, a shutdown or
+// an installer is not, and with the system stop holding the kill switch every
+// floor lifts as for the switch off.
+void TestServiceStop() {
+  Section("Service stop — an administrator's stop lifts the floor, a shutdown or update keeps it");
+  servicestop::StopFacts stop;
+  stop.control = servicestop::kControlStop;
+  const servicestop::StopInputs admin = servicestop::InputsFor(stop);
+  Check(admin.stopRequested && !admin.systemShuttingDown && !admin.restarting && !admin.updating,
+        "the service manager's stop is a stop request and nothing else");
+  for (const uint32_t control : {servicestop::kControlShutdown, servicestop::kControlPreshutdown}) {
+    servicestop::StopFacts shutdown;
+    shutdown.control = control;
+    Check(servicestop::InputsFor(shutdown).systemShuttingDown,
+          std::format("the {} control is the machine shutting down",
+                      servicestop::ControlName(control)));
+  }
+  servicestop::StopFacts session = stop;
+  session.sessionShuttingDown = true;
+  Check(servicestop::InputsFor(session).systemShuttingDown,
+        "a stop while the session shuts down is the machine shutting down");
+  servicestop::StopFacts installer = stop;
+  installer.installerRunning = true;
+  Check(servicestop::InputsFor(installer).updating,
+        "a stop while Windows Installer runs is an update's");
+  Check(!servicestop::InputsFor(servicestop::StopFacts{}).stopRequested,
+        "no control (the console, a crash) is no stop request");
+  Check(FloorAfterTeardown(TeardownKind::Disconnect, KillSwitchInForce(true, true), true, true) ==
+                TeardownFloor::Lift &&
+            FloorAfterOrphanedHold(KillSwitchInForce(true, true), true) == TeardownFloor::Lift,
+        "the system stop lifts the floor with the kill switch on");
+  Check(FloorAfterTeardown(TeardownKind::Disconnect, KillSwitchInForce(true, false), true, true) ==
+            TeardownFloor::Arm,
+        "every other stop keeps the lockdown floor with the kill switch on");
+}
+
 // What a teardown leaves the firewall at, by who began it (TeardownPolicy.h).
 // Pinned on its own because the consequence of one wrong row is a connected
 // user's traffic in the clear. Owner rule, 2026-12-16: a teardown the service
@@ -5301,7 +5410,8 @@ void TestSplitTunnelOpenKeepsItsDevice() {
     return;
   }
   SplitTunnelClient client = SplitTunnelClient::ForTest(device);
-  const bool opened = client.Open();
+  const bool opened =
+      client.Open().availability == appsplit::Availability::Available;
   Check(opened && client.DeviceForTest() == device,
         "Open() on a client whose device is open keeps that device: the "
         "prepare stage that runs again after a stale provider proof must not "
@@ -5363,6 +5473,99 @@ void TestPreparingSession() {
   Check(stop.stopTunnel &&
             gesture::ActionIsDisconnect(service, health::State::Disconnected),
         "disconnect ends a preparing session and gives its routes back");
+
+  // HELD FROM THE CONNECT REQUEST (owner, 2026-12-18 "fix it"): a tunnel start
+  // puts CONNECTING in force before its first step, kill switch on or off, so
+  // the 0.3-0.6 s before capture no longer passes the user's traffic in the
+  // clear (StartEntryPolicyFor, WfpPolicy.h).
+  for (bool killSwitchOn : {false, true}) {
+    const std::string ks = killSwitchOn ? " (kill switch on)" : " (kill switch off)";
+    Check(StartEntryPolicyFor(/*rpcOnly=*/false, killSwitchOn) == StartEntryPolicy::Connecting,
+          "a tunnel start holds the user's traffic from the request on" + ks);
+    Check(StartEntryPolicyFor(/*rpcOnly=*/true, killSwitchOn) == StartEntryPolicy::Untouched,
+          "an rpc-only start writes no filter" + ks);
+  }
+  const Specs entry = BuildFilterSet(WfpState::Connecting, NoTunnelConfig(SampleConfig(1)));
+  Check(HasName(entry, "urnetwork-block-all-v4-out") && HasName(entry, "urnetwork-block-all-v6-out"),
+        "what a start puts in force blocks everything else, v4 and v6");
+  Check(HasName(entry, "urnetwork-permit-service-v4") && HasName(entry, "urnetwork-permit-app-v4") &&
+            HasName(entry, "urnetwork-permit-lan-out") && HasName(entry, "urnetwork-permit-loopback-v4"),
+        "and keeps our own service, the app's own API calls, the LAN and loopback open");
+  Check(HasName(entry, "urnetwork-permit-dns-host-resolver"),
+        "and the host-DNS window the start's own name resolution needs");
+  // A start that fails before capture, and the user's Disconnect, find that
+  // policy in force and leave by the kill switch: nothing left behind with it
+  // off, armed with it on (TeardownPolicy.h).
+  Check(FloorAfterTeardown(TeardownKind::FailedStart, /*killSwitchOn=*/false,
+                           /*policyInForce=*/true, /*hadRoutes=*/false) == TeardownFloor::Lift,
+        "a start that fails before capture with the kill switch off lifts the hold");
+  Check(FloorAfterTeardown(TeardownKind::FailedStart, /*killSwitchOn=*/true,
+                           /*policyInForce=*/true, /*hadRoutes=*/false) == TeardownFloor::Arm,
+        "with the kill switch on it holds armed");
+  Check(FloorAfterTeardown(TeardownKind::Disconnect, /*killSwitchOn=*/false,
+                           /*policyInForce=*/true, /*hadRoutes=*/false) == TeardownFloor::Lift,
+        "the user's Disconnect during the start with the kill switch off leaves no block");
+}
+
+// THE BALANCE GATE'S HOLD (owner 2026-12-18, "Fix all closable"): the app's
+// connect that waits on a stale balance read holds the user's traffic
+// meanwhile (hold_start); admitted, the start takes it over; refused, the
+// machine goes back to the policy before Connect, nothing new armed
+// (TeardownPolicy.h, TunnelController::HoldForStartGate).
+void TestStartGateHold() {
+  Section("the balance gate's wait holds the user's traffic");
+  // WAITING HOLDS: an idle service puts the armed floor in force
+  Check(StartGateHolds(/*sessionInProgress=*/false, /*heldForReconnect=*/false, /*rpcOnly=*/false),
+        "an idle service holds a connect that waits for its balance");
+  Check(!StartGateHolds(true, false, false),
+        "a session starting or live holds already: nothing more is put in force");
+  Check(!StartGateHolds(false, true, false), "a floor held for a reconnect holds already");
+  Check(!StartGateHolds(false, false, true), "an rpc-only process writes nothing");
+  const Specs held = BuildFilterSet(WfpState::Armed, NoTunnelConfig(SampleConfig(1)));
+  Check(HasName(held, "urnetwork-block-all-v4-out") && HasName(held, "urnetwork-block-all-v6-out"),
+        "what the wait holds with blocks the user's traffic, v4 and v6");
+  Check(HasName(held, "urnetwork-permit-app-v4") && HasName(held, "urnetwork-permit-service-v4"),
+        "and lets the app's own calls (its balance read, sign-in) and the service out");
+  Check(!HasName(held, "urnetwork-permit-dns-host-resolver"),
+        "with no host-DNS window: nothing of the service resolves while the app waits");
+  Check(kStartGateHoldMillis > 5000,
+        "a hold nothing takes over outlives the gate's longest wait (5 s) before it expires");
+  // BLOCKED RESTORES THE STATE BEFORE CONNECT, arming nothing new
+  Check(ReleaseOfRefusedStart(/*killSwitchAtHold=*/false, /*killSwitchNow=*/false,
+                              /*systemStopped=*/false) == StartGateRelease::Restore,
+        "refused with the kill switch off: the policy before Connect (none) comes back");
+  Check(ReleaseOfRefusedStart(true, true, false) == StartGateRelease::Restore,
+        "refused with it on: the policy before Connect (lockdown) stays; nothing new is armed");
+  Check(ReleaseOfRefusedStart(false, true, false) == StartGateRelease::Arm,
+        "the switch turned on while it waited: armed, as the switch says");
+  Check(ReleaseOfRefusedStart(true, false, false) == StartGateRelease::Lift,
+        "the switch turned off while it waited: lifted, as the switch says");
+  Check(ReleaseOfRefusedStart(false, true, /*systemStopped=*/true) == StartGateRelease::Restore,
+        "after an administrator's stop the user has not connected since, the switch turned on "
+        "while it waited arms nothing: the policy before the hold comes back");
+  // PORT 25 IS HELD WITH THE REST while a connect is set up, from the press,
+  // through the balance read, until the tunnel has its destination, kill switch
+  // on or off (owner 2026-12-18): no policy in force then permits SMTP. The
+  // exemption once connected is the sdk's and unchanged.
+  const auto permitsSmtp = [](const Specs& specs) {
+    for (const auto& f : specs) {
+      if (f.block) continue;
+      for (const auto& c : f.conditions)
+        if (c.field == WfpField::RemotePort && c.number == 25) return true;
+    }
+    return false;
+  };
+  const WfpConfig noTun = NoTunnelConfig(SampleConfig(1));
+  Check(!permitsSmtp(BuildFilterSet(WfpState::Armed, noTun)),
+        "the wait's hold (armed) has no port-25 permit");
+  Check(!permitsSmtp(BuildFilterSet(WfpState::Connecting, noTun)),
+        "the connect's hold (connecting) has no port-25 permit");
+  Check(!permitsSmtp(BuildPersistentFilterSet(WfpState::Armed, noTun)),
+        "nor the persistent floor's");
+  // ADMIT PROCEEDS: the start that follows holds from its request on (and takes
+  // the gate's hold over in StartLocked, pinned by the wiring test)
+  Check(StartEntryPolicyFor(/*rpcOnly=*/false, /*killSwitchOn=*/false) == StartEntryPolicy::Connecting,
+        "admitted, the start goes on from the hold to CONNECTING and capture");
 }
 
 // The floor a self-initiated teardown holds for the session's reconnect (owner
@@ -5474,8 +5677,10 @@ int RunSelfTest() {
   TestServiceRestartPaceIsTheSdkSchedule();
   TestSplitTunnelOpenKeepsItsDevice();
   TestPreparingSession();
+  TestStartGateHold();
   TestHeldForReconnect();
   TestConnectionHealth();
+  TestDeviceClock();
   TestFlowOwner();
   TestConnectGesture();
   TestRpcSessionBlob();
@@ -5490,6 +5695,7 @@ int RunSelfTest() {
   TestDeadTunnelClientLimit();
   TestDeadTunnelHoldsConnectedTraffic();
   TestFailsafeDisarmChoice();
+  TestServiceStop();
   TestEgressCoalescer();
 
   Section("WFP object identities (for `netsh wfp show filters` diffs)");

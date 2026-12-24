@@ -31,8 +31,10 @@
 #include "GuestConversion.h"
 #include "Localization.h"
 #include "Log.h"
+#include "PageContext.h"  // pages::HostedProxiesPartOfPro
 #include "Paths.h"
 #include "PricePresentation.h"
+#include "ProFeaturesNotice.h"
 #include "SheetFit.h"  // sheetfit: sheets clamp to the window at open time
 #include "StatsFormat.h"
 #include "Strings.h"
@@ -86,27 +88,20 @@ constexpr winrt::Windows::UI::Color kTransparent{0, 0, 0, 0};
 // (urnet::buildInlineCheckoutBridgeUrl, urnet::parseCheckoutRedirect; linux
 // UpgradeSheet parity). There is no cancel
 // url: Stripe's embedded flow never leaves the page, so the checkout header's
-// own close (X) is the only way out. Every urnetwork:// navigation in the
-// webview is a hand-back (the checkout bridge's or the pay page's).
-constexpr const char* kAppScheme = "urnetwork://";
+// own close (X) is the only way out. A urnetwork:// navigation is a hand-back
+// only from a document on the pay pages' origin (RoutePayNavigation).
 // The ur.io embedded pay page (mmm/ur.io /app/pay-sheet): mounts Stripe's
 // Payment Element for the payment sheet's client secret, confirms the intent,
 // and hands control back by navigating to the return url (success) or posting
 // {type: "ur-pay", status} to the host (WebView2 WebMessageReceived, through
-// window.chrome.webview.postMessage; a page-side bridge forwards a plain
-// window.postMessage too, so both signals land in the sheet). Its url is the
-// SDK's (urnet::buildPaySheetUrl, linux UpgradeSheet parity), so the page says
-// the first charge and its date above the form; the return url is the SDK's
-// urnet::PaySheetReturnLink.
+// window.chrome.webview.postMessage). A message counts only from the top
+// document on the pay pages' origin (urnet::isPayWebViewMessageSource on the
+// message's Source); no script relays the page's window messages, which any
+// frame could post. Its url is the SDK's (urnet::buildPaySheetUrl, linux
+// UpgradeSheet parity), so the page says the first charge and its date above
+// the form; the return url is the SDK's urnet::PaySheetReturnLink.
 constexpr const char* kPayReturn = "urnetwork://pay/done";
 static_assert(std::string_view(urnet::PaySheetReturnLink) == kPayReturn);
-constexpr const wchar_t* kPayMessageBridge =
-    L"window.addEventListener('message', function (e) {"
-    L"  var d = e && e.data;"
-    L"  if (typeof d === 'string') { try { d = JSON.parse(d); } catch (err) { return; } }"
-    L"  if (!d || d.type !== 'ur-pay') return;"
-    L"  if (window.chrome && window.chrome.webview) window.chrome.webview.postMessage(JSON.stringify(d));"
-    L"});";
 // The crypto invoice's QR frame at most (cryptopay::QrLayoutFor): four dip a
 // module for the server's longest uris (tools/crypto-pay-tests.cpp)
 constexpr double kInvoiceQrSide = 320;
@@ -132,17 +127,58 @@ bool WebView2RuntimeAvailable() {
 // of Stripe's to authenticate the card (3D Secure) stays in the app: left
 // unhandled, WebView2 opens it on this profile with window.opener kept, so the
 // challenge's answer reaches the payment page. Every other window
-// (target=_blank links: Stripe's terms and privacy) goes to the system browser.
+// (target=_blank links: Stripe's terms and privacy) goes to the system browser,
+// and only a web or mail link does (urnet::isPayWebViewSystemBrowserUri): a
+// window on another scheme a page names (file:, an app's protocol) opens
+// nowhere.
 void RouteNewWindow(
     winrt::Microsoft::Web::WebView2::Core::CoreWebView2NewWindowRequestedEventArgs const& args) {
-  if (PaymentWindowRouteFor(urnw::Narrow(std::wstring_view{args.Uri()})) == PaymentWindowRoute::InApp) {
+  const std::string uri = urnw::Narrow(std::wstring_view{args.Uri()});
+  if (PaymentWindowRouteFor(uri) == PaymentWindowRoute::InApp) {
     return;
   }
   args.Handled(true);
+  if (!urnet::isPayWebViewSystemBrowserUri(uri)) return;
   try {
     winrt::Windows::System::Launcher::LaunchUriAsync(Uri(args.Uri()));
   } catch (...) {
   }
+}
+
+// The document a pay web view shows until a navigation commits: the
+// CoreWebView2's Source, "" before there is one.
+std::string PayWebViewDocument(winrt::Microsoft::UI::Xaml::Controls::WebView2 const& view) {
+  try {
+    if (auto core = view.CoreWebView2()) return urnw::Narrow(std::wstring_view{core.Source()});
+  } catch (...) {
+  }
+  return std::string();
+}
+
+// A top-level navigation in the pay page's or the checkout bridge's WebView2
+// (NavigationStarting fires for the top document only), decided by the sdk
+// (urnet::payWebViewNavigationFor, sdk pay_web_view.go): the pay pages and
+// Stripe load; a link the user follows off them goes to the system browser;
+// a payment step's redirects keep loading; an app link hands back only from a
+// document on the pay pages' origin; nothing else loads. Returns the hand-back
+// link to take, "" for none.
+std::string RoutePayNavigation(
+    winrt::Microsoft::UI::Xaml::Controls::WebView2 const& view,
+    winrt::Microsoft::Web::WebView2::Core::CoreWebView2NavigationStartingEventArgs const& args) {
+  const std::string uri = urnw::Narrow(std::wstring_view{args.Uri()});
+  // a link the user followed: a gesture's navigation, not a server's redirect
+  const bool userLink = args.IsUserInitiated() && !args.IsRedirected();
+  const std::string route = urnet::payWebViewNavigationFor(uri, PayWebViewDocument(view), userLink);
+  if (route == urnet::PayWebViewNavigationLoad) return std::string();
+  args.Cancel(true);
+  if (route == urnet::PayWebViewNavigationHandBack) return uri;
+  if (route == urnet::PayWebViewNavigationSystemBrowser && urnet::isPayWebViewSystemBrowserUri(uri)) {
+    try {
+      winrt::Windows::System::Launcher::LaunchUriAsync(Uri(args.Uri()));
+    } catch (...) {
+    }
+  }
+  return std::string();
 }
 
 // A UI string from the shared localization store, by key id (Localization.h).
@@ -740,10 +776,23 @@ void UpgradeSheet::Build(XamlRoot const& root) {
   auto proTitle = MakeText(Loc("get_pro"), 28, colors::TextBrush(), true);
   proTitle.FontWeight(winrt::Windows::UI::Text::FontWeights::Bold());
   productsPanel_.Children().Append(proTitle);
-  // No explainer under the title: the sheet is the title and the two plan
-  // options (android UpgradeScreenHeader). A blocked connect is the exception:
-  // upgrading must not read as the only way back, so the sheet says when the
-  // free data refreshes and offers to wait for it.
+  // What UR Pro adds, under the title whatever opened the sheet (owner,
+  // 2026-12-21: Pro's benefits on every Get Pro sheet, "Longer, with hosted
+  // proxies"): the benefits sentence every Get Pro sheet uses
+  // (pro_benefits_tooltip, as Android's and Apple's), word for word; once the
+  // server reports hosted proxies as part of Pro, the one that names them and
+  // the browser extension (ProFeaturesNotice.h BenefitsKey). The
+  // connect page's out-of-data notice keeps its own line
+  // (out_of_data_free_body). A gate's own limit is the notice's to say, as a
+  // fact about the plan.
+  auto benefits = MakeText(Loc(profeatures::BenefitsKey(pages::HostedProxiesPartOfPro())), 14,
+                           colors::MutedBrush(), true);
+  winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetAutomationId(
+      benefits, L"acceptance.upgrade.benefits");
+  productsPanel_.Children().Append(benefits);
+  // A blocked connect adds the one other line: upgrading must not read as the
+  // only way back, so the sheet says when the free data refreshes and offers
+  // to wait for it.
   if (freeRefresh_) {
     freeRefreshText_ = MakeText(hstring{L""}, 14, colors::MutedBrush(), true);
     productsPanel_.Children().Append(freeRefreshText_);
@@ -790,7 +839,7 @@ void UpgradeSheet::Build(XamlRoot const& root) {
       if (self->haloStoryboard_ && !self->closed_) self->haloStoryboard_.Begin();
     }
   });
-  plans.Margin(Thickness{0, 36, 0, 0});  // room for the halo and the Best value pill
+  plans.Margin(Thickness{0, 36, 0, 0});  // room for the halo
   productsPanel_.Children().Append(plans);
   plans_.onSelect = [weak = weak_from_this()](bool) {
     // the button says what the click does: the plan's for Card, the coin's
@@ -800,6 +849,7 @@ void UpgradeSheet::Build(XamlRoot const& root) {
       self->cardRefused_ = false;
       self->balance_.ClearCardRefusal();
       self->subscribeButton_.Content(winrt::box_value(self->CtaLabel()));
+      self->ApplyPlanNote();
     }
   };
 
@@ -871,6 +921,11 @@ void UpgradeSheet::Build(XamlRoot const& root) {
   subscribeRow.Children().Append(subscribeRing_);
   subscribeRow.Margin(Thickness{0, 4, 0, 0});
   productsPanel_.Children().Append(subscribeRow);
+
+  // when the plan starts, for someone with time left that they paid for
+  planNote_ = MakeText(hstring{}, 12, colors::MutedBrush(), true);
+  planNote_.Visibility(Visibility::Collapsed);
+  productsPanel_.Children().Append(planNote_);
 
   // a coin's fine print under its button; Card keeps today's copy alone
   cryptoFinePrint_ = MakeText(Loc("crypto_fine_print_yearly"), 12, colors::MutedBrush(), true);
@@ -1216,7 +1271,7 @@ void UpgradeSheet::BeginCheckout() {
   // a new attempt, numbered by the store, with its own payment sheet or
   // checkout session: a late answer about an earlier one cannot end it, and
   // a refused card's Try again is this (the store drops the kept refusal)
-  cardAttempt_ = balance_.BeginPurchaseAttempt(plans_.Yearly());
+  cardAttempt_ = balance_.BeginPurchaseAttempt(plans_.Yearly(), /*card=*/true);
   cardRefused_ = false;
   // the card's purchase, whatever an earlier invoice of this sheet was
   purchaseMethod_ = cryptopay::kMethodCard;
@@ -1232,8 +1287,11 @@ void UpgradeSheet::BeginCheckout() {
   // a WebView2, so the card form never leaves the sheet — when the Evergreen
   // WebView2 runtime is present; otherwise the hosted session in the system
   // browser. The runtime is an OPTIONAL dependency: every miss falls back,
-  // never to an error.
-  if (WebView2RuntimeAvailable()) {
+  // never to an error. The desktop card form test's hosted_checkout arm
+  // opens the hosted session first (CardFormFirstFor); its purchase events
+  // carry the arm, which the server stamps.
+  if (CardFormFirstFor(balance_.Current().cardFormVariant, WebView2RuntimeAvailable()) ==
+      CardFormFirst::PaySheet) {
     RequestPaymentSheet();
     return;
   }
@@ -1268,7 +1326,7 @@ void UpgradeSheet::RequestPaymentSheet() {
         const std::optional<PaymentRefusalText> endsAttempt =
             PaymentRefusalEndsAttempt(refusalCode)
                 ? std::optional<PaymentRefusalText>(
-                      PaymentRefusalTextFor(*result->error, "something_went_wrong"))
+                      PaymentRefusalTextFor(*result->error, kPaymentNotChargedKey))
                 : std::nullopt;
         if (!err && result && !result->error) {
           if (result->setup_intent_client_secret && !result->setup_intent_client_secret->empty()) {
@@ -1323,13 +1381,13 @@ winrt::fire_and_forget UpgradeSheet::OpenPaySheet(std::string url) {
   webview_ = winrt::Microsoft::UI::Xaml::Controls::WebView2();
   webview_.DefaultBackgroundColor(colors::kBackground);
 
-  webview_.NavigationStarting([weak, queue](auto const&, auto const& args) {
-    const std::string uri = urnw::Narrow(std::wstring_view{args.Uri()});
-    if (!uri.starts_with(kAppScheme)) return;
-    // the pay page handing control back (urnetwork://pay/done) — never a real navigation
-    args.Cancel(true);
-    queue.TryEnqueue([weak, uri] {
-      if (auto self = weak.lock()) self->HandleCheckoutCallback(uri);
+  webview_.NavigationStarting([weak, queue](auto const& sender, auto const& args) {
+    // the pay page handing control back (urnetwork://pay/done) — never a real
+    // navigation, and only from the pay page's own document
+    const std::string handBack = RoutePayNavigation(sender, args);
+    if (handBack.empty()) return;
+    queue.TryEnqueue([weak, handBack] {
+      if (auto self = weak.lock()) self->HandleCheckoutCallback(handBack);
     });
   });
   webview_.NavigationCompleted([weak, queue, generation](auto const&, auto const& args) {
@@ -1357,7 +1415,7 @@ winrt::fire_and_forget UpgradeSheet::OpenPaySheet(std::string url) {
         // confirm with the server rather than inviting a second purchase
         self->waitingBodyText_.Text(Loc("checkout_interrupted_confirming"));
         self->ReportCardPayment(/*paySheet=*/true);
-        self->balance_.StartConfirmationPolling();
+        self->balance_.StartConfirmationPolling(/*card=*/true);
         self->ShowPage(Page::Waiting);
         return;
       }
@@ -1365,6 +1423,15 @@ winrt::fire_and_forget UpgradeSheet::OpenPaySheet(std::string url) {
     });
   });
   webview_.WebMessageReceived([weak, queue](auto const&, auto const& args) {
+    // only the pay page's own top document speaks for the payment
+    // (CoreWebView2Frame messages never arrive here; Source names the sender)
+    std::string source;
+    try {
+      source = urnw::Narrow(std::wstring_view{args.Source()});
+    } catch (...) {
+      return;
+    }
+    if (!urnet::isPayWebViewMessageSource(source)) return;
     std::string json;
     try {
       json = urnw::Narrow(std::wstring{args.TryGetWebMessageAsString()});
@@ -1396,9 +1463,7 @@ winrt::fire_and_forget UpgradeSheet::OpenPaySheet(std::string url) {
     // a 3D Secure window of Stripe's stays in the app; links go to the system browser
     core.NewWindowRequested([](auto const&, auto const& args) { RouteNewWindow(args); });
     // the page's posted {type:"ur-pay"} message reaches WebMessageReceived
-    // through window.chrome.webview; the bridge forwards a plain postMessage
-    co_await core.AddScriptToExecuteOnDocumentCreatedAsync(hstring{kPayMessageBridge});
-    if (generation != self->webviewGeneration_ || !self->webview_) co_return;
+    // through window.chrome.webview, from the top document alone
     core.Navigate(H(url));
   } catch (...) {
     auto self = weak.lock();
@@ -1430,7 +1495,7 @@ void UpgradeSheet::HandlePayMessage(std::string const& json) {
 
 void UpgradeSheet::RequestSession(bool embedded) {
   if (!sdk_.IsLoggedIn()) {
-    ShowCheckoutError(Loc("something_went_wrong"));
+    ShowCheckoutError(Loc(kPaymentNotChargedKey));
     return;
   }
   urnet::StripeCreateCheckoutSessionArgs args;
@@ -1451,7 +1516,7 @@ void UpgradeSheet::RequestSession(bool embedded) {
         const bool refused = result && result->error;
         // the server's refusal in this app's words (PaymentRefusal.h)
         const PaymentRefusalText refusalText =
-            refused ? PaymentRefusalTextFor(*result->error, "something_went_wrong")
+            refused ? PaymentRefusalTextFor(*result->error, kPaymentNotChargedKey)
                     : PaymentRefusalText{};
         const PurchaseRefusal refusal =
             refused ? PurchaseRefusalFor(result->error->code.value_or(std::string()))
@@ -1508,10 +1573,10 @@ void UpgradeSheet::RequestSession(bool embedded) {
             return;
           }
           if (url.empty()) {
-            // busy, sign in again, or this sheet's line: opening another
+            // busy, sign in again, or that nothing was charged: opening another
             // session later is safe, since nothing is charged until the
             // person pays
-            self->ShowCheckoutError(Loc(callwords::KeyOr(callFailure, "something_went_wrong")));
+            self->ShowCheckoutError(Loc(callwords::KeyOr(callFailure, kCheckoutStartUnknownKey)));
             return;
           }
           // hand the session to the browser; Waiting only shows once the
@@ -1550,7 +1615,7 @@ winrt::fire_and_forget UpgradeSheet::LaunchHosted(std::string url) {
   // the browser payment is pending) and poll until the server confirms Pro
   self->waitingBodyText_.Text(Loc("checkout_opened_in_browser"));
   self->ReportCardPayment(/*paySheet=*/false);
-  self->balance_.StartConfirmationPolling();
+  self->balance_.StartConfirmationPolling(/*card=*/true);
   self->ShowPage(Page::Waiting);
 }
 
@@ -1577,15 +1642,15 @@ winrt::fire_and_forget UpgradeSheet::OpenEmbedded(std::string clientSecret) {
   // brand surface while the (dark) page loads — never a white flash
   webview_.DefaultBackgroundColor(colors::kBackground);
 
-  webview_.NavigationStarting([weak, queue](auto const&, auto const& args) {
-    const std::string uri = urnw::Narrow(std::wstring_view{args.Uri()});
-    if (!uri.starts_with(kAppScheme)) return;
-    // the checkout page handing control back — never a real navigation
-    args.Cancel(true);
+  webview_.NavigationStarting([weak, queue](auto const& sender, auto const& args) {
+    // the checkout page handing control back — never a real navigation, and
+    // only from the checkout page's own document
+    const std::string handBack = RoutePayNavigation(sender, args);
+    if (handBack.empty()) return;
     // deferred: handling flips pages and tears this webview down, which must
     // not happen from inside its own event
-    queue.TryEnqueue([weak, uri] {
-      if (auto self = weak.lock()) self->HandleCheckoutCallback(uri);
+    queue.TryEnqueue([weak, handBack] {
+      if (auto self = weak.lock()) self->HandleCheckoutCallback(handBack);
     });
   });
   webview_.NavigationCompleted([weak, queue, generation](auto const&, auto const& args) {
@@ -1618,7 +1683,7 @@ winrt::fire_and_forget UpgradeSheet::OpenEmbedded(std::string clientSecret) {
         // through. (ShowPage(Waiting) also tears the dead webview down.)
         self->waitingBodyText_.Text(Loc("checkout_interrupted_confirming"));
         self->ReportCardPayment(/*paySheet=*/false);
-        self->balance_.StartConfirmationPolling();
+        self->balance_.StartConfirmationPolling(/*card=*/true);
         self->ShowPage(Page::Waiting);
         return;
       }
@@ -1701,7 +1766,7 @@ void UpgradeSheet::HandleCheckoutCallback(std::string const& uri) {
     if (!sessionId.empty()) checkoutSessionId_ = sessionId;
     ReportCardPayment(/*paySheet=*/!checkoutRedirect);
     waitingBodyText_.Text(Loc("processing_payment"));
-    balance_.StartConfirmationPolling();
+    balance_.StartConfirmationPolling(/*card=*/true);
     ShowPage(Page::Waiting);
     return;
   }
@@ -1713,9 +1778,12 @@ void UpgradeSheet::HandleCheckoutCallback(std::string const& uri) {
     purchaseEmitted_ = true;
   }
   ShowPage(Page::Products);
-  // the page's code in this app's words when it knows it, else the page's text
-  const CheckoutFailureText failure = CheckoutFailureTextFor(errorCode, errorMessage);
-  ShowCheckoutError(failure.key.empty() ? H(failure.pageText) : Loc(failure.key));
+  // the page's code in this app's words when it knows it, else whether money
+  // moved, with the page's text under it
+  const CheckoutFailureText failure =
+      CheckoutFailureTextFor(errorCode, errorMessage, /*payPage=*/!checkoutRedirect);
+  ShowCheckoutError(
+      hstring{PaymentRefusalMessage(Localized(failure.key), Widen(failure.pageText))});
 }
 
 void UpgradeSheet::FallBackToHosted() {
@@ -1728,7 +1796,7 @@ void UpgradeSheet::FallBackToHosted() {
   const bool fromPaySheet = paySheetActive_;
   ShowPage(Page::Products);
   if (!fromPaySheet && hostedFallbackTried_) {
-    ShowCheckoutError(Loc("something_went_wrong"));
+    ShowCheckoutError(Loc(kPaymentNotChargedKey));
     return;
   }
   if (!fromPaySheet) hostedFallbackTried_ = true;
@@ -1862,7 +1930,10 @@ void UpgradeSheet::OnBalance(BalanceSnapshot const& snapshot, BalancePollState c
   // a paid crypto invoice waits for Pro exactly as a finished checkout does
   const bool paidInvoice = page_ == Page::Invoice && invoicePaid_;
   if (page_ != Page::Waiting && page_ != Page::TimedOut && !paidInvoice) return;
-  if (snapshot.isPro) {
+  // A paid invoice is credited already and follows Pro. A card payment beside
+  // a plan that already ran waits for its own credit: Pro alone said "Success"
+  // at the first balance read, before anything was confirmed.
+  if (invoicePaid_ ? snapshot.isPro : poll.confirmed) {
     // A Pro-confirming snapshot wins from EITHER page: the timeout screen is
     // "we haven't heard yet", not a terminal state, and the background poll /
     // an activation refresh can still deliver the confirmation after the
@@ -1911,6 +1982,14 @@ void UpgradeSheet::ApplyMethod(std::string const& method) {
   offerLine_.SetCardTermsShown(cardTerms);
   subscribeButton_.Content(winrt::box_value(CtaLabel()));
   cryptoFinePrint_.Visibility(coin ? Visibility::Visible : Visibility::Collapsed);
+  ApplyPlanNote();
+}
+
+void UpgradeSheet::ApplyPlanNote() {
+  if (!planNote_) return;
+  const std::string note = balance_.PlanNote(plans_.Yearly(), !cryptopay::IsCoin(methods_.Method()));
+  planNote_.Text(note.empty() ? hstring{} : Loc(note));
+  planNote_.Visibility(note.empty() ? Visibility::Collapsed : Visibility::Visible);
 }
 
 void UpgradeSheet::ResetPurchaseAffordances() {
@@ -1945,7 +2024,7 @@ void UpgradeSheet::BeginCryptoInvoice() {
   // a coin's purchase, resumed or new, is the newest attempt: an earlier card
   // payment's refusal is no longer the one to show
   cardRefused_ = false;
-  balance_.BeginPurchaseAttempt(/*yearly=*/true);
+  balance_.BeginPurchaseAttempt(/*yearly=*/true, /*card=*/false);
   if (ShowInvoiceInProgress()) return;
   checkingOut_ = true;
   cryptoStarting_ = true;
@@ -1973,7 +2052,7 @@ void UpgradeSheet::BeginCryptoInvoice() {
     invoice_.SetShowing(false);
     EmitPurchase("failed", "crypto_start");
     purchaseEmitted_ = true;
-    ShowCheckoutError(Loc("something_went_wrong"));
+    ShowCheckoutError(Loc(kPaymentNotChargedKey));
     return;
   }
   // the answer may already be on the store
@@ -2029,7 +2108,7 @@ void UpgradeSheet::RefuseCryptoStart(cryptopay::CryptoInvoiceView const& view) {
   if (!view.errorMessage.empty()) {
     LogWarn("crypto invoice: the start failed ({}): {}", view.errorCode, view.errorMessage);
   }
-  const PaymentRefusalText refusal = CryptoInvoiceFailureTextFor(view.errorCode, view.errorMessage);
+  const PaymentRefusalText refusal = CryptoStartFailureTextFor(view.errorCode, view.errorMessage);
   ShowCheckoutError(hstring{PaymentRefusalMessage(Localized(refusal.key), Widen(refusal.detail))});
 }
 

@@ -33,7 +33,7 @@ namespace urnw {
 // the store's strings. One composer, so the picker and the offer page agree.
 struct PlanCardTexts {
   winrt::hstring yearlyPrice;       // "$40/year" | "$30 for your first year"
-  winrt::hstring yearlySecondary;   // "Save 33%" | "then $40/year"
+  winrt::hstring yearlySecondary;   // "" | "then $40/year" (no saving: no badge, owner 2026-12-19)
   // yearlySecondary is the offer's renewal price ("then $40/year"), which a
   // coin's card does not print (crypto-pay §6.1)
   bool yearlySecondaryRenews = false;
@@ -54,7 +54,9 @@ int64_t OfferExpiresInSeconds(const OfferView& offer);
 class OfferLines {
  public:
   winrt::Microsoft::UI::Xaml::Controls::StackPanel Build(bool compact);
-  // Reprints the lines; the trial is the tier's (yearlyTrialDays).
+  // Reprints the lines; the trial is the tier's (yearlyTrialDays). With no
+  // active offer (OfferPageFor) the lines are the regular year's: no deadline,
+  // the yearly price on the charge day, and the yearly plan's terms.
   void Update(const OfferView& offer, const PriceTierView& tier);
   winrt::Microsoft::UI::Xaml::Controls::StackPanel Root() const { return root_; }
   // The trial timeline and the terms describe the card subscription (a trial,

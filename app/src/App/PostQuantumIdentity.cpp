@@ -61,13 +61,4 @@ std::vector<ProviderIdentityRow> ReadProviderIdentityRows(
   return rows;
 }
 
-bool SameProviderIdentityRows(const std::vector<ProviderIdentityRow>& a,
-                              const std::vector<ProviderIdentityRow>& b) {
-  if (a.size() != b.size()) return false;
-  for (size_t i = 0; i < a.size(); ++i) {
-    if (a[i] != b[i]) return false;
-  }
-  return true;
-}
-
 }  // namespace urnw

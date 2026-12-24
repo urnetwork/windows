@@ -43,14 +43,14 @@ func sectionIconInOrder(t *testing.T, where, text string, wants ...string) {
 }
 
 func TestSidecarSectionIconPaths(t *testing.T) {
-	header := stripComments(readAppSource(t, "Sidecar/Kit/SectionPaths.h"))
+	header := StripComments(ReadAppSource(t, "Sidecar/Kit/SectionPaths.h"))
 	for file, names := range map[string][]string{
 		"bot.svg":         {"kBotPath"},
 		"bot-tiny.svg":    {"kBotTinyPath"},
 		"burner.svg":      {"kBurnerFadedPath", "kBurnerActivePath"},
 		"burner-tiny.svg": {"kBurnerTinyFadedPath", "kBurnerTinyActivePath"},
 	} {
-		svg := readAppSource(t, path.Join("Assets/SectionIcons", file))
+		svg := ReadAppSource(t, path.Join("Assets/SectionIcons", file))
 		if !strings.Contains(svg, `viewBox="0 0 32 32"`) {
 			t.Errorf("%s is not on the box of 32 that kSectionDrawingBox draws", file)
 		}
@@ -70,7 +70,7 @@ func TestSidecarSectionIconPaths(t *testing.T) {
 			}
 		}
 	}
-	source := stripComments(readAppSource(t, "Sidecar/Kit/SectionIcon.cpp"))
+	source := StripComments(ReadAppSource(t, "Sidecar/Kit/SectionIcon.cpp"))
 	for _, want := range []string{
 		"constexpr double kWaiting = 0.8;",
 		"{kBurnerTinyFadedPath, kWaiting}, {kBurnerTinyActivePath}",
@@ -88,8 +88,8 @@ func TestSidecarSectionIconPaths(t *testing.T) {
 // The wheel's six heads and the ring, while it moves, are those of the approved file, in its
 // order, and a dot is the ring's rim filled.
 func TestSidecarSectionIconFaces(t *testing.T) {
-	header := stripComments(readAppSource(t, "Sidecar/Kit/SectionPaths.h"))
-	svg := readAppSource(t, "Assets/SectionIcons/burner-faces.svg")
+	header := StripComments(ReadAppSource(t, "Sidecar/Kit/SectionPaths.h"))
+	svg := ReadAppSource(t, "Assets/SectionIcons/burner-faces.svg")
 	drawn := regexp.MustCompile(`<path id="(\w+)" d="([^"]+)" fill="white" fill-rule="evenodd"/>`).FindAllStringSubmatch(svg, -1)
 	if len(drawn) != 7 || strings.Count(svg, "<path") != 7 || drawn[0][1] != "ring" {
 		t.Fatalf("burner-faces.svg has other paths than the ring and six heads: %d", len(drawn))
@@ -121,30 +121,30 @@ func TestSidecarSectionIconFaces(t *testing.T) {
 // Movement means work, so an icon moves by the sdk's word alone, only in a window that can
 // be seen, and never where the system's animations are off. The tab says it in words too.
 func TestSidecarSectionIconMotion(t *testing.T) {
-	shell := stripComments(readAppSource(t, "Sidecar/Shell/SidecarShell.cpp"))
-	sectionIconInOrder(t, "the tabs", definitionBody(t, "SidecarShell.cpp", shell, "void SidecarShell::ShowTabs()"),
+	shell := StripComments(ReadAppSource(t, "Sidecar/Shell/SidecarShell.cpp"))
+	sectionIconInOrder(t, "the tabs", DefinitionBody(t, "SidecarShell.cpp", shell, "void SidecarShell::ShowTabs()"),
 		"const bool seen = sight_.shown && !sight_.minimized;",
 		"working = tab.working;",
 		"SetWorking(working && seen);",
 		`if (working) name = name + L", " + Loc("program_status_working");`,
 		"AutomationProperties::SetName(item, name);")
-	if sight := definitionBody(t, "SidecarShell.cpp", shell, "void SidecarShell::SetSight(const Sight& sight)"); !strings.Contains(sight, "ShowTabs();") {
+	if sight := DefinitionBody(t, "SidecarShell.cpp", shell, "void SidecarShell::SetSight(const Sight& sight)"); !strings.Contains(sight, "ShowTabs();") {
 		t.Error("a window that goes or comes back leaves the icons as they are")
 	}
-	icon := stripComments(readAppSource(t, "Sidecar/Kit/SectionIcon.cpp"))
-	sectionIconInOrder(t, "the icon", definitionBody(t, "SectionIcon.cpp", icon, "void SectionIcon::Move()"),
+	icon := StripComments(ReadAppSource(t, "Sidecar/Kit/SectionIcon.cpp"))
+	sectionIconInOrder(t, "the icon", DefinitionBody(t, "SectionIcon.cpp", icon, "void SectionIcon::Move()"),
 		"const bool moves = MotionAllowed();",
 		"spiral_ = {};",
 		"ShowBusy(working_, moves);",
 		"if (!moves) {",
 		"wheel_.SetWorking(false);")
 	// what stands still costs nothing: no picture is drawn between two faces, nor at rest
-	sectionIconInOrder(t, "the wheel's wait", definitionBody(t, "SectionIcon.cpp", icon, "void SectionIcon::WaitForFace()"),
+	sectionIconInOrder(t, "the wheel's wait", DefinitionBody(t, "SectionIcon.cpp", icon, "void SectionIcon::WaitForFace()"),
 		"if (wheel_.moves()) {",
 		"CompositionTarget::Rendering(",
 		"StopRolling();",
 		"if (!wheel_.working()) return;")
-	project := readAppSource(t, "App.vcxproj")
+	project := ReadAppSource(t, "App.vcxproj")
 	for _, picture := range []string{"bot-busy.png", "bot-tiny-busy.png"} {
 		if !strings.Contains(project, `<CopyFileToFolders Include="Assets\SectionIcons\`+picture+`">`) {
 			t.Errorf("%s doesn't come with the app", picture)
@@ -158,7 +158,7 @@ func TestSidecarSectionIconMotion(t *testing.T) {
 // The tabs' icons are 20 while the sidecar is open, and the shipped app's own keep the size
 // they have: the control's box is set at the open and taken back at the close.
 func TestSidecarSectionIconWiring(t *testing.T) {
-	shell := stripComments(readAppSource(t, "Sidecar/Shell/SidecarShell.cpp"))
+	shell := StripComments(ReadAppSource(t, "Sidecar/Shell/SidecarShell.cpp"))
 	for signature, wants := range map[string][]string{
 		"void SidecarShell::BuildNavigation()": {
 			"kit::SectionIcon::Make(section, kIconSize)",
@@ -168,7 +168,7 @@ func TestSidecarSectionIconWiring(t *testing.T) {
 			"frame_.nav.Resources().Remove(winrt::box_value(kIconBoxHeight));",
 		},
 	} {
-		body := definitionBody(t, "SidecarShell.cpp", shell, signature)
+		body := DefinitionBody(t, "SidecarShell.cpp", shell, signature)
 		for _, want := range wants {
 			if !strings.Contains(body, want) {
 				t.Errorf("%s has no %q", signature, want)

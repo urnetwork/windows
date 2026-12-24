@@ -14,11 +14,12 @@ import (
 
 // Compile and execute the restart-on-failure access spec (Service/InstallVerb.h).
 func TestFailureActionsAccess(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("install verb tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	program := filepath.Join(t.TempDir(), "install-verb-tests")
 	build := exec.Command(compiler, "-std=c++20", "-Wall", "-Wextra", "-Werror",
 		"-I"+filepath.Join(root, "app", "src", "Service"),
@@ -40,7 +41,7 @@ func TestFailureActionsAccess(t *testing.T) {
 // ERROR_ACCESS_DENIED, so the service never restarted itself and the user was
 // told to restart urnetworkd by hand.
 func TestEnsureRestartOnFailureOpensWithStartAccess(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	source, err := os.ReadFile(filepath.Join(root, "app", "src", "Service", "main.cpp"))
 	if err != nil {
 		t.Fatal(err)
@@ -69,9 +70,20 @@ func TestEnsureRestartOnFailureOpensWithStartAccess(t *testing.T) {
 // util:ServiceConfig. The SCM repeats the last failure action for every crash
 // past the third in a reset period, so a "none" there leaves the machine with
 // no service after its third crash in a day, until a reboot. Every action must
-// restart, with the reset period and first delay of install::kFailureActions.
+// restart, and the first death is answered at install::kFailureActions' first
+// delay.
+//
+// util:ServiceConfig has one delay for every slot and a reset period in whole
+// days, so it cannot carry install::kFailureActions (5 s doubling to 5 min, the
+// count reset after kFailureResetPeriodSeconds). The policy has one source,
+// ApplyRestartOnFailure: the install verb writes it, and ServiceMain writes it
+// at every start (TestServiceMainAppliesRestartOnFailure), so an MSI
+// registration converges to the install verb's. The MSI's reset period is the
+// service's rounded up to whole days. The header's values come from the
+// compiler: the reset period is an expression (300 + 300).
 func TestInstallerServiceRestartsAfterEveryFailure(t *testing.T) {
-	root := repositoryRoot(t)
+	t.Parallel()
+	root := RepositoryRoot(t)
 	packageXml := parseXML(t, filepath.Join(root, "app", "installer", "Package.wxs"))
 	var service *xmlNode
 	for _, node := range packageXml.descendants(wixNamespace, "ServiceInstall") {
@@ -93,25 +105,88 @@ func TestInstallerServiceRestartsAfterEveryFailure(t *testing.T) {
 		}
 	}
 
-	header, err := os.ReadFile(filepath.Join(root, "app", "src", "Service", "InstallVerb.h"))
+	policy := failurePolicyFromHeader(t, root)
+	resetDays, _ := config.attribute("ResetPeriodInDays")
+	if days, err := strconv.Atoi(resetDays); err != nil || days != (policy.resetSeconds+86399)/86400 {
+		t.Errorf("urnetworkd ResetPeriodInDays = %q; want %d (kFailureResetPeriodSeconds %d in whole days, rounded up)",
+			resetDays, (policy.resetSeconds+86399)/86400, policy.resetSeconds)
+	}
+	restartDelay, _ := config.attribute("RestartServiceDelayInSeconds")
+	if seconds, err := strconv.Atoi(restartDelay); err != nil || seconds*1000 != policy.firstDelayMs {
+		t.Errorf("urnetworkd RestartServiceDelayInSeconds = %q; want %d (first kFailureActions delay %dms)", restartDelay, policy.firstDelayMs/1000, policy.firstDelayMs)
+	}
+
+	// the one writer of the policy, and both registrations reach it
+	source, err := os.ReadFile(filepath.Join(root, "app", "src", "Service", "main.cpp"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	resetMatch := regexp.MustCompile(`kFailureResetPeriodSeconds\s*=\s*(\d+)\s*;`).FindSubmatch(header)
-	delayMatch := regexp.MustCompile(`kFailureActions\[\]\s*=\s*\{\s*\{\s*true\s*,\s*(\d+)\s*\}`).FindSubmatch(header)
-	if resetMatch == nil || delayMatch == nil {
-		t.Fatal("kFailureResetPeriodSeconds or the first kFailureActions entry not found in InstallVerb.h")
+	text := string(source)
+	apply := functionBody(text, "bool ApplyRestartOnFailure(SC_HANDLE svc) {")
+	for _, want := range []string{
+		"actions[i].Delay = install::kFailureActions[i].delayMs;",
+		"fa.dwResetPeriod = install::kFailureResetPeriodSeconds;",
+	} {
+		if !strings.Contains(apply, want) {
+			t.Errorf("ApplyRestartOnFailure no longer has %q: the failure policy must come from InstallVerb.h", want)
+		}
 	}
-	resetSeconds, _ := strconv.Atoi(string(resetMatch[1]))
-	firstDelayMs, _ := strconv.Atoi(string(delayMatch[1]))
-	resetDays, _ := config.attribute("ResetPeriodInDays")
-	if days, err := strconv.Atoi(resetDays); err != nil || days*86400 != resetSeconds {
-		t.Errorf("urnetworkd ResetPeriodInDays = %q; want %d (kFailureResetPeriodSeconds %d)", resetDays, resetSeconds/86400, resetSeconds)
+	if n := strings.Count(text, "SERVICE_CONFIG_FAILURE_ACTIONS"); n != 1 {
+		t.Errorf("main.cpp writes SERVICE_CONFIG_FAILURE_ACTIONS %d times; want once, in ApplyRestartOnFailure", n)
 	}
-	restartDelay, _ := config.attribute("RestartServiceDelayInSeconds")
-	if seconds, err := strconv.Atoi(restartDelay); err != nil || seconds*1000 != firstDelayMs {
-		t.Errorf("urnetworkd RestartServiceDelayInSeconds = %q; want %d (first kFailureActions delay %dms)", restartDelay, firstDelayMs/1000, firstDelayMs)
+	if !strings.Contains(functionBody(text, "bool EnsureRestartOnFailure() {"), "ApplyRestartOnFailure(svc)") {
+		t.Error("EnsureRestartOnFailure (ServiceMain's) does not write the policy with ApplyRestartOnFailure")
 	}
+	if !strings.Contains(functionBody(text, "int InstallService() {"), "ApplyRestartOnFailure(svc);") {
+		t.Error("the install verb (InstallService) does not write the policy with ApplyRestartOnFailure")
+	}
+}
+
+type failurePolicy struct {
+	resetSeconds int
+	firstDelayMs int
+}
+
+// kFailureResetPeriodSeconds and the first kFailureActions delay, as the
+// compiler reads InstallVerb.h.
+func failurePolicyFromHeader(t *testing.T, root string) failurePolicy {
+	compiler, err := exec.LookPath("c++")
+	if err != nil {
+		t.Fatal("the failure policy is read with a C++20 compiler: ", err)
+	}
+	directory := t.TempDir()
+	probe := filepath.Join(directory, "failure-policy.cpp")
+	if err := os.WriteFile(probe, []byte(`#include <cstdio>
+#include "InstallVerb.h"
+int main() {
+  std::printf("%lu %lu\n", urnw::install::kFailureResetPeriodSeconds,
+              urnw::install::kFailureActions[0].delayMs);
+}
+`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	program := filepath.Join(directory, "failure-policy")
+	build := exec.Command(compiler, "-std=c++20", "-Wall", "-Wextra", "-Werror",
+		"-I"+filepath.Join(root, "app", "src", "Service"), probe, "-o", program)
+	if output, err := build.CombinedOutput(); err != nil {
+		t.Fatalf("build the failure policy probe: %v\n%s", err, output)
+	}
+	output, err := exec.Command(program).Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var policy failurePolicy
+	fields := strings.Fields(string(output))
+	if len(fields) != 2 {
+		t.Fatalf("the failure policy probe printed %q", output)
+	}
+	if policy.resetSeconds, err = strconv.Atoi(fields[0]); err != nil {
+		t.Fatal(err)
+	}
+	if policy.firstDelayMs, err = strconv.Atoi(fields[1]); err != nil {
+		t.Fatal(err)
+	}
+	return policy
 }
 
 // An MSI registration, an in-place update or an administrator's edit can leave
@@ -120,7 +195,7 @@ func TestInstallerServiceRestartsAfterEveryFailure(t *testing.T) {
 // every service start converges without waiting for an install verb or an MSI
 // repair.
 func TestServiceMainAppliesRestartOnFailure(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	source, err := os.ReadFile(filepath.Join(root, "app", "src", "Service", "main.cpp"))
 	if err != nil {
 		t.Fatal(err)

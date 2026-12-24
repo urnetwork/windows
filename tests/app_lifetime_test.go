@@ -23,7 +23,7 @@ func appLifetimeTestProgram(t *testing.T, mutate func(string) string) string {
 	if err != nil {
 		t.Fatal("app lifetime tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	fixtureDir := t.TempDir()
 	includeDir := filepath.Join(root, "app", "src", "Common")
 	if mutate != nil {
@@ -55,6 +55,7 @@ func appLifetimeTestProgram(t *testing.T, mutate func(string) string) string {
 // update's installer closes the app with one) leaves the service as it is,
 // and nothing else stops anything.
 func TestAppLifetime(t *testing.T) {
+	t.Parallel()
 	if !strings.Contains(readCommonSource(t, "Common.vcxproj"), `<ClInclude Include="AppLifetime.h" />`) {
 		t.Error("Common.vcxproj does not list AppLifetime.h")
 	}
@@ -80,6 +81,7 @@ func requireAppLifetimeFailure(t *testing.T, mutate func(string) string, want st
 // The defect: the tray's Quit left the session and the provider-only device
 // running in the service. Put that back and the spec must fail.
 func TestAppLifetimeRejectsQuitLeavingTheService(t *testing.T) {
+	t.Parallel()
 	requireAppLifetimeFailure(t, func(source string) string {
 		return strings.Replace(source,
 			"    case Ending::Quit:\n      p.stopService = true;\n",
@@ -92,6 +94,7 @@ func TestAppLifetimeRejectsQuitLeavingTheService(t *testing.T) {
 // the old ending, which left them running for a user no longer signed in, and
 // the spec must fail.
 func TestAppLifetimeRejectsASessionEndLeavingTheService(t *testing.T) {
+	t.Parallel()
 	requireAppLifetimeFailure(t, func(source string) string {
 		return strings.Replace(source,
 			"    case Ending::SessionEnd:\n      p.stopService = true;\n",
@@ -102,6 +105,7 @@ func TestAppLifetimeRejectsASessionEndLeavingTheService(t *testing.T) {
 // A WM_CLOSE from outside the app (taskkill, an installer) is nobody choosing
 // Quit, and the update's MSI stops the service itself: it may not stop it.
 func TestAppLifetimeRejectsStoppingWithoutAQuit(t *testing.T) {
+	t.Parallel()
 	requireAppLifetimeFailure(t, func(source string) string {
 		return strings.Replace(source,
 			"    case Ending::CloseRequest:\n",

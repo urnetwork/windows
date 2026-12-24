@@ -15,7 +15,7 @@ import (
 // decision that labels Retry, labels it Disconnect, and its press only
 // disconnects: no reconnect after it and no start-connect gate in front of it.
 func TestConnectFailedStateOffersDisconnectBesideRetry(t *testing.T) {
-	xaml := readAppSource(t, "MainWindow.xaml")
+	xaml := ReadAppSource(t, "MainWindow.xaml")
 	button := regexp.MustCompile(`<Button x:Name="ConnectFailedDisconnectButton"[^>]*/>`).FindString(xaml)
 	if button == "" {
 		t.Fatal("MainWindow.xaml: no ConnectFailedDisconnectButton beside the connect button")
@@ -30,15 +30,15 @@ func TestConnectFailedStateOffersDisconnectBesideRetry(t *testing.T) {
 		t.Errorf("MainWindow.xaml: the Disconnect beside Retry is not placed after the connect button")
 	}
 
-	window := stripLineComments(readAppSource(t, "MainWindow.xaml.cpp"))
-	forward := definitionBody(t, "MainWindow.xaml.cpp", window,
+	window := stripLineComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
+	forward := DefinitionBody(t, "MainWindow.xaml.cpp", window,
 		"void MainWindow::OnConnectFailedDisconnect(")
 	if !strings.Contains(forward, "connect_->OnConnectFailedDisconnect(") {
 		t.Errorf("MainWindow::OnConnectFailedDisconnect: does not forward to the connect page")
 	}
 
-	page := stripLineComments(readAppSource(t, "ConnectPage.cpp"))
-	press := definitionBody(t, "ConnectPage.cpp", page, "void ConnectPage::OnConnectFailedDisconnect(")
+	page := stripLineComments(ReadAppSource(t, "ConnectPage.cpp"))
+	press := DefinitionBody(t, "ConnectPage.cpp", page, "void ConnectPage::OnConnectFailedDisconnect(")
 	if !strings.Contains(press, "Sdk().Disconnect()") {
 		t.Errorf("ConnectPage::OnConnectFailedDisconnect: does not disconnect")
 	}
@@ -48,13 +48,13 @@ func TestConnectFailedStateOffersDisconnectBesideRetry(t *testing.T) {
 		}
 	}
 
-	status := definitionBody(t, "ConnectPage.cpp", page, "void ConnectPage::ApplyConnectStatus()")
+	status := DefinitionBody(t, "ConnectPage.cpp", page, "void ConnectPage::ApplyConnectStatus()")
 	shown := regexp.MustCompile(`ConnectFailedDisconnectButton\(\)\.Visibility\(\s*control\.DisconnectBeside\b`)
 	if !shown.MatchString(status) {
 		t.Errorf("ConnectPage::ApplyConnectStatus: the Disconnect beside Retry does not follow the sdk main control's DisconnectBeside")
 	}
 
-	labels := definitionBody(t, "ConnectPage.cpp", page, "void ConnectPage::ApplyStrings()")
+	labels := DefinitionBody(t, "ConnectPage.cpp", page, "void ConnectPage::ApplyStrings()")
 	if !strings.Contains(labels, `ConnectFailedDisconnectButton().Content(LocBox("disconnect"))`) {
 		t.Errorf("ConnectPage::ApplyStrings: the Disconnect beside Retry is not labelled Disconnect")
 	}

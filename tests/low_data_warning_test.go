@@ -4,7 +4,6 @@ package tests
 
 import (
 	"regexp"
-	"strings"
 	"testing"
 )
 
@@ -14,8 +13,8 @@ import (
 // comment blanked. Before, the warning stayed until the user closed it, and
 // could still say "only 2% left" after a refill or a purchase.
 func TestLowDataWarningEndsWhenNewDataArrives(t *testing.T) {
-	host := sdkHostSource(t)
-	ended := definitionBody(t, "SdkHost.cpp", host, "bool SdkHost::LowDataWarningEndedForBalance(")
+	host := SdkHostSource(t)
+	ended := DefinitionBody(t, "SdkHost.cpp", host, "bool SdkHost::LowDataWarningEndedForBalance(")
 	quitRequireSequence(t, "SdkHost::LowDataWarningEndedForBalance", ended,
 		regexp.QuoteMeta("LocalStateForRead();"),
 		regexp.QuoteMeta("if (!localState) return false;"),
@@ -24,12 +23,12 @@ func TestLowDataWarningEndsWhenNewDataArrives(t *testing.T) {
 	// asked after the warning, with the same balance: a warning that balance
 	// returned is not over. Both are decided off the ui thread and land on it
 	// after the balance's publish (low_data_warning_decision_test.go)
-	decide := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::DecideLowDataWarning(")
+	decide := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::DecideLowDataWarning(")
 	quitRequireSequence(t, "SdkHost::DecideLowDataWarning", decide,
 		regexp.QuoteMeta("const std::optional<urnet::LowDataWarning> warning = LowDataWarningForBalance(result);"),
 		regexp.QuoteMeta("const bool ended = LowDataWarningEndedForBalance(result);"),
 		regexp.QuoteMeta("if (done) done(warning, ended);"))
-	balance := definitionBody(t, "SubscriptionBalance.cpp", stripComments(readAppSource(t, "SubscriptionBalance.cpp")),
+	balance := DefinitionBody(t, "SubscriptionBalance.cpp", StripComments(ReadAppSource(t, "SubscriptionBalance.cpp")),
 		"void SubscriptionBalanceStore::Apply(urnet::SubscriptionBalanceResult const& result) {")
 	quitRequireSequence(t, "SubscriptionBalanceStore::Apply", balance,
 		regexp.QuoteMeta("sdk_.DecideLowDataWarning("),
@@ -40,29 +39,19 @@ func TestLowDataWarningEndsWhenNewDataArrives(t *testing.T) {
 		regexp.QuoteMeta("Publish();"))
 
 	app := appControllerSource(t)
-	start := definitionBody(t, "AppController.cpp", app, "void AppController::Start() {")
-	provideRequire(t, "AppController::Start", start,
+	start := DefinitionBody(t, "AppController.cpp", app, "void AppController::Start() {")
+	ProvideRequire(t, "AppController::Start", start,
 		"balance_.SetLowDataWarningEndedHandler([this] { OnLowDataWarningEnded(); });")
 	// the tray's notification, and the window's notice with its words
-	over := definitionBody(t, "AppController.cpp", app, "void AppController::OnLowDataWarningEnded() {")
+	over := DefinitionBody(t, "AppController.cpp", app, "void AppController::OnLowDataWarningEnded() {")
 	quitRequireSequence(t, "AppController::OnLowDataWarningEnded", over,
 		regexp.QuoteMeta("tray_.HideBalloon(kBalloonLowDataWarning);"),
 		regexp.QuoteMeta("lowDataWarningMessage_.clear();"),
 		regexp.QuoteMeta("PublishLowDataWarning();"))
 	// the window shows what the controller holds, an empty message as none
-	window := stripComments(readAppSource(t, "MainWindow.xaml.cpp"))
-	apply := definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::ApplyLowDataWarning() {")
+	window := StripComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
+	apply := DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::ApplyLowDataWarning() {")
 	quitRequireSequence(t, "MainWindow::ApplyLowDataWarning", apply,
 		regexp.QuoteMeta("if (lowDataWarningMessage_.empty()) {"),
 		regexp.QuoteMeta("bar.IsOpen(false);"))
-}
-
-// The sdk call the app makes, as the sdk's generated header spells it. Skipped
-// with no such header around (set URNETWORK_SDK_INCLUDE).
-func TestLowDataWarningEndIsTheSdksCall(t *testing.T) {
-	header := sdkHeaderWith(t, "lowDataWarningEndedForBalance")
-	want := "inline bool lowDataWarningEndedForBalance(const LocalState& local_state, const std::optional<SubscriptionBalanceResult>& result) {"
-	if !strings.Contains(header, want) {
-		t.Errorf("urnetwork_sdk.hpp: missing %s", want)
-	}
 }

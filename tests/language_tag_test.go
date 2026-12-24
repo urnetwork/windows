@@ -12,11 +12,12 @@ import (
 // Compile and execute the portable language tag spec: the first language of
 // MRT's semicolon-separated Language qualifier.
 func TestLanguageTag(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("language tag tests require a C++20 compiler: ", err)
 	}
-	appDir := filepath.Join(repositoryRoot(t), "app")
+	appDir := filepath.Join(RepositoryRoot(t), "app")
 	program := filepath.Join(t.TempDir(), "language-tag-tests")
 	build := exec.Command(compiler, "-std=c++20", "-Wall", "-Wextra", "-Werror",
 		"-I"+filepath.Join(appDir, "src", "App"),
@@ -37,7 +38,7 @@ func TestLanguageTag(t *testing.T) {
 // the server refuses (POST /client/events: a locale is one token), finally.
 // PrimaryLanguage returns the list's first language.
 func TestPrimaryLanguageIsTheQualifierListsFirstLanguage(t *testing.T) {
-	localization := readAppSource(t, "Localization.cpp")
+	localization := ReadAppSource(t, "Localization.cpp")
 	definition := strings.Index(localization, "std::string PrimaryLanguage() {")
 	if definition < 0 {
 		t.Fatal("Localization.cpp does not define PrimaryLanguage")

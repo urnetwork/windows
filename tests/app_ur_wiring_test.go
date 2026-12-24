@@ -12,7 +12,7 @@ import (
 // The app's own ur (sidecar DESIGN.md 18.4): a plain file beside URnetwork.exe, put there before the installer
 // harvests and the signing step signs, for each architecture its own, and never a service, task or Run value.
 func TestAppCarriesItsOwnUr(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	read := func(path string) string {
 		t.Helper()
 		data, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(path)))
@@ -57,15 +57,15 @@ func TestAppCarriesItsOwnUr(t *testing.T) {
 // before anything of the app does, with no window, and ends. ur.exe writes the Run value; the uninstall deletes it by the
 // name both use, and an upgrade keeps it.
 func TestSidecarStartsAtASignInWithoutTheApp(t *testing.T) {
-	main := stripComments(readAppSource(t, "main.cpp"))
+	main := StripComments(ReadAppSource(t, "main.cpp"))
 	_, entry, ok := strings.Cut(main, "int __stdcall wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {")
 	if !ok || !strings.HasPrefix(strings.TrimSpace(entry), "if (urnw::LaunchedToStartSidecar()) return urnw::StartSidecar();") {
 		t.Error("wWinMain does not begin with the sidecar's start")
 	}
-	if !strings.Contains(stripComments(readAppSource(t, "SidecarStart.h")), `kStartSidecarArgument = L"--start-sidecar";`) {
+	if !strings.Contains(StripComments(ReadAppSource(t, "SidecarStart.h")), `kStartSidecarArgument = L"--start-sidecar";`) {
 		t.Error("SidecarStart.h: ur.exe writes the Run value with --start-sidecar")
 	}
-	start := stripComments(readAppSource(t, "SidecarStart.cpp"))
+	start := StripComments(ReadAppSource(t, "SidecarStart.cpp"))
 	for _, part := range []string{
 		"instance::HasArgument(::GetCommandLineW(), kStartSidecarArgument)", "if (UpdateInProgress()) return 0;",
 		`folder + L"ur.exe"`, `app-daemon background"`, "CREATE_NO_WINDOW",
@@ -74,10 +74,10 @@ func TestSidecarStartsAtASignInWithoutTheApp(t *testing.T) {
 			t.Errorf("SidecarStart.cpp lacks %q", part)
 		}
 	}
-	if !strings.Contains(stripComments(readCommonSource(t, "Ids.h")), `kSidecarRunValue[] = L"URnetwork sidecar";`) {
+	if !strings.Contains(StripComments(readCommonSource(t, "Ids.h")), `kSidecarRunValue[] = L"URnetwork sidecar";`) {
 		t.Error("Ids.h: ur.exe writes the Run value as \"URnetwork sidecar\"")
 	}
-	data, err := os.ReadFile(filepath.Join(repositoryRoot(t), "app", "installer", "Package.wxs"))
+	data, err := os.ReadFile(filepath.Join(RepositoryRoot(t), "app", "installer", "Package.wxs"))
 	if err != nil {
 		t.Fatal(err)
 	}

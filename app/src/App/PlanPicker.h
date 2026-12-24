@@ -1,8 +1,10 @@
 // The plan picker the onboarding welcome page and the upgrade sheet share:
-// the yearly plan in the Pro-gold dress (price, saving, the free trial line,
-// the Best value pill, the halo) selected by default, the monthly plan plain
-// below it with no trial. ONE implementation, so the two surfaces cannot
-// drift in order, default, copy or the CTA label rule (yearly -> "Start free
+// the yearly plan in the Pro-gold dress (the billed price, the monthly
+// equivalent under it, the free trial line, the halo) selected by default,
+// the monthly plan plain below it with no trial. No badge on either card
+// (owner, 2026-12-19: "No badge at all": no saving and no Best value pill).
+// ONE implementation, so the two surfaces cannot drift in order, default,
+// copy or the CTA label rule (yearly -> "Start free
 // trial", monthly -> "Subscribe": only the yearly plan carries the trial, and
 // only while the server states one, PriceTierView::yearlyTrialDays).
 //
@@ -26,8 +28,8 @@ namespace urnw {
 
 class PlanPicker {
  public:
-  // Builds the plans block (the halo, the yearly card with the Best value
-  // pill, the monthly card) and returns it for the host to place.
+  // Builds the plans block (the halo, the yearly card, the monthly card) and
+  // returns it for the host to place.
   winrt::Microsoft::UI::Xaml::Controls::Grid Build();
   bool Yearly() const { return state_->yearly; }
   // Select a plan programmatically: repaints, does NOT fire onSelect (the

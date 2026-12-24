@@ -28,7 +28,7 @@ func watchdogSettingsTestProgram(t *testing.T, name string, mutate func(string) 
 	if err != nil {
 		t.Fatal("watchdog settings tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	includeDir := t.TempDir()
 	for _, header := range watchdogSettingsHeaders {
 		source, err := os.ReadFile(filepath.Join(root, "app", "src", "Service", header))
@@ -58,7 +58,8 @@ func watchdogSettingsTestProgram(t *testing.T, name string, mutate func(string) 
 // Execute the spec: the freeze gaps at the defaults, settings other than the
 // defaults honoured, and a readiness that keeps the watchdog's capture timing.
 func TestWatchdogSettings(t *testing.T) {
-	project := readServiceSource(t, "Service.vcxproj")
+	t.Parallel()
+	project := ReadServiceSource(t, "Service.vcxproj")
 	for _, header := range watchdogSettingsHeaders {
 		if !strings.Contains(project, `<ClInclude Include="`+header+`" />`) {
 			t.Errorf("Service.vcxproj does not list %s", header)
@@ -86,6 +87,7 @@ func requireWatchdogSettingsFailure(t *testing.T, name string, mutate func(strin
 // A stall told to the device as a network change: every load stall of 5 s or
 // more kicked every transport and cancelled its dial.
 func TestFreezeResponseRejectsKickingOnAStall(t *testing.T) {
+	t.Parallel()
 	requireWatchdogSettingsFailure(t, "NetworkChangeNotify.h", func(source string) string {
 		return strings.Replace(source,
 			"  response.networkChanged = response.rebase && tickGapMillis >= networkChangeMillis;",
@@ -96,6 +98,7 @@ func TestFreezeResponseRejectsKickingOnAStall(t *testing.T) {
 // A readiness that keeps its freshness window in a constant: the watchdog's
 // capture timing, handed down by the controller, was never the one in force.
 func TestWatchdogSettingsRejectsAReadinessThatIgnoresItsTiming(t *testing.T) {
+	t.Parallel()
 	requireWatchdogSettingsFailure(t, "CaptureReadiness.h", func(source string) string {
 		return strings.Replace(source, "    return 0 <= age && age <= settings_.freshnessMillis;",
 			"    return 0 <= age && age <= 8000 + 0 * settings_.freshnessMillis;", 1)

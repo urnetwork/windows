@@ -19,11 +19,11 @@ import (
 
 func browserSignInSheetSource(t *testing.T) string {
 	t.Helper()
-	path := filepath.Join(repositoryRoot(t), "app", "src", "App", "BrowserSignInSheet.cpp")
+	path := filepath.Join(RepositoryRoot(t), "app", "src", "App", "BrowserSignInSheet.cpp")
 	if _, err := os.Stat(path); err != nil {
 		t.Fatal("BrowserSignInSheet.cpp is missing: the browser sign-in sheet has its own file")
 	}
-	return stripComments(lf(readFileOrFail(t, path)))
+	return StripComments(Lf(readFileOrFail(t, path)))
 }
 
 // The sheet opens the site to sign in at, observes the launcher, and holds the code in a
@@ -40,7 +40,7 @@ func TestBrowserSignInSheetIsThePasteFlow(t *testing.T) {
 		}
 	}
 	// the one page it opens, and every launch of the browser is awaited
-	provideRequire(t, "BrowserSignInSheet.cpp", sheet, `constexpr const wchar_t* kManualSignInUrl = L"https://ur.io";`,
+	ProvideRequire(t, "BrowserSignInSheet.cpp", sheet, `constexpr const wchar_t* kManualSignInUrl = L"https://ur.io";`,
 		"co_await LaunchInBrowser(hstring{kManualSignInUrl});")
 	if count := strings.Count(sheet, "LaunchInBrowser("); count != 3 { // the declaration, the call and the definition
 		t.Errorf("BrowserSignInSheet.cpp names LaunchInBrowser %d times; the button's coroutine alone launches the browser", count)
@@ -51,17 +51,17 @@ func TestBrowserSignInSheetIsThePasteFlow(t *testing.T) {
 		}
 	}
 	// the field holds a credential: a password box, emptied when it is submitted and when the sheet closes
-	provideRequire(t, "BrowserSignInSheet.cpp", sheet,
+	ProvideRequire(t, "BrowserSignInSheet.cpp", sheet,
 		"pasteBox_ = PasswordBox();", "pasteBox_.PasswordRevealMode(PasswordRevealMode::Hidden);")
 	signOutRequireInOrder(t, "BrowserSignInSheet::SubmitPastedCode",
-		definitionBody(t, "BrowserSignInSheet.cpp", sheet, "void BrowserSignInSheet::SubmitPastedCode() {"),
+		DefinitionBody(t, "BrowserSignInSheet.cpp", sheet, "void BrowserSignInSheet::SubmitPastedCode() {"),
 		regexp.QuoteMeta("pasted_ = Narrow(pasteBox_.Password().c_str());"), regexp.QuoteMeta(`pasteBox_.Password(L"");`))
-	provideRequire(t, "BrowserSignInSheet::OnClosed",
-		definitionBody(t, "BrowserSignInSheet.cpp", sheet, "void BrowserSignInSheet::OnClosed() {"),
+	ProvideRequire(t, "BrowserSignInSheet::OnClosed",
+		DefinitionBody(t, "BrowserSignInSheet.cpp", sheet, "void BrowserSignInSheet::OnClosed() {"),
 		"closed_ = true;", `pasteBox_.Password(L"");`)
 	// Sign in closes the sheet on the code, Enter in the field is Sign in, and the sheet opens on its field
-	build := definitionBody(t, "BrowserSignInSheet.cpp", sheet, "void BrowserSignInSheet::Build(XamlRoot const& root) {")
-	provideRequire(t, "BrowserSignInSheet::Build", build,
+	build := DefinitionBody(t, "BrowserSignInSheet.cpp", sheet, "void BrowserSignInSheet::Build(XamlRoot const& root) {")
+	ProvideRequire(t, "BrowserSignInSheet::Build", build,
 		"theme::Track(dialog_);", `dialog_.SecondaryButtonText(Loc("sign_in"));`, `dialog_.CloseButtonText(Loc("cancel"));`,
 		"dialog_.DefaultButton(ContentDialogButton::Secondary);", "if (auto self = weak.lock()) self->SubmitPastedCode();",
 		"if (auto self = weak.lock()) self->pasteBox_.Focus(FocusState::Programmatic);",
@@ -70,7 +70,7 @@ func TestBrowserSignInSheetIsThePasteFlow(t *testing.T) {
 		t.Error("the sheet has a primary button: its bar is Sign in and Cancel, and Open ur.io is in the sheet")
 	}
 	// it lives in its own file, so the seedphrase sheet's Closing handler is still the first in AuthSheets.cpp
-	if strings.Contains(stripComments(lf(readAppSource(t, "AuthSheets.cpp"))), "BrowserSignInSheet") {
+	if strings.Contains(StripComments(Lf(ReadAppSource(t, "AuthSheets.cpp"))), "BrowserSignInSheet") {
 		t.Error("AuthSheets.cpp holds the browser sign-in sheet: build_contract_test.go finds the seedphrase sheet's Closing handler first in that file")
 	}
 }
@@ -80,11 +80,11 @@ func TestBrowserSignInSheetIsThePasteFlow(t *testing.T) {
 func TestBrowserSignInSheetCoroutineLetsNoExceptionOut(t *testing.T) {
 	sheet := browserSignInSheetSource(t)
 	signOutRequireInOrder(t, "BrowserSignInSheet::OpenManualSignIn",
-		definitionBody(t, "BrowserSignInSheet.cpp", sheet, "winrt::fire_and_forget BrowserSignInSheet::OpenManualSignIn() {"),
+		DefinitionBody(t, "BrowserSignInSheet.cpp", sheet, "winrt::fire_and_forget BrowserSignInSheet::OpenManualSignIn() {"),
 		regexp.QuoteMeta("starting_ = true;"), regexp.QuoteMeta("try {"), regexp.QuoteMeta("co_await LaunchInBrowser("),
 		regexp.QuoteMeta("} catch (...) {"), regexp.QuoteMeta("starting_ = false;"))
 	signOutRequireInOrder(t, "LaunchInBrowser",
-		definitionBody(t, "BrowserSignInSheet.cpp", sheet, "winrt::Windows::Foundation::IAsyncOperation<bool> LaunchInBrowser(hstring url) {"),
+		DefinitionBody(t, "BrowserSignInSheet.cpp", sheet, "winrt::Windows::Foundation::IAsyncOperation<bool> LaunchInBrowser(hstring url) {"),
 		regexp.QuoteMeta("try {"), regexp.QuoteMeta("co_await winrt::Windows::System::Launcher::LaunchUriAsync("),
 		regexp.QuoteMeta("} catch (...) {"), regexp.QuoteMeta("launched = false;"), regexp.QuoteMeta("co_return launched;"))
 }
@@ -98,7 +98,7 @@ func TestBrowserSignInSheetUsesOnlyItsStrings(t *testing.T) {
 		"sso_browser_open_failed": true, "auth_code": true, "sign_in": true, "cancel": true,
 	}
 	tagged := map[string]bool{}
-	for _, line := range strings.Split(lf(readAppSource(t, filepath.Join("Strings", "windows-keys.txt"))), "\n") {
+	for _, line := range strings.Split(Lf(ReadAppSource(t, filepath.Join("Strings", "windows-keys.txt"))), "\n") {
 		tagged[strings.TrimSpace(line)] = true
 	}
 	used := 0
@@ -114,5 +114,5 @@ func TestBrowserSignInSheetUsesOnlyItsStrings(t *testing.T) {
 	if used == 0 {
 		t.Fatal("no string lookups found in BrowserSignInSheet.cpp; update this contract")
 	}
-	provideRequire(t, "BrowserSignInSheet.cpp", sheet, `Adv("adv_open_ur_io", L"Open ur.io")`, `Loc("sso_browser_open_failed")`)
+	ProvideRequire(t, "BrowserSignInSheet.cpp", sheet, `Adv("adv_open_ur_io", L"Open ur.io")`, `Loc("sso_browser_open_failed")`)
 }

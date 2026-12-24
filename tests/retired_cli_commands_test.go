@@ -17,7 +17,7 @@ import (
 // locale (support inbox 7934).
 func TestNoCatalogStringNamesARetiredCliCommand(t *testing.T) {
 	retired := regexp.MustCompile(`\b(un)?bind-head\b`)
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	catalogs, err := filepath.Glob(filepath.Join(root, "app", "src", "App", "Strings", "*", "Resources.resw"))
 	if err != nil || len(catalogs) == 0 {
 		t.Fatalf("no catalogs found: %v", err)
@@ -42,7 +42,7 @@ func TestTop200BindingStepsNameFleetSign(t *testing.T) {
 		"site_app_top200_step_bind":        {"provider fleet sign", "~/.urnetwork/.provider.key"},
 		"site_app_top200_hotkey_sign_hint": {"provider fleet sign", "--hotkey_seed_file", "--client_id"},
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	// the site keys ship in the six site locales only
 	for _, locale := range []string{"ar", "de", "en", "es", "ru", "zh-Hans"} {
 		catalog := filepath.Join(root, "app", "src", "App", "Strings", locale, "Resources.resw")

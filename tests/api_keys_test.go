@@ -5,7 +5,6 @@ package tests
 import (
 	"html"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -21,35 +20,6 @@ import (
 // wiped when the sheet closes, never logged or stored), the delete
 // confirmation, the Account row and the window's open, close and sign-out.
 
-// Compile the API keys spec (app/tools/api-keys-tests.cpp, header-only).
-// extra adds compiler arguments ahead of the source.
-func buildApiKeysTests(t *testing.T, extra ...string) string {
-	t.Helper()
-	compiler, err := exec.LookPath("c++")
-	if err != nil {
-		t.Fatal("api keys tests require a C++20 compiler: ", err)
-	}
-	root := repositoryRoot(t)
-	program := filepath.Join(t.TempDir(), "api-keys-tests")
-	arguments := []string{"-std=c++20", "-Wall", "-Wextra", "-Werror",
-		"-I" + filepath.Join(root, "app", "src", "App")}
-	arguments = append(arguments, extra...)
-	arguments = append(arguments, filepath.Join(root, "app", "tools", "api-keys-tests.cpp"), "-o", program)
-	if output, err := exec.Command(compiler, arguments...).CombinedOutput(); err != nil {
-		t.Fatalf("build api keys tests: %v\n%s", err, output)
-	}
-	return program
-}
-
-func runApiKeysTests(t *testing.T, program string) {
-	t.Helper()
-	if output, err := exec.Command(program).CombinedOutput(); err != nil {
-		t.Fatalf("api keys: %v\n%s", err, output)
-	} else {
-		t.Logf("%s", output)
-	}
-}
-
 // Compile and execute the API keys spec: the sdk's answers read as plain
 // values (failures, server errors, keys with no id, every create_time, the
 // list's order), the name a key is created with, the rows and "Unnamed key",
@@ -57,110 +27,15 @@ func runApiKeysTests(t *testing.T, program string) {
 // states, the confirmation, the model's fence and latest-load rule, and the
 // create sheet's steps with the one copy of the key.
 func TestApiKeysPresentation(t *testing.T) {
-	runApiKeysTests(t, buildApiKeysTests(t))
-}
-
-// The same spec with the readers run on the generated header's result types,
-// and the page's three calls made through the generated Api over a fake of
-// the C ABI functions it calls: the JSON the wrapper sends (the trimmed name,
-// the key's id) and the JSON the sdk answers with, as Go writes it, read the
-// way the page reads it. The header is git-ignored (fetch-deps unpacks it into
-// app/third_party/urnetwork-sdk/<arch>; URNETWORK_SDK_INCLUDE names another
-// directory) and needs nlohmann/json, so a host without them skips this, and
-// so does a header from before the API key calls.
-func TestApiKeysPresentationAgainstSdkHeader(t *testing.T) {
-	root := repositoryRoot(t)
-	sdkDir := apiKeysSdkHeaderDir(t, root)
-	if sdkDir == "" {
-		t.Skip("no urnetwork_sdk.hpp with the API key calls (set URNETWORK_SDK_INCLUDE)")
-	}
-	jsonDir, found := jsonIncludeDir(root)
-	if !found {
-		t.Skip("no nlohmann/json.hpp (set URNETWORK_JSON_INCLUDE)")
-	}
-	// System includes: the generated wrapper does not build with -Wextra -Werror.
-	extra := []string{"-DURNW_API_KEYS_TESTS_SDK", "-isystem", sdkDir}
-	if jsonDir != "" {
-		extra = append(extra, "-isystem", jsonDir)
-	}
-	t.Logf("against %s", filepath.Join(sdkDir, "urnetwork_sdk.hpp"))
-	runApiKeysTests(t, buildApiKeysTests(t, extra...))
-
-	// a key the reader leaves in the sdk's result on a failed answer
-	requireApiKeysFailureWith(t, extra, func(source string) string {
-		return strings.Replace(source, "    if (result && result->api_key) Wipe(*result->api_key);\n", "", 1)
-	}, "sdk header: a key on a failed answer is wiped, never shown")
-}
-
-// The directory of a urnetwork_sdk.hpp that has the API key calls, or "".
-func apiKeysSdkHeaderDir(t *testing.T, root string) string {
-	t.Helper()
-	explicit := os.Getenv("URNETWORK_SDK_INCLUDE")
-	candidates := []string{}
-	if explicit != "" {
-		candidates = append(candidates, explicit)
-	}
-	for _, arch := range []string{"amd64", "arm64"} {
-		candidates = append(candidates, filepath.Join(root, "app", "third_party", "urnetwork-sdk", arch))
-	}
-	for _, dir := range candidates {
-		header, err := os.ReadFile(filepath.Join(dir, "urnetwork_sdk.hpp"))
-		if err != nil {
-			if dir == explicit {
-				t.Fatalf("URNETWORK_SDK_INCLUDE=%s: %v", explicit, err)
-			}
-			continue
-		}
-		for _, want := range []string{"struct PublicAccountApiKey {", "void listApiKeys(ListApiKeysCallback callback) const;",
-			"void createApiKey(const std::optional<CreateApiKeyArgs>& args, CreateApiKeyCallback callback) const;",
-			"void deleteApiKey(const std::optional<DeleteApiKeyArgs>& args, DeleteApiKeyCallback callback) const;"} {
-			if !strings.Contains(string(header), want) {
-				if dir == explicit {
-					t.Fatalf("URNETWORK_SDK_INCLUDE=%s: urnetwork_sdk.hpp has no %s", explicit, want)
-				}
-				t.Logf("%s: urnetwork_sdk.hpp predates the API key calls", dir)
-				dir = ""
-				break
-			}
-		}
-		if dir != "" {
-			return dir
-		}
-	}
-	return ""
+	t.Parallel()
+	RunApiKeysTests(t, BuildApiKeysTests(t))
 }
 
 // Run the spec against a rewritten copy of ApiKeysPresentation.h and require
 // that it fails, naming want.
 func requireApiKeysFailure(t *testing.T, mutate func(string) string, want string) {
 	t.Helper()
-	requireApiKeysFailureWith(t, nil, mutate, want)
-}
-
-// requireApiKeysFailure, with the spec built with extra arguments ahead of the
-// rewritten header's directory (the sdk header build's).
-func requireApiKeysFailureWith(t *testing.T, extra []string, mutate func(string) string, want string) {
-	t.Helper()
-	const header = "ApiKeysPresentation.h"
-	root := repositoryRoot(t)
-	source, err := os.ReadFile(filepath.Join(root, "app", "src", "App", header))
-	if err != nil {
-		t.Fatal(err)
-	}
-	changed := mutate(string(source))
-	if changed == string(source) {
-		t.Fatalf("negative control did not change the production %s", header)
-	}
-	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, header), []byte(changed), 0600); err != nil {
-		t.Fatal(err)
-	}
-	// -iquote: searched for the spec's quoted include ahead of the app's -I
-	program := buildApiKeysTests(t, append(append([]string{}, extra...), "-iquote", dir)...)
-	output, err := exec.Command(program).CombinedOutput()
-	if err == nil || !strings.Contains(string(output), want) {
-		t.Fatalf("negative control on %s was not detected (want %q): %v\n%s", header, want, err, output)
-	}
+	RequireApiKeysFailureWith(t, nil, mutate, want)
 }
 
 // The spec catches each way the page could mishandle the key or misread the
@@ -171,6 +46,7 @@ func requireApiKeysFailureWith(t *testing.T, extra []string, mutate func(string)
 // reload dropping the list, a delete sent twice; a name of spaces shown, an
 // over-long name sent, and a confirmation that does not name the key.
 func TestApiKeysPresentationRejectsBrokenReadings(t *testing.T) {
+	t.Parallel()
 	controls := []struct {
 		old, new, want string
 	}{
@@ -220,7 +96,7 @@ func TestApiKeysPresentationRejectsBrokenReadings(t *testing.T) {
 // The spec's English is the catalog's: every key it reads, word for word, so
 // its cases read what the app shows.
 func TestApiKeysSpecEnglishIsTheCatalogs(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	spec, err := os.ReadFile(filepath.Join(root, "app", "tools", "api-keys-tests.cpp"))
 	if err != nil {
 		t.Fatal(err)
@@ -241,7 +117,7 @@ func TestApiKeysSpecEnglishIsTheCatalogs(t *testing.T) {
 		for _, part := range literal.FindAllSubmatch(match[2], -1) {
 			english += strings.ReplaceAll(string(part[1]), `\"`, `"`)
 		}
-		if got := html.UnescapeString(reswValue(t, root, "en", key)); got != english {
+		if got := html.UnescapeString(ReswValue(t, root, "en", key)); got != english {
 			t.Errorf("api-keys-tests.cpp's English for %s is %q; Strings/en/Resources.resw has %q", key, english, got)
 		}
 	}
@@ -261,11 +137,11 @@ var apiKeysStoreKeys = []string{
 // every locale the store translates the page into, and the page reads every
 // one of the screen's keys.
 func TestApiKeysStringsExist(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	keyPattern := regexp.MustCompile(`"(api_keys_[a-z0-9_]*)"`)
 	keys := map[string]bool{}
 	for _, name := range []string{"ApiKeysPresentation.h", "ApiKeysPage.cpp", "AccountPage.cpp"} {
-		for _, match := range keyPattern.FindAllStringSubmatch(stripComments(readAppSource(t, name)), -1) {
+		for _, match := range keyPattern.FindAllStringSubmatch(StripComments(ReadAppSource(t, name)), -1) {
 			keys[match[1]] = true
 		}
 	}
@@ -276,13 +152,13 @@ func TestApiKeysStringsExist(t *testing.T) {
 	}
 	for key := range keys {
 		for _, locale := range []string{"en", "de", "ja", "ar", "zh-Hans"} {
-			if reswValue(t, root, locale, key) == "" {
+			if ReswValue(t, root, locale, key) == "" {
 				t.Errorf("the API keys page reads %q, which %s/Resources.resw does not define", key, locale)
 			}
 		}
 	}
 	// the reused keys the page reads by name
-	page := stripComments(readAppSource(t, "ApiKeysPage.cpp"))
+	page := StripComments(ReadAppSource(t, "ApiKeysPage.cpp"))
 	for _, key := range []string{"refresh", "retry", "cancel", "done", "create", "loading", "account",
 		"please_login_to_urnetwork"} {
 		if !strings.Contains(page, `Loc("`+key+`")`) {
@@ -299,9 +175,9 @@ func TestApiKeysStringsExist(t *testing.T) {
 // defaults to Cancel, for the list the dialog opened over; and the window's
 // open, close, rail navigation and sign-out.
 func TestApiKeysPageWiring(t *testing.T) {
-	page := stripComments(readAppSource(t, "ApiKeysPage.cpp"))
+	page := StripComments(ReadAppSource(t, "ApiKeysPage.cpp"))
 	body := func(signature string) string {
-		return definitionBody(t, "ApiKeysPage.cpp", page, signature)
+		return DefinitionBody(t, "ApiKeysPage.cpp", page, signature)
 	}
 	requireAll := func(name, source string, wants ...string) {
 		t.Helper()
@@ -343,7 +219,7 @@ func TestApiKeysPageWiring(t *testing.T) {
 		"w_.ApiKeysBackButton().Click(", "w_.CloseApiKeys();", "w_.ApiKeysRefreshButton().Click(", "Refresh();",
 		"docsLink_.NavigateUri(winrt::Windows::Foundation::Uri(apikeys::kDocsUrl));",
 		"createButton_.Click(", "ShowCreateSheet();")
-	if !strings.Contains(readAppSource(t, "ApiKeysPresentation.h"),
+	if !strings.Contains(ReadAppSource(t, "ApiKeysPresentation.h"),
 		`inline constexpr const wchar_t* kDocsUrl = L"https://ur.io/docs/api";`) {
 		t.Error("the intro's link must be https://ur.io/docs/api")
 	}
@@ -396,9 +272,9 @@ func TestApiKeysPageWiring(t *testing.T) {
 
 	// the window: open from the Account row, closed by its back button, by any
 	// rail navigation and by a sign-out
-	window := stripComments(readAppSource(t, "MainWindow.xaml.cpp"))
+	window := StripComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
 	windowBody := func(signature string) string {
-		return definitionBody(t, "MainWindow.xaml.cpp", window, signature)
+		return DefinitionBody(t, "MainWindow.xaml.cpp", window, signature)
 	}
 	requireSessionsOrder(t, "MainWindow::OpenApiKeys", windowBody("void MainWindow::OpenApiKeys() {"),
 		"apiKeysOpen_ = true;", "AccountView().Visibility(Visibility::Collapsed);",
@@ -416,21 +292,21 @@ func TestApiKeysPageWiring(t *testing.T) {
 		"apiKeys_ = std::make_unique<urnw::ApiKeysPage>(*this);")
 
 	// the Account row, right after Sessions
-	account := stripComments(readAppSource(t, "AccountPage.cpp"))
+	account := StripComments(ReadAppSource(t, "AccountPage.cpp"))
 	requireAll("AccountPage::BuildApiKeysNav",
-		definitionBody(t, "AccountPage.cpp", account, "void AccountPage::BuildApiKeysNav() {"),
+		DefinitionBody(t, "AccountPage.cpp", account, "void AccountPage::BuildApiKeysNav() {"),
 		"w_.AccountApiKeysNavHost()", "kit::MakeRowGlyph(kApiKeysGlyph)", `Loc("api_keys_title")`,
 		`L"acceptance.account.api-keys"`, "w_.OpenApiKeys();")
 	requireSessionsOrder(t, "AccountPage::ApplyStrings",
-		definitionBody(t, "AccountPage.cpp", account, "void AccountPage::ApplyStrings() {"),
+		DefinitionBody(t, "AccountPage.cpp", account, "void AccountPage::ApplyStrings() {"),
 		"BuildSessionsNav();", "BuildApiKeysNav();")
 	requireAll("AccountPage::FocusApiKeysNav",
-		definitionBody(t, "AccountPage.cpp", account, "void AccountPage::FocusApiKeysNav() {"),
+		DefinitionBody(t, "AccountPage.cpp", account, "void AccountPage::FocusApiKeysNav() {"),
 		"apiKeysNavButton_.Focus(FocusState::Programmatic);")
 
 	// the markup: the page in Account's place, and the row's host right after
 	// the Sessions row's, ahead of the security rows
-	markup := readAppSource(t, "MainWindow.xaml")
+	markup := ReadAppSource(t, "MainWindow.xaml")
 	for _, name := range []string{"ApiKeysView", "ApiKeysPane", "ApiKeysBackButton", "ApiKeysPaneTitle",
 		"ApiKeysRefreshRing", "ApiKeysRefreshButton", "ApiKeysRefreshText", "ApiKeysIntroHost", "ApiKeysHost"} {
 		if !strings.Contains(markup, `x:Name="`+name+`"`) {
@@ -446,7 +322,7 @@ func TestApiKeysPageWiring(t *testing.T) {
 		t.Error("MainWindow.xaml: nothing may sit between the Sessions row and the API keys row")
 	}
 
-	project := readAppSource(t, "App.vcxproj")
+	project := ReadAppSource(t, "App.vcxproj")
 	for _, item := range []string{`<ClCompile Include="ApiKeysPage.cpp" />`, `<ClInclude Include="ApiKeysPage.h" />`,
 		`<ClInclude Include="ApiKeysPresentation.h" />`} {
 		if !strings.Contains(project, item) {
@@ -464,9 +340,9 @@ func TestApiKeysPageWiring(t *testing.T) {
 // wiped and taken off the screen when the sheet closes by any route, and never
 // logged, stored or sent anywhere else.
 func TestApiKeysCreateSheetKeepsTheKeyOnce(t *testing.T) {
-	page := stripComments(readAppSource(t, "ApiKeysPage.cpp"))
+	page := StripComments(ReadAppSource(t, "ApiKeysPage.cpp"))
 	body := func(signature string) string {
-		return definitionBody(t, "ApiKeysPage.cpp", page, signature)
+		return DefinitionBody(t, "ApiKeysPage.cpp", page, signature)
 	}
 	requireAll := func(name, source string, wants ...string) {
 		t.Helper()
@@ -550,7 +426,7 @@ func TestApiKeysCreateSheetKeepsTheKeyOnce(t *testing.T) {
 			t.Errorf("ApiKeysPage.cpp uses %s; nothing of the API keys page is stored or reported", call)
 		}
 	}
-	header := stripComments(readAppSource(t, "ApiKeysPage.h"))
+	header := StripComments(ReadAppSource(t, "ApiKeysPage.h"))
 	for _, member := range []string{"std::string secret", "std::string key_", "std::string apiKey"} {
 		if strings.Contains(header, member) {
 			t.Errorf("ApiKeysPage.h holds the key outside the sheet's CreateFlow (%s)", member)
@@ -562,6 +438,7 @@ func TestApiKeysCreateSheetKeepsTheKeyOnce(t *testing.T) {
 // as it was, so a key the server may have made stays hidden, is caught (the
 // windows audit's WIN-12).
 func TestApiKeysPresentationRejectsAnUnknownCreateLeftUnlisted(t *testing.T) {
+	t.Parallel()
 	requireApiKeysFailure(t, func(source string) string {
 		return replaceApiOnce(t, "ApiKeysPresentation.h", source,
 			"return outcome.ok || apierror::MayHaveTakenEffect(outcome.failureKind);", "return outcome.ok;")

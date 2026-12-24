@@ -18,7 +18,7 @@ import (
 
 // main.cpp, comments stripped.
 func appMainSource(t *testing.T) string {
-	return stripComments(readAppSource(t, "main.cpp"))
+	return StripComments(ReadAppSource(t, "main.cpp"))
 }
 
 // Each catch branch of text that ends the process with exit begins exiting
@@ -51,7 +51,7 @@ func relaunchRequireExitingBeforeEachBox(t *testing.T, where, text, exit string,
 // (AppController::ServeLaunch, launch_window_wiring_test.go).
 func TestRelaunchDuringQuitEveryLaunchGoesThroughTheGate(t *testing.T) {
 	main := appMainSource(t)
-	entry := definitionBody(t, "main.cpp", main, "int __stdcall wWinMain(")
+	entry := DefinitionBody(t, "main.cpp", main, "int __stdcall wWinMain(")
 	signOutRequireInOrder(t, "wWinMain", entry,
 		regexp.QuoteMeta("urnw::CreateExitingSignal();"),
 		regexp.QuoteMeta("AppInstance current = AppInstance::GetCurrent();"),
@@ -67,18 +67,18 @@ func TestRelaunchDuringQuitEveryLaunchGoesThroughTheGate(t *testing.T) {
 		t.Error("wWinMain must create the exiting signal and subscribe Activated before its first " +
 			"FindOrRegisterForKey: a redirect that arrives with no handler is consumed and lost")
 	}
-	take := definitionBody(t, "main.cpp", main, "void TakeRedirectedLaunch(AppActivationArguments const& redirected) {")
+	take := DefinitionBody(t, "main.cpp", main, "void TakeRedirectedLaunch(AppActivationArguments const& redirected) {")
 	signOutRequireInOrder(t, "TakeRedirectedLaunch", take,
 		regexp.QuoteMeta("urnw::LaunchRequestFromActivation(redirected);"),
 		regexp.QuoteMeta("urnw::Activations().Take("),
 		regexp.QuoteMeta("urnw::instance::kServeBudget"))
 
 	// one subscription, before the key: OnLaunched no longer subscribes
-	app := stripComments(readAppSource(t, "App.xaml.cpp"))
+	app := StripComments(ReadAppSource(t, "App.xaml.cpp"))
 	if strings.Count(main, ".Activated(") != 1 || strings.Contains(app, ".Activated(") {
 		t.Error("AppInstance::Activated must be subscribed once, in wWinMain before the key is registered")
 	}
-	launched := definitionBody(t, "App.xaml.cpp", app, "void App::OnLaunched(LaunchActivatedEventArgs const&) {")
+	launched := DefinitionBody(t, "App.xaml.cpp", app, "void App::OnLaunched(LaunchActivatedEventArgs const&) {")
 	signOutRequireInOrder(t, "App::OnLaunched", launched,
 		regexp.QuoteMeta("urnw::SetApp(std::move(controller));"),
 		regexp.QuoteMeta("urnw::Activations().Open("),
@@ -97,7 +97,7 @@ func TestRelaunchDuringQuitEveryLaunchGoesThroughTheGate(t *testing.T) {
 // before the gate refuses anything.
 func TestRelaunchDuringQuitEveryEndingRefusesLaunchesFirst(t *testing.T) {
 	controller := appControllerSource(t)
-	shutdown := definitionBody(t, "AppController.cpp", controller,
+	shutdown := DefinitionBody(t, "AppController.cpp", controller,
 		"void AppController::Shutdown(lifetime::Ending ending) {")
 	signOutRequireInOrder(t, "AppController::Shutdown", shutdown,
 		regexp.QuoteMeta("if (quitting_.exchange(true, std::memory_order_acq_rel)) return;"),
@@ -112,14 +112,14 @@ func TestRelaunchDuringQuitEveryEndingRefusesLaunchesFirst(t *testing.T) {
 
 	// each of OnLaunched's failure exits begins exiting before its box, and so
 	// does each of wWinMain's own exits once XAML has been started
-	app := stripComments(readAppSource(t, "App.xaml.cpp"))
-	launched := definitionBody(t, "App.xaml.cpp", app, "void App::OnLaunched(LaunchActivatedEventArgs const&) {")
+	app := StripComments(ReadAppSource(t, "App.xaml.cpp"))
+	launched := DefinitionBody(t, "App.xaml.cpp", app, "void App::OnLaunched(LaunchActivatedEventArgs const&) {")
 	relaunchRequireExitingBeforeEachBox(t, "App::OnLaunched", launched, "app.Exit();", 4)
 	unhandled := handlerSource(t, "App.xaml.cpp", app, "UnhandledException(")
 	signOutRequireInOrder(t, "App's UnhandledException handler", unhandled,
 		regexp.QuoteMeta("urnw::BeginExiting();"),
 		regexp.QuoteMeta("urnw::FailVisible(L\"URnetwork hit an unexpected error and has to close.\""))
-	entry := definitionBody(t, "main.cpp", appMainSource(t), "int __stdcall wWinMain(")
+	entry := DefinitionBody(t, "main.cpp", appMainSource(t), "int __stdcall wWinMain(")
 	at := strings.Index(entry, "Application::Start(")
 	if at < 0 {
 		t.Fatal("wWinMain no longer calls Application::Start; update this contract")
@@ -133,20 +133,20 @@ func TestRelaunchDuringQuitEveryEndingRefusesLaunchesFirst(t *testing.T) {
 		regexp.QuoteMeta("urnw::BeginExiting();"),
 		regexp.QuoteMeta("if (!urnw::WasLaunched()) {"))
 
-	glue := stripComments(readAppSource(t, "SingleInstance.cpp"))
-	provideRequire(t, "urnw::BeginExiting", definitionBody(t, "SingleInstance.cpp", glue, "void BeginExiting() {"),
+	glue := StripComments(ReadAppSource(t, "SingleInstance.cpp"))
+	ProvideRequire(t, "urnw::BeginExiting", DefinitionBody(t, "SingleInstance.cpp", glue, "void BeginExiting() {"),
 		"Activations().Close();")
-	gate := definitionBody(t, "SingleInstance.cpp", glue, "instance::ActivationGate& Activations() {")
+	gate := DefinitionBody(t, "SingleInstance.cpp", glue, "instance::ActivationGate& Activations() {")
 	signOutRequireInOrder(t, "urnw::Activations", gate,
 		regexp.QuoteMeta("new instance::ActivationGate("),
 		regexp.QuoteMeta("if (g_exitingSignal) ::SetEvent(g_exitingSignal);"))
-	create := definitionBody(t, "SingleInstance.cpp", glue, "void CreateExitingSignal() {")
+	create := DefinitionBody(t, "SingleInstance.cpp", glue, "void CreateExitingSignal() {")
 	signOutRequireInOrder(t, "urnw::CreateExitingSignal", create,
 		regexp.QuoteMeta("ExitingSignalName(::GetCurrentProcessId());"),
 		`::CreateEventW\(nullptr,\s*TRUE,\s*FALSE,`,
 		regexp.QuoteMeta("if (::GetLastError() == ERROR_ALREADY_EXISTS) ::ResetEvent(g_exitingSignal);"))
-	provideRequire(t, "SingleInstance.cpp's ExitingSignalName", glue, "ids::kExitingSignalPrefix, processId")
-	provideRequire(t, "Ids.h", stripComments(readCommonSource(t, "Ids.h")),
+	ProvideRequire(t, "SingleInstance.cpp's ExitingSignalName", glue, "ids::kExitingSignalPrefix, processId")
+	ProvideRequire(t, "Ids.h", StripComments(readCommonSource(t, "Ids.h")),
 		`inline constexpr wchar_t kExitingSignalPrefix[] = L"Local\\URnetwork.Desktop.Exiting.";`)
 }
 
@@ -160,7 +160,7 @@ func TestRelaunchDuringQuitEveryEndingRefusesLaunchesFirst(t *testing.T) {
 // running" box.
 func TestRelaunchDuringQuitALaunchWaitsForTheExitingInstance(t *testing.T) {
 	main := appMainSource(t)
-	entry := definitionBody(t, "main.cpp", main, "int __stdcall wWinMain(")
+	entry := DefinitionBody(t, "main.cpp", main, "int __stdcall wWinMain(")
 	signOutRequireInOrder(t, "wWinMain", entry,
 		regexp.QuoteMeta("Launcher launcher(args, primary);"),
 		regexp.QuoteMeta("urnw::instance::Launch(launcher);"),
@@ -173,7 +173,7 @@ func TestRelaunchDuringQuitALaunchWaitsForTheExitingInstance(t *testing.T) {
 		regexp.QuoteMeta("::ExitProcess(1);"),
 		regexp.QuoteMeta("Application::Start("))
 
-	redirect := definitionBody(t, "main.cpp", main, "urnw::instance::RedirectAttempt Launcher::Redirect() {")
+	redirect := DefinitionBody(t, "main.cpp", main, "urnw::instance::RedirectAttempt Launcher::Redirect() {")
 	signOutRequireInOrder(t, "Launcher::Redirect", redirect,
 		regexp.QuoteMeta("watch_.emplace(holder_.ProcessId());"),
 		regexp.QuoteMeta("if (watch_->Gone()) return {.result = RedirectResult::HolderGone, .holderExiting = true};"),
@@ -190,37 +190,37 @@ func TestRelaunchDuringQuitALaunchWaitsForTheExitingInstance(t *testing.T) {
 	signOutRequireInOrder(t, "Launcher::Register", register,
 		regexp.QuoteMeta("watch_.reset();"),
 		regexp.QuoteMeta("holder_ = AppInstance::FindOrRegisterForKey(kInstanceKey);"))
-	provideRequire(t, "Launcher::AwaitHolderExit",
+	ProvideRequire(t, "Launcher::AwaitHolderExit",
 		quitSourceFrom(t, "Launcher", launcher, "bool AwaitHolderExit() {", "\n  }\n"),
 		"watch_->AwaitExit(urnw::instance::kExitingHolderBudget)")
 
 	// only an instance that still runs and is not exiting is "already running"
-	report := definitionBody(t, "main.cpp", main,
+	report := DefinitionBody(t, "main.cpp", main,
 		"void ReportLaunchFailure(urnw::instance::LaunchResult result, const std::wstring& detail) {")
 	closing := quitSourceFrom(t, "ReportLaunchFailure", report, "case LaunchResult::StillClosing:", "return;")
-	provideRequire(t, "ReportLaunchFailure's StillClosing case", closing, "URnetwork is still closing")
+	ProvideRequire(t, "ReportLaunchFailure's StillClosing case", closing, "URnetwork is still closing")
 	quitForbid(t, "ReportLaunchFailure's StillClosing case", closing,
 		"an exiting instance is not a running one", "already running")
-	provideRequire(t, "ReportLaunchFailure's NoResponse case",
+	ProvideRequire(t, "ReportLaunchFailure's NoResponse case",
 		quitSourceFrom(t, "ReportLaunchFailure", report, "case LaunchResult::NoResponse:", "return;"),
 		"URnetwork is already running, but it did not respond.")
 
-	glue := stripComments(readAppSource(t, "SingleInstance.cpp"))
-	watch := definitionBody(t, "SingleInstance.cpp", glue, "HolderWatch::HolderWatch(std::uint32_t processId) {")
+	glue := StripComments(ReadAppSource(t, "SingleInstance.cpp"))
+	watch := DefinitionBody(t, "SingleInstance.cpp", glue, "HolderWatch::HolderWatch(std::uint32_t processId) {")
 	signOutRequireInOrder(t, "HolderWatch::HolderWatch", watch,
 		regexp.QuoteMeta("process_ = ::OpenProcess(SYNCHRONIZE, FALSE, processId);"),
 		regexp.QuoteMeta("if (!process_) gone_ = ::GetLastError() == ERROR_INVALID_PARAMETER;"),
 		regexp.QuoteMeta("exitingSignal_ = ::OpenEventW(SYNCHRONIZE, FALSE, ExitingSignalName(processId).c_str());"))
-	provideRequire(t, "HolderWatch::AwaitRedirect",
-		definitionBody(t, "SingleInstance.cpp", glue, "HolderWatch::RedirectWait HolderWatch::AwaitRedirect("),
+	ProvideRequire(t, "HolderWatch::AwaitRedirect",
+		DefinitionBody(t, "SingleInstance.cpp", glue, "HolderWatch::RedirectWait HolderWatch::AwaitRedirect("),
 		"HANDLE handles[] = {static_cast<HANDLE>(done), static_cast<HANDLE>(process_)};",
 		"AwaitAny(handles, process_ ? 2 : 1, budget, &index);",
 		"return index == 0 ? RedirectWait::Done : RedirectWait::HolderGone;")
-	provideRequire(t, "HolderWatch::Exiting", glue,
+	ProvideRequire(t, "HolderWatch::Exiting", glue,
 		"bool HolderWatch::Exiting() const { return Signalled(exitingSignal_) || Signalled(process_); }")
 
-	project := readAppSource(t, "App.vcxproj")
-	provideRequire(t, "App.vcxproj", project,
+	project := ReadAppSource(t, "App.vcxproj")
+	ProvideRequire(t, "App.vcxproj", project,
 		`<ClCompile Include="SingleInstance.cpp"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>`,
 		`<ClInclude Include="SingleInstance.h" />`)
 }

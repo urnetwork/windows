@@ -110,7 +110,7 @@
   </data>
   <data name="account_too_many_tries" xml:space="preserve">
     <value>Demasiados intentos. Inténtalo de nuevo más tarde.</value>
-    <comment>Email change and payout wallet disconnect: too many requests or codes were sent (rate limited); the person tries again later.</comment>
+    <comment>Email change, payout wallet disconnect, and the sign-in verify step (a 429: the sdk's VerifyRefusalKindForError too_many_tries): too many requests or codes were sent (rate limited); the person tries again later.</comment>
   </data>
   <data name="active_extenders" xml:space="preserve">
     <value>Extensores activos</value>
@@ -348,8 +348,8 @@
     <comment>Settings, kill switch: Disconnect always restores the internet; the switch only covers drops the user did not ask for.</comment>
   </data>
   <data name="adv_kill_switch_dns_window" xml:space="preserve">
-    <value>Mientras está activado y nada se está conectando, nada sale de este dispositivo - ni siquiera las consultas de nombres. Durante un intento de conexión, las consultas de nombres de cualquier app de este dispositivo pueden salir sin cifrar para que URnetwork llegue a sus servidores; todo lo demás sigue bloqueado.</value>
-    <comment>Settings, kill switch: what may leave the device while the switch is on, and the name-lookup window during a connection attempt.</comment>
+    <value>Mientras está activado y nada se está conectando, el tráfico queda retenido, también las consultas de nombres. Solo las apps y los sitios que elegiste para omitir la VPN pueden seguir conectándose. Durante un intento de conexión, las consultas de nombres de cualquier app de este dispositivo pueden salir sin cifrar para que URnetwork llegue a sus servidores; todo lo demás sigue retenido.</value>
+    <comment>Settings, kill switch: what may leave the device while the switch is on, and the name-lookup window during a connection attempt. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="adv_kill_switch_note" xml:space="preserve">
     <value>Si el túnel se cae de forma inesperada, bloquea el tráfico de este dispositivo en vez de dejarlo salir sin protección.</value>
@@ -360,12 +360,12 @@
     <comment>Kill switch: how to remove a block that is still in place when the device cannot reach the network; {command} is the shell command.</comment>
   </data>
   <data name="adv_kill_switch_state_armed" xml:space="preserve">
-    <value>En vigor: solo el tráfico de la red local sale de este dispositivo hasta que te conectes.</value>
-    <comment>Kill switch status: in force and armed, only local traffic leaves until connected.</comment>
+    <value>En vigor: hasta que te conectes, solo el tráfico de la red local y las apps y los sitios que elegiste para omitir la VPN salen de este dispositivo.</value>
+    <comment>Kill switch status: in force and armed, only local traffic leaves until connected. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="adv_kill_switch_state_connected" xml:space="preserve">
-    <value>En vigor: si el túnel se cae, el tráfico de este dispositivo se bloquea en vez de salir sin protección.</value>
-    <comment>Kill switch status: in force while connected, traffic is blocked if the tunnel drops.</comment>
+    <value>En vigor: si el túnel se cae, el tráfico queda retenido en vez de salir sin protección. Solo las apps y los sitios que elegiste para omitir la VPN pueden seguir conectándose.</value>
+    <comment>Kill switch status: in force while connected, traffic is blocked if the tunnel drops. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="adv_kill_switch_state_failed" xml:space="preserve">
     <value>El servicio del sistema de URnetwork no pudo instalar el Kill switch, así que el tráfico no se bloquea.</value>
@@ -1233,6 +1233,14 @@
     <value>Sin división por app — todas las apps usan la VPN</value>
     <comment>transfer stats and split rules</comment>
   </data>
+  <data name="app_split_include_launcher_note_linux" xml:space="preserve">
+    <value>Una app incluida usa la VPN cuando la abres desde su lanzador (solo con VPN).</value>
+    <comment>Linux, App split rules sheet: shown after app_split_precedence_note while any app is included (include mode). On Linux an app's rule takes effect through a launcher copy: an included app keeps the VPN only when opened from its "(VPN only)" launcher (include_app_launcher_name); every other app leaves outside the VPN. The suffix in parentheses must match include_app_launcher_name. Keep VPN unchanged.</comment>
+  </data>
+  <data name="app_split_lockdown_note" xml:space="preserve">
+    <value>El ajuste de Android «Bloquear conexiones sin VPN» está activado: las apps fuera de la VPN no pueden conectarse. Desactívalo en los ajustes de VPN de Android para que puedan conectarse.</value>
+    <comment>App split rules screen (Android): shown while Android's Always-on VPN setting "Block connections without VPN" is on, which blocks every app outside the VPN, so apps set to bypass it (or, with an included app, every other app) cannot connect at all.</comment>
+  </data>
   <data name="app_split_precedence_note" xml:space="preserve">
     <value>Las apps incluidas tienen prioridad: si hay alguna app incluida, solo las apps incluidas usan la VPN y las exclusiones no tienen efecto.</value>
     <comment>transfer stats and split rules</comment>
@@ -1244,6 +1252,22 @@
   <data name="app_split_starter" xml:space="preserve">
     <value>0 apps divididas</value>
     <comment>Generic starter label on the app-split panel when no apps are included or excluded yet (shown instead of "0 apps excluded").</comment>
+  </data>
+  <data name="app_split_unavailable" xml:space="preserve">
+    <value>No disponible en este ordenador</value>
+    <comment>Windows, App split rules: per-app split tunneling cannot work on this PC, because the driver it needs is not installed or Windows did not load it. Shown as the sheet's summary line and under the App split rules row in Settings. Keep PC as the usual word for the user's Windows computer.</comment>
+  </data>
+  <data name="app_split_unavailable_blocked_note" xml:space="preserve">
+    <value>Windows no cargó el controlador que necesita la división de túnel por app, así que las reglas de apps no se aplican en este ordenador. Tus reglas de apps se conservan.</value>
+    <comment>Windows, App split rules sheet: the line under "Not available on this PC" when Windows did not load the driver per-app split tunneling needs for another reason than its signature (a security policy blocked it, or loading it failed). The user's app rules are kept. Keep Windows unchanged.</comment>
+  </data>
+  <data name="app_split_unavailable_linux_note" xml:space="preserve">
+    <value>Este sistema Linux no admite las reglas de nftables que necesita la exclusión de apps, así que las apps abiertas desde sus lanzadores (fuera de la VPN) siguen en la VPN. Tus lanzadores se conservan.</value>
+    <comment>Linux, Exclude apps from the VPN sheet: the line under "Not available on this PC" (app_split_unavailable) when this Linux system cannot let excluded apps out of the VPN: its kernel rejects the nftables socket cgroupv2 match, nftables is not installed, or the kernel refused the rules. Apps opened from their (outside VPN) launchers then stay in the VPN; the launchers the user made are kept. The suffix in parentheses must match exclude_app_launcher_name, and launcher the word exclude_apps_launcher_note uses. Keep Linux and nftables unchanged.</comment>
+  </data>
+  <data name="app_split_unavailable_unsigned_note" xml:space="preserve">
+    <value>La división de túnel por app necesita un controlador de Windows que Microsoft debe firmar primero. Llegará en cuanto el controlador esté firmado. Tus reglas de apps se conservan y se aplicarán entonces.</value>
+    <comment>Windows, App split rules sheet: the line under "Not available on this PC" when per-app split tunneling cannot work yet because its Windows driver is not signed by Microsoft (the app does not install it until it is, or Windows refused it). It will work once Microsoft signs the driver; the user's app rules are kept until then. Keep Windows and Microsoft unchanged.</comment>
   </data>
   <data name="app_start_failed_detail" xml:space="preserve">
     <value>No se ha podido iniciar URnetwork. Sus registros están en {}.</value>
@@ -2730,10 +2754,6 @@
     <value>Mejores coincidencias</value>
     <comment>Label for a list or section showing the best matching results.</comment>
   </data>
-  <data name="best_value" xml:space="preserve">
-    <value>Mejor oferta</value>
-    <comment>Gold pill on the recommended (annual) plan card.</comment>
-  </data>
   <data name="beta_channel_line" xml:space="preserve">
     <value>Las versiones beta llegan por TestFlight en iPhone, iPad y Mac, por las pruebas de Google Play en Android y por la web.</value>
     <comment>The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card's channel line: how beta builds reach people. TestFlight, iPhone, iPad, Mac, Google Play and Android are product names; "the web" is ur.io/app's beta mode in a browser. The owner's wording, word for word (SB-4, 2026-12-16), approved for translation; gen/beta-strings.test.mjs pins the English.</comment>
@@ -2773,6 +2793,142 @@
   <data name="bittensor_continue_in_browser" xml:space="preserve">
     <value>Continúa en tu navegador y aprueba la solicitud en la extensión de {}.</value>
     <comment>Desktop: shown while the browser is open on the wallet page. The argument is the wallet product name (Talisman).</comment>
+  </data>
+  <data name="bittensor_convert_action" xml:space="preserve">
+    <value>Convertir a TAO</value>
+    <comment>Earnings screen, the payout card: link that opens the Convert SN25α to TAO screen.</comment>
+  </data>
+  <data name="bittensor_convert_balance" xml:space="preserve">
+    <value>En esta clave</value>
+    <comment>Convert SN25α to TAO screen, label before the SN25α this key holds.</comment>
+  </data>
+  <data name="bittensor_convert_body" xml:space="preserve">
+    <value>El TAO llega a esta misma clave. Para enviarlo, usa una billetera de Bittensor con tu frase de recuperación.</value>
+    <comment>Convert SN25α to TAO screen, under the title. The TAO stays on the key in this app, which can't send it.</comment>
+  </data>
+  <data name="bittensor_convert_confirm" xml:space="preserve">
+    <value>Convertir</value>
+    <comment>Convert SN25α to TAO screen, the button that sends the conversion.</comment>
+  </data>
+  <data name="bittensor_convert_done_body" xml:space="preserve">
+    <value>{0} se convirtieron en {1}.</value>
+    <comment>Convert SN25α to TAO screen, under bittensor_convert_done_title. Both amounts come with their unit, like 5 SN25α and 0.0208 TAO.</comment>
+  </data>
+  <data name="bittensor_convert_done_title" xml:space="preserve">
+    <value>Convertido</value>
+    <comment>Convert SN25α to TAO screen, title when the conversion is done.</comment>
+  </data>
+  <data name="bittensor_convert_error_amount" xml:space="preserve">
+    <value>Escribe una cantidad, como 1.5.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount: what was typed isn't a number.</comment>
+  </data>
+  <data name="bittensor_convert_error_amount_high" xml:space="preserve">
+    <value>Puedes convertir hasta {}.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount. The amount comes with its unit, SN25α.</comment>
+  </data>
+  <data name="bittensor_convert_error_amount_low" xml:space="preserve">
+    <value>La conversión mínima es de unos {}.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount. The amount comes with its unit, SN25α.</comment>
+  </data>
+  <data name="bittensor_convert_error_chain" xml:space="preserve">
+    <value>No se pudo conectar con Bittensor. Vuelve a intentarlo en un minuto.</value>
+    <comment>Convert SN25α to TAO screen, an error when Bittensor can't be reached.</comment>
+  </data>
+  <data name="bittensor_convert_error_expired" xml:space="preserve">
+    <value>Esta conversión no se completó a tiempo y ya no puede completarse. No se cobró nada.</value>
+    <comment>Convert SN25α to TAO screen, an error under bittensor_convert_failed_title: the time in which the transaction counts is over.</comment>
+  </data>
+  <data name="bittensor_convert_error_failed" xml:space="preserve">
+    <value>Bittensor no pudo completar esta conversión, así que no se vendió nada. La comisión de red se cobró de todos modos.</value>
+    <comment>Convert SN25α to TAO screen, an error under bittensor_convert_failed_title. Unlike the other errors, the fee is gone.</comment>
+  </data>
+  <data name="bittensor_convert_error_impact" xml:space="preserve">
+    <value>Tanto de una vez movería demasiado el precio. Convierte menos cada vez.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount: a sale of this size would lower the price too much.</comment>
+  </data>
+  <data name="bittensor_convert_error_nothing" xml:space="preserve">
+    <value>Aún no hay SN25α en esta clave.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount.</comment>
+  </data>
+  <data name="bittensor_convert_error_pending" xml:space="preserve">
+    <value>Otra transacción de esta clave aún está en camino. Vuelve a intentarlo en unos minutos.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount.</comment>
+  </data>
+  <data name="bittensor_convert_error_price" xml:space="preserve">
+    <value>El precio se movió, así que no se envió nada. Revisa los nuevos números y vuelve a intentarlo.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount: the price changed before the conversion was sent.</comment>
+  </data>
+  <data name="bittensor_convert_error_refused" xml:space="preserve">
+    <value>Bittensor rechazó esta conversión. No se cobró nada.</value>
+    <comment>Convert SN25α to TAO screen, an error under bittensor_convert_failed_title.</comment>
+  </data>
+  <data name="bittensor_convert_error_too_little" xml:space="preserve">
+    <value>Esta clave tiene muy poco SN25α para convertir. Tiene que cubrir la comisión y la conversión mínima de Bittensor.</value>
+    <comment>Convert SN25α to TAO screen, an error under the amount: even everything on the key is too little.</comment>
+  </data>
+  <data name="bittensor_convert_error_update" xml:space="preserve">
+    <value>Bittensor cambió la forma de convertir. La app necesita una actualización para poder convertir.</value>
+    <comment>Convert SN25α to TAO screen, an error: Bittensor's software changed and this version of the app can't convert.</comment>
+  </data>
+  <data name="bittensor_convert_failed_title" xml:space="preserve">
+    <value>No se convirtió nada</value>
+    <comment>Convert SN25α to TAO screen, title when nothing was converted. The text under it says why.</comment>
+  </data>
+  <data name="bittensor_convert_fee" xml:space="preserve">
+    <value>Comisión de red</value>
+    <comment>Convert SN25α to TAO screen, label before Bittensor's network fee.</comment>
+  </data>
+  <data name="bittensor_convert_fee_in_alpha" xml:space="preserve">
+    <value>Esta clave tiene muy poco TAO para la comisión, así que paga unos {} en su lugar.</value>
+    <comment>Convert SN25α to TAO screen, a note under the numbers. The amount comes with its unit, SN25α.</comment>
+  </data>
+  <data name="bittensor_convert_max" xml:space="preserve">
+    <value>Máx.</value>
+    <comment>Convert SN25α to TAO screen, short button in the amount field that fills in the most that can be converted.</comment>
+  </data>
+  <data name="bittensor_convert_minimum" xml:space="preserve">
+    <value>Se vende por al menos</value>
+    <comment>Convert SN25α to TAO screen, label before the lowest amount of TAO the sale accepts, before a fee paid in TAO. Below it nothing is sold.</comment>
+  </data>
+  <data name="bittensor_convert_price" xml:space="preserve">
+    <value>Precio de 1 SN25α</value>
+    <comment>Convert SN25α to TAO screen, label before the TAO that one SN25α is worth now.</comment>
+  </data>
+  <data name="bittensor_convert_receive" xml:space="preserve">
+    <value>Recibes unos</value>
+    <comment>Convert SN25α to TAO screen, label before the TAO that should arrive.</comment>
+  </data>
+  <data name="bittensor_convert_remainder" xml:space="preserve">
+    <value>Los otros {} también se convierten, porque Bittensor no conserva un saldo tan pequeño.</value>
+    <comment>Convert SN25α to TAO screen, a note under the numbers: what would be left is so small that Bittensor sells it too. The amount comes with its unit, SN25α.</comment>
+  </data>
+  <data name="bittensor_convert_sending_body" xml:space="preserve">
+    <value>Suele tardar unos segundos.</value>
+    <comment>Convert SN25α to TAO screen, under bittensor_convert_sending_title.</comment>
+  </data>
+  <data name="bittensor_convert_sending_title" xml:space="preserve">
+    <value>Enviando tu conversión</value>
+    <comment>Convert SN25α to TAO screen, title while the conversion is being sent.</comment>
+  </data>
+  <data name="bittensor_convert_title" xml:space="preserve">
+    <value>Convertir SN25α a TAO</value>
+    <comment>Convert SN25α to TAO screen, title.</comment>
+  </data>
+  <data name="bittensor_convert_unknown_body" xml:space="preserve">
+    <value>No pudimos confirmar qué hizo esta conversión. Revisa tu saldo antes de volver a convertir.</value>
+    <comment>Convert SN25α to TAO screen, under bittensor_convert_unknown_title.</comment>
+  </data>
+  <data name="bittensor_convert_unknown_title" xml:space="preserve">
+    <value>Revisa tu saldo</value>
+    <comment>Convert SN25α to TAO screen, title when the app couldn't confirm what a sent conversion did.</comment>
+  </data>
+  <data name="bittensor_convert_waiting_body" xml:space="preserve">
+    <value>Tu conversión se envió. Suele tardar alrededor de un minuto. Puedes cerrar la app y mirar más tarde.</value>
+    <comment>Convert SN25α to TAO screen, under bittensor_convert_waiting_title.</comment>
+  </data>
+  <data name="bittensor_convert_waiting_title" xml:space="preserve">
+    <value>Esperando a Bittensor</value>
+    <comment>Convert SN25α to TAO screen, title after sending, until Bittensor has confirmed.</comment>
   </data>
   <data name="bittensor_error_address_not_in_wallet" xml:space="preserve">
     <value>Tu billetera {} no tiene la dirección que introdujiste. Añade o conecta esa cuenta en la billetera, o introduce una dirección que tenga.</value>
@@ -3200,7 +3356,7 @@
   </data>
   <data name="bittensor_manual_copy_command" xml:space="preserve">
     <value>Copiar comando de btcli</value>
-    <comment>Button in ur.io's manual signing form: copies the full btcli command, which contains the message to sign.</comment>
+    <comment>Button that copies a full btcli command: in ur.io's manual signing form, and on the Top 200 screen of the one-tap claim in the apps.</comment>
   </data>
   <data name="bittensor_manual_copy_message" xml:space="preserve">
     <value>Copiar mensaje</value>
@@ -7244,6 +7400,26 @@ de la manera correcta</value>
     <value>Ayer</value>
     <comment>A list of mail in the Burner tab (B3 and B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The heading over the mail that came yesterday.</comment>
   </data>
+  <data name="buy_pro_add_year" xml:space="preserve">
+    <value>Añadir un año</value>
+    <comment>A small button beside the plan on the Account screen, for someone whose Pro renews by itself: buys one more year of Pro. The line under it is buy_pro_new_year_note.</comment>
+  </data>
+  <data name="buy_pro_change_to_yearly" xml:space="preserve">
+    <value>Cambiar al plan anual</value>
+    <comment>A small button beside the plan on the Account screen, for someone who pays for Pro by card every month: changes the plan to yearly billing. Also the title of the screen it opens. The line under the button is buy_pro_difference_note.</comment>
+  </data>
+  <data name="buy_pro_difference_note" xml:space="preserve">
+    <value>Hoy solo pagas la diferencia.</value>
+    <comment>The line under the button buy_pro_change_to_yearly: today's payment is the yearly price less what is left of the month already paid for.</comment>
+  </data>
+  <data name="buy_pro_new_plan_note" xml:space="preserve">
+    <value>Tu nuevo plan empieza cuando termina tu periodo actual.</value>
+    <comment>Under the button that buys the monthly plan by card while paid Pro time is left: charged today, starts later. Beside buy_pro_new_year_note, which is about a year.</comment>
+  </data>
+  <data name="buy_pro_new_year_note" xml:space="preserve">
+    <value>Tu nuevo año de Pro empieza cuando termina tu periodo actual.</value>
+    <comment>The line under buy_pro_add_year, and under crypto_term_renew (Renew) for someone whose Pro ends by itself. A year bought now starts when the time already paid for ends, so no paid day is lost. New year = the year of Pro bought now, never the holiday on January 1.</comment>
+  </data>
   <data name="by_default_you_get_10_gib_month_here_s_how_you" xml:space="preserve">
     <value>Por defecto recibes 10 GiB/mes. Así puedes ganar ancho de banda extra:</value>
     <comment>Used in Shared/Views/Introduction/IntroductionUsageBar.swift.</comment>
@@ -7254,7 +7430,7 @@ de la manera correcta</value>
   </data>
   <data name="bypass_vpn" xml:space="preserve">
     <value>Omitir la VPN</value>
-    <comment>App split rules: rule choice sending the app around the VPN (local route).</comment>
+    <comment>App split rules: rule choice sending the app around the VPN (local route). Also the DNS lookups list: the source of a lookup a bypass rule answered with the device's own resolver.</comment>
   </data>
   <data name="calendar_links_default" xml:space="preserve">
     <value>Calendario predeterminado</value>
@@ -7458,7 +7634,7 @@ de la manera correcta</value>
   </data>
   <data name="claim_unavailable_linux" xml:space="preserve">
     <value>Reclamar aún no está disponible en este dispositivo.</value>
-    <comment>Shown when the device cannot send claims (no gas key on this host).</comment>
+    <comment>Shown when the device cannot send claims (no gas key on this host). Linux and Windows.</comment>
   </data>
   <data name="claim_your_spot" xml:space="preserve">
     <value>Reclama tu puesto</value>
@@ -7503,6 +7679,14 @@ de la manera correcta</value>
   <data name="client_limit_upgrade_message" xml:space="preserve">
     <value>Tu plan gratuito conecta un número limitado de dispositivos a la vez. Pásate a UR Pro para conectar más o desconecta URnetwork en otro dispositivo.</value>
     <comment>Body under client_limit_reached, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. UR Pro allows more; Get Pro is the button beside it. Also shown when a sign-in on a new device is refused for the same limit. Keep UR Pro and URnetwork as they are.</comment>
+  </data>
+  <data name="client_limit_upgrade_message_count.one" xml:space="preserve">
+    <value>Tu plan gratuito conecta {} dispositivo a la vez. Pásate a UR Pro para conectar más o desconecta URnetwork en otro dispositivo.</value>
+    <comment>Body under client_limit_reached at the device-limit gate, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. Also shown when a sign-in on a new device is refused for the same limit. Replaces client_limit_upgrade_message there (English approved by the owner 2026-12-21). {count} is the free plan's connected-device limit (pro.yml concurrent_clients, today 2). UR Pro allows more; Get Pro is the button beside it. Keep UR Pro and URnetwork as they are.</comment>
+  </data>
+  <data name="client_limit_upgrade_message_count.other" xml:space="preserve">
+    <value>Tu plan gratuito conecta {} dispositivos a la vez. Pásate a UR Pro para conectar más o desconecta URnetwork en otro dispositivo.</value>
+    <comment>Body under client_limit_reached at the device-limit gate, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. Also shown when a sign-in on a new device is refused for the same limit. Replaces client_limit_upgrade_message there (English approved by the owner 2026-12-21). {count} is the free plan's connected-device limit (pro.yml concurrent_clients, today 2). UR Pro allows more; Get Pro is the button beside it. Keep UR Pro and URnetwork as they are.</comment>
   </data>
   <data name="client_statistics" xml:space="preserve">
     <value>Estadísticas del cliente</value>
@@ -8753,12 +8937,12 @@ de la manera correcta</value>
     <comment>Windows and Linux Connect page reason line when connecting failed.</comment>
   </data>
   <data name="conn_failsafe_armed" xml:space="preserve">
-    <value>Si URnetwork no responde en breve, la conexión se reiniciará automáticamente. Tu tráfico seguirá bloqueado hasta que se vuelva a conectar.</value>
-    <comment>Connect page notice while the service counts down to restarting a connection that stopped responding (Windows: appended to the line above; Linux: on its own on the notice line under the connect controls while no other notice is there). The user stays connected through the restart, and their traffic stays blocked until it reconnects, kill switch on or off (owner rule 2026-12-16: connected apps hold traffic, and restarts the app starts on its own keep it held).</comment>
+    <value>Si URnetwork no responde en breve, la conexión se reiniciará automáticamente. Hasta que se vuelva a conectar, el tráfico queda retenido, salvo el de las apps y los sitios que elegiste para omitir la VPN.</value>
+    <comment>Connect page notice while the service counts down to restarting a connection that stopped responding (Windows: appended to the line above; Linux: on its own on the notice line under the connect controls while no other notice is there). The user stays connected through the restart, and their traffic stays blocked until it reconnects, kill switch on or off (owner rule 2026-12-16: connected apps hold traffic, and restarts the app starts on its own keep it held). Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="conn_failsafe_blocked" xml:space="preserve">
-    <value>El túnel no podía transportar tráfico, así que URnetwork lo cerró. El Kill switch está activado, así que nada sale de este ordenador hasta que vuelvas a conectarte o desactives el Kill switch: no hay ninguna fuga.</value>
-    <comment>Windows and Linux Connect page line after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked.</comment>
+    <value>El túnel no podía transportar tráfico, así que URnetwork lo cerró. El Kill switch está activado, así que el tráfico queda retenido hasta que vuelvas a conectarte o desactives el Kill switch. Solo las apps y los sitios que elegiste para omitir la VPN pueden seguir conectándose.</value>
+    <comment>Windows and Linux Connect page line after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="conn_failsafe_restored" xml:space="preserve">
     <value>URnetwork te desconectó para que sigas en línea: el túnel estaba activo, pero no pasaba nada. Tu tráfico sale ahora con normalidad y NO está protegido. Pulsa Conectar para volver a intentarlo.</value>
@@ -8789,8 +8973,8 @@ de la manera correcta</value>
     <comment>Windows and Linux Connect page reason line while the platform asks the app to slow down.</comment>
   </data>
   <data name="conn_traffic_blocked" xml:space="preserve">
-    <value>No hay ningún proveedor que funcione ahora mismo: tu tráfico está bloqueado, no expuesto. Desconéctate para volver a tu conexión normal.</value>
-    <comment>Windows and Linux Connect page line while connected but no provider carries traffic, with leak protection in force (on Linux, the kill switch's block floor).</comment>
+    <value>No hay ningún proveedor que funcione ahora mismo: tu tráfico está retenido, no expuesto, salvo el de las apps y los sitios que elegiste para omitir la VPN. Desconéctate para volver a tu conexión normal.</value>
+    <comment>Windows and Linux Connect page line while connected but no provider carries traffic, with leak protection in force (on Linux, the kill switch's block floor). Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="conn_traffic_blocked_unprotected" xml:space="preserve">
     <value>No hay ningún proveedor que funcione ahora mismo: el tráfico que entra en el túnel no llega a ninguna parte y la protección contra fugas está desactivada, así que parte del tráfico puede saltársela. Desconéctate para volver a tu conexión normal.</value>
@@ -8809,8 +8993,8 @@ de la manera correcta</value>
     <comment>Windows tray tooltip while the tunnel is being stopped but its routes are still installed.</comment>
   </data>
   <data name="conn_tray_failsafe_blocked" xml:space="preserve">
-    <value>El túnel no podía transportar tráfico, así que URnetwork lo cerró. El Kill switch está activado, así que este ordenador sigue bloqueado y no hay ninguna fuga. Vuelve a conectarte o desactiva el Kill switch desde este menú.</value>
-    <comment>Windows tray notification after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked. "This menu" is the tray icon's menu.</comment>
+    <value>El túnel no podía transportar tráfico, así que URnetwork lo cerró. El Kill switch retiene el tráfico, salvo el de las apps y los sitios que elegiste para omitir la VPN. Vuelve a conectarte o desactívalo desde este menú.</value>
+    <comment>Windows tray notification after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked. "This menu" is the tray icon's menu. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.</comment>
   </data>
   <data name="conn_tray_failsafe_stopped" xml:space="preserve">
     <value>Desconectado (el túnel falló)</value>
@@ -8851,6 +9035,34 @@ de la manera correcta</value>
   <data name="connect_options" xml:space="preserve">
     <value>Opciones de conexión</value>
     <comment>A label displayed above the options for connecting to a tunnel.</comment>
+  </data>
+  <data name="connect_pill_auto_accessibility" xml:space="preserve">
+    <value>Modo de conexión Automático, con proveedores de Calidad. Cambiar a Velocidad.</value>
+    <comment>What VoiceOver, TalkBack and other screen readers say for the connection mode pill at the top right of the connect screen while a UR Pro member's connection mode is Auto (the pill reads "Quality" with an "Auto" tag). Auto uses Quality providers for Pro members; activating the pill switches the mode to Speed. Use the same words for Auto, Quality and Speed as the pill and the connection mode settings.</comment>
+  </data>
+  <data name="connect_pill_post_quantum" xml:space="preserve">
+    <value>Poscuántico</value>
+    <comment>The words on a small status pill at the top right of the connect screen (iPhone, iPad, Mac, Android, Windows, Linux), beside a lock icon, while the connection is connected with post-quantum encryption on: the connection is protected against future quantum computers. Screen readers say the same words. Keep it short, an adjective or short label: the pill has very little room. Use the same term as the Post-quantum encryption setting.</comment>
+  </data>
+  <data name="connect_pill_quality" xml:space="preserve">
+    <value>Calidad</value>
+    <comment>The words on the connection mode pill at the top right of the connect screen (iPhone, iPad, Mac, Android, Windows, Linux) for a UR Pro member whose connection mode is Auto: Auto uses Quality providers, the higher tier of providers Pro includes, so the pill names the tier, followed by a small "Auto" tag. One word, a noun naming the provider tier; keep it short, the pill has little room. Use the same word as in the pill's spoken label and in the Auto toast.</comment>
+  </data>
+  <data name="connect_pill_speed" xml:space="preserve">
+    <value>Velocidad</value>
+    <comment>The words on the connection mode pill at the top right of the connect screen (iPhone, iPad, Mac, Android, Windows, Linux) for a UR Pro member whose connection mode is Speed, which connects to more providers for the fastest setup. One word, the mode's name; keep it short, the pill has little room. Use the same word as in the pill's spoken label and in the Speed toast. Apple reads the word from advanced_speed (the same English "Speed").</comment>
+  </data>
+  <data name="connect_pill_speed_accessibility" xml:space="preserve">
+    <value>Modo de conexión Velocidad. Volver a Automático, que usa Calidad.</value>
+    <comment>What VoiceOver, TalkBack and other screen readers say for the connection mode pill at the top right of the connect screen while a UR Pro member's connection mode is Speed (the pill reads "Speed"). Activating the pill switches back to Auto, which uses Quality providers for Pro members. Use the same words for Auto, Quality and Speed as the pill and the connection mode settings.</comment>
+  </data>
+  <data name="connect_pill_toast_auto" xml:space="preserve">
+    <value>Automático: como miembro Pro, Automático usa proveedores de Calidad.</value>
+    <comment>A short message that shows for a few seconds at the bottom of the connect screen after a UR Pro member taps the connection mode pill (top right) and the mode switches from Speed back to Auto. For Pro members Auto uses Quality providers, the higher provider tier Pro includes. Keep "Pro" as is (the plan's name). Use the same words for Auto and Quality as the pill.</comment>
+  </data>
+  <data name="connect_pill_toast_speed" xml:space="preserve">
+    <value>Velocidad: se conecta a más proveedores para la configuración más rápida. Toca de nuevo para Automático.</value>
+    <comment>A short message that shows for a few seconds at the bottom of the connect screen after a UR Pro member taps the connection mode pill (top right) and the mode switches from Auto to Speed. Speed connects to more providers so the connection is set up fastest; another tap on the pill switches back to Auto. Use the same words for Speed and Auto as the pill.</comment>
   </data>
   <data name="connect_seeker_wallet" xml:space="preserve">
     <value>Conecta una billetera con el token Saga Genesis o el token de pre-pedido de Seeker</value>
@@ -9258,7 +9470,7 @@ de la manera correcta</value>
   </data>
   <data name="couldn_t_restore_purchases" xml:space="preserve">
     <value>No se pudieron restaurar las compras. Inténtalo de nuevo.</value>
-    <comment>Restore-purchases outcome: the App Store sync failed (e.g. the user cancelled the credentials prompt or the store was unreachable) and no entitlement was found locally (Shared/ViewModels/AppStoreSubscriptionManager.swift).</comment>
+    <comment>Restore-purchases outcome: the store could not be read (e.g. on apple the user cancelled the credentials prompt) and no purchase was found locally, or on android the server gave no answer yet (Shared/ViewModels/AppStoreSubscriptionManager.swift).</comment>
   </data>
   <data name="couldnt_open_wallet" xml:space="preserve">
     <value>No se ha podido abrir la billetera. Instálala e inténtalo de nuevo.</value>
@@ -9546,7 +9758,7 @@ de la manera correcta</value>
   </data>
   <data name="crypto_term_renew" xml:space="preserve">
     <value>Renovar</value>
-    <comment>Button on the notice that a crypto-paid year of Pro has ended: opens the plan picker to pay for another year.</comment>
+    <comment>Button on the notice that a crypto-paid year of Pro has ended: opens the plan picker to pay for another year. Also a small button beside the plan on the Account screen, for someone whose Pro ends by itself (the line under it: buy_pro_new_year_note).</comment>
   </data>
   <data name="current_api_n" xml:space="preserve">
     <value>API actual: {}</value>
@@ -11092,6 +11304,18 @@ de la manera correcta</value>
     <value>Dispositivo</value>
     <comment>device</comment>
   </data>
+  <data name="device_clock_ahead" xml:space="preserve">
+    <value>El reloj de este dispositivo va {} adelantado. Activa el ajuste automático de la fecha y la hora y luego vuelve a conectarte.</value>
+    <comment>Shown when URnetwork measured this device's clock more than 5 minutes ahead of the real time (sdk WindowStatus.DeviceClockWrong with a positive DeviceClockSkewMillis): as a banner while connected, and in place of the "Can't reach URnetwork" prompt when the connection stalls with device-clock-wrong. Where the platform allows, tapping it opens the system's date and time settings. {duration} is how far ahead, written by the platform's own duration formatter in the UI language, in full words, rounded to the minute ("8 hours", "1 hour 12 minutes"), and inserted as it comes: a translation places it where it needs no case ending (ru, uk, pl and cs give the difference as its own phrase).</comment>
+  </data>
+  <data name="device_clock_behind" xml:space="preserve">
+    <value>El reloj de este dispositivo va {} atrasado. Activa el ajuste automático de la fecha y la hora y luego vuelve a conectarte.</value>
+    <comment>Shown when URnetwork measured this device's clock more than 5 minutes behind the real time (sdk WindowStatus.DeviceClockWrong with a negative DeviceClockSkewMillis): as a banner while connected, and in place of the "Can't reach URnetwork" prompt when the connection stalls with device-clock-wrong. Where the platform allows, tapping it opens the system's date and time settings. {duration} is how far behind, written by the platform's own duration formatter in the UI language, in full words, rounded to the minute ("8 hours", "1 hour 12 minutes"), and inserted as it comes: a translation places it where it needs no case ending (ru, uk, pl and cs give the difference as its own phrase).</comment>
+  </data>
+  <data name="device_clock_fix_dual_boot" xml:space="preserve">
+    <value>Si este ordenador también ejecuta otro sistema operativo, o si es una máquina virtual, puede que no coincidan en la zona horaria del reloj de hardware: configura ambos para que lo mantengan en UTC.</value>
+    <comment>Windows and Linux only, under the device clock message (device_clock_ahead, device_clock_behind): the common cause of a clock off by whole hours on a computer that also runs another operating system (one keeps the hardware clock in local time, the other in UTC), or on a virtual machine that reads the host's hardware clock as local time. "They" are the two systems: this one and the other, or the virtual machine and its host. UTC stays as is.</comment>
+  </data>
   <data name="device_discoverable" xml:space="preserve">
     <value>Este dispositivo es detectable</value>
     <comment>Status label shown when this device can be discovered by peers on the network.</comment>
@@ -11325,8 +11549,8 @@ de la manera correcta</value>
     <comment>Connect drawer and DNS settings: label of the toggle for URnetwork's own ad and tracker blocker, which works on the device beside any DNS choice. It is named as URnetwork's own so it isn't mistaken for the adblock providers in "Block ads and trackers".</comment>
   </data>
   <data name="dns_builtin_blocker_note" xml:space="preserve">
-    <value>El bloqueador propio de URnetwork. Funciona con cualquier DNS que elijas y revisa cada nombre primero.</value>
-    <comment>Connect drawer and DNS settings: line under the URnetwork ad blocker toggle. It can stay on with any DNS choice, an adblock provider that blocks ads included, and it checks each name before the chosen DNS is asked.</comment>
+    <value>El bloqueador propio de URnetwork. Funciona con cualquier DNS que elijas y revisa cada nombre primero. Los sitios que tus reglas de división envían fuera de la VPN no se revisan.</value>
+    <comment>Connect drawer and DNS settings: line under the URnetwork ad blocker toggle. It can stay on with any DNS choice, an adblock provider that blocks ads included, and it checks each name before the chosen DNS is asked. The last sentence: a site a split rule sends outside the VPN (bypass, route locally) skips the blocker, as if URnetwork were off.</comment>
   </data>
   <data name="dns_custom_mix_note" xml:space="preserve">
     <value>Mezclar un servidor con filtrado y los servidores predeterminados no filtra: gana la respuesta más rápida.</value>
@@ -11972,6 +12196,10 @@ de la manera correcta</value>
     <value>Escribe a soporte:</value>
     <comment>Settings: label before the support email address link.</comment>
   </data>
+  <data name="embed_plan_many_proxies" xml:space="preserve">
+    <value>¿Usas muchos proxies? Pregunta por el plan Embed: {}</value>
+    <comment>One line under a notice that hosted proxies are becoming part of Pro (hosted_proxies_grace, hosted_proxies_pro_required, pro_features_stopped_grace_message): someone who runs many hosted proxies can ask about the Embed plan, URnetwork's plan for companies. {address} is "ur.io/embed", shown as a link where the screen can; never translate it. It is a request that starts a review, so the line says ask, and names no price and no approval. Never shown in the iPhone, Mac App Store or Android apps, whose stores restrict pointing at other ways to pay. Embed is the plan's name: keep it as it is.</comment>
+  </data>
   <data name="emoji_group_activities" xml:space="preserve">
     <value>Actividades</value>
     <comment>Emoji keyboard group: sports, games and activities.</comment>
@@ -12184,25 +12412,13 @@ de la manera correcta</value>
     <value>Esta app evita el túnel.</value>
     <comment>transfer stats and split rules</comment>
   </data>
-  <data name="exclude_app_launcher_failed" xml:space="preserve">
-    <value>No se pudo cambiar el lanzador. Comprueba que se puede escribir en tu carpeta de aplicaciones.</value>
-    <comment>Exclude apps from the VPN sheet: error when a launcher copy could not be written or removed in the user's applications folder.</comment>
-  </data>
   <data name="exclude_app_launcher_name" xml:space="preserve">
     <value>{} (fuera de la VPN)</value>
     <comment>Exclude apps from the VPN: the name of an app's launcher copy in the user's app menu. {app} is the app's own name.</comment>
   </data>
-  <data name="exclude_apps_from_vpn" xml:space="preserve">
-    <value>Excluir apps de la VPN</value>
-    <comment>Settings, Connections: row and sheet title for the apps that get a launcher copy that starts them outside the VPN tunnel (urnetwork-exclude).</comment>
-  </data>
-  <data name="exclude_apps_from_vpn_note" xml:space="preserve">
-    <value>Añade a tu menú de aplicaciones un lanzador que abre la app fuera de la VPN.</value>
-    <comment>Settings, Connections: note under the Exclude apps from the VPN row.</comment>
-  </data>
   <data name="exclude_apps_launcher_note" xml:space="preserve">
-    <value>Cada app que actives tendrá un segundo lanzador en tu menú de aplicaciones, con (fuera de la VPN) tras su nombre. Una app abierta desde ese lanzador evita la VPN y el kill switch. Una app que ya esté en ejecución sigue en la VPN hasta que la cierres, y las apps de Flatpak y Snap no aparecen.</value>
-    <comment>Exclude apps from the VPN sheet: how the launcher copies work and what stays in the VPN. The suffix in parentheses must match exclude_app_launcher_name.</comment>
+    <value>Cada app que actives tendrá un segundo lanzador en tu menú de aplicaciones, con (fuera de la VPN) tras su nombre. Una app abierta desde ese lanzador evita la VPN y el kill switch, pero en algunos sistemas no puede resolver nombres mientras el kill switch bloquea el tráfico. Una app que ya esté en ejecución sigue en la VPN hasta que la cierres, y las apps de Flatpak y Snap no aparecen.</value>
+    <comment>Exclude apps from the VPN sheet: how the launcher copies work and what stays in the VPN. On systems whose name lookups go through systemd-resolved's own socket (nss-resolve), an excluded app cannot resolve names (DNS) while the kill switch is blocking traffic. The suffix in parentheses must match exclude_app_launcher_name.</comment>
   </data>
   <data name="exclude_exit_location" xml:space="preserve">
     <value>Excluir</value>
@@ -12384,6 +12600,10 @@ de la manera correcta</value>
     <value>Para comprar datos, elige primero «Desconectar». Hasta entonces, el pago no podrá completarse.</value>
     <comment>Browser extension popup, out-of-balance alert for a Pro account at its plan's data, while the extension holds the browser's traffic: ur.io's data packs (the Buy data button) can't load through URnetwork until the user disconnects, and nothing disconnects for them. Disconnect is the button above this line; name it by its own label (the disconnect key). The free plan's counterpart is insufficient_balance_disconnect_first.</comment>
   </data>
+  <data name="extension_grace" xml:space="preserve">
+    <value>La extensión del navegador pasa a Pro. La tuya funciona hasta el {}.</value>
+    <comment>What ur.io and the browser extension say to an account without Pro that keeps using the extension for a while: the extension is becoming a Pro feature, and it works for this account until {date}. Get Pro is the button beside it. {date} is the date the server sent, formatted in the reader's language; the text never names a date of its own. Keep Pro as it is.</comment>
+  </data>
   <data name="extension_ip_checking" xml:space="preserve">
     <value>Comprobando la IP…</value>
     <comment>Browser extension popup, the IP line at its top, while the popup asks which IP address the browser's requests leave from. IP is the IP address.</comment>
@@ -12407,6 +12627,30 @@ de la manera correcta</value>
   <data name="extension_out_of_data_held" xml:space="preserve">
     <value>Las páginas no cargarán en este navegador hasta que haya datos disponibles o te desconectes.</value>
     <comment>Browser extension popup, out-of-balance alert, and the body of the browser notification for it: the account has no data left, and the extension keeps its proxy set whatever the kill switch says, so pages fail rather than load without URnetwork, until the free refresh, an upgrade or a data pack makes data available, or the user presses Disconnect. The ur.io counterpart is site_out_of_data_browser_held, without its kill switch clause.</comment>
+  </data>
+  <data name="extension_payment_not_made" xml:space="preserve">
+    <value>No he pagado</value>
+    <comment>Button of the browser extension while it waits for a payment on ur.io: the user says that they did not pay, and the extension offers Pro again. The user speaks.</comment>
+  </data>
+  <data name="extension_pro_finish_on_site" xml:space="preserve">
+    <value>Completa tu compra en ur.io. Tu plan se actualizará aquí automáticamente cuando se confirme el pago.</value>
+    <comment>The Pro step of the browser extension's sign-in, after it opened ur.io in a tab and while nothing is known of the payment. checkout_opened_in_browser says the same in the apps; the extension is in the browser itself, so this one names ur.io. Continue is the button beside it, the way back to that tab. Keep ur.io as it is.</comment>
+  </data>
+  <data name="extension_pro_opens_site" xml:space="preserve">
+    <value>Abre ur.io en una pestaña nueva, con la sesión iniciada en {}.</value>
+    <comment>The Pro step of the browser extension's sign-in, under its button: what the button does. {name} is the name of the account (network) the extension is signed in to; it can be long. Keep ur.io as it is.</comment>
+  </data>
+  <data name="extension_pro_price_on_site" xml:space="preserve">
+    <value>Verás el precio en ur.io antes de pagar.</value>
+    <comment>The Pro step of the browser extension's sign-in, in place of the terms, when the extension could not read the price: ur.io shows it before anything is paid. Keep ur.io as it is.</comment>
+  </data>
+  <data name="extension_pro_required" xml:space="preserve">
+    <value>La extensión del navegador es parte de Pro.</value>
+    <comment>What ur.io and the browser extension say to an account that needs Pro to use the extension. Get Pro, or Start free trial where the account can have one, is the button beside it. Shown only when the server says so. Keep Pro as it is.</comment>
+  </data>
+  <data name="extension_pro_trial_cancel" xml:space="preserve">
+    <value>Cancela en {} antes de que termine la prueba y no se te cobrará.</value>
+    <comment>The Pro step of the browser extension's sign-in, under the terms of a plan that starts with a free trial: where to cancel, and that a trial cancelled before its end costs nothing. {address} is the web address of the subscription page, ur.io/app/subscription, and is a link. No date: the server sends the length of the trial, not its end.</comment>
   </data>
   <data name="extension_proxy_active_network_unreachable" xml:space="preserve">
     <value>Proxy activo, pero no se puede acceder a la red.</value>
@@ -12432,6 +12676,10 @@ de la manera correcta</value>
     <value>Proxy gestionado por una política</value>
     <comment>Browser extension popup, status line at its foot: the browser's proxy settings are fixed by policy (set by an administrator or an organization), so no extension can set them and URnetwork is not connected. Short; use the word the browser itself uses for its managed settings in the language.</comment>
   </data>
+  <data name="extension_traffic_direct_now" xml:space="preserve">
+    <value>El tráfico de este navegador ahora sale directamente, sin URnetwork.</value>
+    <comment>Browser extension popup, the screen that says the browser extension is part of Pro, second line: only after the extension took its own proxy off because the server refuses it (the end of the 30 days, or Pro that ended). The browser is online on its own connection again, so sites see its real IP address. Say it plainly: this is the one place that tells the person. Keep URnetwork as it is.</comment>
+  </data>
   <data name="extension_turn_on_alerts" xml:space="preserve">
     <value>Activar alertas</value>
     <comment>Browser extension popup: a small button, shown while the browser has not let the extension show notifications, that asks the browser for that permission. With it, the extension shows one browser notification when the account runs out of data; without it, the popup's alert and a ! on the toolbar icon show it. It sits under the settings toggles beside extension_out_of_data_alerts_note, and in the out-of-data alert beside Get Pro and Buy data. Short.</comment>
@@ -12439,6 +12687,14 @@ de la manera correcta</value>
   <data name="extension_waiting_for_provider_held" xml:space="preserve">
     <value>Las páginas no cargarán en este navegador hasta que responda un proveedor o te desconectes.</value>
     <comment>Browser extension popup, under the Disconnect button while the status line reads Finding providers… (conn_finding_providers): the browser is connected, the extension's proxy is set, and no provider answers through it. The extension keeps the proxy set, so pages fail rather than load without URnetwork, until a provider answers or the user presses Disconnect. Worded like extension_out_of_data_held.</comment>
+  </data>
+  <data name="extension_webrtc_not_limited" xml:space="preserve">
+    <value>URnetwork no puede limitar WebRTC en este navegador, así que los sitios web aún pueden ver tu dirección IP real a través de WebRTC.</value>
+    <comment>Browser extension popup, under the button while connected, when the browser does not let URnetwork limit WebRTC (policy fixes the setting, or the browser has none), so WebRTC can skip URnetwork's proxy and websites can read the user's real IP address. Keep URnetwork and WebRTC as is.</comment>
+  </data>
+  <data name="extension_webrtc_other_extension" xml:space="preserve">
+    <value>Otra extensión controla el ajuste de WebRTC de este navegador, así que los sitios web aún pueden ver tu dirección IP real a través de WebRTC. Desactiva esa extensión para que URnetwork pueda ocultarla.</value>
+    <comment>Browser extension popup, under the button while connected, when another extension holds the browser's WebRTC setting at a value that lets WebRTC skip URnetwork's proxy, so websites can read the user's real IP address. Turning the other extension off is done in the browser's extension settings. Keep URnetwork and WebRTC as is.</comment>
   </data>
   <data name="failed_to_connect" xml:space="preserve">
     <value>No se ha podido conectar</value>
@@ -12480,6 +12736,10 @@ de la manera correcta</value>
     <value>Ponte en contacto</value>
     <comment>Feedback Screen</comment>
   </data>
+  <data name="feedback_id" xml:space="preserve">
+    <value>ID del comentario</value>
+    <comment>Feedback screen, the card shown after feedback is sent (under "Sent! Thanks for your feedback."): the small label above the sent feedback's id, which the user can copy with the Copy button beside it and quote to support. The id itself is shown as is.</comment>
+  </data>
   <data name="feedback_include_logs" xml:space="preserve">
     <value>Adjuntar registros al comentario (opcional)</value>
     <comment>Call to action</comment>
@@ -12487,6 +12747,26 @@ de la manera correcta</value>
   <data name="feedback_label" xml:space="preserve">
     <value>Cuadro de comentarios</value>
     <comment>Feedback Screen</comment>
+  </data>
+  <data name="feedback_logs_rate_limited" xml:space="preserve">
+    <value>No se subieron los registros: solo se permite una subida por red cada 5 minutos. Inténtalo de nuevo más tarde.</value>
+    <comment>Feedback screen, the card shown after feedback is sent with logs attached: the status line when the server refused the attached device logs because it takes only one log upload per network (the user's URnetwork network) every 5 minutes. The feedback itself was sent; only its logs are missing.</comment>
+  </data>
+  <data name="feedback_logs_upload_failed" xml:space="preserve">
+    <value>No se pudieron subir los registros.</value>
+    <comment>Feedback screen, the card shown after feedback is sent with logs attached: the status line when the attached device logs could not be uploaded. The feedback itself was sent; only its logs are missing.</comment>
+  </data>
+  <data name="feedback_logs_upload_unconfirmed" xml:space="preserve">
+    <value>Registros enviados, pero no se confirmó que la subida terminara.</value>
+    <comment>Feedback screen, the card shown after feedback is sent with logs attached: the status line when the attached device logs were handed off for upload (by the VPN extension) but no answer came back to confirm the upload finished, so they may or may not have arrived. The feedback itself was sent.</comment>
+  </data>
+  <data name="feedback_logs_uploaded" xml:space="preserve">
+    <value>Registros subidos.</value>
+    <comment>Feedback screen, the card shown after feedback is sent with logs attached: the status line once the attached device logs finished uploading.</comment>
+  </data>
+  <data name="feedback_logs_uploading" xml:space="preserve">
+    <value>Subiendo registros…</value>
+    <comment>Feedback screen, the card shown after feedback is sent with logs attached: the status line while the attached device logs are still uploading. The feedback itself has already been sent.</comment>
   </data>
   <data name="feedback_placeholder" xml:space="preserve">
     <value>Cuéntanos lo que realmente piensas</value>
@@ -12733,6 +13013,22 @@ de la manera correcta</value>
     <value>Modo invitado</value>
     <comment>Account switcher: the row of the guest account, checked while the app runs in guest mode.</comment>
   </data>
+  <data name="guest_paid_add_sign_in_body" xml:space="preserve">
+    <value>Lo que has pagado está vinculado a este dispositivo. Añade un método de inicio de sesión para no perderlo si pierdes el dispositivo.</value>
+    <comment>Body of the request a guest sees right after paying, and at each start, until a sign-in is added. A guest has no email or other sign-in, so only this device can open the account. Title and button: add_a_sign_in_method; to put it off: not_now. The last 'it' is what was paid for (Pro or data).</comment>
+  </data>
+  <data name="guest_paid_sign_out_anyway" xml:space="preserve">
+    <value>Cerrar sesión de todos modos</value>
+    <comment>Button under guest_paid_sign_out_body: signs out although what was paid for is lost.</comment>
+  </data>
+  <data name="guest_paid_sign_out_body" xml:space="preserve">
+    <value>Todavía no puedes volver a iniciar sesión en esta red, así que perderías lo que has pagado. Añade primero un método de inicio de sesión.</value>
+    <comment>Under guest_paid_sign_out_title. This network = the reader's own account. Method = email, Google, Apple or a wallet.</comment>
+  </data>
+  <data name="guest_paid_sign_out_title" xml:space="preserve">
+    <value>¿Cerrar sesión y perder lo que has pagado?</value>
+    <comment>Title of the question a guest who has paid sees before signing out (no sign-in method yet, so nobody can get back in). A question; the buttons are the add sign-in method button and Sign out anyway.</comment>
+  </data>
   <data name="hash_count" xml:space="preserve">
     <value>#{}</value>
   </data>
@@ -12774,6 +13070,34 @@ de la manera correcta</value>
   <data name="host_count.other" xml:space="preserve">
     <value>{} hosts</value>
     <comment>A label that shows the number of hosts for a split rule. The argument is the number of hosts.</comment>
+  </data>
+  <data name="hosted_proxies" xml:space="preserve">
+    <value>Proxies alojados</value>
+    <comment>Title of the notice about hosted proxies on the app's main screen and above the device list, which lists the network's hosted proxies: the body is hosted_proxies_grace or hosted_proxies_pro_required. A hosted proxy is a proxy that runs on URnetwork's servers.</comment>
+  </data>
+  <data name="hosted_proxies_grace" xml:space="preserve">
+    <value>Los proxies alojados pasan a Pro. El tuyo funciona hasta el {}.</value>
+    <comment>What a surface says about hosted proxies to an account without Pro that keeps its hosted proxy for a while: hosted proxies are becoming a Pro feature, and the account's own one works until {date}. Get Pro is the button beside it. {date} is the date the server sent, formatted by the app in the reader's language; the text never names a date of its own. Keep Pro as it is.</comment>
+  </data>
+  <data name="hosted_proxies_pro_required" xml:space="preserve">
+    <value>Los proxies alojados son parte de Pro.</value>
+    <comment>What every surface says about hosted proxies to an account that needs Pro for one: the notice's body, the note of the settings row that leads to them, and ur.io's Proxies page. Get Pro is the button beside it. Shown only when the server says so. Keep Pro as it is.</comment>
+  </data>
+  <data name="hosted_proxies_pro_required_message" xml:space="preserve">
+    <value>Los proxies alojados son parte de Pro. Pásate a Pro para volver a usarlos.</value>
+    <comment>Body of the notice, titled hosted_proxies, for an account without Pro whose hosted proxies stopped working because hosted proxies are part of Pro. Get Pro is the button beside it. Them is hosted proxies in general: the text must not promise that the same proxy is still there. The first sentence is hosted_proxies_pro_required's. Keep Pro as it is.</comment>
+  </data>
+  <data name="hosted_proxy_smtp_warning_message" xml:space="preserve">
+    <value>Los proxies alojados bloquean el puerto SMTP 25, el que usan los servidores de correo para entregarse mensajes entre sí. El {0}, un proxy alojado de esta red se topó con este bloqueo. Es un aviso: tu red no está suspendida. El bloqueo solo comprueba el número de puerto, y solo guardamos la hora de este aviso. Para enviar correo a través de un proxy alojado, usa el puerto de envío de tu proveedor de correo (587 o 465) o un servicio de correo. Haz ese cambio antes del {1}.</value>
+    <comment>The device list (Manage devices): the first paragraph of the notice under hosted_proxy_smtp_warning_title. {warn} is the date and time the warning was recorded, and {start} is 24 hours later, both written by the platform's own date formatter in the UI language: from {start}, another block suspends the network (hosted_proxy_smtp_warning_repeat). Keep SMTP, 25, 587 and 465 as they are. Use the app's word for hosted proxies. Word it as the port rule hosted proxies enforce, never as if the network's traffic were watched (owner 2026-12-21).</comment>
+  </data>
+  <data name="hosted_proxy_smtp_warning_repeat" xml:space="preserve">
+    <value>Si un proxy alojado de esta red vuelve a toparse con el bloqueo entre el {0} y el {1}, la red será suspendida. A partir del {1}, la próxima vez recibirá un nuevo aviso en su lugar.</value>
+    <comment>The device list (Manage devices): the second paragraph of the notice under hosted_proxy_smtp_warning_title, after hosted_proxy_smtp_warning_message. {start} is 24 hours after the warning and {end} is 30 days after it, when the warning lapses, both written by the platform's own date formatter in the UI language. Use the app's word for hosted proxies. Word it as the port rule hosted proxies enforce, never as if the network's traffic were watched (owner 2026-12-21).</comment>
+  </data>
+  <data name="hosted_proxy_smtp_warning_title" xml:space="preserve">
+    <value>El puerto 25 está bloqueado en los proxies alojados</value>
+    <comment>The device list (Manage devices), above the network's devices and hosted proxies: the title of the notice shown for 30 days after a hosted proxy of the network hit the port 25 block (sdk ManageDevicesSnapshot.SmtpWarning). The connection was blocked and the network was warned, not suspended. hosted_proxy_smtp_warning_message and hosted_proxy_smtp_warning_repeat are the body. Keep 25 as it is. Use the app's word for hosted proxies. Word it as the port rule hosted proxies enforce, never as if the network's traffic were watched (owner 2026-12-21).</comment>
   </data>
   <data name="hotspot_proxy" xml:space="preserve">
     <value>Proxy del punto de acceso</value>
@@ -12974,6 +13298,10 @@ de la manera correcta</value>
   <data name="include_app_description" xml:space="preserve">
     <value>Solo las apps incluidas usan el túnel.</value>
     <comment>transfer stats and split rules</comment>
+  </data>
+  <data name="include_app_launcher_name" xml:space="preserve">
+    <value>{} (solo con VPN)</value>
+    <comment>Linux, App split rules: the name of an included app's launcher copy in the user's app menu. While any app is included, only apps opened from these launchers use the VPN. {app} is the app's own name. The suffix in parentheses must match app_split_include_launcher_note_linux, and parallel exclude_app_launcher_name.</comment>
   </data>
   <data name="include_extender_settings" xml:space="preserve">
     <value>Incluir los ajustes del extensor</value>
@@ -14510,7 +14838,7 @@ enviamos para verificar tu identidad.</value>
   </data>
   <data name="not_now" xml:space="preserve">
     <value>Ahora no</value>
-    <comment>macOS button that dismisses the prompt to enable the VPN system extension for now. Also the dismiss button of the apps' welcome-back sheet and auto-connect offer.</comment>
+    <comment>macOS button that dismisses the prompt to enable the VPN system extension for now. Also the dismiss button of the apps' welcome-back sheet and auto-connect offer, and puts off the request to add a sign-in after a payment (guest_paid_add_sign_in_body).</comment>
   </data>
   <data name="notification_channel_data_plan_alerts" xml:space="preserve">
     <value>Alertas de datos y plan</value>
@@ -14639,6 +14967,10 @@ enviamos para verificar tu identidad.</value>
   <data name="opening_wallet_in_browser" xml:space="preserve">
     <value>Abriendo tu billetera en el navegador…</value>
     <comment>Status shown while the wallet-connect bridge opens the user's wallet in a browser.</comment>
+  </data>
+  <data name="opens_ur_io_in_browser" xml:space="preserve">
+    <value>Abre ur.io en tu navegador.</value>
+    <comment>Muted note under the Use on a TV, console or router settings row (use_on_tv_console_router) once hosted proxies are part of Pro: the row leaves the app for ur.io. It names no plan, since a store app must not send a reader to a purchase outside the store. The first sentence of use_on_tv_console_router_note, which stands before then.</comment>
   </data>
   <data name="or" xml:space="preserve">
     <value>o</value>
@@ -14796,6 +15128,46 @@ enviamos para verificar tu identidad.</value>
     <value>No hay otros dispositivos.</value>
     <comment>Settings &gt; Other devices: there is none but this one</comment>
   </data>
+  <data name="other_plan_cancel" xml:space="preserve">
+    <value>Cancelar el otro plan</value>
+    <comment>Button under other_plan_renews_*: opens the page where the other Pro plan (App Store, Google Play, card or Gamma) is canceled.</comment>
+  </data>
+  <data name="other_plan_card_renewal_off" xml:space="preserve">
+    <value>Hemos recibido tu pago con tarjeta. Hemos desactivado la renovación de tu otro plan Pro, así que no se te volverá a cobrar.</value>
+    <comment>Banner in the plan card after a payment by card was credited, for someone who already paid for Pro another way. We turned off the automatic renewal of that other plan ourselves, so nothing is left to do. 'It' is the other plan. Keep Pro as is.</comment>
+  </data>
+  <data name="other_plan_card_renews_apple" xml:space="preserve">
+    <value>Tienes dos pagos activos de Pro. Hemos recibido tu pago con tarjeta, pero tu plan de App Store se sigue renovando. Cancélalo para que no se te vuelva a cobrar.</value>
+    <comment>Banner in the plan card after a payment by card was credited, for someone who already paid for Pro another way. The other plan was bought in the App Store and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep App Store and Pro as they are.</comment>
+  </data>
+  <data name="other_plan_card_renews_gamma" xml:space="preserve">
+    <value>Tienes dos pagos activos de Pro. Hemos recibido tu pago con tarjeta, pero tu plan con Gamma se sigue renovando. Cancélalo para que no se te vuelva a cobrar.</value>
+    <comment>Banner in the plan card after a payment by card was credited, for someone who already paid for Pro another way. The other plan is paid with Gamma, a Bittensor payment feature, and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep Gamma and Pro as they are.</comment>
+  </data>
+  <data name="other_plan_card_renews_google" xml:space="preserve">
+    <value>Tienes dos pagos activos de Pro. Hemos recibido tu pago con tarjeta, pero tu plan de Google Play se sigue renovando. Cancélalo para que no se te vuelva a cobrar.</value>
+    <comment>Banner in the plan card after a payment by card was credited, for someone who already paid for Pro another way. The other plan was bought in Google Play and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep Google Play and Pro as they are.</comment>
+  </data>
+  <data name="other_plan_renewal_off" xml:space="preserve">
+    <value>Hemos recibido tu pago con criptomonedas. Hemos desactivado la renovación de tu otro plan Pro, así que no se te volverá a cobrar.</value>
+    <comment>Banner in the plan card after a payment with crypto was credited, for someone who already paid for Pro another way. We turned off the automatic renewal of that other plan ourselves, so nothing is left to do. 'It' is the other plan. Crypto = cryptocurrency; name no coin. Keep Pro as is.</comment>
+  </data>
+  <data name="other_plan_renews_apple" xml:space="preserve">
+    <value>Tienes dos pagos activos de Pro. Hemos recibido tu pago con criptomonedas, pero tu plan de App Store se sigue renovando. Cancélalo para que no se te vuelva a cobrar.</value>
+    <comment>Banner in the plan card after a payment with crypto was credited, for someone who already paid for Pro another way. The other plan was bought in the App Store and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep App Store and Pro as they are.</comment>
+  </data>
+  <data name="other_plan_renews_card" xml:space="preserve">
+    <value>Tienes dos pagos activos de Pro. Hemos recibido tu pago con criptomonedas, pero tu plan con tarjeta se sigue renovando. Cancélalo para que no se te vuelva a cobrar.</value>
+    <comment>Banner in the plan card after a payment with crypto was credited, for someone who already paid for Pro another way. The other plan is paid by bank card and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep Pro as is.</comment>
+  </data>
+  <data name="other_plan_renews_gamma" xml:space="preserve">
+    <value>Tienes dos pagos activos de Pro. Hemos recibido tu pago con criptomonedas, pero tu plan con Gamma se sigue renovando. Cancélalo para que no se te vuelva a cobrar.</value>
+    <comment>Banner in the plan card after a payment with crypto was credited, for someone who already paid for Pro another way. The other plan is paid with Gamma, a Bittensor payment feature, and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep Gamma and Pro as they are.</comment>
+  </data>
+  <data name="other_plan_renews_google" xml:space="preserve">
+    <value>Tienes dos pagos activos de Pro. Hemos recibido tu pago con criptomonedas, pero tu plan de Google Play se sigue renovando. Cancélalo para que no se te vuelva a cobrar.</value>
+    <comment>Banner in the plan card after a payment with crypto was credited, for someone who already paid for Pro another way. The other plan was bought in Google Play and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep Google Play and Pro as they are.</comment>
+  </data>
   <data name="out_of_data_buy_data" xml:space="preserve">
     <value>Comprar datos</value>
     <comment>Button on the out-of-data screen for a Pro account (out_of_data_pro_body): opens ur.io's data packs (https://ur.io/buy-data) in the browser. Never shown in App Store or Google Play builds, which show only Redeem a data code. Same words as the browser extension's extension_buy_data. Short.</comment>
@@ -14810,7 +15182,7 @@ enviamos para verificar tu identidad.</value>
   </data>
   <data name="out_of_data_free_body" xml:space="preserve">
     <value>UR Pro añade 10 TiB al mes, el nivel de calidad de proveedores y perfiles de WireGuard, OpenVPN y SOCKS.</value>
-    <comment>Body under out_of_data_free_title: what UR Pro adds over the free plan, above the welcome offer or the regular free trial. 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through; 'profiles' are the WireGuard, OpenVPN and SOCKS connection profiles a Pro user creates on ur.io. Keep UR Pro, TiB, WireGuard, OpenVPN and SOCKS as they are. No superlatives, no added claims.</comment>
+    <comment>What UR Pro adds over the free plan. Shown as the body under out_of_data_free_title, above the welcome offer or the regular free trial, in the out-of-data notice and header. The Get Pro sheets carry their own benefits line, pro_benefits_tooltip. 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through; 'profiles' are the WireGuard, OpenVPN and SOCKS connection profiles a Pro user creates on ur.io. Keep UR Pro, TiB, WireGuard, OpenVPN and SOCKS as they are. No superlatives, no added claims.</comment>
   </data>
   <data name="out_of_data_free_title" xml:space="preserve">
     <value>Has usado los datos gratis de hoy</value>
@@ -15073,6 +15445,10 @@ que se ejecuta en dispositivos de la comunidad en una amplia selección de país
     <value>Estamos confirmando tu pago. Tu plan se actualizará automáticamente — no tienes que hacer nada.</value>
     <comment>Body of the post-purchase overlay while the server has not yet confirmed the subscription. Replaces the optimistic 'You're premium.' claim until currentSubscription actually confirms.</comment>
   </data>
+  <data name="payment_failed_not_charged" xml:space="preserve">
+    <value>Tu pago no se ha realizado y no se te ha cobrado nada. Inténtalo de nuevo o paga de otra forma.</value>
+    <comment>Shown where a payment for Pro or for data was tried and certainly failed: the card was declined, the buyer closed the payment, or the payment was never sent. No money was taken. Didn't go through = failed. The ways to pay are still on the screen.</comment>
+  </data>
   <data name="payment_failed_pay_with_crypto" xml:space="preserve">
     <value>Pagar con criptomonedas</value>
     <comment>Button on the payment failed notice (payment_failed_trial_notice): opens the app's crypto payment, to pay with a coin instead of the card. Crypto = cryptocurrency; name no coin.</comment>
@@ -15085,9 +15461,9 @@ que se ejecuta en dispositivos de la comunidad en una amplia selección de país
     <value>Tu prueba gratuita ha terminado, pero el primer pago no se ha completado. Reintenta el pago para mantener Pro.</value>
     <comment>In-app notice while the first payment after a free trial has failed (a declined card, for example) and the store is retrying it. Its actions are payment_failed_retry and payment_failed_pay_with_crypto. A failed renewal of a paid plan shows payment_past_due_notice instead. "Free trial" is the plan's state, as in offer_timeline_trial_starts. Keep Pro (the plan's name) unchanged. Didn't go through = failed.</comment>
   </data>
-  <data name="payment_not_completed" xml:space="preserve">
-    <value>No se pudo completar tu pago.</value>
-    <comment>Shown in the payment-problem dialog when the Stripe payment sheet reports a failure. The sheet's own error detail is appended by the caller.</comment>
+  <data name="payment_outcome_unknown" xml:space="preserve">
+    <value>No hemos podido saber si tu pago se ha realizado. Revisa tu plan dentro de unos minutos antes de volver a pagar.</value>
+    <comment>Shown where a payment for Pro or for data was sent and its outcome is not known: the app got no answer. Money may have been taken, so the reader checks the plan before paying again. Plan = Free or Pro, on the Account screen.</comment>
   </data>
   <data name="payment_past_due_notice" xml:space="preserve">
     <value>Tu pago de UR Pro no se ha completado. Actualiza tu método de pago para mantener Pro.</value>
@@ -15345,6 +15721,26 @@ que se ejecuta en dispositivos de la comunidad en una amplia selección de país
     <value>Se cobra una vez al año · precio para {}</value>
     <comment>Plan picker on the regional price tier: the line under the yearly price instead of a per-month equivalent; the placeholder is the storefront country's name.</comment>
   </data>
+  <data name="plan_change_bank_confirm" xml:space="preserve">
+    <value>Tu banco quiere confirmar este pago. Termínalo en el navegador y vuelve aquí.</value>
+    <comment>Shown on the screen Change to yearly after Pay, when the buyer's bank asks for a confirmation (3-D Secure). The bank's page opens in the browser at the same moment. Here = this app, or this page.</comment>
+  </data>
+  <data name="plan_change_credit" xml:space="preserve">
+    <value>Hemos descontado {} por los días no utilizados de tu mes.</value>
+    <comment>The second line of the screen Change to yearly: how much less is paid today, because the month already paid for has days left. {amount} is that reduction, with its currency (for example $3.33). Your month = the current month of the monthly plan.</comment>
+  </data>
+  <data name="plan_change_pay" xml:space="preserve">
+    <value>Pagar {}</value>
+    <comment>The button of the screen Change to yearly. {amount} is what the card is charged today, with its currency (for example $36.67), the same as in plan_change_to_pay_today.</comment>
+  </data>
+  <data name="plan_change_to_pay_today" xml:space="preserve">
+    <value>A pagar hoy: {}</value>
+    <comment>The first line of the screen Change to yearly (title: buy_pro_change_to_yearly). {amount} is what the card is charged today, with its currency (for example $36.67).</comment>
+  </data>
+  <data name="plan_change_year_ends" xml:space="preserve">
+    <value>Tu año termina el {0} y después se renueva por {1} al año.</value>
+    <comment>The third line of the screen Change to yearly. {date} is the day the year being bought ends (for example Dec 22, 2027), and {price} the yearly price charged then, with its currency. Your year = the year of Pro being bought.</comment>
+  </data>
   <data name="plan_critical_path" xml:space="preserve">
     <value>Ruta crítica</value>
     <comment>Android T25 to T27, a live plan and the steps in it. Critical path</comment>
@@ -15416,10 +15812,6 @@ que se ejecuta en dispositivos de la comunidad en una amplia selección de país
   <data name="plan_request" xml:space="preserve">
     <value>Tu solicitud</value>
     <comment>Android T33, a first-write summary by the agent working on a run. Your request</comment>
-  </data>
-  <data name="plan_save_percent" xml:space="preserve">
-    <value>Ahorra {}%</value>
-    <comment>Plan picker: the saving badge on the yearly card; the number is the whole percent saved against twelve monthly payments.</comment>
   </data>
   <data name="plan_simultaneous" xml:space="preserve">
     <value>{} en ejecución simultánea</value>
@@ -15955,7 +16347,11 @@ que se ejecuta en dispositivos de la comunidad en una amplia selección de país
   </data>
   <data name="pro_benefits_tooltip" xml:space="preserve">
     <value>UR Pro añade 10 TiB al mes, el nivel de calidad de proveedores, perfiles de WireGuard, OpenVPN y SOCKS, y más proxies alojados.</value>
-    <comment>Android Settings: the tooltip on what UR Pro adds over the free plan; replaces unlock_supporter_tooltip, whose claims were not true. 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through; 'profiles' are the WireGuard, OpenVPN and SOCKS connection profiles a Pro user creates on ur.io; 'more hosted proxies' than the free plan allows. Keep UR Pro, TiB, WireGuard, OpenVPN and SOCKS as they are. No superlatives, no added claims.</comment>
+    <comment>The benefits line on every Get Pro sheet: what UR Pro adds over the free plan, under the Get Pro title (android, apple, windows, linux and ur.io /app; owner 2026-12-21), and Android Settings' tooltip on Pro; replaces unlock_supporter_tooltip, whose claims were not true. The out-of-data notice keeps its own line (out_of_data_free_body). 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through; 'profiles' are the WireGuard, OpenVPN and SOCKS connection profiles a Pro user creates on ur.io; 'more hosted proxies' than the free plan allows. Keep UR Pro, TiB, WireGuard, OpenVPN and SOCKS as they are. No superlatives, no added claims.</comment>
+  </data>
+  <data name="pro_benefits_with_extension" xml:space="preserve">
+    <value>UR Pro añade 10 TiB al mes, el nivel de calidad de proveedores, la extensión del navegador y proxies alojados: HTTPS, SOCKS, WireGuard y OpenVPN.</value>
+    <comment>The benefits line on every Get Pro sheet once hosted proxies are part of Pro, in place of pro_benefits_tooltip: the free plan then has no hosted proxy and no browser extension, so the line says both are what UR Pro adds. HTTPS, SOCKS, WireGuard and OpenVPN are the kinds of hosted proxy. 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through. Keep UR Pro, TiB, HTTPS, SOCKS, WireGuard and OpenVPN as they are. No superlatives, no added claims.</comment>
   </data>
   <data name="pro_ending_body" xml:space="preserve">
     <value>No se renueva solo. Renueva para seguir con Pro.</value>
@@ -15963,7 +16359,7 @@ que se ejecuta en dispositivos de la comunidad en una amplia selección de país
   </data>
   <data name="pro_ending_renew" xml:space="preserve">
     <value>Renovar</value>
-    <comment>The action on the Pro-ending banner (pro_ending_title, pro_ending_body) in builds where the crypto Renew key (crypto_term_renew) is not available (Google Play). Same words as crypto_term_renew in every language.</comment>
+    <comment>The action on the Pro-ending banner (pro_ending_title, pro_ending_body) in builds where the crypto Renew key (crypto_term_renew) is not available (Google Play), and the Account screen's button that sells another year of Pro. Same words as crypto_term_renew in every language.</comment>
   </data>
   <data name="pro_ending_title" xml:space="preserve">
     <value>Tu año de Pro termina el {}</value>
@@ -15976,6 +16372,10 @@ que se ejecuta en dispositivos de la comunidad en una amplia selección de país
   <data name="pro_features_stopped" xml:space="preserve">
     <value>SOCKS, WireGuard y OpenVPN dejaron de funcionar</value>
     <comment>Title of a notice on the app's main screen and above the list of proxies (the device list, ur.io's Proxies page), shown once the free plan no longer includes SOCKS, WireGuard and OpenVPN: the account is not on Pro, and its hosted proxies stopped accepting SOCKS, WireGuard and OpenVPN connections. pro_features_stopped_message is the body. Keep SOCKS, WireGuard and OpenVPN as they are.</comment>
+  </data>
+  <data name="pro_features_stopped_grace_message" xml:space="preserve">
+    <value>SOCKS, WireGuard y OpenVPN son parte de Pro, así que ya no funcionan en tus proxies. HTTP y HTTPS también pasan a Pro: funcionan hasta el {}. Pásate a Pro para seguir usándolos todos. WireGuard puede tardar hasta 30 minutos en reconectarse, y los dispositivos con OpenVPN deben conectarse de nuevo.</value>
+    <comment>Body under pro_features_stopped while hosted proxies are becoming a Pro feature: SOCKS, WireGuard and OpenVPN already stopped on the account's hosted proxies, and HTTP and HTTPS, which still work, stop at {date}. Upgrading to Pro turns the first back on and keeps the others. Get Pro is the button beside it. {date} is the date the server sent, formatted by the app in the reader's language. The first and the last sentence are pro_features_stopped_message's. Keep SOCKS, WireGuard, OpenVPN, HTTP, HTTPS and Pro as they are.</comment>
   </data>
   <data name="pro_features_stopped_message" xml:space="preserve">
     <value>SOCKS, WireGuard y OpenVPN son parte de Pro, así que ya no funcionan en tus proxies. HTTP y HTTPS siguen funcionando. Pásate a Pro para volver a activarlos. WireGuard puede tardar hasta 30 minutos en reconectarse, y los dispositivos con OpenVPN deben conectarse de nuevo.</value>
@@ -17841,7 +18241,7 @@ que se ejecuta en dispositivos de la comunidad en una amplia selección de país
   </data>
   <data name="restore_purchases" xml:space="preserve">
     <value>Restaurar compras</value>
-    <comment>Action label that resyncs App Store purchases (AppStore.sync + entitlement scan). Shown in Settings and in the upgrade flow's failure states (Main/Account/Settings/SettingsForm-iOS.swift, SettingsForm-macOS.swift, Shared/Views/UpgradeSubscriptionSheet.swift, Shared/Views/PurchaseSuccessView.swift, Shared/Views/Introduction/IntroductionView.swift).</comment>
+    <comment>Action label that reads the store's purchases again and reports them to the server: the App Store on apple (AppStore.sync + entitlement scan), Google Play on android (settings/RestorePurchasesRow.kt). Shown in Settings and on apple in the upgrade flow's failure states (Main/Account/Settings/SettingsForm-iOS.swift, SettingsForm-macOS.swift, Shared/Views/UpgradeSubscriptionSheet.swift, Shared/Views/PurchaseSuccessView.swift, Shared/Views/Introduction/IntroductionView.swift).</comment>
   </data>
   <data name="retry" xml:space="preserve">
     <value>Reintentar</value>
@@ -18805,6 +19205,14 @@ del mundo</value>
     <value>Error al iniciar sesión</value>
     <comment>Generic error shown when signing in with email and password fails.</comment>
   </data>
+  <data name="sign_in_link_details" xml:space="preserve">
+    <value>Inicia sesión solo si abriste este enlace tú mismo: un enlace de otra persona inicia tu sesión en su red.</value>
+    <comment>Body of the Sign in to {network_name}? prompt (sign_in_link_title): why a link from outside the app asks before it signs in.</comment>
+  </data>
+  <data name="sign_in_link_title" xml:space="preserve">
+    <value>¿Iniciar sesión en {}?</value>
+    <comment>Title of the prompt shown when a link from outside the app (an auth code link, or a wallet sign-in the app did not start) would sign a signed-out app or browser in to a network. {network_name} is the network the link signs in to, shown as typed. Its buttons are Sign in and Cancel.</comment>
+  </data>
   <data name="sign_in_method_add_failed" xml:space="preserve">
     <value>No pudimos añadir el método de inicio de sesión. Inténtalo de nuevo.</value>
     <comment>Account &gt; sign-in methods, Add: the add-auth call failed (the sdk's failed kind) and the server sent no words of its own. Shown in place of the call's text, which never reaches the screen (decision 5); a refusal the server worded may still show its words.</comment>
@@ -18846,6 +19254,10 @@ del mundo</value>
   </data>
   <data name="sign_in_with_seedphrase" xml:space="preserve">
     <value>Iniciar sesión con la frase semilla</value>
+  </data>
+  <data name="sign_in_with_urnetwork" xml:space="preserve">
+    <value>Iniciar sesión con {logo}</value>
+    <comment>The official Sign in with URnetwork button on the browser extension's sign-in screen. {logo} is where the button draws the URnetwork logo; a screen reader hears URnetwork there. Keep {logo} exactly once and never write the name in letters. The words are those of sign_in_with_google.</comment>
   </data>
   <data name="sign_in_with_x" xml:space="preserve">
     <value>Iniciar sesión con X</value>
@@ -19419,6 +19831,14 @@ del mundo</value>
     <value>Añadir dispositivo</value>
     <comment>App top200: post a device's binding payload</comment>
   </data>
+  <data name="site_app_top200_app_body" xml:space="preserve">
+    <value>En la versión más reciente de la app URnetwork, abre {0} y toca «{1}». Si tu clave de pago está en tu propia billetera, también firmas un mensaje y ejecutas un comando de btcli en un ordenador.</value>
+    <comment>App top200: how the URnetwork app claims the spot; {path} is Earnings › Top 200 and {button} the button Claim your spot (claim_your_spot), both in the reader's language. The payout key is the Bittensor key the network is paid to</comment>
+  </data>
+  <data name="site_app_top200_app_title" xml:space="preserve">
+    <value>Reclama en la app</value>
+    <comment>App top200: heads the first card, for a network that may claim a spot, about claiming in the URnetwork app</comment>
+  </data>
   <data name="site_app_top200_apply_hotkey_sig" xml:space="preserve">
     <value>Aplicar la firma de la hotkey</value>
     <comment>App top200: re-check every device with the hotkey signature</comment>
@@ -19534,6 +19954,14 @@ del mundo</value>
   <data name="site_app_top200_manifest_hotkey_mismatch" xml:space="preserve">
     <value>La hotkey del manifiesto no es la hotkey introducida en el paso 1.</value>
     <comment>App top200: the manifest's hotkey is not the ss58 hotkey entered in step 1</comment>
+  </data>
+  <data name="site_app_top200_manual_body" xml:space="preserve">
+    <value>Usa los pasos de abajo solo si usas tu propia hotkey. Si reclamas en la app, sáltatelos: quien se registra dos veces paga dos veces.</value>
+    <comment>App top200: above the manual steps; someone who claims in the app must skip them, or pays the registration a second time</comment>
+  </data>
+  <data name="site_app_top200_manual_title" xml:space="preserve">
+    <value>Usa tu propia hotkey</value>
+    <comment>App top200: heads the card above the manual steps, for people who run their own hotkey</comment>
   </data>
   <data name="site_app_top200_next_epoch" xml:space="preserve">
     <value>La próxima época empieza aproximadamente el {}.</value>
@@ -19679,10 +20107,6 @@ del mundo</value>
     <value>Borrar ubicación</value>
     <comment>Account panel: clear the chosen location</comment>
   </data>
-  <data name="site_client_limit_upgrade" xml:space="preserve">
-    <value>Tu plan alcanzó su límite de clientes simultáneos; Pro lo amplía a 1000.</value>
-    <comment>Account panel: concurrent-client-limit upgrade prompt</comment>
-  </data>
   <data name="site_compute_paygo_bill" xml:space="preserve">
     <value>Umbral de facturación (USD)</value>
     <comment>Account, compute billing</comment>
@@ -19798,6 +20222,14 @@ del mundo</value>
   <data name="site_connect_ext_unlinked_body" xml:space="preserve">
     <value>La extensión está instalada pero con la sesión cerrada. Configúrala con tu red para conectarte.</value>
     <comment>Connect: extension logged-out alert body</comment>
+  </data>
+  <data name="site_connect_free_app_body" xml:space="preserve">
+    <value>La app de URnetwork es gratuita y cubre todo este dispositivo. Instálala e inicia sesión con esta cuenta para conectarte.</value>
+    <comment>Connect card, blocker and onboarding step on ur.io, and the browser extension's Pro step, under site_connect_free_app_title: the URnetwork app is free to use and covers every app on the device, where the extension covers one browser. Keep URnetwork as it is.</comment>
+  </data>
+  <data name="site_connect_free_app_title" xml:space="preserve">
+    <value>Conéctate con la app gratuita</value>
+    <comment>Connect card and blocker on ur.io, and the browser extension's Pro step: the title when the browser extension needs Pro and the account has none. The URnetwork app connects on the free plan; site_connect_free_app_body is the body.</comment>
   </data>
   <data name="site_connect_ready" xml:space="preserve">
     <value>Listo para conectar</value>
@@ -19970,6 +20402,14 @@ del mundo</value>
   <data name="site_gift_gamma_outcome_unknown" xml:space="preserve">
     <value>No pudimos confirmar el pedido del regalo. Si tu depósito de Gamma cubre el precio, puede que ya esté pagado: revisa tu correo antes de volver a regalar.</value>
     <comment>ur.io gift dialog, Pay with Gamma: the gift order's start outcome is unknown and the server's re-check (GET /pay/gift/gamma-orders) could not tell. A deposit that already holds the price is charged on the biller's next run, so a second Give could pay twice. Keep Gamma as is.</comment>
+  </data>
+  <data name="site_hosted_smtp_warning_message" xml:space="preserve">
+    <value>Los proxies alojados bloquean el puerto SMTP 25, el que usan los servidores de correo para entregarse mensajes entre sí. El {0}, un proxy alojado de esta red se topó con este bloqueo. Es un aviso: tu red no está suspendida. El bloqueo solo comprueba el número de puerto, y solo guardamos la hora de este aviso. Para enviar correo a través de un proxy alojado, usa el puerto de envío de tu proveedor de correo (587 o 465) o un servicio de correo. Haz ese cambio antes del {1}. Si un proxy alojado de esta red vuelve a toparse con el bloqueo entre el {1} y el {2}, la red será suspendida. A partir del {2}, la próxima vez recibirá un nuevo aviso en su lugar.</value>
+    <comment>Proxies list: the body under site_hosted_smtp_warning_title. warn is the formatted date and time of the warning; start is 24 hours after it, when another block starts to suspend the network; end is 30 days after the warning, when the warning lapses. Keep SMTP, 25, 587 and 465 as they are. Word it as the port rule hosted proxies enforce, never as if the network's traffic were watched (owner 2026-12-21).</comment>
+  </data>
+  <data name="site_hosted_smtp_warning_title" xml:space="preserve">
+    <value>El puerto 25 está bloqueado en los proxies alojados</value>
+    <comment>Proxies list (ur.io/app/proxies and the account panel): the title of the notice shown for 30 days after a hosted proxy of the network hit the port 25 block. The connection was blocked and the network was warned, not suspended. Keep 25 as it is. Word it as the port rule hosted proxies enforce, never as if the network's traffic were watched (owner 2026-12-21).</comment>
   </data>
   <data name="site_https_socks_no_seal" xml:space="preserve">
     <value>HTTPS y SOCKS no tienen sesión sellada: la conexión termina en nuestros servidores. Si un dispositivo puede ejecutar la app de URnetwork, la app es la ruta más privada.</value>
@@ -20365,7 +20805,7 @@ del mundo</value>
   </data>
   <data name="site_payment_error_network" xml:space="preserve">
     <value>No se pudo conectar. Comprueba tu conexión a internet e inténtalo de nuevo.</value>
-    <comment>Pay page (/app/pay-sheet) and the Pro upgrade sheet on ur.io: Stripe or URnetwork's server could not be reached (offline, timed out, or blocked by the network).</comment>
+    <comment>A call that got no answer (offline, timed out, or blocked by the network). ur.io: the pay page (/app/pay-sheet), the Pro upgrade sheet, and the sign-in verify step. Apps: the sign-in verify step, when the code was not checked because the call got no answer (the sdk's VerifyRefusalKindForError unreachable).</comment>
   </data>
   <data name="site_payment_error_network_name_required" xml:space="preserve">
     <value>Introduce la red que debe recibir los datos.</value>
@@ -20381,7 +20821,7 @@ del mundo</value>
   </data>
   <data name="site_payment_error_outcome_unknown" xml:space="preserve">
     <value>No pudimos confirmar que se inició el pago. No se cobró nada, así que puedes intentarlo de nuevo.</value>
-    <comment>ur.io payment screens (the Pro upgrade sheet, onboarding, the offer, the free trial, data packs, Buy data, the gift card start): a keyed checkout, order or invoice start ended without an answer (the sdk's outcome_unknown or in_progress). The session or order it may have opened was never shown, so nobody can pay it: nothing was charged, and a new attempt is safe.</comment>
+    <comment>The apps' and ur.io's payment screens (the Pro upgrade sheet, onboarding, the offer, the free trial, data packs, Buy data, the gift card start): a keyed checkout, order or invoice start ended without an answer (the sdk's outcome_unknown or in_progress). The session or order it may have opened was never shown, so nobody can pay it: nothing was charged, and a new attempt is safe.</comment>
   </data>
   <data name="site_payment_error_plan_unavailable" xml:space="preserve">
     <value>Este plan no está disponible en este momento. Inténtalo más tarde.</value>
@@ -20431,10 +20871,6 @@ del mundo</value>
     <value>{} / año</value>
     <comment>Plan picker: the yearly price line. {price} is a formatted amount.</comment>
   </data>
-  <data name="site_plan_save_percent" xml:space="preserve">
-    <value>Ahorra un {}%</value>
-    <comment>Plan picker: the saving badge on the yearly card. {percent} is a whole number.</comment>
-  </data>
   <data name="site_plan_trial_terms.one" xml:space="preserve">
     <value>{0} día gratis, luego {1}/año. Cancela cuando quieras.</value>
     <comment>Under the yearly CTA: the trial terms. {price} is the yearly amount.</comment>
@@ -20459,9 +20895,25 @@ del mundo</value>
     <value>Proxies</value>
     <comment>Account panel: proxies section heading</comment>
   </data>
+  <data name="site_proxy_get_pro_create" xml:space="preserve">
+    <value>Obtener Pro y crear proxy {}</value>
+    <comment>ur.io create-proxy flow: the create button's label for an account on the free plan that picked a type the free plan does not create (site_proxy_type_pro_note); it opens the Pro purchase and then creates the proxy. {type} is the picked protocol's name, SOCKS5, WireGuard or OpenVPN, inserted as it is: never translate it. Get Pro is the site's Get Pro (site_pay_sheet_title). English approved by the owner 2026-12-21.</comment>
+  </data>
+  <data name="site_proxy_limit_free" xml:space="preserve">
+    <value>El plan gratuito tiene 1 proxy alojado activo. UR Pro tiene hasta 20.</value>
+    <comment>ur.io create-proxy flow: the free plan's cap on active hosted proxies, against UR Pro's (server model/network_client_proxy_limit.go: 1 on the free plan, 20 on UR Pro). Shown to an account on the free plan. The numbers are those caps; a language may write the free plan's 1 as its word for one where that word agrees with the noun (ar). Keep UR Pro as it is. English approved by the owner 2026-12-21.</comment>
+  </data>
   <data name="site_proxy_type" xml:space="preserve">
     <value>Tipo de proxy</value>
     <comment>Account panel: proxy-type picker aria-label</comment>
+  </data>
+  <data name="site_proxy_type_part_of_pro" xml:space="preserve">
+    <value>Los proxies {} forman parte de UR Pro.</value>
+    <comment>ur.io create-proxy flow: the note under the proxy-type picker (site_proxy_type) once hosted proxies are part of Pro, for an account without Pro that picks a type it cannot create now. {type} is the picked protocol's name, SOCKS5, WireGuard or OpenVPN, inserted as it is: never translate it. The second sentence of site_proxy_type_pro_note, which stands before then. Keep UR Pro as it is.</comment>
+  </data>
+  <data name="site_proxy_type_pro_note" xml:space="preserve">
+    <value>El plan gratuito crea proxies alojados HTTPS. Los proxies {} forman parte de UR Pro.</value>
+    <comment>ur.io create-proxy flow: the note under the proxy-type picker (site_proxy_type) for an account on the free plan, when it picks a type the free plan does not create. {type} is the picked protocol's name, SOCKS5, WireGuard or OpenVPN, inserted as it is: never translate it. HTTPS is the one type the free plan creates. Keep HTTPS and UR Pro as they are. English approved by the owner 2026-12-21.</comment>
   </data>
   <data name="site_redeem_outcome_unknown" xml:space="preserve">
     <value>No pudimos confirmar que se canjeó el código. Revisa tu saldo antes de volver a intentarlo.</value>
@@ -21455,6 +21907,18 @@ del mundo</value>
     <value>Usa la forma ASCII del nombre.</value>
     <comment>Split rules: validation error for a host name with non-ASCII characters; the rule wants the punycode form.</comment>
   </data>
+  <data name="split_rule_mode_allow_description" xml:space="preserve">
+    <value>Los hosts seleccionados nunca se bloquean, ni siquiera por una regla de seguridad.</value>
+    <comment>Split rule editor: description of the Allow mode, which a rule made from a blocked connection has; an allow overrides blocks, a safety rule included.</comment>
+  </data>
+  <data name="split_rule_mode_block_description" xml:space="preserve">
+    <value>Los hosts seleccionados se bloquean, junto con todo el clúster de red al que pertenecen.</value>
+    <comment>Split rule editor: description of the Block mode; a block covers the network cluster the hosts belong to.</comment>
+  </data>
+  <data name="split_rule_mode_block_title" xml:space="preserve">
+    <value>Bloquear</value>
+    <comment>Split rule editor: title of the mode that blocks the selected hosts.</comment>
+  </data>
   <data name="split_rule_mode_excluded_description" xml:space="preserve">
     <value>Los hosts seleccionados evitan el túnel.</value>
     <comment>Split rule editor: description of the Route locally mode.</comment>
@@ -21487,10 +21951,6 @@ del mundo</value>
     <value>La actividad de enrutamiento aparece aquí mientras estás conectado.</value>
     <comment>A description of the content of the "Activity" section of the split rules view.</comment>
   </data>
-  <data name="split_rules_connect_to_load" xml:space="preserve">
-    <value>Conéctate una vez para cargar las reglas que ya tienes.</value>
-    <comment>Split rules screen: note under the disabled Add a rule button before the app has connected once and loaded the saved rules.</comment>
-  </data>
   <data name="split_rules_hint" xml:space="preserve">
     <value>Pulsa el tráfico de abajo para enrutarlo localmente, evitando el túnel.</value>
     <comment>A description of how to route traffic locally.</comment>
@@ -21503,13 +21963,9 @@ del mundo</value>
     <value>Añade un host arriba o pulsa el tráfico de abajo para enrutarlo localmente o mantenerlo en un solo proveedor.</value>
     <comment>Split rules screen: hint shown while there are no rules yet. Routing locally sends traffic outside the VPN; holding to one provider keeps a site on the same VPN exit.</comment>
   </data>
-  <data name="split_rules_info_note" xml:space="preserve">
-    <value>Las exclusiones se aplican a todo el clúster de red asociado, así que el tráfico relacionado queda cubierto en conjunto.</value>
-    <comment>transfer stats and split rules</comment>
-  </data>
-  <data name="split_rules_info_note_modes" xml:space="preserve">
-    <value>Las reglas se aplican a todo el clúster de red asociado, así que el tráfico relacionado queda cubierto en conjunto.</value>
-    <comment>Split rules screen: note that a rule matches every host in the same network cluster (related hosts of one site or service), whatever the rule's mode.</comment>
+  <data name="split_rules_info_note_block_cluster" xml:space="preserve">
+    <value>Un bloqueo cubre todo el clúster de red asociado, así que el tráfico relacionado queda cubierto en conjunto. Las demás reglas se aplican solo a los hosts y direcciones que indican.</value>
+    <comment>Split rules screen: note that a block rule covers every host in the same network cluster (related hosts of one site or service), while every other rule applies only to the values it lists.</comment>
   </data>
   <data name="split_rules_match_sites_and_apps_macos" xml:space="preserve">
     <value>Las reglas de división se aplican a sitios y direcciones. Para dejar una app fuera de la VPN en este Mac, añádela en Apps. Las direcciones de la red local ya omiten la VPN.</value>
@@ -22655,6 +23111,18 @@ como debería ser.</value>
     <value>Sistema</value>
     <comment>Used in Main/Account/Settings/SettingsForm-macOS.swift.</comment>
   </data>
+  <data name="system_stop_notice" xml:space="preserve">
+    <value>VPN detenida por Android</value>
+    <comment>Label in the small square notice at the top right of the connect screen on Android, in the kill switch notice's spot, shown after Android stopped the VPN from outside the app (its VPN settings, or another VPN app took the slot) while the network stays disconnected: nothing turns the VPN back on until the person connects in the app. It sits in amber in a black box with square corners. Name Android as what stopped the VPN, and keep it short: the notice has very little room.</comment>
+  </data>
+  <data name="system_stop_notice_outside_app" xml:space="preserve">
+    <value>VPN desactivada fuera de la app</value>
+    <comment>Label in the small square notice at the top right of the connect screen on iPhone, iPad and Mac, in the kill switch notice's spot, shown after the VPN was turned off outside the app (in Settings, in Control Center, or by another VPN) while the network stays disconnected: nothing turns the VPN back on until the person connects in the app. It sits in amber in a black box with square corners. Keep it short: the notice has very little room.</comment>
+  </data>
+  <data name="system_stop_notice_outside_app_accessibility" xml:space="preserve">
+    <value>VPN desactivada fuera de la app. Conéctate para volver a activarla.</value>
+    <comment>What VoiceOver reads for the connect screen's system stop notice on iPhone, iPad and Mac (the notice reads "VPN turned off outside the app"): the VPN was turned off in Settings, in Control Center, or by another VPN, and it stays off until the person connects in the app. Use the same words as the notice for its first sentence.</comment>
+  </data>
   <data name="tao_amount_linux" xml:space="preserve">
     <value>{} TAO</value>
     <comment>A TAO amount with its unit (the gas key balance).</comment>
@@ -23299,6 +23767,22 @@ como debería ser.</value>
     <value>Cópialo ahora. Solo se muestra una vez.</value>
     <comment>Team. Beside a new key, client secret, token or webhook secret with a Copy button.</comment>
   </data>
+  <data name="team_share_login_api_key" xml:space="preserve">
+    <value>Clave de API</value>
+    <comment>Owner-approved word for word on 2026-12-21 (sidecar DESIGN-MCP.md §51.11, Q-AG-6; item 7 of AGENTS-HANDOFF.md). The kind of login a Team member shares with their Team's members' agents, named on the grant sheet before the member grants it and beside each shared model in harness_models: an API key of the model's vendor. Untagged until the grant sheet ships on a platform.</comment>
+  </data>
+  <data name="team_share_login_consumer_subscription" xml:space="preserve">
+    <value>Suscripción personal</value>
+    <comment>Owner-approved word for word on 2026-12-21 (sidecar DESIGN-MCP.md §51.11, Q-AG-6; item 7 of AGENTS-HANDOFF.md). The kind of login a Team member shares with their Team's members' agents, named on the grant sheet before the member grants it and beside each shared model in harness_models: a personal plan of the harness's vendor, such as a Claude, ChatGPT, Grok or Google AI plan. Untagged until the grant sheet ships on a platform.</comment>
+  </data>
+  <data name="team_share_login_team_plan" xml:space="preserve">
+    <value>Plan de equipo o empresa</value>
+    <comment>Owner-approved word for word on 2026-12-21 (sidecar DESIGN-MCP.md §51.11, Q-AG-6; item 7 of AGENTS-HANDOFF.md). The kind of login a Team member shares with their Team's members' agents, named on the grant sheet before the member grants it and beside each shared model in harness_models: a team or business plan of the harness's vendor. Untagged until the grant sheet ships on a platform.</comment>
+  </data>
+  <data name="team_share_terms_notice" xml:space="preserve">
+    <value>Los términos del servicio se aplican a cada uso de este inicio de sesión, y compartir una suscripción personal en un Team puede incumplirlos.</value>
+    <comment>Owner-approved word for word on 2026-12-21 (sidecar DESIGN-MCP.md §51.11, Q-AG-6; CO-52's Q-HARN-17 disclosure, widened; item 7 of AGENTS-HANDOFF.md). Shown on the grant sheet, under the login's kind (team_share_login_*), before a Team member shares a connected harness's login or a model server with their Team's members' agents. The member decides; nothing is shared until they grant it. Untagged until the grant sheet ships on a platform.</comment>
+  </data>
   <data name="team_standing" xml:space="preserve">
     <value>Esta red ahora es un equipo. Vuelve a iniciar sesión para ver sus personas y ajustes.</value>
     <comment>Team (TM1). The network became a team after this device signed in, so its sign-in names no member.</comment>
@@ -23715,10 +24199,6 @@ como debería ser.</value>
     <value>¡Gracias por tus comentarios!</value>
     <comment>Confirmation shown after feedback is sent.</comment>
   </data>
-  <data name="the_purchase_could_not_be_completed" xml:space="preserve">
-    <value>No se pudo completar la compra. Inténtalo de nuevo.</value>
-    <comment>Shown inline in the upgrade flow when a StoreKit purchase attempt throws (Shared/ViewModels/AppStoreSubscriptionManager.swift). Every purchase failure is shown to the user — a payment error they cannot see is one they will hit again. User cancellation is not an error and never shows this.</comment>
-  </data>
   <data name="there_was_an_error_logging_in" xml:space="preserve">
     <value>Se ha producido un error al iniciar sesión</value>
     <comment>Used in Authenticate/LoginInitial/LoginInitialView.swift.</comment>
@@ -23755,12 +24235,308 @@ como debería ser.</value>
     <comment>Badge text for the head mining spot.</comment>
   </data>
   <data name="top200_bound_detail" xml:space="preserve">
-    <value>La emisión se paga directamente a tu coldkey. Las vinculaciones se renuevan en cada época.</value>
+    <value>La emisión se paga directamente a tu coldkey. Una vinculación dura como máximo 12 épocas y después hay que renovarla.</value>
     <comment>Detail under the bound status.</comment>
   </data>
   <data name="top200_bound_status" xml:space="preserve">
     <value>UID {0} · puesto #{1}</value>
     <comment>Status row once bound.</comment>
+  </data>
+  <data name="top200_claim_again_body" xml:space="preserve">
+    <value>El registro de otro minero reemplazó al tuyo. Reclamar de nuevo implica pagar otra vez el costo de registro, y no se reembolsa.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_again_title, above the Claim your spot button.</comment>
+  </data>
+  <data name="top200_claim_again_title" xml:space="preserve">
+    <value>Perdiste tu puesto</value>
+    <comment>Top 200 screen of the one-tap claim, title when another registration replaced the network's.</comment>
+  </data>
+  <data name="top200_claim_choosing_body" xml:space="preserve">
+    <value>Esto tarda unas 12 horas desde que reclamas. Tus dispositivos se presentan y luego URnetwork elige uno por cada prefijo de IP. Abre la app de nuevo después para terminar.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_choosing_title. An IP prefix is a block of internet addresses; use the term of leaderboard_protocol_explainer. No button.</comment>
+  </data>
+  <data name="top200_claim_choosing_title" xml:space="preserve">
+    <value>Eligiendo tus dispositivos</value>
+    <comment>Top 200 screen of the one-tap claim, title while URnetwork chooses the network's devices for the spot.</comment>
+  </data>
+  <data name="top200_claim_convert_all_body" xml:space="preserve">
+    <value>El registro necesita TAO, y tu saldo de SN25α es demasiado pequeño para convertir solo una parte. La app convertiría todo ({0}) en unos {1}. El registro usa una parte y el resto se queda en tu clave. O envía unos {2} TAO a la dirección de abajo y luego abre de nuevo esta pantalla.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_convert_all_title. sold is the whole SN25α balance and received the TAO it gives, both with their unit; amount is the TAO to send instead, without unit. The key's address with a copy button follows.</comment>
+  </data>
+  <data name="top200_claim_convert_all_confirm" xml:space="preserve">
+    <value>Convertir todo y reclamar</value>
+    <comment>Top 200 screen of the one-tap claim, button under top200_claim_convert_all_body: converts the whole SN25α balance and goes on with the claim.</comment>
+  </data>
+  <data name="top200_claim_convert_all_title" xml:space="preserve">
+    <value>¿Convertir todo tu SN25α?</value>
+    <comment>Top 200 screen of the one-tap claim, title when the key's SN25α balance is so small that only all of it can be converted. A question; the button is top200_claim_convert_all_confirm.</comment>
+  </data>
+  <data name="top200_claim_converting_body" xml:space="preserve">
+    <value>Esto paga el costo de registro. El TAO que sobre se queda en tu clave.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_converting_title. No button.</comment>
+  </data>
+  <data name="top200_claim_converting_title" xml:space="preserve">
+    <value>Convirtiendo SN25α a TAO</value>
+    <comment>Top 200 screen of the one-tap claim, title while SN25α is being converted to pay the registration cost.</comment>
+  </data>
+  <data name="top200_claim_cost_body" xml:space="preserve">
+    <value>Registrarse cuesta ahora más de lo normal. Suele bajar en unas horas, y la app sigue sola mientras esté abierta.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_cost_title. No button.</comment>
+  </data>
+  <data name="top200_claim_cost_title" xml:space="preserve">
+    <value>Esperando un costo menor</value>
+    <comment>Top 200 screen of the one-tap claim, title while the registration cost is unusually high.</comment>
+  </data>
+  <data name="top200_claim_device_in" xml:space="preserve">
+    <value>Este dispositivo está en el puesto, así que no está en el pool.</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: it's in the spot. The pool is the provider pool.</comment>
+  </data>
+  <data name="top200_claim_device_joining" xml:space="preserve">
+    <value>Este dispositivo se une al puesto en esta fecha: {}. Hasta entonces sigue en el pool.</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: it signed, and joins the spot when the next epoch starts. The date has a time too. Don't promise earnings.</comment>
+  </data>
+  <data name="top200_claim_device_left" xml:space="preserve">
+    <value>Este dispositivo dejó el puesto. Vuelve al pool en esta fecha: {}.</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: it left, and is back in the pool from the date.</comment>
+  </data>
+  <data name="top200_claim_device_left_now" xml:space="preserve">
+    <value>Este dispositivo dejó el puesto. Está en el pool.</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: it left and is in the pool now.</comment>
+  </data>
+  <data name="top200_claim_device_stopped" xml:space="preserve">
+    <value>La clave de pago de tu red o la clave del puesto cambió, así que este dispositivo dejó de firmar. Si la cambiaste tú, deja que se una de nuevo.</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: a key it knows changed, so it signs nothing until the user allows it.</comment>
+  </data>
+  <data name="top200_claim_devices_body" xml:space="preserve">
+    <value>Firmados: {0} de {1}. Cada dispositivo firma solo mientras esté en línea.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_devices_title. Two counts: devices that signed, and devices that were picked. Written so that neither count needs a plural form.</comment>
+  </data>
+  <data name="top200_claim_devices_title" xml:space="preserve">
+    <value>Tus dispositivos están firmando</value>
+    <comment>Top 200 screen of the one-tap claim, title while the picked devices sign, each by itself.</comment>
+  </data>
+  <data name="top200_claim_done_body.one" xml:space="preserve">
+    <value>{} dispositivo está en él.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_done_title: how many devices are in the spot. The count selects the plural form.</comment>
+  </data>
+  <data name="top200_claim_done_body.other" xml:space="preserve">
+    <value>{} dispositivos están en él.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_done_title: how many devices are in the spot. The count selects the plural form.</comment>
+  </data>
+  <data name="top200_claim_done_renew" xml:space="preserve">
+    <value>Se renueva solo si abres la app en este dispositivo al menos una vez por semana.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_done_body.</comment>
+  </data>
+  <data name="top200_claim_done_title" xml:space="preserve">
+    <value>Tu puesto está reclamado</value>
+    <comment>Top 200 screen of the one-tap claim, title when the spot is claimed.</comment>
+  </data>
+  <data name="top200_claim_elsewhere_body" xml:space="preserve">
+    <value>La clave de este puesto está en otro dispositivo de tu red. Abre la app allí al menos una vez por semana para que el puesto se renueve.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_elsewhere_title. No button.</comment>
+  </data>
+  <data name="top200_claim_elsewhere_title" xml:space="preserve">
+    <value>Reclamado en otro dispositivo</value>
+    <comment>Top 200 screen of the one-tap claim, title when another device of the network holds the spot's key.</comment>
+  </data>
+  <data name="top200_claim_error_chain" xml:space="preserve">
+    <value>No se pudo terminar este paso en Bittensor. La app lo intenta de nuevo sola.</value>
+    <comment>Top 200 screen of the one-tap claim, an error: a step on Bittensor failed.</comment>
+  </data>
+  <data name="top200_claim_error_closed" xml:space="preserve">
+    <value>Bittensor no acepta registros en este momento, así que no se pagó el costo de registro. Vuelve a intentarlo más tarde.</value>
+    <comment>Top 200 screen of the one-tap claim, an error: Bittensor takes no registrations now.</comment>
+  </data>
+  <data name="top200_claim_error_list" xml:space="preserve">
+    <value>La lista de dispositivos no pasó las comprobaciones de este dispositivo, así que no se firmó nada. La app lo intenta de nuevo sola.</value>
+    <comment>Top 200 screen of the one-tap claim, an error: the list of picked devices failed the checks on this device.</comment>
+  </data>
+  <data name="top200_claim_error_no_store" xml:space="preserve">
+    <value>Este dispositivo no tiene almacenamiento seguro para la clave del puesto. Reclama en otro dispositivo de tu red.</value>
+    <comment>Top 200 screen of the one-tap claim, an error: this device can't keep a key safely.</comment>
+  </data>
+  <data name="top200_claim_error_old_key" xml:space="preserve">
+    <value>Este puesto pertenece a tu clave de pago anterior, así que la nueva no puede registrarlo. No se pagó el costo de registro.</value>
+    <comment>Top 200 screen of the one-tap claim, an error after the payout key changed.</comment>
+  </data>
+  <data name="top200_claim_error_refused" xml:space="preserve">
+    <value>URnetwork no aceptó la aprobación de esta clave. Vuelve a intentarlo.</value>
+    <comment>Top 200 screen of the one-tap claim, an error: URnetwork refused the approval that the payout key signed.</comment>
+  </data>
+  <data name="top200_claim_error_server" xml:space="preserve">
+    <value>No se pudo terminar este paso con URnetwork. La app lo intenta de nuevo sola.</value>
+    <comment>Top 200 screen of the one-tap claim, an error: URnetwork wasn't reached, or the sign-in changed.</comment>
+  </data>
+  <data name="top200_claim_error_top_up" xml:space="preserve">
+    <value>URnetwork no puede cubrir el costo de registro en este momento. Vuelve a intentarlo más tarde.</value>
+    <comment>Top 200 screen of the one-tap claim, an error: URnetwork doesn't cover the registration cost now.</comment>
+  </data>
+  <data name="top200_claim_failed_title" xml:space="preserve">
+    <value>Algo salió mal</value>
+    <comment>Top 200 screen of the one-tap claim, title of every error. The text under it says what happened.</comment>
+  </data>
+  <data name="top200_claim_funds_body" xml:space="preserve">
+    <value>A tu clave de pago le faltan unos {} TAO para el registro. Envíalos a la dirección de abajo y vuelve a intentarlo.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_funds_title, above the address and its copy button. The amount is a number, like 0.0006. The button is Try again.</comment>
+  </data>
+  <data name="top200_claim_funds_title" xml:space="preserve">
+    <value>No hay suficiente TAO</value>
+    <comment>Top 200 screen of the one-tap claim, title when the payout key can't pay the registration cost.</comment>
+  </data>
+  <data name="top200_claim_leave" xml:space="preserve">
+    <value>Sacar este dispositivo</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: link that takes only this device out of the spot, after a confirmation.</comment>
+  </data>
+  <data name="top200_claim_leave_body" xml:space="preserve">
+    <value>Cuando empiece la próxima época ({}), estará fuera del puesto y en el pool. Tus otros dispositivos siguen en el puesto.</value>
+    <comment>Top 200 screen of the one-tap claim, the confirmation before this device leaves the spot. It is this device. The date has a time too.</comment>
+  </data>
+  <data name="top200_claim_leave_confirm" xml:space="preserve">
+    <value>Sacarlo</value>
+    <comment>Top 200 screen of the one-tap claim, the confirmation's button. It is this device.</comment>
+  </data>
+  <data name="top200_claim_leave_failed" xml:space="preserve">
+    <value>Aún no se pudo sacar este dispositivo. No firmará nada nuevo. Vuelve a intentarlo.</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: leaving didn't finish.</comment>
+  </data>
+  <data name="top200_claim_leave_title" xml:space="preserve">
+    <value>¿Sacar este dispositivo?</value>
+    <comment>Top 200 screen of the one-tap claim, title of the confirmation before this device leaves the spot.</comment>
+  </data>
+  <data name="top200_claim_needs_device_online" xml:space="preserve">
+    <value>Ninguno de tus dispositivos puede unirse al puesto todavía. Activa la provisión en un dispositivo con la última versión de URnetwork y mantenlo en línea. El costo de registro no se paga hasta que haya uno listo.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_needs_device_title when no providing device was seen.</comment>
+  </data>
+  <data name="top200_claim_needs_device_stopped" xml:space="preserve">
+    <value>Tu clave de pago o la clave del puesto cambió, así que tus dispositivos dejaron de firmar. Si la cambiaste tú, deja que cada dispositivo se una de nuevo, en la app de ese dispositivo. El costo de registro no se paga hasta que haya uno listo.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_needs_device_title when the devices stopped signing because the network's payout key or the spot's key changed. Joining again is top200_claim_rejoin.</comment>
+  </data>
+  <data name="top200_claim_needs_device_title" xml:space="preserve">
+    <value>Ningún dispositivo listo aún</value>
+    <comment>Top 200 screen of the one-tap claim, title while no device of the network can join the spot. No button.</comment>
+  </data>
+  <data name="top200_claim_needs_device_update" xml:space="preserve">
+    <value>Ninguno de tus dispositivos puede unirse al puesto todavía. Actualiza URnetwork en un dispositivo que provea y mantenlo en línea. El costo de registro no se paga hasta que haya uno listo.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_needs_device_title when the network's devices run an older version.</comment>
+  </data>
+  <data name="top200_claim_new_key_body" xml:space="preserve">
+    <value>La clave de pago de tu red cambió. Con un toque, la nueva clave puede mantener este puesto. Lo que gane el puesto sigue yendo a la clave anterior.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_new_key_title. The spot goes on paying the key that registered it.</comment>
+  </data>
+  <data name="top200_claim_new_key_title" xml:space="preserve">
+    <value>Aprueba la nueva clave de pago</value>
+    <comment>Top 200 screen of the one-tap claim, title when the network's payout key changed while it has a spot. The button is Continue.</comment>
+  </data>
+  <data name="top200_claim_no_payout_body" xml:space="preserve">
+    <value>Un puesto necesita una clave de pago, y tu red aún no tiene ninguna.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_no_payout_title. The payout key is the Bittensor key the network is paid to.</comment>
+  </data>
+  <data name="top200_claim_no_payout_title" xml:space="preserve">
+    <value>Primero configura los pagos</value>
+    <comment>Top 200 screen of the one-tap claim, title when the network has no payout key. The button is bittensor_key_set_up.</comment>
+  </data>
+  <data name="top200_claim_not_yet_body" xml:space="preserve">
+    <value>Puedes reclamar mientras tu red esté medida y, según la previsión, en el Top 200. La clasificación muestra dónde está.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_not_yet_title. The button opens the Protocol leaderboard.</comment>
+  </data>
+  <data name="top200_claim_not_yet_title" xml:space="preserve">
+    <value>Aún no puedes reclamar</value>
+    <comment>Top 200 screen of the one-tap claim, title when the network isn't measured, or isn't projected in the top 200.</comment>
+  </data>
+  <data name="top200_claim_open" xml:space="preserve">
+    <value>Ver tu puesto</value>
+    <comment>Earnings Top 200 tile, once a spot is claimed: link that opens the Top 200 screen.</comment>
+  </data>
+  <data name="top200_claim_owner_body" xml:space="preserve">
+    <value>Solo el propietario de la red puede reclamar un puesto. Si eres tú, inicia sesión como propietario.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_owner_title. No button.</comment>
+  </data>
+  <data name="top200_claim_owner_title" xml:space="preserve">
+    <value>Pregunta al propietario</value>
+    <comment>Top 200 screen of the one-tap claim, title for someone who isn't the network's owner. Four words or fewer in English; keep it short.</comment>
+  </data>
+  <data name="top200_claim_publishing_body" xml:space="preserve">
+    <value>La lista de dispositivos elegidos se está registrando en Bittensor. Esto sigue solo.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_publishing_title. No button.</comment>
+  </data>
+  <data name="top200_claim_publishing_title" xml:space="preserve">
+    <value>Publicando tus dispositivos</value>
+    <comment>Top 200 screen of the one-tap claim, title while the list of picked devices is being recorded.</comment>
+  </data>
+  <data name="top200_claim_ready_body" xml:space="preserve">
+    <value>Con un toque reclamas un puesto para toda tu red. URnetwork elige los dispositivos que suman puntuación. Salen del pool cuando empieza el puesto, y los demás siguen en él. Abre la app de nuevo un día después o más para terminar.</value>
+    <comment>Top 200 screen of the one-tap claim and the Earnings Top 200 tile, above the Claim your spot button: what the tap does. The pool is the provider pool (sn_ledger_provider_pool). Don't promise earnings.</comment>
+  </data>
+  <data name="top200_claim_ready_cost" xml:space="preserve">
+    <value>Registrarse cuesta un poco de TAO y no se reembolsa. Si tu clave tiene muy poco TAO, la app convierte una parte de su SN25α, o es posible que URnetwork cubra el costo una vez. La app pregunta antes de convertir todo tu SN25α.</value>
+    <comment>Top 200 screen of the one-tap claim and the Earnings Top 200 tile, above the button, when the payout key is on this device: what the tap may spend. A small SN25α balance can be converted completely. Keep may: URnetwork doesn't always cover the cost.</comment>
+  </data>
+  <data name="top200_claim_ready_cost_wallet" xml:space="preserve">
+    <value>Registrarse cuesta un poco de TAO y no se reembolsa. Firmarás un mensaje en tu billetera y luego ejecutarás un comando de btcli en un ordenador.</value>
+    <comment>Top 200 screen of the one-tap claim and the Earnings Top 200 tile, above the button, when the payout key is in the user's own wallet. btcli is a command-line tool and keeps its name.</comment>
+  </data>
+  <data name="top200_claim_registering_body" xml:space="preserve">
+    <value>Bittensor lo está confirmando. Suele tardar alrededor de un minuto.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_registering_title. No button.</comment>
+  </data>
+  <data name="top200_claim_registering_title" xml:space="preserve">
+    <value>Registrando tu puesto</value>
+    <comment>Top 200 screen of the one-tap claim, title while the registration is being confirmed.</comment>
+  </data>
+  <data name="top200_claim_rejoin" xml:space="preserve">
+    <value>Dejar que se una de nuevo</value>
+    <comment>Top 200 screen of the one-tap claim, the row about this device: link that lets the device take part in the spot again. It is this device.</comment>
+  </data>
+  <data name="top200_claim_reminder_body" xml:space="preserve">
+    <value>Abre URnetwork en este dispositivo para el siguiente paso.</value>
+    <comment>Text of the one local notification about a Top 200 claim that waits for this device.</comment>
+  </data>
+  <data name="top200_claim_reminder_title" xml:space="preserve">
+    <value>Continúa con tu puesto del Top 200</value>
+    <comment>Title of the one local notification about a Top 200 claim that waits for this device.</comment>
+  </data>
+  <data name="top200_claim_still_to_update.one" xml:space="preserve">
+    <value>{} dispositivo aún no se puede elegir. Puede que necesite una actualización.</value>
+    <comment>Top 200 screen of the one-tap claim, a line under any state: devices of the network that can't be picked for the spot. The count selects the plural form.</comment>
+  </data>
+  <data name="top200_claim_still_to_update.other" xml:space="preserve">
+    <value>{} dispositivos aún no se pueden elegir. Puede que necesiten una actualización.</value>
+    <comment>Top 200 screen of the one-tap claim, a line under any state: devices of the network that can't be picked for the spot. The count selects the plural form.</comment>
+  </data>
+  <data name="top200_claim_top_up_body" xml:space="preserve">
+    <value>URnetwork está cubriendo el costo de registro. Puede tardar hasta una hora.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_top_up_title. No button.</comment>
+  </data>
+  <data name="top200_claim_top_up_title" xml:space="preserve">
+    <value>Esperando el TAO</value>
+    <comment>Top 200 screen of the one-tap claim, title while the TAO that URnetwork sent for the registration is on its way.</comment>
+  </data>
+  <data name="top200_claim_wallet_register_body" xml:space="preserve">
+    <value>Ejecuta este comando de btcli en el ordenador que tiene tu clave de pago. Cuesta unos {} TAO, que no se reembolsan. La app sigue sola cuando el registro esté hecho.</value>
+    <comment>Top 200 screen of the one-tap claim, above the btcli command and its copy button. The amount is a number, like 0.0006.</comment>
+  </data>
+  <data name="top200_claim_wallet_register_title" xml:space="preserve">
+    <value>Regístrate desde un ordenador</value>
+    <comment>Top 200 screen of the one-tap claim, title when the user has to run a btcli command on a computer.</comment>
+  </data>
+  <data name="top200_claim_wallet_sign_body" xml:space="preserve">
+    <value>Firma un mensaje con la billetera que tiene tu clave de pago. Aprueba la clave de este dispositivo para el puesto y no mueve fondos.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_wallet_sign_title. The button opens the list of wallets.</comment>
+  </data>
+  <data name="top200_claim_wallet_sign_title" xml:space="preserve">
+    <value>Aprueba en tu billetera</value>
+    <comment>Top 200 screen of the one-tap claim, title when the user's own wallet has to sign one message.</comment>
+  </data>
+  <data name="top200_claim_window_body" xml:space="preserve">
+    <value>Abre la app después de esta fecha y seguirá sola: {}. Si te registras antes, el puesto podría perderse antes de empezar. El costo de registro aún no se ha pagado.</value>
+    <comment>Top 200 screen of the one-tap claim, under top200_claim_window_title. The date has a time too, in the user's format.</comment>
+  </data>
+  <data name="top200_claim_window_title" xml:space="preserve">
+    <value>El registro abre más tarde</value>
+    <comment>Top 200 screen of the one-tap claim, title while it's too early in the epoch to register.</comment>
+  </data>
+  <data name="top200_copy_address" xml:space="preserve">
+    <value>Copiar dirección</value>
+    <comment>Top 200 claim: button under the payout key's address that copies it to the clipboard. The claim is in every Android build, and the Google Play one may not use the crypto invoice's texts (crypto_invoice_copy_address). Same words as crypto_invoice_copy_address in every language.</comment>
   </data>
   <data name="top200_demotion_warning" xml:space="preserve">
     <value>Tu puntuación está cerca del umbral de expulsión. Añade IP enrutables para conservar el puesto.</value>

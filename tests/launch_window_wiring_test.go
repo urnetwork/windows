@@ -27,7 +27,7 @@ import (
 // quitting instance is that instance's own launch.
 func TestLaunchWindowEveryLaunchIsServedAsItAsks(t *testing.T) {
 	controller := appControllerSource(t)
-	serve := definitionBody(t, "AppController.cpp", controller,
+	serve := DefinitionBody(t, "AppController.cpp", controller,
 		"void AppController::ServeLaunch(const instance::LaunchRequest& request) {")
 	signOutRequireInOrder(t, "AppController::ServeLaunch", serve,
 		regexp.QuoteMeta("const instance::LaunchAction action = instance::ActionFor(request);"),
@@ -42,8 +42,8 @@ func TestLaunchWindowEveryLaunchIsServedAsItAsks(t *testing.T) {
 	quitForbid(t, "ServeLaunch's tray-only case", trayOnly,
 		"an autostart shows only the tray icon", "ShowWindow(", "HandleDeepLink(")
 
-	app := stripComments(readAppSource(t, "App.xaml.cpp"))
-	launched := definitionBody(t, "App.xaml.cpp", app, "void App::OnLaunched(LaunchActivatedEventArgs const&) {")
+	app := StripComments(ReadAppSource(t, "App.xaml.cpp"))
+	launched := DefinitionBody(t, "App.xaml.cpp", app, "void App::OnLaunched(LaunchActivatedEventArgs const&) {")
 	signOutRequireInOrder(t, "App::OnLaunched", launched,
 		regexp.QuoteMeta("urnw::SetApp(std::move(controller));"),
 		regexp.QuoteMeta("urnw::App().ServeLaunch(urnw::OwnLaunchRequest());"),
@@ -53,23 +53,23 @@ func TestLaunchWindowEveryLaunchIsServedAsItAsks(t *testing.T) {
 		"every launch goes through ServeLaunch's one rule", "ShowWindow(", "HandleDeepLink(")
 
 	// the own launch: its deep link, and whether an autostart started it
-	own := definitionBody(t, "AppController.cpp", controller, "instance::LaunchRequest OwnLaunchRequest() {")
-	provideRequire(t, "OwnLaunchRequest", own,
+	own := DefinitionBody(t, "AppController.cpp", controller, "instance::LaunchRequest OwnLaunchRequest() {")
+	ProvideRequire(t, "OwnLaunchRequest", own,
 		"DeepLinkFromActivation(", "GetActivatedEventArgs()", ".autostart = LaunchedByAutostart()",
 		"if (request.deepLink.empty()) request.deepLink = LaunchDeepLink();")
-	glue := stripComments(readAppSource(t, "SingleInstance.cpp"))
-	provideRequire(t, "LaunchedByAutostart", definitionBody(t, "SingleInstance.cpp", glue, "bool LaunchedByAutostart() {"),
+	glue := StripComments(ReadAppSource(t, "SingleInstance.cpp"))
+	ProvideRequire(t, "LaunchedByAutostart", DefinitionBody(t, "SingleInstance.cpp", glue, "bool LaunchedByAutostart() {"),
 		"return instance::HasArgument(::GetCommandLineW(), instance::kAutostartArgument);")
 
 	// a redirected launch: the other process's command line says the same
-	redirected := definitionBody(t, "AppController.cpp", controller,
+	redirected := DefinitionBody(t, "AppController.cpp", controller,
 		"instance::LaunchRequest LaunchRequestFromActivation(")
 	signOutRequireInOrder(t, "LaunchRequestFromActivation", redirected,
 		regexp.QuoteMeta("instance::LaunchRequest request{.deepLink = DeepLinkFromActivation(args)};"),
 		regexp.QuoteMeta("args.Kind() == lifecycle::ExtendedActivationKind::Launch"),
 		regexp.QuoteMeta("request.autostart ="),
 		regexp.QuoteMeta("instance::HasArgument(launchArgs.Arguments(), instance::kAutostartArgument);"))
-	take := definitionBody(t, "main.cpp", appMainSource(t),
+	take := DefinitionBody(t, "main.cpp", appMainSource(t),
 		"void TakeRedirectedLaunch(AppActivationArguments const& redirected) {")
 	signOutRequireInOrder(t, "TakeRedirectedLaunch", take,
 		regexp.QuoteMeta("urnw::instance::LaunchRequest request = urnw::LaunchRequestFromActivation(redirected);"),
@@ -78,7 +78,7 @@ func TestLaunchWindowEveryLaunchIsServedAsItAsks(t *testing.T) {
 
 	// ServeLaunch is the one place a launch opens the window
 	for name, source := range appSourceFiles(t, ".cpp") {
-		code := stripComments(source)
+		code := StripComments(source)
 		if strings.Contains(code, "OwnLaunchRequest()") && name != "AppController.cpp" && name != "App.xaml.cpp" {
 			t.Errorf("%s reads the own launch outside App::OnLaunched", name)
 		}
@@ -91,11 +91,11 @@ func TestLaunchWindowEveryLaunchIsServedAsItAsks(t *testing.T) {
 // startup", LaunchAtStartup.cpp, which writes the Run value with
 // instance::kAutostartArgument).
 func TestLaunchWindowAutostartRegistrationsPassTheAutostartArgument(t *testing.T) {
-	if !strings.Contains(stripComments(readCommonSource(t, "InstanceHandover.h")),
+	if !strings.Contains(StripComments(readCommonSource(t, "InstanceHandover.h")),
 		`inline constexpr std::wstring_view kAutostartArgument = L"--autostart";`) {
 		t.Fatal("InstanceHandover.h no longer names the autostart argument --autostart")
 	}
-	packagePath := filepath.Join(repositoryRoot(t), "app", "installer", "Package.wxs")
+	packagePath := filepath.Join(RepositoryRoot(t), "app", "installer", "Package.wxs")
 	data, err := os.ReadFile(packagePath)
 	if err != nil {
 		t.Fatal(err)
@@ -115,7 +115,7 @@ func TestLaunchWindowAutostartRegistrationsPassTheAutostartArgument(t *testing.T
 		}
 	}
 	for name, source := range appSourceFiles(t, ".cpp", ".h") {
-		code := stripComments(source)
+		code := StripComments(source)
 		// a registration through Ids.h's names counts too (LaunchAtStartup.cpp)
 		for _, marker := range []string{`CurrentVersion\\Run`, "FOLDERID_Startup", "StartupTask", "schtasks",
 			"ids::kStartupRunKey"} {

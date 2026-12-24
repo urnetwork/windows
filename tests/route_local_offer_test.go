@@ -23,8 +23,8 @@ import (
 //     c abi.
 
 func TestSplitRulesActivityDrawsTheSdksRouteLocalOffer(t *testing.T) {
-	sheets := stripComments(readAppSource(t, "StatsSheets.cpp"))
-	render := definitionBody(t, "StatsSheets.cpp", sheets, "void SplitRulesSheet::RenderActivity()")
+	sheets := StripComments(ReadAppSource(t, "StatsSheets.cpp"))
+	render := DefinitionBody(t, "StatsSheets.cpp", sheets, "void SplitRulesSheet::RenderActivity()")
 	if !strings.Contains(render, "if (action.offersRouteLocal)") {
 		t.Error("RenderActivity does not offer Route locally by the sdk's reading (action.offersRouteLocal)")
 	}
@@ -39,8 +39,8 @@ func TestSplitRulesActivityDrawsTheSdksRouteLocalOffer(t *testing.T) {
 }
 
 func TestBlockActionItemCarriesTheSdksRowReading(t *testing.T) {
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
-	publish := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::PublishBlockActions()")
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
+	publish := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::PublishBlockActions()")
 	for _, mapping := range []string{
 		"item.safetyRule = it->SafetyRule;",
 		"item.offersRouteLocal = it->OffersRouteLocal;",
@@ -53,7 +53,7 @@ func TestBlockActionItemCarriesTheSdksRowReading(t *testing.T) {
 		t.Error("PublishBlockActions still carries the reason for the app to judge")
 	}
 
-	header := stripComments(readAppSource(t, "SdkHost.h"))
+	header := StripComments(ReadAppSource(t, "SdkHost.h"))
 	start := strings.Index(header, "inline bool operator==(const BlockActionItem& a, const BlockActionItem& b)")
 	if start < 0 {
 		t.Fatal("SdkHost.h no longer compares BlockActionItem; update this contract")
@@ -71,7 +71,7 @@ func TestBlockActionItemCarriesTheSdksRowReading(t *testing.T) {
 }
 
 func TestNoAppCopyOfTheBlockActionReasonRule(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	for _, retired := range []string{
 		filepath.Join("app", "src", "App", "BlockActionReason.h"),
 		filepath.Join("app", "tools", "block-action-reason-tests.cpp"),
@@ -81,7 +81,7 @@ func TestNoAppCopyOfTheBlockActionReasonRule(t *testing.T) {
 		}
 	}
 	for name, source := range appSourceFiles(t, ".h", ".cpp", ".vcxproj") {
-		code := stripComments(source)
+		code := StripComments(source)
 		for _, copy := range []string{"BlockActionReason.h", "block_action_reason::", `"security-encrypted"`, `"security-port"`} {
 			if strings.Contains(code, copy) {
 				t.Errorf("%s keeps the app's own copy of the sdk's block action rule (%s)", name, copy)

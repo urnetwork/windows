@@ -24,12 +24,12 @@ func protocolRegistrationTestProgram(t *testing.T, mutate func(string) string) s
 	if err != nil {
 		t.Fatal("protocol registration tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	source, err := os.ReadFile(filepath.Join(root, "app", "src", "Common", "ProtocolRegistration.h"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	content := lf(string(source))
+	content := Lf(string(source))
 	if mutate != nil {
 		changed := mutate(content)
 		if changed == content {
@@ -59,6 +59,7 @@ func protocolRegistrationTestProgram(t *testing.T, mutate func(string) string) s
 // runs through a COM delegate is never rewritten; a launch refreshes only a key we
 // marked and never creates one.
 func TestProtocolRegistration(t *testing.T) {
+	t.Parallel()
 	if !strings.Contains(readCommonSource(t, "Common.vcxproj"), `<ClInclude Include="ProtocolRegistration.h" />`) {
 		t.Error("Common.vcxproj does not list ProtocolRegistration.h")
 	}
@@ -74,10 +75,10 @@ func TestProtocolRegistration(t *testing.T) {
 // machine's mean the same thing: the scheme, the description and the empty URL
 // Protocol value, and the command's shape (Package.wxs).
 func TestProtocolRegistrationNamesMatchTheInstaller(t *testing.T) {
-	header := stripComments(lf(readCommonSource(t, "ProtocolRegistration.h")))
-	ids := stripComments(lf(readCommonSource(t, "Ids.h")))
-	provideRequire(t, "Ids.h", ids, `inline constexpr wchar_t kUriScheme[] = L"urnetwork";`)
-	provideRequire(t, "ProtocolRegistration.h", header,
+	header := StripComments(Lf(readCommonSource(t, "ProtocolRegistration.h")))
+	ids := StripComments(Lf(readCommonSource(t, "Ids.h")))
+	ProvideRequire(t, "Ids.h", ids, `inline constexpr wchar_t kUriScheme[] = L"urnetwork";`)
+	ProvideRequire(t, "ProtocolRegistration.h", header,
 		`inline constexpr std::wstring_view kScheme = L"urnetwork";`,
 		`inline constexpr std::wstring_view kClassesKey = L"Software\\Classes\\urnetwork";`,
 		`inline constexpr std::wstring_view kDescription = L"URL:URnetwork Protocol";`,
@@ -91,13 +92,13 @@ func TestProtocolRegistrationNamesMatchTheInstaller(t *testing.T) {
 		}
 	}
 	// the installer's values are the ones the header copies
-	packagePath := filepath.Join(repositoryRoot(t), "app", "installer", "Package.wxs")
+	packagePath := filepath.Join(RepositoryRoot(t), "app", "installer", "Package.wxs")
 	data, err := os.ReadFile(packagePath)
 	if err != nil {
 		t.Fatal(err)
 	}
-	installer := lf(string(data))
-	provideRequire(t, "Package.wxs", installer, "URL:URnetwork Protocol",
+	installer := Lf(string(data))
+	ProvideRequire(t, "Package.wxs", installer, "URL:URnetwork Protocol",
 		`Value="&quot;[INSTALLFOLDER]URnetwork.exe&quot; &quot;%1&quot;"`)
 }
 
@@ -125,6 +126,7 @@ func protocolRegistrationReplace(t *testing.T, source, old, replacement string) 
 // Each defect below is one a registrar tends to have. Put it back, and the spec
 // must fail naming the check it breaks.
 func TestProtocolRegistrationSpecDetectsEachDefectPutBack(t *testing.T) {
+	t.Parallel()
 	cases := []struct {
 		name string
 		old  string

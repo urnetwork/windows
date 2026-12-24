@@ -54,6 +54,15 @@ inline constexpr std::string_view kPurposeAdd = "add";
 // takes the server's consent message instead of fetching a challenge
 // (setNetworkConsentChallenge), and every other purpose refuses its hand-back
 inline constexpr std::string_view kPurposeConsent = "consent";
+// the key of the network's Top 200 spot (Top200ClaimSheet.h): the session takes
+// the sdk's message (setFleetAuthorization), and its hand-back is as the
+// consent's
+inline constexpr std::string_view kPurposeFleet = "fleet";
+
+// Whether the ur.io page signs the fleet purpose. With a page that doesn't, turn
+// it off: the app then says claiming isn't available here yet and opens no browser.
+inline constexpr bool kBridgeSignsFleet = true;
+inline constexpr std::string_view kFleetUnavailableKey = "claim_unavailable_linux";
 
 // The chooser lists kChooserWallets as buttons; the picked index (or -1 for
 // cancel) maps to a wallet id ("" = cancelled).

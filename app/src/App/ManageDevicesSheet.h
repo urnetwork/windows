@@ -86,6 +86,10 @@ class ManageDevicesSheet : public std::enable_shared_from_this<ManageDevicesShee
   // line with its Retry, the ring, the rows
   winrt::Microsoft::UI::Xaml::Controls::InfoBar proFeaturesNotice_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Button proFeaturesUpgrade_{nullptr};
+  // the Embed plan's line, with a notice about hosted proxies as a whole
+  winrt::Microsoft::UI::Xaml::Controls::HyperlinkButton proFeaturesEmbedPlan_{nullptr};
+  // the SMTP warning, under it
+  winrt::Microsoft::UI::Xaml::Controls::InfoBar smtpWarningNotice_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::StackPanel listPanel_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock statusText_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::HyperlinkButton retryLink_{nullptr};

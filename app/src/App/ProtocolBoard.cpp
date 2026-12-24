@@ -849,9 +849,9 @@ FrameworkElement ProtocolBoard::MakeClaimPrompt(pb::ClaimPrompt const& prompt) {
 }
 
 // "Claim on Earnings": the Top 200 tile in the wallet pane, scrolled to and
-// focused. Below the two-pane width that pane is folded, and the tile's own
-// claim runs instead (the fold-doors rule: a door the fold hides is duplicated,
-// never lost).
+// focused. Below the two-pane width that pane is folded, and the Top 200 screen
+// opens instead, which claims nothing by itself (the fold-doors rule: a door the
+// fold hides is duplicated, never lost).
 void ProtocolBoard::ClaimOnEarnings() {
   if (w_.WalletPaneA().Visibility() == Visibility::Visible &&
       w_.Top200Panel().Visibility() == Visibility::Visible) {
@@ -863,7 +863,7 @@ void ProtocolBoard::ClaimOnEarnings() {
     }
     return;
   }
-  w_.wallet().OnClaimTop200(nullptr, nullptr);
+  w_.wallet().ShowTop200Claim();
 }
 
 void ProtocolBoard::OnNamePublicToggled() {

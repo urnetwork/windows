@@ -18,7 +18,7 @@ import (
 // a name of its own. Members of a nested type and locals of an inline function
 // are not SdkHost's; a declaration split over lines is read by its last line.
 func TestSdkHostDeclaresEachMemberOnce(t *testing.T) {
-	header := stripComments(readAppSource(t, "SdkHost.h"))
+	header := StripComments(ReadAppSource(t, "SdkHost.h"))
 	start := strings.Index(header, "\nclass SdkHost {")
 	if start < 0 {
 		t.Fatal("SdkHost.h no longer declares class SdkHost; update this contract")

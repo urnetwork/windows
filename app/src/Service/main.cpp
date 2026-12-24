@@ -36,7 +36,9 @@
 #include "Paths.h"
 #include "Sdk.h"
 #include "SelfTest.h"
+#include "ServiceStop.h"
 #include "StopBudget.h"
+#include "StorageSecurity.h"
 #include "Strings.h"
 #include "ThreadGuard.h"
 #include "TunnelController.h"
@@ -66,6 +68,11 @@ HANDLE g_clockEvent = nullptr;
 // handler knows the network is back before it lets the process die.
 HANDLE g_consoleDrainedEvent = nullptr;
 ControlServer* g_server = nullptr;
+
+// The service manager's control that stopped this service (ServiceStop.h), 0
+// for none: written by HandlerEx on the service manager's thread before it
+// signals g_stopEvent, read by Run() after the wait.
+std::atomic<uint32_t> g_stopControl{0};
 
 // True only once ServiceMain has been entered, i.e. only when the SCM is what
 // started this process and is therefore what can restart it. Read by the
@@ -106,8 +113,17 @@ DWORD WINAPI HandlerEx(DWORD control, DWORD eventType, LPVOID, LPVOID) {
   switch (control) {
     case SERVICE_CONTROL_STOP:
     case SERVICE_CONTROL_SHUTDOWN:
+    case SERVICE_CONTROL_PRESHUTDOWN:
       LogInfo("service: control {} received",
-              control == SERVICE_CONTROL_STOP ? "STOP" : "SHUTDOWN");
+              control == SERVICE_CONTROL_STOP       ? "STOP"
+              : control == SERVICE_CONTROL_SHUTDOWN ? "SHUTDOWN"
+                                                    : "PRESHUTDOWN");
+      // The first control decides what the stop is (StopIsSystemStop): a
+      // shutdown that follows a stop already under way changes nothing.
+      {
+        uint32_t none = 0;
+        g_stopControl.compare_exchange_strong(none, static_cast<uint32_t>(control));
+      }
       // The hint comes from StopBudget.h rather than being typed here, because
       // it is a promise about the budgets in that header and the two silently
       // disagreeing is how a service gets recorded as hung for taking exactly as
@@ -184,7 +200,10 @@ void ReportAndClearPriorState(bool observeOnly) {
   // on, the floor a dead process left is what held while it was gone, and it
   // stays (RestoreKillSwitchFloor arms beside it once the controller exists);
   // with it off, it is purged like any other leftover.
-  const bool keepFloor = !observeOnly && TunnelController::PersistedKillSwitch();
+  // An administrator's stop (TunnelController::SystemStop) suspends the switch
+  // until the user connects: its floor is purged as with the switch off.
+  const bool keepFloor = !observeOnly && TunnelController::PersistedKillSwitch() &&
+                         !TunnelController::PersistedSystemStop();
   const int wfpObjects = WfpPolicy::SweepOrphanedObjects(/*remove=*/!observeOnly, keepFloor);
   if (observeOnly) {
     if (crashed || orphans > 0 || wfpObjects > 0) {
@@ -732,6 +751,39 @@ void WaitForStop(ControlServer& server) {
   }
 }
 
+// Windows Installer runs an install now (ServiceStop.h kInstallerMutexName):
+// the in-app updater's msiexec or one run by hand. Its mutex existing is the
+// answer; one this process may not open exists too.
+bool InstallerRunning() {
+  HANDLE mutex = ::OpenMutexW(SYNCHRONIZE, FALSE, servicestop::kInstallerMutexName);
+  if (mutex != nullptr) {
+    ::CloseHandle(mutex);
+    return true;
+  }
+  return ::GetLastError() != ERROR_FILE_NOT_FOUND;
+}
+
+// Whether this stop is an administrator's (owner decision 2026-12-18, "Yes,
+// admin stop lifts it"): the sdk's rule (urnet::serviceStopIsSystemStop) over
+// the control that stopped the service, the session and Windows Installer,
+// read after the stop event while the installer that sent the control, if any,
+// still waits for the stop.
+bool StopIsSystemStop() {
+  servicestop::StopFacts facts;
+  facts.control = g_stopControl.load();
+  facts.sessionShuttingDown = ::GetSystemMetrics(SM_SHUTTINGDOWN) != 0;
+  facts.installerRunning = InstallerRunning();
+  const servicestop::StopInputs inputs = servicestop::InputsFor(facts);
+  const bool systemStop = urnet::serviceStopIsSystemStop(
+      inputs.stopRequested, inputs.systemShuttingDown, inputs.restarting, inputs.updating);
+  LogInfo("service: the stop: {}: {}", servicestop::Describe(facts),
+          systemStop ? "an administrator's stop, which lifts the kill switch's floor until the "
+                       "user connects"
+                     : "a shutdown, an update or no control, which the kill switch decides as "
+                       "the service's own stop");
+  return systemStop;
+}
+
 void Run() {
   // THE CONTROL-PIPE CONFLICT IS DETECTED FIRST, BEFORE THE SWEEP.
   //
@@ -800,7 +852,10 @@ void Run() {
 
   LogInfo("service: stopping");
   const auto stopStart = std::chrono::steady_clock::now();
-  server.Stop();  // reverts routes/dns/firewall FIRST, then releases the sdk
+  // An administrator's stop lifts the kill switch's floor; every other stop
+  // keeps the lockdown floor (owner decision 2026-12-18; ServiceStop.h).
+  const bool systemStop = StopIsSystemStop();
+  server.Stop(systemStop);  // reverts routes/dns/firewall FIRST, then releases the sdk
   g_server = nullptr;
   // AFTER the teardown, not before it: a death during teardown is exactly as
   // worth timestamping as one during a live session, and the teardown is
@@ -929,6 +984,10 @@ static_assert(install::kStateStopped == SERVICE_STOPPED);
 static_assert(install::kStateStartPending == SERVICE_START_PENDING);
 static_assert(install::kStateStopPending == SERVICE_STOP_PENDING);
 static_assert(install::kStateRunning == SERVICE_RUNNING);
+// ServiceStop.h restates the controls it reads the same way.
+static_assert(servicestop::kControlStop == SERVICE_CONTROL_STOP);
+static_assert(servicestop::kControlShutdown == SERVICE_CONTROL_SHUTDOWN);
+static_assert(servicestop::kControlPreshutdown == SERVICE_CONTROL_PRESHUTDOWN);
 static_assert(install::kServiceChangeConfigAccess == SERVICE_CHANGE_CONFIG);
 static_assert(install::kServiceStartAccess == SERVICE_START);
 
@@ -1278,6 +1337,7 @@ int PurgeFirewall() {
   }
   const int found = WfpPolicy::SweepOrphanedObjects(/*remove=*/true);
   TunnelController::PersistKillSwitch(false);
+  TunnelController::PersistSystemStop(false);
   const int left = WfpPolicy::CountPersistentFloor();
   LogInfo("purge-firewall: found={} persistent_floor_left={} kill_switch=off", found, left);
   return left == 0 ? 0 : 1;
@@ -1321,6 +1381,7 @@ int RevertNetwork(bool force) {
   // revert is the elevated way back from a block, and it has to stay one.
   const int wfpObjects = WfpPolicy::SweepOrphanedObjects(/*remove=*/true);
   TunnelController::PersistKillSwitch(false);
+  TunnelController::PersistSystemStop(false);
   LogInfo("revert: marker={} orphaned_interfaces={} wfp_objects={} kill_switch=off",
           marker ? "yes" : "no", orphans, wfpObjects);
   if (orphans == 0)
@@ -1606,11 +1667,23 @@ int Usage() {
 }  // namespace
 
 int wmain(int argc, wchar_t** argv) {
+  // BEFORE ANY FILE UNDER %ProgramData%\URnetwork IS OPENED, the log's
+  // included: a privileged run makes that tree SYSTEM's and Administrators'
+  // alone and removes any link in it (StorageSecurity.h). Created under
+  // %ProgramData%, it would otherwise let every user of the machine read the
+  // device's keys and create files and links where this process writes. What
+  // it did is logged once the log is open.
+  std::vector<std::string> storageNotes;
+  if (TokenHas(WinLocalSystemSid) || TokenHas(WinBuiltinAdministratorsSid)) {
+    storageNotes = storagesecurity::HardenServiceStorage(ProgramDataDir());
+  }
+
   // Logging first, before anything that can fail: every path below assumes it
   // can report, and a service that dies before opening its log is the failure
   // this project keeps paying for.
   const std::filesystem::path logFile = LogDir(/*isService=*/true) / L"urnetworkd.log";
   const bool logOpen = LogInit(logFile, "urnetworkd");
+  for (const std::string& note : storageNotes) LogWarn("{}", note);
 
   // Armed for every entry point, including `install`/`revert`: cheap, and the
   // one path where it matters (a crash with routes installed) can only be

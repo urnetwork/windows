@@ -126,6 +126,10 @@ namespace urnw::proto {
 //    `ingress_dns_held` reads as a space not held, which claims less, and one
 //    that drops `ingress_dns_busy` as a refusal the app does not send again,
 //    which the next import covers as well.
+//
+//    Nor for TunnelStatus::app_split, app_split_reason and app_split_error
+//    (Common/AppSplit.h): a service too old to send them reads as unknown,
+//    which draws the App split rules sheet as before they existed.
 // 5: capture at Connect (owner rule, 2026-12-16; connect/CODESTYLE.md
 //    "Connected apps hold traffic until a provider is available"). start_tunnel
 //    returns Preparing with the routes, DNS and firewall policy already in
@@ -167,6 +171,16 @@ inline constexpr const char* kSetMeasurementsEnabled = "set_measurements_enabled
 inline constexpr const char* kSetProvideExtenderPortMapping = "set_provide_extender_port_mapping";
 inline constexpr const char* kResetExtenders = "reset_extenders";  // app -> service
 inline constexpr const char* kSetIngressDns = "set_ingress_dns";  // app -> service
+// app -> service, no body. The app's start gate is reading a stale balance
+// before it sends start_tunnel (Common/BalanceGate.h): Connect has been
+// pressed, so hold the user's traffic until that start takes the hold over or
+// release_start_hold gives it back (TunnelController::HoldForStartGate). A
+// service that predates them answers not ok and holds nothing, as before.
+inline constexpr const char* kHoldStart = "hold_start";
+// app -> service, no body. The gate refused the connect: the machine goes back
+// to the policy in force before hold_start (not the user's Disconnect: nothing
+// new is armed).
+inline constexpr const char* kReleaseStartHold = "release_start_hold";
 inline constexpr const char* kReply = "reply";                   // service -> app
 inline constexpr const char* kEvent = "event";                   // service -> app (unsolicited)
 }  // namespace msg
@@ -285,6 +299,14 @@ struct StartTunnel {
   // else bypasses) - mirrors Android's "inclusions take precedence".
   std::vector<std::string> excluded_app_paths;
   bool allowlist_mode = false;
+  // The apps held to one exit by a pin rule (sdk GetPinnedAppIds): the only
+  // apps the flow-owner lookup answers for, installed only while one is
+  // pinned. Absent from an older app: none.
+  std::vector<std::string> pinned_app_paths;
+  // The hosts routed locally (the sdk rules' Local hosts): the firewall lets
+  // their addresses and networks out in every state, the kill switch's
+  // included (owner, 2026-12-21). Absent from an older app: none.
+  std::vector<std::string> bypass_routes;
   // Tunnel unless the app explicitly asks otherwise, so an absent field on the
   // wire keeps its pre-mode meaning. See StartMode.
   StartMode mode = StartMode::Tunnel;
@@ -322,6 +344,8 @@ struct StartTunnel {
 struct SetSplitTunnel {
   std::vector<std::string> excluded_app_paths;  // meaning depends on allowlist_mode (see StartTunnel)
   bool allowlist_mode = false;
+  std::vector<std::string> pinned_app_paths;  // see StartTunnel
+  std::vector<std::string> bypass_routes;     // see StartTunnel
 };
 
 // logout: the account signed out (Common/SignOut.h). The service ends any
@@ -727,6 +751,14 @@ struct TunnelStatus {
   // failsafe teardown. False from an older peer, which never held a floor for
   // a reconnect.
   bool held_for_reconnect = false;
+  // The system stop (owner decision 2026-12-18, "Yes, admin stop lifts it";
+  // Service/ServiceStop.h): an administrator stopped the service, which lifted
+  // the kill switch's floor, and the kill switch holds nothing until the user
+  // connects in the app. Kept across the service's starts and the machine's
+  // until a start_tunnel or a sign-out. The app shows the system stop notice
+  // for it (urnet::systemStopNoticeVisible) in the kill switch notice's place.
+  // False from an older peer, which kept the floor through every stop.
+  bool system_stopped = false;
   // The provider-only device (start_provider), which provides while there is
   // no tunnel session. Its running bit, the control mode it was asked for, its
   // live tier as the sdk applied it (0 none, 1 network, 3 public) and whether
@@ -749,6 +781,19 @@ struct TunnelStatus {
   int64_t log_upload_id = 0;
   std::string log_upload_state;
   std::string log_upload_carrier;
+  // Per-app split tunneling's availability on this PC (Common/AppSplit.h):
+  // "available", "unavailable" or "unknown"; when unavailable, why
+  // ("driver_not_installed", "driver_not_signed", "driver_blocked",
+  // "driver_load_failed") and the Windows error of the step that failed. What
+  // the service's last load of the split-tunnel driver said, or before one
+  // whether the driver is installed; the app's App split rules sheet draws it.
+  // Written and read only through appsplit::ReportInto and appsplit::FromStatus,
+  // so the three fields keep one owner, and this header needs no AppSplit.h.
+  // No protocol bump: a peer too old to send them reads as unknown, which draws
+  // the sheet as before.
+  std::string app_split = "unknown";
+  std::string app_split_reason;
+  int64_t app_split_error = 0;
 };
 
 // get_provider_stats: what the provider-only device carries, for the screens a
@@ -885,6 +930,8 @@ inline void to_json(nlohmann::json& j, const StartTunnel& v) {
       {"rpc_session_id", v.rpc_session_id},
       {"excluded_app_paths", v.excluded_app_paths},
       {"allowlist_mode", v.allowlist_mode},
+      {"pinned_app_paths", v.pinned_app_paths},
+      {"bypass_routes", v.bypass_routes},
       {"mode", ToString(v.mode)},
       {"kill_switch", v.kill_switch},
       {"network_country_code", v.network_country_code},
@@ -917,6 +964,8 @@ inline void from_json(const nlohmann::json& j, StartTunnel& v) {
   get("rpc_session_id", v.rpc_session_id);
   get("excluded_app_paths", v.excluded_app_paths);
   get("allowlist_mode", v.allowlist_mode);
+  get("pinned_app_paths", v.pinned_app_paths);
+  get("bypass_routes", v.bypass_routes);
   get("kill_switch", v.kill_switch);
   get("network_country_code", v.network_country_code);
   get("network_country_source", v.network_country_source);
@@ -925,7 +974,9 @@ inline void from_json(const nlohmann::json& j, StartTunnel& v) {
 
 inline void to_json(nlohmann::json& j, const SetSplitTunnel& v) {
   j = {{"excluded_app_paths", v.excluded_app_paths},
-       {"allowlist_mode", v.allowlist_mode}};
+       {"allowlist_mode", v.allowlist_mode},
+       {"pinned_app_paths", v.pinned_app_paths},
+       {"bypass_routes", v.bypass_routes}};
 }
 inline void from_json(const nlohmann::json& j, SetSplitTunnel& v) {
   auto get = [&](const char* k, auto& out) {
@@ -933,6 +984,8 @@ inline void from_json(const nlohmann::json& j, SetSplitTunnel& v) {
   };
   get("excluded_app_paths", v.excluded_app_paths);
   get("allowlist_mode", v.allowlist_mode);
+  get("pinned_app_paths", v.pinned_app_paths);
+  get("bypass_routes", v.bypass_routes);
 }
 
 inline void to_json(nlohmann::json& j, const Logout& v) {
@@ -1205,6 +1258,7 @@ inline void to_json(nlohmann::json& j, const TunnelStatus& v) {
       {"stop_reason", v.stop_reason},
       {"failsafe_armed", v.failsafe_armed},
       {"held_for_reconnect", v.held_for_reconnect},
+      {"system_stopped", v.system_stopped},
       {"provider_running", v.provider_running},
       {"provider_control_mode", v.provider_control_mode},
       {"provider_mode", v.provider_mode},
@@ -1212,6 +1266,9 @@ inline void to_json(nlohmann::json& j, const TunnelStatus& v) {
       {"log_upload_id", v.log_upload_id},
       {"log_upload_state", v.log_upload_state},
       {"log_upload_carrier", v.log_upload_carrier},
+      {"app_split", v.app_split},
+      {"app_split_reason", v.app_split_reason},
+      {"app_split_error", v.app_split_error},
   };
 }
 
@@ -1241,6 +1298,7 @@ inline void from_json(const nlohmann::json& j, TunnelStatus& v) {
   get("stop_reason", v.stop_reason);
   get("failsafe_armed", v.failsafe_armed);
   get("held_for_reconnect", v.held_for_reconnect);
+  get("system_stopped", v.system_stopped);
   get("provider_running", v.provider_running);
   get("provider_control_mode", v.provider_control_mode);
   get("provider_mode", v.provider_mode);
@@ -1248,6 +1306,9 @@ inline void from_json(const nlohmann::json& j, TunnelStatus& v) {
   get("log_upload_id", v.log_upload_id);
   get("log_upload_state", v.log_upload_state);
   get("log_upload_carrier", v.log_upload_carrier);
+  get("app_split", v.app_split);
+  get("app_split_reason", v.app_split_reason);
+  get("app_split_error", v.app_split_error);
 }
 
 // What one status says about the provider-only device, as the app's reconcile

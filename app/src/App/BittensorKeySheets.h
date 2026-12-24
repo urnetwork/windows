@@ -202,7 +202,8 @@ namespace btkeysheets {
 winrt::Windows::Foundation::IAsyncOperation<bool> ConfirmReplacePayoutWallet(
     winrt::com_ptr<winrt::URnetwork::implementation::MainWindow> window, std::string oldAddress);
 
-// A sign-out the user asked for (3e to 3g). With a key on this device whose
+// A sign-out the user asked for (3e to 3g). A guest that has paid is asked
+// first (MainWindow::MaySignOut). With a key on this device whose
 // phrase isn't known to be saved, it asks first: Back up first opens Earnings
 // with the Key screen, Sign out signs out, Cancel does nothing. With none it
 // signs out at once, as it always did. The key itself stays on this device

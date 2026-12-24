@@ -19,11 +19,12 @@ import (
 // start_balance_byte_count, and when the banner's refresh line and the upgrade
 // sheet's Wait for refresh show.
 func TestDataInfo(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("data info tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	program := filepath.Join(t.TempDir(), "data-info-tests")
 	build := exec.Command(compiler, "-std=c++20", "-Wall", "-Wextra", "-Werror",
 		"-I"+filepath.Join(root, "app", "src", "App"),
@@ -44,18 +45,18 @@ func TestDataInfo(t *testing.T) {
 // refreshes whenever it is open; only a start connect refused for the balance
 // opens the upgrade sheet with the refresh line and Wait for refresh.
 func TestDataInfoEntryPoints(t *testing.T) {
-	root := repositoryRoot(t)
-	window := stripLineComments(readAppSource(t, "MainWindow.xaml.cpp"))
-	app := stripLineComments(readAppSource(t, "AppController.cpp"))
-	connect := stripLineComments(readAppSource(t, "ConnectPage.cpp"))
-	sheets := stripLineComments(readAppSource(t, "BalanceSheets.cpp"))
+	root := RepositoryRoot(t)
+	window := stripLineComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
+	app := stripLineComments(ReadAppSource(t, "AppController.cpp"))
+	connect := stripLineComments(ReadAppSource(t, "ConnectPage.cpp"))
+	sheets := stripLineComments(ReadAppSource(t, "BalanceSheets.cpp"))
 
 	// the start-connect block marks the upgrade sheet it opens
-	blocked := definitionBody(t, "AppController.cpp", app, "void AppController::ShowUpgradeForBlockedConnect()")
+	blocked := DefinitionBody(t, "AppController.cpp", app, "void AppController::ShowUpgradeForBlockedConnect()")
 	if !strings.Contains(blocked, "self->OpenUpgradeForBlockedConnect();") {
 		t.Error("the start-connect block no longer opens the upgrade sheet through OpenUpgradeForBlockedConnect")
 	}
-	open := definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OpenUpgradeForBlockedConnect()")
+	open := DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OpenUpgradeForBlockedConnect()")
 	for _, want := range []string{
 		"upgradeForBlockedConnect_ = true;",
 		"OnOpenUpgrade(nullptr, nullptr);",
@@ -70,7 +71,7 @@ func TestDataInfoEntryPoints(t *testing.T) {
 	if count := strings.Count(window, "upgradeForBlockedConnect_ = true;"); count != 1 {
 		t.Errorf("MainWindow.xaml.cpp sets the blocked-connect mark %d times, want once", count)
 	}
-	show := definitionBody(t, "MainWindow.xaml.cpp", window, "winrt::fire_and_forget MainWindow::ShowUpgradeSheet(std::string entryPoint, std::string feature)")
+	show := DefinitionBody(t, "MainWindow.xaml.cpp", window, "winrt::fire_and_forget MainWindow::ShowUpgradeSheet(std::string entryPoint, std::string feature)")
 	decide := strings.Index(show, "urnw::datainfo::UpgradeShowsFreeRefresh(upgradeForBlockedConnect_, balance_.isPro)")
 	if decide < 0 {
 		t.Fatal("ShowUpgradeSheet no longer decides the refresh line with UpgradeShowsFreeRefresh")
@@ -79,7 +80,7 @@ func TestDataInfoEntryPoints(t *testing.T) {
 	if shows := strings.Index(show, ".ShowAsync("); shows < 0 || shows < decide {
 		t.Error("ShowUpgradeSheet reads the blocked-connect mark after the sheet shows")
 	}
-	upgrade := definitionBody(t, "BalanceSheets.cpp", sheets, "void UpgradeSheet::Build(")
+	upgrade := DefinitionBody(t, "BalanceSheets.cpp", sheets, "void UpgradeSheet::Build(")
 	for _, want := range []string{
 		"if (freeRefresh_)",
 		`"insufficient_balance_refreshes_in"`,
@@ -99,7 +100,7 @@ func TestDataInfoEntryPoints(t *testing.T) {
 		!strings.Contains(window, "BalanceWarning().Content(links);") {
 		t.Error("the out-of-balance banner no longer carries the Why? link")
 	}
-	if !strings.Contains(definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OnOpenDataInfo("),
+	if !strings.Contains(DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OnOpenDataInfo("),
 		"ShowDataInfoSheet();") {
 		t.Error("the Account info button no longer opens the data sheet")
 	}
@@ -116,7 +117,7 @@ func TestDataInfoEntryPoints(t *testing.T) {
 	}
 
 	// the banner leads with when the free data refreshes whenever it is open
-	message := definitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::ApplyBalanceWarningMessage()")
+	message := DefinitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::ApplyBalanceWarningMessage()")
 	for _, want := range []string{
 		"urnw::datainfo::BannerLinesFor(",
 		`"insufficient_balance_refreshes_in"`,
@@ -129,7 +130,7 @@ func TestDataInfoEntryPoints(t *testing.T) {
 
 	// the sheet: the three explanations, the server's daily balance and the
 	// refresh line, which Pro does not get
-	sheet := definitionBody(t, "BalanceSheets.cpp", sheets, "void DataInfoSheet::Build(")
+	sheet := DefinitionBody(t, "BalanceSheets.cpp", sheets, "void DataInfoSheet::Build(")
 	for _, want := range []string{
 		`"data_info_used"`,
 		`"data_info_pending"`,
@@ -152,13 +153,13 @@ func TestDataInfoEntryPoints(t *testing.T) {
 		"insufficient_balance_refreshes_in": "Free data refreshes in {}.",
 		"wait_for_refresh":                  "Wait for refresh",
 	} {
-		if got := reswValue(t, root, "en", key); got != want {
+		if got := ReswValue(t, root, "en", key); got != want {
 			t.Errorf("en resw %s = %q, want %q", key, got, want)
 		}
 	}
 
 	// the pure header and the ticker are in the project
-	project := readAppSource(t, "App.vcxproj")
+	project := ReadAppSource(t, "App.vcxproj")
 	for _, want := range []string{
 		`<ClInclude Include="DataInfo.h" />`,
 		`<ClInclude Include="FreeRefreshTicker.h" />`,

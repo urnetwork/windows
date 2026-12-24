@@ -16,6 +16,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include <winrt/Microsoft.UI.Dispatching.h>
@@ -26,6 +27,7 @@
 
 #include "AdvancedSheet.h"
 #include "ConnectCanvas.h"
+#include "ConnectPillStackPresentation.h"
 #include "ExtenderPanel.h"
 #include "FreeRefreshTicker.h"
 #include "IpFamilyStatusRow.h"
@@ -159,6 +161,11 @@ class ConnectPage {
   // live on MainWindow: UpdateBalanceWarning calls this so the hero's error and
   // processing states and the InfoBar can never disagree.
   void ApplyConnectStatus();
+  // The pill stack (BuildPillStack) from what this page shows now: asks the
+  // sdk again, draws what changed and places it. Public because the plan lives
+  // on MainWindow: OnBalanceChanged calls it, as the mode pill is UR Pro's.
+  // UI thread.
+  void ApplyPillStack();
   // the out-of-balance banner's message (ApplyConnectStatus, then once per
   // displayed minute of the free refresh countdown while it is open)
   void ApplyBalanceWarningMessage();
@@ -261,10 +268,10 @@ class ConnectPage {
   // a press read this one value.
   urnet::ConnectMainControl MainControl() const;
   // The SDK's connection status as this page renders it, for the SDK's rules
-  // that read one (the kill switch notice): Disconnected while the page renders
-  // the disconnected state (RenderHealth Disconnected or NoService, the armed
-  // "Blocked - kill switch on" line included), else the controller's status it
-  // holds (connectStatus_).
+  // that read one (the pill stack's notices and post-quantum pill):
+  // Disconnected while the page renders the disconnected state (RenderHealth
+  // Disconnected or NoService, the armed "Blocked - kill switch on" line
+  // included), else the controller's status it holds (connectStatus_).
   std::string RenderedConnectionStatus() const;
   // The connect action's two forms (App.xaml UrPaneActionPrimaryStyle /
   // ...SecondaryStyle): filled blue while there is something to do, outlined
@@ -366,6 +373,8 @@ class ConnectPage {
   //                     ApplySplitRulesList   one row per split rule
   void ApplyConnectionsList(bool resetScroll = false);
   void ApplySessionRows();
+  // Advanced Mode's two rows after them, label and value
+  void AddAdvancedSessionFigures(std::vector<std::pair<winrt::hstring, winrt::hstring>>& figures);
 
   // ---- the connections filter row + relative time ---------------------------
   // The verdict filter: the same three-way verdict the rows print (blocked /
@@ -492,33 +501,12 @@ class ConnectPage {
   const urnw::BlockActionItem* SelectedConnectionAction() const;
   // ---- the per-connection quick actions (Portmaster's observe-decide-rule) ---
   // One button pair (block/allow, bypass/tunnel) plus copy-details, rendered by
-  // ApplyInspector from the LIVE overrides list (SdkHost::CurrentHostRules) -
-  // the block action itself is a snapshot of the decision as made and does not
-  // change when a rule lands afterwards, so it cannot carry the on/off state.
-  //
-  // Toggle semantics, not duplicates: when a rule covers the connection the
-  // button is ON and the click removes that rule; otherwise the click creates
-  // the rule whose polarity is the inverse of the current verdict (a blocked
-  // connection gets an allow override, a tunnelled one a block override, and
-  // the same for bypass/tunnel).
-  struct InspectorQuickAction {
-    bool enabled = false;     // there is something to rule on (or a rule to remove)
-    bool active = false;      // on-state: a rule is in force; click removes overrideId
-    std::string overrideId;   // the rule the click removes (when active)
-    // the rule's value (block kind: true=blocking; route kind: true=bypass),
-    // which the label reads rather than the action's verdict - the verdict is
-    // a STALE snapshot here (the rule landed after the decision), and the
-    // label names what the click leaves behind.
-    bool polarity = false;
-    std::vector<std::string> hosts;  // the host values a click would rule on (when !active)
-  };
-  // kind: true walks block overrides, false route overrides. Host matching is
-  // exact string equality over every identity field the row prints, and falls
-  // back to the action's own deciding override id, which covers the SDK's
-  // suffix matching (an override for the parent named this connection without
-  // naming its exact host).
-  InspectorQuickAction QuickActionFor(urnw::BlockActionItem const& action,
-                                      bool blockKind) const;
+  // ApplyInspector from the sdk's quick actions for the connection
+  // (SplitRulesViewController.QuickActionsFor, SdkHost::QuickActionsFor): the
+  // sdk reads the live rules, decides whether a rule is in force (the button
+  // is ON and the click removes it) or which rule a click creates (the inverse
+  // of the verdict), and names it (SplitQuickLabel*). The app only draws.
+  using InspectorQuickAction = urnw::SplitQuickActionState;
   void OnInspectorBlockToggle();
   void OnInspectorRouteToggle();
   void OnInspectorCopyDetails();
@@ -533,6 +521,10 @@ class ConnectPage {
                            urnw::BlockActionItem const* action);
   void RunRouteQuickAction(InspectorQuickAction const& state,
                            urnw::BlockActionItem const* action);
+  // Both of a quick action's clicks: the sdk's action runs, and the snackbar
+  // says what it did, with Undo armed on a creation.
+  void RunQuickAction(InspectorQuickAction const& state, urnw::BlockActionItem const* action,
+                      bool blockKind);
   // The copy-details third of the same trio: the inspector's fields, in the
   // inspector's words, onto the clipboard.
   void CopyConnectionDetails(urnw::BlockActionItem const& action);
@@ -542,12 +534,13 @@ class ConnectPage {
   // the host when `group` is set, in which case the menu rules on that host.
   void ShowConnectionRowMenu(winrt::Microsoft::UI::Xaml::FrameworkElement const& anchor,
                              std::string const& key, bool group);
-  // the snackbar's Undo: deletes the just-created override by id
+  // the snackbar's Undo: removes the just-created rule
   void OnInspectorUndo();
-  // Confirmation after a rule write. undoOverrideId non-empty arms the Undo
-  // action (a creation); empty shows the acknowledgement alone (a removal).
+  // Confirmation after a rule write. A creation's handle (SdkHost::
+  // RunQuickAction) arms the Undo action; none shows the acknowledgement alone
+  // (a removal, or a copy).
   void ShowInspectorRuleSnackbar(winrt::hstring const& message,
-                                 std::string undoOverrideId);
+                                 std::shared_ptr<std::string> undoRule);
   // Paint a quick-action button for its state: outlined (the style's rest) when
   // a click would CREATE a rule, action-blue fill when one is in force - the
   // toggle on-state the switches already paint, on the button whose label
@@ -588,6 +581,15 @@ class ConnectPage {
   // window is presenting, because a background poll for a pane nobody is looking
   // at is the cost of the feature with none of the value.
   winrt::fire_and_forget RefreshExitRouting();
+  // One contract's row as it stands on screen, in display order, keyed by its
+  // peer's client id: a push updates the dot and the figures in place, and a
+  // selection made in an Advanced row's id stays.
+  struct ContractRowEntry {
+    std::string clientId;
+    urnw::kit::PaneListRow row;
+  };
+  ContractRowEntry BuildContractRow(std::string const& clientId);
+  void UpdateContractRow(ContractRowEntry const& entry, urnw::ContractPeerRow const& peer);
   void ApplyContractsList();
   void ApplySplitRulesList();
   //   connect pane   ApplyPeersList  the other devices on this network. It is
@@ -705,6 +707,13 @@ class ConnectPage {
   // the last peer snapshot, for the connect pane's list (ApplyPeerCount already
   // receives it; before R3 only its COUNT was ever drawn)
   std::optional<urnet::NetworkPeerList> peers_;
+  // what PeersHost shows: the peers, or the sentence in their place. Unset
+  // before the first draw.
+  struct DrawnPeers {
+    std::optional<urnet::NetworkPeerList> peers;
+    winrt::hstring sentence;
+  };
+  std::optional<DrawnPeers> drawnPeers_;
 
   // the hero canvas (UI thread only; stepped from chartTimer_)
   std::unique_ptr<urnw::ConnectCanvas> canvas_;
@@ -732,6 +741,12 @@ class ConnectPage {
   urnw::FreeRefreshTicker balanceRefreshTicker_;  // the banner's countdown
   uint32_t chartTickCount_ = 0;
   std::vector<urnw::ContractPeerRow> contractRows_;
+  // ContractsHost's rows (none while it holds the sentence), and the mode they
+  // were built for
+  std::vector<ContractRowEntry> contractRowEntries_;
+  bool contractRowEntriesAdvanced_ = false;
+  // SessionRowsHost's rows, in order
+  std::vector<urnw::kit::PaneKeyValueRow> sessionRows_;
   std::vector<urnw::BlockActionItem> blockActions_;
   // The globe sheet's two feeds, cached here rather than read on open: both are
   // signal-only pushes from SdkHost, so the sheet has to be able to come up on
@@ -810,14 +825,14 @@ class ConnectPage {
   // the click acts on exactly the button the user saw rendered.
   InspectorQuickAction blockQuickAction_, routeQuickAction_;
   // The rule confirmation + its Undo (kit::Snackbar on InspectorSnackbar).
-  // inspectorUndoOverrideId_ is the just-created override the Undo action
-  // deletes; empty while the bar shows a plain acknowledgement. The undo
+  // inspectorUndoRule_ is the just-created rule the Undo action removes;
+  // none while the bar shows a plain acknowledgement. The undo
   // button is built once and swapped onto the InfoBar's ActionButton per
   // Show (null hides the action slot; a collapsed button would leave its
   // padding behind).
   std::unique_ptr<urnw::kit::Snackbar> inspectorSnackbar_;
   winrt::Microsoft::UI::Xaml::Controls::Button inspectorUndoButton_{nullptr};
-  std::string inspectorUndoOverrideId_;
+  std::shared_ptr<std::string> inspectorUndoRule_;
 
   bool updatingControls_ = false;  // guards programmatic toggle/segment updates
   // ---- the provider extender row (N7) ----
@@ -858,10 +873,10 @@ class ConnectPage {
   winrt::Microsoft::UI::Xaml::Controls::Button foldDoorGlobeRow_{nullptr};
   // ---- the slow-internet pill (SlowInternetPill.h) ----
   // Built once, in the header of the rightmost pane on screen: pane A's alone,
-  // pane B's beside it, or pane C's. Each host holds the pill, and the kill
-  // switch notice while the pill is not up, so moving it is a Clear and an
-  // Append (the notice follows, PlaceKillSwitchNotice), and the pill fits
-  // itself beside that header's title.
+  // pane B's beside it, or pane C's. Each host holds the pill, and the pill
+  // stack while it takes the pill's slot, so moving it is a Clear and an
+  // Append (the stack follows, PlacePillStack), and the pill fits itself
+  // beside that header's title.
   void BuildSlowPill();
   void PlaceSlowPill();
   winrt::Microsoft::UI::Xaml::Controls::Panel SlowPillHost(int panes);
@@ -869,27 +884,65 @@ class ConnectPage {
   // the pane count ApplyPaneCount last pushed, and the one the pill is in
   int paneCount_ = 1;
   int slowPillPanes_ = 0;
-  // ---- the kill switch notice (owner, 2026-12-07) ----
-  // "Kill switch is on" while the kill switch is on and this page renders the
-  // disconnected state: the SDK's one rule (urnet::killSwitchNoticeVisible)
-  // over the stored kill switch and RenderedConnectionStatus. A readout in the
-  // pill's frame: black, square corners, the 35% amber outline, its words in
-  // the pill label's amber. It takes the pill's slot in the rightmost pane
-  // header while the pill is not up, and sits under the pill, under that
-  // header, while it is: the 40 px header holds one of the two. It hides with
-  // the pill while the can't-reach banner is open. The kill switch blocks this
-  // machine only after an unexpected drop (TunnelController), so it says only
-  // that the switch is on.
-  void BuildKillSwitchNotice();
-  // Shows or hides it, and places it, from the state above. UI thread.
-  void ApplyKillSwitchNotice();
-  // Moves it to the pill's slot or under the pill, as the pill shows.
-  void PlaceKillSwitchNotice();
-  winrt::Microsoft::UI::Xaml::Controls::Border killSwitchNotice_{nullptr};
-  winrt::Microsoft::UI::Xaml::Controls::TextBlock killSwitchNoticeText_{nullptr};
+  // ---- the pill stack (owner, 2026-12-21; ConnectPillStackPresentation.h) ----
+  // Every status pill of the connect page in one stack at the top right of the
+  // rightmost pane on screen, under the slow pill, on its right edge: square
+  // corners, 6 apart. Which pills show, in which order, with which words,
+  // icons and accessible names are the sdk's (urnet::connectPillStackFor) over
+  // what this page shows, asked again on each change of it: the plan
+  // (MainWindow::isPro), the drawer's connection mode and post-quantum switch
+  // (the profile as the page knows it), RenderedConnectionStatus, the stored
+  // kill switch and the service's system stop. This page keeps no connect view
+  // controller while disconnected, so it has no pill stack controller either.
+  //   - the mode pill (UR Pro, in Auto or Speed): a button on the card fill in
+  //     the hairline outline; a click switches Auto and Speed through the
+  //     drawer's mode bar (OnModePillClick) and shows a toast for 3 s;
+  //   - the system stop notice (owner decision 2026-12-18: an administrator
+  //     stopped the service; the kill switch's words do not show with it) and
+  //     the kill switch notice (owner, 2026-12-07: "Kill switch is on" while
+  //     the switch is on and the page renders the disconnected state), in the
+  //     slow pill's frame: black, square corners, the 35% amber outline, amber
+  //     words. The kill switch blocks this machine only after an unexpected
+  //     drop (TunnelController), so it says only that the switch is on. They
+  //     hide with the slow pill while the can't-reach banner is open;
+  //   - the post-quantum readout, while connected with post-quantum on.
+  // The stack takes the slow pill's slot in the 40 px header while the pill is
+  // down and the stack is one readout the header holds; otherwise it sits
+  // under the header, under the pill (pillstack::InHeaderSlot).
+  //
+  // Builds the stack and its toast, and binds the stored kill switch and the
+  // service's system stop.
+  void BuildPillStack();
+  // Every row again from pillRows_ (a new list, a new language).
+  void DrawPillStack();
+  // One row's element: a notice, a readout or the mode button.
+  winrt::Microsoft::UI::Xaml::FrameworkElement MakePill(pillstack::Row const& row);
+  // Moves the stack to the pill's slot or under the pill, and the toast to the
+  // foot of the same pane.
+  void PlacePillStack();
+  // The mode pill's click: the sdk's next window type, selected in the drawer's
+  // mode bar and applied by the drawer's own handler (OnConnectionModeChanged),
+  // the profile's one writer here; then the toast.
+  void OnModePillClick();
+  // Shows the toast's words for urnet::ConnectPillToastMillis (pillstack::Toast).
+  void ShowPillToast(std::string const& toastKey);
+  // The toast's words, or the toast hidden, from pillToastWords_.
+  void ApplyPillToast();
+  winrt::Microsoft::UI::Xaml::Controls::StackPanel pillStack_{nullptr};
+  // what the stack draws now
+  std::vector<pillstack::Row> pillRows_;
+  winrt::Microsoft::UI::Xaml::Controls::Border pillToast_{nullptr};
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock pillToastText_{nullptr};
+  winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer pillToastTimer_{nullptr};
+  pillstack::Toast pillToastWords_;
+  // the toast the timer runs for
+  std::uint64_t pillToastId_ = 0;
   // the stored kill switch as SdkHost last published it (StoredKillSwitch,
   // SetStoredKillSwitchHandler): never the device's, which can take an rpc
   bool killSwitchOn_ = false;
+  // the service's system stop as SdkHost last adopted it (ServiceSystemStopped,
+  // SetServiceSystemStoppedHandler)
+  bool systemStopped_ = false;
   std::shared_ptr<urnw::ClientContractsSheet> contractsSheet_;
   std::shared_ptr<urnw::SplitRulesSheet> splitRulesSheet_;
   std::shared_ptr<urnw::DnsEditorSheet> dnsSheet_;

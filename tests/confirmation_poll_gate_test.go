@@ -14,11 +14,12 @@ import (
 // (App/ConfirmationPollGate.h): the give-up budget must pause on focus loss as
 // well as on hide, and the window's activation must reach the balance store.
 func TestConfirmationPollGate(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("confirmation poll gate tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	program := filepath.Join(t.TempDir(), "confirmation-poll-gate-tests")
 	build := exec.Command(compiler, "-std=c++20", "-Wall", "-Wextra", "-Werror",
 		"-I"+filepath.Join(root, "app", "src", "App"),

@@ -17,9 +17,9 @@ import (
 // lookup's name, addresses and server never reach the log. Read with every
 // comment blanked.
 func TestDnsLookupsFollowTheBlockActions(t *testing.T) {
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 
-	subscribe := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::SubscribeDrawer() {")
+	subscribe := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::SubscribeDrawer() {")
 	quitRequireSequence(t, "SdkHost::SubscribeDrawer", subscribe,
 		regexp.QuoteMeta("blockVc_ = device_->openBlockActionViewController();"),
 		regexp.QuoteMeta("if (dnsLookupsShown_.load()) OpenDnsLookupsLocked();"))
@@ -46,8 +46,8 @@ func TestDnsLookupsFollowTheBlockActions(t *testing.T) {
 		quitRequireSequence(t, signature, functionBody(host, signature),
 			regexp.QuoteMeta("dnsLookupsOpener_.Stop();"), regexp.QuoteMeta("std::scoped_lock lock(mutex_);"))
 	}
-	header := stripComments(readAppSource(t, "SdkHost.h"))
-	provideRequire(t, "SdkHost.h", header,
+	header := StripComments(ReadAppSource(t, "SdkHost.h"))
+	ProvideRequire(t, "SdkHost.h", header,
 		"CoalescedWorker dnsLookupsOpener_{[this] { ApplyDnsLookupsShownOnWorker(); }};")
 
 	// the listener holds the controller weakly, and a read of a closed one is
@@ -76,14 +76,14 @@ func TestDnsLookupsFollowTheBlockActions(t *testing.T) {
 		regexp.QuoteMeta("changed = items != lastDnsLookups_ || pendingCount != lastDnsLookupsPendingCount_;"),
 		regexp.QuoteMeta("if (changed && onDnsLookups_) onDnsLookups_(std::move(items), pendingCount);"))
 	mapping := functionBody(host, "DnsLookupItem MapDnsLookup(")
-	provideRequire(t, "MapDnsLookup", mapping, "urnet::describeDnsLookup(lookup)")
+	ProvideRequire(t, "MapDnsLookup", mapping, "urnet::describeDnsLookup(lookup)")
 	// a parse error's message can quote the document it failed on
 	quitForbid(t, "SdkHost::PublishDnsLookups", publish,
 		"a lookup's name, addresses and server never reach the log", "e.what()", "ReadSdkList(")
 	quitForbid(t, "MapDnsLookup", mapping,
 		"a lookup's name, addresses and server never reach the log", "e.what()", "ReadSdkList(")
 
-	page := stripComments(readAppSource(t, "ConnectPage.cpp"))
+	page := StripComments(ReadAppSource(t, "ConnectPage.cpp"))
 	quitRequireSequence(t, "ConnectPage::ShowDnsSheet",
 		functionBody(page, "winrt::fire_and_forget ConnectPage::ShowDnsSheet("),
 		regexp.QuoteMeta("dnsSheet_ = urnw::DnsEditorSheet::Create("),
@@ -102,9 +102,9 @@ func TestDnsLookupsFollowTheBlockActions(t *testing.T) {
 		regexp.QuoteMeta("BuildFastDnsSection(body);"),
 		regexp.QuoteMeta("BuildLookupsSection(body);"),
 		regexp.QuoteMeta("scroll_ = MakeSheetScroll(root, body);"))
-	provideRequire(t, "DnsEditorSheet::SetLookups", functionBody(editor, "void DnsEditorSheet::SetLookups("),
+	ProvideRequire(t, "DnsEditorSheet::SetLookups", functionBody(editor, "void DnsEditorSheet::SetLookups("),
 		"apprules::Reconcile(lookupsList_.Children(), want,")
-	provideRequire(t, "DnsEditorSheet::BuildLookupRow",
+	ProvideRequire(t, "DnsEditorSheet::BuildLookupRow",
 		functionBody(editor, "StackPanel DnsEditorSheet::BuildLookupRow("),
 		"dnspresets::Known(lookup.resultKey, dnspresets::kLookupResultKeys)",
 		"lookup.result == urnet::DnsLookupResultBlocked",
@@ -119,7 +119,7 @@ func TestDnsLookupsFollowTheBlockActions(t *testing.T) {
 // later off the UI thread, and the count comes with the rows. The decision
 // itself runs in section_at_top_test.go. Read with every comment blanked.
 func TestDnsLookupsHoldStillAwayFromTheirTop(t *testing.T) {
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 	report := functionBody(host, "void SdkHost::SetDnsLookupsAtTop(")
 	quitRequireSequence(t, "SdkHost::SetDnsLookupsAtTop", report,
 		regexp.QuoteMeta("if (dnsLookupsAtTop_.exchange(atTop) == atTop) return;"),
@@ -150,7 +150,7 @@ func TestDnsLookupsHoldStillAwayFromTheirTop(t *testing.T) {
 		regexp.QuoteMeta("list = controller.getDnsLookups();"),
 		regexp.QuoteMeta("pendingCount = controller.pendingCount();"),
 		regexp.QuoteMeta("lastDnsLookupsPendingCount_ = pendingCount;"))
-	provideRequire(t, "SdkHost.h", stripComments(readAppSource(t, "SdkHost.h")),
+	ProvideRequire(t, "SdkHost.h", StripComments(ReadAppSource(t, "SdkHost.h")),
 		"std::atomic<bool> dnsLookupsAtTop_{true};", "std::mutex dnsLookupsPublishMutex_;")
 
 	editor := dnsEditorSource(t)
@@ -176,7 +176,7 @@ func TestDnsLookupsHoldStillAwayFromTheirTop(t *testing.T) {
 		regexp.QuoteMeta("lookupsPendingCount_ = pendingCount;"),
 		regexp.QuoteMeta("UpdateLookupsChip();"))
 	// the title's place in the scrolled content, so it needs no scroll to be read
-	provideRequire(t, "DnsEditorSheet::LookupsTop", functionBody(editor, "DnsEditorSheet::LookupsTop("),
+	ProvideRequire(t, "DnsEditorSheet::LookupsTop", functionBody(editor, "DnsEditorSheet::LookupsTop("),
 		"lookupsTitle_.TransformToVisual(scroll_.Content().as<UIElement>())", "return std::nullopt;")
 	quitRequireSequence(t, "DnsEditorSheet::UpdateLookupsAtTop",
 		functionBody(editor, "void DnsEditorSheet::UpdateLookupsAtTop("),
@@ -186,7 +186,7 @@ func TestDnsLookupsHoldStillAwayFromTheirTop(t *testing.T) {
 		regexp.QuoteMeta("if (atTop == lookupsAtTop_) return;"),
 		regexp.QuoteMeta("sdk_.SetDnsLookupsAtTop(atTop);"),
 		regexp.QuoteMeta("UpdateLookupsChip();"))
-	provideRequire(t, "DnsEditorSheet::UpdateLookupsChip",
+	ProvideRequire(t, "DnsEditorSheet::UpdateLookupsChip",
 		functionBody(editor, "void DnsEditorSheet::UpdateLookupsChip("),
 		"SetNewItemsChip(lookupsChip_, lookupsChipText_, lookupsAtTop_ ? 0 : lookupsPendingCount_);")
 	// the tap: every lookup first, then the title to the top of the visible area;
@@ -198,13 +198,13 @@ func TestDnsLookupsHoldStillAwayFromTheirTop(t *testing.T) {
 		regexp.QuoteMeta("scrollingToLookups_ = true;"),
 		`scroll_\.ChangeView\(nullptr, winrt::Windows::Foundation::IReference<double>\{\*top\}, nullptr\)`,
 		regexp.QuoteMeta("scrollingToLookups_ = false;"))
-	provideRequire(t, "DnsEditorSheet::OnScrollViewChanged",
+	ProvideRequire(t, "DnsEditorSheet::OnScrollViewChanged",
 		functionBody(editor, "void DnsEditorSheet::OnScrollViewChanged("),
 		"if (settled) scrollingToLookups_ = false;", "UpdateLookupsAtTop();")
 
 	// one chip for both sheets, named for a screen reader
-	sheets := stripComments(readAppSource(t, "StatsSheets.cpp"))
-	provideRequire(t, "StatsSheets.cpp", sheets, "chip_ = MakeNewItemsChip(chipText_);",
+	sheets := StripComments(ReadAppSource(t, "StatsSheets.cpp"))
+	ProvideRequire(t, "StatsSheets.cpp", sheets, "chip_ = MakeNewItemsChip(chipText_);",
 		"SetNewItemsChip(chip_, chipText_, atTop_ ? 0 : pending);")
 	quitRequireSequence(t, "SetNewItemsChip", functionBody(sheets, "void SetNewItemsChip("),
 		regexp.QuoteMeta(`const hstring label{Plural("new_items_count", count)};`),

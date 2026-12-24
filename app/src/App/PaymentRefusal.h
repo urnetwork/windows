@@ -25,6 +25,11 @@
 // err) is not a refusal: each screen words it by the call's kind
 // (CallFailureWords.h, and the crypto invoice's below), never its text.
 //
+// The screen's own line of a payment says whether money moved (owner
+// 2026-12-22): kPaymentNotChargedKey when certainly none did, which holds for
+// every refused start, kPaymentOutcomeUnknownKey when the app cannot know, and
+// kCheckoutStartUnknownKey for a start without an answer.
+//
 // WinRT/SDK-free so tools/payment-refusal-tests.cpp runs it on any host.
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
@@ -46,6 +51,15 @@ inline constexpr std::string_view kPurchaseErrorCodeIncorrectCvc = "incorrect_cv
 // urnet::PurchaseErrorCodeCardDeclined): no trial, no Pro, nothing charged.
 // Another card tries again, as for incorrect_cvc.
 inline constexpr std::string_view kPurchaseErrorCodeCardDeclined = "card_declined";
+
+// The payment certainly failed and nothing was charged.
+inline constexpr const char* kPaymentNotChargedKey = "payment_failed_not_charged";
+// The payment was made or sent and no answer says how it ended: money may have
+// moved, so the line asks to look at the plan before paying again.
+inline constexpr const char* kPaymentOutcomeUnknownKey = "payment_outcome_unknown";
+// A checkout or invoice start without an answer: nothing was shown to pay, so
+// nothing was charged, and a new start is safe.
+inline constexpr const char* kCheckoutStartUnknownKey = "site_payment_error_outcome_unknown";
 
 // The words for a refusal: the store key of the line, and the server's words
 // to show under it ("" for none).
@@ -93,7 +107,8 @@ inline std::wstring PaymentRefusalMessage(std::wstring line, std::wstring_view d
 // Linux app's rule; the sdk stops asking at such an answer): the server will
 // never credit the purchase, and says why (incorrect_cvc or card_declined
 // today, beside status invalid). Each of those reads its own line; any other
-// code reads the screen's own line with the server's words under it.
+// code reads the screen's own line with the server's words under it: the person
+// has paid, so that line is kPaymentOutcomeUnknownKey.
 //
 // The words for the error the sdk's answer carries (a
 // urnet::VerifyStorePurchaseResult, with an optional urnet::OnboardingError
@@ -110,7 +125,8 @@ std::optional<PaymentRefusalText> PurchaseReportRefusalFor(const SdkResult& resu
 // go through with its state's error_code and error_message
 // (urnet::CryptoInvoiceState; CryptoPaySdk.h). The upgrade sheet shows it
 // under the invoice (CryptoPayViews.cpp) and when a start fails
-// (BalanceSheets.cpp UpgradeSheet::RefuseCryptoStart).
+// (BalanceSheets.cpp UpgradeSheet::RefuseCryptoStart, CryptoStartFailureTextFor
+// below).
 //
 // A start or requote whose call failed carries the call's kind as its code
 // (the sdk's ApiErrorKind*, ApiErrorKind.h), and its message is the call's
@@ -132,6 +148,18 @@ inline PaymentRefusalText CryptoInvoiceFailureTextFor(std::string_view code,
   if (apierror::MayHaveTakenEffect(code)) return {kCryptoInvoiceOutcomeUnknownKey, ""};
   if (const char* shared = apierror::SharedKeyFor(code)) return {shared, ""};
   return PaymentRefusalTextFor(code, message, screenKey);
+}
+
+// The same for the invoice's start, before there is anything to pay: a refusal
+// without a line of its own says that nothing was charged, and so does a start
+// whose answer never came or could not be read. A requote (above) keeps
+// something_went_wrong: coins sent to the invoice still count.
+inline PaymentRefusalText CryptoStartFailureTextFor(std::string_view code,
+                                                    const std::string& message) {
+  if (code.empty() || code == apierror::kFailed) return {kCheckoutStartUnknownKey, ""};
+  if (apierror::MayHaveTakenEffect(code)) return {kCryptoInvoiceOutcomeUnknownKey, ""};
+  if (const char* shared = apierror::SharedKeyFor(code)) return {shared, ""};
+  return PaymentRefusalTextFor(code, message, kPaymentNotChargedKey);
 }
 
 // A refusal of the card itself ends the attempt wherever it is answered: the

@@ -25,46 +25,47 @@ import (
 //   - only the user turns it on: the Settings toggle is the one write that
 //     can, the tray's lift turns it off, and the service only applies what the
 //     app sends;
-//   - the notice applies the sdk's rule to the stored kill switch and the
-//     status the page renders, in the slow pill's frame (square, black, the
-//     35% amber outline), under the pill or in its slot, hidden with it under
-//     the can't-reach banner, never a button, in every locale.
+//   - the notice is a row of the connect page's pill stack (owner,
+//     2026-12-21), which applies the sdk's rule to the stored kill switch and
+//     the status the page renders, in the slow pill's frame (square, black,
+//     the 35% amber outline), under the pill or in its slot, hidden with it
+//     under the can't-reach banner, never a button, in every locale.
 
 // The app reads its kill switch from the LocalState it stores, off by default.
 func TestKillSwitchDefaultsOffInTheApp(t *testing.T) {
-	header := stripComments(readAppSource(t, "SdkHost.h"))
+	header := StripComments(ReadAppSource(t, "SdkHost.h"))
 	stored := regexp.MustCompile(`(?s)\n  struct StoredSettings \{.*?\n  \};`).FindString(header)
 	if stored == "" {
 		t.Fatal("SdkHost.h no longer declares struct StoredSettings; update this contract")
 	}
-	provideRequire(t, "SdkHost::StoredSettings", stored, "bool killSwitch = false;")
+	ProvideRequire(t, "SdkHost::StoredSettings", stored, "bool killSwitch = false;")
 
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
-	provideRequire(t, "SdkHost::ReadStoredSettingsFrom",
-		definitionBody(t, "SdkHost.cpp", host, "SdkHost::StoredSettings SdkHost::ReadStoredSettingsFrom("),
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
+	ProvideRequire(t, "SdkHost::ReadStoredSettingsFrom",
+		DefinitionBody(t, "SdkHost.cpp", host, "SdkHost::StoredSettings SdkHost::ReadStoredSettingsFrom("),
 		"read.killSwitch = !localState.getRouteLocal();")
 	quitRequireSequence(t, "SdkHost::CurrentKillSwitch",
-		definitionBody(t, "SdkHost.cpp", host, "bool SdkHost::CurrentKillSwitch() {"),
+		DefinitionBody(t, "SdkHost.cpp", host, "bool SdkHost::CurrentKillSwitch() {"),
 		regexp.QuoteMeta("if (device_) return !device_->getRouteLocal();"),
 		regexp.QuoteMeta("if (localState_) return !localState_->getRouteLocal();"),
 		regexp.QuoteMeta("return false;"))
 
-	settings := stripComments(readAppSource(t, "SettingsPage.cpp"))
-	provideRequire(t, "SettingsPage.cpp", settings, "killSwitch_.IsOn(Sdk().StoredKillSwitch());")
+	settings := StripComments(ReadAppSource(t, "SettingsPage.cpp"))
+	ProvideRequire(t, "SettingsPage.cpp", settings, "killSwitch_.IsOn(Sdk().StoredKillSwitch());")
 }
 
 // The service holds the kill switch the app asks for, off until it asks, and
 // its firewall policy lives only as long as its process.
 func TestKillSwitchDefaultsOffInTheService(t *testing.T) {
-	controller := stripComments(readServiceSource(t, "TunnelController.h"))
-	provideRequire(t, "TunnelController.h", controller, "std::atomic<bool> killSwitch_{false};")
+	controller := StripComments(ReadServiceSource(t, "TunnelController.h"))
+	ProvideRequire(t, "TunnelController.h", controller, "std::atomic<bool> killSwitch_{false};")
 
-	protocol := stripComments(readCommonSource(t, "Protocol.h"))
+	protocol := StripComments(readCommonSource(t, "Protocol.h"))
 	start := regexp.MustCompile(`(?s)\nstruct StartTunnel \{.*?\n\};`).FindString(protocol)
 	if start == "" {
 		t.Fatal("Protocol.h no longer declares struct StartTunnel; update this contract")
 	}
-	provideRequire(t, "Protocol.h StartTunnel", start, "bool kill_switch = false;")
+	ProvideRequire(t, "Protocol.h StartTunnel", start, "bool kill_switch = false;")
 
 	// The live policy dies with the process. With the kill switch ON a
 	// persistent floor outlives it (owner decision 2026-12-16, third round: "a
@@ -73,25 +74,25 @@ func TestKillSwitchDefaultsOffInTheService(t *testing.T) {
 	// SyncPersistentFloorLocked behind the kill switch, so a kill switch nobody
 	// turned on still blocks no boot. Boot-time filters are never used. This
 	// used to forbid FWPM_FILTER_FLAG_PERSISTENT outright.
-	wfp := stripComments(readServiceSource(t, "WfpPolicy.cpp"))
-	provideRequire(t, "WfpPolicy.cpp", wfp, "session.flags = FWPM_SESSION_FLAG_DYNAMIC;")
+	wfp := StripComments(ReadServiceSource(t, "WfpPolicy.cpp"))
+	ProvideRequire(t, "WfpPolicy.cpp", wfp, "session.flags = FWPM_SESSION_FLAG_DYNAMIC;")
 	if strings.Contains(wfp, "FWPM_FILTER_FLAG_BOOTTIME") {
 		t.Error("WfpPolicy.cpp installs a boot-time filter, which the provider's serviceName gate may not cover")
 	}
 	if n := strings.Count(wfp, "FWPM_FILTER_FLAG_PERSISTENT"); n != 1 ||
-		!strings.Contains(definitionBody(t, "WfpPolicy.cpp", wfp,
+		!strings.Contains(DefinitionBody(t, "WfpPolicy.cpp", wfp,
 			"bool WfpPolicy::ApplyPersistentFloor(WfpState state, const WfpConfig& cfg) {"),
 			"FWPM_FILTER_FLAG_PERSISTENT") {
 		t.Error("a persistent filter is installed outside WfpPolicy::ApplyPersistentFloor")
 	}
-	tunnelController := stripComments(readServiceSource(t, "TunnelController.cpp"))
+	tunnelController := StripComments(ReadServiceSource(t, "TunnelController.cpp"))
 	if n := strings.Count(tunnelController, "ApplyPersistentFloor("); n != 1 {
 		t.Errorf("TunnelController installs the persistent floor from %d places, want SyncPersistentFloorLocked's", n)
 	}
-	sync := definitionBody(t, "TunnelController.cpp", tunnelController,
+	sync := DefinitionBody(t, "TunnelController.cpp", tunnelController,
 		"void TunnelController::SyncPersistentFloorLocked() {")
-	provideRequireOrder(t, "SyncPersistentFloorLocked", sync,
-		"if (!killSwitch_.load() || state == WfpState::Off) {", "wfp_.ApplyPersistentFloor(")
+	ProvideRequireOrder(t, "SyncPersistentFloorLocked", sync,
+		"if (!KillSwitchInForce() || state == WfpState::Off) {", "wfp_.ApplyPersistentFloor(")
 }
 
 // Only the Settings toggle turns the kill switch on: the tray's lift turns it
@@ -100,10 +101,10 @@ func TestKillSwitchDefaultsOffInTheService(t *testing.T) {
 func TestKillSwitchTurnsOnOnlyFromTheSettingsToggle(t *testing.T) {
 	app := map[string]string{}
 	for name, source := range appSourceFiles(t, ".cpp", ".h") {
-		app["App/"+name] = stripComments(source)
+		app["App/"+name] = StripComments(source)
 	}
 	for _, name := range []string{"ControlServer.cpp", "TunnelController.cpp", "TunnelController.h"} {
-		app["Service/"+name] = stripComments(readServiceSource(t, name))
+		app["Service/"+name] = StripComments(ReadServiceSource(t, name))
 	}
 	calls := regexp.MustCompile(`\bSetKillSwitch\(([^,)]*)`)
 	want := map[string]string{
@@ -134,15 +135,15 @@ func TestKillSwitchTurnsOnOnlyFromTheSettingsToggle(t *testing.T) {
 	}
 	settings := app["App/SettingsPage.cpp"]
 	quitRequireSequence(t, "SettingsPage::OnKillSwitchToggled",
-		definitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::OnKillSwitchToggled() {"),
+		DefinitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::OnKillSwitchToggled() {"),
 		regexp.QuoteMeta("const bool wanted = killSwitch_.IsOn();"),
 		regexp.QuoteMeta("Sdk().SetKillSwitch(wanted,"))
 
 	// the LocalState and the device are written in SdkHost::SetKillSwitch alone
 	host := app["App/SdkHost.cpp"]
-	setter := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::SetKillSwitch(")
+	setter := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::SetKillSwitch(")
 	for _, write := range []string{"localState_->setRouteLocal(!on);", "device_->setRouteLocal(!on);"} {
-		provideRequire(t, "SdkHost::SetKillSwitch", setter, write)
+		ProvideRequire(t, "SdkHost::SetKillSwitch", setter, write)
 	}
 	routeLocalWrites := 0
 	for _, name := range sortedNames(app) {
@@ -168,10 +169,10 @@ func TestKillSwitchTurnsOnOnlyFromTheSettingsToggle(t *testing.T) {
 	if strings.Join(stores, ",") != "config.kill_switch,false,on,on" {
 		t.Errorf("TunnelController sets its kill switch from %v; only the start request, SetKillSwitch, the kept value and sign-out's off may", stores)
 	}
-	restore := definitionBody(t, "TunnelController.cpp", tunnel, "void TunnelController::RestoreKillSwitchFloor() {")
-	provideRequireOrder(t, "RestoreKillSwitchFloor", restore, "const bool on = PersistedKillSwitch();", "killSwitch_.store(on);")
-	logout := definitionBody(t, "TunnelController.cpp", tunnel, "bool TunnelController::Logout(")
-	provideRequire(t, "TunnelController::Logout", logout, "killSwitch_.store(false);")
+	restore := DefinitionBody(t, "TunnelController.cpp", tunnel, "void TunnelController::RestoreKillSwitchFloor() {")
+	ProvideRequireOrder(t, "RestoreKillSwitchFloor", restore, "const bool on = PersistedKillSwitch();", "killSwitch_.store(on);")
+	logout := DefinitionBody(t, "TunnelController.cpp", tunnel, "bool TunnelController::Logout(")
+	ProvideRequire(t, "TunnelController::Logout", logout, "killSwitch_.store(false);")
 	var persists []string
 	for _, m := range regexp.MustCompile(`PersistKillSwitch\(([^)]*)\);`).FindAllStringSubmatch(tunnel, -1) {
 		persists = append(persists, m[1])
@@ -184,22 +185,30 @@ func TestKillSwitchTurnsOnOnlyFromTheSettingsToggle(t *testing.T) {
 
 // The notice is the sdk's rule over the stored kill switch and the status the
 // page renders, read again on every render, on each change of the stored kill
-// switch and of the can't-reach banner. The page never asks the device: its
-// read can wait on an rpc.
+// switch and of the can't-reach banner. Since the pill stack (owner,
+// 2026-12-21) the sdk's stack applies it (urnet::connectPillStackFor, which
+// applies KillSwitchNoticeVisible and SystemStopNoticeVisible), and the page
+// keeps no rule of its own. The page never asks the device: its read can wait
+// on an rpc.
 func TestKillSwitchNoticeAppliesTheSdkRule(t *testing.T) {
-	connect := stripComments(readAppSource(t, "ConnectPage.cpp"))
+	connect := StripComments(ReadAppSource(t, "ConnectPage.cpp"))
 	quitRequireSequence(t, "ConnectPage::Initialize",
-		definitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::Initialize() {"),
-		regexp.QuoteMeta("BuildSlowPill();"), regexp.QuoteMeta("BuildKillSwitchNotice();"))
+		DefinitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::Initialize() {"),
+		regexp.QuoteMeta("BuildSlowPill();"), regexp.QuoteMeta("BuildPillStack();"))
 
-	apply := definitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::ApplyKillSwitchNotice() {")
-	quitRequireSequence(t, "ConnectPage::ApplyKillSwitchNotice", apply,
-		regexp.QuoteMeta("urnet::killSwitchNoticeVisible(killSwitchOn_, RenderedConnectionStatus())"),
-		regexp.QuoteMeta("!w_.RegionPromptBar().IsOpen()"),
-		regexp.QuoteMeta("killSwitchNotice_.Visibility(visible ? Visibility::Visible : Visibility::Collapsed);"),
-		regexp.QuoteMeta("PlaceKillSwitchNotice();"))
+	apply := DefinitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::ApplyPillStack() {")
+	quitRequireSequence(t, "ConnectPage::ApplyPillStack", apply,
+		regexp.QuoteMeta("state.ConnectionStatus = RenderedConnectionStatus();"),
+		regexp.QuoteMeta("state.KillSwitch = killSwitchOn_;"),
+		regexp.QuoteMeta("state.SystemStopped = systemStopped_;"),
+		regexp.QuoteMeta("urnet::connectPillStackFor(state)"),
+		regexp.QuoteMeta("pillstack::RowsFor(pills, w_.RegionPromptBar().IsOpen())"),
+		regexp.QuoteMeta("DrawPillStack();"),
+		regexp.QuoteMeta("PlacePillStack();"))
+	quitForbid(t, "ConnectPage.cpp", connect, "the sdk's pill stack applies the notices' rules; the page draws it",
+		"urnet::killSwitchNoticeVisible(", "urnet::systemStopNoticeVisible(")
 
-	status := definitionBody(t, "ConnectPage.cpp", connect, "std::string ConnectPage::RenderedConnectionStatus() const {")
+	status := DefinitionBody(t, "ConnectPage.cpp", connect, "std::string ConnectPage::RenderedConnectionStatus() const {")
 	quitRequireSequence(t, "ConnectPage::RenderedConnectionStatus", status,
 		regexp.QuoteMeta("const Health render = RenderHealth();"),
 		regexp.QuoteMeta("if (render == Health::Disconnected || render == Health::NoService) return urnet::Disconnected;"),
@@ -213,31 +222,31 @@ func TestKillSwitchNoticeAppliesTheSdkRule(t *testing.T) {
 
 	// every render reads it again, after the status it renders is settled
 	quitRequireSequence(t, "ConnectPage::ApplyConnectStatus",
-		definitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::ApplyConnectStatus() {"),
+		DefinitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::ApplyConnectStatus() {"),
 		regexp.QuoteMeta("const Health render = RenderHealth();"),
 		regexp.QuoteMeta("w_.ConnectHero().IsEnabled(control.Enabled);"),
-		regexp.QuoteMeta("ApplyKillSwitchNotice();"))
+		regexp.QuoteMeta("ApplyPillStack();"))
 	// it hides with the pill under the can't-reach banner
 	quitRequireSequence(t, "ConnectPage::BuildSlowPill",
-		definitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::BuildSlowPill() {"),
+		DefinitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::BuildSlowPill() {"),
 		regexp.QuoteMeta("page.slowPill_->SetSuppressed(self->RegionPromptBar().IsOpen());"),
-		regexp.QuoteMeta("page.ApplyKillSwitchNotice();"))
+		regexp.QuoteMeta("page.ApplyPillStack();"))
 
 	// the stored kill switch, its handler first so no change is missed
-	build := definitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::BuildKillSwitchNotice() {")
-	quitRequireSequence(t, "ConnectPage::BuildKillSwitchNotice", build,
+	build := DefinitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::BuildPillStack() {")
+	quitRequireSequence(t, "ConnectPage::BuildPillStack", build,
 		regexp.QuoteMeta("Sdk().SetStoredKillSwitchHandler([queue, weak = w_.get_weak()](bool killSwitch) {"),
 		regexp.QuoteMeta("queue.TryEnqueue([weak, killSwitch] {"),
 		regexp.QuoteMeta("page.killSwitchOn_ = killSwitch;"),
-		regexp.QuoteMeta("page.ApplyKillSwitchNotice();"),
-		regexp.QuoteMeta("killSwitchOn_ = Sdk().StoredKillSwitch();")+`\s*ApplyKillSwitchNotice\(\);`)
+		regexp.QuoteMeta("page.ApplyPillStack();"),
+		regexp.QuoteMeta("killSwitchOn_ = Sdk().StoredKillSwitch();")+`\s*ApplyPillStack\(\);`)
 	quitForbid(t, "ConnectPage.cpp", connect, "the page reads the stored kill switch; the device's read can wait on an rpc",
 		"CurrentKillSwitch(")
 
 	// the host tells the page each change a read publishes, outside its lock
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 	quitRequireSequence(t, "SdkHost::PublishStoredSettings",
-		definitionBody(t, "SdkHost.cpp", host, "void SdkHost::PublishStoredSettings("),
+		DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::PublishStoredSettings("),
 		regexp.QuoteMeta("std::scoped_lock lock(storedSettingsMutex_);"),
 		regexp.QuoteMeta("if (read.killSwitch != storedSettings_.killSwitch) {"),
 		regexp.QuoteMeta("killSwitchChanged = storedSettingsKillSwitchHandler_;"),
@@ -245,49 +254,55 @@ func TestKillSwitchNoticeAppliesTheSdkRule(t *testing.T) {
 		regexp.QuoteMeta("std::swap(storedSettings_, read);"),
 		`\}\s*if \(changed\) changed\(\);\s*if \(killSwitchChanged\) killSwitchChanged\(killSwitch\);`)
 	quitRequireSequence(t, "SdkHost::SetStoredKillSwitchHandler",
-		definitionBody(t, "SdkHost.cpp", host, "void SdkHost::SetStoredKillSwitchHandler("),
+		DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::SetStoredKillSwitchHandler("),
 		regexp.QuoteMeta("std::scoped_lock lock(storedSettingsMutex_);"),
 		regexp.QuoteMeta("storedSettingsKillSwitchHandler_ = std::move(handler);"))
 }
 
-// Under the pill while it is up, in its slot while it is not: the 40 px pane
-// header holds one of the two. It follows the pill between the pane headers.
+// The pill stack the notice is a row of sits under the pill while the pill is
+// up, and takes its slot while it is not when it is one readout the 40 px pane
+// header holds (pillstack::InHeaderSlot, run in connect-pill-stack-tests.cpp):
+// the header holds one of the two. It follows the pill between the pane
+// headers, 6 under it on its right edge.
 func TestKillSwitchNoticeSitsUnderThePill(t *testing.T) {
-	connect := stripComments(readAppSource(t, "ConnectPage.cpp"))
+	connect := StripComments(ReadAppSource(t, "ConnectPage.cpp"))
 	quitRequireSequence(t, "ConnectPage::PlaceSlowPill",
-		definitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::PlaceSlowPill() {"),
+		DefinitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::PlaceSlowPill() {"),
 		regexp.QuoteMeta("SlowPillHost(paneCount_).Children().Append(slowPill_->Root());"),
 		regexp.QuoteMeta("slowPillPanes_ = paneCount_;"),
-		regexp.QuoteMeta("PlaceKillSwitchNotice();"))
+		regexp.QuoteMeta("PlacePillStack();"))
 
-	place := definitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::PlaceKillSwitchNotice() {")
-	quitRequireSequence(t, "ConnectPage::PlaceKillSwitchNotice", place,
+	place := DefinitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::PlacePillStack() {")
+	quitRequireSequence(t, "ConnectPage::PlacePillStack", place,
 		regexp.QuoteMeta("Controls::Grid pane = 3 <= panes    ? w_.ConnectPaneC()"),
 		regexp.QuoteMeta(": panes == 2 ? w_.ConnectPaneB()"),
 		regexp.QuoteMeta(": w_.ConnectPaneA();"),
-		regexp.QuoteMeta("const bool underPill = slowPill_->Root().Visibility() == Visibility::Visible;"),
-		regexp.QuoteMeta("Controls::Panel host = underPill ? Controls::Panel{pane} : SlowPillHost(panes);"),
-		regexp.QuoteMeta("host.Children().Append(killSwitchNotice_);"),
-		regexp.QuoteMeta("if (underPill) {"),
-		regexp.QuoteMeta("Controls::Grid::SetRow(killSwitchNotice_, 1);"),
-		regexp.QuoteMeta("killSwitchNotice_.VerticalAlignment(VerticalAlignment::Top);"),
-		regexp.QuoteMeta("kKillSwitchNoticeGap - (kKillSwitchNoticeHeaderHeight - pillHeight) / 2"),
-		regexp.QuoteMeta("killSwitchNotice_.Margin(ThicknessHelper::FromLengths(0, top, kKillSwitchNoticeHeaderPadding, 0));"),
+		regexp.QuoteMeta("const bool slowPillUp = slowPill_->Root().Visibility() == Visibility::Visible;"),
+		regexp.QuoteMeta("const bool inSlot = pillstack::InHeaderSlot(pillRows_, slowPillUp);"),
+		regexp.QuoteMeta("Controls::Panel host = inSlot ? SlowPillHost(panes) : Controls::Panel{pane};"),
+		regexp.QuoteMeta("Rehome(homes, host, pillStack_);"),
+		regexp.QuoteMeta("if (!inSlot) {"),
+		regexp.QuoteMeta("Controls::Grid::SetRow(pillStack_, 1);"),
+		regexp.QuoteMeta("pillStack_.VerticalAlignment(VerticalAlignment::Top);"),
+		regexp.QuoteMeta("pillstack::kGap - (kKillSwitchNoticeHeaderHeight - pillHeight) / 2"),
+		regexp.QuoteMeta("pillStack_.Margin(ThicknessHelper::FromLengths(0, top, kKillSwitchNoticeHeaderPadding, 0));"),
 		regexp.QuoteMeta("} else {"),
-		regexp.QuoteMeta("Controls::Grid::SetRow(killSwitchNotice_, 0);"),
-		regexp.QuoteMeta("killSwitchNotice_.VerticalAlignment(VerticalAlignment::Center);"),
-		regexp.QuoteMeta("killSwitchNotice_.Margin(ThicknessHelper::FromLengths(kKillSwitchNoticeMargin, 0, 0, 0));"))
+		regexp.QuoteMeta("Controls::Grid::SetRow(pillStack_, 0);"),
+		regexp.QuoteMeta("pillStack_.VerticalAlignment(VerticalAlignment::Center);"),
+		regexp.QuoteMeta("pillStack_.Margin(ThicknessHelper::FromLengths(kKillSwitchNoticeMargin, 0, 0, 0));"))
 
-	// it moves as the pill shows and leaves
-	quitRequireSequence(t, "ConnectPage::BuildKillSwitchNotice",
-		definitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::BuildKillSwitchNotice() {"),
+	// one column on one right edge, the rows the stack's gap apart; it moves as
+	// the pill shows and leaves
+	quitRequireSequence(t, "ConnectPage::BuildPillStack",
+		DefinitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::BuildPillStack() {"),
+		regexp.QuoteMeta("pillStack_.Spacing(pillstack::kGap);"),
+		regexp.QuoteMeta("pillStack_.HorizontalAlignment(HorizontalAlignment::Right);"),
 		regexp.QuoteMeta("slowPill_->Root().RegisterPropertyChangedCallback("),
 		regexp.QuoteMeta("UIElement::VisibilityProperty()"),
-		regexp.QuoteMeta("self->connect().PlaceKillSwitchNotice();"))
+		regexp.QuoteMeta("self->connect().PlacePillStack();"))
 
 	constants := killSwitchNoticeConstants(t, connect)
 	for name, want := range map[string]string{
-		"kKillSwitchNoticeGap":           "8",
 		"kKillSwitchNoticeHeaderHeight":  "40",
 		"kKillSwitchNoticeHeaderPadding": "12",
 	} {
@@ -295,8 +310,10 @@ func TestKillSwitchNoticeSitsUnderThePill(t *testing.T) {
 			t.Errorf("ConnectPage.cpp %s = %q, want %s", name, constants[name], want)
 		}
 	}
+	presentation := StripComments(ReadAppSource(t, "ConnectPillStackPresentation.h"))
+	ProvideRequire(t, "ConnectPillStackPresentation.h", presentation, "inline constexpr double kGap = 6;")
 	// the header is the 40 px it says, with the 12 px padding (App.xaml)
-	styles := readAppSource(t, "App.xaml")
+	styles := ReadAppSource(t, "App.xaml")
 	if !strings.Contains(styles, `<x:Double x:Key="UrPaneHeaderHeight">40</x:Double>`) {
 		t.Error("App.xaml's UrPaneHeaderHeight is no longer 40: update kKillSwitchNoticeHeaderHeight")
 	}
@@ -306,29 +323,28 @@ func TestKillSwitchNoticeSitsUnderThePill(t *testing.T) {
 	}
 }
 
-// A readout in the pill's frame: square corners, black, the 35% amber outline,
-// 30 tall, its words in the pill label's amber. Never a button.
+// A notice row of the stack is a readout in the pill's frame: square corners,
+// black, the 35% amber outline, 30 tall, its words in the pill label's amber.
+// Never a button.
 func TestKillSwitchNoticeIsASquareReadoutInThePillsFrame(t *testing.T) {
-	connect := stripComments(readAppSource(t, "ConnectPage.cpp"))
-	build := definitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::BuildKillSwitchNotice() {")
-	quitRequireSequence(t, "ConnectPage::BuildKillSwitchNotice", build,
-		regexp.QuoteMeta("killSwitchNoticeText_.FontSize(14);"),
-		regexp.QuoteMeta("killSwitchNoticeText_.FontWeight(winrt::Windows::UI::Text::FontWeights::SemiBold());"),
-		regexp.QuoteMeta("killSwitchNoticeText_.Foreground(colors::MakeBrush(colors::kUrAmber));"),
-		regexp.QuoteMeta(`Loc("kill_switch_notice")`),
-		regexp.QuoteMeta("killSwitchNotice_.Child(killSwitchNoticeText_);"),
-		regexp.QuoteMeta("killSwitchNotice_.MinHeight(kKillSwitchNoticeHeight);"),
-		regexp.QuoteMeta("killSwitchNotice_.Background(colors::MakeBrush(kKillSwitchNoticeFill));"),
+	connect := StripComments(ReadAppSource(t, "ConnectPage.cpp"))
+	makePill := DefinitionBody(t, "ConnectPage.cpp", connect, "FrameworkElement ConnectPage::MakePill(pillstack::Row const& row) {")
+	start := strings.Index(makePill, "if (row.look == pillstack::Look::Notice) {")
+	end := strings.Index(makePill, "return notice;")
+	if start < 0 || end < start {
+		t.Fatal("ConnectPage::MakePill no longer draws the notice rows in their own branch; update this contract")
+	}
+	notice := makePill[start : end+len("return notice;")]
+	quitRequireSequence(t, "ConnectPage::MakePill's notice", notice,
+		regexp.QuoteMeta("MakePillText(words, 14, FontWeights::SemiBold(), colors::MakeBrush(colors::kUrAmber))"),
+		regexp.QuoteMeta("automation::AutomationProperties::SetName(text, name);"),
+		regexp.QuoteMeta("notice.Child(text);"),
+		regexp.QuoteMeta("notice.MinHeight(kKillSwitchNoticeHeight);"),
+		regexp.QuoteMeta("notice.Background(colors::MakeBrush(kKillSwitchNoticeFill));"),
 		regexp.QuoteMeta("colors::MakeBrush(colors::WithAlpha(colors::kUrAmber, kKillSwitchNoticeOutlineAlpha))"),
-		regexp.QuoteMeta("killSwitchNotice_.BorderThickness(ThicknessHelper::FromUniformLength(kKillSwitchNoticeOutline));"),
-		regexp.QuoteMeta("killSwitchNotice_.CornerRadius(CornerRadiusHelper::FromUniformRadius(0));"),
-		regexp.QuoteMeta("killSwitchNotice_.Visibility(Visibility::Collapsed);"))
-
-	notice := strings.Join([]string{
-		build,
-		definitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::ApplyKillSwitchNotice() {"),
-		definitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::PlaceKillSwitchNotice() {"),
-	}, "\n")
+		regexp.QuoteMeta("notice.BorderThickness(ThicknessHelper::FromUniformLength(kKillSwitchNoticeOutline));"),
+		regexp.QuoteMeta("notice.CornerRadius(CornerRadiusHelper::FromUniformRadius(0));"),
+		regexp.QuoteMeta("notice.HorizontalAlignment(HorizontalAlignment::Right);"))
 	if corners := regexp.MustCompile(`CornerRadius\([^;]*;`).FindAllString(notice, -1); len(corners) != 1 {
 		t.Errorf("the notice sets its corners %d times, want the one square setting: %q", len(corners), corners)
 	}
@@ -338,7 +354,7 @@ func TestKillSwitchNoticeIsASquareReadoutInThePillsFrame(t *testing.T) {
 	// the pill's frame, value for value: its height, outline, fill and outline
 	// alpha, and its padding with the outline included (6 and 10 from its
 	// edges beside a tunnel, 10 and 10 with none; 4 from the top and bottom)
-	pill := killSwitchNoticeConstants(t, stripComments(readAppSource(t, "SlowInternetPill.cpp")))
+	pill := killSwitchNoticeConstants(t, StripComments(ReadAppSource(t, "SlowInternetPill.cpp")))
 	notices := killSwitchNoticeConstants(t, connect)
 	for pillName, noticeName := range map[string]string{
 		"kPillHeight":   "kKillSwitchNoticeHeight",
@@ -355,8 +371,8 @@ func TestKillSwitchNoticeIsASquareReadoutInThePillsFrame(t *testing.T) {
 		t.Errorf("the notice's words sit %s from its sides, the pill's %s from its trailing edge",
 			notices["kKillSwitchNoticePaddingX"], pill["kPaddingTrailing"])
 	}
-	pillSource := stripComments(readAppSource(t, "SlowInternetPill.cpp"))
-	provideRequire(t, "SlowInternetPill.cpp", pillSource,
+	pillSource := StripComments(ReadAppSource(t, "SlowInternetPill.cpp"))
+	ProvideRequire(t, "SlowInternetPill.cpp", pillSource,
 		"root_.Padding(ThicknessHelper::FromLengths(kPaddingLeading, 3, kPaddingTrailing, 3));")
 	if notices["kKillSwitchNoticePaddingY"] != "3" {
 		t.Errorf("the notice's words sit %s from its top and bottom, the pill's 3", notices["kKillSwitchNoticePaddingY"])
@@ -366,8 +382,8 @@ func TestKillSwitchNoticeIsASquareReadoutInThePillsFrame(t *testing.T) {
 // "Kill switch is on", from the store, in every locale the app ships.
 func TestKillSwitchNoticeStringInEveryLocale(t *testing.T) {
 	const key = "kill_switch_notice"
-	root := repositoryRoot(t)
-	if english := reswValue(t, root, "en", key); english != "Kill switch is on" {
+	root := RepositoryRoot(t)
+	if english := ReswValue(t, root, "en", key); english != "Kill switch is on" {
 		t.Fatalf("en/Resources.resw %s = %q, want \"Kill switch is on\"", key, english)
 	}
 	keys, err := os.ReadFile(filepath.Join(root, "app", "src", "App", "Strings", "windows-keys.txt"))
@@ -387,7 +403,7 @@ func TestKillSwitchNoticeStringInEveryLocale(t *testing.T) {
 			continue
 		}
 		count++
-		if reswValue(t, root, locale.Name(), key) == "" {
+		if ReswValue(t, root, locale.Name(), key) == "" {
 			t.Errorf("%s/Resources.resw has no %s", locale.Name(), key)
 		}
 	}

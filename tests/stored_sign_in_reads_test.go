@@ -617,8 +617,8 @@ type storedSignInSources struct {
 
 func readStoredSignInSources(t *testing.T) storedSignInSources {
 	t.Helper()
-	header := stripComments(readAppSource(t, "SdkHost.h"))
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	header := StripComments(ReadAppSource(t, "SdkHost.h"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 	var sources storedSignInSources
 	declare := func(part storedSignInPart) {
 		declaration := part.declaration.FindString(header)
@@ -630,7 +630,7 @@ func readStoredSignInSources(t *testing.T) storedSignInSources {
 	// the real code's lock_guard over mutex_ reads as the scoped_lock it is, so
 	// the fixture's mutex_ can tell a wait
 	define := func(part storedSignInPart) string {
-		return strings.ReplaceAll(definitionBody(t, "SdkHost.cpp", host, part.definition),
+		return strings.ReplaceAll(DefinitionBody(t, "SdkHost.cpp", host, part.definition),
 			"std::lock_guard<std::mutex> lock(mutex_);", "std::scoped_lock lock(mutex_);")
 	}
 	for _, part := range append(append([]storedSignInPart{}, storedSignInUsed...), storedSignInCalls...) {
@@ -692,7 +692,7 @@ func runStoredSignInCalls(t *testing.T, sources storedSignInSources, definitions
 	if err := os.WriteFile(cpp, []byte(source), 0600); err != nil {
 		t.Fatal(err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	if output, err := exec.Command(compiler, "-std=c++20", "-pthread", "-Wall", "-Wextra", "-Werror",
 		"-I", filepath.Join(root, "app", "src", "App"), "-I", filepath.Join(root, "app", "src", "Common"),
 		cpp, "-o", program).CombinedOutput(); err != nil {
@@ -722,6 +722,7 @@ func storedSignInCallsWith(t *testing.T, sources storedSignInSources, name, defi
 }
 
 func TestStoredSignInReadsDoNotWaitOnTheAuthLock(t *testing.T) {
+	t.Parallel()
 	sources := readStoredSignInSources(t)
 	if !sources.reader {
 		t.Error("SdkHost.h does not declare ReadStoredSignIn: the ui's reads of the stored sign-in have no reader off the ui thread")
@@ -738,11 +739,21 @@ func TestStoredSignInReadsDoNotWaitOnTheAuthLock(t *testing.T) {
 		"ParsedJwt": "std::optional<urnet::ByJwt> SdkHost::ParsedJwt() {\n" +
 			"  const std::shared_ptr<const urnet::LocalState> localState = LocalStateForRead();\n" +
 			"  if (!localState) return std::nullopt;\n" +
-			"  return localState->parseByJwt();\n}\n",
+			"  try {\n" +
+			"    return localState->parseByJwt();\n" +
+			"  } catch (const std::exception& e) {\n" +
+			"    LogWarn(\"sdkhost: parse jwt failed: {}\", e.what());\n" +
+			"    return std::nullopt;\n" +
+			"  }\n}\n",
 		"StoredByJwt": "std::string SdkHost::StoredByJwt() {\n" +
 			"  const std::shared_ptr<const urnet::LocalState> localState = LocalStateForRead();\n" +
 			"  if (!localState) return std::string();\n" +
-			"  return localState->getByJwt();\n}\n",
+			"  try {\n" +
+			"    return localState->getByJwt();\n" +
+			"  } catch (const std::exception& e) {\n" +
+			"    LogWarn(\"sdkhost: read stored jwt failed: {}\", e.what());\n" +
+			"    return std::string();\n" +
+			"  }\n}\n",
 	}
 	definitions := append([]string{}, sources.used...)
 	for i, call := range sources.calls {
@@ -835,9 +846,9 @@ func TestStoredSignInReadsDoNotWaitOnTheAuthLock(t *testing.T) {
 // publish it before their auth push: the window reads it at once. The reader
 // the ui's reads ask is stopped before anything it reads goes.
 func TestStoredSignInIsReadWhereItChanges(t *testing.T) {
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 	body := func(signature string) string {
-		return definitionBody(t, "SdkHost.cpp", host, signature)
+		return DefinitionBody(t, "SdkHost.cpp", host, signature)
 	}
 	quote := regexp.QuoteMeta
 
@@ -923,8 +934,8 @@ func TestStoredSignInIsReadWhereItChanges(t *testing.T) {
 			"LocalStateForRead", "localState", "ReadStoredSignIn", "mutex_)")
 	}
 
-	header := stripComments(readAppSource(t, "SdkHost.h"))
-	provideRequire(t, "SdkHost.h", header,
+	header := StripComments(ReadAppSource(t, "SdkHost.h"))
+	ProvideRequire(t, "SdkHost.h", header,
 		"CoalescedWorker storedSignInReader_{[this] { ReadStoredSignIn(); }};")
 	for _, signature := range []string{"SdkHost::~SdkHost() {", "void SdkHost::QuitInOrder("} {
 		quitRequireSequence(t, signature, body(signature),
@@ -949,7 +960,7 @@ func TestNoUiThreadReadsTheStoredSignIn(t *testing.T) {
 		"AskServiceToUploadLogs":       "the feedback upload's thread",
 		"OpenManageDevicesOnApiLocked": "the write worker, or a session teardown's thread",
 	}
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 	definition := regexp.MustCompile(`(?m)^[A-Za-z][^\n;]*\bSdkHost::(\w+)\(`)
 	starts := definition.FindAllStringSubmatchIndex(host, -1)
 	if len(starts) < 100 {
@@ -1010,7 +1021,7 @@ func TestNoUiThreadReadsTheStoredSignIn(t *testing.T) {
 		if name == "SdkHost.cpp" || name == "SdkHost.h" {
 			continue
 		}
-		if found := calls.FindAllString(stripComments(source), -1); len(found) != 0 {
+		if found := calls.FindAllString(StripComments(source), -1); len(found) != 0 {
 			t.Errorf("%s calls the LocalState's stored sign-in (%s): only SdkHost reads it, off the ui thread",
 				name, strings.Join(found, ", "))
 		}

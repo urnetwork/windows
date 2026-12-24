@@ -37,8 +37,8 @@ func TestWordsOverImagesTakeTheOnImageColor(t *testing.T) {
 			text.dark, text.light)
 	}
 
-	carousel := stripComments(readAppSource(t, "LoginCarousel.cpp"))
-	build := definitionBody(t, "LoginCarousel.cpp", carousel, "void LoginCarousel::Build() {")
+	carousel := StripComments(ReadAppSource(t, "LoginCarousel.cpp"))
+	build := DefinitionBody(t, "LoginCarousel.cpp", carousel, "void LoginCarousel::Build() {")
 	// each line over its shadow, in a cell that moves and fades both, and the
 	// shadow on the light theme only
 	signOutRequireInOrder(t, "LoginCarousel::Build", build,
@@ -53,18 +53,18 @@ func TestWordsOverImagesTakeTheOnImageColor(t *testing.T) {
 		regexp.QuoteMeta("bottomCell_.RenderTransform(bottomShift_);"),
 		regexp.QuoteMeta("AttachHalo(bottomLine_, bottomHaloHost, bottomHalo_);"),
 		regexp.QuoteMeta("haloTheme_ = theme::Subscribe([this] { ApplyHaloTheme(); });"))
-	attach := definitionBody(t, "LoginCarousel.cpp", carousel,
+	attach := DefinitionBody(t, "LoginCarousel.cpp", carousel,
 		"void LoginCarousel::AttachHalo(TextBlock const& text, Grid const& host, Halo& halo) {")
-	provideRequire(t, "LoginCarousel::AttachHalo", attach,
+	ProvideRequire(t, "LoginCarousel::AttachHalo", attach,
 		"compositor.CreateDropShadow();", "shadow.Opacity(kHaloOpacity);", "sprite.Shadow(shadow);",
 		"add(kHaloTightBlur, static_cast<float>(kHaloTightOffset * std::cos(angle)),",
 		"for (float blur : kHaloSoftBlurs) add(blur, 0.0f, 0.0f);",
 		"ElementCompositionPreview::SetElementChildVisual(host, halo.root);")
-	provideRequire(t, "LoginCarousel::RefreshHalo",
-		definitionBody(t, "LoginCarousel.cpp", carousel, "void LoginCarousel::RefreshHalo(TextBlock const& text, Halo& halo) {"),
+	ProvideRequire(t, "LoginCarousel::RefreshHalo",
+		DefinitionBody(t, "LoginCarousel.cpp", carousel, "void LoginCarousel::RefreshHalo(TextBlock const& text, Halo& halo) {"),
 		"text.GetAlphaMask();", "shadow.Mask(mask);", "sprite.Size(size);")
-	provideRequire(t, "LoginCarousel::ApplyHaloTheme",
-		definitionBody(t, "LoginCarousel.cpp", carousel, "void LoginCarousel::ApplyHaloTheme() {"),
+	ProvideRequire(t, "LoginCarousel::ApplyHaloTheme",
+		DefinitionBody(t, "LoginCarousel.cpp", carousel, "void LoginCarousel::ApplyHaloTheme() {"),
 		"colors::LightShown() ? 1.0f : 0.0f")
 	// the text's slide and fade move its shadow with it
 	for _, animated := range []string{`Anim(headlineCell_, L"Opacity"`, `Anim(bottomCell_, L"Opacity"`} {
@@ -76,7 +76,7 @@ func TestWordsOverImagesTakeTheOnImageColor(t *testing.T) {
 	quitForbid(t, "LoginCarousel.cpp", carousel, "the photograph is not darkened, and its words are kOnImageText",
 		"Scrim", "scrim", "TextBrush()", "MutedBrush()", "colors::kText", "Color{255, 0xFF, 0xFF, 0xFF}",
 		`Anim(headline_, L"Opacity"`, `Anim(bottomLine_, L"Opacity"`)
-	if strings.Contains(stripComments(readAppSource(t, "UrColors.h")), "kOnImageScrim") {
+	if strings.Contains(StripComments(ReadAppSource(t, "UrColors.h")), "kOnImageScrim") {
 		t.Error("UrColors.h still declares kOnImageScrim: the light theme's photographs are not darkened")
 	}
 }
@@ -98,7 +98,7 @@ func TestWordsOverImagesTakeTheOnImageColor(t *testing.T) {
 func TestWordsOverImagesReadOnTheLightTheme(t *testing.T) {
 	tokens := themeTokens(t)
 	pinkLuminance := themeLuminance(tokens["kOnImageText"].light)
-	source := stripComments(readAppSource(t, "LoginCarousel.cpp"))
+	source := StripComments(ReadAppSource(t, "LoginCarousel.cpp"))
 	number := func(name string) float64 {
 		match := regexp.MustCompile(`constexpr float ` + name + ` = ([0-9.]+)f;`).FindStringSubmatch(source)
 		if match == nil {
@@ -135,7 +135,7 @@ func TestWordsOverImagesReadOnTheLightTheme(t *testing.T) {
 		t.Fatalf("LoginCarousel.cpp shows %d photographs, the contract measures three", len(photos))
 	}
 	const scale = 2 // pixels per DIP in the masks
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	for _, photo := range photos {
 		picture := decodeImage(t, filepath.Join(root, "app", "src", "App", "Assets", photo[1]))
 		for _, side := range []int{220, 108} {

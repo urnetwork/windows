@@ -76,8 +76,8 @@ int main(int argc, char** argv) {
           "SettingsPage.cpp launches cloudproxy::kProxiesUrl");
     Check(source.find("Loc(\"use_on_tv_console_router\")") != std::string::npos,
           "the row is labelled use_on_tv_console_router");
-    Check(source.find("Loc(\"use_on_tv_console_router_note\")") != std::string::npos,
-          "the row notes use_on_tv_console_router_note");
+    Check(source.find("Loc(profeatures::EntryNoteKey(hostedProxiesEntry_))") != std::string::npos,
+          "the row's note is ProFeaturesNotice.h's for what the server reports");
     Check(source.find("OpenCloudProxies()") != std::string::npos,
           "a row click opens the cloud proxies page");
   }

@@ -42,11 +42,12 @@ func functionBody(source string, signature string) string {
 // still a guest, and the conversion adds a sign-in to the guest's own network,
 // refreshes, sends and checks the code, and never signs out.
 func TestGuestConversion(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("guest conversion tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	program := filepath.Join(t.TempDir(), "guest-conversion-tests")
 	build := exec.Command(compiler, "-std=c++20", "-Wall", "-Wextra", "-Werror",
 		"-I"+filepath.Join(root, "app", "src", "App"),
@@ -65,11 +66,12 @@ func TestGuestConversion(t *testing.T) {
 // upgrade routes and the SDK's UpgradeGuest now always fails, so nothing may
 // call it (or create guest networks). Every upgrade and create-account entry
 // for a guest converts the network in place (GuestConversionSheet: add a
-// sign-in, verify it) and never signs out, and no checkout opens for a guest.
+// sign-in, verify it) and never signs out. A guest whose payment the server
+// refuses converts before any checkout opens; one that can pay pays first.
 // Who is a guest includes the server's `guest`, since a refreshed jwt has lost
 // its GuestMode claim.
 func TestLegacyGuestAccountFlow(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	appDir := filepath.Join(root, "app", "src", "App")
 	read := func(name string) string {
 		source, err := os.ReadFile(filepath.Join(appDir, name))
@@ -179,7 +181,7 @@ func TestLegacyGuestAccountFlow(t *testing.T) {
 		"void MainWindow::OnOpenUpgrade(",
 	} {
 		body := functionBody(window, signature)
-		if !strings.Contains(body, "if (balance_.guest)") ||
+		if !strings.Contains(body, "if (SignsInFirst())") ||
 			!(strings.Contains(body, "OpenGuestConversion()") || strings.Contains(body, "DivertGuestToConversion(")) {
 			t.Errorf("%s: a guest is not diverted to the conversion", signature)
 		}
@@ -218,7 +220,7 @@ func TestLegacyGuestAccountFlow(t *testing.T) {
 // its network name, so the label is re-applied when the balance's guest
 // changes.
 func TestGuestNetworkIdentity(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	source, err := os.ReadFile(filepath.Join(root, "app", "src", "App", "MainWindow.xaml.cpp"))
 	if err != nil {
 		t.Fatal(err)
@@ -267,7 +269,7 @@ func TestGuestNetworkIdentity(t *testing.T) {
 // close back to where the user started. The plan card's "Create an account"
 // asked only for the conversion and does not continue.
 func TestGuestPurchaseContinuesAfterConversion(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	appDir := filepath.Join(root, "app", "src", "App")
 	read := func(name string) string {
 		source, err := os.ReadFile(filepath.Join(appDir, name))
@@ -315,7 +317,7 @@ func TestGuestPurchaseContinuesAfterConversion(t *testing.T) {
 // sentence: it closes, and its opener sends the guest to the conversion, then
 // back to the checkout once a sign-in is added.
 func TestGuestRefusedCheckoutOpensTheConversion(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	appDir := filepath.Join(root, "app", "src", "App")
 	read := func(name string) string {
 		source, err := os.ReadFile(filepath.Join(appDir, name))

@@ -16,7 +16,7 @@ import (
 const sidecarBurnerDir = "Sidecar/Areas/Burner/"
 
 func TestSidecarBurnerRules(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("the sidecar burner spec requires a C++20 compiler: ", err)
@@ -37,8 +37,8 @@ func TestSidecarBurnerRules(t *testing.T) {
 // Every place that Burner names has a screen, for a route to one that has none opens
 // nothing.
 func TestSidecarBurnerPlaces(t *testing.T) {
-	rules := stripComments(readAppSource(t, sidecarBurnerDir+"BurnerRules.h"))
-	area := stripComments(readAppSource(t, sidecarBurnerDir+"BurnerArea.cpp"))
+	rules := StripComments(ReadAppSource(t, sidecarBurnerDir+"BurnerRules.h"))
+	area := StripComments(ReadAppSource(t, sidecarBurnerDir+"BurnerArea.cpp"))
 	places := regexp.MustCompile(`inline constexpr const char\* (k\w+) = "`).FindAllStringSubmatch(rules, -1)
 	if len(places) == 0 {
 		t.Fatal("BurnerRules.h names no places")
@@ -53,8 +53,8 @@ func TestSidecarBurnerPlaces(t *testing.T) {
 // Every word key that the rules give is in the app's strings: these are read by a
 // name in a variable, which no other check can follow.
 func TestSidecarBurnerWords(t *testing.T) {
-	rules := stripComments(readAppSource(t, sidecarBurnerDir+"BurnerRules.h"))
-	words := readAppSource(t, "Strings/en/Resources.resw")
+	rules := StripComments(ReadAppSource(t, sidecarBurnerDir+"BurnerRules.h"))
+	words := ReadAppSource(t, "Strings/en/Resources.resw")
 	keys := regexp.MustCompile(`(?:return \{?|\? |: )"([a-z]+_\w+|available|blocked|delete|guest)"`).FindAllStringSubmatch(rules, -1)
 	if len(keys) < 100 {
 		t.Fatalf("read only %d word keys from BurnerRules.h", len(keys))
@@ -68,14 +68,14 @@ func TestSidecarBurnerWords(t *testing.T) {
 
 // Each style that Burner looks up by its key is in Burner.xaml, and none there is idle.
 func TestSidecarBurnerStyleKeys(t *testing.T) {
-	look := stripXamlComments(readAppSource(t, sidecarBurnerDir+"Burner.xaml"))
+	look := stripXamlComments(ReadAppSource(t, sidecarBurnerDir+"Burner.xaml"))
 	defined := map[string]bool{}
 	for _, match := range regexp.MustCompile(`x:Key="(\w+)"`).FindAllStringSubmatch(look, -1) {
 		if match[1] != "Default" && match[1] != "Light" && match[1] != "HighContrast" {
 			defined[match[1]] = true
 		}
 	}
-	sources, err := filepath.Glob(filepath.Join(repositoryRoot(t), "app", "src", "App", sidecarBurnerDir, "*.*"))
+	sources, err := filepath.Glob(filepath.Join(RepositoryRoot(t), "app", "src", "App", sidecarBurnerDir, "*.*"))
 	if err != nil || len(sources) == 0 {
 		t.Fatalf("no sources of Burner: %v", err)
 	}
@@ -85,7 +85,7 @@ func TestSidecarBurnerStyleKeys(t *testing.T) {
 			continue
 		}
 		name := filepath.Base(source)
-		code := stripComments(readAppSource(t, sidecarBurnerDir+name))
+		code := StripComments(ReadAppSource(t, sidecarBurnerDir+name))
 		for _, match := range regexp.MustCompile(`L"(Burner[A-Z]\w*(?:Style|Brush))"`).FindAllStringSubmatch(code, -1) {
 			used[match[1]] = true
 			if !defined[match[1]] {

@@ -22,12 +22,15 @@
 
 #include "AddSignIn.h"
 #include "ApiErrorKind.h"
+#include "AppSplit.h"
 #include "BalanceGate.h"
 #include "ClientEvents.h"
 #include "ClientLimitNotice.h"
 #include "CoalescedWorker.h"
 #include "EditorApply.h"
 #include "OrderedWorker.h"
+#include "SplitRuleBadges.h"
+#include "SplitTunnelAdapter.h"
 #include "ConnectAction.h"
 #include "ConnectionHealth.h"
 #include "ExitDrain.h"
@@ -42,6 +45,7 @@
 #include "NetworkCountryWatch.h"
 #include "PostQuantumIdentity.h"
 #include "ProvideLifecycle.h"
+#include "ProvideSharePresentation.h"
 #include "ProviderLocations.h"
 #include "ProviderStatusPresentation.h"
 #include "ReengageInApp.h"
@@ -99,8 +103,15 @@ struct AuthResult {
   // timeout, a refusal by HTTP status). A single sign-on's refusal carries the
   // server's words or the provider's own line (SignInRefusalWords).
   std::string refusalText;
+  // With apiFailed, a call that failed (SignInCallFailed): the sdk's sign-in
+  // kind of its error (urnet::signInFailureKindForError), read in its callback:
+  // too many tries (a 429: the api's attempt limit or the edge's own), no
+  // answer, busy (a 503), else failed; "" for a refusal and for the app's own
+  // failures. The steps word it (LoginPage::SignInFailureLine) when the server
+  // sent no words.
+  std::string signInFailureKind;
   // A failed verify (SdkHost::VerifyCode): the sdk's kind for it
-  // (urnet::verifyRefusalKindFor), which the verify step words in this app's
+  // (urnet::verifyRefusalKindForError), which the verify step words in this app's
   // line, never the server's English (owner 2026-12-08). "" otherwise.
   std::string verifyRefusalKind;
   // The call's own failure by the sdk's kind (ApiErrorKind.h), read in its
@@ -136,6 +147,8 @@ struct LoginRouting {
   // Error: the server's words for its refusal (AuthResult::refusalText), "" for
   // the screen's own line
   std::string refusalText;
+  // Error: a call that failed, its sign-in kind (AuthResult::signInFailureKind)
+  std::string signInFailureKind;
 };
 
 // Everything the create-network form collects (macOS CreateNetworkView).
@@ -268,6 +281,15 @@ struct LiveStats {
   // this). Feeds health::Signals::windowFailed, which is what renders it.
   // Clamped false with everything else in rpc-only and service-down.
   bool windowFailed = false;
+  // The device clock (sdk device_clock.go): WindowStatus.DeviceClockWrong
+  // while URnetwork measures this device's clock more than 5 minutes off, and
+  // WindowStatus.DeviceClockSkewMillis, how far, to the minute, positive when
+  // the device is ahead (0 unless wrong). Over the same rpc getter as the stall
+  // reason; an old service omits them and they stay false and 0. ConnectPage
+  // hands them to the device clock notice (Common/DeviceClock.h). Cleared
+  // with the stall reason in rpc-only and service-down.
+  bool deviceClockWrong = false;
+  int64_t deviceClockSkewMillis = 0;
 
   // ---- no post-quantum exits (owner, 2026-11-24) ----
   // The SDK's notice that the selected location has no post-quantum exits
@@ -464,52 +486,75 @@ inline bool operator!=(const DnsLookupItem& a, const DnsLookupItem& b) {
   return !(a == b);
 }
 
-// A block action override ("split rule"): forces the host cluster local.
+// One host split rule, as the sdk's split rules screen shows it
+// (SplitRulesViewController's SplitHostRuleRow): its id, its hosts as shown,
+// and its mode (sdk SplitMode*: bypass, tunnel, pin, block, allow).
 struct SplitRule {
   std::string overrideId;
   std::vector<std::string> hosts;
-  bool routeLocal = false;
+  std::string mode;
 };
 
 inline bool operator==(const SplitRule& a, const SplitRule& b) {
-  return a.overrideId == b.overrideId && a.hosts == b.hosts && a.routeLocal == b.routeLocal;
+  return a.overrideId == b.overrideId && a.hosts == b.hosts && a.mode == b.mode;
 }
 inline bool operator!=(const SplitRule& a, const SplitRule& b) { return !(a == b); }
 
-// A HOST-keyed override on the shared block-action-overrides list, at full
-// fidelity: SplitRule keeps only what the split-rules sheet prints, but the
-// inspector's quick actions need the KIND (block vs route) and the VALUE
-// (blocking vs allowing, bypass vs tunnel) to render an on/off state. The
-// block action itself cannot answer this - it snapshots the decision as made
-// and does not change when a rule is added afterwards, so the buttons read
-// the live overrides list instead.
-struct HostRule {
-  std::string overrideId;
-  std::vector<std::string> hosts;
-  bool hasBlockOverride = false;
-  bool block = false;  // valid when hasBlockOverride: true blocks, false allows
-  bool hasRouteOverride = false;
-  bool routeLocal = false;  // valid when hasRouteOverride: true bypasses the tunnel
+// One of a connection's two quick actions, as the sdk decides it
+// (SplitRulesViewController.QuickActionsFor): whether the click does
+// anything, whether a rule is in force (the click removes it), and the label
+// naming what the click does (sdk SplitQuickLabel*).
+struct SplitQuickActionState {
+  bool enabled = false;
+  bool active = false;
+  std::string label;
+};
+struct SplitQuickActionsState {
+  SplitQuickActionState block;
+  SplitQuickActionState route;
 };
 
-inline bool operator==(const HostRule& a, const HostRule& b) {
-  return a.overrideId == b.overrideId && a.hosts == b.hosts &&
-         a.hasBlockOverride == b.hasBlockOverride && a.block == b.block &&
-         a.hasRouteOverride == b.hasRouteOverride && a.routeLocal == b.routeLocal;
-}
-inline bool operator!=(const HostRule& a, const HostRule& b) { return !(a == b); }
+// The rule editor's choices for a connection (SplitRulesViewController.
+// EditorChoicesFor): the host values it offers, exact hosts and the "*."
+// wildcards, and the ones checked at the start.
+struct SplitEditorChoicesState {
+  std::vector<std::string> hosts;
+  std::vector<std::string> selected;
+};
 
-// A per-app split rule (Android parity): a BlockActionOverride keyed by the app's
-// exe IMAGE PATH. includeInTunnel=true routes the app THROUGH the tunnel
-// (RouteOverride.Local=false); false makes it BYPASS the tunnel (Local=true).
+// A per-app split rule: the app's exe IMAGE PATH and the mode the sdk reads its
+// rule in (sdk SplitMode*: bypass, include, pin).
 struct AppRule {
   std::string imagePath;
-  bool includeInTunnel = true;
+  std::string mode;
 };
 inline bool operator==(const AppRule& a, const AppRule& b) {
-  return a.imagePath == b.imagePath && a.includeInTunnel == b.includeInTunnel;
+  return a.imagePath == b.imagePath && a.mode == b.mode;
 }
 inline bool operator!=(const AppRule& a, const AppRule& b) { return !(a == b); }
+
+// The App split rules sheet's reading of the rules, the sdk's: the
+// AppSplitViewController's snapshot while a session runs, and with none the
+// stored rules read through the sdk's plan the same way.
+struct AppSplitRowState {
+  std::string mode;  // sdk SplitMode*; "" is Default
+  // the platform applies the mode now (false while app rules are
+  // unavailable here, and for a bypass while include mode is on)
+  bool active = false;
+  // the row's choices besides Default (only its own mode while unavailable)
+  std::vector<std::string> modes;
+};
+struct AppSplitSheetState {
+  // sdk SplitAppMode*: none, denylist, allowlist
+  std::string appMode;
+  // allowlist in force: "Included apps take precedence"
+  bool includeNotice = false;
+  bool canAddRule = true;
+  // the platform's app modes, in order (sdk AppModes)
+  std::vector<std::string> modes;
+  // by the rule's exe path, as stored
+  std::vector<std::pair<std::string, AppSplitRowState>> rows;
+};
 
 // ---- transport distribution + transport settings (TRANSPORTSTATS) ----------
 // One transport's slice of the stats window's REMOTE traffic, ready to render as
@@ -906,6 +951,8 @@ class SdkHost {
     // the server's words for its refusal (AuthResult::refusalText), "" for the
     // screen's own line
     std::string refusalText;
+    // the call's sign-in kind (AuthResult::signInFailureKind)
+    std::string signInFailureKind;
     // the call's own failure by the sdk's kind (AuthResult::failure)
     apierror::ApiFailure failure;
     // shown once by the display sheet; never logged, never persisted here
@@ -1184,15 +1231,27 @@ class SdkHost {
   // the server's message verbatim, bound to the coldkey and the expiry it names
   // (setNetworkConsentChallenge), and refuses a hand-back for another message,
   // another account or after the expiry. `done` gets the address, the hex
-  // sr25519 signature and the exact message signed; or the refusal's code (the
-  // session's, or the SDK error that starts with one: challenge_expired) and a
-  // localized error (a superseded flow's starts with bridge::kSupersededPrefix).
+  // sr25519 signature and the exact message signed; or the session's refusal
+  // code (never the SDK's text, which can name the address) and a localized
+  // error (a superseded flow's starts with bridge::kSupersededPrefix).
   // Same single-flow rule and threading caveat as above.
   void SignNetworkConsent(const std::string& walletId,
                           const urnet::SnNetworkConsentChallengeResult& challenge,
                           std::function<void(bool ok, std::string address, std::string signature,
                                              std::string message, std::string code,
                                              std::string error)> done);
+
+  // Sign the approval of the network's Top 200 spot key with a Bittensor
+  // wallet, as SignNetworkConsent does its consent: `message` is the sdk's
+  // (the claim snapshot's wallet_message), taken verbatim and bound to
+  // `coldkeySs58`, under bittensor::kPurposeFleet. `done` gets the hex
+  // signature, or the refusal's code and a localized error; while the bridge
+  // page doesn't sign this purpose (bittensor::kBridgeSignsFleet) it is told so
+  // at once and no browser opens. Same single-flow rule and threading as above.
+  void SignFleetAuthorization(const std::string& walletId, const std::string& message,
+                              const std::string& coldkeySs58,
+                              std::function<void(bool ok, std::string signature, std::string code,
+                                                 std::string error)> done);
 
   // Route a urnetwork:// deep link (wallet callback; later OAuth) into the host.
   // Called from the app's protocol-activation handler.
@@ -1746,6 +1805,15 @@ class SdkHost {
   // or a read again that found it changed. Called on the thread that
   // published, under no lock of this host's: the page marshals to its own.
   void SetStoredKillSwitchHandler(std::function<void(bool killSwitch)> handler);
+  // The system stop as the service's last status said it
+  // (TunnelStatus::system_stopped; owner decision 2026-12-18): an administrator
+  // stopped the service, and the kill switch holds nothing until the user
+  // connects. The connect page's notice shows it in the kill switch notice's
+  // place (urnet::systemStopNoticeVisible). Lock-free; safe on the UI thread.
+  bool ServiceSystemStopped() const { return lastServiceSystemStopped_.load(); }
+  // Tells the connect page each change of it, on the thread that adopted the
+  // status, under no lock of this host's: the page marshals to its own.
+  void SetServiceSystemStoppedHandler(std::function<void(bool systemStopped)> handler);
   // ---- the Appearance setting (Theme.h) ----
   // The appearance the local state keeps (urnet::AppearanceAuto, Dark or
   // Light), across a sign-out and signed out too; Auto before Initialize or
@@ -2319,14 +2387,14 @@ class SdkHost {
   void SetProvideExtenderPortMapping(bool on);
   // The sharing limits (sdk provide_share.go; owner, 2026-11-28), the provide
   // group's two pickers: the maximum sharing speed in bytes per second and the
-  // monthly data limit in bytes, 0 for no limit. Written together through the
+  // monthly data limit in bytes, 0 for no limit. Written through the
   // session's device, which keeps them in its space, where the provider-only
   // device reads them too, and applies them at once; while the device process
   // is out of contact the DeviceRemote queues them for the next sync. A limit
-  // passed as nullopt stays as the device holds it, read on the write worker
-  // just before the write, so a limit the cli set since the page's last status
-  // is kept. With no session nothing is written: the pickers show only over a
-  // session's status.
+  // passed as nullopt stays as the device holds it, which the sdk sees to
+  // (setProvideShareMaxBytesPerSecond). With no session nothing is written: the
+  // pickers show only over a session's status, from its first sync on
+  // (provideshare::LimitsFeed).
   void SetProvideShareLimits(std::optional<int64_t> maxBytesPerSecond,
                              std::optional<int64_t> monthlyByteCount);
   // The Hotspot proxy sheet's writes (sdk hotspot_proxy.go, PROXY-DEVICES.md),
@@ -2379,44 +2447,53 @@ class SdkHost {
   void ApplyTransportSettings(TransportSettingsKind kind,
                               const std::optional<urnet::TransportSettings>& opened,
                               const urnet::TransportSettings& settings);
-  // The create wrappers return the new override's id ("" when nothing was
-  // written - no device, empty hosts, or the rpc threw), because the caller's
-  // undo deletes by override id and addBlockActionOverride does not echo it.
-  std::string CreateSplitRule(const std::vector<std::string>& hosts);
-  // The rule the "Route locally" offer makes, as the sdk shapes it
-  // (urnet::newRouteLocallyOverride): the hosts routed locally AND allowed, so
-  // a safety drop the kill switch blocked leaves from this device's address as
-  // the offer says (owner 2026-12-08: "User's choice wins"). A split rule made
-  // any other way (CreateSplitRule) un-blocks nothing.
-  std::string CreateRouteLocallyRule(const std::vector<std::string>& hosts);
-  void UpdateSplitRule(const std::string& overrideId, const std::vector<std::string>& hosts);
-  void RemoveSplitRule(const std::string& overrideId);
-  // The route pair's other half: RouteOverride{Local=false} forces the hosts
-  // THROUGH the tunnel (a split rule is Local=true, around it). Pin stays
-  // false - a pin is exit placement inside the tunnel, never tunnel membership
-  // (BlockActionViewController.BlockActionOverridesChanged).
-  std::string CreateTunnelRule(const std::vector<std::string>& hosts);
-  // Host BLOCK rules (Portmaster observe-decide-rule parity):
-  // BlockOverride{Block}. block=true blocks the hosts outright; block=false
-  // countermands a default-policy block (the "Allow this host" override).
-  std::string CreateBlockRule(const std::vector<std::string>& hosts, bool block);
-  // Removal from the shared overrides list is by id and kind-agnostic - the
-  // same store backs split, tunnel and block rules, so this forwards to
-  // RemoveSplitRule rather than duplicating it.
-  void RemoveBlockRule(const std::string& overrideId);
-  // The live host-keyed overrides at full fidelity (the quick actions' on/off
-  // state). A cache read like CurrentSplitRules, fed by the same publish.
-  std::vector<HostRule> CurrentHostRules();
+  // ---- host split rules: the sdk's SplitRulesViewController ----------------
+  // Every rule shape, its mode, the editor's choices and the inspector's quick
+  // actions are the sdk's (SPLIT-TUNNEL.md); these only reach the controller
+  // of the session's device. Reads answer on the caller's thread from the
+  // controller's own state; writes run on the write worker.
+  //
+  // A connection's two quick actions (the block pair, the route pair), by its
+  // id in the last published block actions.
+  SplitQuickActionsState QuickActionsFor(const std::string& actionId);
+  // The click: the sdk's quick action creates the rule (the inverse of the
+  // verdict) or removes the one in force. The returned handle fills with the
+  // created rule's id once the write lands; UndoSplitRule removes it then.
+  std::shared_ptr<std::string> RunQuickAction(const std::string& actionId, bool blockKind);
+  void UndoSplitRule(std::shared_ptr<std::string> createdRuleId);
+  // The rule editor for a connection: the sdk's host values and wildcard
+  // choices, and the ones checked at the start (all of them for the "Route
+  // locally" offer).
+  SplitEditorChoicesState EditorChoicesFor(const std::string& actionId);
+  // A new rule over `hosts` in `mode` (bypass: the hosts routed locally and
+  // allowed, as the "Route locally" offer says; owner 2026-12-08).
+  void CreateHostRule(const std::vector<std::string>& hosts, const std::string& mode);
+  // The rule's hosts and mode replaced; empty hosts remove it.
+  void UpdateHostRule(const std::string& ruleId, const std::vector<std::string>& hosts,
+                      const std::string& mode);
+  void RemoveSplitRule(const std::string& ruleId);
 
-  // Per-app split tunneling (Android parity). A rule is a BlockActionOverride keyed
-  // by the app's exe image path; the SDK persists it and the change listener re-
-  // drives the driver from getLocalOverrideAppIds. includeInTunnel=true routes the
-  // app through the tunnel; false bypasses it. SetAppRule on an app that already
-  // has a rule updates it; RemoveAppRule clears it (back to the default = tunneled).
-  void SetAppRule(const std::string& imagePath, bool includeInTunnel);
-  void RemoveAppRule(const std::string& imagePath);
+  // Per-app split tunneling: the sdk's AppSplitViewController while a session
+  // runs; with none, the stored rules, written in the sdk's shape
+  // (NewSplitAppRule) and read through its plan, which the service enforces at
+  // once (the kill switch's floor). `mode` is a SplitMode*; "" removes the
+  // app's rule (Default).
+  void SetAppMode(const std::string& imagePath, const std::string& mode);
   // the stored rules, answered as StoredKillSwitch is: no mutex_, no file read
   std::vector<AppRule> CurrentAppRules();
+  // The sheet's reading of the rules (AppSplitSheetState), for the UI thread.
+  AppSplitSheetState CurrentAppSplitSheet();
+  // Whether those rules can take effect on this PC (Common/AppSplit.h): what the
+  // service last reported of the split-tunnel driver, which loads in its process
+  // and nowhere else. Unknown until a status of the service's own says, and
+  // again once the control channel drops. A lock-free read, for the UI thread.
+  // The rules are kept whatever it says; the sheet stops new ones while it is
+  // unavailable (App/AppSplitPresentation.h).
+  appsplit::State CurrentAppSplit() const { return serviceAppSplit_.load(); }
+  // Told on each change of it, on whichever thread adopted the status that
+  // changed it (the control pipe's reader, the session worker). A handler only
+  // marshals, and the page reads CurrentAppSplit back on its own thread.
+  void SetAppSplitHandler(std::function<void()> h);
 
   // ---- reliability / developer surface -------------------------------------
   // All three take mutex_ and issue synchronous RPCs to the service, so they
@@ -2493,6 +2570,10 @@ class SdkHost {
   // Accessors for the UI/view models to drive the SDK directly.
   bool apiReady() { return api_.has_value(); }
   urnet::Api& api() { return *api_; }
+  // The network space in use, as api() is its Api: for the sdk's controllers
+  // that run on the space, with no device too (Top200Claim.h, the convert sheet).
+  bool spaceReady() { return networkSpace_.has_value(); }
+  urnet::NetworkSpace& space() { return *networkSpace_; }
   // The app-wide client event queue (ClientEvents.h): every product event the
   // onboarding optimization loop reads goes through this one facade. Valid
   // after Initialize().
@@ -3257,14 +3338,18 @@ class SdkHost {
   // Reads them through LocalStateForRead and publishes them, on the caller's
   // thread, which is never the UI thread: after each of the app's own writes
   // of them (SetKillSwitch, SetProvideControlMode, SetPerformanceSettings,
-  // SetAppRule, RemoveAppRule, on the write worker; SetFavoriteLocation and
+  // SetAppMode, on the write worker; SetFavoriteLocation and
   // SetExcludedExitLocation, on the file worker), after a sign-out's wipe, and
   // as the reader's job (storedSettingsReader_). Nothing else in this process
   // writes them.
   void ReadStoredSettings();
   void SetupWalletCallbacks();
+  // POST /auth/wallet-challenge on api_, which sends the signed-in network's
+  // credential when there is one. `purpose` is empty for a sign-in or a network
+  // creation, and bittensor::kPurposeAdd when adding a sign-in method.
   void RequestWalletChallenge(
       const std::string& blockchain, const std::string& walletAddress,
+      const std::string& purpose,
       std::function<void(std::optional<std::string> message, std::string error)> done);
   void SubmitCreateNetwork(const CreateNetworkParams& params,
                            std::optional<urnet::WalletAuthArgs> walletAuth,
@@ -3371,11 +3456,27 @@ class SdkHost {
   // device stops being the source (a session, or no provider), publishing
   // the unsupported view. A session's own status is never touched.
   void ForgetProviderOnlyExtenderStatus();
-  // Read getLocalOverrideAppIds(), compute {paths, allowlist} (Android inversion:
-  // any include-in-tunnel app => allowlist with the tunnel set, else denylist with
-  // the bypass set), and push to the service -> driver. Called from the override
-  // change listener and the initial drawer snapshot.
-  void PushLocalOverrideAppsToDriver();
+  // --- the split tunnel adapter (sdk SplitTunnelAdapter; SplitTunnelAdapter.h)
+  // This PC's split tunnel capabilities: the sdk's Windows matrix (bypass,
+  // include, children; no app pin yet), the driver's availability and the
+  // app's own images.
+  urnet::SplitTunnelCapabilities SplitCapabilities() const;
+  // A plan to the service, which enforces it in every state (the driver, the
+  // firewall with the plan's bypass host routes, the pin lookup).
+  void ApplySplitPlan(const urnet::SplitTunnelPlan& plan);
+  // With no session: the plan of `overrides`, the stored rules, to the service,
+  // which holds the kill switch's floor with it. Caller holds mutex_.
+  void PushStoredSplitPlan(const urnet::BlockActionOverrideList& overrides);
+  // The two split screens over the space's stored rules (sdk
+  // LocalState.OpenSplitRulesViewController/OpenAppSplitViewController, phase
+  // 1b), for the times no session's device runs: the screens open, list and
+  // write the rules with no device, and the next session's device applies
+  // them. Opened with each space's LocalState; a session's own controllers
+  // take over while it runs. A change of the stored rules with no session
+  // sends their plan to the service (the kill switch's floor). Caller holds
+  // mutex_.
+  void OpenStoredSplitControllersLocked();
+  void OnStoredSplitRulesChanged();
   // logout or hide: reset caches and push empty snapshots. `sessionEnding` also
   // forgets what a hide keeps (see ClosePresentationLocked).
   void ClearDrawer(bool sessionEnding);
@@ -3430,6 +3531,17 @@ class SdkHost {
   // A gesture the gate blocked: the views go back to the reported status, and
   // the upgrade path opens with the refused gesture.
   void BlockedByBalance(const char* what, std::function<void()> again);
+  // THE WAIT HOLDS THE USER'S TRAFFIC (owner 2026-12-18, "Fix all closable").
+  // Connect has been pressed, so while the gate reads the balance the service
+  // holds the traffic (hold_start, TunnelController::HoldForStartGate), kill
+  // switch on or off. Admitted, the start takes the hold over; refused, it is
+  // given back (release_start_hold) and the machine is as it was before
+  // Connect, with nothing new armed; the user's Disconnect or sign-out end it by
+  // their own rule. startWaitHeld_ is on the UI thread with startWait_; the
+  // calls go out on the write worker, in order.
+  void HoldForStartWait(const char* what);
+  void ReleaseStartWaitHold(const char* why);
+  bool startWaitHeld_ = false;
   // Tells the views how a start that waited was answered (admitted or not),
   // when the gate answers it; nothing for a gesture that did not wait.
   void TellStartWaitOutcome(bool admitted);
@@ -3735,6 +3847,11 @@ class SdkHost {
   // Drawer caches (change detection + on-demand snapshots), guarded by
   // drawerMutex_ because the SDK listeners fire on their own threads.
   std::mutex drawerMutex_;
+  // held by one push of the app split sets, over its read and its send; taken
+  // inside mutex_ by the drawer's first push, and alone by a change's
+  std::mutex appSplitPushMutex_;
+  // The session's split tunnel enforcement (SubscribeDrawer). Under mutex_.
+  std::optional<urnet::SplitTunnelEnforcement> splitEnforcement_;
   std::vector<urnet::ThroughputPoint> lastThroughputPoints_;
   int64_t throughputWindowSeconds_ = 60;
   std::vector<ContractPeerRow> lastContractRows_;
@@ -3742,9 +3859,18 @@ class SdkHost {
   int64_t lastAllowedCount_ = 0;
   int64_t lastBlockedCount_ = 0;
   std::vector<SplitRule> lastSplitRules_;
-  // the full-fidelity form of the same overrides list (HostRule.h has the why),
-  // refreshed by the same PublishSplitRules pass so the two can never disagree
-  std::vector<HostRule> lastHostRules_;
+  // The session's split rules controller (SubscribeDrawer), read from the UI
+  // thread through SplitRulesController(); and the last block actions by id,
+  // which the controller's editor and quick actions take. Under drawerMutex_.
+  std::shared_ptr<urnet::SplitRulesViewController> splitRulesVc_;
+  // The session's app split controller (SubscribeDrawer), the same way.
+  std::shared_ptr<urnet::AppSplitViewController> appSplitVc_;
+  // The two screens over the stored rules (OpenStoredSplitControllersLocked),
+  // used while no session's controllers are open, and their listeners.
+  std::shared_ptr<urnet::SplitRulesViewController> storedSplitRulesVc_;
+  std::shared_ptr<urnet::AppSplitViewController> storedAppSplitVc_;
+  std::vector<urnet::Sub> storedSplitSubs_;
+  std::unordered_map<std::string, urnet::BlockAction> lastBlockActionsById_;
   // the dedup baseline for the transport bar feed (PublishThroughput)
   TransportDistributionSnapshot lastTransportDistribution_;
   ExtenderStatusView lastExtenderStatus_;
@@ -3780,6 +3906,10 @@ class SdkHost {
   // which renders a healthy protected tunnel as degraded and unguarded until
   // some later start/stop event happens to correct it.
   void AdoptServiceFacts(const proto::TunnelStatus& st);
+  // Holds per-app split tunneling's availability (serviceAppSplit_) and tells
+  // onAppSplit_ when it changed. From AdoptServiceFacts for a status the
+  // service sent, and with unknown when the control channel drops.
+  void AdoptAppSplit(const appsplit::State& split);
 
   // ---- R1 SELF-EXCLUSION FOR *THIS* PROCESS --------------------------------
   //
@@ -3924,6 +4054,12 @@ class SdkHost {
   // holds the floor while the session reconnects, which reads as a connect in
   // progress (ClampCaptureStats), never as the kill switch's block.
   std::atomic<bool> lastServiceHeldForReconnect_{false};
+  // TunnelStatus::system_stopped, as the last real status said it
+  // (AdoptServiceFacts), and the connect page's handler for its changes, under
+  // systemStoppedHandlerMutex_, a leaf.
+  std::atomic<bool> lastServiceSystemStopped_{false};
+  std::mutex systemStoppedHandlerMutex_;
+  std::function<void(bool systemStopped)> onServiceSystemStopped_;
   // Held reconnects since the tunnel was last up (ReconnectHeldSession): the
   // index into the service recovery's backoff, so a device that keeps wedging
   // is not restarted in a tight loop.
@@ -3946,6 +4082,14 @@ class SdkHost {
   std::atomic<bool> userDisconnected_{false};
   mutable std::mutex wfpStateMutex_;
   std::string lastServiceWfpState_ = "off";
+  // Per-app split tunneling's availability as the service last reported it
+  // (CurrentAppSplit): the driver loads in the service's process, so only its
+  // own status can say. Written by AdoptAppSplit alone, which tells
+  // onAppSplit_ on a change. The handler has its own lock, held only to set it
+  // or copy it out: it is set on the UI thread and told from the others.
+  std::atomic<appsplit::State> serviceAppSplit_{};
+  std::mutex appSplitHandlerMutex_;
+  std::function<void()> onAppSplit_;
   // ---- aggregate connection health (#27) ------------------------------------
   // The one Tracker (ConnectionHealth.h) behind its own SMALL lock, never
   // mutex_: ReadStats is deliberately lock-free against mutex_ (it runs on SDK
@@ -4253,12 +4397,13 @@ class SdkHost {
   OrderedWorker writer_;
   // Queues a drawer mutation's write on writer_; `what` names it in the log.
   void PostWrite(const char* what, std::function<void()> job);
-  // The three rule creates: the id at once, the write on writer_; `shape` sets
-  // the override's kind on it.
-  std::string PostRuleCreate(const char* what, const std::vector<std::string>& hosts,
-                             std::function<void(urnet::BlockActionOverride&)> shape);
-  // RemoveSplitRule's write, also UpdateSplitRule's with no hosts. writer_ only.
-  void RemoveSplitRuleOnWriter(const std::string& overrideId);
+  // The session's split rules controller, or none, for a call on any thread;
+  // the handle stays registered while the caller holds it.
+  std::shared_ptr<urnet::SplitRulesViewController> SplitRulesController();
+  // The same for the app split screen.
+  std::shared_ptr<urnet::AppSplitViewController> AppSplitController();
+  // The last published block action with `actionId`, as the sdk gave it.
+  std::optional<urnet::BlockAction> BlockActionFor(const std::string& actionId);
   // The egress binding currently in force on THIS process's SDK instance, as a
   // packed (index4, index6) pair, and the lock that keeps the compare and the
   // SDK call together.
@@ -4366,8 +4511,8 @@ class SdkHost {
     bool ok = false;
     urnet::BittensorWalletProof proof;
     std::string error;  // localized, or a superseded reason
-    // the refusal's code: the session's (BittensorWalletResult::ErrorCode), or
-    // the SDK error that starts with one; "" when there is none
+    // the refusal's code: the session's (BittensorWalletResult::ErrorCode or
+    // errorCode()), never the SDK's text; "" when there is none
     std::string code;
   };
   // Start a proof for `flow` (walletFlows_): fetch the session's challenge,
@@ -4539,6 +4684,17 @@ class SdkHost {
   DnsSettingsHandler onDnsSettings_;
   DnsStatusHandler onDnsStatus_;
   ProvideShareStatusHandler onProvideShareStatus_;
+  // The sharing limits' status, and whether this session's limits are known
+  // (provideshare::LimitsFeed). A leaf lock: the status comes on an sdk thread,
+  // and the handler, called under it, only posts to the UI queue.
+  mutable std::mutex provideShareMutex_;
+  provideshare::LimitsFeed<urnet::ProvideShareStatus> provideShareFeed_;
+  // A session's feed begins (BootstrapSession, mutex_ held); 0 is none
+  // (TeardownSessionLocked).
+  void BeginProvideShare(std::uint64_t generation);
+  void NoteProvideShareStatus(std::uint64_t generation,
+                              std::optional<urnet::ProvideShareStatus> status);
+  void NoteProvideShareRemote(std::uint64_t generation, bool remoteConnected);
   BlockerEnabledHandler onBlockerEnabled_;
   TransportDistributionHandler onTransportDistribution_;
   ExtenderStatusHandler onExtenderStatus_;

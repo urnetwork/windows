@@ -15,11 +15,12 @@ import (
 // disconnects, the notice is posted once per out-of-balance episode, and a
 // connect gesture out of balance starts nothing while a live session is kept.
 func TestBalanceGate(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("balance gate tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	program := filepath.Join(t.TempDir(), "balance-gate-tests")
 	build := exec.Command(compiler, "-std=c++20", "-Wall", "-Wextra", "-Werror",
 		"-I"+filepath.Join(root, "app", "src", "Common"),
@@ -40,7 +41,7 @@ func TestBalanceGate(t *testing.T) {
 // the connect button cannot start the tunnel. A reattach and Disconnect are
 // never gated: a session that runs out of balance stays up.
 func TestConnectEntryPointsAdmitStartConnect(t *testing.T) {
-	host := stripLineComments(readAppSource(t, "SdkHost.cpp"))
+	host := stripLineComments(ReadAppSource(t, "SdkHost.cpp"))
 	entries := []string{
 		"void SdkHost::ConnectBestAvailable()",
 		"void SdkHost::Connect(const std::string& connectLocationJson)",
@@ -50,7 +51,7 @@ func TestConnectEntryPointsAdmitStartConnect(t *testing.T) {
 	}
 	connectKinds := 0
 	for _, signature := range entries {
-		body := definitionBody(t, "SdkHost.cpp", host, signature)
+		body := DefinitionBody(t, "SdkHost.cpp", host, signature)
 		admit := strings.Index(body, "AdmitStartConnect(")
 		request := strings.Index(body, "RequestSession(")
 		if admit < 0 || request < 0 || request < admit {
@@ -61,7 +62,7 @@ func TestConnectEntryPointsAdmitStartConnect(t *testing.T) {
 	// The one ungated connect: a held self-initiated teardown's reconnect
 	// (owner rule, 2026-12-16), which continues a session the user never ended,
 	// as a reattach does, and must not strand a held machine on a balance read.
-	connectKinds += strings.Count(definitionBody(t, "SdkHost.cpp", host,
+	connectKinds += strings.Count(DefinitionBody(t, "SdkHost.cpp", host,
 		"void SdkHost::ReconnectHeldSession(const char* reason)"), "r.kind = ConnectKind::")
 	// no other place builds a connecting request
 	if n := strings.Count(host, "r.kind = ConnectKind::BestAvailable") +
@@ -73,12 +74,12 @@ func TestConnectEntryPointsAdmitStartConnect(t *testing.T) {
 		"void SdkHost::ReconnectHeldSession(const char* reason)",
 		"void SdkHost::Disconnect()",
 	} {
-		if strings.Contains(definitionBody(t, "SdkHost.cpp", host, signature), "AdmitStartConnect(") {
+		if strings.Contains(DefinitionBody(t, "SdkHost.cpp", host, signature), "AdmitStartConnect(") {
 			t.Errorf("%s: gated on balance; a live session must never be dropped or stranded", signature)
 		}
 	}
 
-	app := stripLineComments(readAppSource(t, "AppController.cpp"))
+	app := stripLineComments(ReadAppSource(t, "AppController.cpp"))
 	start := strings.Index(app, "cb.onConnectToggle = [this] {")
 	end := strings.Index(app, "cb.connectAction = ")
 	if start < 0 || end < start {
@@ -99,8 +100,8 @@ func TestConnectEntryPointsAdmitStartConnect(t *testing.T) {
 		t.Errorf("AppController.cpp: the start-connect gate is never set")
 	}
 
-	page := stripLineComments(readAppSource(t, "ConnectPage.cpp"))
-	toggle := definitionBody(t, "ConnectPage.cpp", page, "void ConnectPage::OnConnectToggle(")
+	page := stripLineComments(ReadAppSource(t, "ConnectPage.cpp"))
+	toggle := DefinitionBody(t, "ConnectPage.cpp", page, "void ConnectPage::OnConnectToggle(")
 	admit := strings.Index(toggle, "AdmitStartConnect(")
 	optimistic := strings.Index(toggle, "connectStatus_ = ConnectStatus::Connecting")
 	if admit < 0 || optimistic < 0 || optimistic < admit {
@@ -114,8 +115,8 @@ func TestConnectEntryPointsAdmitStartConnect(t *testing.T) {
 // gate and banner read the same latched state. The app tells it what it reads
 // and keeps no latch or decision of its own.
 func TestStartConnectGateIsTheSdks(t *testing.T) {
-	app := stripLineComments(readAppSource(t, "AppController.cpp"))
-	onStats := definitionBody(t, "AppController.cpp", app, "void AppController::OnStats(const LiveStats& stats)")
+	app := stripLineComments(ReadAppSource(t, "AppController.cpp"))
+	onStats := DefinitionBody(t, "AppController.cpp", app, "void AppController::OnStats(const LiveStats& stats)")
 	if strings.Contains(onStats, "insufficientBalance_ = stats.insufficientBalance") {
 		t.Errorf("AppController::OnStats: the gate reads the raw contract status, which Disconnect resets")
 	}
@@ -127,7 +128,7 @@ func TestStartConnectGateIsTheSdks(t *testing.T) {
 		strings.Contains(onStats, "OnStatsChanged(stats)") {
 		t.Errorf("AppController::OnStats: the window gets the raw contract status, not the latched one")
 	}
-	feed := definitionBody(t, "AppController.cpp", app, "void AppController::FeedStartGate()")
+	feed := DefinitionBody(t, "AppController.cpp", app, "void AppController::FeedStartGate()")
 	for _, want := range []string{
 		"const std::shared_ptr<urnet::ConnectStartGate> gate = sdk_.StartGate();",
 		"gate->setContractInsufficientBalance(rawInsufficientBalance_);",
@@ -141,13 +142,13 @@ func TestStartConnectGateIsTheSdks(t *testing.T) {
 			t.Errorf("AppController::FeedStartGate: missing %s", want)
 		}
 	}
-	gate := definitionBody(t, "AppController.cpp", app, "bool AppController::OutOfBalance() const")
+	gate := DefinitionBody(t, "AppController.cpp", app, "bool AppController::OutOfBalance() const")
 	if !strings.Contains(gate, "gate->getOutOfBalance()") {
 		t.Errorf("AppController::OutOfBalance: does not read the sdk's start gate")
 	}
 
 	// no app copy of the latch or the decision is left
-	header := readAppSource(t, "AppController.h")
+	header := ReadAppSource(t, "AppController.h")
 	for _, gone := range []string{"balanceLatch_", "OutOfBalanceLatch", "CurrentStartConnectFacts", "ObserveBalanceLatch"} {
 		if strings.Contains(app, gone) || strings.Contains(header, gone) {
 			t.Errorf("AppController: an app copy of the start gate remains (%s)", gone)
@@ -171,8 +172,8 @@ func TestStartConnectGateIsTheSdks(t *testing.T) {
 // 2026-12-08), the tray, the connect button and Retry. The gate is the network
 // space's, taken again wherever the space is replaced.
 func TestStartConnectGateAsksTheSdk(t *testing.T) {
-	host := stripLineComments(readAppSource(t, "SdkHost.cpp"))
-	admit := definitionBody(t, "SdkHost.cpp", host, "bool SdkHost::AdmitStartConnect(const char* gesture, const char* what,")
+	host := stripLineComments(ReadAppSource(t, "SdkHost.cpp"))
+	admit := DefinitionBody(t, "SdkHost.cpp", host, "bool SdkHost::AdmitStartConnect(const char* gesture, const char* what,")
 	for _, want := range []string{
 		"const std::shared_ptr<urnet::ConnectStartGate> gate = StartGate();",
 		"admission = gate->admitConnect(gesture, [this, token](std::string answer) {",
@@ -189,18 +190,18 @@ func TestStartConnectGateAsksTheSdk(t *testing.T) {
 		"void SdkHost::ConnectFromRow(const urnet::ConnectLocation& location)": "urnet::ConnectGestureLocation",
 		"void SdkHost::ConnectBestAvailableFromRow()":                          "urnet::ConnectGestureLocation",
 	} {
-		body := definitionBody(t, "SdkHost.cpp", host, signature)
+		body := DefinitionBody(t, "SdkHost.cpp", host, signature)
 		if !strings.Contains(body, "AdmitStartConnect("+gesture+",") || !strings.Contains(body, "[this") {
 			t.Errorf("%s: does not ask the gate as %s with the gesture to run again", signature, gesture)
 		}
 	}
-	page := stripLineComments(readAppSource(t, "ConnectPage.cpp"))
-	toggle := definitionBody(t, "ConnectPage.cpp", page, "void ConnectPage::OnConnectToggle(")
+	page := stripLineComments(ReadAppSource(t, "ConnectPage.cpp"))
+	toggle := DefinitionBody(t, "ConnectPage.cpp", page, "void ConnectPage::OnConnectToggle(")
 	if !strings.Contains(toggle, "AdmitStartConnect(retry ? urnet::ConnectGestureRetry : urnet::ConnectGestureConnectButton,") ||
 		!strings.Contains(toggle, `"connect button", [retry] {`) {
 		t.Errorf("ConnectPage::OnConnectToggle: does not hand the gate the press, as a press or a retry")
 	}
-	renew := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::RenewStartGateLocked()")
+	renew := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::RenewStartGateLocked()")
 	if !strings.Contains(renew, "networkSpace_->getConnectStartGate()") {
 		t.Errorf("SdkHost::RenewStartGateLocked: does not take the space's gate")
 	}
@@ -211,15 +212,15 @@ func TestStartConnectGateAsksTheSdk(t *testing.T) {
 		t.Errorf("SdkHost.cpp: the start gate is taken at %d places, want the 2 where the space is set", n)
 	}
 
-	store := stripLineComments(readAppSource(t, "SubscriptionBalance.cpp"))
-	fetch := definitionBody(t, "SubscriptionBalance.cpp", store, "void SubscriptionBalanceStore::Fetch()")
+	store := stripLineComments(ReadAppSource(t, "SubscriptionBalance.cpp"))
+	fetch := DefinitionBody(t, "SubscriptionBalance.cpp", store, "void SubscriptionBalanceStore::Fetch()")
 	if strings.Count(fetch, "Settle();") < 2 {
 		t.Errorf("SubscriptionBalanceStore::Fetch: a failed or successful fetch does not settle the waiters")
 	}
 	if !strings.Contains(store, "settleTimer_.Interval(kFetchSettleTimeout);") {
 		t.Errorf("SubscriptionBalance.cpp: a FetchThen waiter has no timeout")
 	}
-	apply := definitionBody(t, "SubscriptionBalance.cpp", store,
+	apply := DefinitionBody(t, "SubscriptionBalance.cpp", store,
 		"void SubscriptionBalanceStore::Apply(urnet::SubscriptionBalanceResult const& result)")
 	if !strings.Contains(apply, "snapshot_.fetchedAtMillis = NowMillis()") {
 		t.Errorf("SubscriptionBalanceStore::Apply: does not stamp when the balance was read")
@@ -234,15 +235,15 @@ func TestStartConnectGateAsksTheSdk(t *testing.T) {
 // or sign-out and the banner's Cancel end the wait. The banner says whether
 // the data is reserved or used up and that the app reconnects by itself.
 func TestBalanceRecoveryWiring(t *testing.T) {
-	root := repositoryRoot(t)
-	host := stripLineComments(readAppSource(t, "SdkHost.cpp"))
-	app := stripLineComments(readAppSource(t, "AppController.cpp"))
-	window := stripLineComments(readAppSource(t, "MainWindow.xaml.cpp"))
-	connect := stripLineComments(readAppSource(t, "ConnectPage.cpp"))
-	sheets := stripLineComments(readAppSource(t, "BalanceSheets.cpp"))
-	ticker := stripLineComments(readAppSource(t, "FreeRefreshTicker.cpp"))
+	root := RepositoryRoot(t)
+	host := stripLineComments(ReadAppSource(t, "SdkHost.cpp"))
+	app := stripLineComments(ReadAppSource(t, "AppController.cpp"))
+	window := stripLineComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
+	connect := stripLineComments(ReadAppSource(t, "ConnectPage.cpp"))
+	sheets := stripLineComments(ReadAppSource(t, "BalanceSheets.cpp"))
+	ticker := stripLineComments(ReadAppSource(t, "FreeRefreshTicker.cpp"))
 
-	admit := definitionBody(t, "SdkHost.cpp", host, "bool SdkHost::AdmitStartConnect(const char* gesture, const char* what,")
+	admit := DefinitionBody(t, "SdkHost.cpp", host, "bool SdkHost::AdmitStartConnect(const char* gesture, const char* what,")
 	// the retry passes the gate; a start that waited on its balance is told
 	// its outcome there too (start_connect_wait_test.go)
 	for _, want := range []string{
@@ -259,18 +260,18 @@ func TestBalanceRecoveryWiring(t *testing.T) {
 		strings.Contains(admit[:refused], "connectAdmitted_();") {
 		t.Errorf("SdkHost::AdmitStartConnect: the observer must hear only an admitted gesture")
 	}
-	if !strings.Contains(definitionBody(t, "SdkHost.cpp", host, "void SdkHost::BlockedByBalance(const char* what, std::function<void()> again)"),
+	if !strings.Contains(DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::BlockedByBalance(const char* what, std::function<void()> again)"),
 		"if (startConnectUpgrade_) startConnectUpgrade_(std::move(again));") {
 		t.Errorf("SdkHost::BlockedByBalance: the refused gesture does not go to the upgrade path")
 	}
-	retry := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::RetryRefusedConnect(const std::function<void()>& connect)")
+	retry := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::RetryRefusedConnect(const std::function<void()>& connect)")
 	set := strings.Index(retry, "retryingRefusedConnect_ = true;")
 	run := strings.Index(retry, "connect();")
 	clear := strings.Index(retry, "retryingRefusedConnect_ = false;")
 	if set < 0 || run < set || clear < run {
 		t.Error("SdkHost::RetryRefusedConnect does not run the gesture past the gate and close the gate after it")
 	}
-	if !strings.Contains(definitionBody(t, "SdkHost.cpp", host, "void SdkHost::Disconnect()"), "if (onUserDisconnect_) onUserDisconnect_();") {
+	if !strings.Contains(DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::Disconnect()"), "if (onUserDisconnect_) onUserDisconnect_();") {
 		t.Error("SdkHost::Disconnect does not end the wait on the balance")
 	}
 
@@ -295,7 +296,7 @@ func TestBalanceRecoveryWiring(t *testing.T) {
 	for _, signature := range []string{
 		"void AppController::OnStats(const LiveStats& stats)",
 	} {
-		body := definitionBody(t, "AppController.cpp", app, signature)
+		body := DefinitionBody(t, "AppController.cpp", app, signature)
 		latch := strings.Index(body, "FeedStartGate();")
 		recovery := strings.Index(body, "ObserveBalanceRecovery();")
 		if latch < 0 || recovery < latch || !strings.Contains(body, "connectRequested_ = stats.connected;") {
@@ -306,7 +307,7 @@ func TestBalanceRecoveryWiring(t *testing.T) {
 	if latch, recovery := strings.Index(balancePush, "FeedStartGate();"), strings.Index(balancePush, "ObserveBalanceRecovery();"); latch < 0 || recovery < latch {
 		t.Error("AppController.cpp: a balance push does not feed the recovery after the sdk's start gate")
 	}
-	observe := definitionBody(t, "AppController.cpp", app, "void AppController::ObserveBalanceRecovery()")
+	observe := DefinitionBody(t, "AppController.cpp", app, "void AppController::ObserveBalanceRecovery()")
 	for _, want := range []string{
 		"balanceRecovery_.Observe(OutOfBalance(), connectRequested_, CurrentAccountBalance(),",
 		"sdk_.RetryRefusedConnect(step.target);",
@@ -322,13 +323,13 @@ func TestBalanceRecoveryWiring(t *testing.T) {
 			strings.Count(observe, "sdk_.ConnectBestAvailable();")+strings.Count(observe, "sdk_.ConnectSelected();") {
 		t.Error("AppController::ObserveBalanceRecovery: a retry does not go through RetryRefusedConnect")
 	}
-	auth := definitionBody(t, "AppController.cpp", app, "void AppController::OnAuthState(AuthState state, const std::string& error)")
+	auth := DefinitionBody(t, "AppController.cpp", app, "void AppController::OnAuthState(AuthState state, const std::string& error)")
 	if !strings.Contains(auth, "ClearBalanceRecovery();") {
 		t.Error("AppController::OnAuthState: a sign-in or sign-out does not end the wait")
 	}
 
 	// the banner: open for a waiting start, Cancel, and the lines
-	update := definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::UpdateBalanceWarning()")
+	update := DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::UpdateBalanceWarning()")
 	if !strings.Contains(update, "urnw::balance::BannerOpen(outOfBalance() || dataLimit_, balanceRecovery_)") {
 		t.Error("MainWindow::UpdateBalanceWarning: a waiting start does not keep the banner open")
 	}
@@ -336,7 +337,7 @@ func TestBalanceRecoveryWiring(t *testing.T) {
 		!strings.Contains(window, `L"acceptance.insufficient-balance.cancel-reconnect"`) {
 		t.Error("MainWindow.xaml.cpp: the banner has no Cancel for a waiting start")
 	}
-	message := definitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::ApplyBalanceWarningMessage()")
+	message := DefinitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::ApplyBalanceWarningMessage()")
 	for _, want := range []string{
 		"urnw::balance::RecoveryLinesFor(",
 		"urnw::OutOfBalanceKindText(recovery.kind, w_.reservedByteCount())",
@@ -346,11 +347,11 @@ func TestBalanceRecoveryWiring(t *testing.T) {
 			t.Errorf("ConnectPage::ApplyBalanceWarningMessage: missing %s", want)
 		}
 	}
-	if !strings.Contains(definitionBody(t, "BalanceSheets.cpp", sheets, "void UpgradeSheet::Build("),
+	if !strings.Contains(DefinitionBody(t, "BalanceSheets.cpp", sheets, "void UpgradeSheet::Build("),
 		"OutOfBalanceKindText(balance::OutOfBalanceKindFor(read), snapshot.pendingByteCount)") {
 		t.Error("UpgradeSheet::Build: the blocked connect's sheet does not say whether the data is reserved or used up")
 	}
-	kind := definitionBody(t, "FreeRefreshTicker.cpp", ticker, "std::wstring OutOfBalanceKindText(balance::OutOfBalanceKind kind, int64_t reservedByteCount)")
+	kind := DefinitionBody(t, "FreeRefreshTicker.cpp", ticker, "std::wstring OutOfBalanceKindText(balance::OutOfBalanceKind kind, int64_t reservedByteCount)")
 	for _, want := range []string{`"insufficient_balance_reserved"`, `"insufficient_balance_exhausted"`} {
 		if !strings.Contains(kind, want) {
 			t.Errorf("OutOfBalanceKindText: missing %s", want)
@@ -365,7 +366,7 @@ func TestBalanceRecoveryWiring(t *testing.T) {
 		"insufficient_balance_reconnecting":   "Data is available again. Reconnecting…",
 		"cancel":                              "Cancel",
 	} {
-		if got := reswValue(t, root, "en", key); got != want {
+		if got := ReswValue(t, root, "en", key); got != want {
 			t.Errorf("en resw %s = %q, want %q", key, got, want)
 		}
 	}
@@ -379,7 +380,7 @@ func requireBalanceGateFailure(t *testing.T, header, old, replacement, want stri
 	if err != nil {
 		t.Fatal("balance gate tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	source, err := os.ReadFile(filepath.Join(root, "app", "src", filepath.FromSlash(header)))
 	if err != nil {
 		t.Fatal(err)
@@ -413,6 +414,7 @@ func requireBalanceGateFailure(t *testing.T, header, old, replacement, want stri
 // The defect: every session reads as held, what the banner and the tray notice
 // said before they asked the service.
 func TestBalanceGateNegativeEverySessionReadsAsHeld(t *testing.T) {
+	t.Parallel()
 	requireBalanceGateFailure(t, "Common/BalanceGate.h",
 		"if (routesInstalled) return TrafficLine::Held;",
 		"return TrafficLine::Held;",
@@ -421,6 +423,7 @@ func TestBalanceGateNegativeEverySessionReadsAsHeld(t *testing.T) {
 
 // The other way to get it wrong: a kill switch's blocked machine told it is exposed.
 func TestBalanceGateNegativeBlockedReadsAsNotProtected(t *testing.T) {
+	t.Parallel()
 	requireBalanceGateFailure(t, "Common/BalanceGate.h",
 		"return firewallInForce ? TrafficLine::Blocked : TrafficLine::NotProtected;",
 		"return TrafficLine::NotProtected;",
@@ -429,6 +432,7 @@ func TestBalanceGateNegativeBlockedReadsAsNotProtected(t *testing.T) {
 
 // The defect: a paying account refused hears nothing.
 func TestBalanceGateNegativeNoDataLimit(t *testing.T) {
+	t.Parallel()
 	requireBalanceGateFailure(t, "Common/BalanceGate.h",
 		"return planKnown && pro && !refusedBeforePro_ && !confirming;",
 		"return false;",
@@ -437,6 +441,7 @@ func TestBalanceGateNegativeNoDataLimit(t *testing.T) {
 
 // The trap: a purchase while held announces a data limit.
 func TestBalanceGateNegativeUpgradeReadsAsADataLimit(t *testing.T) {
+	t.Parallel()
 	requireBalanceGateFailure(t, "Common/BalanceGate.h",
 		"if (planKnown && !pro) refusedBeforePro_ = true;",
 		"",
@@ -445,6 +450,7 @@ func TestBalanceGateNegativeUpgradeReadsAsADataLimit(t *testing.T) {
 
 // The first balance of a launch taken for a purchase hides a real limit.
 func TestBalanceGateNegativeFirstBalanceReadsAsAnUpgrade(t *testing.T) {
+	t.Parallel()
 	requireBalanceGateFailure(t, "Common/BalanceGate.h",
 		"if (planKnown && !pro) refusedBeforePro_ = true;",
 		"if (!pro) refusedBeforePro_ = true;",
@@ -453,6 +459,7 @@ func TestBalanceGateNegativeFirstBalanceReadsAsAnUpgrade(t *testing.T) {
 
 // The limit's words: not the balance's upgrade.
 func TestBalanceGateNegativeDataLimitInTheBalancesWords(t *testing.T) {
+	t.Parallel()
 	requireBalanceGateFailure(t, "App/DataInfo.h",
 		`return dataLimit ? "data_limit_held_notice" : "insufficient_balance_held_notice";`,
 		`return "insufficient_balance_held_notice";`,
@@ -461,6 +468,7 @@ func TestBalanceGateNegativeDataLimitInTheBalancesWords(t *testing.T) {
 
 // The line said for nobody leaves the page's stall unexplained.
 func TestBalanceGateNegativeNeverSaysDisconnectFirst(t *testing.T) {
+	t.Parallel()
 	requireBalanceGateFailure(t, "Common/BalanceGate.h",
 		"return outOfBalance && (line == TrafficLine::Held || line == TrafficLine::Blocked);",
 		"return false;",
@@ -470,6 +478,7 @@ func TestBalanceGateNegativeNeverSaysDisconnectFirst(t *testing.T) {
 // The line said over a session that never captured sends the user to disconnect
 // from nothing: the page goes out the normal way there.
 func TestBalanceGateNegativeSaysDisconnectFirstWithNothingInTheWay(t *testing.T) {
+	t.Parallel()
 	requireBalanceGateFailure(t, "Common/BalanceGate.h",
 		"return outOfBalance && (line == TrafficLine::Held || line == TrafficLine::Blocked);",
 		"return outOfBalance;",
@@ -478,6 +487,7 @@ func TestBalanceGateNegativeSaysDisconnectFirstWithNothingInTheWay(t *testing.T)
 
 // A banner telling the user to disconnect with nothing on it to do so.
 func TestBalanceGateNegativeBannerWithoutADisconnect(t *testing.T) {
+	t.Parallel()
 	requireBalanceGateFailure(t, "Common/BalanceGate.h",
 		"return refused && sessionUp;",
 		"return false;",
@@ -488,22 +498,22 @@ func TestBalanceGateNegativeBannerWithoutADisconnect(t *testing.T) {
 // tells an account out of balance to disconnect first, from the decision and the
 // traffic line it already reads. A paying account at a limit is not told.
 func TestOutOfBalanceBannerSaysDisconnectFirst(t *testing.T) {
-	connect := stripComments(readAppSource(t, "ConnectPage.cpp"))
-	message := definitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::ApplyBalanceWarningMessage()")
-	provideRequireOrder(t, "ApplyBalanceWarningMessage", message,
+	connect := StripComments(ReadAppSource(t, "ConnectPage.cpp"))
+	message := DefinitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::ApplyBalanceWarningMessage()")
+	ProvideRequireOrder(t, "ApplyBalanceWarningMessage", message,
 		"urnw::balance::BannerSaysDisconnectFirst(outOfBalance, traffic)",
 		`urnw::Localized("insufficient_balance_disconnect_first")`)
-	provideRequireOrder(t, "ApplyBalanceWarningMessage", message,
+	ProvideRequireOrder(t, "ApplyBalanceWarningMessage", message,
 		"urnw::datainfo::TrafficLineKey(dataLimit, traffic)",
 		"urnw::balance::BannerSaysDisconnectFirst(outOfBalance, traffic)")
 	// the checkout paths this rests on: the page in WebView2, then the browser, and
 	// the only UI image the firewall permits is the app's, whose SDK sockets alone
 	// are bound off the tun
-	sheets := stripComments(readAppSource(t, "BalanceSheets.cpp"))
-	provideRequire(t, "BalanceSheets.cpp", sheets, "core.Navigate(H(url));", "LaunchUriAsync(Uri(H(url)))")
-	policy := stripComments(readServiceSource(t, "WfpPolicy.h"))
-	provideRequire(t, "WfpPolicy.h", policy, "std::wstring app_image_path;")
-	requireNone(t, "the service", stripComments(readServiceSource(t, "TunnelController.cpp")+policy),
+	sheets := StripComments(ReadAppSource(t, "BalanceSheets.cpp"))
+	ProvideRequire(t, "BalanceSheets.cpp", sheets, "core.Navigate(H(url));", "LaunchUriAsync(Uri(H(url)))")
+	policy := StripComments(ReadServiceSource(t, "WfpPolicy.h"))
+	ProvideRequire(t, "WfpPolicy.h", policy, "std::wstring app_image_path;")
+	requireNone(t, "the service", StripComments(ReadServiceSource(t, "TunnelController.cpp")+policy),
 		"msedgewebview2")
 }
 
@@ -511,11 +521,11 @@ func TestOutOfBalanceBannerSaysDisconnectFirst(t *testing.T) {
 // button's press does, offered from the one decision, and touching nothing else,
 // the provide mode least of all (a user who provides keeps providing).
 func TestOutOfBalanceBannerHasADisconnect(t *testing.T) {
-	window := stripComments(readAppSource(t, "MainWindow.xaml.cpp"))
+	window := StripComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
 	if count := strings.Count(window, `L"acceptance.insufficient-balance.disconnect"`); count != 1 {
 		t.Errorf("MainWindow.xaml.cpp names the banner's Disconnect %d times, want once", count)
 	}
-	provideRequire(t, "MainWindow.xaml.cpp", window,
+	ProvideRequire(t, "MainWindow.xaml.cpp", window,
 		`balanceDisconnect_.Content(LocBox("disconnect"));`,
 		"links.Children().Append(balanceDisconnect_);",
 		"BalanceWarning().Content(links);")
@@ -528,20 +538,20 @@ func TestOutOfBalanceBannerHasADisconnect(t *testing.T) {
 		t.Fatal("MainWindow.xaml.cpp: the banner's Disconnect click does not close")
 	}
 	click := window[at : at+end]
-	provideRequire(t, "the banner's Disconnect", click, "Sdk().Disconnect();")
+	ProvideRequire(t, "the banner's Disconnect", click, "Sdk().Disconnect();")
 	requireNone(t, "the banner's Disconnect", click,
 		"Provide", "ConnectSelected", "AdmitStartConnect", "OnConnectToggle")
 
-	shown := definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::ApplyBalanceDisconnect(bool offered)")
-	provideRequire(t, "ApplyBalanceDisconnect", shown, "balanceDisconnect_.Visibility(")
-	connect := stripComments(readAppSource(t, "ConnectPage.cpp"))
-	message := definitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::ApplyBalanceWarningMessage()")
-	provideRequire(t, "ApplyBalanceWarningMessage", message,
+	shown := DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::ApplyBalanceDisconnect(bool offered)")
+	ProvideRequire(t, "ApplyBalanceDisconnect", shown, "balanceDisconnect_.Visibility(")
+	connect := StripComments(ReadAppSource(t, "ConnectPage.cpp"))
+	message := DefinitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::ApplyBalanceWarningMessage()")
+	ProvideRequire(t, "ApplyBalanceWarningMessage", message,
 		"w_.ApplyBalanceDisconnect(urnw::balance::BannerOffersDisconnect(outOfBalance || dataLimit, sessionUp));")
 
 	// what the press runs: the session worker's Disconnect, which writes no mode
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
-	requireNone(t, "SdkHost::Disconnect", definitionBody(t, "SdkHost.cpp", host, "void SdkHost::Disconnect()"),
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
+	requireNone(t, "SdkHost::Disconnect", DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::Disconnect()"),
 		"setProvideControlMode", "SetProvideControlMode")
 }
 
@@ -550,9 +560,9 @@ func TestOutOfBalanceBannerHasADisconnect(t *testing.T) {
 // held string itself, each takes the routes and the firewall from the service's
 // facts, and the tray reads them when it posts.
 func TestRefusalAlertsAskTheServiceWhatTheTrafficIsDoing(t *testing.T) {
-	connect := stripComments(readAppSource(t, "ConnectPage.cpp"))
-	message := definitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::ApplyBalanceWarningMessage()")
-	provideRequire(t, "ApplyBalanceWarningMessage", message,
+	connect := StripComments(ReadAppSource(t, "ConnectPage.cpp"))
+	message := DefinitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::ApplyBalanceWarningMessage()")
+	ProvideRequire(t, "ApplyBalanceWarningMessage", message,
 		"urnw::balance::TrafficLineFor(sessionUp, facts.routesInstalled,",
 		"urnw::gesture::WfpInForce(facts)",
 		"urnw::datainfo::AlertTitleKey(dataLimit)",
@@ -560,30 +570,30 @@ func TestRefusalAlertsAskTheServiceWhatTheTrafficIsDoing(t *testing.T) {
 	requireNone(t, "ApplyBalanceWarningMessage", message,
 		"insufficient_balance_held_notice", "data_limit_held_notice", "lines.held")
 
-	app := stripComments(readAppSource(t, "AppController.cpp"))
-	notice := definitionBody(t, "AppController.cpp", app, "void AppController::ShowRefusalNotice(bool dataLimit)")
-	provideRequire(t, "ShowRefusalNotice", notice,
+	app := StripComments(ReadAppSource(t, "AppController.cpp"))
+	notice := DefinitionBody(t, "AppController.cpp", app, "void AppController::ShowRefusalNotice(bool dataLimit)")
+	ProvideRequire(t, "ShowRefusalNotice", notice,
 		"CurrentServiceFacts();",
 		"urnw::balance::TrafficLineFor(connectRequested_, facts.routesInstalled,",
 		"gesture::WfpInForce(facts)",
 		"urnw::datainfo::AlertTitleKey(dataLimit)")
-	react := definitionBody(t, "AppController.cpp", app, "void AppController::ReactToBalance()")
+	react := DefinitionBody(t, "AppController.cpp", app, "void AppController::ReactToBalance()")
 	requireNone(t, "ReactToBalance", react, "insufficient_balance_held_notice", "data_limit_held_notice", "ShowBalloon")
 	// the acceptance driver counts this line, once per out-of-balance episode
-	provideRequire(t, "ReactToBalance", react, `LogInfo("app: insufficient balance notice posted");`)
+	ProvideRequire(t, "ReactToBalance", react, `LogInfo("app: insufficient balance notice posted");`)
 }
 
 // Both tray notices ask the sdk's quiet time (BalanceGate.h ApplyNoticeStep):
 // one back within 10 minutes of the last one ending posts no balloon. The
 // quiet time is built before the first stats push can reach ReactToBalance.
 func TestRefusalNoticesUseTheSdksQuietTime(t *testing.T) {
-	app := stripComments(readAppSource(t, "AppController.cpp"))
-	react := definitionBody(t, "AppController.cpp", app, "void AppController::ReactToBalance()")
-	provideRequire(t, "ReactToBalance", react,
+	app := StripComments(ReadAppSource(t, "AppController.cpp"))
+	react := DefinitionBody(t, "AppController.cpp", app, "void AppController::ReactToBalance()")
+	ProvideRequire(t, "ReactToBalance", react,
 		"const bool alerts = app.refusalNoticeQuietTime_.post();",
 		"return alerts;",
 		"void NoticeEnded() { app.refusalNoticeQuietTime_.remove(); }")
-	provideRequireOrder(t, "AppController.cpp", app,
+	ProvideRequireOrder(t, "AppController.cpp", app,
 		"refusalNoticeQuietTime_ = urnet::newInsufficientBalanceNoticeQuietTime();",
 		"sdk_.SetStatsHandler(")
 }
@@ -592,35 +602,35 @@ func TestRefusalNoticesUseTheSdksQuietTime(t *testing.T) {
 // banner opens for it with nothing to buy on it, the hero shows the error, and a
 // session's own Disconnect is untouched.
 func TestDataLimitAlertWiring(t *testing.T) {
-	app := stripComments(readAppSource(t, "AppController.cpp"))
-	react := definitionBody(t, "AppController.cpp", app, "void AppController::ReactToBalance()")
+	app := StripComments(ReadAppSource(t, "AppController.cpp"))
+	react := DefinitionBody(t, "AppController.cpp", app, "void AppController::ReactToBalance()")
 	for _, pair := range [][2]string{
 		{"dataLimit_ = dataLimitGate_.Observe(rawInsufficientBalance_, balance.loaded, balance.isPro,",
 			"urnw::balance::ReactToDataLimitPush(dataLimitNotice_, rawInsufficientBalance_, dataLimit_,"},
 		{"urnw::balance::ReactToDataLimitPush(dataLimitNotice_, rawInsufficientBalance_, dataLimit_,",
 			"PublishDataLimit();"},
 	} {
-		provideRequireOrder(t, "ReactToBalance", react, pair[0], pair[1])
+		ProvideRequireOrder(t, "ReactToBalance", react, pair[0], pair[1])
 	}
 	requireNone(t, "ReactToBalance", react, "dataLimitGate_.Observe(insufficientBalance_")
-	provideRequire(t, "PublishDataLimit",
-		definitionBody(t, "AppController.cpp", app, "void AppController::PublishDataLimit()"),
+	ProvideRequire(t, "PublishDataLimit",
+		DefinitionBody(t, "AppController.cpp", app, "void AppController::PublishDataLimit()"),
 		"self->SetDataLimit(dataLimit_);")
 
-	window := stripComments(readAppSource(t, "MainWindow.xaml.cpp"))
-	update := definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::UpdateBalanceWarning()")
-	provideRequire(t, "UpdateBalanceWarning", update,
+	window := StripComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
+	update := DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::UpdateBalanceWarning()")
+	ProvideRequire(t, "UpdateBalanceWarning", update,
 		"urnw::balance::BannerOpen(outOfBalance() || dataLimit_, balanceRecovery_)",
 		"urnw::balance::BannerOffersUpgrade(dataLimit_)",
 		"balanceUpgrade_.Visibility(offered);",
 		"balanceWhy_.Visibility(offered);")
-	provideRequire(t, "MainWindow.xaml.cpp", window, "balanceUpgrade_ = getPro;", "balanceWhy_ = why;")
-	set := definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::SetDataLimit(bool dataLimit)")
-	provideRequire(t, "SetDataLimit", set, "UpdateBalanceWarning();")
+	ProvideRequire(t, "MainWindow.xaml.cpp", window, "balanceUpgrade_ = getPro;", "balanceWhy_ = why;")
+	set := DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::SetDataLimit(bool dataLimit)")
+	ProvideRequire(t, "SetDataLimit", set, "UpdateBalanceWarning();")
 
-	connect := stripComments(readAppSource(t, "ConnectPage.cpp"))
-	status := definitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::ApplyConnectStatus()")
-	provideRequire(t, "ApplyConnectStatus", status,
+	connect := StripComments(ReadAppSource(t, "ConnectPage.cpp"))
+	status := DefinitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::ApplyConnectStatus()")
+	ProvideRequire(t, "ApplyConnectStatus", status,
 		"urnw::balance::BannerOpen(outOfBalance || w_.dataLimit(), w_.balanceRecovery())",
 		"} else if (outOfBalance || w_.dataLimit()) {")
 	// a paying account's button stays what it was: the limit blocks no gesture
@@ -634,7 +644,7 @@ func TestDataLimitAlertWiring(t *testing.T) {
 // of balance and its word that the last balance read has nothing left; the
 // press opens the upgrade path and starts nothing.
 func TestOutOfBalanceUpgradeReplacesConnect(t *testing.T) {
-	page := stripComments(readAppSource(t, "ConnectPage.cpp"))
+	page := StripComments(ReadAppSource(t, "ConnectPage.cpp"))
 	control := functionBody(page, "urnet::ConnectMainControl ConnectPage::MainControl() const")
 	if !strings.Contains(control, "w_.outOfBalance() || w_.balanceExhausted(),") {
 		t.Errorf("ConnectPage::MainControl: the rule is not asked with the gate's exhausted balance")
@@ -658,15 +668,15 @@ func TestOutOfBalanceUpgradeReplacesConnect(t *testing.T) {
 		t.Errorf("ConnectPage::OnConnectToggle: the upgrade does not open the upgrade path before any connect")
 	}
 
-	app := stripLineComments(readAppSource(t, "AppController.cpp"))
-	feed := definitionBody(t, "AppController.cpp", app, "void AppController::FeedStartGate()")
+	app := stripLineComments(ReadAppSource(t, "AppController.cpp"))
+	feed := DefinitionBody(t, "AppController.cpp", app, "void AppController::FeedStartGate()")
 	if !strings.Contains(feed, "balanceExhausted_ = gate->getBalanceExhausted();") {
 		t.Errorf("AppController::FeedStartGate: the exhausted balance is not the gate's")
 	}
 	if !strings.Contains(app, "self->SetBalanceExhausted(balanceExhausted_);") {
 		t.Errorf("AppController: the window is not told the gate's exhausted balance")
 	}
-	window := stripComments(readAppSource(t, "MainWindow.xaml.h"))
+	window := StripComments(ReadAppSource(t, "MainWindow.xaml.h"))
 	if !strings.Contains(window, "bool balanceExhausted() const { return balanceExhausted_; }") {
 		t.Errorf("MainWindow: the exhausted balance is not the gate's as pushed")
 	}

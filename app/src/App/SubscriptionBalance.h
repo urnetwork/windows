@@ -34,6 +34,12 @@
 // after a purchase until the network jwt renews: the plan reads Loading, or
 // Failed once a fetch failed, and offers no upgrade (support inbox 4074).
 //
+// One fetch is in flight at a time, with a 20 s deadline (BalanceReadGate.h):
+// a fetch with no answer by then counts as failed, so the plan and the figures
+// show the failure with Try again and the next fetch may start. A lost answer
+// used to keep every later fetch out for the session, and the figures on
+// "0 B" (monitor alert 213).
+//
 // Threading: all public methods run on the UI thread; SDK callbacks marshal
 // back through the DispatcherQueue. The change handler fires on the UI thread.
 //
@@ -49,6 +55,7 @@
 
 #include <winrt/Microsoft.UI.Dispatching.h>
 
+#include "BalanceReadGate.h"
 #include "CardPaymentReport.h"
 #include "ConfirmationPollGate.h"
 #include "CryptoPayPresentation.h"
@@ -71,12 +78,23 @@ struct BalanceSnapshot {
   // Free as the server answered (Pro also by the stored jwt's claim before it
   // does), else Loading or Failed, never Free. isPro is its being Pro.
   planview::PlanView planView = planview::PlanView::Loading;
+  // The sdk's getLastReadFailed: a fetch failed, or ran past its deadline, and
+  // none has loaded since. With `loaded` it decides the figures' state
+  // (planview::FigureFor): a Pro claim's plan reads Pro, and only the figures
+  // show its failed first read.
+  bool lastReadFailed = false;
   // the current subscription's store family (urnet::classifySubscriptionStore:
   // "stripe", "apple", "google", "crypto" for a year paid once in a coin,
   // "gift" for a gift code's year of Pro, "other"), "" without a subscription.
   // A gift gives way to another store that is still active (PlanStoreFamily).
   std::string subscriptionStoreFamily;
   bool guest = false;
+  // the server takes a guest's payment (guest_can_pay), so a guest pays first
+  // (GuestConversion.h GuestSignsInFirst); false from an older server
+  bool guestCanPay = false;
+  // The plan card's button that sells Pro (SubscriptionState.h), the sdk's for
+  // the plan above; nullopt for none. Read again at every publish.
+  std::optional<substate::BuyProView> buyPro;
   bool loaded = false;  // at least one successful fetch this session
   int64_t fetchedAtMillis = 0;  // steady clock, the last successful fetch
   // The plan response's price tier (standard/regional, from the storefront
@@ -95,6 +113,10 @@ struct BalanceSnapshot {
   bool offerIssueTried = false;
   std::string offerVariant;       // offer.in_app variant ("" when unassigned)
   std::string offerExperimentId;
+  // The desktop card form test's arm (CheckoutSessionMode.h
+  // kCardFormExperimentSurface), "" when unassigned: which card form a card
+  // purchase opens first (CardFormFirstFor).
+  std::string cardFormVariant;
   // The coins the server sells now (crypto-pay CONTRACT §2.2 crypto_assets),
   // what the payment-method rows offer (cryptopay::PaymentTabsFor). Empty
   // from an older server and with every coin switched off, which keeps every
@@ -159,8 +181,13 @@ struct BalancePollState {
   bool timedOut = false;
   // The newest purchase attempt's refused card payment (CardPaymentReport.h),
   // kept past the upgrade sheet: an open sheet shows it at once, and the next
-  // Get Pro shows it on its products with Try again. Never for a Pro account.
+  // Get Pro shows it on its products with Try again. Never for an account that
+  // became Pro since.
   std::optional<CardRefusal> cardRefusal;
+  // The newest purchase attempt's payment arrived (CardRefusalKeeper
+  // Confirmed): Pro, and for an account that already was Pro the payment's own
+  // credit.
+  bool confirmed = false;
 };
 
 // A batch of newly observed referrals for the local network. `isFirst` marks
@@ -240,8 +267,10 @@ class SubscriptionBalanceStore {
   // After a checkout was handed to the browser: poll every 5 seconds until the
   // server confirms Pro, giving up after 2 minutes of ACTIVE polling. The
   // budget pauses with the poll (SetVisible, SetFocused), so a slow browser
-  // checkout can never burn it down to a false TimedOut.
-  void StartConfirmationPolling();
+  // checkout can never burn it down to a false TimedOut. `card`: for the newest
+  // attempt's card payment, which an account that already was Pro waits for
+  // until its credit, not until Pro.
+  void StartConfirmationPolling(bool card = false);
   void ClearTimeout();
 
   // ---- the card payment report and its refusal (CardPaymentReport.h) --------
@@ -252,8 +281,9 @@ class SubscriptionBalanceStore {
   // A new purchase attempt: a checkout (the buy button, Try again, one an
   // onboarding page starts) or a coin's invoice. Any earlier attempt's refusal
   // goes. `yearly` is the attempt's plan. Returns its id. Publishes when a
-  // refusal went.
-  uint64_t BeginPurchaseAttempt(bool yearly);
+  // refusal went. `card`: a checkout; a coin's invoice says itself that it is
+  // paid.
+  uint64_t BeginPurchaseAttempt(bool yearly, bool card);
   // Reports the card payment of `attempt` by its Stripe id
   // (Api::reportStripePurchase): the payment sheet's subscription, else the
   // checkout session. A credit reads the balance now (and drops a kept
@@ -262,11 +292,11 @@ class SubscriptionBalanceStore {
   void ReportCardPayment(uint64_t attempt, std::string const& subscriptionId,
                          std::string const& sessionId);
   // A refusal of `attempt`, from its report or a checkout stage the sheet
-  // asked. Kept only for the newest attempt of a Free account, and then
-  // nothing of the attempt will land: its confirmation ends, without the
-  // timeout's give-up, the background poll takes over, and the refusal is
-  // published (BalancePollState::cardRefusal) until Try again, a credit,
-  // another plan or method, Pro or a sign-out.
+  // asked. Kept only for the newest attempt, and not for an account that became
+  // Pro since. Nothing of the attempt will land then: its confirmation ends,
+  // without the timeout's give-up, the background poll takes over, and the
+  // refusal is published (BalancePollState::cardRefusal) until Try again, a
+  // credit, another plan or method, Pro or a sign-out.
   void KeepCardRefusal(uint64_t attempt, std::string const& code, PaymentRefusalText const& text);
   // Another plan or method was picked on the sheet: the kept refusal goes.
   // Publishes when there was one.
@@ -284,7 +314,8 @@ class SubscriptionBalanceStore {
 
   BalanceSnapshot Current() const { return snapshot_; }
   BalancePollState CurrentPoll() const {
-    return {gate_.Confirming(), timedOut_, cardRefusals_.Shown(snapshot_.isPro)};
+    return {gate_.Confirming(), timedOut_, cardRefusals_.Shown(snapshot_.isPro),
+            cardRefusals_.Confirmed(snapshot_.isPro)};
   }
   // A freshly issued offer (POST /onboarding/offer/issue) lands here so every
   // plan surface prints it before the next poll. Publishes.
@@ -302,6 +333,23 @@ class SubscriptionBalanceStore {
   // The Account plan pane opened: the tracker reads the subscription details
   // again (urnet::SubscriptionStateTracker::refresh). Nothing signed out.
   void RefreshSubscriptionState();
+  // The user closed the other-plan notice: the tracker leaves it out of the
+  // state, now and after a restart (its closeOtherPlanNotice). Nothing signed
+  // out, or while the other plan still renews.
+  void CloseOtherPlanNotice();
+  // The key of the line under the button that buys a plan, "" for none: it
+  // starts when the time already paid for ends (urnet::BuyProPlanNoteFor).
+  std::string PlanNote(bool yearly, bool card) const;
+  // A sign-out would lose what a guest paid for, so the app asks first (the
+  // tracker's asksBeforeSignOut), also once the request below was put off.
+  bool AsksBeforeSignOut() const;
+  // A guest that has paid put off adding a sign-in: the tracker asks again at
+  // the next start (its putOffGuestSignIn). Nothing signed out.
+  void PutOffGuestSignIn();
+  // The email or phone of `user` whose code completes the sign-in, "" for
+  // none: added after the payment, its code never entered (the tracker's
+  // getGuestSignInCodeUserAuth).
+  std::string GuestSignInCodeUserAuth(std::optional<urnet::NetworkUser> const& user) const;
   // The tracker's plan for the trial reminder now (its trialReminderPlan):
   // `enabled` is Settings' switch, `scheduledReminderId` the id scheduled
   // last ("" for none). It leaves the reminder as it is (none) while the trial
@@ -355,12 +403,23 @@ class SubscriptionBalanceStore {
 
  private:
   void Fetch();
+  // Read `read`'s deadline passed: when it is still the read in flight it is
+  // given up as failed (BalanceReadGate::Expire), as an error answer is.
+  void ExpireRead(uint64_t read);
+  // A fetch failed (an error, no result, or its deadline): the last snapshot
+  // stays, and the sdk's decision turns the plan and the figures failed until
+  // a balance loads.
+  void NoteReadFailed();
   // The yearly plan's free trial from the server's Stripe prices
   // (Api::stripePrices, read by urnet::stripeYearlyTrialDays) into
   // snapshot_.tier.yearlyTrialDays: asked with each balance fetch until the
   // server answers once per session (a failed call is asked again), then
   // published when it changed. The app keeps no trial number of its own.
   void FetchStripeTrial();
+  // Reads those prices again once the balance's paid_time_end changed: the
+  // server gives a card year no trial while time already paid for runs, so a
+  // payment changes its answer. The app never works the trial out itself.
+  void ReadTrialAgainAfterAPayment(std::optional<std::string> const& paidTimeEnd);
   void MaybeCelebrateReferrals(std::string const& code, int64_t count);
   // the session's referral controller: made by Start with the session's Api
   // (a repeated Start makes a new one), closed by Stop
@@ -392,9 +451,11 @@ class SubscriptionBalanceStore {
   void StopConfirmation(bool timedOut);
   // hands the stored jwt to proTracker_ (an empty read changes nothing)
   void TrackStoredJwt();
-  // snapshot_.planView and snapshot_.isPro as proTracker_ decides them now;
-  // whether either changed
+  // snapshot_.planView, snapshot_.isPro and snapshot_.lastReadFailed as
+  // proTracker_ decides them now; whether any changed
   bool SyncPlan();
+  // the tracker's button that sells Pro for the plan proTracker_ shows
+  std::optional<substate::BuyProView> ReadBuyPro() const;
   void Publish();
   // a fetch settled: run the FetchThen waiters
   void Settle();
@@ -410,6 +471,10 @@ class SubscriptionBalanceStore {
   winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer backgroundTimer_{nullptr};
   winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer confirmTimer_{nullptr};
   winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer settleTimer_{nullptr};
+  // the balance read in flight, its deadline's timer and the read it fails
+  BalanceReadGate readGate_;
+  winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer readDeadlineTimer_{nullptr};
+  uint64_t readDeadlineRead_ = 0;
   std::vector<std::function<void()>> settleWaiters_;  // FetchThen
   int64_t fetchSettledAtMillis_ = 0;
   ChangeHandler onChange_;
@@ -433,10 +498,14 @@ class SubscriptionBalanceStore {
   // method, read live)
   bool jwtGuest_ = false;
   bool serverGuest_ = false;
-  bool loading_ = false;    // one fetch in flight at a time
   bool timedOut_ = false;
+  bool confirmingCard_ = false;  // StartConfirmationPolling's card
   bool trialLoading_ = false;  // FetchStripeTrial in flight
   bool trialRead_ = false;     // the server answered this session's FetchStripeTrial
+  uint64_t trialSerial_ = 0;  // moves on with each read, and past one a payment made old
+  // the last balance's paid_time_end, "" for none; nullopt before this
+  // session's first balance
+  std::optional<std::string> paidTimeEnd_;
   bool detailsLoading_ = false;  // FetchSubscriptionDetails in flight
   // steady clock, when this session's details read last answered
   std::optional<int64_t> detailsReadAtMillis_;

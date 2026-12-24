@@ -60,6 +60,16 @@ struct Snapshot {
   // the network's Pro features in use, from the same proxies list: its
   // ProFeatures.Prompt, "" for none (ProFeaturesNotice.h words it)
   std::string proFeaturesPrompt;
+  // the date that prompt's words name, unix epoch milliseconds; 0 for none
+  int64_t hostedProxiesEndMillis = 0;
+  // a hosted proxy of the network tried to send email over SMTP port 25: the
+  // sdk shows the warning (ManageDevicesSnapshot.SmtpWarning.Show), with its
+  // times in unix epoch milliseconds: the warning, from when another try
+  // suspends the network, and until when
+  bool smtpWarningShown = false;
+  int64_t smtpWarnMillis = 0;
+  int64_t smtpRepeatBanStartMillis = 0;
+  int64_t smtpRepeatBanEndMillis = 0;
 };
 
 // The words a row and the sheet are made of, from the store (the sheet's Loc,
@@ -86,6 +96,11 @@ inline constexpr const char* kRemoveBodyKey = "sessions_confirm_body_no_place";
 inline constexpr const char* kSignInRequiredKey = "manage_devices_sign_in_required";
 inline constexpr const char* kLoadFailedKey = "manage_devices_load_failed";
 inline constexpr const char* kRemoveFailedKey = "manage_devices_remove_failed";
+// the SMTP warning: its title, its words with the warning's time and when
+// another try starts to suspend the network, and the repeat's window
+inline constexpr const char* kSmtpWarningTitleKey = "hosted_proxy_smtp_warning_title";
+inline constexpr const char* kSmtpWarningMessageKey = "hosted_proxy_smtp_warning_message";
+inline constexpr const char* kSmtpWarningRepeatKey = "hosted_proxy_smtp_warning_repeat";
 
 inline bool IsProxy(const Device& device) { return device.kind == kKindProxy; }
 

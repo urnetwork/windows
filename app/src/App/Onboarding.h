@@ -123,11 +123,12 @@ class Onboarding : public std::enable_shared_from_this<Onboarding> {
   void StopTrip();
   void PlaceWalker(double fraction);
 
-  // the connector's flight between the route slot and the header slot
+  // the connector's flight between the route slot and the header slot; at
+  // rest the slot it belongs to draws it
   void FlyConnector(bool toHeader);
   void PlaceFlyer(winrt::Windows::Foundation::Rect const& rect);
   winrt::Windows::Foundation::Rect SlotRect(winrt::Microsoft::UI::Xaml::FrameworkElement const& slot);
-  void ParkFlyer();
+  void LandConnector();
 
   // page 2 / page 4 live content
   void ApplyBandwidth();
@@ -158,6 +159,8 @@ class Onboarding : public std::enable_shared_from_this<Onboarding> {
   winrt::Microsoft::UI::Xaml::Controls::Button backButton_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Button skipButton_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Border headerSlot_{nullptr};
+  // the mark while it rests in the header, drawn by the bar
+  winrt::Microsoft::UI::Xaml::Controls::Image headerConnector_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::StackPanel bubbles_{nullptr};
 
   // pages
@@ -191,7 +194,12 @@ class Onboarding : public std::enable_shared_from_this<Onboarding> {
   winrt::Microsoft::UI::Xaml::Controls::Canvas flightCanvas_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::Image flyer_{nullptr};
   winrt::Microsoft::UI::Xaml::Media::Animation::Storyboard flight_{nullptr};
-  bool flying_ = false;
+  // true once the mark belongs to the header: the flow has left page 1
+  bool connectorInHeader_ = false;
+  // true while the flyer carries the mark between the slots
+  bool inFlight_ = false;
+  // counts flights, so a replaced flight's Completed lands nothing
+  int flightCount_ = 0;
 
   // page 2
   std::unique_ptr<class UsageBar> usageBar_;

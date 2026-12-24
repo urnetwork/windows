@@ -255,6 +255,9 @@ class UpgradeSheet : public std::enable_shared_from_this<UpgradeSheet> {
   // The selection's consequences: monthly locked to Card for a coin, the
   // button's words and the fine print.
   void ApplyMethod(std::string const& method);
+  // The line under the button for the chosen plan and method: it starts when
+  // the time already paid for ends (SubscriptionBalanceStore::PlanNote).
+  void ApplyPlanNote();
   // The button's words for the method and plan: Card's trial or subscribe
   // (Try again after the card was refused), a coin's "Pay with {method}".
   winrt::hstring CtaLabel() const;
@@ -290,7 +293,8 @@ class UpgradeSheet : public std::enable_shared_from_this<UpgradeSheet> {
   // trial, the welcome offer's coupon applied server-side) or the
   // PaymentIntent (monthly), and hands control back by navigating to the
   // return url urnetwork://pay/done or posting {type: "ur-pay", status}
-  // (WebMessageReceived). A pay-sheet failure before anything rendered
+  // (WebMessageReceived, from the page's own top document alone:
+  // urnet::isPayWebViewMessageSource). A pay-sheet failure before anything rendered
   // continues with the embedded checkout session.
   void RequestPaymentSheet();
   winrt::fire_and_forget OpenPaySheet(std::string url);
@@ -418,6 +422,7 @@ class UpgradeSheet : public std::enable_shared_from_this<UpgradeSheet> {
   // the method picked here or by the page that opened the sheet; "" until
   // then, when the row starts on the device's remembered method
   std::string wantedMethod_;
+  winrt::Microsoft::UI::Xaml::Controls::TextBlock planNote_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock cryptoFinePrint_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::StackPanel invoicePanel_{nullptr};
   CryptoInvoicePanel invoiceView_;  // the Invoice page's content

@@ -3,7 +3,6 @@
 package tests
 
 import (
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -14,36 +13,11 @@ import (
 // need Windows, read from their sources with every comment blanked: the asset
 // ships beside the exe, and Settings' App version row opens it.
 
-// Compile and execute the spec (app/tools/release-notes-tests.cpp), whose last
-// case reads the shipped Assets/ReleaseNotes.json. Skips without
-// nlohmann/json, as the other readers of JSON do.
-func TestReleaseNotes(t *testing.T) {
-	compiler, err := exec.LookPath("c++")
-	if err != nil {
-		t.Fatal("release notes tests require a C++20 compiler: ", err)
-	}
-	jsonFlags := provideJsonFlags(t)
-	root := repositoryRoot(t)
-	program := filepath.Join(t.TempDir(), "release-notes-tests")
-	args := []string{"-std=c++20", "-Wall", "-Wextra", "-Werror", "-I" + filepath.Join(root, "app", "src", "App")}
-	args = append(args, jsonFlags...)
-	args = append(args, filepath.Join(root, "app", "tools", "release-notes-tests.cpp"), "-o", program)
-	if output, err := exec.Command(compiler, args...).CombinedOutput(); err != nil {
-		t.Fatalf("build release notes tests: %v\n%s", err, output)
-	}
-	asset := filepath.Join(root, "app", "src", "App", "Assets", "ReleaseNotes.json")
-	if output, err := exec.Command(program, asset).CombinedOutput(); err != nil {
-		t.Fatalf("release notes: %v\n%s", err, output)
-	} else {
-		t.Logf("%s", output)
-	}
-}
-
 // The app is unpackaged, so the note has to BE beside the exe: App.vcxproj
 // copies it to $(OutDir)Assets, where the MSI's harvest and the portable zip
 // take everything, and the sheet reads it from there for the UI language.
 func TestReleaseNotesShipBesideTheExe(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	project := parseXML(t, filepath.Join(root, "app", "src", "App", "App.vcxproj"))
 	copied := false
 	for _, node := range project.descendants(msbuildNamespace, "CopyFileToFolders") {
@@ -68,8 +42,8 @@ func TestReleaseNotesShipBesideTheExe(t *testing.T) {
 		t.Error("App.vcxproj does not list ReleaseNotes.h")
 	}
 
-	sheets := stripComments(readAppSource(t, "SettingsSheets.cpp"))
-	bundled := definitionBody(t, "SettingsSheets.cpp", sheets, "releasenotes::Note const* ReleaseNotesSheet::Bundled() {")
+	sheets := StripComments(ReadAppSource(t, "SettingsSheets.cpp"))
+	bundled := DefinitionBody(t, "SettingsSheets.cpp", sheets, "releasenotes::Note const* ReleaseNotesSheet::Bundled() {")
 	signOutRequireInOrder(t, "ReleaseNotesSheet::Bundled", bundled,
 		`ExeDir\(\);`,
 		`dir / L"Assets" / L"ReleaseNotes\.json"`,
@@ -85,8 +59,8 @@ func TestReleaseNotesShipBesideTheExe(t *testing.T) {
 // reader's medium date of a calendar day: midnight UTC of the day, formatted in
 // UTC.
 func TestReleaseNotesTheSheetShowsTheNote(t *testing.T) {
-	sheets := stripComments(readAppSource(t, "SettingsSheets.cpp"))
-	build := definitionBody(t, "SettingsSheets.cpp", sheets,
+	sheets := StripComments(ReadAppSource(t, "SettingsSheets.cpp"))
+	build := DefinitionBody(t, "SettingsSheets.cpp", sheets,
 		"void ReleaseNotesSheet::Build(XamlRoot const& root, releasenotes::Note const& note,")
 	signOutRequireInOrder(t, "ReleaseNotesSheet::Build", build,
 		`MakeSheet\(root, Loc\("release_notes"\)\);`,
@@ -104,10 +78,10 @@ func TestReleaseNotesTheSheetShowsTheNote(t *testing.T) {
 	if strings.Contains(build, "version::kString") {
 		t.Error("ReleaseNotesSheet::Build reads the running build itself; it shows the string the App version row hands it")
 	}
-	create := definitionBody(t, "SettingsSheets.cpp", sheets,
+	create := DefinitionBody(t, "SettingsSheets.cpp", sheets,
 		"std::shared_ptr<ReleaseNotesSheet> ReleaseNotesSheet::Create(XamlRoot const& root,")
-	provideRequire(t, "ReleaseNotesSheet::Create", create, "sheet->Build(root, note, version);")
-	date := definitionBody(t, "SettingsSheets.cpp", sheets, "std::wstring NoteDate(std::string const& date) {")
+	ProvideRequire(t, "ReleaseNotesSheet::Create", create, "sheet->Build(root, note, version);")
+	date := DefinitionBody(t, "SettingsSheets.cpp", sheets, "std::wstring NoteDate(std::string const& date) {")
 	signOutRequireInOrder(t, "NoteDate", date,
 		`releasenotes::ParseDay\(date\);`,
 		`DateTimeFormatter formatter\(\s*L"month\.abbreviated day year"\);`,
@@ -121,12 +95,12 @@ func TestReleaseNotesTheSheetShowsTheNote(t *testing.T) {
 // plain value row when there is none. The sheet names the running build by the
 // very string the row shows (urnw::version::kString).
 func TestReleaseNotesTheAppVersionRowOpensThem(t *testing.T) {
-	settings := stripComments(readAppSource(t, "SettingsPage.cpp"))
+	settings := StripComments(ReadAppSource(t, "SettingsPage.cpp"))
 	for _, signature := range []string{
 		"void SettingsPage::BuildVersionSection(Panel const& host) {",
 		"void SettingsPage::BuildVersionFoldSection(Panel const& host) {",
 	} {
-		body := definitionBody(t, "SettingsPage.cpp", settings, signature)
+		body := DefinitionBody(t, "SettingsPage.cpp", settings, signature)
 		if strings.Count(body, "BuildAppVersionRow(card);") != 1 {
 			t.Errorf("%s does not build the App version row with BuildAppVersionRow", signature)
 		}
@@ -134,7 +108,7 @@ func TestReleaseNotesTheAppVersionRowOpensThem(t *testing.T) {
 			t.Errorf("%s builds an App version row of its own beside BuildAppVersionRow", signature)
 		}
 	}
-	row := definitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::BuildAppVersionRow(Panel const& card) {")
+	row := DefinitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::BuildAppVersionRow(Panel const& card) {")
 	signOutRequireInOrder(t, "SettingsPage::BuildAppVersionRow", row,
 		`Missing\("app_version", L"App version"\)`,
 		`if \(!urnw::ReleaseNotesSheet::Bundled\(\)\) \{`,
@@ -144,7 +118,7 @@ func TestReleaseNotesTheAppVersionRowOpensThem(t *testing.T) {
 		`ApplyValue\(value, urnw::version::kString\);`,
 		`SetHelpText\(row, Loc\("release_notes"\)\);`,
 		`row\.Click\(\[this\]\(auto const&, auto const&\) \{ ShowReleaseNotesSheet\(\); \}\);`)
-	show := definitionBody(t, "SettingsPage.cpp", settings, "winrt::fire_and_forget SettingsPage::ShowReleaseNotesSheet() {")
+	show := DefinitionBody(t, "SettingsPage.cpp", settings, "winrt::fire_and_forget SettingsPage::ShowReleaseNotesSheet() {")
 	signOutRequireInOrder(t, "SettingsPage::ShowReleaseNotesSheet", show,
 		`urnw::ReleaseNotesSheet::Bundled\(\);`,
 		`if \(!note\) co_return;`,

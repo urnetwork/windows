@@ -181,17 +181,36 @@ using AuthNetworkClientCallback = std::function<void(std::optional<AuthNetworkCl
   return callError.empty() ? signInRefusalText(refusal) : std::string();
 }
 
-// A failed verify's kind (sdk VerifyRefusalKindFor).
+// A failed verify's kind (sdk VerifyRefusalKindForError), faked: a test's
+// error text "V:<kind>" has that kind, as the sdk reads the error it handed
+// out by its type; any other text is failed, and no error the result's kind.
 [[maybe_unused]] inline constexpr const char* VerifyRefusalKindCode = "code";
 [[maybe_unused]] inline constexpr const char* VerifyRefusalKindSessionLimit = "session_limit";
 [[maybe_unused]] inline constexpr const char* VerifyRefusalKindFailed = "failed";
-[[maybe_unused]] inline std::string verifyRefusalKindFor(const std::string& callError, bool hasResult,
-                                                         const std::string& refusalCode,
-                                                         const std::string& refusalMessage) {
-  if (!callError.empty() || !hasResult) return VerifyRefusalKindFailed;
+[[maybe_unused]] inline constexpr const char* VerifyRefusalKindTooManyTries = "too_many_tries";
+[[maybe_unused]] inline constexpr const char* VerifyRefusalKindUnreachable = "unreachable";
+[[maybe_unused]] inline constexpr const char* VerifyRefusalKindBusy = "busy";
+[[maybe_unused]] inline std::string verifyRefusalKindForError(const std::optional<std::string>& callError,
+                                                              bool hasResult,
+                                                              const std::string& refusalCode,
+                                                              const std::string& refusalMessage) {
+  if (callError) return callError->rfind("V:", 0) == 0 ? callError->substr(2) : VerifyRefusalKindFailed;
+  if (!hasResult) return VerifyRefusalKindFailed;
   if (refusalCode == "session_limit_reached") return VerifyRefusalKindSessionLimit;
   if (!refusalCode.empty() || !refusalMessage.empty()) return VerifyRefusalKindCode;
   return std::string();
+}
+
+// A failed sign-in call's kind (sdk SignInFailureKindForError), faked: a
+// test's error text "K:<kind>" has that kind, as the sdk reads the error it
+// handed out by its type; any other text is failed, and no error none.
+[[maybe_unused]] inline constexpr const char* SignInFailureKindTooManyTries = "too_many_tries";
+[[maybe_unused]] inline constexpr const char* SignInFailureKindUnreachable = "unreachable";
+[[maybe_unused]] inline constexpr const char* SignInFailureKindBusy = "busy";
+[[maybe_unused]] inline constexpr const char* SignInFailureKindFailed = "failed";
+[[maybe_unused]] inline std::string signInFailureKindForError(const std::optional<std::string>& callError) {
+  if (!callError) return std::string();
+  return callError->rfind("K:", 0) == 0 ? callError->substr(2) : SignInFailureKindFailed;
 }
 
 // The words of a browser return the server refused, a Finish error whose code
@@ -253,6 +272,7 @@ struct AuthResult {
   std::string network_name = {};
   bool apiFailed = false;
   std::string refusalText = {};
+  std::string signInFailureKind = {};
   std::string verifyRefusalKind = {};
   urnw::apierror::ApiFailure failure = {};
   bool registrationPending = false;
@@ -404,14 +424,14 @@ struct AuthCallback {
 struct SdkHost {
   struct DeferredSignIn { std::string byJwt; std::function<void(AuthResult)> done; std::uint64_t epoch = 0; };
   enum class LoginRoute { Error, Login, Password, IncorrectAuth, Create };
-  struct LoginRouting { LoginRoute route = LoginRoute::Error; std::string userAuth, error, authAllowed, refusalText; };
+  struct LoginRouting { LoginRoute route = LoginRoute::Error; std::string userAuth, error, authAllowed, refusalText, signInFailureKind; };
   struct CreateNetworkParams {
     bool useWalletAuth = false, useAuthJwt = false, terms = true;
     std::string networkName, userAuth, password, referralCode;
   };
   struct InstantAccount {
     bool ok = false;
-    std::string error, seedphrase, refusalText;
+    std::string error, seedphrase, refusalText, signInFailureKind;
     urnw::apierror::ApiFailure failure = {};
   };
   struct Request { std::string networkJwt; urnet::AuthNetworkClientCallback callback; };
@@ -561,7 +581,8 @@ struct SdkHost {
   void ApplySignupPreferences(urnet::NetworkCreateArgs&) const {}
   template <class F> void BeginBittensorProof(std::uint64_t, const std::string&, const std::string&,
                                               const std::string&, F) {}
-  template <class F> void RequestWalletChallenge(const std::string&, const std::string&, F) {}
+  template <class F> void RequestWalletChallenge(const std::string&, const std::string&,
+                                                 const std::string&, F) {}
   bool AuthEventIsCurrent(std::uint64_t epoch) const {
     const bool current = signOutRun_.Epoch() == epoch;
     if (current && afterCurrentCheck) std::exchange(afterCurrentCheck, {})();
@@ -1267,6 +1288,7 @@ struct FailedSignIn {
   bool apiFailed = false;
   std::string relayed = "<no error relayed>";
   std::string verifyRefusalKind;
+  std::string signInFailureKind;
 };
 
 template <class Start, class Answer>
@@ -1281,6 +1303,7 @@ FailedSignIn FailSignIn(Start start, Answer answer) {
     shown.refusalText = result.refusalText;
     shown.apiFailed = result.apiFailed;
     shown.verifyRefusalKind = result.verifyRefusalKind;
+    shown.signInFailureKind = result.signInFailureKind;
   });
   answer(host);
   return shown;
@@ -1387,13 +1410,38 @@ void TestAFailedSignInShowsTheSdksWords() {
   const FailedSignIn verify = VerifyFailed(urnet::Error{"Invalid code."}, std::nullopt);
   Check(verify.verifyRefusalKind == urnet::VerifyRefusalKindCode, "a refused verify code is the code's kind");
   Check(VerifyFailed(std::nullopt, offline).verifyRefusalKind == urnet::VerifyRefusalKindFailed,
-        "a verify offline is the failed kind");
+        "a verify failure the sdk reads no kind from is the failed kind");
+  // a code that was not checked: the kind of the very error the callback was
+  // handed (monitor alert 202), not one generic failure
+  for (const char* kind : {urnet::VerifyRefusalKindTooManyTries, urnet::VerifyRefusalKindUnreachable,
+                           urnet::VerifyRefusalKindBusy}) {
+    Check(VerifyFailed(std::nullopt, "V:" + std::string(kind)).verifyRefusalKind == kind,
+          "a verify call's error is read by the sdk for its kind: " + std::string(kind));
+  }
   const FailedSignIn phrase = SeedphraseSignInFailed(urnet::Error{"server_error"}, std::nullopt);
   Check(phrase.apiFailed && phrase.refusalText.empty(),
         "a recovery phrase refused with a bare code shows the screen's own line");
   // the session cap stays its token, on the screen and through the relay
   check(PasswordSignInFailed(SessionCapRefusal(), std::nullopt), sessionlimit::kSignInRefused, "",
         sessionlimit::kSignInRefused, "a password sign-in at the session cap stays its token");
+  // support inbox 10236: the api's attempt limit (a 429) read as the step's
+  // generic line. A call that failed carries the sdk's sign-in kind of the
+  // very error its callback was handed, which the step words (too many tries,
+  // could not connect, busy); a refusal and an answer carry none
+  for (const char* kind : {urnet::SignInFailureKindTooManyTries, urnet::SignInFailureKindUnreachable,
+                           urnet::SignInFailureKindBusy}) {
+    const std::string error = "K:" + std::string(kind);
+    Check(PasswordSignInFailed(std::nullopt, error).signInFailureKind == kind,
+          "a password sign-in's failed call carries its sign-in kind: " + std::string(kind));
+    Check(CodeSignInFailed(std::nullopt, error).signInFailureKind == kind,
+          "a code sign-in's failed call carries its sign-in kind: " + std::string(kind));
+    Check(SeedphraseSignInFailed(std::nullopt, error).signInFailureKind == kind,
+          "a recovery phrase sign-in's failed call carries its sign-in kind: " + std::string(kind));
+  }
+  Check(PasswordSignInFailed(std::nullopt, offline).signInFailureKind == urnet::SignInFailureKindFailed,
+        "a failed call the sdk reads no kind from is the failed kind");
+  Check(PasswordSignInFailed(urnet::Error{wrongPassword}, std::nullopt).signInFailureKind.empty(),
+        "a refused password carries no sign-in kind");
 }
 
 // The ui's reads of the stored sign-in answer from what a read off the ui

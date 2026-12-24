@@ -1,0 +1,3 @@
+# Vendored as released, byte for byte: fetch-deps.ps1 checks json.hpp's sha256,
+# and the build checkout runs core.autocrlf=true, which would rewrite it.
+* -text

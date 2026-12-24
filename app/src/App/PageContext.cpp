@@ -12,6 +12,7 @@ SdkHost& Sdk() { return urnw::App().sdk(); }
 SubscriptionBalanceStore& Balance() { return urnw::App().balance(); }
 CryptoInvoiceStore& CryptoInvoice() { return urnw::App().cryptoInvoice(); }
 UpdateChecker& Updates() { return urnw::App().updates(); }
+bool HostedProxiesPartOfPro() { return urnw::App().HostedProxies().partOfPro; }
 bool SlowInternetNotify() { return urnw::App().SlowInternetNotify(); }
 void SetSlowInternetNotify(bool on) { urnw::App().SetSlowInternetNotify(on); }
 bool TrialReminderOn() { return urnw::App().TrialReminderOn(); }

@@ -4,7 +4,6 @@ package tests
 
 import (
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -30,6 +29,16 @@ var subscriptionStateKeys = []string{
 	"payment_failed_retry",
 	"payment_past_due_update_payment",
 	"payment_failed_pay_with_crypto",
+	"other_plan_renewal_off",
+	"other_plan_renews_apple",
+	"other_plan_renews_google",
+	"other_plan_renews_card",
+	"other_plan_renews_gamma",
+	"other_plan_card_renewal_off",
+	"other_plan_card_renews_apple",
+	"other_plan_card_renews_google",
+	"other_plan_card_renews_gamma",
+	"other_plan_cancel",
 	"trial_status_then_yearly",
 	"trial_status_then_monthly",
 	"trial_status_renews",
@@ -42,101 +51,18 @@ var subscriptionStateKeys = []string{
 	"settings_trial_reminder_description",
 }
 
-// Compile the spec (app/tools/subscription-state-tests.cpp, header-only).
-// extra adds compiler arguments ahead of the source.
-func buildSubscriptionStateTests(t *testing.T, extra ...string) string {
-	t.Helper()
-	compiler, err := exec.LookPath("c++")
-	if err != nil {
-		t.Fatal("subscription state tests require a C++20 compiler: ", err)
-	}
-	root := repositoryRoot(t)
-	appDir := filepath.Join(root, "app")
-	program := filepath.Join(t.TempDir(), "subscription-state-tests")
-	arguments := []string{"-std=c++20", "-Wall", "-Wextra", "-Werror", "-I" + filepath.Join(appDir, "src", "App")}
-	arguments = append(arguments, extra...)
-	arguments = append(arguments, filepath.Join(appDir, "tools", "subscription-state-tests.cpp"), "-o", program)
-	if output, err := exec.Command(compiler, arguments...).CombinedOutput(); err != nil {
-		t.Fatalf("build subscription state tests: %v\n%s", err, output)
-	}
-	return program
-}
-
-func runSubscriptionStateTests(t *testing.T, program string) {
-	t.Helper()
-	if output, err := exec.Command(program).CombinedOutput(); err != nil {
-		t.Fatalf("subscription state: %v\n%s", err, output)
-	} else {
-		t.Logf("%s", output)
-	}
-}
-
 // The notice's actions, the primary first, and the reminder kept in the app's
 // one timer: it posts once, when its moment has come and the sdk's plan keeps
 // it, never after a plan that cancels or replaces it, and only a shown
 // reminder's id outlives the run.
 func TestSubscriptionState(t *testing.T) {
-	runSubscriptionStateTests(t, buildSubscriptionStateTests(t))
-}
-
-// The same spec with App/SubscriptionStateSdk.h built against a generated
-// urnetwork_sdk.hpp that has the tracker: the keys and actions held to the
-// sdk's constants, and the tracker's json read into the views. The header is
-// URNETWORK_SDK_INCLUDE, the vendored sdk (app/third_party/urnetwork-sdk/<arch>,
-// git-ignored), or the sdk checkout beside this repository. A host with none of
-// them, or only headers from before the tracker, skips.
-func TestSubscriptionStateAgainstSdkHeader(t *testing.T) {
-	root := repositoryRoot(t)
-	sdkDir := subscriptionStateSdkHeaderDir(t, root)
-	if sdkDir == "" {
-		t.Skip("no urnetwork_sdk.hpp with the subscription state tracker (set URNETWORK_SDK_INCLUDE)")
-	}
-	jsonDir, found := jsonIncludeDir(root)
-	if !found {
-		t.Skip("no nlohmann/json.hpp (set URNETWORK_JSON_INCLUDE)")
-	}
-	extra := []string{"-DURNW_SUBSCRIPTION_STATE_TESTS_SDK", "-isystem", sdkDir}
-	if jsonDir != "" {
-		extra = append(extra, "-isystem", jsonDir)
-	}
-	t.Logf("against %s", filepath.Join(sdkDir, "urnetwork_sdk.hpp"))
-	runSubscriptionStateTests(t, buildSubscriptionStateTests(t, extra...))
-}
-
-// The directory of a urnetwork_sdk.hpp that declares the subscription state
-// tracker, or "".
-func subscriptionStateSdkHeaderDir(t *testing.T, root string) string {
-	t.Helper()
-	explicit := os.Getenv("URNETWORK_SDK_INCLUDE")
-	candidates := []string{}
-	if explicit != "" {
-		candidates = append(candidates, explicit)
-	}
-	for _, arch := range []string{"amd64", "arm64"} {
-		candidates = append(candidates, filepath.Join(root, "app", "third_party", "urnetwork-sdk", arch))
-	}
-	// the monoroot: the sdk's own checkout beside this repository, when there is one
-	candidates = append(candidates, filepath.Join(filepath.Dir(root), "sdk", "cgo", "include"))
-	for _, dir := range candidates {
-		header, err := os.ReadFile(filepath.Join(dir, "urnetwork_sdk.hpp"))
-		if err != nil {
-			if dir == explicit {
-				t.Fatalf("URNETWORK_SDK_INCLUDE=%s: %v", explicit, err)
-			}
-			continue
-		}
-		if !strings.Contains(string(header), "class SubscriptionStateTracker final") {
-			t.Logf("%s: predates the subscription state tracker", dir)
-			continue
-		}
-		return dir
-	}
-	return ""
+	t.Parallel()
+	RunSubscriptionStateTests(t, BuildSubscriptionStateTests(t))
 }
 
 // The new units are part of the app build.
 func TestSubscriptionStateIsInTheProject(t *testing.T) {
-	project := readAppSource(t, "App.vcxproj")
+	project := ReadAppSource(t, "App.vcxproj")
 	for _, want := range []string{
 		`<ClInclude Include="SubscriptionState.h" />`,
 		`<ClInclude Include="SubscriptionStateSdk.h" />`,
@@ -152,12 +78,12 @@ func TestSubscriptionStateIsInTheProject(t *testing.T) {
 // The tracker's structs are named in one place, SubscriptionStateSdk.h, so a
 // change in the generated wrapper is a change there alone.
 func TestSubscriptionStateSdkIsReadInOnePlace(t *testing.T) {
-	structs := regexp.MustCompile(`urnet::(SubscriptionState|PaymentFailedNotice|TrialStatus|TrialReminderPlan|TrialReminder)\b`)
+	structs := regexp.MustCompile(`urnet::(SubscriptionState|PaymentFailedNotice|OtherPlanNotice|TrialStatus|TrialReminderPlan|TrialReminder|BuyProOffer|PlanChangeState)\b`)
 	for name, source := range appSourceFiles(t, ".cpp", ".h") {
 		if name == "SubscriptionStateSdk.h" {
 			continue
 		}
-		if found := structs.FindString(stripComments(source)); found != "" {
+		if found := structs.FindString(StripComments(source)); found != "" {
 			t.Errorf("%s names %s: the tracker's structs are read in SubscriptionStateSdk.h alone", name, found)
 		}
 	}
@@ -169,9 +95,9 @@ func TestSubscriptionStateSdkIsReadInOnePlace(t *testing.T) {
 // state in the snapshot before the window and the reminder hear of it. The
 // Account destination's load asks it to read the details again.
 func TestSubscriptionStateTrackerWiring(t *testing.T) {
-	store := stripComments(readAppSource(t, "SubscriptionBalance.cpp"))
+	store := StripComments(ReadAppSource(t, "SubscriptionBalance.cpp"))
 	body := func(signature string) string {
-		return cryptoPayCode(definitionBody(t, "SubscriptionBalance.cpp", store, signature))
+		return cryptoPayCode(DefinitionBody(t, "SubscriptionBalance.cpp", store, signature))
 	}
 	requireCryptoPayOrder(t, "SubscriptionBalanceStore::Start", body("void SubscriptionBalanceStore::Start("),
 		"++generation_;",
@@ -204,10 +130,13 @@ func TestSubscriptionStateTrackerWiring(t *testing.T) {
 	requireCryptoPay(t, "SubscriptionBalanceStore::RefreshSubscriptionState",
 		body("void SubscriptionBalanceStore::RefreshSubscriptionState("),
 		"if(subscriptionState_)subscriptionState_.refresh();")
+	requireCryptoPay(t, "SubscriptionBalanceStore::CloseOtherPlanNotice",
+		body("void SubscriptionBalanceStore::CloseOtherPlanNotice("),
+		"if(subscriptionState_)subscriptionState_.closeOtherPlanNotice();")
 
-	window := stripComments(readAppSource(t, "MainWindow.xaml.cpp"))
+	window := StripComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
 	requireCryptoPayOrder(t, "MainWindow::LoadCurrentDestination",
-		cryptoPayCode(definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::LoadCurrentDestination(")),
+		cryptoPayCode(DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::LoadCurrentDestination(")),
 		`if(tag==L"account"){`,
 		"Balance().Refresh();",
 		"Balance().RefreshSubscriptionState();")
@@ -217,12 +146,12 @@ func TestSubscriptionStateTrackerWiring(t *testing.T) {
 // notice, in a status row that hides while the line is empty, and reads the
 // sdk's key with the date and the price filled in.
 func TestTrialStatusLineWiring(t *testing.T) {
-	settings := stripComments(readAppSource(t, "SettingsPage.cpp"))
+	settings := StripComments(ReadAppSource(t, "SettingsPage.cpp"))
 	requireCryptoPayOrder(t, "SettingsPage::ApplySubscriptionState",
-		cryptoPayCode(definitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::ApplySubscriptionState(")),
+		cryptoPayCode(DefinitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::ApplySubscriptionState(")),
 		"if(trialStatusText_){trialStatusText_.Text(state.trial?hstring{substate::TrialStatusText(*state.trial)}:hstring{});}",
 		"if(!pastDueNotice_)return;")
-	text := cryptoPayCode(readAppSource(t, "SubscriptionStateText.cpp"))
+	text := cryptoPayCode(ReadAppSource(t, "SubscriptionStateText.cpp"))
 	requireCryptoPay(t, "SubscriptionStateText.cpp", text,
 		// {date}: a day in the reader's locale and time zone, the app's medium
 		// style (the code has no white space, inside its literals too)
@@ -236,15 +165,77 @@ func TestTrialStatusLineWiring(t *testing.T) {
 		"returnFormat(reminder.bodyKey,TrialPriceText(reminder.trial));")
 }
 
+// The other-plan notice sits under the payment failed notice in the same shape,
+// exactly while the sdk's state has it, in the sdk's words. It can be closed
+// only once we turned the other plan's renewal off, and the close goes to the
+// tracker, which keeps it. Its action shows while the notice has a page: ur.io's
+// opens signed in from the app's own constant, any other store's as the notice
+// names it.
+func TestOtherPlanNoticeWiring(t *testing.T) {
+	settings := StripComments(ReadAppSource(t, "SettingsPage.cpp"))
+	body := func(signature string) string {
+		return cryptoPayCode(DefinitionBody(t, "SettingsPage.cpp", settings, signature))
+	}
+	requireCryptoPayOrder(t, "SettingsPage::BuildSubscriptionSection", body("void SettingsPage::BuildSubscriptionSection("),
+		"card.Children().Append(pastDueNotice_);",
+		"otherPlanNotice_=InfoBar();",
+		"otherPlanNotice_.IsOpen(false);",
+		"otherPlanNotice_.Closed([](InfoBarconst&,InfoBarClosedEventArgsconst&args){if(args.Reason()!=InfoBarCloseReason::CloseButton)return;Balance().CloseOtherPlanNotice();});",
+		`otherPlanCancel_.Content(winrt::box_value(Loc("other_plan_cancel")));`,
+		"otherPlanCancel_.Click([this](autoconst&,autoconst&){OpenOtherPlan();});",
+		"otherPlanNotice_.Content(otherPlanCancel_);",
+		"otherPlanNotice_.Visibility(Visibility::Collapsed);",
+		"card.Children().Append(otherPlanNotice_);",
+		`manageSubscription_=NavRow(card,Loc("site_app_manage_subscription"),unused);`)
+	requireCryptoPay(t, "SettingsPage::ApplySubscriptionState", body("void SettingsPage::ApplySubscriptionState("),
+		"ApplyOtherPlan(state.otherPlan);")
+	requireCryptoPayOrder(t, "SettingsPage::ApplyOtherPlan", body("void SettingsPage::ApplyOtherPlan("),
+		"otherPlan_=notice;",
+		"otherPlanNotice_.Message(Loc(notice->messageKey));",
+		"otherPlanNotice_.IsClosable(notice->renewalOff);",
+		"otherPlanCancel_.Visibility(notice->cancelUrl.empty()?Visibility::Collapsed:Visibility::Visible);",
+		"otherPlanNotice_.IsOpen(notice.has_value());",
+		"otherPlanNotice_.Visibility(notice?Visibility::Visible:Visibility::Collapsed);")
+	requireCryptoPayOrder(t, "SettingsPage::OpenOtherPlan", body("winrt::fire_and_forget SettingsPage::OpenOtherPlan("),
+		"if(!otherPlan_||otherPlan_->cancelUrl.empty())co_return;",
+		"if(otherPlan_->cancelOnUrIo){OpenUpdatePayment();co_return;}",
+		"conststd::stringurl=otherPlan_->cancelUrl;",
+		"LaunchUriAsync(",
+		"if(launched)co_return;",
+		`accountSnackbar_.Show(Loc("something_went_wrong"),InfoBarSeverity::Error);`)
+}
+
+// The notice's words are the owner's of 2026-12-22: whole sentences, one per
+// store that still renews.
+func TestOtherPlanNoticeWords(t *testing.T) {
+	root := RepositoryRoot(t)
+	renews := func(store string) string {
+		return "You have two active payments for Pro. Your crypto payment arrived, but your " + store +
+			" plan still renews. Cancel it so you aren't charged again."
+	}
+	for key, want := range map[string]string{
+		"other_plan_renewal_off":   "Your crypto payment arrived. We turned off the renewal of your other Pro plan, so you won't be charged for it again.",
+		"other_plan_renews_apple":  renews("App Store"),
+		"other_plan_renews_google": renews("Google Play"),
+		"other_plan_renews_card":   renews("card"),
+		"other_plan_renews_gamma":  renews("Gamma"),
+		"other_plan_cancel":        "Cancel the other plan",
+	} {
+		if got := ReswValue(t, root, "en", key); got != want {
+			t.Errorf("en %s = %q, want %q", key, got, want)
+		}
+	}
+}
+
 // The notice's Pay with crypto opens the upgrade sheet's products with a coin
 // selected, which buys the year: the one this device paid with last while the
 // row offers it, else the one the sdk's tab choice picks. It starts nothing
-// until the buy button, and a guest goes to the conversion first, as for every
-// purchase.
+// until the buy button, and a guest the server refuses goes to the conversion
+// first, as for every purchase.
 func TestPayWithCryptoWiring(t *testing.T) {
-	window := stripComments(readAppSource(t, "MainWindow.xaml.cpp"))
-	show := definitionBody(t, "MainWindow.xaml.cpp", window, "winrt::fire_and_forget MainWindow::ShowCryptoPayment(")
-	if !strings.Contains(show, "if (balance_.guest)") || !strings.Contains(show, "DivertGuestToConversion(") {
+	window := StripComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
+	show := DefinitionBody(t, "MainWindow.xaml.cpp", window, "winrt::fire_and_forget MainWindow::ShowCryptoPayment(")
+	if !strings.Contains(show, "if (SignsInFirst())") || !strings.Contains(show, "DivertGuestToConversion(") {
 		t.Error("MainWindow::ShowCryptoPayment: a guest is not diverted to the conversion")
 	}
 	requireCryptoPayOrder(t, "MainWindow::ShowCryptoPayment", cryptoPayCode(show),
@@ -255,8 +246,8 @@ func TestPayWithCryptoWiring(t *testing.T) {
 		"self->sheetOpen_=false;",
 		"self->DivertGuestToConversion(")
 
-	sheets := stripComments(readAppSource(t, "BalanceSheets.cpp"))
-	create := cryptoPayCode(definitionBody(t, "BalanceSheets.cpp", sheets,
+	sheets := StripComments(ReadAppSource(t, "BalanceSheets.cpp"))
+	create := cryptoPayCode(DefinitionBody(t, "BalanceSheets.cpp", sheets,
 		"std::shared_ptr<UpgradeSheet> UpgradeSheet::CreateForCrypto("))
 	requireCryptoPayOrder(t, "UpgradeSheet::CreateForCrypto", create,
 		"autosheet=Make(root,sdk,balance,invoice,false);",
@@ -282,16 +273,16 @@ func TestPayWithCryptoWiring(t *testing.T) {
 // across runs, a sign-out dropping it, and its click opening Account's plan
 // pane. Nothing here disconnects.
 func TestTrialReminderWiring(t *testing.T) {
-	settings := stripComments(readAppSource(t, "SettingsPage.cpp"))
+	settings := StripComments(ReadAppSource(t, "SettingsPage.cpp"))
 	requireCryptoPayOrder(t, "SettingsPage::BuildGeneralSection",
-		cryptoPayCode(definitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::BuildGeneralSection(")),
+		cryptoPayCode(DefinitionBody(t, "SettingsPage.cpp", settings, "void SettingsPage::BuildGeneralSection(")),
 		`trialReminder_=ToggleRow(card,Loc("settings_trial_reminder"),Loc("settings_trial_reminder_description"));`,
 		"trialReminder_.IsOn(urnw::pages::TrialReminderOn());",
 		"urnw::pages::SetTrialReminderOn(trialReminder_.IsOn());")
 
-	controller := stripComments(readAppSource(t, "AppController.cpp"))
+	controller := StripComments(ReadAppSource(t, "AppController.cpp"))
 	body := func(signature string) string {
-		return cryptoPayCode(definitionBody(t, "AppController.cpp", controller, signature))
+		return cryptoPayCode(DefinitionBody(t, "AppController.cpp", controller, signature))
 	}
 	start := body("void AppController::Start(")
 	requireCryptoPay(t, "AppController::Start", start,
@@ -362,14 +353,14 @@ func TestTrialReminderWiring(t *testing.T) {
 // reminder's title, for the price in the reminder's yearly and monthly
 // bodies) take one.
 func TestSubscriptionStateStrings(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	tagged, err := os.ReadFile(filepath.Join(root, "app", "src", "App", "Strings", "windows-keys.txt"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	taggedKeys := readCatalogTaggedKeys(string(tagged))
 	for _, key := range subscriptionStateKeys {
-		if reswValue(t, root, "en", key) == "" {
+		if ReswValue(t, root, "en", key) == "" {
 			t.Errorf("en/Resources.resw has no %s", key)
 		}
 		if !taggedKeys[key] {
@@ -386,7 +377,7 @@ func TestSubscriptionStateStrings(t *testing.T) {
 	for _, catalog := range catalogs {
 		locale := filepath.Base(filepath.Dir(catalog))
 		for _, key := range twoPlaceholders {
-			value := reswValue(t, root, locale, key)
+			value := ReswValue(t, root, locale, key)
 			if value == "" {
 				continue
 			}
@@ -395,7 +386,7 @@ func TestSubscriptionStateStrings(t *testing.T) {
 			}
 		}
 		for _, key := range onePlaceholder {
-			value := reswValue(t, root, locale, key)
+			value := ReswValue(t, root, locale, key)
 			if value == "" {
 				continue
 			}
@@ -403,7 +394,7 @@ func TestSubscriptionStateStrings(t *testing.T) {
 				t.Errorf("%s/Resources.resw %s does not lower its one placeholder to {}: %q", locale, key, value)
 			}
 		}
-		if value := reswValue(t, root, locale, "trial_reminder_body"); strings.Contains(value, "{") {
+		if value := ReswValue(t, root, locale, "trial_reminder_body"); strings.Contains(value, "{") {
 			t.Errorf("%s/Resources.resw trial_reminder_body names a placeholder: %q", locale, value)
 		}
 	}

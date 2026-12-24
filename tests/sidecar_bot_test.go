@@ -22,7 +22,7 @@ func sidecarBotProgram(t *testing.T, mutate func(string) string) string {
 	if err != nil {
 		t.Fatal("the sidecar bot spec requires a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	source, err := os.ReadFile(filepath.Join(root, sidecarBotThread))
 	if err != nil {
 		t.Fatal(err)
@@ -92,7 +92,7 @@ func TestSidecarBotRejects(t *testing.T) {
 // card whose actions are different answers must not: only the question's may, where the
 // second action sends the answer that is marked in the list.
 func TestSidecarBotAnswersNeverFold(t *testing.T) {
-	area := filepath.Join(repositoryRoot(t), "app", "src", "App", "Sidecar", "Areas", "Bot")
+	area := filepath.Join(RepositoryRoot(t), "app", "src", "App", "Sidecar", "Areas", "Bot")
 	entries, err := os.ReadDir(area)
 	if err != nil {
 		t.Fatal(err)
@@ -135,7 +135,7 @@ func TestSidecarBotAnswersNeverFold(t *testing.T) {
 // out of sight. A line of the card's text can stand below its edge, and then a person
 // approves without having had it in sight.
 func TestSidecarBotWarningsStandOverTheButtons(t *testing.T) {
-	area := filepath.Join(repositoryRoot(t), "app", "src", "App", "Sidecar", "Areas", "Bot")
+	area := filepath.Join(RepositoryRoot(t), "app", "src", "App", "Sidecar", "Areas", "Bot")
 	source, err := os.ReadFile(filepath.Join(area, "RunCards.cpp"))
 	if err != nil {
 		t.Fatal(err)
@@ -163,7 +163,7 @@ func TestSidecarBotWarningsStandOverTheButtons(t *testing.T) {
 // (decision 1155); the rule itself is EndSeenCases of sidecar-core-tests.cpp. The words
 // name the yes, and what marks it stands in the same action.
 func TestSidecarBotApprovalsWaitForTheEnd(t *testing.T) {
-	area := filepath.Join(repositoryRoot(t), "app", "src", "App", "Sidecar", "Areas", "Bot")
+	area := filepath.Join(RepositoryRoot(t), "app", "src", "App", "Sidecar", "Areas", "Bot")
 	for _, yes := range []struct{ file, words, mark string }{
 		{"RunCards.cpp", `decision("bot_run_approve",`, "agrees = true;"},
 		{"RunCards.cpp", `.label = Loc("delivery_review_send_anyway")`, ".agrees = true}"},
@@ -209,7 +209,7 @@ func TestSidecarBotApprovalsWaitForTheEnd(t *testing.T) {
 // T35's review is what the person confirms: a command, a check and a path stand there
 // whole, in the block for exact text, and none of its other lines is cut.
 func TestSidecarBotReviewIsWhole(t *testing.T) {
-	area := filepath.Join(repositoryRoot(t), "app", "src", "App", "Sidecar", "Areas", "Bot")
+	area := filepath.Join(RepositoryRoot(t), "app", "src", "App", "Sidecar", "Areas", "Bot")
 	source, err := os.ReadFile(filepath.Join(area, "LeftOpenReview.cpp"))
 	if err != nil {
 		t.Fatal(err)

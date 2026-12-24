@@ -180,7 +180,7 @@ func orderOf(sources map[string]string) (places, faults []string) {
 
 func orderSources(t *testing.T) map[string]string {
 	t.Helper()
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	sources := map[string]string{}
 	for _, dir := range sidecarSourceDirs(t) {
 		files, err := filepath.Glob(filepath.Join(root, dir, "*.cpp"))
@@ -196,7 +196,7 @@ func orderSources(t *testing.T) map[string]string {
 			if err != nil {
 				t.Fatal(err)
 			}
-			sources[filepath.ToSlash(name)] = stripComments(strings.ReplaceAll(string(data), "\r\n", "\n"))
+			sources[filepath.ToSlash(name)] = StripComments(strings.ReplaceAll(string(data), "\r\n", "\n"))
 		}
 	}
 	return sources
@@ -216,7 +216,7 @@ func TestSidecarCodesDatesAndNumbersKeepTheirOrder(t *testing.T) {
 	// what a code of someone else's message and an exact text of the kit are drawn with
 	for file, key := range map[string]string{"Sidecar/Kit/Kit.xaml": "KitCodeTextStyle",
 		"Sidecar/Areas/Burner/Burner.xaml": "BurnerMessageTextStyle"} {
-		look := stripXamlComments(readAppSource(t, file))
+		look := stripXamlComments(ReadAppSource(t, file))
 		_, style, found := strings.Cut(look, `<Style x:Key="`+key+`"`)
 		style, _, _ = strings.Cut(style, "</Style>")
 		if !found || !strings.Contains(style, `Property="FlowDirection" Value="LeftToRight"`) ||

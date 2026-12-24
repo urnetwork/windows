@@ -293,8 +293,8 @@ type lowDataDecisionSources struct {
 
 func readLowDataDecisionSources(t *testing.T) lowDataDecisionSources {
 	t.Helper()
-	header := stripComments(readAppSource(t, "SdkHost.h"))
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	header := StripComments(ReadAppSource(t, "SdkHost.h"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 	var sources lowDataDecisionSources
 	for _, part := range lowDataDecisionParts {
 		declaration := part.declaration.FindString(header)
@@ -302,7 +302,7 @@ func readLowDataDecisionSources(t *testing.T) lowDataDecisionSources {
 			t.Fatalf("SdkHost.h no longer declares %s", part.name)
 		}
 		sources.declarations = append(sources.declarations, "  "+declaration)
-		sources.definitions = append(sources.definitions, definitionBody(t, "SdkHost.cpp", host, part.definition))
+		sources.definitions = append(sources.definitions, DefinitionBody(t, "SdkHost.cpp", host, part.definition))
 	}
 	if declaration := lowDataDecide.declaration.FindString(header); declaration != "" {
 		decided := lowDataDecided.FindString(header)
@@ -312,7 +312,7 @@ func readLowDataDecisionSources(t *testing.T) lowDataDecisionSources {
 		}
 		sources.declarations = append(sources.declarations, "  "+decided, "  "+declaration)
 		sources.members = append(sources.members, "  "+member)
-		sources.decide = definitionBody(t, "SdkHost.cpp", host, lowDataDecide.definition)
+		sources.decide = DefinitionBody(t, "SdkHost.cpp", host, lowDataDecide.definition)
 	}
 	return sources
 }
@@ -341,7 +341,7 @@ func runLowDataDecision(t *testing.T, sources lowDataDecisionSources, decide, as
 		t.Fatal(err)
 	}
 	if output, err := exec.Command(compiler, "-std=c++20", "-pthread", "-Wall", "-Wextra", "-Werror",
-		"-I", filepath.Join(repositoryRoot(t), "app", "src", "App"), cpp, "-o", program).CombinedOutput(); err != nil {
+		"-I", filepath.Join(RepositoryRoot(t), "app", "src", "App"), cpp, "-o", program).CombinedOutput(); err != nil {
 		t.Fatalf("build the low data warning decision: %v\n%s", err, output)
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
@@ -351,6 +351,7 @@ func runLowDataDecision(t *testing.T, sources lowDataDecisionSources, decide, as
 }
 
 func TestLowDataWarningIsDecidedOffTheUiThread(t *testing.T) {
+	t.Parallel()
 	sources := readLowDataDecisionSources(t)
 	if sources.decide == "" {
 		// before: Apply asked the two decisions on the ui thread
@@ -387,7 +388,7 @@ func TestLowDataWarningIsDecidedOffTheUiThread(t *testing.T) {
 // before anything it reads goes.
 func TestLowDataWarningDecisionWiring(t *testing.T) {
 	quote := regexp.QuoteMeta
-	balance := definitionBody(t, "SubscriptionBalance.cpp", stripComments(readAppSource(t, "SubscriptionBalance.cpp")),
+	balance := DefinitionBody(t, "SubscriptionBalance.cpp", StripComments(ReadAppSource(t, "SubscriptionBalance.cpp")),
 		"void SubscriptionBalanceStore::Apply(urnet::SubscriptionBalanceResult const& result) {")
 	quitRequireSequence(t, "SubscriptionBalanceStore::Apply", balance,
 		quote("const uint32_t generation = generation_;"),
@@ -400,19 +401,19 @@ func TestLowDataWarningDecisionWiring(t *testing.T) {
 			continue
 		}
 		for _, decision := range []string{"LowDataWarningForBalance(", "LowDataWarningEndedForBalance("} {
-			if strings.Contains(stripComments(source), decision) {
+			if strings.Contains(StripComments(source), decision) {
 				t.Errorf("%s calls %s: the sdk decides under its auth lock, so only DecideLowDataWarning's worker asks it", name, decision)
 			}
 		}
 	}
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
-	quitRequireSequence(t, "SdkHost::DecideLowDataWarning", definitionBody(t, "SdkHost.cpp", host, lowDataDecide.definition),
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
+	quitRequireSequence(t, "SdkHost::DecideLowDataWarning", DefinitionBody(t, "SdkHost.cpp", host, lowDataDecide.definition),
 		quote("lowDataDecider_.Post("),
 		quote("LowDataWarningForBalance(result);"),
 		quote("LowDataWarningEndedForBalance(result);"),
 		quote("if (done) done(warning, ended);"))
 	for _, signature := range []string{"SdkHost::~SdkHost() {", "void SdkHost::QuitInOrder("} {
-		quitRequireSequence(t, signature, definitionBody(t, "SdkHost.cpp", host, signature),
+		quitRequireSequence(t, signature, DefinitionBody(t, "SdkHost.cpp", host, signature),
 			quote("lowDataDecider_.Stop();"), quote("std::scoped_lock lock(mutex_);"))
 	}
 }

@@ -23,19 +23,19 @@ import (
 
 func feedbackSettingsSource(t *testing.T) string {
 	t.Helper()
-	return stripComments(readAppSource(t, "SettingsPage.cpp"))
+	return StripComments(ReadAppSource(t, "SettingsPage.cpp"))
 }
 
 func TestFeedbackSendEnabledIsTheSdksRule(t *testing.T) {
 	source := feedbackSettingsSource(t)
-	apply := definitionBody(t, "SettingsPage.cpp", source, "void SettingsPage::ApplyFeedbackSendButton()")
+	apply := DefinitionBody(t, "SettingsPage.cpp", source, "void SettingsPage::ApplyFeedbackSendButton()")
 	if !strings.Contains(apply, "urnet::feedbackSendEnabled(") {
 		t.Error("ApplyFeedbackSendButton does not ask the sdk (urnet::feedbackSendEnabled) whether the form can be sent")
 	}
 	if !strings.Contains(apply, "FeedbackSendButtonFor(feedbackSending_, formSendable)") {
 		t.Error("the Send button is not gated on the sdk's answer (FeedbackSendButtonFor(feedbackSending_, formSendable))")
 	}
-	constructor := definitionBody(t, "SettingsPage.cpp", source, "SettingsPage::SettingsPage(")
+	constructor := DefinitionBody(t, "SettingsPage.cpp", source, "SettingsPage::SettingsPage(")
 	for _, edit := range []string{"FeedbackText().TextChanged(", "FeedbackRating().ValueChanged("} {
 		at := strings.Index(constructor, edit)
 		if at < 0 {
@@ -54,7 +54,7 @@ func TestFeedbackSendEnabledIsTheSdksRule(t *testing.T) {
 
 func TestFeedbackSendGoesOutAsTheSdkBuildsIt(t *testing.T) {
 	source := feedbackSettingsSource(t)
-	send := definitionBody(t, "SettingsPage.cpp", source, "void SettingsPage::OnSendFeedback(")
+	send := DefinitionBody(t, "SettingsPage.cpp", source, "void SettingsPage::OnSendFeedback(")
 	if !strings.Contains(send, "urnet::feedbackSendArgsForForm(") {
 		t.Error("OnSendFeedback does not build the feedback with the sdk (urnet::feedbackSendArgsForForm)")
 	}
@@ -69,7 +69,7 @@ func TestFeedbackSendGoesOutAsTheSdkBuildsIt(t *testing.T) {
 
 func TestFeedbackSendFailureIsTheSdksKind(t *testing.T) {
 	source := feedbackSettingsSource(t)
-	send := definitionBody(t, "SettingsPage.cpp", source, "void SettingsPage::OnSendFeedback(")
+	send := DefinitionBody(t, "SettingsPage.cpp", source, "void SettingsPage::OnSendFeedback(")
 	if !strings.Contains(send, "urnet::feedbackSendErrorKindFor(") {
 		t.Error("OnSendFeedback does not judge the answer with the sdk (urnet::feedbackSendErrorKindFor)")
 	}
@@ -87,14 +87,14 @@ func TestFeedbackSendFailureIsTheSdksKind(t *testing.T) {
 			t.Errorf("a failed send does not show the app's own line by the call's kind (%s)", want)
 		}
 	}
-	if !strings.Contains(stripComments(readAppSource(t, "FeedbackSendState.h")), `"error_sending_feedback"`) {
+	if !strings.Contains(StripComments(ReadAppSource(t, "FeedbackSendState.h")), `"error_sending_feedback"`) {
 		t.Error(`FeedbackSendState.h no longer words a failed send (error_sending_feedback)`)
 	}
 }
 
 func TestFeedbackEmailReasonClearsByTheSdksRule(t *testing.T) {
 	source := feedbackSettingsSource(t)
-	send := definitionBody(t, "SettingsPage.cpp", source, "void SettingsPage::OnSendFeedback(")
+	send := DefinitionBody(t, "SettingsPage.cpp", source, "void SettingsPage::OnSendFeedback(")
 	if !strings.Contains(send, "urnet::feedbackEmailReasonAfterSend(") {
 		t.Error("OnSendFeedback does not clear the email reason through the sdk (urnet::feedbackEmailReasonAfterSend)")
 	}

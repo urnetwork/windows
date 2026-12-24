@@ -20,16 +20,16 @@ import (
 //     snapshot of the showing.
 func TestHotspotProxySheetDrawsTheControllersFocus(t *testing.T) {
 	for name, source := range appSourceFiles(t, ".h", ".cpp") {
-		code := stripComments(source)
+		code := StripComments(source)
 		for _, clear := range []string{"setFocusDeviceId(", "SetHotspotProxyFocusDeviceId(", "FocusSeen("} {
 			if strings.Contains(code, clear) {
 				t.Errorf("%s clears the controller's focus itself (%s)", name, clear)
 			}
 		}
 	}
-	sheet := stripComments(readAppSource(t, "HotspotProxySheet.cpp"))
-	apply := definitionBody(t, "HotspotProxySheet.cpp", sheet, "void HotspotProxySheet::Apply(")
-	provideRequire(t, "HotspotProxySheet::Apply", apply,
+	sheet := StripComments(ReadAppSource(t, "HotspotProxySheet.cpp"))
+	apply := DefinitionBody(t, "HotspotProxySheet.cpp", sheet, "void HotspotProxySheet::Apply(")
+	ProvideRequire(t, "HotspotProxySheet::Apply", apply,
 		"if (!focusDeviceId.empty() && focusDeviceId != focusDeviceId_) flow_ = hotspotproxy::Flow{};",
 		"focusDeviceId_ = focusDeviceId;",
 		"devices_ = hotspotproxy::DevicesFor(snapshot->status, snapshot->devices, focusDeviceId_,")

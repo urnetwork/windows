@@ -19,7 +19,7 @@ import (
 // gives (it also doubles the free daily and referral data), so no app source
 // may show it again.
 func TestNoSeekerVerification(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	appDir := filepath.Join(root, "app", "src", "App")
 	entries, err := os.ReadDir(appDir)
 	if err != nil {
@@ -51,7 +51,7 @@ func TestNoSeekerVerification(t *testing.T) {
 	}
 
 	// what stays: the multiplier row, gated on the points breakdown alone
-	if !strings.Contains(readAppSource(t, "WalletPage.cpp"), "if (accountPoints_.multiplier > 0)") {
+	if !strings.Contains(ReadAppSource(t, "WalletPage.cpp"), "if (accountPoints_.multiplier > 0)") {
 		t.Error("WalletPage.cpp: the multiplier row does not follow the points breakdown's multiplier")
 	}
 }

@@ -410,6 +410,25 @@ PaneListRowButton MakePaneListRowButton(double height) {
   return out;
 }
 
+Controls::Button MakeRowButton(UIElement const& content, winrt::hstring const& name) {
+  Controls::Button button;
+  if (auto style = StyleByKey(L"UrPaneRowButtonStyle")) button.Style(style);
+  button.Content(content);
+  button.HorizontalAlignment(HorizontalAlignment::Stretch);
+  button.HorizontalContentAlignment(HorizontalAlignment::Stretch);
+  Automation::AutomationProperties::SetName(button, name);
+  return button;
+}
+
+Controls::Button MakeRowLineButton(UIElement const& content, winrt::hstring const& name) {
+  Controls::Button button = MakeRowButton(content, name);
+  button.MinHeight(0);
+  button.Padding(Thickness{0, 0, 0, 0});
+  button.BorderThickness(Thickness{0, 0, 0, 0});
+  button.HorizontalAlignment(HorizontalAlignment::Left);
+  return button;
+}
+
 void SetPaneListRowSelected(PaneListRowButton const& row, bool selected) {
   if (!row.root) return;
   // the row fill: the card's color in the dark theme, the step up from the

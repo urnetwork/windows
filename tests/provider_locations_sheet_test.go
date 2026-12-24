@@ -524,7 +524,7 @@ func runProviderSheetCalls(t *testing.T, declarations, members, definitions []st
 	if err := os.WriteFile(cpp, []byte(source), 0600); err != nil {
 		t.Fatal(err)
 	}
-	include := filepath.Join(repositoryRoot(t), "app", "src", "App")
+	include := filepath.Join(RepositoryRoot(t), "app", "src", "App")
 	if output, err := exec.Command(compiler, "-std=c++20", "-pthread", "-Wall", "-Wextra", "-Werror",
 		"-I", include, cpp, "-o", program).CombinedOutput(); err != nil {
 		t.Fatalf("build the provider-locations sheet calls: %v\n%s", err, output)
@@ -540,8 +540,8 @@ func runProviderSheetCalls(t *testing.T, declarations, members, definitions []st
 // providerSheetCalls' order
 func providerSheetSources(t *testing.T) (declarations, members, used, calls []string) {
 	t.Helper()
-	header := stripComments(readAppSource(t, "SdkHost.h"))
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	header := StripComments(ReadAppSource(t, "SdkHost.h"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 	for _, call := range append([]providerSheetCall{providerSheetPostWrite}, providerSheetCalls...) {
 		declaration := call.declaration.FindString(header)
 		if declaration == "" {
@@ -549,10 +549,10 @@ func providerSheetSources(t *testing.T) (declarations, members, used, calls []st
 		}
 		declarations = append(declarations, "  "+declaration)
 	}
-	used = append(used, definitionBody(t, "SdkHost.cpp", host, providerSheetPostWrite.definition))
+	used = append(used, DefinitionBody(t, "SdkHost.cpp", host, providerSheetPostWrite.definition))
 	if declaration := providerSheetController.declaration.FindString(header); declaration != "" {
 		declarations = append(declarations, "  "+declaration)
-		used = append(used, definitionBody(t, "SdkHost.cpp", host, providerSheetController.definition))
+		used = append(used, DefinitionBody(t, "SdkHost.cpp", host, providerSheetController.definition))
 	}
 	member := providerSheetControllerMember.FindString(header)
 	if member == "" {
@@ -560,12 +560,13 @@ func providerSheetSources(t *testing.T) (declarations, members, used, calls []st
 	}
 	members = append(members, "  "+member)
 	for _, call := range providerSheetCalls {
-		calls = append(calls, definitionBody(t, "SdkHost.cpp", host, call.definition))
+		calls = append(calls, DefinitionBody(t, "SdkHost.cpp", host, call.definition))
 	}
 	return declarations, members, used, calls
 }
 
 func TestProviderLocationsSheetDoesNotWaitOnTheBringUp(t *testing.T) {
+	t.Parallel()
 	declarations, members, used, calls := providerSheetSources(t)
 	output, err := runProviderSheetCalls(t, declarations, members, append(append([]string{}, used...), calls...))
 	if err != nil {
@@ -619,7 +620,7 @@ func TestProviderLocationsSheetDoesNotWaitOnTheBringUp(t *testing.T) {
 // under pendingMutex_ (RequestSession) and returns. a call added to the sheet
 // that is not among them is a call nothing shows answers on the ui thread
 func TestProviderLocationsSheetCallsOnlyCallsThatAnswer(t *testing.T) {
-	sheet := stripComments(readAppSource(t, "ProviderLocationsSheet.cpp"))
+	sheet := StripComments(ReadAppSource(t, "ProviderLocationsSheet.cpp"))
 	answering := map[string]bool{"Connect": true}
 	for _, call := range providerSheetCalls {
 		answering[call.name] = true
@@ -633,11 +634,11 @@ func TestProviderLocationsSheetCallsOnlyCallsThatAnswer(t *testing.T) {
 			t.Errorf("ProviderLocationsSheet.cpp calls SdkHost::%s on the ui thread, which no test shows answers while the bring-up holds mutex_", call[1])
 		}
 	}
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 	for _, signature := range []string{
 		"void SdkHost::Connect(const urnet::ConnectLocation& location)",
 		"void SdkHost::RequestSession(SessionRequest request)",
 	} {
-		requireNone(t, signature, definitionBody(t, "SdkHost.cpp", host, signature), "lock(mutex_)")
+		requireNone(t, signature, DefinitionBody(t, "SdkHost.cpp", host, signature), "lock(mutex_)")
 	}
 }

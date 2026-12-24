@@ -15,7 +15,7 @@ import (
 // Windows read and bucketed them itself, and wiped the figures to "-" when a
 // reload failed. The Refer page's referral figure is the sdk's sum too.
 func TestAccountPointsAreTheSdks(t *testing.T) {
-	page := stripComments(readAppSource(t, "WalletPage.cpp"))
+	page := StripComments(ReadAppSource(t, "WalletPage.cpp"))
 	for _, want := range []string{
 		"accountPointsVc_.emplace(Sdk().api().openAccountPointsViewController());",
 		"if (accountPointsVc_) accountPointsVc_->refresh();",
@@ -44,7 +44,7 @@ func TestAccountPointsAreTheSdks(t *testing.T) {
 			t.Errorf("WalletPage.cpp keeps its own bucketing: %s", gone)
 		}
 	}
-	referrals := stripComments(readAppSource(t, "ReferralsPage.cpp"))
+	referrals := StripComments(ReadAppSource(t, "ReferralsPage.cpp"))
 	if !strings.Contains(referrals, "urnet::accountPointsSumsOf(result->network_points)") ||
 		strings.Contains(referrals, "kEventReferral") {
 		t.Error("ReferralsPage.cpp sums the referral points itself")

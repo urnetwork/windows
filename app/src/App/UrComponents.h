@@ -373,6 +373,17 @@ struct PaneListRowButton {
 };
 PaneListRowButton MakePaneListRowButton(double height = 36);
 
+// A row around content the caller built, for the sheets' lists. `name` is what a
+// screen reader says for the row, so it carries the state the row draws in colour.
+winrt::Microsoft::UI::Xaml::Controls::Button MakeRowButton(
+    winrt::Microsoft::UI::Xaml::UIElement const& content, winrt::hstring const& name);
+
+// One line inside such a row with an action of its own, like copying what it shows.
+// It has to be a Button: the row's Click comes from the press, and only a nested
+// Button takes the press. A Tapped handler that marks itself handled does not stop it.
+winrt::Microsoft::UI::Xaml::Controls::Button MakeRowLineButton(
+    winrt::Microsoft::UI::Xaml::UIElement const& content, winrt::hstring const& name);
+
 // Paint a selectable row as the selected one. Called on every row of a list on
 // every selection change, with `selected` true for exactly one of them.
 //

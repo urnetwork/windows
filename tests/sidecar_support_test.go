@@ -21,7 +21,7 @@ func sidecarSupportProgram(t *testing.T, mutate func(string) string) string {
 	if err != nil {
 		t.Fatal("the sidecar support spec requires a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	source, err := os.ReadFile(filepath.Join(root, sidecarSupportRules))
 	if err != nil {
 		t.Fatal(err)

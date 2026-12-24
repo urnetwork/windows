@@ -248,8 +248,8 @@ int main() {
           std::string("the code \"") + code + "\" does not end the attempt");
   }
 
-  // the crypto invoice's start or requote: a refusal reads by the rule above,
-  // with something_went_wrong as the screen's own line
+  // the crypto invoice's requote: a refusal reads by the rule above, with
+  // something_went_wrong as the screen's own line
   CheckText({screenKey, words}, urnw::CryptoInvoiceFailureTextFor("rate_limited", words),
             "the crypto invoice's refusal without a line of its own");
   CheckText({"site_payment_error_plan_unavailable", ""},
@@ -276,6 +276,30 @@ int main() {
             "the crypto invoice's failed: the screen's line, never the call's text");
   CheckText({screenKey, ""}, urnw::CryptoInvoiceFailureTextFor("", callText),
             "the crypto invoice's answer that could not be read: the screen's line alone");
+
+  // the crypto invoice's start, before there is anything to pay: every line
+  // that is not about the service or the sign-in says nothing was charged
+  // (something_went_wrong left the reader to guess)
+  CheckText({"payment_failed_not_charged", words}, urnw::CryptoStartFailureTextFor("rate_limited", words),
+            "the crypto start's refusal without a line of its own");
+  CheckText({"payment_failed_not_charged", ""}, urnw::CryptoStartFailureTextFor("start_failed", words),
+            "the crypto start's start_failed");
+  CheckText({"site_payment_error_plan_unavailable", ""},
+            urnw::CryptoStartFailureTextFor("plan_unavailable", words),
+            "the crypto start's refusal with a line of its own");
+  for (const char* code : {"", urnw::apierror::kFailed}) {
+    CheckText({"site_payment_error_outcome_unknown", ""}, urnw::CryptoStartFailureTextFor(code, callText),
+              std::string("the crypto start's \"") + code + "\": no answer, never the call's text");
+  }
+  for (const char* kind : {urnw::apierror::kOutcomeUnknown, urnw::apierror::kInProgress}) {
+    CheckText({"crypto_invoice_outcome_unknown", ""}, urnw::CryptoStartFailureTextFor(kind, callText),
+              std::string("the crypto start's ") + kind);
+  }
+  CheckText({"api_error_busy", ""},
+            urnw::CryptoStartFailureTextFor(urnw::apierror::kRetryShortly, callText),
+            "the crypto start's retry_shortly");
+  CheckText({"api_error_sign_in_again", ""},
+            urnw::CryptoStartFailureTextFor(urnw::apierror::kNotSent, callText), "the crypto start's not_sent");
 
 #if defined(URNW_PAYMENT_REFUSAL_TESTS_SDK)
   // the server's json, through the header's conversions

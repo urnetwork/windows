@@ -36,6 +36,7 @@ struct CardActions {
   std::function<void()> openKeyScreen;  // Back up your key, View key (OpenScreen)
   std::function<void()> reload;         // Retry, after a store that couldn't answer (Reload)
   std::function<void()> changeWallet;   // Change wallet: the consent sheet with the key offer
+  std::function<void()> convert;        // Convert to TAO: its sheet (BittensorConvertSheet.h)
 };
 
 // Draws the key's part of the payout card for `layout` into `host`, which it

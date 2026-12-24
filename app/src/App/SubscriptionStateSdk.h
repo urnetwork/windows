@@ -1,7 +1,8 @@
 // The sdk's side of the subscription notices (SubscriptionState.h). This is
 // the one place that names the tracker's structs (urnet::SubscriptionState,
-// PaymentFailedNotice, TrialStatus, TrialReminderPlan, TrialReminder) and their
-// fields, and it holds the store keys and actions SubscriptionState.h names to
+// PaymentFailedNotice, OtherPlanNotice, TrialStatus, TrialReminderPlan,
+// TrialReminder, BuyProOffer) and the change to yearly's (PlanChangeState), and
+// their fields, and it holds the store keys and actions SubscriptionState.h names to
 // the sdk's constants. Everything else in the app reads the views, so a change
 // in the generated wrapper is a change here alone.
 //
@@ -25,6 +26,7 @@
 
 #include <urnetwork_sdk.hpp>
 
+#include "PlanChange.h"
 #include "SubscriptionState.h"
 
 namespace urnw::substate {
@@ -35,6 +37,43 @@ static_assert(std::string_view(urnet::PaymentFailedMessageRenewal) == kPaymentFa
 static_assert(std::string_view(urnet::PaymentFailedActionRetry) == kPaymentFailedActionRetry);
 static_assert(std::string_view(urnet::PaymentFailedActionUpdatePayment) == kPaymentFailedActionUpdatePayment);
 static_assert(std::string_view(urnet::PaymentFailedActionPayWithCrypto) == kPaymentFailedActionPayWithCrypto);
+static_assert(std::string_view(urnet::OtherPlanMessageRenewalOff) == kOtherPlanRenewalOff);
+static_assert(std::string_view(urnet::OtherPlanMessageRenewsApple) == kOtherPlanRenewsApple);
+static_assert(std::string_view(urnet::OtherPlanMessageRenewsGoogle) == kOtherPlanRenewsGoogle);
+static_assert(std::string_view(urnet::OtherPlanMessageRenewsCard) == kOtherPlanRenewsCard);
+static_assert(std::string_view(urnet::OtherPlanMessageRenewsGamma) == kOtherPlanRenewsGamma);
+static_assert(std::string_view(urnet::OtherPlanActionCancel) == kOtherPlanActionCancel);
+static_assert(std::string_view(urnet::OtherPlanCardMessageRenewalOff) == kOtherPlanCardRenewalOff);
+static_assert(std::string_view(urnet::OtherPlanCardMessageRenewsApple) == kOtherPlanCardRenewsApple);
+static_assert(std::string_view(urnet::OtherPlanCardMessageRenewsGoogle) == kOtherPlanCardRenewsGoogle);
+static_assert(std::string_view(urnet::OtherPlanCardMessageRenewsGamma) == kOtherPlanCardRenewsGamma);
+static_assert(std::string_view(urnet::BuyProKindGetPro) == kBuyProKindGetPro);
+static_assert(std::string_view(urnet::BuyProKindAddYear) == kBuyProKindAddYear);
+static_assert(std::string_view(urnet::BuyProKindChangeToYearly) == kBuyProKindChangeToYearly);
+static_assert(std::string_view(urnet::BuyProLabelGetPro) == kBuyProLabelGetPro);
+static_assert(std::string_view(urnet::BuyProLabelRenew) == kBuyProLabelRenew);
+static_assert(std::string_view(urnet::BuyProLabelAddYear) == kBuyProLabelAddYear);
+static_assert(std::string_view(urnet::BuyProLabelChangeToYearly) == kBuyProLabelChangeToYearly);
+static_assert(std::string_view(urnet::BuyProNoteNewYear) == kBuyProNoteNewYear);
+static_assert(std::string_view(urnet::BuyProNoteDifference) == kBuyProNoteDifference);
+static_assert(std::string_view(urnet::BuyProNoteNewPlan) == kBuyProNoteNewPlan);
+static_assert(std::string_view(urnet::GuestSignInAfterPayment) == kGuestSignInAfterPayment);
+static_assert(std::string_view(urnet::GuestSignInTitle) == kGuestSignInTitle);
+static_assert(std::string_view(urnet::GuestSignInBody) == kGuestSignInBody);
+static_assert(std::string_view(urnet::GuestSignInPutOff) == kGuestSignInPutOff);
+static_assert(std::string_view(urnet::GuestSignOutTitle) == kGuestSignOutTitle);
+static_assert(std::string_view(urnet::GuestSignOutBody) == kGuestSignOutBody);
+static_assert(std::string_view(urnet::GuestSignOutAnyway) == kGuestSignOutAnyway);
+static_assert(std::string_view(urnet::PlanChangePhaseNone) == planchange::kPhaseNone);
+static_assert(std::string_view(urnet::PlanChangePhaseLoading) == planchange::kPhaseLoading);
+static_assert(std::string_view(urnet::PlanChangePhaseLoadFailed) == planchange::kPhaseLoadFailed);
+static_assert(std::string_view(urnet::PlanChangePhaseReady) == planchange::kPhaseReady);
+static_assert(std::string_view(urnet::PlanChangePhasePaying) == planchange::kPhasePaying);
+static_assert(std::string_view(urnet::PlanChangePhaseConfirm) == planchange::kPhaseConfirm);
+static_assert(std::string_view(urnet::PlanChangePhaseChanged) == planchange::kPhaseChanged);
+static_assert(std::string_view(urnet::PlanChangePhasePastDue) == planchange::kPhasePastDue);
+static_assert(std::string_view(urnet::PlanChangePhaseUnavailable) == planchange::kPhaseUnavailable);
+static_assert(std::string_view(urnet::PaymentFailedMessageNotStarted) == planchange::kMessageNotStarted);
 static_assert(std::string_view(urnet::TrialStatusMessageThenYearly) == kTrialStatusThenYearly);
 static_assert(std::string_view(urnet::TrialStatusMessageThenMonthly) == kTrialStatusThenMonthly);
 static_assert(std::string_view(urnet::TrialStatusMessageRenews) == kTrialStatusRenews);
@@ -55,6 +94,47 @@ inline PaymentFailedView PaymentFailedFromSdk(const urnet::PaymentFailedNotice& 
   };
 }
 
+inline OtherPlanView OtherPlanFromSdk(const urnet::OtherPlanNotice& notice) {
+  return OtherPlanView{
+      .messageKey = notice.MessageKey,
+      .renewalOff = notice.RenewalOff,
+      .cancelUrl = notice.CancelUrl,
+      .cancelOnUrIo = notice.CancelOnUrIo,
+  };
+}
+
+// The button for the plan the app shows (SubscriptionStateTracker::
+// getBuyProOffer), nullopt for none.
+inline std::optional<BuyProView> BuyProFromSdk(const std::optional<urnet::BuyProOffer>& offer) {
+  if (!offer) return std::nullopt;
+  return BuyProView{
+      .kind = offer->Kind,
+      .labelKey = offer->LabelKey,
+      .noteKey = offer->NoteKey,
+      .cryptoOnly = offer->CryptoOnly,
+  };
+}
+
+// The change of a monthly card plan to yearly (PlanChangeViewController::
+// getState), as its sheet draws it (PlanChange.h).
+inline std::optional<planchange::Amount> PlanChangeAmountFromSdk(const std::optional<urnet::SubscriptionPrice>& price) {
+  if (!price) return std::nullopt;
+  return planchange::Amount{.amountMicros = price->amount_micros, .currency = price->currency};
+}
+
+inline planchange::PlanChangeView PlanChangeFromSdk(const std::optional<urnet::PlanChangeState>& state) {
+  planchange::PlanChangeView view;
+  if (!state) return view;
+  view.phase = state->phase;
+  view.amountDue = PlanChangeAmountFromSdk(state->amount_due);
+  view.credit = PlanChangeAmountFromSdk(state->credit);
+  view.endTimeMillis = state->end_time_millis;
+  view.renewPrice = PlanChangeAmountFromSdk(state->renew_price);
+  view.confirmUrl = state->confirm_url;
+  view.messageKey = state->message_key;
+  return view;
+}
+
 inline TrialStatusView TrialFromSdk(const urnet::TrialStatus& trial) {
   return TrialStatusView{
       .endTimeMillis = trial.EndTimeMillis,
@@ -71,7 +151,9 @@ inline SubscriptionStateView StateFromSdk(const std::optional<urnet::Subscriptio
   SubscriptionStateView view;
   if (!state) return view;
   if (state->PaymentFailed) view.paymentFailed = PaymentFailedFromSdk(*state->PaymentFailed);
+  if (state->OtherPlan) view.otherPlan = OtherPlanFromSdk(*state->OtherPlan);
   if (state->Trial) view.trial = TrialFromSdk(*state->Trial);
+  view.asksGuestSignIn = state->GuestSignIn == urnet::GuestSignInAfterPayment;
   view.trialKnown = state->TrialKnown;
   return view;
 }

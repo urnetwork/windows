@@ -18,92 +18,92 @@ import (
 // The gate and the host: closed until the sdk opens it, off the UI thread, checked
 // against the sign-in, and given up at the quit in bounded time.
 func TestSidecarHostWiring(t *testing.T) {
-	host := stripComments(readAppSource(t, "Sidecar/Host/SidecarHost.cpp"))
-	provideRequireOrder(t, "SidecarHost::End", definitionBody(t, "SidecarHost.cpp", host, "bool SidecarHost::End() {"),
+	host := StripComments(ReadAppSource(t, "Sidecar/Host/SidecarHost.cpp"))
+	ProvideRequireOrder(t, "SidecarHost::End", DefinitionBody(t, "SidecarHost.cpp", host, "bool SidecarHost::End() {"),
 		"gate_.SetSignIn(std::nullopt);", "workers_.Stop(settings_.endWaitMillis)")
 
 	// each of the daemon's actions with a button does something when it is pressed
-	words := stripComments(readAppSource(t, "Sidecar/Core/StateWords.h"))
-	buttons := definitionBody(t, "StateWords.h", words, "inline const char* DaemonActionKey(std::string_view action) {")
-	do := definitionBody(t, "SidecarHost.cpp", host, "void SidecarHost::Do(const std::string& actionId) {")
+	words := StripComments(ReadAppSource(t, "Sidecar/Core/StateWords.h"))
+	buttons := DefinitionBody(t, "StateWords.h", words, "inline const char* DaemonActionKey(std::string_view action) {")
+	do := DefinitionBody(t, "SidecarHost.cpp", host, "void SidecarHost::Do(const std::string& actionId) {")
 	actions := regexp.MustCompile(`action == ("\w+")`).FindAllStringSubmatch(buttons, -1)
 	if len(actions) < 5 {
 		t.Errorf("DaemonActionKey: found %d actions with a button, expected 5 or more", len(actions))
 	}
 	for _, action := range actions {
-		provideRequire(t, "SidecarHost::Do", do, "actionId == "+action[1])
+		ProvideRequire(t, "SidecarHost::Do", do, "actionId == "+action[1])
 	}
 
-	sdkHost := sdkHostSource(t)
+	sdkHost := SdkHostSource(t)
 	for signature, open := range map[string]string{
 		"urnet::SidecarShellViewController SdkHost::OpenSidecarShell(std::uint64_t epoch) {":            "openSidecarShellViewController()",
 		"std::pair<urnet::SidecarDaemon, urnet::Api> SdkHost::OpenSidecarDaemon(std::uint64_t epoch) {": "openSidecarDaemon(",
 		"urnet::Api SdkHost::OpenMemberApi(std::uint64_t epoch) {":                                      "networkSpace_->getApi()",
 	} {
-		body := definitionBody(t, "SdkHost.cpp", sdkHost, signature)
-		provideRequireOrder(t, signature, body, "std::scoped_lock lock(mutex_);", "!AuthEventIsCurrent(epoch)")
-		provideRequireOrder(t, signature, body, "!AuthEventIsCurrent(epoch)", open)
+		body := DefinitionBody(t, "SdkHost.cpp", sdkHost, signature)
+		ProvideRequireOrder(t, signature, body, "std::scoped_lock lock(mutex_);", "!AuthEventIsCurrent(epoch)")
+		ProvideRequireOrder(t, signature, body, "!AuthEventIsCurrent(epoch)", open)
 	}
 	// a shipping build has no switch of its own: only the network's answer opens the gate
-	shell := definitionBody(t, "SdkHost.cpp", sdkHost,
+	shell := DefinitionBody(t, "SdkHost.cpp", sdkHost,
 		"urnet::SidecarShellViewController SdkHost::OpenSidecarShell(std::uint64_t epoch) {")
 	debug, shipping, _ := strings.Cut(shell, "#else")
-	provideRequire(t, "OpenSidecarShell in a debug build", debug, "#if defined(_DEBUG)", "shell.setDeveloperShell(")
-	provideRequire(t, "OpenSidecarShell as shipped", shipping, "shell.setBuild(")
+	ProvideRequire(t, "OpenSidecarShell in a debug build", debug, "#if defined(_DEBUG)", "shell.setDeveloperShell(")
+	ProvideRequire(t, "OpenSidecarShell as shipped", shipping, "shell.setBuild(")
 	if strings.Contains(shipping, "setDeveloperShell") || strings.Contains(shipping, "true") {
 		t.Error("OpenSidecarShell lets a shipping build open the gate by itself")
 	}
 
-	controller := stripComments(readAppSource(t, "AppController.cpp"))
-	provideRequireOrder(t, "the auth handler", controller, "sidecar_.SetSignIn(epoch);", "OnAuthState(s, e);")
-	shutdown := definitionBody(t, "AppController.cpp", controller, "void AppController::Shutdown(")
-	provideRequireOrder(t, "Shutdown", shutdown, "window_ = nullptr;", "const bool sidecarEnded = sidecar_.End();")
-	provideRequire(t, "Shutdown", shutdown, "if (!sidecarEnded) LeaveAppToProcessExit();")
+	controller := StripComments(ReadAppSource(t, "AppController.cpp"))
+	ProvideRequireOrder(t, "the auth handler", controller, "sidecar_.SetSignIn(epoch);", "OnAuthState(s, e);")
+	shutdown := DefinitionBody(t, "AppController.cpp", controller, "void AppController::Shutdown(")
+	ProvideRequireOrder(t, "Shutdown", shutdown, "window_ = nullptr;", "const bool sidecarEnded = sidecar_.End();")
+	ProvideRequire(t, "Shutdown", shutdown, "if (!sidecarEnded) LeaveAppToProcessExit();")
 }
 
 // The shipped window is what it was while the gate is closed: the shell takes the
 // navigation as it opens and gives it back as it ends.
 func TestSidecarShellWiring(t *testing.T) {
-	window := stripComments(readAppSource(t, "MainWindow.xaml.cpp"))
-	changed := definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OnSidecarChanged() {")
-	provideRequireOrder(t, "OnSidecarChanged", changed, "if (!urnw::App().sidecarHost().isOpen()) {",
+	window := StripComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
+	changed := DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OnSidecarChanged() {")
+	ProvideRequireOrder(t, "OnSidecarChanged", changed, "if (!urnw::App().sidecarHost().isOpen()) {",
 		"if (!sidecarShell_) return;")
-	provideRequireOrder(t, "OnSidecarChanged", changed, "if (!sidecarShell_) return;", "OpenSidecarShell();")
-	provideRequireOrder(t, "OnSidecarChanged", changed, "sidecarShell_->End()", "SelectDestination(tag);")
-	provideRequireOrder(t, "OnNavSelectionChanged",
-		definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OnNavSelectionChanged("),
+	ProvideRequireOrder(t, "OnSidecarChanged", changed, "if (!sidecarShell_) return;", "OpenSidecarShell();")
+	ProvideRequireOrder(t, "OnSidecarChanged", changed, "sidecarShell_->End()", "SelectDestination(tag);")
+	ProvideRequireOrder(t, "OnNavSelectionChanged",
+		DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OnNavSelectionChanged("),
 		"if (sidecarShown_) return;", "ShowDestination(tag);")
-	provideRequireOrder(t, "~MainWindow", definitionBody(t, "MainWindow.xaml.cpp", window, "MainWindow::~MainWindow() {"),
+	ProvideRequireOrder(t, "~MainWindow", DefinitionBody(t, "MainWindow.xaml.cpp", window, "MainWindow::~MainWindow() {"),
 		"sidecarShell_.reset();", "connect_.reset();")
 	// the survey's own item goes with the shipped navigation, so Settings has it then
 	// and only then
-	provideRequireOrder(t, "OnSidecarChanged", changed, "sidecarShell_->End()", "settings_->ShowSurveyRow(false);")
-	provideRequire(t, "OpenSidecarShell",
-		definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OpenSidecarShell() {"),
+	ProvideRequireOrder(t, "OnSidecarChanged", changed, "sidecarShell_->End()", "settings_->ShowSurveyRow(false);")
+	ProvideRequire(t, "OpenSidecarShell",
+		DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OpenSidecarShell() {"),
 		"settings_->ShowSurveyRow(true);")
-	provideRequire(t, "SettingsPage.h", readAppSource(t, "SettingsPage.h"), "bool surveyRowShown_ = false;")
-	provideRequireOrder(t, "BuildGeneralSection",
-		definitionBody(t, "SettingsPage.cpp", stripComments(readAppSource(t, "SettingsPage.cpp")),
+	ProvideRequire(t, "SettingsPage.h", ReadAppSource(t, "SettingsPage.h"), "bool surveyRowShown_ = false;")
+	ProvideRequireOrder(t, "BuildGeneralSection",
+		DefinitionBody(t, "SettingsPage.cpp", StripComments(ReadAppSource(t, "SettingsPage.cpp")),
 			"void SettingsPage::BuildGeneralSection("),
 		"w_.OpenSurvey();", "ShowSurveyRow(surveyRowShown_);")
 	// in Arabic and Persian the shell mirrors the navigation, and gives it back as it was
-	shell := stripComments(readAppSource(t, "Sidecar/Shell/SidecarShell.cpp"))
-	provideRequire(t, "SidecarShell::Build", definitionBody(t, "SidecarShell.cpp", shell, "void SidecarShell::Build() {"),
+	shell := StripComments(ReadAppSource(t, "Sidecar/Shell/SidecarShell.cpp"))
+	ProvideRequire(t, "SidecarShell::Build", DefinitionBody(t, "SidecarShell.cpp", shell, "void SidecarShell::Build() {"),
 		"frame_.nav.FlowDirection(", "frame_.destinations.FlowDirection(xaml::FlowDirection::LeftToRight);")
-	provideRequire(t, "SidecarShell::End", definitionBody(t, "SidecarShell.cpp", shell, "std::string SidecarShell::End() {"),
+	ProvideRequire(t, "SidecarShell::End", DefinitionBody(t, "SidecarShell.cpp", shell, "std::string SidecarShell::End() {"),
 		"part.ClearValue(xaml::FrameworkElement::FlowDirectionProperty());")
 	// a page's controllers stop when it has left, not where a width gives it another place
 	// or the window is minimized (tools/sidecar-core-tests.cpp InSightCases)
-	provideRequire(t, "SidecarShell::Show", definitionBody(t, "SidecarShell.cpp", shell, "void SidecarShell::Show() {"),
+	ProvideRequire(t, "SidecarShell::Show", DefinitionBody(t, "SidecarShell.cpp", shell, "void SidecarShell::Show() {"),
 		"Put(list, page);", "inSight_.Show(list, page, sight_);", "OnSecret();")
-	controller := stripComments(readAppSource(t, "AppController.cpp"))
-	provideRequireOrder(t, "ReconcileWindowPresentation", definitionBody(t, "AppController.cpp", controller,
+	controller := StripComments(ReadAppSource(t, "AppController.cpp"))
+	ProvideRequireOrder(t, "ReconcileWindowPresentation", DefinitionBody(t, "AppController.cpp", controller,
 		"void AppController::ReconcileWindowPresentation() {"),
 		"SetSidecarSight();", "if (windowVisible_ == active) return;")
-	provideRequire(t, "AppController::SetSidecarSight", definitionBody(t, "AppController.cpp", controller,
+	ProvideRequire(t, "AppController::SetSidecarSight", DefinitionBody(t, "AppController.cpp", controller,
 		"void AppController::SetSidecarSight() {"),
 		"self->SetSidecarSight({.shown = windowShown_, .minimized = windowMinimized_, .behind = !windowFocused_});")
-	presentation := definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::SetPresentationActive(bool active) {")
+	presentation := DefinitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::SetPresentationActive(bool active) {")
 	if strings.Contains(presentation, "sidecarShell_") {
 		t.Error("a minimized window must not stop the sidecar's pages")
 	}
@@ -124,57 +124,57 @@ func TestSidecarShellWiring(t *testing.T) {
 // which it is while a secret shows. The rules are tools/sidecar-core-tests.cpp's SecretCases
 // and CoverCases.
 func TestSidecarSecretWiring(t *testing.T) {
-	source := func(name string) string { return stripComments(readAppSource(t, name)) }
+	source := func(name string) string { return StripComments(ReadAppSource(t, name)) }
 	tray := source("TrayIcon.cpp")
-	provideRequireOrder(t, "TrayIcon::Create", definitionBody(t, "TrayIcon.cpp", tray, "bool TrayIcon::Create("),
+	ProvideRequireOrder(t, "TrayIcon::Create", DefinitionBody(t, "TrayIcon.cpp", tray, "bool TrayIcon::Create("),
 		"hwnd_ = ::CreateWindowExW(", "::WTSRegisterSessionNotification(hwnd_, NOTIFY_FOR_THIS_SESSION)")
-	provideRequireOrder(t, "TrayIcon::Destroy", definitionBody(t, "TrayIcon.cpp", tray, "void TrayIcon::Destroy() {"),
+	ProvideRequireOrder(t, "TrayIcon::Destroy", DefinitionBody(t, "TrayIcon.cpp", tray, "void TrayIcon::Destroy() {"),
 		"::WTSUnRegisterSessionNotification(hwnd_);", "::DestroyWindow(hwnd_);")
-	provideRequire(t, "TrayIcon::WndProc", tray, "case WM_WTSSESSION_CHANGE:",
+	ProvideRequire(t, "TrayIcon::WndProc", tray, "case WM_WTSSESSION_CHANGE:",
 		"self->cb_.onSessionLock(wParam == WTS_SESSION_LOCK);")
-	provideRequire(t, "App.vcxproj", readAppSource(t, "App.vcxproj"), "wtsapi32.lib;")
-	provideRequire(t, "AppController.cpp", source("AppController.cpp"),
+	ProvideRequire(t, "App.vcxproj", ReadAppSource(t, "App.vcxproj"), "wtsapi32.lib;")
+	ProvideRequire(t, "AppController.cpp", source("AppController.cpp"),
 		"cb.onSessionLock = [this](bool locked) { SetSidecarLocked(locked); };",
 		"if (windowFocused_) SetSidecarLocked(false);",
 		".minimized = windowMinimized_, .behind = !windowFocused_}")
-	provideRequireOrder(t, "Window.Activated", source("AppController.cpp"),
+	ProvideRequireOrder(t, "Window.Activated", source("AppController.cpp"),
 		"windowFocused_ = args.WindowActivationState() != WindowActivationState::Deactivated;", "SetSidecarSight();")
-	provideRequireOrder(t, "Window.Activated", source("AppController.cpp"),
+	ProvideRequireOrder(t, "Window.Activated", source("AppController.cpp"),
 		"SetSidecarSight();", "if (windowFocused_) SetSidecarLocked(false);")
 
 	shell := source("Sidecar/Shell/SidecarShell.cpp")
-	provideRequireOrder(t, "SidecarShell::SetLocked", definitionBody(t, "SidecarShell.cpp", shell, "void SidecarShell::SetLocked(bool locked) {"),
+	ProvideRequireOrder(t, "SidecarShell::SetLocked", DefinitionBody(t, "SidecarShell.cpp", shell, "void SidecarShell::SetLocked(bool locked) {"),
 		"if (locked) inSight_.HideSecrets();", "Cover();")
-	setSight := definitionBody(t, "SidecarShell.cpp", shell, "void SidecarShell::SetSight(const Sight& sight) {")
-	provideRequireOrder(t, "SidecarShell::SetSight", setSight,
+	setSight := DefinitionBody(t, "SidecarShell.cpp", shell, "void SidecarShell::SetSight(const Sight& sight) {")
+	ProvideRequireOrder(t, "SidecarShell::SetSight", setSight,
 		"const bool leaves = IsAway(sight) && !IsAway(sight_);", "sight_ = sight;")
-	provideRequireOrder(t, "SidecarShell::SetSight", setSight, "if (leaves) inSight_.HideSecrets();", "Cover();")
+	ProvideRequireOrder(t, "SidecarShell::SetSight", setSight, "if (leaves) inSight_.HideSecrets();", "Cover();")
 	// a secret that comes while the window is behind another is covered as it comes
-	provideRequire(t, "SidecarShell::OnSecret", definitionBody(t, "SidecarShell.cpp", shell, "void SidecarShell::OnSecret() {"), "Cover();")
-	provideRequire(t, "SidecarShell::Cover", definitionBody(t, "SidecarShell.cpp", shell, "void SidecarShell::Cover() {"),
+	ProvideRequire(t, "SidecarShell::OnSecret", DefinitionBody(t, "SidecarShell.cpp", shell, "void SidecarShell::OnSecret() {"), "Cover();")
+	ProvideRequire(t, "SidecarShell::Cover", DefinitionBody(t, "SidecarShell.cpp", shell, "void SidecarShell::Cover() {"),
 		"Covers(sight_, locked_, inSight_.showsSecret())", "screens_.Opacity(opacity);", "if (sheet_) sheet_.Opacity(opacity);")
-	provideRequireOrder(t, "SidecarShell::RunDialog", definitionBody(t, "SidecarShell.cpp", shell, "SidecarShell::RunDialog("),
+	ProvideRequireOrder(t, "SidecarShell::RunDialog", DefinitionBody(t, "SidecarShell.cpp", shell, "SidecarShell::RunDialog("),
 		"Cover();", "co_await dialog.ShowAsync();")
-	provideRequireOrder(t, "SidecarShell::End", definitionBody(t, "SidecarShell.cpp", shell, "std::string SidecarShell::End() {"),
+	ProvideRequireOrder(t, "SidecarShell::End", DefinitionBody(t, "SidecarShell.cpp", shell, "std::string SidecarShell::End() {"),
 		"inSight_ = {};", "callbacks_.leaveOutOfCapture(false);")
-	provideRequireOrder(t, "Screen::Tell", source("Sidecar/Shell/Screen.h"),
+	ProvideRequireOrder(t, "Screen::Tell", source("Sidecar/Shell/Screen.h"),
 		"holder.SetDrawing(DrawsIn(sight, showsSecret));", "holder.SetShown(sight.shown);")
 	// a preview's secrets are written in it, and its picture is what it is for
-	provideRequireOrder(t, "MainWindow::LeaveOutOfCapture",
-		definitionBody(t, "MainWindow.xaml.cpp", source("MainWindow.xaml.cpp"), "void MainWindow::LeaveOutOfCapture(bool leave) {"),
+	ProvideRequireOrder(t, "MainWindow::LeaveOutOfCapture",
+		DefinitionBody(t, "MainWindow.xaml.cpp", source("MainWindow.xaml.cpp"), "void MainWindow::LeaveOutOfCapture(bool leave) {"),
 		"if (previewUi_) return;", "std::make_unique<urnw::btkeyplatform::CaptureExclusion>(hwnd);")
 
 	category := source("Sidecar/Areas/Burner/CategoryScreen.cpp")
-	provideRequire(t, "CategoryScreen", category, "category.hideReveal();",
+	ProvideRequire(t, "CategoryScreen", category, "category.hideReveal();",
 		"ShowsSecret(!secret_.empty() || (!drawnPassword_.empty() && !hidesPassword_) ||")
 	// not one that is still asked for: ur's unlock takes the front from this window
-	provideRequireOrder(t, "CategoryScreen::HideSecret", category, "if (!secret_.empty()) {\n      secret_ = {};", "category.hideReveal();")
-	provideRequire(t, "CategoryScreen", category, "hidesPassword_ = true;")
-	provideRequireOrder(t, "NewCategoryScreen::HideSecret", source("Sidecar/Areas/Burner/NewCategoryScreen.cpp"),
+	ProvideRequireOrder(t, "CategoryScreen::HideSecret", category, "if (!secret_.empty()) {\n      secret_ = {};", "category.hideReveal();")
+	ProvideRequire(t, "CategoryScreen", category, "hidesPassword_ = true;")
+	ProvideRequireOrder(t, "NewCategoryScreen::HideSecret", source("Sidecar/Areas/Burner/NewCategoryScreen.cpp"),
 		"if (password_.empty()) return;", "hidesPassword_ = true;")
 	// no controller any more: a sheet with a password goes before the protection does
-	provideRequireOrder(t, "CategoryScreen::Draw", category, "held_ = {};", "DrawSheet();\n      TellSecret();")
-	provideRequire(t, "NewCategoryScreen", source("Sidecar/Areas/Burner/NewCategoryScreen.cpp"),
+	ProvideRequireOrder(t, "CategoryScreen::Draw", category, "held_ = {};", "DrawSheet();\n      TellSecret();")
+	ProvideRequire(t, "NewCategoryScreen", source("Sidecar/Areas/Burner/NewCategoryScreen.cpp"),
 		"ShowsSecret(!password_.empty() && !hidesPassword_);")
 }
 
@@ -270,14 +270,14 @@ int main() {
 // "Copied" is said only once the clipboard has the text, by every copy button of the
 // sidecar's screens and sheets: they have one copy between them.
 func TestSidecarSaysCopiedOnlyWhenItIs(t *testing.T) {
-	copies := definitionBody(t, "Kit.cpp", stripComments(readAppSource(t, "Sidecar/Kit/Kit.cpp")),
+	copies := DefinitionBody(t, "Kit.cpp", StripComments(ReadAppSource(t, "Sidecar/Kit/Kit.cpp")),
 		"bool Copy(const hstring& text, bool secret) {")
-	screen := stripComments(readAppSource(t, "Sidecar/Shell/Screen.cpp"))
-	says := definitionBody(t, "Screen.cpp", screen,
+	screen := StripComments(ReadAppSource(t, "Sidecar/Shell/Screen.cpp"))
+	says := DefinitionBody(t, "Screen.cpp", screen,
 		"bool CopyAndSay(const ScreenContext& context, const kit::hstring& text, bool secret) {") + "\n" +
-		definitionBody(t, "Screen.cpp", screen, "bool Screen::Copy(const kit::hstring& text, bool secret) {")
+		DefinitionBody(t, "Screen.cpp", screen, "bool Screen::Copy(const kit::hstring& text, bool secret) {")
 	run := func(says string) (string, error) {
-		return runUiWaitFixture(t, "sidecar-copy", fillFixture(sidecarCopyFixture, map[string]string{
+		return RunUiWaitFixture(t, "sidecar-copy", FillFixture(sidecarCopyFixture, map[string]string{
 			"/*copy*/": copies, "/*screen*/": says,
 		}))
 	}
@@ -292,7 +292,7 @@ func TestSidecarSaysCopiedOnlyWhenItIs(t *testing.T) {
 
 	// no screen has a copy, or the word for it, of its own
 	for file, source := range appSourceFiles(t, ".cpp", ".h") {
-		code := stripComments(source)
+		code := StripComments(source)
 		if !strings.HasPrefix(file, "Sidecar/") {
 			continue
 		}
@@ -304,7 +304,7 @@ func TestSidecarSaysCopiedOnlyWhenItIs(t *testing.T) {
 		}
 	}
 	// the approved value's card, which has a sentence of its own for it
-	provideRequire(t, "RecordsScreen.cpp", stripComments(readAppSource(t, "Sidecar/Areas/Burner/RecordsScreen.cpp")),
+	ProvideRequire(t, "RecordsScreen.cpp", StripComments(ReadAppSource(t, "Sidecar/Areas/Burner/RecordsScreen.cpp")),
 		`copiedStep_ == step.record ? Loc("burner_records_guided_done")`,
 		"if (Copy(winrt::to_hstring(record), true)) copiedStep_ = record;")
 }
@@ -313,7 +313,7 @@ func TestSidecarSaysCopiedOnlyWhenItIs(t *testing.T) {
 // kit's OwnDigits, CountText and MoneyText or Shell/Words.h, not from the shipped
 // pages' functions, whose digits are Latin in every language, into a text.
 func TestSidecarNumbersHaveTheLanguagesDigits(t *testing.T) {
-	root := filepath.Join(repositoryRoot(t), "app", "src", "App", "Sidecar")
+	root := filepath.Join(RepositoryRoot(t), "app", "src", "App", "Sidecar")
 	shown := regexp.MustCompile(`(?:to_hstring|Widen|InSentence)\((?:urnw::)?(?:FormatLocal\w+|RelativeTime|Format\w*Compact)\(`)
 	if !shown.MatchString("winrt::to_hstring(FormatLocalCount(count))") || shown.MatchString("OwnDigits(FormatLocalCount(count))") {
 		t.Fatal("the pattern does not tell a shown number from one in the language's digits")
@@ -328,7 +328,7 @@ func TestSidecarNumbersHaveTheLanguagesDigits(t *testing.T) {
 		if err != nil {
 			return err
 		}
-		for _, use := range shown.FindAllString(stripComments(string(source)), -1) {
+		for _, use := range shown.FindAllString(StripComments(string(source)), -1) {
 			t.Errorf("%s: %s...) shows Latin digits in every language", filepath.Base(path), use)
 		}
 		return nil
@@ -336,8 +336,8 @@ func TestSidecarNumbersHaveTheLanguagesDigits(t *testing.T) {
 	if err != nil || files < 40 {
 		t.Fatalf("read %d of the sidecar's files: %v", files, err)
 	}
-	kit := stripComments(readAppSource(t, "Sidecar/Kit/Kit.cpp"))
-	provideRequire(t, "StaleLine", definitionBody(t, "Kit.cpp", kit, "hstring StaleLine(const ReadView& view) {"), "LanguageZero()")
-	provideRequire(t, "FactsLine", definitionBody(t, "Words.cpp", stripComments(readAppSource(t, "Sidecar/Shell/Words.cpp")),
+	kit := StripComments(ReadAppSource(t, "Sidecar/Kit/Kit.cpp"))
+	ProvideRequire(t, "StaleLine", DefinitionBody(t, "Kit.cpp", kit, "hstring StaleLine(const ReadView& view) {"), "LanguageZero()")
+	ProvideRequire(t, "FactsLine", DefinitionBody(t, "Words.cpp", StripComments(ReadAppSource(t, "Sidecar/Shell/Words.cpp")),
 		"kit::hstring FactsLine(const std::vector<kit::hstring>& facts) {"), "LanguageZero()")
 }

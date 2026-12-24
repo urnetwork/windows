@@ -32,7 +32,7 @@ func buildBridgeTrampolineTests(t *testing.T, mutation func(string) string) stri
 	if err != nil {
 		t.Fatal("bridge trampoline tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	includeDir := t.TempDir()
 	header, err := os.ReadFile(filepath.Join(root, "app", "src", "App", "BridgeTrampoline.h"))
 	if err != nil {
@@ -62,6 +62,7 @@ func buildBridgeTrampolineTests(t *testing.T, mutation func(string) string) stri
 // nothing else, only an https url of url characters gets one, and the page
 // opens in the https program first, then by its own association.
 func TestBridgeTrampoline(t *testing.T) {
+	t.Parallel()
 	if output, err := exec.Command(buildBridgeTrampolineTests(t, nil)).CombinedOutput(); err != nil {
 		t.Fatalf("bridge trampoline: %v\n%s", err, output)
 	} else {
@@ -72,6 +73,7 @@ func TestBridgeTrampoline(t *testing.T) {
 // Each decision the spec pins, put back wrong in a copy of the header, fails
 // the spec in the case that names it.
 func TestBridgeTrampolineCatchesEachRegression(t *testing.T) {
+	t.Parallel()
 	for _, control := range []struct {
 		name, old, new, want string
 	}{
@@ -144,7 +146,8 @@ func sdkBridgeUrl(walletId, message, purpose, address string) string {
 // through the trampoline's page, so the url itself never reaches ShellExecuteW;
 // a login challenge's url still opens as it is.
 func TestConsentBridgeUrlOpensThroughTheTrampoline(t *testing.T) {
-	root := repositoryRoot(t)
+	t.Parallel()
+	root := RepositoryRoot(t)
 	data, err := os.ReadFile(filepath.Join(root, "tests", "testdata", "network-consent-challenge-v1.json"))
 	if err != nil {
 		t.Fatal(err)
@@ -156,7 +159,7 @@ func TestConsentBridgeUrlOpensThroughTheTrampoline(t *testing.T) {
 	if err := json.Unmarshal(data, &fixture); err != nil || fixture.Message == "" || fixture.ColdkeySs58 == "" {
 		t.Fatalf("the consent fixture: %v", err)
 	}
-	match := regexp.MustCompile(`kDirectUrlLimit = (\d+);`).FindStringSubmatch(readAppSource(t, "BridgeTrampoline.h"))
+	match := regexp.MustCompile(`kDirectUrlLimit = (\d+);`).FindStringSubmatch(ReadAppSource(t, "BridgeTrampoline.h"))
 	if match == nil {
 		t.Fatal("BridgeTrampoline.h: no kDirectUrlLimit")
 	}
@@ -189,7 +192,7 @@ func TestConsentBridgeUrlOpensThroughTheTrampoline(t *testing.T) {
 	} else {
 		t.Logf("%s", output)
 	}
-	for _, miss := range bridgeTrampolinePageMisses(readAppSource(t, "WalletConnect.cpp"), readAppSource(t, "App.vcxproj")) {
+	for _, miss := range bridgeTrampolinePageMisses(ReadAppSource(t, "WalletConnect.cpp"), ReadAppSource(t, "App.vcxproj")) {
 		t.Error(miss)
 	}
 }
@@ -202,7 +205,7 @@ func TestConsentBridgeUrlOpensThroughTheTrampoline(t *testing.T) {
 // the page's short path, and by its own association only when there is none or
 // it does not start (the spec's LaunchesFor, run by TestBridgeTrampoline).
 func TestTrampolineOpensTheHttpsBrowser(t *testing.T) {
-	for _, miss := range bridgeTrampolineBrowserMisses(readAppSource(t, "WalletConnect.cpp")) {
+	for _, miss := range bridgeTrampolineBrowserMisses(ReadAppSource(t, "WalletConnect.cpp")) {
 		t.Error(miss)
 	}
 }
@@ -211,7 +214,7 @@ func TestTrampolineOpensTheHttpsBrowser(t *testing.T) {
 // line each.
 func bridgeTrampolineBrowserMisses(walletConnect string) []string {
 	misses := []string{}
-	source := stripComments(walletConnect)
+	source := StripComments(walletConnect)
 	trampoline := functionBody(source, "bool WalletConnect::OpenThroughTrampoline(")
 	if trampoline == "" {
 		return append(misses, "WalletConnect.cpp: no OpenThroughTrampoline")
@@ -253,7 +256,7 @@ func bridgeTrampolineBrowserMisses(walletConnect string) []string {
 // these read its source.
 func bridgeTrampolinePageMisses(walletConnect, project string) []string {
 	misses := []string{}
-	source := stripComments(walletConnect)
+	source := StripComments(walletConnect)
 	require := func(where, body string, wants ...string) {
 		for _, want := range wants {
 			if !strings.Contains(body, want) {
@@ -316,8 +319,8 @@ func bridgeTrampolinePageMisses(walletConnect, project string) []string {
 // sources, reports exactly that.
 func TestBridgeTrampolineWiringCatchesEachRegression(t *testing.T) {
 	sources := map[string]string{
-		"WalletConnect.cpp": readAppSource(t, "WalletConnect.cpp"),
-		"App.vcxproj":       readAppSource(t, "App.vcxproj"),
+		"WalletConnect.cpp": ReadAppSource(t, "WalletConnect.cpp"),
+		"App.vcxproj":       ReadAppSource(t, "App.vcxproj"),
 	}
 	for _, control := range []struct {
 		name, file, old, new, want string

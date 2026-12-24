@@ -25,14 +25,14 @@ import (
 // The upgrade sheet's code without comments and whitespace, by definition.
 func trialCardSheetBody(t *testing.T, signature string) string {
 	t.Helper()
-	sheets := stripComments(readAppSource(t, "BalanceSheets.cpp"))
-	return cryptoPayCode(definitionBody(t, "BalanceSheets.cpp", sheets, signature))
+	sheets := StripComments(ReadAppSource(t, "BalanceSheets.cpp"))
+	return cryptoPayCode(DefinitionBody(t, "BalanceSheets.cpp", sheets, signature))
 }
 
 // The sheet hands the attempt's Stripe id to the store, which reports it: the
 // sheet makes no report of its own and never reads the server's words itself.
 func TestUpgradeSheetReportsTheCardPaymentThroughTheStore(t *testing.T) {
-	sheets := readAppSource(t, "BalanceSheets.cpp")
+	sheets := ReadAppSource(t, "BalanceSheets.cpp")
 	for _, want := range []string{
 		`#include "PaymentRefusal.h"`,
 		// PaymentRefusal.h's codes are the sdk's: the CVC check's, and the
@@ -44,7 +44,7 @@ func TestUpgradeSheetReportsTheCardPaymentThroughTheStore(t *testing.T) {
 			t.Errorf("BalanceSheets.cpp: missing %s", want)
 		}
 	}
-	if strings.Contains(stripComments(sheets), "reportStripePurchase(") {
+	if strings.Contains(StripComments(sheets), "reportStripePurchase(") {
 		t.Error("BalanceSheets.cpp reports the card payment itself; the balance store does, so its refusal outlives the sheet")
 	}
 	report := trialCardSheetBody(t, "void UpgradeSheet::ReportCardPayment(")
@@ -91,7 +91,7 @@ func TestUpgradeSheetRefusedCardGoesBackToTheProducts(t *testing.T) {
 	requireCryptoPayOrder(t, "UpgradeSheet::HandleCheckoutCallback", callback,
 		"if(complete){if(cardRefused_)return;",
 		"ReportCardPayment(!checkoutRedirect);",
-		"balance_.StartConfirmationPolling();",
+		"balance_.StartConfirmationPolling(true);",
 		"ShowPage(Page::Waiting);")
 
 	build := trialCardSheetBody(t, "void UpgradeSheet::Build(")
@@ -118,7 +118,7 @@ func TestUpgradeSheetRefusedCardGoesBackToTheProducts(t *testing.T) {
 	requireCryptoPayOrder(t, "UpgradeSheet::BeginCheckout", begin,
 		"if(checkingOut_||!sdk_.IsLoggedIn())return;",
 		"cardPaymentReported_=false;",
-		"cardAttempt_=balance_.BeginPurchaseAttempt(plans_.Yearly());",
+		"cardAttempt_=balance_.BeginPurchaseAttempt(plans_.Yearly(),true);",
 		"cardRefused_=false;",
 		"checkoutErrorText_.Visibility(Visibility::Collapsed);")
 }
@@ -131,7 +131,7 @@ func TestUpgradeSheetRefusedCardGoesBackToTheProducts(t *testing.T) {
 func TestUpgradeSheetCardRefusalNeverFallsThrough(t *testing.T) {
 	sheet := trialCardSheetBody(t, "void UpgradeSheet::RequestPaymentSheet(")
 	requireCryptoPayOrder(t, "UpgradeSheet::RequestPaymentSheet", sheet,
-		"PaymentRefusalEndsAttempt(refusalCode)?std::optional<PaymentRefusalText>(PaymentRefusalTextFor(*result->error,\"something_went_wrong\")):std::nullopt;",
+		"PaymentRefusalEndsAttempt(refusalCode)?std::optional<PaymentRefusalText>(PaymentRefusalTextFor(*result->error,kPaymentNotChargedKey)):std::nullopt;",
 		"self->RefuseForGuest();return;}",
 		"if(endsAttempt){self->RefuseCardAtStage(refusalCode,*endsAttempt);return;}",
 		"if(clientSecret.empty()||publishableKey.empty()||payUrl.empty()){self->RequestSession(true);return;}",

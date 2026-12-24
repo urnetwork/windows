@@ -19,7 +19,7 @@ import (
 const kitVectorsPath = "tests/testdata/kit-vectors.json"
 
 func TestSidecarKitRules(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("the sidecar kit spec requires a C++20 compiler: ", err)
@@ -47,7 +47,7 @@ func TestSidecarKitRules(t *testing.T) {
 
 // The vectors are Android's: a rule changes there first, and the copy follows.
 func TestSidecarKitVectorsAreAndroids(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	sibling := filepath.Join(filepath.Dir(root), "android", "app", "app", "src", "test", "resources", "kit", "kit-vectors.json")
 	theirs, err := os.ReadFile(sibling)
 	if os.IsNotExist(err) {
@@ -112,8 +112,8 @@ func kitThemeToken(t *testing.T, colors, name string) [2]string {
 // The kit has no palette of its own: its dark and light brushes are the app's
 // tokens, and a contrast theme has every brush in the system's colours.
 func TestSidecarKitColors(t *testing.T) {
-	markup := stripXamlComments(readAppSource(t, "Sidecar/Kit/Kit.xaml"))
-	colors := stripComments(readAppSource(t, "UrColors.h"))
+	markup := stripXamlComments(ReadAppSource(t, "Sidecar/Kit/Kit.xaml"))
+	colors := StripComments(ReadAppSource(t, "UrColors.h"))
 	dark, light, contrast := kitThemeBrushes(t, markup, "Default"), kitThemeBrushes(t, markup, "Light"),
 		kitThemeBrushes(t, markup, "HighContrast")
 	if len(dark) == 0 {
@@ -166,7 +166,7 @@ func TestSidecarKitColors(t *testing.T) {
 // A button that is off can still be read: quiet words on a quiet fill, or on none, on
 // each surface it stands on, and never the whole of it at a part of its strength.
 func TestSidecarKitButtonThatIsOff(t *testing.T) {
-	markup := stripXamlComments(readAppSource(t, "Sidecar/Kit/Kit.xaml"))
+	markup := stripXamlComments(ReadAppSource(t, "Sidecar/Kit/Kit.xaml"))
 	for theme, surfaces := range map[string][]string{
 		// the page, a card, and the dialog a sheet is
 		"Default": {"#101010", "#1C1C1C", "#2B2B2B"},
@@ -199,18 +199,18 @@ func TestSidecarKitButtonThatIsOff(t *testing.T) {
 // A style is looked up by its key at run time, where a wrong one throws: each key
 // the kit and the shell name is in Kit.xaml or App.xaml, and none there is idle.
 func TestSidecarKitStyleKeys(t *testing.T) {
-	kit := stripXamlComments(readAppSource(t, "Sidecar/Kit/Kit.xaml"))
+	kit := stripXamlComments(ReadAppSource(t, "Sidecar/Kit/Kit.xaml"))
 	defined := map[string]bool{}
 	keys := regexp.MustCompile(`x:Key="(\w+)"`)
 	for _, match := range keys.FindAllStringSubmatch(kit, -1) {
 		defined[match[1]] = true
 	}
 	shipped := map[string]bool{}
-	for _, match := range keys.FindAllStringSubmatch(stripXamlComments(readAppSource(t, "App.xaml")), -1) {
+	for _, match := range keys.FindAllStringSubmatch(stripXamlComments(ReadAppSource(t, "App.xaml")), -1) {
 		shipped[match[1]] = true
 	}
 	used := map[string]bool{}
-	app := filepath.Join(repositoryRoot(t), "app", "src", "App")
+	app := filepath.Join(RepositoryRoot(t), "app", "src", "App")
 	err := filepath.WalkDir(filepath.Join(app, "Sidecar"), func(path string, entry os.DirEntry, err error) error {
 		if err != nil || entry.IsDir() || filepath.Ext(path) == ".xaml" {
 			return err
@@ -219,7 +219,7 @@ func TestSidecarKitStyleKeys(t *testing.T) {
 		if err != nil {
 			return err
 		}
-		for _, match := range regexp.MustCompile(`L"((?:Kit|Ur)[A-Z]\w*(?:Style|Panel|Brush|Template))"`).FindAllStringSubmatch(stripComments(readAppSource(t, name)), -1) {
+		for _, match := range regexp.MustCompile(`L"((?:Kit|Ur)[A-Z]\w*(?:Style|Panel|Brush|Template))"`).FindAllStringSubmatch(StripComments(ReadAppSource(t, name)), -1) {
 			used[match[1]] = true
 			if !defined[match[1]] && !shipped[match[1]] {
 				t.Errorf("%s names %s, which neither Kit.xaml nor App.xaml has", name, match[1])

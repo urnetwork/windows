@@ -19,7 +19,7 @@ import (
 // api attaches to its calls with the local logout, before the service is
 // asked.
 func TestLogoutFreshNetworkWiringEndsTheAccountsFlowsAndApiCredential(t *testing.T) {
-	host := sdkHostSource(t)
+	host := SdkHostSource(t)
 	logout := signOutSource(t, host)
 	signOutRequireInOrder(t, "SdkHost::Logout", logout,
 		regexp.QuoteMeta(`CancelPendingWalletFlows("superseded by signing out");`),
@@ -33,7 +33,7 @@ func TestLogoutFreshNetworkWiringEndsTheAccountsFlowsAndApiCredential(t *testing
 
 	// what that cancel ends: the attempt's state and nonce, and the add
 	// sheet's answer, so the attempt's return matches nothing
-	cancel := definitionBody(t, "SdkHost.cpp", host,
+	cancel := DefinitionBody(t, "SdkHost.cpp", host,
 		"uint64_t SdkHost::CancelPendingWalletFlows(const char* reason) {")
 	signOutRequireInOrder(t, "SdkHost::CancelPendingWalletFlows", cancel,
 		regexp.QuoteMeta("const uint64_t flow = walletFlows_.Start();"),

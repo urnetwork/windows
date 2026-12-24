@@ -23,7 +23,7 @@ func updateMarkerTestProgram(t *testing.T, mutate func(string) string) string {
 	if err != nil {
 		t.Fatal("update marker tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	fixtureDir := t.TempDir()
 	includeDir := filepath.Join(root, "app", "src", "Common")
 	if mutate != nil {
@@ -55,6 +55,7 @@ func updateMarkerTestProgram(t *testing.T, mutate func(string) string) string {
 // returned refuses nothing for long; and the marker reads back from its file
 // as it was written.
 func TestUpdateMarker(t *testing.T) {
+	t.Parallel()
 	if !strings.Contains(readCommonSource(t, "Common.vcxproj"), `<ClInclude Include="UpdateMarker.h" />`) {
 		t.Error("Common.vcxproj does not list UpdateMarker.h")
 	}
@@ -90,6 +91,7 @@ func updateMarkerReplace(t *testing.T, source, old, replacement string) string {
 // The defect: nothing refused a launch during an update. Put that back and
 // the spec must fail.
 func TestUpdateMarkerRejectsALaunchThatStartsDuringAnUpdate(t *testing.T) {
+	t.Parallel()
 	requireUpdateMarkerFailure(t, func(source string) string {
 		return updateMarkerReplace(t, source,
 			"  if (installer == InstallerState::Ended) return Verdict::Stale;\n  return Verdict::Updating;\n",
@@ -102,6 +104,7 @@ func TestUpdateMarkerRejectsALaunchThatStartsDuringAnUpdate(t *testing.T) {
 // future, and not when it does not parse. Remove any of those, and the spec
 // must fail.
 func TestUpdateMarkerRejectsAMarkerThatOutlivesItsUpdate(t *testing.T) {
+	t.Parallel()
 	requireUpdateMarkerFailure(t, func(source string) string {
 		return updateMarkerReplace(t, source,
 			"  if (installer == InstallerState::Ended) return Verdict::Stale;\n", "  (void)installer;\n")
@@ -126,6 +129,7 @@ func TestUpdateMarkerRejectsAMarkerThatOutlivesItsUpdate(t *testing.T) {
 // installer's creation time too. Accept a marker without one, and the spec
 // must fail.
 func TestUpdateMarkerRejectsAMarkerWithoutTheInstallersCreationTime(t *testing.T) {
+	t.Parallel()
 	requireUpdateMarkerFailure(t, func(source string) string {
 		return updateMarkerReplace(t, source,
 			"  if (marker.installerProcessId == 0 || marker.installerCreationTime == 0) return std::nullopt;\n",
@@ -140,6 +144,7 @@ func TestUpdateMarkerRejectsAMarkerWithoutTheInstallersCreationTime(t *testing.T
 // clear it, know it only from pushes, let the service's answer beat a push,
 // or never leave it unknown, and the spec must fail.
 func TestUpdateMarkerRejectsANoteThatForgetsTheVpn(t *testing.T) {
+	t.Parallel()
 	requireUpdateMarkerFailure(t, func(source string) string {
 		return updateMarkerReplace(t, source,
 			"    upSinceHandOff = upSinceHandOff || up;\n", "    (void)up;\n")
@@ -183,6 +188,7 @@ func TestUpdateMarkerRejectsANoteThatForgetsTheVpn(t *testing.T) {
 // the report's, or say the line when this launch took no record (G8's road
 // back to the defect at the second launch), and the spec must fail.
 func TestUpdateMarkerRejectsAMarkerThatLosesTheVpn(t *testing.T) {
+	t.Parallel()
 	requireUpdateMarkerFailure(t, func(source string) string {
 		return updateMarkerReplace(t, source,
 			"  if (marker.vpn == VpnAtStart::Connected) text += \" 1\";\n", "")

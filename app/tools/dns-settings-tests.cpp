@@ -17,6 +17,8 @@
 //  - a key the sdk names is shown only when this build knows it, an error id
 //    it does not know reads as something_went_wrong, and the sdk's pills map
 //    to this app's keys;
+//  - the editor's Update stays off while its draft names no resolver (the
+//    sdk's dnsResolverSettingsHasResolver);
 //  - every key the picker can show is in the generated English strings.
 //
 // SPDX-License-Identifier: MPL-2.0
@@ -224,6 +226,22 @@ int main(int argc, char** argv) {
     Fail("the Use my account field does not link the personal ids help");
   }
 
+  // Custom's Update saved a draft with every resolver toggle off, which
+  // answered no lookup: connected with nothing loading (factury alert 237).
+  // The rule is the sdk's, asked of the draft Update applies.
+  Case("the editor's Update needs a draft that names a resolver");
+  {
+    const std::string sheets = ReadFile(appDir + "/src/App/StatsSheets.cpp");
+    const std::string start = "void DnsEditorSheet::OnDraftChanged() {";
+    const size_t at = sheets.find(start);
+    const size_t end = at == std::string::npos ? at : sheets.find("\n}\n", at);
+    const std::string body = end == std::string::npos ? std::string() : sheets.substr(at, end - at);
+    if (!Contains(body, "dialog_.IsPrimaryButtonEnabled(") ||
+        !Contains(body, "urnet::dnsResolverSettingsHasResolver(draft_)")) {
+      Fail("Update is enabled for a draft that names no resolver");
+    }
+  }
+
   Case("every key the picker can show is in the generated English strings");
   {
     const std::string resw = ReadFile(appDir + "/src/App/Strings/en/Resources.resw");
@@ -251,6 +269,33 @@ int main(int argc, char** argv) {
          {presets::kPillRecommendedId, "dns_pill_default", presets::kUnknownErrorKey}) {
       if (!Contains(resw, std::string("<data name=\"") + key + "\"")) {
         Fail(std::string("pill or fallback key missing from en Resources.resw: ") + key);
+      }
+    }
+  }
+
+  Case("every lookup key the sdk names has its Windows string");
+  {
+    // The sdk's lookup row keys (sdk dns_lookup_view_controller.go
+    // dnsLookupKey*): tests/dns_settings_test.go holds this list to the sdk's
+    // source. A key the table does not know shows nothing on its row: a name
+    // a host split rule bypasses (bypass_vpn, sdk phase 1b) showed no source.
+    constexpr const char* kSdkLookupKeys[] = {
+        "dns_lookup_no_records",      "dns_lookup_blocked",      "dns_lookup_failed",
+        "dns_lookup_truncated",       "dns_lookup_source_failover", "dns_lookup_source_local",
+        "fast_dns_on_connect",        "dns_builtin_blocker_label",  "bypass_vpn",
+    };
+    const std::string resw = ReadFile(appDir + "/src/App/Strings/en/Resources.resw");
+    const std::string tagged = "\n" + ReadFile(appDir + "/src/App/Strings/windows-keys.txt");
+    for (const char* key : kSdkLookupKeys) {
+      if (*presets::Known(key, presets::kLookupResultKeys) == '\0' &&
+          *presets::Known(key, presets::kLookupSourceKeys) == '\0') {
+        Fail(std::string("the sdk's lookup key has no Windows string: ") + key);
+      }
+      if (!Contains(resw, std::string("<data name=\"") + key + "\"")) {
+        Fail(std::string("lookup key missing from en Resources.resw: ") + key);
+      }
+      if (!Contains(tagged, std::string("\n") + key + "\n")) {
+        Fail(std::string("lookup key not tagged for Windows in the store: ") + key);
       }
     }
   }

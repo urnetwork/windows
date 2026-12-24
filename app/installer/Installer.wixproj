@@ -33,6 +33,13 @@
          driver component into the package; otherwise the .sys is omitted so the MSI
          builds without the (WDK-built) driver. -->
     <DefineConstants Condition="'$(IncludeDriver)'=='true'">$(DefineConstants);IncludeDriver</DefineConstants>
+    <!-- -p:DriverMicrosoftSigned=true (build.ps1 -SignedDriverDir, which passes
+         it only after staging and checking a Microsoft-signed SplitTunnel.sys)
+         says the packaged driver is one Windows loads: only then is it installed
+         by default (Package.wxs INSTALLDRIVER). Without it a packaged driver is
+         installed only with INSTALLDRIVER=1, for test-signing machines. It means
+         nothing without IncludeDriver. -->
+    <DefineConstants Condition="'$(IncludeDriver)'=='true' And '$(DriverMicrosoftSigned)'=='true'">$(DefineConstants);DriverMicrosoftSigned</DefineConstants>
     <!-- Installer warnings describe upgrade/repair correctness, not polish.
          The two ICE exceptions below are suppressed, each for its stated
          reason; every other WiX warning must stop the package build. -->

@@ -10,6 +10,7 @@
 
 #include <winrt/Windows.Globalization.DateTimeFormatting.h>
 
+#include "CheckoutSessionMode.h"  // kCardFormExperimentSurface
 #include "CryptoPaySdk.h"
 #include "FreeRefreshTicker.h"  // the low data body's refresh countdown
 #include "GuestConversion.h"
@@ -56,6 +57,7 @@ SubscriptionBalanceStore::~SubscriptionBalanceStore() {
   if (backgroundTimer_) backgroundTimer_.Stop();
   if (confirmTimer_) confirmTimer_.Stop();
   if (settleTimer_) settleTimer_.Stop();
+  if (readDeadlineTimer_) readDeadlineTimer_.Stop();
 }
 
 void SubscriptionBalanceStore::Initialize(
@@ -79,6 +81,16 @@ void SubscriptionBalanceStore::Initialize(
     Settle();
   });
 
+  // a balance read's deadline: 20 s and then a verdict. An answer that never
+  // comes back fails the read here, and the next poll or Try again starts
+  // another (BalanceReadGate.h)
+  readDeadlineTimer_ = queue_.CreateTimer();
+  readDeadlineTimer_.Interval(std::chrono::milliseconds(kBalanceReadDeadlineMillis));
+  readDeadlineTimer_.IsRepeating(false);
+  readDeadlineTimer_.Tick([this](auto const&, auto const&) {
+    ExpireRead(readDeadlineRead_);
+  });
+
   confirmTimer_ = queue_.CreateTimer();
   confirmTimer_.Interval(kConfirmInterval);
   confirmTimer_.Tick([this](auto const&, auto const&) {
@@ -97,10 +109,14 @@ void SubscriptionBalanceStore::Initialize(
 void SubscriptionBalanceStore::Start() {
   started_ = true;
   ++generation_;
-  loading_ = false;
+  // the generation bump drops a read in flight; this session's first read
+  // starts at once
+  readGate_.Reset();
+  if (readDeadlineTimer_) readDeadlineTimer_.Stop();
   timedOut_ = false;
   trialLoading_ = false;
   trialRead_ = false;
+  paidTimeEnd_.reset();
   detailsLoading_ = false;
   detailsReadAtMillis_.reset();
   StopConfirmation(/*timedOut=*/false);
@@ -139,9 +155,11 @@ void SubscriptionBalanceStore::Start() {
 void SubscriptionBalanceStore::Stop() {
   started_ = false;
   ++generation_;  // any fetch still in flight is dropped
-  loading_ = false;
+  readGate_.Reset();
+  if (readDeadlineTimer_) readDeadlineTimer_.Stop();
   trialLoading_ = false;
   trialRead_ = false;
+  paidTimeEnd_.reset();
   detailsLoading_ = false;
   detailsReadAtMillis_.reset();
   StopConfirmation(/*timedOut=*/false);
@@ -224,7 +242,8 @@ void SubscriptionBalanceStore::SetFocused(bool focused) {
   if (resume && started_) ResumeConfirmationPolling();
 }
 
-void SubscriptionBalanceStore::StartConfirmationPolling() {
+void SubscriptionBalanceStore::StartConfirmationPolling(bool card) {
+  confirmingCard_ = card;
   if (gate_.Confirming()) return;
   StopBackground();
   // a fresh confirmation attempt: clear any previous give-up, arm a full budget
@@ -234,9 +253,9 @@ void SubscriptionBalanceStore::StartConfirmationPolling() {
   ResumeConfirmationPolling();
 }
 
-uint64_t SubscriptionBalanceStore::BeginPurchaseAttempt(bool yearly) {
+uint64_t SubscriptionBalanceStore::BeginPurchaseAttempt(bool yearly, bool card) {
   const bool hadRefusal = cardRefusals_.Has();
-  const uint64_t attempt = cardRefusals_.BeginAttempt(yearly);
+  const uint64_t attempt = cardRefusals_.BeginAttempt(yearly, card && snapshot_.isPro);
   if (hadRefusal) Publish();
   return attempt;
 }
@@ -271,7 +290,7 @@ void SubscriptionBalanceStore::ReportCardPayment(uint64_t attempt, std::string c
         // (incorrect_cvc: the trial's card failed its CVC check; card_declined:
         // the bank declined the trial's card check)
         const std::optional<PaymentRefusalText> text =
-            result ? PurchaseReportRefusalFor(*result, "something_went_wrong") : std::nullopt;
+            result ? PurchaseReportRefusalFor(*result, kPaymentOutcomeUnknownKey) : std::nullopt;
         const std::string code = text ? result->error->code.value_or(std::string()) : std::string();
         if (text) {
           LogInfo("balance: card payment report: {}, refused: {}", status, code);
@@ -292,6 +311,7 @@ void SubscriptionBalanceStore::ReportCardPayment(uint64_t attempt, std::string c
             case CardReportOutcome::Credited:
               // the server holds the credit: read the balance now, which also
               // takes a timed-out wait to the success page
+              cardRefusals_.Credit(attempt);
               ClearCardRefusal();
               Fetch();
               return;
@@ -307,7 +327,7 @@ void SubscriptionBalanceStore::ReportCardPayment(uint64_t attempt, std::string c
 
 void SubscriptionBalanceStore::KeepCardRefusal(uint64_t attempt, std::string const& code,
                                                PaymentRefusalText const& text) {
-  // an older attempt's, already kept, or a Pro account: nothing to show
+  // an older attempt's, already kept, or Pro by this attempt: nothing to show
   if (!cardRefusals_.Keep(attempt, code, text, snapshot_.isPro)) return;
   // Nothing of the attempt will land: its confirmation ends, without the
   // give-up's "no need to buy again", and the background poll takes over. A
@@ -380,12 +400,17 @@ void SubscriptionBalanceStore::TrackStoredJwt() {
 }
 
 bool SubscriptionBalanceStore::SyncPlan() {
+  const bool lastReadFailed = proTracker_.getLastReadFailed();
   const planview::PlanView planView =
-      planview::PlanViewFor(proTracker_.getShownPlan(), proTracker_.getLastReadFailed());
+      planview::PlanViewFor(proTracker_.getShownPlan(), lastReadFailed);
   const bool isPro = proTracker_.getIsPro();
-  const bool changed = snapshot_.planView != planView || snapshot_.isPro != isPro;
+  // the figures' failure too: a Pro claim's plan stays Pro through a failed
+  // first read, and only the figures show it
+  const bool changed = snapshot_.planView != planView || snapshot_.isPro != isPro ||
+                       snapshot_.lastReadFailed != lastReadFailed;
   snapshot_.planView = planView;
   snapshot_.isPro = isPro;
+  snapshot_.lastReadFailed = lastReadFailed;
   return changed;
 }
 
@@ -394,10 +419,20 @@ void SubscriptionBalanceStore::Fetch() {
   // rather than at login. subscriptionBalance is authenticated, and this call
   // site has a BACKGROUND POLLER behind it - so unguarded it was a repeating
   // unauthenticated request, not a one-off.
-  if (loading_ || !sdk_.IsLoggedIn()) return;
+  if (!sdk_.IsLoggedIn()) return;
+  // one read in flight: its answer, or its deadline, serves a caller meanwhile
+  const uint64_t read = readGate_.Begin();
+  if (read == 0) return;
   // the plan cards' trial, until the server has stated it this session
   FetchStripeTrial();
-  loading_ = true;
+  // 20 s and then a verdict. An answer that never comes back (a callback the
+  // sdk dropped, a TryEnqueue that did not queue) fails the read at its
+  // deadline, and the next poll or Try again starts another
+  readDeadlineRead_ = read;
+  if (readDeadlineTimer_) {
+    readDeadlineTimer_.Stop();
+    readDeadlineTimer_.Start();
+  }
   const uint32_t generation = generation_;
   auto queue = queue_;
   // the storefront variant of the balance call: the same balance plus the
@@ -405,20 +440,23 @@ void SubscriptionBalanceStore::Fetch() {
   // storefront on the desktop, so the server resolves the tier from billing
   // or the request's country (an estimate until the card's country is known).
   sdk_.api().subscriptionBalanceForStorefront(
-      "", [this, queue, generation](std::optional<urnet::SubscriptionBalanceResult> result,
-                                    std::optional<std::string> err) {
+      "", [this, queue, generation, read](std::optional<urnet::SubscriptionBalanceResult> result,
+                                          std::optional<std::string> err) {
         // sdk callback thread: only marshal (the store lives for the process,
         // owned by AppController)
-        queue.TryEnqueue([this, generation, result = std::move(result),
+        queue.TryEnqueue([this, generation, read, result = std::move(result),
                           err = std::move(err)] {
           if (generation != generation_) return;  // logout superseded this fetch
-          loading_ = false;
-          if (err || !result) {
-            if (err) LogWarn("balance: fetch failed: {}", *err);
-            // keep the last snapshot; the poll retries. Before the server's
-            // first answer the plan turns Failed, with Try again, never Free
-            proTracker_.balanceFailed();
-            if (SyncPlan()) Publish();
+          const bool ok = !err && result;
+          if (err) LogWarn("balance: fetch failed: {}", *err);
+          const BalanceReadGate::Answer answer = readGate_.Answered(read, ok);
+          // the deadline is the read in flight's: it stops once that one answered
+          if (!readGate_.InFlight() && readDeadlineTimer_) readDeadlineTimer_.Stop();
+          // a failure its deadline reported already, or a balance older than
+          // the one shown
+          if (answer == BalanceReadGate::Answer::Drop) return;
+          if (!ok) {
+            NoteReadFailed();
             Settle();
             return;
           }
@@ -428,18 +466,35 @@ void SubscriptionBalanceStore::Fetch() {
       });
 }
 
+void SubscriptionBalanceStore::ExpireRead(uint64_t read) {
+  if (!readGate_.Expire(read)) return;
+  LogWarn("balance: fetch failed: no answer after {}s", kBalanceReadDeadlineMillis / 1000);
+  NoteReadFailed();
+  Settle();
+}
+
+void SubscriptionBalanceStore::NoteReadFailed() {
+  // keep the last snapshot; the poll retries. Before the server's first
+  // answer the plan turns Failed, with Try again, never Free, and the figures
+  // turn Failed with it (a Pro claim's plan stays Pro: the figures alone)
+  proTracker_.balanceFailed();
+  if (SyncPlan()) Publish();
+}
+
 void SubscriptionBalanceStore::FetchStripeTrial() {
   if (trialRead_ || trialLoading_ || !sdk_.IsLoggedIn()) return;
   trialLoading_ = true;
+  const uint64_t read = ++trialSerial_;
   const uint32_t generation = generation_;
   auto queue = queue_;
   // no storefront on the desktop: Stripe prices from the server's own reading
   sdk_.api().stripePrices(
-      "", [this, queue, generation](std::optional<urnet::StripePricesResult> result,
-                                    std::optional<std::string> err) {
+      "", [this, queue, generation, read](std::optional<urnet::StripePricesResult> result,
+                                          std::optional<std::string> err) {
         // sdk callback thread: only marshal
-        queue.TryEnqueue([this, generation, result = std::move(result), err = std::move(err)] {
-          if (generation != generation_) return;  // logout superseded this read
+        queue.TryEnqueue([this, generation, read, result = std::move(result), err = std::move(err)] {
+          // a logout superseded this read, or a payment came after it
+          if (generation != generation_ || read != trialSerial_) return;
           trialLoading_ = false;
           if (err || !result) {
             if (err) LogWarn("balance: stripe prices failed: {}", *err);
@@ -455,6 +510,18 @@ void SubscriptionBalanceStore::FetchStripeTrial() {
       });
 }
 
+void SubscriptionBalanceStore::ReadTrialAgainAfterAPayment(std::optional<std::string> const& paidTimeEnd) {
+  const std::string end = paidTimeEnd.value_or(std::string());
+  // the first balance is as old as the first prices
+  const bool changed = paidTimeEnd_ && *paidTimeEnd_ != end;
+  paidTimeEnd_ = end;
+  if (!changed) return;
+  ++trialSerial_;  // an answer from before the payment is dropped
+  trialLoading_ = false;
+  trialRead_ = false;
+  FetchStripeTrial();
+}
+
 void SubscriptionBalanceStore::Apply(urnet::SubscriptionBalanceResult const& result) {
   snapshot_.availableByteCount = result.balance_byte_count;
   snapshot_.pendingByteCount = result.open_transfer_byte_count;
@@ -468,6 +535,9 @@ void SubscriptionBalanceStore::Apply(urnet::SubscriptionBalanceResult const& res
   // right even after a refresh cleared the jwt claim
   serverGuest_ = result.guest.value_or(false);
   snapshot_.guest = IsGuestNetwork(jwtGuest_, serverGuest_);
+  // only a server that takes a guest's payment says so
+  snapshot_.guestCanPay = result.guest_can_pay.value_or(false);
+  ReadTrialAgainAfterAPayment(result.paid_time_end);
   if (result.price_tier) {
     snapshot_.tier.name =
         result.price_tier->name.empty() ? kPriceTierStandard : result.price_tier->name;
@@ -494,11 +564,14 @@ void SubscriptionBalanceStore::Apply(urnet::SubscriptionBalanceResult const& res
   if (subscriptionState_) subscriptionState_.updateBalance(result);
   snapshot_.offerVariant.clear();
   snapshot_.offerExperimentId.clear();
+  snapshot_.cardFormVariant.clear();
   if (result.experiments) {
     for (auto const& a : *result.experiments) {
       if (a.surface == "offer.in_app") {
         snapshot_.offerVariant = a.variant;
         snapshot_.offerExperimentId = a.experiment_id;
+      } else if (a.surface == kCardFormExperimentSurface) {
+        snapshot_.cardFormVariant = a.variant;
       }
     }
   }
@@ -528,7 +601,8 @@ void SubscriptionBalanceStore::Apply(urnet::SubscriptionBalanceResult const& res
   if (refreshJwt) sdk_.RefreshJwt();
   // a Pro plan's windows, for the Pro ending notice (DataPlanAlerts.h): read
   // once a session and again after 12 hours, Pro only
-  if (planalerts::DetailsDue(snapshot_.isPro, snapshot_.guest, detailsReadAtMillis_, NowMillis())) {
+  if (planalerts::DetailsDue(snapshot_.isPro, GuestSignsInFirst(snapshot_.guest, snapshot_.guestCanPay),
+                             detailsReadAtMillis_, NowMillis())) {
     FetchSubscriptionDetails();
   }
   // A gift year is the plan's store only while no other store is active: a
@@ -570,7 +644,10 @@ void SubscriptionBalanceStore::Apply(urnet::SubscriptionBalanceResult const& res
         });
       });
 
-  if (IsSupporterWithBalance()) {
+  // an account that already was Pro still waits for its card payment's credit
+  const bool awaitsCredit =
+      gate_.Confirming() && confirmingCard_ && cardRefusals_.AwaitsCredit();
+  if (IsSupporterWithBalance() && !awaitsCredit) {
     // nothing left to poll for
     StopConfirmation(/*timedOut=*/false);
     StopBackground();
@@ -640,6 +717,57 @@ void SubscriptionBalanceStore::ApplySubscriptionState() {
 
 void SubscriptionBalanceStore::RefreshSubscriptionState() {
   if (subscriptionState_) subscriptionState_.refresh();
+}
+
+void SubscriptionBalanceStore::CloseOtherPlanNotice() {
+  // the listener brings the state without it (ApplySubscriptionState)
+  if (subscriptionState_) subscriptionState_.closeOtherPlanNotice();
+}
+
+std::string SubscriptionBalanceStore::PlanNote(bool yearly, bool card) const {
+  if (!subscriptionState_) return std::string();
+  try {
+    return subscriptionState_.getPlanNote(yearly, card);
+  } catch (std::exception const& e) {
+    LogWarn("balance: the plan's line did not read: {}", e.what());
+    return std::string();
+  }
+}
+
+bool SubscriptionBalanceStore::AsksBeforeSignOut() const {
+  if (!subscriptionState_) return false;
+  try {
+    return subscriptionState_.asksBeforeSignOut();
+  } catch (std::exception const& e) {
+    LogWarn("balance: the question before a sign-out did not read: {}", e.what());
+    return false;
+  }
+}
+
+void SubscriptionBalanceStore::PutOffGuestSignIn() {
+  // the listener brings the state without the request (ApplySubscriptionState)
+  if (subscriptionState_) subscriptionState_.putOffGuestSignIn();
+}
+
+std::string SubscriptionBalanceStore::GuestSignInCodeUserAuth(
+    std::optional<urnet::NetworkUser> const& user) const {
+  if (!subscriptionState_ || !user) return std::string();
+  try {
+    return subscriptionState_.getGuestSignInCodeUserAuth(user);
+  } catch (std::exception const& e) {
+    LogWarn("balance: the sign-in still to be verified did not read: {}", e.what());
+    return std::string();
+  }
+}
+
+std::optional<substate::BuyProView> SubscriptionBalanceStore::ReadBuyPro() const {
+  if (!subscriptionState_) return std::nullopt;
+  try {
+    return substate::BuyProFromSdk(subscriptionState_.getBuyProOffer(proTracker_.getShownPlan()));
+  } catch (std::exception const& e) {
+    LogWarn("balance: the button that sells Pro did not read: {}", e.what());
+    return std::nullopt;
+  }
 }
 
 std::optional<SubscriptionBalanceStore::TrialReminderPlans> SubscriptionBalanceStore::TrialReminderPlan(
@@ -792,15 +920,18 @@ void SubscriptionBalanceStore::MaybeCelebrateReferrals(std::string const& code,
 }
 
 void SubscriptionBalanceStore::ApplyOffer(urnet::OnboardingOffer const& offer) {
-  OfferView& view = snapshot_.offer;
+  // this offer's numbers alone: none of an earlier answer's, and no default
+  // (OfferView has none); a regular price the server left out is the tier's
+  OfferView view;
   view.active = offer.state == "active";
-  if (0 < offer.percent_off) view.percentOff = offer.percent_off;
-  if (0 < offer.months_free) view.monthsFree = offer.months_free;
-  if (0 < offer.regular_year_usd) view.regularYear = offer.regular_year_usd;
+  view.percentOff = offer.percent_off;
+  view.monthsFree = offer.months_free;
+  view.regularYear = 0 < offer.regular_year_usd ? offer.regular_year_usd : snapshot_.tier.yearly;
   view.firstYear = 0 < offer.first_year_usd ? offer.first_year_usd
                                             : OfferFirstYear(view.regularYear, view.percentOff);
-  if (!offer.currency.empty()) view.currency = offer.currency;
+  view.currency = offer.currency.empty() ? snapshot_.tier.currency : offer.currency;
   view.expiresAt = offer.expires_at;
+  snapshot_.offer = std::move(view);
 }
 
 void SubscriptionBalanceStore::SetOffer(urnet::OnboardingOffer const& offer) {
@@ -915,7 +1046,8 @@ bool ProEndingIsCoinYear(BalanceSnapshot const& snapshot, int64_t nowUnix) {
 bool ProEndingDueAt(BalanceSnapshot const& snapshot, int64_t nowUnix) {
   // a coin's year is never asked to renew before its paid term ends (P8): the
   // term the balance carries, and with none, no crypto prompt
-  return planalerts::ProEndingDue(snapshot.isPro, snapshot.guest, ProEndingEnd(snapshot, nowUnix),
+  return planalerts::ProEndingDue(snapshot.isPro, GuestSignsInFirst(snapshot.guest, snapshot.guestCanPay),
+                                  ProEndingEnd(snapshot, nowUnix),
                                   ProEndingIsCoinYear(snapshot, nowUnix),
                                   cryptopay::ParseRfc3339(snapshot.cryptoTerm.termEndTime), nowUnix);
 }
@@ -926,8 +1058,11 @@ bool ProEndingNotifiesFor(BalanceSnapshot const& snapshot, int64_t nowUnix) {
 
 void SubscriptionBalanceStore::Publish() {
   // Pro, by this purchase or any other: a refused card payment is never shown
-  // to it, now or after a lapse
-  if (snapshot_.isPro) cardRefusals_.Clear();
+  // to it, now or after a lapse. One that already was Pro as it paid keeps its
+  // refusal until the next attempt.
+  if (snapshot_.isPro && !cardRefusals_.AwaitsCredit()) cardRefusals_.Clear();
+  // the button follows the plan, the balance and the details: whichever changed
+  snapshot_.buyPro = ReadBuyPro();
   if (onChange_) onChange_(snapshot_, CurrentPoll());
 }
 

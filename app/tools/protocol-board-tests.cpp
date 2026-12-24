@@ -133,7 +133,8 @@ const std::map<std::string, std::string, std::less<>> kEnglish = {
     {"earnings_top200_claiming_soon", "Claiming opens soon"},
     {"earnings_top200_claiming_soon_body",
      "We'll let you know when you can claim your spot. A claimed fleet that ranks 201 or lower earns nothing."},
-    {"top200_bound_detail", "Emission is paid to your coldkey directly. Bindings renew per epoch."},
+    {"top200_bound_detail",
+     "Emission is paid to your coldkey directly. A binding lasts up to 12 epochs, then it has to be renewed."},
     {"top200_demotion_warning", "Your score is close to the eviction floor. Add routable IPs to keep the spot."},
 };
 
@@ -1320,8 +1321,8 @@ void TestTile() {
   Check(!tile.claimButton && tile.signButton, "binding open: sign, not claim");
   CheckText("Your score is close to the eviction floor. Add routable IPs to keep the spot.", tile.nearLine,
             "the spot at risk, as the sdk says: the demotion warning");
-  CheckText("Emission is paid to your coldkey directly. Bindings renew per epoch.", tile.boundDetail,
-            "how a claimed fleet is paid");
+  CheckText("Emission is paid to your coldkey directly. A binding lasts up to 12 epochs, then it has to be renewed.",
+            tile.boundDetail, "how a claimed fleet is paid");
   claimed.snapshot->bindingOpen = false;
   claimed.me->tile.action = pb::TileAction::None;
   tile = pb::TileFor(claimed.me, claimed.snapshot, text);

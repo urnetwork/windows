@@ -17,6 +17,7 @@
 #include <winrt/Windows.Storage.Pickers.h>
 
 #include "ApiErrorKindSdk.h"  // a keyed call's failure, by the sdk's kind
+#include "AppSplitPresentation.h"  // the App split rules row's line
 #include "BalanceSheets.h"  // SetMarkdownLinkText, for the community link rows
 #include "ClientEvents.h"
 #include "CloudProxyLink.h"
@@ -36,6 +37,7 @@
 #include "SignInMethodChange.h"  // a removed sign-in method that did not go through
 #include "BittensorKeySheets.h"  // the sign-out warning while the key isn't backed up
 #include "Strings.h"
+#include "SubscriptionBalance.h"
 #include "SubscriptionStateText.h"
 #include "SupportContact.h"
 #include "UpdateChecker.h"
@@ -205,6 +207,14 @@ SettingsPage::SettingsPage(winrt::URnetwork::implementation::MainWindow& window)
   Sdk().SetEarningsEmailHandler([queue = window.DispatcherQueue(), weak = window.get_weak()] {
     queue.TryEnqueue([weak] {
       if (auto self = weak.get()) self->settings().ApplyEarningsEmail();
+    });
+  });
+  // Per-app split tunneling's availability, told on whichever thread adopted
+  // the service's status: it hops through the dispatcher, and the App split
+  // rules row and sheet read it again there (ApplyAppSplit).
+  Sdk().SetAppSplitHandler([queue = window.DispatcherQueue(), weak = window.get_weak()] {
+    queue.TryEnqueue([weak] {
+      if (auto self = weak.get()) self->settings().ApplyAppSplit();
     });
   });
   // Send follows the sdk's rule for the form (ApplyFeedbackSendButton), so each
@@ -945,7 +955,8 @@ void SettingsPage::BuildConnectionsSection(Panel const& host) {
                        L"traffic, a network change, or the URnetwork service "
                        L"stopping."));
   // The one thing the shipped note does not say, and the one thing that is not
-  // true of this feature: "nothing leaves" holds while idle, but NOT during a
+  // true of this feature: "traffic is held" (apart from the apps and sites the
+  // user chose to bypass, owner 2026-12-21) holds while idle, but NOT during a
   // connection attempt. The service opens a DNS hole to reach our servers, and
   // that hole cannot be scoped to us - Windows performs name lookups in the DNS
   // Client service, so the permit is address-scoped and every app on the device
@@ -954,11 +965,12 @@ void SettingsPage::BuildConnectionsSection(Panel const& host) {
   // traffic when disconnected" and is not told this has been told something
   // false about the seconds that matter most.
   Supporting(card, Adv("adv_kill_switch_dns_window",
-                       L"While it is on and nothing is connecting, nothing "
-                       L"leaves this device - name lookups included. During a "
+                       L"While it is on and nothing is connecting, traffic is "
+                       L"held, name lookups included. Only apps and sites you "
+                       L"chose to bypass can still connect. During a "
                        L"connection attempt, name lookups from any app on this "
                        L"device can leave in the clear so URnetwork can reach "
-                       L"its servers; everything else stays blocked."));
+                       L"its servers; everything else stays held."));
 
   TextBlock unused{nullptr};
   auto blockedButton = NavRow(card, Loc("blocked_locations_2"), unused);
@@ -981,6 +993,13 @@ void SettingsPage::BuildConnectionsSection(Panel const& host) {
                                Loc("manage_apps"));
   splitButton.Click(
       [this](auto const& sender, auto const& args) { OnManageAppSplitTunnel(sender, args); });
+  // While per-app split tunneling is unavailable on this PC a line under the
+  // row says so; ApplyAppSplit is the only writer of its visibility. The row
+  // still opens the sheet, which says why and keeps the rules already set.
+  appSplitNoteHost_ = StackPanel();
+  card.Children().Append(appSplitNoteHost_);
+  appSplitNote_ = Supporting(appSplitNoteHost_, hstring{});
+  ApplyAppSplit();
 
   // Hotspot proxy (sdk hotspot_proxy.go): the devices on this computer's mobile
   // hotspot or shared connection use URnetwork through an HTTP and a SOCKS5
@@ -995,11 +1014,18 @@ void SettingsPage::BuildConnectionsSection(Panel const& host) {
   // Cloud proxies, named for what they are for ("Use on a TV, console or
   // router", owner 2026-12-15). The app has no protocol switch, so WireGuard,
   // SOCKS and HTTPS proxies are created on ur.io, and this row opens that page
-  // in the browser (CloudProxyLink.h).
-  auto proxies = kit::MakePaneTwoLineRowButton(Loc("use_on_tv_console_router"),
-                                               Loc("use_on_tv_console_router_note"));
-  proxies.root.Click([this](auto const&, auto const&) { OpenCloudProxies(); });
-  card.Children().Append(proxies.root);
+  // in the browser (CloudProxyLink.h). For an account that needs Pro for one,
+  // the row opens the app's Get Pro instead (ApplyHostedProxies).
+  cloudProxiesRow_ = kit::MakePaneTwoLineRowButton(
+      Loc("use_on_tv_console_router"), Loc(profeatures::EntryNoteKey(hostedProxiesEntry_)));
+  cloudProxiesRow_.root.Click([this](auto const&, auto const&) {
+    if (profeatures::EntryOpensUpgrade(hostedProxiesEntry_)) {
+      w_.OpenProFeatureUpgrade(URNET_PAYWALL_FEATURE_PROXY_PROTOCOL);
+      return;
+    }
+    OpenCloudProxies();
+  });
+  card.Children().Append(cloudProxiesRow_.root);
 
   // Uninstall the VPN service (beta spec §3). Last in the group: it is the one
   // machine-level action on a page of preferences. Labels are Adv() ids — the
@@ -1192,6 +1218,31 @@ void SettingsPage::BuildSubscriptionSection(Panel const& host) {
   pastDueNotice_.Visibility(Visibility::Collapsed);
   card.Children().Append(pastDueNotice_);
 
+  // The other-plan notice (SubscriptionState.h): a crypto payment was credited
+  // beside another plan. In the same place and shape: once we turned that
+  // plan's renewal off, a bar the user can close; while it still renews, a
+  // warning the user cannot, with Cancel the other plan (ApplyOtherPlan).
+  otherPlanNotice_ = InfoBar();
+  otherPlanNotice_.IsOpen(false);
+  otherPlanNotice_.Margin(ThicknessHelper::FromLengths(12, 8, 12, 8));
+  winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetAutomationId(
+      otherPlanNotice_, L"acceptance.account.other-plan");
+  // Closed by the user (its close button, not ApplyOtherPlan's own closes): the
+  // sdk keeps it closed; its state then comes without the notice.
+  otherPlanNotice_.Closed([](InfoBar const&, InfoBarClosedEventArgs const& args) {
+    if (args.Reason() != InfoBarCloseReason::CloseButton) return;
+    Balance().CloseOtherPlanNotice();
+  });
+  otherPlanCancel_ = Button();
+  otherPlanCancel_.Content(winrt::box_value(Loc("other_plan_cancel")));
+  winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetAutomationId(
+      otherPlanCancel_, L"acceptance.account.other-plan-cancel");
+  otherPlanCancel_.Click([this](auto const&, auto const&) { OpenOtherPlan(); });
+  otherPlanCancel_.Visibility(Visibility::Collapsed);
+  otherPlanNotice_.Content(otherPlanCancel_);
+  otherPlanNotice_.Visibility(Visibility::Collapsed);
+  card.Children().Append(otherPlanNotice_);
+
   // Opens the Stripe customer portal in the browser; there is nothing to show
   // beside the label, so the whole row is the affordance.
   TextBlock unused{nullptr};
@@ -1212,6 +1263,7 @@ void SettingsPage::ApplySubscriptionState(substate::SubscriptionStateView const&
   if (trialStatusText_) {
     trialStatusText_.Text(state.trial ? hstring{substate::TrialStatusText(*state.trial)} : hstring{});
   }
+  ApplyOtherPlan(state.otherPlan);
   if (!pastDueNotice_) return;
   const bool notice = state.paymentFailed.has_value();
   if (notice) {
@@ -1221,6 +1273,20 @@ void SettingsPage::ApplySubscriptionState(substate::SubscriptionStateView const&
   }
   pastDueNotice_.IsOpen(notice);
   pastDueNotice_.Visibility(notice ? Visibility::Visible : Visibility::Collapsed);
+}
+
+void SettingsPage::ApplyOtherPlan(std::optional<substate::OtherPlanView> const& notice) {
+  otherPlan_ = notice;
+  if (!otherPlanNotice_) return;
+  if (notice) {
+    otherPlanNotice_.Message(Loc(notice->messageKey));
+    otherPlanNotice_.Severity(notice->renewalOff ? InfoBarSeverity::Informational
+                                                 : InfoBarSeverity::Warning);
+    otherPlanNotice_.IsClosable(notice->renewalOff);
+    otherPlanCancel_.Visibility(notice->cancelUrl.empty() ? Visibility::Collapsed : Visibility::Visible);
+  }
+  otherPlanNotice_.IsOpen(notice.has_value());
+  otherPlanNotice_.Visibility(notice ? Visibility::Visible : Visibility::Collapsed);
 }
 
 void SettingsPage::ApplyPaymentFailedActions(substate::PaymentFailedView const& notice) {
@@ -2388,6 +2454,7 @@ winrt::fire_and_forget SettingsPage::OpenUpdatePayment() {
     co_return;
   }
   pastDueUpdate_.IsEnabled(false);
+  otherPlanCancel_.IsEnabled(false);  // it opens the same page (OpenOtherPlan)
 
   auto queue = w_.DispatcherQueue();
   auto weak = w_.get_weak();
@@ -2402,6 +2469,7 @@ winrt::fire_and_forget SettingsPage::OpenUpdatePayment() {
           if (!window) return;
           auto& page = window->settings();
           page.pastDueUpdate_.IsEnabled(true);
+          page.otherPlanCancel_.IsEnabled(true);
           if (code.empty()) LogWarn("settings: no auth code for Manage Subscription, opening it without one");
           page.LaunchUpdatePayment(pastdue::UpdatePaymentUrl(code));
         });
@@ -2447,6 +2515,41 @@ winrt::fire_and_forget SettingsPage::OpenRetryPayment(std::string url) {
   if (launched) co_return;
   LogWarn("settings: the failing invoice's page did not open");
   accountSnackbar_.Show(Loc("something_went_wrong"), InfoBarSeverity::Error);
+}
+
+winrt::fire_and_forget SettingsPage::OpenOtherPlan() {
+  auto self = w_.get_strong();  // keep the window alive across the launch
+  // the notice as it is at the click: one that lost its page opens nothing
+  if (!otherPlan_ || otherPlan_->cancelUrl.empty()) co_return;
+  if (otherPlan_->cancelOnUrIo) {
+    // signed in, from pastdue::kManageSubscriptionUrl and never this url
+    OpenUpdatePayment();
+    co_return;
+  }
+  const std::string url = otherPlan_->cancelUrl;
+  bool launched = false;
+  try {
+    launched = co_await winrt::Windows::System::Launcher::LaunchUriAsync(
+        winrt::Windows::Foundation::Uri(winrt::to_hstring(url)));
+  } catch (winrt::hresult_error const& e) {
+    LogWarn("settings: the other plan's page launch failed: {}", urnw::Narrow(std::wstring{e.message()}));
+    launched = false;
+  } catch (...) {
+    launched = false;
+  }
+  if (launched) co_return;
+  LogWarn("settings: the other plan's page did not open");
+  accountSnackbar_.Show(Loc("something_went_wrong"), InfoBarSeverity::Error);
+}
+
+void SettingsPage::ApplyHostedProxies(profeatures::HostedProxies const& hostedProxies) {
+  hostedProxiesEntry_ = hostedProxies.entry;
+  if (!cloudProxiesRow_.note) return;  // the section is not built yet
+  const hstring note = Loc(profeatures::EntryNoteKey(hostedProxiesEntry_));
+  cloudProxiesRow_.note.Text(note);
+  // the note is announced as the row's description
+  winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetFullDescription(
+      cloudProxiesRow_.root, note);
 }
 
 winrt::fire_and_forget SettingsPage::OpenCloudProxies() {
@@ -2771,6 +2874,17 @@ winrt::fire_and_forget SettingsPage::ShowAppRulesSheet() {
   }
   appRulesSheet_.reset();
   w_.SetSheetOpen(false);
+}
+
+void SettingsPage::ApplyAppSplit() {
+  // what the service last reported (SdkHost::CurrentAppSplit), drawn by the
+  // model the sheet draws it by (AppSplitPresentation.h)
+  const urnw::appsplit::Notice notice = urnw::appsplit::NoticeFor(Sdk().CurrentAppSplit());
+  if (appSplitNoteHost_) {
+    if (notice.shown) appSplitNote_.Text(Loc(notice.titleKey));
+    appSplitNoteHost_.Visibility(notice.shown ? Visibility::Visible : Visibility::Collapsed);
+  }
+  if (appRulesSheet_) appRulesSheet_->ApplyAvailability();
 }
 
 // ---- account ---------------------------------------------------------------

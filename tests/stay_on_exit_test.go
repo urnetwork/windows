@@ -16,7 +16,7 @@ import (
 // 2026-12-08: "Fix now, through the SDK"). Read with every comment blanked.
 
 func TestStayOnExitIsTheSdks(t *testing.T) {
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 	quitRequireSequence(t, "SdkHost::StayOnExitOf", functionBody(host, "SdkHost::StayOnExitView SdkHost::StayOnExitOf("),
 		regexp.QuoteMeta("providerLocations->getStayOnExit(clientId)"))
 	quitRequireSequence(t, "SdkHost::StayOnExitLocation", functionBody(host, "std::optional<urnet::ConnectLocation> SdkHost::StayOnExitLocation("),
@@ -24,8 +24,8 @@ func TestStayOnExitIsTheSdks(t *testing.T) {
 	quitRequireSequence(t, "SdkHost::StayingExtenderIp", functionBody(host, "std::string SdkHost::StayingExtenderIp("),
 		regexp.QuoteMeta("return providerLocations->getStayingExtenderIp();"))
 
-	sheet := stripComments(readAppSource(t, "ProviderLocationsSheet.cpp"))
-	row := functionBody(sheet, "Grid ProviderLocationsSheet::MakeProviderRow(")
+	sheet := StripComments(ReadAppSource(t, "ProviderLocationsSheet.cpp"))
+	row := functionBody(sheet, "Button ProviderLocationsSheet::MakeProviderRow(")
 	quitRequireSequence(t, "ProviderLocationsSheet::MakeProviderRow", row,
 		regexp.QuoteMeta("sdk_.StayOnExitOf(row.clientId)"),
 		regexp.QuoteMeta("stay.state == urnet::StayOnExitOffer"),
@@ -43,7 +43,7 @@ func TestStayOnExitIsTheSdks(t *testing.T) {
 	// the app's own copy of the decision and of the location is gone
 	quitForbid(t, "ProviderLocationsSheet.cpp", sheet, "the stay is the sdk's",
 		"StayOnExitStateFor", "MakeStayOnExitTarget", "network_peer = false")
-	locations := stripComments(readAppSource(t, "ProviderLocations.h"))
+	locations := StripComments(ReadAppSource(t, "ProviderLocations.h"))
 	quitForbid(t, "ProviderLocations.h", locations, "the stay is the sdk's",
 		"StayOnExitStateFor", "StayOnExitName", "ShortClientId", "StayOnExitTarget")
 }

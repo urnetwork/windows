@@ -3,9 +3,13 @@
 // and is what the kill-switch toggle actually drives. A dual-stack tunnel
 // (WfpConfig::tunnel_ipv6) gets the same shape for both families: a floor, the
 // tun lifted through it, the bypass ranges, and the tunnel's own resolvers. A
-// legacy v4-only tunnel leaves host IPv6 on the physical network while
-// connected; the IPv6 floor then applies only while the kill switch has no
-// connected tunnel.
+// v4-only tunnel keeps the IPv6 floor too, so no IPv6 leaves around it.
+//
+// The user's split rules are lifted through the floor in every state, the
+// kill switch's included (owner decisions, 2026-12-21): an excluded app, and
+// a host the user routes locally, go out directly; in Include mode only the
+// included apps are held to the tunnel and every other app goes out directly.
+// The floor holds only the traffic that is meant for the VPN.
 //
 // Spec: docs/superpowers/research/2026-08-08-windows-leak-prevention-wfp.md
 //
@@ -70,7 +74,10 @@
 //   * the persistent provider names the urnetworkd service (serviceName), so
 //     BFE does not enable it at boot once the service is gone or not
 //     auto-start: a machine whose service was deleted without the purge gets
-//     its network back at the next reboot.
+//     its network back at the next reboot. BFE keeps the provider disabled
+//     until it is registered again, so a urnetworkd started later with the
+//     kill switch on re-registers it (FloorProviderActionFor); until then the
+//     live policy is all that holds.
 // Boot-time filters (FWPM_FILTER_FLAG_BOOTTIME) are still never used: they are
 // applied before BFE consults the SCM, so the serviceName gate above may not
 // hold for them, and that gate is the last way back.
@@ -83,6 +90,7 @@
 
 #include <cstdint>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -109,8 +117,10 @@ enum class WfpState {
   Armed,
   // A connection attempt IS in flight. Armed plus filter 9b, so our own name
   // resolution (which leaves svchost.exe, not this process) can reach the
-  // platform host. Entered before any resolution is attempted and left as soon
-  // as the attempt succeeds (-> Connected) or fails (-> Armed).
+  // platform host. Entered when a tunnel start request arrives, kill switch on
+  // or off, before any resolution is attempted (StartEntryPolicyFor), and left
+  // as soon as the attempt succeeds (-> Connected) or fails (-> Armed, or Off
+  // with the kill switch off).
   Connecting,
   // Tunnel up. Connecting's superset minus 9b: the tun interface and the
   // tunnel's OWN resolvers replace the host's, which is the R6 fix.
@@ -205,15 +215,16 @@ struct WfpConfig {
   // casually.
   bool allow_lan = true;
 
-  // Block IPv6 at the two v6 ALE layers while Armed or Connecting, but for the
-  // local ranges (net::kLocalBypassV6, lifted through it by the LAN permit, as
-  // local IPv4 is through the v4 floor; owner decision, 2026-12-05, Question
-  // 50), NDP, DHCPv6 and local discovery. A Connected
-  // v4-only tunnel (tunnel_ipv6 false) deliberately leaves host IPv6 on the
-  // physical network: Wintun received no IPv6 address, route, or DNS server,
-  // and we do not turn that absence into a blackhole. A dual-stack tunnel
-  // keeps the floor while connected regardless of this flag, because there the
-  // tun IS the v6 path. NOT DisabledComponents and NOT
+  // Block IPv6 off the tunnel at the two v6 ALE layers, in every state with a
+  // policy, but for the local ranges (net::kLocalBypassV6, lifted through it
+  // by the LAN permit, as local IPv4 is through the v4 floor; owner decision,
+  // 2026-12-05, Question 50), NDP, DHCPv6, local discovery and the split
+  // rules. A dual-stack tunnel lifts the tun through it, so the tun is the
+  // only v6 path. A v4-only tunnel (tunnel_ipv6 false: Wintun received no
+  // IPv6 address, route or DNS server) keeps the floor too, so IPv6 cannot
+  // leave around a tunnel that carries only IPv4 (owner, 2026-12-21: IPv6
+  // inside the tunnel). Before, a connected v4-only tunnel left host IPv6 on
+  // the physical network for every program. NOT DisabledComponents and NOT
   // Set-NetAdapterBinding: Microsoft calls unbinding an unsupported
   // configuration, it is per-adapter so a dock or hotspot leaks anyway, and it
   // is persistent machine state that survives our process dying. Route
@@ -221,7 +232,50 @@ struct WfpConfig {
   // an RA, and they make connections hang to TCP timeout instead of failing
   // fast — which defeats Happy Eyeballs. A WFP block fails instantly, so v4
   // fallback happens in milliseconds.
-  bool block_ipv6_when_disconnected = true;
+  bool block_ipv6_off_tunnel = true;
+
+  // --- the user's split rules (owner decisions, 2026-12-21) ---------------
+  //
+  // The apps the per-app rules name, by full image path, and what the list
+  // means. In Exclude mode (app_split_include_mode false) these apps go out
+  // directly: their traffic is permitted off the tun in every state, Armed
+  // included, so the kill switch never holds an app the user excluded. In
+  // Include mode only these apps are meant for the VPN: they are held to the
+  // tun (blocked anywhere else but the LAN, loopback and the hosts routed
+  // locally) and every other program is permitted off it. Include mode with
+  // an empty list is read as no rules: an empty keep-set never opens the
+  // whole machine.
+  //
+  // The split-tunnel driver moves an excluded program's new sockets to the
+  // physical interface while a tunnel is up; these permits are what let those
+  // sockets out (before, the Connected floor blocked them, so an excluded app
+  // was cut off rather than bypassed). With no tunnel the routes already send
+  // every program to the physical interface, so the permits alone apply the
+  // rules there, driver or not.
+  //
+  // Matched by image (FWPM_CONDITION_ALE_APP_ID), one filter per app, and
+  // optional: a path that no longer resolves (the program was uninstalled)
+  // leaves its filter out rather than failing the policy (WfpFilterSpec::
+  // optional). The service adds the images of programs started by an excluded
+  // app, as the driver excludes them (AppSplitProcesses.h).
+  bool app_split_include_mode = false;
+  std::vector<std::wstring> app_split_paths;
+
+  // The hosts the user routes locally, as IPv4 or IPv6 addresses or networks
+  // ("192.0.2.7", "198.51.100.0/24", "2001:db8::/32"). Permitted off the tun
+  // in every state, so the kill switch does not hold them (owner decision 2).
+  // While a tunnel is up the sdk routes them from inside it as well. A rule
+  // by name cannot be matched here (the filtering engine sees addresses, not
+  // names), so only the address rules reach the firewall. Text that does not
+  // parse is skipped.
+  std::vector<std::string> bypass_routes;
+
+  // Windows' shared DNS Client (Dnscache in svchost.exe). Its queries carry
+  // every program's lookups, so it cannot be split by app: it never gets an
+  // excluded app's direct DNS, and in Include mode it is held to the
+  // tunnel's resolver while a tunnel is up, which keeps the included apps'
+  // lookups private. Empty when unknown.
+  std::wstring dns_client_image_path;
 
   // Block LLMNR (5355), mDNS (5353) and NetBIOS name service (137/138/139),
   // all but local discovery. Port 53 is not the only way a name becomes an
@@ -329,6 +383,14 @@ struct WfpFilterSpec {
   // providers. 15 = Max, 7 = Medium, 0 = Min.
   uint8_t weight = 0;
   std::vector<WfpCondition> conditions;
+  // A filter for a program the user chose (WfpConfig::app_split_paths): when
+  // its application id cannot be resolved, because the program was
+  // uninstalled or moved, Apply leaves this one filter out and installs the
+  // rest. Every other filter's failure still fails the whole policy. Only a
+  // filter that names one program the user chose: an excluded app's permits,
+  // or an included app's holds. A filter is left out whole, never installed
+  // without the condition that failed, which would apply it to every program.
+  bool optional = false;
 };
 
 // The policy for one state. Deterministic and side-effect free.
@@ -378,6 +440,59 @@ bool IsDnsPort53Block(const WfpFilterSpec& f);
 // and moved to the persistent sublayers. Empty for Off.
 std::vector<WfpFilterSpec> BuildPersistentFilterSet(WfpState state, const WfpConfig& cfg);
 
+// What ApplyPersistentFloor does with the floor's persistent provider as BFE
+// holds it now: `flags` is the provider's FWPM_PROVIDER0::flags as
+// FwpmProviderGetByKey0 reads them, nullopt when there is none.
+//
+// BFE disables a provider when BFE starts if the service the provider names is
+// not auto-start at that moment (FWPM_PROVIDER_FLAG_DISABLED). That is the
+// floor's last way back (the note at the top of this file): a boot with
+// urnetworkd disabled or manual comes up open. The flag is BFE's verdict from
+// its own start, not a property of the objects, and it stays until the
+// provider is registered again: the floor's filters are still in the engine
+// and block nothing. So when urnetworkd runs with the kill switch on and finds
+// its provider disabled (it was not auto-start at boot and has been started
+// since), it removes the floor and adds it again, enabled, and the floor holds
+// if urnetworkd then dies. A boot with the service not auto-start is
+// unchanged: nothing runs to re-register it until someone starts urnetworkd.
+enum class FloorProviderAction {
+  Add,         // none installed: add it
+  Keep,        // installed and enabled: keep it, replace its filters
+  Reregister,  // installed but disabled by BFE: remove the floor, add it again
+};
+// FWPM_PROVIDER_FLAG_DISABLED (fwpmtypes.h), here so the decision stays pure;
+// WfpPolicy.cpp static_asserts the two are the same.
+inline constexpr uint32_t kFloorProviderFlagDisabled = 0x00000010;
+inline constexpr FloorProviderAction FloorProviderActionFor(std::optional<uint32_t> flags) {
+  if (!flags) return FloorProviderAction::Add;
+  if (*flags & kFloorProviderFlagDisabled) return FloorProviderAction::Reregister;
+  return FloorProviderAction::Keep;
+}
+
+// What a start puts in force before its first step (TunnelController::
+// StartLocked), from whatever the teardown before it left.
+//
+// THE USER'S TRAFFIC IS HELD FROM THE CONNECT REQUEST (owner rule 2026-12-16,
+// connect/CODESTYLE.md "Connected apps hold traffic until a provider is
+// available"; the gap closed 2026-12-18, owner "fix it"). Capture goes in at
+// the capture stage, after the adapter, the network space, the device and the
+// rpc listener exist: a VM measured that at 0.3-0.6 s after start_tunnel, and
+// from Off a connection opened in that time completed in the clear. So a
+// tunnel start puts CONNECTING in force first, kill switch on or off and from
+// any state: the armed floor (our service, our app, loopback, the LAN, DHCP and
+// NDP) plus the host-DNS window the start's own name resolution needs. The
+// capture stage hands over to Connected. A start that fails before capture
+// follows FailedStart (TeardownPolicy.h): lifted with the kill switch off, so
+// nothing is left behind; armed with it on. An rpc-only start touches nothing:
+// its promise is that it writes nothing to this machine.
+enum class StartEntryPolicy {
+  Untouched,   // rpc-only: no filter is written
+  Connecting,  // a tunnel start: held from the request on
+};
+inline constexpr StartEntryPolicy StartEntryPolicyFor(bool rpcOnly, bool /*killSwitchOn*/) {
+  return rpcOnly ? StartEntryPolicy::Untouched : StartEntryPolicy::Connecting;
+}
+
 // ---------------------------------------------------------------------------
 
 // Every public member is INTERNALLY SYNCHRONISED, and that is a requirement
@@ -419,10 +534,15 @@ class WfpPolicy {
   // THE PERSISTENT FLOOR (see the note at the top of this file): install, in
   // one transaction, BuildPersistentFilterSet(state, cfg) on the persistent
   // provider, replacing whatever floor is installed, and keep it there whatever
-  // happens to this process. The provider names the urnetworkd service and is
-  // read back: a provider BFE disabled protects nothing, and that is reported
-  // as a failure, not believed. False, with LastError, leaves the previous
-  // floor in force. Needs the same privilege as Apply.
+  // happens to this process. The provider names the urnetworkd service. One
+  // BFE disabled at boot is re-registered first (FloorProviderActionFor): the
+  // floor is removed and added again, which the caller's live policy covers,
+  // since this runs only with the kill switch on and a live policy in force.
+  // The provider is read back: one still missing or disabled protects
+  // nothing, and that is reported as a failure, not believed. False, with
+  // LastError, leaves the previous floor in force (after a failed
+  // re-registration there is none, and the disabled one held nothing). Needs
+  // the same privilege as Apply.
   bool ApplyPersistentFloor(WfpState state, const WfpConfig& cfg);
   // Remove the persistent floor: its filters, its sublayers and its provider,
   // in one transaction. True when none is left. The live policy is not

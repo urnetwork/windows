@@ -399,7 +399,7 @@ func TestUrVersionOracleSweep(t *testing.T) {
 }
 
 func TestUrVersionScriptIsASCII(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	// Windows PowerShell 5.1 reads a BOM-less UTF-8 script as ANSI, where an
 	// en or em dash ends in a byte it takes for a double quote. These are the
 	// scripts the org's release VM runs under 5.1.
@@ -629,7 +629,7 @@ func TestUrVersionScriptMatchesOracle(t *testing.T) {
 		t.Skipf("SKIPPING, NOT PASSING: no pwsh or powershell.exe on PATH, so app/tools/UrVersion.ps1 " +
 			"was NOT checked against the oracle on this host")
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	script := filepath.Join(root, "app", "tools", "UrVersion.ps1")
 	dir := t.TempDir()
 	driver := filepath.Join(dir, "ur-version-driver.ps1")
@@ -752,7 +752,7 @@ func TestUrVersionScriptMatchesOracle(t *testing.T) {
 // which would then outrank every real release. The search's control is the
 // script itself, which must be the one file that names the parameter.
 func TestUrVersionClockOverrideIsTestOnly(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	skipped := map[string]bool{
 		".git": true, "bin": true, "build": true, "node_modules": true, "obj": true, "out": true, "tests": true,
 	}

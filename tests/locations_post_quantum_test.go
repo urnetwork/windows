@@ -19,7 +19,7 @@ import (
 // comment blanked.
 
 func TestNoDeviceLocationListIsTheSdkControllerOnTheApi(t *testing.T) {
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 	api := functionBody(host, "void SdkHost::EnsureApiLocationsLocked(")
 	if api == "" {
 		t.Fatal("SdkHost.cpp no longer has EnsureApiLocationsLocked")

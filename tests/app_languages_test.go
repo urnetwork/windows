@@ -17,7 +17,7 @@ import (
 // as PRIResource: a generated language missing there never reaches
 // resources.pri, and the app shows English to its reader.
 func TestEveryGeneratedLanguageIsIndexed(t *testing.T) {
-	appDir := filepath.Join(repositoryRoot(t), "app", "src", "App")
+	appDir := filepath.Join(RepositoryRoot(t), "app", "src", "App")
 	entries, err := os.ReadDir(filepath.Join(appDir, "Strings"))
 	if err != nil {
 		t.Fatal(err)

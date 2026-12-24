@@ -23,7 +23,13 @@
 // shows the next time Get Pro opens, on its products with Try again. Only the
 // newest purchase attempt's refusal is kept. A new attempt (Try again, another
 // checkout, a coin's invoice), another plan or method, a credit, Pro and a
-// sign-out clear it, and a Pro account never sees it.
+// sign-out clear it, and an account the attempt made Pro never sees it.
+//
+// An account that already was Pro when a card attempt started (a plan beside
+// another, never refused) reads Pro whatever became of the payment, so Pro
+// neither confirms the attempt nor clears its refusal: only the report's credit
+// says the payment arrived (Confirmed), and without one the wait runs its time
+// and says so.
 //
 // WinRT/SDK-free so tools/card-payment-report-tests.cpp runs it on any host.
 // SPDX-License-Identifier: MPL-2.0
@@ -77,18 +83,32 @@ class CardRefusalKeeper {
   // A new purchase attempt: a checkout (the buy button, Try again, a checkout
   // an onboarding page starts) or a coin's invoice. Any earlier attempt's
   // refusal goes. Returns the attempt's id, which is never 0 and only grows.
-  uint64_t BeginAttempt(bool yearly) {
+  // `proBefore`: a card attempt of an account that already is Pro.
+  uint64_t BeginAttempt(bool yearly, bool proBefore = false) {
     ++attempt_;
     attemptYearly_ = yearly;
+    attemptProBefore_ = proBefore;
+    credited_ = false;
     refusal_.reset();
     return attempt_;
   }
   uint64_t Attempt() const { return attempt_; }
 
+  // The report of `attempt` came back credited.
+  void Credit(uint64_t attempt) {
+    if (attempt != 0 && attempt == attempt_) credited_ = true;
+  }
+  // The newest attempt's payment arrived: the account is Pro, and, when it was
+  // before, the server's credit of this payment says so too.
+  bool Confirmed(bool pro) const { return pro && (!attemptProBefore_ || credited_); }
+  // Pro answers nothing about the newest attempt: it waits for its credit.
+  bool AwaitsCredit() const { return attemptProBefore_ && !credited_; }
+
   // The report of `attempt` was refused. It is kept only for the newest
-  // attempt, only once, and never for a Pro account. True when it was kept.
+  // attempt, only once, and never for an account that became Pro since. True
+  // when it was kept.
   bool Keep(uint64_t attempt, std::string code, PaymentRefusalText text, bool pro) {
-    if (attempt == 0 || attempt != attempt_ || pro) return false;
+    if (attempt == 0 || attempt != attempt_ || (pro && !AwaitsCredit())) return false;
     if (refusal_ && refusal_->attempt == attempt) return false;
     refusal_ = CardRefusal{attempt, attemptYearly_, std::move(code), std::move(text), false};
     return true;
@@ -108,15 +128,18 @@ class CardRefusalKeeper {
     if (refusal_ && refusal_->attempt == attempt) refusal_->eventSent = true;
   }
 
-  // What the sheet shows: the kept refusal, never for a Pro account.
+  // What the sheet shows: the kept refusal, never for an account that became
+  // Pro since.
   std::optional<CardRefusal> Shown(bool pro) const {
-    if (pro) return std::nullopt;
+    if (pro && !AwaitsCredit()) return std::nullopt;
     return refusal_;
   }
 
  private:
   uint64_t attempt_ = 0;
   bool attemptYearly_ = true;
+  bool attemptProBefore_ = false;
+  bool credited_ = false;
   std::optional<CardRefusal> refusal_;
 };
 

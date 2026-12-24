@@ -11,8 +11,9 @@
 
 #include "Localization.h"
 #include "Log.h"
+#include "ProFeaturesNoticeText.h"
 #include "SheetFit.h"  // sheetfit: sheets clamp to the window at open time
-#include "StatsFormat.h"  // RelativeTime, the sessions screen's "Last used" words
+#include "StatsFormat.h"  // RelativeTime, the sessions screen's "Last used" words; FormatLocalDateTime
 #include "Strings.h"
 #include "Theme.h"
 #include "UrColors.h"
@@ -83,6 +84,16 @@ managedevices::Snapshot PlainOf(urnet::ManageDevicesSnapshot const& snapshot) {
   plain.connectingThisDevice = snapshot.ConnectingThisDevice;
   // a device process on an older sdk sends none: no notice
   plain.proFeaturesPrompt = snapshot.ProFeatures ? snapshot.ProFeatures->Prompt : std::string();
+  if (snapshot.ProFeatures && snapshot.ProFeatures->HostedProxies) {
+    plain.hostedProxiesEndMillis = snapshot.ProFeatures->HostedProxies->EndTime;
+  }
+  // the same: no warning
+  if (snapshot.SmtpWarning && snapshot.SmtpWarning->Show) {
+    plain.smtpWarningShown = true;
+    plain.smtpWarnMillis = snapshot.SmtpWarning->WarnTime;
+    plain.smtpRepeatBanStartMillis = snapshot.SmtpWarning->RepeatBanStartTime;
+    plain.smtpRepeatBanEndMillis = snapshot.SmtpWarning->RepeatBanEndTime;
+  }
   return plain;
 }
 
@@ -138,7 +149,21 @@ void ManageDevicesSheet::Build(XamlRoot const& root, hstring const& message) {
     if (auto self = weak.lock()) self->RequestUpgrade();
   });
   proFeaturesNotice_.ActionButton(proFeaturesUpgrade_);
+  proFeaturesEmbedPlan_ = profeatures::MakeEmbedPlanLink(L"acceptance.manage-devices.pro-features.embed-plan");
+  proFeaturesNotice_.Content(proFeaturesEmbedPlan_);
   listPanel_.Children().Append(proFeaturesNotice_);
+
+  // A hosted proxy of the network tried to send email over SMTP port 25: the
+  // sdk's warning, above the rows, with no close and no action (the user stops
+  // the app or tool that sent it). Render's words; collapsed while none.
+  smtpWarningNotice_ = InfoBar();
+  smtpWarningNotice_.Severity(InfoBarSeverity::Warning);
+  smtpWarningNotice_.IsClosable(false);
+  smtpWarningNotice_.IsOpen(false);
+  smtpWarningNotice_.Visibility(Visibility::Collapsed);
+  winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetAutomationId(
+      smtpWarningNotice_, L"acceptance.manage-devices.smtp-warning");
+  listPanel_.Children().Append(smtpWarningNotice_);
 
   listPanel_.Children().Append(MakeLine(Loc(managedevices::kHelpKey), 13, colors::MutedBrush()));
 
@@ -248,12 +273,30 @@ void ManageDevicesSheet::Render() {
                        : std::nullopt;
   if (notice) {
     proFeaturesNotice_.Title(Loc(notice->words.titleKey));
-    proFeaturesNotice_.Message(Loc(notice->words.messageKey));
+    proFeaturesNotice_.Message(
+        profeatures::MessageText(notice->words, snapshot_.hostedProxiesEndMillis));
+    proFeaturesEmbedPlan_.Visibility(notice->words.namesEmbedPlan ? Visibility::Visible
+                                                                  : Visibility::Collapsed);
     proFeaturesUpgrade_.Visibility(notice->offersUpgrade ? Visibility::Visible
                                                          : Visibility::Collapsed);
   }
   proFeaturesNotice_.IsOpen(notice.has_value());
   proFeaturesNotice_.Visibility(notice ? Visibility::Visible : Visibility::Collapsed);
+
+  // the SMTP warning: about the network's proxies, so only beside the rows;
+  // dates and times in the user's locale
+  const bool smtpWarning = status.showsRows && snapshot_.smtpWarningShown;
+  if (smtpWarning) {
+    const std::wstring warn = Widen(FormatLocalDateTime(snapshot_.smtpWarnMillis));
+    const std::wstring start = Widen(FormatLocalDateTime(snapshot_.smtpRepeatBanStartMillis));
+    const std::wstring end = Widen(FormatLocalDateTime(snapshot_.smtpRepeatBanEndMillis));
+    smtpWarningNotice_.Title(Loc(managedevices::kSmtpWarningTitleKey));
+    smtpWarningNotice_.Message(hstring{Format(managedevices::kSmtpWarningMessageKey, warn, start) +
+                                       L"\n\n" +
+                                       Format(managedevices::kSmtpWarningRepeatKey, start, end)});
+  }
+  smtpWarningNotice_.IsOpen(smtpWarning);
+  smtpWarningNotice_.Visibility(smtpWarning ? Visibility::Visible : Visibility::Collapsed);
 
   rowsPanel_.Children().Clear();
   if (!status.showsRows) return;

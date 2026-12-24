@@ -39,7 +39,7 @@ func updateReleaseTestProgram(t *testing.T, header string, mutate func(string) s
 	if err != nil {
 		t.Fatal("update release tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	fixtureDir := t.TempDir()
 	common := filepath.Join(root, "app", "src", "Common")
 	if mutate != nil {
@@ -131,6 +131,7 @@ func updateReleaseOracleVectors(t *testing.T) (string, int) {
 }
 
 func TestUpdateReleaseSelection(t *testing.T) {
+	t.Parallel()
 	program := updateReleaseTestProgram(t, "", nil)
 	vectors, count := updateReleaseOracleVectors(t)
 	output, err := exec.Command(program, vectors).CombinedOutput()
@@ -174,6 +175,7 @@ func updateReleaseReplace(old, replacement string) func(string) string {
 // review. urnetwork/windows publishes no immutable release, so requiring
 // them would offer nothing at all, and fails as well.
 func TestUpdateReleaseRejectsOtherFeeds(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		name, old, replacement, want string
 	}{
@@ -218,6 +220,7 @@ func TestUpdateReleaseRejectsOtherFeeds(t *testing.T) {
 }
 
 func TestUpdateReleaseRejectsWeakerDecisions(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		name, header, old, replacement, want string
 	}{
@@ -609,8 +612,8 @@ func TestUpdateReleaseRejectsWeakerDecisions(t *testing.T) {
 // and judges releases against the response's Date header
 // (update_offer_wiring_test.go pins that nothing else dates them).
 func TestUpdateReleaseTheCheckPollsTheFeedById(t *testing.T) {
-	checker := stripComments(readAppSource(t, "UpdateChecker.cpp"))
-	check := definitionBody(t, "UpdateChecker.cpp", checker, "bool UpdateChecker::RunCheck(std::uint64_t generation) {")
+	checker := StripComments(ReadAppSource(t, "UpdateChecker.cpp"))
+	check := DefinitionBody(t, "UpdateChecker.cpp", checker, "bool UpdateChecker::RunCheck(std::uint64_t generation) {")
 	signOutRequireInOrder(t, "UpdateChecker::RunCheck", check,
 		regexp.QuoteMeta("const update::Feed& feed = update::kOfficialFeed;"),
 		regexp.QuoteMeta("const std::wstring url = Widen(update::ReleaseListUrl(feed));"),
@@ -619,7 +622,7 @@ func TestUpdateReleaseTheCheckPollsTheFeedById(t *testing.T) {
 		regexp.QuoteMeta("std::int64_t serverUnixSeconds = headers.serverUnixSeconds;"),
 		regexp.QuoteMeta("update::SelectRelease(*parsed, kArch, feed, serverUnixSeconds);"),
 		regexp.QuoteMeta("!update::IsFeedAssetUrl(feed, sel.tag, sel.assetName, sel.assetUrl)"))
-	fetch := definitionBody(t, "UpdateChecker.cpp", checker, "bool FetchUrl(")
+	fetch := DefinitionBody(t, "UpdateChecker.cpp", checker, "bool FetchUrl(")
 	signOutRequireInOrder(t, "FetchUrl", fetch,
 		regexp.QuoteMeta("if (!followRedirects) {"),
 		regexp.QuoteMeta("DWORD policy = WINHTTP_OPTION_REDIRECT_POLICY_NEVER;"),
@@ -627,7 +630,7 @@ func TestUpdateReleaseTheCheckPollsTheFeedById(t *testing.T) {
 		regexp.QuoteMeta("headers.serverUnixSeconds = ResponseDateUnixSeconds(request.h);"),
 		regexp.QuoteMeta("if (status != 200) {"))
 	for name, source := range appSourceFiles(t, ".cpp", ".h") {
-		if strings.Contains(stripComments(source), "api.github.com/repos/") {
+		if strings.Contains(StripComments(source), "api.github.com/repos/") {
 			t.Errorf("%s asks GitHub for a repository by its name, which a rename or a re-registered owner moves", name)
 		}
 	}

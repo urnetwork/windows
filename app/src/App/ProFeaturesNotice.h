@@ -17,9 +17,17 @@
 // Pure, with no WinRT or sdk header, so tools/pro-features-notice-tests.cpp runs
 // it on any host.
 //
+// Once the server reports hosted proxies as a whole as part of Pro, the notice
+// says that instead: until when the network's works, or that it needs Pro (sdk
+// hosted_proxies_status.go). The same status says what the Settings row that
+// leads to them reads and opens, and which benefits sentence the Get Pro sheet
+// shows. ProFeaturesNoticeText.h fills in the date and makes the Embed plan's
+// link.
+//
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -30,6 +38,19 @@ namespace urnw::profeatures {
 inline constexpr const char* kPromptNone = "";
 inline constexpr const char* kPromptUpgrade = "upgrade";
 inline constexpr const char* kPromptStopped = "stopped";
+// SOCKS, WireGuard and OpenVPN stopped, and HTTP and HTTPS work until a date
+inline constexpr const char* kPromptStoppedGrace = "stopped_grace";
+// hosted proxies are moving to Pro, and the network's works until a date
+inline constexpr const char* kPromptHostedGrace = "hosted_proxies_grace";
+// hosted proxies are part of Pro
+inline constexpr const char* kPromptHostedProRequired = "hosted_proxies_pro_required";
+// HostedProxiesStatus.Entry: the Settings row as before the server's word, with
+// a note that names no plan, and opening the app's Get Pro
+inline constexpr const char* kEntryUnchanged = "";
+inline constexpr const char* kEntrySite = "site";
+inline constexpr const char* kEntryUpgrade = "upgrade";
+// where someone running many proxies asks about the Embed plan
+inline constexpr const char* kEmbedAddress = "ur.io/embed";
 
 // The words: a title and a body for each prompt, each looked up here and
 // nowhere else. Before enforcement, SOCKS and WireGuard are part of Pro and an
@@ -40,17 +61,45 @@ inline constexpr const char* kUpgradeTitleKey = "pro_features_in_use";
 inline constexpr const char* kUpgradeMessageKey = "pro_features_upgrade_message";
 inline constexpr const char* kStoppedTitleKey = "pro_features_stopped";
 inline constexpr const char* kStoppedMessageKey = "pro_features_stopped_message";
+inline constexpr const char* kStoppedGraceMessageKey = "pro_features_stopped_grace_message";
+inline constexpr const char* kHostedTitleKey = "hosted_proxies";
+inline constexpr const char* kHostedGraceMessageKey = "hosted_proxies_grace";
+inline constexpr const char* kHostedProRequiredMessageKey = "hosted_proxies_pro_required_message";
+// The Settings row's, which also stands where the account never had a proxy: the
+// message's first sentence, without the call to upgrade.
+inline constexpr const char* kHostedProRequiredNoteKey = "hosted_proxies_pro_required";
+// One line under a notice about hosted proxies as a whole: the Embed plan, for
+// someone running many, a link to kEmbedAddress. The Microsoft Store lets a PC
+// app that is no game sell and link outside it (its policy 10.8.1), so every
+// Windows build shows it.
+inline constexpr const char* kEmbedPlanKey = "embed_plan_many_proxies";
+
+// What the main window's notice shows: the sdk's MainPrompt, and the date its
+// words name, unix epoch milliseconds as the server sent it, 0 for none.
+struct Notice {
+  std::string prompt;
+  std::int64_t endTimeMillis = 0;
+  bool operator==(const Notice&) const = default;
+};
 
 struct Words {
   const char* titleKey = nullptr;
   const char* messageKey = nullptr;
+  // the message has one placeholder, the day hosted proxies stop
+  bool dated = false;
+  // the Embed plan's line stands under it
+  bool namesEmbedPlan = false;
 };
 
 // nullopt for no prompt, and for a prompt this app has no words for: a notice
 // it cannot word does not show.
 inline std::optional<Words> WordsFor(const std::string& prompt) {
-  if (prompt == kPromptUpgrade) return Words{kUpgradeTitleKey, kUpgradeMessageKey};
-  if (prompt == kPromptStopped) return Words{kStoppedTitleKey, kStoppedMessageKey};
+  if (prompt == kPromptUpgrade) return Words{kUpgradeTitleKey, kUpgradeMessageKey, false, false};
+  if (prompt == kPromptStopped) return Words{kStoppedTitleKey, kStoppedMessageKey, false, false};
+  if (prompt == kPromptStoppedGrace) return Words{kStoppedTitleKey, kStoppedGraceMessageKey, true, true};
+  if (prompt == kPromptHostedGrace) return Words{kHostedTitleKey, kHostedGraceMessageKey, true, true};
+  if (prompt == kPromptHostedProRequired)
+    return Words{kHostedTitleKey, kHostedProRequiredMessageKey, false, true};
   return std::nullopt;
 }
 
@@ -68,6 +117,35 @@ inline std::optional<ListNotice> ListNoticeFor(const std::string& prompt, bool f
   const std::optional<Words> words = WordsFor(prompt);
   if (!words) return std::nullopt;
   return ListNotice{*words, !forSignIn};
+}
+
+// What the server reports of hosted proxies (the sdk's HostedProxiesStatus), for
+// the Settings row that leads to them and the Get Pro sheet. As before the
+// server reports it until the first read, and signed out.
+struct HostedProxies {
+  // kEntryUnchanged, kEntrySite or kEntryUpgrade
+  std::string entry;
+  // hosted proxies are part of Pro: no text may say the free plan has one
+  bool partOfPro = false;
+  bool operator==(const HostedProxies&) const = default;
+};
+
+// The Settings row's note. Once hosted proxies are part of Pro the page the row
+// opens sells it, so the note names no plan beside the link, the same words as
+// the store apps'. An entry this app does not know reads as before.
+inline const char* EntryNoteKey(const std::string& entry) {
+  if (entry == kEntrySite) return "opens_ur_io_in_browser";
+  if (entry == kEntryUpgrade) return kHostedProRequiredNoteKey;
+  return "use_on_tv_console_router_note";
+}
+
+// The row opens the app's Get Pro in place of the page: the account needs Pro
+// for a hosted proxy.
+inline bool EntryOpensUpgrade(const std::string& entry) { return entry == kEntryUpgrade; }
+
+// The Get Pro sheet's benefits sentence.
+inline const char* BenefitsKey(bool hostedProxiesPartOfPro) {
+  return hostedProxiesPartOfPro ? "pro_benefits_with_extension" : "pro_benefits_tooltip";
 }
 
 // The plan turned Pro in this sign-in (a balance read before it, not Pro, and

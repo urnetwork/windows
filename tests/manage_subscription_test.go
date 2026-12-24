@@ -18,11 +18,12 @@ import (
 // is the plan's store only while no other store is active, so a subscriber who
 // pays and redeems a gift keeps the paying store's controls.
 func TestManageSubscriptionOnlyForStripe(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("manage subscription tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	program := filepath.Join(t.TempDir(), "manage-subscription-tests")
 	build := exec.Command(compiler, "-std=c++20", "-Wall", "-Wextra", "-Werror",
 		"-I"+filepath.Join(root, "app", "src", "App"),
@@ -47,7 +48,7 @@ func TestManageSubscriptionOnlyForStripe(t *testing.T) {
 		},
 		"CryptoPayViews.cpp": {
 			`state.giftRow.Child(MakeText(Loc("gift_does_not_renew")`,
-			"Show(state.giftRow, !balance.guest && ShowsGiftDoesNotRenew(balance.subscriptionStoreFamily));",
+			"Show(state.giftRow, buys && ShowsGiftDoesNotRenew(balance.subscriptionStoreFamily));",
 		},
 		"SettingsPage.cpp": {
 			"manageSubscription_.Visibility(Visibility::Collapsed)",

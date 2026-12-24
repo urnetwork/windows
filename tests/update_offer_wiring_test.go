@@ -1127,7 +1127,7 @@ func applyDefinitionUntil(source, opener, terminator string) string {
 
 func readRepositoryFile(t *testing.T, name string) string {
 	t.Helper()
-	data, err := os.ReadFile(filepath.Join(repositoryRoot(t), name))
+	data, err := os.ReadFile(filepath.Join(RepositoryRoot(t), name))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1135,62 +1135,62 @@ func readRepositoryFile(t *testing.T, name string) string {
 }
 
 func TestUpdateOfferBothSidesAskForTheSameList(t *testing.T) {
-	reportProblems(t, checkBothAskForTheSameList(stripComments(readAppSource(t, "UpdateChecker.cpp")),
-		updaterSources(t)["ApplyUpdate.cpp"], stripComments(readCommonSource(t, "ReleaseSelection.h"))))
+	reportProblems(t, checkBothAskForTheSameList(StripComments(ReadAppSource(t, "UpdateChecker.cpp")),
+		updaterSources(t)["ApplyUpdate.cpp"], StripComments(readCommonSource(t, "ReleaseSelection.h"))))
 }
 
 func TestUpdateOfferTheListIsJudgedByItsOwnDate(t *testing.T) {
-	reportProblems(t, checkTheListIsJudgedByItsOwnDate(stripComments(readAppSource(t, "UpdateChecker.cpp")),
+	reportProblems(t, checkTheListIsJudgedByItsOwnDate(StripComments(ReadAppSource(t, "UpdateChecker.cpp")),
 		updaterSources(t)["ApplyUpdate.cpp"]))
 }
 
 func TestUpdateOfferNothingSavedDecidesIt(t *testing.T) {
-	reportProblems(t, checkNothingSavedDecidesTheOffer(stripComments(readAppSource(t, "UpdateChecker.cpp"))))
+	reportProblems(t, checkNothingSavedDecidesTheOffer(StripComments(ReadAppSource(t, "UpdateChecker.cpp"))))
 }
 
 func TestUpdateOfferLaterLastsUntilTheNextLaunch(t *testing.T) {
-	reportProblems(t, checkTrayLater(stripComments(readAppSource(t, "UpdateChecker.cpp")),
-		stripComments(readAppSource(t, "UpdateChecker.h")), stripComments(readAppSource(t, "MainWindow.xaml.cpp")),
-		stripComments(readAppSource(t, "ConnectPage.cpp"))))
+	reportProblems(t, checkTrayLater(StripComments(ReadAppSource(t, "UpdateChecker.cpp")),
+		StripComments(ReadAppSource(t, "UpdateChecker.h")), StripComments(ReadAppSource(t, "MainWindow.xaml.cpp")),
+		StripComments(ReadAppSource(t, "ConnectPage.cpp"))))
 }
 
 func TestUpdateOfferTheTrayChecksAgainBeforeItActs(t *testing.T) {
-	reportProblems(t, checkTrayChecksAgainBeforeItActs(stripComments(readAppSource(t, "UpdateChecker.cpp")),
-		stripComments(readAppSource(t, "MainWindow.xaml.cpp")), stripComments(readAppSource(t, "ConnectPage.cpp"))))
+	reportProblems(t, checkTrayChecksAgainBeforeItActs(StripComments(ReadAppSource(t, "UpdateChecker.cpp")),
+		StripComments(ReadAppSource(t, "MainWindow.xaml.cpp")), StripComments(ReadAppSource(t, "ConnectPage.cpp"))))
 }
 
 func TestUpdateOfferTheTrayKeepsOnlyTheOfferedDownload(t *testing.T) {
-	reportProblems(t, checkTrayKeepsOnlyTheOfferedDownload(stripComments(readAppSource(t, "UpdateChecker.cpp"))))
+	reportProblems(t, checkTrayKeepsOnlyTheOfferedDownload(StripComments(ReadAppSource(t, "UpdateChecker.cpp"))))
 }
 
 func TestUpdateOfferAReplacedReportIsRead(t *testing.T) {
-	reportProblems(t, checkTrayMarksAReplacedReportRead(stripComments(readAppSource(t, "UpdateChecker.cpp"))))
+	reportProblems(t, checkTrayMarksAReplacedReportRead(StripComments(ReadAppSource(t, "UpdateChecker.cpp"))))
 }
 
 func TestUpdateOfferTheDeveloperLineNamesTheReleaseHeldBack(t *testing.T) {
-	reportProblems(t, checkDeveloperLineNamesTheReleaseHeldBack(stripComments(readAppSource(t, "UpdateChecker.cpp")),
-		stripComments(readAppSource(t, "DeveloperPage.cpp"))))
+	reportProblems(t, checkDeveloperLineNamesTheReleaseHeldBack(StripComments(ReadAppSource(t, "UpdateChecker.cpp")),
+		StripComments(ReadAppSource(t, "DeveloperPage.cpp"))))
 }
 
 func TestUpdateOfferBannerAutomationIds(t *testing.T) {
-	xaml := xamlAutomationIds(t, filepath.Join(repositoryRoot(t), "app", "src", "App", "MainWindow.xaml"))
-	reportProblems(t, checkUpdateBannerAutomationIds(xaml, stripComments(readAppSource(t, "MainWindow.xaml.cpp")),
-		stripComments(readAppSource(t, "DeveloperPage.cpp"))))
+	xaml := xamlAutomationIds(t, filepath.Join(RepositoryRoot(t), "app", "src", "App", "MainWindow.xaml"))
+	reportProblems(t, checkUpdateBannerAutomationIds(xaml, StripComments(ReadAppSource(t, "MainWindow.xaml.cpp")),
+		StripComments(ReadAppSource(t, "DeveloperPage.cpp"))))
 }
 
 func TestUpdateOfferIsMadeWhileSignedOut(t *testing.T) {
-	reportProblems(t, checkUpdateOfferedWhileSignedOut(readAppSource(t, "MainWindow.xaml"),
-		stripComments(readAppSource(t, "MainWindow.xaml.cpp")), stripComments(readAppSource(t, "ConnectPage.cpp"))))
+	reportProblems(t, checkUpdateOfferedWhileSignedOut(ReadAppSource(t, "MainWindow.xaml"),
+		StripComments(ReadAppSource(t, "MainWindow.xaml.cpp")), StripComments(ReadAppSource(t, "ConnectPage.cpp"))))
 }
 
 // Each part of the signed-out offer, taken away, fails its check for the
 // reason it names.
 func TestUpdateOfferWhileSignedOutRejectsWeakerSources(t *testing.T) {
-	markup := readAppSource(t, "MainWindow.xaml")
-	window := stripComments(readAppSource(t, "MainWindow.xaml.cpp"))
-	connect := stripComments(readAppSource(t, "ConnectPage.cpp"))
-	developer := stripComments(readAppSource(t, "DeveloperPage.cpp"))
-	xaml := xamlAutomationIds(t, filepath.Join(repositoryRoot(t), "app", "src", "App", "MainWindow.xaml"))
+	markup := ReadAppSource(t, "MainWindow.xaml")
+	window := StripComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
+	connect := StripComments(ReadAppSource(t, "ConnectPage.cpp"))
+	developer := StripComments(ReadAppSource(t, "DeveloperPage.cpp"))
+	xaml := xamlAutomationIds(t, filepath.Join(RepositoryRoot(t), "app", "src", "App", "MainWindow.xaml"))
 	replace := func(text, old, replacement string) string {
 		if strings.Count(text, old) != 1 {
 			t.Fatalf("negative control: %q is not in the source exactly once", old)
@@ -1287,15 +1287,15 @@ func TestUpdateOfferWhileSignedOutRejectsWeakerSources(t *testing.T) {
 }
 
 func TestUpdateOfferBannerRowStaysOnScreen(t *testing.T) {
-	reportProblems(t, checkUpdateBannerRowStaysOnScreen(readAppSource(t, "MainWindow.xaml"),
-		stripComments(readAppSource(t, "ConnectPage.cpp"))))
+	reportProblems(t, checkUpdateBannerRowStaysOnScreen(ReadAppSource(t, "MainWindow.xaml"),
+		StripComments(ReadAppSource(t, "ConnectPage.cpp"))))
 }
 
 // Each way the banner's row can be scrolled away, or the pane lose its room,
 // fails the check for the reason it names.
 func TestUpdateOfferBannerRowRejectsWeakerSources(t *testing.T) {
-	markup := readAppSource(t, "MainWindow.xaml")
-	connect := stripComments(readAppSource(t, "ConnectPage.cpp"))
+	markup := ReadAppSource(t, "MainWindow.xaml")
+	connect := StripComments(ReadAppSource(t, "ConnectPage.cpp"))
 	replace := func(text, old, replacement string) string {
 		if strings.Count(text, old) != 1 {
 			t.Fatalf("negative control: %q is not in the source exactly once", old)
@@ -1350,21 +1350,21 @@ func TestUpdateOfferBannerRowRejectsWeakerSources(t *testing.T) {
 
 func TestUpdateOfferTheReadmeNamesTheFeed(t *testing.T) {
 	reportProblems(t, checkReadmeNamesTheFeed(readRepositoryFile(t, "README.md"),
-		stripComments(readCommonSource(t, "ReleaseSelection.h"))))
+		StripComments(readCommonSource(t, "ReleaseSelection.h"))))
 }
 
 // Each check above fails on a source that drops what it pins, and for that
 // reason: every control names the problem it must be reported by.
 func TestUpdateOfferWiringRejectsWeakerSources(t *testing.T) {
-	checker := stripComments(readAppSource(t, "UpdateChecker.cpp"))
-	header := stripComments(readAppSource(t, "UpdateChecker.h"))
-	window := stripComments(readAppSource(t, "MainWindow.xaml.cpp"))
-	connect := stripComments(readAppSource(t, "ConnectPage.cpp"))
-	developer := stripComments(readAppSource(t, "DeveloperPage.cpp"))
+	checker := StripComments(ReadAppSource(t, "UpdateChecker.cpp"))
+	header := StripComments(ReadAppSource(t, "UpdateChecker.h"))
+	window := StripComments(ReadAppSource(t, "MainWindow.xaml.cpp"))
+	connect := StripComments(ReadAppSource(t, "ConnectPage.cpp"))
+	developer := StripComments(ReadAppSource(t, "DeveloperPage.cpp"))
 	apply := updaterSources(t)["ApplyUpdate.cpp"]
-	selection := stripComments(readCommonSource(t, "ReleaseSelection.h"))
+	selection := StripComments(readCommonSource(t, "ReleaseSelection.h"))
 	readme := readRepositoryFile(t, "README.md")
-	xaml := xamlAutomationIds(t, filepath.Join(repositoryRoot(t), "app", "src", "App", "MainWindow.xaml"))
+	xaml := xamlAutomationIds(t, filepath.Join(RepositoryRoot(t), "app", "src", "App", "MainWindow.xaml"))
 	replace := func(text, old, replacement string) string {
 		if strings.Count(text, old) != 1 {
 			t.Fatalf("negative control: %q is not in the source exactly once", old)

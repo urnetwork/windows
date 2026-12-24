@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include "PipeAccess.h"
 #include "PipeServer.h"
 #include "ServiceDiagnostics.h"
 #include "TunnelController.h"
@@ -35,11 +36,17 @@ class ControlServer {
   bool CheckClock() { return tunnel_.CheckClock(); }
 
   bool Start();
-  void Stop();
+  // The service's stop. `systemStop`: an administrator's stop (main.cpp
+  // StopIsSystemStop, ServiceStop.h), which lifts the kill switch's floor until
+  // the user connects (TunnelController::SystemStop); otherwise
+  // TunnelController::Stop, which keeps the lockdown floor.
+  void Stop(bool systemStop = false);
 
  private:
   nlohmann::json Handle(const nlohmann::json& request);
   void PushState();
+  // What the service holds for its controller now (pipeaccess::Gate).
+  pipeaccess::ServiceActivity Activity();
 
   // The lines "send feedback with logs" uploads, written at the RPC boundary:
   // every pushed state (PushState), every start_tunnel and every upload_logs
@@ -47,6 +54,9 @@ class ControlServer {
   // the pipe or the tunnel can reach it until both are gone.
   ServiceDiagnostics diagnostics_;
   TunnelController tunnel_;
+  // The interactive user this service serves; the pipe's accept thread alone
+  // reads and changes it, through the admission set in Start().
+  pipeaccess::Gate gate_;
   PipeServer pipe_;
 };
 

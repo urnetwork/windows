@@ -15,17 +15,18 @@ import (
 // through the same const receiver, then check that it observes both auth states.
 // A source-string assertion missed the missing qualifier until the MSVC build.
 func TestCachedAuthStateIsReadableThroughConstHost(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("cached auth state tests require a C++20 compiler: ", err)
 	}
-	header := stripComments(readAppSource(t, "SdkHost.h"))
+	header := StripComments(ReadAppSource(t, "SdkHost.h"))
 	declaration := regexp.MustCompile(`\bbool IsLoggedIn\(\)[^;]*;`).FindString(header)
 	if declaration == "" {
 		t.Fatal("SdkHost.h no longer declares IsLoggedIn")
 	}
 	body := regexp.MustCompile(`\bbool SdkHost::IsLoggedIn\(\)[^{]*\{[^}]*\}`).FindString(
-		stripComments(readAppSource(t, "SdkHost.cpp")))
+		StripComments(ReadAppSource(t, "SdkHost.cpp")))
 	if body == "" {
 		t.Fatal("SdkHost.cpp no longer defines the cached IsLoggedIn getter")
 	}

@@ -24,7 +24,7 @@ func instanceHandoverTestProgram(t *testing.T, mutate func(string) string) strin
 	if err != nil {
 		t.Fatal("instance hand-over tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	fixtureDir := t.TempDir()
 	includeDir := filepath.Join(root, "app", "src", "Common")
 	if mutate != nil {
@@ -60,6 +60,7 @@ func instanceHandoverTestProgram(t *testing.T, mutate func(string) string) strin
 // autostart shows only the tray icon, wherever each lands; and no launch
 // starts the app while an update installs.
 func TestInstanceHandover(t *testing.T) {
+	t.Parallel()
 	if !strings.Contains(readCommonSource(t, "Common.vcxproj"), `<ClInclude Include="InstanceHandover.h" />`) {
 		t.Error("Common.vcxproj does not list InstanceHandover.h")
 	}
@@ -97,6 +98,7 @@ func handoverReplace(t *testing.T, source, old, replacement string) string {
 // that back (a taken redirect is a hand-over whatever the holder is doing)
 // and the spec must fail.
 func TestInstanceHandoverRejectsALaunchLostToAQuittingInstance(t *testing.T) {
+	t.Parallel()
 	requireInstanceHandoverFailure(t, func(source string) string {
 		return handoverReplace(t, source,
 			"  if (attempt.holderExiting) return Step::AwaitHolderExitThenRegister;\n", "")
@@ -107,6 +109,7 @@ func TestInstanceHandoverRejectsALaunchLostToAQuittingInstance(t *testing.T) {
 // that was quitting and would never run it. Put back an exit that leaves a
 // queued launch undecided, and the spec must fail.
 func TestInstanceHandoverRejectsAnExitThatLeavesAQueuedLaunch(t *testing.T) {
+	t.Parallel()
 	requireInstanceHandoverFailure(t, func(source string) string {
 		return handoverReplace(t, source,
 			"        if (it->second.outcome == Outcome::Undecided) it->second.outcome = Outcome::Refused;\n", "")
@@ -117,6 +120,7 @@ func TestInstanceHandoverRejectsAnExitThatLeavesAQueuedLaunch(t *testing.T) {
 // the exiting signal, or a launch could read the refusal, find no signal and
 // end as handed over.
 func TestInstanceHandoverRejectsARefusalThatIsNotFinal(t *testing.T) {
+	t.Parallel()
 	requireInstanceHandoverFailure(t, func(source string) string {
 		return handoverReplace(t, source,
 			"      const bool refused = it->second.outcome != Outcome::Undecided;\n",
@@ -138,6 +142,7 @@ func TestInstanceHandoverRejectsARefusalThatIsNotFinal(t *testing.T) {
 // after 15 s and report a running app that did not respond. Treat the ended
 // holder as a failure again, and the spec must fail.
 func TestInstanceHandoverRejectsWaitingOutAHolderThatEnded(t *testing.T) {
+	t.Parallel()
 	requireInstanceHandoverFailure(t, func(source string) string {
 		return handoverReplace(t, source,
 			"  if (attempt.result == RedirectResult::HolderGone) return Step::RegisterAgain;\n", "")
@@ -149,6 +154,7 @@ func TestInstanceHandoverRejectsWaitingOutAHolderThatEnded(t *testing.T) {
 // never ends is still closing, not running. Skip the wait, and the spec must
 // fail.
 func TestInstanceHandoverRejectsStartingBeforeTheHolderEnded(t *testing.T) {
+	t.Parallel()
 	requireInstanceHandoverFailure(t, func(source string) string {
 		return handoverReplace(t, source,
 			"        if (!launcher.AwaitHolderExit()) return LaunchResult::StillClosing;\n", "")
@@ -159,6 +165,7 @@ func TestInstanceHandoverRejectsStartingBeforeTheHolderEnded(t *testing.T) {
 // lets the launch tell a served launch from a refused one. Return at once
 // after queueing the launch, as the old handler did, and the spec must fail.
 func TestInstanceHandoverRejectsATakeThatDoesNotWaitForTheDecision(t *testing.T) {
+	t.Parallel()
 	requireInstanceHandoverFailure(t, func(source string) string {
 		return handoverReplace(t, source, "    return Await(id, deadline);\n",
 			"    (void)deadline;\n    return Outcome::Undecided;\n")
@@ -169,6 +176,7 @@ func TestInstanceHandoverRejectsATakeThatDoesNotWaitForTheDecision(t *testing.T)
 // opens, and one the UI had not reached by the deadline is still served. Drop
 // either, and the spec must fail.
 func TestInstanceHandoverRejectsDroppingALaunch(t *testing.T) {
+	t.Parallel()
 	requireInstanceHandoverFailure(t, func(source string) string {
 		return handoverReplace(t, source,
 			"        heldRequests.push_back(it->second.request);\n        it->second.outcome = Outcome::Served;\n", "")
@@ -182,6 +190,7 @@ func TestInstanceHandoverRejectsDroppingALaunch(t *testing.T) {
 // launch is refused with the signal raised, not left waiting on a queue that
 // will never run. Remove that, and the spec must fail.
 func TestInstanceHandoverRejectsWaitingOnAQueueThatTakesNoWork(t *testing.T) {
+	t.Parallel()
 	requireInstanceHandoverFailure(t, func(source string) string {
 		return handoverReplace(t, source,
 			"      // The UI thread takes no more work, so this instance is ending.\n      Close();\n",
@@ -192,6 +201,7 @@ func TestInstanceHandoverRejectsWaitingOnAQueueThatTakesNoWork(t *testing.T) {
 // A launch makes a bounded number of rounds. Remove the bound, and the spec
 // must fail.
 func TestInstanceHandoverRejectsAnUnboundedLaunch(t *testing.T) {
+	t.Parallel()
 	requireInstanceHandoverFailure(t, func(source string) string {
 		return handoverReplace(t, source,
 			"    if (round == kLaunchRounds) return LaunchResult::StillClosing;\n",
@@ -204,6 +214,7 @@ func TestInstanceHandoverRejectsAnUnboundedLaunch(t *testing.T) {
 // old first launch, which went to the tray whoever started it, or let an
 // autostart open the window, and the spec must fail.
 func TestInstanceHandoverRejectsTheWrongWindowForALaunch(t *testing.T) {
+	t.Parallel()
 	requireInstanceHandoverFailure(t, func(source string) string {
 		return handoverReplace(t, source,
 			"  return request.autostart ? LaunchAction::TrayOnly : LaunchAction::ShowWindow;\n",
@@ -220,6 +231,7 @@ func TestInstanceHandoverRejectsTheWrongWindowForALaunch(t *testing.T) {
 // path or a deep link, is not an autostart. Match it as a prefix, and the spec
 // must fail.
 func TestInstanceHandoverRejectsAnAutostartArgumentMatchedLoosely(t *testing.T) {
+	t.Parallel()
 	requireInstanceHandoverFailure(t, func(source string) string {
 		loose := handoverReplace(t, source,
 			"      if (inToken && token == argument) return true;\n",
@@ -235,6 +247,7 @@ func TestInstanceHandoverRejectsAnAutostartArgumentMatchedLoosely(t *testing.T) 
 // or wait without a bound or a poll short, or shorten the budget, and the spec
 // must fail.
 func TestInstanceHandoverRejectsARelaunchThatDoesNotWaitOutTheUpdate(t *testing.T) {
+	t.Parallel()
 	requireInstanceHandoverFailure(t, func(source string) string {
 		return handoverReplace(t, source, "  while (updating()) {\n", "  if (updating()) {\n")
 	}, "after update: the relaunch waits while the update runs, and goes when it ends")
@@ -260,6 +273,7 @@ func TestInstanceHandoverRejectsARelaunchThatDoesNotWaitOutTheUpdate(t *testing.
 // installs. Drop the check every round makes, or the one before waiting out an
 // instance that quits for the installer, and the spec must fail.
 func TestInstanceHandoverRejectsALaunchThatStartsDuringAnUpdate(t *testing.T) {
+	t.Parallel()
 	requireInstanceHandoverFailure(t, func(source string) string {
 		return handoverReplace(t, source,
 			"    if (launcher.UpdateInProgress()) return LaunchResult::Updating;\n    if (launcher.OwnsKey()) return LaunchResult::Holder;\n",

@@ -12,11 +12,12 @@ import (
 // call and the remove's snackbar go through it.
 
 func TestSignInMethodChange(t *testing.T) {
+	t.Parallel()
 	requireApiSpecPasses(t, "sign-in-method-change-tests.cpp")
 }
 
 func TestSignInMethodChangeWiring(t *testing.T) {
-	sheets := stripComments(readAppSource(t, "SettingsSheets.cpp"))
+	sheets := StripComments(ReadAppSource(t, "SettingsSheets.cpp"))
 	add := functionBody(sheets, "class SdkAddSignInSession")
 	for _, want := range []string{
 		"failure.kind = err ? apierror::FailureOf(err).kind : std::string(apierror::kFailed);",
@@ -27,7 +28,7 @@ func TestSignInMethodChangeWiring(t *testing.T) {
 			t.Errorf("SdkAddSignInSession: missing %s", want)
 		}
 	}
-	settings := stripComments(readAppSource(t, "SettingsPage.cpp"))
+	settings := StripComments(ReadAppSource(t, "SettingsPage.cpp"))
 	remove := functionBody(settings, "void SettingsPage::RemoveAuth(")
 	for _, want := range []string{
 		"failure.kind = apierror::FailureOf(err).kind;",
@@ -38,7 +39,7 @@ func TestSignInMethodChangeWiring(t *testing.T) {
 			t.Errorf("SettingsPage::RemoveAuth: missing %s", want)
 		}
 	}
-	if !strings.Contains(readAppSource(t, "App.vcxproj"), `<ClInclude Include="SignInMethodChange.h" />`) {
+	if !strings.Contains(ReadAppSource(t, "App.vcxproj"), `<ClInclude Include="SignInMethodChange.h" />`) {
 		t.Error(`App.vcxproj does not list <ClInclude Include="SignInMethodChange.h" />`)
 	}
 }
@@ -47,12 +48,13 @@ func TestSignInMethodChangeWiring(t *testing.T) {
 // again are caught; and the page reads the list again before it says a
 // remove couldn't be confirmed.
 func TestSignInMethodChangeCatchesTheCallsText(t *testing.T) {
+	t.Parallel()
 	requireApiSpecFailure(t, "sign-in-method-change-tests.cpp", "SignInMethodChange.h", func(source string) string {
 		return replaceApiOnce(t, "SignInMethodChange.h", source,
 			"return Words{.text = {}, .key = kOutcomeUnknownKey, .recheck = true};",
 			"return Words{.text = failure.callText, .key = nullptr, .recheck = false};")
 	}, "reads the list again, and says it couldn't confirm, never the call's text")
-	settings := stripComments(readAppSource(t, "SettingsPage.cpp"))
+	settings := StripComments(ReadAppSource(t, "SettingsPage.cpp"))
 	load := functionBody(settings, "void SettingsPage::LoadNetworkUser()")
 	for _, want := range []string{
 		"if (auto unconfirmed = std::exchange(page.unconfirmedRemove_, std::nullopt)) {",
@@ -75,12 +77,13 @@ func TestSignInMethodChangeCatchesTheCallsText(t *testing.T) {
 // as the remove does; a header that says it whatever the list shows is
 // caught.
 func TestSignInMethodAddChecksTheListFirst(t *testing.T) {
+	t.Parallel()
 	requireApiSpecFailure(t, "sign-in-method-change-tests.cpp", "SignInMethodChange.h", func(source string) string {
 		return replaceApiOnce(t, "SignInMethodChange.h", source,
 			"  if (listRead && ListShowsChange(change, methodListed)) return Words{};\n",
 			"  if (change == Change::Remove && listRead && ListShowsChange(change, methodListed)) return Words{};\n")
 	}, "FAIL an add whose call failed, the method listed after all: nothing to say, it was added")
-	add := functionBody(stripComments(readAppSource(t, "SettingsSheets.cpp")), "class SdkAddSignInSession")
+	add := functionBody(StripComments(ReadAppSource(t, "SettingsSheets.cpp")), "class SdkAddSignInSession")
 	for _, want := range []string{
 		"signinmethod::AuthTypeOfAdd(",
 		"if (words.recheck && sdk->apiReady()) {",

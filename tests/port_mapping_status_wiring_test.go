@@ -28,64 +28,64 @@ import (
 func TestPortMappingStatusLineWiring(t *testing.T) {
 	// the store's key, the mapped line through Format with the sdk's two texts
 	// widened from UTF-8 as its {0} and {1}
-	visual := stripComments(readAppSource(t, "ProvideModeVisual.h"))
-	text := definitionBody(t, "ProvideModeVisual.h", visual,
+	visual := StripComments(ReadAppSource(t, "ProvideModeVisual.h"))
+	text := DefinitionBody(t, "ProvideModeVisual.h", visual,
 		"inline std::wstring PortMappingStatusText(PortMappingRowModel const& model)")
-	provideRequire(t, "PortMappingStatusText", text,
+	ProvideRequire(t, "PortMappingStatusText", text,
 		"ComposePortMappingStatusText<std::wstring>(",
 		"urnw::Localized(key)",
 		"urnw::Format(key, ports, method)",
 		"urnw::Widen(utf8)")
 
-	connect := stripComments(readAppSource(t, "ConnectPage.cpp"))
-	row := definitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::ApplyPortMappingRow()")
-	provideRequire(t, "ConnectPage::ApplyPortMappingRow", row,
+	connect := StripComments(ReadAppSource(t, "ConnectPage.cpp"))
+	row := DefinitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::ApplyPortMappingRow()")
+	ProvideRequire(t, "ConnectPage::ApplyPortMappingRow", row,
 		"const hstring status{urnw::PortMappingStatusText(model)};",
 		"w_.PortMappingStatus().Text(status);",
 		"const bool statusShown = !model.statusKey.empty();",
 		"w_.PortMappingStatus().Visibility(statusShown ? Visibility::Visible : Visibility::Collapsed);")
 	// the switch carries the line as its help text, as the Extender switch
 	// carries its state
-	provideRequireOrder(t, "ConnectPage::ApplyPortMappingRow", row,
+	ProvideRequireOrder(t, "ConnectPage::ApplyPortMappingRow", row,
 		"AutomationProperties::SetHelpText(", "w_.PortMappingToggle(), status);")
 	// the line is the model's: the page reads none of the status's own fields
 	requireNone(t, "ConnectPage::ApplyPortMappingRow", row, "extenderProvideView_.portMapping")
 	// a pushed status and a guess both repaint it, and so does a new language,
 	// all through the one row writer
-	provideRequireOrder(t, "ConnectPage::ApplyExtenderProvideRow",
-		definitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::ApplyExtenderProvideRow()"),
+	ProvideRequireOrder(t, "ConnectPage::ApplyExtenderProvideRow",
+		DefinitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::ApplyExtenderProvideRow()"),
 		"ApplySpeedTestsRow();", "ApplyPortMappingRow();")
-	provideRequire(t, "ConnectPage::OnPortMappingToggled",
-		definitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::OnPortMappingToggled("),
+	ProvideRequire(t, "ConnectPage::OnPortMappingToggled",
+		DefinitionBody(t, "ConnectPage.cpp", connect, "void ConnectPage::OnPortMappingToggled("),
 		"ApplyPortMappingRow();")
 
 	// the markup: under the description, before the switch, hidden until there
 	// is a line, and wrapping rather than cut, as the description does
-	xaml := readAppSource(t, "MainWindow.xaml")
+	xaml := ReadAppSource(t, "MainWindow.xaml")
 	markup := sourceBetween(t, "MainWindow.xaml", xaml, `x:Name="PortMappingRow"`, "</Border>")
-	provideRequireOrder(t, "the port mapping row", markup,
+	ProvideRequireOrder(t, "the port mapping row", markup,
 		`x:Name="PortMappingDescription"`, `x:Name="PortMappingStatus"`)
-	provideRequireOrder(t, "the port mapping row", markup,
+	ProvideRequireOrder(t, "the port mapping row", markup,
 		`x:Name="PortMappingStatus"`, `x:Name="PortMappingToggle"`)
 	status := sourceBetween(t, "the port mapping row", markup, `x:Name="PortMappingStatus"`, "/>")
-	provideRequire(t, "the status line", status,
+	ProvideRequire(t, "the status line", status,
 		`Visibility="Collapsed"`, `TextWrapping="Wrap"`, `TextTrimming="None"`,
 		`Style="{StaticResource UrRowNoteStyle}"`)
 
 	// A session's device's status from its listener and the provider-only
 	// device's from the service's document both go through the view reader,
 	// whole; the service writes the device's status whole, texts and all.
-	source := sdkHostSource(t)
-	provideRequire(t, "PublishExtenderProvideStatus",
-		definitionBody(t, "SdkHost.cpp", source,
+	source := SdkHostSource(t)
+	ProvideRequire(t, "PublishExtenderProvideStatus",
+		DefinitionBody(t, "SdkHost.cpp", source,
 			"void SdkHost::PublishExtenderProvideStatus(std::optional<urnet::ExtenderProvideStatus> status)"),
 		"ExtenderProvideStatusViewOf(status, readSetting, readMeasurements, readPortMapping)")
-	provideRequire(t, "ShowProviderOnlyStatsLocked",
-		definitionBody(t, "SdkHost.cpp", source,
+	ProvideRequire(t, "ShowProviderOnlyStatsLocked",
+		DefinitionBody(t, "SdkHost.cpp", source,
 			"void SdkHost::ShowProviderOnlyStatsLocked(const proto::ProviderStats& stats)"),
 		"proto::ExtenderProvideStatusOf<urnet::ExtenderProvideStatus>(stats)")
-	provideRequire(t, "ProviderStats",
-		definitionBody(t, "TunnelController.cpp", tunnelControllerSource(t),
+	ProvideRequire(t, "ProviderStats",
+		DefinitionBody(t, "TunnelController.cpp", tunnelControllerSource(t),
 			"proto::ProviderStats TunnelController::ProviderStats()"),
 		"stats.extender_provide_status = *status;")
 }
@@ -104,7 +104,7 @@ func TestPortMappingErrorIsNeverShown(t *testing.T) {
 		if strings.EqualFold(filepath.Ext(name), ".xaml") {
 			code = xamlComment.ReplaceAllString(code, "")
 		} else {
-			code = stripComments(code)
+			code = StripComments(code)
 		}
 		for _, field := range []string{"PortMappingError", "PortMappingExternalIp"} {
 			if strings.Contains(code, field) {
@@ -114,10 +114,10 @@ func TestPortMappingErrorIsNeverShown(t *testing.T) {
 		}
 	}
 	// nor does the view the line is drawn from have a place for them
-	presentation := stripComments(readAppSource(t, "ExtenderPresentation.h"))
+	presentation := StripComments(ReadAppSource(t, "ExtenderPresentation.h"))
 	view := sourceBetween(t, "ExtenderPresentation.h", presentation,
 		"struct ExtenderProvideStatusView {", "};")
-	provideRequire(t, "ExtenderProvideStatusView", view,
+	ProvideRequire(t, "ExtenderProvideStatusView", view,
 		"std::string portMapping;", "std::string portMappingMethodName;",
 		"std::string portMappingPorts;")
 	requireNone(t, "ExtenderProvideStatusView", view, "portMappingError", "portMappingExternalIp",
@@ -129,7 +129,7 @@ func TestPortMappingErrorIsNeverShown(t *testing.T) {
 // std::vformat, which throws on an argument a translation names that the line
 // does not pass.
 func TestPortMappingStatusLineStrings(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	english := map[string]string{
 		"extender_port_mapping_not_needed": "Not needed: this device has a public address.",
 		"extender_port_mapping_mapping":    "Asking your router…",
@@ -142,13 +142,13 @@ func TestPortMappingStatusLineStrings(t *testing.T) {
 	}
 	placeholder := regexp.MustCompile(`\{[^}]*\}`)
 	for key, want := range english {
-		if got := reswValue(t, root, "en", key); got != want {
+		if got := ReswValue(t, root, "en", key); got != want {
 			t.Errorf("en: %s = %q, want %q", key, got, want)
 		}
 		wantPlaceholders := placeholder.FindAllString(want, -1)
 		for _, catalog := range catalogs {
 			locale := filepath.Base(filepath.Dir(catalog))
-			got := reswValue(t, root, locale, key)
+			got := ReswValue(t, root, locale, key)
 			if got == "" {
 				t.Errorf("%s: no %s", locale, key)
 				continue
@@ -173,6 +173,7 @@ func TestPortMappingStatusLineStrings(t *testing.T) {
 // wrong state, drop a change the feed must publish, or carry the router's
 // words.
 func TestExtenderPresentationRejectsABrokenPortMappingStatusLine(t *testing.T) {
+	t.Parallel()
 	cases := []struct {
 		name string
 		file string

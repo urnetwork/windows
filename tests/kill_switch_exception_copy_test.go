@@ -6,7 +6,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"regexp"
 	"strings"
 	"testing"
 )
@@ -20,11 +19,12 @@ import (
 const killSwitchExceptionKey = "kill_switch_exception_smtp_detail"
 
 func TestKillSwitchExceptionTunnelCapturesPublicIpv6(t *testing.T) {
+	t.Parallel()
 	compiler, err := exec.LookPath("c++")
 	if err != nil {
 		t.Fatal("kill switch copy tests require a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	dir := t.TempDir()
 	program := `#include "NetPolicy.h"
 #include <cstdio>
@@ -58,7 +58,7 @@ int main() {
 }
 
 func TestKillSwitchExceptionDoesNotSayIpv6BypassesTheVpn(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	page, err := os.ReadFile(filepath.Join(root, "app", "src", "App", "SettingsPage.cpp"))
 	if err != nil {
 		t.Fatal(err)
@@ -71,7 +71,7 @@ func TestKillSwitchExceptionDoesNotSayIpv6BypassesTheVpn(t *testing.T) {
 		t.Errorf("SettingsPage.cpp does not show %s", killSwitchExceptionKey)
 	}
 
-	english := reswValue(t, root, "en", killSwitchExceptionKey)
+	english := ReswValue(t, root, "en", killSwitchExceptionKey)
 	if english == "" {
 		t.Fatalf("en/Resources.resw has no %s", killSwitchExceptionKey)
 	}
@@ -85,24 +85,10 @@ func TestKillSwitchExceptionDoesNotSayIpv6BypassesTheVpn(t *testing.T) {
 }
 
 func TestKillSwitchExceptionIsLocalized(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	for _, locale := range []string{"ar", "de", "es", "ru", "zh-Hans"} {
-		if reswValue(t, root, locale, killSwitchExceptionKey) == "" {
+		if ReswValue(t, root, locale, killSwitchExceptionKey) == "" {
 			t.Errorf("%s translation of %s missing", locale, killSwitchExceptionKey)
 		}
 	}
-}
-
-func reswValue(t *testing.T, root string, locale string, name string) string {
-	t.Helper()
-	data, err := os.ReadFile(filepath.Join(root, "app", "src", "App", "Strings", locale, "Resources.resw"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	pattern := regexp.MustCompile(`(?s)<data name="` + regexp.QuoteMeta(name) + `" xml:space="preserve">\s*<value>(.*?)</value>`)
-	match := pattern.FindSubmatch(data)
-	if match == nil {
-		return ""
-	}
-	return string(match[1])
 }

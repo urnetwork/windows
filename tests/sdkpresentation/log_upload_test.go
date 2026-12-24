@@ -4,7 +4,7 @@
 // shared headers and run, with its negative controls: a mutated copy of a
 // header must fail the harness, naming the check that guards that defect.
 
-package tests
+package sdkpresentation
 
 import (
 	"os"
@@ -12,6 +12,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/urnetwork/windows/tests"
 )
 
 // The headers the log upload harness includes, by the directory under app/src
@@ -27,8 +29,9 @@ var logUploadHeaderDirs = map[string]string{
 // Builds the log upload harness against copies of the headers it includes
 // (Common/LogUpload.h, Common/Protocol.h with the ProvideLifecycle.h it
 // includes, and App/FeedbackLogUpload.h) in an isolated include directory, so
-// `mutate`, when set, can rewrite one of them for a negative control. Skips
-// without nlohmann/json, as the provide protocol harness does.
+// `mutate`, when set, can rewrite one of them for a negative control. It
+// builds with the committed nlohmann/json, as the provide protocol harness
+// does.
 func logUploadTestProgram(t *testing.T, mutate map[string]func(string) string) string {
 	t.Helper()
 	compiler, err := exec.LookPath("c++")
@@ -36,7 +39,7 @@ func logUploadTestProgram(t *testing.T, mutate map[string]func(string) string) s
 		t.Fatal("log upload tests require a C++20 compiler: ", err)
 	}
 	jsonFlags := provideJsonFlags(t)
-	root := repositoryRoot(t)
+	root := tests.RepositoryRoot(t)
 	includeDir := t.TempDir()
 	for headerName, headerDir := range logUploadHeaderDirs {
 		source, err := os.ReadFile(filepath.Join(root, "app", "src", headerDir, headerName))
@@ -70,6 +73,7 @@ func logUploadTestProgram(t *testing.T, mutate map[string]func(string) string) s
 // time, its device kept until the call returns, its outcome and finish hook)
 // and the app's request thread with its exit rule.
 func TestLogUpload(t *testing.T) {
+	t.Parallel()
 	program := logUploadTestProgram(t, nil)
 	output, err := exec.Command(program).CombinedOutput()
 	if err != nil {
@@ -81,6 +85,7 @@ func TestLogUpload(t *testing.T) {
 // Put each defect back in a copy of its header and require the harness to
 // fail on the check that names it.
 func TestLogUploadNegativeControls(t *testing.T) {
+	t.Parallel()
 	type negativeControl struct {
 		defect     string
 		headerName string

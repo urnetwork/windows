@@ -20,8 +20,8 @@ const fixedIpSubtitleKey = "fixed_ip_subtitle"
 // The English subtitle is the store's, and every other locale has a
 // translation of its own.
 func TestFixedIpSubtitleCopy(t *testing.T) {
-	root := repositoryRoot(t)
-	english := reswValue(t, root, "en", fixedIpSubtitleKey)
+	root := RepositoryRoot(t)
+	english := ReswValue(t, root, "en", fixedIpSubtitleKey)
 	if english != "Keeps one exit for the session; changes only if that provider goes offline." {
 		t.Fatalf("en/Resources.resw %s = %q", fixedIpSubtitleKey, english)
 	}
@@ -33,7 +33,7 @@ func TestFixedIpSubtitleCopy(t *testing.T) {
 		if !entry.IsDir() || entry.Name() == "en" {
 			continue
 		}
-		value := reswValue(t, root, entry.Name(), fixedIpSubtitleKey)
+		value := ReswValue(t, root, entry.Name(), fixedIpSubtitleKey)
 		if value == "" {
 			t.Errorf("%s translation of %s missing", entry.Name(), fixedIpSubtitleKey)
 		} else if value == english {
@@ -45,7 +45,7 @@ func TestFixedIpSubtitleCopy(t *testing.T) {
 // The connect options' Fixed IP row sets the note from the store key, and the
 // note sits between the row's title and its switch.
 func TestFixedIpRowShowsTheSubtitle(t *testing.T) {
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	appDir := filepath.Join(root, "app", "src", "App")
 	read := func(name string) string {
 		source, err := os.ReadFile(filepath.Join(appDir, name))
@@ -82,26 +82,26 @@ func TestFixedIpRowShowsTheSubtitle(t *testing.T) {
 // written with. Until the sdk's Advanced settings view controller gives the
 // switch's state, this is its enabling.
 func TestFixedIpSwitchFollowsTheSdk(t *testing.T) {
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
-	header := stripComments(readAppSource(t, "SdkHost.h"))
-	provideRequire(t, "SdkHost.h", header,
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
+	header := StripComments(ReadAppSource(t, "SdkHost.h"))
+	ProvideRequire(t, "SdkHost.h", header,
 		"std::string WindowTypeFor(ConnectionMode mode);", "bool CanUseFixedIp(ConnectionMode mode);")
-	windowType := definitionBody(t, "SdkHost.cpp", host, "std::string WindowTypeFor(ConnectionMode mode) {")
+	windowType := DefinitionBody(t, "SdkHost.cpp", host, "std::string WindowTypeFor(ConnectionMode mode) {")
 	signOutRequireInOrder(t, "WindowTypeFor", windowType,
 		regexp.QuoteMeta("case ConnectionMode::Web:"), regexp.QuoteMeta("return urnet::WindowTypeQuality;"),
 		regexp.QuoteMeta("case ConnectionMode::Streaming:"), regexp.QuoteMeta("return urnet::WindowTypeSpeed;"),
 		regexp.QuoteMeta("return urnet::WindowTypeAuto;"))
-	provideRequire(t, "CanUseFixedIp", definitionBody(t, "SdkHost.cpp", host, "bool CanUseFixedIp(ConnectionMode mode) {"),
+	ProvideRequire(t, "CanUseFixedIp", DefinitionBody(t, "SdkHost.cpp", host, "bool CanUseFixedIp(ConnectionMode mode) {"),
 		"return urnet::canUseFixedIp(WindowTypeFor(mode));")
-	provideRequire(t, "SdkHost::WritePerformanceProfileLocked",
-		definitionBody(t, "SdkHost.cpp", host, "void SdkHost::WritePerformanceProfileLocked(const PerformanceSettings& settings) {"),
+	ProvideRequire(t, "SdkHost::WritePerformanceProfileLocked",
+		DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::WritePerformanceProfileLocked(const PerformanceSettings& settings) {"),
 		"const std::string windowType = WindowTypeFor(settings.mode);")
 
-	page := stripComments(readAppSource(t, "ConnectPage.cpp"))
-	seed := definitionBody(t, "ConnectPage.cpp", page, "void ConnectPage::SeedConnectControls() {")
-	provideRequire(t, "ConnectPage::SeedConnectControls", seed,
+	page := StripComments(ReadAppSource(t, "ConnectPage.cpp"))
+	seed := DefinitionBody(t, "ConnectPage.cpp", page, "void ConnectPage::SeedConnectControls() {")
+	ProvideRequire(t, "ConnectPage::SeedConnectControls", seed,
 		"w_.FixedIpToggle().IsEnabled(urnw::CanUseFixedIp(settings.mode));")
-	changed := definitionBody(t, "ConnectPage.cpp", page, "void ConnectPage::OnConnectionModeChanged(SelectorBar const&,")
+	changed := DefinitionBody(t, "ConnectPage.cpp", page, "void ConnectPage::OnConnectionModeChanged(SelectorBar const&,")
 	signOutRequireInOrder(t, "ConnectPage::OnConnectionModeChanged", changed,
 		regexp.QuoteMeta("const urnw::ConnectionMode mode = SelectedMode();"),
 		regexp.QuoteMeta("const bool fixedIpApplies = urnw::CanUseFixedIp(mode);"),

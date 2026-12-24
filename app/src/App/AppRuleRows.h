@@ -39,7 +39,7 @@ inline std::string RowKey(std::string path) {
 // The apps with a rule, pinned on top in rule order, one per app (above). A
 // rule whose app was not enumerated still gets a row, named by the path's file
 // name, so an existing rule stays visible and changeable. App is InstalledApp
-// {name, exePath}; Rule is AppRule {imagePath, includeInTunnel}.
+// {name, exePath}; Rule is AppRule {imagePath, mode}.
 template <class App, class Rule>
 std::vector<App> RuledApps(std::vector<Rule> const& rules, std::vector<App> const& installed) {
   std::unordered_map<std::string, const App*> installedByKey;

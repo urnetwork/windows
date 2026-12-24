@@ -32,37 +32,56 @@ func TestNoTrialDaysOfTheAppsOwn(t *testing.T) {
 // The balance store reads the server's trial through the sdk, with each fetch
 // until the server answered, and publishes it on the tier.
 func TestBalanceStoreReadsTheServersTrial(t *testing.T) {
-	source := readAppSource(t, "SubscriptionBalance.cpp")
+	source := ReadAppSource(t, "SubscriptionBalance.cpp")
 	body := func(signature string) string {
-		return cryptoPayCode(definitionBody(t, "SubscriptionBalance.cpp", source, signature))
+		return cryptoPayCode(DefinitionBody(t, "SubscriptionBalance.cpp", source, signature))
 	}
 	requireCryptoPayOrder(t, "SubscriptionBalanceStore::FetchStripeTrial", body("void SubscriptionBalanceStore::FetchStripeTrial("),
 		"if(trialRead_||trialLoading_||!sdk_.IsLoggedIn())return;",
 		`sdk_.api().stripePrices(""`,
-		"if(generation!=generation_)return;",
+		"if(generation!=generation_||read!=trialSerial_)return;",
 		"trialRead_=true;",
 		"constint64_ttrialDays=urnet::stripeYearlyTrialDays(result);",
 		"snapshot_.tier.yearlyTrialDays=trialDays;",
 		"Publish();")
+	// A payment changes the server's answer: a card year bought while time
+	// already paid for runs is charged today. The balance's paid_time_end says
+	// that there was one, and the prices are read again; the app never works the
+	// trial out itself, and an answer from before it is dropped.
+	requireCryptoPay(t, "SubscriptionBalanceStore::FetchStripeTrial", body("void SubscriptionBalanceStore::FetchStripeTrial("),
+		"constuint64_tread=++trialSerial_;",
+		"if(generation!=generation_||read!=trialSerial_)return;")
+	requireCryptoPayOrder(t, "SubscriptionBalanceStore::ReadTrialAgainAfterAPayment",
+		body("void SubscriptionBalanceStore::ReadTrialAgainAfterAPayment("),
+		"constboolchanged=paidTimeEnd_&&*paidTimeEnd_!=end;",
+		"paidTimeEnd_=end;",
+		"if(!changed)return;",
+		"++trialSerial_;",
+		"trialLoading_=false;",
+		"trialRead_=false;",
+		"FetchStripeTrial();")
+	requireCryptoPay(t, "SubscriptionBalanceStore::Apply", body("void SubscriptionBalanceStore::Apply("),
+		"ReadTrialAgainAfterAPayment(result.paid_time_end);")
 	requireCryptoPayOrder(t, "SubscriptionBalanceStore::Fetch", body("void SubscriptionBalanceStore::Fetch("),
-		"if(loading_||!sdk_.IsLoggedIn())return;",
+		"if(!sdk_.IsLoggedIn())return;",
+		"constuint64_tread=readGate_.Begin();if(read==0)return;",
 		"FetchStripeTrial();",
 		"sdk_.api().subscriptionBalanceForStorefront(")
 	for _, signature := range []string{"void SubscriptionBalanceStore::Start(", "void SubscriptionBalanceStore::Stop("} {
-		requireCryptoPay(t, signature, body(signature), "trialLoading_=false;trialRead_=false;")
+		requireCryptoPay(t, signature, body(signature), "trialLoading_=false;trialRead_=false;paidTimeEnd_.reset();")
 	}
 }
 
 // Every surface draws the tier's trial, and nothing of a trial while it is 0.
 func TestPlanSurfacesDrawTheTiersTrial(t *testing.T) {
-	picker := cryptoPayCode(readAppSource(t, "PlanPicker.cpp"))
+	picker := cryptoPayCode(ReadAppSource(t, "PlanPicker.cpp"))
 	requireCryptoPay(t, "PlanPicker", picker,
 		"state_->trialDays=tier.yearlyTrialDays;SetTexts(ComposePlanCardTexts(tier,offer));",
 		`returnyearly&&0<trialDays?Loc("start_free_trial"):Loc("subscribe");`)
 
-	card := stripComments(readAppSource(t, "OfferCard.cpp"))
+	card := StripComments(ReadAppSource(t, "OfferCard.cpp"))
 	cardBody := func(signature string) string {
-		return cryptoPayCode(definitionBody(t, "OfferCard.cpp", card, signature))
+		return cryptoPayCode(DefinitionBody(t, "OfferCard.cpp", card, signature))
 	}
 	requireCryptoPay(t, "ComposePlanCardTexts", cardBody("PlanCardTexts ComposePlanCardTexts("),
 		`texts.yearlyTrial=0<tier.yearlyTrialDays?hstring{Format("includes_free_trial_days",tier.yearlyTrialDays)}:hstring{};`)
@@ -75,9 +94,9 @@ func TestPlanSurfacesDrawTheTiersTrial(t *testing.T) {
 	requireCryptoPay(t, "OfferLines::SetCardTermsShown", cardBody("void OfferLines::SetCardTermsShown("),
 		"cardTermsShown_&&0<trialDays_?Visibility::Visible:Visibility::Collapsed;")
 
-	onboarding := stripComments(readAppSource(t, "Onboarding.cpp"))
+	onboarding := StripComments(ReadAppSource(t, "Onboarding.cpp"))
 	onboardingBody := func(signature string) string {
-		return cryptoPayCode(definitionBody(t, "Onboarding.cpp", onboarding, signature))
+		return cryptoPayCode(DefinitionBody(t, "Onboarding.cpp", onboarding, signature))
 	}
 	requireCryptoPay(t, "Onboarding::ApplyPrices", onboardingBody("void Onboarding::ApplyPrices("),
 		"welcomeOffer_.Update(offer,tier);",
@@ -88,8 +107,8 @@ func TestPlanSurfacesDrawTheTiersTrial(t *testing.T) {
 	requireCryptoPay(t, "Onboarding::ApplyPlanCta", onboardingBody("void Onboarding::ApplyPlanCta("),
 		"PlanPicker::CtaLabel(yearly,plans_.TrialDays())")
 
-	sheets := stripComments(readAppSource(t, "BalanceSheets.cpp"))
-	requireCryptoPay(t, "UpgradeSheet::ApplyPrices", cryptoPayCode(definitionBody(t, "BalanceSheets.cpp", sheets, "void UpgradeSheet::ApplyPrices(")),
+	sheets := StripComments(ReadAppSource(t, "BalanceSheets.cpp"))
+	requireCryptoPay(t, "UpgradeSheet::ApplyPrices", cryptoPayCode(DefinitionBody(t, "BalanceSheets.cpp", sheets, "void UpgradeSheet::ApplyPrices(")),
 		"offerLine_.Update(snapshot.offer,snapshot.tier);")
 }
 
@@ -99,9 +118,9 @@ func TestPlanSurfacesDrawTheTiersTrial(t *testing.T) {
 // Before, the line was emptied and hidden whenever the trial was 0, so a
 // card offer stated no renewal price at all.
 func TestOfferTermsWithoutATrial(t *testing.T) {
-	card := stripComments(readAppSource(t, "OfferCard.cpp"))
+	card := StripComments(ReadAppSource(t, "OfferCard.cpp"))
 	cardBody := func(signature string) string {
-		return cryptoPayCode(definitionBody(t, "OfferCard.cpp", card, signature))
+		return cryptoPayCode(DefinitionBody(t, "OfferCard.cpp", card, signature))
 	}
 	requireCryptoPay(t, "OfferLines::Update", cardBody("void OfferLines::Update("),
 		`:hstring{Format("plan_terms_first_year_price",first,regular)});`)
@@ -111,7 +130,7 @@ func TestOfferTermsWithoutATrial(t *testing.T) {
 		"if(timeline_)timeline_.Visibility(timelineVisibility);",
 		"if(terms_)terms_.Visibility(visibility);")
 
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	tagged, err := os.ReadFile(filepath.Join(root, "app", "src", "App", "Strings", "windows-keys.txt"))
 	if err != nil {
 		t.Fatal(err)
@@ -120,7 +139,7 @@ func TestOfferTermsWithoutATrial(t *testing.T) {
 		t.Error("plan_terms_first_year_price is not tagged windows")
 	}
 	// two prices, in the order the line formats them
-	if value := reswValue(t, root, "en", "plan_terms_first_year_price"); !strings.Contains(value, "{0}") || !strings.Contains(value, "{1}") {
+	if value := ReswValue(t, root, "en", "plan_terms_first_year_price"); !strings.Contains(value, "{0}") || !strings.Contains(value, "{1}") {
 		t.Errorf("en plan_terms_first_year_price = %q, want {0} and {1}", value)
 	}
 }

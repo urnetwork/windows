@@ -17,8 +17,8 @@
 // replaces the notice quietly when the hold returns, and withdraws it when the
 // hold or the request ends. This header holds only what the app does with them:
 // the words, the buttons, and what the tray does for each of the tracker's
-// actions. Pure, with no WinRT or sdk header, so tools/client-limit-notice-tests.cpp
-// runs it on any host.
+// actions. Pure, with no WinRT or sdk header (Localization.h only declares the
+// store's lookups), so tools/client-limit-notice-tests.cpp runs it on any host.
 //
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
@@ -26,6 +26,9 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <string_view>
+
+#include "Localization.h"
 
 namespace urnw::clientlimit {
 
@@ -63,6 +66,12 @@ struct Notice {
   // UR Pro lifts the limit: Get Pro beside Retry. Otherwise the plan already
   // has its most devices, and no upgrade is offered.
   bool offersUpgrade = true;
+  // The sdk's prompt says the network is on the free plan (ClientLimitPromptUpgrade:
+  // a free network, which UR Pro lifts), so the body names the free plan's
+  // limit. A device process too old to send a prompt offers the upgrade
+  // without saying the plan, which may be Pro (Pro's limit is not the free
+  // plan's), so its body names no number.
+  bool onFreePlan = false;
 
   bool operator==(const Notice&) const = default;
 };
@@ -71,14 +80,38 @@ inline std::optional<Notice> NoticeFor(const std::optional<Reading>& reading,
                                        bool connectRequested) {
   if (!connectRequested || !Held(reading)) return std::nullopt;
   // a device process too old to send a prompt reads as free, as on apple
-  return Notice{reading->prompt != kPromptRemoveClient};
+  return Notice{reading->prompt != kPromptRemoveClient, reading->prompt == kPromptUpgrade};
 }
+
+// The free plan's limit of devices connected at once, which the free plan's
+// body names. The sdk does not carry it: it is the config repository's
+// config/all/pro.yml free.concurrent_clients, and the two change together.
+inline constexpr int64_t kFreePlanConcurrentClients = 2;
 
 // The words: the title, and what to do for the plan. The same body answers a
 // sign-in the limit refused.
 inline constexpr const char* kTitleKey = "client_limit_reached";
-inline const char* MessageKey(bool offersUpgrade) {
-  return offersUpgrade ? "client_limit_upgrade_message" : "client_limit_remove_client_message";
+// the free plan's: its limit, and UR Pro for more (owner, 2026-12-21), the
+// store's plural of kFreePlanConcurrentClients
+inline constexpr const char* kFreePlanMessageKey = "client_limit_upgrade_message_count";
+// an upgrade for a plan the prompt does not say (Notice::onFreePlan): no number
+inline constexpr const char* kUpgradeMessageKey = "client_limit_upgrade_message";
+// a plan already at its most devices, Pro's among them: free a slot
+inline constexpr const char* kRemoveClientMessageKey = "client_limit_remove_client_message";
+
+inline const char* MessageKey(const Notice& notice) {
+  if (!notice.offersUpgrade) return kRemoveClientMessageKey;
+  return notice.onFreePlan ? kFreePlanMessageKey : kUpgradeMessageKey;
+}
+
+// The words for a body's key: the free plan's names its limit, through the
+// store's plural rule; any other key, the session cap's refusal
+// (SessionLimitNotice.h SignInRefusalKey) among them, is a plain lookup. The
+// connect screen's notice, the tray's and a refused sign-in's word their body
+// here, never with a plain lookup of the key.
+inline std::wstring MessageText(std::string_view key) {
+  if (key == kFreePlanMessageKey) return Plural(kFreePlanMessageKey, kFreePlanConcurrentClients);
+  return Localized(key);
 }
 
 // What the tray does for one of the tracker's actions. The tray's notice is for
@@ -126,10 +159,12 @@ inline std::optional<std::string> SignInRefusalToken(const std::optional<std::st
   return std::nullopt;
 }
 
-// The body for a refusal token, or nullptr for any other error.
+// The body for a refusal token, or nullptr for any other error. The server
+// asks for the upgrade (upgrade_required) only of a network UR Pro lifts, one
+// on the free plan, so that refusal's body names the free plan's limit.
 inline const char* SignInRefusalMessageKey(const std::string& error) {
-  if (error == kSignInRefusedUpgrade) return MessageKey(true);
-  if (error == kSignInRefusedRemoveClient) return MessageKey(false);
+  if (error == kSignInRefusedUpgrade) return kFreePlanMessageKey;
+  if (error == kSignInRefusedRemoveClient) return kRemoveClientMessageKey;
   return nullptr;
 }
 

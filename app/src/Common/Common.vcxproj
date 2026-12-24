@@ -46,6 +46,7 @@
   <ItemGroup>
     <ClInclude Include="AppLifetime.h" />
     <ClInclude Include="AppLogFiles.h" />
+    <ClInclude Include="AppSplit.h" />
     <ClInclude Include="BalanceGate.h" />
     <!-- header-only and WinRT-free: tools/stats-publish-tests.cpp runs it -->
     <ClInclude Include="CoalescedWorker.h" />
@@ -53,6 +54,8 @@
     <ClInclude Include="ConnectionHealth.h" />
     <ClInclude Include="CrashDumps.h" />
     <ClInclude Include="DeleteAccountOutcome.h" />
+    <ClInclude Include="DeviceClock.h" />
+    <ClInclude Include="DeviceClockFormat.h" />
     <ClInclude Include="PasswordSignIn.h" />
     <ClInclude Include="DiagnosticLines.h" />
     <ClInclude Include="ExitDrain.h" />
@@ -69,7 +72,9 @@
     <ClInclude Include="NetworkCountry.h" />
     <ClInclude Include="NetworkSpaceStartup.h" />
     <ClInclude Include="Paths.h" />
+    <ClInclude Include="PipeAccess.h" />
     <ClInclude Include="PipeClient.h" />
+    <ClInclude Include="PipeLines.h" />
     <ClInclude Include="PipeServer.h" />
     <ClInclude Include="Protocol.h" />
     <ClInclude Include="ProtocolRegistration.h" />
@@ -94,6 +99,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="CrashDumps.cpp" />
+    <ClCompile Include="DeviceClockFormat.cpp" />
     <ClCompile Include="Heartbeat.cpp" />
     <ClCompile Include="InstallLocationWin32.cpp" />
     <ClCompile Include="Log.cpp" />

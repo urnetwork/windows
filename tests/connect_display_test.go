@@ -21,7 +21,7 @@ import (
 // controller's snapshot listener pushes the hold's end, which no status or
 // grid event does.
 func TestConnectDisplayStateIsTheSdks(t *testing.T) {
-	host := stripComments(readAppSource(t, "SdkHost.cpp"))
+	host := StripComments(ReadAppSource(t, "SdkHost.cpp"))
 	read := functionBody(host, "LiveStats SdkHost::ReadStats(")
 	quitRequireSequence(t, "SdkHost::ReadStats", read,
 		regexp.QuoteMeta("if (auto snapshot = connectVc_->getSnapshot()) s.displayState = snapshot->DisplayState;"),
@@ -39,7 +39,7 @@ func TestConnectDisplayStateIsTheSdks(t *testing.T) {
 
 	// the shared state names the sdk's display states and keeps no Connected
 	// rule, hold or clock of its own
-	health := stripComments(readCommonSource(t, "ConnectionHealth.h"))
+	health := StripComments(readCommonSource(t, "ConnectionHealth.h"))
 	quitRequireSequence(t, "ConnectionHealth.h", health,
 		regexp.QuoteMeta(`inline constexpr State FromDisplayState(std::string_view display) {`),
 		regexp.QuoteMeta(`if (display == "CONNECTED") return State::Connected;`),
@@ -51,7 +51,7 @@ func TestConnectDisplayStateIsTheSdks(t *testing.T) {
 	requireNone(t, "ConnectionHealth.h", health,
 		"kDegradeHoldMillis", "provenLostAtMillis_", "ReevalAtMillis", "CellProven", "provenCount",
 		"gridKnown", "nowMillis")
-	page := stripComments(readAppSource(t, "ConnectPage.cpp"))
+	page := StripComments(ReadAppSource(t, "ConnectPage.cpp"))
 	requireNone(t, "ConnectPage.cpp", page, "healthReevalAtMillis_")
 }
 
@@ -60,7 +60,7 @@ func TestConnectDisplayStateIsTheSdks(t *testing.T) {
 // balance states, so a Disconnect is taken at once while a connection is
 // still being made; the 8 s watchdog and DecideConnectButton are gone.
 func TestConnectMainControlIsTheSdksRule(t *testing.T) {
-	page := stripComments(readAppSource(t, "ConnectPage.cpp"))
+	page := StripComments(ReadAppSource(t, "ConnectPage.cpp"))
 	control := functionBody(page, "urnet::ConnectMainControl ConnectPage::MainControl() const")
 	quitRequireSequence(t, "ConnectPage::MainControl", control,
 		regexp.QuoteMeta("urnet::connectMainControlFor(RenderHealth() == urnw::health::State::Failed,"),
@@ -81,9 +81,9 @@ func TestConnectMainControlIsTheSdksRule(t *testing.T) {
 		regexp.QuoteMeta("Sdk().Disconnect();"))
 	requireNone(t, "ConnectPage.cpp", page,
 		"kConnectWatchdog", "connectWatchdogFired_", "connectingSince_", "DecideConnectButton")
-	requireNone(t, "ConnectPage.h", stripComments(readAppSource(t, "ConnectPage.h")),
+	requireNone(t, "ConnectPage.h", StripComments(ReadAppSource(t, "ConnectPage.h")),
 		"connectWatchdogFired_", "connectingSince_")
-	requireNone(t, "BalanceGate.h", stripComments(readCommonSource(t, "BalanceGate.h")),
+	requireNone(t, "BalanceGate.h", StripComments(readCommonSource(t, "BalanceGate.h")),
 		"DecideConnectButton", "watchdogFired", "ConnectButtonAction")
 }
 
@@ -94,7 +94,7 @@ func TestConnectMainControlIsTheSdksRule(t *testing.T) {
 // urnet::connectDotToneFor with the state it renders, colours each tone, and
 // keeps its own colours only for this platform's states.
 func TestConnectStatusNoticeAndDotToneAreTheSdks(t *testing.T) {
-	page := stripComments(readAppSource(t, "ConnectPage.cpp"))
+	page := StripComments(ReadAppSource(t, "ConnectPage.cpp"))
 	status := functionBody(page, "void ConnectPage::ApplyConnectStatus()")
 	quitRequireSequence(t, "ConnectPage::ApplyConnectStatus", status,
 		regexp.QuoteMeta("const std::string statusNotice = urnet::connectStatusNoticeFor(processing);"),
@@ -122,7 +122,7 @@ func TestConnectStatusNoticeAndDotToneAreTheSdks(t *testing.T) {
 		regexp.QuoteMeta("if (tone == urnet::ConnectDotToneConnecting) return urnw::colors::kStatusConnecting;"),
 		regexp.QuoteMeta("if (tone == urnet::ConnectDotToneFailure) return urnw::colors::kUrCoral;"),
 		regexp.QuoteMeta("return urnw::colors::kStatusIdle;"))
-	keys := readAppSource(t, "Strings/windows-keys.txt")
+	keys := ReadAppSource(t, "Strings/windows-keys.txt")
 	if !regexp.MustCompile(`(?m)^processing_subscription_balance$`).MatchString(keys) {
 		t.Error("processing_subscription_balance is not tagged windows")
 	}

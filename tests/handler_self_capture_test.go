@@ -109,7 +109,7 @@ var selfCaptureCall = regexp.MustCompile(`\.\s*([A-Z][A-Za-z0-9_]*)\s*\(\s*\[`)
 
 // Every lambda registered as a handler in one source.
 func selfCaptureHandlers(file, source string) []selfCaptureHandler {
-	code := stripComments(lf(source))
+	code := StripComments(Lf(source))
 	lineAt := func(at int) int { return strings.Count(code[:at], "\n") + 1 }
 	var handlers []selfCaptureHandler
 	for _, match := range selfCaptureCall.FindAllStringSubmatchIndex(code, -1) {
@@ -287,7 +287,7 @@ func TestHandlersDoNotHoldTheirOwnElement(t *testing.T) {
 	t.Logf("read %d handlers registered as lambdas in %d app sources", read, len(files))
 	notRead := 0
 	for _, name := range sortedNames(files) {
-		notRead += len(selfCaptureMemberHandler.FindAllStringIndex(stripComments(lf(files[name])), -1))
+		notRead += len(selfCaptureMemberHandler.FindAllStringIndex(StripComments(Lf(files[name])), -1))
 	}
 	t.Logf("not read: %d registrations that hand over a member function, not a lambda", notRead)
 	if notRead != 0 {
@@ -365,7 +365,7 @@ func TestHandlerSelfCaptureGateFires(t *testing.T) {
 		"    row.root.ContextRequested(",
 		"        [weak = w_.get_weak(), key, group, anchor](",
 	}, "\n")
-	source := lf(files["ConnectPage.cpp"])
+	source := Lf(files["ConnectPage.cpp"])
 	if count := strings.Count(source, fixed); count != 1 {
 		t.Fatalf("ConnectPage.cpp: want the activity row's registration once to put back, found it %d times", count)
 	}

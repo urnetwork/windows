@@ -19,7 +19,7 @@ import (
 
 func signUpReferralBody(t *testing.T, signature string) string {
 	t.Helper()
-	return cryptoPayCode(definitionBody(t, "LoginPage.cpp", stripComments(readAppSource(t, "LoginPage.cpp")), signature))
+	return cryptoPayCode(DefinitionBody(t, "LoginPage.cpp", StripComments(ReadAppSource(t, "LoginPage.cpp")), signature))
 }
 
 // Network create carries the sdk's create_code: the typed code unless its
@@ -71,8 +71,8 @@ func TestSignUpReferralFieldIsTheSdksEntry(t *testing.T) {
 		"elseif(entry.verdict==urnet::ReferralCodeVerdictCheckFailed){",
 		`Loc("referral_code_check_failed")`)
 
-	page := cryptoPayCode(readAppSource(t, "LoginPage.cpp"))
-	header := cryptoPayCode(readAppSource(t, "LoginPage.h"))
+	page := cryptoPayCode(ReadAppSource(t, "LoginPage.cpp"))
+	header := cryptoPayCode(ReadAppSource(t, "LoginPage.h"))
 	for _, own := range []string{"validateReferralCode(", "bonusCheckTimer_", "ValidateBonusCodeNow(", "ApplyBonusValidation("} {
 		if strings.Contains(page, own) || strings.Contains(header, own) {
 			t.Errorf("LoginPage keeps its own referral code rule (%s): the sdk's ReferralCodeEntry debounces and checks the code", own)

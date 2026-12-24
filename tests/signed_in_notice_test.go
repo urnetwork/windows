@@ -16,7 +16,7 @@ import (
 // neither. Read with every comment blanked.
 func TestSignedInNoticeOnlyAfterARealSignIn(t *testing.T) {
 	app := appControllerSource(t)
-	auth := definitionBody(t, "AppController.cpp", app,
+	auth := DefinitionBody(t, "AppController.cpp", app,
 		"void AppController::OnAuthState(AuthState state, const std::string& error) {")
 	quitRequireSequence(t, "AppController::OnAuthState", auth,
 		regexp.QuoteMeta("const AuthState previous = authState_;"),
@@ -30,14 +30,14 @@ func TestSignedInNoticeOnlyAfterARealSignIn(t *testing.T) {
 
 	// what the rule rests on: a start reports the stored sign-in as LoggedIn
 	// alone, and each sign-in reports Authenticating before it registers
-	host := sdkHostSource(t)
-	initialize := definitionBody(t, "SdkHost.cpp", host, "bool SdkHost::Initialize(")
+	host := SdkHostSource(t)
+	initialize := DefinitionBody(t, "SdkHost.cpp", host, "bool SdkHost::Initialize(")
 	if !strings.Contains(initialize, "SetAuthState(AuthState::LoggedIn);") ||
 		strings.Contains(initialize, "AuthState::Authenticating") {
 		t.Error("SdkHost::Initialize no longer reports the stored sign-in as LoggedIn alone")
 	}
-	register := definitionBody(t, "SdkHost.cpp", host, "void SdkHost::RegisterNetworkClient(")
-	provideRequire(t, "SdkHost::RegisterNetworkClient", register,
+	register := DefinitionBody(t, "SdkHost.cpp", host, "void SdkHost::RegisterNetworkClient(")
+	ProvideRequire(t, "SdkHost::RegisterNetworkClient", register,
 		"SetRegistrationAuthState(signOutEpoch, r.ok ? AuthState::LoggedIn : AuthState::Error,")
 	// nine since the browser approval's confirm went with the approval (owner, 2026-12-09)
 	if n := strings.Count(host, "SetRegistrationAuthState(authEpoch, AuthState::Authenticating);"); n < 9 {

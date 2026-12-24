@@ -46,6 +46,8 @@ one file per network with its recovery phrase protected by DPAPI. A sign-out
 and an MSI uninstall leave it, so it comes back when that network signs in
 again; deleting the account deletes it. Back up its recovery phrase from the
 Key screen: a reinstalled or replaced Windows does not bring the key back.
+The key of a Top 200 spot claimed in the app is a second file beside it, kept
+and deleted the same way.
 
 ## Architecture
 
@@ -87,7 +89,6 @@ why `MigrateExit` and `ProbeAllExits` return counts rather than void.
 
 - Visual Studio 2022 (v143), "Desktop development with C++" + Windows 11 SDK
   (10.0.22621). The WDK is needed only for the driver.
-- vcpkg (manifest mode; `app/vcpkg.json` pulls nlohmann-json + wil).
 - WiX Toolset v5 (`dotnet tool install --global wix`) for the installer.
 - The SDK Windows DLLs — build them (`build-sdk.ps1` writes
   `URnetworkSdkWindows.zip`).

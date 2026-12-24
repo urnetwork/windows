@@ -19,7 +19,7 @@ const sidecarCoreDir = "app/src/App/Sidecar/Core"
 // that read the app's sources folder by folder.
 func sidecarSourceDirs(t *testing.T) []string {
 	t.Helper()
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	var dirs []string
 	err := filepath.WalkDir(filepath.Join(root, "app", "src", "App", "Sidecar"), func(path string, entry os.DirEntry, err error) error {
 		if err != nil || entry.IsDir() || filepath.Ext(path) != ".cpp" && filepath.Ext(path) != ".h" {
@@ -44,7 +44,7 @@ func sidecarCoreProgram(t *testing.T, header string, mutate func(string) string)
 	if err != nil {
 		t.Fatal("the sidecar core spec requires a C++20 compiler: ", err)
 	}
-	root := repositoryRoot(t)
+	root := RepositoryRoot(t)
 	dir := t.TempDir()
 	// every header beside the rewritten one, so that includes by "Name.h" find it
 	copied := filepath.Join(dir, "Sidecar", "Core")
@@ -91,8 +91,8 @@ func TestSidecarCore(t *testing.T) {
 // Every file under Sidecar is in the project: one left out compiles nowhere, and a
 // screen that is in no build is missed only on Windows.
 func TestSidecarProjectMembership(t *testing.T) {
-	project := readAppSource(t, "App.vcxproj")
-	app := filepath.Join(repositoryRoot(t), "app", "src", "App")
+	project := ReadAppSource(t, "App.vcxproj")
+	app := filepath.Join(RepositoryRoot(t), "app", "src", "App")
 	items := map[string]string{".h": "ClInclude", ".cpp": "ClCompile", ".xaml": "Page"}
 	count := 0
 	err := filepath.WalkDir(filepath.Join(app, "Sidecar"), func(path string, entry os.DirEntry, err error) error {
