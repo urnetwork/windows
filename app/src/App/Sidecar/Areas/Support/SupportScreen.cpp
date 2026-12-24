@@ -56,11 +56,7 @@ class SupportScreen final : public ControllerScreen<Controller, Snapshot> {
              .title = [this](const Message& message) { return DayTitle(message); }},
             {.loadOlder = [this] { Act([](const Controller& c) { c.loadOlder(); }); },
              .loadNewer = [this] { Act([](const Controller& c) { c.loadNewer(); }); },
-             .atNewest =
-                 [this](bool at) {
-                   composer_.SetAway(!at);
-                   Act([at](const Controller& c) { c.setAtNewest(at); });
-                 },
+             .atNewest = [this](bool at) { Act([at](const Controller& c) { c.setAtNewest(at); }); },
              .inSight = [this](const std::vector<std::string>& keys) { See(keys); }},
             NewestAt::End),
         composer_(ComposerActs()),
@@ -90,6 +86,9 @@ class SupportScreen final : public ControllerScreen<Controller, Snapshot> {
   void Draw(const Snapshot* snapshot) override {
     if (!snapshot) {
       shown_.reset();
+      // the next controller counts from 0, and hasn't heard what is in view
+      scrolled_ = 0;
+      inView_ = {};
       ShowHead();
       SetComposer(false);
       ShowAgentsMenu(false);
@@ -103,6 +102,10 @@ class SupportScreen final : public ControllerScreen<Controller, Snapshot> {
     shown_->rows.reset();
     ShowHead();
     list_.Show(snapshot->list, snapshot->rows);
+    if (std::exchange(scrolled_, snapshot->scroll_version) < snapshot->scroll_version) {
+      list_.view().GoTo(snapshot->scroll_key);
+    }
+    SayInView();
     if (busy != ValuesOf(shown_->busy_ids) || wrote != Writes()) list_.Redraw();
     ShowComposer();
     ShowAgentsMenu(snapshot->agents && snapshot->agents->known);
@@ -294,11 +297,21 @@ class SupportScreen final : public ControllerScreen<Controller, Snapshot> {
 
   // Which unread replies the person has in front of them.
   void See(const std::vector<std::string>& keys) {
+    seen_ = keys.empty() ? std::pair<std::string, std::string>{} : std::pair{keys.front(), keys.back()};
+    SayInView();
     for (const std::string& key : keys) {
       const Message* message = list_.Find(key);
       if (!message || !message->unread) continue;
       Act([key](const Controller& c) { c.markSeen(key); });
     }
+  }
+
+  // The first and the last row in view: without them the sdk has no link to a reply that
+  // is loaded already.
+  void SayInView() {
+    if (!shown_ || seen_ == inView_) return;
+    inView_ = seen_;
+    Act([seen = seen_](const Controller& c) { c.setVisible(seen.first, seen.second); });
   }
 
   // ---- writing ----
@@ -319,11 +332,7 @@ class SupportScreen final : public ControllerScreen<Controller, Snapshot> {
                   ShowSheet();
                 },
             .attach = [this] { Act([](const Controller& c) { c.openAttach(); }); },
-            .newest =
-                [this] {
-                  list_.view().GoToNewest();
-                  Act([](const Controller& c) { c.showNewest(); });
-                },
+            .unread = [this] { Act([](const Controller& c) { c.showUnread(); }); },
             .refresh = [this] { Refresh(); },
             .clearReply = [this] { Act([](const Controller& c) { c.clearReply(); }); },
             .removeFile =
@@ -497,6 +506,11 @@ class SupportScreen final : public ControllerScreen<Controller, Snapshot> {
   }
 
   std::optional<Snapshot> shown_;  // without its rows
+  // the last of the sdk's asks to go to a row that was followed
+  int64_t scrolled_ = 0;
+  // the first and the last row in view, and those the controller was told of
+  std::pair<std::string, std::string> seen_;
+  std::pair<std::string, std::string> inView_;
   controls::Grid body_;
   xaml::FrameworkElement::SizeChanged_revoker bodySized_;
   controls::Border headPlace_;
@@ -615,6 +629,10 @@ void AddSamples(Areas& areas) {
   };
   add("support-talk", Sample(6));
   add("support-many", Sample(150));
+  Snapshot unread = Sample(150);
+  unread.counts->unread_count = 2;
+  unread.unread.emplace().direction_id = urnet::SidecarSupportUnreadUp;
+  add("support-unread", unread);
   add("support-empty", Sample(0));
   add("support-outbox", SampleOutbox());
 

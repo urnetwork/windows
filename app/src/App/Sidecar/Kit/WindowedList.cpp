@@ -383,7 +383,15 @@ void WindowedList::GoTo(const std::string& key) {
   const auto& entries = rows_.entries();
   for (size_t i = 0; i < entries.size(); ++i) {
     if (entries[i].key != key) continue;
+    // before the rows are laid out, or following the newest takes the view back
+    if (atNewest_) {
+      atNewest_ = false;
+      if (callbacks_.atNewest) callbacks_.atNewest(false);
+    }
     list_.ScrollIntoView(items_.GetAt(static_cast<uint32_t>(i)), controls::ScrollIntoViewAlignment::Leading);
+    // a view that is there already doesn't move, and says nothing
+    list_.UpdateLayout();
+    OnMoved(true);
     return;
   }
 }
