@@ -9,6 +9,7 @@
 #include <string_view>
 
 #include "Sidecar/Shell/Words.h"
+#include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::settings {
 
@@ -29,8 +30,13 @@ kit::hstring ApprovalFieldValue(const std::string& label, const std::string& tex
                                 bool changes);
 // What an event of a calendar write does.
 kit::hstring ApprovalOperation(const std::string& operation);
-// What came of the last decision, or why the open item is no longer shown. "" for
-// nothing to say.
-kit::hstring ApprovalOutcome(const std::string& outcome, const std::string& text, const std::string& closed);
+// Before Approve where Windows asks for the person's PIN, face or fingerprint: its prompt
+// shows the same code. "" for a request that asks for none.
+kit::hstring ApprovalCodeWords(const urnet::SidecarApprovalDetail& detail);
+// What came of the last decision, or why the open item is no longer shown. `unlock`: why
+// the computer was not unlocked for it. "" for nothing to say, as for a prompt that the
+// person closed.
+kit::hstring ApprovalOutcome(const std::string& outcome, const std::string& text, const std::string& unlock,
+                             const std::string& closed);
 
 }  // namespace urnw::sidecar::settings
