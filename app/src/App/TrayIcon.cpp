@@ -6,6 +6,7 @@
 #include "TrayIcon.h"
 
 #include <windowsx.h>  // GET_X_LPARAM / GET_Y_LPARAM
+#include <wtsapi32.h>  // WTSRegisterSessionNotification
 
 #include <cstring>
 #include <exception>
@@ -141,6 +142,9 @@ bool TrayIcon::Create(HINSTANCE instance, Callbacks callbacks) {
   }
   // this window's menus wear the app's theme (Theme.h)
   theme::SetMenuOwner(hwnd_);
+  if (!::WTSRegisterSessionNotification(hwnd_, NOTIFY_FOR_THIS_SESSION)) {
+    LogWarn("tray: a locked session will not be heard ({})", ::GetLastError());
+  }
 
   return AddIcon();
 }
@@ -219,6 +223,7 @@ void TrayIcon::Destroy() {
   // window must find a null `self` and fall through to DefWindowProc rather
   // than call into an object that is going away.
   ::SetWindowLongPtrW(hwnd_, GWLP_USERDATA, 0);
+  ::WTSUnRegisterSessionNotification(hwnd_);
   ::DestroyWindow(hwnd_);
   hwnd_ = nullptr;
   LogInfo("tray: icon removed");
@@ -509,6 +514,13 @@ LRESULT CALLBACK TrayIcon::WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
         if (lParam && wcscmp(reinterpret_cast<const wchar_t*>(lParam), L"ImmersiveColorSet") == 0) {
           self->OnThemeChanged();
           theme::OnSystemColorsChanged();
+        }
+        return 0;
+      case WM_WTSSESSION_CHANGE:
+        // Win+L, or another person takes the computer
+        if (wParam == WTS_SESSION_LOCK || wParam == WTS_SESSION_UNLOCK) {
+          LogInfo("tray: the session was {}", wParam == WTS_SESSION_LOCK ? "locked" : "unlocked");
+          if (self->cb_.onSessionLock) self->cb_.onSessionLock(wParam == WTS_SESSION_LOCK);
         }
         return 0;
       case WM_SYSCOMMAND:

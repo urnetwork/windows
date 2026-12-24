@@ -60,11 +60,11 @@ std::optional<Section> SectionOfItem(const IInspectable& item) {
 }  // namespace
 
 std::shared_ptr<SidecarShell> SidecarShell::Open(SidecarHost& host, ShellFrame frame, Callbacks callbacks,
-                                                 Areas areas, bool developer, bool shown,
+                                                 Areas areas, bool developer, const Sight& sight,
                                                  const std::string& tag) {
   kit::Load();
   std::shared_ptr<SidecarShell> shell(
-      new SidecarShell(host, std::move(frame), std::move(callbacks), std::move(areas), developer, shown));
+      new SidecarShell(host, std::move(frame), std::move(callbacks), std::move(areas), developer, sight));
   shell->Build();
   // the survey's tab is the conversation's now (Q-UI-16)
   if (tag == "support") {
@@ -76,13 +76,13 @@ std::shared_ptr<SidecarShell> SidecarShell::Open(SidecarHost& host, ShellFrame f
 }
 
 SidecarShell::SidecarShell(SidecarHost& host, ShellFrame frame, Callbacks callbacks, Areas areas,
-                           bool developer, bool shown)
+                           bool developer, const Sight& sight)
     : host_(host),
       frame_(std::move(frame)),
       callbacks_(std::move(callbacks)),
       areas_(std::move(areas)),
       developer_(developer),
-      shown_(shown) {}
+      sight_(sight) {}
 
 SidecarShell::~SidecarShell() = default;
 
@@ -194,20 +194,23 @@ void SidecarShell::BuildContent() {
   }));
   place(destinationBar_, kDestinationBarRow, 1, 1);
 
-  listPane_ = controls::Grid();
-  listHost_ = controls::Border();
-  controls::Border line;
-  line.Style(kit::StyleOf(L"KitPaneLineStyle"));
-  line.HorizontalAlignment(xaml::HorizontalAlignment::Right);
-  listPane_.Children().Append(listHost_);
-  listPane_.Children().Append(line);
-  listPane_.Visibility(xaml::Visibility::Collapsed);
-  place(listPane_, kDestinationBarRow, 0, 1);
-  controls::Grid::SetRowSpan(listPane_, 2);
+  // it has no ground of its own, so a destination under it takes its presses
+  screens_ = controls::Grid();
+  screensListColumn_ = controls::ColumnDefinition();
+  screensListColumn_.Width(xaml::GridLengthHelper::FromPixels(0));
+  controls::ColumnDefinition pageColumn;
+  pageColumn.Width(xaml::GridLengthHelper::FromValueAndType(1, xaml::GridUnitType::Star));
+  screens_.ColumnDefinitions().Append(screensListColumn_);
+  screens_.ColumnDefinitions().Append(pageColumn);
+  place(screens_, kDestinationBarRow, 0, 2);
+  controls::Grid::SetRowSpan(screens_, 2);
 
-  screenHost_ = controls::Border();
-  screenHost_.Visibility(xaml::Visibility::Collapsed);
-  place(screenHost_, kContentRow, 1, 1);
+  listLine_ = controls::Border();
+  listLine_.Style(kit::StyleOf(L"KitPaneLineStyle"));
+  listLine_.HorizontalAlignment(xaml::HorizontalAlignment::Right);
+  listLine_.Visibility(xaml::Visibility::Collapsed);
+  place(listLine_, kDestinationBarRow, 0, 1);
+  controls::Grid::SetRowSpan(listLine_, 2);
 
   emptyPane_ = controls::Grid();
   emptyPane_.Style(kit::StyleOf(L"KitPageStyle"));
@@ -309,9 +312,9 @@ std::string SidecarShell::End() {
 
   planSheet_.reset();
   // the screens first, with their controllers
-  listScreen_.reset();
-  detailScreen_.reset();
+  inSight_ = {};
   places_ = {};
+  callbacks_.leaveOutOfCapture(false);
 
   frame_.nav.SelectionChanged(selectionChanged_);
   frame_.nav.ItemInvoked(itemInvoked_);
@@ -328,12 +331,11 @@ std::string SidecarShell::End() {
     }
   }
   frame_.content.KeyboardAccelerators().Clear();
-  listHost_.Child(nullptr);
-  screenHost_.Child(nullptr);
+  screens_.Children().Clear();
   const auto children = frame_.content.Children();
   for (const xaml::UIElement& own :
        {migrationBar_->root().as<xaml::UIElement>(), destinationBar_.as<xaml::UIElement>(),
-        listPane_.as<xaml::UIElement>(), screenHost_.as<xaml::UIElement>(), emptyPane_.as<xaml::UIElement>(),
+        screens_.as<xaml::UIElement>(), listLine_.as<xaml::UIElement>(), emptyPane_.as<xaml::UIElement>(),
         toldBar_.as<xaml::UIElement>()}) {
     uint32_t index = 0;
     if (children.IndexOf(own, index)) children.RemoveAt(index);
@@ -397,6 +399,10 @@ ScreenContext SidecarShell::ContextFor(std::optional<Route> route) {
             const auto self = weak.lock();
             return self && self->developer_;
           },
+      .secret =
+          [weak] {
+            if (const auto self = weak.lock()) self->OnSecret();
+          },
       .plans = plans_,
   };
 }
@@ -432,65 +438,40 @@ void SidecarShell::Show() {
   frame_.nav.SelectedItem(items_[static_cast<size_t>(panes.section)]);
   selecting_ = false;
 
-  // what stands where: a list beside, and a screen or a destination
-  std::shared_ptr<Screen> list;
-  std::shared_ptr<Screen> screen;
-  Route destination;
-  if (panes.section == Section::Connect && !panes.detail) {
-    destination = {"connect", ""};
-  } else {
-    if (panes.showsSide) {
-      // the first is made in any case: what stands over it may act on it
-      screen = FirstOf(panes.section);
-      list = SideOf(panes.section);
-    } else if (panes.showsFirst) {
-      list = FirstOf(panes.section);
+  const Stands stands = StandsOf(panes);
+  const auto screenAt = [&](Standing standing) -> std::shared_ptr<Screen> {
+    switch (standing) {
+      case Standing::First:
+        return FirstOf(panes.section);
+      case Standing::Side:
+        return SideOf(panes.section);
+      case Standing::Detail:
+        return OpenedAt(place, *panes.detail);
+      case Standing::None:
+        break;
     }
-    if (panes.detail && IsAppPage(panes.detail->screen)) {
-      destination = *panes.detail;
-      screen.reset();
-    } else if (panes.detail && panes.detail->screen == info.side) {
-      // the same one as beside: what is typed in it stays when the window's width changes
-      screen = SideOf(panes.section);
-    } else if (panes.detail) {
-      const auto found = std::find_if(place.opened.begin(), place.opened.end(),
-                                      [&](const Opened& opened) { return opened.route == *panes.detail; });
-      if (found == place.opened.end()) {
-        screen = ScreenFor(*panes.detail);
-        place.opened.push_back({*panes.detail, screen});
-      } else {
-        screen = found->screen;
-      }
-    }
-    if (!panes.hasDetailPane && list) screen = std::exchange(list, nullptr);
-  }
+    return nullptr;
+  };
+  // the first is made in any case: what stands over it may act on it
+  if (panes.showsSide) FirstOf(panes.section);
+  const std::shared_ptr<Screen> list = screenAt(stands.list);
+  const std::shared_ptr<Screen> page = screenAt(stands.page);
+  const Route& destination = stands.destination;
   if (place.first) place.first->OnDetail(navigator_.Chosen());
   if (place.side) place.side->OnDetail(navigator_.Chosen());
 
-  // an element has one place: out of the old one first
-  if (listScreen_ != list) listHost_.Child(nullptr);
-  if (detailScreen_ != screen) screenHost_.Child(nullptr);
-  for (const std::shared_ptr<Screen>& before : {listScreen_, detailScreen_}) {
-    if (before && before != list && before != screen) before->SetShown(false);
-  }
-  if (list && listScreen_ != list) listHost_.Child(list->root());
-  if (screen && detailScreen_ != screen) screenHost_.Child(screen->root());
-  listScreen_ = list;
-  detailScreen_ = screen;
-  if (list) {
-    list->SetCanGoBack(false);
-    list->SetShown(shown_);
-  }
-  if (screen) {
-    screen->SetCanGoBack(panes.canGoBack);
-    screen->SetShown(shown_);
-  }
+  Put(list, page);
+  if (list) list->SetCanGoBack(false);
+  if (page) page->SetCanGoBack(panes.canGoBack);
+  inSight_.Show(list, page, sight_);
+  OnSecret();
 
   dockedWidth_ = panes.hasDetailPane ? PaneSettingsFor(kit::TextScale()).listWidth : 0;
-  listColumn_.Width(xaml::GridLengthHelper::FromPixels(dockedWidth_));
-  listPane_.Visibility(list ? xaml::Visibility::Visible : xaml::Visibility::Collapsed);
-  screenHost_.Visibility(screen ? xaml::Visibility::Visible : xaml::Visibility::Collapsed);
-  const bool empty = panes.hasDetailPane && !screen && destination.screen.empty();
+  for (const controls::ColumnDefinition& column : {listColumn_, screensListColumn_}) {
+    column.Width(xaml::GridLengthHelper::FromPixels(dockedWidth_));
+  }
+  listLine_.Visibility(list ? xaml::Visibility::Visible : xaml::Visibility::Collapsed);
+  const bool empty = panes.hasDetailPane && !page && destination.screen.empty();
   emptyIcon_.Glyph(hstring(std::wstring(1, info.glyph)));
   emptyPane_.Visibility(empty ? xaml::Visibility::Visible : xaml::Visibility::Collapsed);
   destinationBar_.Visibility(!destination.screen.empty() && panes.canGoBack ? xaml::Visibility::Visible
@@ -500,6 +481,36 @@ void SidecarShell::Show() {
     callbacks_.showDestination(destination);
   }
   DropClosed();
+}
+
+std::shared_ptr<Screen> SidecarShell::OpenedAt(Place& place, const Route& route) {
+  const auto found = std::find_if(place.opened.begin(), place.opened.end(),
+                                  [&](const Opened& opened) { return opened.route == route; });
+  if (found != place.opened.end()) return found->screen;
+  const std::shared_ptr<Screen> screen = ScreenFor(route);
+  place.opened.push_back({route, screen});
+  return screen;
+}
+
+// One panel holds both, and a screen that goes from one place to the other only changes
+// its column: taken out and put back it would lose the keyboard's focus and its place in
+// a long list.
+void SidecarShell::Put(const std::shared_ptr<Screen>& list, const std::shared_ptr<Screen>& page) {
+  const auto children = screens_.Children();
+  for (const std::shared_ptr<Screen>& before : {inSight_.list(), inSight_.page()}) {
+    uint32_t index = 0;
+    if (before && before != list && before != page && children.IndexOf(before->root(), index)) {
+      children.RemoveAt(index);
+    }
+  }
+  const auto put = [&children](const xaml::FrameworkElement& root, int column, uint32_t at) {
+    controls::Grid::SetColumn(root, column);
+    uint32_t index = 0;
+    if (!children.IndexOf(root, index)) children.InsertAt(at, root);
+  };
+  // the list first: Tab and a screen reader go by this order
+  if (list) put(list->root(), 0, 0);
+  if (page) put(page->root(), 1, children.Size());
 }
 
 void SidecarShell::DropClosed() {
@@ -530,7 +541,7 @@ void SidecarShell::Press(Section section) {
 }
 
 bool SidecarShell::GoBack() {
-  for (const std::shared_ptr<Screen>& screen : {detailScreen_, listScreen_}) {
+  for (const std::shared_ptr<Screen>& screen : {inSight_.page(), inSight_.list()}) {
     if (screen && screen->GoBack()) return true;
   }
   if (!navigator_.Current().canGoBack) return false;
@@ -542,10 +553,10 @@ void SidecarShell::Back() {
   const std::optional<Route> closed = navigator_.Back();
   if (!closed) return;
   Show();
-  const std::shared_ptr<Screen> now = detailScreen_ ? detailScreen_ : listScreen_;
+  const std::shared_ptr<Screen> now = inSight_.page() ? inSight_.page() : inSight_.list();
   if (!now || now->FocusRow(*closed)) return;
   // a row of the side screen's
-  if (navigator_.Current().showsSide && listScreen_->FocusRow(*closed)) return;
+  if (navigator_.Current().showsSide && inSight_.list()->FocusRow(*closed)) return;
   now->TakeFocus();
 }
 
@@ -557,7 +568,7 @@ void SidecarShell::OpenFrom(const Route& from, Route route) {
     navigator_.OpenFrom(from, std::move(route));
   }
   Show();
-  if (const std::shared_ptr<Screen> opened = toSide ? listScreen_ : detailScreen_) opened->TakeFocus();
+  if (const std::shared_ptr<Screen> opened = toSide ? inSight_.list() : inSight_.page()) opened->TakeFocus();
 }
 
 void SidecarShell::OpenDestination(const std::string& tag) {
@@ -664,10 +675,27 @@ void SidecarShell::ShowBadges() {
   }
 }
 
-void SidecarShell::SetShown(bool shown) {
-  shown_ = shown;
-  if (listScreen_) listScreen_->SetShown(shown);
-  if (detailScreen_) detailScreen_->SetShown(shown);
+void SidecarShell::SetSight(const Sight& sight) {
+  sight_ = sight;
+  inSight_.SetSight(sight);
+}
+
+void SidecarShell::SetLocked(bool locked) {
+  if (locked_ == locked) return;
+  locked_ = locked;
+  if (locked) inSight_.OnLock();
+  Cover();
+}
+
+void SidecarShell::Cover() {
+  // unseen, and not collapsed: the focus, the scroll and what is typed stay
+  const double opacity = locked_ ? 0 : 1;
+  screens_.Opacity(opacity);
+  if (sheet_) sheet_.Opacity(opacity);
+}
+
+void SidecarShell::OnSecret() {
+  if (!ended_) callbacks_.leaveOutOfCapture(inSight_.showsSecret());
 }
 
 void SidecarShell::SetDeveloper(bool developer) {
@@ -693,11 +721,14 @@ winrt::fire_and_forget SidecarShell::RunDialog(controls::ContentDialog dialog) {
   const auto self = shared_from_this();
   if (callbacks_.sheetOpen()) co_return;  // only one ContentDialog can show at a time
   callbacks_.setSheetOpen(true);
+  sheet_ = dialog;
+  Cover();
   try {
     co_await dialog.ShowAsync();
   } catch (const winrt::hresult_error& e) {
     LogWarn("sidecar: a question did not show: {}", winrt::to_string(e.message()));
   }
+  self->sheet_ = nullptr;
   self->callbacks_.setSheetOpen(false);
 }
 

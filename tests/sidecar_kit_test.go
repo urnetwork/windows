@@ -123,6 +123,10 @@ func TestSidecarKitColors(t *testing.T) {
 		if light[key] == "" || contrast[key] == "" {
 			t.Errorf("%s is not in every theme's dictionary", key)
 		}
+		// a shade over words is left out there
+		if key == "KitCutBrush" && contrast[key] == "Transparent" {
+			continue
+		}
 		if value := contrast[key]; value != "gradient" && !strings.HasPrefix(value, "{ThemeResource SystemColor") {
 			t.Errorf("%s in a contrast theme is %s, not a system colour", key, value)
 		}

@@ -45,6 +45,8 @@ class TrayIcon {
     // does (AppLifetime.h), before the handler returns and Windows ends the
     // process.
     std::function<void()> onSessionEnd;
+    // Windows locked the user's session, or it was unlocked (WM_WTSSESSION_CHANGE).
+    std::function<void(bool locked)> onSessionLock;
     // A click on the notification the tray last showed, with the tag it was
     // shown with (ShowBalloon), 0 for one with nothing to open.
     std::function<void(int tag)> onBalloonClick;

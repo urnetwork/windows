@@ -175,9 +175,10 @@
            SdkHost.cpp CryptStringToBinaryA (the sso identity token's nonce claim).
            winhttp.lib + bcrypt.lib: UpdateChecker.cpp (WinHttp* / BCrypt*).
            version.lib: ServiceSetup.cpp reads ProductVersion resources
-           (GetFileVersionInfoW / VerQueryValueW) for the mismatch banner. -->
+           (GetFileVersionInfoW / VerQueryValueW) for the mismatch banner.
+           wtsapi32.lib: TrayIcon.cpp hears the session's lock. -->
       <!-- ZXing.lib: the QR decoder behind the extender import sheet (K8). -->
-      <AdditionalDependencies>ZXing.lib;URnetworkSdk.lib;shell32.lib;advapi32.lib;ws2_32.lib;iphlpapi.lib;crypt32.lib;winhttp.lib;bcrypt.lib;version.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>ZXing.lib;URnetworkSdk.lib;shell32.lib;advapi32.lib;ws2_32.lib;iphlpapi.lib;crypt32.lib;winhttp.lib;bcrypt.lib;version.lib;wtsapi32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Manifest>
       <AdditionalManifestFiles>app.manifest</AdditionalManifestFiles>
@@ -777,6 +778,7 @@
     <ClInclude Include="Sidecar\Core\Connection.h" />
     <ClInclude Include="Sidecar\Core\ControllerHolder.h" />
     <ClInclude Include="Sidecar\Core\Gate.h" />
+    <ClInclude Include="Sidecar\Core\InSight.h" />
     <ClInclude Include="Sidecar\Core\KeyedViews.h" />
     <ClInclude Include="Sidecar\Core\ListWindow.h" />
     <ClInclude Include="Sidecar\Core\Navigator.h" />
