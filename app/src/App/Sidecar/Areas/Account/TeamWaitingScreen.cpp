@@ -60,8 +60,9 @@ hstring ReadsWords(const std::string& id) {
 
 // Three lines of four groups, read left to right in every language and never in other
 // digits: the person compares them with the ones on the device.
-hstring NumberLines(const std::vector<std::string>& groups) {
+hstring NumberLines(const std::optional<urnet::StringList>& number) {
   constexpr size_t kPerLine = 4;
+  const std::vector<std::string>& groups = ValuesOf(number);
   std::string lines;
   for (size_t i = 0; i < groups.size(); ++i) {
     if (i) lines += i % kPerLine ? " " : "\n";
@@ -96,7 +97,7 @@ void ShowRequest(settings::AskedPage& page, const Request& request, bool canRefu
   if (const hstring waits = WaitsFor(device.reason_id); !mismatch && !waits.empty()) {
     items.push_back(NoteItem("waits", waits));
   }
-  if (const hstring number = NumberLines(ValuesOf(request.safety_number)); !mismatch && !number.empty()) {
+  if (const hstring number = NumberLines(request.safety_number); !mismatch && !number.empty()) {
     items.push_back({.key = "number", .part = kit::Words{number, kit::WordsUse::Code}});
   }
   if (offered) {
