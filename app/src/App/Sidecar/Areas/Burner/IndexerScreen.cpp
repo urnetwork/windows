@@ -200,7 +200,7 @@ class IndexerScreen final : public ControllerScreen<Indexer, IndexerSnapshot> {
                       .supporting = machine.reserved_until_millis == 0
                                         ? Loc("burner_indexer_reserve_line")
                                         : Say("burner_indexer_reserved",
-                                              std::wstring{DayText(machine.reserved_until_millis)}),
+                                              InSentence(DayText(machine.reserved_until_millis))),
                       .end = kit::End::Switch(machine.reserve_renews,
                                               [this, id = machine.enclave_id](bool on) {
                                                 Act([id, on](const Indexer& indexer) { indexer.setReserve(id, on); });

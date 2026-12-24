@@ -30,16 +30,6 @@ using Deliveries = urnet::SidecarDeliveriesSnapshot;
 constexpr char kOpening[] = "opening";
 constexpr char kReview[] = "\nreview";
 
-std::vector<std::string> PartsOf(const std::string& argument) {
-  std::vector<std::string> parts;
-  for (size_t at = 0; at < argument.size();) {
-    const size_t end = std::min(argument.find('\n', at), argument.size());
-    parts.push_back(argument.substr(at, end - at));
-    at = end + 1;
-  }
-  return parts;
-}
-
 // What it is besides open; "" for that.
 hstring StateWords(const Row& row) {
   if (row.state == urnet::SidecarLeftOpenStateFinishing) return Loc("bot_thr_finishing");
@@ -100,7 +90,7 @@ class LeftOpenScreen final : public ListScreen<Controller, Snapshot, Row> {
           // a new one is told what the page holds
           if (const std::string words = query->Get(); !words.empty()) controller.search("", words);
           // the thing of the link, once: the person can go back from it to the list
-          const std::vector<std::string> link = PartsOf(argument);
+          const std::vector<std::string> link = IdsOf(argument);
           if (link.size() < 2 || linked->exchange(true)) return controller;
           if (link.size() == 2) {
             controller.openProblem(link[0], link[1]);
@@ -271,11 +261,14 @@ class LeftOpenScreen final : public ListScreen<Controller, Snapshot, Row> {
       const urnet::SidecarLeftOpenReview& review = *shown_->review;
       if (!review_) {
         review_ = std::make_unique<LeftOpenReview>(
-            [this](std::function<void(const Controller&)> act) { Act(std::move(act)); });
+            [this](std::function<void(const Controller&)> act) { Act(std::move(act)); },
+            [this] {
+              if (review_) inner().SetFoot(review_->actions());
+            });
       }
       OpenInner(review.item_key + kReview, LeftOpenVerb(review.verb, review.kind), back, review_->root());
       review_->Show(review);
-      inner().SetFoot({review_->action()});
+      inner().SetFoot(review_->actions());
       return;
     }
     if (!shown_ || (!shown_->item && !shown_->opening && !shown_->gone)) {
@@ -338,7 +331,7 @@ class LeftOpenScreen final : public ListScreen<Controller, Snapshot, Row> {
       add(Loc("bot_agents_closed"), FactsLine({NameText(item.closed), AgoText(row.closed_millis)}));
     }
     if (row.can_restore) {
-      add(Loc("bot_thr_restore"), Say("bot_thr_until", std::wstring(DayText(row.restore_until_millis))));
+      add(Loc("bot_thr_restore"), Say("bot_thr_until", InSentence(DayText(row.restore_until_millis))));
     }
     add(Loc("programs_repository"), NameText(row.repository));
     add(Loc("templates_branch"), NameText(row.branch));
@@ -362,10 +355,16 @@ class LeftOpenScreen final : public ListScreen<Controller, Snapshot, Row> {
     if (row.page_id == urnet::SidecarLeftOpenPagePrivacy) {
       foot.push_back({.label = Loc("bot_thr_privacy"), .run = [this] { context().open({"privacy", ""}); }});
     } else if (row.page_id == urnet::SidecarLeftOpenPageEditor) {
-      std::string file = ValuesOf(shown_->item->paths).empty() ? std::string() : ValuesOf(shown_->item->paths).front();
-      foot.push_back({.label = Loc("bot_thr_editor"), .run = [this, argument = ArgumentOf({row.agent_id, file})] {
-                        context().open({"T44", argument});
-                      }});
+      if constexpr (kOpensFiles) {
+        // one that is still the person's own draft of one file
+        const std::vector<std::string>& paths = ValuesOf(shown_->item->paths);
+        if (!row.untrusted && paths.size() == 1) {
+          foot.push_back({.label = Loc("bot_thr_editor"),
+                          .run = [this, argument = ArgumentOf({row.agent_id, paths.front(), key})] {
+                            context().open({"T44", argument});
+                          }});
+        }
+      }
     } else if (row.can_restore) {
       foot.push_back({.label = Loc("bot_thr_restore"), .run = act(&Controller::restore)});
     } else if (row.can_finish) {
@@ -593,7 +592,7 @@ Snapshot SampleAnswer() {
 Snapshot SampleState(const char* state) {
   Snapshot snapshot;
   snapshot.version = 1;
-  snapshot.read = SampleRead(state, "none", true);
+  snapshot.read = SampleRead(state, "none", state == std::string_view(urnet::SidecarReadFailed));
   return snapshot;
 }
 

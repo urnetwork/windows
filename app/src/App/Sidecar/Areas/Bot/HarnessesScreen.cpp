@@ -152,12 +152,16 @@ class HarnessesScreen final : public ListScreen<Controller, Snapshot, Harness> {
     SheetParts sheet{.title = Loc("bot_harnesses_key_confirm")};
     sheet.items.push_back({.key = "facts",
                            .part = kit::Facts{{{Loc("network"), NameText(key.network_id)},
-                                               {Loc("device"), NameText(key.device_id)},
-                                               {Loc("bot_harnesses_key_fingerprint"), NameText(key.fingerprint)}}}});
+                                               {Loc("device"), NameText(key.device_id)}}}});
+    // compared letter by letter, so each is told from the others
+    sheet.items.push_back({.key = "print-title", .part = kit::SectionTitle{Loc("bot_harnesses_key_fingerprint")}});
+    sheet.items.push_back({.key = "print", .part = kit::Words{NameText(key.fingerprint), kit::WordsUse::Code}});
     sheet.items.push_back({.key = "scope", .part = kit::Note{Loc("bot_harnesses_key_scope")}});
     sheet.action = {.label = Loc("bot_harnesses_key_confirm"),
                     .run = [this] { DecideKey(true); },
-                    .busy = key.state == urnet::SidecarHarnessKeySending};
+                    .busy = key.state == urnet::SidecarHarnessKeySending,
+                    .agrees = true};
+    sheet.asked = key.network_id + "\n" + key.device_id + "\n" + key.fingerprint;
     return sheet;
   }
   void DecideKey(bool agreed) {
@@ -283,7 +287,7 @@ Snapshot SampleState(const char* state, const char* errorId = "") {
   snapshot.version = 1;
   snapshot.here = urnet::SidecarHarnessHere{urnet::SidecarHarnessReady, 1};
   snapshot.key.emplace();
-  snapshot.read = SampleRead(state, "none", true);
+  snapshot.read = SampleRead(state, "none", state == std::string_view(urnet::SidecarReadFailed));
   snapshot.read->error_id = errorId;
   return snapshot;
 }

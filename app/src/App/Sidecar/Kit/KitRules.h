@@ -167,6 +167,16 @@ inline Split SplitFor(double start, double end, double gap, double width,
   return start + gap + end <= width || end <= width * settings.endShare ? Split::Beside : Split::Under;
 }
 
+// Where a key goes among the stops of a list's row: its own press, then the button at its
+// end, then what stands under it. Tab passes the list as one stop, so they are reached
+// from here. None: the key isn't the row's.
+enum class StopKey { TowardsEnd, TowardsStart, Leave };
+inline std::optional<size_t> NextStop(size_t at, size_t count, StopKey key) {
+  if (key == StopKey::TowardsEnd) return at + 1 < count ? std::optional<size_t>{at + 1} : std::nullopt;
+  if (at == 0) return std::nullopt;
+  return key == StopKey::TowardsStart ? at - 1 : 0;
+}
+
 inline int TitleLines(double textScale, const RuleSettings& settings = DefaultRuleSettings()) {
   return settings.largeTextScale <= textScale ? 2 : 1;
 }

@@ -53,10 +53,30 @@ winrt::fire_and_forget ChooseFiles(std::function<void(std::vector<PickedFile>)> 
   }
 }
 
+winrt::fire_and_forget ChooseNewFile(std::wstring name, std::wstring extension, std::wstring kind,
+                                     std::function<void(std::wstring)> then) {
+  try {
+    pickers::FileSavePicker picker;
+    SetOwner(picker);
+    picker.SuggestedStartLocation(pickers::PickerLocationId::DocumentsLibrary);
+    picker.SuggestedFileName(name);
+    picker.FileTypeChoices().Insert(kind, winrt::single_threaded_vector<winrt::hstring>({winrt::hstring{extension}}));
+    const auto file = co_await picker.PickSaveFileAsync();
+    if (file) then(std::wstring{file.Path()});
+  } catch (const winrt::hresult_error& error) {
+    LogWarn("sidecar: choosing a new file failed: {:#x}", static_cast<uint32_t>(error.code()));
+  }
+}
+
 }  // namespace
 
 void PickFolder(std::function<void(std::string)> then) { ChooseFolder(std::move(then)); }
 
 void PickFiles(std::function<void(std::vector<PickedFile>)> then) { ChooseFiles(std::move(then)); }
+
+void PickNewFile(const std::wstring& name, const std::wstring& extension, const std::wstring& kind,
+                 std::function<void(std::wstring)> then) {
+  ChooseNewFile(name, extension, kind, std::move(then));
+}
 
 }  // namespace urnw::sidecar

@@ -15,6 +15,7 @@
 #include <atomic>
 #include <deque>
 #include <functional>
+#include <cmath>
 #include <iostream>
 #include <latch>
 #include <map>
@@ -36,6 +37,7 @@
 #include "Sidecar/Core/CodeLines.h"
 #include "Sidecar/Core/Connection.h"
 #include "Sidecar/Core/ControllerHolder.h"
+#include "Sidecar/Core/EndSeen.h"
 #include "Sidecar/Core/Gate.h"
 #include "Sidecar/Core/KeyedViews.h"
 #include "Sidecar/Core/LeftToRight.h"
@@ -1109,6 +1111,13 @@ void NavigatorCases() {
     Check(n.Back() == agent && n.Current().showsFirst && !n.Current().canGoBack, "side: Back closes what was opened");
     n.SetTwoPanes(false);
     Check(n.Back() == feed && n.Current().showsFirst && !n.Back(), "side: and then the feed");
+    // the feed opened over an agent, then a wider window: the feed stands beside, so what
+    // closes is the agent
+    n.Follow(Section::Bot, {agent});
+    n.OpenFrom(agent, feed);
+    n.SetTwoPanes(true);
+    Check(n.Current().detail == agent && n.Back() == agent && n.Current().showsFirst,
+          "side: Back closes the agent under a feed that stands beside now");
     // a link into the section, and another person
     n.Follow(Section::Bot, {sessions});
     n.SetTwoPanes(true);
@@ -1338,14 +1347,93 @@ void CodeLinesCases() {
 }  // namespace
 
 void LeftToRightCases() {
-  Check(LeftToRightText(L"+1 \x2212" L"1") == L"\x2066+1 \x2212" L"1\x2069", "a count of changes keeps its order");
+  const auto marked = [](const std::wstring& text) { return L"\x2066\x200E" + text + L"\x200E\x2069"; };
+  Check(LeftToRightText(L"+1 \x2212" L"1") == marked(L"+1 \x2212" L"1"), "a count of changes keeps its order");
   Check(LeftToRightText(L"").empty(), "no text needs no mark");
-  Check(SignedText(L'+', L"15 min", U'0') == L"\x2066+15\x2069 min", "the sign stands at the number's left");
-  Check(SignedText(L'+', L"15", U'0') == L"\x2066+15\x2069", "a number alone");
+  Check(LeftToRightText(marked(L"418 302")) == marked(L"418 302"), "a text is marked once");
+  Check(OwnDirectionText(L"418 302") == marked(L"418 302"), "a code's groups keep their order");
+  Check(OwnDirectionText(L"2027-01-04 10:00") == marked(L"2027-01-04 10:00"), "a day and its time");
+  Check(OwnDirectionText(L"999+") == marked(L"999+"), "a sign behind a number");
+  Check(OwnDirectionText(L"+1 555\x00A0" L"010") == marked(L"+1 555\x00A0" L"010"), "a phone number");
+  Check(OwnDirectionText(L"418 302 is your code") == L"\x2068" L"418 302 is your code\x2069", "a code before words");
+  Check(OwnDirectionText(L"\x0634 418") == L"\x2068\x0634 418\x2069", "Arabic keeps its own direction");
+  Check(OwnDirectionText(L"").empty(), "no text needs no mark here either");
+  Check(BeginsFromRight(L"418 \x0634 a") && !BeginsFromRight(L"418 a \x0634") && !BeginsFromRight(L"418 302"),
+        "the first letter gives a text its side");
+  Check(SignedText(L'+', L"15 min", U'0') == marked(L"+15") + L" min", "the sign stands at the number's left");
+  Check(SignedText(L'+', L"15", U'0') == marked(L"+15"), "a number alone");
   // Arabic, with its own digits, and a language that has the unit first
-  Check(SignedText(L'+', L"\x0661\x0665 \x062F", U'\u0660') == L"\x2066+\x0661\x0665\x2069 \x062F",
+  Check(SignedText(L'+', L"\x0661\x0665 \x062F", U'\u0660') == marked(L"+\x0661\x0665") + L" \x062F",
         "the language's own digits");
-  Check(SignedText(L'+', L"dakika 15", U'0') == L"dakika \x2066+15\x2069", "a number behind its unit");
+  Check(SignedText(L'+', L"dakika 15", U'0') == L"dakika " + marked(L"+15"), "a number behind its unit");
+}
+
+// Approve waits for the end of what it approves (decision 1155).
+void EndSeenCases() {
+  EndSeen end;
+  Check(!end.asks() && !end.Look(0, 100, 50) && !end.seen(), "nothing is asked, so nothing was seen");
+  Check(!end.GoesOn(0, 100, 500), "and nothing shows that it goes on");
+
+  Check(end.Ask("short") && end.asks(), "a request");
+  Check(!end.Look(0, 100, 50) && !end.seen(), "a short one doesn't count before it is drawn");
+  end.Drawn();
+  Check(!end.Look(0, 0, 0) && !end.Look(0, 0, 50) && !end.Look(0, 100, 0) && !end.seen(),
+        "nor where it has no size yet: that is not a text that fits");
+  Check(!end.GoesOn(0, 0, 50), "which doesn't go on either");
+  Check(end.Look(0, 100, 50) && end.seen() && !end.GoesOn(0, 100, 50), "a short one is seen as soon as it stands there");
+  Check(!end.Look(0, 100, 50), "that is said once");
+
+  Check(end.Ask("long"), "another request");
+  Check(!end.seen() && !end.GoesOn(0, 100, 500), "it starts again");
+  Check(!end.Look(400, 100, 500) && !end.seen(), "the place of the last one doesn't count for it");
+  end.Drawn();
+  Check(!end.Look(0, 100, 500) && end.GoesOn(0, 100, 500) && !end.seen(), "a long one goes on under the edge");
+  Check(!end.Look(398, 100, 500) && !end.seen(), "nearly at its end");
+  Check(end.Look(399.5, 100, 500) && end.seen() && !end.GoesOn(399.5, 100, 500),
+        "its end is in view, but for part of a pixel");
+
+  Check(!end.Ask("long"), "the same request drawn again");
+  Check(end.seen(), "stays seen");
+  Check(!end.Look(0, 40, 700) && end.GoesOn(0, 40, 700) && end.seen(),
+        "also where it grew, the window got lower or the person went back up");
+
+  Check(end.Ask("long, and one word more") && !end.seen(), "a changed request starts again");
+  end.Drawn();
+  // the recommended answer ends at 200, and two others stand under it
+  Check(end.Look(120, 80, 200) && end.seen() && end.GoesOn(120, 80, 500), "an end that is marked, with more under it");
+  end.Rest();
+  Check(!end.asks() && !end.seen() && !end.GoesOn(0, 100, 500), "a step that asks nothing shows no edge");
+  Check(!end.Look(0, 500, 500) && !end.seen(), "and nothing is seen of it");
+  Check(end.Ask("long, and one word more") && !end.seen(), "the request that comes back starts again");
+  EndSeen nameless;
+  Check(nameless.Ask("") && !nameless.seen(), "a request without a name is one too");
+}
+
+// Texts whose lines are all as high as the second number, from the first one down.
+void WholeLinesCases() {
+  struct Lines {
+    double top;
+    double line;
+    int count;
+  };
+  const auto cutOf = [](double cut, const std::vector<Lines>& texts) {
+    std::vector<TextSpan> spans;
+    for (const Lines& text : texts) spans.push_back({text.top, text.top + text.line * text.count});
+    return WholeLines(cut, cut / 2, spans, [&texts](size_t i, double at) {
+      const Lines& text = texts[i];
+      const double line = text.top + text.line * std::floor((at - text.top) / text.line);
+      return line < at - 1 ? line : at;
+    });
+  };
+  Check(cutOf(50, {}) == 50, "no text, no line to keep whole");
+  Check(cutOf(50, {{0, 20, 10}}) == 40, "the third line would show half");
+  Check(cutOf(40, {{0, 20, 10}}) == 40, "the second one ends there");
+  Check(cutOf(40.5, {{0, 20, 10}}) == 40.5, "part of a pixel cuts nothing");
+  Check(cutOf(50, {{0, 20, 2}, {60, 20, 2}}) == 50, "between two texts");
+  Check(cutOf(50, {{42, 20, 3}}) == 42, "a text that begins there goes whole");
+  Check(cutOf(90, {{0, 20, 10}, {0, 16, 10}}) == 80, "a label and its value both end there");
+  Check(cutOf(100, {{0, 20, 10}, {8, 16, 10}}) == 88, "two that end together nowhere near: one of them does");
+  Check(cutOf(30, {{0, 40, 10}}) == 30, "nor does a line that is higher than it");
 }
 
 int main() {
@@ -1364,6 +1452,8 @@ int main() {
   StoredSizeCases();
   CodeLinesCases();
   LeftToRightCases();
+  EndSeenCases();
+  WholeLinesCases();
   std::cout << "sidecar core: " << gChecks << " checks, " << gFailures << " failed\n";
   return gFailures == 0 ? 0 : 1;
 }

@@ -361,13 +361,16 @@ CodeChip::CodeChip(std::function<void(const hstring& code)> copy) {
   LoadLook();
   button_.Style(kit::StyleOf(L"BurnerCodeButtonStyle"));
   button_.HorizontalAlignment(xaml::HorizontalAlignment::Left);
+  // digits have no direction of their own: on a page read from the right "418 302" would
+  // stand as "302 418"
+  button_.FlowDirection(xaml::FlowDirection::LeftToRight);
   controls::ToolTipService::SetToolTip(button_, winrt::box_value(Loc("burner_copy_code")));
   button_.Click([code = code_, copy = std::move(copy)](const IInspectable&, const RoutedEventArgs&) { copy(*code); });
 }
 
 void CodeChip::Show(const std::string& code, const std::string& text) {
   *code_ = winrt::to_hstring(code);
-  button_.Content(winrt::box_value(AddressText(text)));
+  button_.Content(winrt::box_value(winrt::to_hstring(text)));
   automation::AutomationProperties::SetName(button_, Loc("burner_copy_code") + L", " + winrt::to_hstring(text));
 }
 

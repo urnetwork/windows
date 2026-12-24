@@ -36,7 +36,8 @@ kit::Action Decide(const Run& run, const AsksAttached& ask, bool allow) {
                 ask([key, prompt, allow](const Controller& c) { c.answer(key, prompt, allow); });
               },
           .enabled = run.prompt->can_answer,
-          .busy = run.sending == (allow ? urnet::SidecarAttachedActAllow : urnet::SidecarAttachedActDeny)};
+          .busy = run.sending == (allow ? urnet::SidecarAttachedActAllow : urnet::SidecarAttachedActDeny),
+          .agrees = allow};
 }
 
 // ---- the sheet ----
@@ -194,7 +195,9 @@ SheetParts AttachedSendSheet(const Send* send, const AttachedTask& task, const A
                         [ask, version = send->version] {
                           ask([version](const Controller& c) { c.understand(version); });
                         },
-                    .enabled = send->disclosure.has_value()};
+                    .enabled = send->disclosure.has_value(),
+                    .agrees = true};
+    if (send->disclosure) sheet.asked = DisclosureKey(*send->disclosure);
   } else if (step == urnet::SidecarAttachedSendNoSession) {
     items.push_back(MessageItem("no-session", Loc("attached_no_session")));
     // the harnesses that would offer the model

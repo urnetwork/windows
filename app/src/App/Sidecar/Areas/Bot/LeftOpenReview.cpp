@@ -25,7 +25,7 @@ using Effect = urnet::SidecarLeftOpenEffect;
 hstring SizeOrNone(int64_t byteCount) { return byteCount <= 0 ? hstring{} : SizeText(byteCount); }
 
 hstring UntilWords(int64_t millis) {
-  return millis <= 0 ? hstring{} : Say("bot_thr_until", std::wstring(DayText(millis)));
+  return millis <= 0 ? hstring{} : Say("bot_thr_until", InSentence(DayText(millis)));
 }
 
 // A fact of a review, by the core's name for it. One that a newer core gives and this
@@ -201,8 +201,9 @@ hstring LeftOpenVerb(const std::string& verb, const std::string& kind) {
   return Loc("bot_thr_finish");
 }
 
-LeftOpenReview::LeftOpenReview(AsksLeftOpen ask)
+LeftOpenReview::LeftOpenReview(AsksLeftOpen ask, std::function<void()> seen)
     : ask_(std::move(ask)),
+      seen_(std::move(seen)),
       effects_(Loc("bot_thr_review"), Loc("something_went_wrong"),
                {.makeRow =
                     [this] {
@@ -211,7 +212,12 @@ LeftOpenReview::LeftOpenReview(AsksLeftOpen ask)
                     }},
                {.loadOlder = [this] { ask_([](const Controller& c) { c.loadOlderOfReview(); }); },
                 .loadNewer = [this] { ask_([](const Controller& c) { c.loadNewerOfReview(); }); },
-                .atNewest = [this](bool at) { ask_([at](const Controller& c) { c.setAtNewestOfReview(at); }); }}),
+                .atNewest = [this](bool at) { ask_([at](const Controller& c) { c.setAtNewestOfReview(at); }); },
+                .atEnd =
+                    [this](bool at) {
+                      atEnd_ = at;
+                      Look();
+                    }}),
       body_(effects_.root()) {
   said_ = kit::MakeText(L"KitDetailTextStyle");
   said_.TextWrapping(xaml::TextWrapping::Wrap);
@@ -223,6 +229,9 @@ void LeftOpenReview::Show(const Review& review) {
   review_ = review;
   // the list holds the rows
   review_.rows.reset();
+  // read again since then, it can be another
+  if (review_.outcome_id == urnet::SidecarLeftOpenOutcomeChanged) endSeen_ = false;
+  Look();
   effects_.ShowHead(Head());
   const hstring said = review.outcome_id.empty() ? BlockedWords(review) : NothingDoneWords(review.outcome_id);
   const bool news = said_.Text() != said;
@@ -231,7 +240,29 @@ void LeftOpenReview::Show(const Review& review) {
   if (news && !said.empty()) Announce(said_);
 }
 
-kit::Action LeftOpenReview::action() const {
+void LeftOpenReview::Look() {
+  if (endSeen_ || !HasContent(review_) || !review_.list || !review_.query.empty() || !review_.filter.empty()) return;
+  if (review_.list->has_older || review_.list->has_newer) return;
+  if (0 < effects_.count() && !atEnd_) return;
+  endSeen_ = true;
+  // not while the list is laid out
+  root().DispatcherQueue().TryEnqueue(Living([this] { seen_(); }));
+}
+
+std::vector<kit::Action> LeftOpenReview::actions() {
+  std::vector<kit::Action> actions{Main()};
+  if (!actions[0].agrees || endSeen_ || effects_.count() == 0) return actions;
+  actions[0].enabled = false;
+  // to the last row there is; where more come after it, they are read then
+  actions.push_back({.label = Loc("approval_more_below"),
+                     .run = Living([this] {
+                       if (0 < effects_.count()) effects_.view().GoTo(effects_.At(effects_.count() - 1).key);
+                     }),
+                     .plain = true});
+  return actions;
+}
+
+kit::Action LeftOpenReview::Main() const {
   const int64_t version = review_.version;
   // what was shown is not so any more: it is read again before anything can be confirmed
   if (review_.outcome_id == urnet::SidecarLeftOpenOutcomeChanged ||
@@ -251,7 +282,8 @@ kit::Action LeftOpenReview::action() const {
           .run = [ask = ask_, version] { ask([version](const Controller& c) { c.confirm(version); }); },
           .danger = review_.verb == urnet::SidecarLeftOpenDrop,
           .enabled = review_.can_confirm,
-          .busy = review_.confirming};
+          .busy = review_.confirming,
+          .agrees = true};
 }
 
 std::vector<kit::Item> LeftOpenReview::Head() {
@@ -301,7 +333,9 @@ void LeftOpenReview::AddNeeds(std::vector<kit::Item>& items) {
   }
   if (review_.question) {
     const auto& parts = ValuesOf(review_.question->parts);
-    AddQuestionParts(items, "question-" + review_.item_key, parts, false, enabled,
+    // the page's title is the question already
+    const bool named = parts.size() == 1 && parts[0].question == review_.title;
+    AddQuestionParts(items, "question-" + review_.item_key, parts, named, enabled,
                      {.choose =
                           [this](int64_t part, int64_t option, bool chosen) {
                             ask_([part, option, chosen](const Controller& c) { c.choose(part, option, chosen); });

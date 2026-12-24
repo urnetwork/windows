@@ -278,7 +278,7 @@ Snapshot WithRun(size_t at) {
 Snapshot SampleState(const char* state) {
   Snapshot snapshot;
   snapshot.version = 1;
-  snapshot.read = SampleRead(state, "none", true);
+  snapshot.read = SampleRead(state, "none", state == std::string_view(urnet::SidecarReadFailed));
   return snapshot;
 }
 

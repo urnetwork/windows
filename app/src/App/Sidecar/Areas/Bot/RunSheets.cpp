@@ -223,8 +223,11 @@ SheetParts DisclosureSheet(const urnet::SidecarRunRequest& request, const RunCar
     sheet.items.push_back({.key = "read", .part = std::move(read)});
   } else {
     const urnet::SidecarDisclosureText& text = *request.disclosure;
-    sheet.title = NameText(text.summary);
-    AddDisclosure(sheet.items, text);
+    // what it is about; its first sentence stands in the text
+    sheet.title = text.label_text.empty() ? Loc("bot_run_request_title") : NameText(text.label_text);
+    urnet::SidecarDisclosureText rest = text;
+    rest.label_text.clear();
+    AddDisclosure(sheet.items, rest);
     sheet.action = {.label = Loc("bot_run_understand"),
                     .run =
                         [requests = acts.requests, key = request.key, version = text.text_version,
@@ -234,7 +237,9 @@ SheetParts DisclosureSheet(const urnet::SidecarRunRequest& request, const RunCar
                           });
                         },
                     .enabled = request.can_answer,
-                    .busy = request.sending};
+                    .busy = request.sending,
+                    .agrees = true};
+    sheet.asked = DisclosureKey(text);
   }
   if (!request.failed_reason.empty()) {
     AddSaid(sheet.items, "failed", NotTakenWords(request.failed_reason), kit::Tone::Danger);
@@ -245,7 +250,9 @@ SheetParts DisclosureSheet(const urnet::SidecarRunRequest& request, const RunCar
 SheetParts DueSheet(const urnet::SidecarRunCard& card, int64_t dueMillis, std::function<void(int64_t dueMillis)> picked,
                     std::function<void()> save) {
   const hstring title = Say("bot_deadline_datetime", InSentence(LocalZone().name));
-  SheetParts sheet{.title = title};
+  // what it changes; the field says the rest
+  SheetParts sheet{.title = 0 < card.due_millis ? Say("bot_deadline_due", InSentence(ClockText(card.due_millis)))
+                                                : Loc("bot_deadline_none")};
   sheet.items.push_back({.key = "due", .part = kit::Note{DeadlineTitle(card)}});
   sheet.items.push_back(TimeItem("time", title, dueMillis, TimeRange::Future, std::move(picked)));
   sheet.action = {.label = Loc("save"), .run = std::move(save), .enabled = 0 < dueMillis};
