@@ -2741,18 +2741,14 @@ controls::ContentDialog MakeDialog(const xaml::XamlRoot& root, const hstring& ti
 
 }  // namespace
 
-controls::ContentDialog MakeQuestion(const xaml::XamlRoot& root, const Question& question) {
+controls::ContentDialog MakeQuestion(const xaml::XamlRoot& root, const Question& question,
+                                     const FrameworkElement& body) {
   const controls::ContentDialog dialog = MakeDialog(root, question.title);
-  dialog.Content(MakeText(L"KitBodyTextStyle", question.text));
+  dialog.Content(body);
   dialog.PrimaryButtonText(question.action.label);
   dialog.PrimaryButtonStyle(StyleOf(ButtonStyleKey(Weight::Primary, question.action.danger)));
   dialog.CloseButtonText(Loc("cancel"));
-  // off until the question is up: so the keyboard starts at Cancel, and an Enter meant
-  // for what was there before answers nothing
   dialog.IsPrimaryButtonEnabled(false);
-  dialog.Opened([](const controls::ContentDialog& shown, const controls::ContentDialogOpenedEventArgs&) {
-    shown.IsPrimaryButtonEnabled(true);
-  });
   dialog.PrimaryButtonClick([run = question.action.run](const controls::ContentDialog&,
                                                         const controls::ContentDialogButtonClickEventArgs&) {
     if (run) run();

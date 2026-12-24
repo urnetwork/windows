@@ -18,6 +18,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <initializer_list>
 #include <memory>
 #include <optional>
 #include <string>
@@ -36,6 +37,16 @@ template <class T>
 const std::vector<T>& ValuesOf(const std::optional<std::vector<T>>& list) {
   static const std::vector<T> none;
   return list ? *list : none;
+}
+
+// All that a part of a snapshot says, as one text: which request a button agrees to
+// (Shell/ReadThrough.h). A field that a later sdk adds counts from the start. `but` names
+// what isn't asked: what the person sets on it, and how the act goes.
+template <class Part>
+std::string AskedBy(const Part& part, std::initializer_list<const char*> but = {}) {
+  nlohmann::json asked = part;
+  for (const char* name : but) asked.erase(name);
+  return asked.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace);
 }
 
 // One sentence on a card, with what may be done about it: what came of an act, or

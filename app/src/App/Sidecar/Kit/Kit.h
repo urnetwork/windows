@@ -554,8 +554,11 @@ struct Question {
   // it names the act, never "OK"
   Action action;
 };
+// `body` shows its text. The act is off until the caller turns it on, once the question is
+// up: so the keyboard starts at Cancel, and an Enter meant for what was there before answers
+// nothing.
 winrt::Microsoft::UI::Xaml::Controls::ContentDialog MakeQuestion(
-    const winrt::Microsoft::UI::Xaml::XamlRoot& root, const Question& question);
+    const winrt::Microsoft::UI::Xaml::XamlRoot& root, const Question& question, const FrameworkElement& body);
 // One choice over a page, or something to read. Its column takes Surface::Sheet.
 winrt::Microsoft::UI::Xaml::Controls::ContentDialog MakeSheet(
     const winrt::Microsoft::UI::Xaml::XamlRoot& root, const hstring& title,

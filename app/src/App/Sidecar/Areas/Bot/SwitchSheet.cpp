@@ -68,7 +68,10 @@ SheetParts SwitchSheet(const urnet::SidecarSessionSwitch& switching, const AsksS
                         ask([plan](const urnet::SidecarSessionsViewController& c) { c.confirmSwitch(plan); });
                       },
                   .enabled = switching.can_switch,
-                  .busy = sending};
+                  .busy = sending,
+                  .agrees = true};
+  // all that comes over, whatever model the person picks and however the switch goes
+  sheet.asked = AskedBy(switching, {"state", "error_id", "plan", "can_switch", "model", "model_name"});
   return sheet;
 }
 
