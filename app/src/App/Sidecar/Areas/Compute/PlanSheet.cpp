@@ -578,7 +578,7 @@ void PlanSheet::AddCredits(Items& items, const Snapshot& now) {
       buttons.Children().GetAt(0).as<controls::Button>().IsEnabled(canLess);
       buttons.Children().GetAt(1).as<controls::Button>().IsEnabled(canMore);
     };
-    items.push_back({.key = "amount", .part = kit::Custom{.make = make, .update = update}});
+    items.push_back({.key = "credits-amount", .part = kit::Custom{.make = make, .update = update}});
     if (now.credits_lowered) {
       items.push_back({.key = "lowered",
                        .part = kit::Note{Say("compute_credits_lowered", ExactIn(NanoOfCredits(now.credits_max)))}});
@@ -614,9 +614,9 @@ void PlanSheet::AddInvoice(Items& items, const urnet::SidecarComputeInvoice& inv
                                          }}});
   }
   kit::Group parts;
-  const auto add = [&](const char* key, const hstring& label, const std::string& shown, const std::string& copied) {
+  const auto add = [&](const char* id, const hstring& label, const std::string& shown, const std::string& copied) {
     if (copied.empty()) return;
-    kit::Row row{.key = key, .title = label, .whole = true};
+    kit::Row row{.key = id, .title = label, .whole = true};
     row.supporting = LeftToRight(std::wstring{winrt::to_hstring(shown)});
     if (!invoice.expired) row.end = kit::End::Act(CopyOf(Loc("crypto_invoice_copy"), winrt::to_hstring(copied)));
     parts.rows.push_back(std::move(row));
@@ -664,8 +664,8 @@ void PlanSheet::AddFoot(SheetParts& sheet, const Snapshot& now) {
   const bool isBusy =
       button.state == urnet::SidecarComputeButtonBusy || button.reason == urnet::SidecarComputeReasonLoading;
   Items& foot = sheet.foot;
-  const auto note = [&foot](const char* key, const hstring& words) {
-    if (!words.empty()) foot.push_back({.key = key, .part = kit::Note{words}});
+  const auto note = [&foot](const char* id, const hstring& words) {
+    if (!words.empty()) foot.push_back({.key = id, .part = kit::Note{words}});
   };
   const auto next = [this, offer = button.offer_id] {
     Act([offer](const Plans::Controller& c) { c.proceed(offer); });

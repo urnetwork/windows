@@ -39,10 +39,10 @@ std::string DigestOf(const std::string& memberId) {
   return hex;
 }
 
-// The text `key` has in a record, "" where there is none.
-std::string TextOf(const std::string& record, const char* key) {
+// The text `field` has in a record, "" where there is none.
+std::string TextOf(const std::string& record, const char* field) {
   const nlohmann::json read = nlohmann::json::parse(record, nullptr, false);
-  const auto found = read.is_object() ? read.find(key) : read.end();
+  const auto found = read.is_object() ? read.find(field) : read.end();
   return found != read.end() && found->is_string() ? found->get<std::string>() : std::string();
 }
 

@@ -338,9 +338,9 @@ class CloudMachinesScreen final : public ControllerScreen<Controller, Snapshot> 
 
 // ---- previews ------------------------------------------------------------------
 
-Machine SampleMachine(const char* key, const char* cloud, const char* kind, const char* state) {
+Machine SampleMachine(const char* id, const char* cloud, const char* kind, const char* state) {
   Machine machine;
-  machine.key = key;
+  machine.key = id;
   machine.cloud_id = cloud;
   machine.kind_id = kind;
   machine.state_id = state;

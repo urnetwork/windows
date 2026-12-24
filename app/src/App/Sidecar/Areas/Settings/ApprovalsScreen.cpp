@@ -113,9 +113,10 @@ std::string RequestOf(const Detail& detail) {
     for (const std::string& text : ValuesOf(texts)) add(text);
   };
   for (const std::string& text : {detail.key, detail.kind_id, detail.action_id, detail.device_name, detail.device_id,
-                                  detail.safety_number, detail.text, std::to_string(detail.use_count)}) {
+                                  detail.text, std::to_string(detail.use_count)}) {
     add(text);
   }
+  add(detail.safety_number);
   addFields(detail.fields);
   addAll(detail.flags);
   for (const auto& event : ValuesOf(detail.events)) {

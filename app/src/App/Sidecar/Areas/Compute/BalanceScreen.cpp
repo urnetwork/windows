@@ -206,7 +206,7 @@ class BalanceScreen final : public ControllerScreen<Controller, Snapshot> {
     }
     if (const int64_t days = now.storage_days_left; 0 < days) {
       kit::Attention files{.title = SayCount("compute_storage_delete_days", days, days)};
-      files.text = bot::Paragraphs({DateTimeText(now.storage_delete_millis),
+      files.text = bot::Paragraphs({hstring{InSentence(DateTimeText(now.storage_delete_millis))},
                                     Say("compute_storage_move_files", InSentence(bot::LeftToRight(kMigrateCommand)))});
       files.command = kMigrateCommand;
       items.push_back({.key = "storage-warning", .part = std::move(files)});
@@ -547,9 +547,9 @@ Snapshot Sample() {
   service(urnet::SidecarComputeServiceEnclaves, 2'880'000'000, 0, 0);
   service(urnet::SidecarComputeServiceInference, 3'120'000'000, 2, 0);
   service(urnet::SidecarComputeServiceSearch, 180'000'000, 0, 36);
-  const auto spent = [](const char* key, const char* name, int64_t amount, int64_t cached, int64_t written) {
+  const auto spent = [](const char* id, const char* name, int64_t amount, int64_t cached, int64_t written) {
     urnet::SidecarComputeSpendRow row;
-    row.key = key;
+    row.key = id;
     row.name = name;
     row.amount_nano_usd = amount;
     row.cached_basis_points = cached;
@@ -597,9 +597,9 @@ Snapshot SampleUnread() {
   return now;
 }
 
-Charge SampleCharge(const char* key, const char* day, int64_t startMillis, const char* service, int64_t amount) {
+Charge SampleCharge(const char* id, const char* day, int64_t startMillis, const char* service, int64_t amount) {
   Charge charge;
-  charge.key = key;
+  charge.key = id;
   charge.version = 1;
   charge.day = day;
   charge.start_millis = startMillis;
