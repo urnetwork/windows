@@ -26,6 +26,8 @@ struct ProposalActs {
 };
 // A smaller program as a model wrote it: each agent with what changed in its words, or all
 // of them. `open` off: a decision on it is on its way.
+// What is accepted with it, by its words: a proposal that says something else is read again.
+std::string AskedOf(const urnet::SidecarProgramProposal& proposal);
 void AddProposal(std::vector<kit::Item>& items, const urnet::SidecarProgramProposal& proposal, bool open,
                  const ProposalActs& acts);
 

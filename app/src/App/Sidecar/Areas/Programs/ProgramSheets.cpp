@@ -75,6 +75,7 @@ SheetParts TrustSheet(const urnet::SidecarProgramSnapshot& now, const ReviewActs
   int number = 0;
   for (const auto& agent : ValuesOf(now.trust)) {
     const std::string at = "agent-" + std::to_string(++number);
+    sheet.asked += agent.name + "\n" + agent.role + "\n" + agent.model + "\n" + agent.instructions + "\n";
     sheet.items.push_back({.key = at,
                            .part = kit::Group{{{.key = at,
                                                 .title = NameText(agent.name),
@@ -90,6 +91,7 @@ SheetParts TrustSheet(const urnet::SidecarProgramSnapshot& now, const ReviewActs
   }
   AddReviewState(sheet.items, now.review);
   sheet.action = ReviewButton(now.review, Loc("programs_trust"), acts);
+  sheet.action.agrees = IsReviewed(now.review);
   return sheet;
 }
 
@@ -116,9 +118,11 @@ SheetParts RefineSheet(const urnet::SidecarProgramSnapshot& now, bool on, const 
     add("approval", known ? Loc("programs_refine_approval") : NameText(terms.approval));
     add("scheduled", Loc("programs_refine_scheduled"));
     add("disclosure", NameText(terms.disclosure));
+    sheet.asked = terms.model + "\n" + terms.label + "\n" + terms.cost + "\n" + terms.approval + "\n" + terms.disclosure;
   }
   AddReviewState(sheet.items, now.review);
   sheet.action = ReviewButton(now.review, on ? Loc("compute_auto_renew_turn_on") : Loc("turn_off"), acts);
+  sheet.action.agrees = on && IsReviewed(now.review);
   return sheet;
 }
 

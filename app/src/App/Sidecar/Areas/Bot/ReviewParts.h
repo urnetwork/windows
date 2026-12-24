@@ -12,11 +12,13 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "Sidecar/Areas/Bot/BotWords.h"
 #include "Sidecar/Kit/Kit.h"
 #include "Sidecar/Shell/Parts.h"
+#include "Sidecar/Shell/ReadThrough.h"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::bot {
@@ -51,18 +53,32 @@ void AddReviewPending(std::vector<kit::Item>& items, const std::optional<urnet::
 // didn't go through, which stays in view.
 class ReviewBody {
  public:
+  ReviewBody() = default;
+  // For a page with a button that agrees to what it shows: `seen` draws the button again
+  // once the end of that was in view.
+  explicit ReviewBody(std::function<void()> seen)
+      : read_(std::make_unique<ReadThrough>(column_->root().as<winrt::Microsoft::UI::Xaml::Controls::ScrollViewer>(),
+                                            std::move(seen))) {}
   kit::FrameworkElement root() const { return body_.root(); }
-  // `problem` is "" for none.
-  void Show(std::vector<kit::Item> items, const hstring& problem);
+  // `problem` is "" for none, and so is `asked`: which text a button agrees to, by all that
+  // it says but not by what the person sets on it.
+  void Show(std::vector<kit::Item> items, const hstring& problem, const std::string& asked = {});
+  // What agrees, off until that was read.
+  void Hold(std::vector<kit::Action>& actions) const {
+    if (read_) read_->Hold(actions);
+  }
   bool Focus(const std::string& rowKey) { return column_->Focus(rowKey); }
   void Mark(const std::string& rowKey) { column_->Mark(rowKey); }
 
  private:
   const std::shared_ptr<kit::Column> column_ = kit::Column::Make();
   const std::shared_ptr<kit::Column> problem_ = kit::Column::MakeHead();
-  FootedBody body_{column_->root()};
+  const std::unique_ptr<ReadThrough> read_;
+  FootedBody body_{read_ ? read_->root() : column_->root()};
 };
 
+// Whether the button acts on what is shown, and no longer asks for the review.
+bool IsReviewed(const std::optional<urnet::SidecarReview>& review);
 // Whether what is reviewed is still being read, so its place shows an outline.
 bool IsReviewing(const std::optional<urnet::SidecarReview>& review);
 kit::Item ReviewOutline();

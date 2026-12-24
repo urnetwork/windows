@@ -183,7 +183,7 @@ struct TrialReminderKept {
   std::string scheduledId;
   // that reminder while it is pending: its trial and keys, for its words when
   // it posts. nullopt once it showed, and for an id kept from an earlier run
-  std::optional<ReminderView> pending;
+  std::optional<ReminderView> pending{};
   // its moment came (the timer handed it back): it posts once the plan keeps
   // it for a trial the tracker knows
   bool due = false;
