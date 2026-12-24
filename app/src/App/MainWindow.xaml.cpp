@@ -728,6 +728,7 @@ MainWindow::MainWindow() {
     if (auto self = weak.get()) {
       self->RefreshServiceSetup();
       self->login_->OnWindowReactivated();
+      if (self->sidecarShell_) self->sidecarShell_->OnActivated();
     }
   });
   RefreshServiceSetup();  // the first reading; the ctor must not block on SCM
@@ -845,8 +846,6 @@ void MainWindow::SetPresentationActive(bool active) {
   // the one-tap key's words hide while the window doesn't present
   if (!active) wallet_->OnWindowDeactivated();
   connect_->SetPresentationActive(active);
-  presenting_ = active;
-  if (sidecarShell_) sidecarShell_->SetShown(active);
   // the Earnings statistics charts' clock (EXTENDER.md O8)
   wallet_->SetPresentationActive(active);
   developer_->SetPresentationActive(active);
@@ -869,6 +868,39 @@ void MainWindow::SetPresentationActive(bool active) {
   // the next return to the foreground is a new start for the prompt, which
   // waits only while the welcome back is this start's sheet
   if (!active) welcomeBackShown_ = false;
+}
+
+void MainWindow::SetSidecarSight(urnw::sidecar::Sight const& sight) {
+  sidecarSight_ = sight;
+  if (sidecarShell_) sidecarShell_->SetSight(sight);
+}
+
+void MainWindow::SetSidecarLocked(bool locked) {
+  if (sidecarShell_) sidecarShell_->SetLocked(locked);
+}
+
+void MainWindow::LeaveOutOfCapture(bool leave) {
+  // a preview's secrets are written in it, and it is there to be photographed
+  if (previewUi_) return;
+  if (sidecarCaptureEnds_) sidecarCaptureEnds_.Stop();
+  if (leave) {
+    if (sidecarCapture_) return;
+    HWND hwnd{};
+    if (auto native = get_strong().try_as<::IWindowNative>()) native->get_WindowHandle(&hwnd);
+    sidecarCapture_ = std::make_unique<urnw::btkeyplatform::CaptureExclusion>(hwnd);
+    return;
+  }
+  if (!sidecarCapture_) return;
+  if (!sidecarCaptureEnds_) {
+    // the picture without the secret is drawn first, and a sheet that had it fades
+    sidecarCaptureEnds_ = DispatcherQueue().CreateTimer();
+    sidecarCaptureEnds_.Interval(std::chrono::milliseconds(300));
+    sidecarCaptureEnds_.IsRepeating(false);
+    sidecarCaptureEnds_.Tick([weak = get_weak()](auto const&, auto const&) {
+      if (auto self = weak.get()) self->sidecarCapture_.reset();
+    });
+  }
+  sidecarCaptureEnds_.Start();
 }
 
 // ---- strings -------------------------------------------------------------
@@ -2408,8 +2440,49 @@ void MainWindow::OpenSidecarShell() {
        .setSheetOpen =
            [weak](bool opened) {
              if (auto self = weak.get()) self->sheetOpen_ = opened;
-           }},
-      urnw::sidecar::MakeAreas(), advancedMode_, presenting_, urnw::Narrow(currentTag_));
+           },
+       .leaveOutOfCapture =
+           [weak](bool leave) {
+             if (auto self = weak.get()) self->LeaveOutOfCapture(leave);
+           },
+       .plans =
+           {.readAccount =
+                [weak](std::function<void()> then) {
+                  Balance().FetchThen([weak, then = std::move(then)] {
+                    // it was told already where the read changed it
+                    if (auto self = weak.get()) self->TellSidecarBalance();
+                    if (then) then();
+                  });
+                  Balance().RefreshSubscriptionState();
+                },
+            .addSignIn =
+                [weak](std::function<void(bool)> ended) {
+                  auto self = weak.get();
+                  // the step says nothing where it can't open
+                  if (!self || self->sheetOpen_) {
+                    ended(false);
+                    return;
+                  }
+                  self->login_->OpenGuestConversion(std::move(ended));
+                }}},
+      urnw::sidecar::MakeAreas(), advancedMode_, sidecarSight_, urnw::Narrow(currentTag_));
+  TellSidecarBalance();
+}
+
+// What a compute plan is judged by, and what else still renews beside it.
+void MainWindow::TellSidecarBalance() {
+  if (!sidecarShell_) return;
+  urnw::sidecar::PlanAccount account{.proStore = balance_.subscriptionStoreFamily};
+  if (balance_.loaded) account.guest = balance_.guest ? urnet::SidecarComputeGuestYes : urnet::SidecarComputeGuestNo;
+  if (balance_.proWindowsRead) {
+    account.proRenewals.emplace();
+    for (auto const& window : balance_.proWindows) {
+      if (window.endUnix && urnw::planalerts::WindowRenews(window)) {
+        (*account.proRenewals)[window.store] = *window.endUnix * 1'000;
+      }
+    }
+  }
+  sidecarShell_->SetPlanAccount(account);
 }
 
 // The per-destination API loads, keyed off whatever destination is selected NOW.
@@ -2565,6 +2638,7 @@ void MainWindow::OnBalanceChanged(urnw::BalanceSnapshot const& snapshot,
   ApplyDataPlanNotices();
   // a refreshed guest is known only from the server's guest: relabel it
   if (guestChanged) ApplyNetworkIdentity();
+  TellSidecarBalance();
   // a converted guest's purchase continues once the server stops reporting a guest
   guestUpgrade_.Poll(balance_.guest);
   // ...unless a coin invoice's refund code is on screen: then once its sheet

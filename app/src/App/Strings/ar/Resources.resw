@@ -8089,11 +8089,11 @@
     <comment>Warning before a compute plan change can create an immediate prorated Stripe invoice.</comment>
   </data>
   <data name="compute_tier_compare" xml:space="preserve">
-    <value>قارن الخطط واعرف ما تشتريه بالأرصدة</value>
+    <value>قارن الخطط واعرف ما تتيحه وحدات الحوسبة</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). Compare plans and see what credits buy</comment>
   </data>
   <data name="compute_tier_credits" xml:space="preserve">
-    <value>{} وحدة رصيد</value>
+    <value>وحدات الحوسبة: {}</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). the first value credits</comment>
   </data>
   <data name="compute_tier_expiry" xml:space="preserve">
@@ -21987,8 +21987,8 @@
     <comment>Account &gt; Storage: the storage a compute plan or Team keeps for the network</comment>
   </data>
   <data name="storage_hosted_line" xml:space="preserve">
-    <value>تحتفظ خطتا Pro وTeam بنسخة مستضافة من مساحة التخزين لديك، مشفّرة بحيث لا تقرؤها إلا أجهزتك.</value>
-    <comment>Account › Storage (ST3 in DESIGN-UI.md) on the paid plans: what hosted storage is. Pro and Team are plan names.</comment>
+    <value>تحتفظ خطط الحوسبة وخطة Team بنسخة مستضافة من مساحة التخزين لديك، مشفّرة بحيث لا تقرؤها إلا أجهزتك.</value>
+    <comment>Account › Storage (ST3 in DESIGN-UI.md) on a compute plan and on Team: what hosted storage is. Pro has none, its storage stays on the person’s devices. The compute plans are named as in compute_plans_title; Team is a plan’s name.</comment>
   </data>
   <data name="storage_indexer" xml:space="preserve">
     <value>مفهرس التخزين</value>
@@ -22357,6 +22357,10 @@
   <data name="storage_where_devices_only" xml:space="preserve">
     <value>تعيش بياناتك على أجهزتك.</value>
     <comment>Account &gt; Storage, where the data lives when no backup holds it: each device keeps its own</comment>
+  </data>
+  <data name="storage_where_not_known" xml:space="preserve">
+    <value>لا يُعرف بعد مكان وجود بياناتك.</value>
+    <comment>Account › Storage (ST3 in DESIGN-UI.md): in the place where the page says where the person’s mail and sessions are kept (on this device, hosted, on another computer). The app doesn’t know the network’s plan yet, a moment after it opened or without a connection. Nothing failed, and the line goes by itself. In ur storage it says the same.</comment>
   </data>
   <data name="store_paywall_pay_crypto" xml:space="preserve">
     <value>ادفع بالعملات المشفرة على ur.io</value>

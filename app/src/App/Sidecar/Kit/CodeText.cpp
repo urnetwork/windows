@@ -4,6 +4,7 @@
 #include "Sidecar/Kit/CodeText.h"
 
 #include <algorithm>
+#include <cmath>
 #include <limits>
 #include <set>
 #include <string>
@@ -50,6 +51,7 @@ class Widths {
   Widths(const wchar_t* styleKey, double scale)
       : styleKey_(styleKey), scale_(scale), column_(WidthOf(styleKey, std::wstring(kSample, L'0')) / kSample) {}
   bool Is(const wchar_t* styleKey, double scale) const { return styleKey_ == styleKey && scale_ == scale; }
+  double column() const { return column_; }
 
   std::vector<double> Of(std::wstring_view text) {
     std::vector<double> widths(text.size(), 0);
@@ -61,6 +63,7 @@ class Widths {
       if (!std::exchange(joined, c == 0x200D) && c != 0x200D) widths[i] = Of(c, text.substr(i, two ? 2 : 1));
       if (two) ++i;
     }
+    SetTabWidths(text, column_, widths);
     return widths;
   }
 
@@ -69,6 +72,8 @@ class Widths {
 
   double Of(char32_t c, std::wstring_view units) {
     if (0x20 <= c && c < 0x7F) return column_;
+    // by where it stands (SetTabWidths)
+    if (c == L'\t') return 0;
     // the ideographs, and Hangul, each have one width
     const char32_t like = 0x4E00 <= c && c <= 0x9FFF ? 0x4E00 : 0xAC00 <= c && c <= 0xD7A3 ? 0xAC00 : c;
     const auto found = others_.find(like);
@@ -212,7 +217,9 @@ void CodeText::Break() {
   }
   const double scale = TextScale();
   if (widths_.empty() || scale != scale_) {
-    widths_ = WidthsOf(styleKey_, scale).Of(text_);
+    Widths& widths = WidthsOf(styleKey_, scale);
+    widths_ = widths.Of(text_);
+    column_ = widths.column();
     scale_ = scale;
   }
   const std::wstring_view text = text_;
@@ -228,7 +235,7 @@ void CodeText::Break() {
     for (const CodeLine& line : lines_) {
       if (!runs_.empty()) inlines.Append(documents::LineBreak());
       documents::Run run;
-      run.Text(hstring{text.substr(line.from, line.to - line.from)});
+      run.Text(hstring{DrawnOf(line)});
       inlines.Append(run);
       runs_.push_back(run);
     }
@@ -273,6 +280,22 @@ void CodeText::Mark() {
   }
 }
 
+size_t CodeText::SpacesOf(size_t tab) const {
+  return column_ <= 0 ? 1 : static_cast<size_t>(std::max(1L, std::lround(widths_[tab] / column_)));
+}
+
+std::wstring CodeText::DrawnOf(const CodeLine& line) const {
+  std::wstring drawn;
+  for (size_t i = line.from; i < line.to; ++i) {
+    if (text_[static_cast<uint32_t>(i)] == L'\t') {
+      drawn.append(SpacesOf(i), L' ');
+    } else {
+      drawn += text_[static_cast<uint32_t>(i)];
+    }
+  }
+  return drawn;
+}
+
 // The place in text_ of one between or in the lines that are drawn.
 size_t CodeText::PlaceOf(const documents::TextPointer& at) const {
   const int32_t offset = at.Offset();
@@ -280,7 +303,16 @@ size_t CodeText::PlaceOf(const documents::TextPointer& at) const {
     const int32_t begins = runs_[i - 1].ContentStart().Offset();
     if (offset < begins) continue;
     const CodeLine& line = lines_[i - 1];
-    return std::min(line.from + static_cast<size_t>(offset - begins), line.to);
+    size_t left = static_cast<size_t>(offset - begins);
+    size_t place = line.from;
+    while (place < line.to && 0 < left) {
+      const size_t drawn = text_[static_cast<uint32_t>(place)] == L'\t' ? SpacesOf(place) : 1;
+      // in the middle of a tab is before it
+      if (left < drawn) break;
+      left -= drawn;
+      ++place;
+    }
+    return place;
   }
   return 0;
 }

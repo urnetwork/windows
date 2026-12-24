@@ -132,13 +132,12 @@ hstring ModelMemberWords(const urnet::SidecarModelMember& member, bool named) {
   hstring strength;
   if (member.harness == "strong") strength = Loc("picker_strong");
   if (member.harness == "weak") strength = Loc("picker_weak");
-  hstring since;
-  if (!strength.empty()) {
-    since = member.harness_measured ? ModelDayText(member.harness_measured_on) : Loc("models_default");
-  }
   return FactsLine({named ? NameText(member.name) : hstring{}, NameText(member.provider_name),
                     NameText(member.label), member.label_signed ? hstring{} : Loc("models_unsigned"), strength,
-                    since, NameText(member.disclosure)});
+                    strength.empty()          ? hstring{}
+                    : member.harness_measured ? ModelDayText(member.harness_measured_on)
+                                              : Loc("models_default"),
+                    NameText(member.disclosure)});
 }
 
 hstring ModelFiguresWords(const urnet::SidecarModelFigures& figures) {
@@ -162,6 +161,10 @@ hstring ModelDayText(const std::string& day) {
   }
   const auto at = winrt::clock::to_sys(winrt::clock::from_FILETIME(file));
   return DayText(std::chrono::duration_cast<std::chrono::milliseconds>(at.time_since_epoch()).count());
+}
+
+hstring ShareOfBasisPoints(int64_t basisPoints) {
+  return Say("bot_run_context_percent", NumberIn(static_cast<double>(basisPoints) / 100, 2));
 }
 
 hstring ModelFileWords(const urnet::SidecarModelLocal& file) {

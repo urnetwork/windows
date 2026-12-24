@@ -1064,15 +1064,17 @@ var themePlainColorPattern = regexp.MustCompile(
 // Every UI color in the code is a token. A plain color written out is
 // transparent, or one of these, which are the same in both themes on purpose.
 var themeInvariantColors = map[string]string{
-	"CryptoPayViews.cpp #101010":         "a QR code's dark modules: scanned, so black on white in both themes",
-	"CryptoPayViews.cpp #FFFFFF":         "a QR code's light modules",
-	"ExtenderSheets.cpp #101010":         "a QR code's dark modules",
-	"ExtenderSheets.cpp #FFFFFF":         "a QR code's light modules",
-	"LoginCarousel.cpp #000000":          "the shadow behind the carousel's words, shown on the light theme only",
-	"SessionsPage.cpp #FFFFFF":           "a device's logo on its own colored dot",
-	"SsoButton.cpp #000000":              "the Apple and X logos, on the white sign-in buttons",
-	"ProviderGlobe.cpp #0099FF":          "a provider with no country's dot, a data color (mobile parity)",
-	"ProviderLocationsSheet.cpp #0099FF": "a provider with no country's dot, a data color (mobile parity)",
+	"CryptoPayViews.cpp #101010":                "a QR code's dark modules: scanned, so black on white in both themes",
+	"CryptoPayViews.cpp #FFFFFF":                "a QR code's light modules",
+	"ExtenderSheets.cpp #101010":                "a QR code's dark modules",
+	"ExtenderSheets.cpp #FFFFFF":                "a QR code's light modules",
+	"LoginCarousel.cpp #000000":                 "the shadow behind the carousel's words, shown on the light theme only",
+	"Sidecar/Areas/Compute/PayCode.cpp #101010": "a QR code's dark modules",
+	"Sidecar/Areas/Compute/PayCode.cpp #FFFFFF": "a QR code's light modules",
+	"SessionsPage.cpp #FFFFFF":                  "a device's logo on its own colored dot",
+	"SsoButton.cpp #000000":                     "the Apple and X logos, on the white sign-in buttons",
+	"ProviderGlobe.cpp #0099FF":                 "a provider with no country's dot, a data color (mobile parity)",
+	"ProviderLocationsSheet.cpp #0099FF":        "a provider with no country's dot, a data color (mobile parity)",
 }
 
 func TestUiColorsAreThemeTokens(t *testing.T) {

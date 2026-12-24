@@ -15,6 +15,7 @@
 #include <winrt/Microsoft.UI.Xaml.Controls.Primitives.h>
 #include <winrt/Microsoft.UI.Xaml.Controls.h>
 
+#include "Sidecar/Areas/Bot/FileCards.h"
 #include "Sidecar/Core/ListWindow.h"
 #include "Sidecar/Kit/WindowedList.h"
 #include "urnetwork_sdk.hpp"
@@ -34,6 +35,10 @@ struct ThreadLinks {
   std::function<void()> plan;
   // the models, for another try with a stronger one
   std::function<void()> model;
+  // The files a whole answer names; null while they are looked for, and the row is drawn
+  // again once they are found. Without it an answer shows none.
+  std::function<const NamedFiles*(const std::string& rowKey, const std::string& text)> files;
+  std::function<void(const std::string& path)> file;
   // The words of the disclosure a web search names. "" while they aren't read, and then
   // no result shows; asked again, as the row is drawn, once they are.
   std::function<winrt::hstring(const std::string& id)> disclosure;

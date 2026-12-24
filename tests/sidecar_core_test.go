@@ -148,6 +148,23 @@ func TestSidecarCoreRejects(t *testing.T) {
 		{"a feed over itself", "Navigator.h", "if (twoPanes_) return;", "", "FAIL side: the feed is there already"},
 		{"a Back that finds the feed", "Navigator.h", "while (twoPanes_ && IsSide(stack.back())) stack.pop_back();", "",
 			"FAIL side: "},
+		{"a window's width that stops the page", "InSight.h", "if (before && before != list && before != page)", "if (before)",
+			"another form is no leave for the page"},
+		{"a second feed in the narrow window", "Navigator.h", "== InfoFor(panes.section).side ? Standing::Side", "== \"\" ? Standing::Side",
+			"the feed is one screen in both places"},
+		{"a minimized window that draws on", "InSight.h", "return !sight.shown || !sight.minimized || showsSecret;", "return true;",
+			"FAIL secret: a minimized page reads and draws nothing"},
+		{"a secret that waits in a minimized window", "InSight.h", "!sight.minimized || showsSecret;", "!sight.minimized;",
+			"FAIL secret: it hides at its own time in a minimized window"},
+		{"a secret in the taskbar's picture", "InSight.h", "return sight.minimized || sight.behind;", "return sight.minimized;",
+			"FAIL cover: away is behind another window or minimized"},
+		{"a page that goes blank behind another window", "InSight.h", "return locked || (IsAway(sight) && showsSecret);",
+			"return locked || IsAway(sight);", "FAIL cover: a page without one stays in sight behind another window"},
+		{"a stop that isn't drawn", "InSight.h", "return !sight.shown || !sight.minimized", "return !sight.minimized",
+			"FAIL secret: what a stop clears leaves a page that waited"},
+		{"a window that is back with the old page", "ControllerHolder.h",
+			"if (!drawing || held->reading || !held->changed) return;", "return;",
+			"FAIL secret: back, it reads and draws once for all of it"},
 	} {
 		t.Run(control.name, func(t *testing.T) {
 			program := sidecarCoreProgram(t, control.header, func(source string) string {

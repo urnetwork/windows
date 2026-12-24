@@ -35,6 +35,7 @@
 
 #include "Localization.h"
 #include "Sidecar/Core/ControllerHolder.h"
+#include "Sidecar/Core/InSight.h"
 #include "Sidecar/Core/ReadState.h"
 #include "Sidecar/Host/SidecarHost.h"
 #include "Sidecar/Kit/Kit.h"
@@ -49,6 +50,10 @@ struct Zone {
   int64_t offsetSeconds = 0;
 };
 Zone LocalZone();
+
+// Copies, and says "Copied!": Windows itself says nothing. False where the clipboard
+// refused it, and then nothing says that it was copied.
+bool CopyAndSay(const ScreenContext& context, const kit::hstring& text, bool secret = false);
 
 class Screen : public std::enable_shared_from_this<Screen> {
  public:
@@ -65,8 +70,14 @@ class Screen : public std::enable_shared_from_this<Screen> {
   // Back, where a page of the screen's own is open over its first: asks to close it
   // and answers true. False where Back is the shell's.
   bool GoBack();
-  // In sight, in a window that shows.
-  void SetShown(bool shown);
+  // How the window stands that has it in sight, or {} once it has left.
+  void SetSight(const Sight& sight);
+  // Windows locked the session, was asked for another window or minimized this one. A
+  // secret that shows goes from the screen now, and its row has Show. One that can be read
+  // only once is kept for that Show, and never asked for again. What a screen has to leave
+  // on show, as a field with what the person typed, the shell covers meanwhile.
+  virtual void HideSecret() {}
+  bool showsSecret() const { return showsSecret_; }
   // The host's state, its sidecar or the shell's snapshot changed.
   void OnHost();
   // It was opened: the keyboard and a screen reader start here.
@@ -96,6 +107,8 @@ class Screen : public std::enable_shared_from_this<Screen> {
   void SetTitle(const kit::hstring& title) { page_.SetTitle(title); }
   // The column, from top to bottom.
   void Show(std::vector<kit::Item> items) { column_->Show(std::move(items)); }
+  // The keyboard into the column's item `key`, which comes into sight.
+  void FocusItem(const std::string& key);
   // A body that scrolls itself, a WindowedList's root, in the column's place.
   void SetBody(const kit::FrameworkElement& body);
   // A page of the screen's own, opened from its first by the row `rowKey`: a detail
@@ -122,11 +135,15 @@ class Screen : public std::enable_shared_from_this<Screen> {
   virtual void OnShell() {}
   // It reads nothing of the sidecar, so it shows without one.
   void ShowsWithoutSidecar();
+  // Said by each drawing: a password, a code, a key or the like stands on the screen, or
+  // none does any more. While one does, the window is left out of screenshots, recordings
+  // and shared screens, and the screen draws on in a minimized window, so that the secret
+  // goes at its time.
+  void ShowsSecret(bool shows);
   // Asks before what can't be undone. The screen may be gone by the answer, and
   // then nothing runs.
   void Ask(kit::Question question);
-  // Copies, and says "Copied!": Windows itself says nothing. False where the clipboard
-  // refused it, and then nothing says that it was copied.
+  // CopyAndSay, on this screen.
   bool Copy(const kit::hstring& text, bool secret = false);
 
   // ---- its data ----
@@ -141,7 +158,7 @@ class Screen : public std::enable_shared_from_this<Screen> {
     auto held = std::make_unique<Held<Controller, Snapshot>>(host().MakeLoops(), std::move(open),
                                                              std::move(draw), std::move(beforeStart));
     ControllerHolder<Controller, Snapshot>& holder = held->holder;
-    held->SetShown(shown_);
+    held->SetSight(sight_, showsSecret_);
     held->Attach(host().attached());
     held_.push_back(std::move(held));
     return holder;
@@ -153,7 +170,7 @@ class Screen : public std::enable_shared_from_this<Screen> {
                                                              std::function<void(const Snapshot*)> draw) {
     auto held = std::make_unique<HeldWithoutSidecar<Controller, Snapshot>>(host().MakeLoops(), std::move(draw));
     ControllerHolder<Controller, Snapshot>& holder = held->holder;
-    holder.SetShown(shown_);
+    held->SetSight(sight_, showsSecret_);
     holder.Open([openApi = host().ApiOpener(), open = std::move(open)] {
       const urnet::Api api = openApi();
       return api ? open(api) : Controller{};
@@ -173,8 +190,14 @@ class Screen : public std::enable_shared_from_this<Screen> {
   struct HeldBase {
     virtual ~HeldBase() = default;
     virtual void Attach(const std::shared_ptr<const Attached>& attached) = 0;
-    virtual void SetShown(bool shown) = 0;
+    virtual void SetSight(const Sight& sight, bool showsSecret) = 0;
   };
+  template <class Holder>
+  static void Tell(Holder& holder, const Sight& sight, bool showsSecret) {
+    // the drawing first: what a stop clears is drawn
+    holder.SetDrawing(DrawsIn(sight, showsSecret));
+    holder.SetShown(sight.shown);
+  }
   template <class Controller, class Snapshot>
   struct Held final : HeldBase {
     using Opener = std::function<Controller(const urnet::Sidecar&, const urnet::Api&)>;
@@ -193,7 +216,7 @@ class Screen : public std::enable_shared_from_this<Screen> {
         holder.Close();
       }
     }
-    void SetShown(bool shown) override { holder.SetShown(shown); }
+    void SetSight(const Sight& sight, bool showsSecret) override { Tell(holder, sight, showsSecret); }
 
     const Opener open;
     ControllerHolder<Controller, Snapshot> holder;
@@ -213,7 +236,7 @@ class Screen : public std::enable_shared_from_this<Screen> {
         }
       });
     }
-    void SetShown(bool shown) override { holder.SetShown(shown); }
+    void SetSight(const Sight& sight, bool showsSecret) override { Tell(holder, sight, showsSecret); }
 
     ControllerHolder<Controller, Snapshot> holder;
   };
@@ -250,7 +273,8 @@ class Screen : public std::enable_shared_from_this<Screen> {
   bool canGoBack_ = false;
   winrt::Microsoft::UI::Xaml::FrameworkElement::SizeChanged_revoker sizeChanged_;
   bool needsSidecar_ = true;
-  bool shown_ = false;
+  Sight sight_;
+  bool showsSecret_ = false;
   // the host's, when the controllers were opened
   uint64_t generation_ = 0;
   // last, so the controllers close while what they draw still stands

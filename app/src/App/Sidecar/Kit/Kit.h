@@ -105,12 +105,18 @@ struct End {
   std::vector<Action> actions;
   // what a screen reader says in the place of `text`: "14 unread messages" for "14"
   hstring spoken;
+  // Status: the row opens a page
+  bool goes = false;
 
   // The row opens a page, with what it holds in short where that helps to decide.
   static End Go(hstring value = {}) { return {.kind = Kind::Go, .text = std::move(value)}; }
   static End Value(hstring text) { return {.kind = Kind::Value, .text = std::move(text)}; }
   static End Status(Dot dot, hstring words) {
     return {.kind = Kind::Status, .text = std::move(words), .dot = dot};
+  }
+  // The same on a row that opens a page.
+  static End Go(Dot dot, hstring words) {
+    return {.kind = Kind::Status, .text = std::move(words), .dot = dot, .goes = true};
   }
   static End Chip(hstring text, Tone tone = Tone::Neutral) {
     return {.kind = Kind::Chip, .text = std::move(text), .tone = tone};
@@ -159,6 +165,8 @@ struct Row {
   // the title is what the person decides by: a price, an answer to choose, a line that
   // is accepted. It takes as many lines as it needs
   bool whole = false;
+  // the lines it may take before it is cut; 0 for the kit's own number
+  int titleLines = 0;
   // at most one line's facts (JoinFacts); it wraps and is never cut
   hstring supporting;
   // only for text someone else wrote, such as a message's first line
@@ -558,7 +566,12 @@ class Sheet {
   const winrt::Microsoft::UI::Xaml::Controls::ContentDialog& dialog() const { return dialog_; }
   // The button as it stands. Busy shows that it works, and takes no press.
   void SetAction(Action action);
-  void Close() { dialog_.Hide(); }
+  void SetTitle(const hstring& title);
+  // The words of what leaves it, "" for the kit's own; the button's where that leaves it,
+  // which then stands alone. `can` false: the person can't leave it now, and nothing that
+  // would is shown.
+  void SetLeave(const hstring& label, bool can);
+  void Close();
 
  private:
   Sheet() = default;
@@ -566,6 +579,8 @@ class Sheet {
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog dialog_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::ProgressBar working_{nullptr};
   Action action_;
+  hstring leave_;
+  bool canLeave_ = true;
   // itself, while the dialog is open
   std::shared_ptr<Sheet> open_;
 };

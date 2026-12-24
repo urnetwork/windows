@@ -878,6 +878,7 @@ class RowView : public std::enable_shared_from_this<RowView> {
     Tone tone{};
     bool isAct = false;
     bool danger = false;
+    bool goes = false;
 
     bool operator==(const EndForm&) const = default;
   };
@@ -983,7 +984,7 @@ class RowView : public std::enable_shared_from_this<RowView> {
 
   void ShowWords() {
     // a code is never cut, nor what the person decides by
-    const int titleLines = row_.code || row_.whole ? 0 : TitleLines(TextScale());
+    const int titleLines = row_.code || row_.whole ? 0 : std::max(row_.titleLines, TitleLines(TextScale()));
     title_.MaxLines(titleLines);
     title_.TextWrapping(titleLines == 1 ? xaml::TextWrapping::NoWrap : xaml::TextWrapping::Wrap);
     if (row_.code) {
@@ -1044,7 +1045,8 @@ class RowView : public std::enable_shared_from_this<RowView> {
                        .dot = end.dot,
                        .tone = end.tone,
                        .isAct = IsAct(),
-                       .danger = IsAct() && end.actions[0].danger};
+                       .danger = IsAct() && end.actions[0].danger,
+                       .goes = end.goes};
     if (endForm_ == form) {
       if (words_) {
         SetText(words_, EndText());
@@ -1067,6 +1069,12 @@ class RowView : public std::enable_shared_from_this<RowView> {
     ShowAside(end);
   }
 
+  void AddChevron() {
+    FontIcon chevron = MakeIcon(L"KitChevronStyle", kGlyphChevron);
+    chevron.MirroredWhenRightToLeft(true);
+    mark_.Children().Append(chevron);
+  }
+
   void MakeEnd(const End& end) {
     shownSwitch_ = nullptr;
     check_ = nullptr;
@@ -1074,9 +1082,7 @@ class RowView : public std::enable_shared_from_this<RowView> {
       case End::Kind::Go: {
         words_ = MakeText(L"KitDetailTextStyle", end.text);
         endWords_ = words_;
-        FontIcon chevron = MakeIcon(L"KitChevronStyle", kGlyphChevron);
-        chevron.MirroredWhenRightToLeft(true);
-        mark_.Children().Append(chevron);
+        AddChevron();
         break;
       }
       case End::Kind::Value:
@@ -1086,6 +1092,7 @@ class RowView : public std::enable_shared_from_this<RowView> {
       case End::Kind::Status:
         words_ = MakeText(L"KitDetailTextStyle", end.text);
         endWords_ = MakeStatus(end.dot, words_);
+        if (end.goes) AddChevron();
         break;
       case End::Kind::Chip: {
         const FrameworkElement chip = MakeChip(end.text, end.tone);
@@ -2775,6 +2782,12 @@ std::shared_ptr<Sheet> Sheet::Make(const xaml::XamlRoot& root, const hstring& ti
     const std::function<void()> run = self->action_.run;
     if (run) run();
   });
+  // Escape too
+  sheet->dialog_.Closing([weak = std::weak_ptr<Sheet>(sheet)](const controls::ContentDialog&,
+                                                              const controls::ContentDialogClosingEventArgs& args) {
+    const auto self = weak.lock();
+    if (self && !self->canLeave_) args.Cancel(true);
+  });
   // while it is open, it is its own; a screen may let go of it
   sheet->dialog_.Opened([weak = std::weak_ptr<Sheet>(sheet)](const auto&, const auto&) {
     const auto self = weak.lock();
@@ -2796,13 +2809,28 @@ void Sheet::SetAction(Action action) {
   action_ = std::move(action);
   dialog_.PrimaryButtonText(action_.label);
   // nothing is given up where the sheet only shows, or each choice counts at once
-  dialog_.CloseButtonText(Loc(action_.label.empty() ? "close" : "cancel"));
+  const hstring leave = leave_.empty() ? Loc(action_.label.empty() ? "close" : "cancel") : leave_;
+  dialog_.CloseButtonText(canLeave_ && leave != action_.label ? leave : hstring{});
   dialog_.PrimaryButtonStyle(action_.plain ? dialog_.CloseButtonStyle()
                                            : StyleOf(ButtonStyleKey(Weight::Primary, action_.danger)));
   // off until the sheet is up, as a question's is: the keyboard starts in its first field
   // or at Cancel, and an Enter meant for what was there before does nothing
   dialog_.IsPrimaryButtonEnabled(open_ && action_.enabled && !action_.busy);
   SetShown(working_, action_.busy);
+}
+
+void Sheet::SetTitle(const hstring& title) {
+  if (winrt::unbox_value_or<hstring>(dialog_.Title(), {}) != title) dialog_.Title(winrt::box_value(title));
+}
+
+void Sheet::SetLeave(const hstring& label, bool can) {
+  leave_ = label;
+  canLeave_ = can;
+}
+
+void Sheet::Close() {
+  canLeave_ = true;
+  dialog_.Hide();
 }
 
 }  // namespace urnw::sidecar::kit

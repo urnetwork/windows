@@ -3,13 +3,16 @@
 
 #include "Sidecar/Areas/Programs/DiffParts.h"
 
+#include <memory>
 #include <utility>
+#include <vector>
 
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
 #include <winrt/Microsoft.UI.Xaml.Controls.h>
 
 #include "Sidecar/Areas/Bot/BotParts.h"
 #include "Sidecar/Areas/Programs/ProgramRules.h"
+#include "Sidecar/Kit/CodeText.h"
 
 namespace urnw::sidecar::bot {
 
@@ -17,6 +20,17 @@ namespace xaml = winrt::Microsoft::UI::Xaml;
 namespace controls = xaml::Controls;
 
 namespace {
+
+// What a diff's card shows, block by block. It lives as long as the card.
+struct DiffViews : winrt::implements<DiffViews, winrt::Windows::Foundation::IInspectable> {
+  struct Block {
+    const wchar_t* styleKey;
+    // null for the lines that are left out, which are a sentence
+    std::shared_ptr<kit::CodeText> code;
+    controls::TextBlock words{nullptr};
+  };
+  std::vector<Block> blocks;
+};
 
 struct Drawn {
   const wchar_t* styleKey;
@@ -50,21 +64,45 @@ kit::Item DiffItem(std::string key, const std::vector<urnet::SidecarDiffLine>& l
                     controls::Border card;
                     card.Style(kit::StyleOf(L"KitCodeStyle"));
                     card.Child(controls::StackPanel());
+                    card.Tag(winrt::make<DiffViews>());
                     return card.as<kit::FrameworkElement>();
                   },
               .update =
                   [blocks = DiffBlocksOf(lines, urnet::SidecarDiffAdded, urnet::SidecarDiffRemoved, urnet::SidecarDiffFold),
                    added, removed](const kit::FrameworkElement& element) {
-                    const auto views = element.as<controls::Border>().Child().as<controls::StackPanel>().Children();
-                    while (blocks.size() < views.Size()) views.RemoveAtEnd();
-                    for (uint32_t i = 0; i < blocks.size(); ++i) {
+                    const auto card = element.as<controls::Border>();
+                    const auto children = card.Child().as<controls::StackPanel>().Children();
+                    std::vector<DiffViews::Block>& shown = winrt::get_self<DiffViews>(card.Tag())->blocks;
+                    for (size_t i = 0; i < blocks.size(); ++i) {
                       const Drawn drawn = DrawnOf(blocks[i], added, removed);
-                      if (i == views.Size()) views.Append(controls::TextBlock());
-                      const auto text = views.GetAt(i).as<controls::TextBlock>();
-                      text.Style(kit::StyleOf(drawn.styleKey));
-                      SetWords(text, drawn.text);
-                      xaml::Automation::AutomationProperties::SetName(text, drawn.spoken);
+                      const bool folds = blocks[i].kind == urnet::SidecarDiffFold;
+                      // a text keeps its style, so from the first block of another kind on they are made anew
+                      if (i < shown.size() && (shown[i].styleKey != drawn.styleKey || !shown[i].code != folds)) {
+                        shown.resize(i);
+                        while (i < children.Size()) children.RemoveAtEnd();
+                      }
+                      if (i == shown.size()) {
+                        DiffViews::Block made{.styleKey = drawn.styleKey};
+                        if (folds) {
+                          made.words = kit::MakeText(drawn.styleKey);
+                          children.Append(made.words);
+                        } else {
+                          made.code = kit::CodeText::Make(drawn.styleKey);
+                          children.Append(made.code->root());
+                        }
+                        shown.push_back(std::move(made));
+                      }
+                      if (folds) {
+                        SetWords(shown[i].words, drawn.text);
+                        continue;
+                      }
+                      shown[i].code->Show(drawn.text);
+                      if (!drawn.spoken.empty()) {
+                        xaml::Automation::AutomationProperties::SetName(shown[i].code->words(), drawn.spoken);
+                      }
                     }
+                    shown.resize(blocks.size());
+                    while (blocks.size() < children.Size()) children.RemoveAtEnd();
                   }}};
 }
 

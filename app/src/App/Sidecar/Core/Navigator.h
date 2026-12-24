@@ -137,6 +137,46 @@ struct Panes {
   bool operator==(const Panes&) const = default;
 };
 
+// Which of a section's screens stands in a place.
+enum class Standing { None, First, Side, Detail };
+
+// Where the screens of `Panes` stand, or the destination of the app as it ships that has
+// the page's place.
+struct Stands {
+  // beside the page
+  Standing list = Standing::None;
+  Standing page = Standing::None;
+  Route destination;
+
+  bool operator==(const Stands&) const = default;
+};
+
+inline Stands StandsOf(const Panes& panes) {
+  Stands stands;
+  if (panes.section == Section::Connect && !panes.detail) {
+    stands.destination = {"connect", ""};
+    return stands;
+  }
+  if (panes.showsSide) {
+    stands.list = Standing::Side;
+    stands.page = Standing::First;
+  } else if (panes.showsFirst) {
+    stands.list = Standing::First;
+  }
+  if (panes.detail && IsAppPage(panes.detail->screen)) {
+    stands.destination = *panes.detail;
+    stands.page = Standing::None;
+  } else if (panes.detail) {
+    // the side screen is the same one here as beside
+    stands.page = panes.detail->screen == InfoFor(panes.section).side ? Standing::Side : Standing::Detail;
+  }
+  // a list alone is the page
+  if (!panes.hasDetailPane && stands.list != Standing::None) {
+    stands.page = std::exchange(stands.list, Standing::None);
+  }
+  return stands;
+}
+
 class Navigator {
  public:
   Section section() const { return section_; }

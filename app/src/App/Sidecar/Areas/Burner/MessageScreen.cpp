@@ -482,10 +482,9 @@ ScreenPtr MakeMessage(const ScreenContext& context, const SharedPtr& shared) {
 ScreenPtr PreviewMessage(const ScreenContext& context, const std::string& message) {
   const auto snapshot = SnapshotOf<MailSnapshot>(message).value_or(MailSnapshot{});
   // the route's own message, whose id the snapshot has
-  auto screen = std::make_shared<MessageScreen>(
-      ScreenContext{context.host, {place::kMessage, snapshot.id}, context.open, context.follow, context.back,
-                    context.show, context.tell, context.developer},
-      nullptr);
+  ScreenContext own = context;
+  own.route = {place::kMessage, snapshot.id};
+  auto screen = std::make_shared<MessageScreen>(own, nullptr);
   screen->ShowSample(snapshot);
   return screen;
 }

@@ -55,6 +55,14 @@ struct SheetParts {
   // What a button that agrees agrees to, by its words: it waits until the end of them was
   // in view, and another text starts again (Shell/ReadThrough.h).
   std::string asked;
+  // What stays in view over the buttons: a price's words, why the button is off, what came
+  // of the press.
+  std::vector<kit::Item> foot;
+  // The words of what leaves the sheet, "" for Cancel, or Close where it has no button. The
+  // button's own words where that leaves it: then there is no other.
+  kit::hstring leave;
+  // false while what it does can't be left
+  bool canLeave = true;
 };
 
 // The sheet of a screen whose controller says what is open over it: a form, a step, a
@@ -72,18 +80,22 @@ class SheetSlot {
   // Draws the sheet, and opens it where it is not open. An action without a label is no
   // button. `left` runs when the person closes it, or when it could not be shown, and
   // not after Close.
-  void Show(const kit::FrameworkElement& over, const ScreenContext& context, const kit::hstring& title,
-            std::vector<kit::Item> items, kit::Action action, std::function<void()> left, std::string asked = {});
   void Show(const kit::FrameworkElement& over, const ScreenContext& context, SheetParts parts,
-            std::function<void()> left) {
-    Show(over, context, parts.title, std::move(parts.items), std::move(parts.action), std::move(left),
-         std::move(parts.asked));
+            std::function<void()> left);
+  void Show(const kit::FrameworkElement& over, const ScreenContext& context, const kit::hstring& title,
+            std::vector<kit::Item> items, kit::Action action, std::function<void()> left, std::string asked = {}) {
+    SheetParts parts{.title = title};
+    parts.items = std::move(items);
+    parts.action = std::move(action);
+    parts.asked = std::move(asked);
+    Show(over, context, std::move(parts), std::move(left));
   }
   // `then` runs once it is gone, for a dialog that is not the slot's; at once where none
   // is open.
   void Close(std::function<void()> then = {});
 
  private:
+  void Draw(SheetParts parts);
   // The button, off until what it agrees to was read.
   void SetAction(kit::Action action, const std::string& asked);
   void DrawAction();
@@ -94,6 +106,8 @@ class SheetSlot {
   std::shared_ptr<kit::Sheet> sheet_;
   std::shared_ptr<kit::Column> column_;
   std::unique_ptr<ReadThrough> read_;
+  std::shared_ptr<kit::Column> foot_;
+  winrt::Microsoft::UI::Xaml::Controls::ScrollViewer footPlace_{nullptr};
   kit::Action action_;
   std::function<void()> left_;
   // the last one is on its way out

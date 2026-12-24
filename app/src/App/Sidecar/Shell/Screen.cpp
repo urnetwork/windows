@@ -53,7 +53,7 @@ void Screen::Arrange() {
   const PaneSettings settings = PaneSettingsFor(kit::TextScale());
   const bool both = open && InnerBeside() && HasTwoPanes(root_.ActualWidth(), settings);
   // a narrower window hides the list the focus is in
-  const bool hidesFocus = shown_ && open && !both && HoldsFocus(page_.root());
+  const bool hidesFocus = sight_.shown && open && !both && HoldsFocus(page_.root());
   const auto star = xaml::GridLengthHelper::FromValueAndType(1, xaml::GridUnitType::Star);
   const auto none = xaml::GridLengthHelper::FromPixels(0);
   pageColumn_.Width(both ? xaml::GridLengthHelper::FromPixels(settings.listWidth) : open ? none : star);
@@ -110,7 +110,7 @@ void Screen::OpenInner(const std::string& rowKey, const kit::hstring& title, std
   Mark(rowKey);
   Arrange();
   // beside the list the focus stays on the row: the next one is a key away
-  if (shown_ && Covers()) innerPage_->FocusTitle();
+  if (sight_.shown && Covers()) innerPage_->FocusTitle();
 }
 
 void Screen::ShowInner(std::vector<kit::Item> items) {
@@ -126,7 +126,7 @@ void Screen::CloseInner() {
   Mark({});
   Arrange();
   const auto from = std::exchange(openedFrom_, {}).get();
-  if (!shown_ || keepsFocus) return;
+  if (!sight_.shown || keepsFocus) return;
   if (!from || !from.Focus(xaml::FocusState::Programmatic)) page_.FocusTitle();
 }
 
@@ -152,10 +152,16 @@ bool Screen::HoldsFocus(const kit::FrameworkElement& part) const {
   return static_cast<bool>(at);
 }
 
-void Screen::SetShown(bool shown) {
-  if (shown_ == shown) return;
-  shown_ = shown;
-  for (const auto& held : held_) held->SetShown(shown);
+void Screen::SetSight(const Sight& sight) {
+  sight_ = sight;
+  for (const auto& held : held_) held->SetSight(sight_, showsSecret_);
+}
+
+void Screen::ShowsSecret(bool shows) {
+  if (showsSecret_ == shows) return;
+  showsSecret_ = shows;
+  for (const auto& held : held_) held->SetSight(sight_, showsSecret_);
+  context_.secret();
 }
 
 void Screen::OnHost() {
@@ -169,6 +175,13 @@ void Screen::OnHost() {
 
 bool Screen::FocusRow(const Route& closed) {
   return (!closed.argument.empty() && column_->Focus(closed.argument)) || column_->Focus(closed.screen);
+}
+
+void Screen::FocusItem(const std::string& key) {
+  const kit::FrameworkElement item = column_->At(key);
+  if (!item) return;
+  const auto first = xaml::Input::FocusManager::FindFirstFocusableElement(item).try_as<controls::Control>();
+  if (first) first.Focus(xaml::FocusState::Programmatic);
 }
 
 void Screen::SetBody(const kit::FrameworkElement& body) {
@@ -187,10 +200,14 @@ void Screen::Ask(kit::Question question) {
   context_.show(kit::MakeQuestion(root().XamlRoot(), question));
 }
 
-bool Screen::Copy(const kit::hstring& text, bool secret) {
+bool CopyAndSay(const ScreenContext& context, const kit::hstring& text, bool secret) {
   if (!kit::Copy(text, secret)) return false;
-  context_.tell(Loc("copied"));
+  context.tell(Loc("copied"));
   return true;
+}
+
+bool Screen::Copy(const kit::hstring& text, bool secret) {
+  return CopyAndSay(context_, text, secret);
 }
 
 void Screen::ShowHostState() {

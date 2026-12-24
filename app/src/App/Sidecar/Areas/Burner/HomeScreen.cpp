@@ -16,6 +16,8 @@
 #include "PageContext.h"
 #include "Sidecar/Areas/Burner/BurnerParts.h"
 #include "Sidecar/Areas/Burner/BurnerScreens.h"
+#include "Sidecar/Areas/Compute/PlanCards.h"
+#include "Sidecar/Shell/Plans.h"
 #include "Strings.h"
 
 namespace urnw::sidecar::burner {
@@ -86,6 +88,9 @@ class HomeScreen final : public ControllerScreen<Home, HomeSnapshot> {
     LoadLook();
     page().SetAction(kit::Action{
         .label = Loc("burner_settings"), .run = [this] { Go({place::kRecords}); }, .glyph = kGlyphSettings});
+    listening_ = context.plans->Listen([this] {
+      if (drawn_) Redraw();
+    });
   }
 
   void Connect() {
@@ -156,6 +161,10 @@ class HomeScreen final : public ControllerScreen<Home, HomeSnapshot> {
   }
 
   void Redraw() {
+    // the form is also missing while nobody can tell yet whose the addresses are
+    if (drawn_ && held_.can_add_inbox) {
+      compute::UseFirstSuggestion(context(), urnet::SidecarComputeSuggestionBurner);
+    }
     rowOf_.clear();
     std::vector<kit::Item> items;
     // a record that needs the person comes before the mail it may lose
@@ -201,6 +210,11 @@ class HomeScreen final : public ControllerScreen<Home, HomeSnapshot> {
     if (held_.create) AddCreate(items, *held_.create);
     if (held_.storage_full) items.push_back(MessageItem("storage-full", Loc("burner_storage_full")));
     items.push_back({.key = "top", .part = kit::Group{TopRows()}});
+    // with neither, nobody knows yet whether the person has an address
+    if (held_.create || held_.can_add_inbox) {
+      compute::AddFirstSuggestion(items, context(), urnet::SidecarComputeSuggestionBurner,
+                                  [this] { FocusItem("create-name"); });
+    }
     if (kit::TierFor(held_.category_count + held_.inbox_count + held_.group_count) == kit::Tier::Large) {
       items.push_back({.key = "filter",
                        .part = kit::Search{.name = Loc("burner_filter_home"),
@@ -467,6 +481,7 @@ class HomeScreen final : public ControllerScreen<Home, HomeSnapshot> {
        .checkAgain = [this] { Act([](const Home& home) { home.checkNewInboxAgain(); }); },
        .create = [this] { Act([](const Home& home) { home.createInbox(); }); },
        .redraw = [this] { DrawNewInbox(); }}};
+  Plans::Listening listening_;
   SheetSlot sheet_;
 };
 

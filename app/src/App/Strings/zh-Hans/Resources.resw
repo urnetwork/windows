@@ -7473,19 +7473,19 @@
     <comment>The compute balance page and the compute plan sheets (T7 and T63 to T67 in DESIGN-UI.md): the label of the amount set aside, beside the enclaves' reserves, for the time that stored files may be kept after they are deleted or after the balance ran out.</comment>
   </data>
   <data name="compute_takes_over_app_store" xml:space="preserve">
-    <value>{0} 截至 {1} 的剩余天数会加到此方案中。购买后，请在 App Store 中停止其续订。</value>
+    <value>{0} 截至 {1} 的剩余天数会加到此套餐中。购买后，请在 App Store 中停止其续订。</value>
     <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: above the Continue button, when the network's current plan is billed through the App Store, which only the person can end. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.</comment>
   </data>
   <data name="compute_takes_over_ended" xml:space="preserve">
-    <value>{0} 截至 {1} 的剩余天数会加到此方案中。</value>
+    <value>{0} 截至 {1} 的剩余天数会加到此套餐中。</value>
     <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: above the Continue button, when the network's current plan in another store doesn't renew any more. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.</comment>
   </data>
   <data name="compute_takes_over_google_play" xml:space="preserve">
-    <value>Google Play 中的 {0} 不会续订，截至 {1} 的剩余天数会加到此方案中。</value>
+    <value>Google Play 中的 {0} 不会续订，截至 {1} 的剩余天数会加到此套餐中。</value>
     <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: one line above the Continue button, when the network's current plan is billed through Google Play and the person buys another plan here. {plan} is the current plan's name, such as Compute Mini, and {date} the last day it is paid for, already formatted.</comment>
   </data>
   <data name="compute_takes_over_stripe" xml:space="preserve">
-    <value>在 ur.io 用银行卡付费的 {0} 不会续订，截至 {1} 的剩余天数会加到此方案中。</value>
+    <value>在 ur.io 用银行卡付费的 {0} 不会续订，截至 {1} 的剩余天数会加到此套餐中。</value>
     <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: one line above the Continue button, when the network's current plan is billed by card on ur.io and the person buys another plan in a store. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.</comment>
   </data>
   <data name="compute_tier_ask" xml:space="preserve">
@@ -7509,7 +7509,7 @@
     <comment>Warning before a compute plan change can create an immediate prorated Stripe invoice.</comment>
   </data>
   <data name="compute_tier_compare" xml:space="preserve">
-    <value>比较方案并查看点数用途</value>
+    <value>比较套餐并查看点数用途</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). Compare plans and see what credits buy</comment>
   </data>
   <data name="compute_tier_credits" xml:space="preserve">
@@ -7561,7 +7561,7 @@
     <comment>Hourly cost in the enclave comparison and order review. Keep the currency and precision of the given amount.</comment>
   </data>
   <data name="compute_tier_plans" xml:space="preserve">
-    <value>查看方案</value>
+    <value>查看套餐</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). See plans</comment>
   </data>
   <data name="compute_tier_prorated" xml:space="preserve">
@@ -7593,7 +7593,7 @@
     <comment>Compute plans, balance and storage (T7 and T63–T68). Only this enclave can use the reserve. If it stops early, you get the rest back.</comment>
   </data>
   <data name="compute_tier_shared" xml:space="preserve">
-    <value>所有方案均包含 IP 路由、TLS 边缘、自定义域名、邮件和已连接的运行环境。</value>
+    <value>所有套餐均包含 IP 路由、TLS 边缘、自定义域名、邮件和已连接的运行环境。</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). All plans include IP routing, TLS edge, custom domains, mail and connected harnesses.</comment>
   </data>
   <data name="compute_tier_suggest" xml:space="preserve">
@@ -20468,8 +20468,8 @@
     <comment>Account &gt; Storage: the storage a compute plan or Team keeps for the network</comment>
   </data>
   <data name="storage_hosted_line" xml:space="preserve">
-    <value>Pro 和 Team 会保留一份托管的存储副本，经过加密，只有你的设备能读取。</value>
-    <comment>Account › Storage (ST3 in DESIGN-UI.md) on the paid plans: what hosted storage is. Pro and Team are plan names.</comment>
+    <value>计算套餐和 Team 会保留一份托管的存储副本，经过加密，只有你的设备能读取。</value>
+    <comment>Account › Storage (ST3 in DESIGN-UI.md) on a compute plan and on Team: what hosted storage is. Pro has none, its storage stays on the person’s devices. The compute plans are named as in compute_plans_title; Team is a plan’s name.</comment>
   </data>
   <data name="storage_indexer" xml:space="preserve">
     <value>存储索引器</value>
@@ -20798,6 +20798,10 @@
   <data name="storage_where_devices_only" xml:space="preserve">
     <value>你的数据保存在你的设备上。</value>
     <comment>Account &gt; Storage, where the data lives when no backup holds it: each device keeps its own</comment>
+  </data>
+  <data name="storage_where_not_known" xml:space="preserve">
+    <value>尚不清楚你的数据存放在哪里。</value>
+    <comment>Account › Storage (ST3 in DESIGN-UI.md): in the place where the page says where the person’s mail and sessions are kept (on this device, hosted, on another computer). The app doesn’t know the network’s plan yet, a moment after it opened or without a connection. Nothing failed, and the line goes by itself. In ur storage it says the same.</comment>
   </data>
   <data name="store_paywall_pay_crypto" xml:space="preserve">
     <value>在 ur.io 上用加密货币支付</value>

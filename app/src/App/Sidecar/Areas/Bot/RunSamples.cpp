@@ -677,6 +677,32 @@ std::shared_ptr<const settings::PrivacySnapshot> Secrets(bool preview) {
   return secrets;
 }
 
+// An answer that names a file on a line of its own, and one inside a sentence.
+RunSample Files() {
+  std::vector<RowText> rows = Talk();
+  rows.push_back(Answer(8,
+                        "It allows for a clock that is up to 5 minutes off. The change is in\n\nsession/refresh.go\n\nand "
+                        "its test in session/refresh_test.go goes through all three cases."));
+  RunSample sample = Sample(Working(), Thread(std::move(rows)));
+  urnet::FileEditorNamed file;
+  file.path = "session/refresh.go";
+  file.card.emplace();
+  file.card->key = file.path;
+  file.card->path = "~/projects/web/session/refresh.go";
+  file.card->name = "refresh.go";
+  file.card->why = "the run wrote it";
+  file.card->location = "This device";
+  file.card->writer = "fix-login";
+  file.card->changed_at_millis = 1'766'000'000'000;
+  file.card->byte_count = 4'310;
+  file.card->preview = "// The time that a device's clock may be off.\nconst clockSlack = 5 * time.Minute\n\n"
+                       "func (self *Token) fresh(now time.Time) bool {\n\treturn now.Before(self.end.Add(clockSlack))\n}\n";
+  urnet::FileEditorNamed test;
+  test.path = "session/refresh_test.go";
+  sample.files = {file, test};
+  return sample;
+}
+
 }  // namespace
 
 void AddRunSamples(Areas& areas) {
@@ -694,6 +720,7 @@ void AddRunSamples(Areas& areas) {
   add("bot.run-due", working);
   add("bot.run-kinds", Kinds());
   add("bot.run-long", Long());
+  add("bot.run-files", Files());
   add("bot.run-approval", Approval());
   add("bot.run-approval-paths", Approval("rm -rf /srv/web/releases/2.9.4 /srv/web/releases/3.0.0"));
   add("bot.run-elsewhere", Elsewhere());

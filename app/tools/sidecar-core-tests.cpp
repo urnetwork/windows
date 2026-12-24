@@ -39,6 +39,7 @@
 #include "Sidecar/Core/ControllerHolder.h"
 #include "Sidecar/Core/EndSeen.h"
 #include "Sidecar/Core/Gate.h"
+#include "Sidecar/Core/InSight.h"
 #include "Sidecar/Core/KeyedViews.h"
 #include "Sidecar/Core/LeftToRight.h"
 #include "Sidecar/Core/ListWindow.h"
@@ -694,6 +695,7 @@ struct Held {
   Turned ui;
   std::shared_ptr<ControllerRecord> record = std::make_shared<ControllerRecord>();
   std::vector<std::string> drawn;
+  std::function<void(const std::string& text)> onDraw;
   std::vector<std::string> failures;
   std::unique_ptr<ControllerHolder<FakeController, FakeSnapshot>> holder =
       std::make_unique<ControllerHolder<FakeController, FakeSnapshot>>(
@@ -701,6 +703,7 @@ struct Held {
                 [this](const char* call) { failures.push_back(call); }},
           [this](const std::shared_ptr<const FakeSnapshot>& snapshot) {
             drawn.push_back(snapshot ? snapshot->text : "none");
+            if (onDraw) onDraw(drawn.back());
           });
 
   void Open() {
@@ -1176,6 +1179,251 @@ struct FakeRead {
   std::string error_id;
 };
 
+// A page with its controller, as the shell's screens have them.
+struct FakeScreen {
+  Held held;
+  // what stands on it
+  std::string on;
+  Sight sight;
+  int hides = 0;
+
+  FakeScreen() {
+    held.onDraw = [this](const std::string& text) {
+      on = text;
+      Tell();
+    };
+    held.holder->SetShown(false);
+    held.Open();
+    held.Settle();
+  }
+  // a text that starts with "key" shows once, and one with "secret" can be shown again
+  bool showsSecret() const { return on.starts_with("key") || on.starts_with("secret"); }
+  // Shell/Screen.h Tell
+  void Tell() {
+    held.holder->SetDrawing(DrawsIn(sight, showsSecret()));
+    held.holder->SetShown(sight.shown);
+  }
+  void SetSight(const Sight& now) {
+    sight = now;
+    Tell();
+    held.Settle();
+  }
+  void HideSecret() { ++hides; }
+  // The controller has something new.
+  void Become(int64_t version, std::string text) {
+    held.Become(version, std::move(text));
+    held.Settle();
+  }
+  int Count(const std::string& call) const {
+    return static_cast<int>(std::count(held.record->calls.begin(), held.record->calls.end(), call));
+  }
+};
+
+// The shell's Show, without its elements.
+struct FakeWindow {
+  Navigator navigator;
+  InSight<FakeScreen> inSight;
+  std::map<std::string, std::shared_ptr<FakeScreen>> made;
+
+  std::shared_ptr<FakeScreen> At(const std::string& key) {
+    std::shared_ptr<FakeScreen>& screen = made[key];
+    if (!screen) screen = std::make_shared<FakeScreen>();
+    return screen;
+  }
+  std::shared_ptr<FakeScreen> At(const Panes& panes, Standing standing) {
+    const SectionInfo info = InfoFor(panes.section);
+    switch (standing) {
+      case Standing::First:
+        return At("first " + std::string(info.first));
+      case Standing::Side:
+        return At("side " + std::string(info.side));
+      case Standing::Detail:
+        return At("detail " + panes.detail->screen);
+      case Standing::None:
+        break;
+    }
+    return nullptr;
+  }
+  void Show() {
+    const Panes panes = navigator.Current();
+    const Stands stands = StandsOf(panes);
+    inSight.Show(At(panes, stands.list), At(panes, stands.page), {.shown = true});
+  }
+  void Resize(bool wide) {
+    navigator.SetTwoPanes(wide);
+    Show();
+  }
+  void Open(Section section, std::optional<Route> route) {
+    navigator.Select(section);
+    if (route) navigator.OpenFrom({std::string(InfoFor(section).first), ""}, *route);
+    Show();
+  }
+  // Through both forms of the window and back, twice.
+  void ChangeForm() {
+    const bool wide = HasBoth();
+    for (int i = 0; i < 2; ++i) {
+      Resize(!wide);
+      Resize(wide);
+    }
+  }
+  bool HasBoth() const { return navigator.Current().hasDetailPane; }
+};
+
+// A controller's stop clears what its page shows only once, a new key say. So it comes
+// when the page has left, and not where the window's width gives it another place.
+void InSightCases() {
+  for (const bool wide : {false, true}) {
+    const std::string from = wide ? "sight, from wide: " : "sight, from narrow: ";
+    {
+      FakeWindow w;
+      w.Resize(wide);
+      w.Open(Section::Account, Route{"A2", ""});
+      const auto page = w.At("detail A2");
+      Check(page->Count("start") == 1 && page->Count("stop") == 0, from + "an opened page starts");
+      w.ChangeForm();
+      Check(page->Count("start") == 1 && page->Count("stop") == 0, from + "another form is no leave for the page");
+      Check(w.inSight.page() == page, from + "and it is on show");
+      w.navigator.Back();
+      w.navigator.Select(Section::Connect);
+      w.Show();
+      Check(page->Count("stop") == 1 && !w.inSight.page() && !w.inSight.list(), from + "another section is one");
+    }
+    {
+      // nothing open: the list is alone in the page's place, and beside it in a wide one
+      FakeWindow w;
+      w.Resize(wide);
+      w.Open(Section::Burner, std::nullopt);
+      const auto list = w.At("first B1");
+      w.ChangeForm();
+      Check(list->Count("start") == 1 && list->Count("stop") == 0, from + "a list that changes its place goes on");
+    }
+    {
+      // the agents' feed: over the run, and beside it
+      FakeWindow w;
+      w.Resize(false);
+      w.Open(Section::Bot, Route{"T5", ""});
+      w.Resize(wide);
+      const auto feed = w.At("side T5");
+      w.ChangeForm();
+      Check(feed->Count("start") == 1 && feed->Count("stop") == 0, from + "the feed is one screen in both places");
+      Check(w.made.count("detail T5") == 0, from + "and is made once");
+    }
+  }
+  {
+    FakeWindow w;
+    w.Resize(true);
+    w.Open(Section::Account, Route{"A2", ""});
+    const auto page = w.At("detail A2");
+    const auto list = w.At("first A1");
+    w.inSight.SetSight({});
+    Check(page->Count("stop") == 1 && list->Count("stop") == 1, "sight: a window in the tray stops both");
+    w.inSight.SetSight({.shown = true});
+    Check(page->Count("start") == 2 && list->Count("start") == 2, "sight: and back they start");
+    // a destination of the app as it ships has the page's place
+    w.navigator.OpenFrom({"A1", ""}, {"settings", ""});
+    w.Show();
+    Check(!w.inSight.page() && w.inSight.list() == list && page->Count("stop") == 2 && list->Count("stop") == 1,
+          "sight: a destination takes the page's place beside the list");
+    Check(StandsOf(w.navigator.Current()).destination == Route{"settings", ""}, "sight: and is the one opened");
+    w.Resize(false);
+    Check(!w.inSight.page() && !w.inSight.list() && list->Count("stop") == 2, "sight: narrow, it stands alone");
+  }
+}
+
+// Minimized, a page goes on and draws nothing, but for a secret that goes at its time. A
+// locked session hides a secret that can be shown again.
+void SecretCases() {
+  const Sight open{.shown = true};
+  const Sight minimized{.shown = true, .minimized = true};
+  const auto screen = [&](InSight<FakeScreen>& inSight, const std::string& text) {
+    auto made = std::make_shared<FakeScreen>();
+    inSight.Show(nullptr, made, open);
+    if (!text.empty()) made->Become(2, text);
+    return made;
+  };
+  {
+    InSight<FakeScreen> inSight;
+    const auto page = screen(inSight, "two");
+    const int readCount = page->held.record->readCount;
+    inSight.SetSight(minimized);
+    for (int version = 3; version < 40; ++version) page->Become(version, "text " + std::to_string(version));
+    Check(page->on == "two" && page->held.record->readCount == readCount,
+          "secret: a minimized page reads and draws nothing");
+    Check(page->Count("stop") == 0, "secret: and goes on");
+    inSight.SetSight(open);
+    Check(page->on == "text 39" && page->held.record->readCount == readCount + 1,
+          "secret: back, it reads and draws once for all of it");
+  }
+  {
+    InSight<FakeScreen> inSight;
+    const auto page = screen(inSight, "secret password");
+    Check(inSight.showsSecret(), "secret: a revealed one is told of");
+    inSight.SetSight(minimized);
+    page->Become(3, "hidden");
+    Check(page->on == "hidden" && !inSight.showsSecret(), "secret: it hides at its own time in a minimized window");
+    page->Become(4, "later");
+    Check(page->on == "hidden", "secret: and after it nothing is drawn");
+    inSight.SetSight(open);
+    Check(page->on == "later", "secret: until the window is back");
+  }
+  {
+    // the press was made, and the window minimized before the answer
+    InSight<FakeScreen> inSight;
+    const auto page = screen(inSight, "waits");
+    inSight.SetSight(minimized);
+    page->Become(3, "secret password");
+    Check(page->on == "waits", "secret: one that comes to a minimized window waits too");
+    page->Become(4, "hidden");
+    inSight.SetSight(open);
+    Check(std::count(page->held.drawn.begin(), page->held.drawn.end(), "secret password") == 0,
+          "secret: and is never drawn once its time is over");
+  }
+  {
+    InSight<FakeScreen> inSight;
+    const auto page = screen(inSight, "key once");
+    inSight.SetSight(minimized);
+    inSight.HideSecrets();
+    Check(page->hides == 1 && page->on == "key once" && page->Count("stop") == 0,
+          "secret: a key that shows only once stays through a minimize and a lock");
+    // from the taskbar to the tray: the stop clears it, and that is drawn
+    inSight.SetSight({.minimized = true});
+    page->Become(3, "cleared");
+    Check(page->Count("stop") == 1 && page->on == "cleared", "secret: the tray's stop clears it from the page");
+  }
+  {
+    InSight<FakeScreen> inSight;
+    const auto page = screen(inSight, "two");
+    inSight.SetSight(minimized);
+    page->held.record->snapshot = FakeSnapshot{3, "cleared"};
+    inSight.SetSight({.minimized = true});
+    Check(page->on == "cleared", "secret: what a stop clears leaves a page that waited");
+  }
+  {
+    // signed out: the shell goes, and its screens with it
+    InSight<FakeScreen> inSight;
+    const std::weak_ptr<FakeScreen> page = screen(inSight, "secret password");
+    inSight.SetSight(minimized);
+    inSight = {};
+    Check(page.expired() && !inSight.showsSecret(), "secret: signed out, no page has it");
+  }
+}
+
+// When the shell covers its screens, and when the window's small pictures can't be trusted
+// with what is on it.
+void CoverCases() {
+  const Sight open{.shown = true};
+  const Sight behind{.shown = true, .behind = true};
+  const Sight minimized{.shown = true, .minimized = true};
+  Check(!IsAway(open) && IsAway(behind) && IsAway(minimized), "cover: away is behind another window or minimized");
+  Check(Covers(open, true, false) && Covers(open, true, true), "cover: a locked session covers every page");
+  Check(Covers(behind, false, true) && Covers(minimized, false, true),
+        "cover: a secret that stays on an away page is covered");
+  Check(!Covers(behind, false, false) && !Covers(minimized, false, false),
+        "cover: a page without one stays in sight behind another window");
+  Check(!Covers(open, false, true), "cover: in front, a secret is there to be read");
+  Check(DrawsIn(behind, false), "cover: a page behind another window goes on drawing");
+}
+
 void ReadStateCases() {
   const ReadWords words{L"No sessions yet.", L"Sessions couldn't be read.", L"", L"Only an admin can see this", L""};
   const auto view = [&](const char* state, const char* stale = "none", bool canRetry = false) {
@@ -1260,6 +1508,26 @@ void StoredSizeCases() {
               std::wstring(size.unit) == each.unit,
           "stored size of " + std::to_string(each.byteCount));
   }
+}
+
+void TabCases() {
+  static constexpr double kColumn = 7.5;
+  const auto columnsOf = [](std::u16string_view text) {
+    std::vector<double> widths(text.size(), kColumn);
+    SetTabWidths(text, kColumn, widths);
+    std::vector<int> columns;
+    for (size_t i = 0; i < text.size(); ++i) {
+      if (text[i] == u'\t') columns.push_back(static_cast<int>(std::lround(widths[i] / kColumn)));
+    }
+    return columns;
+  };
+  Check(columnsOf(u"\treturn") == std::vector<int>{4}, "tabs: one that begins a line is as wide as a stop");
+  Check(columnsOf(u"+\treturn n") == std::vector<int>{3}, "tabs: a diff's sign is a column of its line");
+  Check(columnsOf(u"-\t\tx") == std::vector<int>{3, 4}, "tabs: the second goes on from the first one's stop");
+  Check(columnsOf(u"abcd\te") == std::vector<int>{4}, "tabs: one that stands on a stop goes on to the next");
+  Check(columnsOf(u"abc\n+\tx\ty") == std::vector<int>{3, 3}, "tabs: each line counts from its start");
+  Check(TabsAsSpaces(std::u16string_view(u"a\tb\n\t\tc\nabcd\te")) == u"a   b\n        c\nabcd    e",
+        "tabs: a file's first lines stand at the same stops");
 }
 
 // Android's KitCodeBreaksTest, case by case.
@@ -1405,6 +1673,10 @@ void EndSeenCases() {
   Check(!end.asks() && !end.seen() && !end.GoesOn(0, 100, 500), "a step that asks nothing shows no edge");
   Check(!end.Look(0, 500, 500) && !end.seen(), "and nothing is seen of it");
   Check(end.Ask("long, and one word more") && !end.seen(), "the request that comes back starts again");
+  // the request ends at 280 of 500, in a view of 300 whose last 44 "More below" covers
+  end.Drawn();
+  Check(!end.Look(0, 300 - 44, 280) && !end.seen(), "an end under \"More below\" is not in view");
+  Check(end.Look(24, 300 - 44, 280) && end.seen(), "it is once it stands over it");
   EndSeen nameless;
   Check(nameless.Ask("") && !nameless.seen(), "a request without a name is one too");
 }
@@ -1447,10 +1719,14 @@ int main() {
   TextGrowthCases();
   ListEdgeCases();
   NavigatorCases();
+  InSightCases();
+  SecretCases();
+  CoverCases();
   ReadStateCases();
   KeyedViewsCases();
   StoredSizeCases();
   CodeLinesCases();
+  TabCases();
   LeftToRightCases();
   EndSeenCases();
   WholeLinesCases();

@@ -92,6 +92,21 @@ func TestSidecarShellWiring(t *testing.T) {
 		"frame_.nav.FlowDirection(", "frame_.destinations.FlowDirection(xaml::FlowDirection::LeftToRight);")
 	provideRequire(t, "SidecarShell::End", definitionBody(t, "SidecarShell.cpp", shell, "std::string SidecarShell::End() {"),
 		"part.ClearValue(xaml::FrameworkElement::FlowDirectionProperty());")
+	// a page's controllers stop when it has left, not where a width gives it another place
+	// or the window is minimized (tools/sidecar-core-tests.cpp InSightCases)
+	provideRequire(t, "SidecarShell::Show", definitionBody(t, "SidecarShell.cpp", shell, "void SidecarShell::Show() {"),
+		"Put(list, page);", "inSight_.Show(list, page, sight_);", "OnSecret();")
+	controller := stripComments(readAppSource(t, "AppController.cpp"))
+	provideRequireOrder(t, "ReconcileWindowPresentation", definitionBody(t, "AppController.cpp", controller,
+		"void AppController::ReconcileWindowPresentation() {"),
+		"SetSidecarSight();", "if (windowVisible_ == active) return;")
+	provideRequire(t, "AppController::SetSidecarSight", definitionBody(t, "AppController.cpp", controller,
+		"void AppController::SetSidecarSight() {"),
+		"self->SetSidecarSight({.shown = windowShown_, .minimized = windowMinimized_, .behind = !windowFocused_});")
+	presentation := definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::SetPresentationActive(bool active) {")
+	if strings.Contains(presentation, "sidecarShell_") {
+		t.Error("a minimized window must not stop the sidecar's pages")
+	}
 	// a destination is opened by its tag, so that it opens in either navigation
 	for _, direct := range []string{"HomeNav().SelectedItem(ConnectNavItem())", "HomeNav().SelectedItem(WalletNavItem())",
 		"HomeNav().SelectedItem(AccountNavItem())", "HomeNav().SelectedItem(SupportNavItem())",
@@ -101,6 +116,66 @@ func TestSidecarShellWiring(t *testing.T) {
 			t.Errorf("MainWindow selects a destination past SelectDestination: %s", direct)
 		}
 	}
+}
+
+// A secret on a page: at Win+L, and whenever the window goes behind another or is minimized,
+// it hides behind its Show, and what can't is covered. Windows' own small pictures of the
+// window, over the taskbar and at Alt+Tab, show it even where it is left out of captures,
+// which it is while a secret shows. The rules are tools/sidecar-core-tests.cpp's SecretCases
+// and CoverCases.
+func TestSidecarSecretWiring(t *testing.T) {
+	source := func(name string) string { return stripComments(readAppSource(t, name)) }
+	tray := source("TrayIcon.cpp")
+	provideRequireOrder(t, "TrayIcon::Create", definitionBody(t, "TrayIcon.cpp", tray, "bool TrayIcon::Create("),
+		"hwnd_ = ::CreateWindowExW(", "::WTSRegisterSessionNotification(hwnd_, NOTIFY_FOR_THIS_SESSION)")
+	provideRequireOrder(t, "TrayIcon::Destroy", definitionBody(t, "TrayIcon.cpp", tray, "void TrayIcon::Destroy() {"),
+		"::WTSUnRegisterSessionNotification(hwnd_);", "::DestroyWindow(hwnd_);")
+	provideRequire(t, "TrayIcon::WndProc", tray, "case WM_WTSSESSION_CHANGE:",
+		"self->cb_.onSessionLock(wParam == WTS_SESSION_LOCK);")
+	provideRequire(t, "App.vcxproj", readAppSource(t, "App.vcxproj"), "wtsapi32.lib;")
+	provideRequire(t, "AppController.cpp", source("AppController.cpp"),
+		"cb.onSessionLock = [this](bool locked) { SetSidecarLocked(locked); };",
+		"if (windowFocused_) SetSidecarLocked(false);",
+		".minimized = windowMinimized_, .behind = !windowFocused_}")
+	provideRequireOrder(t, "Window.Activated", source("AppController.cpp"),
+		"windowFocused_ = args.WindowActivationState() != WindowActivationState::Deactivated;", "SetSidecarSight();")
+	provideRequireOrder(t, "Window.Activated", source("AppController.cpp"),
+		"SetSidecarSight();", "if (windowFocused_) SetSidecarLocked(false);")
+
+	shell := source("Sidecar/Shell/SidecarShell.cpp")
+	provideRequireOrder(t, "SidecarShell::SetLocked", definitionBody(t, "SidecarShell.cpp", shell, "void SidecarShell::SetLocked(bool locked) {"),
+		"if (locked) inSight_.HideSecrets();", "Cover();")
+	setSight := definitionBody(t, "SidecarShell.cpp", shell, "void SidecarShell::SetSight(const Sight& sight) {")
+	provideRequireOrder(t, "SidecarShell::SetSight", setSight,
+		"const bool leaves = IsAway(sight) && !IsAway(sight_);", "sight_ = sight;")
+	provideRequireOrder(t, "SidecarShell::SetSight", setSight, "if (leaves) inSight_.HideSecrets();", "Cover();")
+	// a secret that comes while the window is behind another is covered as it comes
+	provideRequire(t, "SidecarShell::OnSecret", definitionBody(t, "SidecarShell.cpp", shell, "void SidecarShell::OnSecret() {"), "Cover();")
+	provideRequire(t, "SidecarShell::Cover", definitionBody(t, "SidecarShell.cpp", shell, "void SidecarShell::Cover() {"),
+		"Covers(sight_, locked_, inSight_.showsSecret())", "screens_.Opacity(opacity);", "if (sheet_) sheet_.Opacity(opacity);")
+	provideRequireOrder(t, "SidecarShell::RunDialog", definitionBody(t, "SidecarShell.cpp", shell, "SidecarShell::RunDialog("),
+		"Cover();", "co_await dialog.ShowAsync();")
+	provideRequireOrder(t, "SidecarShell::End", definitionBody(t, "SidecarShell.cpp", shell, "std::string SidecarShell::End() {"),
+		"inSight_ = {};", "callbacks_.leaveOutOfCapture(false);")
+	provideRequireOrder(t, "Screen::Tell", source("Sidecar/Shell/Screen.h"),
+		"holder.SetDrawing(DrawsIn(sight, showsSecret));", "holder.SetShown(sight.shown);")
+	// a preview's secrets are written in it, and its picture is what it is for
+	provideRequireOrder(t, "MainWindow::LeaveOutOfCapture",
+		definitionBody(t, "MainWindow.xaml.cpp", source("MainWindow.xaml.cpp"), "void MainWindow::LeaveOutOfCapture(bool leave) {"),
+		"if (previewUi_) return;", "std::make_unique<urnw::btkeyplatform::CaptureExclusion>(hwnd);")
+
+	category := source("Sidecar/Areas/Burner/CategoryScreen.cpp")
+	provideRequire(t, "CategoryScreen", category, "category.hideReveal();",
+		"ShowsSecret(!secret_.empty() || (!drawnPassword_.empty() && !hidesPassword_) ||")
+	// not one that is still asked for: ur's unlock takes the front from this window
+	provideRequireOrder(t, "CategoryScreen::HideSecret", category, "if (!secret_.empty()) {\n      secret_ = {};", "category.hideReveal();")
+	provideRequire(t, "CategoryScreen", category, "hidesPassword_ = true;")
+	provideRequireOrder(t, "NewCategoryScreen::HideSecret", source("Sidecar/Areas/Burner/NewCategoryScreen.cpp"),
+		"if (password_.empty()) return;", "hidesPassword_ = true;")
+	// no controller any more: a sheet with a password goes before the protection does
+	provideRequireOrder(t, "CategoryScreen::Draw", category, "held_ = {};", "DrawSheet();\n      TellSecret();")
+	provideRequire(t, "NewCategoryScreen", source("Sidecar/Areas/Burner/NewCategoryScreen.cpp"),
+		"ShowsSecret(!password_.empty() && !hidesPassword_);")
 }
 
 // The sidecar's one copy (kit::Copy and Screen::Copy) against a clipboard that takes the
@@ -157,10 +232,11 @@ using ::hstring;
 
 hstring Loc(const char* key) { return hstring(key, key + std::char_traits<char>::length(key)); }
 
+struct ScreenContext {
+  std::function<void(hstring)> tell;
+};
 struct Screen {
-  struct {
-    std::function<void(hstring)> tell;
-  } context_;
+  ScreenContext context_;
   bool Copy(const kit::hstring& text, bool secret);
 };
 /*screen*/
@@ -192,12 +268,14 @@ int main() {
 `
 
 // "Copied" is said only once the clipboard has the text, by every copy button of the
-// sidecar's screens: they have one copy between them.
+// sidecar's screens and sheets: they have one copy between them.
 func TestSidecarSaysCopiedOnlyWhenItIs(t *testing.T) {
 	copies := definitionBody(t, "Kit.cpp", stripComments(readAppSource(t, "Sidecar/Kit/Kit.cpp")),
 		"bool Copy(const hstring& text, bool secret) {")
-	says := definitionBody(t, "Screen.cpp", stripComments(readAppSource(t, "Sidecar/Shell/Screen.cpp")),
-		"bool Screen::Copy(const kit::hstring& text, bool secret) {")
+	screen := stripComments(readAppSource(t, "Sidecar/Shell/Screen.cpp"))
+	says := definitionBody(t, "Screen.cpp", screen,
+		"bool CopyAndSay(const ScreenContext& context, const kit::hstring& text, bool secret) {") + "\n" +
+		definitionBody(t, "Screen.cpp", screen, "bool Screen::Copy(const kit::hstring& text, bool secret) {")
 	run := func(says string) (string, error) {
 		return runUiWaitFixture(t, "sidecar-copy", fillFixture(sidecarCopyFixture, map[string]string{
 			"/*copy*/": copies, "/*screen*/": says,
@@ -222,7 +300,7 @@ func TestSidecarSaysCopiedOnlyWhenItIs(t *testing.T) {
 			t.Errorf("%s sets the clipboard past kit::Copy", file)
 		}
 		if strings.Contains(code, "\"copied\"") && file != "Sidecar/Shell/Screen.cpp" {
-			t.Errorf("%s says that something was copied past Screen::Copy", file)
+			t.Errorf("%s says that something was copied past CopyAndSay", file)
 		}
 	}
 	// the approved value's card, which has a sentence of its own for it

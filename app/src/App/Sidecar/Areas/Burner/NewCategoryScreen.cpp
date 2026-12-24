@@ -35,6 +35,9 @@ class NewCategoryScreen final : public ControllerScreen<NewCategory, NewCategory
 
   void Draw(const NewCategorySnapshot* snapshot) override {
     if (!snapshot) {
+      held_ = {};
+      ReadPassword();
+      ShowsSecret(false);
       page().SetFoot({});
       Show({{.key = "read", .part = kit::Read{.view = ViewOf(std::optional<urnet::SidecarReadState>{}, {})}}});
       return;
@@ -44,9 +47,18 @@ class NewCategoryScreen final : public ControllerScreen<NewCategory, NewCategory
     SetTitle(Loc(held_.created ? "burner_category_created" : "burner_new_category"));
     ReadPassword();
     Redraw();
+    TellSecret();
+  }
+  void HideSecret() override {
+    if (password_.empty()) return;
+    hidesPassword_ = true;
+    Redraw();
+    TellSecret();
   }
 
  private:
+  void TellSecret() { ShowsSecret(!password_.empty() && !hidesPassword_); }
+
   void Redraw() {
     // no address that the mail's own device wouldn't take
     if (held_.receiver && held_.receiver->mode == urnet::SidecarMailPlaceElsewhere) {
@@ -125,7 +137,15 @@ class NewCategoryScreen final : public ControllerScreen<NewCategory, NewCategory
                     .end = kit::End::Act({.label = Loc("copy"), .run = [this, text = winrt::to_hstring(made.address)] {
                                             Copy(text);
                                           }})});
-    if (made.has_password && !password_.empty()) {
+    if (made.has_password && !password_.empty() && hidesPassword_) {
+      rows.push_back({.key = "password-hidden",
+                      .title = Loc("password_label"),
+                      .end = kit::End::Act({.label = Loc("burner_category_show"), .run = [this] {
+                                              hidesPassword_ = false;
+                                              Redraw();
+                                              TellSecret();
+                                            }})});
+    } else if (made.has_password && !password_.empty()) {
       rows.push_back({.key = "password-text",
                       .title = password_,
                       .code = true,
@@ -181,13 +201,17 @@ class NewCategoryScreen final : public ControllerScreen<NewCategory, NewCategory
                        [this](const std::string& text) {
                          if (!asked_ || !held_.created) return;
                          password_ = winrt::to_hstring(text);
+                         hidesPassword_ = false;
                          Redraw();
+                         TellSecret();
                        });
   }
 
   NewCategorySnapshot held_;
   HeldList<urnet::SidecarMailCategoryChoice> choices_;
   hstring password_;
+  // it is behind its Show
+  bool hidesPassword_ = false;
   bool asked_ = false;
 };
 
