@@ -90,7 +90,9 @@ class PlanScreen final : public ControllerScreen<Controller, Snapshot> {
  protected:
   void Draw(const Snapshot* snapshot) override {
     shown_ = snapshot ? std::optional(*snapshot) : std::nullopt;
-    const std::wstring unavailable{Loc("bot_work_unavailable")};
+    // another of the person's devices runs it, or it is over
+    const bool elsewhere = shown_ && shown_->read && shown_->read->error_id == urnet::SidecarPlanRunNotHere;
+    const std::wstring unavailable{elsewhere ? Loc("bot_work_not_here") : Loc("bot_work_unavailable")};
     std::vector<kit::Item> items{ReadItem(
         snapshot,
         {.empty = unavailable, .failed = unavailable, .unavailable = unavailable, .notAllowed = std::wstring(Loc("models_not_allowed"))})};
@@ -377,7 +379,10 @@ void AddPlan(Areas& areas, std::shared_ptr<RunLink> link) {
   add("programs.plan-items", SamplePlanItems());
   add("programs.plan-elsewhere", SampleItemsElsewhere());
   add("programs.plan-none", SamplePlanWithoutGoal());
-  add("programs.plan-unavailable", SamplePlanState(urnet::SidecarReadUnavailable));
+  Snapshot state = SamplePlanState(urnet::SidecarReadUnavailable);
+  add("programs.plan-unavailable", state);
+  state.read->error_id = urnet::SidecarPlanRunNotHere;
+  add("programs.plan-not-here", state);
 }
 
 }  // namespace urnw::sidecar::bot

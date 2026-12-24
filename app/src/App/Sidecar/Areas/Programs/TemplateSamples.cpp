@@ -43,8 +43,11 @@ urnet::SidecarTemplate Lint() {
   return Template("lint", "Find and fix lint", "1.4.0", "Runs the checks of each language and fixes what they find, a few at a time.");
 }
 urnet::SidecarTemplate Evals() {
-  return Template("evals", "Measure your rules", "1.1.0",
-                  "Runs the same tasks with and without a rule of the repository, and says which one helps.");
+  urnet::SidecarTemplate one =
+      Template("evals", "Measure your rules", "1.1.0",
+               "Runs the same tasks with and without a rule of the repository, and says which one helps.");
+  one.can_draft = true;
+  return one;
 }
 
 urnet::SidecarTemplateFile File(const char* path, const char* action) {
