@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 
+#include "PageContext.h"
 #include "Sidecar/Kit/Kit.h"
 #include "Sidecar/Shell/Parts.h"
 #include "urnetwork_sdk.hpp"
@@ -16,6 +17,7 @@
 namespace urnw::sidecar::compute {
 
 using kit::hstring;
+using pages::Loc;
 
 hstring CloudName(const std::string& cloud);
 hstring CloudKindWords(const std::string& kind);

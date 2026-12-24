@@ -960,6 +960,7 @@ class RunScreen final : public Screen {
   WorkBar work_;
   RedactMenu redact_;
   NamedFilesFound found_;
+  const Post main_ = host().MakeLoops().main;
   NamedFiles sampleFiles_;
   ThreadList thread_;
   Composer composer_;

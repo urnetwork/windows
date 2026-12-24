@@ -20,6 +20,7 @@
 
 #include "Sidecar/Areas/Bot/BotParts.h"
 #include "Sidecar/Areas/Bot/Conversation.h"
+#include "Sidecar/Areas/Bot/FeedScreen.h"
 #include "Sidecar/Areas/Bot/FileCards.h"
 #include "Sidecar/Areas/Bot/FileField.h"
 #include "Sidecar/Areas/Programs/DiffParts.h"

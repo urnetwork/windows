@@ -8,9 +8,12 @@
 #include <string_view>
 #include <utility>
 
+#include "Sidecar/Areas/Bot/BotWords.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 
 namespace urnw::sidecar::compute {
+
+using bot::CountIn;
 
 namespace {
 
