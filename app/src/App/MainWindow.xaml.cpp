@@ -2414,6 +2414,7 @@ void MainWindow::OnSidecarChanged() {
   } else {
     OpenSidecarShell();
   }
+  settings_->ShowStartupSidecarLine(urnw::App().sidecarHost().endsWithApp());
   settings_->ShowSidecarRows(sidecarShell_->SettingsGroups());
 }
 
@@ -2421,7 +2422,6 @@ void MainWindow::OpenSidecarShell() {
   sidecarShown_ = true;
   // Support's section is the conversation, so the survey is Settings'
   settings_->ShowSurveyRow(true);
-  settings_->ShowStartupSidecarLine(true);
   auto weak = get_weak();
   sidecarShell_ = urnw::sidecar::SidecarShell::Open(
       urnw::App().sidecarHost(),

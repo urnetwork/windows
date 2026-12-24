@@ -4652,8 +4652,11 @@ std::pair<urnet::SidecarDaemon, urnet::Api> SdkHost::OpenSidecarDaemon(std::uint
   // no presence signer: Windows has none yet, and the daemon refuses what needs
   // one in its own words. It returns at once and asks the daemon on its own thread
   urnet::Api api = networkSpace_->getApi();
-  urnet::SidecarDaemon daemon =
-      api.openSidecarDaemon(asyncLocalState_->getLocalState(), {}, urnet::defaultSidecarDaemonSettings());
+  urnet::SidecarDaemonSettings settings =
+      urnet::defaultSidecarDaemonSettings().value_or(urnet::SidecarDaemonSettings{});
+  // this process runs it, unless the person's own ur does; no program is started
+  settings.in_app = true;
+  urnet::SidecarDaemon daemon = api.openSidecarDaemon(asyncLocalState_->getLocalState(), {}, settings);
   return {std::move(daemon), std::move(api)};
 }
 

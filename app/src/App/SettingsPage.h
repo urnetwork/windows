@@ -76,9 +76,9 @@ class SettingsPage {
   // General > Rate URnetwork, which opens the feedback page. It shows while the
   // sidecar's shell has Support's place for the conversation (Q-UI-16).
   void ShowSurveyRow(bool shown);
-  // Under "Launch URnetwork on system startup", while the sidecar's shell is open: the
-  // sidecar runs in this app, so mail and Bot go on in the tray and end with Quit
-  // (owner decision, 2026-12-24; there is no second switch for it).
+  // Under "Launch URnetwork on system startup", while the sidecar's shell is open and
+  // this app runs the sidecar: mail and Bot go on in the tray and end with Quit (owner
+  // decision, 2026-12-24; there is no second switch for it).
   void ShowStartupSidecarLine(bool shown);
   // Brings the row that says whether this build is current into view.
   void ShowUpdateRow();

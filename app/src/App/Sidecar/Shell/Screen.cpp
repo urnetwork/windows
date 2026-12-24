@@ -233,7 +233,7 @@ std::vector<kit::Item> HostStateItems(SidecarHost& host, std::function<void()> r
   // the first look has said nothing yet: a placeholder, as for any first read
   if (daemon.state != "starting" || !daemon.busyId.empty()) {
     read.view.body = ReadBody::Message;
-    read.view.message = Localized(DaemonWordsKey(daemon.reasonId, daemon.actionId, daemon.busyId));
+    read.view.message = Localized(DaemonWordsKey(daemon.reasonId, daemon.actionId, daemon.busyId, daemon.inApp));
     if (const char* label = DaemonActionKey(daemon.actionId)) {
       read.action = kit::Action{
           .label = Loc(label),
@@ -244,7 +244,7 @@ std::vector<kit::Item> HostStateItems(SidecarHost& host, std::function<void()> r
     }
   }
   std::vector<kit::Item> items{{.key = "daemon", .part = std::move(read)}};
-  if (const char* error = DaemonActionErrorKey(daemon.actionErrorId)) {
+  if (const char* error = DaemonActionErrorKey(daemon.actionErrorId, daemon.inApp)) {
     items.push_back({.key = "daemon-error", .part = kit::Note{Loc(error)}});
   }
   return items;

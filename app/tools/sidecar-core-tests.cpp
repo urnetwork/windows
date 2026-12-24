@@ -151,7 +151,7 @@ void DaemonWordsCases() {
   const std::vector<std::pair<std::string, std::string>> reasons = {
       {"signed_out", "sidecar_state_not_signed_in"}, {"no_device", "sidecar_state_setting_up"},
       {"unsupported", "ur_unsupported"},             {"not_installed", "ur_not_installed"},
-      {"no_daemon", "ur_not_running"},               {"start_failed", "ur_start_failed"},
+      {"no_daemon", "sidecar_state_unavailable"},    {"start_failed", "sidecar_state_open_failed"},
       {"refused", "ur_refused"},                     {"no_sidecar", "ur_not_ready"},
       {"locked", "ur_locked"},                       {"keystore_lost", "sidecar_state_keystore_lost"},
       {"not_paired", "ur_not_set_up"},               {"other_sign_in", "ur_other_sign_in"},
@@ -159,16 +159,28 @@ void DaemonWordsCases() {
       {"a_newer_reason", "sidecar_state_unavailable"}, {"", "sidecar_state_unavailable"},
   };
   for (const auto& [reason, key] : reasons) {
-    Check(DaemonWordsKey(reason, "", "") == key, "words: no ur, " + reason);
+    Check(DaemonWordsKey(reason, "", "", false) == key, "words: no sidecar here, " + reason);
   }
-  Check(DaemonWordsKey("other_version", "restart", "") == std::string("ur_restart_needed") &&
-            DaemonWordsKey("other_version", "update_ur", "") == std::string("ur_older_than_app") &&
-            DaemonWordsKey("other_version", "update_app", "") == std::string("ur_newer_than_app"),
+  // this process runs the daemon: no line speaks of an ur, but for the one whose pass only ur takes
+  const std::map<std::string, std::string> inApp = {
+      {"refused", "sidecar_state_unavailable"},
+      {"no_sidecar", "sidecar_state_open_failed"},
+      {"other_sign_in", "sidecar_state_other_sign_in"},
+      {"failed", "sidecar_state_unavailable"},
+  };
+  for (const auto& [reason, key] : reasons) {
+    const auto own = inApp.find(reason);
+    Check(DaemonWordsKey(reason, "", "", true) == (own == inApp.end() ? key : own->second),
+          "words: no sidecar in this app, " + reason);
+  }
+  Check(DaemonWordsKey("other_version", "restart", "", false) == std::string("ur_restart_needed") &&
+            DaemonWordsKey("other_version", "update_ur", "", false) == std::string("ur_older_than_app") &&
+            DaemonWordsKey("other_version", "update_app", "", false) == std::string("ur_newer_than_app"),
         "words: which of the two is older");
-  Check(DaemonWordsKey("other_version", "restart", "restart") == std::string("ur_restarting") &&
-            DaemonWordsKey("no_daemon", "retry", "start") == std::string("ur_starting") &&
-            DaemonWordsKey("not_paired", "pair", "pair") == std::string("sidecar_state_setting_up") &&
-            DaemonWordsKey("no_daemon", "retry", "other") == std::string("ur_busy_other"),
+  Check(DaemonWordsKey("other_version", "restart", "restart", false) == std::string("ur_restarting") &&
+            DaemonWordsKey("no_daemon", "retry", "start", false) == std::string("sidecar_state_starting") &&
+            DaemonWordsKey("not_paired", "pair", "pair", true) == std::string("sidecar_state_setting_up") &&
+            DaemonWordsKey("no_daemon", "retry", "other", true) == std::string("ur_busy_other"),
         "words: what is under way stands for the reason");
 
   Check(DaemonActionKey("retry") == std::string("retry") && DaemonActionKey("pair") == std::string("ur_set_up_computer") &&
@@ -185,10 +197,14 @@ void DaemonWordsCases() {
       {"restart_failed", "ur_restart_failed"},          {"daemon_lost", "ur_ended"},
       {"a_newer_error", "sidecar_state_unavailable"},
   };
-  Check(!DaemonActionErrorKey(""), "words: no failure, no line");
+  Check(!DaemonActionErrorKey("", false) && !DaemonActionErrorKey("", true), "words: no failure, no line");
   for (const auto& [error, key] : errors) {
-    Check(DaemonActionErrorKey(error) == key, "words: why an action failed, " + error);
+    Check(DaemonActionErrorKey(error, false) == key, "words: why an action failed, " + error);
   }
+  Check(DaemonActionErrorKey("pair_unready", true) == std::string("sidecar_state_starting") &&
+            DaemonActionErrorKey("daemon_lost", true) == std::string("sidecar_state_unavailable") &&
+            DaemonActionErrorKey("pair_limit", true) == std::string("ur_set_up_limit"),
+        "words: and of this app's own daemon without an ur");
 }
 
 // ---- the connection -----------------------------------------------------------

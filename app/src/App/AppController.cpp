@@ -693,7 +693,7 @@ void AppController::Shutdown(lifetime::Ending ending) {
   // waited for last, so the user's Disconnect never waits for it (ExitDrain.h).
   const auto start = std::chrono::steady_clock::now();
   const auto sidecarCap = exitdrain::SidecarCapFor(plan.stopService);
-  sidecar_.BeginEnd();
+  sidecar_.BeginEnd(sidecarCap);
   // The user's Quit ends the tunnel and the provider too (owner decision,
   // 2026-10-05). Last before the exit, with the window and the tray already
   // gone, because it holds this thread: the user's Disconnect still queued
@@ -2007,7 +2007,7 @@ void AppController::ShowWindowImpl(const POINT* anchor) {
     window_.Activated([this](auto const&, WindowActivatedEventArgs const& args) {
       windowFocused_ = args.WindowActivationState() != WindowActivationState::Deactivated;
       balance_.SetFocused(windowFocused_);
-      sidecar_.SetForeground(windowFocused_);
+      sidecar_.SetForeground(windowFocused_, windowHwnd_);
       SetSidecarSight();
       // a person is at the window: no cover stays that an unheard unlock left
       if (windowFocused_) SetSidecarLocked(false);

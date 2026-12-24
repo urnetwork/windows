@@ -1,11 +1,13 @@
 // The app's sidecar, and the gate over all its screens.
 //
-// Windows hosts no Sidecar: agents, mail and files live in `ur daemon`, which
-// outlives this window, and the app holds one SidecarDaemon to it for the
-// signed-in session (Core/Connection.h; the sdk starts the daemon, attaches and
-// keeps the keys). The gate is the sdk's one rule for every app, from its shell
-// controller (Core/Gate.h): closed until that says open, and then no daemon is
-// looked for or started and the app is what it was.
+// Agents, mail and files live in the sidecar daemon, which the sdk runs in this
+// process and which goes on with the window closed, until the app ends (owner
+// decision, 2026-12-24). Where the person's own `ur` runs one already, that one is
+// used and none is run here. For the signed-in session the app holds one
+// SidecarDaemon to it (Core/Connection.h; the sdk attaches and keeps the keys). The
+// gate is the sdk's one rule for every app, from its shell controller (Core/Gate.h):
+// closed until that says open, and until then no daemon is looked for or run and the
+// app is what it was.
 //
 // Who may do what, which states exist and what they say are the sdk's; this class
 // connects and closes. On the UI thread, but for what MakeLoops gives.
@@ -113,8 +115,9 @@ class SidecarHost {
   // The signed-in session, by SdkHost's auth epoch, or none.
   void SetSignIn(std::optional<uint64_t> signIn);
   std::optional<uint64_t> signIn() const { return gate_.signIn(); }
-  // The window came to the front or left it.
-  void SetForeground(bool foreground);
+  // The window came to the front or left it. In front, Windows' own password prompt
+  // opens over it.
+  void SetForeground(bool foreground, HWND window);
   // The session's device was made: the sidecar's forwarding goes through it.
   void OnDevice();
 
@@ -128,6 +131,9 @@ class SidecarHost {
   // here.
   const std::shared_ptr<const Attached>& attached() const { return gate_.connection().sidecar(); }
   uint64_t generation() const { return gate_.connection().generation(); }
+  // Mail and Bot stop on this computer when the app ends: the person's own ur, which
+  // would go on, does not have them.
+  bool endsWithApp() const { return !attached() || daemon().inApp; }
 
   // The signed-in member's Api, for a controller that is there without a sidecar. The
   // answer is called off the UI thread, and is empty once the sign-in has passed.
@@ -137,8 +143,9 @@ class SidecarHost {
   Loops MakeLoops() const;
 
   // The app is ending and its pages are gone: the sidecar takes no more work,
-  // finishes the act under way and closes, off the UI thread.
-  void BeginEnd();
+  // finishes the act under way and closes, off the UI thread, in `budget`. The
+  // person's own ur goes on.
+  void BeginEnd(std::chrono::milliseconds budget);
   // Waits for that until `deadline`. False if it still runs: the caller must then
   // outlive it, as the process does.
   bool AwaitEnd(std::chrono::steady_clock::time_point deadline);
@@ -151,6 +158,8 @@ class SidecarHost {
   const Callbacks callbacks_;
   Workers workers_;
   std::string logged_ = "closed";
+  // the gate's, and the daemon's end after its last call
+  const Loops loops_;
   Gate<urnet::SidecarShellViewController, urnet::SidecarShellSnapshot, DesktopDaemon, Attached> gate_;
 };
 
