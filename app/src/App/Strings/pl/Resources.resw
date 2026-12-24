@@ -1465,6 +1465,10 @@
     <value>Co mówi agent</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the agent’s own words about what it asks. The agent wrote them, not the app.</comment>
   </data>
+  <data name="approval_field_also_read" xml:space="preserve">
+    <value>Ta sesja przeczytała też</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the other git repositories outside URnetwork that the session has read, a hint that something may be carried from them into this one.</comment>
+  </data>
   <data name="approval_field_amount_kept" xml:space="preserve">
     <value>Odłożone</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the amount of money set aside for an enclave’s month.</comment>
@@ -1472,6 +1476,10 @@
   <data name="approval_field_answer_by" xml:space="preserve">
     <value>Odpowiedź do</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the date and time when the request ends if nobody answers it.</comment>
+  </data>
+  <data name="approval_field_branch" xml:space="preserve">
+    <value>Gałąź</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a git branch’s name, which a push changes.</comment>
   </data>
   <data name="approval_field_budget" xml:space="preserve">
     <value>Budżet</value>
@@ -1484,6 +1492,10 @@
   <data name="approval_field_budget_period" xml:space="preserve">
     <value>Budżet jest na</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Each day, Each month or Each run: how long a budget lasts.</comment>
+  </data>
+  <data name="approval_field_commits" xml:space="preserve">
+    <value>Najnowsze commity</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the first line of each of the newest commits a push sends.</comment>
   </data>
   <data name="approval_field_confirm" xml:space="preserve">
     <value>Potwierdzenie</value>
@@ -1577,6 +1589,14 @@
     <value>Środowisko uruchomieniowe</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the software that runs the agent’s session, such as Codex.</comment>
   </data>
+  <data name="approval_field_host_runs" xml:space="preserve">
+    <value>Zmienione pliki, które uruchamia serwer Git</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the names of changed files that tell the git host what to run, a build or a test.</comment>
+  </data>
+  <data name="approval_field_host_runs_more" xml:space="preserve">
+    <value>Więcej takich plików</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: more changed files that tell the git host what to run, beside those listed.</comment>
+  </data>
   <data name="approval_field_input" xml:space="preserve">
     <value>Dane wejściowe polecenia</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the text a command reads as its input.</comment>
@@ -1613,6 +1633,14 @@
     <value>Kwota na miesiąc odłożona</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Yes or No: whether the money for a whole month is set aside for a cloud machine.</comment>
   </data>
+  <data name="approval_field_new_commits" xml:space="preserve">
+    <value>Nowe commity</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: the commits a branch on the git host gets.</comment>
+  </data>
+  <data name="approval_field_older_commits" xml:space="preserve">
+    <value>Starsze commity spoza listy</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: the commits a push sends that aren’t listed above, older than those.</comment>
+  </data>
   <data name="approval_field_path" xml:space="preserve">
     <value>Ścieżka</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the path of a file in a repository.</comment>
@@ -1620,6 +1648,10 @@
   <data name="approval_field_permissions" xml:space="preserve">
     <value>Uprawnienia</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the permissions an agent’s session runs with, as its software calls them.</comment>
+  </data>
+  <data name="approval_field_plain_letters" xml:space="preserve">
+    <value>Nazwa zapisana prostymi literami</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a branch’s or a tag’s name again, with each letter outside A to Z written as its code, since other letters can look like these.</comment>
   </data>
   <data name="approval_field_ports" xml:space="preserve">
     <value>Porty</value>
@@ -1677,9 +1709,25 @@
     <value>Wartość</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what a DNS record says, such as an IP address.</comment>
   </data>
+  <data name="approval_field_ref_change" xml:space="preserve">
+    <value>Co się tam stanie</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what a push does to the branch or the tag on the git host: New there, Deleted there.</comment>
+  </data>
   <data name="approval_field_region" xml:space="preserve">
     <value>Region</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the cloud region an enclave runs in.</comment>
+  </data>
+  <data name="approval_field_replaced_commits" xml:space="preserve">
+    <value>Zastąpione commity</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: the commits a branch on the git host no longer has after the push.</comment>
+  </data>
+  <data name="approval_field_replaced_commits_at_least" xml:space="preserve">
+    <value>Zastąpione commity, co najmniej</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. As Commits replaced, where the device could only count that there are at least so many.</comment>
+  </data>
+  <data name="approval_field_repository" xml:space="preserve">
+    <value>Repozytorium</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the host and path of a git repository, as an agent asks to use it or to push to it.</comment>
   </data>
   <data name="approval_field_repository_id" xml:space="preserve">
     <value>Identyfikator repozytorium</value>
@@ -1724,6 +1772,10 @@
   <data name="approval_field_size" xml:space="preserve">
     <value>Rozmiar maszyny</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of a cloud machine’s size, such as cpu-2.</comment>
+  </data>
+  <data name="approval_field_tag" xml:space="preserve">
+    <value>Tag</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a git tag’s name, which a push changes. Not a label for sorting.</comment>
   </data>
   <data name="approval_field_tainted" xml:space="preserve">
     <value>Czytał treści z zewnątrz</value>
@@ -1885,9 +1937,37 @@
     <value>Usuwa wszystkie rekordy o tej nazwie i typie.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A DNS record that an agent deletes.</comment>
   </data>
+  <data name="approval_note_does_delete_ref" xml:space="preserve">
+    <value>Ten push usuwa gałąź lub tag na serwerze Git.</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, the first of a push that deletes a branch or a tag on the git host.</comment>
+  </data>
   <data name="approval_note_does_finish_work" xml:space="preserve">
     <value>Zatwierdzenie scala i wysyła tę pracę zgodnie z podanym tu planem.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Open pieces of an agent’s work are merged and pushed; each step stands on the page.</comment>
+  </data>
+  <data name="approval_note_does_git_cloud" xml:space="preserve">
+    <value>Od teraz agenci na Twoich komputerach w chmurze mogą czytać to repozytorium. To, co tam przeczytają, może trafić do internetu.</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: what approving does, for a repository that agents on the person’s cloud computers ask for.</comment>
+  </data>
+  <data name="approval_note_does_git_list" xml:space="preserve">
+    <value>Od teraz Twoi agenci mogą czytać to repozytorium, dopóki nie usuniesz go ze swojej listy. O każdy push nadal zapytamy.</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: what approving does, for a repository on a git host outside URnetwork that isn’t on the person’s list yet.</comment>
+  </data>
+  <data name="approval_note_does_git_run" xml:space="preserve">
+    <value>To repozytorium jest na Twojej liście, ale nie zostało wybrane dla tego zaplanowanego programu. Zatwierdzenie zezwala na nie w tym uruchomieniu. Aby zezwolić na stałe, zmień harmonogram programu.</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: why a scheduled program’s run asks for a repository the person already allowed, and what approving does.</comment>
+  </data>
+  <data name="approval_note_does_git_session" xml:space="preserve">
+    <value>To repozytorium jest na Twojej liście, ale sesja przeczytała tekst z zewnątrz, który może zmylić agenta. Zatwierdzenie zezwala na nie w tej sesji.</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: why a session asks again for a repository the person already allowed, and what approving does.</comment>
+  </data>
+  <data name="approval_note_does_git_use" xml:space="preserve">
+    <value>Agent prosi o użycie podanego tu repozytorium Git.</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, for a repository whose request this device can’t read whole.</comment>
+  </data>
+  <data name="approval_note_does_host_runs" xml:space="preserve">
+    <value>Zmienia pliki, które mówią serwerowi Git, co uruchomić.</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, after the one that says what the push does: it changes build or test files, which the git host runs.</comment>
   </data>
   <data name="approval_note_does_import" xml:space="preserve">
     <value>Uruchamia to, co zaimportowano, w ramach podanego tu budżetu miesięcznego. Zatrzymana nic nie kosztuje.</value>
@@ -1925,6 +2005,10 @@
     <value>To urządzenie może dawać tamtejszym agentom zadania, kierować nimi i je zatrzymywać. Wydają budżet swojego sponsora. Nie może uruchamiać nowych agentów ani otwierać powłoki.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. One device asks to work with the agents that run on another.</comment>
   </data>
+  <data name="approval_note_does_move_tag" xml:space="preserve">
+    <value>Ten push przenosi tag, który serwer Git ma teraz.</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, the first of a push that moves a tag to another commit on the git host.</comment>
+  </data>
   <data name="approval_note_does_open_address" xml:space="preserve">
     <value>Agent sam złożył ten adres. Strona dostaje cały adres, ze wszystkim, co agent w nim wpisał.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An agent asks to open a web address that no page or person gave it.</comment>
@@ -1937,9 +2021,21 @@
     <value>Jej cena nie jest tu znana.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. No price stands on the page, since the cloud provider’s is not known.</comment>
   </data>
+  <data name="approval_note_does_push" xml:space="preserve">
+    <value>Zatwierdzenie wysyła ten push na serwer Git, jeden raz.</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: what approving a push to a git host does, where nothing there is taken away.</comment>
+  </data>
+  <data name="approval_note_does_push_again" xml:space="preserve">
+    <value>Ta sesja prosiła już wcześniej o dokładnie ten push.</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, the last: the session has had an answer to exactly this push before.</comment>
+  </data>
   <data name="approval_note_does_raise_budget" xml:space="preserve">
     <value>Potem można wydać kwotę do nowego budżetu.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An agent asks for more money to spend; the new amount stands on the page.</comment>
+  </data>
+  <data name="approval_note_does_replace_commits" xml:space="preserve">
+    <value>Ten push zastępuje commity, które serwer Git ma teraz.</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, the first of a push that takes commits away on the git host (a forced push).</comment>
   </data>
   <data name="approval_note_does_schedule" xml:space="preserve">
     <value>Program działa w tych porach bez pytania, w podanych tu granicach, dopóki się nie zmieni.</value>
@@ -2280,6 +2376,26 @@
   <data name="approval_word_record_unread" xml:space="preserve">
     <value>Nie można odczytać zapisu pracy agenta</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks.</comment>
+  </data>
+  <data name="approval_word_ref_adds" xml:space="preserve">
+    <value>Dochodzą nowe commity</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What happens there: the branch keeps what it has and gets new commits.</comment>
+  </data>
+  <data name="approval_word_ref_deletes" xml:space="preserve">
+    <value>Usuwane tam</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What happens there: the branch or the tag is gone from the git host afterwards.</comment>
+  </data>
+  <data name="approval_word_ref_moves" xml:space="preserve">
+    <value>Przeniesiony na inny commit</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What happens there: the tag names another commit afterwards.</comment>
+  </data>
+  <data name="approval_word_ref_new" xml:space="preserve">
+    <value>Tam nowe</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What happens there: the branch or the tag doesn’t exist on the git host yet.</comment>
+  </data>
+  <data name="approval_word_ref_replaces" xml:space="preserve">
+    <value>Commity tam są zastępowane</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What happens there: commits the branch has on the git host are gone from it afterwards.</comment>
   </data>
   <data name="approval_word_same_program" xml:space="preserve">
     <value>Inna sesja tej samej aplikacji przeczytała obcą treść</value>
@@ -5018,10 +5134,6 @@
     <value>Na liście</value>
     <comment>Android Account Bridge BR1 status for an endpoint that this device publishes in its list.</comment>
   </data>
-  <data name="bridge_live_updates" xml:space="preserve">
-    <value>Aktualizacje na żywo</value>
-    <comment>Account Bridge. Review the listeners publishing disclosure for live updates.</comment>
-  </data>
   <data name="bridge_member_device" xml:space="preserve">
     <value>Urządzenie członka</value>
     <comment>Android Account Bridge BR1 ownership label for a device belonging to another network member.</comment>
@@ -5041,6 +5153,18 @@
   <data name="bridge_no_matching" xml:space="preserve">
     <value>Nie znaleziono pasujących opublikowanych punktów końcowych.</value>
     <comment>Account Bridge endpoint and device controls. No matching published endpoints.</comment>
+  </data>
+  <data name="bridge_not_live" xml:space="preserve">
+    <value>Ta lista nie jest na żywo</value>
+    <comment>Bridge (BR1). The title of a card over the devices: the list doesn't follow the network until this device shares its own.</comment>
+  </data>
+  <data name="bridge_not_live_admin" xml:space="preserve">
+    <value>Zmiany nie pojawią się tutaj, dopóki właściciel lub administrator nie zgodzi się udostępniać list urządzeń.</value>
+    <comment>Bridge (BR1). Under “This list isn’t live”, where only an Owner or Admin can agree.</comment>
+  </data>
+  <data name="bridge_not_live_you" xml:space="preserve">
+    <value>Zmiany nie pojawią się tutaj, dopóki nie zgodzisz się udostępniać listy tego urządzenia.</value>
+    <comment>Bridge (BR1). Under “This list isn’t live”, over a button that opens what is shared.</comment>
   </data>
   <data name="bridge_own_device" xml:space="preserve">
     <value>Twoje inne urządzenie</value>
@@ -5129,6 +5253,10 @@
   <data name="bridge_service_type" xml:space="preserve">
     <value>Typ usługi DNS-SD</value>
     <comment>Account Bridge endpoint and device controls. DNS-SD service type</comment>
+  </data>
+  <data name="bridge_share_list" xml:space="preserve">
+    <value>Udostępnij listę tego urządzenia</value>
+    <comment>Bridge (BR1). The title of the page that says what sharing this device's list tells other devices.</comment>
   </data>
   <data name="bridge_tagged_device" xml:space="preserve">
     <value>Oznaczone urządzenie</value>
@@ -6240,9 +6368,13 @@ właściwy sposób</value>
     <value>Kto przysłał pocztę</value>
     <comment>Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. The menu action of a login, and the title of the sheet it opens, which lists who has sent mail to that login's address.</comment>
   </data>
+  <data name="burner_logins" xml:space="preserve">
+    <value>Loginy</value>
+    <comment>Burner, a product name, is the app's private email and password manager. The title over the person's saved logins that have no category: a list on Burner's home (B1 in DESIGN-UI.md), and the page of that list (B6).</comment>
+  </data>
   <data name="burner_logins_failed" xml:space="preserve">
     <value>Nie udało się odczytać Twoich loginów.</value>
-    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A line over the categories: the saved logins could not be read.</comment>
+    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A line over the categories, or in place of the logins while mail is off: the saved logins could not be read.</comment>
   </data>
   <data name="burner_logins_not_consented" xml:space="preserve">
     <value>To urządzenie nie może odczytać Twoich loginów.</value>
@@ -6254,7 +6386,11 @@ właściwy sposób</value>
   </data>
   <data name="burner_mail_off" xml:space="preserve">
     <value>Poczta nie jest jeszcze włączona w tej sieci</value>
-    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Shown in place of everything while the network has no mail.</comment>
+    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Shown at the top while mail is off for the network, in place of the inboxes, groups and categories. The person's saved logins, where there are any, stand below it.</comment>
+  </data>
+  <data name="burner_mail_off_gives" xml:space="preserve">
+    <value>Poczta daje Ci adres i miejsce na Twoje loginy.</value>
+    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. It stands under the line that mail isn't on for this network yet, where the network never had mail: what mail brings. A login can't be saved before.</comment>
   </data>
   <data name="burner_mail_tools" xml:space="preserve">
     <value>Narzędzia poczty</value>
@@ -8545,7 +8681,7 @@ właściwy sposób</value>
     <comment>Warning before a compute plan change can create an immediate prorated Stripe invoice.</comment>
   </data>
   <data name="compute_tier_compare" xml:space="preserve">
-    <value>Porównaj plany i sprawdź, na co wystarczą środki</value>
+    <value>Porównaj plany i sprawdź, na co wystarczą kredyty</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). Compare plans and see what credits buy</comment>
   </data>
   <data name="compute_tier_credits" xml:space="preserve">
@@ -9692,6 +9828,22 @@ właściwy sposób</value>
     <value>Otwórz {0} ({1}) i nadaj innemu członkowi rolę właściciela przed usunięciem konta.</value>
     <comment>Android Account and Team deletion, A3. Open {team} ({id}) and make another member an Owner before deleting your account.</comment>
   </data>
+  <data name="delete_account_save_first" xml:space="preserve">
+    <value>Najpierw zapisz to, co chcesz zachować. Wyeksportowana kopia pozostaje zaszyfrowana i po usunięciu konta nic jej nie otworzy.</value>
+    <comment>The same page, right after each of the three sentences delete_account_storage_*. A copy exported from the app opens only with keys that go with the account, so the person has to save what they want to keep in another way, before they delete.</comment>
+  </data>
+  <data name="delete_account_storage_either" xml:space="preserve">
+    <value>Jeśli w twojej sieci osobistej są poczta, zapisane loginy, sesje bota lub pliki, stracisz je na zawsze: to, co przechowuje URnetwork, i to, co jest na tym urządzeniu, zostanie usunięte, a tego, co jest na innych twoich urządzeniach, aplikacja nie będzie już mogła otworzyć.</value>
+    <comment>The page that deletes the person's account, under the question and before the delete button. One sentence for both places: it isn't known where these things are, or whether there are any, or a part is in each place. “Personal network” is the person's own, not a Team's.</comment>
+  </data>
+  <data name="delete_account_storage_hosted" xml:space="preserve">
+    <value>Twoja poczta, zapisane loginy, sesje bota i pliki w URnetwork zostaną trwale usunięte. Nikt nie może ich przywrócić.</value>
+    <comment>The page that deletes the person's account, under the question and before the delete button. Their mail, saved logins, bot sessions and files are stored by URnetwork, which deletes them with the account, with no way back.</comment>
+  </data>
+  <data name="delete_account_storage_own_devices" xml:space="preserve">
+    <value>Twoja poczta, zapisane loginy, sesje bota i pliki są na twoich własnych urządzeniach, a URnetwork nie ma ich kopii. Usunięcie konta trwale kasuje je z tego urządzenia. Na innych twoich urządzeniach zostaną, dopóki ich tam nie skasujesz, ale aplikacja nie będzie już mogła ich otworzyć.</value>
+    <comment>The page that deletes the person's account, under the question and before the delete button. The same things are stored on the person's own devices alone. Never say that removing the app erases them.</comment>
+  </data>
   <data name="delete_account_subscription_app_store" xml:space="preserve">
     <value>Twoja subskrypcja w App Store odnowi się {}.</value>
     <comment>Delete account sheet: the warning's line for an App Store subscription that will bill again. {date} is the end of its current period, already formatted by the app ("Jan 8, 2027"), inserted as is.</comment>
@@ -10090,7 +10242,7 @@ właściwy sposób</value>
   </data>
   <data name="dev_export_all_logs" xml:space="preserve">
     <value>Eksportuj wszystkie logi (surowe)</value>
-    <comment>Developer tools screen: action for exporting all diagnostic logs without redaction.</comment>
+    <comment>Developer tools screen: action for exporting all diagnostic logs as they were logged, addresses and ids included. Sign-in secrets alone are masked. “Raw” is the opposite of “redacted”.</comment>
   </data>
   <data name="dev_export_failed" xml:space="preserve">
     <value>Eksport nie powiódł się: {}</value>
@@ -18928,6 +19080,18 @@ treść świata</value>
     <value>Pokaż URnetwork</value>
     <comment>Tray menu item that brings the app window back to the front.</comment>
   </data>
+  <data name="sidecar_add_sign_in_first" xml:space="preserve">
+    <value>Najpierw dodaj logowanie do tego konta, aby móc do niego wrócić.</value>
+    <comment>The app's sidecar pages (Burner, Bot, Support, Storage), where only a new sign-in on this device brings them back (session_ended and person_unknown in sidecar/SidecarStatePresentation.kt), to a guest: someone on an account with no way to sign in. It follows "Signed out from another device. Sign in again to use this." or "Sign in to use this." and stands over the button Add sign-in method. Signing out first would leave them no way back to the account.</comment>
+  </data>
+  <data name="sidecar_sign_in_again_body" xml:space="preserve">
+    <value>Spowoduje to wylogowanie na tym urządzeniu i zakończenie połączenia VPN. Potem możesz zalogować się ponownie.</value>
+    <comment>The app's sidecar pages (Burner, Bot, Support, Storage), where only a new sign-in on this device brings them back (session_ended and person_unknown in sidecar/SidecarStatePresentation.kt). The question after "Sign in", before the app signs the person out; its buttons are Sign out and Cancel. The body: signing out also ends the VPN connection.</comment>
+  </data>
+  <data name="sidecar_sign_in_again_title" xml:space="preserve">
+    <value>Zalogować się ponownie?</value>
+    <comment>The app's sidecar pages (Burner, Bot, Support, Storage), where only a new sign-in on this device brings them back (session_ended and person_unknown in sidecar/SidecarStatePresentation.kt). The question after "Sign in", before the app signs the person out; its buttons are Sign out and Cancel. The title.</comment>
+  </data>
   <data name="sidecar_state_enroll_refused" xml:space="preserve">
     <value>Nie udało się tego skonfigurować na tym urządzeniu</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. Joining the network from this device was refused; the service's own message is shown beneath it. "this" is the screen's feature.</comment>
@@ -18943,6 +19107,14 @@ treść świata</value>
   <data name="sidecar_state_locked" xml:space="preserve">
     <value>Odblokuj to urządzenie, aby z tego korzystać</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. The device has not been unlocked since it started, so the sidecar's keys cannot be opened yet. "this" is the screen's feature.</comment>
+  </data>
+  <data name="sidecar_state_no_answer" xml:space="preserve">
+    <value>Serwer nie odpowiedział. Próba zostanie ponowiona automatycznie.</value>
+    <comment>Why Burner, Bot, Storage or Support can't open on this device yet: the device has a network, but URnetwork's server gave no answer while this device was being set up. The app asks again by itself, and the page has a Retry button beside it for somebody who doesn't want to wait. The server is one of ours, not a mail or web server of the person's.</comment>
+  </data>
+  <data name="sidecar_state_no_connection" xml:space="preserve">
+    <value>Brak połączenia. Konfiguracja będzie kontynuowana, gdy tylko znów będziesz online.</value>
+    <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot, Storage and Settings screens in place of their content and above Support's message field, with a Retry button, and on the Developer screen's sidecar line. The feature isn't set up on this phone yet, and the phone has no network. It goes on by itself once there is one.</comment>
   </data>
   <data name="sidecar_state_not_preview" xml:space="preserve">
     <value>Jeszcze niedostępne dla tej sieci</value>
@@ -18967,6 +19139,10 @@ treść świata</value>
   <data name="sidecar_state_open_failed" xml:space="preserve">
     <value>Nie udało się uruchomić na tym urządzeniu</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. The sidecar could not start on this device; the cause is shown beneath it.</comment>
+  </data>
+  <data name="sidecar_state_other_sign_in" xml:space="preserve">
+    <value>To urządzenie jest skonfigurowane dla innej osoby w Twojej sieci</value>
+    <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content, with no button, and on the Developer screen's sidecar line. A team is one network of several people, and what is set up on this device belongs to another of them, so it stays closed to the person who is signed in.</comment>
   </data>
   <data name="sidecar_state_paused" xml:space="preserve">
     <value>Wstrzymano, gdy aplikacja działa w tle</value>
@@ -20410,6 +20586,10 @@ takiego, jakim powinien być.</value>
     <value>Uwzględnij w kopii zapasowej tego telefonu</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): a switch, on by default, for whether the storage this phone holds goes into the phone's own operating-system backup.</comment>
   </data>
+  <data name="storage_being_set_up" xml:space="preserve">
+    <value>Twoja prywatna pamięć jest jeszcze konfigurowana. Spróbuj ponownie za chwilę.</value>
+    <comment>In place of a person's saved chats, programs and the like, in the Bot tab and on ur.io, while there is nowhere to keep them yet. Their private storage, which only their own devices can read, is made by the device they set up first. That is still running and finishes by itself.</comment>
+  </data>
   <data name="storage_cache_cap" xml:space="preserve">
     <value>Pamięć podręczna tego urządzenia: {0} z {1}</value>
     <comment>Account › Storage (ST3, ST4 in DESIGN-UI.md): another device holds the network's store; this device keeps a cache of it, {size} of its cap {cap} (sizes such as 400 MB and 2 GB).</comment>
@@ -20550,6 +20730,10 @@ takiego, jakim powinien być.</value>
     <value>Kopiowanie · {}</value>
     <comment>Account &gt; Storage, the Export row while it runs; {size} is how much was written so far</comment>
   </data>
+  <data name="storage_finish_first_device" xml:space="preserve">
+    <value>Otwórz URnetwork na urządzeniu skonfigurowanym jako pierwsze. Dokończy ono konfigurację Twojej prywatnej pamięci.</value>
+    <comment>In place of a person's saved chats, programs and the like, in the Bot tab and on ur.io, while there is nowhere to keep them yet. Their private storage, which only their own devices can read, is made by the device they set up first. This device can't make it, so the person has to open the app on the other one. "The device you set up first" is the first one of theirs that they signed in on and set up, not the first in a list.</comment>
+  </data>
   <data name="storage_full_body" xml:space="preserve">
     <value>Nowe pliki, poczta i historia nie są tam zapisywane, dopóki nie będzie miejsca. Czytanie i usuwanie działa, a poczta przychodząca czeka u nadawców.</value>
     <comment>Account &gt; Storage, under "Storage full on nas": what still works</comment>
@@ -20569,6 +20753,14 @@ takiego, jakim powinien być.</value>
   <data name="storage_indexer" xml:space="preserve">
     <value>Indekser magazynu</value>
     <comment>Account &gt; Storage: the row for the device that keeps one storage for all the person's devices, a feature name</comment>
+  </data>
+  <data name="storage_key_no_device" xml:space="preserve">
+    <value>Nie wiemy o żadnym innym Twoim urządzeniu, które ma klucz do Twojej prywatnej pamięci. Otwórz pozostałe urządzenia: któreś z nich może go jeszcze mieć.</value>
+    <comment>In place of a person's saved chats, programs and the like, in the Bot tab and on ur.io, on a device they added. Their private storage exists, but this device doesn't have the key that opens it, and we know of no other device of theirs that has it. We can't be sure: a device that was turned off early may have the key and not be known. So never say here that the key or the storage is lost. Opening a device that has the key passes it on by itself. The key is a cryptographic one: nobody types it or sees it. storage_key_other_device is the sentence when such a device is known.</comment>
+  </data>
+  <data name="storage_key_other_device" xml:space="preserve">
+    <value>Otwórz URnetwork na innym swoim urządzeniu. Przekaże ono temu urządzeniu klucz do Twojej prywatnej pamięci.</value>
+    <comment>In place of a person's saved chats, programs and the like, in the Bot tab and on ur.io, on a device they added. Their private storage exists, and only their own devices hold the key that opens it. This device doesn't have that key yet. Any other device of theirs that has it passes it on by itself once the app is open there. The key is a cryptographic one: nobody types it or sees it.</comment>
   </data>
   <data name="storage_keys_missing" xml:space="preserve">
     <value>Pamięć tego telefonu wróciła z kopii zapasowej, ale jej klucze nie. Przywróci je odzyskiwanie. Bez niego tej pamięci nie da się odczytać.</value>
@@ -20721,6 +20913,18 @@ takiego, jakim powinien być.</value>
   <data name="storage_move_which" xml:space="preserve">
     <value>Które przeniesienie</value>
     <comment>Moving storage: the title over several moves, one of which is shown</comment>
+  </data>
+  <data name="storage_moving" xml:space="preserve">
+    <value>Twoja pamięć jest właśnie przenoszona. Spróbuj ponownie za chwilę.</value>
+    <comment>In place of an error, on the pages of a person's saved chats, programs and settings in the Bot tab and on ur.io, when something can't be saved or read because this device is changing over from its own storage to the network's shared storage. It ends by itself. Storage is where the person's data is kept, on a device or with URnetwork; it doesn't mean free space on a disk. The page has a Try again button beside it.</comment>
+  </data>
+  <data name="storage_moving_waits" xml:space="preserve">
+    <value>Twoja pamięć jest nadal przenoszona. Przenoszenie będzie kontynuowane, gdy urządzenie {} będzie online.</value>
+    <comment>On the Storage page (ST3 in DESIGN-UI.md), and in place of an error on the pages of a person's saved chats, programs and settings. This device is changing over from its own storage to the network's shared storage, and has waited more than a minute for the device that holds that storage, which is off or away. Nothing is lost, and the move goes on by itself. Storage is where the person's data is kept; it doesn't mean free space on a disk. {device} is the name its owner gave that device; the app shortens it and isolates its direction. Before that minute: storage_moving; where the name isn't known: storage_moving_waits_unnamed.</comment>
+  </data>
+  <data name="storage_moving_waits_unnamed" xml:space="preserve">
+    <value>Twoja pamięć jest nadal przenoszona. Przenoszenie będzie kontynuowane, gdy urządzenie, na którym się znajduje, będzie online.</value>
+    <comment>On the Storage page (ST3 in DESIGN-UI.md), and in place of an error on the pages of a person's saved chats, programs and settings. This device is changing over from its own storage to the network's shared storage, and has waited more than a minute for the device that holds that storage, which is off or away. Nothing is lost, and the move goes on by itself. Storage is where the person's data is kept; it doesn't mean free space on a disk. storage_moving_waits is the same sentence with the device's name, which isn't known here.</comment>
   </data>
   <data name="storage_on_cloud_vm_aws" xml:space="preserve">
     <value>Na {0}, Twojej maszynie wirtualnej na koncie AWS {1}</value>
@@ -21130,6 +21334,14 @@ takiego, jakim powinien być.</value>
     <value>Zanim wyślesz pierwszą wiadomość</value>
     <comment>The Support tab's notice of who reads what is sent to support (S3 in DESIGN-UI.md), shown whole before the first message and whenever its facts change. The notice's own text comes from a signed policy, not from here. The sheet's title the first time.</comment>
   </data>
+  <data name="support_form_goes_to" xml:space="preserve">
+    <value>Ta wiadomość trafia do zespołu URnetwork razem z informacją o tym, co nie powiodło się na tym urządzeniu. Odpowiedzi nie pojawiają się tutaj. Aby otrzymać odpowiedź, napisz na support@ur.io.</value>
+    <comment>The Support page while Burner and Bot can't start on this device: a line above the Send button of a plain message field. The page shows, below this line, exactly what goes along with the message: a short code for what failed and the app's version. Nobody answers in the app: the message is only stored for the team. support@ur.io is an address, to be kept as it is.</comment>
+  </data>
+  <data name="support_form_offline" xml:space="preserve">
+    <value>Jesteś offline. Twoja wiadomość zostanie tutaj, dopóki jej nie wyślesz.</value>
+    <comment>The Support page while Burner and Bot can't start on this device: the device has no network, so the Send button is off. What the person typed stays in the field, and nothing is sent later without a press of the button.</comment>
+  </data>
   <data name="support_image_limit.one" xml:space="preserve">
     <value>Najwyżej {} zrzut ekranu w jednej wiadomości</value>
     <comment>The Support tab's sheet for adding to a message (S2 in DESIGN-UI.md), opened by the paperclip. The person chose more screenshots than one message takes. {count} is the number.</comment>
@@ -21478,9 +21690,249 @@ takiego, jakim powinien być.</value>
     <value>Dodaj do zespołu</value>
     <comment>Android Team TM2 title and primary Team action</comment>
   </data>
+  <data name="team_audit_api_key_created" xml:space="preserve">
+    <value>Utworzono klucz API</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_api_key_deleted" xml:space="preserve">
+    <value>Usunięto klucz API</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_app_disconnected" xml:space="preserve">
+    <value>Odłączono aplikację jednej osoby</value>
+    <comment>Team, the audit log. An Owner or Admin disconnected an app that another member had connected.</comment>
+  </data>
+  <data name="team_audit_auth_key_created" xml:space="preserve">
+    <value>Utworzono klucz uwierzytelniania</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_auth_key_revoked" xml:space="preserve">
+    <value>Unieważniono klucz uwierzytelniania</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_by" xml:space="preserve">
+    <value>Wykonał(a)</value>
+    <comment>Team, the audit log. In an event's details: the person, device or key that did it.</comment>
+  </data>
+  <data name="team_audit_certificate_changed" xml:space="preserve">
+    <value>Zmieniono własny certyfikat</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_certificate_due" xml:space="preserve">
+    <value>Własny certyfikat wymaga odnowienia</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_change_due" xml:space="preserve">
+    <value>Wykonano zaplanowaną zmianę</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_change_proposed" xml:space="preserve">
+    <value>Zaproponowano zmianę</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_change_signed" xml:space="preserve">
+    <value>Podpisano zmianę</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_charges_off" xml:space="preserve">
+    <value>Wyłączono płacenie za dane w innych witrynach</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_charges_on" xml:space="preserve">
+    <value>Włączono płacenie za dane w innych witrynach</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_device_access_ended" xml:space="preserve">
+    <value>Zakończono dostęp urządzenia</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_device_owner_changed" xml:space="preserve">
+    <value>Zmieniono właściciela urządzenia</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_domain_added" xml:space="preserve">
+    <value>Dodano domenę</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_domain_dropped" xml:space="preserve">
+    <value>Odrzucono domenę</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_domain_removed" xml:space="preserve">
+    <value>Usunięto domenę</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_domain_verified" xml:space="preserve">
+    <value>Zweryfikowano domenę</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_event" xml:space="preserve">
+    <value>Zdarzenie</value>
+    <comment>Team, the audit log. In an event's details: the server's own word for it, such as auth_key.create.</comment>
+  </data>
+  <data name="team_audit_group_changed" xml:space="preserve">
+    <value>Zmieniono grupę katalogu</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
   <data name="team_audit_log" xml:space="preserve">
     <value>Dziennik audytu</value>
     <comment>Android Account and Team: Audit log section; status appears on the next line.</comment>
+  </data>
+  <data name="team_audit_mail_records_asked" xml:space="preserve">
+    <value>Poproszono o poprawkę rekordów poczty</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_mail_records_changed" xml:space="preserve">
+    <value>Zmieniono rekordy poczty</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_mail_records_fault" xml:space="preserve">
+    <value>Rekordy poczty wymagają poprawki</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_mail_records_fixed" xml:space="preserve">
+    <value>Poprawiono rekordy poczty</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_network_alias_changed" xml:space="preserve">
+    <value>Zmieniono alias sieci</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_network_name_returned" xml:space="preserve">
+    <value>Przywrócono nazwę sieci</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_network_renamed" xml:space="preserve">
+    <value>Zmieniono nazwę sieci</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_oauth_client_created" xml:space="preserve">
+    <value>Utworzono klienta OAuth</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_oauth_client_revoked" xml:space="preserve">
+    <value>Unieważniono klienta OAuth</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_person_access_ended" xml:space="preserve">
+    <value>Zakończono dostęp osoby</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_person_added" xml:space="preserve">
+    <value>Dodano osobę</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_person_approved" xml:space="preserve">
+    <value>Zatwierdzono osobę</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_person_asked" xml:space="preserve">
+    <value>Poproszono o dodanie osoby</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_person_invited" xml:space="preserve">
+    <value>Zaproszono osobę</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_person_removed" xml:space="preserve">
+    <value>Usunięto osobę</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_person_withdrawn" xml:space="preserve">
+    <value>Wycofano prośbę o osobę</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_preapproval_added" xml:space="preserve">
+    <value>Dodano wstępne zatwierdzenie</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_project_not_restored" xml:space="preserve">
+    <value>Nie przywrócono projektu</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_project_partly_restored" xml:space="preserve">
+    <value>Częściowo przywrócono projekt</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_provider_added" xml:space="preserve">
+    <value>Dodano dostawcę tożsamości</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_records_changed" xml:space="preserve">
+    <value>Zmieniono rekordy DNS</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_records_paused" xml:space="preserve">
+    <value>Wstrzymano rekordy DNS</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_records_restored" xml:space="preserve">
+    <value>Przywracanie zmieniło rekordy DNS</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_records_resumed" xml:space="preserve">
+    <value>Wznowiono rekordy DNS</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_removal_signed" xml:space="preserve">
+    <value>Podpisano usunięcie</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_restriction_added" xml:space="preserve">
+    <value>Dodano ograniczenie</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_restriction_lifted" xml:space="preserve">
+    <value>Zniesiono ograniczenie</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_result" xml:space="preserve">
+    <value>Wynik</value>
+    <comment>Team, the audit log. In an event's details: the server's own word for how it ended.</comment>
+  </data>
+  <data name="team_audit_roles_changed" xml:space="preserve">
+    <value>Zmieniono role</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_sync_token_created" xml:space="preserve">
+    <value>Utworzono token synchronizacji katalogu</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_sync_turned_off" xml:space="preserve">
+    <value>Wyłączono synchronizację katalogu</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_target" xml:space="preserve">
+    <value>Dotyczy</value>
+    <comment>Team, the audit log. In an event's details: the person, device or key it was done to.</comment>
+  </data>
+  <data name="team_audit_team_created" xml:space="preserve">
+    <value>Utworzono zespół</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_web_name_added" xml:space="preserve">
+    <value>Dodano nazwę publiczną</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_web_name_checked" xml:space="preserve">
+    <value>Sprawdzono nazwę publiczną</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_web_name_removed" xml:space="preserve">
+    <value>Usunięto nazwę publiczną</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_webhook_added" xml:space="preserve">
+    <value>Dodano webhook</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_webhook_removed" xml:space="preserve">
+    <value>Usunięto webhook</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_webhook_skipped" xml:space="preserve">
+    <value>Webhook pominął zdarzenia</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
   </data>
   <data name="team_auth_client_secret" xml:space="preserve">
     <value>Tajny klucz klienta</value>
@@ -21501,6 +21953,30 @@ takiego, jakim powinien być.</value>
   <data name="team_billing" xml:space="preserve">
     <value>Rozliczenia</value>
     <comment>Team (TM1). The row for the team's seats and bill.</comment>
+  </data>
+  <data name="team_charges" xml:space="preserve">
+    <value>Płać za dane w cudzych witrynach</value>
+    <comment>Team (TM1). A switch: the team pays for its members' data on sites of other networks that ask visitors to pay. On by default.</comment>
+  </data>
+  <data name="team_charges_about" xml:space="preserve">
+    <value>Niektóre witryny proszą odwiedzających o płacenie za własne dane. Gdy ktoś z twojego zespołu się zgodzi, płaci zespół. Własnych witryn zespołu to nie dotyczy.</value>
+    <comment>Team (TM1). Under the switch “Pay for data on other people’s sites”.</comment>
+  </data>
+  <data name="team_charges_off_done" xml:space="preserve">
+    <value>Witryny otwarte teraz zatrzymają się w ciągu około 10 minut.</value>
+    <comment>Team (TM1). Under the switch, just after it was turned off.</comment>
+  </data>
+  <data name="team_charges_off_effect" xml:space="preserve">
+    <value>Wyłączenie kończy też to, na co członkowie już się zgodzili. Ponowne włączenie tego nie przywraca. Witryny, które wymagają płatności od odwiedzających, nie otworzą się twojemu zespołowi. Witryna otwarta teraz może zatrzymać się dopiero po około 10 minutach.</value>
+    <comment>Team (TM1). What turning it off does. Never say that it stops at once.</comment>
+  </data>
+  <data name="team_charges_off_title" xml:space="preserve">
+    <value>Przestać płacić za cudze witryny?</value>
+    <comment>Team (TM1). The question before the switch is turned off.</comment>
+  </data>
+  <data name="team_charges_who" xml:space="preserve">
+    <value>Może to zmienić właściciel, administrator lub administrator rozliczeń.</value>
+    <comment>Team (TM1). Under the same switch, for a member who can only see it. The three are roles.</comment>
   </data>
   <data name="team_create_continuity" xml:space="preserve">
     <value>Zmień plan swojej sieci osobistej. Urządzenia, adresy i poczta pozostaną w sieci, a Ty zostaniesz jej pierwszym właścicielem.</value>
@@ -21541,6 +22017,10 @@ takiego, jakim powinien być.</value>
   <data name="team_delete_key_warning" xml:space="preserve">
     <value>Usunięcie zespołu usuwa z urządzenia jego klucz Bittensor bez kopii zapasowej. URnetwork nie może go odzyskać.</value>
     <comment>Android Account and Team deletion, A3. Deleting this Team removes its unsaved Bittensor key from this device. URnetwork can’t recover it.</comment>
+  </data>
+  <data name="team_delete_storage" xml:space="preserve">
+    <value>Poczta, zapisane loginy, sesje bota i pliki zespołu w URnetwork zostaną trwale usunięte. Nikt nie może ich przywrócić.</value>
+    <comment>The question before a whole Team is deleted (A3, TM1). The Team's own mail, saved logins, bot sessions and files are deleted with it, with no way back.</comment>
   </data>
   <data name="team_domain_add" xml:space="preserve">
     <value>Dodaj domenę</value>
@@ -21718,6 +22198,10 @@ takiego, jakim powinien być.</value>
     <value>Ty</value>
     <comment>Team People (TM1): label on the Team directory row for the signed-in member.</comment>
   </data>
+  <data name="team_person_no_email" xml:space="preserve">
+    <value>Brak adresu e-mail</value>
+    <comment>Team (TM1, TM3). The name of a person whose email address isn't known; the start of their id stands under it.</comment>
+  </data>
   <data name="team_plan_services" xml:space="preserve">
     <value>Zaplanuj to z nami</value>
     <comment>Team overview (TM1): the Owner/Admin link to professional deployment and migration services on ur.io.</comment>
@@ -21858,13 +22342,13 @@ takiego, jakim powinien być.</value>
     <value>Katalog nie będzie już dodawać ani usuwać osób. Nikt nie zostanie teraz usunięty.</value>
     <comment>Team, directory sync (TM8). Under the question whether to end it.</comment>
   </data>
+  <data name="team_wait_admitted" xml:space="preserve">
+    <value>To urządzenie jest już zatwierdzone.</value>
+    <comment>The approval of a new device, when another of the person's devices approved it meanwhile.</comment>
+  </data>
   <data name="team_wait_compare" xml:space="preserve">
     <value>Numer bezpieczeństwa zgadza się z numerem na drugim urządzeniu.</value>
     <comment>Team waiting for approval (TM3): checkbox before approving the specific device.</comment>
-  </data>
-  <data name="team_wait_compare_own" xml:space="preserve">
-    <value>Znajdź ten numer na swoim nowym urządzeniu. Zatwierdź tylko, gdy jest taki sam.</value>
-    <comment>Team waiting for approval (TM3), the person's own waiting device, under its safety number.</comment>
   </data>
   <data name="team_wait_compare_person" xml:space="preserve">
     <value>Zapytaj tę osobę, jaki numer pokazuje jej nowe urządzenie. Zatwierdź tylko, gdy jest taki sam.</value>
@@ -21886,6 +22370,18 @@ takiego, jakim powinien być.</value>
     <value>Nie można jeszcze odrzucić urządzenia. Jeśli go nie znasz, zostaw je. Nie ma dostępu, dopóki ktoś go nie zatwierdzi.</value>
     <comment>Team, a waiting device’s request (TM3), under the check of its safety number. No app can refuse a device yet, and this one line says so.</comment>
   </data>
+  <data name="team_wait_matches" xml:space="preserve">
+    <value>Zgadza się. Zatwierdź</value>
+    <comment>The approval of a new device. The button: the person says that the number is the same, and approves the device with it.</comment>
+  </data>
+  <data name="team_wait_no_match" xml:space="preserve">
+    <value>Nie zgadza się</value>
+    <comment>The approval of a new device. The button that leads to a warning. It refuses nothing.</comment>
+  </data>
+  <data name="team_wait_no_match_warning" xml:space="preserve">
+    <value>Nie zatwierdzaj go. Być może ktoś inny próbuje się dostać.</value>
+    <comment>The approval of a new device, after “It doesn’t match”. The device wasn't refused and still waits: never say that it was refused.</comment>
+  </data>
   <data name="team_wait_no_number" xml:space="preserve">
     <value>Nie ma jeszcze numeru bezpieczeństwa, więc nie ma czego porównać.</value>
     <comment>Team, waiting devices (TM3). A device whose safety number is not known here cannot be approved.</comment>
@@ -21897,6 +22393,22 @@ takiego, jakim powinien być.</value>
   <data name="team_wait_other" xml:space="preserve">
     <value>To urządzenie musi zatwierdzić właściciel, administrator lub administrator IT.</value>
     <comment>Team, waiting devices (TM3). Who can approve a device that this person can't.</comment>
+  </data>
+  <data name="team_wait_own_device" xml:space="preserve">
+    <value>Twoje nowe urządzenie</value>
+    <comment>Team (TM3) and Other devices. The name of the person's own device that waits to be approved.</comment>
+  </data>
+  <data name="team_wait_question" xml:space="preserve">
+    <value>Czy nowe urządzenie pokazuje ten numer?</value>
+    <comment>The approval of a new device, under its safety number, over the buttons “It matches. Approve” and “It doesn’t match”.</comment>
+  </data>
+  <data name="team_wait_reads_all" xml:space="preserve">
+    <value>Kto ma to urządzenie, będzie mógł czytać twoją pocztę, hasła i sesje bota.</value>
+    <comment>The approval of the person's own new device, in a network of their own. What it can read once it is approved.</comment>
+  </data>
+  <data name="team_wait_reads_mail" xml:space="preserve">
+    <value>Kto ma to urządzenie, będzie mógł czytać twoją pocztę i hasła.</value>
+    <comment>The approval of the person's own new device, in a team. What it can read once it is approved.</comment>
   </data>
   <data name="team_webhook_add" xml:space="preserve">
     <value>Dodaj webhook</value>
@@ -22793,6 +23305,10 @@ takiego, jakim powinien być.</value>
     <value>Ulepsz przez Stripe</value>
     <comment>Button that opens the Stripe checkout to upgrade the plan.</comment>
   </data>
+  <data name="ur_busy_other" xml:space="preserve">
+    <value>Ten komputer jest przez chwilę zajęty</value>
+    <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. Another person who was signed in to the app before pressed something that still runs, for example a setup. Says neither what runs nor for whom.</comment>
+  </data>
   <data name="ur_ended" xml:space="preserve">
     <value>ur zatrzymał się, zanim to się zakończyło</value>
     <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. ur ended while it did what the person asked, setting this computer up or restarting.</comment>
@@ -22830,8 +23346,8 @@ takiego, jakim powinien być.</value>
     <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. The version of ur is older than the app's, and only an update of ur helps.</comment>
   </data>
   <data name="ur_other_sign_in" xml:space="preserve">
-    <value>Ten komputer jest skonfigurowany w ramach innego logowania</value>
-    <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. ur holds the signed-in network for another sign-in, an earlier one or another person's. The button beside it, Set up this computer, moves it to this sign-in.</comment>
+    <value>ur na tym komputerze należy do innej osoby z Twojej sieci. Aby korzystać z własnego, zaloguj się do komputera na swoje konto.</value>
+    <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. A network can be a team of several people. Someone else of that team set up ur under this computer account, and their mail, agents and sessions are in it, so it is not opened and there is no button. The account in the second sentence is the one of the computer (Windows, macOS, Linux), not of URnetwork: each computer account has a ur of its own.</comment>
   </data>
   <data name="ur_refused" xml:space="preserve">
     <value>Ta aplikacja nie może otworzyć ur na tym komputerze</value>

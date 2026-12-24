@@ -1441,6 +1441,10 @@
     <value>智能体的说明</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the agent’s own words about what it asks. The agent wrote them, not the app.</comment>
   </data>
+  <data name="approval_field_also_read" xml:space="preserve">
+    <value>此会话还读取过</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the other git repositories outside URnetwork that the session has read, a hint that something may be carried from them into this one.</comment>
+  </data>
   <data name="approval_field_amount_kept" xml:space="preserve">
     <value>已预留</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the amount of money set aside for an enclave’s month.</comment>
@@ -1448,6 +1452,10 @@
   <data name="approval_field_answer_by" xml:space="preserve">
     <value>回复截止时间</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the date and time when the request ends if nobody answers it.</comment>
+  </data>
+  <data name="approval_field_branch" xml:space="preserve">
+    <value>分支</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a git branch’s name, which a push changes.</comment>
   </data>
   <data name="approval_field_budget" xml:space="preserve">
     <value>预算</value>
@@ -1460,6 +1468,10 @@
   <data name="approval_field_budget_period" xml:space="preserve">
     <value>预算周期</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Each day, Each month or Each run: how long a budget lasts.</comment>
+  </data>
+  <data name="approval_field_commits" xml:space="preserve">
+    <value>最新的提交</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the first line of each of the newest commits a push sends.</comment>
   </data>
   <data name="approval_field_confirm" xml:space="preserve">
     <value>确认</value>
@@ -1553,6 +1565,14 @@
     <value>运行环境</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the software that runs the agent’s session, such as Codex.</comment>
   </data>
+  <data name="approval_field_host_runs" xml:space="preserve">
+    <value>Git 服务器会运行的已更改文件</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the names of changed files that tell the git host what to run, a build or a test.</comment>
+  </data>
+  <data name="approval_field_host_runs_more" xml:space="preserve">
+    <value>更多此类文件</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: more changed files that tell the git host what to run, beside those listed.</comment>
+  </data>
   <data name="approval_field_input" xml:space="preserve">
     <value>命令的输入</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the text a command reads as its input.</comment>
@@ -1589,6 +1609,14 @@
     <value>预留一个月费用</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Yes or No: whether the money for a whole month is set aside for a cloud machine.</comment>
   </data>
+  <data name="approval_field_new_commits" xml:space="preserve">
+    <value>新提交</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: the commits a branch on the git host gets.</comment>
+  </data>
+  <data name="approval_field_older_commits" xml:space="preserve">
+    <value>未列出的较早提交</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: the commits a push sends that aren’t listed above, older than those.</comment>
+  </data>
   <data name="approval_field_path" xml:space="preserve">
     <value>路径</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the path of a file in a repository.</comment>
@@ -1596,6 +1624,10 @@
   <data name="approval_field_permissions" xml:space="preserve">
     <value>权限</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the permissions an agent’s session runs with, as its software calls them.</comment>
+  </data>
+  <data name="approval_field_plain_letters" xml:space="preserve">
+    <value>用基本字母写出的名称</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a branch’s or a tag’s name again, with each letter outside A to Z written as its code, since other letters can look like these.</comment>
   </data>
   <data name="approval_field_ports" xml:space="preserve">
     <value>端口</value>
@@ -1653,9 +1685,25 @@
     <value>值</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what a DNS record says, such as an IP address.</comment>
   </data>
+  <data name="approval_field_ref_change" xml:space="preserve">
+    <value>那里会发生什么</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what a push does to the branch or the tag on the git host: New there, Deleted there.</comment>
+  </data>
   <data name="approval_field_region" xml:space="preserve">
     <value>区域</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the cloud region an enclave runs in.</comment>
+  </data>
+  <data name="approval_field_replaced_commits" xml:space="preserve">
+    <value>被替换的提交</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: the commits a branch on the git host no longer has after the push.</comment>
+  </data>
+  <data name="approval_field_replaced_commits_at_least" xml:space="preserve">
+    <value>被替换的提交（至少）</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. As Commits replaced, where the device could only count that there are at least so many.</comment>
+  </data>
+  <data name="approval_field_repository" xml:space="preserve">
+    <value>仓库</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the host and path of a git repository, as an agent asks to use it or to push to it.</comment>
   </data>
   <data name="approval_field_repository_id" xml:space="preserve">
     <value>仓库 ID</value>
@@ -1700,6 +1748,10 @@
   <data name="approval_field_size" xml:space="preserve">
     <value>机器规格</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of a cloud machine’s size, such as cpu-2.</comment>
+  </data>
+  <data name="approval_field_tag" xml:space="preserve">
+    <value>标签</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a git tag’s name, which a push changes. Not a label for sorting.</comment>
   </data>
   <data name="approval_field_tainted" xml:space="preserve">
     <value>读取过外部内容</value>
@@ -1861,9 +1913,37 @@
     <value>这会删除所有具有此名称和类型的记录。</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A DNS record that an agent deletes.</comment>
   </data>
+  <data name="approval_note_does_delete_ref" xml:space="preserve">
+    <value>此推送会删除 Git 服务器上的一个分支或标签。</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, the first of a push that deletes a branch or a tag on the git host.</comment>
+  </data>
   <data name="approval_note_does_finish_work" xml:space="preserve">
     <value>批准后会按此处的计划合并并推送这些工作。</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Open pieces of an agent’s work are merged and pushed; each step stands on the page.</comment>
+  </data>
+  <data name="approval_note_does_git_cloud" xml:space="preserve">
+    <value>从现在起，你云端电脑上的代理可以读取此仓库。它们在那里读到的内容可能会传到互联网。</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: what approving does, for a repository that agents on the person’s cloud computers ask for.</comment>
+  </data>
+  <data name="approval_note_does_git_list" xml:space="preserve">
+    <value>从现在起，你的代理可以读取此仓库，直到你将其从列表中移除。每次推送仍会询问你。</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: what approving does, for a repository on a git host outside URnetwork that isn’t on the person’s list yet.</comment>
+  </data>
+  <data name="approval_note_does_git_run" xml:space="preserve">
+    <value>此仓库在你的列表中，但你没有为这个定时程序选择它。批准后仅允许本次运行使用。如需每次都允许，请更改程序的日程。</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: why a scheduled program’s run asks for a repository the person already allowed, and what approving does.</comment>
+  </data>
+  <data name="approval_note_does_git_session" xml:space="preserve">
+    <value>此仓库在你的列表中，但此会话读过外部文本，可能会误导代理。批准后仅允许在此会话中使用。</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: why a session asks again for a repository the person already allowed, and what approving does.</comment>
+  </data>
+  <data name="approval_note_does_git_use" xml:space="preserve">
+    <value>有代理请求使用此处所列的 Git 仓库。</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, for a repository whose request this device can’t read whole.</comment>
+  </data>
+  <data name="approval_note_does_host_runs" xml:space="preserve">
+    <value>它会更改告诉 Git 服务器要运行什么的文件。</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, after the one that says what the push does: it changes build or test files, which the git host runs.</comment>
   </data>
   <data name="approval_note_does_import" xml:space="preserve">
     <value>它在此处所列的每月预算内运行导入的内容。停止时不产生费用。</value>
@@ -1901,6 +1981,10 @@
     <value>此设备可以给那里的智能体分配任务、引导并停止它们。它们花费其赞助者的预算。此设备不能启动新的智能体，也不能打开命令行。</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. One device asks to work with the agents that run on another.</comment>
   </data>
+  <data name="approval_note_does_move_tag" xml:space="preserve">
+    <value>此推送会移动 Git 服务器上现有的一个标签。</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, the first of a push that moves a tag to another commit on the git host.</comment>
+  </data>
   <data name="approval_note_does_open_address" xml:space="preserve">
     <value>此地址由智能体自行拼成。网站会收到整个地址，包括智能体写入的任何内容。</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An agent asks to open a web address that no page or person gave it.</comment>
@@ -1913,9 +1997,21 @@
     <value>此处无法得知其价格。</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. No price stands on the page, since the cloud provider’s is not known.</comment>
   </data>
+  <data name="approval_note_does_push" xml:space="preserve">
+    <value>批准后，此推送会向 Git 服务器发送一次。</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: what approving a push to a git host does, where nothing there is taken away.</comment>
+  </data>
+  <data name="approval_note_does_push_again" xml:space="preserve">
+    <value>此会话之前请求过完全相同的推送。</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, the last: the session has had an answer to exactly this push before.</comment>
+  </data>
   <data name="approval_note_does_raise_budget" xml:space="preserve">
     <value>之后最多可以花到新的预算。</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An agent asks for more money to spend; the new amount stands on the page.</comment>
+  </data>
+  <data name="approval_note_does_replace_commits" xml:space="preserve">
+    <value>此推送会替换 Git 服务器上现有的提交。</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, the first of a push that takes commits away on the git host (a forced push).</comment>
   </data>
   <data name="approval_note_does_schedule" xml:space="preserve">
     <value>程序会在这些时间、在此处所列的限制内自动运行，不再询问你，直到程序发生更改。</value>
@@ -2256,6 +2352,26 @@
   <data name="approval_word_record_unread" xml:space="preserve">
     <value>无法读取智能体的工作记录</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks.</comment>
+  </data>
+  <data name="approval_word_ref_adds" xml:space="preserve">
+    <value>添加新提交</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What happens there: the branch keeps what it has and gets new commits.</comment>
+  </data>
+  <data name="approval_word_ref_deletes" xml:space="preserve">
+    <value>在那里删除</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What happens there: the branch or the tag is gone from the git host afterwards.</comment>
+  </data>
+  <data name="approval_word_ref_moves" xml:space="preserve">
+    <value>移到另一个提交</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What happens there: the tag names another commit afterwards.</comment>
+  </data>
+  <data name="approval_word_ref_new" xml:space="preserve">
+    <value>在那里新建</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What happens there: the branch or the tag doesn’t exist on the git host yet.</comment>
+  </data>
+  <data name="approval_word_ref_replaces" xml:space="preserve">
+    <value>那里的提交会被替换</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What happens there: commits the branch has on the git host are gone from it afterwards.</comment>
   </data>
   <data name="approval_word_same_program" xml:space="preserve">
     <value>同一应用的另一个会话读取了外部内容</value>
@@ -4862,10 +4978,6 @@
     <value>已列出</value>
     <comment>Android Account Bridge BR1 status for an endpoint that this device publishes in its list.</comment>
   </data>
-  <data name="bridge_live_updates" xml:space="preserve">
-    <value>实时更新</value>
-    <comment>Account Bridge. Review the listeners publishing disclosure for live updates.</comment>
-  </data>
   <data name="bridge_member_device" xml:space="preserve">
     <value>成员的设备</value>
     <comment>Android Account Bridge BR1 ownership label for a device belonging to another network member.</comment>
@@ -4885,6 +4997,18 @@
   <data name="bridge_no_matching" xml:space="preserve">
     <value>没有匹配的已发布端点。</value>
     <comment>Account Bridge endpoint and device controls. No matching published endpoints.</comment>
+  </data>
+  <data name="bridge_not_live" xml:space="preserve">
+    <value>此列表未实时更新</value>
+    <comment>Bridge (BR1). The title of a card over the devices: the list doesn't follow the network until this device shares its own.</comment>
+  </data>
+  <data name="bridge_not_live_admin" xml:space="preserve">
+    <value>在所有者或管理员同意共享设备列表之前，更改不会显示在这里。</value>
+    <comment>Bridge (BR1). Under “This list isn’t live”, where only an Owner or Admin can agree.</comment>
+  </data>
+  <data name="bridge_not_live_you" xml:space="preserve">
+    <value>在你同意共享此设备的列表之前，更改不会显示在这里。</value>
+    <comment>Bridge (BR1). Under “This list isn’t live”, over a button that opens what is shared.</comment>
   </data>
   <data name="bridge_own_device" xml:space="preserve">
     <value>你的其他设备</value>
@@ -4973,6 +5097,10 @@
   <data name="bridge_service_type" xml:space="preserve">
     <value>DNS-SD 服务类型</value>
     <comment>Account Bridge endpoint and device controls. DNS-SD service type</comment>
+  </data>
+  <data name="bridge_share_list" xml:space="preserve">
+    <value>共享此设备的列表</value>
+    <comment>Bridge (BR1). The title of the page that says what sharing this device's list tells other devices.</comment>
   </data>
   <data name="bridge_tagged_device" xml:space="preserve">
     <value>带标签的设备</value>
@@ -6036,9 +6164,13 @@
     <value>谁发来过邮件</value>
     <comment>Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. The menu action of a login, and the title of the sheet it opens, which lists who has sent mail to that login's address.</comment>
   </data>
+  <data name="burner_logins" xml:space="preserve">
+    <value>登录信息</value>
+    <comment>Burner, a product name, is the app's private email and password manager. The title over the person's saved logins that have no category: a list on Burner's home (B1 in DESIGN-UI.md), and the page of that list (B6).</comment>
+  </data>
   <data name="burner_logins_failed" xml:space="preserve">
     <value>无法读取你的登录信息。</value>
-    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A line over the categories: the saved logins could not be read.</comment>
+    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A line over the categories, or in place of the logins while mail is off: the saved logins could not be read.</comment>
   </data>
   <data name="burner_logins_not_consented" xml:space="preserve">
     <value>此设备无法读取你的登录信息。</value>
@@ -6050,7 +6182,11 @@
   </data>
   <data name="burner_mail_off" xml:space="preserve">
     <value>此网络尚未开启邮件</value>
-    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Shown in place of everything while the network has no mail.</comment>
+    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Shown at the top while mail is off for the network, in place of the inboxes, groups and categories. The person's saved logins, where there are any, stand below it.</comment>
+  </data>
+  <data name="burner_mail_off_gives" xml:space="preserve">
+    <value>邮件为你提供一个地址，以及存放登录信息的地方。</value>
+    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. It stands under the line that mail isn't on for this network yet, where the network never had mail: what mail brings. A login can't be saved before.</comment>
   </data>
   <data name="burner_mail_tools" xml:space="preserve">
     <value>邮件工具</value>
@@ -8233,19 +8369,19 @@
     <comment>The compute balance page and the compute plan sheets (T7 and T63 to T67 in DESIGN-UI.md): the label of the amount set aside, beside the enclaves' reserves, for the time that stored files may be kept after they are deleted or after the balance ran out.</comment>
   </data>
   <data name="compute_takes_over_app_store" xml:space="preserve">
-    <value>{0} 截至 {1} 的剩余天数会加到此方案中。购买后，请在 App Store 中停止其续订。</value>
+    <value>{0} 截至 {1} 的剩余天数会加到此套餐中。购买后，请在 App Store 中停止其续订。</value>
     <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: above the Continue button, when the network's current plan is billed through the App Store, which only the person can end. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.</comment>
   </data>
   <data name="compute_takes_over_ended" xml:space="preserve">
-    <value>{0} 截至 {1} 的剩余天数会加到此方案中。</value>
+    <value>{0} 截至 {1} 的剩余天数会加到此套餐中。</value>
     <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: above the Continue button, when the network's current plan in another store doesn't renew any more. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.</comment>
   </data>
   <data name="compute_takes_over_google_play" xml:space="preserve">
-    <value>Google Play 中的 {0} 不会续订，截至 {1} 的剩余天数会加到此方案中。</value>
+    <value>Google Play 中的 {0} 不会续订，截至 {1} 的剩余天数会加到此套餐中。</value>
     <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: one line above the Continue button, when the network's current plan is billed through Google Play and the person buys another plan here. {plan} is the current plan's name, such as Compute Mini, and {date} the last day it is paid for, already formatted.</comment>
   </data>
   <data name="compute_takes_over_stripe" xml:space="preserve">
-    <value>在 ur.io 用银行卡付费的 {0} 不会续订，截至 {1} 的剩余天数会加到此方案中。</value>
+    <value>在 ur.io 用银行卡付费的 {0} 不会续订，截至 {1} 的剩余天数会加到此套餐中。</value>
     <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: one line above the Continue button, when the network's current plan is billed by card on ur.io and the person buys another plan in a store. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.</comment>
   </data>
   <data name="compute_tier_ask" xml:space="preserve">
@@ -8269,7 +8405,7 @@
     <comment>Warning before a compute plan change can create an immediate prorated Stripe invoice.</comment>
   </data>
   <data name="compute_tier_compare" xml:space="preserve">
-    <value>比较方案并查看点数用途</value>
+    <value>比较套餐并查看点数用途</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). Compare plans and see what credits buy</comment>
   </data>
   <data name="compute_tier_credits" xml:space="preserve">
@@ -8321,7 +8457,7 @@
     <comment>Hourly cost in the enclave comparison and order review. Keep the currency and precision of the given amount.</comment>
   </data>
   <data name="compute_tier_plans" xml:space="preserve">
-    <value>查看方案</value>
+    <value>查看套餐</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). See plans</comment>
   </data>
   <data name="compute_tier_prorated" xml:space="preserve">
@@ -8353,7 +8489,7 @@
     <comment>Compute plans, balance and storage (T7 and T63–T68). Only this enclave can use the reserve. If it stops early, you get the rest back.</comment>
   </data>
   <data name="compute_tier_shared" xml:space="preserve">
-    <value>所有方案均包含 IP 路由、TLS 边缘、自定义域名、邮件和已连接的运行环境。</value>
+    <value>所有套餐均包含 IP 路由、TLS 边缘、自定义域名、邮件和已连接的运行环境。</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). All plans include IP routing, TLS edge, custom domains, mail and connected harnesses.</comment>
   </data>
   <data name="compute_tier_suggest" xml:space="preserve">
@@ -9392,6 +9528,22 @@
     <value>删除账户前，请打开 {0}（{1}）并将其他成员设为所有者。</value>
     <comment>Android Account and Team deletion, A3. Open {team} ({id}) and make another member an Owner before deleting your account.</comment>
   </data>
+  <data name="delete_account_save_first" xml:space="preserve">
+    <value>请先保存你想保留的内容。导出的副本仍是加密的，账户删除后任何方式都无法打开它。</value>
+    <comment>The same page, right after each of the three sentences delete_account_storage_*. A copy exported from the app opens only with keys that go with the account, so the person has to save what they want to keep in another way, before they delete.</comment>
+  </data>
+  <data name="delete_account_storage_either" xml:space="preserve">
+    <value>如果你的个人网络中有邮件、已保存的登录信息、机器人会话或文件，你将永久失去它们：URnetwork 存储的内容和此设备上的内容会被删除，你其他设备上的内容应用也无法再打开。</value>
+    <comment>The page that deletes the person's account, under the question and before the delete button. One sentence for both places: it isn't known where these things are, or whether there are any, or a part is in each place. “Personal network” is the person's own, not a Team's.</comment>
+  </data>
+  <data name="delete_account_storage_hosted" xml:space="preserve">
+    <value>你在 URnetwork 上的邮件、已保存的登录信息、机器人会话和文件将被永久删除。任何人都无法恢复。</value>
+    <comment>The page that deletes the person's account, under the question and before the delete button. Their mail, saved logins, bot sessions and files are stored by URnetwork, which deletes them with the account, with no way back.</comment>
+  </data>
+  <data name="delete_account_storage_own_devices" xml:space="preserve">
+    <value>你的邮件、已保存的登录信息、机器人会话和文件都在你自己的设备上，URnetwork 没有副本。删除账户会将它们从此设备上永久清除。你的其他设备上的内容会保留，直到你在那里清除，但应用将无法再打开它们。</value>
+    <comment>The page that deletes the person's account, under the question and before the delete button. The same things are stored on the person's own devices alone. Never say that removing the app erases them.</comment>
+  </data>
   <data name="delete_account_subscription_app_store" xml:space="preserve">
     <value>你的 App Store 订阅将于 {} 续订。</value>
     <comment>Delete account sheet: the warning's line for an App Store subscription that will bill again. {date} is the end of its current period, already formatted by the app ("Jan 8, 2027"), inserted as is.</comment>
@@ -9790,7 +9942,7 @@
   </data>
   <data name="dev_export_all_logs" xml:space="preserve">
     <value>导出所有日志（原始）</value>
-    <comment>Developer tools screen: action for exporting all diagnostic logs without redaction.</comment>
+    <comment>Developer tools screen: action for exporting all diagnostic logs as they were logged, addresses and ids included. Sign-in secrets alone are masked. “Raw” is the opposite of “redacted”.</comment>
   </data>
   <data name="dev_export_failed" xml:space="preserve">
     <value>导出失败：{}</value>
@@ -18149,6 +18301,18 @@
     <value>显示 URnetwork</value>
     <comment>Tray menu item that brings the app window back to the front.</comment>
   </data>
+  <data name="sidecar_add_sign_in_first" xml:space="preserve">
+    <value>请先为此账户添加登录方式，以便以后找回它。</value>
+    <comment>The app's sidecar pages (Burner, Bot, Support, Storage), where only a new sign-in on this device brings them back (session_ended and person_unknown in sidecar/SidecarStatePresentation.kt), to a guest: someone on an account with no way to sign in. It follows "Signed out from another device. Sign in again to use this." or "Sign in to use this." and stands over the button Add sign-in method. Signing out first would leave them no way back to the account.</comment>
+  </data>
+  <data name="sidecar_sign_in_again_body" xml:space="preserve">
+    <value>这会在此设备上退出登录并断开 VPN 连接。之后你可以重新登录。</value>
+    <comment>The app's sidecar pages (Burner, Bot, Support, Storage), where only a new sign-in on this device brings them back (session_ended and person_unknown in sidecar/SidecarStatePresentation.kt). The question after "Sign in", before the app signs the person out; its buttons are Sign out and Cancel. The body: signing out also ends the VPN connection.</comment>
+  </data>
+  <data name="sidecar_sign_in_again_title" xml:space="preserve">
+    <value>要重新登录吗？</value>
+    <comment>The app's sidecar pages (Burner, Bot, Support, Storage), where only a new sign-in on this device brings them back (session_ended and person_unknown in sidecar/SidecarStatePresentation.kt). The question after "Sign in", before the app signs the person out; its buttons are Sign out and Cancel. The title.</comment>
+  </data>
   <data name="sidecar_state_enroll_refused" xml:space="preserve">
     <value>无法在此设备上完成设置</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. Joining the network from this device was refused; the service's own message is shown beneath it. "this" is the screen's feature.</comment>
@@ -18164,6 +18328,14 @@
   <data name="sidecar_state_locked" xml:space="preserve">
     <value>解锁此设备后即可使用</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. The device has not been unlocked since it started, so the sidecar's keys cannot be opened yet. "this" is the screen's feature.</comment>
+  </data>
+  <data name="sidecar_state_no_answer" xml:space="preserve">
+    <value>服务器没有响应。系统会自动重试。</value>
+    <comment>Why Burner, Bot, Storage or Support can't open on this device yet: the device has a network, but URnetwork's server gave no answer while this device was being set up. The app asks again by itself, and the page has a Retry button beside it for somebody who doesn't want to wait. The server is one of ours, not a mail or web server of the person's.</comment>
+  </data>
+  <data name="sidecar_state_no_connection" xml:space="preserve">
+    <value>无网络连接。恢复联网后会立即继续设置。</value>
+    <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot, Storage and Settings screens in place of their content and above Support's message field, with a Retry button, and on the Developer screen's sidecar line. The feature isn't set up on this phone yet, and the phone has no network. It goes on by itself once there is one.</comment>
   </data>
   <data name="sidecar_state_not_preview" xml:space="preserve">
     <value>此网络暂不可用</value>
@@ -18188,6 +18360,10 @@
   <data name="sidecar_state_open_failed" xml:space="preserve">
     <value>无法在此设备上启动</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. The sidecar could not start on this device; the cause is shown beneath it.</comment>
+  </data>
+  <data name="sidecar_state_other_sign_in" xml:space="preserve">
+    <value>此设备已为你网络中的其他人设置</value>
+    <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content, with no button, and on the Developer screen's sidecar line. A team is one network of several people, and what is set up on this device belongs to another of them, so it stays closed to the person who is signed in.</comment>
   </data>
   <data name="sidecar_state_paused" xml:space="preserve">
     <value>应用在后台时已暂停</value>
@@ -21075,6 +21251,10 @@
     <value>包含在此手机的备份中</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): a switch, on by default, for whether the storage this phone holds goes into the phone's own operating-system backup.</comment>
   </data>
+  <data name="storage_being_set_up" xml:space="preserve">
+    <value>你的私人存储仍在设置中。请稍后再试。</value>
+    <comment>In place of a person's saved chats, programs and the like, in the Bot tab and on ur.io, while there is nowhere to keep them yet. Their private storage, which only their own devices can read, is made by the device they set up first. That is still running and finishes by itself.</comment>
+  </data>
   <data name="storage_cache_cap" xml:space="preserve">
     <value>此设备的缓存：{0} / {1}</value>
     <comment>Account › Storage (ST3, ST4 in DESIGN-UI.md): another device holds the network's store; this device keeps a cache of it, {size} of its cap {cap} (sizes such as 400 MB and 2 GB).</comment>
@@ -21215,6 +21395,10 @@
     <value>正在复制 · {}</value>
     <comment>Account &gt; Storage, the Export row while it runs; {size} is how much was written so far</comment>
   </data>
+  <data name="storage_finish_first_device" xml:space="preserve">
+    <value>请在你最先设置的设备上打开 URnetwork。它会完成你的私人存储设置。</value>
+    <comment>In place of a person's saved chats, programs and the like, in the Bot tab and on ur.io, while there is nowhere to keep them yet. Their private storage, which only their own devices can read, is made by the device they set up first. This device can't make it, so the person has to open the app on the other one. "The device you set up first" is the first one of theirs that they signed in on and set up, not the first in a list.</comment>
+  </data>
   <data name="storage_full_body" xml:space="preserve">
     <value>有空间之前，新的文件、邮件和历史记录不会保存在那里。仍可阅读和删除，收到的邮件会在发件方等待。</value>
     <comment>Account &gt; Storage, under "Storage full on nas": what still works</comment>
@@ -21234,6 +21418,14 @@
   <data name="storage_indexer" xml:space="preserve">
     <value>存储索引器</value>
     <comment>Account &gt; Storage: the row for the device that keeps one storage for all the person's devices, a feature name</comment>
+  </data>
+  <data name="storage_key_no_device" xml:space="preserve">
+    <value>据我们所知，你的其他设备都没有你的私人存储密钥。请打开你的其他设备：其中一台可能仍有密钥。</value>
+    <comment>In place of a person's saved chats, programs and the like, in the Bot tab and on ur.io, on a device they added. Their private storage exists, but this device doesn't have the key that opens it, and we know of no other device of theirs that has it. We can't be sure: a device that was turned off early may have the key and not be known. So never say here that the key or the storage is lost. Opening a device that has the key passes it on by itself. The key is a cryptographic one: nobody types it or sees it. storage_key_other_device is the sentence when such a device is known.</comment>
+  </data>
+  <data name="storage_key_other_device" xml:space="preserve">
+    <value>请在你的另一台设备上打开 URnetwork。它会把你的私人存储密钥交给这台设备。</value>
+    <comment>In place of a person's saved chats, programs and the like, in the Bot tab and on ur.io, on a device they added. Their private storage exists, and only their own devices hold the key that opens it. This device doesn't have that key yet. Any other device of theirs that has it passes it on by itself once the app is open there. The key is a cryptographic one: nobody types it or sees it.</comment>
   </data>
   <data name="storage_keys_missing" xml:space="preserve">
     <value>此手机的存储已从备份恢复，但密钥没有。恢复流程会带回密钥；没有密钥，此存储无法读取。</value>
@@ -21386,6 +21578,18 @@
   <data name="storage_move_which" xml:space="preserve">
     <value>哪次移动</value>
     <comment>Moving storage: the title over several moves, one of which is shown</comment>
+  </data>
+  <data name="storage_moving" xml:space="preserve">
+    <value>你的存储正在移动。请稍后再试。</value>
+    <comment>In place of an error, on the pages of a person's saved chats, programs and settings in the Bot tab and on ur.io, when something can't be saved or read because this device is changing over from its own storage to the network's shared storage. It ends by itself. Storage is where the person's data is kept, on a device or with URnetwork; it doesn't mean free space on a disk. The page has a Try again button beside it.</comment>
+  </data>
+  <data name="storage_moving_waits" xml:space="preserve">
+    <value>你的存储仍在移动。{} 在线时会继续。</value>
+    <comment>On the Storage page (ST3 in DESIGN-UI.md), and in place of an error on the pages of a person's saved chats, programs and settings. This device is changing over from its own storage to the network's shared storage, and has waited more than a minute for the device that holds that storage, which is off or away. Nothing is lost, and the move goes on by itself. Storage is where the person's data is kept; it doesn't mean free space on a disk. {device} is the name its owner gave that device; the app shortens it and isolates its direction. Before that minute: storage_moving; where the name isn't known: storage_moving_waits_unnamed.</comment>
+  </data>
+  <data name="storage_moving_waits_unnamed" xml:space="preserve">
+    <value>你的存储仍在移动。保存它的设备在线时会继续。</value>
+    <comment>On the Storage page (ST3 in DESIGN-UI.md), and in place of an error on the pages of a person's saved chats, programs and settings. This device is changing over from its own storage to the network's shared storage, and has waited more than a minute for the device that holds that storage, which is off or away. Nothing is lost, and the move goes on by itself. Storage is where the person's data is kept; it doesn't mean free space on a disk. storage_moving_waits is the same sentence with the device's name, which isn't known here.</comment>
   </data>
   <data name="storage_on_cloud_vm_aws" xml:space="preserve">
     <value>在 {0} 上，你在 AWS 账户 {1} 中的虚拟机</value>
@@ -21735,6 +21939,14 @@
     <value>发送第一条消息之前</value>
     <comment>The Support tab's notice of who reads what is sent to support (S3 in DESIGN-UI.md), shown whole before the first message and whenever its facts change. The notice's own text comes from a signed policy, not from here. The sheet's title the first time.</comment>
   </data>
+  <data name="support_form_goes_to" xml:space="preserve">
+    <value>此消息会连同此设备上的失败信息一起发送给 URnetwork 团队。回复不会显示在这里。如需答复，请发送电子邮件至 support@ur.io。</value>
+    <comment>The Support page while Burner and Bot can't start on this device: a line above the Send button of a plain message field. The page shows, below this line, exactly what goes along with the message: a short code for what failed and the app's version. Nobody answers in the app: the message is only stored for the team. support@ur.io is an address, to be kept as it is.</comment>
+  </data>
+  <data name="support_form_offline" xml:space="preserve">
+    <value>你已离线。你的消息会保留在这里，直到你发送。</value>
+    <comment>The Support page while Burner and Bot can't start on this device: the device has no network, so the Send button is off. What the person typed stays in the field, and nothing is sent later without a press of the button.</comment>
+  </data>
   <data name="support_image_limit.other" xml:space="preserve">
     <value>一条消息最多 {} 张屏幕截图</value>
     <comment>The Support tab's sheet for adding to a message (S2 in DESIGN-UI.md), opened by the paperclip. The person chose more screenshots than one message takes. {count} is the number.</comment>
@@ -22047,9 +22259,249 @@
     <value>添加到团队</value>
     <comment>Android Team TM2 title and primary Team action</comment>
   </data>
+  <data name="team_audit_api_key_created" xml:space="preserve">
+    <value>已创建 API 密钥</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_api_key_deleted" xml:space="preserve">
+    <value>已删除 API 密钥</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_app_disconnected" xml:space="preserve">
+    <value>已断开一个人的应用</value>
+    <comment>Team, the audit log. An Owner or Admin disconnected an app that another member had connected.</comment>
+  </data>
+  <data name="team_audit_auth_key_created" xml:space="preserve">
+    <value>已创建认证密钥</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_auth_key_revoked" xml:space="preserve">
+    <value>已撤销认证密钥</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_by" xml:space="preserve">
+    <value>操作者</value>
+    <comment>Team, the audit log. In an event's details: the person, device or key that did it.</comment>
+  </data>
+  <data name="team_audit_certificate_changed" xml:space="preserve">
+    <value>已更改自定义证书</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_certificate_due" xml:space="preserve">
+    <value>自定义证书需要续期</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_change_due" xml:space="preserve">
+    <value>已执行计划的更改</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_change_proposed" xml:space="preserve">
+    <value>已提议更改</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_change_signed" xml:space="preserve">
+    <value>已签署更改</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_charges_off" xml:space="preserve">
+    <value>已关闭为其他网站上的数据付费</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_charges_on" xml:space="preserve">
+    <value>已开启为其他网站上的数据付费</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_device_access_ended" xml:space="preserve">
+    <value>设备的访问权限已终止</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_device_owner_changed" xml:space="preserve">
+    <value>已更改设备所有者</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_domain_added" xml:space="preserve">
+    <value>已添加域名</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_domain_dropped" xml:space="preserve">
+    <value>域名已被取消</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_domain_removed" xml:space="preserve">
+    <value>已移除域名</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_domain_verified" xml:space="preserve">
+    <value>已验证域名</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_event" xml:space="preserve">
+    <value>事件</value>
+    <comment>Team, the audit log. In an event's details: the server's own word for it, such as auth_key.create.</comment>
+  </data>
+  <data name="team_audit_group_changed" xml:space="preserve">
+    <value>已更改目录组</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
   <data name="team_audit_log" xml:space="preserve">
     <value>审计日志</value>
     <comment>Android Account and Team: Audit log section; status appears on the next line.</comment>
+  </data>
+  <data name="team_audit_mail_records_asked" xml:space="preserve">
+    <value>已请求修复邮件记录</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_mail_records_changed" xml:space="preserve">
+    <value>已更改邮件记录</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_mail_records_fault" xml:space="preserve">
+    <value>邮件记录需要修复</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_mail_records_fixed" xml:space="preserve">
+    <value>已修复邮件记录</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_network_alias_changed" xml:space="preserve">
+    <value>已更改网络别名</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_network_name_returned" xml:space="preserve">
+    <value>已恢复网络名称</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_network_renamed" xml:space="preserve">
+    <value>已重命名网络</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_oauth_client_created" xml:space="preserve">
+    <value>已创建 OAuth 客户端</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_oauth_client_revoked" xml:space="preserve">
+    <value>已撤销 OAuth 客户端</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_person_access_ended" xml:space="preserve">
+    <value>成员的访问权限已终止</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_person_added" xml:space="preserve">
+    <value>已添加成员</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_person_approved" xml:space="preserve">
+    <value>已批准成员</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_person_asked" xml:space="preserve">
+    <value>已请求添加成员</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_person_invited" xml:space="preserve">
+    <value>已邀请成员</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_person_removed" xml:space="preserve">
+    <value>已移除成员</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_person_withdrawn" xml:space="preserve">
+    <value>已撤回添加成员的请求</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_preapproval_added" xml:space="preserve">
+    <value>已添加预先批准</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_project_not_restored" xml:space="preserve">
+    <value>项目未还原</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_project_partly_restored" xml:space="preserve">
+    <value>项目已部分还原</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_provider_added" xml:space="preserve">
+    <value>已添加身份提供商</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_records_changed" xml:space="preserve">
+    <value>已更改 DNS 记录</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_records_paused" xml:space="preserve">
+    <value>已暂停 DNS 记录</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_records_restored" xml:space="preserve">
+    <value>还原操作更改了 DNS 记录</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_records_resumed" xml:space="preserve">
+    <value>已恢复使用 DNS 记录</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_removal_signed" xml:space="preserve">
+    <value>已签署移除</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_restriction_added" xml:space="preserve">
+    <value>已添加限制</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_restriction_lifted" xml:space="preserve">
+    <value>已解除限制</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_result" xml:space="preserve">
+    <value>结果</value>
+    <comment>Team, the audit log. In an event's details: the server's own word for how it ended.</comment>
+  </data>
+  <data name="team_audit_roles_changed" xml:space="preserve">
+    <value>已更改角色</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_sync_token_created" xml:space="preserve">
+    <value>已创建目录同步令牌</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_sync_turned_off" xml:space="preserve">
+    <value>已关闭目录同步</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_target" xml:space="preserve">
+    <value>适用于</value>
+    <comment>Team, the audit log. In an event's details: the person, device or key it was done to.</comment>
+  </data>
+  <data name="team_audit_team_created" xml:space="preserve">
+    <value>已创建团队</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_web_name_added" xml:space="preserve">
+    <value>已添加公开名称</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_web_name_checked" xml:space="preserve">
+    <value>已检查公开名称</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_web_name_removed" xml:space="preserve">
+    <value>已移除公开名称</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_webhook_added" xml:space="preserve">
+    <value>已添加 Webhook</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_webhook_removed" xml:space="preserve">
+    <value>已移除 Webhook</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_webhook_skipped" xml:space="preserve">
+    <value>Webhook 错过了事件</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
   </data>
   <data name="team_auth_client_secret" xml:space="preserve">
     <value>客户端密钥</value>
@@ -22070,6 +22522,30 @@
   <data name="team_billing" xml:space="preserve">
     <value>账单</value>
     <comment>Team (TM1). The row for the team's seats and bill.</comment>
+  </data>
+  <data name="team_charges" xml:space="preserve">
+    <value>为他人网站上的数据付费</value>
+    <comment>Team (TM1). A switch: the team pays for its members' data on sites of other networks that ask visitors to pay. On by default.</comment>
+  </data>
+  <data name="team_charges_about" xml:space="preserve">
+    <value>有些网站要求访客为自己的数据付费。当你的团队中有人同意时，由团队付费。你团队自己的网站不受影响。</value>
+    <comment>Team (TM1). Under the switch “Pay for data on other people’s sites”.</comment>
+  </data>
+  <data name="team_charges_off_done" xml:space="preserve">
+    <value>现在打开的网站会在约 10 分钟内停止。</value>
+    <comment>Team (TM1). Under the switch, just after it was turned off.</comment>
+  </data>
+  <data name="team_charges_off_effect" xml:space="preserve">
+    <value>关闭后，成员已同意的付费也会终止。重新打开不会恢复。要求访客付费的网站将无法为你的团队打开。现在打开的网站可能需要约 10 分钟才会停止。</value>
+    <comment>Team (TM1). What turning it off does. Never say that it stops at once.</comment>
+  </data>
+  <data name="team_charges_off_title" xml:space="preserve">
+    <value>停止为他人的网站付费？</value>
+    <comment>Team (TM1). The question before the switch is turned off.</comment>
+  </data>
+  <data name="team_charges_who" xml:space="preserve">
+    <value>所有者、管理员或账单管理员可以更改此设置。</value>
+    <comment>Team (TM1). Under the same switch, for a member who can only see it. The three are roles.</comment>
   </data>
   <data name="team_create_continuity" xml:space="preserve">
     <value>就地升级现有个人网络。设备、地址和邮件都会保留，你将成为首位所有者。</value>
@@ -22110,6 +22586,10 @@
   <data name="team_delete_key_warning" xml:space="preserve">
     <value>删除团队会从此设备移除其未备份的 Bittensor 密钥。URnetwork 无法恢复该密钥。</value>
     <comment>Android Account and Team deletion, A3. Deleting this Team removes its unsaved Bittensor key from this device. URnetwork can’t recover it.</comment>
+  </data>
+  <data name="team_delete_storage" xml:space="preserve">
+    <value>团队在 URnetwork 上的邮件、已保存的登录信息、机器人会话和文件将被永久删除。任何人都无法恢复。</value>
+    <comment>The question before a whole Team is deleted (A3, TM1). The Team's own mail, saved logins, bot sessions and files are deleted with it, with no way back.</comment>
   </data>
   <data name="team_domain_add" xml:space="preserve">
     <value>添加域名</value>
@@ -22287,6 +22767,10 @@
     <value>你</value>
     <comment>Team People (TM1): label on the Team directory row for the signed-in member.</comment>
   </data>
+  <data name="team_person_no_email" xml:space="preserve">
+    <value>没有电子邮箱</value>
+    <comment>Team (TM1, TM3). The name of a person whose email address isn't known; the start of their id stands under it.</comment>
+  </data>
   <data name="team_plan_services" xml:space="preserve">
     <value>与我们一起规划</value>
     <comment>Team overview (TM1): the Owner/Admin link to professional deployment and migration services on ur.io.</comment>
@@ -22427,13 +22911,13 @@
     <value>你的目录将不再添加或移除成员。现在不会移除任何人。</value>
     <comment>Team, directory sync (TM8). Under the question whether to end it.</comment>
   </data>
+  <data name="team_wait_admitted" xml:space="preserve">
+    <value>此设备已获批准。</value>
+    <comment>The approval of a new device, when another of the person's devices approved it meanwhile.</comment>
+  </data>
   <data name="team_wait_compare" xml:space="preserve">
     <value>我已与另一台设备显示的安全号码核对。</value>
     <comment>Team waiting for approval (TM3): checkbox before approving the specific device.</comment>
-  </data>
-  <data name="team_wait_compare_own" xml:space="preserve">
-    <value>请在你的新设备上查看此号码。只有号码相同时才批准。</value>
-    <comment>Team waiting for approval (TM3), the person's own waiting device, under its safety number.</comment>
   </data>
   <data name="team_wait_compare_person" xml:space="preserve">
     <value>请向此人询问其新设备上显示的号码。只有号码相同时才批准。</value>
@@ -22455,6 +22939,18 @@
     <value>目前还不能拒绝设备。如果不认识这台设备，留着即可。获得批准前，它没有访问权限。</value>
     <comment>Team, a waiting device’s request (TM3), under the check of its safety number. No app can refuse a device yet, and this one line says so.</comment>
   </data>
+  <data name="team_wait_matches" xml:space="preserve">
+    <value>一致，批准</value>
+    <comment>The approval of a new device. The button: the person says that the number is the same, and approves the device with it.</comment>
+  </data>
+  <data name="team_wait_no_match" xml:space="preserve">
+    <value>不一致</value>
+    <comment>The approval of a new device. The button that leads to a warning. It refuses nothing.</comment>
+  </data>
+  <data name="team_wait_no_match_warning" xml:space="preserve">
+    <value>不要批准。可能有其他人正试图进入。</value>
+    <comment>The approval of a new device, after “It doesn’t match”. The device wasn't refused and still waits: never say that it was refused.</comment>
+  </data>
   <data name="team_wait_no_number" xml:space="preserve">
     <value>还没有安全码，因此无法比较。</value>
     <comment>Team, waiting devices (TM3). A device whose safety number is not known here cannot be approved.</comment>
@@ -22466,6 +22962,22 @@
   <data name="team_wait_other" xml:space="preserve">
     <value>此设备需要由所有者、管理员或 IT 管理员批准。</value>
     <comment>Team, waiting devices (TM3). Who can approve a device that this person can't.</comment>
+  </data>
+  <data name="team_wait_own_device" xml:space="preserve">
+    <value>你的新设备</value>
+    <comment>Team (TM3) and Other devices. The name of the person's own device that waits to be approved.</comment>
+  </data>
+  <data name="team_wait_question" xml:space="preserve">
+    <value>新设备是否显示这个号码？</value>
+    <comment>The approval of a new device, under its safety number, over the buttons “It matches. Approve” and “It doesn’t match”.</comment>
+  </data>
+  <data name="team_wait_reads_all" xml:space="preserve">
+    <value>之后，持有该设备的人就能读取你的邮件、密码和机器人会话。</value>
+    <comment>The approval of the person's own new device, in a network of their own. What it can read once it is approved.</comment>
+  </data>
+  <data name="team_wait_reads_mail" xml:space="preserve">
+    <value>之后，持有该设备的人就能读取你的邮件和密码。</value>
+    <comment>The approval of the person's own new device, in a team. What it can read once it is approved.</comment>
   </data>
   <data name="team_webhook_add" xml:space="preserve">
     <value>添加 Webhook</value>
@@ -23350,6 +23862,10 @@
     <value>使用 Stripe 升级</value>
     <comment>Button that opens the Stripe checkout to upgrade the plan.</comment>
   </data>
+  <data name="ur_busy_other" xml:space="preserve">
+    <value>此电脑暂时正忙</value>
+    <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. Another person who was signed in to the app before pressed something that still runs, for example a setup. Says neither what runs nor for whom.</comment>
+  </data>
   <data name="ur_ended" xml:space="preserve">
     <value>ur 在完成前已停止</value>
     <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. ur ended while it did what the person asked, setting this computer up or restarting.</comment>
@@ -23387,8 +23903,8 @@
     <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. The version of ur is older than the app's, and only an update of ur helps.</comment>
   </data>
   <data name="ur_other_sign_in" xml:space="preserve">
-    <value>此电脑是用另一次登录设置的</value>
-    <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. ur holds the signed-in network for another sign-in, an earlier one or another person's. The button beside it, Set up this computer, moves it to this sign-in.</comment>
+    <value>此电脑上的 ur 属于你网络中的另一个人。请用你自己的账户登录电脑，以使用你自己的 ur。</value>
+    <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. A network can be a team of several people. Someone else of that team set up ur under this computer account, and their mail, agents and sessions are in it, so it is not opened and there is no button. The account in the second sentence is the one of the computer (Windows, macOS, Linux), not of URnetwork: each computer account has a ur of its own.</comment>
   </data>
   <data name="ur_refused" xml:space="preserve">
     <value>此应用无法打开此电脑上的 ur</value>

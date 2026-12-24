@@ -1441,6 +1441,10 @@
     <value>Điều tác nhân nói</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the agent’s own words about what it asks. The agent wrote them, not the app.</comment>
   </data>
+  <data name="approval_field_also_read" xml:space="preserve">
+    <value>Phiên này cũng đã đọc</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the other git repositories outside URnetwork that the session has read, a hint that something may be carried from them into this one.</comment>
+  </data>
   <data name="approval_field_amount_kept" xml:space="preserve">
     <value>Đã để riêng</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the amount of money set aside for an enclave’s month.</comment>
@@ -1448,6 +1452,10 @@
   <data name="approval_field_answer_by" xml:space="preserve">
     <value>Trả lời trước</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the date and time when the request ends if nobody answers it.</comment>
+  </data>
+  <data name="approval_field_branch" xml:space="preserve">
+    <value>Nhánh</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a git branch’s name, which a push changes.</comment>
   </data>
   <data name="approval_field_budget" xml:space="preserve">
     <value>Ngân sách</value>
@@ -1460,6 +1468,10 @@
   <data name="approval_field_budget_period" xml:space="preserve">
     <value>Ngân sách dành cho</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Each day, Each month or Each run: how long a budget lasts.</comment>
+  </data>
+  <data name="approval_field_commits" xml:space="preserve">
+    <value>Các commit mới nhất</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the first line of each of the newest commits a push sends.</comment>
   </data>
   <data name="approval_field_confirm" xml:space="preserve">
     <value>Xác nhận</value>
@@ -1553,6 +1565,14 @@
     <value>Môi trường thực thi</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the software that runs the agent’s session, such as Codex.</comment>
   </data>
+  <data name="approval_field_host_runs" xml:space="preserve">
+    <value>Tệp đã thay đổi mà máy chủ Git chạy</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the names of changed files that tell the git host what to run, a build or a test.</comment>
+  </data>
+  <data name="approval_field_host_runs_more" xml:space="preserve">
+    <value>Thêm các tệp như vậy</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: more changed files that tell the git host what to run, beside those listed.</comment>
+  </data>
   <data name="approval_field_input" xml:space="preserve">
     <value>Đầu vào của lệnh</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the text a command reads as its input.</comment>
@@ -1589,6 +1609,14 @@
     <value>Dành sẵn tiền một tháng</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Yes or No: whether the money for a whole month is set aside for a cloud machine.</comment>
   </data>
+  <data name="approval_field_new_commits" xml:space="preserve">
+    <value>Commit mới</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: the commits a branch on the git host gets.</comment>
+  </data>
+  <data name="approval_field_older_commits" xml:space="preserve">
+    <value>Commit cũ hơn không có trong danh sách</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: the commits a push sends that aren’t listed above, older than those.</comment>
+  </data>
   <data name="approval_field_path" xml:space="preserve">
     <value>Đường dẫn</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the path of a file in a repository.</comment>
@@ -1596,6 +1624,10 @@
   <data name="approval_field_permissions" xml:space="preserve">
     <value>Quyền</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the permissions an agent’s session runs with, as its software calls them.</comment>
+  </data>
+  <data name="approval_field_plain_letters" xml:space="preserve">
+    <value>Tên bằng chữ cái đơn giản</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a branch’s or a tag’s name again, with each letter outside A to Z written as its code, since other letters can look like these.</comment>
   </data>
   <data name="approval_field_ports" xml:space="preserve">
     <value>Cổng</value>
@@ -1653,9 +1685,25 @@
     <value>Giá trị</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what a DNS record says, such as an IP address.</comment>
   </data>
+  <data name="approval_field_ref_change" xml:space="preserve">
+    <value>Điều xảy ra ở đó</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what a push does to the branch or the tag on the git host: New there, Deleted there.</comment>
+  </data>
   <data name="approval_field_region" xml:space="preserve">
     <value>Khu vực</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the cloud region an enclave runs in.</comment>
+  </data>
+  <data name="approval_field_replaced_commits" xml:space="preserve">
+    <value>Commit bị thay thế</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: the commits a branch on the git host no longer has after the push.</comment>
+  </data>
+  <data name="approval_field_replaced_commits_at_least" xml:space="preserve">
+    <value>Commit bị thay thế, ít nhất</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. As Commits replaced, where the device could only count that there are at least so many.</comment>
+  </data>
+  <data name="approval_field_repository" xml:space="preserve">
+    <value>Kho</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the host and path of a git repository, as an agent asks to use it or to push to it.</comment>
   </data>
   <data name="approval_field_repository_id" xml:space="preserve">
     <value>ID kho</value>
@@ -1700,6 +1748,10 @@
   <data name="approval_field_size" xml:space="preserve">
     <value>Cỡ máy</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of a cloud machine’s size, such as cpu-2.</comment>
+  </data>
+  <data name="approval_field_tag" xml:space="preserve">
+    <value>Thẻ Git</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a git tag’s name, which a push changes. Not a label for sorting.</comment>
   </data>
   <data name="approval_field_tainted" xml:space="preserve">
     <value>Đã đọc nội dung bên ngoài</value>
@@ -1861,9 +1913,37 @@
     <value>Xóa mọi bản ghi có tên và loại này.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A DNS record that an agent deletes.</comment>
   </data>
+  <data name="approval_note_does_delete_ref" xml:space="preserve">
+    <value>Lần push này xóa một nhánh hoặc thẻ trên máy chủ Git.</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, the first of a push that deletes a branch or a tag on the git host.</comment>
+  </data>
   <data name="approval_note_does_finish_work" xml:space="preserve">
     <value>Nếu bạn duyệt, phần việc này được hợp nhất và gửi đi theo kế hoạch ở đây.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Open pieces of an agent’s work are merged and pushed; each step stands on the page.</comment>
+  </data>
+  <data name="approval_note_does_git_cloud" xml:space="preserve">
+    <value>Từ giờ các tác nhân trên máy tính đám mây của bạn có thể đọc kho này. Những gì chúng đọc ở đó có thể đi ra internet.</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: what approving does, for a repository that agents on the person’s cloud computers ask for.</comment>
+  </data>
+  <data name="approval_note_does_git_list" xml:space="preserve">
+    <value>Từ giờ các tác nhân của bạn có thể đọc kho này, cho đến khi bạn xóa nó khỏi danh sách. Mỗi lần push vẫn sẽ hỏi bạn.</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: what approving does, for a repository on a git host outside URnetwork that isn’t on the person’s list yet.</comment>
+  </data>
+  <data name="approval_note_does_git_run" xml:space="preserve">
+    <value>Kho này có trong danh sách của bạn, nhưng bạn không chọn nó cho chương trình theo lịch này. Nếu bạn duyệt, kho được phép trong lần chạy này. Để luôn cho phép, hãy đổi lịch của chương trình.</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: why a scheduled program’s run asks for a repository the person already allowed, and what approving does.</comment>
+  </data>
+  <data name="approval_note_does_git_session" xml:space="preserve">
+    <value>Kho này có trong danh sách của bạn, nhưng phiên đã đọc văn bản từ bên ngoài, có thể đánh lừa tác nhân. Nếu bạn duyệt, kho được phép trong phiên này.</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: why a session asks again for a repository the person already allowed, and what approving does.</comment>
+  </data>
+  <data name="approval_note_does_git_use" xml:space="preserve">
+    <value>Một tác nhân xin dùng kho Git nêu ở đây.</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, for a repository whose request this device can’t read whole.</comment>
+  </data>
+  <data name="approval_note_does_host_runs" xml:space="preserve">
+    <value>Nó thay đổi các tệp cho máy chủ Git biết phải chạy gì.</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, after the one that says what the push does: it changes build or test files, which the git host runs.</comment>
   </data>
   <data name="approval_note_does_import" xml:space="preserve">
     <value>Máy chạy những gì đã nhập, trong ngân sách hằng tháng nêu ở đây. Khi dừng, máy không tốn phí.</value>
@@ -1901,6 +1981,10 @@
     <value>Thiết bị này có thể giao việc cho các tác nhân ở đó, điều hướng và dừng chúng. Chúng tiêu ngân sách của người bảo trợ. Nó không thể khởi chạy tác nhân mới hay mở shell.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. One device asks to work with the agents that run on another.</comment>
   </data>
+  <data name="approval_note_does_move_tag" xml:space="preserve">
+    <value>Lần push này chuyển một thẻ mà máy chủ Git đang có.</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, the first of a push that moves a tag to another commit on the git host.</comment>
+  </data>
   <data name="approval_note_does_open_address" xml:space="preserve">
     <value>Tác nhân tự ghép địa chỉ này. Trang web nhận toàn bộ địa chỉ, cùng mọi thứ tác nhân đã viết vào đó.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An agent asks to open a web address that no page or person gave it.</comment>
@@ -1913,9 +1997,21 @@
     <value>Không biết giá của nó ở đây.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. No price stands on the page, since the cloud provider’s is not known.</comment>
   </data>
+  <data name="approval_note_does_push" xml:space="preserve">
+    <value>Nếu bạn duyệt, lần push này được gửi đến máy chủ Git một lần.</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: what approving a push to a git host does, where nothing there is taken away.</comment>
+  </data>
+  <data name="approval_note_does_push_again" xml:space="preserve">
+    <value>Phiên này từng xin đúng lần push này.</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, the last: the session has had an answer to exactly this push before.</comment>
+  </data>
   <data name="approval_note_does_raise_budget" xml:space="preserve">
     <value>Sau đó có thể chi tiêu đến mức ngân sách mới.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An agent asks for more money to spend; the new amount stands on the page.</comment>
+  </data>
+  <data name="approval_note_does_replace_commits" xml:space="preserve">
+    <value>Lần push này thay thế các commit mà máy chủ Git đang có.</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, the first of a push that takes commits away on the git host (a forced push).</comment>
   </data>
   <data name="approval_note_does_schedule" xml:space="preserve">
     <value>Chương trình chạy vào những giờ này mà không hỏi bạn, trong giới hạn nêu ở đây, cho đến khi nó thay đổi.</value>
@@ -2256,6 +2352,26 @@
   <data name="approval_word_record_unread" xml:space="preserve">
     <value>Không đọc được bản ghi công việc của tác nhân</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks.</comment>
+  </data>
+  <data name="approval_word_ref_adds" xml:space="preserve">
+    <value>Thêm commit mới</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What happens there: the branch keeps what it has and gets new commits.</comment>
+  </data>
+  <data name="approval_word_ref_deletes" xml:space="preserve">
+    <value>Bị xóa ở đó</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What happens there: the branch or the tag is gone from the git host afterwards.</comment>
+  </data>
+  <data name="approval_word_ref_moves" xml:space="preserve">
+    <value>Chuyển sang commit khác</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What happens there: the tag names another commit afterwards.</comment>
+  </data>
+  <data name="approval_word_ref_new" xml:space="preserve">
+    <value>Mới ở đó</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What happens there: the branch or the tag doesn’t exist on the git host yet.</comment>
+  </data>
+  <data name="approval_word_ref_replaces" xml:space="preserve">
+    <value>Commit ở đó bị thay thế</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What happens there: commits the branch has on the git host are gone from it afterwards.</comment>
   </data>
   <data name="approval_word_same_program" xml:space="preserve">
     <value>Một phiên khác của cùng ứng dụng đã đọc nội dung bên ngoài</value>
@@ -4790,10 +4906,6 @@
     <value>Đã liệt kê</value>
     <comment>Android Account Bridge BR1 status for an endpoint that this device publishes in its list.</comment>
   </data>
-  <data name="bridge_live_updates" xml:space="preserve">
-    <value>Cập nhật trực tiếp</value>
-    <comment>Account Bridge. Review the listeners publishing disclosure for live updates.</comment>
-  </data>
   <data name="bridge_member_device" xml:space="preserve">
     <value>Thiết bị của thành viên</value>
     <comment>Android Account Bridge BR1 ownership label for a device belonging to another network member.</comment>
@@ -4813,6 +4925,18 @@
   <data name="bridge_no_matching" xml:space="preserve">
     <value>Không có điểm cuối đã công bố nào phù hợp.</value>
     <comment>Account Bridge endpoint and device controls. No matching published endpoints.</comment>
+  </data>
+  <data name="bridge_not_live" xml:space="preserve">
+    <value>Danh sách này không cập nhật trực tiếp</value>
+    <comment>Bridge (BR1). The title of a card over the devices: the list doesn't follow the network until this device shares its own.</comment>
+  </data>
+  <data name="bridge_not_live_admin" xml:space="preserve">
+    <value>Các thay đổi chưa hiện ở đây cho đến khi một Chủ sở hữu hoặc Quản trị viên đồng ý chia sẻ danh sách của các thiết bị.</value>
+    <comment>Bridge (BR1). Under “This list isn’t live”, where only an Owner or Admin can agree.</comment>
+  </data>
+  <data name="bridge_not_live_you" xml:space="preserve">
+    <value>Các thay đổi chưa hiện ở đây cho đến khi bạn đồng ý chia sẻ danh sách của thiết bị này.</value>
+    <comment>Bridge (BR1). Under “This list isn’t live”, over a button that opens what is shared.</comment>
   </data>
   <data name="bridge_own_device" xml:space="preserve">
     <value>Thiết bị khác của bạn</value>
@@ -4901,6 +5025,10 @@
   <data name="bridge_service_type" xml:space="preserve">
     <value>Loại dịch vụ DNS-SD</value>
     <comment>Account Bridge endpoint and device controls. DNS-SD service type</comment>
+  </data>
+  <data name="bridge_share_list" xml:space="preserve">
+    <value>Chia sẻ danh sách của thiết bị này</value>
+    <comment>Bridge (BR1). The title of the page that says what sharing this device's list tells other devices.</comment>
   </data>
   <data name="bridge_tagged_device" xml:space="preserve">
     <value>Thiết bị được gắn thẻ</value>
@@ -5964,9 +6092,13 @@ cách đúng đắn</value>
     <value>Ai đã gửi thư</value>
     <comment>Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. The menu action of a login, and the title of the sheet it opens, which lists who has sent mail to that login's address.</comment>
   </data>
+  <data name="burner_logins" xml:space="preserve">
+    <value>Thông tin đăng nhập</value>
+    <comment>Burner, a product name, is the app's private email and password manager. The title over the person's saved logins that have no category: a list on Burner's home (B1 in DESIGN-UI.md), and the page of that list (B6).</comment>
+  </data>
   <data name="burner_logins_failed" xml:space="preserve">
     <value>Không đọc được thông tin đăng nhập của bạn.</value>
-    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A line over the categories: the saved logins could not be read.</comment>
+    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A line over the categories, or in place of the logins while mail is off: the saved logins could not be read.</comment>
   </data>
   <data name="burner_logins_not_consented" xml:space="preserve">
     <value>Thiết bị này không đọc được thông tin đăng nhập của bạn.</value>
@@ -5978,7 +6110,11 @@ cách đúng đắn</value>
   </data>
   <data name="burner_mail_off" xml:space="preserve">
     <value>Thư chưa được bật cho mạng này</value>
-    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Shown in place of everything while the network has no mail.</comment>
+    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Shown at the top while mail is off for the network, in place of the inboxes, groups and categories. The person's saved logins, where there are any, stand below it.</comment>
+  </data>
+  <data name="burner_mail_off_gives" xml:space="preserve">
+    <value>Thư cho bạn một địa chỉ và nơi lưu thông tin đăng nhập.</value>
+    <comment>The Burner tab's first screen (B1 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. It stands under the line that mail isn't on for this network yet, where the network never had mail: what mail brings. A login can't be saved before.</comment>
   </data>
   <data name="burner_mail_tools" xml:space="preserve">
     <value>Công cụ email</value>
@@ -9320,6 +9456,22 @@ cách đúng đắn</value>
     <value>Mở {0} ({1}) và chỉ định thành viên khác làm chủ sở hữu trước khi xóa tài khoản.</value>
     <comment>Android Account and Team deletion, A3. Open {team} ({id}) and make another member an Owner before deleting your account.</comment>
   </data>
+  <data name="delete_account_save_first" xml:space="preserve">
+    <value>Hãy lưu trước những gì bạn muốn giữ. Bản sao đã xuất vẫn được mã hóa, và không gì mở được nó sau khi tài khoản bị xóa.</value>
+    <comment>The same page, right after each of the three sentences delete_account_storage_*. A copy exported from the app opens only with keys that go with the account, so the person has to save what they want to keep in another way, before they delete.</comment>
+  </data>
+  <data name="delete_account_storage_either" xml:space="preserve">
+    <value>Nếu mạng cá nhân của bạn có thư, thông tin đăng nhập đã lưu, phiên bot hoặc tệp, bạn sẽ mất vĩnh viễn: những gì URnetwork lưu trữ và những gì trên thiết bị này bị xóa, và ứng dụng không mở được những gì trên các thiết bị khác của bạn nữa.</value>
+    <comment>The page that deletes the person's account, under the question and before the delete button. One sentence for both places: it isn't known where these things are, or whether there are any, or a part is in each place. “Personal network” is the person's own, not a Team's.</comment>
+  </data>
+  <data name="delete_account_storage_hosted" xml:space="preserve">
+    <value>Thư, thông tin đăng nhập đã lưu, phiên bot và tệp của bạn trên URnetwork sẽ bị xóa vĩnh viễn. Không ai có thể khôi phục.</value>
+    <comment>The page that deletes the person's account, under the question and before the delete button. Their mail, saved logins, bot sessions and files are stored by URnetwork, which deletes them with the account, with no way back.</comment>
+  </data>
+  <data name="delete_account_storage_own_devices" xml:space="preserve">
+    <value>Thư, thông tin đăng nhập đã lưu, phiên bot và tệp của bạn nằm trên thiết bị của chính bạn, và URnetwork không có bản sao. Xóa tài khoản sẽ xóa vĩnh viễn chúng khỏi thiết bị này. Trên các thiết bị khác của bạn, chúng vẫn còn cho đến khi bạn xóa ở đó, nhưng ứng dụng sẽ không mở được chúng nữa.</value>
+    <comment>The page that deletes the person's account, under the question and before the delete button. The same things are stored on the person's own devices alone. Never say that removing the app erases them.</comment>
+  </data>
   <data name="delete_account_subscription_app_store" xml:space="preserve">
     <value>Gói đăng ký App Store của bạn sẽ gia hạn vào {}.</value>
     <comment>Delete account sheet: the warning's line for an App Store subscription that will bill again. {date} is the end of its current period, already formatted by the app ("Jan 8, 2027"), inserted as is.</comment>
@@ -9718,7 +9870,7 @@ cách đúng đắn</value>
   </data>
   <data name="dev_export_all_logs" xml:space="preserve">
     <value>Xuất toàn bộ nhật ký (bản thô)</value>
-    <comment>Developer tools screen: action for exporting all diagnostic logs without redaction.</comment>
+    <comment>Developer tools screen: action for exporting all diagnostic logs as they were logged, addresses and ids included. Sign-in secrets alone are masked. “Raw” is the opposite of “redacted”.</comment>
   </data>
   <data name="dev_export_failed" xml:space="preserve">
     <value>Xuất thất bại: {}</value>
@@ -18077,6 +18229,18 @@ nội dung thế giới</value>
     <value>Hiện URnetwork</value>
     <comment>Tray menu item that brings the app window back to the front.</comment>
   </data>
+  <data name="sidecar_add_sign_in_first" xml:space="preserve">
+    <value>Trước tiên hãy thêm một cách đăng nhập cho tài khoản này để bạn có thể quay lại.</value>
+    <comment>The app's sidecar pages (Burner, Bot, Support, Storage), where only a new sign-in on this device brings them back (session_ended and person_unknown in sidecar/SidecarStatePresentation.kt), to a guest: someone on an account with no way to sign in. It follows "Signed out from another device. Sign in again to use this." or "Sign in to use this." and stands over the button Add sign-in method. Signing out first would leave them no way back to the account.</comment>
+  </data>
+  <data name="sidecar_sign_in_again_body" xml:space="preserve">
+    <value>Thao tác này sẽ đăng xuất bạn trên thiết bị này và ngắt kết nối VPN. Sau đó bạn có thể đăng nhập lại.</value>
+    <comment>The app's sidecar pages (Burner, Bot, Support, Storage), where only a new sign-in on this device brings them back (session_ended and person_unknown in sidecar/SidecarStatePresentation.kt). The question after "Sign in", before the app signs the person out; its buttons are Sign out and Cancel. The body: signing out also ends the VPN connection.</comment>
+  </data>
+  <data name="sidecar_sign_in_again_title" xml:space="preserve">
+    <value>Đăng nhập lại?</value>
+    <comment>The app's sidecar pages (Burner, Bot, Support, Storage), where only a new sign-in on this device brings them back (session_ended and person_unknown in sidecar/SidecarStatePresentation.kt). The question after "Sign in", before the app signs the person out; its buttons are Sign out and Cancel. The title.</comment>
+  </data>
   <data name="sidecar_state_enroll_refused" xml:space="preserve">
     <value>Không thể thiết lập tính năng này trên thiết bị này</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. Joining the network from this device was refused; the service's own message is shown beneath it. "this" is the screen's feature.</comment>
@@ -18092,6 +18256,14 @@ nội dung thế giới</value>
   <data name="sidecar_state_locked" xml:space="preserve">
     <value>Mở khóa thiết bị này để sử dụng tính năng này</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. The device has not been unlocked since it started, so the sidecar's keys cannot be opened yet. "this" is the screen's feature.</comment>
+  </data>
+  <data name="sidecar_state_no_answer" xml:space="preserve">
+    <value>Máy chủ không phản hồi. Hệ thống sẽ tự động thử lại.</value>
+    <comment>Why Burner, Bot, Storage or Support can't open on this device yet: the device has a network, but URnetwork's server gave no answer while this device was being set up. The app asks again by itself, and the page has a Retry button beside it for somebody who doesn't want to wait. The server is one of ours, not a mail or web server of the person's.</comment>
+  </data>
+  <data name="sidecar_state_no_connection" xml:space="preserve">
+    <value>Không có kết nối. Quá trình thiết lập sẽ tiếp tục ngay khi bạn trực tuyến trở lại.</value>
+    <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot, Storage and Settings screens in place of their content and above Support's message field, with a Retry button, and on the Developer screen's sidecar line. The feature isn't set up on this phone yet, and the phone has no network. It goes on by itself once there is one.</comment>
   </data>
   <data name="sidecar_state_not_preview" xml:space="preserve">
     <value>Chưa khả dụng cho mạng này</value>
@@ -18116,6 +18288,10 @@ nội dung thế giới</value>
   <data name="sidecar_state_open_failed" xml:space="preserve">
     <value>Không thể khởi động trên thiết bị này</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. The sidecar could not start on this device; the cause is shown beneath it.</comment>
+  </data>
+  <data name="sidecar_state_other_sign_in" xml:space="preserve">
+    <value>Thiết bị này được thiết lập cho một người khác trong mạng của bạn</value>
+    <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content, with no button, and on the Developer screen's sidecar line. A team is one network of several people, and what is set up on this device belongs to another of them, so it stays closed to the person who is signed in.</comment>
   </data>
   <data name="sidecar_state_paused" xml:space="preserve">
     <value>Tạm dừng khi ứng dụng chạy nền</value>
@@ -19511,6 +19687,10 @@ như nó vốn phải thế.</value>
     <value>Đưa vào bản sao lưu của điện thoại này</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): a switch, on by default, for whether the storage this phone holds goes into the phone's own operating-system backup.</comment>
   </data>
+  <data name="storage_being_set_up" xml:space="preserve">
+    <value>Bộ nhớ riêng tư của bạn vẫn đang được thiết lập. Hãy thử lại sau giây lát.</value>
+    <comment>In place of a person's saved chats, programs and the like, in the Bot tab and on ur.io, while there is nowhere to keep them yet. Their private storage, which only their own devices can read, is made by the device they set up first. That is still running and finishes by itself.</comment>
+  </data>
   <data name="storage_cache_cap" xml:space="preserve">
     <value>Bộ nhớ đệm của thiết bị này: {0} / {1}</value>
     <comment>Account › Storage (ST3, ST4 in DESIGN-UI.md): another device holds the network's store; this device keeps a cache of it, {size} of its cap {cap} (sizes such as 400 MB and 2 GB).</comment>
@@ -19651,6 +19831,10 @@ như nó vốn phải thế.</value>
     <value>Đang sao chép · {}</value>
     <comment>Account &gt; Storage, the Export row while it runs; {size} is how much was written so far</comment>
   </data>
+  <data name="storage_finish_first_device" xml:space="preserve">
+    <value>Mở URnetwork trên thiết bị bạn đã thiết lập đầu tiên. Thiết bị đó sẽ hoàn tất việc thiết lập bộ nhớ riêng tư của bạn.</value>
+    <comment>In place of a person's saved chats, programs and the like, in the Bot tab and on ur.io, while there is nowhere to keep them yet. Their private storage, which only their own devices can read, is made by the device they set up first. This device can't make it, so the person has to open the app on the other one. "The device you set up first" is the first one of theirs that they signed in on and set up, not the first in a list.</comment>
+  </data>
   <data name="storage_full_body" xml:space="preserve">
     <value>Tệp, thư và lịch sử mới không được lưu ở đó cho đến khi có chỗ. Vẫn đọc và xóa được, thư đến chờ ở phía người gửi.</value>
     <comment>Account &gt; Storage, under "Storage full on nas": what still works</comment>
@@ -19670,6 +19854,14 @@ như nó vốn phải thế.</value>
   <data name="storage_indexer" xml:space="preserve">
     <value>Bộ lập chỉ mục lưu trữ</value>
     <comment>Account &gt; Storage: the row for the device that keeps one storage for all the person's devices, a feature name</comment>
+  </data>
+  <data name="storage_key_no_device" xml:space="preserve">
+    <value>Chúng tôi không biết thiết bị nào khác của bạn giữ khóa của bộ nhớ riêng tư của bạn. Hãy mở các thiết bị khác của bạn: có thể một trong số đó vẫn còn khóa.</value>
+    <comment>In place of a person's saved chats, programs and the like, in the Bot tab and on ur.io, on a device they added. Their private storage exists, but this device doesn't have the key that opens it, and we know of no other device of theirs that has it. We can't be sure: a device that was turned off early may have the key and not be known. So never say here that the key or the storage is lost. Opening a device that has the key passes it on by itself. The key is a cryptographic one: nobody types it or sees it. storage_key_other_device is the sentence when such a device is known.</comment>
+  </data>
+  <data name="storage_key_other_device" xml:space="preserve">
+    <value>Mở URnetwork trên một thiết bị khác của bạn. Thiết bị đó sẽ trao cho thiết bị này khóa của bộ nhớ riêng tư của bạn.</value>
+    <comment>In place of a person's saved chats, programs and the like, in the Bot tab and on ur.io, on a device they added. Their private storage exists, and only their own devices hold the key that opens it. This device doesn't have that key yet. Any other device of theirs that has it passes it on by itself once the app is open there. The key is a cryptographic one: nobody types it or sees it.</comment>
   </data>
   <data name="storage_keys_missing" xml:space="preserve">
     <value>Bộ nhớ của điện thoại này đã trở lại từ bản sao lưu, nhưng khóa thì chưa. Quá trình khôi phục sẽ mang khóa trở lại. Nếu không có, không thể đọc bộ nhớ này.</value>
@@ -19822,6 +20014,18 @@ như nó vốn phải thế.</value>
   <data name="storage_move_which" xml:space="preserve">
     <value>Lần chuyển nào</value>
     <comment>Moving storage: the title over several moves, one of which is shown</comment>
+  </data>
+  <data name="storage_moving" xml:space="preserve">
+    <value>Bộ nhớ của bạn đang được chuyển. Hãy thử lại sau giây lát.</value>
+    <comment>In place of an error, on the pages of a person's saved chats, programs and settings in the Bot tab and on ur.io, when something can't be saved or read because this device is changing over from its own storage to the network's shared storage. It ends by itself. Storage is where the person's data is kept, on a device or with URnetwork; it doesn't mean free space on a disk. The page has a Try again button beside it.</comment>
+  </data>
+  <data name="storage_moving_waits" xml:space="preserve">
+    <value>Bộ nhớ của bạn vẫn đang được chuyển. Quá trình sẽ tiếp tục khi {} trực tuyến.</value>
+    <comment>On the Storage page (ST3 in DESIGN-UI.md), and in place of an error on the pages of a person's saved chats, programs and settings. This device is changing over from its own storage to the network's shared storage, and has waited more than a minute for the device that holds that storage, which is off or away. Nothing is lost, and the move goes on by itself. Storage is where the person's data is kept; it doesn't mean free space on a disk. {device} is the name its owner gave that device; the app shortens it and isolates its direction. Before that minute: storage_moving; where the name isn't known: storage_moving_waits_unnamed.</comment>
+  </data>
+  <data name="storage_moving_waits_unnamed" xml:space="preserve">
+    <value>Bộ nhớ của bạn vẫn đang được chuyển. Quá trình sẽ tiếp tục khi thiết bị lưu giữ bộ nhớ đó trực tuyến.</value>
+    <comment>On the Storage page (ST3 in DESIGN-UI.md), and in place of an error on the pages of a person's saved chats, programs and settings. This device is changing over from its own storage to the network's shared storage, and has waited more than a minute for the device that holds that storage, which is off or away. Nothing is lost, and the move goes on by itself. Storage is where the person's data is kept; it doesn't mean free space on a disk. storage_moving_waits is the same sentence with the device's name, which isn't known here.</comment>
   </data>
   <data name="storage_on_cloud_vm_aws" xml:space="preserve">
     <value>Trên {0}, VM của bạn trong tài khoản AWS {1}</value>
@@ -20171,6 +20375,14 @@ như nó vốn phải thế.</value>
     <value>Trước tin nhắn đầu tiên của bạn</value>
     <comment>The Support tab's notice of who reads what is sent to support (S3 in DESIGN-UI.md), shown whole before the first message and whenever its facts change. The notice's own text comes from a signed policy, not from here. The sheet's title the first time.</comment>
   </data>
+  <data name="support_form_goes_to" xml:space="preserve">
+    <value>Nội dung này được gửi đến đội ngũ URnetwork, cùng với thông tin về những gì đã lỗi trên thiết bị này. Câu trả lời không hiển thị ở đây. Để nhận được câu trả lời, hãy gửi email đến support@ur.io.</value>
+    <comment>The Support page while Burner and Bot can't start on this device: a line above the Send button of a plain message field. The page shows, below this line, exactly what goes along with the message: a short code for what failed and the app's version. Nobody answers in the app: the message is only stored for the team. support@ur.io is an address, to be kept as it is.</comment>
+  </data>
+  <data name="support_form_offline" xml:space="preserve">
+    <value>Bạn đang ngoại tuyến. Tin nhắn của bạn vẫn ở đây cho đến khi bạn gửi.</value>
+    <comment>The Support page while Burner and Bot can't start on this device: the device has no network, so the Send button is off. What the person typed stays in the field, and nothing is sent later without a press of the button.</comment>
+  </data>
   <data name="support_image_limit.other" xml:space="preserve">
     <value>Tối đa {} ảnh chụp màn hình trong một tin nhắn</value>
     <comment>The Support tab's sheet for adding to a message (S2 in DESIGN-UI.md), opened by the paperclip. The person chose more screenshots than one message takes. {count} is the number.</comment>
@@ -20483,9 +20695,249 @@ như nó vốn phải thế.</value>
     <value>Thêm vào nhóm</value>
     <comment>Android Team TM2 title and primary Team action</comment>
   </data>
+  <data name="team_audit_api_key_created" xml:space="preserve">
+    <value>Đã tạo khóa API</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_api_key_deleted" xml:space="preserve">
+    <value>Đã xóa khóa API</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_app_disconnected" xml:space="preserve">
+    <value>Ứng dụng của một người đã bị ngắt kết nối</value>
+    <comment>Team, the audit log. An Owner or Admin disconnected an app that another member had connected.</comment>
+  </data>
+  <data name="team_audit_auth_key_created" xml:space="preserve">
+    <value>Đã tạo khóa xác thực</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_auth_key_revoked" xml:space="preserve">
+    <value>Đã thu hồi khóa xác thực</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_by" xml:space="preserve">
+    <value>Người thực hiện</value>
+    <comment>Team, the audit log. In an event's details: the person, device or key that did it.</comment>
+  </data>
+  <data name="team_audit_certificate_changed" xml:space="preserve">
+    <value>Đã thay đổi chứng chỉ tùy chỉnh</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_certificate_due" xml:space="preserve">
+    <value>Chứng chỉ tùy chỉnh cần gia hạn</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_change_due" xml:space="preserve">
+    <value>Đã thực hiện thay đổi theo kế hoạch</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_change_proposed" xml:space="preserve">
+    <value>Đã đề xuất thay đổi</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_change_signed" xml:space="preserve">
+    <value>Đã ký thay đổi</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_charges_off" xml:space="preserve">
+    <value>Đã tắt trả tiền dữ liệu trên trang khác</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_charges_on" xml:space="preserve">
+    <value>Đã bật trả tiền dữ liệu trên trang khác</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_device_access_ended" xml:space="preserve">
+    <value>Quyền truy cập của một thiết bị đã chấm dứt</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_device_owner_changed" xml:space="preserve">
+    <value>Đã đổi chủ thiết bị</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_domain_added" xml:space="preserve">
+    <value>Đã thêm miền</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_domain_dropped" xml:space="preserve">
+    <value>Miền đã bị loại</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_domain_removed" xml:space="preserve">
+    <value>Đã xóa miền</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_domain_verified" xml:space="preserve">
+    <value>Đã xác minh miền</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_event" xml:space="preserve">
+    <value>Sự kiện</value>
+    <comment>Team, the audit log. In an event's details: the server's own word for it, such as auth_key.create.</comment>
+  </data>
+  <data name="team_audit_group_changed" xml:space="preserve">
+    <value>Đã thay đổi nhóm trong danh bạ</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
   <data name="team_audit_log" xml:space="preserve">
     <value>Nhật ký kiểm toán</value>
     <comment>Android Account and Team: Audit log section; status appears on the next line.</comment>
+  </data>
+  <data name="team_audit_mail_records_asked" xml:space="preserve">
+    <value>Đã yêu cầu sửa bản ghi thư</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_mail_records_changed" xml:space="preserve">
+    <value>Đã thay đổi bản ghi thư</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_mail_records_fault" xml:space="preserve">
+    <value>Bản ghi thư cần sửa</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_mail_records_fixed" xml:space="preserve">
+    <value>Đã sửa bản ghi thư</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_network_alias_changed" xml:space="preserve">
+    <value>Đã đổi bí danh của mạng</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_network_name_returned" xml:space="preserve">
+    <value>Đã khôi phục tên mạng</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_network_renamed" xml:space="preserve">
+    <value>Đã đổi tên mạng</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_oauth_client_created" xml:space="preserve">
+    <value>Đã tạo ứng dụng khách OAuth</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_oauth_client_revoked" xml:space="preserve">
+    <value>Đã thu hồi ứng dụng khách OAuth</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_person_access_ended" xml:space="preserve">
+    <value>Quyền truy cập của một người đã chấm dứt</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_person_added" xml:space="preserve">
+    <value>Đã thêm một người</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_person_approved" xml:space="preserve">
+    <value>Đã phê duyệt một người</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_person_asked" xml:space="preserve">
+    <value>Đã yêu cầu thêm một người</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_person_invited" xml:space="preserve">
+    <value>Đã mời một người</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_person_removed" xml:space="preserve">
+    <value>Đã xóa một người</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_person_withdrawn" xml:space="preserve">
+    <value>Đã rút yêu cầu thêm người</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_preapproval_added" xml:space="preserve">
+    <value>Đã thêm phê duyệt trước</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_project_not_restored" xml:space="preserve">
+    <value>Dự án chưa được khôi phục</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_project_partly_restored" xml:space="preserve">
+    <value>Dự án được khôi phục một phần</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_provider_added" xml:space="preserve">
+    <value>Đã thêm nhà cung cấp danh tính</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_records_changed" xml:space="preserve">
+    <value>Đã thay đổi bản ghi DNS</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_records_paused" xml:space="preserve">
+    <value>Đã tạm dừng bản ghi DNS</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_records_restored" xml:space="preserve">
+    <value>Việc khôi phục đã thay đổi bản ghi DNS</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_records_resumed" xml:space="preserve">
+    <value>Đã tiếp tục bản ghi DNS</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_removal_signed" xml:space="preserve">
+    <value>Đã ký việc xóa</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_restriction_added" xml:space="preserve">
+    <value>Đã thêm hạn chế</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_restriction_lifted" xml:space="preserve">
+    <value>Đã gỡ hạn chế</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_result" xml:space="preserve">
+    <value>Kết quả</value>
+    <comment>Team, the audit log. In an event's details: the server's own word for how it ended.</comment>
+  </data>
+  <data name="team_audit_roles_changed" xml:space="preserve">
+    <value>Đã thay đổi vai trò</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_sync_token_created" xml:space="preserve">
+    <value>Đã tạo mã đồng bộ danh bạ</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_sync_turned_off" xml:space="preserve">
+    <value>Đã tắt đồng bộ danh bạ</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_target" xml:space="preserve">
+    <value>Áp dụng cho</value>
+    <comment>Team, the audit log. In an event's details: the person, device or key it was done to.</comment>
+  </data>
+  <data name="team_audit_team_created" xml:space="preserve">
+    <value>Đã tạo nhóm</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_web_name_added" xml:space="preserve">
+    <value>Đã thêm tên công khai</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_web_name_checked" xml:space="preserve">
+    <value>Đã kiểm tra tên công khai</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_web_name_removed" xml:space="preserve">
+    <value>Đã xóa tên công khai</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_webhook_added" xml:space="preserve">
+    <value>Đã thêm webhook</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_webhook_removed" xml:space="preserve">
+    <value>Đã xóa webhook</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
+  </data>
+  <data name="team_audit_webhook_skipped" xml:space="preserve">
+    <value>Webhook đã bỏ lỡ sự kiện</value>
+    <comment>Team, the audit log. What an event was, as the title of its row.</comment>
   </data>
   <data name="team_auth_client_secret" xml:space="preserve">
     <value>Khóa bí mật của máy khách</value>
@@ -20506,6 +20958,30 @@ như nó vốn phải thế.</value>
   <data name="team_billing" xml:space="preserve">
     <value>Thanh toán</value>
     <comment>Team (TM1). The row for the team's seats and bill.</comment>
+  </data>
+  <data name="team_charges" xml:space="preserve">
+    <value>Trả tiền dữ liệu trên trang của người khác</value>
+    <comment>Team (TM1). A switch: the team pays for its members' data on sites of other networks that ask visitors to pay. On by default.</comment>
+  </data>
+  <data name="team_charges_about" xml:space="preserve">
+    <value>Một số trang yêu cầu khách truy cập trả tiền cho dữ liệu của chính họ. Khi ai đó trong nhóm bạn đồng ý, nhóm sẽ trả. Các trang của chính nhóm bạn không bị ảnh hưởng.</value>
+    <comment>Team (TM1). Under the switch “Pay for data on other people’s sites”.</comment>
+  </data>
+  <data name="team_charges_off_done" xml:space="preserve">
+    <value>Các trang đang mở sẽ dừng trong khoảng 10 phút.</value>
+    <comment>Team (TM1). Under the switch, just after it was turned off.</comment>
+  </data>
+  <data name="team_charges_off_effect" xml:space="preserve">
+    <value>Khi tắt, những gì thành viên đã đồng ý cũng chấm dứt. Bật lại không khôi phục điều đó. Các trang bắt buộc khách trả tiền sẽ không mở cho nhóm bạn. Trang đang mở có thể mất khoảng 10 phút mới dừng.</value>
+    <comment>Team (TM1). What turning it off does. Never say that it stops at once.</comment>
+  </data>
+  <data name="team_charges_off_title" xml:space="preserve">
+    <value>Ngừng trả tiền cho trang của người khác?</value>
+    <comment>Team (TM1). The question before the switch is turned off.</comment>
+  </data>
+  <data name="team_charges_who" xml:space="preserve">
+    <value>Chủ sở hữu, quản trị viên hoặc quản trị viên thanh toán có thể thay đổi mục này.</value>
+    <comment>Team (TM1). Under the same switch, for a member who can only see it. The three are roles.</comment>
   </data>
   <data name="team_create_continuity" xml:space="preserve">
     <value>Nâng cấp ngay trên mạng cá nhân hiện tại. Thiết bị, địa chỉ và thư vẫn ở mạng này và bạn trở thành chủ sở hữu đầu tiên.</value>
@@ -20546,6 +21022,10 @@ như nó vốn phải thế.</value>
   <data name="team_delete_key_warning" xml:space="preserve">
     <value>Xóa nhóm này sẽ xóa khóa Bittensor chưa sao lưu của nhóm khỏi thiết bị. URnetwork không thể khôi phục khóa đó.</value>
     <comment>Android Account and Team deletion, A3. Deleting this Team removes its unsaved Bittensor key from this device. URnetwork can’t recover it.</comment>
+  </data>
+  <data name="team_delete_storage" xml:space="preserve">
+    <value>Thư, thông tin đăng nhập đã lưu, phiên bot và tệp của nhóm trên URnetwork sẽ bị xóa vĩnh viễn. Không ai có thể khôi phục.</value>
+    <comment>The question before a whole Team is deleted (A3, TM1). The Team's own mail, saved logins, bot sessions and files are deleted with it, with no way back.</comment>
   </data>
   <data name="team_domain_add" xml:space="preserve">
     <value>Thêm tên miền</value>
@@ -20723,6 +21203,10 @@ như nó vốn phải thế.</value>
     <value>Bạn</value>
     <comment>Team People (TM1): label on the Team directory row for the signed-in member.</comment>
   </data>
+  <data name="team_person_no_email" xml:space="preserve">
+    <value>Không có địa chỉ email</value>
+    <comment>Team (TM1, TM3). The name of a person whose email address isn't known; the start of their id stands under it.</comment>
+  </data>
   <data name="team_plan_services" xml:space="preserve">
     <value>Lên kế hoạch cùng chúng tôi</value>
     <comment>Team overview (TM1): the Owner/Admin link to professional deployment and migration services on ur.io.</comment>
@@ -20863,13 +21347,13 @@ như nó vốn phải thế.</value>
     <value>Danh bạ của bạn không còn thêm hay xóa người. Hiện không ai bị xóa.</value>
     <comment>Team, directory sync (TM8). Under the question whether to end it.</comment>
   </data>
+  <data name="team_wait_admitted" xml:space="preserve">
+    <value>Thiết bị này đã được phê duyệt.</value>
+    <comment>The approval of a new device, when another of the person's devices approved it meanwhile.</comment>
+  </data>
   <data name="team_wait_compare" xml:space="preserve">
     <value>Tôi đã đối chiếu số an toàn với số trên thiết bị kia.</value>
     <comment>Team waiting for approval (TM3): checkbox before approving the specific device.</comment>
-  </data>
-  <data name="team_wait_compare_own" xml:space="preserve">
-    <value>Tìm số này trên thiết bị mới của bạn. Chỉ phê duyệt nếu số đó giống nhau.</value>
-    <comment>Team waiting for approval (TM3), the person's own waiting device, under its safety number.</comment>
   </data>
   <data name="team_wait_compare_person" xml:space="preserve">
     <value>Hãy hỏi người này xem thiết bị mới của họ hiện số nào. Chỉ phê duyệt nếu số đó giống nhau.</value>
@@ -20891,6 +21375,18 @@ như nó vốn phải thế.</value>
     <value>Chưa thể từ chối thiết bị. Nếu bạn không nhận ra thiết bị này, cứ để đó. Thiết bị không có quyền truy cập cho đến khi có người phê duyệt.</value>
     <comment>Team, a waiting device’s request (TM3), under the check of its safety number. No app can refuse a device yet, and this one line says so.</comment>
   </data>
+  <data name="team_wait_matches" xml:space="preserve">
+    <value>Khớp. Phê duyệt</value>
+    <comment>The approval of a new device. The button: the person says that the number is the same, and approves the device with it.</comment>
+  </data>
+  <data name="team_wait_no_match" xml:space="preserve">
+    <value>Không khớp</value>
+    <comment>The approval of a new device. The button that leads to a warning. It refuses nothing.</comment>
+  </data>
+  <data name="team_wait_no_match_warning" xml:space="preserve">
+    <value>Đừng phê duyệt. Có thể người khác đang cố vào.</value>
+    <comment>The approval of a new device, after “It doesn’t match”. The device wasn't refused and still waits: never say that it was refused.</comment>
+  </data>
   <data name="team_wait_no_number" xml:space="preserve">
     <value>Chưa có số an toàn nên chưa có gì để so sánh.</value>
     <comment>Team, waiting devices (TM3). A device whose safety number is not known here cannot be approved.</comment>
@@ -20902,6 +21398,22 @@ như nó vốn phải thế.</value>
   <data name="team_wait_other" xml:space="preserve">
     <value>Chủ sở hữu, quản trị viên hoặc quản trị viên CNTT phải phê duyệt thiết bị này.</value>
     <comment>Team, waiting devices (TM3). Who can approve a device that this person can't.</comment>
+  </data>
+  <data name="team_wait_own_device" xml:space="preserve">
+    <value>Thiết bị mới của bạn</value>
+    <comment>Team (TM3) and Other devices. The name of the person's own device that waits to be approved.</comment>
+  </data>
+  <data name="team_wait_question" xml:space="preserve">
+    <value>Thiết bị mới có hiện số này không?</value>
+    <comment>The approval of a new device, under its safety number, over the buttons “It matches. Approve” and “It doesn’t match”.</comment>
+  </data>
+  <data name="team_wait_reads_all" xml:space="preserve">
+    <value>Khi đó, ai giữ thiết bị ấy có thể đọc thư, mật khẩu và phiên bot của bạn.</value>
+    <comment>The approval of the person's own new device, in a network of their own. What it can read once it is approved.</comment>
+  </data>
+  <data name="team_wait_reads_mail" xml:space="preserve">
+    <value>Khi đó, ai giữ thiết bị ấy có thể đọc thư và mật khẩu của bạn.</value>
+    <comment>The approval of the person's own new device, in a team. What it can read once it is approved.</comment>
   </data>
   <data name="team_webhook_add" xml:space="preserve">
     <value>Thêm webhook</value>
@@ -21786,6 +22298,10 @@ như nó vốn phải thế.</value>
     <value>Nâng cấp với Stripe</value>
     <comment>Button that opens the Stripe checkout to upgrade the plan.</comment>
   </data>
+  <data name="ur_busy_other" xml:space="preserve">
+    <value>Máy tính này đang bận trong giây lát</value>
+    <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. Another person who was signed in to the app before pressed something that still runs, for example a setup. Says neither what runs nor for whom.</comment>
+  </data>
   <data name="ur_ended" xml:space="preserve">
     <value>ur đã dừng trước khi hoàn tất</value>
     <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. ur ended while it did what the person asked, setting this computer up or restarting.</comment>
@@ -21823,8 +22339,8 @@ như nó vốn phải thế.</value>
     <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. The version of ur is older than the app's, and only an update of ur helps.</comment>
   </data>
   <data name="ur_other_sign_in" xml:space="preserve">
-    <value>Máy tính này được thiết lập bằng một lần đăng nhập khác</value>
-    <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. ur holds the signed-in network for another sign-in, an earlier one or another person's. The button beside it, Set up this computer, moves it to this sign-in.</comment>
+    <value>ur trên máy tính này là của người khác trong mạng của bạn. Hãy đăng nhập vào máy tính bằng tài khoản của chính bạn để dùng ur của bạn.</value>
+    <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. A network can be a team of several people. Someone else of that team set up ur under this computer account, and their mail, agents and sessions are in it, so it is not opened and there is no button. The account in the second sentence is the one of the computer (Windows, macOS, Linux), not of URnetwork: each computer account has a ur of its own.</comment>
   </data>
   <data name="ur_refused" xml:space="preserve">
     <value>Ứng dụng này không mở được ur trên máy tính này</value>
