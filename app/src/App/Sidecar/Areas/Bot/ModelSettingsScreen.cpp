@@ -304,8 +304,7 @@ class ModelSettingsScreen final : public ControllerScreen<Controller, Snapshot> 
     if (!shown_) return {ReadItem(nullptr, Words())};
     const Snapshot& now = *shown_;
     if (now.unreadable) {
-      items.push_back(
-          MessageItem("unreadable", FactsLine({Loc("models_unreadable"), NameText(now.unreadable_reason)})));
+      items.push_back(MessageItem("unreadable", Loc("models_unreadable")));
     }
     if (!now.error_id.empty()) {
       items.push_back(NoticeItem("failed", ModelErrorWords(now.error_act, now.error_id), kit::Tone::Danger,

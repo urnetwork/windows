@@ -251,7 +251,8 @@ hstring NoticeWords(const urnet::SidecarBotRunNotice& notice) {
   }
   if (id == urnet::SidecarBotNoticeSendUnsure) return Loc("bot_agents_send_unsure");
   if (id == urnet::SidecarBotNoticeStopFailed) return Loc("something_went_wrong");
-  return FactsLine({Loc("bot_run_send_failed"), NameText(notice.text)});
+  // its text is the core's own, for a log
+  return Loc("bot_run_send_failed");
 }
 
 bool IsFailedNotice(const std::string& id) {

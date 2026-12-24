@@ -161,8 +161,7 @@ SheetParts CompactSheet(const urnet::SidecarBotRunCompact& compact, const std::s
                                             .edited = [focus](std::string text) { *focus = std::move(text); }}});
   if (compact.offline) sheet.items.push_back({.key = "offline", .part = kit::Note{Loc("sidecar_state_offline")}});
   if (compact.failed) {
-    AddSaid(sheet.items, "failed", FactsLine({Loc("bot_run_compact_failed"), NameText(compact.failed_text)}),
-            kit::Tone::Danger);
+    AddSaid(sheet.items, "failed", Loc("bot_run_compact_failed"), kit::Tone::Danger);
   }
   sheet.action = {.label = Loc("bot_run_compact"),
                   .run = [run, focus] { run([text = *focus](const RunController& c) { c.compact(text); }); },
@@ -184,7 +183,7 @@ SheetParts ModelChangeSheet(const urnet::SidecarBotRunModelChange& change, const
   } else if (change.state == urnet::SidecarBotModelChangeFailed) {
     AddSaid(sheet.items, "failed",
             FactsLine({Loc("bot_run_model_failed"),
-                       change.offline ? Loc("bot_agent_status_offline") : NameText(change.failed_text)}),
+                       change.offline ? Loc("bot_agent_status_offline") : hstring{}}),
             kit::Tone::Danger);
   } else {
     // each digit of what is charged: the person agrees to it here
