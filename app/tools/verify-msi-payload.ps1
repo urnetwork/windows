@@ -61,15 +61,27 @@ param(
     "URnetworkUpdate.exe"
   ),
 
-  # Long filenames that must not be present: the app runs its sidecar in its own
-  # process (sidecar DESIGN.md 18.4), and a ur beside it would be a second one.
-  [string[]]$RefuseNames = @(
-    "ur.exe",
-    "ur-engine.exe"
-  )
+  # The programs that may be present, and no other: the app, its service, its
+  # update helper, and the Windows App SDK's RestartAgent.exe. The app runs its
+  # sidecar in its own process and ships no ur (sidecar DESIGN.md 18.4).
+  [string[]]$Programs = @(
+    "URnetwork.exe",
+    "urnetworkd.exe",
+    "URnetworkUpdate.exe",
+    "RestartAgent.exe"
+  ),
+
+  # The package must hold ur-engine.exe, the one program the app starts for a
+  # local model; without this switch it must not.
+  [switch]$Engine
 )
 
 $ErrorActionPreference = "Stop"
+
+if ($Engine) {
+  $Programs += "ur-engine.exe"
+  $RequireNames += "ur-engine.exe"
+}
 
 if (-not (Test-Path $MsiPath)) {
   throw "no MSI at $MsiPath"
@@ -132,11 +144,9 @@ foreach ($name in $RequireNames) {
   }
 }
 
-# --- assert: no ur of its own -------------------------------------------------
-foreach ($name in $RefuseNames) {
-  if ($longNames -contains $name) {
-    $failures += "'$name' is in the MSI payload: the app starts no ur and ships none"
-  }
+# --- assert: no program but the known ones ------------------------------------
+foreach ($name in ($longNames | Where-Object { $_ -like "*.exe" -and $Programs -notcontains $_ })) {
+  $failures += "'$name' is in the MSI payload, which holds no program but $($Programs -join ', ')"
 }
 
 # --- assert: the packaged update helper polls the official feed ---------------

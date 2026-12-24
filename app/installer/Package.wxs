@@ -411,9 +411,10 @@
          reintroducing the double-"**" form.
 
          There is no ur.exe in it: the app runs its sidecar in its own process
-         (sidecar DESIGN.md 18.4). build.ps1 takes one that an older build left
-         in BinDir away, and tools\verify-msi-payload.ps1 refuses a package
-         with one. An update from a build that had it removes it with the old
+         (sidecar DESIGN.md 18.4). ur-engine.exe, which runs a local model, is
+         in the x64 package when build.ps1 got one (-UrEngine).
+         tools\verify-msi-payload.ps1 refuses a package with any other program.
+         An update from a build that had a ur.exe removes it with the old
          product's files.
 
          The four private app fonts are also excluded because the AppExe

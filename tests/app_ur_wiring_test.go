@@ -24,29 +24,42 @@ func appUrFile(t *testing.T, path string) string {
 
 var appUrProgram = regexp.MustCompile(`(?i)\bur(-engine)?\.exe\b`)
 
-// The installer harvests the build folder whole, so an earlier build's ur leaves that folder before it is packaged, nothing
-// puts one there, and a finished package that holds one is refused.
+// The installer harvests the build folder whole, so an earlier build's ur leaves that folder before it is packaged, and a
+// finished package that holds a program it isn't known for is refused. The one that comes with the app's own is the engine of a
+// local model, on x64 alone and only from -UrEngine (sidecar DESIGN-COMPUTE.md 6.5).
 func TestAppShipsNoUr(t *testing.T) {
 	build := appUrFile(t, "app/build.ps1")
-	provideRequireOrder(t, "app/build.ps1", build, `foreach ($name in @("ur.exe", "ur-engine.exe")) {
+	const (
+		leaves = `foreach ($name in @("ur.exe", "ur-engine.exe")) {
     $left = Join-Path $bin $name
-    if (Test-Path $left) { Remove-Item $left -Force }`, `$wixArgs = @("build", "installer\Installer.wixproj"`)
-	if count := len(appUrProgram.FindAllString(build, -1)); count != 2 {
-		t.Errorf("app/build.ps1 names ur.exe or ur-engine.exe %d times, want the 2 it takes away", count)
+    if (Test-Path $left) { Remove-Item $left -Force }`
+		engine = `$hasEngine = [bool]$UrEngine -and $platform -ne "ARM64"
+  if ($hasEngine) {
+    Copy-Item $UrEngine (Join-Path $bin "ur-engine.exe") -Force`
+		sign  = `Get-ChildItem $bin -Include *.exe, *.dll, *.sys -Recurse`
+		wix   = `$wixArgs = @("build", "installer\Installer.wixproj"`
+		check = `& (Join-Path $PSScriptRoot "tools\verify-msi-payload.ps1") -MsiPath $msi.FullName -Engine:$hasEngine`
+	)
+	for _, order := range [][2]string{{leaves, engine}, {engine, sign}, {sign, wix}, {`dotnet @wixArgs`, check}, {check, `$dest = Join-Path $OutDir`}} {
+		provideRequireOrder(t, "app/build.ps1", build, order[0], order[1])
+	}
+	if count := strings.Count(build, `Join-Path $bin "ur`); count != 1 {
+		t.Errorf("app/build.ps1 puts %d ur programs beside the app, want the engine alone", count)
 	}
 	verify := appUrFile(t, "app/tools/verify-msi-payload.ps1")
-	provideRequire(t, "verify-msi-payload.ps1", verify, `[string[]]$RefuseNames = @(
-    "ur.exe",
-    "ur-engine.exe"
-  )`, `foreach ($name in $RefuseNames) {
-  if ($longNames -contains $name) {
-    $failures += `)
-	const check = `& (Join-Path $PSScriptRoot "tools\verify-msi-payload.ps1") -MsiPath $msi.FullName`
-	provideRequireOrder(t, "app/build.ps1", build, `dotnet @wixArgs`, check)
-	provideRequireOrder(t, "app/build.ps1", build, check, `$dest = Join-Path $OutDir`)
+	provideRequire(t, "verify-msi-payload.ps1", verify, `[string[]]$Programs = @(
+    "URnetwork.exe",
+    "urnetworkd.exe",
+    "URnetworkUpdate.exe",
+    "RestartAgent.exe"
+  )`, `if ($Engine) {
+  $Programs += "ur-engine.exe"
+  $RequireNames += "ur-engine.exe"
+}`, `foreach ($name in ($longNames | Where-Object { $_ -like "*.exe" -and $Programs -notcontains $_ })) {
+  $failures += `)
 	installer := regexp.MustCompile(`(?s)<!--.*?-->`).ReplaceAllString(appUrFile(t, "app/installer/Package.wxs"), "")
 	if appUrProgram.MatchString(installer) {
-		t.Error("Package.wxs names ur.exe: the app ships none")
+		t.Error("Package.wxs names a ur program: the harvest alone takes the engine")
 	}
 }
 
