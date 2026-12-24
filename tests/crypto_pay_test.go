@@ -1051,6 +1051,10 @@ func TestCryptoPaySdkIsReadInOnePlace(t *testing.T) {
 	for name, source := range appSourceFiles(t, ".cpp", ".h") {
 		code := stripComments(source)
 		for _, call := range adapterOnly {
+			// the invoice of the sidecar's plans is another one, with a code of its own
+			if call == ".qr_text" && strings.HasPrefix(name, "Sidecar/Areas/Compute/") {
+				continue
+			}
 			if strings.Contains(code, call) && name != "CryptoPaySdk.h" {
 				t.Errorf("%s names %s: the sdk's crypto surface is read in CryptoPaySdk.h alone", name, call)
 			}

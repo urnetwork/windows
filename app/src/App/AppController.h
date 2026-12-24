@@ -361,6 +361,7 @@ class AppController {
   std::optional<health::State> HeldTrayHealth() const;
   void ReconcileWindowPresentation();
   // Windows locked the session, or it was unlocked: for the sidecar's pages.
+  void SetSidecarSight();
   void SetSidecarLocked(bool locked);
   template <class F>
   void OnUi(F&& f);  // marshal onto the UI thread

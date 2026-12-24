@@ -9,9 +9,9 @@
 #include "Sidecar/Areas/Bot/AgentParts.h"
 #include "Sidecar/Areas/Bot/BotParts.h"
 #include "Sidecar/Areas/Bot/Conversation.h"
-#include "Sidecar/Areas/Bot/EnclaveSheet.h"
 #include "Sidecar/Areas/Bot/FeedScreen.h"
 #include "Sidecar/Shell/ControllerScreen.h"
+#include "Sidecar/Shell/Plans.h"
 
 namespace urnw::sidecar::bot {
 
@@ -57,10 +57,6 @@ class HarnessesScreen final : public ListScreen<Controller, Snapshot, Harness> {
                    {.row = [this](const Harness& harness) { return RowOf(harness); }},
                    {.atNewest = [this](bool at) { Act([at](const Controller& c) { c.setAtNewest(at); }); }}),
         create_(page()),
-        enclave_(root(), context,
-                 [this](auto open, auto draw) -> EnclaveSheet::Holder& {
-                   return Hold<EnclaveSheet::Controller, EnclaveSheet::Snapshot>(std::move(open), std::move(draw));
-                 }),
         key_([this](const std::string&) { return KeySheet(); }, [this](const std::string&) { DecideKey(false); }) {
     page().SetMenu({{.label = Loc("skills_featured"), .run = [this] { this->context().open({"T54", ""}); }}});
   }
@@ -74,7 +70,6 @@ class HarnessesScreen final : public ListScreen<Controller, Snapshot, Harness> {
         });
   }
 
-  void ShowEnclave(const EnclaveSheet::Snapshot& sample) { enclave_.Draw(&sample); }
   void ShowAgents(const std::string& key) {
     openKey_ = key;
     DrawAgents();
@@ -100,7 +95,7 @@ class HarnessesScreen final : public ListScreen<Controller, Snapshot, Harness> {
     if (HasContent(*snapshot)) AddFound(head);
     head.push_back(ReadItem(snapshot, Words(snapshot->read ? snapshot->read->error_id : std::string())));
     ShowList(snapshot, std::move(head));
-    create_.Show({.label = Loc("bot_harnesses_create"), .run = [this] { enclave_.Open(); }});
+    create_.Show({.label = Loc("bot_harnesses_create"), .run = [this] { context().plans->OpenEnclave(false); }});
     DrawAgents();
     ShowKey();
   }
@@ -244,7 +239,6 @@ class HarnessesScreen final : public ListScreen<Controller, Snapshot, Harness> {
   const std::shared_ptr<KeptText> query_ = std::make_shared<KeptText>();
   std::string openKey_;
   PageAct create_;
-  EnclaveSheet enclave_;
   // last, so it closes while what it draws still stands
   OneSheet key_;
 };
@@ -292,64 +286,6 @@ Snapshot SampleState(const char* state, const char* errorId = "") {
   return snapshot;
 }
 
-EnclaveSheet::Snapshot SampleChoice() {
-  EnclaveSheet::Snapshot snapshot;
-  snapshot.version = 1;
-  snapshot.read = SampleRead(urnet::SidecarReadContent);
-  snapshot.sheet = urnet::SidecarComputeSheetTask;
-  snapshot.launch.emplace();
-  snapshot.launch->read = SampleRead(urnet::SidecarReadContent);
-  snapshot.launch->name = "nightly-checks";
-  snapshot.launch->shape = "16 cores, 64 GB";
-  snapshot.launch->provider = snapshot.launch->provider_name = "Seller 4";
-  snapshot.launch->reserve = true;
-  snapshot.launch->reserve_nano_usd = 86'400'000'000;
-  snapshot.launch->seller_count = 9;
-  snapshot.shapes = {"8 cores, 32 GB", "16 cores, 64 GB"};
-  const auto seller = [](const char* provider, const char* name, const char* region, int64_t hour, int64_t more, bool chosen) {
-    urnet::SidecarComputeSellerRow row;
-    row.key = row.provider = provider;
-    row.provider_name = name;
-    row.region_claim = region;
-    row.hour_nano_usd = hour;
-    row.more_nano_usd = more;
-    row.chosen = chosen;
-    return row;
-  };
-  snapshot.sellers = {seller("Seller 4", "Seller 4", "Finland", 120'000'000, 0, true),
-                      seller("Seller 11", "Seller 11", "Germany", 134'500'000, 10'440'000'000, false),
-                      seller("cathedral", "Cathedral", "", 150'000'000, 21'600'000'000, false)};
-  snapshot.button = urnet::SidecarComputeButton{};
-  snapshot.button->act = urnet::SidecarComputeActReview;
-  snapshot.button->state = urnet::SidecarComputeButtonReady;
-  return snapshot;
-}
-
-EnclaveSheet::Snapshot SampleTerms() {
-  EnclaveSheet::Snapshot snapshot = SampleChoice();
-  snapshot.launch->state = urnet::SidecarComputeLaunchReview;
-  urnet::SidecarComputeLaunchTerms terms;
-  terms.name = "nightly-checks";
-  terms.shape = "16 cores, 64 GB";
-  terms.provider = terms.provider_name = "Seller 4";
-  terms.region_claim = "Finland";
-  terms.hour_nano_usd = 120'000'000;
-  terms.reserve = true;
-  terms.reserve_nano_usd = 86'400'000'000;
-  snapshot.launch->terms = terms;
-  urnet::SidecarComputeDisclosure disclosure;
-  disclosure.id = "enclave:seller";
-  disclosure.version = 3;
-  disclosure.asks = "Allow this machine's holder to run your agents?";
-  disclosure.summary = "Your agents' files and prompts are decrypted in this machine's memory while they run.";
-  disclosure.exposed_lines = {"Files and prompts of the agents that run there, to whoever holds the machine, by an attack no "
-                              "check can detect"};
-  disclosure.private_lines = {"Mail, storage and sessions of your other devices"};
-  snapshot.launch->disclosure = disclosure;
-  snapshot.button->act = urnet::SidecarComputeActAcknowledge;
-  return snapshot;
-}
-
 template <class Then>
 Areas::Factory MakesHarnesses(Snapshot sample, Then then) {
   return [sample = std::move(sample), then](const ScreenContext& context) {
@@ -384,8 +320,6 @@ void AddHarnesses(Areas& areas) {
   // what a desktop shows: the daemon has no list of the member's other devices
   add("bot.harnesses-refused",
       MakesHarnesses(SampleState("unavailable", urnet::SidecarHarnessErrorRefused), nothing));
-  add("bot.create", MakesHarnesses(Sample(), [](HarnessesScreen& screen) { screen.ShowEnclave(SampleChoice()); }));
-  add("bot.create-terms", MakesHarnesses(Sample(), [](HarnessesScreen& screen) { screen.ShowEnclave(SampleTerms()); }));
 }
 
 }  // namespace urnw::sidecar::bot

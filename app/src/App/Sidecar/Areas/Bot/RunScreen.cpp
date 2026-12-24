@@ -18,7 +18,9 @@
 #include "Sidecar/Areas/Bot/RunSecrets.h"
 #include "Sidecar/Areas/Bot/RunSheets.h"
 #include "Sidecar/Areas/Bot/ThreadList.h"
+#include "Sidecar/Areas/Compute/PlanCards.h"
 #include "Sidecar/Shell/Links.h"
+#include "Sidecar/Shell/Plans.h"
 
 namespace urnw::sidecar::bot {
 
@@ -59,6 +61,9 @@ class RunScreen final : public Screen {
                  .leftOpen = [this](const std::string& key) { Go("T35", ArgumentOf({runId_, agentId_, key})); },
                  .plan = [this] { Go("T25", ArgumentOf({agentId_, runId_})); },
                  .model = [this] { GoToModels(); },
+                 .files = [this](const std::string& key,
+                                 const std::string& text) { return FilesIn(key, text); },
+                 .file = [this](const std::string& path) { Go("T44", ArgumentOf({agentId_, path})); },
                  .disclosure = [this](const std::string& id) { return DisclosureWords(id); },
                  .menu = redact_.flyout()}),
         composer_(L"message", {.edited = [this](std::string text) { OnDraft(text); },
@@ -82,6 +87,14 @@ class RunScreen final : public Screen {
     talk_.AddOver(head_.line());
     talk_.AddOver(work_.root());
     SetBody(talk_.root());
+    // the suggestion, where nothing runs yet
+    listening_ = context.plans->Listen([this] {
+      if (agentId_.empty()) {
+        DrawThreadHead();
+      } else {
+        compute::UseFirstSuggestion(this->context(), urnet::SidecarComputeSuggestionBot);
+      }
+    });
     Draw();
   }
 
@@ -144,6 +157,11 @@ class RunScreen final : public Screen {
           DrawFoot();
           DrawSheet();
         });
+    files_ = &Hold<FileNames, FileNames::Nothing>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+          return FileNames(sidecar.openFileEditorViewController(api));
+        },
+        [](const auto*) {});
     shown_ = &Followed<ThreadController, urnet::SidecarThreadSnapshot>([this] { DrawThread(shown_->snapshot()); });
     deadline_ = &Followed<urnet::SidecarRunDeadlineViewController, urnet::SidecarRunDeadlineSnapshot>([this] {
       view_.deadline = deadline_->snapshot();
@@ -191,6 +209,7 @@ class RunScreen final : public Screen {
     ShowsWithoutSidecar();
     known_ = true;
     view_ = sample.view;
+    sampleFiles_ = sample.files;
     TakeSession();
     if (view_.thread) DrawThread(view_.thread);
     if (sample.sheet == "details") details_ = true;
@@ -245,6 +264,7 @@ class RunScreen final : public Screen {
     view_.plan.reset();
     view_.secrets.reset();
     thread_.Clear();
+    found_.Clear();
     around_ = {};
     if (agentId_.empty()) {
       shown_->Close();
@@ -276,10 +296,29 @@ class RunScreen final : public Screen {
     agentId_ = agent;
     runId_ = run;
     link_->SetAgent(agent);
-    details_ = deciding_ = false;
+    if (session) compute::UseFirstSuggestion(context(), urnet::SidecarComputeSuggestionBot);
+    details_ = deciding_ = isStopping_ = false;
     disclosing_.clear();
     changing_.reset();
     return true;
+  }
+
+  // The files that the session's answers name, looked for once for each.
+  const NamedFiles* FilesIn(const std::string& key, const std::string& text) {
+    if (!files_) {
+      const bool names = !sampleFiles_.empty() && text.find(sampleFiles_.front().path) != std::string::npos;
+      return names ? &sampleFiles_ : nullptr;
+    }
+    bool isAsked = false;
+    const NamedFiles* found = found_.Of(key, text, isAsked);
+    if (isAsked) {
+      files_->Act([this, key, text, agent = agentId_, main = main_, weak = weak_from_this()](const FileNames& names) {
+        main([this, weak, key, text, agent, files = names.In(text, agent)]() mutable {
+          if (weak.lock() && agent == agentId_ && found_.Take(key, text, std::move(files))) thread_.RedrawRow(key);
+        });
+      });
+    }
+    return found;
   }
 
   // While an answer is on its way there is nothing to read, and what was there stays.
@@ -502,6 +541,7 @@ class RunScreen final : public Screen {
            [this] { OnRun([](const RunController& c) { c.retry(); }); });
     } else if (agentId_.empty()) {
       items.push_back({.key = "ask", .part = kit::Note{Loc("bot_run_ask")}});
+      compute::AddFirstSuggestion(items, context(), urnet::SidecarComputeSuggestionBot, [this] { composer_.Focus(); });
     } else if (!view_.thread) {
       urnet::SidecarReadState state;
       state.state = "loading";
@@ -622,6 +662,18 @@ class RunScreen final : public Screen {
     talk_.ShowFoot(std::move(items));
   }
 
+  void StopTurn() {
+    if (!view_.run) return;
+    isStopping_ = true;
+    stopVersion_ = view_.run->version;
+    OnRun([](const RunController& c) {
+      // or what it says of an earlier Stop would stand for this one
+      c.dismissNotice();
+      c.stopTurn();
+    });
+    DrawComposer();
+  }
+
   void DrawComposer() {
     talk_.ShowComposer(view_.run != nullptr);
     if (!view_.run) return;
@@ -653,10 +705,14 @@ class RunScreen final : public Screen {
                             .run = [this] { OnRun([](const RunController& c) { c.queue(); }); },
                             .enabled = run.can_send});
     }
+    // Asked for until the turn has ended by its own word, or the Stop failed.
+    const bool isFailed = run.notice && run.notice->id == urnet::SidecarBotNoticeStopFailed;
+    if (!run.can_stop || (isFailed && stopVersion_ < run.version)) isStopping_ = false;
     if (run.can_stop) {
       state.more.push_back({.label = Loc("bot_run_stop"),
-                            .run = [this] { OnRun([](const RunController& c) { c.stopTurn(); }); },
-                            .danger = true});
+                            .run = [this] { StopTurn(); },
+                            .danger = true,
+                            .enabled = !isStopping_});
     }
     composer_.Show(std::move(state));
   }
@@ -903,6 +959,9 @@ class RunScreen final : public Screen {
   RunHead head_;
   WorkBar work_;
   RedactMenu redact_;
+  NamedFilesFound found_;
+  const Post main_ = host().MakeLoops().main;
+  NamedFiles sampleFiles_;
   ThreadList thread_;
   Composer composer_;
   Conversation talk_;
@@ -916,6 +975,9 @@ class RunScreen final : public Screen {
   int64_t draftVersion_ = 0;
 
   bool details_ = false;
+  // the turn was asked to stop, at this version of the run
+  bool isStopping_ = false;
+  int64_t stopVersion_ = 0;
   // the secrets found in the run are decided about
   bool deciding_ = false;
   bool secretsBusy_ = false;
@@ -941,6 +1003,7 @@ class RunScreen final : public Screen {
 
   ControllerHolder<RunController, urnet::SidecarBotRunSnapshot>* run_ = nullptr;
   ControllerHolder<ThreadController, urnet::SidecarThreadSnapshot>* shown_ = nullptr;
+  ControllerHolder<FileNames, FileNames::Nothing>* files_ = nullptr;
   ControllerHolder<urnet::SidecarRunDeadlineViewController, urnet::SidecarRunDeadlineSnapshot>* deadline_ = nullptr;
   ControllerHolder<urnet::SidecarRunQuestionsViewController, urnet::SidecarRunQuestionsSnapshot>* questions_ = nullptr;
   ControllerHolder<urnet::SidecarRunRequestsViewController, urnet::SidecarRunRequestsSnapshot>* requests_ = nullptr;
@@ -951,6 +1014,7 @@ class RunScreen final : public Screen {
   ControllerHolder<urnet::SidecarLeftOpenViewController, urnet::SidecarLeftOpenSnapshot>* leftOpen_ = nullptr;
   ControllerHolder<settings::PrivacyController, settings::PrivacySnapshot>* secrets_ = nullptr;
   ControllerHolder<AttachedController, urnet::SidecarAttachedRunsSnapshot>* attached_ = nullptr;
+  Plans::Listening listening_;
   // last, so it closes while what it draws still stands
   OneSheet sheet_;
 };

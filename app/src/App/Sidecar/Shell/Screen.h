@@ -51,6 +51,10 @@ struct Zone {
 };
 Zone LocalZone();
 
+// Copies, and says "Copied!": Windows itself says nothing. False where the clipboard
+// refused it, and then nothing says that it was copied.
+bool CopyAndSay(const ScreenContext& context, const kit::hstring& text, bool secret = false);
+
 class Screen : public std::enable_shared_from_this<Screen> {
  public:
   Screen(const ScreenContext& context, const kit::hstring& title);
@@ -68,9 +72,11 @@ class Screen : public std::enable_shared_from_this<Screen> {
   bool GoBack();
   // How the window stands that has it in sight, or {} once it has left.
   void SetSight(const Sight& sight);
-  // Windows locked the session. What a press showed for a while hides now, as at its own
-  // time. What can't be shown again stays: the shell covers it until the unlock.
-  virtual void OnLock() {}
+  // Windows locked the session, was asked for another window or minimized this one. A
+  // secret that shows goes from the screen now, and its row has Show. One that can be read
+  // only once is kept for that Show, and never asked for again. What a screen has to leave
+  // on show, as a field with what the person typed, the shell covers meanwhile.
+  virtual void HideSecret() {}
   bool showsSecret() const { return showsSecret_; }
   // The host's state, its sidecar or the shell's snapshot changed.
   void OnHost();
@@ -101,6 +107,8 @@ class Screen : public std::enable_shared_from_this<Screen> {
   void SetTitle(const kit::hstring& title) { page_.SetTitle(title); }
   // The column, from top to bottom.
   void Show(std::vector<kit::Item> items) { column_->Show(std::move(items)); }
+  // The keyboard into the column's item `key`, which comes into sight.
+  void FocusItem(const std::string& key);
   // A body that scrolls itself, a WindowedList's root, in the column's place.
   void SetBody(const kit::FrameworkElement& body);
   // A page of the screen's own, opened from its first by the row `rowKey`: a detail
@@ -135,8 +143,7 @@ class Screen : public std::enable_shared_from_this<Screen> {
   // Asks before what can't be undone. The screen may be gone by the answer, and
   // then nothing runs.
   void Ask(kit::Question question);
-  // Copies, and says "Copied!": Windows itself says nothing. False where the clipboard
-  // refused it, and then nothing says that it was copied.
+  // CopyAndSay, on this screen.
   bool Copy(const kit::hstring& text, bool secret = false);
 
   // ---- its data ----

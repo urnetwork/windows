@@ -1,0 +1,118 @@
+// The compute plans of the signed-in member (DESIGN-UI.md T63 to T67): one controller of
+// the sdk for the whole shell, since a payment goes on while its sheet is closed and any
+// screen may ask for one. What is on offer, what a payment stands at and what is said of
+// it are the controller's; this gives it what the app knows of the network, keeps its
+// state for the next start, and does what only an app can: open the browser, or the step
+// that adds a sign-in.
+//
+//   context().plans->Open(urnet::SidecarComputeSheetCredits, "enclave");
+//   listening_ = context().plans->Listen([this] { Draw(); });
+//
+// The shell draws the sheet itself (Areas/Compute/PlanSheet.h).
+//
+// UI thread only.
+//
+// SPDX-License-Identifier: MPL-2.0
+#pragma once
+
+#include <chrono>
+#include <cstdint>
+#include <functional>
+#include <map>
+#include <memory>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "Sidecar/Host/SidecarHost.h"
+
+namespace urnw::sidecar {
+
+// What the app's own balance says of the network.
+struct PlanAccount {
+  // urnet::SidecarComputeGuest*: "" while that isn't known
+  std::string guest;
+  // the store that bills UR Pro, as the balance names it, "" for none
+  std::string proStore;
+  // when UR Pro renews, in unix millis by its store; none while that wasn't read
+  std::optional<std::map<std::string, int64_t>> proRenewals;
+
+  bool operator==(const PlanAccount&) const = default;
+};
+
+class Plans : public std::enable_shared_from_this<Plans> {
+ public:
+  using Controller = urnet::SidecarComputePlansViewController;
+  using Snapshot = urnet::SidecarComputePlansSnapshot;
+  using Listening = std::shared_ptr<const std::function<void()>>;
+
+  struct Callbacks {
+    // Reads the network's balance again, tells it with SetAccount, and answers.
+    std::function<void(std::function<void()> then)> readAccount;
+    // The step in which a guest adds a sign-in. It answers whether one was added, and at
+    // once where the step can't be shown.
+    std::function<void(std::function<void(bool added)> ended)> addSignIn;
+  };
+
+  Plans(SidecarHost& host, Callbacks callbacks);
+  Plans(const Plans&) = delete;
+  Plans& operator=(const Plans&) = delete;
+
+  // ---- the shell's ----
+  void OnHost();
+  // The window came to the front: what was paid in the browser is asked for.
+  void OnReturn();
+  void SetAccount(const PlanAccount& account);
+  // A preview's, with no controller behind it.
+  void ShowSample(Snapshot sample);
+
+  // ---- a screen's ----
+  // The last snapshot, null before the first and where there is no controller.
+  const Snapshot* now() const { return sample_ ? &*sample_ : holder_.snapshot().get(); }
+  // The step that adds a sign-in is on the screen, in the sheet's place.
+  bool isAddingSignIn() const { return addingSignIn_; }
+  // `changed` runs at each change for as long as the caller keeps what this returns.
+  Listening Listen(std::function<void()> changed);
+  void Act(std::function<void(const Controller&)> action) { holder_.Act(std::move(action)); }
+
+  // Opens a sheet (urnet::SidecarComputeSheet*), or with "" the one that `action` needs:
+  // "enclave", "model", "storage" or "search".
+  void Open(const std::string& sheet, const std::string& action);
+  // A machine of the network's own, for its mail or for its agents (T67).
+  void OpenEnclave(bool indexer);
+  // What a member asked for (T66).
+  void OpenRequest(const std::string& key);
+  // The page where a renewal is ended, by its market. It ends nothing by itself.
+  void ManageRenewal(const std::string& market);
+
+ private:
+  // What a member's controller left for the next start. The holder's worker alone uses it.
+  class Kept;
+
+  void Changed();
+  // A press while the sidecar is still on its way isn't lost, for a moment.
+  void Ask(std::function<void(const Controller&)> open);
+  void RunHandoffs();
+  void Run(const urnet::SidecarComputeHandoff& handoff);
+  void Answer(int64_t handoffId, const std::string& kind, const char* outcome);
+  void OpenPage(int64_t handoffId, const std::string& url);
+
+  SidecarHost& host_;
+  const Callbacks callbacks_;
+  const Post main_;
+  PlanAccount account_;
+  std::optional<Snapshot> sample_;
+  std::vector<std::weak_ptr<const std::function<void()>>> listeners_;
+  // the sidecar the controller was opened on
+  std::optional<uint64_t> openedFor_;
+  std::shared_ptr<Kept> kept_;
+  bool addingSignIn_ = false;
+  // a payment that went through was told to the rest of the app
+  int64_t toldPurchase_ = 0;
+  std::function<void(const Controller&)> asked_;
+  std::chrono::steady_clock::time_point askedAt_;
+  // last, so it closes before what its callbacks use
+  ControllerHolder<Controller, Snapshot> holder_;
+};
+
+}  // namespace urnw::sidecar

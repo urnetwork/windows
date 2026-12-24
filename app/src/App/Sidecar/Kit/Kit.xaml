@@ -124,7 +124,8 @@
             </LinearGradientBrush>
         </ResourceDictionary>
         <ResourceDictionary x:Key="HighContrast">
-            <SolidColorBrush x:Key="KitCutBrush" Color="{ThemeResource SystemColorWindowColor}" Opacity="0" />
+            <!-- a contrast theme has no shade over its words -->
+            <SolidColorBrush x:Key="KitCutBrush" Color="Transparent" />
             <SolidColorBrush x:Key="KitSheetBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="KitPageBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="KitCardBrush" Color="{ThemeResource SystemColorWindowColor}" />

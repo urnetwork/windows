@@ -13,8 +13,6 @@
 
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
 #include <winrt/Microsoft.UI.Xaml.Controls.h>
-#include <winrt/Windows.Globalization.DateTimeFormatting.h>
-#include <winrt/Windows.Globalization.h>
 
 #include "Sidecar/Areas/Bot/BotParts.h"
 #include "Sidecar/Areas/Bot/Conversation.h"
@@ -40,11 +38,12 @@ constexpr int64_t kLongestMinutes[] = {60, 120, 240, 480, 1440};
 
 // The day's name, 0 for Sunday, in the person's language.
 hstring WeekdayName(int64_t day) {
-  winrt::Windows::Globalization::Calendar calendar;
-  calendar.SetToNow();
-  calendar.AddDays(static_cast<int32_t>((day - static_cast<int64_t>(calendar.DayOfWeek()) + 7) % 7));
-  return winrt::Windows::Globalization::DateTimeFormatting::DateTimeFormatter(L"dayofweek.full")
-      .Format(calendar.GetDateTime());
+  // Windows counts from Monday
+  const auto name = LOCALE_SDAYNAME1 + static_cast<LCTYPE>((day + 6) % 7);
+  wchar_t text[80] = {};
+  const std::wstring language{winrt::to_hstring(PrimaryLanguage())};
+  if (!::GetLocaleInfoEx(language.c_str(), name, text, 80)) ::GetLocaleInfoEx(L"en-US", name, text, 80);
+  return hstring{text};
 }
 
 // A time of day with the system's picker, whose own tick takes it: `changed` gets the

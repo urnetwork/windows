@@ -177,6 +177,13 @@ bool Screen::FocusRow(const Route& closed) {
   return (!closed.argument.empty() && column_->Focus(closed.argument)) || column_->Focus(closed.screen);
 }
 
+void Screen::FocusItem(const std::string& key) {
+  const kit::FrameworkElement item = column_->At(key);
+  if (!item) return;
+  const auto first = xaml::Input::FocusManager::FindFirstFocusableElement(item).try_as<controls::Control>();
+  if (first) first.Focus(xaml::FocusState::Programmatic);
+}
+
 void Screen::SetBody(const kit::FrameworkElement& body) {
   first_.Child(body);
 }
@@ -193,10 +200,14 @@ void Screen::Ask(kit::Question question) {
   context_.show(kit::MakeQuestion(root().XamlRoot(), question));
 }
 
-bool Screen::Copy(const kit::hstring& text, bool secret) {
+bool CopyAndSay(const ScreenContext& context, const kit::hstring& text, bool secret) {
   if (!kit::Copy(text, secret)) return false;
-  context_.tell(Loc("copied"));
+  context.tell(Loc("copied"));
   return true;
+}
+
+bool Screen::Copy(const kit::hstring& text, bool secret) {
+  return CopyAndSay(context_, text, secret);
 }
 
 void Screen::ShowHostState() {

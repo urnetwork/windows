@@ -1,0 +1,673 @@
+// SPDX-License-Identifier: MPL-2.0
+#include "pch.h"
+
+#include <algorithm>
+#include <atomic>
+#include <memory>
+#include <optional>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "Sidecar/Areas/Bot/BotParts.h"
+#include "Sidecar/Areas/Bot/Conversation.h"
+#include "Sidecar/Areas/Bot/ModelWords.h"
+#include "Sidecar/Areas/Bot/ProvidersScreen.h"
+#include "Sidecar/Areas/Compute/Compute.h"
+#include "Sidecar/Areas/Compute/PlanSheet.h"
+#include "Sidecar/Areas/Compute/PlanWords.h"
+#include "Sidecar/Areas/Compute/SpendChart.h"
+#include "Sidecar/Shell/ControllerScreen.h"
+#include "Sidecar/Shell/Plans.h"
+#include "Sidecar/Shell/TextCard.h"
+
+namespace urnw::sidecar::compute {
+
+namespace {
+
+using Controller = urnet::SidecarComputeViewController;
+using Snapshot = urnet::SidecarComputeViewSnapshot;
+using Charge = urnet::SidecarComputeChargeRow;
+
+constexpr wchar_t kMigrateCommand[] = L"ur storage migrate";
+constexpr int64_t kWeek = 7;
+
+hstring BalanceText(int64_t nanoUsd) { return kit::MoneyText(nanoUsd, kit::MoneyForm::Balance); }
+std::wstring BalanceIn(int64_t nanoUsd) { return InSentence(BalanceText(nanoUsd)); }
+hstring RefundedWords(int64_t nanoUsd) {
+  return nanoUsd == 0 ? hstring{} : Say("compute_refunded", BalanceIn(nanoUsd));
+}
+
+// "" for a state that needs none.
+hstring StateWords(const std::string& state) {
+  if (state == "low") return Loc("compute_state_low");
+  if (state == "grace") return Loc("compute_state_grace");
+  if (state == "suspended") return Loc("compute_state_suspended");
+  if (state == "closed") return Loc("compute_state_closed");
+  return {};
+}
+
+hstring ServiceWords(const std::string& service) {
+  if (service == urnet::SidecarComputeServiceInference) return Loc("compute_service_inference");
+  if (service == urnet::SidecarComputeServiceEnclaves) return Loc("compute_service_enclaves");
+  if (service == urnet::SidecarComputeServiceSearch) return Loc("compute_service_web_search");
+  if (service == urnet::SidecarComputeServiceAdjustments) return Loc("compute_service_adjustments");
+  return Loc("compute_service_other");
+}
+
+// Why a code wasn't redeemed.
+hstring RedeemErrorWords(const std::string& errorId) {
+  if (errorId == urnet::SidecarComputeRedeemUnknown || errorId == urnet::SidecarComputeRedeemEmpty) {
+    return Loc("compute_redeem_code_unknown");
+  }
+  if (errorId == urnet::SidecarComputeRedeemEnded) return Loc("compute_redeem_code_ended");
+  if (errorId == urnet::SidecarComputeRedeemUsed) return Loc("compute_redeem_code_redeemed");
+  if (errorId == urnet::SidecarComputeRedeemRecently) return Loc("compute_redeem_redeemed_recently");
+  if (errorId == urnet::SidecarComputeRedeemPaidNeeded) return Loc("compute_redeem_paid_lot_required");
+  if (errorId == urnet::SidecarComputeErrorDailyLimit) return Loc("compute_redeem_daily_limit");
+  if (errorId == urnet::SidecarComputeErrorBalanceCap) return Loc("compute_redeem_balance_cap");
+  if (errorId == urnet::SidecarComputeErrorBusy) return Loc("compute_redeem_rate_limited");
+  return Loc("compute_redeem_failed");
+}
+
+kit::Row SpendRow(const char* kind, const urnet::SidecarComputeSpendRow& spent) {
+  kit::Row row{.key = std::string(kind) + "-" + spent.key,
+               .title = spent.name.empty() ? Loc("unknown") : NameText(spent.name),
+               .whole = true};
+  // under 0 for nothing to say
+  if (0 <= spent.cached_basis_points) {
+    row.supporting = Say("compute_tier_cache", InSentence(bot::ShareOfBasisPoints(spent.cached_basis_points)),
+                         spent.cache_write_tokens);
+  }
+  row.end = kit::End::Value(BalanceText(spent.amount_nano_usd));
+  return row;
+}
+
+kit::Row ChargeRow(const Charge& charge) {
+  const std::string& name = charge.model_name.empty() ? charge.enclave_name : charge.model_name;
+  kit::Row row{.key = charge.key, .title = name.empty() ? ServiceWords(charge.service) : NameText(name)};
+  row.supporting = FactsLine(
+      {bot::HourText(charge.start_millis), NameText(charge.agent_name), NameText(charge.member_name),
+       NameText(charge.provider_name),
+       charge.overrun_nano_usd == 0 ? hstring{} : Say("compute_charge_overrun", ExactIn(charge.overrun_nano_usd)),
+       charge.asked_model.empty() ? hstring{} : Say("compute_charge_asked", InSentence(charge.asked_model))});
+  row.end = kit::End::Value(bot::PriceText(charge.amount_nano_usd));
+  return row;
+}
+
+class BalanceScreen final : public ControllerScreen<Controller, Snapshot> {
+ public:
+  explicit BalanceScreen(const ScreenContext& context)
+      : ControllerScreen(context, Loc("account_compute_balance")),
+        charges_(Loc("activity"), Loc("compute_activity_unread"),
+                 {.row = [](const Charge& charge) { return ChargeRow(charge); },
+                  .group = [](const Charge& charge) { return charge.day; },
+                  .title = [](const Charge& charge) { return bot::ModelDayText(charge.day); }},
+                 {.loadOlder = [this] { Act([](const Controller& c) { c.loadOlder(); }); },
+                  .loadNewer = [this] { Act([](const Controller& c) { c.loadNewer(); }); },
+                  .atNewest = [this](bool at) { Act([at](const Controller& c) { c.setAtNewest(at); }); }}),
+        providers_(root(), context, [this](auto act) {
+          if (providerHolder_) providerHolder_->Act(std::move(act));
+        }),
+        redeem_([this](const std::string&) { return RedeemSheet(); }, [this](const std::string&) { EndRedeem(); }) {
+    listening_ = context.plans->Listen([this] {
+      // only what renews beside the plan is drawn here
+      if (shown_ && !activity_->load()) DrawPage();
+    });
+  }
+
+  void OpenController() {
+    Open(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+          Controller controller = sidecar.openComputeViewController(api);
+          if (controller) controller.setBuild(urnet::ClientDistributionWindows, false);
+          return controller;
+        },
+        [activity = activity_](const Controller& controller) { controller.setActivityShown(activity->load()); });
+    providerHolder_ = &Hold<urnet::SidecarModelProvidersViewController, urnet::SidecarModelProvidersSnapshot>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+          return sidecar.openModelProvidersViewController(api);
+        },
+        [this](const urnet::SidecarModelProvidersSnapshot* snapshot) { ShowProviders(snapshot); });
+  }
+
+  void ShowProviders(const urnet::SidecarModelProvidersSnapshot* snapshot) {
+    providers_.Draw(snapshot);
+    if (shown_) DrawPage();
+  }
+  void ShowActivity(bool shown) {
+    activity_->store(shown);
+    Act([shown](const Controller& c) { c.setActivityShown(shown); });
+    if (!shown) CloseInner();
+    DrawActivity();
+  }
+  void ShowRedeem() {
+    code_.clear();
+    redeeming_ = true;
+    Act([](const Controller& c) { c.clearNotices(); });
+    DrawRedeem();
+  }
+
+ protected:
+  void Draw(const Snapshot* snapshot) override {
+    if (snapshot) charges_.Show(snapshot->charge_list, snapshot->charge_rows);
+    shown_ = snapshot ? std::optional(*snapshot) : std::nullopt;
+    // the list holds them
+    if (shown_) shown_->charge_rows.reset();
+    DrawPage();
+    DrawActivity();
+    DrawRedeem();
+  }
+
+ private:
+  using Items = std::vector<kit::Item>;
+
+  static ReadWords Words() {
+    const std::wstring unread{Loc("compute_balance_unread")};
+    return {.empty = unread, .failed = unread, .unavailable = unread};
+  }
+
+  void DrawPage() {
+    Items items;
+    providers_.Add(items);
+    items.push_back(ReadItem(shown_ ? &*shown_ : nullptr, Words()));
+    if (shown_ && HasContent(*shown_)) AddBalance(items);
+    // paying never waits for the balance's read, nor hides with it
+    AddPay(items);
+    // nothing else is said before anything was read
+    if (shown_ && shown_->read && shown_->read->state != urnet::SidecarReadLoading) {
+      AddPlan(items);
+      if (const Plans::Snapshot* plans = context().plans->now()) {
+        AddOtherRenewals(items, context().plans);
+        AddManageFailed(items, *plans);
+      }
+      if (HasContent(*shown_)) AddReserves(items);
+      AddSpending(items);
+      kit::Row activity{.key = "activity", .title = Loc("activity"), .end = kit::End::Go()};
+      activity.press = [this] { ShowActivity(true); };
+      items.push_back({.key = "activity", .part = kit::Group{{std::move(activity)}}});
+      AddTerms(items);
+    }
+    Show(std::move(items));
+  }
+
+  void OpenPlans(const char* sheet, const char* action = "enclave") { context().plans->Open(sheet, action); }
+
+  // ---- the balance ----
+
+  void AddBalance(Items& items) {
+    const Snapshot& now = *shown_;
+    if (const hstring state = StateWords(now.state); !state.empty()) {
+      kit::Attention low{.title = state};
+      if (const int64_t count = now.at_risk_enclave_count; 0 < count) {
+        low.text = SayCount("compute_at_risk_enclaves", count, count);
+      }
+      items.push_back({.key = "state", .part = std::move(low)});
+    }
+    if (const int64_t days = now.storage_days_left; 0 < days) {
+      kit::Attention files{.title = SayCount("compute_storage_delete_days", days, days)};
+      files.text = bot::Paragraphs({hstring{InSentence(DateTimeText(now.storage_delete_millis))},
+                                    Say("compute_storage_move_files", InSentence(bot::LeftToRight(kMigrateCommand)))});
+      files.command = kMigrateCommand;
+      items.push_back({.key = "storage-warning", .part = std::move(files)});
+    }
+    items.push_back(
+        {.key = "balance", .part = kit::Words{BalanceText(now.balance_nano_usd), kit::WordsUse::Figure}});
+    const auto note = [&items](const char* id, const hstring& words) {
+      if (!words.empty()) items.push_back({.key = id, .part = kit::Note{words}});
+    };
+    if (now.read->stale != "none") {
+      note("as-of", Say("compute_balance_as_of", InSentence(DateTimeText(now.update_millis))));
+    }
+    if (0 < now.credit_expire_millis) note("expires", FactsLine({Loc("expires"), DayText(now.credit_expire_millis)}));
+    // a part of the balance above, never an amount beside it
+    if (0 < now.promo_nano_usd) note("promo", Say("compute_promo_part", BalanceIn(now.promo_nano_usd)));
+    kit::Facts figures{{{Loc("available"), BalanceText(now.available_nano_usd)}}};
+    if (now.held_nano_usd != 0) figures.facts.push_back({Loc("compute_held"), BalanceText(now.held_nano_usd)});
+    items.push_back({.key = "figures", .part = std::move(figures)});
+  }
+
+  void AddPay(Items& items) {
+    const std::string act = shown_ ? shown_->pay_act : std::string();
+    kit::Action pay{.label = Loc("compute_tier_plans"), .run = [this] { OpenPlans(urnet::SidecarComputeSheetPlans); }};
+    if (act == urnet::SidecarComputePayCredits) {
+      pay = {.label = Loc("compute_add_credit"), .run = [this] { OpenPlans(urnet::SidecarComputeSheetCredits); }};
+    } else if (act == urnet::SidecarComputePayChange) {
+      pay.run = [this] { OpenPlans(urnet::SidecarComputeSheetNone); };
+    } else if (act == urnet::SidecarComputePayRequest) {
+      pay = {.label = Loc("compute_tier_ask"), .run = [this] { OpenPlans(urnet::SidecarComputeSheetNone); }};
+    }
+    kit::Action redeem{.label = Loc("compute_redeem_code"), .run = [this] { ShowRedeem(); }};
+    items.push_back({.key = "pay", .part = kit::Actions{{std::move(pay), std::move(redeem)}, true}});
+  }
+
+  void AddPlan(Items& items) {
+    const Snapshot& now = *shown_;
+    if (now.plan_name.empty()) return;
+    kit::Group group;
+    kit::Row plan{.key = "plan", .title = NameText(now.plan_name), .whole = true, .end = kit::End::Go()};
+    plan.supporting =
+        FactsLine({now.plan_credits == 0 ? hstring{} : Say("compute_tier_monthly", now.plan_credits),
+                   now.plan_renew_millis == 0
+                       ? hstring{}
+                       : Say("compute_tier_renews", InSentence(DayText(now.plan_renew_millis)))});
+    plan.press = [this, sells = now.plan_credits == 0] {
+      OpenPlans(sells ? urnet::SidecarComputeSheetPlans : urnet::SidecarComputeSheetNone);
+    };
+    group.rows.push_back(std::move(plan));
+    if (const hstring words = MarketWords(now.plan_market); !words.empty()) {
+      kit::Row market{.key = "plan-market", .title = words, .whole = true, .end = kit::End::Go()};
+      market.press = [this, id = now.plan_market] { context().plans->ManageRenewal(id); };
+      group.rows.push_back(std::move(market));
+    }
+    if (now.paygo_state == "on") {
+      group.rows.push_back({.key = "paygo",
+                            .title = Loc("compute_tier_paygo"),
+                            .supporting = Say("compute_paygo_state", BalanceIn(now.paygo_block_nano_usd),
+                                              BalanceIn(now.paygo_added_nano_usd), BalanceIn(now.paygo_cap_nano_usd))});
+    }
+    items.push_back({.key = "plan", .part = std::move(group)});
+  }
+
+  // What is set aside, apart from what can be spent.
+  void AddReserves(Items& items) {
+    const Snapshot& now = *shown_;
+    kit::Group group;
+    for (const auto& reserve : ValuesOf(now.reserves)) {
+      kit::Row row{.key = "reserve-" + reserve.enclave_id,
+                   .title = reserve.name.empty() ? Loc("compute_service_enclaves") : NameText(reserve.name),
+                   .whole = true};
+      if (0 < reserve.need_nano_usd) {
+        row.supporting = Say("compute_reserve_needs", ExactIn(reserve.need_nano_usd));
+      } else if (reserve.state == urnet::SidecarComputeActionFailed) {
+        row.supporting = Loc("compute_reserve_failed");
+      } else {
+        row.supporting = Say("compute_tier_reserved", InSentence(DayText(reserve.end_millis)),
+                             ExactIn(reserve.left_nano_usd));
+      }
+      if (reserve.can_change) {
+        const auto change = [this, id = reserve.enclave_id, revision = reserve.revision](bool on) {
+          Act([id, revision, on](const Controller& c) { c.setReserve(id, revision, on); });
+        };
+        row.end = kit::End::Switch(reserve.renew, change);
+      }
+      group.rows.push_back(std::move(row));
+    }
+    if (0 < now.storage_kept_nano_usd) {
+      group.rows.push_back({.key = "storage-kept",
+                            .title = Loc("compute_storage_reserve"),
+                            .whole = true,
+                            .supporting = Loc("compute_tier_retention"),
+                            .end = kit::End::Value(BalanceText(now.storage_kept_nano_usd))});
+    }
+    if (!now.storage_funded) {
+      kit::Row paused{.key = "storage-paused", .title = Loc("compute_tier_paused"), .whole = true};
+      paused.end = kit::End::Go();
+      paused.press = [this] { OpenPlans(urnet::SidecarComputeSheetNone, "storage"); };
+      group.rows.push_back(std::move(paused));
+    }
+    if (group.rows.empty()) return;
+    items.push_back({.key = "reserves-title", .part = kit::SectionTitle{Loc("compute_reserved")}});
+    items.push_back({.key = "reserves", .part = std::move(group)});
+  }
+
+  // ---- the spending ----
+
+  void AddSpending(Items& items) {
+    const Snapshot& now = *shown_;
+    const bool isWeek = now.spend_day_count == kWeek;
+    kit::Choice window{.chosenKey = now.window};
+    // the sdk asks for 30 days, and an older server can still answer with seven
+    window.options = {{urnet::SidecarComputeWindowRecent,
+                       isWeek ? Loc("compute_window_week") : Loc("compute_window_month")},
+                      {urnet::SidecarComputeWindowAll, Loc("compute_window_all")}};
+    window.chosen = [this](const std::string& key) { Act([key](const Controller& c) { c.setWindow(key); }); };
+    items.push_back({.key = "window", .part = std::move(window)});
+    const std::wstring unread{Loc("compute_spend_unread")};
+    items.push_back(
+        PartReadItem("spend-read", now.spend_read, {.empty = unread, .failed = unread, .unavailable = unread}));
+    if (!now.spend_read || now.spend_read->state != urnet::SidecarReadContent) return;
+    AddSpent(items);
+    const auto list = [&items](const char* kind, const hstring& title, const auto& rows) {
+      if (rows.empty()) return false;
+      kit::Group group;
+      for (const auto& row : rows) group.rows.push_back(SpendRow(kind, row));
+      items.push_back({.key = std::string(kind) + "s-title", .part = kit::SectionTitle{title}});
+      items.push_back({.key = std::string(kind) + "s", .part = std::move(group)});
+      return true;
+    };
+    if (list("agent", Loc("compute_by_agent"), ValuesOf(now.agents)) && now.agents_recent_only) {
+      items.push_back({.key = "agents-note",
+                       .part = kit::Note{isWeek ? Loc("compute_by_agent_week") : Loc("compute_by_agent_month")}});
+    }
+    list("model", Loc("compute_by_model"), ValuesOf(now.models));
+  }
+
+  void AddSpent(Items& items) {
+    const Snapshot& now = *shown_;
+    const bool isRecent = now.window != urnet::SidecarComputeWindowAll;
+    const auto& days = ValuesOf(now.days);
+    hstring span;
+    if (isRecent && !days.empty()) {
+      span = Say("compute_window_days", InSentence(bot::ModelDayText(days.front().day)),
+                 InSentence(bot::ModelDayText(days.back().day)));
+    } else if (!isRecent) {
+      span = now.first_charge_day.empty() ? Loc("compute_no_charges")
+                                          : Say("compute_since", InSentence(bot::ModelDayText(now.first_charge_day)));
+    }
+    kit::Row spent{.key = "spent", .title = Say("compute_spent", BalanceIn(now.spend_nano_usd)), .whole = true};
+    spent.supporting = FactsLine({RefundedWords(now.spend_refunded_nano_usd), span});
+    items.push_back({.key = "spent", .part = kit::Group{{std::move(spent)}}});
+    if (isRecent && !days.empty()) items.push_back(SpendChart("chart", days));
+    if (isRecent && now.saved_nano_usd != 0) {
+      items.push_back({.key = "saved",
+                       .part = kit::Facts{{{Loc("compute_local_wait_saving"), BalanceText(now.saved_nano_usd)}}}});
+    }
+    kit::Group services;
+    for (const auto& service : ValuesOf(now.services)) {
+      hstring count;
+      if (service.service == urnet::SidecarComputeServiceInference) {
+        count = SayCount("compute_inference_models", service.model_count, service.model_count);
+      } else if (service.service == urnet::SidecarComputeServiceSearch) {
+        count = SayCount("compute_searches", service.search_count, service.search_count);
+      }
+      services.rows.push_back({.key = "service-" + service.service,
+                               .title = ServiceWords(service.service),
+                               .supporting = FactsLine({count, RefundedWords(service.refunded_nano_usd)}),
+                               .end = kit::End::Value(BalanceText(service.amount_nano_usd))});
+    }
+    if (!services.rows.empty()) items.push_back({.key = "services", .part = std::move(services)});
+  }
+
+  // Every charge, the newest first, by its day.
+  void DrawActivity() {
+    if (!activity_->load()) return;
+    OpenInner("activity", Loc("activity"), [this] { ShowActivity(false); }, charges_.root());
+    const std::wstring unread{Loc("compute_activity_unread")};
+    charges_.ShowHead({PartReadItem(
+        "activity-read", shown_ ? shown_->activity_read : std::nullopt,
+        {.empty = std::wstring(Loc("compute_no_charges")), .failed = unread, .unavailable = unread})});
+  }
+
+  // ---- the web search's terms ----
+
+  // Whole, for who may accept them, and Accept after their last word while they aren't.
+  void AddTerms(Items& items) {
+    const Snapshot& now = *shown_;
+    if (now.terms_version.empty() || !now.terms_may_accept) return;
+    items.push_back({.key = "terms-title", .part = kit::SectionTitle{Loc("compute_search_title")}});
+    std::vector<hstring> paragraphs;
+    for (const std::string& paragraph : LinesOf(now.terms_text)) paragraphs.push_back(winrt::to_hstring(paragraph));
+    items.push_back(TextCard("terms", std::move(paragraphs)));
+    hstring state;
+    if (!now.search_current) {
+      state = now.search_accepted ? Loc("compute_search_changed") : Loc("compute_search_not_accepted");
+    } else if (0 < now.terms_accepted_millis) {
+      state = Say("compute_search_accepted", InSentence(DayText(now.terms_accepted_millis)));
+    }
+    if (!state.empty()) items.push_back({.key = "terms-state", .part = kit::Note{state}});
+    if (now.accept_state == urnet::SidecarComputeActionFailed) {
+      AddSaid(items, "terms-failed",
+              now.accept_error_id == urnet::SidecarComputeErrorTermsChanged ? Loc("compute_search_terms_changed")
+                                                                            : Loc("compute_search_accept_failed"),
+              kit::Tone::Danger);
+    }
+    if (now.search_current) return;
+    kit::Action accept{.label = Loc("compute_search_accept"),
+                       .run =
+                           [this, version = now.terms_version] {
+                             Act([version](const Controller& c) { c.acceptTerms(version); });
+                           },
+                       .busy = now.accept_state == urnet::SidecarComputeActionSending};
+    items.push_back({.key = "terms-accept", .part = kit::Actions{{std::move(accept)}}});
+  }
+
+  static std::vector<std::string> LinesOf(const std::string& text) {
+    std::vector<std::string> lines;
+    for (size_t at = 0; at < text.size();) {
+      const size_t end = std::min(text.find('\n', at), text.size());
+      if (at < end) lines.push_back(text.substr(at, end - at));
+      at = end + 1;
+    }
+    return lines;
+  }
+
+  // ---- a code ----
+
+  void DrawRedeem() { redeem_.Show(root(), context(), redeeming_ ? "redeem" : ""); }
+
+  void EndRedeem() {
+    redeeming_ = false;
+    code_.clear();
+    Act([](const Controller& c) { c.clearNotices(); });
+  }
+
+  SheetParts RedeemSheet() {
+    SheetParts sheet{.title = Loc("compute_redeem_code")};
+    const std::string state = shown_ ? shown_->redeem_state : std::string();
+    if (state == urnet::SidecarComputeActionDone) {
+      // the balance and the day it lapses, which every credit has
+      AddSaid(sheet.items, "redeemed",
+              Say("compute_redeemed", BalanceIn(shown_->redeemed_nano_usd),
+                  InSentence(DayText(shown_->redeemed_expire_millis))),
+              kit::Tone::Good);
+      sheet.leave = Loc("done");
+      return sheet;
+    }
+    const bool isSending = state == urnet::SidecarComputeActionSending;
+    const bool isFailed = state == urnet::SidecarComputeActionFailed;
+    const bool hasCode = code_.find_first_not_of(" \t") != std::string::npos;
+    const auto redeem = [this] { Act([code = code_](const Controller& c) { c.redeem(code); }); };
+    kit::Field code{.label = Loc("compute_redeem_field"), .enabled = !isSending};
+    if (isFailed) {
+      code.line = RedeemErrorWords(shown_->redeem_error_id);
+      code.tone = kit::Tone::Danger;
+    }
+    code.edited = [this](std::string text) {
+      code_ = std::move(text);
+      DrawRedeem();
+    };
+    if (hasCode && !isSending) code.entered = redeem;
+    sheet.items.push_back({.key = "code", .part = std::move(code)});
+    sheet.action = {.label = Loc("redeem"), .run = redeem, .enabled = hasCode, .busy = isSending};
+    return sheet;
+  }
+
+  // the controller is told of it each time the page is back in sight, off this thread
+  const std::shared_ptr<std::atomic<bool>> activity_ = std::make_shared<std::atomic<bool>>(false);
+  std::optional<Snapshot> shown_;
+  RowList<Charge> charges_;
+  ControllerHolder<urnet::SidecarModelProvidersViewController, urnet::SidecarModelProvidersSnapshot>* providerHolder_ =
+      nullptr;
+  bool redeeming_ = false;
+  std::string code_;
+  Plans::Listening listening_;
+  // last, so they close while what they draw still stands
+  bot::ProviderCards providers_;
+  bot::OneSheet redeem_;
+};
+
+// ---- previews ------------------------------------------------------------------
+
+Snapshot Sample() {
+  Snapshot now;
+  now.version = 1;
+  now.read = now.spend_read = now.plan_read = now.agent_read = now.activity_read = now.terms_read =
+      SampleRead(urnet::SidecarReadContent);
+  now.state = "active";
+  now.balance_nano_usd = 12'400'000'000;
+  now.available_nano_usd = 7'650'000'000;
+  now.held_nano_usd = 420'000'000;
+  now.promo_nano_usd = 2'000'000'000;
+  now.credit_expire_millis = 1'797'300'000'000;
+  now.update_millis = 1'766'000'000'000;
+  now.plan = "mini";
+  now.plan_name = "Compute Mini";
+  now.plan_credits = 5;
+  now.plan_market = "stripe";
+  now.plan_renew_millis = 1'768'400'000'000;
+  now.paygo_state = "on";
+  now.paygo_block_nano_usd = 5'000'000'000;
+  now.paygo_added_nano_usd = 35'000'000'000;
+  now.paygo_cap_nano_usd = 200'000'000'000;
+  now.pay_act = urnet::SidecarComputePayCredits;
+  urnet::SidecarComputeReserveRow reserve;
+  reserve.enclave_id = "e1";
+  reserve.revision = "1";
+  reserve.name = "mail-indexer";
+  reserve.end_millis = 1'768'400'000'000;
+  reserve.amount_nano_usd = 5'760'000'000;
+  reserve.left_nano_usd = 4'320'000'000;
+  reserve.renew = reserve.can_change = true;
+  now.reserves = {reserve};
+  now.storage_kept_nano_usd = 4'930'000'000;
+  now.storage_byte_count = 100'000'000'000;
+  now.storage_funded = true;
+  now.window = urnet::SidecarComputeWindowRecent;
+  now.spend_day_count = 30;
+  now.spend_nano_usd = 6'180'000'000;
+  now.spend_refunded_nano_usd = 250'000'000;
+  now.saved_nano_usd = 1'120'000'000;
+  now.days.emplace();
+  for (int day = 1; day <= 30; ++day) {
+    urnet::SidecarComputeSpendDay spent;
+    spent.day = std::string("2026-11-") + (day < 10 ? "0" : "") + std::to_string(day);
+    spent.amount_nano_usd = day % 6 == 0 ? 0 : (day * 37 % 100) * 4'500'000LL;
+    now.days->push_back(spent);
+  }
+  const auto service = [&now](const char* name, int64_t amount, int64_t models, int64_t searches) {
+    urnet::SidecarComputeServiceRow row;
+    row.service = name;
+    row.amount_nano_usd = amount;
+    row.model_count = models;
+    row.search_count = searches;
+    now.services->push_back(row);
+  };
+  now.services.emplace();
+  service(urnet::SidecarComputeServiceEnclaves, 2'880'000'000, 0, 0);
+  service(urnet::SidecarComputeServiceInference, 3'120'000'000, 2, 0);
+  service(urnet::SidecarComputeServiceSearch, 180'000'000, 0, 36);
+  const auto spent = [](const char* id, const char* name, int64_t amount, int64_t cached, int64_t written) {
+    urnet::SidecarComputeSpendRow row;
+    row.key = id;
+    row.name = name;
+    row.amount_nano_usd = amount;
+    row.cached_basis_points = cached;
+    row.cache_write_tokens = written;
+    return row;
+  };
+  now.agents = {spent("a1", "release-notes", 1'900'000'000, -1, 0), spent("a2", "build-helper", 1'220'000'000, -1, 0)};
+  now.models = {spent("m1", "GLM 5.2", 2'210'000'000, 8'125, 41'200), spent("m2", "DeepSeek V4", 910'000'000, 0, 0)};
+  now.terms_version = "2";
+  now.terms_text =
+      "When an agent searches the web, the search provider receives the words of the search and the time.\n"
+      "It keeps them for up to 30 days, and may use them to prevent abuse.\n"
+      "It doesn't receive your name, your network's name or your conversations.";
+  now.terms_may_accept = true;
+  now.search_accepted = now.search_current = true;
+  now.terms_accepted_version = 2;
+  now.terms_accepted_millis = 1'764'000'000'000;
+  return now;
+}
+
+// Credit that ran low, files that will go, and terms nobody accepted yet.
+Snapshot SampleLow() {
+  Snapshot now = Sample();
+  now.state = "grace";
+  now.balance_nano_usd = now.available_nano_usd = 0;
+  now.promo_nano_usd = now.held_nano_usd = 0;
+  now.at_risk_enclave_count = 2;
+  now.storage_days_left = 12;
+  now.storage_delete_millis = 1'767'000'000'000;
+  now.storage_funded = false;
+  now.reserves->front().need_nano_usd = 1'440'000'000;
+  now.search_accepted = now.search_current = false;
+  now.window = urnet::SidecarComputeWindowAll;
+  now.first_charge_day = "2026-10-02";
+  return now;
+}
+
+// The network could not be reached: what is sold stays.
+Snapshot SampleUnread() {
+  Snapshot now;
+  now.version = 1;
+  now.read = now.spend_read = SampleRead(urnet::SidecarReadFailed, "none", true);
+  now.window = urnet::SidecarComputeWindowRecent;
+  now.pay_act = urnet::SidecarComputePayPlans;
+  return now;
+}
+
+Charge SampleCharge(const char* id, const char* day, int64_t startMillis, const char* service, int64_t amount) {
+  Charge charge;
+  charge.key = id;
+  charge.version = 1;
+  charge.day = day;
+  charge.start_millis = startMillis;
+  charge.service = service;
+  charge.amount_nano_usd = amount;
+  return charge;
+}
+
+Snapshot SampleActivity() {
+  Snapshot now = Sample();
+  Charge call = SampleCharge("c1", "2026-12-17", 1'766'000'000'000, urnet::SidecarComputeServiceInference, 4'200'000);
+  call.model_name = "GLM 5.2";
+  call.agent_name = "release-notes";
+  call.member_name = "Dana";
+  call.provider_name = "Northwind";
+  Charge over =
+      SampleCharge("c2", "2026-12-17", 1'765'996'000'000, urnet::SidecarComputeServiceInference, 2'000'000'000);
+  over.model_name = "DeepSeek R2";
+  over.agent_name = "build-helper";
+  over.provider_name = "Contoso";
+  over.overrun_nano_usd = 1'950'000'000;
+  over.asked_model = "DeepSeek V4 Flash";
+  Charge enclave =
+      SampleCharge("c3", "2026-12-16", 1'765'880'000'000, urnet::SidecarComputeServiceEnclaves, 120'000'000);
+  enclave.enclave_name = "mail-indexer";
+  const Charge search =
+      SampleCharge("c4", "2026-12-16", 1'765'870'000'000, urnet::SidecarComputeServiceSearch, 5'000'000);
+  const Charge refund =
+      SampleCharge("c5", "2026-12-15", 1'765'790'000'000, urnet::SidecarComputeServiceAdjustments, -250'000'000);
+  SampleRows(now.charge_list, now.charge_rows,
+             urnet::SidecarComputeChargeRowList{call, over, enclave, search, refund});
+  return now;
+}
+
+template <class Then>
+Areas::Preview PreviewOf(Snapshot sample, Then then) {
+  return {.section = Section::Account, .detail = [sample = std::move(sample), then](const ScreenContext& context) {
+            auto screen = std::make_shared<BalanceScreen>(context);
+            screen->ShowSample(sample);
+            then(*screen);
+            return screen;
+          }};
+}
+
+}  // namespace
+
+void AddBalance(Areas& areas) {
+  areas.AddScreen("T7", [](const ScreenContext& context) {
+    auto screen = std::make_shared<BalanceScreen>(context);
+    screen->OpenController();
+    return screen;
+  });
+  const auto nothing = [](BalanceScreen&) {};
+  areas.AddPreview("account.balance", PreviewOf(Sample(), nothing));
+  areas.AddPreview("account.balance-low", PreviewOf(SampleLow(), nothing));
+  areas.AddPreview("account.balance-unread", PreviewOf(SampleUnread(), nothing));
+  areas.AddPreview("account.balance-providers", PreviewOf(Sample(), [](BalanceScreen& screen) {
+                     const urnet::SidecarModelProvidersSnapshot providers = bot::SampleProviders();
+                     screen.ShowProviders(&providers);
+                   }));
+  areas.AddPreview("account.balance-activity",
+                   PreviewOf(SampleActivity(), [](BalanceScreen& screen) { screen.ShowActivity(true); }));
+  areas.AddPreview("account.balance-redeem", PreviewOf(Sample(), [](BalanceScreen& screen) { screen.ShowRedeem(); }));
+  Snapshot wrong = Sample();
+  wrong.redeem_state = urnet::SidecarComputeActionFailed;
+  wrong.redeem_error_id = urnet::SidecarComputeRedeemEnded;
+  areas.AddPreview("account.balance-redeem-ended",
+                   PreviewOf(wrong, [](BalanceScreen& screen) { screen.ShowRedeem(); }));
+}
+
+}  // namespace urnw::sidecar::compute

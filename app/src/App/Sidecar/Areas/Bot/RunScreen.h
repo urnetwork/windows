@@ -7,6 +7,7 @@
 #include <memory>
 #include <string>
 
+#include "Sidecar/Areas/Bot/FileCards.h"
 #include "Sidecar/Areas/Bot/RunLink.h"
 #include "Sidecar/Areas/Settings/PrivacyReading.h"
 #include "Sidecar/Shell/Areas.h"
@@ -35,6 +36,8 @@ struct RunSample {
   RunView view;
   // words that go on being written into the thread's last row
   std::string writes;
+  // what the answer that names the first of them names
+  NamedFiles files;
   // "details", "disclosure", "secrets", "task" or "due": the sheet a press opens
   std::string sheet;
 };

@@ -55,15 +55,16 @@ class MemoryScreen final : public ListScreen<Controller, Snapshot, Entry> {
     std::vector<kit::Item> head;
     int64_t held = 0;
     if (snapshot) {
-      head.push_back({.key = "enabled",
-                      .part = kit::Group{{{.key = "enabled",
-                                           .title = Loc("amp_memory"),
-                                           .supporting = Loc("amp_memory_line"),
-                                           .end = kit::End::Switch(snapshot->enabled,
-                                                                   [this](bool on) {
-                                                                     Act([on](const Controller& c) { c.setEnabled(on); });
-                                                                   }),
-                                           .enabled = canAct_}}}});
+      // without a read nobody knows whether it is on
+      if (IsRead(*snapshot)) {
+        const auto change = [this](bool on) { Act([on](const Controller& c) { c.setEnabled(on); }); };
+        head.push_back({.key = "enabled",
+                        .part = kit::Group{{{.key = "enabled",
+                                             .title = Loc("amp_memory"),
+                                             .supporting = Loc("amp_memory_line"),
+                                             .end = kit::End::Switch(snapshot->enabled, change),
+                                             .enabled = canAct_}}}});
+      }
       const hstring problem = Problem(snapshot->failed_reason);
       if (!problem.empty()) head.push_back(MessageItem("problem", problem));
       held = snapshot->preference_count + snapshot->success_count + snapshot->repair_count;
@@ -94,6 +95,10 @@ class MemoryScreen final : public ListScreen<Controller, Snapshot, Entry> {
   }
 
  private:
+  static bool IsRead(const Snapshot& snapshot) {
+    return HasContent(snapshot) || (snapshot.read && snapshot.read->state == urnet::SidecarReadEmpty);
+  }
+
   // An entry that isn't among the rows is gone, and not only out of sight.
   static bool HoldsAll(const Snapshot& snapshot) {
     return snapshot.query.empty() && snapshot.kind.empty() && snapshot.list && !snapshot.list->has_older &&

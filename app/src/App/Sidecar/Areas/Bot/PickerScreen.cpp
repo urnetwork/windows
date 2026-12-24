@@ -439,11 +439,11 @@ class PickerScreen final : public ControllerScreen<Controller, Snapshot> {
     kit::Group sources;
     if (shown_) {
       for (const auto& source : ValuesOf(shown_->sources)) {
-        const hstring day = source.price_date.empty() ? hstring{} : ModelDayText(source.price_date);
+        const bool isDated = !source.price_date.empty();
         kit::Row row{.key = "source-" + source.source + source.price_date,
-                     .title = day.empty() ? PathText(source.source) : day,
+                     .title = isDated ? ModelDayText(source.price_date) : PathText(source.source),
                      .whole = true,
-                     .supporting = day.empty() ? hstring{} : PathText(source.source)};
+                     .supporting = isDated ? PathText(source.source) : hstring{}};
         if (source.opens) {
           row.end = kit::End::Go();
           row.press = [address = source.source] { OpenLink(address); };

@@ -8,11 +8,13 @@
 #include <algorithm>
 #include <optional>
 
+#include "Sidecar/Areas/Compute/PlanCards.h"
 #include "Sidecar/Areas/Settings/ApprovalParts.h"
 #include "Sidecar/Areas/Settings/ApprovalWords.h"
 #include "Sidecar/Areas/Settings/AskedPage.h"
 #include "Sidecar/Areas/Settings/Settings.h"
 #include "Sidecar/Shell/Parts.h"
+#include "Sidecar/Shell/Plans.h"
 
 namespace urnw::sidecar::settings {
 namespace {
@@ -134,17 +136,17 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
                    {.row = [this](const Item& item) { return RowOf(item); }},
                    {.atNewest = [this](bool at) { Act([at](const Controller& c) { c.setAtNewest(at); }); }}) {
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openApprovalsViewController(api); });
+    listening_ = context.plans->Listen([this] { ShowList(nullptr, Head()); });
+    // a member may have asked since the plans were read
+    context.plans->Act([](const Plans::Controller& c) { c.refresh(); });
   }
 
  protected:
   void Draw(const Snapshot* snapshot) override {
-    std::vector<kit::Item> head;
-    // on the open item, where there is one
-    if (snapshot && !snapshot->detail) AddOutcome(head, *snapshot);
-    head.push_back(PartReadItem("read", ReadOf(snapshot),
-                                {.empty = std::wstring(Loc("settings_approvals_empty")),
-                                 .failed = std::wstring(Loc("approvals_failed"))}));
-    ShowList(snapshot, std::move(head));
+    shown_ = snapshot ? std::optional(*snapshot) : std::nullopt;
+    // the list holds them
+    if (shown_) shown_->rows.reset();
+    ShowList(snapshot, Head());
     if (snapshot && snapshot->detail) {
       ShowDetail(*snapshot, *snapshot->detail);
     } else {
@@ -312,8 +314,22 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
   }
 
   // the open item's
+  std::vector<kit::Item> Head() {
+    const Snapshot* now = shown_ ? &*shown_ : nullptr;
+    std::vector<kit::Item> head;
+    compute::AddPlanRequests(head, context());
+    // on the open item, where there is one
+    if (now && !now->detail) AddOutcome(head, *now);
+    head.push_back(PartReadItem("read", ReadOf(now),
+                                {.empty = std::wstring(Loc("settings_approvals_empty")),
+                                 .failed = std::wstring(Loc("approvals_failed"))}));
+    return head;
+  }
+
+  std::optional<Snapshot> shown_;
   std::string itemKey_;
   std::shared_ptr<AskedPage> item_;
+  Plans::Listening listening_;
 };
 
 // ---- previews ------------------------------------------------------------------
