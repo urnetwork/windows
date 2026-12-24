@@ -1176,15 +1176,31 @@ class RowView : public std::enable_shared_from_this<RowView> {
       if (inList_) WalkByArrows();
     }
     below_->Show(row_.key, *row_.under, place == kit::Place::Only || place == kit::Place::Last);
+    if (inList_) RestStops();
+  }
+
+  // Whether the row's own control takes the focus: not where it has none, or is off.
+  bool TakesFocus() const {
+    const auto press = touch_.try_as<controls::Control>();
+    return press && press.IsEnabled();
+  }
+  // What stands under the row is a stop only while it has the focus. Where the row
+  // itself can't have it, the lines are the way in, and stay one.
+  void RestStops() {
+    if (!below_) return;
+    const Button& lines = below_->lines();
+    const Button& chip = below_->chip();
+    // one that has the focus would lose it with its stop
+    if (!TakesFocus() || lines.FocusState() == xaml::FocusState::Unfocused) lines.IsTabStop(!TakesFocus());
+    if (chip.FocusState() == xaml::FocusState::Unfocused) chip.IsTabStop(false);
   }
 
   // In a list the arrows go to what stands under the row, and only from the row itself:
   // up and down go from row to row, past it.
   void WalkByArrows() {
     for (const Button& press : {below_->lines(), below_->chip()}) {
-      press.IsTabStop(false);
-      press.LostFocus([](const IInspectable& sender, const RoutedEventArgs&) {
-        sender.as<Button>().IsTabStop(false);
+      press.LostFocus([weak = weak_from_this()](const IInspectable&, const RoutedEventArgs&) {
+        if (const auto self = weak.lock()) self->RestStops();
       });
     }
     if (walks_) return;
@@ -1197,7 +1213,7 @@ class RowView : public std::enable_shared_from_this<RowView> {
 
   std::vector<controls::Control> Stops() const {
     std::vector<controls::Control> stops;
-    if (const auto press = touch_.try_as<controls::Control>()) stops.push_back(press);
+    if (TakesFocus()) stops.push_back(touch_.as<controls::Control>());
     for (const UIElement& button : asideHost_.Children()) stops.push_back(button.as<controls::Control>());
     stops.push_back(below_->lines());
     if (below_->hasChip()) stops.push_back(below_->chip());
