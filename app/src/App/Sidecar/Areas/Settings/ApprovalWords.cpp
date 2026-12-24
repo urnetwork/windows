@@ -47,6 +47,8 @@ hstring ApprovalActWords(std::string_view action) {
   if (action == "mail_unsubscribe") return Loc("approval_act_mail_unsubscribe");
   if (action == "delivery_review") return Loc("approval_act_delivery_review");
   if (action == "threads_finish") return Loc("approval_act_threads_finish");
+  if (action == "git_push") return Loc("approval_act_git_push");
+  if (action == "git_repository_use") return Loc("approval_act_git_repository_use");
   return {};
 }
 

@@ -1345,6 +1345,14 @@
     <value>转发端口</value>
     <comment>What an agent asks to do: forward a network port</comment>
   </data>
+  <data name="approval_act_git_push" xml:space="preserve">
+    <value>推送到 Git 主机</value>
+    <comment>What an agent asks to do: push commits to a repository on a git host outside URnetwork</comment>
+  </data>
+  <data name="approval_act_git_repository_use" xml:space="preserve">
+    <value>使用 Git 仓库</value>
+    <comment>What an agent asks to do: use a repository on a git host outside URnetwork</comment>
+  </data>
   <data name="approval_act_invite" xml:space="preserve">
     <value>邀请他人</value>
     <comment>What an agent asks to do: invite a person to the network</comment>
@@ -2144,6 +2152,10 @@
   <data name="approval_note_indexer_reads_mail" xml:space="preserve">
     <value>它会读取每位成员收到的邮件，以及成员授权访问的每个邮箱。</value>
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The enclave would sort mail for the whole network. A mailbox is read only where its member gives access.</comment>
+  </data>
+  <data name="approval_note_instead_git_list" xml:space="preserve">
+    <value>可在其他设备上批准，或在“设置”中自行添加此仓库。</value>
+    <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence in place of Approve, on a computer where nobody can say yes to an agent’s request to use a git repository that isn’t on the person’s list. Settings is the app’s settings page, named as in settings.</comment>
   </data>
   <data name="approval_note_link_host" xml:space="preserve">
     <value>此链接中的主机名无效。</value>

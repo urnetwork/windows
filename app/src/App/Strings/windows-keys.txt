@@ -284,6 +284,8 @@ approval_act_enclave_egress_direct
 approval_act_expose
 approval_act_fetch_unlisted_url
 approval_act_forward
+approval_act_git_push
+approval_act_git_repository_use
 approval_act_invite
 approval_act_listen
 approval_act_mail_send
@@ -484,6 +486,7 @@ approval_note_import_online
 approval_note_import_reads_all
 approval_note_import_reads_repos
 approval_note_indexer_reads_mail
+approval_note_instead_git_list
 approval_note_link_host
 approval_note_link_unknown
 approval_note_request_hidden
