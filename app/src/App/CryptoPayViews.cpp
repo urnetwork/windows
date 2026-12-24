@@ -177,13 +177,16 @@ void Announce(FrameworkElement const& line) {
 
 // The clipboard can be held by another program: a refused copy is logged and
 // the invoice goes on.
-void CopyText(std::string const& text) {
-  if (text.empty()) return;
+// False when the clipboard refused it.
+bool CopyText(std::string const& text) {
+  if (text.empty()) return false;
   try {
     rows::CopyToClipboard(text);
   } catch (...) {
     LogWarn("crypto invoice: the clipboard refused the copy");
+    return false;
   }
+  return true;
 }
 
 // A label over a value with its Copy button: the value in the fixed-width
@@ -478,7 +481,7 @@ StackPanel RefundCodeBlock::Build(winrt::Microsoft::UI::Dispatching::DispatcherQ
   automation::AutomationProperties::SetAutomationId(state.copy, L"acceptance.refund-code.copy");
   state.copy.Click([weak](auto const&, auto const&) {
     if (auto self = weak.lock()) {
-      CopyText(self->code);
+      if (CopyText(self->code)) self->taken = true;
       self->copy.Content(winrt::box_value(Loc("crypto_invoice_copied")));
       if (self->copiedTimer) {
         self->copiedTimer.Stop();
@@ -524,6 +527,7 @@ void RefundCodeBlock::Set(std::string const& code) {
   if (!state.root) return;
   if (code != state.code) {
     state.code = code;
+    state.taken = false;
     state.codeText.Text(H(code));
     Show(state.saveError, false);
   }
@@ -560,6 +564,7 @@ winrt::fire_and_forget RefundCodeBlock::Save(std::shared_ptr<State> state) {
       out.write(text.data(), static_cast<std::streamsize>(text.size()));
       out.close();
       failed = !out;
+      if (!failed) state->taken = true;
     }
     // a cancelled dialog is not a failure: nothing to say
   } catch (...) {

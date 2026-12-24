@@ -14,6 +14,7 @@
 #include <winrt/Windows.ApplicationModel.DataTransfer.h>
 
 #include "ApiErrorKindSdk.h"  // a create's call failure, by the sdk's kind
+#include "DialogDismiss.h"
 #include "Localization.h"
 #include "Log.h"
 #include "MainWindow.xaml.h"
@@ -137,7 +138,12 @@ ApiKeyCreateSheet::~ApiKeyCreateSheet() {
 }
 
 void ApiKeyCreateSheet::Build(XamlRoot const& root) {
-  dialog_ = rows::MakeSheet(root, Loc("api_keys_create"));
+  dismiss::Dismissal dismissal;
+  dismissal.allowed = [weak = weak_from_this()] {
+    auto self = weak.lock();
+    return !self || self->flow_.CanDismiss();
+  };
+  dialog_ = rows::MakeSheet(root, Loc("api_keys_create"), std::move(dismissal));
 
   StackPanel content;
   content.MinWidth(sheetfit::Width(root, 400));
@@ -224,16 +230,26 @@ void ApiKeyCreateSheet::Build(XamlRoot const& root) {
   copiedTimer_.Tick([weak = weak_from_this()](auto const&, auto const&) {
     if (auto self = weak.lock()) self->ShowCopied(false);
   });
+  holdTimer_ = dialog_.DispatcherQueue().CreateTimer();
+  holdTimer_.Interval(std::chrono::milliseconds(apikeys::kCreateHoldMillis));
+  holdTimer_.IsRepeating(false);
+  holdTimer_.Tick([weak = weak_from_this()](auto const&, auto const&) {
+    auto self = weak.lock();
+    if (!self) return;
+    self->flow_.Waited();
+    self->Render();
+  });
 
   dialog_.Content(content);
+  dismiss::KeepDraft(dialog_, "api-key-name", nameBox_);
   dialog_.PrimaryButtonClick(
       [weak = weak_from_this()](auto const&, ContentDialogButtonClickEventArgs const& args) {
         args.Cancel(true);  // the sheet stays: the answer decides the next step
         if (auto self = weak.lock()) self->Submit();
       });
   // While the request is out, Esc is refused (the close button is hidden then),
-  // so the key that comes back is the key shown. A sign-out's or the page's
-  // close (Dismiss) is never refused.
+  // so the key that comes back is the key shown, for kCreateHoldMillis at most.
+  // A sign-out's or the page's close (Dismiss) is never refused.
   dialog_.Closing([weak = weak_from_this()](auto const&,
                                             ContentDialogClosingEventArgs const& args) {
     auto self = weak.lock();
@@ -270,8 +286,8 @@ void ApiKeyCreateSheet::Render() {
   }
   dialog_.PrimaryButtonText(Loc("create"));
   dialog_.IsPrimaryButtonEnabled(flow_.CanCreate(Narrow(nameBox_.Text().c_str())));
-  // no close button while the request is out
-  dialog_.CloseButtonText(creating ? hstring{} : Loc("cancel"));
+  // no close button while the request holds the sheet
+  dialog_.CloseButtonText(flow_.HoldsClose() ? hstring{} : Loc("cancel"));
   dialog_.DefaultButton(ContentDialogButton::Primary);
 }
 
@@ -285,6 +301,8 @@ void ApiKeyCreateSheet::Submit() {
   // says it is still working after a while (owner decision 8); started before
   // the call, whose failure to start answers at once (Apply)
   stillWorking_.Start();
+  // and a call that hangs doesn't hold it for longer than kCreateHoldMillis
+  holdTimer_.Start();
   urnet::CreateApiKeyArgs args;
   args.name = *name;
   auto queue = dialog_.DispatcherQueue();
@@ -316,6 +334,7 @@ void ApiKeyCreateSheet::Submit() {
 
 void ApiKeyCreateSheet::Apply(apikeys::CreateOutcome& outcome) {
   stillWorking_.Stop();
+  holdTimer_.Stop();
   const bool reload = apikeys::ReloadsListAfter(outcome);
   // the flow takes the key to show it, or wipes it
   flow_.Apply(outcome);
@@ -352,6 +371,7 @@ void ApiKeyCreateSheet::Copy() {
     LogWarn("api keys: the clipboard could not be written");
     return;
   }
+  flow_.Copied();
   ShowCopied(true);
 }
 
@@ -370,6 +390,7 @@ void ApiKeyCreateSheet::Clear() {
   flow_.Close();
   if (keyText_) keyText_.Text(hstring{});
   if (copiedTimer_) copiedTimer_.Stop();
+  if (holdTimer_) holdTimer_.Stop();
   // a create still out answers into a closed sheet: no "Still working"
   stillWorking_.Stop();
 }

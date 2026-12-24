@@ -8,6 +8,7 @@
 
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
 
+#include "DialogDismiss.h"
 #include "Localization.h"
 #include "Log.h"
 #include "ReengagePresentation.h"
@@ -60,6 +61,7 @@ void WelcomeBackSheet::Build(XamlRoot const& root, urnet::ReengageWelcomeBack co
   dialog_.CloseButtonText(Loc("not_now"));
   dialog_.Background(colors::SheetBrush());
   theme::Track(dialog_);
+  dismiss::CloseOnDismiss(dialog_);
   automation::AutomationProperties::SetAutomationId(dialog_, L"acceptance.reengage.welcome-back");
   dialog_.Opened([weak = weak_from_this()](auto const&, auto const&) {
     if (auto self = weak.lock()) self->OnOpened();

@@ -11,9 +11,11 @@
 #include <winrt/Windows.UI.Text.h>
 
 #include <chrono>
+#include <utility>
 
 #include "BittensorKeyStore.h"
 #include "BittensorKeyViews.h"
+#include "DialogDismiss.h"
 #include "EarningsSheets.h"  // ShortAddress, FormatAlphaRao
 #include "Localization.h"
 #include "Log.h"
@@ -218,6 +220,22 @@ void BittensorKeySheet::Build(XamlRoot const& root) {
   dialog_.XamlRoot(root);
   dialog_.Background(colors::SheetBrush());
   theme::Track(dialog_);
+  // Esc goes one step back first; a click outside leaves the screen at once. A
+  // signing on its way holds both, and so does a phrase not saved yet, which is
+  // only in memory and goes with the screen: Cancel is the way out.
+  dismiss::Dismissal dismissal;
+  dismissal.close = [weak = weak_from_this()] {
+    if (auto self = weak.lock()) self->CloseNow();
+  };
+  dismissal.allowed = [weak = weak_from_this()] {
+    auto self = weak.lock();
+    return !self || (!self->screen_.busy && !self->screen_.save_now);
+  };
+  dismissal.stepBack = [weak = weak_from_this()] {
+    auto self = weak.lock();
+    return self && !self->screen_.busy && self->StepBack();
+  };
+  dismiss::CloseOnDismiss(dialog_, std::move(dismissal));
   content_ = StackPanel();
   content_.Spacing(12);
   content_.MinWidth(sheetfit::Width(root, 480));
@@ -239,21 +257,7 @@ void BittensorKeySheet::Build(XamlRoot const& root) {
   dialog_.Closing([weak = weak_from_this()](ContentDialog const&, ContentDialogClosingEventArgs const& args) {
     auto self = weak.lock();
     if (!self || self->forceClose_) return;
-    if (self->screen_.busy) {
-      args.Cancel(true);
-      return;
-    }
-    if (self->step_ == btkey::KeyStep::Confirm) {
-      args.Cancel(true);
-      self->flow_->cancelConfirmation();
-      self->Refresh();
-      return;
-    }
-    if (self->step_ == btkey::KeyStep::DeleteExplained) {
-      args.Cancel(true);
-      self->deleteExplained_ = false;
-      self->Refresh();
-    }
+    if (self->screen_.busy || self->StepBack()) args.Cancel(true);
   });
   dialog_.Closed([weak = weak_from_this()](ContentDialog const&, ContentDialogClosedEventArgs const&) {
     auto self = weak.lock();
@@ -261,6 +265,7 @@ void BittensorKeySheet::Build(XamlRoot const& root) {
     self->closed_ = true;
     if (self->countdownTimer_) self->countdownTimer_.Stop();
     if (self->copiedTimer_) self->copiedTimer_.Stop();
+    self->stillWorking_.Stop();
     self->capture_.reset();
   });
 
@@ -281,6 +286,21 @@ void BittensorKeySheet::Build(XamlRoot const& root) {
   });
 
   Refresh();
+}
+
+bool BittensorKeySheet::StepBack() {
+  switch (step_) {
+    case btkey::KeyStep::Main:
+      return false;
+    case btkey::KeyStep::Confirm:
+      flow_->cancelConfirmation();
+      break;
+    case btkey::KeyStep::DeleteExplained:
+      deleteExplained_ = false;
+      break;
+  }
+  Refresh();
+  return true;
 }
 
 void BittensorKeySheet::Refresh() {
@@ -315,6 +335,13 @@ void BittensorKeySheet::Refresh() {
       if (entering) BuildConfirm();
       UpdateConfirm();
       break;
+  }
+  // a signing on its way holds the sheet: past the keyed calls' while it says
+  // that it is still working. The sdk ends it after two calls of a minute each.
+  if (screen_.busy) {
+    stillWorking_.Start();
+  } else {
+    stillWorking_.Stop();
   }
   if (screen_.revealed && step == btkey::KeyStep::Main) {
     if (!countdownTimer_.IsRunning()) countdownTimer_.Start();
@@ -354,6 +381,7 @@ void BittensorKeySheet::BuildMain() {
   switch (btkey::KeyBannerFor(screen_.busy, screen_.offers_retry, screen_.save_now)) {
     case btkey::KeyBanner::Signing:
       children.Append(Notice(colors::kUrLightBlue, nullptr, /*spinner=*/true, Line(Loc("bittensor_key_signing"))));
+      children.Append(stillWorking_.Line());
       break;
     case btkey::KeyBanner::Retry: {
       StackPanel retry;
@@ -717,6 +745,7 @@ void BittensorKeySheet::BuildConfirm() {
     if (auto self = weak.lock()) self->Submit();
   });
   children.Append(confirmButton_);
+  children.Append(stillWorking_.Line());
 }
 
 void BittensorKeySheet::OnWordsTyped() {
@@ -806,6 +835,7 @@ void ClaimRelaySheet::Build(XamlRoot const& root) {
   dialog_.CloseButtonText(Loc("close"));
   dialog_.Background(colors::SheetBrush());
   theme::Track(dialog_);
+  dismiss::CloseOnDismiss(dialog_);
 
   StackPanel content;
   content.Spacing(12);
@@ -1029,6 +1059,7 @@ winrt::Windows::Foundation::IAsyncOperation<bool> ConfirmReplacePayoutWallet(
   dialog.XamlRoot(window->Content().XamlRoot());
   dialog.Background(colors::SheetBrush());
   theme::Track(dialog);
+  dismiss::CloseOnDismiss(dialog);
   dialog.Title(winrt::box_value(Loc("bittensor_key_replace_title")));
   TextBlock message;
   message.Text(hstring{urnw::Format("bittensor_key_replace_message_2", ShortAddress(oldAddress))});
@@ -1066,6 +1097,7 @@ winrt::fire_and_forget RequestSignOut(winrt::com_ptr<winrt::URnetwork::implement
   dialog.XamlRoot(window->Content().XamlRoot());
   dialog.Background(colors::SheetBrush());
   theme::Track(dialog);
+  dismiss::CloseOnDismiss(dialog);
   dialog.Title(winrt::box_value(Loc("bittensor_key_sign_out_title_2")));
   TextBlock message;
   message.Text(Loc("bittensor_key_sign_out_message_2"));

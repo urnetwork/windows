@@ -11,6 +11,7 @@
 #include <utility>
 
 #include "ConnectionRegionSheet.h"  // RegionDisplayName: a country's name in the reader's language
+#include "DialogDismiss.h"
 #include "LocationFeed.h"
 #include "Localization.h"
 #include "Log.h"
@@ -149,6 +150,7 @@ ContentDialog MakeDialog(XamlRoot const& root, hstring const& title) {
   dialog.Background(colors::SheetBrush());
   // a dialog is hosted outside the window's tree: it takes the theme itself
   theme::Track(dialog);
+  dismiss::CloseOnDismiss(dialog);
   return dialog;
 }
 

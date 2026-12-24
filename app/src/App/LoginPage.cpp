@@ -13,6 +13,7 @@
 #include "BittensorWalletDialogs.h"
 #include "ClientLimitNotice.h"  // a sign-in the client limit refused
 #include "ConnectionRegionSheet.h"  // RegionLabel: the "Connecting from" control
+#include "DialogDismiss.h"
 #include "Log.h"
 #include "MainWindow.xaml.h"
 #include "NewAccountSignIn.h"  // Finish signing in (owner decision 10)
@@ -1601,6 +1602,7 @@ winrt::fire_and_forget LoginPage::OnUseCode(IInspectable const&, RoutedEventArgs
   ContentDialog dialog;
   dialog.XamlRoot(self->Content().XamlRoot());
   theme::Track(dialog);
+  dismiss::CloseOnDismiss(dialog);
   dialog.Title(winrt::box_value(Loc("auth_code_login_sheet_header")));
   dialog.Content(field);
   dialog.PrimaryButtonText(Loc("auth_code_login_button_text"));
@@ -1746,6 +1748,7 @@ winrt::fire_and_forget LoginPage::OnSignInWithSolana(IInspectable const&,
   ContentDialog dialog;
   dialog.XamlRoot(self->Content().XamlRoot());
   theme::Track(dialog);
+  dismiss::CloseOnDismiss(dialog);
   dialog.Title(winrt::box_value(Loc("solana_sign_in")));
   dialog.PrimaryButtonText(Loc("phantom"));
   dialog.SecondaryButtonText(Loc("solflare"));

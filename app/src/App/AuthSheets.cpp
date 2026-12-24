@@ -14,6 +14,7 @@
 #include <winrt/Microsoft.UI.Xaml.Automation.Peers.h>
 
 #include "BalanceSheets.h"
+#include "DialogDismiss.h"
 #include "Ids.h"
 #include "Localization.h"
 #include "PageContext.h"
@@ -81,6 +82,10 @@ void SeedphraseDisplaySheet::Build(XamlRoot const& root) {
   dialog_.Title(winrt::box_value(Loc("secure_your_account")));
   dialog_.Background(colors::SheetBrush());
   theme::Track(dialog_);
+  // the account's only sign-in, shown once: only the button below closes it
+  dismiss::Dismissal dismissal;
+  dismissal.allowed = [] { return false; };
+  dismiss::CloseOnDismiss(dialog_, std::move(dismissal));
   // Leaving CloseButtonText unset is NOT a dismissal guard. ContentDialog binds
   // Esc to its own close regardless of whether a close button exists, and the
   // Esc that resulted dropped a network the server had ALREADY minted — the
@@ -366,6 +371,7 @@ void NetworkServerSheet::Build(XamlRoot const& root) {
   dialog_.Title(winrt::box_value(Loc("change_network_api_title")));
   dialog_.Background(colors::SheetBrush());
   theme::Track(dialog_);
+  dismiss::CloseOnDismiss(dialog_);
   // Close is the ONLY command-bar button. ContentDialog splits that bar evenly
   // between however many buttons it has, and with three the middle one rendered
   // as "Use default networl" - clipped mid-word. Both actions therefore live in
@@ -466,6 +472,9 @@ void NetworkServerSheet::Build(XamlRoot const& root) {
   hostBox_.TextChanged(onEdit);
   apiBox_.TextChanged(onEdit);
   connectBox_.TextChanged(onEdit);
+  dismiss::KeepDraft(dialog_, "network-server-host", hostBox_);
+  dismiss::KeepDraft(dialog_, "network-server-api", apiBox_);
+  dismiss::KeepDraft(dialog_, "network-server-connect", connectBox_);
 
   Button useDefault;
   useDefault.Content(LocBox("network_api_use_default"));

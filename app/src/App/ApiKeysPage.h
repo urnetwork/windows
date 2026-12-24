@@ -103,6 +103,8 @@ class ApiKeyCreateSheet : public std::enable_shared_from_this<ApiKeyCreateSheet>
   // the copy button's word: "Copied" for a moment after a copy, then "Copy key"
   winrt::Microsoft::UI::Xaml::Controls::TextBlock copyLabel_{nullptr};
   winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer copiedTimer_{nullptr};
+  // the end of the sheet's hold on a create that hangs
+  winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer holdTimer_{nullptr};
 };
 
 class ApiKeysPage {
