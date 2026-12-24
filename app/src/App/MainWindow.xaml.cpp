@@ -30,6 +30,7 @@
 #include "Paths.h"
 #include "ReferralShare.h"
 #include "SessionLimitNotice.h"  // a refused sign-in's retry, in the device list
+#include "Sidecar/Host/QuitQuestion.h"
 #include "StatsFormat.h"
 #include "Top200Binding.h"
 #include "UrColors.h"
@@ -3619,6 +3620,8 @@ void MainWindow::OnUpdateBannerAction() {
   switch (updateSnapshot_.phase) {
     case Phase::Available:
     case Phase::Failed:
+      // the installer closes the app
+      if (!urnw::sidecar::MayQuit(::GetActiveWindow())) return;
       // Download / verify / install, or retry it from scratch — the
       // checker re-runs the whole pipeline rather than resuming a half state.
       // An installer that could not be shown because GitHub could not be

@@ -23,6 +23,7 @@
 #include "Paths.h"        // LoadAppPrefs / SaveAppPref — the slow-internet notice setting
 #include "ProFeaturesNotice.h"
 #include "ProtocolHandler.h"
+#include "Sidecar/Host/QuitQuestion.h"
 #include "SingleInstance.h"
 #include "SleepClock.h"  // the slow internet dwell's sleep
 #include "Startup.h"
@@ -295,6 +296,8 @@ void AppController::Start() {
   // from outside the app only ends the app (AppLifetime.h).
   cb.onQuit = [this] {
     LogInfo("app: tray -> quit");
+    // the session's end may have come while it asked
+    if (!sidecar::MayQuit(windowHwnd_) || quitting_) return;
     Shutdown(lifetime::Ending::Quit);
   };
   cb.onCloseRequest = [this] { Shutdown(lifetime::Ending::CloseRequest); };
