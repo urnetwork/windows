@@ -10,6 +10,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <cmath>
 #include <cstddef>
 #include <initializer_list>
 #include <string_view>
@@ -54,6 +55,27 @@ bool EndsAtFirstSlash(std::basic_string_view<Char> text, size_t start, size_t at
 }
 
 }  // namespace code
+
+// A tab goes on to the next stop of this many columns, counted from its line's start in
+// the text, with the "+" or "-" of a diff.
+inline constexpr int kTabColumns = 4;
+
+// Gives each tab of `text` its width; `column` is one character's.
+template <class Char>
+void SetTabWidths(std::basic_string_view<Char> text, double column, std::vector<double>& widths) {
+  if (column <= 0) return;
+  const double stop = column * kTabColumns;
+  double at = 0;
+  for (size_t i = 0; i < text.size(); ++i) {
+    if (text[i] == Char('\n')) {
+      at = 0;
+      continue;
+    }
+    // what stands on a stop but for the rounding of its widths stands on it
+    if (text[i] == Char('\t')) widths[i] = (std::floor(at / stop + 0.05) + 1) * stop - at;
+    at += widths[i];
+  }
+}
 
 // `widths` has one width for each unit of `text`, 0 for one that belongs to the one
 // before it, and `room` is a line's. `between(at)` says where a script that writes no

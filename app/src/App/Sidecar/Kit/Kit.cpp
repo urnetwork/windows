@@ -878,6 +878,7 @@ class RowView : public std::enable_shared_from_this<RowView> {
     Tone tone{};
     bool isAct = false;
     bool danger = false;
+    bool goes = false;
 
     bool operator==(const EndForm&) const = default;
   };
@@ -983,7 +984,7 @@ class RowView : public std::enable_shared_from_this<RowView> {
 
   void ShowWords() {
     // a code is never cut, nor what the person decides by
-    const int titleLines = row_.code || row_.whole ? 0 : TitleLines(TextScale());
+    const int titleLines = row_.code || row_.whole ? 0 : std::max(row_.titleLines, TitleLines(TextScale()));
     title_.MaxLines(titleLines);
     title_.TextWrapping(titleLines == 1 ? xaml::TextWrapping::NoWrap : xaml::TextWrapping::Wrap);
     if (row_.code) {
@@ -1044,7 +1045,8 @@ class RowView : public std::enable_shared_from_this<RowView> {
                        .dot = end.dot,
                        .tone = end.tone,
                        .isAct = IsAct(),
-                       .danger = IsAct() && end.actions[0].danger};
+                       .danger = IsAct() && end.actions[0].danger,
+                       .goes = end.goes};
     if (endForm_ == form) {
       if (words_) {
         SetText(words_, EndText());
@@ -1067,6 +1069,12 @@ class RowView : public std::enable_shared_from_this<RowView> {
     ShowAside(end);
   }
 
+  void AddChevron() {
+    FontIcon chevron = MakeIcon(L"KitChevronStyle", kGlyphChevron);
+    chevron.MirroredWhenRightToLeft(true);
+    mark_.Children().Append(chevron);
+  }
+
   void MakeEnd(const End& end) {
     shownSwitch_ = nullptr;
     check_ = nullptr;
@@ -1074,9 +1082,7 @@ class RowView : public std::enable_shared_from_this<RowView> {
       case End::Kind::Go: {
         words_ = MakeText(L"KitDetailTextStyle", end.text);
         endWords_ = words_;
-        FontIcon chevron = MakeIcon(L"KitChevronStyle", kGlyphChevron);
-        chevron.MirroredWhenRightToLeft(true);
-        mark_.Children().Append(chevron);
+        AddChevron();
         break;
       }
       case End::Kind::Value:
@@ -1086,6 +1092,7 @@ class RowView : public std::enable_shared_from_this<RowView> {
       case End::Kind::Status:
         words_ = MakeText(L"KitDetailTextStyle", end.text);
         endWords_ = MakeStatus(end.dot, words_);
+        if (end.goes) AddChevron();
         break;
       case End::Kind::Chip: {
         const FrameworkElement chip = MakeChip(end.text, end.tone);

@@ -50,6 +50,11 @@ hstring CountedName(const urnet::SidecarLeftOpenGroup& group, int64_t count) {
   return Say("bot_sessions_group_count", InSentence(GroupName(group)), CountIn(count));
 }
 
+// Its title is a sentence, where work has a name.
+bool IsSentence(const Row& row) {
+  return row.kind == urnet::SidecarLeftOpenQuestion || row.kind == urnet::SidecarLeftOpenProblem;
+}
+
 hstring ReportsWords(int64_t count) { return Say("bot_thr_reports", CountIn(count)); }
 
 hstring OwnDevice(const std::string& name) { return name.empty() ? hstring{} : DeviceName(name); }
@@ -238,7 +243,7 @@ class LeftOpenScreen final : public ListScreen<Controller, Snapshot, Row> {
   kit::Row RowOf(const Row& row) {
     kit::End end = kit::End::Go();
     if (row.amber && 0 < row.since_millis) {
-      end = kit::End::Status(kit::Dot::Caution, AgoText(row.since_millis));
+      end = kit::End::Go(kit::Dot::Caution, AgoText(row.since_millis));
     } else if (0 < row.closed_millis) {
       end = kit::End::Go(AgoText(row.closed_millis));
     } else if (0 < row.since_millis) {
@@ -246,6 +251,7 @@ class LeftOpenScreen final : public ListScreen<Controller, Snapshot, Row> {
     }
     return {.key = row.key,
             .title = NameText(row.title),
+            .titleLines = IsSentence(row) ? 2 : 0,
             .supporting = FactsLine({row.untrusted ? Loc("bot_thr_untrusted") : hstring{}, StateWords(row),
                                      row.kind == urnet::SidecarLeftOpenProblem ? ReportsWords(row.run_count) : hstring{},
                                      NameText(row.branch), OwnDevice(row.device_name), NameText(row.from_name)}),

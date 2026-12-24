@@ -1262,6 +1262,24 @@ void StoredSizeCases() {
   }
 }
 
+void TabCases() {
+  constexpr double kColumn = 7.5;
+  const auto columnsOf = [](std::u16string_view text) {
+    std::vector<double> widths(text.size(), kColumn);
+    SetTabWidths(text, kColumn, widths);
+    std::vector<int> columns;
+    for (size_t i = 0; i < text.size(); ++i) {
+      if (text[i] == u'\t') columns.push_back(static_cast<int>(std::lround(widths[i] / kColumn)));
+    }
+    return columns;
+  };
+  Check(columnsOf(u"\treturn") == std::vector<int>{4}, "tabs: one that begins a line is as wide as a stop");
+  Check(columnsOf(u"+\treturn n") == std::vector<int>{3}, "tabs: a diff's sign is a column of its line");
+  Check(columnsOf(u"-\t\tx") == std::vector<int>{3, 4}, "tabs: the second goes on from the first one's stop");
+  Check(columnsOf(u"abcd\te") == std::vector<int>{4}, "tabs: one that stands on a stop goes on to the next");
+  Check(columnsOf(u"abc\n+\tx\ty") == std::vector<int>{3, 3}, "tabs: each line counts from its start");
+}
+
 // Android's KitCodeBreaksTest, case by case.
 void CodeLinesCases() {
   const auto linesOf = [](const std::u16string& text, int columns, size_t betweenAt = 0) {
@@ -1451,6 +1469,7 @@ int main() {
   KeyedViewsCases();
   StoredSizeCases();
   CodeLinesCases();
+  TabCases();
   LeftToRightCases();
   EndSeenCases();
   WholeLinesCases();
