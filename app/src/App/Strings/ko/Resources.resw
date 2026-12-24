@@ -18686,6 +18686,42 @@
     <value>이 브라우저의 데이터를 삭제했습니다. 네트워크에 알리지 못해, 다른 기기에서 제거할 때까지 이 브라우저가 내 기기 목록에 남습니다.</value>
     <comment>On ur.io in a browser, after the person chose Also remove this browser while signing out without a connection: what this browser kept is deleted, but the person’s network still shows the browser among their devices. A Sign out button follows.</comment>
   </data>
+  <data name="sign_out_device_leaves" xml:space="preserve">
+    <value>이 기기는 네트워크에서 나가고 키가 삭제됩니다. 여기에서 다시 로그인하면 다른 내 기기나 복구 코드로 이 기기를 승인해야 합니다.</value>
+    <comment>Under "Sign out?": what happens to this device. "Let it in" is to approve the device, not to open a door. The keys are the ones that open the person's mail and sessions.</comment>
+  </data>
+  <data name="sign_out_device_stays" xml:space="preserve">
+    <value>지금은 이 기기가 네트워크에서 나갈 수 없습니다. 그래도 모든 것을 여기에 두고 로그아웃할 수 있습니다.</value>
+    <comment>In place of "Sign out?" where the device's keys are gone or locked, or it was removed from the network. The buttons are "Sign out and leave it here" and Cancel.</comment>
+  </data>
+  <data name="sign_out_failed" xml:space="preserve">
+    <value>로그아웃되지 않았습니다. 변경된 내용이 없습니다. 다시 시도하세요.</value>
+    <comment>Signing out didn't go through. The person is still signed in, and nothing was deleted.</comment>
+  </data>
+  <data name="sign_out_found_again" xml:space="preserve">
+    <value>여기에서 이 네트워크에 다시 로그인하면 모두 다시 찾을 수 있습니다.</value>
+    <comment>After "You can still sign out and leave everything here.": nothing is lost by it. "Everything" is this device's keys and what it stores for this network.</comment>
+  </data>
+  <data name="sign_out_last_device" xml:space="preserve">
+    <value>이 기기가 유일한 기기이고 복구 코드가 없습니다. 로그아웃하면 이 계정에서 Burner와 Bot을 다시 사용할 수 없습니다.</value>
+    <comment>Under "Sign out?", in place of what would let the device in again: nothing could. The button above Sign out is "Create a recovery code". Burner and Bot are names.</comment>
+  </data>
+  <data name="sign_out_leave" xml:space="preserve">
+    <value>여기에 두고 로그아웃</value>
+    <comment>A button: ends the sign-in on this device alone. The device stays one of the person's devices, with its keys and its storage.</comment>
+  </data>
+  <data name="sign_out_no_answer" xml:space="preserve">
+    <value>이 컴퓨터에서 Burner와 Bot이 응답하지 않습니다. 지금 로그아웃하면 이 컴퓨터는 계속 내 기기로 남고 모든 것이 여기에 남으며 Burner와 Bot이 계속 실행될 수 있습니다.</value>
+    <comment>Signing out of the desktop app, in place of the question what goes with it: the part of the app or of ur that runs Burner and Bot does not answer, so the app does not know what would stay. The buttons are "Try again", "Sign out and leave it here" and Cancel.</comment>
+  </data>
+  <data name="sign_out_offline" xml:space="preserve">
+    <value>오프라인 상태이므로 이 기기는 계속 내 기기로 남습니다. 키와 저장된 내용은 여기에 남아 있으며 다음에 여기에서 로그인하면 다시 찾을 수 있습니다. 이 기기를 제거하려면 온라인일 때 로그아웃하세요.</value>
+    <comment>In place of the question when there is no connection: only the sign-in on this device ends. The buttons are "Sign out and leave it here" and Cancel.</comment>
+  </data>
+  <data name="sign_out_own_ur" xml:space="preserve">
+    <value>이 컴퓨터에서는 직접 설치한 ur이 Burner와 Bot을 실행하므로 이 컴퓨터는 계속 내 기기로 남습니다. 키와 저장된 내용은 여기에 남아 있으며 ur은 계속 실행됩니다. 이 컴퓨터를 네트워크에서 빼려면 {command} 명령을 실행하세요.</value>
+    <comment>Signing out of the desktop app, in place of the question what goes with it: the person has installed our command-line program ur on this computer themselves, and it, not the app, runs Burner and Bot. {command} is the command to type in a terminal, ur logout. The buttons are "Sign out and leave it here" and Cancel.</comment>
+  </data>
   <data name="sign_out_remove_browser" xml:space="preserve">
     <value>이 브라우저도 제거</value>
     <comment>On ur.io in a browser, in the dialog that Sign out opens. A switch, off at first: signing out also takes this browser off the person’s devices and deletes what it keeps. Short.</comment>
@@ -18697,6 +18733,78 @@
   <data name="sign_out_remove_unavailable" xml:space="preserve">
     <value>지금은 이 브라우저를 제거할 수 없습니다.</value>
     <comment>On ur.io in a browser, in the dialog that Sign out opens, when the switch Also remove this browser can’t be used, or removing the browser failed. The person can still sign out without it.</comment>
+  </data>
+  <data name="sign_out_storage_delete" xml:space="preserve">
+    <value>저장소 삭제하고 로그아웃</value>
+    <comment>ur.io/app, the dialog that Sign out opens, the button of "Delete this network's storage?"</comment>
+  </data>
+  <data name="sign_out_storage_elsewhere" xml:space="preserve">
+    <value>네트워크의 저장소는 {}에 있습니다. 거기에 그대로 남습니다.</value>
+    <comment>Under "Sign out?": which of the person's other devices holds their network's storage. {device} is its name.</comment>
+  </data>
+  <data name="sign_out_storage_folders.other" xml:space="preserve">
+    <value>폴더 {}개</value>
+    <comment>Part of the line that counts what is in a network's storage before it is deleted: "12 folders, 2 mailboxes, 1 vault of saved logins · 3.4 GB"</comment>
+  </data>
+  <data name="sign_out_storage_hosted" xml:space="preserve">
+    <value>네트워크의 저장소는 URnetwork가 보관합니다. 거기에 그대로 남습니다.</value>
+    <comment>Under "Sign out?": the network's storage is on URnetwork's servers, so signing out on this device deletes nothing of it.</comment>
+  </data>
+  <data name="sign_out_storage_mailboxes.other" xml:space="preserve">
+    <value>메일함 {}개</value>
+    <comment>Part of the line that counts what is in a network's storage before it is deleted: "12 folders, 2 mailboxes, 1 vault of saved logins · 3.4 GB"</comment>
+  </data>
+  <data name="sign_out_storage_more_devices.other" xml:space="preserve">
+    <value>다른 기기 {}대</value>
+    <comment>Ends the list of who else uses a network's storage, after the devices whose names are known: "nas, sam-phone and 1 more device"</comment>
+  </data>
+  <data name="sign_out_storage_more_people.other" xml:space="preserve">
+    <value>다른 사용자 {}명</value>
+    <comment>Ends the list of who else uses a network's storage, after the devices whose names are known: "nas, sam-phone and 1 more person"</comment>
+  </data>
+  <data name="sign_out_storage_moving" xml:space="preserve">
+    <value>저장소를 옮기는 중입니다. 완료되면 이 기기가 네트워크에서 나갈 수 있습니다. 그래도 모든 것을 여기에 두고 로그아웃할 수 있습니다.</value>
+    <comment>In place of "Sign out?" while the network's storage is on its way from or to this device. The buttons are "Sign out and leave it here" and Cancel.</comment>
+  </data>
+  <data name="sign_out_storage_own" xml:space="preserve">
+    <value>이 네트워크의 저장소는 이 기기만 사용합니다. 로그아웃하면 파일, 메일, 저장된 로그인 정보, 세션이 영구적으로 삭제됩니다. URnetwork에는 사본이 없습니다.</value>
+    <comment>Under "Delete this network's storage?", which comes after "Sign out?" where this device alone uses the storage it holds. The button is "Delete storage and sign out".</comment>
+  </data>
+  <data name="sign_out_storage_shared" xml:space="preserve">
+    <value>이 기기에 있는 네트워크 저장소를 다른 곳에서도 사용합니다: {}. 그래서 이 기기는 네트워크에 남아 있어야 합니다. 그래도 모든 것을 여기에 두고 로그아웃할 수 있습니다.</value>
+    <comment>In place of "Sign out?" where this device holds the storage of a network that others use too. {others} is a list: device names, then "1 more device" or "1 more person". The buttons are "Sign out and leave it here", Devices and Cancel.</comment>
+  </data>
+  <data name="sign_out_storage_shared_reach" xml:space="preserve">
+    <value>다시 로그인할 때까지 다른 곳에서는 저장소에 접근할 수 없습니다.</value>
+    <comment>After sign_out_storage_shared: what signing out means for the others, whose storage is on this device. "They" are those devices and people.</comment>
+  </data>
+  <data name="sign_out_storage_title" xml:space="preserve">
+    <value>이 네트워크의 저장소를 삭제할까요?</value>
+    <comment>ur.io/app, the dialog that Sign out opens, the second question: the network's storage is in this browser and goes with it</comment>
+  </data>
+  <data name="sign_out_storage_unreadable" xml:space="preserve">
+    <value>이 기기의 저장소를 읽을 수 없습니다. 로그아웃하면 저장소는 여기에 남으며, 네트워크의 다른 기기에서 아직 필요할 수 있습니다. 여기에서 이 네트워크에 다시 로그인하면 다시 찾을 수 있습니다. 다른 기기가 없으면 저장소를 열 때 복구 코드가 필요합니다.</value>
+    <comment>In place of "Sign out?" where the storage on this device can't be read, so nobody can tell who uses it. Signing out leaves it. "It" in the last sentence is the storage. The buttons are Try again, "Sign out and leave it here" and Cancel.</comment>
+  </data>
+  <data name="sign_out_storage_vaults.other" xml:space="preserve">
+    <value>저장된 로그인 정보 보관함 {}개</value>
+    <comment>Part of the line that counts what is in a network's storage before it is deleted: "12 folders, 2 mailboxes, 1 vault of saved logins · 3.4 GB"</comment>
+  </data>
+  <data name="sign_out_title" xml:space="preserve">
+    <value>로그아웃할까요?</value>
+    <comment>The title of the question before a person signs out of the app on this device.</comment>
+  </data>
+  <data name="sign_out_unlock_first" xml:space="preserve">
+    <value>먼저 Burner와 Bot의 잠금을 해제한 후 로그아웃하세요.</value>
+    <comment>Signing out needs the device's keys, which are locked. Burner and Bot are names.</comment>
+  </data>
+  <data name="sign_out_unsaved.other" xml:space="preserve">
+    <value>세션 {}개에 저장되지 않은 작업이 있습니다. 로그아웃하면 삭제됩니다.</value>
+    <comment>Under "Sign out?": how many Bot sessions on this device have work that is saved nowhere else. Signing out deletes it for good.</comment>
+  </data>
+  <data name="sign_out_unsaved_unknown" xml:space="preserve">
+    <value>일부 세션을 확인할 수 없었습니다. 저장되지 않은 작업이 있을 수 있습니다.</value>
+    <comment>Under "Sign out?": the app couldn't look into every Bot session's folder. Never say that nothing is lost.</comment>
   </data>
   <data name="sign_with_wallet" xml:space="preserve">
     <value>지갑으로 서명</value>
@@ -21671,7 +21779,7 @@
     <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): what was shown before the payment no longer holds, and nothing was paid.</comment>
   </data>
   <data name="team_seats_charge_now" xml:space="preserve">
-    <value>지금 청구되는 금액(세금 포함): {}</value>
+    <value>지금 청구되는 금액: {}</value>
     <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): before the person agrees to more seats. {amount} is money, such as $6.45.</comment>
   </data>
   <data name="team_seats_for_waiting" xml:space="preserve">

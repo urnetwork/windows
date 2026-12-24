@@ -18684,6 +18684,42 @@
     <value>このブラウザーのデータを削除しました。ネットワークに知らせることができなかったため、ほかのデバイスで削除するまで、このブラウザーはデバイスの一覧に残ります。</value>
     <comment>On ur.io in a browser, after the person chose Also remove this browser while signing out without a connection: what this browser kept is deleted, but the person’s network still shows the browser among their devices. A Sign out button follows.</comment>
   </data>
+  <data name="sign_out_device_leaves" xml:space="preserve">
+    <value>このデバイスはネットワークから外れ、キーが削除されます。次にここでサインインするときは、別のデバイスまたは復元コードによる承認が必要です。</value>
+    <comment>Under "Sign out?": what happens to this device. "Let it in" is to approve the device, not to open a door. The keys are the ones that open the person's mail and sessions.</comment>
+  </data>
+  <data name="sign_out_device_stays" xml:space="preserve">
+    <value>このデバイスは今、ネットワークから外れることができません。すべてをここに残したままサインアウトすることはできます。</value>
+    <comment>In place of "Sign out?" where the device's keys are gone or locked, or it was removed from the network. The buttons are "Sign out and leave it here" and Cancel.</comment>
+  </data>
+  <data name="sign_out_failed" xml:space="preserve">
+    <value>サインアウトできませんでした。何も変更されていません。もう一度お試しください。</value>
+    <comment>Signing out didn't go through. The person is still signed in, and nothing was deleted.</comment>
+  </data>
+  <data name="sign_out_found_again" xml:space="preserve">
+    <value>ここでこのネットワークにもう一度サインインすると、すべてまた見つかります。</value>
+    <comment>After "You can still sign out and leave everything here.": nothing is lost by it. "Everything" is this device's keys and what it stores for this network.</comment>
+  </data>
+  <data name="sign_out_last_device" xml:space="preserve">
+    <value>これは唯一のデバイスで、復元コードもありません。サインアウトすると、このアカウントで Burner と Bot を二度と使えなくなります。</value>
+    <comment>Under "Sign out?", in place of what would let the device in again: nothing could. The button above Sign out is "Create a recovery code". Burner and Bot are names.</comment>
+  </data>
+  <data name="sign_out_leave" xml:space="preserve">
+    <value>ここに残してサインアウト</value>
+    <comment>A button: ends the sign-in on this device alone. The device stays one of the person's devices, with its keys and its storage.</comment>
+  </data>
+  <data name="sign_out_no_answer" xml:space="preserve">
+    <value>このパソコンの Burner と Bot が応答していません。今サインアウトすると、このパソコンは引き続きあなたのデバイスの一つとなり、すべてがここに残ります。Burner と Bot が動き続ける可能性もあります。</value>
+    <comment>Signing out of the desktop app, in place of the question what goes with it: the part of the app or of ur that runs Burner and Bot does not answer, so the app does not know what would stay. The buttons are "Try again", "Sign out and leave it here" and Cancel.</comment>
+  </data>
+  <data name="sign_out_offline" xml:space="preserve">
+    <value>オフラインのため、このデバイスは引き続きあなたのデバイスの一つです。キーと保存内容はここに残り、次にここでサインインすると見つかります。このデバイスを削除するには、オンラインのときにサインアウトしてください。</value>
+    <comment>In place of the question when there is no connection: only the sign-in on this device ends. The buttons are "Sign out and leave it here" and Cancel.</comment>
+  </data>
+  <data name="sign_out_own_ur" xml:space="preserve">
+    <value>このパソコンでは、あなたがインストールした ur が Burner と Bot を動かしています。そのため、このパソコンは引き続きあなたのデバイスの一つです。キーと保存内容はここに残り、ur は動き続けます。このパソコンをネットワークから外すには、{command} を実行してください。</value>
+    <comment>Signing out of the desktop app, in place of the question what goes with it: the person has installed our command-line program ur on this computer themselves, and it, not the app, runs Burner and Bot. {command} is the command to type in a terminal, ur logout. The buttons are "Sign out and leave it here" and Cancel.</comment>
+  </data>
   <data name="sign_out_remove_browser" xml:space="preserve">
     <value>このブラウザーも削除する</value>
     <comment>On ur.io in a browser, in the dialog that Sign out opens. A switch, off at first: signing out also takes this browser off the person’s devices and deletes what it keeps. Short.</comment>
@@ -18695,6 +18731,78 @@
   <data name="sign_out_remove_unavailable" xml:space="preserve">
     <value>現在、このブラウザーは削除できません。</value>
     <comment>On ur.io in a browser, in the dialog that Sign out opens, when the switch Also remove this browser can’t be used, or removing the browser failed. The person can still sign out without it.</comment>
+  </data>
+  <data name="sign_out_storage_delete" xml:space="preserve">
+    <value>ストレージを削除してサインアウト</value>
+    <comment>ur.io/app, the dialog that Sign out opens, the button of "Delete this network's storage?"</comment>
+  </data>
+  <data name="sign_out_storage_elsewhere" xml:space="preserve">
+    <value>ネットワークのストレージは {} にあります。そのまま残ります。</value>
+    <comment>Under "Sign out?": which of the person's other devices holds their network's storage. {device} is its name.</comment>
+  </data>
+  <data name="sign_out_storage_folders.other" xml:space="preserve">
+    <value>{} 個のフォルダ</value>
+    <comment>Part of the line that counts what is in a network's storage before it is deleted: "12 folders, 2 mailboxes, 1 vault of saved logins · 3.4 GB"</comment>
+  </data>
+  <data name="sign_out_storage_hosted" xml:space="preserve">
+    <value>ネットワークのストレージは URnetwork が保管しています。そのまま残ります。</value>
+    <comment>Under "Sign out?": the network's storage is on URnetwork's servers, so signing out on this device deletes nothing of it.</comment>
+  </data>
+  <data name="sign_out_storage_mailboxes.other" xml:space="preserve">
+    <value>{} 個のメールボックス</value>
+    <comment>Part of the line that counts what is in a network's storage before it is deleted: "12 folders, 2 mailboxes, 1 vault of saved logins · 3.4 GB"</comment>
+  </data>
+  <data name="sign_out_storage_more_devices.other" xml:space="preserve">
+    <value>ほか {} 台のデバイス</value>
+    <comment>Ends the list of who else uses a network's storage, after the devices whose names are known: "nas, sam-phone and 1 more device"</comment>
+  </data>
+  <data name="sign_out_storage_more_people.other" xml:space="preserve">
+    <value>ほか {} 人</value>
+    <comment>Ends the list of who else uses a network's storage, after the devices whose names are known: "nas, sam-phone and 1 more person"</comment>
+  </data>
+  <data name="sign_out_storage_moving" xml:space="preserve">
+    <value>ストレージを移動しています。完了すると、このデバイスはネットワークから外れることができます。すべてをここに残したままサインアウトすることはできます。</value>
+    <comment>In place of "Sign out?" while the network's storage is on its way from or to this device. The buttons are "Sign out and leave it here" and Cancel.</comment>
+  </data>
+  <data name="sign_out_storage_own" xml:space="preserve">
+    <value>このネットワークのストレージを使用しているのは、このデバイスだけです。サインアウトすると、ファイル、メール、保存したログイン情報、セッションが完全に削除されます。URnetwork にコピーはありません。</value>
+    <comment>Under "Delete this network's storage?", which comes after "Sign out?" where this device alone uses the storage it holds. The button is "Delete storage and sign out".</comment>
+  </data>
+  <data name="sign_out_storage_shared" xml:space="preserve">
+    <value>このデバイスにあるネットワークのストレージは、ほかでも使用されています: {}。そのため、このデバイスはネットワークに残る必要があります。すべてをここに残したままサインアウトすることはできます。</value>
+    <comment>In place of "Sign out?" where this device holds the storage of a network that others use too. {others} is a list: device names, then "1 more device" or "1 more person". The buttons are "Sign out and leave it here", Devices and Cancel.</comment>
+  </data>
+  <data name="sign_out_storage_shared_reach" xml:space="preserve">
+    <value>もう一度サインインするまで、ほかからはアクセスできません。</value>
+    <comment>After sign_out_storage_shared: what signing out means for the others, whose storage is on this device. "They" are those devices and people.</comment>
+  </data>
+  <data name="sign_out_storage_title" xml:space="preserve">
+    <value>このネットワークのストレージを削除しますか？</value>
+    <comment>ur.io/app, the dialog that Sign out opens, the second question: the network's storage is in this browser and goes with it</comment>
+  </data>
+  <data name="sign_out_storage_unreadable" xml:space="preserve">
+    <value>このデバイスのストレージを読み取れません。サインアウトするとここに残り、ネットワークのほかのデバイスがまだ必要としている可能性があります。ここでこのネットワークにサインインすると、また見つかります。別のデバイスがない場合、開くには復元コードが必要です。</value>
+    <comment>In place of "Sign out?" where the storage on this device can't be read, so nobody can tell who uses it. Signing out leaves it. "It" in the last sentence is the storage. The buttons are Try again, "Sign out and leave it here" and Cancel.</comment>
+  </data>
+  <data name="sign_out_storage_vaults.other" xml:space="preserve">
+    <value>保存したログイン情報の保管庫 {} 個</value>
+    <comment>Part of the line that counts what is in a network's storage before it is deleted: "12 folders, 2 mailboxes, 1 vault of saved logins · 3.4 GB"</comment>
+  </data>
+  <data name="sign_out_title" xml:space="preserve">
+    <value>サインアウトしますか？</value>
+    <comment>The title of the question before a person signs out of the app on this device.</comment>
+  </data>
+  <data name="sign_out_unlock_first" xml:space="preserve">
+    <value>先に Burner と Bot のロックを解除してから、サインアウトしてください。</value>
+    <comment>Signing out needs the device's keys, which are locked. Burner and Bot are names.</comment>
+  </data>
+  <data name="sign_out_unsaved.other" xml:space="preserve">
+    <value>{} 件のセッションに保存されていない作業があります。サインアウトすると削除されます。</value>
+    <comment>Under "Sign out?": how many Bot sessions on this device have work that is saved nowhere else. Signing out deletes it for good.</comment>
+  </data>
+  <data name="sign_out_unsaved_unknown" xml:space="preserve">
+    <value>確認できなかったセッションがあります。保存されていない作業が含まれている可能性があります。</value>
+    <comment>Under "Sign out?": the app couldn't look into every Bot session's folder. Never say that nothing is lost.</comment>
   </data>
   <data name="sign_with_wallet" xml:space="preserve">
     <value>ウォレットで署名</value>
@@ -21669,7 +21777,7 @@
     <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): what was shown before the payment no longer holds, and nothing was paid.</comment>
   </data>
   <data name="team_seats_charge_now" xml:space="preserve">
-    <value>今回の請求額（税込）: {}</value>
+    <value>今回の請求額: {}</value>
     <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): before the person agrees to more seats. {amount} is money, such as $6.45.</comment>
   </data>
   <data name="team_seats_for_waiting" xml:space="preserve">

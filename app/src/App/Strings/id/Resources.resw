@@ -18687,6 +18687,42 @@ konten dunia</value>
     <value>Data browser ini sudah dihapus. Jaringan Anda tidak dapat diberi tahu, jadi browser ini tetap ada di antara perangkat Anda sampai Anda menghapusnya dari perangkat lain.</value>
     <comment>On ur.io in a browser, after the person chose Also remove this browser while signing out without a connection: what this browser kept is deleted, but the person’s network still shows the browser among their devices. A Sign out button follows.</comment>
   </data>
+  <data name="sign_out_device_leaves" xml:space="preserve">
+    <value>Perangkat ini keluar dari jaringan Anda dan kuncinya dihapus. Saat Anda masuk lagi di sini, perangkat Anda yang lain atau kode pemulihan Anda harus menyetujuinya.</value>
+    <comment>Under "Sign out?": what happens to this device. "Let it in" is to approve the device, not to open a door. The keys are the ones that open the person's mail and sessions.</comment>
+  </data>
+  <data name="sign_out_device_stays" xml:space="preserve">
+    <value>Perangkat ini belum bisa keluar dari jaringan Anda sekarang. Anda tetap bisa keluar dan membiarkan semuanya di sini.</value>
+    <comment>In place of "Sign out?" where the device's keys are gone or locked, or it was removed from the network. The buttons are "Sign out and leave it here" and Cancel.</comment>
+  </data>
+  <data name="sign_out_failed" xml:space="preserve">
+    <value>Anda belum keluar. Tidak ada yang berubah. Coba lagi.</value>
+    <comment>Signing out didn't go through. The person is still signed in, and nothing was deleted.</comment>
+  </data>
+  <data name="sign_out_found_again" xml:space="preserve">
+    <value>Masuk lagi ke jaringan ini di sini akan menemukan semuanya kembali.</value>
+    <comment>After "You can still sign out and leave everything here.": nothing is lost by it. "Everything" is this device's keys and what it stores for this network.</comment>
+  </data>
+  <data name="sign_out_last_device" xml:space="preserve">
+    <value>Ini satu-satunya perangkat Anda dan Anda tidak punya kode pemulihan. Jika keluar, Anda tidak dapat memakai Burner dan Bot di akun ini lagi.</value>
+    <comment>Under "Sign out?", in place of what would let the device in again: nothing could. The button above Sign out is "Create a recovery code". Burner and Bot are names.</comment>
+  </data>
+  <data name="sign_out_leave" xml:space="preserve">
+    <value>Keluar dan biarkan di sini</value>
+    <comment>A button: ends the sign-in on this device alone. The device stays one of the person's devices, with its keys and its storage.</comment>
+  </data>
+  <data name="sign_out_no_answer" xml:space="preserve">
+    <value>Burner dan Bot tidak merespons di komputer ini. Jika Anda keluar sekarang, komputer ini tetap menjadi salah satu perangkat Anda, semuanya tetap di sini, dan Burner serta Bot mungkin tetap berjalan.</value>
+    <comment>Signing out of the desktop app, in place of the question what goes with it: the part of the app or of ur that runs Burner and Bot does not answer, so the app does not know what would stay. The buttons are "Try again", "Sign out and leave it here" and Cancel.</comment>
+  </data>
+  <data name="sign_out_offline" xml:space="preserve">
+    <value>Anda sedang offline, jadi perangkat ini tetap menjadi salah satu perangkat Anda. Kunci dan yang disimpannya tetap di sini dan akan ditemukan saat Anda masuk lagi di sini. Untuk menghapus perangkat ini, keluar saat Anda online.</value>
+    <comment>In place of the question when there is no connection: only the sign-in on this device ends. The buttons are "Sign out and leave it here" and Cancel.</comment>
+  </data>
+  <data name="sign_out_own_ur" xml:space="preserve">
+    <value>ur yang Anda pasang di komputer ini menjalankan Burner dan Bot, jadi komputer ini tetap menjadi salah satu perangkat Anda. Kunci dan yang disimpannya tetap di sini, dan ur tetap berjalan. Untuk mengeluarkan komputer ini dari jaringan Anda, jalankan {command}.</value>
+    <comment>Signing out of the desktop app, in place of the question what goes with it: the person has installed our command-line program ur on this computer themselves, and it, not the app, runs Burner and Bot. {command} is the command to type in a terminal, ur logout. The buttons are "Sign out and leave it here" and Cancel.</comment>
+  </data>
   <data name="sign_out_remove_browser" xml:space="preserve">
     <value>Hapus juga browser ini</value>
     <comment>On ur.io in a browser, in the dialog that Sign out opens. A switch, off at first: signing out also takes this browser off the person’s devices and deletes what it keeps. Short.</comment>
@@ -18698,6 +18734,78 @@ konten dunia</value>
   <data name="sign_out_remove_unavailable" xml:space="preserve">
     <value>Browser ini tidak dapat dihapus saat ini.</value>
     <comment>On ur.io in a browser, in the dialog that Sign out opens, when the switch Also remove this browser can’t be used, or removing the browser failed. The person can still sign out without it.</comment>
+  </data>
+  <data name="sign_out_storage_delete" xml:space="preserve">
+    <value>Hapus penyimpanan dan keluar</value>
+    <comment>ur.io/app, the dialog that Sign out opens, the button of "Delete this network's storage?"</comment>
+  </data>
+  <data name="sign_out_storage_elsewhere" xml:space="preserve">
+    <value>Penyimpanan jaringan Anda ada di {}. Tetap berada di sana.</value>
+    <comment>Under "Sign out?": which of the person's other devices holds their network's storage. {device} is its name.</comment>
+  </data>
+  <data name="sign_out_storage_folders.other" xml:space="preserve">
+    <value>{} folder</value>
+    <comment>Part of the line that counts what is in a network's storage before it is deleted: "12 folders, 2 mailboxes, 1 vault of saved logins · 3.4 GB"</comment>
+  </data>
+  <data name="sign_out_storage_hosted" xml:space="preserve">
+    <value>URnetwork menyimpan penyimpanan jaringan Anda. Tetap berada di sana.</value>
+    <comment>Under "Sign out?": the network's storage is on URnetwork's servers, so signing out on this device deletes nothing of it.</comment>
+  </data>
+  <data name="sign_out_storage_mailboxes.other" xml:space="preserve">
+    <value>{} kotak surat</value>
+    <comment>Part of the line that counts what is in a network's storage before it is deleted: "12 folders, 2 mailboxes, 1 vault of saved logins · 3.4 GB"</comment>
+  </data>
+  <data name="sign_out_storage_more_devices.other" xml:space="preserve">
+    <value>{} perangkat lain</value>
+    <comment>Ends the list of who else uses a network's storage, after the devices whose names are known: "nas, sam-phone and 1 more device"</comment>
+  </data>
+  <data name="sign_out_storage_more_people.other" xml:space="preserve">
+    <value>{} orang lain</value>
+    <comment>Ends the list of who else uses a network's storage, after the devices whose names are known: "nas, sam-phone and 1 more person"</comment>
+  </data>
+  <data name="sign_out_storage_moving" xml:space="preserve">
+    <value>Penyimpanan Anda sedang dipindahkan. Perangkat ini bisa keluar dari jaringan Anda setelah itu selesai. Anda tetap bisa keluar dan membiarkan semuanya di sini.</value>
+    <comment>In place of "Sign out?" while the network's storage is on its way from or to this device. The buttons are "Sign out and leave it here" and Cancel.</comment>
+  </data>
+  <data name="sign_out_storage_own" xml:space="preserve">
+    <value>Hanya perangkat ini yang memakai penyimpanan jaringan ini. Keluar akan menghapusnya selamanya: file, email, info masuk tersimpan, dan sesi. URnetwork tidak punya salinannya.</value>
+    <comment>Under "Delete this network's storage?", which comes after "Sign out?" where this device alone uses the storage it holds. The button is "Delete storage and sign out".</comment>
+  </data>
+  <data name="sign_out_storage_shared" xml:space="preserve">
+    <value>Penyimpanan jaringan Anda di perangkat ini juga dipakai yang lain: {}. Jadi perangkat ini harus tetap berada di jaringan Anda. Anda tetap bisa keluar dan membiarkan semuanya di sini.</value>
+    <comment>In place of "Sign out?" where this device holds the storage of a network that others use too. {others} is a list: device names, then "1 more device" or "1 more person". The buttons are "Sign out and leave it here", Devices and Cancel.</comment>
+  </data>
+  <data name="sign_out_storage_shared_reach" xml:space="preserve">
+    <value>Mereka tidak bisa mengaksesnya sampai Anda masuk lagi.</value>
+    <comment>After sign_out_storage_shared: what signing out means for the others, whose storage is on this device. "They" are those devices and people.</comment>
+  </data>
+  <data name="sign_out_storage_title" xml:space="preserve">
+    <value>Hapus penyimpanan jaringan ini?</value>
+    <comment>ur.io/app, the dialog that Sign out opens, the second question: the network's storage is in this browser and goes with it</comment>
+  </data>
+  <data name="sign_out_storage_unreadable" xml:space="preserve">
+    <value>Penyimpanan di perangkat ini tidak bisa dibaca. Jika Anda keluar, penyimpanan tetap di sini, dan perangkat lain di jaringan Anda mungkin masih membutuhkannya. Masuk lagi ke jaringan ini di sini akan menemukannya kembali. Tanpa perangkat lain, Anda perlu kode pemulihan untuk membukanya.</value>
+    <comment>In place of "Sign out?" where the storage on this device can't be read, so nobody can tell who uses it. Signing out leaves it. "It" in the last sentence is the storage. The buttons are Try again, "Sign out and leave it here" and Cancel.</comment>
+  </data>
+  <data name="sign_out_storage_vaults.other" xml:space="preserve">
+    <value>{} brankas info masuk tersimpan</value>
+    <comment>Part of the line that counts what is in a network's storage before it is deleted: "12 folders, 2 mailboxes, 1 vault of saved logins · 3.4 GB"</comment>
+  </data>
+  <data name="sign_out_title" xml:space="preserve">
+    <value>Keluar?</value>
+    <comment>The title of the question before a person signs out of the app on this device.</comment>
+  </data>
+  <data name="sign_out_unlock_first" xml:space="preserve">
+    <value>Buka kunci Burner dan Bot dulu, lalu keluar.</value>
+    <comment>Signing out needs the device's keys, which are locked. Burner and Bot are names.</comment>
+  </data>
+  <data name="sign_out_unsaved.other" xml:space="preserve">
+    <value>{} sesi berisi pekerjaan yang belum disimpan. Keluar akan menghapusnya.</value>
+    <comment>Under "Sign out?": how many Bot sessions on this device have work that is saved nowhere else. Signing out deletes it for good.</comment>
+  </data>
+  <data name="sign_out_unsaved_unknown" xml:space="preserve">
+    <value>Beberapa sesi tidak bisa diperiksa. Mungkin ada pekerjaan yang belum disimpan di dalamnya.</value>
+    <comment>Under "Sign out?": the app couldn't look into every Bot session's folder. Never say that nothing is lost.</comment>
   </data>
   <data name="sign_with_wallet" xml:space="preserve">
     <value>Tanda tangani dengan dompet</value>
@@ -21672,7 +21780,7 @@ sebagaimana mestinya.</value>
     <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): what was shown before the payment no longer holds, and nothing was paid.</comment>
   </data>
   <data name="team_seats_charge_now" xml:space="preserve">
-    <value>Ditagih sekarang, termasuk pajak: {}</value>
+    <value>Ditagih sekarang: {}</value>
     <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): before the person agrees to more seats. {amount} is money, such as $6.45.</comment>
   </data>
   <data name="team_seats_for_waiting" xml:space="preserve">

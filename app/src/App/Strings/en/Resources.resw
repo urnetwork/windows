@@ -20545,6 +20545,42 @@ world's content</value>
     <value>This browser’s data is deleted. Your network couldn’t be told, so this browser stays among your devices until you remove it on another one.</value>
     <comment>On ur.io in a browser, after the person chose Also remove this browser while signing out without a connection: what this browser kept is deleted, but the person’s network still shows the browser among their devices. A Sign out button follows.</comment>
   </data>
+  <data name="sign_out_device_leaves" xml:space="preserve">
+    <value>This device leaves your network and its keys are deleted. When you sign in here again, another of your devices or your recovery code has to let it in.</value>
+    <comment>Under "Sign out?": what happens to this device. "Let it in" is to approve the device, not to open a door. The keys are the ones that open the person's mail and sessions.</comment>
+  </data>
+  <data name="sign_out_device_stays" xml:space="preserve">
+    <value>This device can’t leave your network right now. You can still sign out and leave everything here.</value>
+    <comment>In place of "Sign out?" where the device's keys are gone or locked, or it was removed from the network. The buttons are "Sign out and leave it here" and Cancel.</comment>
+  </data>
+  <data name="sign_out_failed" xml:space="preserve">
+    <value>You weren’t signed out. Nothing changed. Try again.</value>
+    <comment>Signing out didn't go through. The person is still signed in, and nothing was deleted.</comment>
+  </data>
+  <data name="sign_out_found_again" xml:space="preserve">
+    <value>Signing in to this network here again finds everything.</value>
+    <comment>After "You can still sign out and leave everything here.": nothing is lost by it. "Everything" is this device's keys and what it stores for this network.</comment>
+  </data>
+  <data name="sign_out_last_device" xml:space="preserve">
+    <value>This is your only device, and you have no recovery code. If you sign out, you can’t use Burner and Bot on this account again.</value>
+    <comment>Under "Sign out?", in place of what would let the device in again: nothing could. The button above Sign out is "Create a recovery code". Burner and Bot are names.</comment>
+  </data>
+  <data name="sign_out_leave" xml:space="preserve">
+    <value>Sign out and leave it here</value>
+    <comment>A button: ends the sign-in on this device alone. The device stays one of the person's devices, with its keys and its storage.</comment>
+  </data>
+  <data name="sign_out_no_answer" xml:space="preserve">
+    <value>Burner and Bot aren’t answering on this computer. If you sign out now, it stays one of your devices, everything stays here, and they may keep running.</value>
+    <comment>Signing out of the desktop app, in place of the question what goes with it: the part of the app or of ur that runs Burner and Bot does not answer, so the app does not know what would stay. The buttons are "Try again", "Sign out and leave it here" and Cancel.</comment>
+  </data>
+  <data name="sign_out_offline" xml:space="preserve">
+    <value>You’re offline, so this device stays one of your devices. Its keys and what it stores stay here, and the next sign-in here finds them. To remove this device, sign out while you’re online.</value>
+    <comment>In place of the question when there is no connection: only the sign-in on this device ends. The buttons are "Sign out and leave it here" and Cancel.</comment>
+  </data>
+  <data name="sign_out_own_ur" xml:space="preserve">
+    <value>The ur you installed on this computer runs Burner and Bot, so this computer stays one of your devices. Its keys and what it stores stay here, and ur keeps running. To take this computer out of your network, run {command}.</value>
+    <comment>Signing out of the desktop app, in place of the question what goes with it: the person has installed our command-line program ur on this computer themselves, and it, not the app, runs Burner and Bot. {command} is the command to type in a terminal, ur logout. The buttons are "Sign out and leave it here" and Cancel.</comment>
+  </data>
   <data name="sign_out_remove_browser" xml:space="preserve">
     <value>Also remove this browser</value>
     <comment>On ur.io in a browser, in the dialog that Sign out opens. A switch, off at first: signing out also takes this browser off the person’s devices and deletes what it keeps. Short.</comment>
@@ -20556,6 +20592,198 @@ world's content</value>
   <data name="sign_out_remove_unavailable" xml:space="preserve">
     <value>This browser can’t be removed right now.</value>
     <comment>On ur.io in a browser, in the dialog that Sign out opens, when the switch Also remove this browser can’t be used, or removing the browser failed. The person can still sign out without it.</comment>
+  </data>
+  <data name="sign_out_storage_delete" xml:space="preserve">
+    <value>Delete storage and sign out</value>
+    <comment>ur.io/app, the dialog that Sign out opens, the button of "Delete this network's storage?"</comment>
+  </data>
+  <data name="sign_out_storage_elsewhere" xml:space="preserve">
+    <value>Your network’s storage is on {}. It stays there.</value>
+    <comment>Under "Sign out?": which of the person's other devices holds their network's storage. {device} is its name.</comment>
+  </data>
+  <data name="sign_out_storage_folders.zero" xml:space="preserve">
+    <value>{} folders</value>
+    <comment>Part of the line that counts what is in a network's storage before it is deleted: "12 folders, 2 mailboxes, 1 vault of saved logins · 3.4 GB"</comment>
+  </data>
+  <data name="sign_out_storage_folders.one" xml:space="preserve">
+    <value>{} folder</value>
+    <comment>Part of the line that counts what is in a network's storage before it is deleted: "12 folders, 2 mailboxes, 1 vault of saved logins · 3.4 GB"</comment>
+  </data>
+  <data name="sign_out_storage_folders.two" xml:space="preserve">
+    <value>{} folders</value>
+    <comment>Part of the line that counts what is in a network's storage before it is deleted: "12 folders, 2 mailboxes, 1 vault of saved logins · 3.4 GB"</comment>
+  </data>
+  <data name="sign_out_storage_folders.few" xml:space="preserve">
+    <value>{} folders</value>
+    <comment>Part of the line that counts what is in a network's storage before it is deleted: "12 folders, 2 mailboxes, 1 vault of saved logins · 3.4 GB"</comment>
+  </data>
+  <data name="sign_out_storage_folders.many" xml:space="preserve">
+    <value>{} folders</value>
+    <comment>Part of the line that counts what is in a network's storage before it is deleted: "12 folders, 2 mailboxes, 1 vault of saved logins · 3.4 GB"</comment>
+  </data>
+  <data name="sign_out_storage_folders.other" xml:space="preserve">
+    <value>{} folders</value>
+    <comment>Part of the line that counts what is in a network's storage before it is deleted: "12 folders, 2 mailboxes, 1 vault of saved logins · 3.4 GB"</comment>
+  </data>
+  <data name="sign_out_storage_hosted" xml:space="preserve">
+    <value>URnetwork keeps your network’s storage. It stays there.</value>
+    <comment>Under "Sign out?": the network's storage is on URnetwork's servers, so signing out on this device deletes nothing of it.</comment>
+  </data>
+  <data name="sign_out_storage_mailboxes.zero" xml:space="preserve">
+    <value>{} mailboxes</value>
+    <comment>Part of the line that counts what is in a network's storage before it is deleted: "12 folders, 2 mailboxes, 1 vault of saved logins · 3.4 GB"</comment>
+  </data>
+  <data name="sign_out_storage_mailboxes.one" xml:space="preserve">
+    <value>{} mailbox</value>
+    <comment>Part of the line that counts what is in a network's storage before it is deleted: "12 folders, 2 mailboxes, 1 vault of saved logins · 3.4 GB"</comment>
+  </data>
+  <data name="sign_out_storage_mailboxes.two" xml:space="preserve">
+    <value>{} mailboxes</value>
+    <comment>Part of the line that counts what is in a network's storage before it is deleted: "12 folders, 2 mailboxes, 1 vault of saved logins · 3.4 GB"</comment>
+  </data>
+  <data name="sign_out_storage_mailboxes.few" xml:space="preserve">
+    <value>{} mailboxes</value>
+    <comment>Part of the line that counts what is in a network's storage before it is deleted: "12 folders, 2 mailboxes, 1 vault of saved logins · 3.4 GB"</comment>
+  </data>
+  <data name="sign_out_storage_mailboxes.many" xml:space="preserve">
+    <value>{} mailboxes</value>
+    <comment>Part of the line that counts what is in a network's storage before it is deleted: "12 folders, 2 mailboxes, 1 vault of saved logins · 3.4 GB"</comment>
+  </data>
+  <data name="sign_out_storage_mailboxes.other" xml:space="preserve">
+    <value>{} mailboxes</value>
+    <comment>Part of the line that counts what is in a network's storage before it is deleted: "12 folders, 2 mailboxes, 1 vault of saved logins · 3.4 GB"</comment>
+  </data>
+  <data name="sign_out_storage_more_devices.zero" xml:space="preserve">
+    <value>{} more devices</value>
+    <comment>Ends the list of who else uses a network's storage, after the devices whose names are known: "nas, sam-phone and 1 more device"</comment>
+  </data>
+  <data name="sign_out_storage_more_devices.one" xml:space="preserve">
+    <value>{} more device</value>
+    <comment>Ends the list of who else uses a network's storage, after the devices whose names are known: "nas, sam-phone and 1 more device"</comment>
+  </data>
+  <data name="sign_out_storage_more_devices.two" xml:space="preserve">
+    <value>{} more devices</value>
+    <comment>Ends the list of who else uses a network's storage, after the devices whose names are known: "nas, sam-phone and 1 more device"</comment>
+  </data>
+  <data name="sign_out_storage_more_devices.few" xml:space="preserve">
+    <value>{} more devices</value>
+    <comment>Ends the list of who else uses a network's storage, after the devices whose names are known: "nas, sam-phone and 1 more device"</comment>
+  </data>
+  <data name="sign_out_storage_more_devices.many" xml:space="preserve">
+    <value>{} more devices</value>
+    <comment>Ends the list of who else uses a network's storage, after the devices whose names are known: "nas, sam-phone and 1 more device"</comment>
+  </data>
+  <data name="sign_out_storage_more_devices.other" xml:space="preserve">
+    <value>{} more devices</value>
+    <comment>Ends the list of who else uses a network's storage, after the devices whose names are known: "nas, sam-phone and 1 more device"</comment>
+  </data>
+  <data name="sign_out_storage_more_people.zero" xml:space="preserve">
+    <value>{} more people</value>
+    <comment>Ends the list of who else uses a network's storage, after the devices whose names are known: "nas, sam-phone and 1 more person"</comment>
+  </data>
+  <data name="sign_out_storage_more_people.one" xml:space="preserve">
+    <value>{} more person</value>
+    <comment>Ends the list of who else uses a network's storage, after the devices whose names are known: "nas, sam-phone and 1 more person"</comment>
+  </data>
+  <data name="sign_out_storage_more_people.two" xml:space="preserve">
+    <value>{} more people</value>
+    <comment>Ends the list of who else uses a network's storage, after the devices whose names are known: "nas, sam-phone and 1 more person"</comment>
+  </data>
+  <data name="sign_out_storage_more_people.few" xml:space="preserve">
+    <value>{} more people</value>
+    <comment>Ends the list of who else uses a network's storage, after the devices whose names are known: "nas, sam-phone and 1 more person"</comment>
+  </data>
+  <data name="sign_out_storage_more_people.many" xml:space="preserve">
+    <value>{} more people</value>
+    <comment>Ends the list of who else uses a network's storage, after the devices whose names are known: "nas, sam-phone and 1 more person"</comment>
+  </data>
+  <data name="sign_out_storage_more_people.other" xml:space="preserve">
+    <value>{} more people</value>
+    <comment>Ends the list of who else uses a network's storage, after the devices whose names are known: "nas, sam-phone and 1 more person"</comment>
+  </data>
+  <data name="sign_out_storage_moving" xml:space="preserve">
+    <value>Your storage is being moved. This device can leave your network once that’s finished. You can still sign out and leave everything here.</value>
+    <comment>In place of "Sign out?" while the network's storage is on its way from or to this device. The buttons are "Sign out and leave it here" and Cancel.</comment>
+  </data>
+  <data name="sign_out_storage_own" xml:space="preserve">
+    <value>Only this device uses this network’s storage. Signing out deletes it for good: files, mail, saved logins and sessions. URnetwork has no copy.</value>
+    <comment>Under "Delete this network's storage?", which comes after "Sign out?" where this device alone uses the storage it holds. The button is "Delete storage and sign out".</comment>
+  </data>
+  <data name="sign_out_storage_shared" xml:space="preserve">
+    <value>Others use your network’s storage on this device: {}. So this device has to stay in your network. You can still sign out and leave everything here.</value>
+    <comment>In place of "Sign out?" where this device holds the storage of a network that others use too. {others} is a list: device names, then "1 more device" or "1 more person". The buttons are "Sign out and leave it here", Devices and Cancel.</comment>
+  </data>
+  <data name="sign_out_storage_shared_reach" xml:space="preserve">
+    <value>They can’t reach it until you sign in again.</value>
+    <comment>After sign_out_storage_shared: what signing out means for the others, whose storage is on this device. "They" are those devices and people.</comment>
+  </data>
+  <data name="sign_out_storage_title" xml:space="preserve">
+    <value>Delete this network’s storage?</value>
+    <comment>ur.io/app, the dialog that Sign out opens, the second question: the network's storage is in this browser and goes with it</comment>
+  </data>
+  <data name="sign_out_storage_unreadable" xml:space="preserve">
+    <value>The storage on this device can’t be read. If you sign out, it stays here, and other devices of your network may still need it. Signing in to this network here finds it again. Without another device, you need a recovery code to open it.</value>
+    <comment>In place of "Sign out?" where the storage on this device can't be read, so nobody can tell who uses it. Signing out leaves it. "It" in the last sentence is the storage. The buttons are Try again, "Sign out and leave it here" and Cancel.</comment>
+  </data>
+  <data name="sign_out_storage_vaults.zero" xml:space="preserve">
+    <value>{} vaults of saved logins</value>
+    <comment>Part of the line that counts what is in a network's storage before it is deleted: "12 folders, 2 mailboxes, 1 vault of saved logins · 3.4 GB"</comment>
+  </data>
+  <data name="sign_out_storage_vaults.one" xml:space="preserve">
+    <value>{} vault of saved logins</value>
+    <comment>Part of the line that counts what is in a network's storage before it is deleted: "12 folders, 2 mailboxes, 1 vault of saved logins · 3.4 GB"</comment>
+  </data>
+  <data name="sign_out_storage_vaults.two" xml:space="preserve">
+    <value>{} vaults of saved logins</value>
+    <comment>Part of the line that counts what is in a network's storage before it is deleted: "12 folders, 2 mailboxes, 1 vault of saved logins · 3.4 GB"</comment>
+  </data>
+  <data name="sign_out_storage_vaults.few" xml:space="preserve">
+    <value>{} vaults of saved logins</value>
+    <comment>Part of the line that counts what is in a network's storage before it is deleted: "12 folders, 2 mailboxes, 1 vault of saved logins · 3.4 GB"</comment>
+  </data>
+  <data name="sign_out_storage_vaults.many" xml:space="preserve">
+    <value>{} vaults of saved logins</value>
+    <comment>Part of the line that counts what is in a network's storage before it is deleted: "12 folders, 2 mailboxes, 1 vault of saved logins · 3.4 GB"</comment>
+  </data>
+  <data name="sign_out_storage_vaults.other" xml:space="preserve">
+    <value>{} vaults of saved logins</value>
+    <comment>Part of the line that counts what is in a network's storage before it is deleted: "12 folders, 2 mailboxes, 1 vault of saved logins · 3.4 GB"</comment>
+  </data>
+  <data name="sign_out_title" xml:space="preserve">
+    <value>Sign out?</value>
+    <comment>The title of the question before a person signs out of the app on this device.</comment>
+  </data>
+  <data name="sign_out_unlock_first" xml:space="preserve">
+    <value>Unlock Burner and Bot first, then sign out.</value>
+    <comment>Signing out needs the device's keys, which are locked. Burner and Bot are names.</comment>
+  </data>
+  <data name="sign_out_unsaved.zero" xml:space="preserve">
+    <value>{} sessions have work that isn’t saved. Signing out deletes it.</value>
+    <comment>Under "Sign out?": how many Bot sessions on this device have work that is saved nowhere else. Signing out deletes it for good.</comment>
+  </data>
+  <data name="sign_out_unsaved.one" xml:space="preserve">
+    <value>{} session has work that isn’t saved. Signing out deletes it.</value>
+    <comment>Under "Sign out?": how many Bot sessions on this device have work that is saved nowhere else. Signing out deletes it for good.</comment>
+  </data>
+  <data name="sign_out_unsaved.two" xml:space="preserve">
+    <value>{} sessions have work that isn’t saved. Signing out deletes it.</value>
+    <comment>Under "Sign out?": how many Bot sessions on this device have work that is saved nowhere else. Signing out deletes it for good.</comment>
+  </data>
+  <data name="sign_out_unsaved.few" xml:space="preserve">
+    <value>{} sessions have work that isn’t saved. Signing out deletes it.</value>
+    <comment>Under "Sign out?": how many Bot sessions on this device have work that is saved nowhere else. Signing out deletes it for good.</comment>
+  </data>
+  <data name="sign_out_unsaved.many" xml:space="preserve">
+    <value>{} sessions have work that isn’t saved. Signing out deletes it.</value>
+    <comment>Under "Sign out?": how many Bot sessions on this device have work that is saved nowhere else. Signing out deletes it for good.</comment>
+  </data>
+  <data name="sign_out_unsaved.other" xml:space="preserve">
+    <value>{} sessions have work that isn’t saved. Signing out deletes it.</value>
+    <comment>Under "Sign out?": how many Bot sessions on this device have work that is saved nowhere else. Signing out deletes it for good.</comment>
+  </data>
+  <data name="sign_out_unsaved_unknown" xml:space="preserve">
+    <value>Some sessions couldn’t be checked. They may have work that isn’t saved.</value>
+    <comment>Under "Sign out?": the app couldn't look into every Bot session's folder. Never say that nothing is lost.</comment>
   </data>
   <data name="sign_with_wallet" xml:space="preserve">
     <value>Sign with Wallet</value>
@@ -25755,7 +25983,7 @@ as it should be.</value>
     <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): what was shown before the payment no longer holds, and nothing was paid.</comment>
   </data>
   <data name="team_seats_charge_now" xml:space="preserve">
-    <value>Charged now, tax included: {}</value>
+    <value>Charged now: {}</value>
     <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): before the person agrees to more seats. {amount} is money, such as $6.45.</comment>
   </data>
   <data name="team_seats_for_waiting" xml:space="preserve">
