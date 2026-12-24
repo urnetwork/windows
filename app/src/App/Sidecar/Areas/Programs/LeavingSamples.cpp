@@ -245,7 +245,13 @@ urnet::SidecarProgramArchiveSnapshot SampleExport() {
   urnet::SidecarProgramArchiveSnapshot snapshot = Archive(urnet::SidecarProgramExport);
   snapshot.history = true;
   snapshot.contents->history = true;
-  snapshot.contents->counts->push_back(Count("sessions", 4));
+  // each kind a history holds
+  for (const auto& kind :
+       {Count("sessions", 4), Count("messages", 212), Count("untrusted", 9), Count("files", 6), Count("omitted", 2),
+        Count("private runs", 1), Count("outside mail", 3), Count("calendar events", 5), Count("fetched pages", 14),
+        Count("file reads", 88), Count("web searches", 7), Count("connected services", 2)}) {
+    snapshot.contents->counts->push_back(kind);
+  }
   urnet::SidecarProgramBinary file;
   file.key = kDigest;
   file.type = "image/png";

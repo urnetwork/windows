@@ -28,6 +28,15 @@ hstring CountWord(const std::string& kind) {
   if (kind == "sessions") return Loc("bot_sessions_title");
   if (kind == "files") return Loc("templates_new_files");
   if (kind == "binary files") return Loc("programs_unread_files");
+  if (kind == "messages") return Loc("programs_count_messages");
+  if (kind == "untrusted") return Loc("programs_count_untrusted");
+  if (kind == "omitted") return Loc("programs_count_omitted");
+  if (kind == "private runs") return Loc("programs_count_private");
+  if (kind == "outside mail") return Loc("programs_count_mail");
+  if (kind == "calendar events") return Loc("programs_count_calendar");
+  if (kind == "fetched pages") return Loc("programs_count_pages");
+  if (kind == "file reads") return Loc("programs_count_reads");
+  if (kind == "web searches") return Loc("programs_count_searches");
   if (kind == "connected services") return Loc("settings_connected_services");
   return NameText(kind);
 }

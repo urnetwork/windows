@@ -310,7 +310,7 @@ class ArchiveScreen final : public ControllerScreen<Controller, Snapshot> {
       const std::string path = file_->path();
       if (path.empty()) {
         file_.reset();
-        context().tell(Loc("bridge_part_unsaved"));
+        context().tell(Loc("file_not_saved_there"));
         return;
       }
       Act([version, path](const Controller& c) { c.export_(version, path); });
@@ -335,7 +335,7 @@ class ArchiveScreen final : public ControllerScreen<Controller, Snapshot> {
   }
   void AddWritten(std::vector<kit::Item>& items) {
     if (saved_ == Saved::Failed) {
-      items.push_back(MessageItem("saved", Loc("bridge_part_unsaved"), kit::Action{.label = Loc("retry"), .run = [this] {
+      items.push_back(MessageItem("saved", Loc("file_not_saved_there"), kit::Action{.label = Loc("retry"), .run = [this] {
                                                                                      PlaceAgain();
                                                                                    }}));
     } else if (saved_ == Saved::Yes) {
