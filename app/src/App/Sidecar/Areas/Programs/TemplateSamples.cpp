@@ -232,6 +232,12 @@ urnet::SidecarTemplatesSnapshot SampleTemplateDrafts() {
   return snapshot;
 }
 
+urnet::SidecarTemplatesSnapshot SampleTemplateNotYet() {
+  urnet::SidecarTemplatesSnapshot snapshot = SampleTemplateForm();
+  snapshot.install_state = urnet::SidecarInstallNotYet;
+  return snapshot;
+}
+
 urnet::SidecarTemplateResultsSnapshot SampleTemplateChecks() {
   urnet::SidecarTemplateResultsSnapshot snapshot;
   snapshot.version = 1;

@@ -18,6 +18,8 @@ urnet::SidecarTemplatesSnapshot SampleBlockedPlan();
 urnet::SidecarTemplatesSnapshot SampleTemplateReceipt();
 urnet::SidecarTemplatesSnapshot SampleTemplateUpdate();
 urnet::SidecarTemplatesSnapshot SampleTemplateDrafts();
+// While nobody can install one.
+urnet::SidecarTemplatesSnapshot SampleTemplateNotYet();
 
 urnet::SidecarTemplateResultsSnapshot SampleTemplateChecks();
 urnet::SidecarTemplateResultsSnapshot SampleNoChecks();

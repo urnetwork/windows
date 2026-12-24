@@ -82,3 +82,32 @@ func TestSidecarProgramsRejects(t *testing.T) {
 		})
 	}
 }
+
+// While nobody provides what templates and skills run in, their pages can be read and
+// nothing on them can be pressed (T51, T54 to T56). Both draw their button from ReviewOf,
+// which knows that; the snapshot's own review doesn't always say it.
+func TestSidecarProgramsNotYet(t *testing.T) {
+	areas := filepath.Join(repositoryRoot(t), "app", "src", "App", "Sidecar", "Areas")
+	for _, screen := range []string{"TemplatesScreen.cpp", "SkillsScreen.cpp"} {
+		content, err := os.ReadFile(filepath.Join(areas, "Programs", screen))
+		if err != nil {
+			t.Fatal(err)
+		}
+		source := string(content)
+		if !strings.Contains(source, "ReviewOf(shown_->review, shown_->install_state)") {
+			t.Errorf("%s doesn't ask whether anybody can do it yet", screen)
+		}
+		if !strings.Contains(source, "ReviewButton(ReviewNow(),") || strings.Count(source, "shown_->review") != 1 {
+			t.Errorf("%s draws from the snapshot's own review", screen)
+		}
+	}
+	content, err := os.ReadFile(filepath.Join(areas, "Bot", "ReviewParts.cpp"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, button, _ := strings.Cut(string(content), "kit::Action ReviewButton(")
+	button, _, _ = strings.Cut(button, "return {};")
+	if !strings.Contains(button, "review->problem == urnet::SidecarReviewProblemNotYet") {
+		t.Error("a review that nobody can act on yet has a button")
+	}
+}

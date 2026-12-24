@@ -38,6 +38,9 @@ struct DaemonView {
   std::string reasonId;
   // the one thing the person can do about it, "" for nothing
   std::string actionId;
+  // why the person signed in has no sidecar, for Support's form, also while the daemon
+  // starts again: "" with one, before the first look and with nobody signed in
+  std::string helpReasonId;
   // the action under way, and why the last one failed
   std::string busyId;
   std::string actionErrorId;

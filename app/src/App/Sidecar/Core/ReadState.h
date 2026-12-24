@@ -28,6 +28,9 @@ struct ReadWords {
   // who can: "Only an admin can see this"
   std::wstring notAllowed;
   std::wstring locked;
+  // why the person's storage can't be used now, "" where that isn't it. It is said in place
+  // of `failed` and `unavailable`, and no screen gives it (Screen.h's ViewOfRead)
+  std::wstring storage = {};
 };
 
 enum class ReadBody { Loading, Content, Message };
@@ -69,13 +72,13 @@ ReadView ReadViewOf(const Read& read, const ReadWords& words, const std::wstring
   if (read.state == "empty") {
     view.message = words.empty;
   } else if (read.state == "failed") {
-    view.message = words.failed;
+    view.message = orElse(words.storage, words.failed);
   } else if (read.state == "locked") {
     view.message = orElse(words.locked, lockedLine);
   } else if (read.state == "not_allowed") {
     view.message = orElse(words.notAllowed, unavailableLine);
   } else {
-    view.message = orElse(words.unavailable, unavailableLine);
+    view.message = orElse(words.storage, orElse(words.unavailable, unavailableLine));
   }
   return view;
 }

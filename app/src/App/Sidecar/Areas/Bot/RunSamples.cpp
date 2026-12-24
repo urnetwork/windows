@@ -541,6 +541,18 @@ RunSample Offline() {
   return Sample(std::move(run), std::move(thread));
 }
 
+// The message wasn't taken: the agents' settings can't be read yet.
+RunSample NotReady() {
+  urnet::SidecarBotRunSnapshot run = Run();
+  run.notice = urnet::SidecarBotRunNotice{};
+  run.notice->id = urnet::SidecarBotNoticeSendFailed;
+  run.notice->failed_id = urnet::SidecarBotFailedNotReady;
+  run.draft = "And add the test for a token that ended an hour ago.";
+  run.draft_version = 1;
+  run.can_send = true;
+  return Sample(std::move(run), std::make_shared<urnet::SidecarThreadSnapshot>(*Thread(Talk())));
+}
+
 RunSample Failed() {
   RunSample sample;
   urnet::SidecarBotRunSnapshot run;
@@ -767,6 +779,7 @@ void AddRunSamples(Areas& areas) {
   disclosing.sheet = "disclosure";
   add("bot.run-disclosure-sheet", disclosing);
   add("bot.run-offline", Offline());
+  add("bot.run-not-ready", NotReady());
   add("bot.run-failed", Failed());
   add("bot.run-unavailable", RunSample{});
   add("bot.run-empty", Empty());

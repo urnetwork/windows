@@ -76,7 +76,7 @@ class ReviewerScreen final : public ControllerScreen<Controller, Snapshot> {
       AddTerms(items, *snapshot->terms);
       AddReviewAsks(items, review, Acts());
     }
-    body_.Show(std::move(items), ReviewProblemWords(review.problem));
+    body_.Show(std::move(items), review);
     kit::Action act = snapshot->terms ? ReviewButton(snapshot->review, Loc("save"), Acts()) : kit::Action{};
     if (act.label.empty()) {
       page().SetFoot({});

@@ -11,12 +11,16 @@ namespace urnw::sidecar::bot {
 urnet::SidecarSkillsSnapshot SampleSkills();
 // Of which neither read came through.
 urnet::SidecarSkillsSnapshot SampleFailedSkills();
+// While nobody can get one, and so of a person who has none.
+urnet::SidecarSkillsSnapshot SampleSkillsNotYet();
 
 urnet::SidecarSkillGetSnapshot SampleSkillGet();
 urnet::SidecarSkillGetSnapshot SampleSkillReview();
 urnet::SidecarSkillGetSnapshot SampleSkillLink();
 urnet::SidecarSkillGetSnapshot SampleSkillFound();
 urnet::SidecarSkillGetSnapshot SampleSkillReceipt();
+urnet::SidecarSkillGetSnapshot SampleSkillNotYet();
+urnet::SidecarSkillGetSnapshot SampleSkillLinkNotYet();
 
 urnet::SidecarSkillImportSnapshot SampleSkillImport();
 urnet::SidecarSkillImportSnapshot SampleWarnedImport();

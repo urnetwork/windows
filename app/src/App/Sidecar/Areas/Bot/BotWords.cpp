@@ -252,6 +252,20 @@ hstring ModelSeenWords(const std::string& seen) {
   return {};
 }
 
+hstring NotTakenCause(const std::string& failedId) {
+  // the agents' settings are in the person's own storage
+  if (failedId == urnet::SidecarBotFailedNotReady || failedId == urnet::SidecarBotFailedNoVault) {
+    return Loc("storage_being_set_up");
+  }
+  if (failedId == urnet::SidecarBotFailedNothingToCompact) return Loc("bot_run_compact_nothing");
+  return {};
+}
+
+hstring WithCause(const hstring& failed, const std::string& failedId) {
+  const hstring cause = NotTakenCause(failedId);
+  return cause.empty() ? failed : failed + L"\n" + cause;
+}
+
 hstring NoticeWords(const urnet::SidecarBotRunNotice& notice) {
   const std::string& id = notice.id;
   if (id == urnet::SidecarBotNoticeUnknownCommand) return Say("bot_run_unknown_command", InSentence(notice.text));
@@ -264,7 +278,7 @@ hstring NoticeWords(const urnet::SidecarBotRunNotice& notice) {
   if (id == urnet::SidecarBotNoticeSendUnsure) return Loc("bot_agents_send_unsure");
   if (id == urnet::SidecarBotNoticeStopFailed) return Loc("something_went_wrong");
   // its text is the core's own, for a log
-  return Loc("bot_run_send_failed");
+  return WithCause(Loc("bot_run_send_failed"), notice.failed_id);
 }
 
 bool IsFailedNotice(const std::string& id) {

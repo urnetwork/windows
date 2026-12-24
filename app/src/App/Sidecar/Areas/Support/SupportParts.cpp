@@ -90,6 +90,26 @@ void Line::Show(const hstring& text, bool helps, bool says) {
   if (says && !text.empty()) Announce(text_);
 }
 
+SendButton::SendButton(std::function<void()> run) {
+  send_ = kit::MakeButton({.label = Loc("send"), .run = std::move(run)}, kit::Weight::Primary);
+  sending_.Width(kWorkingMark);
+  sending_.Height(kWorkingMark);
+  xaml::Automation::AutomationProperties::SetName(sending_, Loc("support_status_sending"));
+  root_.VerticalAlignment(xaml::VerticalAlignment::Bottom);
+  root_.Children().Append(send_);
+  root_.Children().Append(sending_);
+  Show(false, false);
+}
+
+void SendButton::Show(bool canSend, bool sending) {
+  canSend_ = canSend && !sending;
+  send_.IsEnabled(canSend_);
+  // the words stay, unseen, so the button keeps its size
+  send_.Opacity(sending ? 0 : 1);
+  sending_.IsActive(sending);
+  SetShown(sending_, sending);
+}
+
 MessageRow::MessageRow(Draw draw) : draw_(std::move(draw)) {
   root_.Spacing(4);
   root_.MaxWidth(kReadableWidth);

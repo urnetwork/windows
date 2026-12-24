@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cstdint>
+#include <string_view>
 
 namespace urnw::sidecar::support {
 
@@ -19,6 +20,19 @@ enum class DayName { Today, Yesterday, Date };
 inline DayName DayNameOf(std::chrono::year_month_day at, std::chrono::year_month_day today) {
   const auto days = (std::chrono::sys_days(today) - std::chrono::sys_days(at)).count();
   return days == 0 ? DayName::Today : days == 1 ? DayName::Yesterday : DayName::Date;
+}
+
+// ---- the form, where there is no sidecar ----------------------------------------
+
+// The key of the line over the form's field: what became of the last press, or why there
+// can be none now. "" for nothing. The ids are the sdk's (SidecarSupportForm*); one that
+// this app doesn't know is of a message that wasn't sent.
+inline const char* FormWordsKey(std::string_view stateId, std::string_view errorId, bool offline) {
+  // it may have arrived, which matters more than the network
+  if (errorId == "unknown") return "feedback_send_outcome_unknown";
+  if (offline) return "support_form_offline";
+  if (!errorId.empty()) return "feedback_send_failed";
+  return stateId == "sent" ? "sent_thanks_for_your_feedback" : "";
 }
 
 // ---- a picture -----------------------------------------------------------------

@@ -163,7 +163,7 @@ struct Row {
   // others
   bool code = false;
   // the title is what the person decides by: a price, an answer to choose, a line that
-  // is accepted. It takes as many lines as it needs
+  // is accepted. It takes as many lines as it needs, as a switch's does
   bool whole = false;
   // the lines it may take before it is cut; 0 for the kit's own number
   int titleLines = 0;
@@ -554,8 +554,11 @@ struct Question {
   // it names the act, never "OK"
   Action action;
 };
+// `body` shows its text. The act is off until the caller turns it on, once the question is
+// up: so the keyboard starts at Cancel, and an Enter meant for what was there before answers
+// nothing.
 winrt::Microsoft::UI::Xaml::Controls::ContentDialog MakeQuestion(
-    const winrt::Microsoft::UI::Xaml::XamlRoot& root, const Question& question);
+    const winrt::Microsoft::UI::Xaml::XamlRoot& root, const Question& question, const FrameworkElement& body);
 // One choice over a page, or something to read. Its column takes Surface::Sheet.
 winrt::Microsoft::UI::Xaml::Controls::ContentDialog MakeSheet(
     const winrt::Microsoft::UI::Xaml::XamlRoot& root, const hstring& title,

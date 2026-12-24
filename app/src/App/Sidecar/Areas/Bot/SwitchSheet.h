@@ -71,6 +71,8 @@ class RunOpener {
   const std::shared_ptr<RunLink> link_;
   const Holds holds_;
   Holder* holder_ = nullptr;
+  // the run whose page was opened for a session of another device, until the controller left it
+  std::string joined_;
   SwitchSlot slot_;
 };
 

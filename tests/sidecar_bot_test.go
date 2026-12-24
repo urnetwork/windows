@@ -180,6 +180,14 @@ func TestSidecarBotApprovalsWaitForTheEnd(t *testing.T) {
 		{"PlansScreen.cpp", `goesOn(Say("plans_continue_to", company));`, "agrees();"},
 		{"PlansScreen.cpp", `Loc("plans_grok_notice")`, "agrees();"},
 		{"PlansScreen.cpp", `Say("plans_gateway_warning", company)`, "agrees();"},
+		// decision 1156: a session with all that comes with it, other models with their
+		// prices, a domain's records, and the number that two devices compare
+		{"SwitchSheet.cpp", `.label = Loc("bot_sessions_switch_action")`, ".agrees = true}"},
+		{"ModelSettingsScreen.cpp", `.label = Loc("picker_reset")`, ".agrees = asks}"},
+		{"../Burner/RecordsScreen.cpp", `.label = Loc("burner_records_replace_button")`, ".agrees = true}"},
+		{"../Burner/RecordsScreen.cpp", `.label = Loc("burner_records_fix")`, ".agrees = true}"},
+		{"../Storage/StoragePairScreen.cpp", `.label = Loc("storage_pair_match")`, ".agrees = true}"},
+		{"../Settings/ApprovalsScreen.cpp", `.label = Loc("bot_run_approve")`, ".agrees = true}"},
 	} {
 		source, err := os.ReadFile(filepath.Join(area, yes.file))
 		if err != nil {
@@ -202,6 +210,35 @@ func TestSidecarBotApprovalsWaitForTheEnd(t *testing.T) {
 	for _, step := range []string{"card->read->Ask(", "card.read->Hold(acts->actions)", "card.read->Hold(group->rows)"} {
 		if strings.Count(string(cards), step) != 1 {
 			t.Errorf("RunCards.cpp: no %q", step)
+		}
+	}
+}
+
+// What those buttons agree to is all that is shown, and only that: another model starts
+// nothing again, and what is still being read asks for nothing. A plain question waits too,
+// where its words don't fit the window.
+func TestSidecarYesAsksByWhatIsShown(t *testing.T) {
+	sidecar := filepath.Join(repositoryRoot(t), "app", "src", "App", "Sidecar")
+	for _, asks := range []struct{ file, step string }{
+		{"Areas/Bot/SwitchSheet.cpp",
+			`sheet.asked = AskedBy(switching, {"state", "error_id", "plan", "can_switch", "model", "model_name"});`},
+		{"Areas/Bot/ModelSettingsScreen.cpp", "const bool asks = !rows.rows.empty();"},
+		{"Areas/Bot/ModelSettingsScreen.cpp", "if (asks) sheet.asked = AskedBy(ValuesOf(review.rows));"},
+		{"Areas/Burner/RecordsScreen.cpp", "asked = AskedBy(*fix.key);"},
+		{"Areas/Burner/RecordsScreen.cpp", "asked = AskedBy(ValuesOf(fix.changes));"},
+		{"Areas/Burner/RecordsScreen.cpp", "mail.closeFix(); }); }, std::move(asked));"},
+		{"Areas/Storage/StoragePairScreen.cpp", `{.request = AskedBy(number, {"version"})}`},
+		{"Shell/Screen.cpp", `open->read->Ask(winrt::to_string(question.title + L"\n" + question.text));`},
+		{"Shell/Screen.cpp", "shown.IsPrimaryButtonEnabled(act[0].enabled);"},
+		// it is the kit's question that starts off, and nothing else turns it on
+		{"Kit/Kit.cpp", "dialog.IsPrimaryButtonEnabled(false);"},
+	} {
+		source, err := os.ReadFile(filepath.Join(sidecar, filepath.FromSlash(asks.file)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if found := strings.Count(string(source), asks.step); found != 1 {
+			t.Errorf("%s: %q stands there %d times, want once", asks.file, asks.step, found)
 		}
 	}
 }

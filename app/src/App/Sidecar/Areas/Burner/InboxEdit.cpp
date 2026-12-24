@@ -6,6 +6,7 @@
 #include <utility>
 
 #include "PageContext.h"
+#include "Sidecar/Shell/Screen.h"
 
 namespace urnw::sidecar::burner {
 
@@ -53,8 +54,7 @@ void InboxEditSheet::DrawFields() {
   ReadWords words;
   words.empty = Localized("burner_unavailable");
   words.failed = Localized("load_failed");
-  const ReadView view = ReadViewOf(held_.read.value_or(urnet::SidecarReadState{}), words, Localized("sidecar_state_unavailable"),
-                                   Localized("sidecar_state_locked"));
+  const ReadView view = ViewOfRead(held_.read, words);
   std::vector<kit::Item> items;
   items.push_back(
       {.key = "read",

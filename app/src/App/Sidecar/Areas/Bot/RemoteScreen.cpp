@@ -230,9 +230,10 @@ class RemoteScreen final : public ControllerScreen<Controller, Snapshot> {
     if (told.failed == urnet::SidecarThreadToldSay) {
       AddSaid(items, "say-failed", IsUnsure(told) ? Loc("bot_agents_send_unsure") : Loc("bot_run_send_failed"),
               kit::Tone::Danger);
-    } else if (told.failed == urnet::SidecarThreadToldStop) {
-      AddSaid(items, "stop-failed",
-              IsUnsure(told) ? Loc("connected_apps_unconfirmed") : Loc("something_went_wrong"), kit::Tone::Danger);
+    } else if (told.failed == urnet::SidecarThreadToldStop && shown_->running) {
+      // of an agent that stopped there is nothing to say
+      AddSaid(items, "stop-failed", IsUnsure(told) ? Loc("bot_session_stop_unsure") : Loc("something_went_wrong"),
+              kit::Tone::Danger);
     }
     // what can be done from here, until the person did it once: they wrote, or read back
     if (Can().prompt && !Can().steer && told.sent_count <= 0 && !known_) {
@@ -361,6 +362,12 @@ void AddRemoteSession(Areas& areas) {
   unsure.told = urnet::SidecarThreadTold{.failed = urnet::SidecarThreadToldSay,
                                          .failed_id = urnet::SidecarThreadTellUnsure};
   add("bot.session-unsure", unsure);
+  Snapshot stopping = SampleThread(false);
+  stopping.running = true;
+  stopping.can = urnet::SidecarThreadCan{true, true, true, true};
+  stopping.told = urnet::SidecarThreadTold{.failed = urnet::SidecarThreadToldStop,
+                                           .failed_id = urnet::SidecarThreadTellUnsure};
+  add("bot.session-stop-unsure", stopping);
   Snapshot stopped = SampleThread(false);
   stopped.follow = urnet::SidecarThreadEnded;
   stopped.link_error_id = urnet::SidecarThreadLinkStoppedCredit;

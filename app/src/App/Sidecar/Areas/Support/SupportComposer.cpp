@@ -59,7 +59,8 @@ SupportComposer::SupportComposer(Acts acts)
       notice_({.label = Loc("support_read_more"), .run = [this] { acts_.notice(); }}),
       field_(Loc("support_write"), L"support-write",
              {.edited = [this](std::string draft) { acts_.draft(std::move(draft)); },
-              .entered = [this] { acts_.send(); }}) {
+              .entered = [this] { acts_.send(); }}),
+      send_([this] { acts_.send(); }) {
   root_.Spacing(kTight);
   root_.MaxWidth(kReadableWidth);
 
@@ -90,14 +91,6 @@ SupportComposer::SupportComposer(Acts acts)
   first_.Content(firstWords_);
   first_.Click(Living([this](const auto&, const auto&) { acts_.notice(); }));
 
-  send_ = kit::MakeButton({.label = Loc("send"), .run = [this] { acts_.send(); }}, kit::Weight::Primary);
-  sending_.Width(16);
-  sending_.Height(16);
-  xaml::Automation::AutomationProperties::SetName(sending_, Loc("support_status_sending"));
-  sendPlace_.VerticalAlignment(xaml::VerticalAlignment::Bottom);
-  sendPlace_.Children().Append(send_);
-  sendPlace_.Children().Append(sending_);
-
   line_.ColumnSpacing(kTight);
   line_.MinHeight(kControlHeight);
   line_.ColumnDefinitions().Append(ColumnOf(xaml::GridUnitType::Auto));
@@ -106,7 +99,7 @@ SupportComposer::SupportComposer(Acts acts)
   PutAt(line_, attach_, 0);
   PutAt(line_, field_.root(), 1);
   PutAt(line_, first_, 1);
-  PutAt(line_, sendPlace_, 2);
+  PutAt(line_, send_.root(), 2);
 
   lines_.Spacing(kTight);
   for (const kit::FrameworkElement& line :
@@ -167,7 +160,7 @@ void SupportComposer::Show(const Snapshot& snapshot) {
   SetShown(first_, asksFirst);
   SetShown(field_.root(), !asksFirst);
   SetShown(attach_, !asksFirst);
-  SetShown(sendPlace_, !asksFirst);
+  SetShown(send_.root(), !asksFirst);
   // no gap beside what isn't there
   line_.ColumnSpacing(asksFirst ? 0 : kTight);
   const std::string draft = field_.Text();
@@ -175,12 +168,7 @@ void SupportComposer::Show(const Snapshot& snapshot) {
   field_.SetReadOnly(snapshot.sending || waits);
   field_.SetTabStop(!waits);
   attach_.IsEnabled(!snapshot.sending && !waits);
-  canSend_ = snapshot.can_send && !snapshot.sending;
-  send_.IsEnabled(canSend_);
-  // the words stay, unseen, so the button keeps its size
-  send_.Opacity(snapshot.sending ? 0 : 1);
-  sending_.IsActive(snapshot.sending);
-  SetShown(sending_, snapshot.sending);
+  send_.Show(snapshot.can_send, snapshot.sending);
 
   // the field takes the keyboard when the person said to reply, and never because the
   // page was drawn again

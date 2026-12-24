@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "pch.h"
 
+#include "Sidecar/Areas/Settings/AskedPage.h"
 #include "Sidecar/Areas/Storage/Storage.h"
 
 namespace urnw::sidecar::storage {
@@ -82,6 +83,8 @@ class StoragePairScreen final : public ListScreen<Controller, Snapshot, Device> 
       return;
     }
     CloseInner();
+    // a number that is opened again is read again
+    compared_ = nullptr;
     if (snapshot && snapshot->can_pair && !snapshot->open) {
       page().SetFoot({{.label = Loc("storage_pair_start"),
                        .run = [this] { Act([](const Controller& c) { c.openPairing(); }); },
@@ -128,28 +131,37 @@ class StoragePairScreen final : public ListScreen<Controller, Snapshot, Device> 
                     .danger = true}});
   }
 
-  // The number both devices show. Only the person can say that they are the same.
+  // The number both devices show. Only the person can say that they are the same, and only
+  // once the whole of it was in view; that they aren't, at once.
   void ShowNumber(const Snapshot& snapshot, const urnet::SidecarStoragePairingNumber& number) {
     const bool confirming = snapshot.acting_key == number.key;
-    OpenInner(number.key, Loc("storage_pair_compare"), [this] { Act([](const Controller& c) { c.closeNumber(); }); });
+    if (!compared_ || comparedKey_ != number.key) {
+      comparedKey_ = number.key;
+      compared_ =
+          settings::AskedPage::Make([this](std::vector<kit::Action> foot) { inner().SetFoot(std::move(foot)); });
+    }
+    OpenInner(number.key, Loc("storage_pair_compare"), [this] { Act([](const Controller& c) { c.closeNumber(); }); },
+              compared_->root());
     std::vector<kit::Item> items;
     AddActNotice(items, snapshot);
     items.push_back(
         {.key = "check", .part = kit::Note{Say("storage_pair_check", InSentence(DeviceName(number.device_name)))}});
     items.push_back(
         {.key = "number", .part = kit::Words{winrt::to_hstring(number.number_text), kit::WordsUse::Code}});
-    ShowInner(std::move(items));
     const auto confirm = [this, version = number.version](bool matches) {
       return [this, version, matches] {
         Act([version, matches](const Controller& c) { c.confirm(version, matches); });
       };
     };
-    inner().SetFoot(
-        {{.label = Loc("storage_pair_match"), .run = confirm(true), .busy = confirming},
-         {.label = Loc("storage_pair_mismatch"), .run = confirm(false), .enabled = !confirming}});
+    compared_->Show(std::move(items), {.request = AskedBy(number, {"version"})},
+                    {{.label = Loc("storage_pair_match"), .run = confirm(true), .busy = confirming, .agrees = true},
+                     {.label = Loc("storage_pair_mismatch"), .run = confirm(false), .enabled = !confirming}});
   }
 
   std::string acting_;
+  // of the number that is compared
+  std::string comparedKey_;
+  std::shared_ptr<settings::AskedPage> compared_;
 };
 
 // ---- previews ------------------------------------------------------------------

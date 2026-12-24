@@ -102,7 +102,7 @@ class ScheduleScreen final : public ControllerScreen<Controller, Snapshot> {
     }
     AddForm(items, *shown_->form);
     const bool reviewed = shown_->terms.has_value();
-    body_.Show(std::move(items), reviewed || !shown_->review ? hstring{} : ReviewProblemWords(shown_->review->problem));
+    body_.Show(std::move(items), reviewed || !shown_->review ? ReviewProblem() : ReviewProblem(*shown_->review));
     ShowFoot(page(), !reviewed);
     if (reviewed) {
       ShowTerms();
@@ -280,7 +280,7 @@ class ScheduleScreen final : public ControllerScreen<Controller, Snapshot> {
     AddScheduleTerms(items, *shown_->terms, review, Acts(), [this](int64_t version, bool on) {
       Act([=](const Controller& c) { c.setCheapest(version, on); });
     });
-    terms_.Show(std::move(items), ReviewProblemWords(review.problem));
+    terms_.Show(std::move(items), review);
     ShowFoot(inner(), true);
   }
   void ShowFoot(kit::Page& on, bool shows) {
