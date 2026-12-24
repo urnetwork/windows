@@ -286,7 +286,7 @@ class RunScreen final : public Screen {
     agentId_ = agent;
     runId_ = run;
     link_->SetAgent(agent);
-    details_ = deciding_ = false;
+    details_ = deciding_ = isStopping_ = false;
     disclosing_.clear();
     changing_.reset();
     return true;
@@ -650,6 +650,18 @@ class RunScreen final : public Screen {
     talk_.ShowFoot(std::move(items));
   }
 
+  void StopTurn() {
+    if (!view_.run) return;
+    isStopping_ = true;
+    stopVersion_ = view_.run->version;
+    OnRun([](const RunController& c) {
+      // or what it says of an earlier Stop would stand for this one
+      c.dismissNotice();
+      c.stopTurn();
+    });
+    DrawComposer();
+  }
+
   void DrawComposer() {
     talk_.ShowComposer(view_.run != nullptr);
     if (!view_.run) return;
@@ -681,10 +693,14 @@ class RunScreen final : public Screen {
                             .run = [this] { OnRun([](const RunController& c) { c.queue(); }); },
                             .enabled = run.can_send});
     }
+    // Asked for until the turn has ended by its own word, or the Stop failed.
+    const bool isFailed = run.notice && run.notice->id == urnet::SidecarBotNoticeStopFailed;
+    if (!run.can_stop || (isFailed && stopVersion_ < run.version)) isStopping_ = false;
     if (run.can_stop) {
       state.more.push_back({.label = Loc("bot_run_stop"),
-                            .run = [this] { OnRun([](const RunController& c) { c.stopTurn(); }); },
-                            .danger = true});
+                            .run = [this] { StopTurn(); },
+                            .danger = true,
+                            .enabled = !isStopping_});
     }
     composer_.Show(std::move(state));
   }
@@ -946,6 +962,9 @@ class RunScreen final : public Screen {
   int64_t draftVersion_ = 0;
 
   bool details_ = false;
+  // the turn was asked to stop, at this version of the run
+  bool isStopping_ = false;
+  int64_t stopVersion_ = 0;
   // the secrets found in the run are decided about
   bool deciding_ = false;
   bool secretsBusy_ = false;
