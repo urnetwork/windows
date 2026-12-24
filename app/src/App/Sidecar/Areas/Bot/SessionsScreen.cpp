@@ -204,7 +204,7 @@ class SessionsScreen final : public ListScreen<Controller, Snapshot, Session> {
         link_(std::move(link)),
         ask_([this](std::function<void(const Controller&)> act) { Act(std::move(act)); }),
         newSession_(page()),
-        switch_(root(), context, ask_) {
+        switch_(root(), context, link_->models(), ask_) {
     LoadLook();
     minute_ = dispatching::DispatcherQueue::GetForCurrentThread().CreateTimer();
     minute_.Interval(std::chrono::minutes(1));
@@ -387,13 +387,14 @@ class SessionsScreen final : public ListScreen<Controller, Snapshot, Session> {
     std::vector<kit::Row> rows{std::move(row)};
     for (const auto& file : ValuesOf(session.files)) {
       const size_t slash = file.path.find_last_of("/\\");
-      rows.push_back({.key = session.key + "\n" + file.path,
-                      .title = NameText(slash == std::string::npos ? file.path : file.path.substr(slash + 1)),
-                      .supporting = PathText(file.path),
-                      .end = kit::End::Go(),
-                      .press = [this, argument = ArgumentOf({file.agent_id, file.path})] {
-                        context().open({"T44", argument});
-                      }});
+      kit::Row found{.key = session.key + "\n" + file.path,
+                     .title = NameText(slash == std::string::npos ? file.path : file.path.substr(slash + 1)),
+                     .supporting = PathText(file.path)};
+      if constexpr (kOpensFiles) {
+        found.end = kit::End::Go();
+        found.press = [this, argument = ArgumentOf({file.agent_id, file.path})] { context().open({"T44", argument}); };
+      }
+      rows.push_back(std::move(found));
     }
     return rows;
   }

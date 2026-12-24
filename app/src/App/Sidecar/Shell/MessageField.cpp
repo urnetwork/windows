@@ -8,6 +8,7 @@
 
 #include <winrt/Microsoft.UI.Input.h>
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
+#include <winrt/Microsoft.UI.Xaml.Media.h>
 #include <winrt/Windows.System.h>
 #include <winrt/Windows.UI.Core.h>
 
@@ -20,6 +21,18 @@ namespace {
 
 // lines of text before it scrolls, each 20 high with 14 round them
 constexpr int kLines = 6;
+
+// The part of a field's template that shows its placeholder, null for none.
+controls::TextBlock PlaceholderIn(const xaml::DependencyObject& from) {
+  const int count = xaml::Media::VisualTreeHelper::GetChildrenCount(from);
+  for (int i = 0; i < count; ++i) {
+    const xaml::DependencyObject child = xaml::Media::VisualTreeHelper::GetChild(from, i);
+    const auto block = child.try_as<controls::TextBlock>();
+    if (block && block.Name() == L"PlaceholderTextContentPresenter") return block;
+    if (const auto found = PlaceholderIn(child)) return found;
+  }
+  return nullptr;
+}
 
 }  // namespace
 
@@ -45,6 +58,13 @@ MessageField::MessageField(const kit::hstring& name, const kit::hstring& automat
   // before the field makes a new line of it
   text_.PreviewKeyDown(
       Living([this](const auto&, const xaml::Input::KeyRoutedEventArgs& args) { OnKey(args); }));
+  // an empty field is one line high: with large text its placeholder wrapped to three
+  text_.Loaded([](const auto& field, const auto&) {
+    if (const controls::TextBlock placeholder = PlaceholderIn(field.template as<xaml::DependencyObject>())) {
+      placeholder.TextWrapping(xaml::TextWrapping::NoWrap);
+      placeholder.TextTrimming(xaml::TextTrimming::CharacterEllipsis);
+    }
+  });
   text_.GotFocus(Living([this](const auto&, const auto&) { ShowEdge(true); }));
   text_.LostFocus(Living([this](const auto&, const auto&) { ShowEdge(false); }));
   frame_.Child(text_);

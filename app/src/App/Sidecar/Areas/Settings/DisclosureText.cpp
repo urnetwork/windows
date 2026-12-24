@@ -41,6 +41,11 @@ void AddDisclosure(std::vector<kit::Item>& items, const urnet::SidecarDisclosure
             Say("settings_auto_approval_revision", InSentence(text.locale), text.text_revision)})}});
 }
 
+std::string DisclosureKey(const urnet::SidecarDisclosureText& text) {
+  return text.id + "\n" + std::to_string(text.text_version) + "\n" + std::to_string(text.text_revision) + "\n" +
+         text.locale;
+}
+
 urnet::SidecarDisclosureText SampleDisclosure() {
   urnet::SidecarDisclosureText text;
   text.version = 1;

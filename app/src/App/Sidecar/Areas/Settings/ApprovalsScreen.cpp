@@ -77,7 +77,7 @@ class ItemPage : public std::enable_shared_from_this<ItemPage> {
   }
   void ShowWarning() {
     const bool goesOn = 0 < column_->root().as<controls::ScrollViewer>().ScrollableHeight();
-    body_.SetFoot(goesOn && !warning_.Text().empty() ? kit::FrameworkElement(warning_) : nullptr);
+    body_.SetFoot(goesOn && !warning_.Text().empty() ? kit::FrameworkElement(warning_) : nullptr, true);
   }
 
   // the rest of it is in the page
@@ -94,11 +94,8 @@ void AddFields(kit::Facts& facts, const std::optional<urnet::SidecarApprovalFiel
     if ((field.label_id == urnet::SidecarApprovalFieldProposal) != proposal) continue;
     // a warning, which stands over all this
     if (IsTainted(field)) continue;
-    hstring value = ApprovalFieldText(field.label_id, field.text);
-    if (field.changes) {
-      value = value + L"\n" + Loc("settings_calendar_before") + L": " + ApprovalFieldText(field.label_id, field.before);
-    }
-    facts.facts.push_back({ApprovalFieldLabel(field.label_id), value});
+    facts.facts.push_back({ApprovalFieldLabel(field.label_id),
+                           ApprovalFieldValue(field.label_id, field.text, field.before, field.changes)});
   }
 }
 

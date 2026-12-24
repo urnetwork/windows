@@ -1,0 +1,91 @@
+// Whether the end of what a person is asked to approve was on their screen once (decision
+// 1155): an agent could put the harmful part where nobody looked. Until then the yes is
+// off, and the no never is.
+//
+// No WinRT: app/tools/sidecar-core-tests.cpp runs it on Linux.
+//
+// SPDX-License-Identifier: MPL-2.0
+#pragma once
+
+#include <algorithm>
+#include <cstddef>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+namespace urnw::sidecar {
+
+class EndSeen {
+ public:
+  // What is asked now. True for another request than before, which starts again: nothing
+  // of it counts as seen until it is drawn.
+  bool Ask(std::string_view request) {
+    if (request_ == request) return false;
+    request_ = std::string(request);
+    drawn_ = seen_ = false;
+    return true;
+  }
+  // Nothing is asked any more, as in a sheet's next step.
+  void Rest() {
+    request_.reset();
+    drawn_ = seen_ = false;
+  }
+  // Its text stands on the screen, and no longer the one before it.
+  void Drawn() { drawn_ = request_.has_value(); }
+
+  // Whether some of a text this long lies under the edge, scrolled this far and with this
+  // much of it in view.
+  bool GoesOn(double offset, double inView, double length) const {
+    // a screen's scale leaves parts of a pixel
+    return drawn_ && 0 < inView && offset + inView + 1 < length;
+  }
+  // True where the request's end, this far down, came into view with this for the first
+  // time.
+  bool Look(double offset, double inView, double end) {
+    if (!drawn_ || seen_ || inView <= 0 || end <= 0 || offset + inView + 1 < end) return false;
+    seen_ = true;
+    return true;
+  }
+
+  bool asks() const { return request_.has_value(); }
+  // Whether the person can agree. It stays so for this request, however small the window.
+  bool seen() const { return seen_; }
+
+ private:
+  std::optional<std::string> request_;
+  bool drawn_ = false;
+  bool seen_ = false;
+};
+
+// A text on the screen, from its top to its bottom.
+struct TextSpan {
+  double top = 0;
+  double bottom = 0;
+};
+
+// Where the view ends so that no line in it is cut: at `cut`, or up to `most` higher.
+// `lineAt(i, at)` is the top of the line of the i-th text that `at` goes through, or `at`
+// where it goes through none.
+template <class LineAt>
+double WholeLines(double cut, double most, const std::vector<TextSpan>& texts, LineAt lineAt) {
+  double first = cut;
+  double end = cut;
+  // the end of one text's line can cut another's beside it: a few rounds settle that
+  for (int round = 0; round < 8; ++round) {
+    double next = end;
+    for (size_t i = 0; i < texts.size(); ++i) {
+      if (end <= texts[i].top + 1 || texts[i].bottom <= end + 1) continue;
+      next = std::min(next, lineAt(i, end));
+    }
+    if (end <= next) return end;
+    if (next < cut - most) break;
+    end = next;
+    if (round == 0) first = end;
+  }
+  // two texts whose lines never end together, or a line as high as the view: one of them
+  // is cut, and most of the view stays
+  return first;
+}
+
+}  // namespace urnw::sidecar

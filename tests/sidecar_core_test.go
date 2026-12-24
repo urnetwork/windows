@@ -135,6 +135,8 @@ func TestSidecarCoreRejects(t *testing.T) {
 			"FAIL holder: and the last one is never lost"},
 		{"asking for everything each time", "ControllerHolder.h", "ReadSince(*held->controller, held->drawnVersion)",
 			"ReadSince(*held->controller, 0)", "FAIL holder: each read is asked from the version drawn last"},
+		{"a code in the page's direction", "LeftToRight.h", "if (text.empty() || !hasLetter) return LeftToRightText(text);",
+			"if (text.empty()) return LeftToRightText(text);", "FAIL a code's groups keep their order"},
 		{"asking at every pixel", "ListWindow.h", "if (!atEdge || !more || asked == edgeKey) return false;",
 			"if (!atEdge || !more) return false;", "FAIL edges: asked once while it scrolls"},
 		{"following from above the end", "ListWindow.h", "view.rowCount - 1 <= view.lastVisibleIndex",

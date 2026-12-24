@@ -141,6 +141,13 @@
     </Style>
 
     <!-- ===== a message ===== -->
+    <!-- what someone else wrote reads in its own direction, whatever the app's is: a line of
+         digits alone, as a code, keeps their order, and Arabic begins at its own side -->
+    <Style x:Key="BurnerMessageTextStyle" TargetType="TextBlock" BasedOn="{StaticResource KitBodyTextStyle}">
+        <Setter Property="IsTextSelectionEnabled" Value="True" />
+        <Setter Property="FlowDirection" Value="LeftToRight" />
+        <Setter Property="TextAlignment" Value="DetectFromContent" />
+    </Style>
     <!-- what can be done with it, a picture over its name -->
     <Style x:Key="BurnerActStyle" TargetType="Button" BasedOn="{StaticResource KitButtonStyle}">
         <Setter Property="Foreground" Value="{ThemeResource KitTextBrush}" />

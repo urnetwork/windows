@@ -699,6 +699,10 @@ void AddRunSamples(Areas& areas) {
   add("bot.run-elsewhere", Elsewhere());
   add("bot.run-question", Question());
   add("bot.run-question-three", Question(true));
+  // two that wait: the next one's edge stands under the first
+  RunSample two = Approval();
+  two.view.questions = Question().view.questions;
+  add("bot.run-two", two);
   add("bot.run-limit", PlanLimit());
   add("bot.run-held", HeldDelivery());
   add("bot.run-delivery", Delivery());

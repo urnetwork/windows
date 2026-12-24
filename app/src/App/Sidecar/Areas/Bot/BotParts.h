@@ -6,6 +6,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <algorithm>
 #include <initializer_list>
 #include <memory>
 #include <mutex>
@@ -43,6 +44,11 @@ double LinesHigh(int lines);
 
 // Merges Bot.xaml into the app's resources, once.
 void LoadLook();
+
+// Whether a file can be opened to edit it (T44). The sdk opens an editor from the app's
+// device alone, which a computer that runs `ur` doesn't have; until it can, nothing here
+// offers it.
+inline constexpr bool kOpensFiles = false;
 
 void SetShown(const winrt::Microsoft::UI::Xaml::UIElement& element, bool shown);
 // Sets `text` where it is another one: the same again would drop a selection. An empty
@@ -163,6 +169,16 @@ inline std::string ArgumentOf(std::initializer_list<std::string> ids) {
   for (const std::string& id : ids) argument += id + "\n";
   argument.pop_back();
   return argument;
+}
+// The ids of one, in their order; none for "".
+inline std::vector<std::string> IdsOf(const std::string& argument) {
+  std::vector<std::string> ids;
+  for (size_t at = 0; at < argument.size();) {
+    const size_t end = std::min(argument.find('\n', at), argument.size());
+    ids.push_back(argument.substr(at, end - at));
+    at = end + 1;
+  }
+  return ids;
 }
 
 // "3 failed", and "" for none.

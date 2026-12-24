@@ -1,5 +1,7 @@
 // Executable spec for what a run's thread draws again (App/Sidecar/Areas/Bot/
 // ThreadRows.h): a word that streams in touches one row, whatever the thread holds.
+// And for the text of an edited file (FileText.h): an edit of the text box changes the
+// same place of the file, and no line's end but those the person typed.
 //
 //   c++ -std=c++20 -Wall -Wextra -Werror -I ../src/App sidecar-bot-tests.cpp -o /tmp/t && /tmp/t
 //
@@ -8,6 +10,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <iostream>
+#include <iterator>
 #include <optional>
 #include <string>
 #include <utility>
@@ -19,6 +22,7 @@
 #define small char
 #define interface struct
 
+#include "Sidecar/Areas/Bot/FileText.h"
 #include "Sidecar/Areas/Bot/ThreadRows.h"
 #include "Sidecar/Core/Evidence.h"
 
@@ -282,6 +286,67 @@ void EvidenceCases() {
   }
 }
 
+// ---- the text of an edited file ----
+
+std::wstring Applied(std::wstring file, const FileText::Edit& edit) {
+  return file.replace(edit.start, edit.end - edit.start, edit.text);
+}
+
+void FileCases() {
+  std::cout << "[an edit of the text box, in the file]\n";
+  FileText text;
+  text.Take(L"one\r\ntwo\nthree\r\n");
+  Check(text.box() == L"one\rtwo\rthree\r", "the box has one character for each line's end");
+  Check(text.LineStarts() == std::vector<size_t>{0, 4, 8, 14}, "a line starts behind each end, the empty last one too");
+  Check(text.ToFile(3) == 3 && text.ToFile(4) == 5 && text.ToFile(8) == 9 && text.ToFile(14) == 16,
+        "a place of the box in the file");
+  Check(text.ToBox(5) == 4 && text.ToBox(9) == 8 && text.ToBox(16) == 14, "and back");
+  Check(text.ToBox(4) == 3, "between the two halves of an end is before it");
+  Check(!text.Type(L"one\rtwo\rthree\r"), "what stayed as it was is no change");
+  Check(text.Type(L"one\rtwo!\rthree\r") == FileText::Edit{8, 8, L"!"}, "a letter in the second line");
+  Check(text.Type(L"one\rtwo!\r\rthree\r") == FileText::Edit{10, 10, L"\r\n"},
+        "a new line ends as the file's first one does");
+  Check(text.Type(L"onetwo!\r\rthree\r") == FileText::Edit{3, 5, L""}, "a line's end goes whole");
+  Check(text.ToFile(11) == 12, "the places behind it moved");
+
+  text.Take(L"a\nb");
+  Check(text.Type(L"a\r\rb") == FileText::Edit{2, 2, L"\n"}, "a file of \\n gets no \\r");
+  text.Take(L"");
+  Check(text.LineStarts() == std::vector<size_t>{0}, "an empty file has one line");
+  Check(text.Type(L"a\rb") == FileText::Edit{0, 0, L"a\nb"}, "and takes \\n");
+
+  // two characters that share their first half, and two that share their second
+  text.Take(L"\xD83D\xDE00");
+  Check(text.Type(L"\xD83D\xDE01") == FileText::Edit{0, 2, L"\xD83D\xDE01"}, "a character's halves stay together");
+  text.Take(L"\xD83D\xDE00");
+  Check(text.Type(L"\xD83E\xDE00") == FileText::Edit{0, 2, L"\xD83E\xDE00"}, "its second half too");
+
+  // whatever is typed, the file has it in the same place
+  uint32_t seed = 7;
+  const auto random = [&seed](size_t below) {
+    seed = seed * 1664525 + 1013904223;
+    return static_cast<size_t>(seed >> 8) % below;
+  };
+  const std::wstring parts[] = {L"a", L"bc", L"\r", L"\r\r", L"d\re", L""};
+  std::wstring file = L"x\r\ny\nz\r\n\r\nend";
+  text.Take(file);
+  bool isSame = true;
+  for (int round = 0; round < 2000; ++round) {
+    std::wstring next = text.box();
+    const size_t at = random(next.size() + 1);
+    next.replace(at, random(std::min<size_t>(4, next.size() - at) + 1), parts[random(std::size(parts))]);
+    if (const auto edit = text.Type(next)) file = Applied(std::move(file), *edit);
+    FileText again;
+    again.Take(file);
+    isSame = isSame && again.box() == next && text.box() == next;
+    for (size_t place = 0; place <= next.size(); ++place) {
+      isSame = isSame && text.ToFile(place) == again.ToFile(place) && text.ToBox(text.ToFile(place)) == place;
+    }
+    if (200 < file.size()) text.Take(file = L"x\r\ny\nz");
+  }
+  Check(isSame, "2000 edits, each in its own place");
+}
+
 }  // namespace
 
 int main() {
@@ -291,6 +356,7 @@ int main() {
   FoldCases();
   GapCases();
   EvidenceCases();
+  FileCases();
   std::cout << "sidecar bot: " << gChecks << " checks, " << gFailures << " failed\n";
   return gFailures == 0 ? 0 : 1;
 }

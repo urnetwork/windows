@@ -5,8 +5,8 @@
 
 #include <utility>
 
-#include "ConnectionRegionSheet.h"
 #include "Sidecar/Areas/Bot/BotParts.h"
+#include "Sidecar/Areas/Bot/ModelWords.h"
 #include "Sidecar/Areas/Bot/Conversation.h"
 #include "Sidecar/Areas/Bot/FeedScreen.h"
 #include "Sidecar/Shell/ControllerScreen.h"
@@ -18,42 +18,6 @@ namespace {
 using Controller = urnet::SidecarModelSettingsViewController;
 using Snapshot = urnet::SidecarModelSettingsSnapshot;
 using Way = urnet::SidecarModelExitRow;
-
-hstring WayWords(const Way& way) {
-  if (way.kind == urnet::SidecarModelExitDevice) return Loc("models_exits_device");
-  if (way.kind == urnet::SidecarModelExitAuto) {
-    if (way.target.empty()) return Loc("models_exits_auto");
-    const std::wstring country = RegionDisplayName(way.target);
-    return Say("models_exits_auto_country", country.empty() ? InSentence(way.target) : country);
-  }
-  if (way.kind == urnet::SidecarModelExitNamed) return Say("models_exits_exit", InSentence(way.target));
-  if (way.kind == urnet::SidecarModelExitEnclave) return Say("models_exits_enclave", InSentence(way.target));
-  return Loc("models_exits_unknown");
-}
-
-// What the company sees when the calls leave that way.
-hstring SeesWords(const std::string& kind) {
-  if (kind == urnet::SidecarModelExitDevice) return Loc("models_exits_sees_device");
-  if (kind == urnet::SidecarModelExitEnclave) return Loc("models_exits_sees_enclave");
-  if (kind == urnet::SidecarModelExitAuto || kind == urnet::SidecarModelExitNamed) return Loc("models_exits_sees_exit");
-  return {};
-}
-
-// Why a way can't be chosen, in the app's words where it has them, else in the core's.
-hstring RefusalWords(const Way& way) {
-  if (way.away) return Say("models_exits_away", std::wstring(WayWords(way)));
-  if (way.can_choose || way.chosen) return {};
-  if (way.refused_by == "page") return Loc("models_exits_refused_page");
-  if (way.refused_by == "egress_mode") return Loc("models_exits_refused_egress_mode");
-  if (way.refused_by == "policy" || way.refusal.empty()) return Loc("models_exits_refused_policy");
-  return NameText(way.refusal);
-}
-
-hstring ErrorWords(const std::string& error) {
-  if (error == urnet::SidecarModelErrorChanged) return Loc("models_changed");
-  if (error == urnet::SidecarModelErrorRefused) return Loc("models_not_allowed");
-  return Loc("models_change_failed");
-}
 
 class ExitsScreen final : public ControllerScreen<Controller, Snapshot> {
  public:
@@ -83,7 +47,7 @@ class ExitsScreen final : public ControllerScreen<Controller, Snapshot> {
       Act([provider = provider_](const Controller& c) { c.openExits(provider, ""); });
     }
     if (snapshot && !snapshot->error_id.empty()) {
-      items.push_back(NoticeItem("failed", ErrorWords(snapshot->error_id), kit::Tone::Danger,
+      items.push_back(NoticeItem("failed", ModelErrorWords(snapshot->error_act, snapshot->error_id), kit::Tone::Danger,
                                  [this] { Act([](const Controller& c) { c.clearError(); }); }));
     }
     if (snapshot) AddCompanies(items, *snapshot);
@@ -120,12 +84,12 @@ class ExitsScreen final : public ControllerScreen<Controller, Snapshot> {
     kit::Group ways;
     for (const Way& way : ValuesOf(page.rows)) {
       kit::Row row{.key = way.key,
-                   .title = WayWords(way),
+                   .title = WayWords(way.kind, way.target),
                    .whole = true,
                    // what the person decides by: a sentence for each, and none is cut
-                   .supporting = FactsLine({SeesWords(way.kind),
+                   .supporting = FactsLine({WaySeesWords(way.kind),
                                             way.chosen && !own ? Loc("models_exits_not_chosen") : hstring{},
-                                            RefusalWords(way)}),
+                                            WayRefusalWords(way)}),
                    .end = kit::End::Choice(way.chosen),
                    .enabled = way.can_choose || way.chosen};
       if (way.can_choose) {

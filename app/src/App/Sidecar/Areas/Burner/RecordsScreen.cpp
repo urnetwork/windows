@@ -41,7 +41,7 @@ hstring PromptText(const Domain& row) {
 }
 
 hstring CheckedText(const Domain& row) {
-  return 0 < row.checked_millis ? Say("burner_records_checked", std::wstring{MailTime(row.checked_millis, {})})
+  return 0 < row.checked_millis ? Say("burner_records_checked", InSentence(MailTime(row.checked_millis, {})))
                                 : hstring{};
 }
 

@@ -117,6 +117,14 @@ hstring ApprovalFieldText(const std::string& label, const std::string& text) {
   return text.empty() ? Loc("none") : NameText(text);
 }
 
+hstring ApprovalFieldValue(const std::string& label, const std::string& text, const std::string& before, bool changes) {
+  std::wstring value = InSentence(ApprovalFieldText(label, text));
+  if (changes) {
+    value += L"\n" + std::wstring(Loc("settings_calendar_before")) + L": " + InSentence(ApprovalFieldText(label, before));
+  }
+  return hstring{value};
+}
+
 hstring ApprovalOperation(const std::string& operation) {
   if (operation == "add") return Loc("approval_event_add");
   if (operation == "change") return Loc("approval_event_change");

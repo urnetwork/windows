@@ -17,6 +17,7 @@
 
 #include "Sidecar/Kit/Kit.h"
 #include "Sidecar/Shell/Areas.h"
+#include "Sidecar/Shell/ReadThrough.h"
 
 namespace urnw::sidecar {
 
@@ -36,8 +37,9 @@ class FootedBody {
  public:
   explicit FootedBody(const kit::FrameworkElement& scrolls);
   kit::FrameworkElement root() const { return root_; }
-  // Null for none.
-  void SetFoot(const kit::FrameworkElement& foot);
+  // Null for none. `overButtons`: words about the page's buttons, which stand under it and
+  // bring the room between.
+  void SetFoot(const kit::FrameworkElement& foot, bool overButtons = false);
 
  private:
   winrt::Microsoft::UI::Xaml::Controls::Grid root_;
@@ -50,6 +52,9 @@ struct SheetParts {
   std::vector<kit::Item> items;
   // the sheet's button; without a label it has none
   kit::Action action;
+  // What a button that agrees agrees to, by its words: it waits until the end of them was
+  // in view, and another text starts again (Shell/ReadThrough.h).
+  std::string asked;
 };
 
 // The sheet of a screen whose controller says what is open over it: a form, a step, a
@@ -68,22 +73,28 @@ class SheetSlot {
   // button. `left` runs when the person closes it, or when it could not be shown, and
   // not after Close.
   void Show(const kit::FrameworkElement& over, const ScreenContext& context, const kit::hstring& title,
-            std::vector<kit::Item> items, kit::Action action, std::function<void()> left);
+            std::vector<kit::Item> items, kit::Action action, std::function<void()> left, std::string asked = {});
   void Show(const kit::FrameworkElement& over, const ScreenContext& context, SheetParts parts,
             std::function<void()> left) {
-    Show(over, context, parts.title, std::move(parts.items), std::move(parts.action), std::move(left));
+    Show(over, context, parts.title, std::move(parts.items), std::move(parts.action), std::move(left),
+         std::move(parts.asked));
   }
   // `then` runs once it is gone, for a dialog that is not the slot's; at once where none
   // is open.
   void Close(std::function<void()> then = {});
 
  private:
+  // The button, off until what it agrees to was read.
+  void SetAction(kit::Action action, const std::string& asked);
+  void DrawAction();
   void Closed(int64_t number);
   void Left(int64_t number);
   void Gone();
 
   std::shared_ptr<kit::Sheet> sheet_;
   std::shared_ptr<kit::Column> column_;
+  std::unique_ptr<ReadThrough> read_;
+  kit::Action action_;
   std::function<void()> left_;
   // the last one is on its way out
   bool closing_ = false;

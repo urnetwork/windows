@@ -134,6 +134,18 @@ void Run(const Json& vectors) {
   Check(WithLineFeeds("a\rb\r\nc\n\r") == "a\nb\nc\n\n" && WithLineFeeds("").empty(), "every line's end is one \\n");
   Check(BadgeTextSize(1, true) == 12 && BadgeTextSize(2, true) == 24 && BadgeTextSize(2, false) == 12,
         "a tab's count grows beside the title, not on the icon");
+  {
+    // a list's row, the button at its end, what stands under it and the chip there
+    using Key = StopKey;
+    Check(NextStop(0, 4, Key::TowardsEnd) == 1 && NextStop(2, 4, Key::TowardsEnd) == 3 &&
+              !NextStop(3, 4, Key::TowardsEnd) && !NextStop(0, 1, Key::TowardsEnd),
+          "an arrow goes along a row's stops to the last");
+    Check(NextStop(3, 4, Key::TowardsStart) == 2 && NextStop(1, 4, Key::TowardsStart) == 0 &&
+              !NextStop(0, 4, Key::TowardsStart),
+          "an arrow goes back to the row");
+    Check(NextStop(3, 4, Key::Leave) == 0 && NextStop(1, 4, Key::Leave) == 0 && !NextStop(0, 4, Key::Leave),
+          "Escape goes to the row from any stop, and from the row it is the page's");
+  }
   for (const Json& row : vectors.at("choice")) {
     Check(ChoiceFits(row.at("widths").get<std::vector<double>>(), row.at("width").get<double>()) ==
               row.at("fits").get<bool>(),
