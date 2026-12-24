@@ -271,6 +271,8 @@ foreach ($platform in $Platforms) {
   $msi = Get-ChildItem "$bin\*.msi", "installer\bin\$platform\$Configuration\*.msi" `
     -ErrorAction SilentlyContinue | Select-Object -First 1
   if (-not $msi) { throw "MSI not produced for $platform (looked in $bin and installer\bin\$platform\$Configuration)" }
+  # throws for a package that lacks a file the app needs, or holds a ur
+  & (Join-Path $PSScriptRoot "tools\verify-msi-payload.ps1") -MsiPath $msi.FullName
 
   # 6. Sign the MSI.
   if ($SignThumbprint) {

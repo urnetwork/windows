@@ -41,6 +41,9 @@ func TestAppShipsNoUr(t *testing.T) {
   )`, `foreach ($name in $RefuseNames) {
   if ($longNames -contains $name) {
     $failures += `)
+	const check = `& (Join-Path $PSScriptRoot "tools\verify-msi-payload.ps1") -MsiPath $msi.FullName`
+	provideRequireOrder(t, "app/build.ps1", build, `dotnet @wixArgs`, check)
+	provideRequireOrder(t, "app/build.ps1", build, check, `$dest = Join-Path $OutDir`)
 	installer := regexp.MustCompile(`(?s)<!--.*?-->`).ReplaceAllString(appUrFile(t, "app/installer/Package.wxs"), "")
 	if appUrProgram.MatchString(installer) {
 		t.Error("Package.wxs names ur.exe: the app ships none")
