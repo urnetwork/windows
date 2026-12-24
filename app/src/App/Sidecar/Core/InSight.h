@@ -20,7 +20,19 @@ struct Sight {
   // not in the tray
   bool shown = false;
   bool minimized = false;
+  // another window is in front, or the desktop
+  bool behind = false;
 };
+
+// Whether Windows may show the window in a small picture of its own, over the taskbar or at
+// Alt+Tab. It does so with everything on it, also where the window is left out of captures.
+inline bool IsAway(const Sight& sight) { return sight.minimized || sight.behind; }
+
+// Whether the shell covers the screens: while the session is locked, and in an away window
+// for as long as a secret stands on one that has nothing to hide it behind.
+inline bool Covers(const Sight& sight, bool locked, bool showsSecret) {
+  return locked || (IsAway(sight) && showsSecret);
+}
 
 // Whether a screen draws what its controllers tell it. In a minimized window that waits
 // until the window is back, so a long session costs nothing meanwhile. Not on a screen
@@ -55,10 +67,10 @@ class InSight {
     }
   }
 
-  // Windows locked the session: a secret that can be shown again hides.
-  void OnLock() const {
+  // Windows locked the session, or the window is away: a secret hides behind its Show.
+  void HideSecrets() const {
     for (const ScreenPtr& now : {list_, page_}) {
-      if (now) now->OnLock();
+      if (now) now->HideSecret();
     }
   }
 

@@ -96,10 +96,16 @@ func TestSidecarShellWiring(t *testing.T) {
 	// or the window is minimized (tools/sidecar-core-tests.cpp InSightCases)
 	provideRequire(t, "SidecarShell::Show", definitionBody(t, "SidecarShell.cpp", shell, "void SidecarShell::Show() {"),
 		"Put(list, page);", "inSight_.Show(list, page, sight_);", "OnSecret();")
-	reconcile := definitionBody(t, "AppController.cpp", stripComments(readAppSource(t, "AppController.cpp")),
-		"void AppController::ReconcileWindowPresentation() {")
-	provideRequireOrder(t, "ReconcileWindowPresentation", reconcile,
-		"self->SetSidecarSight({.shown = windowShown_, .minimized = windowMinimized_});", "if (windowVisible_ == active) return;")
+	controller := stripComments(readAppSource(t, "AppController.cpp"))
+	provideRequireOrder(t, "ReconcileWindowPresentation", definitionBody(t, "AppController.cpp", controller,
+		"void AppController::ReconcileWindowPresentation() {"),
+		"SetSidecarSight();", "if (windowVisible_ == active) return;")
+	provideRequire(t, "AppController::SetSidecarSight", definitionBody(t, "AppController.cpp", controller,
+		"void AppController::SetSidecarSight() {"),
+		"self->SetSidecarSight({.shown = windowShown_, .minimized = windowMinimized_, .behind = !windowFocused_});")
+	// a shown secret hides as soon as another window is in front
+	provideRequireOrder(t, "Window.Activated", controller,
+		"windowFocused_ = args.WindowActivationState() != WindowActivationState::Deactivated;", "SetSidecarSight();")
 	presentation := definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::SetPresentationActive(bool active) {")
 	if strings.Contains(presentation, "sidecarShell_") {
 		t.Error("a minimized window must not stop the sidecar's pages")
@@ -115,9 +121,11 @@ func TestSidecarShellWiring(t *testing.T) {
 	}
 }
 
-// A secret on a page: Win+L hides one that can be shown again and covers the rest, and the
-// window is left out of captures while one shows. The rules are tools/sidecar-core-tests.cpp
-// SecretCases'.
+// A secret on a page: at Win+L, and whenever the window goes behind another or is minimized,
+// it hides behind its Show, and what can't is covered. Windows' own small pictures of the
+// window, over the taskbar and at Alt+Tab, show it even where it is left out of captures,
+// which it is while a secret shows. The rules are tools/sidecar-core-tests.cpp's SecretCases
+// and CoverCases.
 func TestSidecarSecretWiring(t *testing.T) {
 	source := func(name string) string { return stripComments(readAppSource(t, name)) }
 	tray := source("TrayIcon.cpp")
@@ -130,13 +138,22 @@ func TestSidecarSecretWiring(t *testing.T) {
 	provideRequire(t, "App.vcxproj", readAppSource(t, "App.vcxproj"), "wtsapi32.lib;")
 	provideRequire(t, "AppController.cpp", source("AppController.cpp"),
 		"cb.onSessionLock = [this](bool locked) { SetSidecarLocked(locked); };",
-		"if (windowFocused_) SetSidecarLocked(false);")
+		"if (windowFocused_) SetSidecarLocked(false);",
+		".minimized = windowMinimized_, .behind = !windowFocused_}")
+	provideRequireOrder(t, "Window.Activated", source("AppController.cpp"),
+		"windowFocused_ = args.WindowActivationState() != WindowActivationState::Deactivated;", "SetSidecarSight();")
 
 	shell := source("Sidecar/Shell/SidecarShell.cpp")
 	provideRequireOrder(t, "SidecarShell::SetLocked", definitionBody(t, "SidecarShell.cpp", shell, "void SidecarShell::SetLocked(bool locked) {"),
-		"if (locked) inSight_.OnLock();", "Cover();")
+		"if (locked) inSight_.HideSecrets();", "Cover();")
+	setSight := definitionBody(t, "SidecarShell.cpp", shell, "void SidecarShell::SetSight(const Sight& sight) {")
+	provideRequireOrder(t, "SidecarShell::SetSight", setSight,
+		"const bool leaves = IsAway(sight) && !IsAway(sight_);", "sight_ = sight;")
+	provideRequireOrder(t, "SidecarShell::SetSight", setSight, "if (leaves) inSight_.HideSecrets();", "Cover();")
+	// a secret that comes while the window is behind another is covered as it comes
+	provideRequire(t, "SidecarShell::OnSecret", definitionBody(t, "SidecarShell.cpp", shell, "void SidecarShell::OnSecret() {"), "Cover();")
 	provideRequire(t, "SidecarShell::Cover", definitionBody(t, "SidecarShell.cpp", shell, "void SidecarShell::Cover() {"),
-		"screens_.Opacity(opacity);", "if (sheet_) sheet_.Opacity(opacity);")
+		"Covers(sight_, locked_, inSight_.showsSecret())", "screens_.Opacity(opacity);", "if (sheet_) sheet_.Opacity(opacity);")
 	provideRequireOrder(t, "SidecarShell::RunDialog", definitionBody(t, "SidecarShell.cpp", shell, "SidecarShell::RunDialog("),
 		"Cover();", "co_await dialog.ShowAsync();")
 	provideRequireOrder(t, "SidecarShell::End", definitionBody(t, "SidecarShell.cpp", shell, "std::string SidecarShell::End() {"),
@@ -150,11 +167,16 @@ func TestSidecarSecretWiring(t *testing.T) {
 
 	category := source("Sidecar/Areas/Burner/CategoryScreen.cpp")
 	provideRequire(t, "CategoryScreen", category, "category.hideReveal();",
-		"ShowsSecret(!secret_.empty() || !drawnPassword_.empty() ||")
+		"ShowsSecret(!secret_.empty() || (!drawnPassword_.empty() && !hidesPassword_) ||")
+	// not one that is still asked for: ur's unlock takes the front from this window
+	provideRequireOrder(t, "CategoryScreen::HideSecret", category, "if (!secret_.empty()) {\n      secret_ = {};", "category.hideReveal();")
+	provideRequire(t, "CategoryScreen", category, "hidesPassword_ = true;")
+	provideRequireOrder(t, "NewCategoryScreen::HideSecret", source("Sidecar/Areas/Burner/NewCategoryScreen.cpp"),
+		"if (password_.empty()) return;", "hidesPassword_ = true;")
 	// no controller any more: a sheet with a password goes before the protection does
 	provideRequireOrder(t, "CategoryScreen::Draw", category, "held_ = {};", "DrawSheet();\n      TellSecret();")
 	provideRequire(t, "NewCategoryScreen", source("Sidecar/Areas/Burner/NewCategoryScreen.cpp"),
-		"ShowsSecret(!password_.empty());")
+		"ShowsSecret(!password_.empty() && !hidesPassword_);")
 }
 
 // The sidecar's one copy (kit::Copy and Screen::Copy) against a clipboard that takes the

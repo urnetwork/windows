@@ -72,9 +72,11 @@ class Screen : public std::enable_shared_from_this<Screen> {
   bool GoBack();
   // How the window stands that has it in sight, or {} once it has left.
   void SetSight(const Sight& sight);
-  // Windows locked the session. What a press showed for a while hides now, as at its own
-  // time. What can't be shown again stays: the shell covers it until the unlock.
-  virtual void OnLock() {}
+  // Windows locked the session, was asked for another window or minimized this one. A
+  // secret that shows goes from the screen now, and its row has Show. One that can be read
+  // only once is kept for that Show, and never asked for again. What a screen has to leave
+  // on show, as a field with what the person typed, the shell covers meanwhile.
+  virtual void HideSecret() {}
   bool showsSecret() const { return showsSecret_; }
   // The host's state, its sidecar or the shell's snapshot changed.
   void OnHost();

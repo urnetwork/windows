@@ -61,8 +61,9 @@ struct MainWindow : MainWindowT<MainWindow> {
   MainWindow();
   ~MainWindow();
   void SetPresentationActive(bool active);
-  // How the window stands, for the sidecar's pages: only the tray stops them, and in a
-  // minimized window they draw nothing new (Sidecar/Core/InSight.h).
+  // How the window stands, for the sidecar's pages: only the tray stops them, in a
+  // minimized window they draw nothing new, and behind another one they show no secret
+  // (Sidecar/Core/InSight.h).
   void SetSidecarSight(urnw::sidecar::Sight const& sight);
   // Windows locked the session, or it was unlocked.
   void SetSidecarLocked(bool locked);

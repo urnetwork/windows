@@ -676,26 +676,31 @@ void SidecarShell::ShowBadges() {
 }
 
 void SidecarShell::SetSight(const Sight& sight) {
+  const bool leaves = IsAway(sight) && !IsAway(sight_);
   sight_ = sight;
   inSight_.SetSight(sight);
+  if (leaves) inSight_.HideSecrets();
+  Cover();
 }
 
 void SidecarShell::SetLocked(bool locked) {
   if (locked_ == locked) return;
   locked_ = locked;
-  if (locked) inSight_.OnLock();
+  if (locked) inSight_.HideSecrets();
   Cover();
 }
 
 void SidecarShell::Cover() {
   // unseen, and not collapsed: the focus, the scroll and what is typed stay
-  const double opacity = locked_ ? 0 : 1;
+  const double opacity = Covers(sight_, locked_, inSight_.showsSecret()) ? 0 : 1;
   screens_.Opacity(opacity);
   if (sheet_) sheet_.Opacity(opacity);
 }
 
 void SidecarShell::OnSecret() {
-  if (!ended_) callbacks_.leaveOutOfCapture(inSight_.showsSecret());
+  if (ended_) return;
+  callbacks_.leaveOutOfCapture(inSight_.showsSecret());
+  Cover();
 }
 
 void SidecarShell::SetDeveloper(bool developer) {

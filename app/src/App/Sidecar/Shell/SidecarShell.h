@@ -80,10 +80,11 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
 
   // The host's state, its sidecar or the shell's snapshot changed.
   void OnHost();
-  // The window went to the tray, was minimized, or came back.
+  // The window went to the tray, was minimized, went behind another, or came back. Away,
+  // a secret hides behind its Show.
   void SetSight(const Sight& sight);
-  // Windows locked the session, or it was unlocked: a revealed secret hides, and what
-  // stands on the screens is covered meanwhile, a key that shows only once say.
+  // Windows locked the session, or it was unlocked: a secret hides, and the screens are
+  // covered meanwhile.
   void SetLocked(bool locked);
   // The window came to the front.
   void OnActivated() { plans_->OnReturn(); }
