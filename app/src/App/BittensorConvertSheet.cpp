@@ -12,6 +12,7 @@
 
 #include "BittensorKeyStore.h"
 #include "BittensorKeyViews.h"  // the funds disclaimer
+#include "DialogDismiss.h"
 #include "Localization.h"
 #include "Log.h"
 #include "PageContext.h"
@@ -104,6 +105,7 @@ void BittensorConvertSheet::Build(XamlRoot const& root) {
   dialog_.XamlRoot(root);
   dialog_.Background(colors::SheetBrush());
   theme::Track(dialog_);
+  dismiss::CloseOnDismiss(dialog_);
   dialog_.Title(LocBox("bittensor_convert_action"));
   dialog_.CloseButtonText(Loc("close"));
 

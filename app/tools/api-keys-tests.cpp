@@ -583,7 +583,10 @@ void TestCreateFlow() {
     Check(flow.step() == ak::CreateStep::Created, "the key comes back: the key step");
     CheckText(kSecret, flow.secret(), "the key is shown whole");
     Check(outcome.secret.empty(), "it moved into the flow, nothing of it left in the answer");
-    Check(!flow.HoldsClose(), "the key step closes freely");
+    Check(!flow.HoldsClose(), "the key step closes with Done");
+    Check(!flow.CanDismiss(), "Esc and a click outside leave a key that was never copied");
+    flow.Copied();
+    Check(flow.CanDismiss(), "and close the sheet once it was");
     Check(!flow.CanCreate("another"), "and creates nothing more");
 
     ak::CreateOutcome stray = Created();
@@ -593,6 +596,20 @@ void TestCreateFlow() {
 
     flow.Close();
     Check(flow.closed() && flow.secret().empty(), "Done, Esc, or any close wipes the key");
+  }
+
+  // a request that hangs
+  {
+    ak::CreateFlow flow;
+    Check(flow.CanDismiss(), "the name step is dismissed freely");
+    flow.Begin("home server");
+    Check(!flow.CanDismiss(), "the sheet waits for the answer");
+    flow.Waited();
+    Check(!flow.HoldsClose() && flow.CanDismiss(), "a request that hangs lets the sheet go");
+    ak::CreateOutcome failed;
+    flow.Apply(failed);
+    flow.Begin("home server");
+    Check(flow.HoldsClose(), "the next request is waited for anew");
   }
 
   // a failure goes back to the name

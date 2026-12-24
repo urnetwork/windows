@@ -54,6 +54,8 @@ class ControlDohBlock : public std::enable_shared_from_this<ControlDohBlock> {
 
   // The block's root, for the host to place under its title.
   winrt::Microsoft::UI::Xaml::Controls::StackPanel Root() const { return root_; }
+  // The servers' box, whose draft the sheet keeps.
+  winrt::Microsoft::UI::Xaml::Controls::TextBox Box() const { return urlsBox_; }
 
   // Reads the space's servers off the UI thread into the box. After a save it
   // is the read-back: the sdk stores the list normalized, repeats dropped and

@@ -7,6 +7,7 @@
 
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
 
+#include "DialogDismiss.h"
 #include "Localization.h"
 #include "Log.h"
 #include "SettingsSheets.h"  // the row kit: MakeSheet / Lookup
@@ -275,6 +276,7 @@ std::shared_ptr<ControlDohSheet> ControlDohSheet::Create(XamlRoot const& root, S
   content.MinWidth(420);
   content.Children().Append(sheet->block_->Root());
   sheet->dialog_.Content(content);
+  dismiss::KeepDraft(sheet->dialog_, "control-doh", sheet->block_->Box());
 
   sheet->block_->Load();
   return sheet;

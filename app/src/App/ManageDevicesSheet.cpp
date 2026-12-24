@@ -9,6 +9,7 @@
 
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
 
+#include "DialogDismiss.h"
 #include "Localization.h"
 #include "Log.h"
 #include "ProFeaturesNoticeText.h"
@@ -115,6 +116,7 @@ void ManageDevicesSheet::Build(XamlRoot const& root, hstring const& message) {
   dialog_.CloseButtonText(Loc("done"));
   dialog_.Background(colors::SheetBrush());
   theme::Track(dialog_);
+  dismiss::CloseOnDismiss(dialog_);
   winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetAutomationId(
       dialog_, L"acceptance.manage-devices");
 

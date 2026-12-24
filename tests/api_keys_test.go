@@ -56,9 +56,14 @@ func TestApiKeysPresentationRejectsBrokenReadings(t *testing.T) {
 			"Done, Esc, or any close wipes the key"},
 		{"    if (closed_ || step_ != CreateStep::Creating) {", "    if (step_ != CreateStep::Creating) {",
 			"and never shown"},
-		{"  bool HoldsClose() const { return step_ == CreateStep::Creating && !closed_; }",
+		{"  bool HoldsClose() const { return step_ == CreateStep::Creating && !waited_ && !closed_; }",
 			"  bool HoldsClose() const { return false; }",
 			"Esc is refused while the request is out"},
+		{"  bool HoldsClose() const { return step_ == CreateStep::Creating && !waited_ && !closed_; }",
+			"  bool HoldsClose() const { return step_ == CreateStep::Creating && !closed_; }",
+			"a request that hangs lets the sheet go"},
+		{"(step_ != CreateStep::Created || copied_)", "true",
+			"Esc and a click outside leave a key that was never copied"},
 		{"      if (!key.id || key.id->empty()) continue;", "      if (!key.id) continue;",
 			"fakes: the keys with no id are left out, three remain"},
 		{"    if (a.createTimeMillis != b.createTimeMillis) return b.createTimeMillis < a.createTimeMillis;",
@@ -368,12 +373,12 @@ func TestApiKeysCreateSheetKeepsTheKeyOnce(t *testing.T) {
 		"keyText_.Text(H(flow_.secret()));", `dialog_.CloseButtonText(Loc("done"));`,
 		"if (failed) failedText_.Text(Loc(flow_.FailureKey()));",
 		"dialog_.DefaultButton(ContentDialogButton::Close);", `dialog_.PrimaryButtonText(Loc("create"));`,
-		"dialog_.IsPrimaryButtonEnabled(flow_.CanCreate(", `dialog_.CloseButtonText(creating ? hstring{} : Loc("cancel"));`,
+		"dialog_.IsPrimaryButtonEnabled(flow_.CanCreate(", `dialog_.CloseButtonText(flow_.HoldsClose() ? hstring{} : Loc("cancel"));`,
 		`Loc(created ? "api_keys_created_title" : "api_keys_create")`)
 	requireSessionsOrder(t, "ApiKeyCreateSheet::Submit", sessionsCode(body("void ApiKeyCreateSheet::Submit() {")),
 		"if(!Sdk().apiReady()||!Sdk().IsLoggedIn())return;",
 		"conststd::optional<std::string>name=flow_.Begin(Narrow(nameBox_.Text().c_str()));",
-		"if(!name)return;", "args.name=*name;", "Sdk().api().createApiKey(args,",
+		"if(!name)return;", "holdTimer_.Start();", "args.name=*name;", "Sdk().api().createApiKey(args,",
 		"std::make_shared<apikeys::CreateOutcome>(apikeys::CreateOutcomeFrom(result,err));",
 		"outcome->failureKind=apierror::FailureOf(err).kind;",
 		"queue.TryEnqueue([weak,outcome]{", "if(autoself=weak.lock())self->Apply(*outcome);")
@@ -383,7 +388,7 @@ func TestApiKeysCreateSheetKeepsTheKeyOnce(t *testing.T) {
 		"if (reload && onCreated_) onCreated_();")
 	requireSessionsOrder(t, "ApiKeyCreateSheet::Copy", body("void ApiKeyCreateSheet::Copy() {"),
 		"package.SetText(H(flow_.secret()));", "options.IsAllowedInHistory(false);", "options.IsRoamable(false);",
-		"if (!dt::Clipboard::SetContentWithOptions(package, options)) {", "return;", "ShowCopied(true);")
+		"if (!dt::Clipboard::SetContentWithOptions(package, options)) {", "return;", "flow_.Copied();", "ShowCopied(true);")
 	requireSessionsOrder(t, "ApiKeyCreateSheet::Clear", body("void ApiKeyCreateSheet::Clear() {"),
 		"flow_.Close();", "keyText_.Text(hstring{});")
 	requireSessionsOrder(t, "ApiKeyCreateSheet::Dismiss", body("void ApiKeyCreateSheet::Dismiss() {"),

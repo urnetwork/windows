@@ -155,6 +155,8 @@ class RefundCodeBlock {
       winrt::Microsoft::UI::Dispatching::DispatcherQueue const& queue);
   // The code to show; "" collapses the block.
   void Set(std::string const& code);
+  // Whether it shows a code that was neither copied nor saved yet.
+  bool Unsaved() const { return !state_->code.empty() && !state_->taken; }
   // the Copied feedback's timer, with its host
   void Stop();
 
@@ -168,6 +170,7 @@ class RefundCodeBlock {
     winrt::Microsoft::UI::Xaml::Controls::TextBlock saveError{nullptr};
     winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer copiedTimer{nullptr};
     std::string code;
+    bool taken = false;   // copied or saved
     bool saving = false;  // the save dialog is up
   };
   // The save dialog, then the file, for the code shown now.

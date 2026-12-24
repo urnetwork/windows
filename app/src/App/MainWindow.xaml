@@ -4533,9 +4533,13 @@
              code-built animation so reduced-motion can skip it. Spans every
              row on purpose: a crowning covers the whole window. -->
         <Grid x:Name="ReferralCelebrationOverlay" Grid.Row="0" Grid.RowSpan="4"
+              TabFocusNavigation="Cycle"
               Visibility="Collapsed" Background="{StaticResource UrScrimBrush}">
             <ScrollViewer VerticalScrollBarVisibility="Auto">
-                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
+                <!-- a click beside this closes the layer (DialogDismiss.h); the
+                     background makes the gaps between its parts belong to it -->
+                <StackPanel x:Name="ReferralCelebrationCard" Background="Transparent"
+                            HorizontalAlignment="Center" VerticalAlignment="Center"
                             Spacing="16" MaxWidth="400" Margin="24,48">
                     <Grid HorizontalAlignment="Center" Width="240" Height="240">
                         <Ellipse x:Name="ReferralCelebrationAura" Width="240" Height="240">

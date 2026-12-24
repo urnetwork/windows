@@ -34,6 +34,7 @@
 #include "AddSignIn.h"
 #include "EmailChangeFlow.h"
 #include "CallFailureWords.h"
+#include "DialogDismiss.h"
 #include "GuestConversion.h"
 #include "SdkHost.h"
 #include "SsoButton.h"
@@ -197,7 +198,8 @@ void CopyToClipboard(std::string const& text);
 // A ContentDialog on the brand sheet surface, with a close button. Shared by
 // every sheet below so the surface treatment lives in one place.
 winrt::Microsoft::UI::Xaml::Controls::ContentDialog MakeSheet(
-    winrt::Microsoft::UI::Xaml::XamlRoot const& root, winrt::hstring const& title);
+    winrt::Microsoft::UI::Xaml::XamlRoot const& root, winrt::hstring const& title,
+    dismiss::Dismissal dismissal = {});
 
 }  // namespace rows
 

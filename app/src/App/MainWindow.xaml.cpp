@@ -23,6 +23,7 @@
 #include "DataPlanAlerts.h"
 #include "DeviceClockFormat.h"
 #include "DeviceClockMessage.h"
+#include "DialogDismiss.h"
 #include <urnetwork_sdk.h>
 #include "GuestConversion.h"
 #include "SettingsSheets.h"  // rows::MakeSheet: the guest's sign-in request
@@ -734,6 +735,7 @@ MainWindow::MainWindow() {
       if (auto self = weak.get()) self->wallet_->OnWindowDeactivated();
       return;
     }
+    urnw::dismiss::AppReturned();
     if (auto self = weak.get()) {
       self->RefreshServiceSetup();
       self->login_->OnWindowReactivated();
@@ -2522,6 +2524,9 @@ void MainWindow::ShowReferralCelebration(urnw::ReferralCelebration const& celebr
     referralCelebrationWired_ = true;
     auto weak = get_weak();
     ReferralCelebrationClose().Click([weak](auto const&, auto const&) {
+      if (auto self = weak.get()) self->HideReferralCelebration();
+    });
+    urnw::dismiss::CloseOnDismiss(ReferralCelebrationOverlay(), ReferralCelebrationCard(), [weak] {
       if (auto self = weak.get()) self->HideReferralCelebration();
     });
     ReferralCelebrationCopy().Click([weak](auto const&, auto const&) {
@@ -4327,6 +4332,8 @@ void MainWindow::ApplyAuthState(urnw::AuthState state, std::string const& error)
     pendingPaidRefundCode_.clear();
     pendingPaidInvoice_ = urnw::cryptopay::CryptoInvoiceView{};
   }
+  // nor what it had typed into a dialog
+  if (!loggedIn) urnw::dismiss::ForgetDrafts();
   if (!loggedIn && wasVisible) {
     // signed out: the flow starts over
     HideOnboarding();

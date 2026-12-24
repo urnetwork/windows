@@ -9,6 +9,7 @@
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
 #include <winrt/Windows.System.h>
 
+#include "DialogDismiss.h"
 #include "Localization.h"
 #include "Log.h"
 #include "PageContext.h"
@@ -86,6 +87,7 @@ void BrowserSignInSheet::Build(XamlRoot const& root) {
   dialog_.XamlRoot(root);
   dialog_.Background(colors::SheetBrush());
   theme::Track(dialog_);
+  dismiss::CloseOnDismiss(dialog_);
   dialog_.Title(winrt::box_value(TitleText()));
 
   StackPanel content;

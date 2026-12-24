@@ -22,12 +22,14 @@
 #include <chrono>
 #include <map>
 #include <string_view>
+#include <utility>
 
 #include <nlohmann/json.hpp>
 
 #include "ClientEvents.h"
 #include "CryptoPaySdk.h"
 #include "DataInfo.h"
+#include "DialogDismiss.h"
 #include "GuestConversion.h"
 #include "Localization.h"
 #include "Log.h"
@@ -202,7 +204,8 @@ TextBlock MakeText(hstring const& text, double fontSize, Brush const& brush = nu
   return tb;
 }
 
-ContentDialog MakeDialog(XamlRoot const& root, hstring const& title) {
+ContentDialog MakeDialog(XamlRoot const& root, hstring const& title,
+                         dismiss::Dismissal dismissal = {}) {
   ContentDialog dialog;
   dialog.XamlRoot(root);
   if (!title.empty()) dialog.Title(winrt::box_value(title));
@@ -211,6 +214,7 @@ ContentDialog MakeDialog(XamlRoot const& root, hstring const& title) {
   dialog.Background(colors::SheetBrush());
   // hosted outside the window's tree, so it takes the theme itself
   theme::Track(dialog);
+  dismiss::CloseOnDismiss(dialog, std::move(dismissal));
   return dialog;
 }
 
@@ -763,7 +767,15 @@ std::shared_ptr<UpgradeSheet> UpgradeSheet::CreateForCrypto(XamlRoot const& root
 }
 
 void UpgradeSheet::Build(XamlRoot const& root) {
-  dialog_ = MakeDialog(root, hstring{L""});
+  // Escape and a click outside leave two pages, and their button closes them:
+  // the card page (the typed card would be lost, or the bank's check broken
+  // off) and a refund code not copied or saved yet, which is shown this once
+  dismiss::Dismissal dismissal;
+  dismissal.allowed = [weak = weak_from_this()] {
+    auto self = weak.lock();
+    return !self || (self->page_ != Page::Checkout && !self->paidRefund_.Unsaved());
+  };
+  dialog_ = MakeDialog(root, hstring{L""}, std::move(dismissal));
 
   Grid content;
   content.MinWidth(sheetfit::Width(root, 440));
@@ -1202,8 +1214,8 @@ void UpgradeSheet::ShowPage(Page page) {
   }
   page_ = page;
   // over a payment page its own button is the way on: the dialog shows no
-  // Close of its own (the header's X and Escape stay), and the page has the
-  // height the window gives the sheet (CheckoutPageFit.h)
+  // Close of its own (the header's X stays), and the page has the height the
+  // window gives the sheet (CheckoutPageFit.h)
   const bool paymentPage = page == Page::Checkout;
   dialog_.CloseButtonText(checkoutfit::ShowsDialogButton(paymentPage) ? Loc("close") : hstring{});
   scroll_.MaxHeight(paymentPage ? checkoutScrollHeight_ : sheetScrollHeight_);

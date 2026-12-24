@@ -78,9 +78,9 @@ func TestCheckoutPageWebViewTakesTheDialogsHeight(t *testing.T) {
 }
 
 // Over a payment page the dialog shows no Close of its own: the page's own
-// button is the way on, the header's X goes back to the plans and Escape still
-// closes the sheet (its purchase.cancelled from Closed). Every other page
-// shows Close again.
+// button is the way on and the header's X goes back to the plans. Escape and a
+// click outside leave it (dialog_dismiss_test.go); a hide to the tray closes the
+// sheet, with purchase.cancelled from Closed. Every other page shows Close again.
 func TestCheckoutPageShowsNoDialogButtonOverThePaymentPage(t *testing.T) {
 	show := checkoutPageSheetBody(t, "void UpgradeSheet::ShowPage(")
 	requireCryptoPayOrder(t, "UpgradeSheet::ShowPage", show,
