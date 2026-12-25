@@ -17,6 +17,7 @@
 #include "Sidecar/Areas/Bot/BotParts.h"
 #include "Sidecar/Areas/Bot/Conversation.h"
 #include "Sidecar/Areas/Bot/TierParts.h"
+#include "Sidecar/Areas/Bot/TiersScreen.h"
 #include "Sidecar/Areas/Compute/CloudWords.h"
 #include "Sidecar/Areas/Compute/Compute.h"
 #include "Sidecar/Shell/ControllerScreen.h"
@@ -370,8 +371,15 @@ class CloudMachinesScreen final : public ControllerScreen<Controller, Snapshot> 
   void DrawSheet() {
     const bool may = asked_ == kRemoved ? shown_ && shown_->can_delete_removed
                                         : shown_ && (!askedKey_.empty() || !shown_->needs_sign_in);
-    if (!may || !Asked() || !shown_->act_id.empty()) asked_.clear();
-    sheet_.Show(root(), context(), asked_);
+    const bool needsTiers = shown_ && shown_->needs_tiers;
+    if (!may || !Asked() || !shown_->act_id.empty() || needsTiers) asked_.clear();
+    if (needsTiers) sheet_.Show(root(), context(), "");
+    // the start of an enclave waits for the page of the privacy tiers, and goes on by itself
+    // once it is accepted
+    const bool explains = tiers_.Show(
+        root(), context(), needsTiers, [this] { Act([](const Controller& c) { c.cancelStart(); }); },
+        [this] { DrawSheet(); });
+    if (!explains) sheet_.Show(root(), context(), asked_);
   }
 
   SheetParts SheetOf(const std::string& what) {
@@ -460,6 +468,7 @@ class CloudMachinesScreen final : public ControllerScreen<Controller, Snapshot> 
   std::string askedKey_;
   bool withStore_ = false;
   bot::OneSheet sheet_;
+  bot::TiersOverAct tiers_;
 };
 
 // ---- previews ------------------------------------------------------------------
