@@ -170,6 +170,9 @@ void AddTerms(std::vector<kit::Item>& items, const Launch& launch) {
 void AddEnclave(std::vector<kit::Item>& items, const Plans::Snapshot& now, const EnclaveLink& link) {
   const Launch& launch = *now.launch;
   if (launch.state == urnet::SidecarComputeLaunchStarted) return;
+  if (const hstring why = EnclaveWhyWords(link.why); !why.empty()) {
+    items.push_back({.key = "why", .part = kit::Note{why}});
+  }
   if (launch.terms) {
     AddTerms(items, launch);
     return;

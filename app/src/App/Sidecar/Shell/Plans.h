@@ -81,7 +81,10 @@ class Plans : public std::enable_shared_from_this<Plans> {
   // "enclave", "model", "storage" or "search".
   void Open(const std::string& sheet, const std::string& action);
   // A machine of the network's own, for its mail or for its agents (T67).
-  void OpenEnclave(bool indexer);
+  // `why`: what kept one tap from making it, a urnet::SidecarBridgeForm*, which the sheet
+  // says first.
+  void OpenEnclave(bool indexer, const std::string& why = {});
+  const std::string& enclaveWhy() const { return enclaveWhy_; }
   // What a member asked for (T66).
   void OpenRequest(const std::string& key);
   // The page where a renewal is ended, by its market. It ends nothing by itself.
@@ -113,6 +116,7 @@ class Plans : public std::enable_shared_from_this<Plans> {
   const Callbacks callbacks_;
   const Post main_;
   PlanAccount account_;
+  std::string enclaveWhy_;
   std::optional<Snapshot> sample_;
   std::vector<std::weak_ptr<const std::function<void()>>> listeners_;
   // the sidecar the controller was opened on

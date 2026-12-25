@@ -59,6 +59,9 @@ struct ScreenContext {
   std::shared_ptr<Plans> plans;
 };
 
+// Goes on with the session of one of this device's agents, in Bot.
+using OpenAgent = std::function<void(const ScreenContext& context, const std::string& agentId)>;
+
 class Areas {
  public:
   using Factory = std::function<std::shared_ptr<Screen>(const ScreenContext&)>;
@@ -68,6 +71,10 @@ class Areas {
     const auto found = screens_.find(id);
     return found == screens_.end() ? nullptr : &found->second;
   }
+
+  // How a screen of another section opens an agent's session. Bot's area sets it, before
+  // or after another keeps this.
+  const std::shared_ptr<OpenAgent>& openAgent() const { return openAgent_; }
 
   // Something to look at with no account: screens drawn from values written in the
   // preview, for --preview-ui=sidecar.<name> alone (Previews.cpp).
@@ -103,6 +110,7 @@ class Areas {
 
  private:
   std::map<std::string, Factory> screens_;
+  const std::shared_ptr<OpenAgent> openAgent_ = std::make_shared<OpenAgent>();
   std::map<std::string, Preview> previews_;
 };
 

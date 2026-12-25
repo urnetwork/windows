@@ -20,6 +20,8 @@ struct EnclaveLink {
   std::function<void(std::function<void(const Plans::Controller&)> act)> act;
   // a cloud account of the person's own, which has its own setup
   std::function<void()> openCloud;
+  // why the person is here and not done with one tap (Plans::enclaveWhy)
+  std::string why;
 };
 
 // `now` has a launch.

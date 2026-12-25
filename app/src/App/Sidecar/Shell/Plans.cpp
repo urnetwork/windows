@@ -220,15 +220,18 @@ void Plans::Ask(std::function<void(const Controller&)> open) {
 }
 
 void Plans::Open(const std::string& sheet, const std::string& action) {
+  enclaveWhy_.clear();
   Ask([sheet, action](const Controller& controller) { controller.open(sheet, action); });
 }
 
-void Plans::OpenEnclave(bool indexer) {
+void Plans::OpenEnclave(bool indexer, const std::string& why) {
+  enclaveWhy_ = why;
   Ask([sheet = indexer ? urnet::SidecarComputeSheetIndexer : urnet::SidecarComputeSheetTask](
           const Controller& controller) { controller.openEnclave(sheet); });
 }
 
 void Plans::OpenRequest(const std::string& key) {
+  enclaveWhy_.clear();
   Ask([key](const Controller& controller) { controller.openRequest(key); });
 }
 

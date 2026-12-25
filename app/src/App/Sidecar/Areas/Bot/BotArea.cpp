@@ -41,6 +41,9 @@ void AddBot(Areas& areas) {
   const auto link = std::make_shared<bot::RunLink>();
   const auto feed = std::make_shared<bot::FeedLink>();
   areas.AddScreen("T1", bot::MakesRun(link));
+  *areas.openAgent() = [link](const ScreenContext& context, const std::string& agentId) {
+    bot::GoToSession(context, *link, agentId);
+  };
   areas.AddScreen("T9", bot::MakesSessions(link));
   bot::AddHarnesses(areas);
   bot::AddAgent(areas, link, feed);

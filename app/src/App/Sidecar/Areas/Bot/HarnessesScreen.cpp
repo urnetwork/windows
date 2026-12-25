@@ -226,6 +226,7 @@ class HarnessesScreen final : public ListScreen<Controller, Snapshot, Harness> {
 
   // What runs on the one that is open, on a page of its own.
   void DrawAgents() {
+    if (!asked_.empty() && list().Find(asked_)) openKey_ = std::exchange(asked_, {});
     const Harness* harness = openKey_.empty() ? nullptr : list().Find(openKey_);
     if (!harness || ValuesOf(harness->agents).empty()) {
       openKey_.clear();
@@ -258,6 +259,8 @@ class HarnessesScreen final : public ListScreen<Controller, Snapshot, Harness> {
   std::optional<Snapshot> shown_;  // without its rows
   const std::shared_ptr<KeptText> query_ = std::make_shared<KeptText>();
   std::string openKey_;
+  // the harness whose agents show first, once it is among the rows; "" for none
+  std::string asked_ = route().argument;
   PageAct create_;
   // last, so it closes while what it draws still stands
   OneSheet key_;

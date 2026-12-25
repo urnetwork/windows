@@ -305,7 +305,8 @@ void PlanSheet::AddBody(Items& items, const Snapshot& now) {
                     [this, role = now.launch->role] {
                       const std::string purpose = role == "indexer" ? role : urnet::SidecarCloudForAgents;
                       Leave([open = context_.open, purpose] { open({"CL1", purpose}); });
-                    }});
+                    },
+                .why = context_.plans->enclaveWhy()});
   } else if (IsUnsettled(now)) {
     AddUnsettled(items, now);
   } else if (isDone && purchase.has_balance) {

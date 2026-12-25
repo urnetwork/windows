@@ -174,6 +174,15 @@ hstring ClaimWords(const std::string& region) {
   return region.empty() ? hstring{} : Say("compute_holder_claim", InSentence(region));
 }
 
+hstring EnclaveWhyWords(const std::string& whyFormId) {
+  if (whyFormId == urnet::SidecarBridgeFormPrice) return Loc("bridge_enclave_price");
+  if (whyFormId == urnet::SidecarBridgeFormDisclosure) return Loc("bridge_enclave_disclosure");
+  if (whyFormId == urnet::SidecarBridgeFormNoMachine) return Loc("bridge_enclave_no_machine");
+  if (whyFormId == urnet::SidecarBridgeFormBalance) return Loc("bridge_enclave_balance");
+  if (whyFormId == urnet::SidecarBridgeFormTier) return Loc("bridge_enclave_tier");
+  return {};
+}
+
 hstring HolderWords(const std::string& provider) {
   return provider == kCathedral ? Loc("compute_holder_cathedral") : Loc("compute_holder_notice");
 }

@@ -9,13 +9,17 @@
 
 #include "PageContext.h"
 #include "Sidecar/Areas/Account/Account.h"
+#include "Sidecar/Areas/Account/BridgeEnclave.h"
 #include "Sidecar/Areas/Account/TeamParts.h"
 #include "Sidecar/Areas/Account/TeamWords.h"
+#include "Sidecar/Areas/Bot/TierParts.h"
+#include "Sidecar/Areas/Bot/TiersScreen.h"
 #include "Sidecar/Areas/Settings/AskedPage.h"
 #include "Sidecar/Areas/Settings/DisclosureText.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/Links.h"
 #include "Sidecar/Shell/Parts.h"
+#include "Sidecar/Shell/Plans.h"
 
 namespace urnw::sidecar::account {
 namespace {
@@ -134,8 +138,9 @@ void AddFact(kit::Facts& facts, const hstring& label, const hstring& value) {
 
 class BridgeScreen final : public ControllerScreen<Controller, Snapshot> {
  public:
-  explicit BridgeScreen(const ScreenContext& context)
+  explicit BridgeScreen(const ScreenContext& context, std::shared_ptr<const OpenAgent> openAgent = nullptr)
       : ControllerScreen(context, Loc("account_bridge")),
+        openAgent_(std::move(openAgent)),
         devices_(Loc("account_bridge"), Loc("bridge_list_unavailable"),
                  {.row = [this](const Device& device) { return DeviceRow(device); }},
                  {.loadOlder = [this] { Act([](const Controller& c) { c.loadMoreDevices(); }); },
@@ -155,7 +160,7 @@ class BridgeScreen final : public ControllerScreen<Controller, Snapshot> {
                       endpointsAtStart_ = at;
                       TellStart();
                     }}) {
-    SetBody(devices_.root());
+    SetBody(body_.root());
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openBridgeViewController(api); });
   }
 
@@ -167,8 +172,14 @@ class BridgeScreen final : public ControllerScreen<Controller, Snapshot> {
     if (!snapshot || !snapshot->live || snapshot->live->state_id != urnet::SidecarBridgeLiveReview) disclosing_ = false;
     ShowDevices(snapshot);
     ShowPage(snapshot);
-    ShowUse(snapshot && snapshot->use ? &*snapshot->use : nullptr);
-    ShowChange(snapshot);
+    ShowNew(snapshot && snapshot->new_enclave ? &*snapshot->new_enclave : nullptr);
+    shown_ = snapshot ? std::optional<Snapshot>(*snapshot) : std::nullopt;
+    if (shown_) {
+      // the lists have theirs
+      shown_->device_rows.reset();
+      shown_->endpoint_rows.reset();
+    }
+    DrawSheets();
   }
 
  private:
@@ -177,14 +188,43 @@ class BridgeScreen final : public ControllerScreen<Controller, Snapshot> {
   kit::Row DeviceRow(const Device& device) {
     // whose it is, unless its name says so
     const bool said = device.whose_id == kThisDevice && device.name.empty();
-    const hstring status = StatusWords(device.status_id);
-    return {.key = device.key,
-            .title = DeviceName(device),
-            .supporting = FactsLine({said ? hstring{} : OwnerWords(device.whose_id), NameText(device.address)}),
-            .end = status.empty() ? CountEnd(device.public_count + device.port_count + device.subnet_count +
-                                             device.lan_device_count)
-                                  : kit::End::Go(status),
-            .press = [this, key = device.key] { Act([key](const Controller& c) { c.openDevice(key); }); }};
+    const hstring facts =
+        FactsLine({said ? hstring{} : OwnerWords(device.whose_id), NameText(device.address), HoldsWords(device)});
+    // they belong to their device, and are no rows of their own
+    const hstring apps = GoAppsWords(device);
+    kit::Row row{.key = device.key,
+                 .title = DeviceName(device),
+                 .pill = bot::TierPill(device.tier_id),
+                 .supporting = facts.empty() || apps.empty() ? facts + apps : facts + L"\n" + apps};
+    if (std::optional<kit::End> enclave = EnclaveEnd(device.enclave_state_id)) {
+      row.end = std::move(*enclave);
+    } else {
+      const hstring status = StatusWords(device.status_id);
+      row.end = status.empty() ? CountEnd(device.public_count + device.port_count + device.subnet_count +
+                                          device.lan_device_count)
+                               : kit::End::Go(status);
+    }
+    row.press = [this, key = device.key] { Act([key](const Controller& c) { c.openDevice(key); }); };
+    return row;
+  }
+
+  // ---- a new enclave, under them ----
+
+  void ShowNew(const urnet::SidecarBridgeNewEnclave* made) {
+    body_.SetFoot(made ? new_->root() : nullptr);
+    if (!made) return;
+    new_->Show(NewEnclaveItems(
+        *made, {.make = [this](int64_t version) { Act([version](const Controller& c) { c.makeEnclave(version); }); },
+                .cancel = [this] { Act([](const Controller& c) { c.cancelEnclave(); }); }}));
+    // one tap wasn't enough: the form, once for each time the controller asks for it
+    if (const int64_t opened = std::exchange(formOpened_, made->open_form); opened < made->open_form) {
+      context().plans->OpenEnclave(false, made->why_form_id);
+    }
+    // the row that the tap made comes into view once
+    if (!made->made_key.empty() && made->made_key != madeShown_ && devices_.Find(made->made_key)) {
+      madeShown_ = made->made_key;
+      devices_.view().GoTo(madeShown_);
+    }
   }
 
   void ShowDevices(const Snapshot* snapshot) {
@@ -297,6 +337,17 @@ class BridgeScreen final : public ControllerScreen<Controller, Snapshot> {
       if (0 < device->updated_millis) {
         head.push_back(NoteItem("updated", Say("widget_updated_ago", InSentence(AgoText(device->updated_millis)))));
       }
+    }
+    if (device && snapshot.enclave) {
+      const urnet::SidecarBridgeEnclave& enclave = *snapshot.enclave;
+      AddEnclaveFacts(head, enclave, [this, id = enclave.id, version = enclave.version] {
+        Act([id, version](const Controller& c) { c.stopEnclave(id, version); });
+      });
+    }
+    if (device) {
+      AddHarnesses(head, ValuesOf(snapshot.harnesses), [this](const urnet::SidecarBridgeHarness& harness) {
+        OpenHarness(context(), openAgent_, harness, shown_ && shown_->device ? &*shown_->device : nullptr);
+      });
     }
     if (snapshot.local) AddLocal(head, *snapshot.local);
     if (device && device->truncated) head.push_back(NoteItem("truncated", Loc("bridge_list_truncated")));
@@ -594,6 +645,40 @@ class BridgeScreen final : public ControllerScreen<Controller, Snapshot> {
 
   // ---- what came of an act ----
 
+  void DrawSheets() {
+    const Snapshot* snapshot = shown_ ? &*shown_ : nullptr;
+    const bool needsTiers = snapshot && snapshot->new_enclave && snapshot->new_enclave->needs_tiers;
+    if (needsTiers) {
+      use_.Close();
+      stop_.Close();
+      change_.Close();
+    }
+    // who can read what runs there comes once before the first machine
+    const bool explains = tiers_.Show(
+        root(), context(), needsTiers, [this] { Act([](const Controller& c) { c.cancelEnclave(); }); },
+        [this] { DrawSheets(); });
+    if (explains) return;
+    ShowUse(snapshot && snapshot->use ? &*snapshot->use : nullptr);
+    ShowStop(snapshot && snapshot->enclave ? &*snapshot->enclave : nullptr);
+    ShowChange(snapshot);
+  }
+
+  // What isn't pushed is lost with it, so it is asked first.
+  void ShowStop(const urnet::SidecarBridgeEnclave* enclave) {
+    if (!enclave || enclave->stop_step_id != urnet::SidecarBridgeStepConfirm) {
+      stop_.Close();
+      return;
+    }
+    const std::string id = enclave->id;
+    SheetParts parts = ActParts(Loc("bridge_enclave_stop_title"),
+                                {.label = Loc("bridge_enclave_stop"),
+                                 .run = [this, id] { Act([id](const Controller& c) { c.confirmStopEnclave(id); }); },
+                                 .danger = true});
+    parts.items.push_back(WordsItem("stop", Loc("bridge_enclave_stop_body")));
+    stop_.Show(root(), context(), std::move(parts),
+               [this, id] { Act([id](const Controller& c) { c.cancelStopEnclave(id); }); });
+  }
+
   // Copied or opened once the controller has checked that it is still the one shown.
   void ShowUse(const Use* use) {
     if (!use || use->state_id == urnet::SidecarBridgeStepWorking) {
@@ -671,12 +756,20 @@ class BridgeScreen final : public ControllerScreen<Controller, Snapshot> {
     });
   }
 
+  const std::shared_ptr<const OpenAgent> openAgent_;
+  // the last, without its rows
+  std::optional<Snapshot> shown_;
   // before the lists, which ask as they are made
   bool devicesAtStart_ = true;
   bool endpointsAtStart_ = true;
   // whose endpoints are open, "" for everyone's
   std::string shownDevice_;
   RowList<Device> devices_;
+  FootedBody body_{devices_.root()};
+  const std::shared_ptr<kit::Column> new_ = kit::Column::MakeHead();
+  // how often the form of a new enclave was asked for, and the row made last
+  int64_t formOpened_ = 0;
+  std::string madeShown_;
   RowList<Entry> endpoints_;
   // whether the page follows the network, as it was last told
   std::optional<Live> snapshotLive_;
@@ -690,6 +783,8 @@ class BridgeScreen final : public ControllerScreen<Controller, Snapshot> {
   SheetSlot label_;
   SheetSlot use_;
   SheetSlot change_;
+  SheetSlot stop_;
+  bot::TiersOverAct tiers_;
 };
 
 // ---- to look at with no account ------------------------------------------------
@@ -810,7 +905,8 @@ hstring BridgeAudience(const std::string& id) {
 }
 
 void AddBridge(Areas& areas) {
-  areas.AddScreen(kBridge, MakesScreen<BridgeScreen>());
+  areas.AddScreen(kBridge, [openAgent = std::shared_ptr<const OpenAgent>(areas.openAgent())](
+                               const ScreenContext& context) { return std::make_shared<BridgeScreen>(context, openAgent); });
   const auto add = [&areas](const char* name, Snapshot sample) {
     areas.AddPreview(name, {.section = Section::Account,
                             .detail = MakesSample<BridgeScreen>(std::move(sample)),
@@ -838,6 +934,14 @@ void AddBridge(Areas& areas) {
   shows.change->port_key = "tcp 9229";
   shows.change->state_id = urnet::SidecarBridgeStepConfirm;
   add("bridge-show", std::move(shows));
+  Snapshot machines = Sample();
+  SampleEnclaves(machines);
+  add("bridge-new-enclave", std::move(machines));
+  Snapshot enclave = SampleEndpoints(false);
+  SampleEnclaves(enclave);
+  add("bridge-enclave", enclave);
+  enclave.enclave->stop_step_id = urnet::SidecarBridgeStepConfirm;
+  add("bridge-enclave-stop", std::move(enclave));
 }
 
 }  // namespace urnw::sidecar::account

@@ -61,6 +61,8 @@ inline constexpr std::string_view kCathedral = "cathedral";
 hstring ClaimWords(const std::string& region);
 // What whoever holds the machine could do.
 hstring HolderWords(const std::string& provider);
+// Why New enclave needs the form (urnet::SidecarBridgeForm*), "" where the form says it.
+hstring EnclaveWhyWords(const std::string& whyFormId);
 hstring CloudWords(const std::string& line);
 
 }  // namespace urnw::sidecar::compute
