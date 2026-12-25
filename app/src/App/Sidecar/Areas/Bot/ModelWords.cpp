@@ -85,6 +85,15 @@ hstring ModelGroupWords(const std::string& group) {
   return Loc("picker_group_gone");
 }
 
+hstring FullNamesWords(const std::optional<urnet::StringList>& names) {
+  std::wstring all;
+  for (const std::string& name : ValuesOf(names)) {
+    if (!all.empty()) all += L"\n";
+    all += NameText(name);
+  }
+  return hstring{all};
+}
+
 hstring ModelWhyWords(const std::string& whyId) {
   if (whyId == urnet::SidecarModelWhyBest) return Loc("picker_why_best");
   if (whyId == urnet::SidecarModelWhyPrivateDevice) return Loc("picker_why_device");

@@ -52,6 +52,7 @@ Row Own() {
 Row Pair() {
   Row row = Model("gemma+mentor:r2", urnet::SidecarModelGroupEnterprise, "Gemma 4 27B with DeepSeek R2");
   row.tier_id = urnet::SidecarModelTierEnterprise;
+  row.full_names = {"gemma-4-27b-it", "DeepSeek-R2-0528"};
   row.price = "$0.02 a task";
   row.privacy = "Northwind sees what it reviews";
   row.tag = Tag(urnet::SidecarModelTagProjected, "3.2\xC3\x97", "Solved 74 of 100 like it");
@@ -170,6 +171,7 @@ Picker SampleModelsAll() {
   failed.on_device->error_id = "download_no_space";
   Picker now = Of({Own(), failed, Pair(), Remote(), Refused(), plan, direct, open, busy});
   now.show_all = true;
+  now.can_connect_google = true;
   now.tiers_off_count = 1;
   urnet::SidecarModelSearchRow search;
   search.key = "example-search";

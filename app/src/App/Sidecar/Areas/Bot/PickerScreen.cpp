@@ -154,6 +154,14 @@ class PickerScreen final : public ControllerScreen<Controller, Snapshot> {
       AddRecommended(items);
       if (kSearchFrom < TotalCount() || !now.query.empty()) AddSearch(items);
       AddModels(items);
+      if (now.can_connect_google) {
+        kit::Action connect{.label = Loc("plans_connect"),
+                            .run = [this] { this->context().open({"A6", "google"}); }};
+        items.push_back({.key = "google",
+                         .part = kit::Group{{{.key = "google-row",
+                                              .title = Loc("google_plan_title"),
+                                              .end = kit::End::Act(std::move(connect))}}}});
+      }
       items.push_back({.key = "add-key",
                        .part = kit::Group{{{.key = "add-key-row",
                                             .title = Loc("provider_keys_add"),
@@ -302,7 +310,7 @@ class PickerScreen final : public ControllerScreen<Controller, Snapshot> {
                    .whole = true,
                    .pill = TierPill(row.tier_id),
                    .supporting = Paragraphs(
-                       {why ? ModelWhyWords(row.why_id) : hstring{},
+                       {FullNamesWords(row.full_names), why ? ModelWhyWords(row.why_id) : hstring{},
                         FactsLine({ModelPriceWords(row), row.local ? hstring{} : LabelWithout(row.tier_id, row.privacy),
                                    NameText(row.holder), row.any_seller ? Loc("models_any_seller") : hstring{},
                                    row.label_signed ? hstring{} : Loc("models_unsigned")}),
@@ -594,7 +602,8 @@ class PickerScreen final : public ControllerScreen<Controller, Snapshot> {
                              .title = NameText(other.provider_name.empty() ? other.name : other.provider_name),
                              .whole = true,
                              .pill = TierPill(other.tier_id),
-                             .supporting = FactsLine({NameText(other.price), NameText(other.disclosure)}),
+                             .supporting = Paragraphs({FullNamesWords(other.full_names),
+                                                       FactsLine({NameText(other.price), NameText(other.disclosure)})}),
                              .end = kit::End::Switch(other.on, [this, key = other.key](bool on) {
                                Act([key, on](const Controller& c) { c.setAlternate(key, on); });
                              })});

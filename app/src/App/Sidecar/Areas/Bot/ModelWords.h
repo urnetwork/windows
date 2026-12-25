@@ -23,6 +23,9 @@ hstring TaskWords(const std::string& task);
 hstring TaskExample(const std::string& task);
 
 hstring ModelGroupWords(const std::string& group);
+// What the catalog calls each model of a row, a line each and whole; "" where the title
+// says it.
+hstring FullNamesWords(const std::optional<urnet::StringList>& names);
 // Why a row is recommended, "" for one that isn't.
 hstring ModelWhyWords(const std::string& whyId);
 // Why a change wasn't made.

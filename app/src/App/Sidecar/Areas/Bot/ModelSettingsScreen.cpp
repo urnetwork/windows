@@ -250,8 +250,10 @@ class AllowedPage {
             .title = NameText(row.name),
             .whole = true,
             .pill = TierPill(row.tier_id),
-            .supporting = FactsLine({NameText(row.provider_name),
-                                     row.local ? Loc("picker_free") : LabelWithout(row.tier_id, row.label)}),
+            .supporting =
+                Paragraphs({FullNamesWords(row.full_names),
+                            FactsLine({NameText(row.provider_name),
+                                       row.local ? Loc("picker_free") : LabelWithout(row.tier_id, row.label)})}),
             .end = kit::End::Choice(row.allowed),
             .enabled = !saving_,
             .press = [this, key = row.key, on = !row.allowed] {
@@ -454,7 +456,7 @@ class ModelSettingsScreen final : public ControllerScreen<Controller, Snapshot> 
       shares.rows.push_back({.key = "cache-share-" + std::to_string(++number),
                              .title = NameText(share.name),
                              .whole = true,
-                             .supporting = Loc("models_cache_share"),
+                             .supporting = Paragraphs({FullNamesWords(share.full_names), Loc("models_cache_share")}),
                              .end = kit::End::Value(ShareText((share.cached_basis_points + 50) / 100))});
     }
     if (!shares.rows.empty()) items.push_back({.key = "cache-shares", .part = std::move(shares)});
