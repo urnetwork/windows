@@ -49,6 +49,10 @@ hstring ShareOfBasisPoints(int64_t basisPoints);
 hstring ModelFileWords(const urnet::SidecarModelLocal& file);
 hstring ModelFileErrorWords(const std::string& errorId);
 
+// Why no model runs on this computer (SidecarModelPickerSnapshot::local_none_id), "" where
+// one can.
+hstring LocalNoneWords(const std::string& noneId);
+
 // A way the calls leave, what the company sees then, and why it can't be chosen.
 hstring WayWords(const std::string& kind, const std::string& target);
 hstring WaySeesWords(const std::string& kind);
