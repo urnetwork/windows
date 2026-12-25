@@ -25,6 +25,7 @@ hstring GroupTitle(const std::string& id) {
 hstring RowTitle(const std::string& id) {
   if (id == "pending_approvals") return Loc("settings_pending_approvals");
   if (id == "automatic_approvals") return Loc("settings_auto_approval_title");
+  if (id == "lasting_approvals") return Loc("approvals_lasting_title");
   if (id == "model_providers") return Loc("overrun_title");
   if (id == "privacy") return Loc("private_title");
   if (id == "disclosures") return Loc("disclosures_title");

@@ -424,6 +424,7 @@ void AddPreviews(Areas& areas) {
   for (const auto& [group, id] : std::initializer_list<std::pair<const char*, const char*>>{
            {"approvals", "pending_approvals"},
            {"approvals", "automatic_approvals"},
+           {"approvals", "lasting_approvals"},
            {"approvals", "model_providers"},
            {"privacy", "privacy"},
            {"privacy", "disclosures"},

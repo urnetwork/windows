@@ -10,6 +10,7 @@ namespace urnw::sidecar {
 void AddSettings(Areas& areas) {
   settings::AddApprovals(areas);
   settings::AddAutoApprovals(areas);
+  settings::AddLastingApprovals(areas);
   settings::AddDisclosures(areas);
   settings::AddOtherDevices(areas);
   settings::AddConnections(areas);
