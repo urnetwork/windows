@@ -59,6 +59,11 @@ class LostKeysScreen final : public ControllerScreen<Controller, Snapshot> {
     ShowsWithoutSidecar();
   }
 
+  void OpenControllers() {
+    // a device that waits takes the recovery code on a page of its own
+    OpenFromDaemon([](const urnet::SidecarDaemon& daemon) { return daemon.openLostKeysViewController(true); });
+  }
+
   void HideSecret() override { code_.Hide(); }
 
  protected:
@@ -188,9 +193,12 @@ Snapshot Sample(const char* admitter) {
 
 }  // namespace
 
-// TODO(windows-missing): the route itself, once the sdk's SidecarDaemon opens the
-// controller: a Sidecar has none to give while its keys are lost.
 void AddLostKeys(Areas& areas) {
+  areas.AddScreen(kLostKeys, [](const ScreenContext& context) {
+    auto screen = std::make_shared<LostKeysScreen>(context);
+    screen->OpenControllers();
+    return screen;
+  });
   const auto add = [&areas](const char* name, Snapshot sample) {
     areas.AddPreview(name, {.section = Section::Account, .detail = MakesSample<LostKeysScreen>(std::move(sample))});
   };

@@ -48,9 +48,8 @@ inline constexpr wchar_t kStartupApprovedKey[] =
     L"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run";
 inline constexpr wchar_t kStartupRunValue[] = L"URnetwork";
 
-// "Keep running in the background": the value under the same two keys that
-// ur.exe writes for the sidecar daemon (App/SidecarStart.h; the sidecar repo's
-// cli/app_daemon_sign_in.go). The uninstall deletes it by this name too.
+// The value under the same two keys that started an earlier build's own ur at the
+// sign-in. Nothing writes it any more: the app's start and the uninstall delete it.
 inline constexpr wchar_t kSidecarRunValue[] = L"URnetwork sidecar";
 
 // Deep-link / OAuth callback scheme (matches macOS `urnetwork://`).

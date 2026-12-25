@@ -157,6 +157,9 @@ class Screen : public std::enable_shared_from_this<Screen> {
   void SetHostFoot(const kit::FrameworkElement& foot);
   // It reads nothing of the sidecar, so it shows without one.
   void ShowsWithoutSidecar();
+  // The page of a computer that isn't in the person's network yet: it shows where every
+  // other one says that, with the way to this one.
+  void ShowsBeforeNetwork();
   // Said by each drawing: a password, a code, a key or the like stands on the screen, or
   // none does any more. While one does, the window is left out of screenshots, recordings
   // and shared screens, and the screen draws on in a minimized window, so that the secret
@@ -345,6 +348,7 @@ class Screen : public std::enable_shared_from_this<Screen> {
   bool canGoBack_ = false;
   winrt::Microsoft::UI::Xaml::FrameworkElement::SizeChanged_revoker sizeChanged_;
   bool needsSidecar_ = true;
+  bool needsNetwork_ = true;
   Sight sight_;
   bool showsSecret_ = false;
   // the host's, when the controllers were opened
@@ -353,12 +357,15 @@ class Screen : public std::enable_shared_from_this<Screen> {
   std::vector<std::unique_ptr<HeldBase>> held_;
 };
 
-// The words for where the daemon stands, and what helps, as a page's body.
-// `restart` is asked first: it stops what `ur` runs.
-std::vector<kit::Item> HostStateItems(SidecarHost& host, std::function<void()> restart);
-// The same of any view of it: `act` gets the id of an action that needs no question.
-std::vector<kit::Item> HostStateItems(const DesktopDaemon::View& daemon, std::function<void(const std::string&)> act,
-                                      std::function<void()> restart);
+// The words for where the daemon, or with a sidecar this computer, stands, and what helps, as
+// a page's body.
+struct HostStateActs {
+  // gets the id of what helps
+  std::function<void(const std::string& actionId)> act;
+  // opens the page where the person goes on: the set-up, the wait, or lost keys
+  std::function<void(const std::string& screen)> open;
+};
+std::vector<kit::Item> HostStateItems(const DesktopDaemon::View& daemon, HostStateActs acts);
 // `body`, which scrolls itself, over `foot`.
 kit::FrameworkElement OverFoot(const kit::FrameworkElement& body, const kit::FrameworkElement& foot);
 

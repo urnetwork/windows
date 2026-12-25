@@ -1,9 +1,9 @@
 // The deleted account's page over the sign-in page (DeletedNetworkScreen.h). While the
-// sign-in page shows and nobody is signed in, it asks the sidecar's daemon that runs on
-// this computer, in this app or as the person's own `ur`, whether the server told it that
-// its account or team is gone. It starts none, and where none runs nothing shows. The
-// erase stands behind the person's press alone, and the daemon asks the server once more
-// where it hasn't heard it itself.
+// sign-in page shows and nobody is signed in, it asks the sdk whether this computer still
+// has something of the network whose sign-in ended because it was deleted, now or before
+// this app was started again (Host/DeletedNetworkKept.h). The sdk starts the services in
+// this app only where there is something, and stops them with the page. The erase stands
+// behind the person's press alone.
 //
 // UI thread only.
 //
@@ -25,13 +25,13 @@ namespace urnw::sidecar::account {
 
 class DeletedNetworkScreen;
 
-// The page's controller with the sidecar it stands on, which is nobody's sign-in's: the
-// two close together.
+// The page's controller with the daemon it opens from, which is nobody's sign-in's: the
+// two close together, the page first, so that the daemon follows no next sign-in.
 class SignedOutNetwork {
  public:
   SignedOutNetwork() = default;
-  SignedOutNetwork(urnet::Sidecar sidecar, urnet::SidecarDeletedNetworkViewController controller)
-      : sidecar_(std::move(sidecar)), controller_(std::move(controller)) {}
+  SignedOutNetwork(urnet::SidecarDaemon daemon, urnet::SidecarDeletedNetworkViewController controller)
+      : daemon_(std::move(daemon)), controller_(std::move(controller)) {}
   explicit operator bool() const { return static_cast<bool>(controller_); }
 
   auto addListener(std::function<void()> listener) const {
@@ -42,14 +42,14 @@ class SignedOutNetwork {
   void stop() const { controller_.stop(); }
   void close() const {
     controller_.close();
-    sidecar_.close();
+    daemon_.close();
   }
 
   void erase(const std::string& key) const { controller_.erase(key); }
   void dismiss(const std::string& key) const { controller_.dismiss(key); }
 
  private:
-  urnet::Sidecar sidecar_;
+  urnet::SidecarDaemon daemon_;
   urnet::SidecarDeletedNetworkViewController controller_;
 };
 
@@ -65,15 +65,15 @@ class DeletedNetworkPane {
   kit::FrameworkElement root() const;
   // Whether it has something to say: it then stands in the sign-in page's place.
   bool shows() const { return shows_; }
-  // The sign-in page is there and nobody is signed in, or that is over. `networkName` is
-  // that of the sign-in the server has just ended with its account, "" where none is known.
-  void SetSignedOut(bool signedOut, const std::string& networkName);
+  // The sign-in page is there and nobody is signed in, or that is over.
+  void SetSignedOut(bool signedOut);
   void SetSight(const Sight& sight);
 
  private:
   void Draw(const urnet::SidecarDeletedNetworkSnapshot* now);
   void SetShows(bool shows);
 
+  SidecarHost& host_;
   const std::function<void()> onShows_;
   const std::shared_ptr<DeletedNetworkScreen> screen_;
   bool signedOut_ = false;

@@ -7,6 +7,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -230,7 +231,8 @@ func TestExitDrainQuitIsBounded(t *testing.T) {
 // session through Quit; a close request (taskkill, an installer, the Restart
 // Manager) through the wait alone, the service left as it is; and a host that
 // still has a pass or the quit running is left to the process exit, never
-// destroyed under it.
+// destroyed under it. The sidecar ends beside all of that: it is asked first
+// and waited for last, so the user's Disconnect never waits for it.
 func TestExitDrainEveryEndingSettles(t *testing.T) {
 	controller := appControllerSource(t)
 	shutdown := definitionBody(t, "AppController.cpp", controller,
@@ -238,11 +240,20 @@ func TestExitDrainEveryEndingSettles(t *testing.T) {
 	quitRequireSequence(t, "AppController::Shutdown", shutdown,
 		regexp.QuoteMeta("tray_.Destroy();"),
 		regexp.QuoteMeta("if (window_) window_.Close();"),
+		regexp.QuoteMeta("const auto start = std::chrono::steady_clock::now();"),
+		regexp.QuoteMeta("const auto sidecarCap = exitdrain::SidecarCapFor(plan.stopService);"),
+		regexp.QuoteMeta("sidecar_.BeginEnd("),
 		regexp.QuoteMeta("if (plan.stopService) sdk_.Quit();"),
 		regexp.QuoteMeta("else sdk_.SettleCommandsForExit(std::chrono::steady_clock::now() + exitdrain::kCommandsCap);"),
 		regexp.QuoteMeta("if (!sdk_.ExitSettled()) LeaveAppToProcessExit();"),
-		regexp.QuoteMeta("if (!sidecarEnded) LeaveAppToProcessExit();"),
+		regexp.QuoteMeta("if (!sidecar_.AwaitEnd(start + sidecarCap)) LeaveAppToProcessExit();"),
 		regexp.QuoteMeta("if (auto app = Application::Current()) app.Exit();"))
+	// the package's wait for the app is longer (update_apply_wiring_test.go)
+	provideRequire(t, "ExitDrain.h", readCommonSource(t, "ExitDrain.h"),
+		"kCloseRequestCap{"+strconv.Itoa(closeRequestCapMillis)+"};")
+	if strings.Count(controller, "sidecar_.AwaitEnd(") != 1 {
+		t.Error("AppController.cpp must wait for the sidecar once, after the service's stop")
+	}
 	leave := definitionBody(t, "AppController.cpp", controller, "void LeaveAppToProcessExit() {")
 	provideRequire(t, "LeaveAppToProcessExit", leave, "(void)g_app.release();")
 	if strings.Count(controller, "LeaveAppToProcessExit()") != 3 {

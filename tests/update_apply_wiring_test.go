@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -2027,6 +2028,9 @@ func TestUpdateApplyWiringRejectsWeakerWorkers(t *testing.T) {
 	}
 }
 
+// Common/ExitDrain.h's kCloseRequestCap, which TestExitDrainEveryEndingSettles holds to it.
+const closeRequestCapMillis = 20000
+
 // The package closes the running app before it replaces its files, and the
 // close can never fail the install:
 //   - one util:CloseApplication, for URnetwork.exe, by WM_CLOSE alone, with
@@ -2049,6 +2053,9 @@ func TestUpdateApplyWiringRejectsWeakerWorkers(t *testing.T) {
 // during an upgrade, whose new version installs from there; the folder's path
 // is set on every install, since WixRemoveFoldersEx fails a row whose
 // property is empty.
+//
+// The app may take closeRequestCapMillis to close, since its sidecar finishes the act under way first, and the package
+// waits longer than that.
 func checkInstallerCloseAndRelaunch(document xmlNode) []string {
 	var problems []string
 	closes := document.descendants(utilNamespace, "CloseApplication")
@@ -2073,8 +2080,12 @@ func checkInstallerCloseAndRelaunch(document xmlNode) []string {
 				": before InstallValidate a deferred action fails every install with 2762")
 		}
 	}
-	if timeout, _ := closer.attribute("Timeout"); timeout == "" || len(timeout) > 2 {
-		problems = append(problems, "CloseApplication's Timeout is not a short, explicit number of seconds: "+timeout)
+	// longer than the app may take, whose sidecar finishes what it is doing first
+	// (Common/ExitDrain.h), and still short
+	timeout, _ := closer.attribute("Timeout")
+	if seconds, err := strconv.Atoi(timeout); err != nil || seconds*1000 <= closeRequestCapMillis || 60 < seconds {
+		problems = append(problems, fmt.Sprintf("CloseApplication's Timeout is %q seconds, want more than the app's own "+
+			"%d ms for a close request, and at most 60", timeout, closeRequestCapMillis))
 	}
 	closable := findByID(document.descendants(wixNamespace, "Property"), "URNETWORK_APP_CLOSABLE")
 	if closable == nil {
@@ -2250,12 +2261,13 @@ func TestUpdateApplyInstallerRejectsWeakerPackages(t *testing.T) {
 	}
 	source := string(data)
 	for _, tc := range []struct{ name, old, replacement string }{
-		{"TerminateProcess", `CloseMessage="yes" RebootPrompt="no" Timeout="15"`,
-			`CloseMessage="yes" RebootPrompt="no" TerminateProcess="1" Timeout="15"`},
-		{"an elevated close message", `CloseMessage="yes" RebootPrompt="no" Timeout="15"`,
-			`CloseMessage="yes" ElevatedCloseMessage="yes" RebootPrompt="no" Timeout="15"`},
-		{"WiX's default reboot prompt", `CloseMessage="yes" RebootPrompt="no" Timeout="15"`,
-			`CloseMessage="yes" Timeout="15"`},
+		{"TerminateProcess", `CloseMessage="yes" RebootPrompt="no" Timeout="30"`,
+			`CloseMessage="yes" RebootPrompt="no" TerminateProcess="1" Timeout="30"`},
+		{"an elevated close message", `CloseMessage="yes" RebootPrompt="no" Timeout="30"`,
+			`CloseMessage="yes" ElevatedCloseMessage="yes" RebootPrompt="no" Timeout="30"`},
+		{"no more time than the app may take", `RebootPrompt="no" Timeout="30"`, `RebootPrompt="no" Timeout="20"`},
+		{"WiX's default reboot prompt", `CloseMessage="yes" RebootPrompt="no" Timeout="30"`,
+			`CloseMessage="yes" Timeout="30"`},
 		{"a re-run of the installed package closes the app",
 			`Condition='URNETWORK_APP_CLOSABLE AND ((NOT Installed AND UPDATE_RELAUNCH = "1") OR REINSTALL OR REMOVE)'`,
 			`Condition='URNETWORK_APP_CLOSABLE AND (UPDATE_RELAUNCH = "1" OR Installed)'`},

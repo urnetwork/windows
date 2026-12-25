@@ -29,9 +29,10 @@ using winrt::Windows::Foundation::IInspectable;
 namespace {
 
 constexpr int kNoticeRow = 0;
-constexpr int kMigrationRow = 1;
-constexpr int kDestinationBarRow = 2;
-constexpr int kContentRow = 3;
+constexpr int kUpdateRow = 1;
+constexpr int kMigrationRow = 2;
+constexpr int kDestinationBarRow = 3;
+constexpr int kContentRow = 4;
 
 // a tab's icon, and the one that fills the empty side of a list
 constexpr double kIconSize = 20;
@@ -106,11 +107,12 @@ void SidecarShell::Build() {
   BuildContent();
   BuildKeys();
   planSheet_ = std::make_unique<compute::PlanSheet>(frame_.content, ContextFor({}));
+  signOut_ = std::make_unique<SignOutAsk>(frame_.content, ContextFor({}));
   privateInput_ = std::make_unique<settings::PrivateInput>(frame_.content, ContextFor({}), [this] { OnSecret(); });
   privateInput_->OnHost();
   plans_->OnHost();
   Fit();
-  migrationBar_->Show(Snapshot().bar.value_or(urnet::SidecarShellBar{}));
+  ShowLines();
 }
 
 void SidecarShell::BuildNavigation() {
@@ -165,9 +167,7 @@ void SidecarShell::BuildNavigation() {
 void SidecarShell::BuildContent() {
   const auto rows = frame_.content.RowDefinitions();
   rows.Clear();
-  rows.Append(RowOf(xaml::GridUnitType::Auto));
-  rows.Append(RowOf(xaml::GridUnitType::Auto));
-  rows.Append(RowOf(xaml::GridUnitType::Auto));
+  for (int row = 0; row < kContentRow; ++row) rows.Append(RowOf(xaml::GridUnitType::Auto));
   rows.Append(RowOf(xaml::GridUnitType::Star));
   listColumn_ = controls::ColumnDefinition();
   listColumn_.Width(xaml::GridLengthHelper::FromPixels(0));
@@ -186,6 +186,11 @@ void SidecarShell::BuildContent() {
   controls::Grid::SetRow(frame_.destinations, kContentRow);
   controls::Grid::SetColumn(frame_.destinations, 1);
 
+  updateLine_ = std::make_unique<TopLine>();
+  updateLine_->SetAction(kit::Action{.label = Loc("update"), .run = [weak = weak_from_this()] {
+                                       if (const auto self = weak.lock()) self->host_.Do("update_app");
+                                     }});
+  place(updateLine_->root(), kUpdateRow, 0, 2);
   migrationBar_ = std::make_unique<MigrationBar>([weak = weak_from_this()](const std::string& screenId) {
     const auto self = weak.lock();
     if (!self) return;
@@ -312,6 +317,7 @@ std::string SidecarShell::End() {
   ended_ = true;
   const Section section = navigator_.section();
 
+  signOut_.reset();
   privateInput_.reset();
   planSheet_.reset();
   // the screens first, with their controllers
@@ -337,7 +343,7 @@ std::string SidecarShell::End() {
   screens_.Children().Clear();
   const auto children = frame_.content.Children();
   for (const xaml::UIElement& own :
-       {migrationBar_->root().as<xaml::UIElement>(), destinationBar_.as<xaml::UIElement>(),
+       {updateLine_->root().as<xaml::UIElement>(), migrationBar_->root().as<xaml::UIElement>(), destinationBar_.as<xaml::UIElement>(),
         screens_.as<xaml::UIElement>(), listLine_.as<xaml::UIElement>(), emptyPane_.as<xaml::UIElement>(),
         toldBar_.as<xaml::UIElement>()}) {
     uint32_t index = 0;
@@ -642,11 +648,18 @@ void SidecarShell::ShowPreview(const std::string& name) {
 
 // ---- what the host says ------------------------------------------------------------
 
+void SidecarShell::ShowLines() {
+  // it closes nothing: what still works stays in reach under it
+  const bool old = Snapshot().update_required;
+  updateLine_->Say(old ? Loc("sidecar_update_required") : hstring{}, old ? "update" : "");
+  migrationBar_->Show(Snapshot().bar.value_or(urnet::SidecarShellBar{}));
+}
+
 void SidecarShell::OnHost() {
   plans_->OnHost();
   if (privateInput_) privateInput_->OnHost();
   ShowTabs();
-  migrationBar_->Show(Snapshot().bar.value_or(urnet::SidecarShellBar{}));
+  ShowLines();
   for (Place& place : places_) {
     if (place.first) place.first->OnHost();
     if (place.side) place.side->OnHost();

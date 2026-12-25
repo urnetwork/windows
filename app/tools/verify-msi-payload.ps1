@@ -49,8 +49,6 @@ param(
   #   - URnetworkUpdate.exe: the in-app update's elevated helper, and the
   #     target of the MSI's relaunch after an update. Without it an installed
   #     copy cannot update itself, and the relaunch fails.
-  #   ur.exe is not in this list, since a build without -UrDir has none:
-  #   -RequireUr asks for it, as a release does.
   [string[]]$RequireNames = @(
     "Microsoft.WindowsAppRuntime.dll",
     "Microsoft.ui.xaml.dll",
@@ -63,13 +61,32 @@ param(
     "URnetworkUpdate.exe"
   ),
 
-  # The app's own ur.exe, without which its sidecar screens find no daemon.
-  [switch]$RequireUr
+  # The programs that may be present, and no other: the app, its service, its
+  # update helper, and the Windows App SDK's RestartAgent.exe. The app runs its
+  # sidecar in its own process and ships no ur (sidecar DESIGN.md 18.4).
+  [string[]]$Programs = @(
+    "URnetwork.exe",
+    "urnetworkd.exe",
+    "URnetworkUpdate.exe",
+    "RestartAgent.exe"
+  ),
+
+  # The package must hold ur-engine.exe, the one program the app starts for a
+  # local model; without this switch it must not.
+  [switch]$Engine,
+
+  # The package must hold the compiler and the library of Go apps (go-apps).
+  [switch]$GoApps
 )
 
 $ErrorActionPreference = "Stop"
 
-if ($RequireUr) { $RequireNames += "ur.exe" }
+if ($Engine) {
+  $Programs += "ur-engine.exe"
+  $RequireNames += "ur-engine.exe"
+}
+if ($GoApps) { $RequireNames += @("manifest.json", "go-tool.wasm", "LICENSE", "runtime.a") }
+
 if (-not (Test-Path $MsiPath)) {
   throw "no MSI at $MsiPath"
 }
@@ -129,6 +146,11 @@ foreach ($name in $RequireNames) {
   if ($longNames -notcontains $name) {
     $failures += "required file '$name' is not in the MSI payload"
   }
+}
+
+# --- assert: no program but the known ones ------------------------------------
+foreach ($name in ($longNames | Where-Object { $_ -like "*.exe" -and $Programs -notcontains $_ })) {
+  $failures += "'$name' is in the MSI payload, which holds no program but $($Programs -join ', ')"
 }
 
 # --- assert: the packaged update helper polls the official feed ---------------

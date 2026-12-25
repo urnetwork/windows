@@ -15,20 +15,25 @@ namespace urnw::sidecar::bot {
 
 // The name over the models that stand together. A plan's is its own.
 kit::hstring TuningGroupWords(const urnet::SidecarTuningGroup& group);
-// Why a tuning stands still, and when it goes on where that is known.
-kit::hstring TuningPauseWords(const std::string& pauseId, int64_t untilMillis);
+// Why a tuning stands still, and when it goes on where that is known. `device` is the other
+// computer that the page shows, "" for this one, here and below.
+kit::hstring TuningPauseWords(const std::string& pauseId, int64_t untilMillis, const std::string& device);
 // Why a model can't be tuned.
 kit::hstring TuningWhyNotWords(const std::string& whyNotId, const std::string& whyNot, const std::string& pays);
 // Why the person's settings don't count now.
 kit::hstring TuningStaleWords(const std::string& staleId, const std::string& name);
 // What pays for a tuning, "" where nobody said.
-kit::hstring TuningPaysWords(const std::string& pays, const std::string& planName);
+kit::hstring TuningPaysWords(const std::string& pays, const std::string& planName, const std::string& device);
+// Why the other computer's tunings can't be read, "" where nothing says so.
+kit::hstring TuningUnreachableWords(const std::string& errorId, const std::string& device);
 // What a setting does, or its id.
 kit::hstring TuningSettingWords(const std::string& name);
 // "Runs: 84 of about 300"
 kit::hstring TuningRunsWords(int64_t runs, int64_t likelyAll);
 // "Runs: 84 of about 300 · Used $4.10 of $25 · 90 min left"
 kit::hstring TuningProgressWords(const urnet::SidecarTuningProgress& progress, bool running);
+// "About $3.30, at most $9"
+kit::hstring TuningCostWords(int64_t likelyNanoUsd, int64_t mostNanoUsd);
 // Why the last act wasn't done.
 kit::hstring TuningFailedWords(const urnet::SidecarModelTuningSnapshot& now);
 // What a limit has to be: an amount is written with a point in every language, as the sdk

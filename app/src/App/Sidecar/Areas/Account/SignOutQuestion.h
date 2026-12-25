@@ -25,6 +25,7 @@ struct SignOutActs {
   // The pages that help instead. Each ends the question first; null where there is none.
   std::function<void()> recoveryCode;
   std::function<void()> devices;
+  std::function<void()> unsavedWork;
 };
 
 // What a SheetSlot shows for a step that has a question. Cancel is the slot's.

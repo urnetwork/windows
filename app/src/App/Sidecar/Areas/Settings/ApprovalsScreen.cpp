@@ -111,7 +111,8 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
   }
 
   void AddOutcome(std::vector<kit::Item>& items, const Snapshot& snapshot) {
-    const hstring outcome = ApprovalOutcome(snapshot.outcome_id, snapshot.outcome_text, snapshot.closed_id);
+    const hstring outcome =
+        ApprovalOutcome(snapshot.outcome_id, snapshot.outcome_text, snapshot.outcome_unlock_id, snapshot.closed_id);
     if (outcome.empty()) return;
     items.push_back(
         MessageItem("outcome", outcome,
@@ -173,7 +174,12 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
       AddApprovalLines(items, "ids", detail.support_fields, std::move(ids));
     }
     Asked asked{.warnings = ApprovalWarningsOf(detail), .endsBefore = kIdsTitle};
-    if (detail.offers_approve) asked.request = ApprovalAsked(detail);
+    if (detail.offers_approve) {
+      asked.request = ApprovalAsked(detail);
+      if (const hstring prompt = ApprovalPromptWords(detail); !prompt.empty()) {
+        asked.said.push_back({.key = "prompt", .part = kit::Note{prompt}});
+      }
+    }
     item_->Show(std::move(items), std::move(asked), DecisionsOf(detail, deciding));
   }
 
@@ -482,6 +488,32 @@ void AddSamples(Areas& areas) {
   elsewhere.detail->elsewhere_id = urnet::SidecarPresenceKeyNone;
   elsewhere.detail->can_deny = elsewhere.detail->offers_approve = elsewhere.detail->can_approve = false;
   add("approval-elsewhere", elsewhere);
+
+  // what this computer's own agent asks: the code before the press, no unlock that came,
+  // and one that the unlock can't approve
+  Snapshot unlock = mail;
+  unlock.detail->asks_unlock = true;
+  unlock.detail->unlock_code = "4F7K9D";
+  add("approval-unlock", unlock);
+  unlock.outcome_id = urnet::SidecarApprovalsOutcomeUnlock;
+  unlock.outcome_unlock_id = urnet::SidecarUnlockNotSetUp;
+  add("approval-not-unlocked", unlock);
+  // what lasts, which the approval key approves after the unlock
+  Snapshot key = Sample(5);
+  key.detail = SampleDetail(0, "request", "share");
+  key.detail->meanings = urnet::SidecarApprovalNoteList{SampleNote(urnet::SidecarApprovalNoteKeyLasting)};
+  key.detail->asks_unlock = key.detail->asks_key = true;
+  key.detail->unlock_code = "4F7K9D";
+  key.detail->text = "Share a folder\nFolder: /plans\nWith: sam@example.com";
+  add("approval-unlock-key", key);
+  Snapshot lasting = Sample(5);
+  lasting.detail = SampleDetail(0, "request", "share");
+  lasting.detail->offers_approve = lasting.detail->can_approve = false;
+  lasting.detail->reasons =
+      urnet::SidecarApprovalNoteList{SampleNote(urnet::SidecarApprovalNoteUnlockLasting)};
+  lasting.detail->instead = SampleNote(urnet::SidecarApprovalNoteInsteadDeviceKey);
+  lasting.detail->text = "Share a folder\nFolder: /plans\nWith: sam@example.com";
+  add("approval-unlock-lasting", lasting);
 
   // a later core's ids, and what this device takes no approval of
   Snapshot refused = Sample(5);

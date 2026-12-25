@@ -143,7 +143,18 @@ func TestQuitTrayQuitStopsTheTunnelAndTheProviderThenExits(t *testing.T) {
 
 	controller := appControllerSource(t)
 	onQuit := quitSourceFrom(t, "AppController::Start", controller, "cb.onQuit = [this] {", "};")
-	provideRequire(t, "the tray's Quit callback", onQuit, "Shutdown(lifetime::Ending::Quit);")
+	// it asks where the end would lose an enclave that is being made, and there alone (owner decision 1260); not a close
+	// from outside, nor the session's end, which wait for nobody
+	provideRequireOrder(t, "the tray's Quit callback", onQuit, "if (!sidecar::MayQuit(windowHwnd_) || quitting_) return;",
+		"Shutdown(lifetime::Ending::Quit);")
+	if strings.Count(controller, "MayQuit(") != 1 {
+		t.Error("AppController asks before another end than the person's Quit")
+	}
+	question := stripComments(readAppSource(t, "Sidecar/Host/QuitQuestion.cpp"))
+	provideRequireOrder(t, "MayQuit", question, "if (!urnet::quitLosesEnclave()) return true;", "TaskDialogIndirect(")
+	provideRequire(t, "MayQuit", question, "config.nDefaultButton = IDCANCEL;", "return pressed == kQuitAnyway;")
+	provideRequire(t, "app.manifest", readAppSource(t, "app.manifest"),
+		`name="Microsoft.Windows.Common-Controls" version="6.0.0.0"`)
 
 	shutdown := definitionBody(t, "AppController.cpp", controller,
 		"void AppController::Shutdown(lifetime::Ending ending) {")

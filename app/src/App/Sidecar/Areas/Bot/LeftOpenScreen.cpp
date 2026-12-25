@@ -48,8 +48,10 @@ hstring StateWords(const Row& row) {
 }
 
 // How a waiting action that the person dropped ended: its request was taken back, or it
-// had started before the drop came. "" for all else.
+// had started before the drop came. Until the device it waits on says which, that this
+// isn't confirmed. "" for all else.
 hstring EndWords(const Row& row) {
+  if (row.drop_unconfirmed) return Loc("bot_thr_drop_unconfirmed");
   if (row.state == urnet::SidecarLeftOpenStateDropped && row.closed_by == kClosedTakenBack) {
     return Loc("bot_thr_drop_taken");
   }
@@ -411,7 +413,8 @@ class LeftOpenScreen final : public ListScreen<Controller, Snapshot, Row> {
       if (!value.empty()) facts.facts.push_back({label, value});
     };
     add(Loc("bot_thr_why"), NameText(item.why));
-    add(Loc("next"), FactsLine({StateWords(row), NameText(item.next)}));
+    const bool open = row.closed_millis <= 0;
+    add(Loc("next"), FactsLine({StateWords(row), open ? EndWords(row) : hstring{}, NameText(item.next)}));
     add(Loc("bot_thr_goes_on"), NameText(item.standing));
     if (0 < row.closed_millis) {
       const hstring end = EndWords(row);

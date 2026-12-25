@@ -4,26 +4,23 @@
 #include "Sidecar/Areas/Account/DeletedNetworkPane.h"
 
 #include "Sidecar/Areas/Account/DeletedNetworkScreen.h"
+#include "Sidecar/Host/DeletedNetworkKept.h"
 #include "Sidecar/Shell/Areas.h"
 
 namespace urnw::sidecar::account {
 namespace {
 
-// TODO(windows-missing): the daemon holder's own call, once the sdk has it: it also starts
-// this app's daemon where the app was started again with nobody signed in.
-SignedOutNetwork OpenSignedOut(const std::string& networkName) {
-  const std::optional<urnet::SidecarSettings> settings = urnet::defaultSidecarSettings();
-  if (!settings) return {};
-  urnet::Sidecar sidecar = urnet::newSidecarRemote({}, settings);
-  if (!sidecar) return {};
+SignedOutNetwork OpenSignedOut(const std::function<urnet::SidecarDaemon()>& open, const DeletedNetwork& network) {
+  urnet::SidecarDaemon daemon = open ? open() : urnet::SidecarDaemon{};
+  if (!daemon) return {};
   // whether it was the person's own account or a team they were in isn't known here
   urnet::SidecarDeletedNetworkViewController controller =
-      sidecar.openDeletedNetworkViewController(urnet::SidecarDeletedNetworkEither, networkName);
+      daemon.openDeletedNetworkViewController(network.id, urnet::SidecarDeletedNetworkEither, network.name);
   if (!controller) {
-    sidecar.close();
+    daemon.close();
     return {};
   }
-  return {std::move(sidecar), std::move(controller)};
+  return {std::move(daemon), std::move(controller)};
 }
 
 // The page leads nowhere and opens no sheet.
@@ -43,7 +40,8 @@ ScreenContext ContextOf(SidecarHost& host) {
 }  // namespace
 
 DeletedNetworkPane::DeletedNetworkPane(SidecarHost& host, std::function<void()> onShows)
-    : onShows_(std::move(onShows)),
+    : host_(host),
+      onShows_(std::move(onShows)),
       screen_(std::make_shared<DeletedNetworkScreen>(
           ContextOf(host),
           DeletedNetworkScreen::Acts{
@@ -61,11 +59,13 @@ DeletedNetworkPane::~DeletedNetworkPane() = default;
 
 kit::FrameworkElement DeletedNetworkPane::root() const { return screen_->root(); }
 
-void DeletedNetworkPane::SetSignedOut(bool signedOut, const std::string& networkName) {
+void DeletedNetworkPane::SetSignedOut(bool signedOut) {
   if (signedOut_ == signedOut) return;
   signedOut_ = signedOut;
   if (signedOut) {
-    holder_.Open([networkName] { return OpenSignedOut(networkName); });
+    const DeletedNetwork network = KeptDeletedNetwork();
+    if (network.id.empty()) return;
+    holder_.Open([open = host_.SignedOutDaemonOpener(), network] { return OpenSignedOut(open, network); });
   } else {
     holder_.Close();
     SetShows(false);
@@ -80,6 +80,8 @@ void DeletedNetworkPane::SetSight(const Sight& sight) {
 
 void DeletedNetworkPane::Draw(const urnet::SidecarDeletedNetworkSnapshot* now) {
   const bool shows = now && now->state_id != urnet::SidecarDeletedNetworkNone;
+  // nothing is left to ask about at the next start; after "Not now" there is
+  if (shows && now->state_id == urnet::SidecarDeletedNetworkErased) ForgetDeletedNetwork();
   if (shows) screen_->Draw(*now);
   SetShows(shows);
 }

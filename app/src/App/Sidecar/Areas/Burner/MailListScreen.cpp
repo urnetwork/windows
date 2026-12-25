@@ -251,6 +251,15 @@ class MailListScreen final : public ControllerScreen<Mail, MailSnapshot> {
                                             .press = [this] { context().open({place::kCleanup, "spam"}); }}}}});
     }
     if (now.unreadable) items.push_back({.key = "unreadable", .part = kit::Note{Loc("burner_unreadable")}});
+    if (now.trash) {
+      if (const char* const key = TrashKey(now.trash->state, now.trash->elsewhere, now.trash->device_name)) {
+        items.push_back({.key = "trash", .part = kit::Note{Say(key, InSentence(now.trash->device_name))}});
+      }
+      if (const int64_t count = now.trash->unerased_count; 0 < count) {
+        items.push_back({.key = "trash_unerased",
+                         .part = kit::Note{SayCount("burner_trash_unerased", count, std::wstring{CountText(count)})}});
+      }
+    }
     items.push_back({.key = "read",
                      .part = kit::Read{.view = view, .skeletonRowCount = 6, .retry = [this] { Refresh(); }}});
     return items;

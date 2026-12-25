@@ -16,6 +16,7 @@
 #include <nlohmann/json.hpp>
 
 #include "Sidecar/Areas/Bot/WorkWords.h"
+#include "Sidecar/Areas/Settings/ApprovalParts.h"
 #include "Sidecar/Areas/Settings/ApprovalWords.h"
 #include "Sidecar/Shell/Parts.h"
 #include "Sidecar/Shell/TextCard.h"
@@ -175,7 +176,9 @@ hstring RequestTitle(const urnet::SidecarRunRequest& request) {
   const hstring model = ModelName(request.model_name, request.model);
   if (purpose == urnet::SidecarRunPurposeDeliveryReview) return Loc("delivery_review_failed");
   if (purpose == urnet::SidecarRunPurposeProviderKey) return KeyStopWords(request);
-  if (purpose == urnet::SidecarRunPurposePlanLimit) return Say("plan_limit_title", InSentence(request.plan));
+  if (purpose == urnet::SidecarRunPurposePlanLimit && !request.plan.empty()) {
+    return Say("plan_limit_title", InSentence(request.plan));
+  }
   if (purpose == urnet::SidecarRunPurposeModelFailure && !model.empty()) {
     return Say("bot_run_model_stopped", InSentence(model));
   }
@@ -565,6 +568,14 @@ WaitingCard ApprovalCard(const urnet::SidecarAgentApproval& approval, const RunC
                        .enabled = idle,
                        .busy = approval.deciding_id == decision};
   };
+  // why this device takes no yes, where Approve would be, and what helps
+  const std::vector<hstring> reasons = settings::ApprovalNoteTexts(detail.reasons);
+  settings::AddApprovalWarnings(items, key + "-reason", detail.reasons);
+  if (detail.instead) AddNote(items, key + "-instead", settings::ApprovalNoteText(*detail.instead));
+  if (detail.can_approve) {
+    if (detail.asks_key) settings::AddApprovalMeanings(items, key + "-key", detail.meanings);
+    AddNote(items, key + "-prompt", settings::ApprovalPromptWords(detail));
+  }
   std::vector<kit::Action> actions;
   if (detail.can_deny) actions.push_back(decision("bot_run_deny", urnet::SidecarDecisionDeny));
   if (detail.can_approve) {
@@ -577,13 +588,13 @@ WaitingCard ApprovalCard(const urnet::SidecarAgentApproval& approval, const RunC
     const bool failed = outcome == urnet::SidecarApprovalsOutcomeRefused;
     const hstring words = failed && !approval.outcome_text.empty()
                               ? NameText(approval.outcome_text)
-                              : settings::ApprovalOutcome(outcome, approval.outcome_text, {});
+                              : settings::ApprovalOutcome(outcome, approval.outcome_text, approval.outcome_unlock_id, {});
     if (failed) {
       card.problem = words;
     } else {
       AddSaid(items, key + "-outcome", words, kit::Tone::Neutral);
     }
-  } else if (actions.empty()) {
+  } else if (actions.empty() && reasons.empty() && !detail.instead) {
     AddNote(items, key + "-elsewhere", AnswerOnWords(approval.answer_devices, approval.answer_devices_more));
   }
   items.push_back({.key = key + "-acts", .part = kit::Actions{.actions = std::move(actions), .equal = true}});
@@ -604,8 +615,11 @@ WaitingCard DialogCard(const urnet::SidecarThreadRow& row, const DialogState& st
   const urnet::SidecarThreadRequestView& request = *row.request;
   const std::string& id = request.request_id;
   const std::string key = "dialog-" + id;
-  WaitingCard card{.key = key,
-                   .title = request.title.empty() ? Loc("bot_run_request_title") : NameText(request.title)};
+  // the harness's own question, in the same words as one of this computer
+  urnet::SidecarRunRequest named;
+  named.purpose = request.purpose;
+  named.title = request.title;
+  WaitingCard card{.key = key, .title = RequestTitle(named)};
   card.asked = request.title + "\n" + request.message;
   for (const std::string& option : ValuesOf(request.options)) card.asked += "\n" + option;
   if (row.untrusted) card.warning = Loc("bot_run_untrusted_text");
@@ -630,9 +644,16 @@ WaitingCard DialogCard(const urnet::SidecarThreadRow& row, const DialogState& st
     AddNote(card.items, key + "-where", Loc("bot_run_request_elsewhere"));
   } else if (request.method == urnet::SidecarRunRequestSelect) {
     std::vector<kit::Row> rows;
+    const std::vector<std::string> choices = ValuesOf(request.choices);
     for (const std::string& option : ValuesOf(request.options)) {
+      urnet::SidecarRunRequestOption worded;
+      worded.option = option;
+      // what a paid model is and costs stands in the option's own text alone
+      if (rows.size() < choices.size() && choices[rows.size()] != urnet::SidecarRunChoicePaidModel) {
+        worded.choice = choices[rows.size()];
+      }
       rows.push_back({.key = key + "-" + std::to_string(rows.size()),
-                      .title = NameText(option),
+                      .title = ChoiceWords(worded),
                       .whole = true,
                       .enabled = state.idle,
                       .press = answer("value", option)});

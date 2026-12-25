@@ -22,4 +22,10 @@ bool SetLaunchAtStartup(bool enabled);
 // --autostart). Never creates one.
 void RefreshLaunchAtStartup();
 
+// At each launch: deletes the value that started an earlier build's own ur at the
+// sign-in (ids::kSidecarRunValue), with Task Manager's record of it. The app runs
+// the sidecar itself, so nothing takes its place: only the toggle above registers
+// anything.
+void RemoveSidecarStart();
+
 }  // namespace urnw

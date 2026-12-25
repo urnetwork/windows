@@ -255,6 +255,7 @@ class SessionsScreen final : public ListScreen<Controller, Snapshot, Session> {
                  .ifRoom = FactsLine({session.period == urnet::SidecarSessionPeriodYesterday
                                           ? HourText(session.last_millis)
                                           : AgoText(session.last_millis)})};
+    if (session.cut_off) row.supporting = row.supporting + L"\n" + Loc("bot_session_cut_off");
     const auto choose = [this, key = session.key, version = session.version] {
       Act([key, version](const Controller& c) { c.choose(key, version); });
     };
