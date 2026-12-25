@@ -20,6 +20,9 @@ using pages::Loc;
 void AddStorageHome(Areas& areas);
 // ST7 to ST16.
 void AddStorageMove(Areas& areas);
+// ST7's argument from the page where a Team is bought: its storage has to be with
+// URnetwork first, and the page leads back there.
+inline constexpr const char* kMoveForTeam = "team";
 // ST18.
 void AddPairedDevices(Areas& areas);
 
