@@ -930,6 +930,22 @@ void HolderCases() {
     Check(count == 1 && h.record->calls.back() == "close", "holder: a drawing may close the page");
   }
   {
+    // a drawing that fails is told, and the next change is drawn
+    Held h;
+    h.onDraw = [](const std::string& text) {
+      if (text == "one" || text == "none") throw std::runtime_error("synthetic");
+    };
+    h.Open();
+    h.Settle();
+    Check(h.failures == Texts{"draw"}, "holder: a drawing that throws is told, and goes no further");
+    h.Become(2, "two");
+    h.Settle();
+    Check(h.drawn == Texts({"one", "two"}), "holder: and the next snapshot is drawn");
+    h.holder->Open([] { return FakeController(); });
+    h.Settle();
+    Check(h.failures == Texts({"draw", "draw"}), "holder: also where there is no controller to draw");
+  }
+  {
     // no controller to hold: the page is told once
     Held h;
     h.holder->Open([] { return FakeController(); });

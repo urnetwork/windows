@@ -200,7 +200,7 @@ class ControllerHolder {
       });
       if (!held->controller) {
         held->loops.main([held] {
-          if (const auto deliver = held->deliver) deliver(nullptr);
+          if (const auto deliver = held->deliver) held->Try("draw", [&] { deliver(nullptr); });
         });
         return;
       }
@@ -259,8 +259,9 @@ class ControllerHolder {
         if (!deliver) return;
         if (held->drawnVersion < snapshot->version) {
           held->drawnVersion = snapshot->version;
-          deliver(snapshot);
+          held->Try("draw", [&] { deliver(snapshot); });
         }
+        // also after a drawing that failed: the next change is drawn again
         ReadEnded(held);
       });
     }
