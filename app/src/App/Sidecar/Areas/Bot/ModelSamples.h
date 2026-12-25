@@ -12,6 +12,7 @@ urnet::SidecarModelPickerSnapshot SampleModels();
 urnet::SidecarModelPickerSnapshot SampleModelsAll();
 urnet::SidecarModelPickerSnapshot SampleModelsFound();
 urnet::SidecarModelPickerSnapshot SampleModelsFailed();
+urnet::SidecarModelPickerSnapshot SampleModelsLocalNone();
 // T48: a pair with its figures, and this device's own model with its file
 urnet::SidecarModelPickerSnapshot SampleModelsCombination();
 urnet::SidecarModelPickerSnapshot SampleModelsOwn();

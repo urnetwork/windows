@@ -13,6 +13,7 @@ account_connected_apps
 account_plans
 account_sign_in_body
 account_sign_in_not_kept
+account_sign_in_other
 account_sign_in_other_account
 account_sign_in_title
 account_storage
@@ -1504,6 +1505,7 @@ browse_locations
 build_right
 burner_add_copies
 burner_add_inbox
+burner_address_bounces
 burner_address_label
 burner_address_receives_until
 burner_all
@@ -1630,6 +1632,21 @@ burner_done_spam
 burner_done_trash
 burner_edit_inbox
 burner_edit_message
+burner_end_account
+burner_end_burn
+burner_end_burn_failed
+burner_end_burned
+burner_end_confirm
+burner_end_confirm_kept
+burner_end_delete
+burner_end_delete_failed
+burner_end_deleted
+burner_end_kept
+burner_end_open
+burner_end_unsubscribe
+burner_end_unsubscribe_no_answer
+burner_end_unsubscribe_offline
+burner_end_unsubscribe_refused
 burner_file_unmarked
 burner_files_stay
 burner_filter_home
@@ -1730,7 +1747,11 @@ burner_link_line
 burner_link_open
 burner_link_title
 burner_live_from
+burner_login_back_burned
+burner_login_done
+burner_login_done_title
 burner_login_mail_from
+burner_login_trash_ends
 burner_logins
 burner_logins_failed
 burner_logins_not_consented
@@ -2503,6 +2524,7 @@ delete_account_subscription_not_cancelled
 delete_account_subscription_stripe
 delete_account_subscriptions_check_failed
 delete_account_subscriptions_checking
+delete_account_type_network_name
 deleted_network_account
 deleted_network_body
 deleted_network_checking
@@ -5245,6 +5267,10 @@ team_create_storage
 team_create_upgrade
 team_custom_domain
 team_delete_action
+team_delete_effect
+team_delete_failed
+team_delete_key_warning
+team_delete_storage
 team_domain_add
 team_domain_add_note
 team_domain_failing
@@ -5278,6 +5304,7 @@ team_mdm_profile
 team_network_switch
 team_oauth_client_end_effect
 team_oauth_clients
+team_one_owner_advice
 team_own_role_addresses
 team_own_role_addresses_about
 team_own_role_devices
@@ -5615,6 +5642,7 @@ team_sign_done
 team_sign_missing
 team_sign_on_approvals
 team_sign_owed
+team_sign_owner_needed
 team_sign_pending
 team_sign_superseded
 team_sign_waits

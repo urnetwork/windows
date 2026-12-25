@@ -108,6 +108,10 @@
     <value>Não foi possível guardar este início de sessão. Tente novamente.</value>
     <comment>The account's pages (sessions, devices, plan, password, deletion), a card in place of a page's content, after the app was started again: the app doesn't keep the account's sign-in where other programs of the computer could read it, so it asks for it once per start. The sign-in itself went well, but the app couldn't keep it for the time that it runs, so the pages stay closed.</comment>
   </data>
+  <data name="account_sign_in_other" xml:space="preserve">
+    <value>Essa é outra conta. Nada mudou.</value>
+    <comment>A sign-in to the account again, on a computer whose device stays signed in (AccountSignIn.swift): the person signed in to another account than this device's, or with a name that has none. The sign-in page stays open for another try, and the device keeps what it had.</comment>
+  </data>
   <data name="account_sign_in_other_account" xml:space="preserve">
     <value>Essa é outra conta. Inicie sessão com a conta que este dispositivo utiliza ou termine primeiro a sessão.</value>
     <comment>The account's pages (sessions, devices, plan, password, deletion), a card in place of a page's content, after the app was started again: the app doesn't keep the account's sign-in where other programs of the computer could read it, so it asks for it once per start. The person signed in with another account than the one that this device is set up with, so nothing was changed. sign_out is the button that takes the device out of its account.</comment>
@@ -4923,8 +4927,8 @@
     <comment>Bot file editor (T43–T46). An agent wants to change this file</comment>
   </data>
   <data name="bot_file_warning" xml:space="preserve">
-    <value>Os ficheiros exportados deixam de estar protegidos pelo sidecar.</value>
-    <comment>Bot file editor (T43–T46). Exported files are no longer protected by sidecar.</comment>
+    <value>Os ficheiros exportados deixam de estar protegidos pela URnetwork.</value>
+    <comment>Bot file editor (T43–T46). Exported files are no longer protected by URnetwork.</comment>
   </data>
   <data name="bot_file_which" xml:space="preserve">
     <value>Qual ficheiro?</value>
@@ -5723,7 +5727,7 @@
     <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
   </data>
   <data name="bot_thr_blocked_harness" xml:space="preserve">
-    <value>Nenhum harness com sidecar está aberto em {}.</value>
+    <value>Nenhum harness com URnetwork está aberto em {}.</value>
     <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
   </data>
   <data name="bot_thr_blocked_practice" xml:space="preserve">
@@ -6624,6 +6628,10 @@ maneira certa</value>
     <value>Adicionar caixa</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The button beside the Inboxes heading: makes another email address.</comment>
   </data>
+  <data name="burner_address_bounces" xml:space="preserve">
+    <value>A partir de agora, os e-mails para este endereço são devolvidos ao remetente. Isto não pode ser anulado.</value>
+    <comment>The confirmation before a Burner address is deleted (Burn, Done with this login, a category's deletion, Stops now). From then on, senders get their mail back at once, and the address never works again.</comment>
+  </data>
   <data name="burner_address_label" xml:space="preserve">
     <value>Endereço</value>
     <comment>The Burner tab's sheet for adding another email address (B9 in DESIGN-UI.md). The label over the field for the part before the @, and what a screen reader calls it.</comment>
@@ -7216,6 +7224,70 @@ maneira certa</value>
     <value>Editar mensagem</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. A button on an email that waits for approval on another device, which cannot be changed until it is pressed.</comment>
   </data>
+  <data name="burner_end_account" xml:space="preserve">
+    <value>A sua conta em {} continua a existir. Para a eliminar, abra primeiro o site.</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. The app cannot delete the person's account at the website itself, and says so once. A button that opens the website is beside it. {site} is the website's name.</comment>
+  </data>
+  <data name="burner_end_burn" xml:space="preserve">
+    <value>Queimar {}</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. One of up to three steps, drawn as a list: what will happen, before it has. {address} is the login's email address.</comment>
+  </data>
+  <data name="burner_end_burn_failed" xml:space="preserve">
+    <value>Não foi possível queimar o endereço. O acesso mantém-se até isso acontecer.</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. One of up to three steps failed: the login's email address could not be burned, so the login wasn't deleted either. A button to try again is below.</comment>
+  </data>
+  <data name="burner_end_burned" xml:space="preserve">
+    <value>Endereço queimado</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. One of up to three steps, drawn as a list, is done: the login's email address was burned.</comment>
+  </data>
+  <data name="burner_end_confirm" xml:space="preserve">
+    <value>Queimar endereço e eliminar acesso</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. The button that does it, under the list of what will happen.</comment>
+  </data>
+  <data name="burner_end_confirm_kept" xml:space="preserve">
+    <value>Eliminar acesso</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. The button that does it where the address stays or is burned already: only the login is moved to the trash.</comment>
+  </data>
+  <data name="burner_end_delete" xml:space="preserve">
+    <value>Mover o acesso para o lixo durante 30 dias</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. One of up to three steps, drawn as a list: what will happen, before it has.</comment>
+  </data>
+  <data name="burner_end_delete_failed" xml:space="preserve">
+    <value>Não foi possível mover o acesso para o lixo.</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. One of up to three steps failed: the login could not be moved to the trash. A button to try again is below.</comment>
+  </data>
+  <data name="burner_end_deleted" xml:space="preserve">
+    <value>Acesso no lixo durante 30 dias</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. One of up to three steps, drawn as a list, is done: the login is in the trash.</comment>
+  </data>
+  <data name="burner_end_kept" xml:space="preserve">
+    <value>{0} mantém-se, porque também é usado noutros acessos: {1}</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. Here the address stays, because other logins use the same one, so nothing is unsubscribed or burned. {address} is the email address, {logins} the other logins' names, one or more, with commas.</comment>
+  </data>
+  <data name="burner_end_open" xml:space="preserve">
+    <value>Abrir site</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. The button beside the sentence that the person's account at the website is still there: it opens the website in the browser.</comment>
+  </data>
+  <data name="burner_end_unlock" xml:space="preserve">
+    <value>Confirme que já não precisa de {}</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. The words in the system's own prompt that asks for the person's fingerprint, face or screen lock before it is done. {site} is the website's name.</comment>
+  </data>
+  <data name="burner_end_unsubscribe" xml:space="preserve">
+    <value>Cancelar a subscrição das listas de {}</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. One of up to three steps, drawn as a list: what will happen, before it has. {site} is the website's name.</comment>
+  </data>
+  <data name="burner_end_unsubscribe_no_answer" xml:space="preserve">
+    <value>A lista não respondeu. A subscrição pode continuar ativa.</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. The website's mailing list could not be left. The next step, burning the address, goes on all the same. The list's server gave no answer.</comment>
+  </data>
+  <data name="burner_end_unsubscribe_offline" xml:space="preserve">
+    <value>Não foi possível contactar a lista. A subscrição continua ativa.</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. The website's mailing list could not be left. The next step, burning the address, goes on all the same. This device could not reach the list.</comment>
+  </data>
+  <data name="burner_end_unsubscribe_refused" xml:space="preserve">
+    <value>A lista recusou cancelar a subscrição.</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. The website's mailing list could not be left. The next step, burning the address, goes on all the same. The list's server said no.</comment>
+  </data>
   <data name="burner_file_failed" xml:space="preserve">
     <value>Não foi possível ler o ficheiro. Tente novamente.</value>
     <comment>One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. On the sheet of a file that came with the email: the file could not be read after Save or Open.</comment>
@@ -7716,9 +7788,25 @@ maneira certa</value>
     <value>Este dispositivo não consegue carregar imagens da Web.</value>
     <comment>One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Above an email whose images are on the web, on a device that has no private way to fetch them. There is no button.</comment>
   </data>
+  <data name="burner_login_back_burned" xml:space="preserve">
+    <value>O acesso voltou. O endereço continua queimado.</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login was taken out of the trash again. Its private email address was burned before, so mail to it stays refused.</comment>
+  </data>
+  <data name="burner_login_done" xml:space="preserve">
+    <value>Já não preciso deste acesso</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. The button on the login's card.</comment>
+  </data>
+  <data name="burner_login_done_title" xml:space="preserve">
+    <value>Já não precisa de {}?</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. The title of the sheet that shows what will happen, before the person confirms it. {site} is the website's name.</comment>
+  </data>
   <data name="burner_login_mail_from" xml:space="preserve">
     <value>Quem enviou correio</value>
     <comment>Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. The menu action of a login, and the title of the sheet it opens, which lists who has sent mail to that login's address.</comment>
+  </data>
+  <data name="burner_login_trash_ends" xml:space="preserve">
+    <value>Eliminado definitivamente em {}</value>
+    <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login in the trash, under its name. {date} is a day, such as March 3.</comment>
   </data>
   <data name="burner_logins" xml:space="preserve">
     <value>Inícios de sessão</value>
@@ -7923,6 +8011,10 @@ maneira certa</value>
   <data name="burner_outcome_queued" xml:space="preserve">
     <value>À espera que um dos seus computadores a envie.</value>
     <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The phone cannot send mail to the internet itself: one of the person's own computers does.</comment>
+  </data>
+  <data name="burner_outcome_queued_here" xml:space="preserve">
+    <value>A enviar…</value>
+    <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. This device is sending it now.</comment>
   </data>
   <data name="burner_outcome_queued_needs_computer" xml:space="preserve">
     <value>Ainda não foi enviada. Para a enviar é preciso um computador com o ur em execução e o correio ativado.</value>
@@ -8189,7 +8281,7 @@ maneira certa</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
   </data>
   <data name="burner_records_device" xml:space="preserve">
-    <value>Abra o sidecar em {} para restaurar a chave. O correio continua a chegar.</value>
+    <value>Abra o URnetwork em {} para restaurar a chave. O correio continua a chegar.</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
   </data>
   <data name="burner_records_dmarc" xml:space="preserve">
@@ -8603,6 +8695,14 @@ maneira certa</value>
   <data name="burner_send_busy" xml:space="preserve">
     <value>Ainda não foi enviada. Tente novamente daqui a pouco.</value>
     <comment>Writing an email in the Burner tab, in the five-tab app, also once it is opened from the Outbox. Burner, a product name, is the app's private email and password manager. The person pressed Send while the app's mail was busy for a moment: the email surely did not go, nothing is wrong with it, and Send is still there.</comment>
+  </data>
+  <data name="burner_send_keep_open" xml:space="preserve">
+    <value>Mantenha a app aberta até ser enviada.</value>
+    <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. It is said once under an email that this phone is sending itself: the phone sends it only while the app is open.</comment>
+  </data>
+  <data name="burner_send_keep_open_page" xml:space="preserve">
+    <value>Mantenha esta página aberta até ser enviada.</value>
+    <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. This is the app on the web, at ur.io. It is said once under an email that this page is sending itself: it is sent only while the page is open.</comment>
   </data>
   <data name="burner_send_when_approved" xml:space="preserve">
     <value>Enviar após aprovação</value>
@@ -15342,8 +15442,8 @@ maneira certa</value>
     <comment>Android account plans and the Google AI connection screen. This removes the plan’s login from the enclave.</comment>
   </data>
   <data name="google_plan_footer" xml:space="preserve">
-    <value>O Google AI corre no Antigravity do Google. O sidecar nunca vê as suas credenciais Google.</value>
-    <comment>Android account plans and the Google AI connection screen. Google AI runs in Google’s own Antigravity. sidecar never sees your Google login.</comment>
+    <value>O Google AI corre no Antigravity do Google. A URnetwork nunca vê as suas credenciais Google.</value>
+    <comment>Android account plans and the Google AI connection screen. Google AI runs in Google’s own Antigravity. URnetwork never sees your Google login.</comment>
   </data>
   <data name="google_plan_identity" xml:space="preserve">
     <value>Sessão como {}</value>
@@ -17321,8 +17421,8 @@ lhe enviámos para verificar a sua identidade.</value>
     <comment>Reason an attached session cannot receive a task. TEE means trusted execution environment.</comment>
   </data>
   <data name="models_tee_only_scope" xml:space="preserve">
-    <value>Só os modelos nos seus dispositivos e em hardware verificado leem o seu trabalho através do sidecar. As suas subscrições não são usadas. As suas ferramentas de programação não recebem tarefas e só recebem ficheiros e correio através do ur se chamarem os modelos através do ur. Os seus agentes pedem autorização antes de escrever ao apoio.</value>
-    <comment>Privacy explanation below the TEE only switch on T4 and T49. Plans are personal model subscriptions. Harnesses are coding tools such as Claude Code or Codex. Keep sidecar and ur as product names.</comment>
+    <value>Só os modelos nos seus dispositivos e em hardware verificado leem o seu trabalho através da URnetwork. As suas subscrições não são usadas. As suas ferramentas de programação não recebem tarefas e só recebem ficheiros e correio através do ur se chamarem os modelos através do ur. Os seus agentes pedem autorização antes de escrever ao apoio.</value>
+    <comment>Privacy explanation below the TEE only switch on T4 and T49. Plans are personal model subscriptions. Harnesses are coding tools such as Claude Code or Codex. Keep URnetwork and ur as product names.</comment>
   </data>
   <data name="models_title" xml:space="preserve">
     <value>Modelos</value>
@@ -23375,7 +23475,7 @@ conteúdo do mundo</value>
     <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A category in the gallery of skills: business work and writing texts.</comment>
   </data>
   <data name="skills_claude" xml:space="preserve">
-    <value>A Anthropic não suporta este modelo no Claude Code. O Sidecar testa-o em cada versão.</value>
+    <value>A Anthropic não suporta este modelo no Claude Code. A URnetwork testa-o em cada versão.</value>
     <comment>Android personal skill review, claude.</comment>
   </data>
   <data name="skills_commands" xml:space="preserve">
@@ -26070,6 +26170,10 @@ como ela deveria ser.</value>
     <value>Clientes OAuth</value>
     <comment>Android Account and Team: OAuth clients section; status appears on the next line.</comment>
   </data>
+  <data name="team_one_owner_advice" xml:space="preserve">
+    <value>Esta equipa tem apenas um proprietário. Se perder os dispositivos e não tiver uma chave de recuperação, ninguém poderá nomear outro. Torne também uma segunda pessoa proprietária.</value>
+    <comment>Team, People (owner decision 1315): a note above the list while the team has only one Owner, for somebody who can change that. Making somebody an Owner takes an Owner’s signature, so a team whose only Owner is gone can never name another. Owner is the role team_people_role_owner; the recovery key is the one a person keeps for the time when their devices are lost.</comment>
+  </data>
   <data name="team_own_role_addresses" xml:space="preserve">
     <value>Espaço para {} dispositivos</value>
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. A size to choose for the role’s range of IP addresses.</comment>
@@ -27429,6 +27533,10 @@ como ela deveria ser.</value>
   <data name="team_sign_owed" xml:space="preserve">
     <value>Alterações por assinar</value>
     <comment>Sign another admin’s change of a team (Team, Access rules, Waiting): some changes of the admins need the signatures of several admins. To sign is an admin’s device signing the change, not signing in. On the Team page, before how many changes wait for this person’s signature: “Changes to sign” and the number.</comment>
+  </data>
+  <data name="team_sign_owner_needed" xml:space="preserve">
+    <value>Um proprietário também tem de assinar.</value>
+    <comment>A Team’s access in the apps (TM5 in DESIGN-UI.md; owner decision 1315): in the sheet that changes a person’s role, before an Admin signs, and beside a change that waits for signatures. Admins’ signatures aren’t enough for it: one of them has to be an Owner’s. Owner is the role’s name, as in team_people_role_owner.</comment>
   </data>
   <data name="team_sign_pending" xml:space="preserve">
     <value>Assinado neste dispositivo. Não foi possível confirmar que chegou, por isso é enviado de novo quando estiver online.</value>
