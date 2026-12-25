@@ -150,7 +150,7 @@ class TeamScreen final : public ControllerScreen<Controller, Snapshot> {
       items.push_back(WordsItem("plan", Loc("team_create_features")));
       // not before it is known whether it is for sale
       if (!soon && PlanAnswered()) {
-        items.push_back({.key = "buy", .part = kit::Group{{PageRow(kTeamPlan, Loc("team_create_upgrade"))}}});
+        items.push_back({.key = "buy", .part = kit::Group{{PageRow(kTeamPlan, Loc("team_plan_info"))}}});
       }
     }
     if (now.account_id == urnet::SidecarTeamAccountMember) {
