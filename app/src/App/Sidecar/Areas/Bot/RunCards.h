@@ -179,6 +179,8 @@ struct DialogState {
   // what is typed in it, and what runs with each change of that
   std::string text;
   std::function<void(const std::string& requestId, const std::string& text)> edited;
+  // opens the page of who can read the work, which any device can accept
+  std::function<void()> tiers;
 };
 WaitingCard DialogCard(const urnet::SidecarThreadRow& row, const DialogState& state, TypedFields& fields);
 // In a run `openRun` is null: it is the run.

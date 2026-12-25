@@ -49,8 +49,9 @@ struct AttachedTask {
   std::function<void(const std::string& text)> edited;
   std::function<void()> send;
 };
-// The one sheet of a send, in each of its steps: the task, which session, the
-// harness's disclosure, and why it couldn't be sent. `send` is null before there is one.
+// The one sheet of a send, in each of its steps: the task, which session, and why it
+// couldn't be sent. `send` is null before there is one. Who can read the work comes once
+// before a first one, on a sheet of its own (TiersScreen.h).
 SheetParts AttachedSendSheet(const urnet::SidecarAttachedSend* send, const AttachedTask& task,
                              const AsksAttached& ask);
 

@@ -14,10 +14,12 @@
 #include "Sidecar/Areas/Bot/AttachedParts.h"
 #include "Sidecar/Areas/Bot/Composer.h"
 #include "Sidecar/Areas/Bot/Conversation.h"
+#include "Sidecar/Areas/Bot/ModelWords.h"
 #include "Sidecar/Areas/Bot/RunHead.h"
 #include "Sidecar/Areas/Bot/RunSecrets.h"
 #include "Sidecar/Areas/Bot/RunSheets.h"
 #include "Sidecar/Areas/Bot/ThreadList.h"
+#include "Sidecar/Areas/Bot/TiersScreen.h"
 #include "Sidecar/Areas/Compute/PlanCards.h"
 #include "Sidecar/Shell/Links.h"
 #include "Sidecar/Shell/Plans.h"
@@ -609,7 +611,10 @@ class RunScreen final : public Screen {
       }
     }
     if (const auto* requests = Of(view_.requests)) {
-      for (const auto& request : ValuesOf(requests->requests)) cards.push_back(RequestCard(request, acts_, fields_));
+      for (const auto& request : ValuesOf(requests->requests)) {
+        // the page of who can read the work stands over the session itself (DrawSheet)
+        if (request.kind != urnet::SidecarRunRequestModelTiers) cards.push_back(RequestCard(request, acts_, fields_));
+      }
     }
     if (const auto* questions = Of(view_.questions)) {
       for (const auto& question : ValuesOf(questions->questions)) {
@@ -712,6 +717,7 @@ class RunScreen final : public Screen {
                                                 }}}}});
         }
       }
+      if (run.no_model) AddNoModel(items, *run.no_model);
     }
     if (view_.thread) {
       int number = 0;
@@ -732,8 +738,33 @@ class RunScreen final : public Screen {
       if (0 < view_.run->draft_over_byte_count) {
         items.push_back({.key = "too-long", .part = kit::Note{Loc("bot_run_too_long")}});
       }
+      // the last one: Stop is in the menu of the line under it
+      if (view_.run->can_stop && view_.run->model && view_.run->model->stop_charged) {
+        items.push_back({.key = "stop-charged", .part = kit::Note{Loc("bot_run_stop_charged")}});
+      }
     }
     talk_.ShowFoot(std::move(items));
+  }
+
+  // Why the person has no model, and the pages that give them one. What they write stays in
+  // the field under it.
+  void AddNoModel(std::vector<kit::Item>& items, const urnet::SidecarNoModel& none) {
+    items.push_back({.key = "no-model", .part = kit::Note{NoModelWords(none.why_id)}});
+    kit::Group ways;
+    for (const auto& way : ValuesOf(none.ways)) {
+      std::optional<kit::Row> row = NoModelWayRow(way);
+      if (!row) continue;
+      row->end = kit::End::Go();
+      row->press = [this, id = way.way_id] {
+        // the list of models downloads it
+        if (id == urnet::SidecarNoModelWayDownload) return GoToModels();
+        Go(id == urnet::SidecarNoModelWayPlans ? "A6" : "T2");
+      };
+      ways.rows.push_back(std::move(*row));
+    }
+    if (ways.rows.empty()) return;
+    items.push_back({.key = "ways-title", .part = kit::Note{Loc("model_none_ways")}});
+    items.push_back({.key = "ways", .part = std::move(ways)});
   }
 
   void StopTurn() {
@@ -844,7 +875,38 @@ class RunScreen final : public Screen {
     return details_ ? "details" : "";
   }
 
+  // The run that waits until the person read who can read its work, null for none.
+  const urnet::SidecarRunRequest* AsksForTiers() const {
+    const auto* requests = Of(view_.requests);
+    if (!requests) return nullptr;
+    for (const auto& request : ValuesOf(requests->requests)) {
+      if (request.kind == urnet::SidecarRunRequestModelTiers) return &request;
+    }
+    return nullptr;
+  }
+
+  // That page, once before the first run or task off this device. True while it is over
+  // the screen, in the place of any other sheet.
+  bool DrawTiers() {
+    const urnet::SidecarRunRequest* run = view_.run ? AsksForTiers() : nullptr;
+    const bool sends = view_.run && Sending() && Sending()->needs_tiers;
+    if (run || sends) sheet_.Show(root(), context(), {});
+    return tiers_.Show(
+        root(), context(), run || sends,
+        [this, sends, key = run ? run->key : std::string()] {
+          if (sends) {
+            AskAttached()([](const AttachedController& c) { c.cancelSend(); });
+            writes_ = false;
+            task_.clear();
+          } else if (requests_) {
+            requests_->Act([key](const urnet::SidecarRunRequestsViewController& c) { c.cancel(key); });
+          }
+        },
+        [this] { DrawSheet(); });
+  }
+
   void DrawSheet() {
+    if (DrawTiers()) return;
     const std::string wanted = WantedSheet();
     if (wanted == "compact" && compacts_ != wanted) *focus_ = view_.run->compact->focus;
     compacts_ = wanted;
@@ -1091,8 +1153,9 @@ class RunScreen final : public Screen {
   ControllerHolder<urnet::SidecarCloudUnfinishedViewController, urnet::SidecarCloudUnfinishedSnapshot>* unfinished_ =
       nullptr;
   Plans::Listening listening_;
-  // last, so it closes while what it draws still stands
+  // last, so they close while what they draw still stands
   OneSheet sheet_;
+  TiersOverAct tiers_;
 };
 
 }  // namespace

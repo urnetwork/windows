@@ -11,6 +11,7 @@
 #include "Sidecar/Areas/Bot/Conversation.h"
 #include "Sidecar/Areas/Bot/FeedScreen.h"
 #include "Sidecar/Areas/Bot/RemoteScreen.h"
+#include "Sidecar/Areas/Bot/TierParts.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/Plans.h"
 
@@ -206,12 +207,15 @@ class HarnessesScreen final : public ListScreen<Controller, Snapshot, Harness> {
     const int64_t count = static_cast<int64_t>(ValuesOf(harness.agents).size());
     kit::Row row{.key = harness.key,
                  .title = HarnessName(harness),
-                 .supporting = DeniedWords(harness.denied_by),
+                 .pill = TierPill(harness.tier_id),
+                 .supporting = !harness.denied_by.empty() ? DeniedWords(harness.denied_by)
+                               : harness.tier_off         ? Loc("model_tiers_enclave_off")
+                               : 0 < count                ? AgentCount(count)
+                                                          : hstring{},
                  .glyph = harness.kind == urnet::SidecarHarnessEnclave ? kEnclaveGlyph : kComputerGlyph,
                  .end = HarnessStatus(harness.status),
                  .selected = harness.key == openKey_};
     if (0 < count) {
-      row.supporting = AgentCount(count);
       row.press = [this, key = harness.key] {
         openKey_ = key;
         DrawAgents();
@@ -222,6 +226,7 @@ class HarnessesScreen final : public ListScreen<Controller, Snapshot, Harness> {
 
   // What runs on the one that is open, on a page of its own.
   void DrawAgents() {
+    if (!asked_.empty() && list().Find(asked_)) openKey_ = std::exchange(asked_, {});
     const Harness* harness = openKey_.empty() ? nullptr : list().Find(openKey_);
     if (!harness || ValuesOf(harness->agents).empty()) {
       openKey_.clear();
@@ -254,6 +259,8 @@ class HarnessesScreen final : public ListScreen<Controller, Snapshot, Harness> {
   std::optional<Snapshot> shown_;  // without its rows
   const std::shared_ptr<KeptText> query_ = std::make_shared<KeptText>();
   std::string openKey_;
+  // the harness whose agents show first, once it is among the rows; "" for none
+  std::string asked_ = route().argument;
   PageAct create_;
   // last, so it closes while what it draws still stands
   OneSheet key_;

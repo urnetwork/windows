@@ -1,0 +1,244 @@
+// SPDX-License-Identifier: MPL-2.0
+#include "pch.h"
+
+#include "Sidecar/Areas/Account/BridgeEnclave.h"
+
+#include <utility>
+
+#include "PageContext.h"
+#include "Sidecar/Areas/Account/TeamParts.h"
+#include "Sidecar/Areas/Bot/ModelWords.h"
+#include "Sidecar/Areas/Bot/RemoteScreen.h"
+#include "Sidecar/Areas/Bot/TierParts.h"
+#include "Sidecar/Areas/Compute/PlanWords.h"
+#include "Sidecar/Core/ListWindow.h"
+#include "Sidecar/Shell/ControllerScreen.h"
+#include "Sidecar/Shell/Words.h"
+
+namespace urnw::sidecar::account {
+
+using kit::hstring;
+using pages::Loc;
+
+namespace {
+
+// "a, b, 2 more"
+hstring NamesAndMore(std::vector<hstring> names, int64_t moreCount) {
+  if (0 < moreCount) names.push_back(SayCount("bridge_holds_more", moreCount, std::wstring{kit::CountText(moreCount)}));
+  return hstring{bot::NamesIn(names)};
+}
+
+struct State {
+  kit::Dot dot = kit::Dot::Idle;
+  hstring words;
+};
+
+// None where it couldn't be asked: a dot would say what nobody knows.
+std::optional<State> EnclaveState(const std::string& stateId) {
+  if (stateId == urnet::SidecarBridgeEnclaveStarting) return State{kit::Dot::Working, Loc("cloud_state_starting")};
+  if (stateId == urnet::SidecarBridgeEnclaveRunning) return State{kit::Dot::Good, Loc("bridge_enclave_running")};
+  if (stateId == urnet::SidecarBridgeEnclaveStopping) return State{kit::Dot::Working, Loc("cloud_state_stopping")};
+  if (stateId == urnet::SidecarBridgeEnclaveStopped) return State{kit::Dot::Idle, Loc("bridge_enclave_stopped")};
+  if (stateId == urnet::SidecarBridgeEnclaveFailed) return State{kit::Dot::Failed, Loc("bridge_enclave_failed")};
+  return std::nullopt;
+}
+
+std::optional<State> HarnessState(const std::string& statusId) {
+  if (statusId == urnet::SidecarHarnessWorking) return State{kit::Dot::Working, Loc("bot_harnesses_working")};
+  if (statusId == urnet::SidecarBridgeHarnessWaiting) return State{kit::Dot::Waiting, Loc("bot_agent_status_waiting")};
+  if (statusId == urnet::SidecarHarnessReady) return State{kit::Dot::Good, Loc("bot_harnesses_ready")};
+  if (statusId == urnet::SidecarHarnessDenied) return State{kit::Dot::Offline, Loc("bot_run_denied")};
+  if (statusId == urnet::SidecarHarnessNotAnswering) {
+    return State{kit::Dot::Offline, Loc("remote_harnesses_state_not_answering")};
+  }
+  if (statusId == urnet::SidecarHarnessStopped) return State{kit::Dot::Idle, Loc("bot_harnesses_not_ready")};
+  return std::nullopt;
+}
+
+// Whose machine it is, where the seller's name doesn't say it.
+void AddHolder(std::vector<kit::Item>& items, const char* key, const std::string& holderId) {
+  if (holderId == compute::kCathedral) items.push_back(NoteItem(key, Loc("compute_holder_cathedral")));
+}
+
+}  // namespace
+
+hstring HoldsWords(const urnet::SidecarBridgeDeviceRow& device) {
+  std::vector<hstring> names;
+  for (const urnet::SidecarBridgeHold& hold : ValuesOf(device.holds)) {
+    names.push_back(hold.kind_id == urnet::SidecarBridgeHoldEnclave ? Loc("bridge_enclave")
+                    : hold.text.empty()                             ? Loc("bridge_harness")
+                                                                    : NameText(hold.text));
+  }
+  return NamesAndMore(std::move(names), device.holds_more_count);
+}
+
+hstring GoAppsWords(const urnet::SidecarBridgeDeviceRow& device) {
+  std::vector<hstring> names;
+  for (const std::string& app : ValuesOf(device.go_apps)) names.push_back(NameText(app));
+  if (names.empty()) return {};
+  return Say("bridge_go_apps", InSentence(NamesAndMore(std::move(names), device.go_apps_more_count)));
+}
+
+std::optional<kit::End> EnclaveEnd(const std::string& stateId) {
+  if (stateId.empty()) return std::nullopt;
+  const std::optional<State> state = EnclaveState(stateId);
+  return state ? kit::End::Go(state->dot, state->words) : kit::End::Go();
+}
+
+void AddEnclaveFacts(std::vector<kit::Item>& items, const urnet::SidecarBridgeEnclave& enclave,
+                     std::function<void()> stop) {
+  const hstring title = Loc("bridge_enclave");
+  items.push_back({.key = "enclave-title", .part = kit::SectionTitle{title}});
+  const std::optional<State> stands = EnclaveState(enclave.state_id);
+  const bool stopping = enclave.stop_step_id == urnet::SidecarBridgeStepWorking;
+  kit::Row state{.key = "enclave-state",
+                 .title = stands ? stands->words : title,
+                 .whole = true,
+                 .supporting = FactsLine(
+                     {enclave.tier_off ? Loc("model_tiers_enclave_off") : hstring{},
+                      enclave.stop_step_id == urnet::SidecarBridgeStepFailed ? Loc("compute_launch_failed") : hstring{}})};
+  if (stopping) {
+    state.end = kit::End::Busy(state.title);
+  } else if (enclave.can_stop) {
+    state.end = kit::End::Act({.label = Loc("bridge_enclave_stop"), .run = std::move(stop), .danger = true});
+  }
+  items.push_back({.key = "enclave", .part = kit::Group{{std::move(state)}}});
+  kit::Facts facts;
+  if (!enclave.machine.empty()) facts.facts.push_back({Loc("compute_launch_machine"), NameText(enclave.machine)});
+  if (!enclave.seller_name.empty()) {
+    facts.facts.push_back({.label = Loc("bridge_enclave_seller"),
+                           .value = NameText(enclave.seller_name),
+                           .pill = bot::TierPill(enclave.tier_id)});
+  }
+  if (0 < enclave.hour_nano_usd) {
+    facts.facts.push_back({Loc("compute_launch_price"), compute::PerHour(enclave.hour_nano_usd)});
+  }
+  if (!facts.facts.empty()) items.push_back({.key = "enclave-facts", .part = std::move(facts)});
+  AddHolder(items, "enclave-holder", enclave.holder_id);
+}
+
+void AddHarnesses(std::vector<kit::Item>& items, const std::vector<urnet::SidecarBridgeHarness>& harnesses,
+                  std::function<void(const urnet::SidecarBridgeHarness&)> open) {
+  if (harnesses.empty()) return;
+  items.push_back({.key = "harnesses-title", .part = kit::SectionTitle{Loc("bot_harnesses_title")}});
+  kit::Group group;
+  for (const urnet::SidecarBridgeHarness& harness : harnesses) {
+    const bool own = harness.name.empty();
+    const int64_t agents = own ? harness.agent_count : 0;
+    kit::Row row{.key = "harness:" + harness.key,
+                 .title = own ? Loc("bridge_harness") : NameText(harness.name),
+                 .pill = bot::TierPill(harness.tier_id),
+                 .supporting = FactsLine(
+                     {NameText(harness.text),
+                      0 < agents ? SayCount("bot_harnesses_agents", agents, std::wstring{kit::CountText(agents)})
+                                 : hstring{}})};
+    const std::optional<State> state = HarnessState(harness.status_id);
+    if (harness.open_id.empty()) {
+      if (state) row.end = kit::End::Status(state->dot, state->words);
+    } else {
+      row.end = state ? kit::End::Go(state->dot, state->words) : kit::End::Go();
+      row.press = [open, harness] { open(harness); };
+    }
+    group.rows.push_back(std::move(row));
+  }
+  items.push_back({.key = "harnesses", .part = std::move(group)});
+}
+
+void OpenHarness(const ScreenContext& context, const std::shared_ptr<const OpenAgent>& openAgent,
+                 const urnet::SidecarBridgeHarness& harness, const urnet::SidecarBridgeDeviceRow* device) {
+  const std::string& to = harness.open_id;
+  if (to == urnet::SidecarBridgeOpenRun && device && device->whose_id == "this_device") {
+    // the session is this device's own: Bot goes on with it
+    if (openAgent && *openAgent) (*openAgent)(context, harness.agent_id);
+  } else if (to == urnet::SidecarBridgeOpenRun) {
+    context.follow(Section::Bot, {bot::RouteOf({harness.harness_key, harness.agent_id, harness.run_id,
+                                                device ? device->name : std::string(),
+                                                harness.text.empty() ? harness.name : harness.text})});
+  } else if (to == urnet::SidecarBridgeOpenAgents) {
+    context.follow(Section::Bot, {{"T2", harness.harness_key}});
+  } else if (to == urnet::SidecarBridgeOpenAttached) {
+    context.follow(Section::Bot, {{"T19", harness.attached_run_id}});
+  } else if (to == urnet::SidecarBridgeOpenAttachedRuns) {
+    context.follow(Section::Bot, {{"T19", ""}});
+  }
+}
+
+std::vector<kit::Item> NewEnclaveItems(const urnet::SidecarBridgeNewEnclave& made, const NewEnclaveActs& acts) {
+  const bool waiting = made.state_id == urnet::SidecarBridgeMakeWaiting;
+  std::vector<kit::Item> items;
+  std::vector<kit::Action> buttons{{.label = Loc("bridge_new_enclave"),
+                                    .run = [make = acts.make, version = made.version] { make(version); },
+                                    .enabled = !waiting,
+                                    .busy = made.state_id == urnet::SidecarBridgeMakeConfirming}};
+  if (waiting) buttons.push_back({.label = Loc("cancel"), .run = acts.cancel});
+  items.push_back({.key = "make", .part = kit::Actions{std::move(buttons)}});
+  if (waiting) items.push_back(NoteItem("make-waits", Loc("bridge_enclave_waits")));
+  if (made.state_id == urnet::SidecarBridgeMakeFailed) {
+    items.push_back(NoteItem("make-failed", Loc("compute_launch_failed")));
+  }
+  if (!made.one_tap) return items;
+  // what the tap spends, whole
+  items.push_back(bot::PillLineItem("make-terms", FactsLine({NameText(made.machine), NameText(made.seller_name)}),
+                                    bot::TierPill(made.tier_id), compute::PerHour(made.hour_nano_usd)));
+  if (0 < made.month_nano_usd) {
+    items.push_back(NoteItem("make-month",
+                             Say("bridge_enclave_month",
+                                 std::wstring{kit::MoneyText(made.month_nano_usd, kit::MoneyForm::Exact)})));
+  }
+  AddHolder(items, "make-holder", made.holder_id);
+  return items;
+}
+
+void SampleEnclaves(urnet::SidecarBridgeSnapshot& snapshot) {
+  urnet::SidecarBridgeNewEnclave made;
+  made.version = 1;
+  made.one_tap = true;
+  made.machine = "4 vCPU, 8 GB";
+  made.seller_name = "Example Cloud";
+  made.tier_id = urnet::SidecarModelTierEnterprise;
+  made.hour_nano_usd = 120'000'000;
+  made.month_nano_usd = 86'400'000'000;
+  snapshot.new_enclave = made;
+
+  if (snapshot.device_rows && !snapshot.device_rows->empty()) {
+    urnet::SidecarBridgeDeviceRow& own = snapshot.device_rows->front();
+    own.holds = urnet::SidecarBridgeHoldList{{urnet::SidecarBridgeHoldHarness, ""},
+                                             {urnet::SidecarBridgeHoldHarness, "Codex"},
+                                             {urnet::SidecarBridgeHoldName, "api.example.net"}};
+    own.holds_more_count = 2;
+    own.go_apps = urnet::StringList{"dispatch", "sensor-map"};
+    urnet::SidecarBridgeDeviceRow& cloud = snapshot.device_rows->back();
+    cloud.key = "enclave:e1";
+    cloud.name = "agents-1";
+    cloud.status_id = urnet::SidecarBridgeStatusOk;
+    cloud.enclave_state_id = urnet::SidecarBridgeEnclaveRunning;
+    cloud.tier_id = urnet::SidecarModelTierEnterprise;
+  }
+  if (!snapshot.device) return;
+  urnet::SidecarBridgeEnclave enclave;
+  enclave.id = "e1";
+  enclave.version = 1;
+  enclave.state_id = urnet::SidecarBridgeEnclaveRunning;
+  enclave.machine = "4 vCPU, 8 GB";
+  enclave.seller_name = "Example Cloud";
+  enclave.tier_id = urnet::SidecarModelTierEnterprise;
+  enclave.hour_nano_usd = 120'000'000;
+  enclave.can_stop = true;
+  snapshot.enclave = enclave;
+  urnet::SidecarBridgeHarness own;
+  own.key = "own";
+  own.agent_count = 3;
+  own.status_id = urnet::SidecarHarnessWorking;
+  own.open_id = urnet::SidecarBridgeOpenAgents;
+  own.harness_key = "1";
+  urnet::SidecarBridgeHarness codex;
+  codex.key = "codex";
+  codex.name = "Codex";
+  codex.text = "clock skew in the token test";
+  codex.status_id = urnet::SidecarBridgeHarnessWaiting;
+  codex.tier_id = urnet::SidecarModelTierNotPrivate;
+  codex.open_id = urnet::SidecarBridgeOpenAttachedRuns;
+  snapshot.harnesses = urnet::SidecarBridgeHarnessList{own, codex};
+}
+
+}  // namespace urnw::sidecar::account

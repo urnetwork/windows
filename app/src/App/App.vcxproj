@@ -792,6 +792,7 @@
     <ClInclude Include="Sidecar\Core\InSight.h" />
     <ClInclude Include="Sidecar\Core\KeyedViews.h" />
     <ClInclude Include="Sidecar\Core\ListWindow.h" />
+    <ClInclude Include="Sidecar\Core\MarkedText.h" />
     <ClInclude Include="Sidecar\Core\AccountSignIn.h" />
     <ClInclude Include="Sidecar\Core\Navigator.h" />
     <ClInclude Include="Sidecar\Core\Posting.h" />
@@ -821,6 +822,7 @@
     <ClInclude Include="Sidecar\Kit\CodeText.h" />
     <ClInclude Include="Sidecar\Kit\FlowPanel.h" />
     <ClInclude Include="Sidecar\Kit\Kit.h" />
+    <ClInclude Include="Sidecar\Kit\PillPanel.h" />
     <!-- header-only and WinRT-free: tools/sidecar-kit-tests.cpp runs it -->
     <ClInclude Include="Sidecar\Kit\KitRules.h" />
     <ClInclude Include="Sidecar\Kit\WindowedList.h" />
@@ -881,6 +883,8 @@
     <ClCompile Include="Sidecar\Areas\Burner\MailFileSheet.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\MailListScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\MailRow.cpp" />
+    <ClInclude Include="Sidecar\Areas\Burner\LoginEnd.h" />
+    <ClCompile Include="Sidecar\Areas\Burner\LoginEnd.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\MailToolsScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\MessageScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\NewCategoryScreen.cpp" />
@@ -888,6 +892,7 @@
     <ClCompile Include="Sidecar\Areas\Burner\OutboxScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\PeoplePicker.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\RecordsScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Burner\RulesScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\SearchScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\SentBody.cpp" />
     <ClInclude Include="Sidecar\Areas\Burner\BurnerParts.h" />
@@ -941,6 +946,8 @@
     <ClCompile Include="Sidecar\Areas\Bot\SwitchSheet.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\ThreadList.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\ThreadViews.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\TierParts.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\TiersScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\WorkWords.cpp" />
     <ClInclude Include="Sidecar\Areas\Bot\AgentParts.h" />
     <ClInclude Include="Sidecar\Areas\Bot\AgentScreen.h" />
@@ -984,6 +991,8 @@
     <ClInclude Include="Sidecar\Areas\Bot\ThreadList.h" />
     <ClInclude Include="Sidecar\Areas\Bot\ThreadRows.h" />
     <ClInclude Include="Sidecar\Areas\Bot\ThreadViews.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\TierParts.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\TiersScreen.h" />
     <ClInclude Include="Sidecar\Areas\Bot\WorkWords.h" />
     <Page Include="Sidecar\Areas\Bot\Bot.xaml"><SubType>Designer</SubType></Page>
   </ItemGroup>
@@ -1103,6 +1112,8 @@
   </ItemGroup>
   <ItemGroup Label="Sidecar Account">
     <ClCompile Include="Sidecar\Areas\Account\AccountArea.cpp" />
+    <ClInclude Include="Sidecar\Areas\Account\BridgeEnclave.h" />
+    <ClCompile Include="Sidecar\Areas\Account\BridgeEnclave.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\BridgeScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\BridgeSignInScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\AccountSignInScreen.cpp" />

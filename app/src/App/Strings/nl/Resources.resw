@@ -2765,6 +2765,14 @@
     <value>Daarna kan er tot het nieuwe budget worden uitgegeven.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An agent asks for more money to spend; the new amount stands on the page.</comment>
   </data>
+  <data name="approval_note_does_recover_owner" xml:space="preserve">
+    <value>Het nieuwe apparaat krijgt drie dagen na de start van het herstel toegang, tenzij een eigenaar of een ander apparaat van deze persoon het stopt.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
+  </data>
+  <data name="approval_note_does_recover_signed" xml:space="preserve">
+    <value>Het nieuwe apparaat krijgt toegang zodra er drie dagen voorbij zijn en genoeg beheerders hebben ondertekend, tenzij een eigenaar of beheerder het stopt.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with a recovery code, for a person who isn’t an Owner: what it takes until the new device gets in, a sentence under Recovery started.</comment>
+  </data>
   <data name="approval_note_does_replace_commits" xml:space="preserve">
     <value>Deze push vervangt commits die de Git-server nu heeft.</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, the first of a push that takes commits away on the git host (a forced push).</comment>
@@ -5506,6 +5514,10 @@
     <value>Als {} het al heeft gedaan, kan het twee keer gebeuren.</value>
     <comment>The card of a request in a run: the sentence beside the button bot_run_stop_asking_away, which says what pressing it can mean. The warning approval_note_act_offline stands above it and says that the device {device} may have done this already. After the button is pressed, the agent’s actions run without that question, so one that the device has done is done once more.</comment>
   </data>
+  <data name="bot_run_stop_charged" xml:space="preserve">
+    <value>Als je een antwoord stopt, kan het model het toch afmaken, en je betaalt voor alles wat het schrijft.</value>
+    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A line beside the Stop button while a private model that URnetwork sells writes its answer. After Stop, the model's provider may still finish the answer, and the person pays URnetwork for all of its text, also for what they never saw.</comment>
+  </data>
   <data name="bot_run_stopped" xml:space="preserve">
     <value>Gestopt</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A line in the run after the person pressed Stop: the agent's work ended there.</comment>
@@ -6386,6 +6398,66 @@
     <value>Deze adressen openen op een apparaat waarop URnetwork draait.</value>
     <comment>Account &gt; Bridge on ur.io, over the network’s devices and at an endpoint: a browser doesn’t reach these addresses, a device with the app or ur does</comment>
   </data>
+  <data name="bridge_enclave" xml:space="preserve">
+    <value>Enclave</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. Beside a device's address, and as the title over its facts: this device is an enclave.</comment>
+  </data>
+  <data name="bridge_enclave_balance" xml:space="preserve">
+    <value>Met nog een enclave is je saldo binnen een dag op. Voeg tegoed toe of kies een kleinere machine.</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. New enclave opened the form with every choice, because the person's balance would be used up within a day. The line at the top of the form.</comment>
+  </data>
+  <data name="bridge_enclave_disclosure" xml:space="preserve">
+    <value>Wat de verkoper over je gegevens zegt is veranderd. Lees het voordat je de enclave maakt.</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. New enclave opened the form with every choice, because the text in which the seller says what they can see changed. The line at the top of the form.</comment>
+  </data>
+  <data name="bridge_enclave_failed" xml:space="preserve">
+    <value>Mislukt</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. The state of an enclave in the list: it could not be started.</comment>
+  </data>
+  <data name="bridge_enclave_month" xml:space="preserve">
+    <value>{} wordt opzijgezet voor de maand</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. Under New enclave, beside the price per hour: what a tap on it puts aside from the balance at once, for the enclave's month. {amount} is money, such as "$42.00".</comment>
+  </data>
+  <data name="bridge_enclave_no_machine" xml:space="preserve">
+    <value>De verkoper heeft deze machine nu niet. Kies een andere.</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. New enclave opened the form with every choice, because the seller doesn't offer the machine of the last enclave now. The line at the top of the form.</comment>
+  </data>
+  <data name="bridge_enclave_price" xml:space="preserve">
+    <value>De prijs is gestegen. Bekijk hem voordat je de enclave maakt.</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. New enclave opened the form with every choice, because the machine costs more than the last time. The line at the top of the form.</comment>
+  </data>
+  <data name="bridge_enclave_running" xml:space="preserve">
+    <value>Actief</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. The state of an enclave in the list: it runs.</comment>
+  </data>
+  <data name="bridge_enclave_seller" xml:space="preserve">
+    <value>Verkoper</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. The label of the company that runs an enclave, in its facts.</comment>
+  </data>
+  <data name="bridge_enclave_stop" xml:space="preserve">
+    <value>Stoppen</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. The button on a running enclave that stops it, after a question.</comment>
+  </data>
+  <data name="bridge_enclave_stop_body" xml:space="preserve">
+    <value>Werk dat je agents niet naar een repository hebben gepusht, gaat verloren.</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. Under the question before an enclave is stopped: what is lost. Push is git's word.</comment>
+  </data>
+  <data name="bridge_enclave_stop_title" xml:space="preserve">
+    <value>Deze enclave stoppen?</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. The question before an enclave is stopped.</comment>
+  </data>
+  <data name="bridge_enclave_stopped" xml:space="preserve">
+    <value>Gestopt</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. The state of an enclave in the list: it was stopped.</comment>
+  </data>
+  <data name="bridge_enclave_tier" xml:space="preserve">
+    <value>Het privacyniveau van deze verkoper staat uit. Kies een andere verkoper of zet het niveau weer aan.</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. New enclave opened the form with every choice, because the person turned off the privacy tier that this seller has (model_tiers_title). The line at the top of the form.</comment>
+  </data>
+  <data name="bridge_enclave_waits" xml:space="preserve">
+    <value>Wacht op je goedkeuring op een ander apparaat van jou.</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. Under New enclave after a tap, where this device can't approve that money is spent. Cancel stands beside it.</comment>
+  </data>
   <data name="bridge_endpoints" xml:space="preserve">
     <value>Eindpunten</value>
     <comment>Account Bridge. View published Bridge entries grouped by endpoint.</comment>
@@ -6405,6 +6477,22 @@
   <data name="bridge_forward" xml:space="preserve">
     <value>Poortdoorsturing</value>
     <comment>Android Account Bridge BR1, a noun labeling an endpoint that forwards a port.</comment>
+  </data>
+  <data name="bridge_go_apps" xml:space="preserve">
+    <value>Go-apps: {}</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. A line under a device: the apps written in Go that run there now. Go is the programming language, keep the name. {apps} are their names with commas, and at the end bridge_holds_more where some are left out.</comment>
+  </data>
+  <data name="bridge_harness" xml:space="preserve">
+    <value>Uitvoeringsomgeving</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. A harness is where agents run; keep it as in models_harnesses. Beside a device's address, and as the name of a row: the device's own harness, which has no product name.</comment>
+  </data>
+  <data name="bridge_holds_more.one" xml:space="preserve">
+    <value>nog {}</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. The end of a short list of what is on a device, such as "Codex, api.example.ur.network, 2 more". {count} is how many harnesses, public names and enclaves the row leaves out.</comment>
+  </data>
+  <data name="bridge_holds_more.other" xml:space="preserve">
+    <value>nog {}</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. The end of a short list of what is on a device, such as "Codex, api.example.ur.network, 2 more". {count} is how many harnesses, public names and enclaves the row leaves out.</comment>
   </data>
   <data name="bridge_label_scope" xml:space="preserve">
     <value>Dit vervangt het poortlabel en het DNS-SD-type. Laat beide velden leeg om het label te wissen en het standaardtype te herstellen.</value>
@@ -6433,6 +6521,10 @@
   <data name="bridge_named_socket" xml:space="preserve">
     <value>Benoemde socket</value>
     <comment>Heading and filter for a published application socket identified by name.</comment>
+  </data>
+  <data name="bridge_new_enclave" xml:space="preserve">
+    <value>Nieuwe enclave</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. The button under the list of devices, which makes one with one tap, on the machine and at the price that stand under it.</comment>
   </data>
   <data name="bridge_no_devices" xml:space="preserve">
     <value>Geen apparaten in de lijst</value>
@@ -6983,6 +7075,10 @@ juiste manier</value>
   <data name="burner_check_too_large" xml:space="preserve">
     <value>{0} accepteert van je apparaten alleen berichten tot {1}, en dit is {2}. Stuur {0} een kleiner bericht; je andere ontvangers merken er niets van.</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. The placeholder {domain} is the part of an email address after the @, such as example.com. The email is larger than that domain's mail server takes from this person's devices. {cap} is the most it takes and {size} is the email's size, such as 1.0 MB. Also what is said of a sent email that did not go there for the same reason.</comment>
+  </data>
+  <data name="burner_check_upload" xml:space="preserve">
+    <value>Verzenden naar {0} uploadt ongeveer {1}, omdat de server daar geen e-mail in delen aanneemt.</value>
+    <comment>Writing an email in the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A line above the Send button about one receiving mail server that can't take an email in several pieces: this device then uploads much more than the email's own size, which matters on a mobile plan. {domain} is the part of the address after the @, such as example.com; {size} is an amount of data such as 12 MB.</comment>
   </data>
   <data name="burner_choose_from" xml:space="preserve">
     <value>Kies een adres</value>
@@ -8063,6 +8159,10 @@ juiste manier</value>
   <data name="burner_outcome_queued_here" xml:space="preserve">
     <value>Wordt verzonden…</value>
     <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. This device is sending it now.</comment>
+  </data>
+  <data name="burner_outcome_queued_here_size" xml:space="preserve">
+    <value>Wordt verzonden… Ongeveer {} te uploaden.</value>
+    <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. This device is sending it now, and uploads about this much to do it. {size} is an amount of data such as 12 MB.</comment>
   </data>
   <data name="burner_outcome_queued_needs_computer" xml:space="preserve">
     <value>Nog niet verzonden. Voor het verzenden is een computer nodig waarop ur draait, met mail ingeschakeld.</value>
@@ -10581,8 +10681,8 @@ juiste manier</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). Switching writes the first value tokens for the second value. Reading the current cache costs the third value. Cached so far · the fourth value</comment>
   </data>
   <data name="compute_tier_team" xml:space="preserve">
-    <value>Team deelt tegoed voor mail, opslag en zoeken en betaalt naar gebruik.</value>
-    <comment>Compute plans, balance and storage (T7 and T63–T68). Team shares a balance for mail, storage and search and pays by usage.</comment>
+    <value>Team deelt tegoed voor mail, zoeken en opslag boven wat inbegrepen is, en betaalt naar gebruik.</value>
+    <comment>Compute plans, balance and storage (T7 and T63–T68). Team shares a balance for mail, search and the storage above what the plan includes, and pays by usage.</comment>
   </data>
   <data name="compute_tier_why" xml:space="preserve">
     <value>Externe modellen en je mailenclave hebben rekenkracht nodig.</value>
@@ -17176,6 +17276,38 @@ naar je hebben gestuurd om je identiteit te verifiëren.</value>
     <value>Wachten op een providerlocatie</value>
     <comment>Status shown while the mock location feature waits for a connected provider's location to become known.</comment>
   </data>
+  <data name="model_none_computer" xml:space="preserve">
+    <value>Een andere computer van jou gebruiken</value>
+    <comment>The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: a button that lets them run the work on another computer that they have in their network.</comment>
+  </data>
+  <data name="model_none_download" xml:space="preserve">
+    <value>Een model op dit apparaat downloaden</value>
+    <comment>The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: a button that downloads the model that fits this device. The model's name and the download's size stand beside it. It then runs on this device and costs nothing.</comment>
+  </data>
+  <data name="model_none_network_rules" xml:space="preserve">
+    <value>De regels van je netwerk staan geen enkel model van URnetwork toe.</value>
+    <comment>The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: why there is none. The rules of the network that they belong to, which its Owner or Admin sets, let none of URnetwork's models through.</comment>
+  </data>
+  <data name="model_none_own_settings" xml:space="preserve">
+    <value>Je eigen instellingen staan geen enkel model van URnetwork toe.</value>
+    <comment>The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: why there is none. The person's own settings of their models, which they can change, let none of URnetwork's models through.</comment>
+  </data>
+  <data name="model_none_plans" xml:space="preserve">
+    <value>Je eigen abonnement of providersleutel verbinden</value>
+    <comment>The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: a button that opens the page where they connect a subscription that they already have, such as ChatGPT, or a key from their own account at an AI company.</comment>
+  </data>
+  <data name="model_none_unread" xml:space="preserve">
+    <value>De modellen van URnetwork kunnen nu niet worden gelezen. Probeer het later opnieuw.</value>
+    <comment>The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: why there is none now. This device couldn't read which models URnetwork offers, so it may have some.</comment>
+  </data>
+  <data name="model_none_ways" xml:space="preserve">
+    <value>Dit kun je nu gebruiken:</value>
+    <comment>The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: stands over the buttons that give them one, such as a download or their own plan.</comment>
+  </data>
+  <data name="model_none_yet" xml:space="preserve">
+    <value>URnetwork biedt nog geen eigen modellen aan.</value>
+    <comment>The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: why there is none. URnetwork, a company's name, offers no models of its own to anybody yet. The ways to get a model stand under it.</comment>
+  </data>
   <data name="model_tier_enterprise" xml:space="preserve">
     <value>Zakelijke privacy</value>
     <comment>A privacy tier's name. It stands in a small pill beside an AI model, a provider, a plan or an enclave, everywhere one is shown, and must stay short. The most private: it runs on the person's own device, or on a machine that their device checked fully and that a named company answers for.</comment>
@@ -18981,6 +19113,22 @@ dat op apparaten van de community in een grote selectie landen draait.</value>
   <data name="plan_steer" xml:space="preserve">
     <value>Bijsturen</value>
     <comment>Android T25 to T27, a live plan and the steps in it. Steer This action opens a message to the reporting agent.</comment>
+  </data>
+  <data name="plan_storage_beyond" xml:space="preserve">
+    <value>Wat daarboven komt, wordt betaald met rekencredits.</value>
+    <comment>Below the storage a plan includes (plan_storage_included, plan_storage_pro, plan_storage_seat, team_storage_included): only what is stored above that costs credits</comment>
+  </data>
+  <data name="plan_storage_included" xml:space="preserve">
+    <value>{} opslag bij URnetwork</value>
+    <comment>A line of a compute plan (Compute Mini, Pro, Ultra) on the plans' page: the storage on URnetwork's servers that the plan includes without credits. {size} is a size such as 10 GB</comment>
+  </data>
+  <data name="plan_storage_pro" xml:space="preserve">
+    <value>{} opslag bij URnetwork, zodra je die van jou daarheen verplaatst. Op je eigen apparaten is opslag gratis en onbeperkt.</value>
+    <comment>A line of the network's own Pro plan on the plans' page. Its storage starts on the person's own devices and counts against the {size} (such as 10 GB) only once the person moved it to URnetwork's servers</comment>
+  </data>
+  <data name="plan_storage_seat" xml:space="preserve">
+    <value>{} opslag bij URnetwork voor elke plaats, gedeeld door het team</value>
+    <comment>A line of the Team plan, on the plans' page and where a Team is bought: the storage on URnetwork's servers that each paid seat adds without credits. All seats' storage is one pool that everyone in the team uses. {size} is a size such as 10 GB</comment>
   </data>
   <data name="plan_terms_first_year_price" xml:space="preserve">
     <value>{0} voor je eerste jaar, daarna {1}/jaar. Altijd opzegbaar.</value>
@@ -24580,8 +24728,8 @@ zoals het hoort te zijn.</value>
     <comment>Account &gt; Storage: when a provider deletes the storage, or a plan's hosted storage ends, unless it was moved before; {date} is a date</comment>
   </data>
   <data name="storage_export_about" xml:space="preserve">
-    <value>Een verzegelde kopie van alle opslag van je netwerk in een map die je kiest. Hij blijft versleuteld: alleen de sleutels van je netwerk openen hem.</value>
-    <comment>Account &gt; Storage, Export: what it does</comment>
+    <value>Een verzegelde kopie van alle opslag van je netwerk in een map die je kiest. Hij blijft versleuteld: alleen de sleutels van je netwerk openen hem. Je kunt hem alleen herstellen zolang de opslag van je netwerk op je eigen apparaten staat, niet meer als die op onze servers staat.</value>
+    <comment>Account &gt; Storage, Export: what it does. The last sentence says until when the copy can be restored</comment>
   </data>
   <data name="storage_export_choose" xml:space="preserve">
     <value>Map kiezen</value>
@@ -26122,6 +26270,10 @@ zoals het hoort te zijn.</value>
   <data name="team_change_recovery_wait" xml:space="preserve">
     <value>Dit is ondertekend met een herstelsleutel en gaat daarom op zijn vroegst drie dagen later in, hoeveel beheerders ook ondertekenen. Tot die tijd kan een beheerder het tegenhouden.</value>
     <comment>A change by the team’s admins that waits for another admin (TM7): why more signatures don’t hurry it.</comment>
+  </data>
+  <data name="team_change_recovery_wait_owner" xml:space="preserve">
+    <value>Dit is ondertekend met de herstelcode van een eigenaar en gaat daarom drie dagen later in, zonder andere handtekening. Tot die tijd kan alleen een eigenaar of een ander apparaat van deze persoon het stoppen.</value>
+    <comment>A change that waits in a team (TM7): an Owner’s recovery, which lets one new device of that same person in. In place of the note that an admin can stop it: here only an Owner or another device of that person can. this person = the Owner whose recovery code it is.</comment>
   </data>
   <data name="team_change_role" xml:space="preserve">
     <value>Rol</value>
@@ -27695,6 +27847,10 @@ zoals het hoort te zijn.</value>
     <value>Verwijderde plaatsen blijven tot {}. Je krijgt niets terug.</value>
     <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): before the person agrees to fewer seats. {date} is a date, such as 24 January.</comment>
   </data>
+  <data name="team_seats_storage_less" xml:space="preserve">
+    <value>Vanaf {0} is {1} opslag inbegrepen. Is er meer opgeslagen, dan wordt de rest betaald met rekencredits. Zonder credits worden nieuwe mail en bestanden niet aangenomen.</value>
+    <comment>A Team's seats, before the person agrees to fewer seats: what the seats that stay include. {date} is a date, such as 24 January, {size} a size such as 30 GB</comment>
+  </data>
   <data name="team_seats_title" xml:space="preserve">
     <value>Plaatsen</value>
     <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): the title of the part with the seats, and the label of how many to buy.</comment>
@@ -27770,6 +27926,10 @@ zoals het hoort te zijn.</value>
   <data name="team_storage_first" xml:space="preserve">
     <value>Een team heeft zijn instellingen, mail, sessies en bestanden bij URnetwork. Die van jou staan nu op je eigen apparaten. Eerst worden je instellingen verplaatst, en je betaalt niets voordat ze zijn aangekomen.</value>
     <comment>The Team plan (A4 in DESIGN-UI.md), above the button Continue, which opens the page Move storage. For a network whose storage is on its own devices. The settings move before the payment, the rest follows after it.</comment>
+  </data>
+  <data name="team_storage_included" xml:space="preserve">
+    <value>Inbegrepen opslag: {}</value>
+    <comment>Where a Team is bought, on its seats' page, and when seats are added: the storage on URnetwork's servers that all its paid seats include together without credits. {size} is a size such as 40 GB</comment>
   </data>
   <data name="team_switch_effect" xml:space="preserve">
     <value>Hiermee word je op dit apparaat afgemeld bij {}. Je kunt terugwisselen.</value>

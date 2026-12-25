@@ -195,7 +195,8 @@ class RemoteScreen final : public ControllerScreen<Controller, Snapshot> {
                           const bool isOther = HasWords(typed) != HasWords(text);
                           typed = text;
                           if (isOther && shown_) DrawWaiting();
-                        }};
+                        },
+                        .tiers = [this] { context().open({"T86", ""}); }};
       if (isFailed) state.problem = IsUnsure(told) ? Loc("connected_apps_unconfirmed") : NotTakenWords({});
       // an answer that may have arrived isn't given twice
       if (Can().answer && !(isFailed && IsUnsure(told))) {

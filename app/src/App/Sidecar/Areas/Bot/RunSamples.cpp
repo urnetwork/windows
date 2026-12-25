@@ -10,6 +10,7 @@
 
 #include "Sidecar/Areas/Bot/AttachedParts.h"
 #include "Sidecar/Areas/Bot/FeedScreen.h"
+#include "Sidecar/Areas/Bot/ModelSamples.h"
 #include "Sidecar/Areas/Bot/RunScreen.h"
 #include "Sidecar/Areas/Settings/DisclosureText.h"
 #include "Sidecar/Shell/ControllerScreen.h"
@@ -92,6 +93,8 @@ RowText Search(int number) {
                     "Implementers may provide for some small leeway, usually no more than a few minutes."}};
   found.nano_usd = 5'000'000;
   found.disclosure_id = "search:web";
+  found.provider_name = "Example Search";
+  found.tier_id = urnet::SidecarModelTierNotPrivate;
   search.first.tool->search = found;
   return search;
 }
@@ -101,6 +104,8 @@ RowText Status(int number, int64_t nanoUsd) {
   row.status = urnet::SidecarThreadStatusView{};
   row.status->model = "Qwen3 Coder 480B";
   row.status->label = "A1";
+  row.status->tier_id = urnet::SidecarModelTierEnterprise;
+  row.status->provider_name = "Example Cloud";
   row.status->nano_usd = nanoUsd;
   row.status->run_nano_usd = 41'200'000;
   return {row, ""};
@@ -259,6 +264,7 @@ urnet::SidecarBotRunSnapshot Run() {
 urnet::SidecarBotRunSnapshot Working() {
   urnet::SidecarBotRunSnapshot run = Run();
   run.session->running = run.can_queue = run.can_stop = true;
+  run.model->stop_charged = true;
   return run;
 }
 
@@ -670,6 +676,15 @@ RunSample Empty() {
   return sample;
 }
 
+RunSample WithoutModel() {
+  urnet::SidecarBotRunSnapshot run = Run();
+  run.session.reset();
+  run.agent_count = 0;
+  run.model.reset();
+  run.no_model = SampleNoModel();
+  return Sample(std::move(run), nullptr);
+}
+
 RunSample Commands() {
   urnet::SidecarBotRunSnapshot run = Run();
   run.draft = "/";
@@ -890,6 +905,7 @@ void AddRunSamples(Areas& areas) {
   add("bot.run-failed", Failed());
   add("bot.run-unavailable", RunSample{});
   add("bot.run-empty", Empty());
+  add("bot.run-no-model", WithoutModel());
   RunSample next = Empty();
   next.sheet = "details";
   add("bot.run-next", next);
@@ -919,7 +935,6 @@ void AddRunSamples(Areas& areas) {
     add(name, sample);
   };
   send("bot.run-task-choose", urnet::SidecarAttachedSendChoose);
-  send("bot.run-task-disclosure", urnet::SidecarAttachedSendDisclosure);
   send("bot.run-task-none", urnet::SidecarAttachedSendNoSession);
   send("bot.run-task-failed", urnet::SidecarAttachedSendFailed);
 }

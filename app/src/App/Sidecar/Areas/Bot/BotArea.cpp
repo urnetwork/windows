@@ -25,6 +25,8 @@
 #include "Sidecar/Areas/Bot/RunSamples.h"
 #include "Sidecar/Areas/Bot/RunScreen.h"
 #include "Sidecar/Areas/Bot/SessionsScreen.h"
+#include "Sidecar/Areas/Bot/SwitchSheet.h"
+#include "Sidecar/Areas/Bot/TiersScreen.h"
 #include "Sidecar/Areas/Bot/TuningScreen.h"
 #include "Sidecar/Areas/GoApps/GoAppBuildScreen.h"
 #include "Sidecar/Areas/GoApps/GoAppLogScreen.h"
@@ -39,6 +41,9 @@ void AddBot(Areas& areas) {
   const auto link = std::make_shared<bot::RunLink>();
   const auto feed = std::make_shared<bot::FeedLink>();
   areas.AddScreen("T1", bot::MakesRun(link));
+  *areas.openAgent() = [link](const ScreenContext& context, const std::string& agentId) {
+    bot::GoToSession(context, *link, agentId);
+  };
   areas.AddScreen("T9", bot::MakesSessions(link));
   bot::AddHarnesses(areas);
   bot::AddAgent(areas, link, feed);
@@ -53,6 +58,7 @@ void AddBot(Areas& areas) {
   bot::AddPicker(areas, link);
   bot::AddMentor(areas, link);
   bot::AddModelSettings(areas, link);
+  bot::AddTiers(areas);
   bot::AddProviders(areas);
   bot::AddPlans(areas);
   bot::AddAgentSettings(areas);

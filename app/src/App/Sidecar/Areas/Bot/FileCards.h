@@ -1,5 +1,5 @@
 // A file as a page or the thread names it (DESIGN-UI.md T43): its name, why it was found,
-// where it is and its first lines. All of it is someone else's words.
+// where it is, who changed it and its first lines. All of it is someone else's words.
 //
 // UI thread only, but for FileNames.
 //
@@ -18,13 +18,36 @@
 
 namespace urnw::sidecar::bot {
 
-// "Changed 14:02 by build-helper", with what is known of it.
-kit::hstring ChangedWords(const std::string& writer, int64_t atMillis);
+// Who changed a file last, where and when, as the sdk tells it of a card, of the open file
+// and of the other side of a conflict.
+struct FileChange {
+  // a urnet::FileEditorBy*, "" where it isn't known
+  std::string byId;
+  std::string writer;
+  // another device, by its name
+  std::string device;
+  int64_t atMillis = 0;
+  // under a minute ago
+  bool now = false;
+};
+// "Changed 3 hr. ago by Codex on laptop", with what is known of it.
+kit::hstring ChangedWords(const FileChange& change);
 
-// The card, which `open` opens: a group and, where there are any, the first lines. Each
-// draft of one file, where it has several, is a place of its own to go on from.
-void AddFileCard(std::vector<kit::Item>& items, const urnet::FileEditorCard& card, bool enabled,
-                 std::function<void(const std::string& draftId)> open);
+struct FileCardActs {
+  // opens it: "", or one of its drafts
+  std::function<void(const std::string& draftId)> open;
+  // Shows and hides its first lines, and a press on those opens it. Without this they
+  // always stand there, and a press on the card opens it.
+  std::function<void()> toggle;
+  // opens the mail that the file was found by
+  std::function<void(const std::string& messageId)> openMail;
+  bool enabled = true;
+  // whether its first lines show, with `toggle`
+  bool shown = false;
+};
+// The card: a group, the words of a mail it was found by, and its first lines. Each draft
+// of one file, where it has several, is a place of its own to go on from.
+void AddFileCard(std::vector<kit::Item>& items, const urnet::FileEditorCard& card, const FileCardActs& acts);
 
 using NamedFiles = std::vector<urnet::FileEditorNamed>;
 

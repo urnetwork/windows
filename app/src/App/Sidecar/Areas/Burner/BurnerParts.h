@@ -117,6 +117,9 @@ kit::Attention MailElsewhere(const std::optional<urnet::SidecarMailReceiver>& re
 kit::Item AllMailItem(const std::optional<urnet::SidecarReadState>& read,
                       const std::optional<urnet::SidecarMailCount>& unread, const Route& route,
                       std::function<void(const Route& route)> open);
+// The list that a message came from was left by a rule of the person's, and the way to
+// undo that; nothing for "".
+std::optional<kit::Item> RuleItem(const std::string& ruleId, std::function<void(const Route& route)> open);
 // Whether something waiting for the person's approval happens as they give it: their
 // choice for this device.
 kit::Row SendWhenApprovedRow(bool on, std::function<void(bool on)> toggled);

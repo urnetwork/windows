@@ -47,6 +47,7 @@ void AddBurner(Areas& areas) {
     areas.AddScreen(cleanup, burner::MakeCleanup);
   }
   areas.AddScreen(place::kBlocked, burner::MakeBlocked);
+  areas.AddScreen(place::kRules, burner::MakeRules);
   burner::AddPreviews(areas);
 }
 

@@ -232,7 +232,7 @@ std::string Category(const std::string& more) {
       Ago(60 * 24 * 3) + R"(,"ends_millis":)" + Ago(-60 * 24 * 27) + R"(}],
     "login_count":2,"login_list":)" +
       List(2) + R"(,"logins":[
-      {"key":"e1","version":1,"name":"Shop","url":"https://shop.example","username":"sam","address":"shop@p4k2.lee.ur.xyz","has_password":true,"has_notes":true,"has_code":true,"can_rotate":true},
+      {"key":"e1","version":1,"name":"Shop","url":"https://shop.example","username":"sam","address":"shop@p4k2.lee.ur.xyz","has_password":true,"has_notes":true,"has_code":true,"can_rotate":true,"can_end":true},
       {"key":"e2","version":1,"name":"Market","url":"https://market.example","address":"shop@p4k2.lee.ur.xyz","has_passkey":true}],
     "mail_read":{"state":"content","stale":"none"},"mail_unread":{"count":3},"mail_list":)" +
       List(1) + R"(,"mail":[)" +
@@ -319,7 +319,7 @@ std::string Standing(const std::string& more) {
       R"("indexer":"standing","domains":["lee.ur.xyz","example.com"],"inbox_count":4,"receiving":true,"serving":true,
     "can_change":true,"machine_read":{"state":"content","stale":"none"},"machines":[
       {"enclave_id":"n1","name":"mail-indexer","state":"running","shape":"cpu-1","provider":"Cathedral","label":"US East",
-       "disclosure":"Cathedral runs this machine. It can see when it runs and how much it stores.",
+       "tier_id":"enterprise",
        "month_nano_usd":4320000000,"keeper_id":"s1","keeper_name":"sam-desktop","reserved_until_millis":)" +
       Ago(-60 * 24 * 21) + R"(,"reserve_renews":true,"reserve_known":true}],
     "search_read":{"state":"content","stale":"none"},"search":[
@@ -498,6 +498,7 @@ void AddPreviews(Areas& areas) {
 
   const Route message{place::kMessage, "m2"};
   add("message", message, PreviewMessage, Message({}));
+  add("message-rule", message, PreviewMessage, R"({"unsubscribed_rule_id":"unopened_lists",)" + Message({}).substr(1));
   add("message-code", message, PreviewMessage,
       Message(
           R"(,"code":"418302","code_text":"418 302","category":"p4k2.lee.ur.xyz","category_name":"shop.example","can_block_sender":true)",
@@ -647,6 +648,22 @@ void AddPreviews(Areas& areas) {
       },
       Category(
           R"(,"password_rotation":{"entry_id":"e1","name":"Shop","drawn":{"state":"content","stale":"none"},"has_password":true,"draw_number":0,"can_draw":true,"can_rotate":true,"length":24,"capital":true,"digits":true,"symbols":true})"));
+  const auto end = [](const std::string& more) {
+    return Category(R"(,"end":{"entry_id":"e1","version":1,"read":{"state":"content","stale":"none"},"site":"Shop",
+      "site_url":"https://shop.example/account","address":"shop@p4k2.lee.ur.xyz","list_count":1,)" +
+                    more + "}");
+  };
+  add("category-end", category, drawCategory,
+      end(R"("can_end":true,"unsubscribe":"waiting","burn":"waiting","delete":"waiting")"));
+  add("category-end-working", category, drawCategory,
+      end(R"("unsubscribe":"failed","unsubscribe_reason_id":"no_answer","burn":"working","delete":"waiting","task":{"state":"running"})"));
+  add("category-end-done", category, drawCategory,
+      end(R"("unsubscribe":"done","burn":"done","delete":"done","task":{"state":"done"})"));
+  add("category-end-kept", category, drawCategory,
+      end(R"("can_end":true,"kept_for":["Library","Forum"],"unsubscribe":"skipped","burn":"skipped","delete":"waiting")"));
+  add("category-trash", category, drawCategory,
+      Category(R"(,"trash":[{"key":"t1","version":1,"name":"Forum","address":"forum@p4k2.lee.ur.xyz","can_put_back":true,"ends_millis":)" +
+               Ago(-60 * 24 * 12) + "}]"));
   const char* const alone = R"("label":"login:e7","name":"Library","state":"logins","can_edit_logins":true,
     "login_count":1,"login_list":)";
   const char* const library = R"(,"logins":[
@@ -684,7 +701,7 @@ void AddPreviews(Areas& areas) {
 
   const Route tools{place::kMailTools, "sam@lee.ur.xyz"};
   add("tools", tools, PreviewMailTools,
-      Tools(R"("cleanup_read":{"state":"content","stale":"none"},"cleanup_count":12,"events_mode_id":"ask",)" +
+      Tools(R"("cleanup_read":{"state":"content","stale":"none"},"cleanup_count":12,"can_rule":true,"rules_on_count":1,"events_mode_id":"ask",)" +
             std::string(kCalendars)));
   add("tools-counting", tools, PreviewMailTools,
       Tools(
@@ -713,6 +730,37 @@ void AddPreviews(Areas& areas) {
   add("blocked-full", blocked, PreviewBlocked,
       Blocked(
           R"(,"full":true,"oldest":[{"key":"list:old.example","version":1,"name":"Old News","kind":"list","state":"blocked","can_unblock":true}])"));
+
+  add("blocked-rule", {place::kBlocked, urnet::SidecarMailBlockedFilterRule}, PreviewBlocked,
+      With(
+          R"("can_change":true,"blocked_count":2,"kept_count":1,"rule_count":2,"filter":"rule","can_search":true,"max_count":5000,"list":)" +
+          List(2) + R"(,"rows":[
+      {"key":"list:digest.example","version":1,"name":"Daily Digest","kind":"list","state":"unsubscribed","rule_id":"unopened_lists","can_subscribe":true,"subscribe_url":"https://digest.example/join","can_keep":true,"time_millis":)" +
+          Ago(500) + R"(},
+      {"key":"list:shop.example","version":1,"name":"Shop","kind":"list","state":"kept","rule_id":"unopened_lists","kept":true}])"));
+
+  const Route rules{place::kRules};
+  const auto rule = [](const std::string& more) {
+    return R"("rules":[{"key":"r1","version":1,"id":"unopened_lists","message_min_count":4,"window_days":60,"day_max_count":10)" +
+           more + "}]";
+  };
+  add("rules", rules, PreviewRules,
+      With(rule(R"(,"on":true,"can_turn_off":true,"done_count":14,"today_count":3,"last_run_millis":)" + Ago(180))));
+  add("rules-off", rules, PreviewRules, With(rule(R"(,"can_turn_on":true,"done_count":14)")));
+  add("rules-no-model", rules, PreviewRules, With(rule(R"(,"not_here_id":"model_not_ready","can_get_model":true)")));
+  const auto preview = [&rule](const std::string& more) {
+    return With(rule(R"(,"can_turn_on":true)") +
+                R"(,"preview":{"rule_id":"unopened_lists","version":1,"read":{"state":"content","stale":"none"},"list":)" +
+                List(3) + R"(,"rows":[
+      {"key":"l1","version":1,"name":"Daily Digest","address":"digest@example.com","message_count":41,"leave":true,"last_millis":)" +
+                Ago(60 * 24 * 4) + R"(},
+      {"key":"l2","version":1,"name":"Deals","address":"deals@example.org","message_count":12,"leave":true,"last_millis":)" +
+                Ago(60 * 24 * 9) + R"(},
+      {"key":"l3","version":1,"address":"club@example.net","message_count":5,"leave":false,"last_millis":)" +
+                Ago(60 * 24 * 20) + "}]" + more + "}");
+  };
+  add("rules-preview", rules, PreviewRules, preview(R"(,"leave_count":2,"today_count":2,"can_turn_on":true)"));
+  add("rules-checking", rules, PreviewRules, preview(R"(,"leave_count":2,"checked_count":3,"to_check_count":14)"));
 
   const Route indexer{place::kIndexer};
   add("indexer-setup", indexer, PreviewIndexer, Setup({}));
