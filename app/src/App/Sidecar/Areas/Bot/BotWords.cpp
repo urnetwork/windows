@@ -259,6 +259,7 @@ hstring NotTakenCause(const std::string& failedId) {
     return Loc("storage_being_set_up");
   }
   if (failedId == urnet::SidecarBotFailedNothingToCompact) return Loc("bot_run_compact_nothing");
+  if (failedId == urnet::SidecarBotFailedPickModel) return Loc("bot_run_pick_model");
   return {};
 }
 

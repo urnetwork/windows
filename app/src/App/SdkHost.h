@@ -1091,7 +1091,7 @@ class SdkHost {
   // The stored network jwt itself, which the sdk's Pro decision reads its
   // claim from (urnet::SubscriptionProTracker); "" when logged out. Never
   // logged.
-  std::string StoredByJwt();
+  std::string StoredClaimsJwt();
   // The low-data warning's two decisions for a balance just loaded, asked in
   // this order for the same balance: the warning to show (nullopt for none,
   // and while logged out; LowDataWarningForBalance) and whether the warning
@@ -1241,6 +1241,18 @@ class SdkHost {
   // UI thread. `done` as a sign-in's, on an sdk thread; a client step that failed is kept
   // like any other (HasUnregisteredSignIn, HasRefusedSignIn).
   void SwitchNetwork(const std::string& byJwt, std::function<void(AuthResult)> done);
+
+  // ---- the account's sign-in, once a run (sdk api_account_sign_in.go) ----
+  // This device is signed in and the app holds no sign-in to the account, so what
+  // administers it is refused before it is sent. From memory, on any thread.
+  bool AccountSignInNeeded();
+  // Until the end, every sign-in that starts goes to the account beside this device's
+  // client: nothing signs out, no client is made and no auth state is told. `told` hears
+  // what the sdk made of each token, urnet::AccountSignInKept or why it isn't kept, after
+  // the sign-in's own callback and on its thread. An answer that comes after the end changes nothing.
+  void BeginAccountSignIn(std::function<void(std::string outcome)> told);
+  void EndAccountSignIn() { accountSignIn_.store(0, std::memory_order_release); }
+
   // The user closed the account sign-in notice: the sdk keeps the notice in
   // the device's local state, and reports it again after a restart, until this
   // ends it there (Api::dismissAccountSignInNotice). Asked on the UI thread and
@@ -1642,7 +1654,10 @@ class SdkHost {
   void SetPresentationActive(bool active);
 
   void SetAuthStateHandler(AuthStateHandler h) { onAuth_ = std::move(h); }
-  bool AuthEventIsCurrent(std::uint64_t epoch) const { return signOutRun_.Epoch() == epoch; }
+  bool AuthEventIsCurrent(std::uint64_t epoch) const {
+    return (IsAccountSignIn(epoch) ? accountSignIn_.load(std::memory_order_acquire)
+                                   : signOutRun_.Epoch()) == epoch;
+  }
   void SetAuthInvalidHandler(AuthInvalidHandler h) { onAuthInvalid_ = std::move(h); }
   void SetAccountSignInRequiredHandler(AccountSignInRequiredHandler h) {
     onAccountSignInRequired_ = std::move(h);
@@ -3148,6 +3163,34 @@ class SdkHost {
   // The epoch comes from before the first auth API call and is never recaptured here.
   void RegisterNetworkClient(const std::string& byJwt, std::function<void(AuthResult)> done,
                              std::uint64_t authEpoch);
+  // Its place for an account sign-in (BeginAccountSignIn).
+  void KeepAccountSignIn(const std::string& byJwt, const std::function<void(AuthResult)>& done,
+                         std::uint64_t authEpoch);
+  // An account sign-in has an epoch of its own, above every sign-out's, so its answers and
+  // the device's sign-in never meet.
+  static constexpr std::uint64_t kAccountSignInEpochs = std::uint64_t{1} << 63;
+  static constexpr bool IsAccountSignIn(std::uint64_t epoch) {
+    return (epoch & kAccountSignInEpochs) != 0;
+  }
+  // the epoch of a sign-in that starts now
+  std::uint64_t AttemptEpoch() const {
+    const std::uint64_t account = accountSignIn_.load(std::memory_order_acquire);
+    return account != 0 ? account : signOutRun_.Epoch();
+  }
+  // `apply` where the sign-in still counts (SignOutRun::ApplyIfCurrent).
+  template <class Apply>
+  bool ApplyToAttempt(std::uint64_t epoch, Apply&& apply) {
+    if (!IsAccountSignIn(epoch)) return signOutRun_.ApplyIfCurrent(epoch, std::forward<Apply>(apply));
+    if (!AuthEventIsCurrent(epoch)) return false;
+    std::forward<Apply>(apply)();
+    return true;
+  }
+  // the one that runs, or 0
+  std::atomic<std::uint64_t> accountSignIn_{0};
+  // UI thread
+  std::uint64_t accountSignIns_ = 0;
+  std::mutex accountSignInMutex_;
+  std::function<void(std::string outcome)> accountSignInTold_;
   // Tear down the live session — listeners, view controllers, drawer caches,
   // the device, the service tunnel, and the saved RPC session — without
   // touching the stored auth or the service-persisted device identity (the
@@ -3194,7 +3237,7 @@ class SdkHost {
   // the read handle, copied out under its own lock; null before Initialize.
   // the sdk call that follows runs after the lock
   std::shared_ptr<const urnet::LocalState> LocalStateForRead() const;
-  // ---- the stored sign-in (ParsedJwt, StoredByJwt) ----
+  // ---- the stored sign-in (ParsedJwt, StoredClaimsJwt) ----
   // What the ui reads of the LocalState's stored sign-in, from one read of its
   // auth state. An unreadable state reads as none, as the sdk's getters answer.
   struct StoredSignIn {
@@ -3202,8 +3245,10 @@ class SdkHost {
     std::string byJwt;
     // the device's client jwt, which says this device is signed in; "" for none
     std::string byClientJwt;
-    // byJwt's claims; nullopt for none, or a jwt they cannot be read from
+    // the claims of the network, the name and the person, of byJwt or, where the store
+    // keeps none, of byClientJwt; nullopt for neither, or a jwt they cannot be read from
     std::optional<urnet::ByJwt> parsedJwt;
+    const std::string& claimsJwt() const { return byJwt.empty() ? byClientJwt : byJwt; }
   };
   // One snapshot of the auth state (LocalState::getAuthStateSnapshot), so the
   // three agree. It waits on the sdk's auth lock: never on the ui thread, but
@@ -3213,7 +3258,7 @@ class SdkHost {
   // takes its LocalState, so a read that begins after a network switch
   // published its handle reads the new space.
   std::uint64_t BeginStoredSignInRead();
-  // Shows `read` to ParsedJwt and StoredByJwt, unless a read begun after it
+  // Shows `read` to ParsedJwt and StoredClaimsJwt, unless a read begun after it
   // has shown its own: a read that lands after a newer one, a sign-out's among
   // them, is dropped.
   void PublishStoredSignIn(std::uint64_t revision, StoredSignIn read);
@@ -3559,7 +3604,7 @@ class SdkHost {
   StoredSignIn storedSignIn_;
   std::uint64_t storedSignInBegun_ = 0;
   std::uint64_t storedSignInPublished_ = 0;
-  // ParsedJwt's and StoredByJwt's read again, off the ui thread
+  // ParsedJwt's and StoredClaimsJwt's read again, off the ui thread
   // (CoalescedWorker.h). Stopped with statsPublisher_: its read is a call into
   // the sdk.
   CoalescedWorker storedSignInReader_{[this] { ReadStoredSignIn(); }};

@@ -6,6 +6,7 @@
 #include <charconv>
 
 #include "PageContext.h"
+#include "Sidecar/Areas/Settings/ApprovalKeyPart.h"
 #include "Sidecar/Areas/Settings/ApprovalKeys.h"
 
 namespace urnw::sidecar::settings {
@@ -171,6 +172,9 @@ hstring NotUnlocked(const std::string& unlock) {
   if (unlock == urnet::SidecarUnlockNoDisplay) return Loc("unlock_no_display");
   if (unlock == urnet::SidecarUnlockNotSetUp) return Loc("unlock_not_set_up");
   if (unlock == urnet::SidecarUnlockNeverAsks) return Loc("approval_unlock_never_asks");
+  // the unlock passed, and the approval key did not sign after it
+  if (unlock == urnet::SidecarUnlockNoKey) return ApprovalKeyWords(urnet::SidecarPresenceKeyLost);
+  if (unlock == urnet::SidecarUnlockKeyLocked) return ApprovalKeyWords(urnet::SidecarPresenceKeyLockedOut);
   if (urnet::sidecarUnlockKindOf(unlock) == urnet::SidecarUnlockKindCannotAsk) return Loc("approval_unlock_unsupported");
   return Loc("approval_unlock_failed");
 }

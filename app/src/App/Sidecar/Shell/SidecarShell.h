@@ -27,9 +27,11 @@
 #include <winrt/Microsoft.UI.Xaml.Controls.h>
 #include <winrt/Windows.UI.ViewManagement.h>
 
+#include "Sidecar/Areas/Account/Account.h"
 #include "Sidecar/Areas/Compute/PlanSheet.h"
 #include "Sidecar/Areas/Settings/PrivateInput.h"
 #include "Sidecar/Areas/Settings/SettingsRows.h"
+#include "Sidecar/Core/AccountSignIn.h"
 #include "Sidecar/Core/InSight.h"
 #include "Sidecar/Core/Navigator.h"
 #include "Sidecar/Host/SidecarHost.h"
@@ -57,6 +59,9 @@ struct ShellFrame {
 class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
  public:
   struct Callbacks {
+    // the app holds no sign-in to the account, and what asks for one
+    std::function<bool()> accountSignInNeeded;
+    std::function<void()> signInToAccount;
     // Shows one of the window's destinations, or none for an empty route. The
     // route's argument is a place in it: "leaderboard" of the wallet's.
     std::function<void(const Route&)> showDestination;
@@ -84,6 +89,8 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
 
   // The host's state, its sidecar or the shell's snapshot changed.
   void OnHost();
+  // The person signed in to the account: the screens that asked for it show their own.
+  void OnAccountSignIn();
   // The window went to the tray, was minimized, went behind another, or came back. Away,
   // a secret hides behind its Show.
   void SetSight(const Sight& sight);
@@ -118,6 +125,8 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
   struct Opened {
     Route route;
     std::shared_ptr<Screen> screen;
+    // it asks for the account's sign-in, in the route's place
+    bool signIn = false;
   };
   // One section's screens: its list once shown, the one that stands beside it, and those
   // open over it.

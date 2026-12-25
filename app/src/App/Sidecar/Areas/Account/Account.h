@@ -3,6 +3,8 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <functional>
+#include <memory>
 #include <string>
 
 #include "Sidecar/Kit/Kit.h"
@@ -53,6 +55,11 @@ inline constexpr const char* kBridgeSignIn = "BR5";
 // Who gets in at a public name, "" for one that is not known.
 kit::hstring BridgeAudience(const std::string& id);
 
+// In the place of a page that changes the account (Core/AccountSignIn.h), while the app
+// holds no sign-in to it.
+std::shared_ptr<Screen> MakeAccountSignIn(const ScreenContext& context, std::function<void()> signIn);
+
+void AddAccountSignIn(Areas& areas);
 void AddConnectedApps(Areas& areas);
 void AddDeletedNetwork(Areas& areas);
 void AddLostKeys(Areas& areas);

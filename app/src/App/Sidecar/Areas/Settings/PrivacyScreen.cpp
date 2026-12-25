@@ -1,5 +1,6 @@
-// Privacy (T40, T41): the secrets found in runs with what was decided about each, and
-// the ones the person saved. No secret is on it, only its masked form.
+// Privacy (T40, T41): the secrets found in runs with what was decided about each, the
+// ones the person saved, and this computer's approval key. No secret is on it, only its
+// masked form.
 //
 // SPDX-License-Identifier: MPL-2.0
 #include "pch.h"
@@ -7,6 +8,7 @@
 #include <algorithm>
 #include <optional>
 
+#include "Sidecar/Areas/Settings/ApprovalKeyPart.h"
 #include "Sidecar/Areas/Settings/PrivacyReading.h"
 #include "Sidecar/Areas/Settings/Settings.h"
 
@@ -17,6 +19,8 @@ using Reading = urnet::SidecarPrivacySnapshot;
 using Found = urnet::SidecarPrivacyRow;
 using Snapshot = PrivacySnapshot;
 using Controller = PrivacyController;
+using KeyController = urnet::SidecarPresenceKeyViewController;
+using KeySnapshot = urnet::SidecarPresenceKeySnapshot;
 using kit::hstring;
 
 bool Asks(const Found& found) { return found.CanKeep || found.CanRedact; }
@@ -34,14 +38,29 @@ class PrivacyScreen final : public ControllerScreen<Controller, Snapshot> {
     Open([](const urnet::Sidecar& sidecar, const urnet::Api&) {
       return Controller(sidecar.openPrivacyViewController());
     });
+    keyHolder_ = &Hold<KeyController, KeySnapshot>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openPresenceKeyViewController(api); },
+        [this](const KeySnapshot* snapshot) { DrawKey(snapshot); });
   }
 
   // For a preview.
   void OpenSample(const std::string& key) { OpenRow(key); }
+  void ShowKeySample(const KeySnapshot& sample) { DrawKey(&sample); }
 
  protected:
   void Draw(const Snapshot* snapshot) override {
     shown_ = snapshot ? std::optional<Snapshot>(*snapshot) : std::nullopt;
+    ShowList();
+    ShowPage();
+  }
+
+ private:
+  void DrawKey(const KeySnapshot* snapshot) {
+    key_ = snapshot ? std::optional<KeySnapshot>(*snapshot) : std::nullopt;
+    ShowList();
+  }
+
+  void ShowList() {
     std::vector<kit::Item> items;
     if (!shown_) {
       items.push_back(MessageItem("unread", Loc("sidecar_state_unavailable"),
@@ -53,11 +72,24 @@ class PrivacyScreen final : public ControllerScreen<Controller, Snapshot> {
       AddFound(items);
       AddSaved(items);
     }
+    AddApprovalKey(items, key_ ? &*key_ : nullptr, KeyActs());
     Show(std::move(items));
-    ShowPage();
   }
 
- private:
+  ApprovalKeyActs KeyActs() {
+    return {.refresh = [this] { ActOnKey([](const KeyController& c) { c.refresh(); }); },
+            .dismissOutcome = [this] { ActOnKey([](const KeyController& c) { c.dismissOutcome(); }); },
+            .add = [this] { Ask(AskToAddApprovalKey([this] { ActOnKey([](const KeyController& c) { c.add(); }); })); },
+            .remove =
+                [this](const std::string& key, const hstring& device) {
+                  Ask(AskToRemoveApprovalKey(
+                      device, [this, key] { ActOnKey([key](const KeyController& c) { c.remove(key); }); }));
+                }};
+  }
+  void ActOnKey(std::function<void(const KeyController&)> action) {
+    if (keyHolder_) keyHolder_->Act(std::move(action));
+  }
+
   // What is still to be done, in full: an earlier copy is never said to be gone.
   void AddNotices(std::vector<kit::Item>& items) {
     const Reading& now = shown_->now;
@@ -228,6 +260,8 @@ class PrivacyScreen final : public ControllerScreen<Controller, Snapshot> {
   }
 
   std::optional<Snapshot> shown_;
+  std::optional<KeySnapshot> key_;
+  ControllerHolder<KeyController, KeySnapshot>* keyHolder_ = nullptr;
   // the open one's key
   std::string open_;
 };
@@ -299,6 +333,38 @@ void AddPrivacy(Areas& areas) {
   none.version = none.now.Version = 1;
   none.now.SavedUnavailable = true;
   add("privacy-none", none, "");
+  const auto addKey = [&areas, none](const char* name, const KeySnapshot& key) {
+    areas.AddPreview(name, {.section = Section::Account, .detail = [none, key](const ScreenContext& context) {
+                              auto screen = std::make_shared<PrivacyScreen>(context);
+                              screen->ShowSample(none);
+                              screen->ShowKeySample(key);
+                              return screen;
+                            }});
+  };
+  KeySnapshot key;
+  key.version = 1;
+  key.state_id = urnet::SidecarPresenceKeyNone;
+  key.can_add = true;
+  addKey("privacy-key-none", key);
+  key.can_add = false;
+  key.changing_id = urnet::SidecarPresenceActAddKey;
+  addKey("privacy-key-adding", key);
+  key.changing_id.clear();
+  key.state_id = urnet::SidecarPresenceKeyNoPasscode;
+  addKey("privacy-key-no-hello", key);
+  key.state_id = urnet::SidecarPresenceKeyLost;
+  addKey("privacy-key-lost", key);
+  key.state_id = urnet::SidecarPresenceKeyOk;
+  key.can_remove = true;
+  key.expires_at_millis = 1'797'000'000'000;
+  key.outcome_id = urnet::SidecarPresenceKeyOutcomeNotConfirmed;
+  key.outcome_presence_id = urnet::SidecarPresenceKeyRefused;
+  urnet::SidecarPresenceKeyRow phone;
+  phone.key = "a1";
+  phone.device_name = "sam-phone";
+  phone.expires_at_millis = 1'790'000'000'000;
+  key.others = urnet::SidecarPresenceKeyRowList{phone};
+  addKey("privacy-key", key);
 }
 
 }  // namespace urnw::sidecar::settings
