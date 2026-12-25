@@ -40,7 +40,7 @@ hstring TuningGroupWords(const urnet::SidecarTuningGroup& group) {
   return Loc("tuning_group_balance");
 }
 
-hstring TuningPauseWords(const std::string& pauseId, int64_t untilMillis) {
+hstring TuningPauseWords(const std::string& pauseId, int64_t untilMillis, const std::string& device) {
   if (pauseId == urnet::SidecarTuningPauseStopped) return Loc("tuning_pause_stopped");
   if (pauseId == urnet::SidecarTuningPauseAway) return Loc("tuning_pause_away");
   if (pauseId == urnet::SidecarTuningPauseRestarted) return Loc("tuning_pause_restarted");
@@ -54,7 +54,9 @@ hstring TuningPauseWords(const std::string& pauseId, int64_t untilMillis) {
   if (pauseId == urnet::SidecarTuningPauseOutage) return Loc("tuning_pause_outage");
   if (pauseId == kPauseLost) return Loc("tuning_pause_lost");
   if (pauseId == kPauseTurn) return Loc("tuning_pause_turn");
-  if (pauseId == urnet::SidecarTuningPauseComputer) return Loc("tuning_pause_computer");
+  if (pauseId == urnet::SidecarTuningPauseComputer) {
+    return device.empty() ? Loc("tuning_pause_computer") : Say("tuning_pause_device", InSentence(device));
+  }
   return Loc("burner_paused");
 }
 
@@ -74,12 +76,24 @@ hstring TuningStaleWords(const std::string& staleId, const std::string& name) {
   return Loc("tuning_stale");
 }
 
-hstring TuningPaysWords(const std::string& pays, const std::string& planName) {
+hstring TuningPaysWords(const std::string& pays, const std::string& planName, const std::string& device) {
   if (pays == urnet::SidecarTuningPaysPlan) return Say("tuning_pays_plan", InSentence(planName));
   if (pays == urnet::SidecarTuningPaysKey) return Loc("tuning_pays_key");
   if (pays == urnet::SidecarTuningPaysBalance) return Loc("tuning_pays_balance");
-  if (pays == urnet::SidecarTuningPaysComputer) return Loc("tuning_pays_computer");
+  if (pays == urnet::SidecarTuningPaysComputer) {
+    return device.empty() ? Loc("tuning_pays_computer") : Say("tuning_pays_device", InSentence(device));
+  }
   return {};
+}
+
+hstring TuningUnreachableWords(const std::string& errorId, const std::string& device) {
+  const std::wstring name = InSentence(DeviceName(device));
+  if (errorId == urnet::SidecarTuningOldDevice) return Say("tuning_old_device", name);
+  if (errorId == urnet::SidecarThreadLinkNotAnswering) return Say("sidecar_thread_link_not_answering", name);
+  if (errorId == urnet::SidecarThreadLinkStopped) return Say("sidecar_thread_link_stopped", name);
+  if (errorId == urnet::SidecarThreadLinkStoppedCredit) return Say("sidecar_thread_link_stopped_credit", name);
+  if (errorId == urnet::SidecarThreadLinkDenied) return Say("sidecar_thread_link_denied", name);
+  return DeniedWords(errorId);
 }
 
 hstring TuningSettingWords(const std::string& name) {
@@ -107,7 +121,18 @@ hstring TuningProgressWords(const urnet::SidecarTuningProgress& progress, bool r
            : hstring{}});
 }
 
+hstring TuningCostWords(int64_t likelyNanoUsd, int64_t mostNanoUsd) {
+  return Say("tuning_about_most", AmountIn(likelyNanoUsd), AmountIn(mostNanoUsd));
+}
+
 hstring TuningFailedWords(const urnet::SidecarModelTuningSnapshot& now) {
+  // what was asked may have arrived all the same
+  if (now.failed_reason == urnet::SidecarTuningUnreachable) {
+    return Say("tuning_failed_unreachable", InSentence(DeviceName(now.device_name)));
+  }
+  if (now.failed_reason == urnet::SidecarTuningBusy && !now.busy_name.empty()) {
+    return Say("tuning_busy", InSentence(now.busy_name));
+  }
   if (now.failed_reason == urnet::SidecarTuningOffline) return Loc("bot_thr_offline");
   if (now.failed_reason == urnet::SidecarTuningChanged) return Loc("tuning_failed_changed");
   if (now.failed_reason == urnet::SidecarTuningLimitInvalid) {
