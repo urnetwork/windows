@@ -306,7 +306,6 @@ approval_event_add
 approval_event_change
 approval_event_remove
 approval_field_access
-approval_field_account
 approval_field_act
 approval_field_address_ranges
 approval_field_after_merge
@@ -342,7 +341,6 @@ approval_field_content_hash
 approval_field_conversation
 approval_field_criterion
 approval_field_criterion_met
-approval_field_description
 approval_field_destination
 approval_field_details
 approval_field_device
@@ -4182,7 +4180,6 @@ settings_auto_approval_revision
 settings_auto_approval_title
 settings_calendar_all_day
 settings_calendar_attendees
-settings_calendar_audience
 settings_calendar_before
 settings_calendar_claimed_source
 settings_calendar_description

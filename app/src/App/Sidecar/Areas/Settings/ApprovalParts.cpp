@@ -31,16 +31,6 @@ constexpr size_t kShortText = 120;
 
 bool IsContent(const Value& value) { return value.kind_id == urnet::SidecarApprovalValueContent; }
 
-// Whether this build's words for the note say all of it. The words hold the line's name
-// and nothing else yet: a value in them would leave a hole.
-bool HasWords(const Note& note) {
-  const std::string_view key = ApprovalKey("approval_note_", note.id);
-  if (key.empty()) return false;
-  const auto& values = ValuesOf(note.values);
-  if (!std::all_of(values.begin(), values.end(), IsContent)) return false;
-  return Localized(key).find(L'{') == std::wstring::npos || HasApprovalFieldLabel(note.field_id);
-}
-
 // The value in the person's language, nothing where this build can't write it.
 std::optional<hstring> ValueText(const Value& value) {
   const std::string& kind = value.kind_id;
@@ -60,6 +50,30 @@ std::optional<hstring> ValueText(const Value& value) {
     return value.text.empty() ? Loc("none") : NameText(value.text);
   }
   return std::nullopt;
+}
+
+// The note in this build's words, empty where they don't say all of it: then the core's own
+// sentence stands, which has its values in it. The words name the line that the note is
+// about, or the device that may have done the act already and when it began.
+hstring NoteWords(const Note& note) {
+  const std::string_view key = ApprovalKey("approval_note_", note.id);
+  if (key.empty()) return {};
+  const auto& values = ValuesOf(note.values);
+  const std::wstring words = Localized(key);
+  const bool names = words.find(L'{') != std::wstring::npos;
+  if (!names || HasApprovalFieldLabel(note.field_id)) {
+    if (!std::all_of(values.begin(), values.end(), IsContent)) return {};
+    return names ? Say(key, InSentence(ApprovalFieldLabel(note.field_id))) : Loc(key);
+  }
+  const auto valueOf = [&values](std::string_view id) -> std::optional<hstring> {
+    const auto value = std::find_if(values.begin(), values.end(), [id](const Value& each) { return each.id == id; });
+    return value == values.end() ? std::nullopt : ValueText(*value);
+  };
+  const auto device = valueOf("device");
+  if (!device) return {};
+  if (words.find(L"{1}") == std::wstring::npos) return Say(key, InSentence(*device));
+  const auto time = valueOf("time");
+  return time ? Say(key, InSentence(*device), InSentence(*time)) : hstring{};
 }
 
 // Told letter by letter. A member goes by the id: this page has no names of others.
@@ -87,9 +101,10 @@ bool IsText(const Field& field) {
 
 void AddValues(std::vector<kit::Item>& items, const std::string& key, const Note& note) {
   // the core's English holds its values
-  if (!HasWords(note)) return;
+  if (NoteWords(note).empty()) return;
   kit::Facts about;
   for (const Value& value : ValuesOf(note.values)) {
+    if (!IsContent(value)) continue;
     about.facts.push_back({ApprovalFieldLabel(value.id), ValueText(value).value_or(NameText(value.text))});
   }
   if (!about.facts.empty()) items.push_back({.key = key, .part = std::move(about)});
@@ -98,10 +113,8 @@ void AddValues(std::vector<kit::Item>& items, const std::string& key, const Note
 }  // namespace
 
 hstring ApprovalNoteText(const Note& note) {
-  if (HasWords(note)) {
-    return Say(ApprovalKey("approval_note_", note.id), InSentence(ApprovalFieldLabel(note.field_id)));
-  }
-  return NameText(note.text.empty() ? note.id : note.text);
+  const hstring words = NoteWords(note);
+  return words.empty() ? NameText(note.text.empty() ? note.id : note.text) : words;
 }
 
 std::vector<hstring> ApprovalNoteTexts(const ApprovalNotes& notes) {

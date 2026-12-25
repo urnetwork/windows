@@ -81,7 +81,8 @@ hstring KnownFieldLabel(const std::string& label) {
   if (label == "link") return Loc("settings_calendar_link");
   if (label == "host") return Loc("bot_agent_host");
   if (label == "account") return Loc("account");
-  if (label == "audience") return Loc("settings_calendar_audience");
+  // a program, a page and a calendar's events
+  if (label == "audience") return Loc("approval_field_audience");
   if (label == "event_id") return Loc("settings_calendar_event_id");
   if (label == "occurrence") return Loc("settings_calendar_occurrence");
   if (label == "revision") return Loc("settings_calendar_revision");
