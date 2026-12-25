@@ -282,6 +282,8 @@ inline constexpr std::string_view kApprovalKeys[] = {
     "approval_note_does_push",
     "approval_note_does_push_again",
     "approval_note_does_raise_budget",
+    "approval_note_does_recover_owner",
+    "approval_note_does_recover_signed",
     "approval_note_does_replace_commits",
     "approval_note_does_schedule",
     "approval_note_does_scheduled",

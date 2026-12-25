@@ -97,6 +97,7 @@ hstring ReasonWords(const std::string& reason) {
   if (reason == urnet::SidecarComputeReasonNameNeeded) return Loc("compute_launch_name_needed");
   if (reason == urnet::SidecarComputeReasonChooseSeller) return Loc("compute_launch_seller");
   if (reason == urnet::SidecarComputeReasonNoSellers) return Loc("compute_launch_no_sellers");
+  if (reason == urnet::SidecarComputeReasonDisclosure) return Loc("compute_launch_read_first");
   // loading shows on the button, a missing price on the plan's row, and a purchase or a
   // sent request says its own
   return {};
@@ -138,6 +139,17 @@ hstring PriceWords(const urnet::SidecarComputePlanRow& plan) {
   if (plan.price_state == urnet::SidecarComputePriceMissing) return Loc("compute_plan_no_price");
   if (!plan.store_price.empty()) return Say("compute_per_month", InSentence(plan.store_price));
   return PerMonth(plan.month_nano_usd);
+}
+
+hstring IncludedStorageWords(const urnet::SidecarComputePlanRow& plan) {
+  if (plan.storage_byte_count <= 0) return {};
+  if (plan.plan == "team") return SeatStorageWords(plan.storage_byte_count);
+  const std::wstring size = SizeInSentence(plan.storage_byte_count);
+  return plan.plan == "network_pro" ? Say("plan_storage_pro", size) : Say("plan_storage_included", size);
+}
+
+hstring SeatStorageWords(int64_t byteCount) {
+  return byteCount <= 0 ? hstring{} : Say("plan_storage_seat", SizeInSentence(byteCount));
 }
 
 hstring ForWords(const std::string& action) {

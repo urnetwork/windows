@@ -34,6 +34,8 @@ Said SendLineText(const urnet::SidecarMailSendLine& line) {
   if (line.kind == urnet::SidecarMailSendLineMaybeLarge) {
     return {Say("burner_check_maybe_large", domain, Size(line.cap), Size(line.size)), kit::Tone::Caution};
   }
+  // sending it takes more data than its own size
+  if (line.kind == "upload") return {Say("burner_check_upload", domain, Size(line.size))};
   return {Say("burner_check_slow", domain, DelayText(line.delay_hour_count, line.delay_minute_count))};
 }
 
