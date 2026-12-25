@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <!-- URnetwork tray app: WinUI 3 (Windows App SDK), C++/WinRT, unpackaged.
      WindowsAppSDKSelfContained=true (below) deploys the WindowsAppRuntime into
      the output folder, so neither the portable zip nor the installer needs a
@@ -1132,6 +1132,8 @@
     <ClCompile Include="Sidecar\Areas\Account\DeletedNetworkScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamAskScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamChangeWords.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\TeamGroupScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\TeamOwnRoleScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamReview.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamRolesScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamRuleEditor.cpp" />

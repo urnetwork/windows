@@ -1,7 +1,8 @@
 // The Team's roles (TM5), and one role's page (TM6): who has a role, what it reaches and
 // what it manages, as the policy that the Team signed has them. The policy's groups of
-// people and tags of devices have a page like it, and are never called roles. Nothing
-// here changes any of it.
+// people and tags of devices have a page like it, and are never called roles. A role of
+// the Team's own is written on pages of its own (TeamOwnRoleScreen.cpp), and who is in a
+// group on another (TeamGroupScreen.cpp).
 //
 // Names, notes and what a rule names come from whoever wrote the policy: they stand as
 // they are, never as the app's own words.
@@ -9,12 +10,16 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "pch.h"
 
+#include <algorithm>
 #include <utility>
 
 #include "PageContext.h"
 #include "Sidecar/Areas/Account/Account.h"
 #include "Sidecar/Areas/Account/TeamParts.h"
+#include "Sidecar/Areas/Account/TeamReview.h"
+#include "Sidecar/Areas/Account/TeamRuleParts.h"
 #include "Sidecar/Areas/Account/TeamRuleWords.h"
+#include "Sidecar/Areas/Account/TeamSigning.h"
 #include "Sidecar/Areas/Account/TeamWords.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/RowList.h"
@@ -25,6 +30,9 @@ namespace {
 using Controller = urnet::SidecarTeamRolesViewController;
 using Snapshot = urnet::SidecarTeamRolesSnapshot;
 using Role = urnet::SidecarTeamAccessRoleRow;
+// the Team's own roles are written with another controller, which has the draft too
+using EditController = urnet::SidecarTeamRoleEditViewController;
+using EditSnapshot = std::decay_t<decltype(*std::declval<EditController>().getSnapshot())>;
 using RolePage = urnet::SidecarTeamAccessRolePage;
 using Rule = urnet::SidecarTeamAccessRuleRow;
 using Holder = urnet::SidecarTeamAccessHolderRow;
@@ -36,6 +44,11 @@ constexpr size_t kSmallListRowCount = 100;
 
 bool IsGroup(const Role& role) { return role.kind_id == urnet::SidecarTeamAccessGroup; }
 bool IsTag(const Role& role) { return role.kind_id == urnet::SidecarTeamAccessTag; }
+// a role that the Team made itself
+bool IsOwn(const Role& role) { return role.kind_id == "own"; }
+
+// Segoe Fluent's Add
+constexpr const wchar_t* kGlyphAdd = L"\xE710";
 
 // ---- words ----
 
@@ -45,6 +58,8 @@ hstring RoleName(const Role& role) {
 
 hstring RoleFacts(const Role& role) {
   std::vector<hstring> facts;
+  // what the draft does with it comes first
+  facts.push_back(MarkWords(role.mark_id));
   if (IsTag(role)) facts.push_back(Loc("team_role_tag"));
   facts.push_back(IsTag(role) ? SayCount("team_roles_devices", role.device_count, role.device_count)
                               : SayCount("burner_group_people", role.person_count, role.person_count));
@@ -131,23 +146,93 @@ class TeamRolesScreen final : public ControllerScreen<Controller, Snapshot> {
                // the Team's groups and tags are no roles, so they stand under words of
                // their own
                .group = [](const Role& role) { return IsTag(role) ? urnet::SidecarTeamAccessGroup : role.kind_id; },
-               .title = [](const Role& role) {
-                 return IsGroup(role) || IsTag(role) ? Loc("team_roles_policy_groups") : hstring{};
+               .title = [this](const Role& role) {
+                 if (IsGroup(role) || IsTag(role)) return Loc("team_roles_policy_groups");
+                 if (IsOwn(role)) return Loc("team_own_roles");
+                 // alone at the top, the roles that every Team has need no heading
+                 return hasOwn_ ? Loc("team_roles_built_in") : hstring{};
                }},
               {.loadOlder = [this] { Act([](const Controller& c) { c.loadOlder(); }); }}) {
-    SetBody(list_.root());
+    SetBody(draft_.root());
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openTeamRolesViewController(api); });
+    edit_ = &Hold<EditController, EditSnapshot>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+          return sidecar.openTeamRoleEditViewController(api);
+        },
+        [this](const EditSnapshot* now) { DrawEdit(now); });
   }
+
+  // For a preview: what the second controller has.
+  void ShowEditSample(const EditSnapshot& sample) { DrawEdit(&sample); }
 
  protected:
   void Draw(const Snapshot* snapshot) override {
-    if (snapshot) list_.Show(snapshot->list, snapshot->rows);
+    shown_ = snapshot ? std::optional<Snapshot>{*snapshot} : std::nullopt;
+    if (shown_) {
+      const auto& roles = ValuesOf(shown_->rows);
+      const bool hasOwn = std::any_of(roles.begin(), roles.end(), IsOwn);
+      if (hasOwn != hasOwn_) {
+        hasOwn_ = hasOwn;
+        // the built-in ones get a heading, or lose it
+        list_.Redraw();
+      }
+      list_.Show(shown_->list, shown_->rows);
+    }
     list_.ShowHead(HeadOf(snapshot));
     DrawRole(snapshot);
   }
   void Mark(const std::string& rowKey) override { list_.Mark(rowKey); }
 
  private:
+  // ---- the Team's own roles ----
+
+  bool CanEdit() const { return edits_ && edits_->edit_reason_id.empty(); }
+  void ActEdit(std::function<void(const EditController&)> act) {
+    if (edit_) edit_->Act(std::move(act));
+  }
+
+  // The plus in the bar and the policy's one draft, which a role is saved with.
+  void DrawEdit(const EditSnapshot* now) {
+    edits_ = now ? std::optional<EditSnapshot>{*now} : std::nullopt;
+    page().SetAction(CanEdit() ? std::optional<kit::Action>(
+                                     kit::Action{.label = Loc("team_own_role_new"),
+                                                 .run = [this] { context().open({kTeamOwnRole, ""}); },
+                                                 .glyph = kGlyphAdd})
+                               : std::nullopt);
+    page().SetFoot(draft_.Show(
+        edits_ ? edits_->draft : std::nullopt,
+        {.discard = [this] {
+           Ask(DiscardQuestion([this] { ActEdit([](const EditController& c) { c.discardDraft(); }); }));
+         },
+         .review = [this] { ActEdit([](const EditController& c) { c.review(); }); }}));
+    if (edits_ && edits_->change) {
+      review_.Show(root(), context(), ReviewSheet(*edits_->change, reviews_), [this, id = edits_->change->id] {
+        ActEdit([id](const EditController& c) { c.closeChange(id); });
+      });
+    } else {
+      review_.Close();
+    }
+    // the open role's menu, and why it can't be removed
+    DrawRole(shown_ ? &*shown_ : nullptr);
+  }
+
+  // What can be done with a role of the Team's own.
+  std::vector<kit::Action> MenuOf(const Role& role) {
+    if (!IsOwn(role) || !CanEdit() || role.mark_id == urnet::SidecarTeamRulesMarkRemoved) return {};
+    return {{.label = Loc("programs_edit"), .run = [this, key = role.key] { context().open({kTeamOwnRole, key}); }},
+            // it goes into the draft, which is reviewed and can be thrown away
+            {.label = Loc("team_own_role_remove"),
+             .run =
+                 [this, key = role.key] {
+                   removing_ = key;
+                   ActEdit([key](const EditController& c) {
+                     c.openRole(key);
+                     c.removeRole();
+                   });
+                 },
+             .danger = true}};
+  }
+
   // ---- the list ----
 
   std::vector<kit::Item> HeadOf(const Snapshot* snapshot) {
@@ -213,6 +298,7 @@ class TeamRolesScreen final : public ControllerScreen<Controller, Snapshot> {
           RowList<Holder>::Asks{.loadOlder = [this] { Act([](const Controller& c) { c.loadOlderHolders(); }); }});
     }
     OpenInner(page.key, openName_, [this] { Act([](const Controller& c) { c.closeRole(); }); }, holders_->root());
+    inner().SetMenu(page.row ? MenuOf(*page.row) : std::vector<kit::Action>{});
     holders_->Show(snapshot->holders, snapshot->holder_rows);
     holders_->ShowHead(page.row ? RoleHead(page, *page.row, snapshot->holder_query)
                                 : std::vector<kit::Item>{MessageItem("gone", Loc("team_role_gone"))});
@@ -220,18 +306,54 @@ class TeamRolesScreen final : public ControllerScreen<Controller, Snapshot> {
 
   std::vector<kit::Item> RoleHead(const RolePage& page, const Role& role, const std::string& query) {
     std::vector<kit::Item> items;
+    if (removing_ == role.key && edits_ && edits_->error_id == "has_rights") {
+      items.push_back(MessageItem("has-rights", Loc("team_own_role_has_rights"),
+                                  kit::Action{.label = Loc("team_right_holders"), .run = [this, key = role.key] {
+                                                context().open({kTeamRights, key});
+                                              }}));
+    }
+    if (role.range_id == "range") {
+      items.push_back({.key = "range",
+                       .part = kit::Group{std::vector<kit::Row>{
+                           {.key = "range",
+                            .title = Loc("team_roles_range"),
+                            .supporting = Say("team_roles_block_taken", role.range_taken, role.range_size),
+                            .end = kit::End::Value(NameText(role.range))}}}});
+    }
     if (role.range_id == urnet::SidecarTeamRangeNone) {
       items.push_back({.key = "range",
                        .part = kit::Facts{{kit::Fact{Loc("team_roles_range"), Loc("team_roles_range_none")}}}});
     }
     if (role.directory) items.push_back(NoteItem("directory", Loc("team_role_directory")));
     AddRules(items, page, role);
-    AddLine(items, "manages", Loc("team_role_manages"), ManagedBy(page));
+    if (IsOwn(role)) {
+      // the half that Owners and Admins sign has a page of its own
+      const hstring rights = RightNames(page.manages);
+      items.push_back({.key = "rights-card",
+                       .part = kit::Group{std::vector<kit::Row>{
+                           {.key = kTeamRights,
+                            .title = Loc("team_role_manages"),
+                            .supporting = rights,
+                            .end = kit::End::Go(rights.empty() ? Loc("none") : hstring{}),
+                            .press = [this, key = role.key] { context().open({kTeamRights, key}); }}}}});
+    } else {
+      AddLine(items, "manages", Loc("team_role_manages"), ManagedBy(page));
+    }
     AddLine(items, "owners", Loc("team_role_tag_owners"), Selectors(page.owners));
     items.push_back({.key = "holders-title",
                      .part = kit::SectionTitle{IsTag(role)     ? Loc("team_role_tag_devices")
                                                : IsGroup(role) ? Loc("team_role_group_people")
                                                                : Loc("team_role_people")}});
+    // a group's people are changed on a page of their own, in the policy's one draft
+    if ((IsGroup(role) || IsOwn(role)) && !role.directory && CanEdit() &&
+        role.mark_id != urnet::SidecarTeamRulesMarkRemoved) {
+      items.push_back({.key = "group-card",
+                       .part = kit::Group{std::vector<kit::Row>{
+                           {.key = kTeamGroup,
+                            .title = Loc("team_group_edit"),
+                            .end = kit::End::Go(),
+                            .press = [this, key = role.key] { context().open({kTeamGroup, key}); }}}}});
+    }
     if (!query.empty() || kSmallListRowCount < holders_->count()) {
       items.push_back({.key = "holder-search",
                        .part = kit::Search{.name = Loc("team_people_search"),
@@ -286,11 +408,23 @@ class TeamRolesScreen final : public ControllerScreen<Controller, Snapshot> {
     }
   }
 
+  std::optional<Snapshot> shown_;
+  // the Team has roles of its own
+  bool hasOwn_ = false;
   RowList<Role> list_;
+  DraftBody draft_{list_.root()};
+  ControllerHolder<EditController, EditSnapshot>* edit_ = nullptr;
+  std::optional<EditSnapshot> edits_;
+  const ReviewActs reviews_ = ReviewActsOf<EditController>(
+      [this](std::function<void(const EditController&)> act) { ActEdit(std::move(act)); });
+  // the role that was last to be removed
+  std::string removing_;
   // the role whose page is open, and who or what has it
   std::string openKey_;
   hstring openName_;
   std::unique_ptr<RowList<Holder>> holders_;
+  // last, so it closes while what it draws still stands
+  SheetSlot review_;
 };
 
 // ---- to look at with no account ------------------------------------------------
@@ -403,6 +537,38 @@ void AddTeamRoles(Areas& areas) {
   refused("team-roles-not-held", urnet::SidecarTeamAccessNotHeld);
   refused("team-roles-upgrade", urnet::SidecarTeamAccessUpgrade);
   refused("team-roles-forked", urnet::SidecarTeamAccessForked);
+  const auto edits = [&areas](const char* name, Snapshot sample, const char* error = "") {
+    EditSnapshot edit;
+    edit.draft = urnet::SidecarTeamRulesDraftState{};
+    edit.draft->edit_count = 1;
+    edit.error_id = error;
+    areas.AddPreview(name, {.section = Section::Account,
+                            .detail =
+                                [sample = std::move(sample), edit](const ScreenContext& context) {
+                                  auto screen = std::make_shared<TeamRolesScreen>(context);
+                                  screen->ShowSample(sample);
+                                  screen->ShowEditSample(edit);
+                                  return screen;
+                                },
+                            .at = {{kTeam, ""}, {kTeamRoles, ""}}});
+  };
+  Snapshot own = Sample();
+  auto ownRoles = *own.rows;
+  ownRoles.insert(ownRoles.begin(), {SampleRole("own:support", "own", "Support", 4, 0, 2),
+                                     SampleRole("own:build", "own", "Build", 0, 3, 1)});
+  ownRoles[0].range_id = "range";
+  ownRoles[0].range = "100.80.16.0/24";
+  ownRoles[0].range_size = 256;
+  ownRoles[0].range_taken = 4;
+  ownRoles[1].mark_id = urnet::SidecarTeamRulesMarkAdded;
+  SampleRows(own.list, own.rows, std::move(ownRoles));
+  edits("team-roles-own", own);
+  RolePage support;
+  support.row = own.rows->front();
+  support.key = support.row->key;
+  support.manages = urnet::StringList{"read", "devices"};
+  own.role = std::move(support);
+  edits("team-role-own", std::move(own), "has_rights");
   add("team-role", SampleOpen(1));
   add("team-role-group", SampleOpen(3));
   add("team-role-tag", SampleOpen(4));
