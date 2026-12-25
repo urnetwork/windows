@@ -192,6 +192,12 @@ bool HasContent(const Review& review) {
          (review.read->state == urnet::SidecarReadContent || review.read->state == urnet::SidecarReadEmpty);
 }
 
+// Whether what is shown may not be so any more: only a new reading can be confirmed.
+bool IsPast(const Review& review) {
+  return review.outcome_id == urnet::SidecarLeftOpenOutcomeChanged ||
+         review.outcome_id == urnet::SidecarLeftOpenOutcomeRefused;
+}
+
 }  // namespace
 
 hstring LeftOpenVerb(const std::string& verb, const std::string& kind) {
@@ -230,10 +236,17 @@ void LeftOpenReview::Show(const Review& review) {
   review_ = review;
   // the list holds the rows
   review_.rows.reset();
-  // read again since then, it can be another
-  if (review_.outcome_id == urnet::SidecarLeftOpenOutcomeChanged) endSeen_ = false;
-  Look();
+  const bool readAgain = end_.Show(review_.version, IsPast(review_));
   effects_.ShowHead(Head());
+  if (!end_.seen()) {
+    // these rows may stand where others stood, whose end was in view
+    if (readAgain && 0 < effects_.count()) {
+      effects_.view().GoTo(effects_.At(0).key);
+    } else {
+      effects_.view().LayOut();
+    }
+    Look();
+  }
   const hstring said = review.outcome_id.empty() ? BlockedWords(review) : NothingDoneWords(review.outcome_id);
   const bool news = said_.Text() != said;
   SetWords(said_, said);
@@ -242,17 +255,17 @@ void LeftOpenReview::Show(const Review& review) {
 }
 
 void LeftOpenReview::Look() {
-  if (endSeen_ || !HasContent(review_) || !review_.list || !review_.query.empty() || !review_.filter.empty()) return;
-  if (review_.list->has_older || review_.list->has_newer) return;
-  if (0 < effects_.count() && !atEnd_) return;
-  endSeen_ = true;
+  if (!HasContent(review_) || !review_.list) return;
+  const bool whole = review_.query.empty() && review_.filter.empty() && !review_.read->refreshing &&
+                     !review_.read->can_retry && (0 < effects_.count() || !review_.list->has_newer);
+  if (!end_.Look(whole, effects_.count(), review_.list->has_older, atEnd_)) return;
   // not while the list is laid out
   root().DispatcherQueue().TryEnqueue(Living([this] { seen_(); }));
 }
 
 std::vector<kit::Action> LeftOpenReview::actions() {
   std::vector<kit::Action> actions{Main()};
-  if (!actions[0].agrees || endSeen_ || effects_.count() == 0) return actions;
+  if (!actions[0].agrees || end_.seen() || effects_.count() == 0) return actions;
   actions[0].enabled = false;
   // to the last row there is; where more come after it, they are read then
   actions.push_back({.label = Loc("approval_more_below"),
@@ -266,8 +279,7 @@ std::vector<kit::Action> LeftOpenReview::actions() {
 kit::Action LeftOpenReview::Main() const {
   const int64_t version = review_.version;
   // what was shown is not so any more: it is read again before anything can be confirmed
-  if (review_.outcome_id == urnet::SidecarLeftOpenOutcomeChanged ||
-      review_.outcome_id == urnet::SidecarLeftOpenOutcomeRefused) {
+  if (IsPast(review_)) {
     return {.label = Loc("retry"), .run = [ask = ask_] { ask([](const Controller& c) { c.retryReview(); }); }};
   }
   // all of it is shown before it can be confirmed

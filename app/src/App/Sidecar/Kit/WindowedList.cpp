@@ -379,6 +379,11 @@ void WindowedList::GoToNewest() {
   Follow();
 }
 
+void WindowedList::LayOut() {
+  list_.UpdateLayout();
+  OnMoved(false);
+}
+
 void WindowedList::GoTo(const std::string& key) {
   const auto& entries = rows_.entries();
   for (size_t i = 0; i < entries.size(); ++i) {

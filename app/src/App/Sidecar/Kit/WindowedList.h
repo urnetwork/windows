@@ -144,6 +144,9 @@ class WindowedList : public std::enable_shared_from_this<WindowedList> {
   // Takes the person to the row, at the top of the view, and follows the newest no more
   // unless that is in view with it.
   void GoTo(const std::string& key);
+  // Lays the rows shown last out now, for who can't wait to be told whether their end is in
+  // view.
+  void LayOut();
   // Gives a row in view, or one of the head's, the keyboard's focus; false where it is
   // not.
   bool Focus(const std::string& key);

@@ -1971,6 +1971,28 @@ void EndSeenCases() {
   Check(nameless.Ask("") && !nameless.seen(), "a request without a name is one too");
 }
 
+void ListEndSeenCases() {
+  ListEndSeen nothing;
+  nothing.Show(1, false);
+  Check(nothing.Look(true, 0, false, false) && nothing.seen(), "a list with no row has nothing to look through");
+
+  ListEndSeen list;
+  Check(!list.Show(1, false), "the first reading");
+  Check(!list.Look(true, 50, true, true) && !list.seen(), "the last row held is not the last one there is");
+  Check(!list.Look(true, 200, false, false) && !list.seen(), "all rows were read, and the last one is out of view");
+  Check(!list.Look(false, 2, false, true) && !list.seen(), "the end of what a search found is not the list's");
+  Check(list.Look(true, 200, false, true) && list.seen(), "the end is in view, also where the first rows are held no more");
+  Check(!list.Look(true, 200, false, true) && list.seen(), "that is said once");
+  Check(!list.Show(2, false) && list.seen(), "the person changed it: it stays seen");
+
+  Check(!list.Show(2, true) && !list.seen(), "it isn't so any more");
+  Check(!list.Look(true, 200, false, true) && !list.seen(), "its end still stands there, and doesn't count");
+  Check(!list.Show(2, false), "it is asked for again, and the old rows stand there until it came");
+  Check(!list.Look(true, 200, false, true) && !list.seen(), "they don't count either");
+  Check(list.Show(3, false), "it was read again: it starts from its first row");
+  Check(!list.Look(true, 50, true, false) && list.Look(true, 60, false, true) && list.seen(), "and is looked through again");
+}
+
 void OneMoreCases() {
   OneMore more;
   Check(more.empty() && !more.Ask(), "an empty field asks for nothing");
@@ -2065,6 +2087,7 @@ int main() {
   TabCases();
   LeftToRightCases();
   EndSeenCases();
+  ListEndSeenCases();
   OneMoreCases();
   WholeLinesCases();
   std::cout << "sidecar core: " << gChecks << " checks, " << gFailures << " failed\n";
