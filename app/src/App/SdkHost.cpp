@@ -5666,15 +5666,20 @@ bool SdkHost::BootstrapSession(const char* reason, bool attachOnly) {
       ReadStoredSignIn();
       if (onJwtRefreshed_) onJwtRefreshed_();
     }));
+    // Whether there is a destination, for the tray: this listener's reports and
+    // the answer read at the end of this pass, which a report that comes
+    // meanwhile wins over (ReportedValue.h).
+    auto hasDestination = std::make_shared<ReportedValue<bool>>([this](const bool& has) {
+      if (onTunnel_) onTunnel_(SessionStatus(has));
+    });
     subs_.push_back(device_->addConnectLocationChangeListener(
-        [this](std::optional<urnet::ConnectLocation> location) {
+        [this, hasDestination](std::optional<urnet::ConnectLocation> location) {
           // what a held reconnect returns to (ReconnectHeldSession)
           if (location) {
             std::scoped_lock lock(selectedLocationMutex_);
             lastConnectLocation_ = location;
           }
-          if (!onTunnel_) return;
-          onTunnel_(SessionStatus(location.has_value()));
+          hasDestination->Reported(location.has_value());
         }));
     // The slow-internet feed (SlowInternet.h), functional for the same reason:
     // the tray follows it while the window is hidden. Registered first, then
@@ -5758,7 +5763,7 @@ bool SdkHost::BootstrapSession(const char* reason, bool attachOnly) {
       lastHasProviderStats_ = hasProviderStats;
     }
 
-    if (onTunnel_) onTunnel_(SessionStatus(device_->getConnectLocation().has_value()));
+    hasDestination->Answered(device_->getConnectLocation().has_value());
 
     // Raise the persistent notice LAST, once the session is actually usable, so
     // it can never appear on a bootstrap that then failed. It is deliberately
@@ -5796,8 +5801,6 @@ void SdkHost::SubscribeStats() {
   if (!device_ || connectVc_) return;
   connectVc_ = device_->openConnectViewController();
   connectVc_->start();
-  // the selection the sheets read, kept by the listener below from here on
-  KeepSelectedLocation(connectVc_->getSelectedLocation());
   contractVc_ = device_->openContractViewController();  // live throughput feed
   auto pub = [this] { PublishStats(); };
   // ConnectViewController: status, provider grid/window size, selected location.
@@ -5810,11 +5813,19 @@ void SdkHost::SubscribeStats() {
       connectVc_->addSnapshotListener([this](std::optional<urnet::ConnectSnapshot>) { PublishStats(); }));
   // the notice that the selected location has no post-quantum exits
   presentationSubs_.push_back(connectVc_->addPostQuantumUnavailableListener(pub));
+  // The selection the sheets read (KeepSelectedLocation). The listener first,
+  // then the question, so no change is missed; a report that comes while it is
+  // answered wins over the answer (ReportedValue.h).
+  auto selection = std::make_shared<ReportedValue<std::optional<urnet::ConnectLocation>>>(
+      [this](const std::optional<urnet::ConnectLocation>& location) {
+        KeepSelectedLocation(location);
+      });
   presentationSubs_.push_back(connectVc_->addSelectedLocationListener(
-      [this](std::optional<urnet::ConnectLocation> location) {
-        KeepSelectedLocation(std::move(location));
+      [this, selection](std::optional<urnet::ConnectLocation> location) {
+        selection->Reported(std::move(location));
         PublishStats();
       }));
+  selection->Answered(connectVc_->getSelectedLocation());
   presentationSubs_.push_back(device_->addConnectLocationChangeListener(
       [this](std::optional<urnet::ConnectLocation>) { PublishStats(); }));
   // ContractViewController: throughput points (bytes/bit rate up/down).

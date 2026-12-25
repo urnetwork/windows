@@ -49,6 +49,7 @@
 #include "ProviderStatusPresentation.h"
 #include "ReengageInApp.h"
 #include "RemoteFeed.h"
+#include "ReportedValue.h"
 #include "Sdk.h"
 #include "ServiceClient.h"
 #include "ServiceRecoveryPolicy.h"

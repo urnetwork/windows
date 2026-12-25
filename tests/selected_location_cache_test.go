@@ -29,9 +29,10 @@ func TestSelectedLocationIsKeptByItsListener(t *testing.T) {
 	subscribe := functionBody(host, "void SdkHost::SubscribeStats(")
 	quitRequireSequence(t, "SdkHost::SubscribeStats", subscribe,
 		regexp.QuoteMeta("connectVc_ = device_->openConnectViewController();"),
-		regexp.QuoteMeta("KeepSelectedLocation(connectVc_->getSelectedLocation());"),
+		regexp.QuoteMeta("KeepSelectedLocation(location);"),
 		regexp.QuoteMeta("connectVc_->addSelectedLocationListener("),
-		regexp.QuoteMeta("KeepSelectedLocation(std::move(location));"))
+		regexp.QuoteMeta("selection->Reported(std::move(location));"),
+		regexp.QuoteMeta("selection->Answered(connectVc_->getSelectedLocation());"))
 
 	closing := functionBody(host, "void SdkHost::ClosePresentationLocked(")
 	quitRequireSequence(t, "SdkHost::ClosePresentationLocked", closing,
