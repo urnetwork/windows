@@ -418,12 +418,18 @@ class TuningScreen final : public ControllerScreen<Controller, Snapshot> {
     } else {
       AddVerdict(items, now);
     }
+    if (running) AddKeepOpen(items, now);
     // what failed says it already
     if (!now.busy_name.empty() && now.failed_reason != urnet::SidecarTuningBusy) {
       items.push_back({.key = "busy", .part = kit::Note{Say("tuning_busy", InSentence(now.busy_name))}});
     }
     // the page's one filled button, unless something found or Continue stands over it
     if (now.state != urnet::SidecarTuningBetter) AddStart(items, now, !GoesOn(now));
+  }
+
+  // On a computer that stops when the person leaves the app, said before it starts too.
+  static void AddKeepOpen(std::vector<kit::Item>& items, const ModelSnapshot& now) {
+    if (now.pauses_away) items.push_back({.key = "keep-open", .part = kit::Note{Loc("tuning_keep_open")}});
   }
 
   static void AddAct(std::vector<kit::Item>& items, const std::string& key, kit::Action action, bool primary = false) {
@@ -636,6 +642,7 @@ class TuningScreen final : public ControllerScreen<Controller, Snapshot> {
       const hstring pays = TuningPaysWords(now.pays, now.plan_name, now.device_name);
       if (!pays.empty()) sheet.items.push_back({.key = "pays", .part = kit::Note{pays}});
       if (start.guess) sheet.items.push_back({.key = "guess", .part = kit::Note{Loc("tuning_guess")}});
+      AddKeepOpen(sheet.items, now);
       AddLimit(sheet.items, begin_, start.charged, invalid);
       sheet.items.push_back({.key = "covers", .part = kit::Note{Loc("tuning_covers")}});
     }
@@ -874,6 +881,7 @@ ModelSnapshot SampleRunning() {
   ModelSnapshot model = SampleOf("Qwen3 Coder", urnet::SidecarTuningRunning);
   model.tuning_id = "tuning-1";
   model.progress = SampleProgress(84, 216, 5'400, 4'100'000'000);
+  model.pauses_away = true;
   return model;
 }
 

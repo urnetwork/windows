@@ -202,21 +202,21 @@ bool IsTainted(const Field& field) {
          ValuesOf(field.values).empty();
 }
 
+bool SaysOutside(const Note& note) { return note.id == urnet::SidecarApprovalNoteRequestReadOutside; }
+
 // Whether the page has to say that itself, beside its notes.
-bool WarnsOfOutside(const Detail& detail) {
-  const auto& fields = ValuesOf(detail.fields);
-  const auto& warnings = ValuesOf(detail.warnings);
+bool WarnsOfOutside(const ApprovalFields& allFields, const ApprovalNotes& allWarnings) {
+  const auto& fields = ValuesOf(allFields);
+  const auto& warnings = ValuesOf(allWarnings);
   return std::any_of(fields.begin(), fields.end(), IsTainted) &&
-         std::none_of(warnings.begin(), warnings.end(), [](const auto& note) {
-           return note.id == urnet::SidecarApprovalNoteRequestReadOutside;
-         });
+         std::none_of(warnings.begin(), warnings.end(), SaysOutside);
 }
 
 // The item's lines, without the warning, which stands over them, and the proposal, which
 // is an id and stands with the other ids.
-urnet::SidecarApprovalFieldList LinesOf(const Detail& detail) {
+urnet::SidecarApprovalFieldList LinesOf(const ApprovalFields& fields) {
   urnet::SidecarApprovalFieldList lines;
-  for (const Field& field : ValuesOf(detail.fields)) {
+  for (const Field& field : ValuesOf(fields)) {
     if (!IsTainted(field) && field.label_id != urnet::SidecarApprovalFieldProposal) lines.push_back(field);
   }
   return lines;
@@ -238,12 +238,24 @@ kit::Facts AboutOf(const Detail& detail) {
 
 }  // namespace
 
-void AddApprovalRequest(std::vector<kit::Item>& items, const Detail& detail) {
-  AddApprovalMeanings(items, "meaning", detail.meanings);
+void AddApprovalAsked(std::vector<kit::Item>& items, const std::string& key, const ApprovalNotes& meanings,
+                      const ApprovalNotes& warnings, const ApprovalFields& fields, bool outsideSaid,
+                      kit::Facts facts) {
+  AddApprovalMeanings(items, key + "meaning", meanings);
   // before what they are about, so they are read first
-  if (WarnsOfOutside(detail)) AddSaid(items, "outside", Loc("private_outside"), kit::Tone::Caution);
-  AddApprovalWarnings(items, "warning", detail.warnings);
-  AddApprovalLines(items, "about", LinesOf(detail), AboutOf(detail));
+  if (!outsideSaid && WarnsOfOutside(fields, warnings)) {
+    AddSaid(items, key + "outside", Loc("private_outside"), kit::Tone::Caution);
+  }
+  urnet::SidecarApprovalNoteList unsaid;
+  for (const Note& warning : ValuesOf(warnings)) {
+    if (!outsideSaid || !SaysOutside(warning)) unsaid.push_back(warning);
+  }
+  AddApprovalWarnings(items, key + "warning", unsaid);
+  AddApprovalLines(items, key + "about", LinesOf(fields), std::move(facts));
+}
+
+void AddApprovalRequest(std::vector<kit::Item>& items, const Detail& detail) {
+  AddApprovalAsked(items, {}, detail.meanings, detail.warnings, detail.fields, false, AboutOf(detail));
 }
 
 std::vector<hstring> ApprovalWarningsOf(const Detail& detail) {
@@ -254,7 +266,7 @@ std::vector<hstring> ApprovalWarningsOf(const Detail& detail) {
       if (std::find(warnings.begin(), warnings.end(), text) == warnings.end()) warnings.push_back(text);
     }
   };
-  if (WarnsOfOutside(detail)) add({Loc("private_outside")});
+  if (WarnsOfOutside(detail.fields, detail.warnings)) add({Loc("private_outside")});
   add(ApprovalNoteTexts(detail.warnings));
   for (const auto& event : ValuesOf(detail.events)) add(ApprovalNoteTexts(event.warnings));
   return warnings;
