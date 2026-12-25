@@ -13,7 +13,7 @@
 namespace urnw::sidecar {
 
 SidecarHostSettings DefaultSidecarHostSettings() {
-  return {.workers = DefaultWorkersSettings()};
+  return {.workers = DefaultWorkersSettings(), .unpaidTeamRest = std::chrono::minutes(1)};
 }
 
 DesktopDaemon::View DesktopDaemon::getSnapshot() const {
@@ -69,6 +69,11 @@ void SidecarHost::SetSignIn(std::optional<uint64_t> signIn) {
 void SidecarHost::SetForeground(bool foreground, HWND window) {
   urnet::setSidecarInAppPromptWindow(foreground ? static_cast<int64_t>(reinterpret_cast<intptr_t>(window)) : 0);
   gate_.SetForeground(foreground);
+  // they may have paid in their browser, or somebody else did. Each try makes a client for
+  // this computer and removes it again, so a window that comes and goes waits between two
+  const auto now = std::chrono::steady_clock::now();
+  if (!foreground || now - triedUnpaidTeam_ < settings_.unpaidTeamRest) return;
+  if (SetUpUnpaidTeam()) triedUnpaidTeam_ = now;
 }
 
 void SidecarHost::OnDevice() {
@@ -83,6 +88,13 @@ void SidecarHost::Do(const std::string& actionId) {
   } else if (actionId == "pair") {
     gate_.connection().Act([](const DesktopDaemon& daemon) { daemon.pair(); });
   }
+}
+
+bool SidecarHost::SetUpUnpaidTeam() {
+  // the sdk clears the refusal as the next try begins
+  if (daemon().actionErrorId != kTeamUnpaid || !daemon().busyId.empty()) return false;
+  Do("pair");
+  return true;
 }
 
 void SidecarHost::ShowDevices() const {

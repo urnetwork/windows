@@ -33,6 +33,8 @@ namespace urnw::sidecar {
 
 struct SidecarHostSettings {
   WorkersSettings workers;
+  // the least time between two tries of an unpaid Team's set-up that nobody pressed
+  std::chrono::steady_clock::duration unpaidTeamRest;
 };
 
 SidecarHostSettings DefaultSidecarHostSettings();
@@ -154,6 +156,10 @@ class SidecarHost {
   // The daemon's action for the person, by its id: the ones DaemonActionKey has a
   // button for. The others the person does elsewhere, and this does nothing for them.
   void Do(const std::string& actionId);
+  // Once a Team's plan is on: tries again to set this computer up where that was refused
+  // because nobody had bought it yet (kTeamUnpaid, Core/StateWords.h). True if it tries;
+  // false, and nothing done, in every other state.
+  bool SetUpUnpaidTeam();
 
   // Team's: the network's devices, and another of the person's networks in this one's
   // place. After the second this sign-in is over, and every page with it, but where the
@@ -226,6 +232,8 @@ class SidecarHost {
   Workers workers_;
   std::string logged_ = "closed";
   Joined joined_;
+  // the last such try as the window came to the front
+  std::chrono::steady_clock::time_point triedUnpaidTeam_{};
   // counts the changes of network, so that a late answer is told from the last one's
   uint64_t switches_ = 0;
   // the gate's, and the daemon's end after its last call
