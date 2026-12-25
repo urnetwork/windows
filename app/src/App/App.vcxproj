@@ -1215,6 +1215,7 @@
     <ClCompile Include="Sidecar\Areas\Settings\ConnectionsScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\DisclosureText.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\DisclosuresScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Settings\MemoryRows.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\MemoryScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\OtherDevicesScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\PrivacyScreen.cpp" />
@@ -1226,6 +1227,7 @@
     <ClInclude Include="Sidecar\Areas\Settings\ApprovalWords.h" />
     <ClInclude Include="Sidecar\Areas\Settings\AskedPage.h" />
     <ClInclude Include="Sidecar\Areas\Settings\DisclosureText.h" />
+    <ClInclude Include="Sidecar\Areas\Settings\MemoryRows.h" />
     <ClInclude Include="Sidecar\Areas\Settings\PrivacyReading.h" />
     <ClInclude Include="Sidecar\Areas\Settings\Settings.h" />
     <ClInclude Include="Sidecar\Areas\Settings\SettingsRows.h" />
