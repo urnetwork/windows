@@ -68,6 +68,33 @@ hstring NextRunWords(bool paused, int64_t nextRunAtMillis) {
   return Say("programs_row_next_run", InSentence(ClockText(nextRunAtMillis)));
 }
 
+hstring ScheduleOutcomeWords(const urnet::SidecarProgramTimes& times) {
+  if (times.paused) {
+    const std::string& why = times.paused_for;
+    if (why == urnet::SidecarSchedulePausedApproval) return Loc("programs_schedule_paused_approval");
+    if (why == urnet::SidecarSchedulePausedModel) return Loc("programs_schedule_paused_model");
+    if (why == urnet::SidecarSchedulePausedBudget) return Loc("programs_schedule_paused_budget");
+    if (why == urnet::SidecarSchedulePausedBalance) return Loc("programs_schedule_paused_balance");
+    if (why == urnet::SidecarSchedulePausedProgram) return Loc("programs_schedule_paused_program");
+    return {};
+  }
+  if (!times.failed.empty()) {
+    const std::string& why = times.failed;
+    const std::wstring due = InSentence(ClockText(times.failed_at_millis));
+    if (why == urnet::SidecarScheduleFailedProvider) return Say("programs_schedule_failed_provider", due);
+    if (why == urnet::SidecarScheduleFailedPlanLimit) return Say("programs_schedule_failed_plan_limit", due);
+    if (why == urnet::SidecarScheduleFailedSpendLimit) return Say("programs_schedule_failed_spend_limit", due);
+    if (why == urnet::SidecarScheduleFailedUnanswered) return Say("programs_schedule_failed_unanswered", due);
+    return Say("programs_schedule_failed_unfinished", due);
+  }
+  if (times.interrupted) return Loc("programs_schedule_interrupted");
+  const std::wstring due = InSentence(ClockText(times.skipped_at_millis));
+  if (times.skipped == urnet::SidecarScheduleSkippedLate) return Say("programs_schedule_skipped_late", due);
+  if (times.skipped == urnet::SidecarScheduleSkippedBusy) return Say("programs_schedule_skipped_busy", due);
+  if (times.skipped == urnet::SidecarScheduleSkippedLimit) return Say("programs_schedule_skipped_limit", due);
+  return {};
+}
+
 std::wstring SpentIn(int64_t nanoUsd) {
   return InSentence(kit::MoneyText(nanoUsd, kit::MoneyForm::Balance));
 }

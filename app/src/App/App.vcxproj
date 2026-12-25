@@ -1140,7 +1140,6 @@
     <ClCompile Include="Sidecar\Areas\Storage\StorageMoveScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\StoragePairScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Storage\StorageScreen.cpp" />
-    <ClInclude Include="Sidecar\Areas\Storage\CapChoices.h" />
     <ClInclude Include="Sidecar\Areas\Account\SignOutQuestion.h" />
     <ClInclude Include="Sidecar\Areas\Account\RestoreEntry.h" />
     <ClInclude Include="Sidecar\Shell\SignOutAsk.h" />

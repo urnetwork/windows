@@ -5326,6 +5326,10 @@
     <value>Từ đầu</value>
     <comment>The Bot’s run (T1): reads the output from its start.</comment>
   </data>
+  <data name="bot_run_pick_model" xml:space="preserve">
+    <value>Chọn một mô hình để bắt đầu.</value>
+    <comment>Under "Your message wasn’t sent", over the composer of a new session: the person has picked no AI model yet, and this device has none of its own to start with. Beside it can stand a button that opens the list of models.</comment>
+  </data>
   <data name="bot_run_placeholder" xml:space="preserve">
     <value>Nhắn cho tác tử</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. The placeholder of the message field before a session has started.</comment>
@@ -20998,6 +21002,14 @@ chạy trên thiết bị của cộng đồng tại nhiều quốc gia.</value>
     <value>Giữ mở</value>
     <comment>Button of quit_enclave_title: the app stays open and nothing changes.</comment>
   </data>
+  <data name="quit_mail_line" xml:space="preserve">
+    <value>Nếu bạn thoát, thư mà máy tính này vẫn đang gửi sẽ chờ đến khi URnetwork được mở lại.</value>
+    <comment>Under quit_mail_title. Also a paragraph of its own under quit_enclave_line, when an enclave is being made as well. The mail isn't lost: it goes out once the app runs again.</comment>
+  </data>
+  <data name="quit_mail_title" xml:space="preserve">
+    <value>Thoát bây giờ? Một thư vẫn đang được gửi</value>
+    <comment>Desktop, the question as the person quits the app while this computer is still sending a mail of theirs to somebody outside the network. Over quit_mail_line and the buttons quit_keep_open and quit_anyway.</comment>
+  </data>
   <data name="quit_urnetwork" xml:space="preserve">
     <value>Thoát URnetwork</value>
     <comment>Used in NetworkApp.swift.</comment>
@@ -25962,6 +25974,10 @@ như nó vốn phải thế.</value>
   <data name="team_own_roles_turn_on_devices" xml:space="preserve">
     <value>Các thiết bị này tạm dừng cho đến khi được cập nhật</value>
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Under that question, a heading over the devices with an older version.</comment>
+  </data>
+  <data name="team_own_roles_turn_on_more" xml:space="preserve">
+    <value>Có thêm thiết bị khác cũng tạm dừng ngoài những thiết bị nêu ở đây.</value>
+    <comment>A team’s own roles (TM5 and TM6 in DESIGN-UI.md), in the question that turns them on: under the list of devices that pause until they’re updated, where the list was cut and nobody knows how many more there are.</comment>
   </data>
   <data name="team_own_roles_turn_on_removals" xml:space="preserve">
     <value>Cho đến lúc đó, các thiết bị này không biết ai đã bị xóa khỏi nhóm.</value>

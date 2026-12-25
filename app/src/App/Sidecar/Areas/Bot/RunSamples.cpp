@@ -524,7 +524,10 @@ RunSample Approval(const char* command = nullptr) {
       "ssh deploy@staging.example.com 'cd /srv/login && git fetch origin fix-login && git checkout fix-login && make "
       "migrate && systemctl restart login && journalctl -u login -n 50 --no-pager'";
   if (command) detail.text = command;
-  detail.flags = {"It restarts a service that others use"};
+  // a warning that this build has no words for
+  urnet::SidecarApprovalNote others;
+  others.text = "It restarts a service that others use";
+  detail.warnings = urnet::SidecarApprovalNoteList{others};
   urnet::SidecarAgentApproval approval;
   approval.key = "approval-1";
   approval.version = 7;
@@ -539,6 +542,39 @@ RunSample Approval(const char* command = nullptr) {
   approvals.waiting_count = approvals.decidable_count = 1;
   sample.view.approvals = Said(std::move(approvals));
   sample.view.plan = WorkOf("approval");
+  return sample;
+}
+
+// All of it in this build's words, and a device that may have done it while it was offline.
+RunSample ApprovalAway() {
+  RunSample sample = Approval();
+  urnet::SidecarAgentApprovalsSnapshot approvals = *sample.view.approvals;
+  urnet::SidecarApprovalDetail& detail = *approvals.approvals->front().detail;
+  detail.worded = true;
+  detail.action_id = "mail_send";
+  urnet::SidecarApprovalNoteValue device;
+  device.id = "device";
+  device.kind_id = urnet::SidecarApprovalValueDevice;
+  device.text = "Workstation";
+  urnet::SidecarApprovalNote away;
+  away.id = urnet::SidecarApprovalNoteActOffline;
+  away.values = urnet::SidecarApprovalNoteValueList{device};
+  detail.warnings = urnet::SidecarApprovalNoteList{away};
+  urnet::SidecarApprovalField to;
+  to.label_id = urnet::SidecarApprovalFieldTo;
+  to.text = "billing@example.com";
+  urnet::SidecarApprovalField subject;
+  subject.label_id = urnet::SidecarApprovalFieldSubject;
+  subject.text = "Invoice 4417";
+  detail.fields = urnet::SidecarApprovalFieldList{to, subject};
+  Row row = RowOf(90, urnet::SidecarThreadApproval);
+  row.approval = urnet::SidecarThreadApprovalView{};
+  row.approval->approval_id = "approval-1";
+  row.approval->warnings = detail.warnings;
+  sample.view.approvals = Said(std::move(approvals));
+  urnet::SidecarThreadSnapshot thread = *Thread(Talk(), true, {row});
+  thread.stop_asking_id = urnet::SidecarThreadStopAskingFailed;
+  sample.view.thread = Said(std::move(thread));
   return sample;
 }
 
@@ -835,6 +871,7 @@ void AddRunSamples(Areas& areas) {
   add("bot.run-files", Files());
   add("bot.run-approval", Approval());
   add("bot.run-approval-paths", Approval("rm -rf /srv/web/releases/2.9.4 /srv/web/releases/3.0.0"));
+  add("bot.run-approval-away", ApprovalAway());
   add("bot.run-elsewhere", Elsewhere());
   add("bot.run-question", Question());
   add("bot.run-question-three", Question(true));

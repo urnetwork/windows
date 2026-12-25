@@ -505,6 +505,8 @@ class RunScreen final : public Screen {
     std::vector<std::string> waits;
     // the rows that wait on the person, each with its version
     std::vector<std::pair<std::string, int64_t>> waiting;
+    // where "Stop asking in this session" stands
+    std::string stopAsking;
     std::string output;
 
     bool operator==(const Around&) const = default;
@@ -526,6 +528,7 @@ class RunScreen final : public Screen {
             .incomplete = thread.incomplete,
             .waits = std::move(waits),
             .waiting = std::move(waiting),
+            .stopAsking = thread.stop_asking_id,
             .output = std::move(output)};
   }
 
@@ -622,7 +625,40 @@ class RunScreen final : public Screen {
         if (AsksHere(run)) cards.push_back(PromptCard(run, AskAttached()));
       }
     }
+    AddStopAsking(cards);
     talk_.ShowWaiting(cards);
+  }
+  // Under the cards, where one of them says that one of the person's devices may have done
+  // the same while it was away: this session then asks no more for that alone.
+  void AddStopAsking(std::vector<WaitingCard>& cards) {
+    const std::string stands = view_.thread ? view_.thread->stop_asking_id : std::string();
+    if (cards.empty() || stands.empty() || stands == urnet::SidecarThreadStopAskingStopped) return;
+    WaitingCard card{.key = "stop-asking"};
+    if (stands == urnet::SidecarThreadStopAskingFailed) card.problem = Loc("something_went_wrong");
+    if (const std::string device = AwayDevice(); !device.empty()) {
+      card.items.push_back(
+          {.key = "twice", .part = kit::Note{Say("bot_run_stop_asking_twice", InSentence(device))}});
+    }
+    card.items.push_back(
+        {.key = "stop",
+         .part = kit::Actions{.actions = {{.label = Loc("bot_run_stop_asking_away"),
+                                           .run = [this] { OnThread([](const ThreadController& c) { c.stopAskingAway(); }); },
+                                           .busy = stands == urnet::SidecarThreadStopAskingAsking,
+                                           .plain = true}}}});
+    cards.push_back(std::move(card));
+  }
+  // The name of the device that was away, from the first request that warns of one.
+  std::string AwayDevice() const {
+    for (const ThreadRow& row : ValuesOf(view_.thread->waiting)) {
+      if (!row.approval) continue;
+      for (const auto& warning : ValuesOf(row.approval->warnings)) {
+        if (warning.id != urnet::SidecarApprovalNoteActOffline) continue;
+        for (const auto& value : ValuesOf(warning.values)) {
+          if (value.id == "device" && !value.text.empty()) return value.text;
+        }
+      }
+    }
+    return {};
   }
 
   void DrawFoot() {

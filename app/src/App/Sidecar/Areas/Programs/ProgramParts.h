@@ -32,6 +32,10 @@ hstring AgentsWords(const urnet::SidecarProgramRow& program);
 // When its schedule runs it next, or that a run of the schedule waits for the person. ""
 // for none.
 hstring NextRunWords(bool paused, int64_t nextRunAtMillis);
+// Why its schedule is paused and what helps, or else what became of the last time it was
+// due: it failed, the app closed under it, or it was left out. "" where it ran, and for a
+// reason this build doesn't know.
+hstring ScheduleOutcomeWords(const urnet::SidecarProgramTimes& times);
 // An amount as it stands in a sentence: "$1.20" of "$1.20 today".
 std::wstring SpentIn(int64_t nanoUsd);
 
