@@ -13,6 +13,7 @@
 #include "Sidecar/Areas/Account/TeamReview.h"
 #include "Sidecar/Areas/Account/TeamRuleParts.h"
 #include "Sidecar/Areas/Account/TeamRuleWords.h"
+#include "Sidecar/Areas/Account/TeamSigning.h"
 #include "Sidecar/Areas/Account/TeamWords.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/RowList.h"
@@ -113,7 +114,8 @@ class TeamGroupScreen final : public ControllerScreen<Controller, Snapshot> {
                  .title = PersonName(person.email),
                  .whole = true,
                  .supporting = FactsLine({MarkWords(person.mark_id), person.me ? Loc("team_people_you") : hstring{},
-                                          person.gone ? Loc("team_rule_person_gone") : hstring{}})};
+                                          person.gone ? Loc("team_rule_person_gone") : hstring{},
+                                          AddressWords(person.address_id)})};
     if (!CanEdit()) return row;
     if (person.mark_id.empty()) {
       row.end = kit::End::Act({.label = Loc("remove"), .run = [this, key = person.key] {

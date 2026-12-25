@@ -878,6 +878,10 @@ Waiting SampleWaiting() {
   role.person = SamplePerson("ana@northwind.example");
   role.before_role_id = urnet::SidecarTeamRoleMember;
   role.after_role_id = urnet::SidecarTeamRoleAdmin;
+  urnet::SidecarTeamAccessSubject device;
+  device.device_id = "2";
+  device.device_name = "Laptop";
+  role.devices = urnet::SidecarTeamAccessSubjectList{std::move(device)};
   change.roles = std::vector<urnet::SidecarTeamAccessRoleChange>{std::move(role)};
   urnet::SidecarTeamAccessSubject signer = SamplePerson("sam@northwind.example");
   signer.device_id = "1";

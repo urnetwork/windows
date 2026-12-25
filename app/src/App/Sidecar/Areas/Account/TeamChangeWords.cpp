@@ -7,6 +7,7 @@
 
 #include "PageContext.h"
 #include "Sidecar/Areas/Account/TeamRuleWords.h"
+#include "Sidecar/Areas/Account/TeamSigning.h"
 #include "Sidecar/Areas/Account/TeamWords.h"
 #include "Sidecar/Shell/Words.h"
 
@@ -21,6 +22,15 @@ namespace {
 
 hstring FromTo(const hstring& before, const hstring& after) {
   return Say("team_change_from_to", InSentence(before), InSentence(after));
+}
+
+// The roles, then what tells the person apart from another one with their address.
+hstring RoleChangeWords(const urnet::SidecarTeamAccessRoleChange& role) {
+  hstring words = FromTo(TeamRole(role.before_role_id), TeamRole(role.after_role_id));
+  for (const hstring& line : {WhoElse({}, role.devices), AddressWords(role.address_id)}) {
+    if (!line.empty()) words = words + L"\n" + line;
+  }
+  return words;
 }
 
 }  // namespace
@@ -84,7 +94,7 @@ kit::Facts ChangeFacts(const Change& change) {
     for (const auto& role : *change.roles) {
       facts.facts.push_back({role.person ? FactsLine({SubjectName(*role.person), SubjectFacts(*role.person)})
                                          : Loc("approval_field_member"),
-                             FromTo(TeamRole(role.before_role_id), TeamRole(role.after_role_id))});
+                             RoleChangeWords(role)});
     }
   }
   if (0 < change.needed_after) {
