@@ -9444,17 +9444,9 @@ AppSplitSheetState SdkHost::CurrentAppSplitSheet() {
 // The bridge ported for iOS (sdk#135) hangs off DeviceRemote, so every one of
 // these works over the rpc with no tunnel — which is the whole point of the
 // rpc-only mode.
-//
-// There used to be a "reachability holes" note here claiming dropExit,
-// stallExit, shuffleExits and the probe-suite getters were DeviceLocal-only
-// with NO DeviceRemote equivalent, so this app could not offer them. That was
-// true when it was written and stopped being true when S1 landed — and it then
-// sat here long enough to cost a later agent a scoping decision. All seven are
-// declared on DeviceRemote (urnetwork_sdk.hpp:10114-10150) and exported
-// (urnetwork_sdk.def:334-370). They are bridged below, under D6.
 
 ReliabilitySnapshot SdkHost::ReadReliability() {
-  // One lock hold for seven rpcs, deliberately: the alternative is seven holds,
+  // One lock hold for five rpcs, deliberately: the alternative is five holds,
   // and then the settings, the metrics and the two exit lists can come from
   // either side of a session teardown and disagree about which session they
   // describe. The cost is that a slow or unreachable service holds mutex_ for
@@ -9488,259 +9480,21 @@ ReliabilitySnapshot SdkHost::ReadReliability() {
                             [&] { return device_->getDestinationExits(); }))
       snap.destinationExits = std::move(*dst);
   }
-  // D6: probe-suite state, read in the SAME hold as the exits table it is shown
-  // beside. probeSuiteRunning is a plain bool over the abi; getProbeResults is
-  // list-shaped and gets the ReadSdkList guard like every other list here — a
-  // suite that has never run returns a nil slice, which is the exact case that
-  // marshals as the document `null` and throws type_error.302 on unwrap.
-  try {
-    snap.probeSuiteRunning = device_->probeSuiteRunning();
-  } catch (const std::exception& e) {
-    static std::atomic<bool> logged{false};
-    if (!logged.exchange(true))
-      LogWarn("sdkhost: probeSuiteRunning failed (logged once): {}", e.what());
-  }
-  {
-    static std::atomic<bool> logged{false};
-    if (auto results =
-            ReadSdkList(logged, "getProbeResults", [&] { return device_->getProbeResults(); }))
-      snap.probeResults = std::move(*results);
-  }
   return snap;
 }
 
-std::optional<urnet::ReliabilitySettings> SdkHost::UpdateReliabilitySettings(
-    const std::function<void(urnet::ReliabilitySettings&)>& mutate) {
-  std::scoped_lock lock(mutex_);
-  if (!device_ || !mutate) {
-    // Say it. This is the path a developer-screen edit takes with no session,
-    // and a silent nullopt here is indistinguishable from a write that landed.
-    LogWarn("sdkhost: reliability settings write skipped: no device");
-    return std::nullopt;
-  }
-  try {
-    // FRESH read, every time. Not the snapshot the view is rendering: the whole
-    // struct goes back, so anything the poll has not seen yet would be reverted.
-    auto current = device_->getReliabilitySettings();
-    if (!current) {
-      // Nothing is in force — there is no multi client to override. Writing a
-      // default-constructed struct here would install an all-zero override that
-      // turns the entire reliability stack off, and sync() re-applies it. Do
-      // nothing and say so.
-      LogWarn("sdkhost: reliability settings write skipped: nothing in force "
-              "(no multi client). Writing a zeroed struct here would disable "
-              "the reliability stack.");
-      return std::nullopt;
-    }
-    mutate(*current);
-    device_->setReliabilitySettings(current);
-    // Report what the device APPLIED, not what was asked for.
-    return device_->getReliabilitySettings();
-  } catch (const std::exception& e) {
-    LogWarn("sdkhost: reliability settings write failed: {}", e.what());
-    return std::nullopt;
-  }
-}
-
-ReliabilityActionResult SdkHost::RunReliabilityAction(ReliabilityAction action,
-                                                      const std::string& exitClientId) {
-  ReliabilityActionResult result;
+void SdkHost::ResetReliabilityMetrics() {
   std::scoped_lock lock(mutex_);
   if (!device_) {
-    LogWarn("sdkhost: reliability action skipped: no device");
-    return result;
-  }
-  try {
-    switch (action) {
-      case ReliabilityAction::ResetMetrics:
-        device_->resetReliabilityMetrics();
-        LogInfo("sdkhost: reliability action: reset metrics");
-        break;
-      case ReliabilityAction::ResetSettings:
-        device_->resetReliabilitySettings();
-        LogInfo("sdkhost: reliability action: reset settings to shipped defaults");
-        break;
-      case ReliabilityAction::ProbeAllExits:
-        // D6: the count DOES survive. DeviceRemote::probeAllExits is declared
-        // int64_t (urnetwork_sdk.hpp:10140); the old comment here claimed the
-        // export was void and dropped the number on the floor.
-        result.count = device_->probeAllExits();
-        result.hasCount = 0 <= result.count;
-        result.declined = !result.hasCount;
-        LogInfo("sdkhost: reliability action: probe all exits: {}",
-                result.hasCount ? std::format("probed {}", result.count)
-                                : std::format("declined by sdk (returned {})", result.count));
-        break;
-      case ReliabilityAction::SimulateNetworkChange:
-        device_->simulateNetworkChange();
-        LogInfo("sdkhost: reliability action: simulate network change");
-        break;
-      case ReliabilityAction::Sync:
-        device_->sync();
-        LogInfo("sdkhost: reliability action: sync");
-        break;
-      case ReliabilityAction::MigrateExit:
-        if (exitClientId.empty()) {
-          LogWarn("sdkhost: migrate exit skipped: no exit client id");
-          return result;
-        }
-        // Same correction as probeAllExits: DeviceRemote::migrateExit is
-        // int64_t (urnetwork_sdk.hpp:10122) and the count is the number of
-        // flows moved off the exit, which is exactly what the view wanted.
-        //
-        // But a NEGATIVE return is the not-found sentinel, not a count. Against
-        // an exit that is not in the window this returns -1, and reporting that
-        // as "moved -1 flows" is a nonsense number presented as a measurement.
-        // Observed live, against a real DeviceRemote. 0 stays a real answer.
-        result.count = device_->migrateExit(exitClientId);
-        result.hasCount = 0 <= result.count;
-        result.declined = !result.hasCount;
-        LogInfo("sdkhost: reliability action: migrate exit {}: {}", exitClientId,
-                result.hasCount ? std::format("moved {} flows", result.count)
-                                : std::format("declined by sdk (returned {})", result.count));
-        break;
-    }
-  } catch (const std::exception& e) {
-    LogWarn("sdkhost: reliability action failed: {}", e.what());
-    return result;
-  }
-  result.issued = true;
-  return result;
-}
-
-// ---- D6: fault injection + the probe suite ---------------------------------
-//
-// Every one of these is ONE call under the lock with no retry and no queueing.
-// See the contract on the declarations in SdkHost.h: a fault-injection action
-// replayed after an RPC reconnect hits a different, healthy exit, which is the
-// bug S1 fixed. If the rpc throws, that is reported and the action is over.
-//
-// Each logs the exit it acted on. Advanced Mode does not put a modal in front
-// of these, so this log line is the record of what was done.
-
-bool SdkHost::DropExit(const std::string& exitClientId) {
-  std::scoped_lock lock(mutex_);
-  if (!device_) {
-    LogWarn("sdkhost: drop exit skipped: no device");
-    return false;
-  }
-  if (exitClientId.empty()) {
-    LogWarn("sdkhost: drop exit skipped: no exit client id");
-    return false;
-  }
-  try {
-    // The SDK's own bool: false means it declined (no such exit in the window,
-    // or no multi client). That is NOT the same as "the rpc failed", but both
-    // mean the exit was not dropped, so both report false to the caller.
-    const bool dropped = device_->dropExit(exitClientId);
-    LogInfo("sdkhost: fault injection: drop exit {}: {}", exitClientId,
-            dropped ? "dropped" : "declined by sdk");
-    return dropped;
-  } catch (const std::exception& e) {
-    LogWarn("sdkhost: drop exit {} failed: {}", exitClientId, e.what());
-    return false;
-  }
-}
-
-bool SdkHost::StallExit(const std::string& exitClientId, bool stalled) {
-  std::scoped_lock lock(mutex_);
-  if (!device_) {
-    LogWarn("sdkhost: stall exit skipped: no device");
-    return false;
-  }
-  if (exitClientId.empty()) {
-    LogWarn("sdkhost: stall exit skipped: no exit client id");
-    return false;
-  }
-  try {
-    const bool applied = device_->stallExit(exitClientId, stalled);
-    LogInfo("sdkhost: fault injection: {} exit {}: {}", stalled ? "stall" : "unstall", exitClientId,
-            applied ? "applied" : "declined by sdk");
-    return applied;
-  } catch (const std::exception& e) {
-    LogWarn("sdkhost: stall exit {} ({}) failed: {}", exitClientId, stalled, e.what());
-    return false;
-  }
-}
-
-void SdkHost::ShuffleExits() {
-  std::scoped_lock lock(mutex_);
-  if (!device_) {
-    LogWarn("sdkhost: shuffle exits skipped: no device");
+    LogWarn("sdkhost: reset measurements skipped: no device");
     return;
   }
   try {
-    device_->shuffleExits();
-    LogInfo("sdkhost: fault injection: shuffle exits (whole window)");
+    device_->resetReliabilityMetrics();
+    LogInfo("sdkhost: measurements reset");
   } catch (const std::exception& e) {
-    LogWarn("sdkhost: shuffle exits failed: {}", e.what());
+    LogWarn("sdkhost: reset measurements failed: {}", e.what());
   }
-}
-
-bool SdkHost::StartProbeSuite(const std::optional<urnet::ProbeSuiteConfig>& config) {
-  std::scoped_lock lock(mutex_);
-  if (!device_) {
-    LogWarn("sdkhost: start probe suite skipped: no device");
-    return false;
-  }
-  try {
-    // A nullopt config means "use the SDK's default", and the SDK has a getter
-    // for exactly that. Passing a default-CONSTRUCTED ProbeSuiteConfig instead
-    // would be a suite with Concurrency 0 and TimeoutMillis 0 — the same class
-    // of mistake as writing a zeroed ReliabilitySettings, which shipped once.
-    auto effective = config ? config : urnet::getDefaultProbeSuiteConfig();
-    const bool started = device_->startProbeSuite(effective);
-    if (effective)
-      LogInfo("sdkhost: probe suite start: {} (concurrency {}, timeout {}ms, dns {}, http {}, "
-              "download {})",
-              started ? "started" : "declined by sdk", effective->Concurrency,
-              effective->TimeoutMillis, effective->IncludeDns, effective->IncludeHttp,
-              effective->IncludeDownload);
-    else
-      LogInfo("sdkhost: probe suite start: {} (no config available)",
-              started ? "started" : "declined by sdk");
-    return started;
-  } catch (const std::exception& e) {
-    LogWarn("sdkhost: start probe suite failed: {}", e.what());
-    return false;
-  }
-}
-
-void SdkHost::StopProbeSuite() {
-  std::scoped_lock lock(mutex_);
-  if (!device_) {
-    LogWarn("sdkhost: stop probe suite skipped: no device");
-    return;
-  }
-  try {
-    device_->stopProbeSuite();
-    LogInfo("sdkhost: probe suite stop");
-  } catch (const std::exception& e) {
-    LogWarn("sdkhost: stop probe suite failed: {}", e.what());
-  }
-}
-
-bool SdkHost::ProbeSuiteRunning() {
-  std::scoped_lock lock(mutex_);
-  if (!device_) return false;
-  try {
-    return device_->probeSuiteRunning();
-  } catch (const std::exception& e) {
-    static std::atomic<bool> logged{false};
-    if (!logged.exchange(true))
-      LogWarn("sdkhost: probeSuiteRunning failed (logged once): {}", e.what());
-    return false;
-  }
-}
-
-std::vector<urnet::ProbeResult> SdkHost::GetProbeResults() {
-  std::scoped_lock lock(mutex_);
-  if (!device_) return {};
-  static std::atomic<bool> logged{false};
-  if (auto results =
-          ReadSdkList(logged, "getProbeResults", [&] { return device_->getProbeResults(); }))
-    return std::move(*results);
-  return {};
 }
 
 // ---- location/provider chooser --------------------------------------------

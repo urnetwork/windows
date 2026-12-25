@@ -1235,32 +1235,6 @@ void MainWindow::ApplyBreakpoint() {
   SupportPaneB().Visibility(wide ? Visibility::Visible : Visibility::Collapsed);
   SupportContactInline().Visibility(wide ? Visibility::Collapsed : Visibility::Visible);
 
-  // ---- Developer: the session beside what it has been told to do ------------
-  //
-  //   >= 1000dip   two panes   session(*) | overrides(400)
-  //   <  1000dip   one pane    session(*)
-  //
-  // (1000dip OF NAV CONTENT, like Network and Support above - a fold read on
-  // the window has the same 1008 inversion, and at the gate pane A keeps
-  // 1000 - 400 - 1 = 599dip.)
-  //
-  // Pane B is the fixed column because its override rows carry the widest
-  // trailing in the app - a 72px effective readout beside a 120px NumberBox -
-  // so it takes Network's 400 rather than Support's 360, and the session half
-  // (the tables) is the thing that should take whatever width is left.
-  //
-  // The fold closes the overrides with no second door. The fold rule's usual
-  // answer (Support's inline copy) would build the 34-row settings surface
-  // twice, and its rows' indexed toggle/number wiring (DeveloperPage's
-  // boolRows_/numRows_) is single-instance. Settings' pane B folds the same
-  // way with the community links in it (its version rows and the Advanced
-  // toggle kept second doors in pane A when the fold rule came for them):
-  // below the gate the destination narrows to what the session shows, which
-  // is the half a freeze diagnosis is actually run from.
-  SetWidth(DeveloperPaneBColumn(), wide ? 400 : 0);
-  DeveloperPaneBRule().Visibility(wide ? Visibility::Visible : Visibility::Collapsed);
-  DeveloperPaneB().Visibility(wide ? Visibility::Visible : Visibility::Collapsed);
-
   // ---- the status strip ----------------------------------------------------
   // Captions off below the breakpoint. The app's minimum window is 400dip
   // (WindowShell kMinWidthDips) and four captioned fields want ~600, so at the

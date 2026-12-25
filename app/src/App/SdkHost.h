@@ -656,63 +656,14 @@ struct ReliabilitySnapshot {
   bool remoteConnected = false;
   // NULLOPT MEANS "NOTHING IS IN FORCE", NOT "EVERYTHING IS OFF".
   //
-  // getReliabilitySettings() returns null when the device has no multi client
-  // to override — the reliability stack is running on its own defaults. A
-  // zero-initialised ReliabilitySettings is a DIFFERENT thing: writing one back
-  // installs an all-zero override that disables the whole stack, and the
-  // sync re-apply latches it. This bug has shipped once already. Never
-  // substitute a default-constructed struct for a nullopt read on the WRITE
-  // path; the read path may substitute one for DISPLAY only.
+  // getReliabilitySettings() returns null when the device has no multi client,
+  // which is what the developer screen reads as "not connected". The app never
+  // writes these settings: a write is an override of the connection, and a
+  // zero-initialised one disables the whole reliability stack.
   std::optional<urnet::ReliabilitySettings> settings;
   std::optional<urnet::ReliabilityMetrics> metrics;
   std::vector<urnet::Exit> exits;
   std::vector<urnet::DestinationExit> destinationExits;
-  // D6: the probe suite. Running state and the last results ride the same
-  // snapshot as everything else so the screen has ONE consistent read per poll
-  // rather than a second, separately-timed one that can disagree with the exits
-  // table about which session it describes.
-  bool probeSuiteRunning = false;
-  std::vector<urnet::ProbeResult> probeResults;
-};
-
-// The actions on the reliability bridge.
-//
-// D6 correction: an earlier version of this comment said none of these returns
-// anything the C ABI preserves. That was wrong for two of them. migrateExit and
-// probeAllExits are declared `int64_t` on DeviceRemote (urnetwork_sdk.hpp:10122,
-// 10140) and their exports carry it, so "Migrated N flows" is available and is
-// now reported. The other four really are void and "requested" remains the
-// ceiling for them.
-enum class ReliabilityAction {
-  ResetMetrics,
-  ResetSettings,
-  ProbeAllExits,         // returns a count
-  SimulateNetworkChange,
-  Sync,
-  MigrateExit,  // the only one that reads exitClientId; returns a count
-};
-
-// What an action actually did, as opposed to what was asked for.
-//
-// `issued` is the old bool: the call reached a live device and did not throw.
-// `count` is only meaningful when `hasCount` is set, which happens for exactly
-// the two actions whose SDK signature returns int64_t. A caller must not render
-// a count for the void actions — a hardcoded 0 there reads as "migrated nothing"
-// when the truth is "this action has nothing to report".
-//
-// `declined` is the NEGATIVE return, and it was found by RUNNING this, not by
-// reading it: migrateExit against an exit that is not in the window returns -1,
-// and the first version of this struct rendered that verbatim as "affected -1".
-// A negative is a NOT-FOUND SENTINEL, not a flow count — those are different
-// answers and only one of them is a number.
-//
-// Zero is NOT a sentinel. "Migrated 0 flows" is a real and useful result, so
-// the test is `< 0` and must never be relaxed to `<= 0`.
-struct ReliabilityActionResult {
-  bool issued = false;
-  bool hasCount = false;
-  bool declined = false;
-  int64_t count = 0;
 };
 
 class SdkHost {
@@ -2469,76 +2420,14 @@ class SdkHost {
   void SetAppSplitHandler(std::function<void()> h);
 
   // ---- reliability / developer surface -------------------------------------
-  // All three take mutex_ and issue synchronous RPCs to the service, so they
-  // BLOCK. Never call them from the UI thread; the developer page runs them on
-  // a worker and marshals the result back. Taking mutex_ is also what
-  // serialises them against each other, which the read-modify-write below
-  // depends on (iOS gets the same property from its serial bridgeQueue).
+  // Both take mutex_ and issue synchronous RPCs to the service, so they BLOCK.
+  // Never call them from the UI thread; the developer page runs them on a
+  // worker and marshals the result back.
   ReliabilitySnapshot ReadReliability();
 
-  // Read-modify-write of the WHOLE ReliabilitySettings struct from a FRESH
-  // read — never from a cached snapshot, because every field the caller does
-  // not touch is written back verbatim and a stale snapshot would revert
-  // whatever changed underneath it.
-  //
-  // A NULLOPT fresh read is a NO-OP, not a write of a zeroed struct: see
-  // ReliabilitySnapshot::settings. Returns the settings the device actually
-  // applied (read back after the write), or nullopt if there was nothing to
-  // write to.
-  std::optional<urnet::ReliabilitySettings> UpdateReliabilitySettings(
-      const std::function<void(urnet::ReliabilitySettings&)>& mutate);
-
-  // `issued` is false when there is no session or the rpc threw. A void version
-  // of this let the developer screen render "Requested: sync" on a screen that
-  // simultaneously said there was no session.
-  //
-  // For MigrateExit and ProbeAllExits the result also carries the SDK's own
-  // count (hasCount), so those two can report what they DID rather than what
-  // was asked. For the other four "issued" is still the ceiling.
-  ReliabilityActionResult RunReliabilityAction(ReliabilityAction action,
-                                               const std::string& exitClientId = {});
-
-  // ---- D6: fault injection + the probe suite --------------------------------
-  //
-  // The stale comment these replaced said dropExit/stallExit/shuffleExits and
-  // the probe suite were DeviceLocal-only with no DeviceRemote equivalent. They
-  // have all seven been on DeviceRemote since S1 (urnetwork_sdk.hpp:10114-10150,
-  // exported at urnetwork_sdk.def:334-370), which is why this section exists.
-  //
-  // These are FAULT INJECTION: they deliberately degrade a live connection.
-  // Two rules follow from that and neither is optional:
-  //
-  //   1. IMMEDIATE-OR-NOTHING. Never queue one into sync state and never retry
-  //      client-side. A dropped exit replayed after an RPC reconnect drops a
-  //      DIFFERENT, healthy exit minutes later, which is the bug S1 fixed and
-  //      which the SDK now pins with TestDeviceRemoteAdvancedModeActionsAreNever
-  //      Queued. Every method here is one call under the lock, and a throw is
-  //      reported, not retried.
-  //   2. The log must NAME the exit. These are destructive by design and
-  //      Advanced Mode does not gate them behind a modal, so the log is the only
-  //      record of what was done to which exit.
-  //
-  // Same threading contract as the three above: they take mutex_, they issue a
-  // synchronous rpc, they BLOCK. Never call from the UI thread.
-
-  // Force the exit out of the window. Returns false when there was no session,
-  // the rpc threw, or the SDK declined (no such exit / no multi client).
-  bool DropExit(const std::string& exitClientId);
-  // Mark the exit stalled (or clear it). urnet::Exit carries no stalled flag, so
-  // the client cannot render current state — the caller offers both directions.
-  bool StallExit(const std::string& exitClientId, bool stalled);
-  // Reshuffle the whole exit window. Device-wide, not per-exit.
-  void ShuffleExits();
-
-  // Start the probe suite. A nullopt config asks the SDK for its own default
-  // (urnet::getDefaultProbeSuiteConfig) rather than a zeroed struct, which would
-  // be a suite with zero concurrency and zero timeout.
-  bool StartProbeSuite(const std::optional<urnet::ProbeSuiteConfig>& config = std::nullopt);
-  void StopProbeSuite();
-  bool ProbeSuiteRunning();
-  // ReadSdkList-guarded: Go marshals a nil slice as the 4-byte document `null`
-  // and the unwrap throws type_error.302. Empty, never an exception.
-  std::vector<urnet::ProbeResult> GetProbeResults();
+  // Zeroes the measured counters, so a run starts clean. It changes nothing
+  // about the connection.
+  void ResetReliabilityMetrics();
 
   // Accessors for the UI/view models to drive the SDK directly.
   bool apiReady() { return api_.has_value(); }

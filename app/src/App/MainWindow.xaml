@@ -4371,42 +4371,19 @@
                     </Grid>
                 </Grid>
 
-                <!-- Developer / reliability (P2). The ~40 controls are still
-                     built by urnw::DeveloperPage in code; what lives here is
-                     only the SHAPE, because D4 made that shape the same on all
-                     seven destinations and it belongs where the other six are.
-                     The page appends its cards into the four named hosts.
+                <!-- Developer (P2). The rows are built by urnw::DeveloperPage in
+                     code; what lives here is only the SHAPE, because it belongs
+                     where the other six destinations' are. The page appends its
+                     cards into the three named hosts.
 
-                       col 0  SESSION     the intro and its actions, what the
-                                         session has measured, then the wide
-                                         tables (Exits has seven columns,
-                                         Destinations three, the probe suite
-                                         seven)
-                       col 2  OVERRIDES   the five reliability override
-                                         sections - what the session has been
-                                         TOLD TO DO
-
-                     The pairing is the reading direction: change a threshold
-                     on the right, watch a count move on the left. The tables
-                     keep the pane's full width at every size; below the fold
-                     what overflows clips silently, the same answer every pane
-                     gives.
-
-                     The cards INSIDE the panes are the page's unchanged
-                     section builders - this port moves the shell, not the
-                     sections - so each scroller keeps the 16px gap a
-                     UrCardStyle needs to read as a card rather than fusing
-                     edge to edge. -->
+                     One pane: the intro and its actions, what the session has
+                     measured, then the two wide tables (Exits has six columns,
+                     Destinations three), which keep the pane's full width at
+                     every size. The scroller keeps the 16px gap a UrCardStyle
+                     needs to read as a card rather than fusing edge to edge. -->
                 <Grid x:Name="DeveloperView" Visibility="Collapsed"
                       Style="{StaticResource UrPaneStyle}">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition x:Name="DeveloperPaneAColumn" Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition x:Name="DeveloperPaneBColumn" Width="400" />
-                    </Grid.ColumnDefinitions>
-
-                    <!-- ============ PANE A: THE SESSION ===================== -->
-                    <Grid Grid.Column="0" x:Name="DeveloperPaneA"
+                    <Grid x:Name="DeveloperPaneA"
                           AutomationProperties.LandmarkType="Main">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
@@ -4422,37 +4399,14 @@
                                       VerticalScrollBarVisibility="Auto">
                             <StackPanel Margin="16" Spacing="16">
                                 <!-- what these tools are, and the two actions
-                                     that need no session -->
+                                     that need no session: Refresh and Check for
+                                     updates -->
                                 <StackPanel x:Name="DeveloperTopStack" Spacing="16" />
                                 <!-- what the session has measured -->
                                 <StackPanel x:Name="DeveloperMainStack" Spacing="16" />
-                                <!-- the tables and the probe suite, the pane's
-                                     full width -->
+                                <!-- the tables, the pane's full width -->
                                 <StackPanel x:Name="DeveloperTablesStack" Spacing="16" />
                             </StackPanel>
-                        </ScrollViewer>
-                    </Grid>
-
-                    <Border x:Name="DeveloperPaneBRule" Grid.Column="1"
-                            Style="{StaticResource UrPaneVRuleStyle}" />
-
-                    <!-- ============ PANE B: THE OVERRIDES =================== -->
-                    <Grid Grid.Column="2" x:Name="DeveloperPaneB">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="*" />
-                        </Grid.RowDefinitions>
-                        <Border Style="{StaticResource UrPaneHeaderStyle}">
-                            <Grid>
-                                <TextBlock x:Name="DeveloperPaneBTitle"
-                                           Style="{StaticResource UrPaneTitleStyle}" />
-                            </Grid>
-                        </Border>
-                        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled"
-                                      VerticalScrollBarVisibility="Auto">
-                            <!-- the five override sections -->
-                            <StackPanel x:Name="DeveloperSideStack" Spacing="16"
-                                        Margin="16" />
                         </ScrollViewer>
                     </Grid>
                 </Grid>
