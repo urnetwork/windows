@@ -46,6 +46,7 @@
 #include "Sidecar/Core/ListWindow.h"
 #include "Sidecar/Core/MarkedText.h"
 #include "Sidecar/Core/Navigator.h"
+#include "Sidecar/Core/OneMore.h"
 #include "Sidecar/Core/Posting.h"
 #include "Sidecar/Core/ReadState.h"
 #include "Sidecar/Core/SectionDrawing.h"
@@ -1970,6 +1971,34 @@ void EndSeenCases() {
   Check(nameless.Ask("") && !nameless.seen(), "a request without a name is one too");
 }
 
+void OneMoreCases() {
+  OneMore more;
+  Check(more.empty() && !more.Ask(), "an empty field asks for nothing");
+  more.Held(3);
+  more.Type(" \t");
+  Check(more.empty() && !more.Ask(), "nor does one with blanks alone");
+
+  more.Type("/admin");
+  const int64_t fill = more.fill();
+  more.Held(2);
+  Check(more.typed() == "/admin" && more.fill() == fill, "another one is removed: what is typed stays");
+  more.Held(3);
+  Check(more.typed() == "/admin" && more.fill() == fill, "one comes from elsewhere: it stays too");
+
+  Check(more.Ask(), "it is asked for");
+  more.Held(3);
+  Check(more.typed() == "/admin" && more.fill() == fill, "it stays while the list is the same, as when it is refused");
+  more.Held(4);
+  Check(more.typed().empty() && more.fill() == fill + 1, "the list took it, and the field is empty");
+
+  more.Type("/docs");
+  Check(more.Ask(), "the next one");
+  more.Type("/docs/new");
+  more.Held(5);
+  Check(more.typed() == "/docs/new" && more.fill() == fill + 1,
+        "what is typed after it was asked for is of another one, and stays");
+}
+
 // Texts whose lines are all as high as the second number, from the first one down.
 void WholeLinesCases() {
   struct Lines {
@@ -2036,6 +2065,7 @@ int main() {
   TabCases();
   LeftToRightCases();
   EndSeenCases();
+  OneMoreCases();
   WholeLinesCases();
   std::cout << "sidecar core: " << gChecks << " checks, " << gFailures << " failed\n";
   return gFailures == 0 ? 0 : 1;
