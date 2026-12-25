@@ -46,13 +46,11 @@ kit::Group RightsRows(const People& people) {
   kit::Group group;
   for (const auto& person : ValuesOf(people)) {
     kit::hstring lines = PersonId(person.email, person.member_id);
-    const auto add = [&lines](const char* key, const kit::hstring& rights) {
-      if (rights.empty()) return;
-      const kit::hstring line = Say(key, std::wstring(rights));
-      lines = lines.empty() ? line : lines + L"\n" + line;
-    };
-    add("team_right_gains", RightNames(person.gains));
-    add("team_right_loses", RightNames(person.loses));
+    const auto add = [&lines](const kit::hstring& line) { lines = lines.empty() ? line : lines + L"\n" + line; };
+    const std::wstring gains{RightNames(person.gains)};
+    const std::wstring loses{RightNames(person.loses)};
+    if (!gains.empty()) add(Say("team_right_gains", gains));
+    if (!loses.empty()) add(Say("team_right_loses", loses));
     group.rows.push_back({.key = "rights-" + person.member_id,
                           .title = PersonName(person.email),
                           .whole = true,
