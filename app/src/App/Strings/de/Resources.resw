@@ -26507,6 +26507,10 @@ wie es sein sollte.</value>
     <value>Rechenpläne und Team behalten eine gehostete Kopie deines Speichers, so verschlüsselt, dass nur deine Geräte sie lesen können.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md) on a compute plan and on Team: what hosted storage is. Pro has none, its storage stays on the person’s devices. The compute plans are named as in compute_plans_title; Team is a plan’s name.</comment>
   </data>
+  <data name="storage_included" xml:space="preserve">
+    <value>{0} von {1} enthalten</value>
+    <comment>On the Storage page: what is stored with URnetwork, and what the plan includes, such as 3.2 GB of 10 GB.</comment>
+  </data>
   <data name="storage_indexer" xml:space="preserve">
     <value>Speicherindexer</value>
     <comment>Account &gt; Storage: the row for the device that keeps one storage for all the person's devices, a feature name</comment>
@@ -26611,6 +26615,74 @@ wie es sein sollte.</value>
     <value>Gerätenamen, Tags und Zugriffsregeln werden erst geprüft. Hinzu kommt nur, was genehmigt wird.</value>
     <comment>Moving storage, under "Merge" for the network's settings: nothing is changed before a person approves it</comment>
   </data>
+  <data name="storage_move_account" xml:space="preserve">
+    <value>Deine Einstellungen und deine Geräteliste werden verschoben</value>
+    <comment>Beside the running progress, for about a minute.</comment>
+  </data>
+  <data name="storage_move_ask_action" xml:space="preserve">
+    <value>Speicher dieses Geräts verschieben</value>
+    <comment>Button under storage_move_ask_body; beside it not_now.</comment>
+  </data>
+  <data name="storage_move_ask_body" xml:space="preserve">
+    <value>Was auf diesem Gerät liegt ({}), kommt dann zu dem hinzu, was schon dort ist, so verschlüsselt, dass nur deine Geräte es lesen können. Es gelten die Einstellungen deines Netzwerks. Die eigenen Regeln, Tags und Gruppen dieses Geräts kommen nicht mit; du kannst sie weiterhin in einer Datei lesen.</value>
+    <comment>Under storage_move_ask_title. {size} is what the device holds.</comment>
+  </data>
+  <data name="storage_move_ask_title" xml:space="preserve">
+    <value>Auch den Speicher dieses Geräts zu URnetwork verschieben?</value>
+    <comment>Title of the page on the person's second device, after their first device's storage has moved.</comment>
+  </data>
+  <data name="storage_move_blocked_busy" xml:space="preserve">
+    <value>Ein anderes Verschieben ist noch nicht abgeschlossen. Schließe es zuerst ab.</value>
+    <comment>In place of the offer: a move of the storage still stands.</comment>
+  </data>
+  <data name="storage_move_blocked_device" xml:space="preserve">
+    <value>Nur {} kann ihn verschieben. Öffne URnetwork dort und wähle erneut Team.</value>
+    <comment>In place of the offer: another device holds the storage. “Team” is the plan.</comment>
+  </data>
+  <data name="storage_move_blocked_device_pro" xml:space="preserve">
+    <value>Nur {0} kann ihn verschieben. Öffne URnetwork dort und wähle unter „Speicher“ die Option „{1}“.</value>
+    <comment>As storage_move_blocked_device, for Pro. {button} is storage_move_to_urnetwork.</comment>
+  </data>
+  <data name="storage_move_blocked_let_in" xml:space="preserve">
+    <value>Lass {} zuerst in dein Netzwerk oder entferne das Gerät.</value>
+    <comment>In place of the offer: that device signed in and waits to be let into the network.</comment>
+  </data>
+  <data name="storage_move_blocked_owner" xml:space="preserve">
+    <value>Nur ein Inhaber dieses Netzwerks kann seinen Speicher verschieben.</value>
+    <comment>In place of the offer. “Owner” is the role.</comment>
+  </data>
+  <data name="storage_move_blocked_refused" xml:space="preserve">
+    <value>URnetwork kann diesen Speicher nicht übernehmen. Nichts ist verloren, und er bleibt, wo er ist.</value>
+    <comment>In place of the offer: URnetwork's servers refused the storage.</comment>
+  </data>
+  <data name="storage_move_blocked_repo_admin" xml:space="preserve">
+    <value>{} muss diesem Gerät zuerst erlauben, einige deiner Dateien zu verschieben.</value>
+    <comment>In place of the offer: that device manages a part of the storage and this one doesn't.</comment>
+  </data>
+  <data name="storage_move_blocked_room" xml:space="preserve">
+    <value>Gib zuerst {} auf diesem Gerät frei. Das Verschieben braucht den Platz für kurze Zeit.</value>
+    <comment>In place of the offer: this device's disk is too full.</comment>
+  </data>
+  <data name="storage_move_blocked_update" xml:space="preserve">
+    <value>Aktualisiere zuerst URnetwork auf {}.</value>
+    <comment>In place of the offer: that device runs a version that can't follow the move.</comment>
+  </data>
+  <data name="storage_move_device_progress" xml:space="preserve">
+    <value>{0} von {1}</value>
+    <comment>In a device's row: how much of its storage has moved. Both are sizes, such as 1.2 GB.</comment>
+  </data>
+  <data name="storage_move_device_waits" xml:space="preserve">
+    <value>Beginnt, sobald du dort zustimmst</value>
+    <comment>In another device's row, before its part began.</comment>
+  </data>
+  <data name="storage_move_device_waits_payment" xml:space="preserve">
+    <value>Beginnt, sobald du bezahlt hast</value>
+    <comment>In a device's row, before the payment.</comment>
+  </data>
+  <data name="storage_move_devices_title" xml:space="preserve">
+    <value>Deine Geräte</value>
+    <comment>Header above one row for each device of the person that brings its storage in.</comment>
+  </data>
   <data name="storage_move_done" xml:space="preserve">
     <value>{0} nach {1} verschoben</value>
     <comment>Moving storage, done: {size} is how much moved, {place} is where it is now</comment>
@@ -26618,6 +26690,10 @@ wie es sein sollte.</value>
   <data name="storage_move_done_by" xml:space="preserve">
     <value>{} übernimmt das Verschieben. Du kannst das hier schließen.</value>
     <comment>Moving storage: {device} is another device of the person's that does the moving</comment>
+  </data>
+  <data name="storage_move_done_by_phone" xml:space="preserve">
+    <value>{} übernimmt das Verschieben. Lass URnetwork dort geöffnet.</value>
+    <comment>On another device: a phone does the moving.</comment>
   </data>
   <data name="storage_move_done_here" xml:space="preserve">
     <value>{} auf dieses Gerät verschoben</value>
@@ -26643,6 +26719,14 @@ wie es sein sollte.</value>
     <value>Von {0} nach {1}</value>
     <comment>Moving storage: one of several moves; {from} and {to} are devices or storages</comment>
   </data>
+  <data name="storage_move_heard" xml:space="preserve">
+    <value>Zuletzt gemeldet: {}</value>
+    <comment>Small line under the lines about another device. {when} is a time, such as 5 minutes ago.</comment>
+  </data>
+  <data name="storage_move_kept" xml:space="preserve">
+    <value>Ein Teil konnte nicht gelesen oder verglichen werden und bleibt auf diesem Gerät ({}).</value>
+    <comment>At the end of the second device's part.</comment>
+  </data>
   <data name="storage_move_kept_until" xml:space="preserve">
     <value>Alles bleibt, wo es ist, bis es am Ziel geprüft ist.</value>
     <comment>Moving storage, before the person agrees</comment>
@@ -26650,6 +26734,30 @@ wie es sein sollte.</value>
   <data name="storage_move_listed_first" xml:space="preserve">
     <value>Zuerst wird aufgelistet, was umzieht. Muss etwas angesehen werden, wirst du gefragt, bevor etwas verschoben wird.</value>
     <comment>Moving storage, before anything is listed: Move starts it, and it asks again only when something needs a look</comment>
+  </data>
+  <data name="storage_move_lost_body" xml:space="preserve">
+    <value>Das Verschieben wurde mittendrin angehalten, und {0} hat seit {1} nicht geantwortet. Fahre nur fort, wenn das Gerät verloren ist oder nicht mehr genutzt wird. Es wird aus deinem Netzwerk entfernt.</value>
+    <comment>Under storage_move_lost_title. {when} is a date and a time.</comment>
+  </data>
+  <data name="storage_move_lost_changes" xml:space="preserve">
+    <value>Auch Änderungen nach {} können fehlen: Personen oder Geräte, die du hinzugefügt oder entfernt hast, und Einstellungen. Deine anderen Geräte bringen zurück, was sie gesehen haben, also lass sie eingeschaltet, bis das fertig ist. Prüfe danach deine Liste der Geräte und Personen.</value>
+    <comment>In that question.</comment>
+  </data>
+  <data name="storage_move_lost_go_on" xml:space="preserve">
+    <value>Ohne das Gerät fortfahren</value>
+    <comment>The question's red button, and the button that opens it.</comment>
+  </data>
+  <data name="storage_move_lost_gone" xml:space="preserve">
+    <value>Was nur auf {} lag, ist dann weg: E-Mails, Sitzungen und Dateien, die kein anderes deiner Geräte hat.</value>
+    <comment>In that question, in the danger color.</comment>
+  </data>
+  <data name="storage_move_lost_title" xml:space="preserve">
+    <value>Ohne {} fortfahren?</value>
+    <comment>Title of the question where the device that does the moving hasn't answered for a day.</comment>
+  </data>
+  <data name="storage_move_lost_wait" xml:space="preserve">
+    <value>Weiter warten</value>
+    <comment>The question's other button.</comment>
   </data>
   <data name="storage_move_no_room" xml:space="preserve">
     <value>Am Ziel ist nicht genug Platz</value>
@@ -26671,13 +26779,137 @@ wie es sein sollte.</value>
     <value>{} wird verschoben</value>
     <comment>Moving storage: {name} is what is being copied now</comment>
   </data>
+  <data name="storage_move_offer_action" xml:space="preserve">
+    <value>Verschieben und fortfahren</value>
+    <comment>Button of the offer. It starts the move, and the payment comes after.</comment>
+  </data>
+  <data name="storage_move_offer_cost" xml:space="preserve">
+    <value>Was darüber hinausgeht, wird von deinem Guthaben bezahlt: etwa {} im Monat.</value>
+    <comment>Line of the offer under storage_move_offer_included, only where the person has more. {amount} is money, such as $1.20.</comment>
+  </data>
+  <data name="storage_move_offer_files" xml:space="preserve">
+    <value>Deine E-Mails, Sitzungen und Dateien folgen, nachdem du bezahlt hast. Du kannst währenddessen alles nutzen.</value>
+    <comment>Line of the offer: what moves after the purchase of the Team.</comment>
+  </data>
+  <data name="storage_move_offer_files_pro" xml:space="preserve">
+    <value>Deine E-Mails, Sitzungen und Dateien folgen direkt danach. Du kannst währenddessen alles nutzen.</value>
+    <comment>As storage_move_offer_files, for Pro, where nothing is paid.</comment>
+  </data>
+  <data name="storage_move_offer_files_time" xml:space="preserve">
+    <value>Deine E-Mails, Sitzungen und Dateien folgen, nachdem du bezahlt hast. Es dauert etwa {}, und du kannst währenddessen alles nutzen.</value>
+    <comment>As storage_move_offer_files, with how long it should take, such as 20 minutes.</comment>
+  </data>
+  <data name="storage_move_offer_files_time_pro" xml:space="preserve">
+    <value>Deine E-Mails, Sitzungen und Dateien folgen direkt danach. Es dauert etwa {}, und du kannst währenddessen alles nutzen.</value>
+    <comment>As storage_move_offer_files_pro, with how long it should take.</comment>
+  </data>
+  <data name="storage_move_offer_follows" xml:space="preserve">
+    <value>Was auf {0} liegt, folgt, sobald du URnetwork dort öffnest und zustimmst. Bis dahin funktioniert dort alles wie bisher. Was auf {0} in den letzten 7 Tagen gelöscht wurde, lässt sich danach nicht wiederherstellen.</value>
+    <comment>Line of the offer, one for each other device of the person that holds a storage of its own.</comment>
+  </data>
+  <data name="storage_move_offer_here" xml:space="preserve">
+    <value>Einstellungen, E-Mails, Sitzungen und Dateien eines Teams liegen bei URnetwork. Deine E-Mails, Sitzungen und Dateien sind so verschlüsselt, dass nur deine Geräte sie lesen können. Sie liegen jetzt auf diesem Gerät ({}).</value>
+    <comment>First line of the offer. {size} is what they hold, such as 1.2 GB.</comment>
+  </data>
+  <data name="storage_move_offer_here_pro" xml:space="preserve">
+    <value>Pro enthält {0} bei URnetwork. Deine E-Mails, Sitzungen und Dateien sind so verschlüsselt, dass nur deine Geräte sie lesen können. Sie liegen jetzt auf diesem Gerät ({1}).</value>
+    <comment>As storage_move_offer_here, for a person on Pro. {included} is the size that the plan includes, such as 10 GB.</comment>
+  </data>
+  <data name="storage_move_offer_included" xml:space="preserve">
+    <value>{} Speicher bei URnetwork sind in deinem Tarif enthalten.</value>
+    <comment>Line of the offer: what the plan includes, such as 10 GB.</comment>
+  </data>
+  <data name="storage_move_offer_keep_on" xml:space="preserve">
+    <value>Lass dieses Gerät eingeschaltet und online, bis es fertig ist.</value>
+    <comment>Line of the offer on a computer whose background service does the moving.</comment>
+  </data>
+  <data name="storage_move_offer_keep_open" xml:space="preserve">
+    <value>Lass URnetwork auf diesem Gerät geöffnet, bis es fertig ist. Wird es geschlossen, geht es beim nächsten Öffnen weiter.</value>
+    <comment>Line of the offer where the app itself does the moving.</comment>
+  </data>
+  <data name="storage_move_offer_let_in" xml:space="preserve">
+    <value>{} bekommt vollen Zugriff: Das Gerät kann dann alle deine E-Mails, Sitzungen und Dateien lesen. Um das zurückzunehmen, entfernst du das Gerät.</value>
+    <comment>Line of the offer, one for each device that was only paired until now and gets the keys with the person's yes.</comment>
+  </data>
+  <data name="storage_move_offer_no_charge" xml:space="preserve">
+    <value>Nichts geht an URnetwork, bevor du „{}“ wählst, und du bezahlst nichts, bevor deine Einstellungen angekommen sind. Wenn du dort aufhörst, bleiben sie bei URnetwork, und deine E-Mails, Sitzungen und Dateien bleiben auf diesem Gerät.</value>
+    <comment>Under the offer's lines. {button} is the text of the button below it, storage_move_offer_action.</comment>
+  </data>
+  <data name="storage_move_offer_no_way_back" xml:space="preserve">
+    <value>Die Apps können ihn noch nicht auf deine eigenen Geräte zurückverschieben.</value>
+    <comment>Line of the offer: the storage can't be moved home.</comment>
+  </data>
+  <data name="storage_move_offer_nothing_yet" xml:space="preserve">
+    <value>Nichts geht an URnetwork, bevor du „{}“ wählst.</value>
+    <comment>As storage_move_offer_no_charge, for Pro. {button} is storage_move_title.</comment>
+  </data>
+  <data name="storage_move_offer_paired" xml:space="preserve">
+    <value>Gekoppelt am {}</value>
+    <comment>Small line under storage_move_offer_let_in. {when} is a date.</comment>
+  </data>
+  <data name="storage_move_offer_plan_end" xml:space="preserve">
+    <value>Wenn dein Tarif endet, bleibt alles Gespeicherte lesbar, aber neue E-Mails und Dateien brauchen Guthaben.</value>
+    <comment>Line of the offer: what happens to the storage after the plan.</comment>
+  </data>
+  <data name="storage_move_offer_second" xml:space="preserve">
+    <value>Ein weiterer Administrator muss ebenfalls zustimmen.</value>
+    <comment>Line of the offer, where the network's rules want a second admin.</comment>
+  </data>
+  <data name="storage_move_offer_settings" xml:space="preserve">
+    <value>Deine Einstellungen und deine Geräteliste ziehen jetzt um. Das dauert meist etwa eine Minute. URnetwork kann die Liste lesen, aber nicht die Namen oder Texte deiner Einstellungen.</value>
+    <comment>Line of the offer: what moves at once.</comment>
+  </data>
+  <data name="storage_move_offer_there" xml:space="preserve">
+    <value>Einstellungen, E-Mails, Sitzungen und Dateien eines Teams liegen bei URnetwork. Deine E-Mails, Sitzungen und Dateien sind so verschlüsselt, dass nur deine Geräte sie lesen können. Sie liegen jetzt auf {}.</value>
+    <comment>As storage_move_offer_here, where another device holds the storage.</comment>
+  </data>
+  <data name="storage_move_offer_there_pro" xml:space="preserve">
+    <value>Pro enthält {0} bei URnetwork. Deine E-Mails, Sitzungen und Dateien sind so verschlüsselt, dass nur deine Geräte sie lesen können. Sie liegen jetzt auf {1}.</value>
+    <comment>As storage_move_offer_here_pro, where another device holds the storage.</comment>
+  </data>
+  <data name="storage_move_offer_title" xml:space="preserve">
+    <value>Dein Speicher zieht zuerst zu URnetwork um</value>
+    <comment>Title of the page that opens before the purchase of a Team, where the person's storage is still on their own device and has to move to URnetwork's servers.</comment>
+  </data>
+  <data name="storage_move_offer_title_pro" xml:space="preserve">
+    <value>Deinen Speicher zu URnetwork verschieben</value>
+    <comment>Title of the same page for a person on Pro, who opened it from the Storage page: nothing is bought.</comment>
+  </data>
+  <data name="storage_move_open_there" xml:space="preserve">
+    <value>Öffne URnetwork auf {} und lass es geöffnet, bis dein Speicher verschoben ist.</value>
+    <comment>On another device: the phone that does the moving is away.</comment>
+  </data>
   <data name="storage_move_pause" xml:space="preserve">
     <value>Pausieren</value>
     <comment>Moving storage: pauses it, to go on later</comment>
   </data>
+  <data name="storage_move_pause_session" xml:space="preserve">
+    <value>Pausieren</value>
+    <comment>Button under storage_move_wait_session: ends the agent's current answer; the person can go on in the session later.</comment>
+  </data>
   <data name="storage_move_readmit" xml:space="preserve">
     <value>Agenten und Server, die nur der alte Speicher zugelassen hat, müssen neu zugelassen werden.</value>
     <comment>Moving storage, done: agents and servers that only the old storage let in</comment>
+  </data>
+  <data name="storage_move_reconnect" xml:space="preserve">
+    <value>Verbinde das danach neu: {}</value>
+    <comment>On the second device, while its part runs and at the end. {names} is a list of agents and servers that only this device knew.</comment>
+  </data>
+  <data name="storage_move_removed_body" xml:space="preserve">
+    <value>Du hast {} auf diesem Gerät entfernt, aber es steht noch in der Liste deines Netzwerks. Soll es auch dein Netzwerk verlassen?</value>
+    <comment>Under storage_move_removed_title.</comment>
+  </data>
+  <data name="storage_move_removed_keep" xml:space="preserve">
+    <value>Im Netzwerk behalten</value>
+    <comment>The question's other button.</comment>
+  </data>
+  <data name="storage_move_removed_remove" xml:space="preserve">
+    <value>Entfernen</value>
+    <comment>Button of that question: the device leaves the network.</comment>
+  </data>
+  <data name="storage_move_removed_title" xml:space="preserve">
+    <value>{} ist noch in deinem Netzwerk</value>
+    <comment>Title of a question on the second device: the person removed {device} here once, but the network's list still has it.</comment>
   </data>
   <data name="storage_move_room" xml:space="preserve">
     <value>Platz am Ziel</value>
@@ -26691,9 +26923,33 @@ wie es sein sollte.</value>
     <value>Größe</value>
     <comment>Moving storage: the label before how much moves</comment>
   </data>
+  <data name="storage_move_still_works" xml:space="preserve">
+    <value>Was noch nicht verschoben ist, bleibt auf diesem Gerät und funktioniert wie bisher.</value>
+    <comment>Under the line that says that the move stopped.</comment>
+  </data>
+  <data name="storage_move_still_works_there" xml:space="preserve">
+    <value>Was noch nicht verschoben ist, bleibt auf {} und funktioniert wie bisher.</value>
+    <comment>As storage_move_still_works, for another device.</comment>
+  </data>
   <data name="storage_move_stopped" xml:space="preserve">
     <value>Das Verschieben wurde angehalten. Nichts ist verloren.</value>
     <comment>Moving storage: it stopped and can go on</comment>
+  </data>
+  <data name="storage_move_stopped_there" xml:space="preserve">
+    <value>Das Verschieben wurde auf {} angehalten. Öffne URnetwork dort, um fortzufahren.</value>
+    <comment>On another device: the move failed.</comment>
+  </data>
+  <data name="storage_move_support" xml:space="preserve">
+    <value>Support kontaktieren</value>
+    <comment>Button where the person can't help the move themselves. It opens a message to Support that they read and send.</comment>
+  </data>
+  <data name="storage_move_support_text" xml:space="preserve">
+    <value>Das Verschieben meines Speichers zu URnetwork wurde auf {0} angehalten. Grund: {1}</value>
+    <comment>The text that the button Contact Support fills in, in the person's words. {reason} is a short code and stays as it is.</comment>
+  </data>
+  <data name="storage_move_switch" xml:space="preserve">
+    <value>Dieses Gerät wechselt gerade, das dauert etwa eine Minute. Du kannst alles lesen. Was du jetzt schreibst, wird hier gespeichert und danach gesendet.</value>
+    <comment>On the second device, near the end of its part.</comment>
   </data>
   <data name="storage_move_title" xml:space="preserve">
     <value>Speicher verschieben</value>
@@ -26702,6 +26958,78 @@ wie es sein sollte.</value>
   <data name="storage_move_to_here" xml:space="preserve">
     <value>Von {} auf dieses Gerät</value>
     <comment>Moving storage: one of several moves, to the device the app runs on; {from} is a device or storage; storage_move_from_to is the same with two names</comment>
+  </data>
+  <data name="storage_move_to_urnetwork" xml:space="preserve">
+    <value>Zu URnetwork verschieben</value>
+    <comment>Row on the Storage page of a person on Pro whose storage is on their own device. It opens the offer.</comment>
+  </data>
+  <data name="storage_move_together" xml:space="preserve">
+    <value>Deine Sitzungen, Agenten und E-Mails werden zusammengeführt</value>
+    <comment>On the second device, near the end of its part: what it had is put together with what is there already.</comment>
+  </data>
+  <data name="storage_move_trash" xml:space="preserve">
+    <value>Das liegt auf diesem Gerät noch im Papierkorb und lässt sich nach dem Wechsel nicht wiederherstellen: {}. Stelle jetzt wieder her, was du behalten willst.</value>
+    <comment>On the second device, while its part runs. {names} is a list.</comment>
+  </data>
+  <data name="storage_move_unpaid" xml:space="preserve">
+    <value>Deine Einstellungen und deine Geräteliste liegen jetzt bei URnetwork. Deine E-Mails, Sitzungen und Dateien bleiben auf diesem Gerät, bis du das Team bezahlt hast. Alles funktioniert wie bisher.</value>
+    <comment>After the first part of the move, before the payment.</comment>
+  </data>
+  <data name="storage_move_unpaid_action" xml:space="preserve">
+    <value>Weiter zur Zahlung</value>
+    <comment>Button under storage_move_unpaid. It opens the purchase of the Team.</comment>
+  </data>
+  <data name="storage_move_unpaid_there" xml:space="preserve">
+    <value>Deine Einstellungen und deine Geräteliste liegen jetzt bei URnetwork. Deine E-Mails, Sitzungen und Dateien bleiben auf {}, bis du das Team bezahlt hast. Alles funktioniert wie bisher.</value>
+    <comment>As storage_move_unpaid, seen on another device.</comment>
+  </data>
+  <data name="storage_move_use_mobile_data" xml:space="preserve">
+    <value>Mobile Daten verwenden</value>
+    <comment>Button under storage_move_wait_unmetered: the move goes on over mobile data.</comment>
+  </data>
+  <data name="storage_move_wait_approval" xml:space="preserve">
+    <value>Es wird auf die Zustimmung eines weiteren Administrators gewartet.</value>
+    <comment>What a running move waits for.</comment>
+  </data>
+  <data name="storage_move_wait_connection" xml:space="preserve">
+    <value>Du bist offline. Das Verschieben geht weiter, sobald du wieder verbunden bist.</value>
+    <comment>What a running move waits for.</comment>
+  </data>
+  <data name="storage_move_wait_credit" xml:space="preserve">
+    <value>Dein Guthaben reicht noch nicht für den Speicher. Lade {} auf, dann geht das Verschieben weiter.</value>
+    <comment>What a running move waits for. {amount} is money, such as $1.20.</comment>
+  </data>
+  <data name="storage_move_wait_first" xml:space="preserve">
+    <value>Was auf diesem Gerät liegt, folgt, sobald der Speicher deines ersten Geräts verschoben ist.</value>
+    <comment>On the person's second device, before its part begins.</comment>
+  </data>
+  <data name="storage_move_wait_payment" xml:space="preserve">
+    <value>Dein Tarif ist nicht bezahlt. Was noch nicht verschoben ist, bleibt, wo es ist, und funktioniert weiter. Das Verschieben geht weiter, sobald du bezahlt hast.</value>
+    <comment>What a running move waits for: the plan ended meanwhile.</comment>
+  </data>
+  <data name="storage_move_wait_room" xml:space="preserve">
+    <value>Dieses Gerät ist fast voll. Gib etwas Platz frei, dann geht das Verschieben weiter.</value>
+    <comment>What a running move waits for: the device's disk is full.</comment>
+  </data>
+  <data name="storage_move_wait_room_there" xml:space="preserve">
+    <value>{} ist fast voll. Gib dort etwas Platz frei, dann geht das Verschieben weiter.</value>
+    <comment>As storage_move_wait_room, for another device.</comment>
+  </data>
+  <data name="storage_move_wait_server" xml:space="preserve">
+    <value>URnetwork antwortet gerade nicht. Es wird automatisch erneut versucht.</value>
+    <comment>What a running move waits for: URnetwork's servers.</comment>
+  </data>
+  <data name="storage_move_wait_session" xml:space="preserve">
+    <value>Dieses Gerät wechselt, sobald diese Sitzung pausiert oder beendet ist: {}</value>
+    <comment>On the second device. A session is a piece of work with an AI agent; {name} is its title.</comment>
+  </data>
+  <data name="storage_move_wait_session_more" xml:space="preserve">
+    <value>Dieses Gerät wechselt, sobald diese Sitzungen pausiert oder beendet sind: {0} und {1} weitere</value>
+    <comment>As storage_move_wait_session, for several. {count} is how many there are beside {name}, 1 or more.</comment>
+  </data>
+  <data name="storage_move_wait_unmetered" xml:space="preserve">
+    <value>Es wird auf WLAN gewartet, damit deine mobilen Daten nicht verbraucht werden. Noch zu senden: {}.</value>
+    <comment>What a running move waits for on a phone or a tablet.</comment>
   </data>
   <data name="storage_move_where" xml:space="preserve">
     <value>Wohin</value>

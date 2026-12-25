@@ -24867,6 +24867,10 @@ bir internete adım atın.</value>
     <value>İşlem planları ve Team, depolamanızın barındırılan bir kopyasını yalnızca cihazlarınızın okuyabileceği şekilde şifreli tutar.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md) on a compute plan and on Team: what hosted storage is. Pro has none, its storage stays on the person’s devices. The compute plans are named as in compute_plans_title; Team is a plan’s name.</comment>
   </data>
+  <data name="storage_included" xml:space="preserve">
+    <value>{0} / {1} dahil</value>
+    <comment>On the Storage page: what is stored with URnetwork, and what the plan includes, such as 3.2 GB of 10 GB.</comment>
+  </data>
   <data name="storage_indexer" xml:space="preserve">
     <value>Depo dizinleyici</value>
     <comment>Account &gt; Storage: the row for the device that keeps one storage for all the person's devices, a feature name</comment>
@@ -24963,6 +24967,74 @@ bir internete adım atın.</value>
     <value>Cihaz adları, etiketler ve erişim kuralları önce incelenir. Yalnızca onaylananlar eklenir.</value>
     <comment>Moving storage, under "Merge" for the network's settings: nothing is changed before a person approves it</comment>
   </data>
+  <data name="storage_move_account" xml:space="preserve">
+    <value>Ayarlarınız ve cihaz listeniz taşınıyor</value>
+    <comment>Beside the running progress, for about a minute.</comment>
+  </data>
+  <data name="storage_move_ask_action" xml:space="preserve">
+    <value>Bu cihazın depolamasını taşı</value>
+    <comment>Button under storage_move_ask_body; beside it not_now.</comment>
+  </data>
+  <data name="storage_move_ask_body" xml:space="preserve">
+    <value>Bu cihazdakiler ({}) o zaman orada zaten bulunanlara eklenir ve yalnızca cihazlarınız okuyabilecek şekilde şifrelenir. Ağınızın ayarları geçerlidir. Bu cihazın kendi kuralları, etiketleri ve grupları taşınmaz; onları yine de bir dosyada okuyabilirsiniz.</value>
+    <comment>Under storage_move_ask_title. {size} is what the device holds.</comment>
+  </data>
+  <data name="storage_move_ask_title" xml:space="preserve">
+    <value>Bu cihazın depolaması da URnetwork’e taşınsın mı?</value>
+    <comment>Title of the page on the person's second device, after their first device's storage has moved.</comment>
+  </data>
+  <data name="storage_move_blocked_busy" xml:space="preserve">
+    <value>Başka bir taşıma henüz bitmedi. Önce onu tamamlayın.</value>
+    <comment>In place of the offer: a move of the storage still stands.</comment>
+  </data>
+  <data name="storage_move_blocked_device" xml:space="preserve">
+    <value>Onu yalnızca {} taşıyabilir. Orada URnetwork’ü açın ve yeniden Team’i seçin.</value>
+    <comment>In place of the offer: another device holds the storage. “Team” is the plan.</comment>
+  </data>
+  <data name="storage_move_blocked_device_pro" xml:space="preserve">
+    <value>Onu yalnızca {0} taşıyabilir. Orada URnetwork’ü açın ve Depolama altında “{1}” seçeneğini seçin.</value>
+    <comment>As storage_move_blocked_device, for Pro. {button} is storage_move_to_urnetwork.</comment>
+  </data>
+  <data name="storage_move_blocked_let_in" xml:space="preserve">
+    <value>Önce {} cihazını ağınıza alın veya kaldırın.</value>
+    <comment>In place of the offer: that device signed in and waits to be let into the network.</comment>
+  </data>
+  <data name="storage_move_blocked_owner" xml:space="preserve">
+    <value>Bu ağın depolamasını yalnızca ağın bir sahibi taşıyabilir.</value>
+    <comment>In place of the offer. “Owner” is the role.</comment>
+  </data>
+  <data name="storage_move_blocked_refused" xml:space="preserve">
+    <value>URnetwork bu depolamayı devralamıyor. Hiçbir şey kaybolmadı ve depolama olduğu yerde kalıyor.</value>
+    <comment>In place of the offer: URnetwork's servers refused the storage.</comment>
+  </data>
+  <data name="storage_move_blocked_repo_admin" xml:space="preserve">
+    <value>Önce {} cihazının bu cihaza bazı dosyalarınızı taşıma izni vermesi gerekir.</value>
+    <comment>In place of the offer: that device manages a part of the storage and this one doesn't.</comment>
+  </data>
+  <data name="storage_move_blocked_room" xml:space="preserve">
+    <value>Önce bu cihazda {} yer açın. Taşıma bu alana kısa bir süre ihtiyaç duyar.</value>
+    <comment>In place of the offer: this device's disk is too full.</comment>
+  </data>
+  <data name="storage_move_blocked_update" xml:space="preserve">
+    <value>Önce {} cihazında URnetwork’ü güncelleyin.</value>
+    <comment>In place of the offer: that device runs a version that can't follow the move.</comment>
+  </data>
+  <data name="storage_move_device_progress" xml:space="preserve">
+    <value>{0} / {1}</value>
+    <comment>In a device's row: how much of its storage has moved. Both are sizes, such as 1.2 GB.</comment>
+  </data>
+  <data name="storage_move_device_waits" xml:space="preserve">
+    <value>Orada onayladığınızda başlar</value>
+    <comment>In another device's row, before its part began.</comment>
+  </data>
+  <data name="storage_move_device_waits_payment" xml:space="preserve">
+    <value>Ödeme yaptığınızda başlar</value>
+    <comment>In a device's row, before the payment.</comment>
+  </data>
+  <data name="storage_move_devices_title" xml:space="preserve">
+    <value>Cihazlarınız</value>
+    <comment>Header above one row for each device of the person that brings its storage in.</comment>
+  </data>
   <data name="storage_move_done" xml:space="preserve">
     <value>{0}, {1} konumuna taşındı</value>
     <comment>Moving storage, done: {size} is how much moved, {place} is where it is now</comment>
@@ -24970,6 +25042,10 @@ bir internete adım atın.</value>
   <data name="storage_move_done_by" xml:space="preserve">
     <value>Taşımayı {} yapıyor. Bunu kapatabilirsiniz.</value>
     <comment>Moving storage: {device} is another device of the person's that does the moving</comment>
+  </data>
+  <data name="storage_move_done_by_phone" xml:space="preserve">
+    <value>Taşımayı {} yapıyor. Orada URnetwork’ü açık tutun.</value>
+    <comment>On another device: a phone does the moving.</comment>
   </data>
   <data name="storage_move_done_here" xml:space="preserve">
     <value>{} bu cihaza taşındı</value>
@@ -24995,6 +25071,14 @@ bir internete adım atın.</value>
     <value>{0} konumundan {1} konumuna</value>
     <comment>Moving storage: one of several moves; {from} and {to} are devices or storages</comment>
   </data>
+  <data name="storage_move_heard" xml:space="preserve">
+    <value>Son haber: {}</value>
+    <comment>Small line under the lines about another device. {when} is a time, such as 5 minutes ago.</comment>
+  </data>
+  <data name="storage_move_kept" xml:space="preserve">
+    <value>Bir kısmı okunamadı veya karşılaştırılamadı ve bu cihazda kalıyor ({}).</value>
+    <comment>At the end of the second device's part.</comment>
+  </data>
   <data name="storage_move_kept_until" xml:space="preserve">
     <value>Hedefte denetlenene kadar her şey yerinde kalır.</value>
     <comment>Moving storage, before the person agrees</comment>
@@ -25002,6 +25086,30 @@ bir internete adım atın.</value>
   <data name="storage_move_listed_first" xml:space="preserve">
     <value>Önce taşınacaklar listelenir. Bakılması gereken bir şey varsa, taşımadan önce size sorulur.</value>
     <comment>Moving storage, before anything is listed: Move starts it, and it asks again only when something needs a look</comment>
+  </data>
+  <data name="storage_move_lost_body" xml:space="preserve">
+    <value>Taşıma yarıda durdu ve {0} şu zamandan beri yanıt vermiyor: {1}. Yalnızca kaybolduysa veya bir daha kullanılmayacaksa devam edin. Cihaz ağınızdan kaldırılacak.</value>
+    <comment>Under storage_move_lost_title. {when} is a date and a time.</comment>
+  </data>
+  <data name="storage_move_lost_changes" xml:space="preserve">
+    <value>Şu zamandan sonra yapılan değişiklikler de eksik olabilir: {}. Eklediğiniz veya kaldırdığınız kişiler ya da cihazlar ve ayarlar bunlara dahildir. Diğer cihazlarınız gördüklerini geri getirir, bu yüzden bitene kadar onları açık tutun. Sonra cihaz ve kişi listenizi kontrol edin.</value>
+    <comment>In that question.</comment>
+  </data>
+  <data name="storage_move_lost_go_on" xml:space="preserve">
+    <value>Onsuz devam et</value>
+    <comment>The question's red button, and the button that opens it.</comment>
+  </data>
+  <data name="storage_move_lost_gone" xml:space="preserve">
+    <value>Yalnızca {} cihazında olanlar kaybolur: başka hiçbir cihazınızda bulunmayan postalar, oturumlar ve dosyalar.</value>
+    <comment>In that question, in the danger color.</comment>
+  </data>
+  <data name="storage_move_lost_title" xml:space="preserve">
+    <value>{} olmadan devam edilsin mi?</value>
+    <comment>Title of the question where the device that does the moving hasn't answered for a day.</comment>
+  </data>
+  <data name="storage_move_lost_wait" xml:space="preserve">
+    <value>Beklemeye devam et</value>
+    <comment>The question's other button.</comment>
   </data>
   <data name="storage_move_no_room" xml:space="preserve">
     <value>Hedefte yeterli yer yok</value>
@@ -25023,13 +25131,137 @@ bir internete adım atın.</value>
     <value>{} taşınıyor</value>
     <comment>Moving storage: {name} is what is being copied now</comment>
   </data>
+  <data name="storage_move_offer_action" xml:space="preserve">
+    <value>Taşı ve devam et</value>
+    <comment>Button of the offer. It starts the move, and the payment comes after.</comment>
+  </data>
+  <data name="storage_move_offer_cost" xml:space="preserve">
+    <value>Bunun üzerindeki kısım kredinizden ödenir: ayda yaklaşık {}.</value>
+    <comment>Line of the offer under storage_move_offer_included, only where the person has more. {amount} is money, such as $1.20.</comment>
+  </data>
+  <data name="storage_move_offer_files" xml:space="preserve">
+    <value>Postalarınız, oturumlarınız ve dosyalarınız ödeme yaptıktan sonra taşınır. Bu sırada her şeyi kullanabilirsiniz.</value>
+    <comment>Line of the offer: what moves after the purchase of the Team.</comment>
+  </data>
+  <data name="storage_move_offer_files_pro" xml:space="preserve">
+    <value>Postalarınız, oturumlarınız ve dosyalarınız hemen ardından taşınır. Bu sırada her şeyi kullanabilirsiniz.</value>
+    <comment>As storage_move_offer_files, for Pro, where nothing is paid.</comment>
+  </data>
+  <data name="storage_move_offer_files_time" xml:space="preserve">
+    <value>Postalarınız, oturumlarınız ve dosyalarınız ödeme yaptıktan sonra taşınır. Bu yaklaşık {} sürer ve bu sırada her şeyi kullanabilirsiniz.</value>
+    <comment>As storage_move_offer_files, with how long it should take, such as 20 minutes.</comment>
+  </data>
+  <data name="storage_move_offer_files_time_pro" xml:space="preserve">
+    <value>Postalarınız, oturumlarınız ve dosyalarınız hemen ardından taşınır. Bu yaklaşık {} sürer ve bu sırada her şeyi kullanabilirsiniz.</value>
+    <comment>As storage_move_offer_files_pro, with how long it should take.</comment>
+  </data>
+  <data name="storage_move_offer_follows" xml:space="preserve">
+    <value>{0} cihazındakiler, orada URnetwork’ü açıp onayladığınızda taşınır. O zamana kadar oradaki her şey eskisi gibi çalışmaya devam eder. {0} cihazında son 7 günde silinenler bundan sonra geri yüklenemez.</value>
+    <comment>Line of the offer, one for each other device of the person that holds a storage of its own.</comment>
+  </data>
+  <data name="storage_move_offer_here" xml:space="preserve">
+    <value>Bir Team’in ayarları, postaları, oturumları ve dosyaları URnetwork’te tutulur. Postalarınız, oturumlarınız ve dosyalarınız yalnızca cihazlarınız okuyabilecek şekilde şifrelenir. Şu anda bu cihazdalar ({}).</value>
+    <comment>First line of the offer. {size} is what they hold, such as 1.2 GB.</comment>
+  </data>
+  <data name="storage_move_offer_here_pro" xml:space="preserve">
+    <value>Pro, URnetwork’te {0} alan içerir. Postalarınız, oturumlarınız ve dosyalarınız yalnızca cihazlarınız okuyabilecek şekilde şifrelenir. Şu anda bu cihazdalar ({1}).</value>
+    <comment>As storage_move_offer_here, for a person on Pro. {included} is the size that the plan includes, such as 10 GB.</comment>
+  </data>
+  <data name="storage_move_offer_included" xml:space="preserve">
+    <value>Planınıza URnetwork’te {} depolama dahildir.</value>
+    <comment>Line of the offer: what the plan includes, such as 10 GB.</comment>
+  </data>
+  <data name="storage_move_offer_keep_on" xml:space="preserve">
+    <value>Bitene kadar bu cihazı açık ve çevrimiçi tutun.</value>
+    <comment>Line of the offer on a computer whose background service does the moving.</comment>
+  </data>
+  <data name="storage_move_offer_keep_open" xml:space="preserve">
+    <value>Bitene kadar bu cihazda URnetwork’ü açık tutun. Kapanırsa, yeniden açtığınızda taşıma devam eder.</value>
+    <comment>Line of the offer where the app itself does the moving.</comment>
+  </data>
+  <data name="storage_move_offer_let_in" xml:space="preserve">
+    <value>{} tam erişim alır: tüm postalarınızı, oturumlarınızı ve dosyalarınızı okuyabilir. Bunu geri almak için cihazı kaldırırsınız.</value>
+    <comment>Line of the offer, one for each device that was only paired until now and gets the keys with the person's yes.</comment>
+  </data>
+  <data name="storage_move_offer_no_charge" xml:space="preserve">
+    <value>“{}” seçeneğini seçene kadar URnetwork’e hiçbir şey gitmez ve ayarlarınız ulaşmadan hiçbir şey ödemezsiniz. Orada durursanız ayarlarınız URnetwork’te, postalarınız, oturumlarınız ve dosyalarınız bu cihazda kalır.</value>
+    <comment>Under the offer's lines. {button} is the text of the button below it, storage_move_offer_action.</comment>
+  </data>
+  <data name="storage_move_offer_no_way_back" xml:space="preserve">
+    <value>Uygulamalar onu henüz kendi cihazlarınıza geri taşıyamaz.</value>
+    <comment>Line of the offer: the storage can't be moved home.</comment>
+  </data>
+  <data name="storage_move_offer_nothing_yet" xml:space="preserve">
+    <value>“{}” seçeneğini seçene kadar URnetwork’e hiçbir şey gitmez.</value>
+    <comment>As storage_move_offer_no_charge, for Pro. {button} is storage_move_title.</comment>
+  </data>
+  <data name="storage_move_offer_paired" xml:space="preserve">
+    <value>Eşlendi: {}</value>
+    <comment>Small line under storage_move_offer_let_in. {when} is a date.</comment>
+  </data>
+  <data name="storage_move_offer_plan_end" xml:space="preserve">
+    <value>Planınız sona erdiğinde kaydettikleriniz okunabilir kalır, ancak yeni posta ve dosyalar için kredi gerekir.</value>
+    <comment>Line of the offer: what happens to the storage after the plan.</comment>
+  </data>
+  <data name="storage_move_offer_second" xml:space="preserve">
+    <value>Başka bir yöneticinin de bunu onaylaması gerekir.</value>
+    <comment>Line of the offer, where the network's rules want a second admin.</comment>
+  </data>
+  <data name="storage_move_offer_settings" xml:space="preserve">
+    <value>Ayarlarınız ve cihaz listeniz şimdi taşınır. Bu genellikle bir dakika kadar sürer. URnetwork listeyi okuyabilir ama ayarlarınızın adlarını veya metinlerini okuyamaz.</value>
+    <comment>Line of the offer: what moves at once.</comment>
+  </data>
+  <data name="storage_move_offer_there" xml:space="preserve">
+    <value>Bir Team’in ayarları, postaları, oturumları ve dosyaları URnetwork’te tutulur. Postalarınız, oturumlarınız ve dosyalarınız yalnızca cihazlarınız okuyabilecek şekilde şifrelenir. Şu anda {} cihazındalar.</value>
+    <comment>As storage_move_offer_here, where another device holds the storage.</comment>
+  </data>
+  <data name="storage_move_offer_there_pro" xml:space="preserve">
+    <value>Pro, URnetwork’te {0} alan içerir. Postalarınız, oturumlarınız ve dosyalarınız yalnızca cihazlarınız okuyabilecek şekilde şifrelenir. Şu anda {1} cihazındalar.</value>
+    <comment>As storage_move_offer_here_pro, where another device holds the storage.</comment>
+  </data>
+  <data name="storage_move_offer_title" xml:space="preserve">
+    <value>Depolamanız önce URnetwork’e taşınır</value>
+    <comment>Title of the page that opens before the purchase of a Team, where the person's storage is still on their own device and has to move to URnetwork's servers.</comment>
+  </data>
+  <data name="storage_move_offer_title_pro" xml:space="preserve">
+    <value>Depolamanızı URnetwork’e taşıyın</value>
+    <comment>Title of the same page for a person on Pro, who opened it from the Storage page: nothing is bought.</comment>
+  </data>
+  <data name="storage_move_open_there" xml:space="preserve">
+    <value>{} cihazında URnetwork’ü açın ve depolamanız taşınana kadar açık tutun.</value>
+    <comment>On another device: the phone that does the moving is away.</comment>
+  </data>
   <data name="storage_move_pause" xml:space="preserve">
     <value>Duraklat</value>
     <comment>Moving storage: pauses it, to go on later</comment>
   </data>
+  <data name="storage_move_pause_session" xml:space="preserve">
+    <value>Duraklat</value>
+    <comment>Button under storage_move_wait_session: ends the agent's current answer; the person can go on in the session later.</comment>
+  </data>
   <data name="storage_move_readmit" xml:space="preserve">
     <value>Yalnızca eski depolamanın kabul ettiği ajanlar ve sunucular yeniden kabul edilmelidir.</value>
     <comment>Moving storage, done: agents and servers that only the old storage let in</comment>
+  </data>
+  <data name="storage_move_reconnect" xml:space="preserve">
+    <value>Bunları sonra yeniden bağlayın: {}</value>
+    <comment>On the second device, while its part runs and at the end. {names} is a list of agents and servers that only this device knew.</comment>
+  </data>
+  <data name="storage_move_removed_body" xml:space="preserve">
+    <value>{} cihazını bu cihazda kaldırdınız ama hâlâ ağınızın listesinde. Ağınızdan da çıksın mı?</value>
+    <comment>Under storage_move_removed_title.</comment>
+  </data>
+  <data name="storage_move_removed_keep" xml:space="preserve">
+    <value>Ağda tut</value>
+    <comment>The question's other button.</comment>
+  </data>
+  <data name="storage_move_removed_remove" xml:space="preserve">
+    <value>Kaldır</value>
+    <comment>Button of that question: the device leaves the network.</comment>
+  </data>
+  <data name="storage_move_removed_title" xml:space="preserve">
+    <value>{} hâlâ ağınızda</value>
+    <comment>Title of a question on the second device: the person removed {device} here once, but the network's list still has it.</comment>
   </data>
   <data name="storage_move_room" xml:space="preserve">
     <value>Oradaki yer</value>
@@ -25043,9 +25275,33 @@ bir internete adım atın.</value>
     <value>Boyut</value>
     <comment>Moving storage: the label before how much moves</comment>
   </data>
+  <data name="storage_move_still_works" xml:space="preserve">
+    <value>Henüz taşınmayanlar bu cihazda kalır ve eskisi gibi çalışır.</value>
+    <comment>Under the line that says that the move stopped.</comment>
+  </data>
+  <data name="storage_move_still_works_there" xml:space="preserve">
+    <value>Henüz taşınmayanlar {} cihazında kalır ve eskisi gibi çalışır.</value>
+    <comment>As storage_move_still_works, for another device.</comment>
+  </data>
   <data name="storage_move_stopped" xml:space="preserve">
     <value>Taşıma durdu. Hiçbir şey kaybolmadı.</value>
     <comment>Moving storage: it stopped and can go on</comment>
+  </data>
+  <data name="storage_move_stopped_there" xml:space="preserve">
+    <value>Taşıma {} cihazında durdu. Devam etmek için orada URnetwork’ü açın.</value>
+    <comment>On another device: the move failed.</comment>
+  </data>
+  <data name="storage_move_support" xml:space="preserve">
+    <value>Destekle iletişime geç</value>
+    <comment>Button where the person can't help the move themselves. It opens a message to Support that they read and send.</comment>
+  </data>
+  <data name="storage_move_support_text" xml:space="preserve">
+    <value>Depolamamın URnetwork’e taşınması {0} cihazında durdu. Neden: {1}</value>
+    <comment>The text that the button Contact Support fills in, in the person's words. {reason} is a short code and stays as it is.</comment>
+  </data>
+  <data name="storage_move_switch" xml:space="preserve">
+    <value>Bu cihaz geçiş yapıyor, bu yaklaşık bir dakika sürer. Her şeyi okuyabilirsiniz. Şimdi yazdıklarınız burada saklanır ve sonra gönderilir.</value>
+    <comment>On the second device, near the end of its part.</comment>
   </data>
   <data name="storage_move_title" xml:space="preserve">
     <value>Depolamayı taşı</value>
@@ -25054,6 +25310,78 @@ bir internete adım atın.</value>
   <data name="storage_move_to_here" xml:space="preserve">
     <value>{} konumundan bu cihaza</value>
     <comment>Moving storage: one of several moves, to the device the app runs on; {from} is a device or storage; storage_move_from_to is the same with two names</comment>
+  </data>
+  <data name="storage_move_to_urnetwork" xml:space="preserve">
+    <value>URnetwork’e taşı</value>
+    <comment>Row on the Storage page of a person on Pro whose storage is on their own device. It opens the offer.</comment>
+  </data>
+  <data name="storage_move_together" xml:space="preserve">
+    <value>Oturumlarınız, aracılarınız ve postalarınız birleştiriliyor</value>
+    <comment>On the second device, near the end of its part: what it had is put together with what is there already.</comment>
+  </data>
+  <data name="storage_move_trash" xml:space="preserve">
+    <value>Bunlar bu cihazda hâlâ çöp kutusunda ve geçişten sonra geri yüklenemez: {}. Saklamak istediklerinizi şimdi geri yükleyin.</value>
+    <comment>On the second device, while its part runs. {names} is a list.</comment>
+  </data>
+  <data name="storage_move_unpaid" xml:space="preserve">
+    <value>Ayarlarınız ve cihaz listeniz artık URnetwork’te. Team için ödeme yapana kadar postalarınız, oturumlarınız ve dosyalarınız bu cihazda kalır. Her şey eskisi gibi çalışıyor.</value>
+    <comment>After the first part of the move, before the payment.</comment>
+  </data>
+  <data name="storage_move_unpaid_action" xml:space="preserve">
+    <value>Ödemeye geç</value>
+    <comment>Button under storage_move_unpaid. It opens the purchase of the Team.</comment>
+  </data>
+  <data name="storage_move_unpaid_there" xml:space="preserve">
+    <value>Ayarlarınız ve cihaz listeniz artık URnetwork’te. Team için ödeme yapana kadar postalarınız, oturumlarınız ve dosyalarınız {} cihazında kalır. Her şey eskisi gibi çalışıyor.</value>
+    <comment>As storage_move_unpaid, seen on another device.</comment>
+  </data>
+  <data name="storage_move_use_mobile_data" xml:space="preserve">
+    <value>Mobil veriyi kullan</value>
+    <comment>Button under storage_move_wait_unmetered: the move goes on over mobile data.</comment>
+  </data>
+  <data name="storage_move_wait_approval" xml:space="preserve">
+    <value>Başka bir yöneticinin onayı bekleniyor.</value>
+    <comment>What a running move waits for.</comment>
+  </data>
+  <data name="storage_move_wait_connection" xml:space="preserve">
+    <value>Çevrimdışısınız. Yeniden bağlandığınızda taşıma devam eder.</value>
+    <comment>What a running move waits for.</comment>
+  </data>
+  <data name="storage_move_wait_credit" xml:space="preserve">
+    <value>Krediniz depolamaya henüz yetmiyor. {} ekleyin, taşıma devam eder.</value>
+    <comment>What a running move waits for. {amount} is money, such as $1.20.</comment>
+  </data>
+  <data name="storage_move_wait_first" xml:space="preserve">
+    <value>Bu cihazdakiler, ilk cihazınızın depolaması taşındıktan sonra taşınır.</value>
+    <comment>On the person's second device, before its part begins.</comment>
+  </data>
+  <data name="storage_move_wait_payment" xml:space="preserve">
+    <value>Planınızın ödemesi yapılmadı. Henüz taşınmayanlar olduğu yerde kalır ve çalışmaya devam eder. Ödeme yaptığınızda taşıma devam eder.</value>
+    <comment>What a running move waits for: the plan ended meanwhile.</comment>
+  </data>
+  <data name="storage_move_wait_room" xml:space="preserve">
+    <value>Bu cihaz neredeyse dolu. Biraz yer açın, taşıma devam eder.</value>
+    <comment>What a running move waits for: the device's disk is full.</comment>
+  </data>
+  <data name="storage_move_wait_room_there" xml:space="preserve">
+    <value>{} neredeyse dolu. Orada biraz yer açın, taşıma devam eder.</value>
+    <comment>As storage_move_wait_room, for another device.</comment>
+  </data>
+  <data name="storage_move_wait_server" xml:space="preserve">
+    <value>URnetwork şu anda yanıt vermiyor. Kendiliğinden yeniden denenecek.</value>
+    <comment>What a running move waits for: URnetwork's servers.</comment>
+  </data>
+  <data name="storage_move_wait_session" xml:space="preserve">
+    <value>Bu oturum duraklatıldığında veya bittiğinde bu cihaz geçiş yapar: {}</value>
+    <comment>On the second device. A session is a piece of work with an AI agent; {name} is its title.</comment>
+  </data>
+  <data name="storage_move_wait_session_more" xml:space="preserve">
+    <value>Bu oturumlar duraklatıldığında veya bittiğinde bu cihaz geçiş yapar: {0} ve {1} tane daha</value>
+    <comment>As storage_move_wait_session, for several. {count} is how many there are beside {name}, 1 or more.</comment>
+  </data>
+  <data name="storage_move_wait_unmetered" xml:space="preserve">
+    <value>Mobil verinizin kullanılmaması için Wi-Fi bekleniyor. Gönderilecek kalan: {}.</value>
+    <comment>What a running move waits for on a phone or a tablet.</comment>
   </data>
   <data name="storage_move_where" xml:space="preserve">
     <value>Nereye</value>

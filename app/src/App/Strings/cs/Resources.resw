@@ -25657,6 +25657,10 @@ jaký by měl být.</value>
     <value>Výpočetní plány a Team uchovávají hostovanou kopii vašeho úložiště, šifrovanou tak, aby ji mohla číst jen vaše zařízení.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md) on a compute plan and on Team: what hosted storage is. Pro has none, its storage stays on the person’s devices. The compute plans are named as in compute_plans_title; Team is a plan’s name.</comment>
   </data>
+  <data name="storage_included" xml:space="preserve">
+    <value>{0} z {1} v tarifu</value>
+    <comment>On the Storage page: what is stored with URnetwork, and what the plan includes, such as 3.2 GB of 10 GB.</comment>
+  </data>
   <data name="storage_indexer" xml:space="preserve">
     <value>Indexer úložiště</value>
     <comment>Account &gt; Storage: the row for the device that keeps one storage for all the person's devices, a feature name</comment>
@@ -25753,6 +25757,74 @@ jaký by měl být.</value>
     <value>Názvy zařízení, štítky a přístupová pravidla nejdřív projdou kontrolou. Přidá se jen to, co se schválí.</value>
     <comment>Moving storage, under "Merge" for the network's settings: nothing is changed before a person approves it</comment>
   </data>
+  <data name="storage_move_account" xml:space="preserve">
+    <value>Přesouvají se vaše nastavení a seznam zařízení</value>
+    <comment>Beside the running progress, for about a minute.</comment>
+  </data>
+  <data name="storage_move_ask_action" xml:space="preserve">
+    <value>Přesunout úložiště tohoto zařízení</value>
+    <comment>Button under storage_move_ask_body; beside it not_now.</comment>
+  </data>
+  <data name="storage_move_ask_body" xml:space="preserve">
+    <value>To, co je na tomto zařízení ({}), se pak připojí k tomu, co už tam je, zašifrované tak, že to mohou číst jen vaše zařízení. Platí nastavení vaší sítě. Vlastní pravidla, štítky a skupiny tohoto zařízení se nepřenesou; dál si je můžete přečíst v souboru.</value>
+    <comment>Under storage_move_ask_title. {size} is what the device holds.</comment>
+  </data>
+  <data name="storage_move_ask_title" xml:space="preserve">
+    <value>Přesunout k URnetwork i úložiště tohoto zařízení?</value>
+    <comment>Title of the page on the person's second device, after their first device's storage has moved.</comment>
+  </data>
+  <data name="storage_move_blocked_busy" xml:space="preserve">
+    <value>Jiný přesun ještě není hotový. Nejdřív ho dokončete.</value>
+    <comment>In place of the offer: a move of the storage still stands.</comment>
+  </data>
+  <data name="storage_move_blocked_device" xml:space="preserve">
+    <value>Přesunout ho může jen zařízení {}. Otevřete tam URnetwork a znovu zvolte Team.</value>
+    <comment>In place of the offer: another device holds the storage. “Team” is the plan.</comment>
+  </data>
+  <data name="storage_move_blocked_device_pro" xml:space="preserve">
+    <value>Přesunout ho může jen zařízení {0}. Otevřete tam URnetwork a v části Úložiště zvolte „{1}“.</value>
+    <comment>As storage_move_blocked_device, for Pro. {button} is storage_move_to_urnetwork.</comment>
+  </data>
+  <data name="storage_move_blocked_let_in" xml:space="preserve">
+    <value>Nejdřív pusťte zařízení {} do své sítě, nebo ho odeberte.</value>
+    <comment>In place of the offer: that device signed in and waits to be let into the network.</comment>
+  </data>
+  <data name="storage_move_blocked_owner" xml:space="preserve">
+    <value>Úložiště této sítě může přesunout jen její vlastník.</value>
+    <comment>In place of the offer. “Owner” is the role.</comment>
+  </data>
+  <data name="storage_move_blocked_refused" xml:space="preserve">
+    <value>URnetwork toto úložiště nemůže převzít. Nic se neztratilo a zůstává tam, kde je.</value>
+    <comment>In place of the offer: URnetwork's servers refused the storage.</comment>
+  </data>
+  <data name="storage_move_blocked_repo_admin" xml:space="preserve">
+    <value>Zařízení {} musí nejdřív tomuto zařízení povolit přesun některých vašich souborů.</value>
+    <comment>In place of the offer: that device manages a part of the storage and this one doesn't.</comment>
+  </data>
+  <data name="storage_move_blocked_room" xml:space="preserve">
+    <value>Nejdřív na tomto zařízení uvolněte {}. Přesun to místo potřebuje jen na krátkou dobu.</value>
+    <comment>In place of the offer: this device's disk is too full.</comment>
+  </data>
+  <data name="storage_move_blocked_update" xml:space="preserve">
+    <value>Nejdřív aktualizujte URnetwork na zařízení {}.</value>
+    <comment>In place of the offer: that device runs a version that can't follow the move.</comment>
+  </data>
+  <data name="storage_move_device_progress" xml:space="preserve">
+    <value>{0} z {1}</value>
+    <comment>In a device's row: how much of its storage has moved. Both are sizes, such as 1.2 GB.</comment>
+  </data>
+  <data name="storage_move_device_waits" xml:space="preserve">
+    <value>Začne, až tam dáte souhlas</value>
+    <comment>In another device's row, before its part began.</comment>
+  </data>
+  <data name="storage_move_device_waits_payment" xml:space="preserve">
+    <value>Začne, až zaplatíte</value>
+    <comment>In a device's row, before the payment.</comment>
+  </data>
+  <data name="storage_move_devices_title" xml:space="preserve">
+    <value>Vaše zařízení</value>
+    <comment>Header above one row for each device of the person that brings its storage in.</comment>
+  </data>
   <data name="storage_move_done" xml:space="preserve">
     <value>Přesunuto {0} na {1}</value>
     <comment>Moving storage, done: {size} is how much moved, {place} is where it is now</comment>
@@ -25760,6 +25832,10 @@ jaký by měl být.</value>
   <data name="storage_move_done_by" xml:space="preserve">
     <value>Přesun dělá {}. Můžete to zavřít.</value>
     <comment>Moving storage: {device} is another device of the person's that does the moving</comment>
+  </data>
+  <data name="storage_move_done_by_phone" xml:space="preserve">
+    <value>Přesun dělá {}. Nechte tam URnetwork otevřené.</value>
+    <comment>On another device: a phone does the moving.</comment>
   </data>
   <data name="storage_move_done_here" xml:space="preserve">
     <value>Přesunuto {} na toto zařízení</value>
@@ -25785,6 +25861,14 @@ jaký by měl být.</value>
     <value>Z {0} na {1}</value>
     <comment>Moving storage: one of several moves; {from} and {to} are devices or storages</comment>
   </data>
+  <data name="storage_move_heard" xml:space="preserve">
+    <value>Naposledy se ozvalo: {}</value>
+    <comment>Small line under the lines about another device. {when} is a time, such as 5 minutes ago.</comment>
+  </data>
+  <data name="storage_move_kept" xml:space="preserve">
+    <value>Část se nepodařilo přečíst nebo porovnat a zůstává na tomto zařízení ({}).</value>
+    <comment>At the end of the second device's part.</comment>
+  </data>
   <data name="storage_move_kept_until" xml:space="preserve">
     <value>Vše zůstane na místě, dokud se neověří v cíli.</value>
     <comment>Moving storage, before the person agrees</comment>
@@ -25792,6 +25876,30 @@ jaký by měl být.</value>
   <data name="storage_move_listed_first" xml:space="preserve">
     <value>Nejdřív se vypíše, co se přesune. Pokud bude něco potřeba posoudit, zeptáme se před přesunem.</value>
     <comment>Moving storage, before anything is listed: Move starts it, and it asks again only when something needs a look</comment>
+  </data>
+  <data name="storage_move_lost_body" xml:space="preserve">
+    <value>Přesun se zastavil v půlce a zařízení {0} neodpovídá od {1}. Pokračujte, jen pokud je ztracené nebo už se nebude používat. Bude odebráno z vaší sítě.</value>
+    <comment>Under storage_move_lost_title. {when} is a date and a time.</comment>
+  </data>
+  <data name="storage_move_lost_changes" xml:space="preserve">
+    <value>Mohou chybět i změny provedené po {}: lidé nebo zařízení, které jste přidali nebo odebrali, a nastavení. Vaše ostatní zařízení vrátí to, co viděla, proto je nechte zapnutá, dokud to nebude hotové. Potom zkontrolujte svůj seznam zařízení a lidí.</value>
+    <comment>In that question.</comment>
+  </data>
+  <data name="storage_move_lost_go_on" xml:space="preserve">
+    <value>Pokračovat bez něj</value>
+    <comment>The question's red button, and the button that opens it.</comment>
+  </data>
+  <data name="storage_move_lost_gone" xml:space="preserve">
+    <value>Co bylo jen na zařízení {}, je pryč: pošta, relace a soubory, které žádné jiné vaše zařízení nemá.</value>
+    <comment>In that question, in the danger color.</comment>
+  </data>
+  <data name="storage_move_lost_title" xml:space="preserve">
+    <value>Pokračovat bez zařízení {}?</value>
+    <comment>Title of the question where the device that does the moving hasn't answered for a day.</comment>
+  </data>
+  <data name="storage_move_lost_wait" xml:space="preserve">
+    <value>Čekat dál</value>
+    <comment>The question's other button.</comment>
   </data>
   <data name="storage_move_no_room" xml:space="preserve">
     <value>V cíli není dost místa</value>
@@ -25813,13 +25921,137 @@ jaký by měl být.</value>
     <value>Přesouvá se {}</value>
     <comment>Moving storage: {name} is what is being copied now</comment>
   </data>
+  <data name="storage_move_offer_action" xml:space="preserve">
+    <value>Přesunout a pokračovat</value>
+    <comment>Button of the offer. It starts the move, and the payment comes after.</comment>
+  </data>
+  <data name="storage_move_offer_cost" xml:space="preserve">
+    <value>Co je nad to, se platí z vašeho kreditu: asi {} měsíčně.</value>
+    <comment>Line of the offer under storage_move_offer_included, only where the person has more. {amount} is money, such as $1.20.</comment>
+  </data>
+  <data name="storage_move_offer_files" xml:space="preserve">
+    <value>Vaše pošta, relace a soubory se přesunou, až zaplatíte. Mezitím můžete vše používat.</value>
+    <comment>Line of the offer: what moves after the purchase of the Team.</comment>
+  </data>
+  <data name="storage_move_offer_files_pro" xml:space="preserve">
+    <value>Vaše pošta, relace a soubory se přesunou hned potom. Mezitím můžete vše používat.</value>
+    <comment>As storage_move_offer_files, for Pro, where nothing is paid.</comment>
+  </data>
+  <data name="storage_move_offer_files_time" xml:space="preserve">
+    <value>Vaše pošta, relace a soubory se přesunou, až zaplatíte. Potrvá to asi {} a mezitím můžete vše používat.</value>
+    <comment>As storage_move_offer_files, with how long it should take, such as 20 minutes.</comment>
+  </data>
+  <data name="storage_move_offer_files_time_pro" xml:space="preserve">
+    <value>Vaše pošta, relace a soubory se přesunou hned potom. Potrvá to asi {} a mezitím můžete vše používat.</value>
+    <comment>As storage_move_offer_files_pro, with how long it should take.</comment>
+  </data>
+  <data name="storage_move_offer_follows" xml:space="preserve">
+    <value>To, co je na zařízení {0}, se přesune, až tam otevřete URnetwork a dáte souhlas. Do té doby tam vše funguje jako dřív. Co bylo na zařízení {0} smazáno za posledních 7 dní, potom už nepůjde obnovit.</value>
+    <comment>Line of the offer, one for each other device of the person that holds a storage of its own.</comment>
+  </data>
+  <data name="storage_move_offer_here" xml:space="preserve">
+    <value>Nastavení, pošta, relace a soubory v Team se ukládají u URnetwork. Vaše pošta, relace a soubory jsou zašifrované tak, že je mohou číst jen vaše zařízení. Teď jsou na tomto zařízení ({}).</value>
+    <comment>First line of the offer. {size} is what they hold, such as 1.2 GB.</comment>
+  </data>
+  <data name="storage_move_offer_here_pro" xml:space="preserve">
+    <value>Pro zahrnuje {0} u URnetwork. Vaše pošta, relace a soubory jsou zašifrované tak, že je mohou číst jen vaše zařízení. Teď jsou na tomto zařízení ({1}).</value>
+    <comment>As storage_move_offer_here, for a person on Pro. {included} is the size that the plan includes, such as 10 GB.</comment>
+  </data>
+  <data name="storage_move_offer_included" xml:space="preserve">
+    <value>Váš tarif zahrnuje {} úložiště u URnetwork.</value>
+    <comment>Line of the offer: what the plan includes, such as 10 GB.</comment>
+  </data>
+  <data name="storage_move_offer_keep_on" xml:space="preserve">
+    <value>Nechte toto zařízení zapnuté a online, dokud to nebude hotové.</value>
+    <comment>Line of the offer on a computer whose background service does the moving.</comment>
+  </data>
+  <data name="storage_move_offer_keep_open" xml:space="preserve">
+    <value>Nechte URnetwork na tomto zařízení otevřené, dokud to nebude hotové. Pokud se zavře, přesun bude pokračovat, až ho znovu otevřete.</value>
+    <comment>Line of the offer where the app itself does the moving.</comment>
+  </data>
+  <data name="storage_move_offer_let_in" xml:space="preserve">
+    <value>Zařízení {} dostane plný přístup: bude moci číst všechnu vaši poštu, relace a soubory. Chcete-li to vzít zpět, zařízení odeberete.</value>
+    <comment>Line of the offer, one for each device that was only paired until now and gets the keys with the person's yes.</comment>
+  </data>
+  <data name="storage_move_offer_no_charge" xml:space="preserve">
+    <value>Do URnetwork nic neodejde, dokud nezvolíte „{}“, a nic neplatíte, dokud vaše nastavení nedorazí. Pokud tam skončíte, zůstanou u URnetwork a vaše pošta, relace a soubory zůstanou na tomto zařízení.</value>
+    <comment>Under the offer's lines. {button} is the text of the button below it, storage_move_offer_action.</comment>
+  </data>
+  <data name="storage_move_offer_no_way_back" xml:space="preserve">
+    <value>Aplikace ho zatím neumějí přesunout zpět na vaše vlastní zařízení.</value>
+    <comment>Line of the offer: the storage can't be moved home.</comment>
+  </data>
+  <data name="storage_move_offer_nothing_yet" xml:space="preserve">
+    <value>Do URnetwork nic neodejde, dokud nezvolíte „{}“.</value>
+    <comment>As storage_move_offer_no_charge, for Pro. {button} is storage_move_title.</comment>
+  </data>
+  <data name="storage_move_offer_paired" xml:space="preserve">
+    <value>Spárováno {}</value>
+    <comment>Small line under storage_move_offer_let_in. {when} is a date.</comment>
+  </data>
+  <data name="storage_move_offer_plan_end" xml:space="preserve">
+    <value>Až váš tarif skončí, uložená data půjdou dál číst, ale nová pošta a nové soubory budou potřebovat kredit.</value>
+    <comment>Line of the offer: what happens to the storage after the plan.</comment>
+  </data>
+  <data name="storage_move_offer_second" xml:space="preserve">
+    <value>Musí to schválit i další správce.</value>
+    <comment>Line of the offer, where the network's rules want a second admin.</comment>
+  </data>
+  <data name="storage_move_offer_settings" xml:space="preserve">
+    <value>Vaše nastavení a seznam zařízení se přesunou teď. Obvykle to trvá asi minutu. URnetwork může číst seznam, ale ne názvy ani texty vašich nastavení.</value>
+    <comment>Line of the offer: what moves at once.</comment>
+  </data>
+  <data name="storage_move_offer_there" xml:space="preserve">
+    <value>Nastavení, pošta, relace a soubory v Team se ukládají u URnetwork. Vaše pošta, relace a soubory jsou zašifrované tak, že je mohou číst jen vaše zařízení. Teď jsou na zařízení {}.</value>
+    <comment>As storage_move_offer_here, where another device holds the storage.</comment>
+  </data>
+  <data name="storage_move_offer_there_pro" xml:space="preserve">
+    <value>Pro zahrnuje {0} u URnetwork. Vaše pošta, relace a soubory jsou zašifrované tak, že je mohou číst jen vaše zařízení. Teď jsou na zařízení {1}.</value>
+    <comment>As storage_move_offer_here_pro, where another device holds the storage.</comment>
+  </data>
+  <data name="storage_move_offer_title" xml:space="preserve">
+    <value>Vaše úložiště se nejdřív přesune k URnetwork</value>
+    <comment>Title of the page that opens before the purchase of a Team, where the person's storage is still on their own device and has to move to URnetwork's servers.</comment>
+  </data>
+  <data name="storage_move_offer_title_pro" xml:space="preserve">
+    <value>Přesuňte své úložiště k URnetwork</value>
+    <comment>Title of the same page for a person on Pro, who opened it from the Storage page: nothing is bought.</comment>
+  </data>
+  <data name="storage_move_open_there" xml:space="preserve">
+    <value>Otevřete URnetwork na zařízení {} a nechte ho otevřené, dokud se vaše úložiště nepřesune.</value>
+    <comment>On another device: the phone that does the moving is away.</comment>
+  </data>
   <data name="storage_move_pause" xml:space="preserve">
     <value>Pozastavit</value>
     <comment>Moving storage: pauses it, to go on later</comment>
   </data>
+  <data name="storage_move_pause_session" xml:space="preserve">
+    <value>Pozastavit</value>
+    <comment>Button under storage_move_wait_session: ends the agent's current answer; the person can go on in the session later.</comment>
+  </data>
   <data name="storage_move_readmit" xml:space="preserve">
     <value>Agenty a servery, které pouštělo jen staré úložiště, je třeba znovu povolit.</value>
     <comment>Moving storage, done: agents and servers that only the old storage let in</comment>
+  </data>
+  <data name="storage_move_reconnect" xml:space="preserve">
+    <value>Potom znovu připojte: {}</value>
+    <comment>On the second device, while its part runs and at the end. {names} is a list of agents and servers that only this device knew.</comment>
+  </data>
+  <data name="storage_move_removed_body" xml:space="preserve">
+    <value>Na tomto zařízení jste {} odebrali, ale v seznamu vaší sítě stále je. Má opustit i vaši síť?</value>
+    <comment>Under storage_move_removed_title.</comment>
+  </data>
+  <data name="storage_move_removed_keep" xml:space="preserve">
+    <value>Nechat v síti</value>
+    <comment>The question's other button.</comment>
+  </data>
+  <data name="storage_move_removed_remove" xml:space="preserve">
+    <value>Odebrat</value>
+    <comment>Button of that question: the device leaves the network.</comment>
+  </data>
+  <data name="storage_move_removed_title" xml:space="preserve">
+    <value>Zařízení {} je stále ve vaší síti</value>
+    <comment>Title of a question on the second device: the person removed {device} here once, but the network's list still has it.</comment>
   </data>
   <data name="storage_move_room" xml:space="preserve">
     <value>Volné místo v cíli</value>
@@ -25833,9 +26065,33 @@ jaký by měl být.</value>
     <value>Velikost</value>
     <comment>Moving storage: the label before how much moves</comment>
   </data>
+  <data name="storage_move_still_works" xml:space="preserve">
+    <value>Co se ještě nepřesunulo, zůstává na tomto zařízení a funguje jako dřív.</value>
+    <comment>Under the line that says that the move stopped.</comment>
+  </data>
+  <data name="storage_move_still_works_there" xml:space="preserve">
+    <value>Co se ještě nepřesunulo, zůstává na zařízení {} a funguje jako dřív.</value>
+    <comment>As storage_move_still_works, for another device.</comment>
+  </data>
   <data name="storage_move_stopped" xml:space="preserve">
     <value>Přesun se zastavil. Nic se neztratilo.</value>
     <comment>Moving storage: it stopped and can go on</comment>
+  </data>
+  <data name="storage_move_stopped_there" xml:space="preserve">
+    <value>Přesun se zastavil na zařízení {}. Pokud chcete pokračovat, otevřete tam URnetwork.</value>
+    <comment>On another device: the move failed.</comment>
+  </data>
+  <data name="storage_move_support" xml:space="preserve">
+    <value>Kontaktovat podporu</value>
+    <comment>Button where the person can't help the move themselves. It opens a message to Support that they read and send.</comment>
+  </data>
+  <data name="storage_move_support_text" xml:space="preserve">
+    <value>Přesun mého úložiště k URnetwork se zastavil na zařízení {0}. Důvod: {1}</value>
+    <comment>The text that the button Contact Support fills in, in the person's words. {reason} is a short code and stays as it is.</comment>
+  </data>
+  <data name="storage_move_switch" xml:space="preserve">
+    <value>Toto zařízení právě přechází, což trvá asi minutu. Můžete vše číst. Co teď napíšete, se uloží tady a odešle se potom.</value>
+    <comment>On the second device, near the end of its part.</comment>
   </data>
   <data name="storage_move_title" xml:space="preserve">
     <value>Přesun úložiště</value>
@@ -25844,6 +26100,78 @@ jaký by měl být.</value>
   <data name="storage_move_to_here" xml:space="preserve">
     <value>Z {} na toto zařízení</value>
     <comment>Moving storage: one of several moves, to the device the app runs on; {from} is a device or storage; storage_move_from_to is the same with two names</comment>
+  </data>
+  <data name="storage_move_to_urnetwork" xml:space="preserve">
+    <value>Přesunout k URnetwork</value>
+    <comment>Row on the Storage page of a person on Pro whose storage is on their own device. It opens the offer.</comment>
+  </data>
+  <data name="storage_move_together" xml:space="preserve">
+    <value>Spojují se vaše relace, agenti a pošta</value>
+    <comment>On the second device, near the end of its part: what it had is put together with what is there already.</comment>
+  </data>
+  <data name="storage_move_trash" xml:space="preserve">
+    <value>Toto je na tomto zařízení ještě v koši a po přechodu to nepůjde obnovit: {}. Obnovte teď to, co si chcete nechat.</value>
+    <comment>On the second device, while its part runs. {names} is a list.</comment>
+  </data>
+  <data name="storage_move_unpaid" xml:space="preserve">
+    <value>Vaše nastavení a seznam zařízení jsou teď u URnetwork. Vaše pošta, relace a soubory zůstanou na tomto zařízení, dokud za Team nezaplatíte. Vše funguje jako dřív.</value>
+    <comment>After the first part of the move, before the payment.</comment>
+  </data>
+  <data name="storage_move_unpaid_action" xml:space="preserve">
+    <value>Pokračovat k platbě</value>
+    <comment>Button under storage_move_unpaid. It opens the purchase of the Team.</comment>
+  </data>
+  <data name="storage_move_unpaid_there" xml:space="preserve">
+    <value>Vaše nastavení a seznam zařízení jsou teď u URnetwork. Vaše pošta, relace a soubory zůstanou na zařízení {}, dokud za Team nezaplatíte. Vše funguje jako dřív.</value>
+    <comment>As storage_move_unpaid, seen on another device.</comment>
+  </data>
+  <data name="storage_move_use_mobile_data" xml:space="preserve">
+    <value>Použít mobilní data</value>
+    <comment>Button under storage_move_wait_unmetered: the move goes on over mobile data.</comment>
+  </data>
+  <data name="storage_move_wait_approval" xml:space="preserve">
+    <value>Čeká se na schválení dalším správcem.</value>
+    <comment>What a running move waits for.</comment>
+  </data>
+  <data name="storage_move_wait_connection" xml:space="preserve">
+    <value>Jste offline. Přesun bude pokračovat, až budete znovu připojeni.</value>
+    <comment>What a running move waits for.</comment>
+  </data>
+  <data name="storage_move_wait_credit" xml:space="preserve">
+    <value>Váš kredit zatím na úložiště nestačí. Přidejte {} a přesun bude pokračovat.</value>
+    <comment>What a running move waits for. {amount} is money, such as $1.20.</comment>
+  </data>
+  <data name="storage_move_wait_first" xml:space="preserve">
+    <value>To, co je na tomto zařízení, se přesune, až bude přesunuto úložiště vašeho prvního zařízení.</value>
+    <comment>On the person's second device, before its part begins.</comment>
+  </data>
+  <data name="storage_move_wait_payment" xml:space="preserve">
+    <value>Váš tarif není zaplacený. Co se ještě nepřesunulo, zůstává na místě a funguje dál. Přesun bude pokračovat, až zaplatíte.</value>
+    <comment>What a running move waits for: the plan ended meanwhile.</comment>
+  </data>
+  <data name="storage_move_wait_room" xml:space="preserve">
+    <value>Toto zařízení je skoro plné. Uvolněte trochu místa a přesun bude pokračovat.</value>
+    <comment>What a running move waits for: the device's disk is full.</comment>
+  </data>
+  <data name="storage_move_wait_room_there" xml:space="preserve">
+    <value>Zařízení {} je skoro plné. Uvolněte tam trochu místa a přesun bude pokračovat.</value>
+    <comment>As storage_move_wait_room, for another device.</comment>
+  </data>
+  <data name="storage_move_wait_server" xml:space="preserve">
+    <value>URnetwork teď neodpovídá. Další pokus proběhne sám.</value>
+    <comment>What a running move waits for: URnetwork's servers.</comment>
+  </data>
+  <data name="storage_move_wait_session" xml:space="preserve">
+    <value>Toto zařízení přejde, až bude tato relace pozastavená nebo dokončená: {}</value>
+    <comment>On the second device. A session is a piece of work with an AI agent; {name} is its title.</comment>
+  </data>
+  <data name="storage_move_wait_session_more" xml:space="preserve">
+    <value>Toto zařízení přejde, až budou tyto relace pozastavené nebo dokončené: {0} a ještě {1}</value>
+    <comment>As storage_move_wait_session, for several. {count} is how many there are beside {name}, 1 or more.</comment>
+  </data>
+  <data name="storage_move_wait_unmetered" xml:space="preserve">
+    <value>Čeká se na Wi-Fi, aby se nepoužívala vaše mobilní data. Zbývá odeslat: {}.</value>
+    <comment>What a running move waits for on a phone or a tablet.</comment>
   </data>
   <data name="storage_move_where" xml:space="preserve">
     <value>Kam</value>

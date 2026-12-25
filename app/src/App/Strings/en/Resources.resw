@@ -28997,6 +28997,18 @@ as it should be.</value>
     <value>Moving your settings and your list of devices</value>
     <comment>Beside the running progress, for about a minute.</comment>
   </data>
+  <data name="storage_move_ask_action" xml:space="preserve">
+    <value>Move this device’s storage</value>
+    <comment>Button under storage_move_ask_body; beside it not_now.</comment>
+  </data>
+  <data name="storage_move_ask_body" xml:space="preserve">
+    <value>What’s on this device ({}) then joins what’s already there, encrypted so that only your devices can read it. Your network’s settings count. This device’s own rules, tags and groups don’t come over; you can still read them in a file.</value>
+    <comment>Under storage_move_ask_title. {size} is what the device holds.</comment>
+  </data>
+  <data name="storage_move_ask_title" xml:space="preserve">
+    <value>Move this device’s storage to URnetwork too?</value>
+    <comment>Title of the page on the person's second device, after their first device's storage has moved.</comment>
+  </data>
   <data name="storage_move_blocked_busy" xml:space="preserve">
     <value>Another move isn’t finished yet. Finish it first.</value>
     <comment>In place of the offer: a move of the storage still stands.</comment>
@@ -29038,7 +29050,7 @@ as it should be.</value>
     <comment>In a device's row: how much of its storage has moved. Both are sizes, such as 1.2 GB.</comment>
   </data>
   <data name="storage_move_device_waits" xml:space="preserve">
-    <value>Starts when URnetwork is open there</value>
+    <value>Starts once you agree there</value>
     <comment>In another device's row, before its part began.</comment>
   </data>
   <data name="storage_move_device_waits_payment" xml:space="preserve">
@@ -29170,7 +29182,7 @@ as it should be.</value>
     <comment>As storage_move_offer_files_pro, with how long it should take.</comment>
   </data>
   <data name="storage_move_offer_follows" xml:space="preserve">
-    <value>What’s on {0} follows as soon as URnetwork is open there. Until then, everything on it goes on working as before. What was deleted on {0} in the last 7 days can’t be restored after that.</value>
+    <value>What’s on {0} follows once you open URnetwork there and agree. Until then, everything on it goes on working as before. What was deleted on {0} in the last 7 days can’t be restored after that.</value>
     <comment>Line of the offer, one for each other device of the person that holds a storage of its own.</comment>
   </data>
   <data name="storage_move_offer_here" xml:space="preserve">

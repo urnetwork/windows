@@ -24471,6 +24471,10 @@ như nó vốn phải thế.</value>
     <value>Gói điện toán và Team giữ một bản sao được lưu trữ của bộ nhớ của bạn, được mã hóa để chỉ thiết bị của bạn đọc được.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md) on a compute plan and on Team: what hosted storage is. Pro has none, its storage stays on the person’s devices. The compute plans are named as in compute_plans_title; Team is a plan’s name.</comment>
   </data>
+  <data name="storage_included" xml:space="preserve">
+    <value>{0} trên {1} đã bao gồm</value>
+    <comment>On the Storage page: what is stored with URnetwork, and what the plan includes, such as 3.2 GB of 10 GB.</comment>
+  </data>
   <data name="storage_indexer" xml:space="preserve">
     <value>Bộ lập chỉ mục lưu trữ</value>
     <comment>Account &gt; Storage: the row for the device that keeps one storage for all the person's devices, a feature name</comment>
@@ -24567,6 +24571,74 @@ như nó vốn phải thế.</value>
     <value>Tên thiết bị, thẻ và quy tắc truy cập được xem xét trước. Chỉ những gì được duyệt mới được thêm.</value>
     <comment>Moving storage, under "Merge" for the network's settings: nothing is changed before a person approves it</comment>
   </data>
+  <data name="storage_move_account" xml:space="preserve">
+    <value>Đang chuyển cài đặt và danh sách thiết bị của bạn</value>
+    <comment>Beside the running progress, for about a minute.</comment>
+  </data>
+  <data name="storage_move_ask_action" xml:space="preserve">
+    <value>Chuyển bộ nhớ của thiết bị này</value>
+    <comment>Button under storage_move_ask_body; beside it not_now.</comment>
+  </data>
+  <data name="storage_move_ask_body" xml:space="preserve">
+    <value>Những gì có trên thiết bị này ({}) khi đó được gộp với những gì đã có ở đó, được mã hóa để chỉ các thiết bị của bạn đọc được. Cài đặt của mạng bạn được áp dụng. Các quy tắc, thẻ và nhóm riêng của thiết bị này không được chuyển theo; bạn vẫn đọc được chúng trong một tệp.</value>
+    <comment>Under storage_move_ask_title. {size} is what the device holds.</comment>
+  </data>
+  <data name="storage_move_ask_title" xml:space="preserve">
+    <value>Chuyển cả bộ nhớ của thiết bị này đến URnetwork?</value>
+    <comment>Title of the page on the person's second device, after their first device's storage has moved.</comment>
+  </data>
+  <data name="storage_move_blocked_busy" xml:space="preserve">
+    <value>Một lần chuyển khác chưa xong. Hãy hoàn tất nó trước.</value>
+    <comment>In place of the offer: a move of the storage still stands.</comment>
+  </data>
+  <data name="storage_move_blocked_device" xml:space="preserve">
+    <value>Chỉ {} mới chuyển được. Hãy mở URnetwork ở đó và chọn lại Team.</value>
+    <comment>In place of the offer: another device holds the storage. “Team” is the plan.</comment>
+  </data>
+  <data name="storage_move_blocked_device_pro" xml:space="preserve">
+    <value>Chỉ {0} mới chuyển được. Hãy mở URnetwork ở đó và chọn “{1}” trong mục Bộ nhớ.</value>
+    <comment>As storage_move_blocked_device, for Pro. {button} is storage_move_to_urnetwork.</comment>
+  </data>
+  <data name="storage_move_blocked_let_in" xml:space="preserve">
+    <value>Hãy cho {} vào mạng của bạn trước, hoặc gỡ thiết bị đó.</value>
+    <comment>In place of the offer: that device signed in and waits to be let into the network.</comment>
+  </data>
+  <data name="storage_move_blocked_owner" xml:space="preserve">
+    <value>Chỉ chủ sở hữu của mạng này mới chuyển được bộ nhớ của mạng.</value>
+    <comment>In place of the offer. “Owner” is the role.</comment>
+  </data>
+  <data name="storage_move_blocked_refused" xml:space="preserve">
+    <value>URnetwork không thể nhận bộ nhớ này. Không mất gì cả, và nó vẫn ở nguyên chỗ cũ.</value>
+    <comment>In place of the offer: URnetwork's servers refused the storage.</comment>
+  </data>
+  <data name="storage_move_blocked_repo_admin" xml:space="preserve">
+    <value>{} phải cho phép thiết bị này chuyển một số tệp của bạn trước.</value>
+    <comment>In place of the offer: that device manages a part of the storage and this one doesn't.</comment>
+  </data>
+  <data name="storage_move_blocked_room" xml:space="preserve">
+    <value>Hãy giải phóng {} trên thiết bị này trước. Việc chuyển cần chỗ trống đó trong thời gian ngắn.</value>
+    <comment>In place of the offer: this device's disk is too full.</comment>
+  </data>
+  <data name="storage_move_blocked_update" xml:space="preserve">
+    <value>Hãy cập nhật URnetwork trên {} trước.</value>
+    <comment>In place of the offer: that device runs a version that can't follow the move.</comment>
+  </data>
+  <data name="storage_move_device_progress" xml:space="preserve">
+    <value>{0} trên {1}</value>
+    <comment>In a device's row: how much of its storage has moved. Both are sizes, such as 1.2 GB.</comment>
+  </data>
+  <data name="storage_move_device_waits" xml:space="preserve">
+    <value>Bắt đầu khi bạn đồng ý ở đó</value>
+    <comment>In another device's row, before its part began.</comment>
+  </data>
+  <data name="storage_move_device_waits_payment" xml:space="preserve">
+    <value>Bắt đầu sau khi bạn thanh toán</value>
+    <comment>In a device's row, before the payment.</comment>
+  </data>
+  <data name="storage_move_devices_title" xml:space="preserve">
+    <value>Các thiết bị của bạn</value>
+    <comment>Header above one row for each device of the person that brings its storage in.</comment>
+  </data>
   <data name="storage_move_done" xml:space="preserve">
     <value>Đã chuyển {0} sang {1}</value>
     <comment>Moving storage, done: {size} is how much moved, {place} is where it is now</comment>
@@ -24574,6 +24646,10 @@ như nó vốn phải thế.</value>
   <data name="storage_move_done_by" xml:space="preserve">
     <value>{} thực hiện việc chuyển. Bạn có thể đóng trang này.</value>
     <comment>Moving storage: {device} is another device of the person's that does the moving</comment>
+  </data>
+  <data name="storage_move_done_by_phone" xml:space="preserve">
+    <value>{} thực hiện việc chuyển. Hãy để URnetwork mở ở đó.</value>
+    <comment>On another device: a phone does the moving.</comment>
   </data>
   <data name="storage_move_done_here" xml:space="preserve">
     <value>Đã chuyển {} sang thiết bị này</value>
@@ -24599,6 +24675,14 @@ như nó vốn phải thế.</value>
     <value>Từ {0} đến {1}</value>
     <comment>Moving storage: one of several moves; {from} and {to} are devices or storages</comment>
   </data>
+  <data name="storage_move_heard" xml:space="preserve">
+    <value>Tín hiệu gần nhất: {}</value>
+    <comment>Small line under the lines about another device. {when} is a time, such as 5 minutes ago.</comment>
+  </data>
+  <data name="storage_move_kept" xml:space="preserve">
+    <value>Một phần không đọc hoặc so sánh được và ở lại thiết bị này ({}).</value>
+    <comment>At the end of the second device's part.</comment>
+  </data>
   <data name="storage_move_kept_until" xml:space="preserve">
     <value>Mọi thứ vẫn ở nguyên chỗ cho đến khi được kiểm tra ở nơi đến.</value>
     <comment>Moving storage, before the person agrees</comment>
@@ -24606,6 +24690,30 @@ như nó vốn phải thế.</value>
   <data name="storage_move_listed_first" xml:space="preserve">
     <value>Những gì sẽ chuyển được liệt kê trước. Nếu có mục cần xem, bạn sẽ được hỏi trước khi chuyển.</value>
     <comment>Moving storage, before anything is listed: Move starts it, and it asks again only when something needs a look</comment>
+  </data>
+  <data name="storage_move_lost_body" xml:space="preserve">
+    <value>Việc chuyển đã dừng giữa chừng, và {0} không trả lời từ {1}. Chỉ tiếp tục nếu thiết bị đó bị mất hoặc sẽ không được dùng nữa. Nó sẽ bị gỡ khỏi mạng của bạn.</value>
+    <comment>Under storage_move_lost_title. {when} is a date and a time.</comment>
+  </data>
+  <data name="storage_move_lost_changes" xml:space="preserve">
+    <value>Các thay đổi sau {} cũng có thể bị thiếu: người hoặc thiết bị bạn đã thêm hay gỡ, và các cài đặt. Các thiết bị khác của bạn mang trở lại những gì chúng đã thấy, nên hãy để chúng bật cho đến khi xong. Sau đó hãy kiểm tra danh sách thiết bị và người của bạn.</value>
+    <comment>In that question.</comment>
+  </data>
+  <data name="storage_move_lost_go_on" xml:space="preserve">
+    <value>Tiếp tục mà không có nó</value>
+    <comment>The question's red button, and the button that opens it.</comment>
+  </data>
+  <data name="storage_move_lost_gone" xml:space="preserve">
+    <value>Những gì chỉ có trên {} sẽ mất: thư, phiên và tệp mà không thiết bị nào khác của bạn có.</value>
+    <comment>In that question, in the danger color.</comment>
+  </data>
+  <data name="storage_move_lost_title" xml:space="preserve">
+    <value>Tiếp tục mà không có {}?</value>
+    <comment>Title of the question where the device that does the moving hasn't answered for a day.</comment>
+  </data>
+  <data name="storage_move_lost_wait" xml:space="preserve">
+    <value>Tiếp tục chờ</value>
+    <comment>The question's other button.</comment>
   </data>
   <data name="storage_move_no_room" xml:space="preserve">
     <value>Nơi đến không đủ chỗ</value>
@@ -24627,13 +24735,137 @@ như nó vốn phải thế.</value>
     <value>Đang chuyển {}</value>
     <comment>Moving storage: {name} is what is being copied now</comment>
   </data>
+  <data name="storage_move_offer_action" xml:space="preserve">
+    <value>Chuyển và tiếp tục</value>
+    <comment>Button of the offer. It starts the move, and the payment comes after.</comment>
+  </data>
+  <data name="storage_move_offer_cost" xml:space="preserve">
+    <value>Phần vượt quá được trả bằng tín dụng của bạn: khoảng {} mỗi tháng.</value>
+    <comment>Line of the offer under storage_move_offer_included, only where the person has more. {amount} is money, such as $1.20.</comment>
+  </data>
+  <data name="storage_move_offer_files" xml:space="preserve">
+    <value>Thư, phiên và tệp của bạn được chuyển sau khi bạn thanh toán. Trong lúc đó bạn vẫn dùng được mọi thứ.</value>
+    <comment>Line of the offer: what moves after the purchase of the Team.</comment>
+  </data>
+  <data name="storage_move_offer_files_pro" xml:space="preserve">
+    <value>Thư, phiên và tệp của bạn được chuyển ngay sau đó. Trong lúc đó bạn vẫn dùng được mọi thứ.</value>
+    <comment>As storage_move_offer_files, for Pro, where nothing is paid.</comment>
+  </data>
+  <data name="storage_move_offer_files_time" xml:space="preserve">
+    <value>Thư, phiên và tệp của bạn được chuyển sau khi bạn thanh toán. Việc này mất khoảng {}, và trong lúc đó bạn vẫn dùng được mọi thứ.</value>
+    <comment>As storage_move_offer_files, with how long it should take, such as 20 minutes.</comment>
+  </data>
+  <data name="storage_move_offer_files_time_pro" xml:space="preserve">
+    <value>Thư, phiên và tệp của bạn được chuyển ngay sau đó. Việc này mất khoảng {}, và trong lúc đó bạn vẫn dùng được mọi thứ.</value>
+    <comment>As storage_move_offer_files_pro, with how long it should take.</comment>
+  </data>
+  <data name="storage_move_offer_follows" xml:space="preserve">
+    <value>Những gì có trên {0} được chuyển khi bạn mở URnetwork ở đó và đồng ý. Cho đến lúc đó, mọi thứ ở đó vẫn hoạt động như trước. Những gì đã xóa trên {0} trong 7 ngày qua sẽ không thể khôi phục sau đó.</value>
+    <comment>Line of the offer, one for each other device of the person that holds a storage of its own.</comment>
+  </data>
+  <data name="storage_move_offer_here" xml:space="preserve">
+    <value>Cài đặt, thư, phiên và tệp của một Team được lưu tại URnetwork. Thư, phiên và tệp của bạn được mã hóa để chỉ các thiết bị của bạn đọc được. Hiện chúng nằm trên thiết bị này ({}).</value>
+    <comment>First line of the offer. {size} is what they hold, such as 1.2 GB.</comment>
+  </data>
+  <data name="storage_move_offer_here_pro" xml:space="preserve">
+    <value>Pro bao gồm {0} tại URnetwork. Thư, phiên và tệp của bạn được mã hóa để chỉ các thiết bị của bạn đọc được. Hiện chúng nằm trên thiết bị này ({1}).</value>
+    <comment>As storage_move_offer_here, for a person on Pro. {included} is the size that the plan includes, such as 10 GB.</comment>
+  </data>
+  <data name="storage_move_offer_included" xml:space="preserve">
+    <value>Gói của bạn bao gồm {} bộ nhớ tại URnetwork.</value>
+    <comment>Line of the offer: what the plan includes, such as 10 GB.</comment>
+  </data>
+  <data name="storage_move_offer_keep_on" xml:space="preserve">
+    <value>Hãy để thiết bị này bật và trực tuyến cho đến khi xong.</value>
+    <comment>Line of the offer on a computer whose background service does the moving.</comment>
+  </data>
+  <data name="storage_move_offer_keep_open" xml:space="preserve">
+    <value>Hãy để URnetwork mở trên thiết bị này cho đến khi xong. Nếu ứng dụng bị đóng, việc chuyển sẽ tiếp tục khi bạn mở lại.</value>
+    <comment>Line of the offer where the app itself does the moving.</comment>
+  </data>
+  <data name="storage_move_offer_let_in" xml:space="preserve">
+    <value>{} được toàn quyền truy cập: thiết bị đó sẽ đọc được mọi thư, phiên và tệp của bạn. Để rút lại, bạn phải gỡ thiết bị đó.</value>
+    <comment>Line of the offer, one for each device that was only paired until now and gets the keys with the person's yes.</comment>
+  </data>
+  <data name="storage_move_offer_no_charge" xml:space="preserve">
+    <value>Không có gì được gửi đến URnetwork cho đến khi bạn chọn “{}”, và bạn không trả gì trước khi các cài đặt đến nơi. Nếu bạn dừng ở đó, các cài đặt sẽ ở lại URnetwork, còn thư, phiên và tệp của bạn ở lại thiết bị này.</value>
+    <comment>Under the offer's lines. {button} is the text of the button below it, storage_move_offer_action.</comment>
+  </data>
+  <data name="storage_move_offer_no_way_back" xml:space="preserve">
+    <value>Các ứng dụng chưa thể chuyển nó về lại thiết bị của chính bạn.</value>
+    <comment>Line of the offer: the storage can't be moved home.</comment>
+  </data>
+  <data name="storage_move_offer_nothing_yet" xml:space="preserve">
+    <value>Không có gì được gửi đến URnetwork cho đến khi bạn chọn “{}”.</value>
+    <comment>As storage_move_offer_no_charge, for Pro. {button} is storage_move_title.</comment>
+  </data>
+  <data name="storage_move_offer_paired" xml:space="preserve">
+    <value>Đã ghép nối vào {}</value>
+    <comment>Small line under storage_move_offer_let_in. {when} is a date.</comment>
+  </data>
+  <data name="storage_move_offer_plan_end" xml:space="preserve">
+    <value>Khi gói của bạn kết thúc, những gì bạn đã lưu vẫn đọc được, nhưng thư và tệp mới cần có tín dụng.</value>
+    <comment>Line of the offer: what happens to the storage after the plan.</comment>
+  </data>
+  <data name="storage_move_offer_second" xml:space="preserve">
+    <value>Một quản trị viên khác cũng phải phê duyệt.</value>
+    <comment>Line of the offer, where the network's rules want a second admin.</comment>
+  </data>
+  <data name="storage_move_offer_settings" xml:space="preserve">
+    <value>Cài đặt và danh sách thiết bị của bạn được chuyển ngay bây giờ. Thường mất khoảng một phút. URnetwork đọc được danh sách, nhưng không đọc được tên hay nội dung của các cài đặt.</value>
+    <comment>Line of the offer: what moves at once.</comment>
+  </data>
+  <data name="storage_move_offer_there" xml:space="preserve">
+    <value>Cài đặt, thư, phiên và tệp của một Team được lưu tại URnetwork. Thư, phiên và tệp của bạn được mã hóa để chỉ các thiết bị của bạn đọc được. Hiện chúng nằm trên {}.</value>
+    <comment>As storage_move_offer_here, where another device holds the storage.</comment>
+  </data>
+  <data name="storage_move_offer_there_pro" xml:space="preserve">
+    <value>Pro bao gồm {0} tại URnetwork. Thư, phiên và tệp của bạn được mã hóa để chỉ các thiết bị của bạn đọc được. Hiện chúng nằm trên {1}.</value>
+    <comment>As storage_move_offer_here_pro, where another device holds the storage.</comment>
+  </data>
+  <data name="storage_move_offer_title" xml:space="preserve">
+    <value>Bộ nhớ của bạn được chuyển đến URnetwork trước</value>
+    <comment>Title of the page that opens before the purchase of a Team, where the person's storage is still on their own device and has to move to URnetwork's servers.</comment>
+  </data>
+  <data name="storage_move_offer_title_pro" xml:space="preserve">
+    <value>Chuyển bộ nhớ của bạn đến URnetwork</value>
+    <comment>Title of the same page for a person on Pro, who opened it from the Storage page: nothing is bought.</comment>
+  </data>
+  <data name="storage_move_open_there" xml:space="preserve">
+    <value>Hãy mở URnetwork trên {} và để mở cho đến khi bộ nhớ của bạn chuyển xong.</value>
+    <comment>On another device: the phone that does the moving is away.</comment>
+  </data>
   <data name="storage_move_pause" xml:space="preserve">
     <value>Tạm dừng</value>
     <comment>Moving storage: pauses it, to go on later</comment>
   </data>
+  <data name="storage_move_pause_session" xml:space="preserve">
+    <value>Tạm dừng</value>
+    <comment>Button under storage_move_wait_session: ends the agent's current answer; the person can go on in the session later.</comment>
+  </data>
   <data name="storage_move_readmit" xml:space="preserve">
     <value>Các tác nhân và máy chủ chỉ được bộ nhớ cũ cho phép cần được cho phép lại.</value>
     <comment>Moving storage, done: agents and servers that only the old storage let in</comment>
+  </data>
+  <data name="storage_move_reconnect" xml:space="preserve">
+    <value>Sau đó hãy kết nối lại những mục này: {}</value>
+    <comment>On the second device, while its part runs and at the end. {names} is a list of agents and servers that only this device knew.</comment>
+  </data>
+  <data name="storage_move_removed_body" xml:space="preserve">
+    <value>Bạn đã gỡ {} trên thiết bị này, nhưng nó vẫn còn trong danh sách của mạng. Có cho nó rời khỏi mạng của bạn không?</value>
+    <comment>Under storage_move_removed_title.</comment>
+  </data>
+  <data name="storage_move_removed_keep" xml:space="preserve">
+    <value>Giữ lại trong mạng</value>
+    <comment>The question's other button.</comment>
+  </data>
+  <data name="storage_move_removed_remove" xml:space="preserve">
+    <value>Gỡ</value>
+    <comment>Button of that question: the device leaves the network.</comment>
+  </data>
+  <data name="storage_move_removed_title" xml:space="preserve">
+    <value>{} vẫn còn trong mạng của bạn</value>
+    <comment>Title of a question on the second device: the person removed {device} here once, but the network's list still has it.</comment>
   </data>
   <data name="storage_move_room" xml:space="preserve">
     <value>Chỗ trống ở đó</value>
@@ -24647,9 +24879,33 @@ như nó vốn phải thế.</value>
     <value>Kích thước</value>
     <comment>Moving storage: the label before how much moves</comment>
   </data>
+  <data name="storage_move_still_works" xml:space="preserve">
+    <value>Những gì chưa chuyển vẫn ở trên thiết bị này và hoạt động như trước.</value>
+    <comment>Under the line that says that the move stopped.</comment>
+  </data>
+  <data name="storage_move_still_works_there" xml:space="preserve">
+    <value>Những gì chưa chuyển vẫn ở trên {} và hoạt động như trước.</value>
+    <comment>As storage_move_still_works, for another device.</comment>
+  </data>
   <data name="storage_move_stopped" xml:space="preserve">
     <value>Việc chuyển đã dừng. Không mất gì cả.</value>
     <comment>Moving storage: it stopped and can go on</comment>
+  </data>
+  <data name="storage_move_stopped_there" xml:space="preserve">
+    <value>Việc chuyển đã dừng trên {}. Hãy mở URnetwork ở đó để tiếp tục.</value>
+    <comment>On another device: the move failed.</comment>
+  </data>
+  <data name="storage_move_support" xml:space="preserve">
+    <value>Liên hệ hỗ trợ</value>
+    <comment>Button where the person can't help the move themselves. It opens a message to Support that they read and send.</comment>
+  </data>
+  <data name="storage_move_support_text" xml:space="preserve">
+    <value>Việc chuyển bộ nhớ của tôi đến URnetwork đã dừng trên {0}. Lý do: {1}</value>
+    <comment>The text that the button Contact Support fills in, in the person's words. {reason} is a short code and stays as it is.</comment>
+  </data>
+  <data name="storage_move_switch" xml:space="preserve">
+    <value>Thiết bị này đang chuyển đổi, mất khoảng một phút. Bạn đọc được mọi thứ. Những gì bạn viết lúc này được lưu ở đây và gửi đi sau.</value>
+    <comment>On the second device, near the end of its part.</comment>
   </data>
   <data name="storage_move_title" xml:space="preserve">
     <value>Chuyển bộ nhớ</value>
@@ -24658,6 +24914,78 @@ như nó vốn phải thế.</value>
   <data name="storage_move_to_here" xml:space="preserve">
     <value>Từ {} đến thiết bị này</value>
     <comment>Moving storage: one of several moves, to the device the app runs on; {from} is a device or storage; storage_move_from_to is the same with two names</comment>
+  </data>
+  <data name="storage_move_to_urnetwork" xml:space="preserve">
+    <value>Chuyển đến URnetwork</value>
+    <comment>Row on the Storage page of a person on Pro whose storage is on their own device. It opens the offer.</comment>
+  </data>
+  <data name="storage_move_together" xml:space="preserve">
+    <value>Đang gộp các phiên, tác nhân và thư của bạn</value>
+    <comment>On the second device, near the end of its part: what it had is put together with what is there already.</comment>
+  </data>
+  <data name="storage_move_trash" xml:space="preserve">
+    <value>Những mục này vẫn còn trong thùng rác trên thiết bị này và không thể khôi phục sau khi chuyển đổi: {}. Hãy khôi phục ngay những gì bạn muốn giữ.</value>
+    <comment>On the second device, while its part runs. {names} is a list.</comment>
+  </data>
+  <data name="storage_move_unpaid" xml:space="preserve">
+    <value>Cài đặt và danh sách thiết bị của bạn hiện đã ở URnetwork. Thư, phiên và tệp của bạn ở lại thiết bị này cho đến khi bạn thanh toán cho Team. Mọi thứ hoạt động như trước.</value>
+    <comment>After the first part of the move, before the payment.</comment>
+  </data>
+  <data name="storage_move_unpaid_action" xml:space="preserve">
+    <value>Tiếp tục đến thanh toán</value>
+    <comment>Button under storage_move_unpaid. It opens the purchase of the Team.</comment>
+  </data>
+  <data name="storage_move_unpaid_there" xml:space="preserve">
+    <value>Cài đặt và danh sách thiết bị của bạn hiện đã ở URnetwork. Thư, phiên và tệp của bạn ở lại {} cho đến khi bạn thanh toán cho Team. Mọi thứ hoạt động như trước.</value>
+    <comment>As storage_move_unpaid, seen on another device.</comment>
+  </data>
+  <data name="storage_move_use_mobile_data" xml:space="preserve">
+    <value>Dùng dữ liệu di động</value>
+    <comment>Button under storage_move_wait_unmetered: the move goes on over mobile data.</comment>
+  </data>
+  <data name="storage_move_wait_approval" xml:space="preserve">
+    <value>Đang chờ một quản trị viên khác phê duyệt.</value>
+    <comment>What a running move waits for.</comment>
+  </data>
+  <data name="storage_move_wait_connection" xml:space="preserve">
+    <value>Bạn đang ngoại tuyến. Việc chuyển sẽ tiếp tục khi bạn kết nối lại.</value>
+    <comment>What a running move waits for.</comment>
+  </data>
+  <data name="storage_move_wait_credit" xml:space="preserve">
+    <value>Tín dụng của bạn chưa đủ cho bộ nhớ này. Hãy thêm {}, việc chuyển sẽ tiếp tục.</value>
+    <comment>What a running move waits for. {amount} is money, such as $1.20.</comment>
+  </data>
+  <data name="storage_move_wait_first" xml:space="preserve">
+    <value>Những gì có trên thiết bị này được chuyển sau khi bộ nhớ của thiết bị đầu tiên của bạn đã chuyển xong.</value>
+    <comment>On the person's second device, before its part begins.</comment>
+  </data>
+  <data name="storage_move_wait_payment" xml:space="preserve">
+    <value>Gói của bạn chưa được thanh toán. Những gì chưa chuyển vẫn ở nguyên chỗ cũ và vẫn hoạt động. Việc chuyển sẽ tiếp tục sau khi bạn thanh toán.</value>
+    <comment>What a running move waits for: the plan ended meanwhile.</comment>
+  </data>
+  <data name="storage_move_wait_room" xml:space="preserve">
+    <value>Thiết bị này gần đầy. Hãy giải phóng bớt chỗ trống, việc chuyển sẽ tiếp tục.</value>
+    <comment>What a running move waits for: the device's disk is full.</comment>
+  </data>
+  <data name="storage_move_wait_room_there" xml:space="preserve">
+    <value>{} gần đầy. Hãy giải phóng bớt chỗ trống ở đó, việc chuyển sẽ tiếp tục.</value>
+    <comment>As storage_move_wait_room, for another device.</comment>
+  </data>
+  <data name="storage_move_wait_server" xml:space="preserve">
+    <value>URnetwork hiện không trả lời. Hệ thống sẽ tự thử lại.</value>
+    <comment>What a running move waits for: URnetwork's servers.</comment>
+  </data>
+  <data name="storage_move_wait_session" xml:space="preserve">
+    <value>Thiết bị này sẽ chuyển đổi khi phiên này tạm dừng hoặc kết thúc: {}</value>
+    <comment>On the second device. A session is a piece of work with an AI agent; {name} is its title.</comment>
+  </data>
+  <data name="storage_move_wait_session_more" xml:space="preserve">
+    <value>Thiết bị này sẽ chuyển đổi khi các phiên này tạm dừng hoặc kết thúc: {0} và {1} phiên khác</value>
+    <comment>As storage_move_wait_session, for several. {count} is how many there are beside {name}, 1 or more.</comment>
+  </data>
+  <data name="storage_move_wait_unmetered" xml:space="preserve">
+    <value>Đang chờ Wi-Fi để không dùng dữ liệu di động của bạn. Còn phải gửi: {}.</value>
+    <comment>What a running move waits for on a phone or a tablet.</comment>
   </data>
   <data name="storage_move_where" xml:space="preserve">
     <value>Đến đâu</value>

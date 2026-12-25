@@ -24863,6 +24863,10 @@
     <value>कंप्यूट प्लान और Team आपके स्टोरेज की एक होस्टेड कॉपी रखते हैं, जो इस तरह एन्क्रिप्टेड है कि सिर्फ़ आपके डिवाइस उसे पढ़ सकें।</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md) on a compute plan and on Team: what hosted storage is. Pro has none, its storage stays on the person’s devices. The compute plans are named as in compute_plans_title; Team is a plan’s name.</comment>
   </data>
+  <data name="storage_included" xml:space="preserve">
+    <value>शामिल {1} में से {0}</value>
+    <comment>On the Storage page: what is stored with URnetwork, and what the plan includes, such as 3.2 GB of 10 GB.</comment>
+  </data>
   <data name="storage_indexer" xml:space="preserve">
     <value>स्टोर इंडेक्सर</value>
     <comment>Account &gt; Storage: the row for the device that keeps one storage for all the person's devices, a feature name</comment>
@@ -24959,6 +24963,74 @@
     <value>डिवाइस के नाम, टैग और एक्सेस नियम पहले जाँचे जाते हैं। सिर्फ़ मंज़ूर की गई चीज़ें जुड़ती हैं।</value>
     <comment>Moving storage, under "Merge" for the network's settings: nothing is changed before a person approves it</comment>
   </data>
+  <data name="storage_move_account" xml:space="preserve">
+    <value>आपकी सेटिंग और डिवाइस की सूची ले जाई जा रही हैं</value>
+    <comment>Beside the running progress, for about a minute.</comment>
+  </data>
+  <data name="storage_move_ask_action" xml:space="preserve">
+    <value>इस डिवाइस का स्टोरेज ले जाएँ</value>
+    <comment>Button under storage_move_ask_body; beside it not_now.</comment>
+  </data>
+  <data name="storage_move_ask_body" xml:space="preserve">
+    <value>इस डिवाइस पर जो है ({}), वह तब वहाँ पहले से मौजूद सामग्री में जुड़ जाएगा, और इस तरह एन्क्रिप्ट होगा कि उसे केवल आपके डिवाइस पढ़ सकें। आपके नेटवर्क की सेटिंग लागू रहती हैं। इस डिवाइस के अपने नियम, टैग और समूह नहीं ले जाए जाते; आप उन्हें फिर भी एक फ़ाइल में पढ़ सकते हैं।</value>
+    <comment>Under storage_move_ask_title. {size} is what the device holds.</comment>
+  </data>
+  <data name="storage_move_ask_title" xml:space="preserve">
+    <value>इस डिवाइस का स्टोरेज भी URnetwork पर ले जाएँ?</value>
+    <comment>Title of the page on the person's second device, after their first device's storage has moved.</comment>
+  </data>
+  <data name="storage_move_blocked_busy" xml:space="preserve">
+    <value>एक और स्थानांतरण अभी पूरा नहीं हुआ है। पहले उसे पूरा करें।</value>
+    <comment>In place of the offer: a move of the storage still stands.</comment>
+  </data>
+  <data name="storage_move_blocked_device" xml:space="preserve">
+    <value>इसे केवल {} ले जा सकता है। वहाँ URnetwork खोलें और फिर से Team चुनें।</value>
+    <comment>In place of the offer: another device holds the storage. “Team” is the plan.</comment>
+  </data>
+  <data name="storage_move_blocked_device_pro" xml:space="preserve">
+    <value>इसे केवल {0} ले जा सकता है। वहाँ URnetwork खोलें और स्टोरेज में “{1}” चुनें।</value>
+    <comment>As storage_move_blocked_device, for Pro. {button} is storage_move_to_urnetwork.</comment>
+  </data>
+  <data name="storage_move_blocked_let_in" xml:space="preserve">
+    <value>पहले {} को अपने नेटवर्क में आने दें, या उसे हटा दें।</value>
+    <comment>In place of the offer: that device signed in and waits to be let into the network.</comment>
+  </data>
+  <data name="storage_move_blocked_owner" xml:space="preserve">
+    <value>इस नेटवर्क का स्टोरेज केवल इसका मालिक ले जा सकता है।</value>
+    <comment>In place of the offer. “Owner” is the role.</comment>
+  </data>
+  <data name="storage_move_blocked_refused" xml:space="preserve">
+    <value>URnetwork यह स्टोरेज नहीं ले सकता। कुछ भी नहीं खोया, और यह जहाँ है वहीं रहेगा।</value>
+    <comment>In place of the offer: URnetwork's servers refused the storage.</comment>
+  </data>
+  <data name="storage_move_blocked_repo_admin" xml:space="preserve">
+    <value>पहले {} को इस डिवाइस को आपकी कुछ फ़ाइलें ले जाने की अनुमति देनी होगी।</value>
+    <comment>In place of the offer: that device manages a part of the storage and this one doesn't.</comment>
+  </data>
+  <data name="storage_move_blocked_room" xml:space="preserve">
+    <value>पहले इस डिवाइस पर {} खाली करें। ले जाने के लिए थोड़ी देर इस जगह की ज़रूरत होती है।</value>
+    <comment>In place of the offer: this device's disk is too full.</comment>
+  </data>
+  <data name="storage_move_blocked_update" xml:space="preserve">
+    <value>पहले {} पर URnetwork अपडेट करें।</value>
+    <comment>In place of the offer: that device runs a version that can't follow the move.</comment>
+  </data>
+  <data name="storage_move_device_progress" xml:space="preserve">
+    <value>{1} में से {0}</value>
+    <comment>In a device's row: how much of its storage has moved. Both are sizes, such as 1.2 GB.</comment>
+  </data>
+  <data name="storage_move_device_waits" xml:space="preserve">
+    <value>वहाँ आपकी सहमति के बाद शुरू होगा</value>
+    <comment>In another device's row, before its part began.</comment>
+  </data>
+  <data name="storage_move_device_waits_payment" xml:space="preserve">
+    <value>भुगतान के बाद शुरू होगा</value>
+    <comment>In a device's row, before the payment.</comment>
+  </data>
+  <data name="storage_move_devices_title" xml:space="preserve">
+    <value>आपके डिवाइस</value>
+    <comment>Header above one row for each device of the person that brings its storage in.</comment>
+  </data>
   <data name="storage_move_done" xml:space="preserve">
     <value>{0} को {1} पर ले जाया गया</value>
     <comment>Moving storage, done: {size} is how much moved, {place} is where it is now</comment>
@@ -24966,6 +25038,10 @@
   <data name="storage_move_done_by" xml:space="preserve">
     <value>{} इसे ले जा रहा है। आप इसे बंद कर सकते हैं।</value>
     <comment>Moving storage: {device} is another device of the person's that does the moving</comment>
+  </data>
+  <data name="storage_move_done_by_phone" xml:space="preserve">
+    <value>{} इसे ले जा रहा है। वहाँ URnetwork खुला रखें।</value>
+    <comment>On another device: a phone does the moving.</comment>
   </data>
   <data name="storage_move_done_here" xml:space="preserve">
     <value>{} को इस डिवाइस पर ले जाया गया</value>
@@ -24991,6 +25067,14 @@
     <value>{0} से {1}</value>
     <comment>Moving storage: one of several moves; {from} and {to} are devices or storages</comment>
   </data>
+  <data name="storage_move_heard" xml:space="preserve">
+    <value>उससे आखिरी संपर्क: {}</value>
+    <comment>Small line under the lines about another device. {when} is a time, such as 5 minutes ago.</comment>
+  </data>
+  <data name="storage_move_kept" xml:space="preserve">
+    <value>इसका कुछ हिस्सा पढ़ा या मिलाया नहीं जा सका और इस डिवाइस पर रहेगा ({})।</value>
+    <comment>At the end of the second device's part.</comment>
+  </data>
   <data name="storage_move_kept_until" xml:space="preserve">
     <value>गंतव्य पर जाँच होने तक सब कुछ अपनी जगह रहता है।</value>
     <comment>Moving storage, before the person agrees</comment>
@@ -24998,6 +25082,30 @@
   <data name="storage_move_listed_first" xml:space="preserve">
     <value>पहले सूची बनती है कि क्या जाएगा। अगर कुछ देखना ज़रूरी हो, तो कुछ भी ले जाने से पहले आपसे पूछा जाता है।</value>
     <comment>Moving storage, before anything is listed: Move starts it, and it asks again only when something needs a look</comment>
+  </data>
+  <data name="storage_move_lost_body" xml:space="preserve">
+    <value>ले जाना बीच में रुक गया, और {0} ने {1} से जवाब नहीं दिया है। तभी जारी रखें जब वह खो गया हो या फिर कभी इस्तेमाल न होना हो। उसे आपके नेटवर्क से हटा दिया जाएगा।</value>
+    <comment>Under storage_move_lost_title. {when} is a date and a time.</comment>
+  </data>
+  <data name="storage_move_lost_changes" xml:space="preserve">
+    <value>{} के बाद किए गए बदलाव भी छूट सकते हैं: जो लोग या डिवाइस आपने जोड़े या हटाए, और सेटिंग। आपके बाकी डिवाइस वह वापस लाते हैं जो उन्होंने देखा है, इसलिए पूरा होने तक उन्हें चालू रखें। इसके बाद डिवाइस और लोगों की अपनी सूची जाँचें।</value>
+    <comment>In that question.</comment>
+  </data>
+  <data name="storage_move_lost_go_on" xml:space="preserve">
+    <value>इसके बिना जारी रखें</value>
+    <comment>The question's red button, and the button that opens it.</comment>
+  </data>
+  <data name="storage_move_lost_gone" xml:space="preserve">
+    <value>जो केवल {} पर था वह चला जाएगा: वे मेल, सत्र और फ़ाइलें जो आपके किसी और डिवाइस पर नहीं हैं।</value>
+    <comment>In that question, in the danger color.</comment>
+  </data>
+  <data name="storage_move_lost_title" xml:space="preserve">
+    <value>{} के बिना जारी रखें?</value>
+    <comment>Title of the question where the device that does the moving hasn't answered for a day.</comment>
+  </data>
+  <data name="storage_move_lost_wait" xml:space="preserve">
+    <value>इंतज़ार करते रहें</value>
+    <comment>The question's other button.</comment>
   </data>
   <data name="storage_move_no_room" xml:space="preserve">
     <value>गंतव्य पर पर्याप्त जगह नहीं है</value>
@@ -25019,13 +25127,137 @@
     <value>{} ले जाया जा रहा है</value>
     <comment>Moving storage: {name} is what is being copied now</comment>
   </data>
+  <data name="storage_move_offer_action" xml:space="preserve">
+    <value>ले जाएँ और जारी रखें</value>
+    <comment>Button of the offer. It starts the move, and the payment comes after.</comment>
+  </data>
+  <data name="storage_move_offer_cost" xml:space="preserve">
+    <value>इससे ज़्यादा का भुगतान आपके क्रेडिट से होता है: करीब {} प्रति माह।</value>
+    <comment>Line of the offer under storage_move_offer_included, only where the person has more. {amount} is money, such as $1.20.</comment>
+  </data>
+  <data name="storage_move_offer_files" xml:space="preserve">
+    <value>आपके मेल, सत्र और फ़ाइलें भुगतान के बाद ले जाई जाएँगी। इस बीच आप सब कुछ इस्तेमाल कर सकते हैं।</value>
+    <comment>Line of the offer: what moves after the purchase of the Team.</comment>
+  </data>
+  <data name="storage_move_offer_files_pro" xml:space="preserve">
+    <value>आपके मेल, सत्र और फ़ाइलें ठीक इसके बाद ले जाई जाएँगी। इस बीच आप सब कुछ इस्तेमाल कर सकते हैं।</value>
+    <comment>As storage_move_offer_files, for Pro, where nothing is paid.</comment>
+  </data>
+  <data name="storage_move_offer_files_time" xml:space="preserve">
+    <value>आपके मेल, सत्र और फ़ाइलें भुगतान के बाद ले जाई जाएँगी। इसमें करीब {} लगते हैं, और इस बीच आप सब कुछ इस्तेमाल कर सकते हैं।</value>
+    <comment>As storage_move_offer_files, with how long it should take, such as 20 minutes.</comment>
+  </data>
+  <data name="storage_move_offer_files_time_pro" xml:space="preserve">
+    <value>आपके मेल, सत्र और फ़ाइलें ठीक इसके बाद ले जाई जाएँगी। इसमें करीब {} लगते हैं, और इस बीच आप सब कुछ इस्तेमाल कर सकते हैं।</value>
+    <comment>As storage_move_offer_files_pro, with how long it should take.</comment>
+  </data>
+  <data name="storage_move_offer_follows" xml:space="preserve">
+    <value>{0} पर जो कुछ है, वह तब ले जाया जाएगा जब आप वहाँ URnetwork खोलकर सहमति देंगे। तब तक वहाँ सब कुछ पहले की तरह काम करता रहेगा। {0} पर पिछले 7 दिनों में जो हटाया गया, उसे इसके बाद वापस नहीं लाया जा सकता।</value>
+    <comment>Line of the offer, one for each other device of the person that holds a storage of its own.</comment>
+  </data>
+  <data name="storage_move_offer_here" xml:space="preserve">
+    <value>Team की सेटिंग, मेल, सत्र और फ़ाइलें URnetwork के पास रखी जाती हैं। आपके मेल, सत्र और फ़ाइलें इस तरह एन्क्रिप्ट की जाती हैं कि उन्हें केवल आपके डिवाइस पढ़ सकें। अभी वे इस डिवाइस पर हैं ({})।</value>
+    <comment>First line of the offer. {size} is what they hold, such as 1.2 GB.</comment>
+  </data>
+  <data name="storage_move_offer_here_pro" xml:space="preserve">
+    <value>Pro में URnetwork के पास {0} शामिल है। आपके मेल, सत्र और फ़ाइलें इस तरह एन्क्रिप्ट की जाती हैं कि उन्हें केवल आपके डिवाइस पढ़ सकें। अभी वे इस डिवाइस पर हैं ({1})।</value>
+    <comment>As storage_move_offer_here, for a person on Pro. {included} is the size that the plan includes, such as 10 GB.</comment>
+  </data>
+  <data name="storage_move_offer_included" xml:space="preserve">
+    <value>आपके प्लान में URnetwork के पास {} स्टोरेज शामिल है।</value>
+    <comment>Line of the offer: what the plan includes, such as 10 GB.</comment>
+  </data>
+  <data name="storage_move_offer_keep_on" xml:space="preserve">
+    <value>पूरा होने तक इस डिवाइस को चालू और ऑनलाइन रखें।</value>
+    <comment>Line of the offer on a computer whose background service does the moving.</comment>
+  </data>
+  <data name="storage_move_offer_keep_open" xml:space="preserve">
+    <value>पूरा होने तक इस डिवाइस पर URnetwork खुला रखें। अगर यह बंद हो जाए, तो दोबारा खोलने पर काम आगे बढ़ेगा।</value>
+    <comment>Line of the offer where the app itself does the moving.</comment>
+  </data>
+  <data name="storage_move_offer_let_in" xml:space="preserve">
+    <value>{} को पूरी पहुँच मिलती है: वह आपके सभी मेल, सत्र और फ़ाइलें पढ़ सकेगा। इसे वापस लेने के लिए आपको वह डिवाइस हटाना होगा।</value>
+    <comment>Line of the offer, one for each device that was only paired until now and gets the keys with the person's yes.</comment>
+  </data>
+  <data name="storage_move_offer_no_charge" xml:space="preserve">
+    <value>जब तक आप “{}” नहीं चुनते, URnetwork को कुछ नहीं भेजा जाता, और आपकी सेटिंग पहुँचने से पहले आपको कुछ नहीं चुकाना होता। अगर आप वहीं रुक जाते हैं, तो सेटिंग URnetwork के पास रहेंगी, और आपके मेल, सत्र और फ़ाइलें इस डिवाइस पर रहेंगी।</value>
+    <comment>Under the offer's lines. {button} is the text of the button below it, storage_move_offer_action.</comment>
+  </data>
+  <data name="storage_move_offer_no_way_back" xml:space="preserve">
+    <value>ऐप अभी इसे वापस आपके अपने डिवाइस पर नहीं ले जा सकते।</value>
+    <comment>Line of the offer: the storage can't be moved home.</comment>
+  </data>
+  <data name="storage_move_offer_nothing_yet" xml:space="preserve">
+    <value>जब तक आप “{}” नहीं चुनते, URnetwork को कुछ नहीं भेजा जाता।</value>
+    <comment>As storage_move_offer_no_charge, for Pro. {button} is storage_move_title.</comment>
+  </data>
+  <data name="storage_move_offer_paired" xml:space="preserve">
+    <value>{} को जोड़ा गया</value>
+    <comment>Small line under storage_move_offer_let_in. {when} is a date.</comment>
+  </data>
+  <data name="storage_move_offer_plan_end" xml:space="preserve">
+    <value>आपका प्लान खत्म होने पर, जो आपने रखा है उसे पढ़ा जा सकेगा, लेकिन नए मेल और फ़ाइलों के लिए क्रेडिट चाहिए।</value>
+    <comment>Line of the offer: what happens to the storage after the plan.</comment>
+  </data>
+  <data name="storage_move_offer_second" xml:space="preserve">
+    <value>दूसरे व्यवस्थापक को भी इसे मंज़ूरी देनी होगी।</value>
+    <comment>Line of the offer, where the network's rules want a second admin.</comment>
+  </data>
+  <data name="storage_move_offer_settings" xml:space="preserve">
+    <value>आपकी सेटिंग और डिवाइस की सूची अभी ले जाई जाती हैं। इसमें आम तौर पर करीब एक मिनट लगता है। URnetwork सूची पढ़ सकता है, लेकिन आपकी सेटिंग के नाम या टेक्स्ट नहीं।</value>
+    <comment>Line of the offer: what moves at once.</comment>
+  </data>
+  <data name="storage_move_offer_there" xml:space="preserve">
+    <value>Team की सेटिंग, मेल, सत्र और फ़ाइलें URnetwork के पास रखी जाती हैं। आपके मेल, सत्र और फ़ाइलें इस तरह एन्क्रिप्ट की जाती हैं कि उन्हें केवल आपके डिवाइस पढ़ सकें। अभी वे {} पर हैं।</value>
+    <comment>As storage_move_offer_here, where another device holds the storage.</comment>
+  </data>
+  <data name="storage_move_offer_there_pro" xml:space="preserve">
+    <value>Pro में URnetwork के पास {0} शामिल है। आपके मेल, सत्र और फ़ाइलें इस तरह एन्क्रिप्ट की जाती हैं कि उन्हें केवल आपके डिवाइस पढ़ सकें। अभी वे {1} पर हैं।</value>
+    <comment>As storage_move_offer_here_pro, where another device holds the storage.</comment>
+  </data>
+  <data name="storage_move_offer_title" xml:space="preserve">
+    <value>आपका स्टोरेज पहले URnetwork पर जाता है</value>
+    <comment>Title of the page that opens before the purchase of a Team, where the person's storage is still on their own device and has to move to URnetwork's servers.</comment>
+  </data>
+  <data name="storage_move_offer_title_pro" xml:space="preserve">
+    <value>अपना स्टोरेज URnetwork पर ले जाएँ</value>
+    <comment>Title of the same page for a person on Pro, who opened it from the Storage page: nothing is bought.</comment>
+  </data>
+  <data name="storage_move_open_there" xml:space="preserve">
+    <value>{} पर URnetwork खोलें और आपका स्टोरेज पूरा ले जाए जाने तक उसे खुला रखें।</value>
+    <comment>On another device: the phone that does the moving is away.</comment>
+  </data>
   <data name="storage_move_pause" xml:space="preserve">
     <value>रोकें</value>
     <comment>Moving storage: pauses it, to go on later</comment>
   </data>
+  <data name="storage_move_pause_session" xml:space="preserve">
+    <value>इसे रोकें</value>
+    <comment>Button under storage_move_wait_session: ends the agent's current answer; the person can go on in the session later.</comment>
+  </data>
   <data name="storage_move_readmit" xml:space="preserve">
     <value>जिन एजेंटों और सर्वरों को सिर्फ़ पुराने स्टोरेज ने मंज़ूरी दी थी, उन्हें फिर से मंज़ूरी चाहिए।</value>
     <comment>Moving storage, done: agents and servers that only the old storage let in</comment>
+  </data>
+  <data name="storage_move_reconnect" xml:space="preserve">
+    <value>इसके बाद इन्हें फिर से कनेक्ट करें: {}</value>
+    <comment>On the second device, while its part runs and at the end. {names} is a list of agents and servers that only this device knew.</comment>
+  </data>
+  <data name="storage_move_removed_body" xml:space="preserve">
+    <value>आपने इस डिवाइस पर {} को हटाया था, लेकिन वह अब भी आपके नेटवर्क की सूची में है। क्या उसे आपके नेटवर्क से भी निकलना चाहिए?</value>
+    <comment>Under storage_move_removed_title.</comment>
+  </data>
+  <data name="storage_move_removed_keep" xml:space="preserve">
+    <value>इसे नेटवर्क में रखें</value>
+    <comment>The question's other button.</comment>
+  </data>
+  <data name="storage_move_removed_remove" xml:space="preserve">
+    <value>इसे हटाएँ</value>
+    <comment>Button of that question: the device leaves the network.</comment>
+  </data>
+  <data name="storage_move_removed_title" xml:space="preserve">
+    <value>{} अब भी आपके नेटवर्क में है</value>
+    <comment>Title of a question on the second device: the person removed {device} here once, but the network's list still has it.</comment>
   </data>
   <data name="storage_move_room" xml:space="preserve">
     <value>वहाँ जगह</value>
@@ -25039,9 +25271,33 @@
     <value>आकार</value>
     <comment>Moving storage: the label before how much moves</comment>
   </data>
+  <data name="storage_move_still_works" xml:space="preserve">
+    <value>जो अभी नहीं ले जाया गया, वह इस डिवाइस पर रहेगा और पहले की तरह काम करेगा।</value>
+    <comment>Under the line that says that the move stopped.</comment>
+  </data>
+  <data name="storage_move_still_works_there" xml:space="preserve">
+    <value>जो अभी नहीं ले जाया गया, वह {} पर रहेगा और पहले की तरह काम करेगा।</value>
+    <comment>As storage_move_still_works, for another device.</comment>
+  </data>
   <data name="storage_move_stopped" xml:space="preserve">
     <value>ले जाना रुक गया। कुछ भी नहीं खोया।</value>
     <comment>Moving storage: it stopped and can go on</comment>
+  </data>
+  <data name="storage_move_stopped_there" xml:space="preserve">
+    <value>ले जाना {} पर रुक गया। आगे बढ़ने के लिए वहाँ URnetwork खोलें।</value>
+    <comment>On another device: the move failed.</comment>
+  </data>
+  <data name="storage_move_support" xml:space="preserve">
+    <value>सहायता से संपर्क करें</value>
+    <comment>Button where the person can't help the move themselves. It opens a message to Support that they read and send.</comment>
+  </data>
+  <data name="storage_move_support_text" xml:space="preserve">
+    <value>मेरा स्टोरेज URnetwork पर ले जाना {0} पर रुक गया। कारण: {1}</value>
+    <comment>The text that the button Contact Support fills in, in the person's words. {reason} is a short code and stays as it is.</comment>
+  </data>
+  <data name="storage_move_switch" xml:space="preserve">
+    <value>यह डिवाइस बदल रहा है, जिसमें करीब एक मिनट लगता है। आप सब कुछ पढ़ सकते हैं। अभी जो लिखेंगे वह यहाँ सहेजा जाएगा और बाद में भेजा जाएगा।</value>
+    <comment>On the second device, near the end of its part.</comment>
   </data>
   <data name="storage_move_title" xml:space="preserve">
     <value>स्टोरेज ले जाएँ</value>
@@ -25050,6 +25306,78 @@
   <data name="storage_move_to_here" xml:space="preserve">
     <value>{} से इस डिवाइस पर</value>
     <comment>Moving storage: one of several moves, to the device the app runs on; {from} is a device or storage; storage_move_from_to is the same with two names</comment>
+  </data>
+  <data name="storage_move_to_urnetwork" xml:space="preserve">
+    <value>URnetwork पर ले जाएँ</value>
+    <comment>Row on the Storage page of a person on Pro whose storage is on their own device. It opens the offer.</comment>
+  </data>
+  <data name="storage_move_together" xml:space="preserve">
+    <value>आपके सत्र, एजेंट और मेल एक साथ लाए जा रहे हैं</value>
+    <comment>On the second device, near the end of its part: what it had is put together with what is there already.</comment>
+  </data>
+  <data name="storage_move_trash" xml:space="preserve">
+    <value>ये अब भी इस डिवाइस के ट्रैश में हैं और डिवाइस बदलने के बाद वापस नहीं लाए जा सकते: {}। जो रखना चाहते हैं, उसे अभी वापस लाएँ।</value>
+    <comment>On the second device, while its part runs. {names} is a list.</comment>
+  </data>
+  <data name="storage_move_unpaid" xml:space="preserve">
+    <value>आपकी सेटिंग और डिवाइस की सूची अब URnetwork के पास हैं। जब तक आप Team का भुगतान नहीं करते, आपके मेल, सत्र और फ़ाइलें इस डिवाइस पर रहेंगी। सब कुछ पहले की तरह काम करता है।</value>
+    <comment>After the first part of the move, before the payment.</comment>
+  </data>
+  <data name="storage_move_unpaid_action" xml:space="preserve">
+    <value>भुगतान पर जाएँ</value>
+    <comment>Button under storage_move_unpaid. It opens the purchase of the Team.</comment>
+  </data>
+  <data name="storage_move_unpaid_there" xml:space="preserve">
+    <value>आपकी सेटिंग और डिवाइस की सूची अब URnetwork के पास हैं। जब तक आप Team का भुगतान नहीं करते, आपके मेल, सत्र और फ़ाइलें {} पर रहेंगी। सब कुछ पहले की तरह काम करता है।</value>
+    <comment>As storage_move_unpaid, seen on another device.</comment>
+  </data>
+  <data name="storage_move_use_mobile_data" xml:space="preserve">
+    <value>मोबाइल डेटा इस्तेमाल करें</value>
+    <comment>Button under storage_move_wait_unmetered: the move goes on over mobile data.</comment>
+  </data>
+  <data name="storage_move_wait_approval" xml:space="preserve">
+    <value>दूसरे व्यवस्थापक की मंज़ूरी का इंतज़ार है।</value>
+    <comment>What a running move waits for.</comment>
+  </data>
+  <data name="storage_move_wait_connection" xml:space="preserve">
+    <value>आप ऑफ़लाइन हैं। दोबारा कनेक्ट होने पर काम आगे बढ़ेगा।</value>
+    <comment>What a running move waits for.</comment>
+  </data>
+  <data name="storage_move_wait_credit" xml:space="preserve">
+    <value>आपका क्रेडिट अभी इस स्टोरेज के लिए काफ़ी नहीं है। {} जोड़ें, फिर काम आगे बढ़ेगा।</value>
+    <comment>What a running move waits for. {amount} is money, such as $1.20.</comment>
+  </data>
+  <data name="storage_move_wait_first" xml:space="preserve">
+    <value>आपके पहले डिवाइस का स्टोरेज ले जाने के बाद इस डिवाइस पर जो है वह ले जाया जाएगा।</value>
+    <comment>On the person's second device, before its part begins.</comment>
+  </data>
+  <data name="storage_move_wait_payment" xml:space="preserve">
+    <value>आपके प्लान का भुगतान नहीं हुआ है। जो अभी नहीं ले जाया गया, वह जहाँ है वहीं रहेगा और काम करता रहेगा। भुगतान के बाद काम आगे बढ़ेगा।</value>
+    <comment>What a running move waits for: the plan ended meanwhile.</comment>
+  </data>
+  <data name="storage_move_wait_room" xml:space="preserve">
+    <value>यह डिवाइस लगभग भर गया है। थोड़ी जगह खाली करें, फिर काम आगे बढ़ेगा।</value>
+    <comment>What a running move waits for: the device's disk is full.</comment>
+  </data>
+  <data name="storage_move_wait_room_there" xml:space="preserve">
+    <value>{} लगभग भर गया है। वहाँ थोड़ी जगह खाली करें, फिर काम आगे बढ़ेगा।</value>
+    <comment>As storage_move_wait_room, for another device.</comment>
+  </data>
+  <data name="storage_move_wait_server" xml:space="preserve">
+    <value>URnetwork अभी जवाब नहीं दे रहा। यह अपने-आप फिर कोशिश करेगा।</value>
+    <comment>What a running move waits for: URnetwork's servers.</comment>
+  </data>
+  <data name="storage_move_wait_session" xml:space="preserve">
+    <value>यह सत्र रुकने या पूरा होने पर यह डिवाइस बदल जाएगा: {}</value>
+    <comment>On the second device. A session is a piece of work with an AI agent; {name} is its title.</comment>
+  </data>
+  <data name="storage_move_wait_session_more" xml:space="preserve">
+    <value>ये सत्र रुकने या पूरे होने पर यह डिवाइस बदल जाएगा: {0} और {1} अन्य</value>
+    <comment>As storage_move_wait_session, for several. {count} is how many there are beside {name}, 1 or more.</comment>
+  </data>
+  <data name="storage_move_wait_unmetered" xml:space="preserve">
+    <value>Wi-Fi का इंतज़ार है, ताकि आपका मोबाइल डेटा खर्च न हो। भेजना बाकी: {}।</value>
+    <comment>What a running move waits for on a phone or a tablet.</comment>
   </data>
   <data name="storage_move_where" xml:space="preserve">
     <value>कहाँ</value>

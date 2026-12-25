@@ -24867,6 +24867,10 @@ zoals het hoort te zijn.</value>
     <value>Rekenabonnementen en Team bewaren een gehoste kopie van je opslag, zo versleuteld dat alleen je apparaten hem kunnen lezen.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md) on a compute plan and on Team: what hosted storage is. Pro has none, its storage stays on the person’s devices. The compute plans are named as in compute_plans_title; Team is a plan’s name.</comment>
   </data>
+  <data name="storage_included" xml:space="preserve">
+    <value>{0} van {1} inbegrepen</value>
+    <comment>On the Storage page: what is stored with URnetwork, and what the plan includes, such as 3.2 GB of 10 GB.</comment>
+  </data>
   <data name="storage_indexer" xml:space="preserve">
     <value>Opslagindexer</value>
     <comment>Account &gt; Storage: the row for the device that keeps one storage for all the person's devices, a feature name</comment>
@@ -24963,6 +24967,74 @@ zoals het hoort te zijn.</value>
     <value>Apparaatnamen, tags en toegangsregels worden eerst nagekeken. Alleen wat is goedgekeurd, komt erbij.</value>
     <comment>Moving storage, under "Merge" for the network's settings: nothing is changed before a person approves it</comment>
   </data>
+  <data name="storage_move_account" xml:space="preserve">
+    <value>Je instellingen en je lijst met apparaten worden verplaatst</value>
+    <comment>Beside the running progress, for about a minute.</comment>
+  </data>
+  <data name="storage_move_ask_action" xml:space="preserve">
+    <value>Opslag van dit apparaat verplaatsen</value>
+    <comment>Button under storage_move_ask_body; beside it not_now.</comment>
+  </data>
+  <data name="storage_move_ask_body" xml:space="preserve">
+    <value>Wat op dit apparaat staat ({}), komt dan bij wat er al is, zo versleuteld dat alleen jouw apparaten het kunnen lezen. De instellingen van je netwerk gelden. De eigen regels, tags en groepen van dit apparaat gaan niet mee; je kunt ze nog in een bestand lezen.</value>
+    <comment>Under storage_move_ask_title. {size} is what the device holds.</comment>
+  </data>
+  <data name="storage_move_ask_title" xml:space="preserve">
+    <value>Ook de opslag van dit apparaat naar URnetwork verplaatsen?</value>
+    <comment>Title of the page on the person's second device, after their first device's storage has moved.</comment>
+  </data>
+  <data name="storage_move_blocked_busy" xml:space="preserve">
+    <value>Een andere verplaatsing is nog niet klaar. Rond die eerst af.</value>
+    <comment>In place of the offer: a move of the storage still stands.</comment>
+  </data>
+  <data name="storage_move_blocked_device" xml:space="preserve">
+    <value>Alleen {} kan de opslag verplaatsen. Open URnetwork daar en kies opnieuw Team.</value>
+    <comment>In place of the offer: another device holds the storage. “Team” is the plan.</comment>
+  </data>
+  <data name="storage_move_blocked_device_pro" xml:space="preserve">
+    <value>Alleen {0} kan de opslag verplaatsen. Open URnetwork daar en kies ‘{1}’ bij Opslag.</value>
+    <comment>As storage_move_blocked_device, for Pro. {button} is storage_move_to_urnetwork.</comment>
+  </data>
+  <data name="storage_move_blocked_let_in" xml:space="preserve">
+    <value>Laat {} eerst toe tot je netwerk of verwijder het.</value>
+    <comment>In place of the offer: that device signed in and waits to be let into the network.</comment>
+  </data>
+  <data name="storage_move_blocked_owner" xml:space="preserve">
+    <value>Alleen een eigenaar van dit netwerk kan de opslag ervan verplaatsen.</value>
+    <comment>In place of the offer. “Owner” is the role.</comment>
+  </data>
+  <data name="storage_move_blocked_refused" xml:space="preserve">
+    <value>URnetwork kan deze opslag niet overnemen. Er is niets verloren en de opslag blijft waar die is.</value>
+    <comment>In place of the offer: URnetwork's servers refused the storage.</comment>
+  </data>
+  <data name="storage_move_blocked_repo_admin" xml:space="preserve">
+    <value>{} moet dit apparaat eerst toestaan om een deel van je bestanden te verplaatsen.</value>
+    <comment>In place of the offer: that device manages a part of the storage and this one doesn't.</comment>
+  </data>
+  <data name="storage_move_blocked_room" xml:space="preserve">
+    <value>Maak eerst {} vrij op dit apparaat. Het verplaatsen heeft die ruimte korte tijd nodig.</value>
+    <comment>In place of the offer: this device's disk is too full.</comment>
+  </data>
+  <data name="storage_move_blocked_update" xml:space="preserve">
+    <value>Werk eerst URnetwork bij op {}.</value>
+    <comment>In place of the offer: that device runs a version that can't follow the move.</comment>
+  </data>
+  <data name="storage_move_device_progress" xml:space="preserve">
+    <value>{0} van {1}</value>
+    <comment>In a device's row: how much of its storage has moved. Both are sizes, such as 1.2 GB.</comment>
+  </data>
+  <data name="storage_move_device_waits" xml:space="preserve">
+    <value>Begint zodra je daar akkoord gaat</value>
+    <comment>In another device's row, before its part began.</comment>
+  </data>
+  <data name="storage_move_device_waits_payment" xml:space="preserve">
+    <value>Begint zodra je hebt betaald</value>
+    <comment>In a device's row, before the payment.</comment>
+  </data>
+  <data name="storage_move_devices_title" xml:space="preserve">
+    <value>Je apparaten</value>
+    <comment>Header above one row for each device of the person that brings its storage in.</comment>
+  </data>
   <data name="storage_move_done" xml:space="preserve">
     <value>{0} verplaatst naar {1}</value>
     <comment>Moving storage, done: {size} is how much moved, {place} is where it is now</comment>
@@ -24970,6 +25042,10 @@ zoals het hoort te zijn.</value>
   <data name="storage_move_done_by" xml:space="preserve">
     <value>{} doet het verplaatsen. Je kunt dit sluiten.</value>
     <comment>Moving storage: {device} is another device of the person's that does the moving</comment>
+  </data>
+  <data name="storage_move_done_by_phone" xml:space="preserve">
+    <value>{} doet het verplaatsen. Houd URnetwork daar open.</value>
+    <comment>On another device: a phone does the moving.</comment>
   </data>
   <data name="storage_move_done_here" xml:space="preserve">
     <value>{} verplaatst naar dit apparaat</value>
@@ -24995,6 +25071,14 @@ zoals het hoort te zijn.</value>
     <value>{0} naar {1}</value>
     <comment>Moving storage: one of several moves; {from} and {to} are devices or storages</comment>
   </data>
+  <data name="storage_move_heard" xml:space="preserve">
+    <value>Laatst gehoord: {}</value>
+    <comment>Small line under the lines about another device. {when} is a time, such as 5 minutes ago.</comment>
+  </data>
+  <data name="storage_move_kept" xml:space="preserve">
+    <value>Een deel kon niet worden gelezen of vergeleken en blijft op dit apparaat ({}).</value>
+    <comment>At the end of the second device's part.</comment>
+  </data>
   <data name="storage_move_kept_until" xml:space="preserve">
     <value>Alles blijft waar het is tot het op de bestemming is gecontroleerd.</value>
     <comment>Moving storage, before the person agrees</comment>
@@ -25002,6 +25086,30 @@ zoals het hoort te zijn.</value>
   <data name="storage_move_listed_first" xml:space="preserve">
     <value>Eerst komt er een lijst van wat verhuist. Moet je iets bekijken, dan wordt het gevraagd voordat er iets verhuist.</value>
     <comment>Moving storage, before anything is listed: Move starts it, and it asks again only when something needs a look</comment>
+  </data>
+  <data name="storage_move_lost_body" xml:space="preserve">
+    <value>Het verplaatsen is halverwege gestopt en {0} heeft sinds {1} niet geantwoord. Ga alleen door als het kwijt is of niet meer wordt gebruikt. Het wordt uit je netwerk verwijderd.</value>
+    <comment>Under storage_move_lost_title. {when} is a date and a time.</comment>
+  </data>
+  <data name="storage_move_lost_changes" xml:space="preserve">
+    <value>Ook wijzigingen van na {} kunnen ontbreken: mensen of apparaten die je hebt toegevoegd of verwijderd, en instellingen. Je andere apparaten brengen terug wat ze hebben gezien, dus houd ze aan tot dit klaar is. Controleer daarna je lijst met apparaten en mensen.</value>
+    <comment>In that question.</comment>
+  </data>
+  <data name="storage_move_lost_go_on" xml:space="preserve">
+    <value>Doorgaan zonder dat apparaat</value>
+    <comment>The question's red button, and the button that opens it.</comment>
+  </data>
+  <data name="storage_move_lost_gone" xml:space="preserve">
+    <value>Wat alleen op {} stond, is dan weg: mail, sessies en bestanden die geen ander apparaat van jou heeft.</value>
+    <comment>In that question, in the danger color.</comment>
+  </data>
+  <data name="storage_move_lost_title" xml:space="preserve">
+    <value>Doorgaan zonder {}?</value>
+    <comment>Title of the question where the device that does the moving hasn't answered for a day.</comment>
+  </data>
+  <data name="storage_move_lost_wait" xml:space="preserve">
+    <value>Blijven wachten</value>
+    <comment>The question's other button.</comment>
   </data>
   <data name="storage_move_no_room" xml:space="preserve">
     <value>Er is niet genoeg ruimte op de bestemming</value>
@@ -25023,13 +25131,137 @@ zoals het hoort te zijn.</value>
     <value>{} verplaatsen</value>
     <comment>Moving storage: {name} is what is being copied now</comment>
   </data>
+  <data name="storage_move_offer_action" xml:space="preserve">
+    <value>Verplaatsen en doorgaan</value>
+    <comment>Button of the offer. It starts the move, and the payment comes after.</comment>
+  </data>
+  <data name="storage_move_offer_cost" xml:space="preserve">
+    <value>Wat daarboven komt, wordt van je tegoed betaald: ongeveer {} per maand.</value>
+    <comment>Line of the offer under storage_move_offer_included, only where the person has more. {amount} is money, such as $1.20.</comment>
+  </data>
+  <data name="storage_move_offer_files" xml:space="preserve">
+    <value>Je mail, sessies en bestanden volgen nadat je hebt betaald. Je kunt ondertussen alles gebruiken.</value>
+    <comment>Line of the offer: what moves after the purchase of the Team.</comment>
+  </data>
+  <data name="storage_move_offer_files_pro" xml:space="preserve">
+    <value>Je mail, sessies en bestanden volgen meteen daarna. Je kunt ondertussen alles gebruiken.</value>
+    <comment>As storage_move_offer_files, for Pro, where nothing is paid.</comment>
+  </data>
+  <data name="storage_move_offer_files_time" xml:space="preserve">
+    <value>Je mail, sessies en bestanden volgen nadat je hebt betaald. Het duurt ongeveer {} en je kunt ondertussen alles gebruiken.</value>
+    <comment>As storage_move_offer_files, with how long it should take, such as 20 minutes.</comment>
+  </data>
+  <data name="storage_move_offer_files_time_pro" xml:space="preserve">
+    <value>Je mail, sessies en bestanden volgen meteen daarna. Het duurt ongeveer {} en je kunt ondertussen alles gebruiken.</value>
+    <comment>As storage_move_offer_files_pro, with how long it should take.</comment>
+  </data>
+  <data name="storage_move_offer_follows" xml:space="preserve">
+    <value>Wat op {0} staat, volgt zodra je URnetwork daar opent en akkoord gaat. Tot dan blijft alles daar werken zoals voorheen. Wat op {0} in de laatste 7 dagen is verwijderd, kan daarna niet worden teruggezet.</value>
+    <comment>Line of the offer, one for each other device of the person that holds a storage of its own.</comment>
+  </data>
+  <data name="storage_move_offer_here" xml:space="preserve">
+    <value>De instellingen, mail, sessies en bestanden van een Team staan bij URnetwork. Je mail, sessies en bestanden zijn zo versleuteld dat alleen jouw apparaten ze kunnen lezen. Ze staan nu op dit apparaat ({}).</value>
+    <comment>First line of the offer. {size} is what they hold, such as 1.2 GB.</comment>
+  </data>
+  <data name="storage_move_offer_here_pro" xml:space="preserve">
+    <value>Pro bevat {0} bij URnetwork. Je mail, sessies en bestanden zijn zo versleuteld dat alleen jouw apparaten ze kunnen lezen. Ze staan nu op dit apparaat ({1}).</value>
+    <comment>As storage_move_offer_here, for a person on Pro. {included} is the size that the plan includes, such as 10 GB.</comment>
+  </data>
+  <data name="storage_move_offer_included" xml:space="preserve">
+    <value>{} opslag bij URnetwork is inbegrepen in je abonnement.</value>
+    <comment>Line of the offer: what the plan includes, such as 10 GB.</comment>
+  </data>
+  <data name="storage_move_offer_keep_on" xml:space="preserve">
+    <value>Houd dit apparaat aan en online tot het klaar is.</value>
+    <comment>Line of the offer on a computer whose background service does the moving.</comment>
+  </data>
+  <data name="storage_move_offer_keep_open" xml:space="preserve">
+    <value>Houd URnetwork open op dit apparaat tot het klaar is. Als het sluit, gaat het verder zodra je het weer opent.</value>
+    <comment>Line of the offer where the app itself does the moving.</comment>
+  </data>
+  <data name="storage_move_offer_let_in" xml:space="preserve">
+    <value>{} krijgt volledige toegang: het kan dan al je mail, sessies en bestanden lezen. Om dat terug te draaien verwijder je het apparaat.</value>
+    <comment>Line of the offer, one for each device that was only paired until now and gets the keys with the person's yes.</comment>
+  </data>
+  <data name="storage_move_offer_no_charge" xml:space="preserve">
+    <value>Er gaat niets naar URnetwork totdat je ‘{}’ kiest, en je betaalt niets voordat je instellingen zijn aangekomen. Als je daar stopt, blijven die bij URnetwork en blijven je mail, sessies en bestanden op dit apparaat.</value>
+    <comment>Under the offer's lines. {button} is the text of the button below it, storage_move_offer_action.</comment>
+  </data>
+  <data name="storage_move_offer_no_way_back" xml:space="preserve">
+    <value>De apps kunnen de opslag nog niet terugzetten naar je eigen apparaten.</value>
+    <comment>Line of the offer: the storage can't be moved home.</comment>
+  </data>
+  <data name="storage_move_offer_nothing_yet" xml:space="preserve">
+    <value>Er gaat niets naar URnetwork totdat je ‘{}’ kiest.</value>
+    <comment>As storage_move_offer_no_charge, for Pro. {button} is storage_move_title.</comment>
+  </data>
+  <data name="storage_move_offer_paired" xml:space="preserve">
+    <value>Gekoppeld op {}</value>
+    <comment>Small line under storage_move_offer_let_in. {when} is a date.</comment>
+  </data>
+  <data name="storage_move_offer_plan_end" xml:space="preserve">
+    <value>Als je abonnement stopt, blijft wat je hebt opgeslagen leesbaar, maar voor nieuwe mail en bestanden is tegoed nodig.</value>
+    <comment>Line of the offer: what happens to the storage after the plan.</comment>
+  </data>
+  <data name="storage_move_offer_second" xml:space="preserve">
+    <value>Een andere beheerder moet dit ook goedkeuren.</value>
+    <comment>Line of the offer, where the network's rules want a second admin.</comment>
+  </data>
+  <data name="storage_move_offer_settings" xml:space="preserve">
+    <value>Je instellingen en je lijst met apparaten worden nu verplaatst. Dat duurt meestal ongeveer een minuut. URnetwork kan de lijst lezen, maar niet de namen of teksten van je instellingen.</value>
+    <comment>Line of the offer: what moves at once.</comment>
+  </data>
+  <data name="storage_move_offer_there" xml:space="preserve">
+    <value>De instellingen, mail, sessies en bestanden van een Team staan bij URnetwork. Je mail, sessies en bestanden zijn zo versleuteld dat alleen jouw apparaten ze kunnen lezen. Ze staan nu op {}.</value>
+    <comment>As storage_move_offer_here, where another device holds the storage.</comment>
+  </data>
+  <data name="storage_move_offer_there_pro" xml:space="preserve">
+    <value>Pro bevat {0} bij URnetwork. Je mail, sessies en bestanden zijn zo versleuteld dat alleen jouw apparaten ze kunnen lezen. Ze staan nu op {1}.</value>
+    <comment>As storage_move_offer_here_pro, where another device holds the storage.</comment>
+  </data>
+  <data name="storage_move_offer_title" xml:space="preserve">
+    <value>Je opslag gaat eerst naar URnetwork</value>
+    <comment>Title of the page that opens before the purchase of a Team, where the person's storage is still on their own device and has to move to URnetwork's servers.</comment>
+  </data>
+  <data name="storage_move_offer_title_pro" xml:space="preserve">
+    <value>Je opslag naar URnetwork verplaatsen</value>
+    <comment>Title of the same page for a person on Pro, who opened it from the Storage page: nothing is bought.</comment>
+  </data>
+  <data name="storage_move_open_there" xml:space="preserve">
+    <value>Open URnetwork op {} en houd het open tot je opslag is verplaatst.</value>
+    <comment>On another device: the phone that does the moving is away.</comment>
+  </data>
   <data name="storage_move_pause" xml:space="preserve">
     <value>Pauzeren</value>
     <comment>Moving storage: pauses it, to go on later</comment>
   </data>
+  <data name="storage_move_pause_session" xml:space="preserve">
+    <value>Pauzeren</value>
+    <comment>Button under storage_move_wait_session: ends the agent's current answer; the person can go on in the session later.</comment>
+  </data>
   <data name="storage_move_readmit" xml:space="preserve">
     <value>Agents en servers die alleen de oude opslag toeliet, moeten opnieuw worden toegelaten.</value>
     <comment>Moving storage, done: agents and servers that only the old storage let in</comment>
+  </data>
+  <data name="storage_move_reconnect" xml:space="preserve">
+    <value>Verbind deze daarna opnieuw: {}</value>
+    <comment>On the second device, while its part runs and at the end. {names} is a list of agents and servers that only this device knew.</comment>
+  </data>
+  <data name="storage_move_removed_body" xml:space="preserve">
+    <value>Je hebt {} op dit apparaat verwijderd, maar het staat nog in de lijst van je netwerk. Moet het ook uit je netwerk?</value>
+    <comment>Under storage_move_removed_title.</comment>
+  </data>
+  <data name="storage_move_removed_keep" xml:space="preserve">
+    <value>In het netwerk houden</value>
+    <comment>The question's other button.</comment>
+  </data>
+  <data name="storage_move_removed_remove" xml:space="preserve">
+    <value>Verwijderen</value>
+    <comment>Button of that question: the device leaves the network.</comment>
+  </data>
+  <data name="storage_move_removed_title" xml:space="preserve">
+    <value>{} zit nog in je netwerk</value>
+    <comment>Title of a question on the second device: the person removed {device} here once, but the network's list still has it.</comment>
   </data>
   <data name="storage_move_room" xml:space="preserve">
     <value>Ruimte daar</value>
@@ -25043,9 +25275,33 @@ zoals het hoort te zijn.</value>
     <value>Grootte</value>
     <comment>Moving storage: the label before how much moves</comment>
   </data>
+  <data name="storage_move_still_works" xml:space="preserve">
+    <value>Wat nog niet is verplaatst, blijft op dit apparaat en werkt zoals voorheen.</value>
+    <comment>Under the line that says that the move stopped.</comment>
+  </data>
+  <data name="storage_move_still_works_there" xml:space="preserve">
+    <value>Wat nog niet is verplaatst, blijft op {} en werkt zoals voorheen.</value>
+    <comment>As storage_move_still_works, for another device.</comment>
+  </data>
   <data name="storage_move_stopped" xml:space="preserve">
     <value>Het verplaatsen is gestopt. Er is niets verloren.</value>
     <comment>Moving storage: it stopped and can go on</comment>
+  </data>
+  <data name="storage_move_stopped_there" xml:space="preserve">
+    <value>Het verplaatsen is gestopt op {}. Open URnetwork daar om verder te gaan.</value>
+    <comment>On another device: the move failed.</comment>
+  </data>
+  <data name="storage_move_support" xml:space="preserve">
+    <value>Contact opnemen met Support</value>
+    <comment>Button where the person can't help the move themselves. It opens a message to Support that they read and send.</comment>
+  </data>
+  <data name="storage_move_support_text" xml:space="preserve">
+    <value>Het verplaatsen van mijn opslag naar URnetwork is gestopt op {0}. Reden: {1}</value>
+    <comment>The text that the button Contact Support fills in, in the person's words. {reason} is a short code and stays as it is.</comment>
+  </data>
+  <data name="storage_move_switch" xml:space="preserve">
+    <value>Dit apparaat stapt nu over, dat duurt ongeveer een minuut. Je kunt alles lezen. Wat je nu schrijft, wordt hier bewaard en daarna verzonden.</value>
+    <comment>On the second device, near the end of its part.</comment>
   </data>
   <data name="storage_move_title" xml:space="preserve">
     <value>Opslag verplaatsen</value>
@@ -25054,6 +25310,78 @@ zoals het hoort te zijn.</value>
   <data name="storage_move_to_here" xml:space="preserve">
     <value>{} naar dit apparaat</value>
     <comment>Moving storage: one of several moves, to the device the app runs on; {from} is a device or storage; storage_move_from_to is the same with two names</comment>
+  </data>
+  <data name="storage_move_to_urnetwork" xml:space="preserve">
+    <value>Naar URnetwork verplaatsen</value>
+    <comment>Row on the Storage page of a person on Pro whose storage is on their own device. It opens the offer.</comment>
+  </data>
+  <data name="storage_move_together" xml:space="preserve">
+    <value>Je sessies, agents en mail worden samengevoegd</value>
+    <comment>On the second device, near the end of its part: what it had is put together with what is there already.</comment>
+  </data>
+  <data name="storage_move_trash" xml:space="preserve">
+    <value>Dit staat op dit apparaat nog in de prullenbak en kan na de overstap niet worden teruggezet: {}. Zet nu terug wat je wilt houden.</value>
+    <comment>On the second device, while its part runs. {names} is a list.</comment>
+  </data>
+  <data name="storage_move_unpaid" xml:space="preserve">
+    <value>Je instellingen en je lijst met apparaten staan nu bij URnetwork. Je mail, sessies en bestanden blijven op dit apparaat totdat je voor het Team hebt betaald. Alles werkt zoals voorheen.</value>
+    <comment>After the first part of the move, before the payment.</comment>
+  </data>
+  <data name="storage_move_unpaid_action" xml:space="preserve">
+    <value>Door naar betaling</value>
+    <comment>Button under storage_move_unpaid. It opens the purchase of the Team.</comment>
+  </data>
+  <data name="storage_move_unpaid_there" xml:space="preserve">
+    <value>Je instellingen en je lijst met apparaten staan nu bij URnetwork. Je mail, sessies en bestanden blijven op {} totdat je voor het Team hebt betaald. Alles werkt zoals voorheen.</value>
+    <comment>As storage_move_unpaid, seen on another device.</comment>
+  </data>
+  <data name="storage_move_use_mobile_data" xml:space="preserve">
+    <value>Mobiele data gebruiken</value>
+    <comment>Button under storage_move_wait_unmetered: the move goes on over mobile data.</comment>
+  </data>
+  <data name="storage_move_wait_approval" xml:space="preserve">
+    <value>Wacht op goedkeuring van een andere beheerder.</value>
+    <comment>What a running move waits for.</comment>
+  </data>
+  <data name="storage_move_wait_connection" xml:space="preserve">
+    <value>Je bent offline. Het verplaatsen gaat verder zodra je weer verbinding hebt.</value>
+    <comment>What a running move waits for.</comment>
+  </data>
+  <data name="storage_move_wait_credit" xml:space="preserve">
+    <value>Je tegoed is nog niet genoeg voor de opslag. Voeg {} toe, dan gaat het verplaatsen verder.</value>
+    <comment>What a running move waits for. {amount} is money, such as $1.20.</comment>
+  </data>
+  <data name="storage_move_wait_first" xml:space="preserve">
+    <value>Wat op dit apparaat staat, volgt zodra de opslag van je eerste apparaat is verplaatst.</value>
+    <comment>On the person's second device, before its part begins.</comment>
+  </data>
+  <data name="storage_move_wait_payment" xml:space="preserve">
+    <value>Je abonnement is niet betaald. Wat nog niet is verplaatst, blijft waar het is en blijft werken. Het verplaatsen gaat verder zodra je hebt betaald.</value>
+    <comment>What a running move waits for: the plan ended meanwhile.</comment>
+  </data>
+  <data name="storage_move_wait_room" xml:space="preserve">
+    <value>Dit apparaat is bijna vol. Maak wat ruimte vrij, dan gaat het verplaatsen verder.</value>
+    <comment>What a running move waits for: the device's disk is full.</comment>
+  </data>
+  <data name="storage_move_wait_room_there" xml:space="preserve">
+    <value>{} is bijna vol. Maak daar wat ruimte vrij, dan gaat het verplaatsen verder.</value>
+    <comment>As storage_move_wait_room, for another device.</comment>
+  </data>
+  <data name="storage_move_wait_server" xml:space="preserve">
+    <value>URnetwork antwoordt nu niet. Het wordt vanzelf opnieuw geprobeerd.</value>
+    <comment>What a running move waits for: URnetwork's servers.</comment>
+  </data>
+  <data name="storage_move_wait_session" xml:space="preserve">
+    <value>Dit apparaat stapt over zodra deze sessie is gepauzeerd of afgerond: {}</value>
+    <comment>On the second device. A session is a piece of work with an AI agent; {name} is its title.</comment>
+  </data>
+  <data name="storage_move_wait_session_more" xml:space="preserve">
+    <value>Dit apparaat stapt over zodra deze sessies zijn gepauzeerd of afgerond: {0} en nog {1}</value>
+    <comment>As storage_move_wait_session, for several. {count} is how many there are beside {name}, 1 or more.</comment>
+  </data>
+  <data name="storage_move_wait_unmetered" xml:space="preserve">
+    <value>Wacht op wifi, zodat je mobiele data niet wordt gebruikt. Nog te verzenden: {}.</value>
+    <comment>What a running move waits for on a phone or a tablet.</comment>
   </data>
   <data name="storage_move_where" xml:space="preserve">
     <value>Waarheen</value>

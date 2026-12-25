@@ -24471,6 +24471,10 @@
     <value>แพ็กเกจประมวลผลและ Team เก็บสำเนาที่จัดเก็บของคุณไว้บนโฮสต์ โดยเข้ารหัสให้มีเพียงอุปกรณ์ของคุณที่อ่านได้</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md) on a compute plan and on Team: what hosted storage is. Pro has none, its storage stays on the person’s devices. The compute plans are named as in compute_plans_title; Team is a plan’s name.</comment>
   </data>
+  <data name="storage_included" xml:space="preserve">
+    <value>ใช้ {0} จาก {1} ที่รวมไว้</value>
+    <comment>On the Storage page: what is stored with URnetwork, and what the plan includes, such as 3.2 GB of 10 GB.</comment>
+  </data>
   <data name="storage_indexer" xml:space="preserve">
     <value>ตัวจัดทำดัชนีที่เก็บข้อมูล</value>
     <comment>Account &gt; Storage: the row for the device that keeps one storage for all the person's devices, a feature name</comment>
@@ -24567,6 +24571,74 @@
     <value>ชื่ออุปกรณ์ แท็ก และกฎการเข้าถึงจะถูกตรวจสอบก่อน เพิ่มเฉพาะสิ่งที่อนุมัติ</value>
     <comment>Moving storage, under "Merge" for the network's settings: nothing is changed before a person approves it</comment>
   </data>
+  <data name="storage_move_account" xml:space="preserve">
+    <value>กำลังย้ายการตั้งค่าและรายการอุปกรณ์ของคุณ</value>
+    <comment>Beside the running progress, for about a minute.</comment>
+  </data>
+  <data name="storage_move_ask_action" xml:space="preserve">
+    <value>ย้ายพื้นที่จัดเก็บของอุปกรณ์นี้</value>
+    <comment>Button under storage_move_ask_body; beside it not_now.</comment>
+  </data>
+  <data name="storage_move_ask_body" xml:space="preserve">
+    <value>สิ่งที่อยู่ในอุปกรณ์นี้ ({}) จะรวมกับสิ่งที่มีอยู่แล้วที่นั่น โดยเข้ารหัสไว้เพื่อให้อ่านได้เฉพาะบนอุปกรณ์ของคุณ การตั้งค่าของเครือข่ายของคุณมีผลใช้ กฎ แท็ก และกลุ่มของอุปกรณ์นี้เองจะไม่ย้ายตามไป คุณยังอ่านได้ในไฟล์</value>
+    <comment>Under storage_move_ask_title. {size} is what the device holds.</comment>
+  </data>
+  <data name="storage_move_ask_title" xml:space="preserve">
+    <value>ย้ายพื้นที่จัดเก็บของอุปกรณ์นี้ไปที่ URnetwork ด้วยไหม</value>
+    <comment>Title of the page on the person's second device, after their first device's storage has moved.</comment>
+  </data>
+  <data name="storage_move_blocked_busy" xml:space="preserve">
+    <value>การย้ายอีกรายการยังไม่เสร็จ ทำรายการนั้นให้เสร็จก่อน</value>
+    <comment>In place of the offer: a move of the storage still stands.</comment>
+  </data>
+  <data name="storage_move_blocked_device" xml:space="preserve">
+    <value>ย้ายได้จาก {} เท่านั้น เปิด URnetwork ที่อุปกรณ์นั้นแล้วเลือก Team อีกครั้ง</value>
+    <comment>In place of the offer: another device holds the storage. “Team” is the plan.</comment>
+  </data>
+  <data name="storage_move_blocked_device_pro" xml:space="preserve">
+    <value>ย้ายได้จาก {0} เท่านั้น เปิด URnetwork ที่อุปกรณ์นั้นแล้วเลือก “{1}” ในส่วนพื้นที่จัดเก็บ</value>
+    <comment>As storage_move_blocked_device, for Pro. {button} is storage_move_to_urnetwork.</comment>
+  </data>
+  <data name="storage_move_blocked_let_in" xml:space="preserve">
+    <value>ให้ {} เข้าเครือข่ายของคุณก่อน หรือนำอุปกรณ์นั้นออก</value>
+    <comment>In place of the offer: that device signed in and waits to be let into the network.</comment>
+  </data>
+  <data name="storage_move_blocked_owner" xml:space="preserve">
+    <value>เฉพาะเจ้าของเครือข่ายนี้เท่านั้นที่ย้ายพื้นที่จัดเก็บของเครือข่ายได้</value>
+    <comment>In place of the offer. “Owner” is the role.</comment>
+  </data>
+  <data name="storage_move_blocked_refused" xml:space="preserve">
+    <value>URnetwork รับช่วงพื้นที่จัดเก็บนี้ไม่ได้ ไม่มีอะไรสูญหาย และข้อมูลยังอยู่ที่เดิม</value>
+    <comment>In place of the offer: URnetwork's servers refused the storage.</comment>
+  </data>
+  <data name="storage_move_blocked_repo_admin" xml:space="preserve">
+    <value>{} ต้องอนุญาตให้อุปกรณ์นี้ย้ายไฟล์บางส่วนของคุณก่อน</value>
+    <comment>In place of the offer: that device manages a part of the storage and this one doesn't.</comment>
+  </data>
+  <data name="storage_move_blocked_room" xml:space="preserve">
+    <value>เพิ่มพื้นที่ว่าง {} ในอุปกรณ์นี้ก่อน การย้ายต้องใช้พื้นที่นี้เป็นเวลาสั้นๆ</value>
+    <comment>In place of the offer: this device's disk is too full.</comment>
+  </data>
+  <data name="storage_move_blocked_update" xml:space="preserve">
+    <value>อัปเดต URnetwork ใน {} ก่อน</value>
+    <comment>In place of the offer: that device runs a version that can't follow the move.</comment>
+  </data>
+  <data name="storage_move_device_progress" xml:space="preserve">
+    <value>{0} จาก {1}</value>
+    <comment>In a device's row: how much of its storage has moved. Both are sizes, such as 1.2 GB.</comment>
+  </data>
+  <data name="storage_move_device_waits" xml:space="preserve">
+    <value>เริ่มเมื่อคุณให้ความยินยอมที่นั่น</value>
+    <comment>In another device's row, before its part began.</comment>
+  </data>
+  <data name="storage_move_device_waits_payment" xml:space="preserve">
+    <value>เริ่มเมื่อคุณชำระเงินแล้ว</value>
+    <comment>In a device's row, before the payment.</comment>
+  </data>
+  <data name="storage_move_devices_title" xml:space="preserve">
+    <value>อุปกรณ์ของคุณ</value>
+    <comment>Header above one row for each device of the person that brings its storage in.</comment>
+  </data>
   <data name="storage_move_done" xml:space="preserve">
     <value>ย้าย {0} ไปยัง {1} แล้ว</value>
     <comment>Moving storage, done: {size} is how much moved, {place} is where it is now</comment>
@@ -24574,6 +24646,10 @@
   <data name="storage_move_done_by" xml:space="preserve">
     <value>{} เป็นผู้ย้าย คุณปิดหน้านี้ได้</value>
     <comment>Moving storage: {device} is another device of the person's that does the moving</comment>
+  </data>
+  <data name="storage_move_done_by_phone" xml:space="preserve">
+    <value>{} เป็นผู้ย้าย เปิด URnetwork ที่อุปกรณ์นั้นไว้</value>
+    <comment>On another device: a phone does the moving.</comment>
   </data>
   <data name="storage_move_done_here" xml:space="preserve">
     <value>ย้าย {} ไปยังอุปกรณ์นี้แล้ว</value>
@@ -24599,6 +24675,14 @@
     <value>จาก {0} ไปยัง {1}</value>
     <comment>Moving storage: one of several moves; {from} and {to} are devices or storages</comment>
   </data>
+  <data name="storage_move_heard" xml:space="preserve">
+    <value>ติดต่อได้ล่าสุด: {}</value>
+    <comment>Small line under the lines about another device. {when} is a time, such as 5 minutes ago.</comment>
+  </data>
+  <data name="storage_move_kept" xml:space="preserve">
+    <value>บางส่วนอ่านหรือเปรียบเทียบไม่ได้ และยังอยู่ในอุปกรณ์นี้ ({})</value>
+    <comment>At the end of the second device's part.</comment>
+  </data>
   <data name="storage_move_kept_until" xml:space="preserve">
     <value>ทุกอย่างจะอยู่ที่เดิมจนกว่าจะตรวจสอบที่ปลายทางแล้ว</value>
     <comment>Moving storage, before the person agrees</comment>
@@ -24606,6 +24690,30 @@
   <data name="storage_move_listed_first" xml:space="preserve">
     <value>จะแสดงรายการสิ่งที่จะย้ายก่อน หากมีสิ่งที่ต้องดู คุณจะถูกถามก่อนย้าย</value>
     <comment>Moving storage, before anything is listed: Move starts it, and it asks again only when something needs a look</comment>
+  </data>
+  <data name="storage_move_lost_body" xml:space="preserve">
+    <value>การย้ายหยุดลงกลางคัน และ {0} ไม่ตอบสนองตั้งแต่ {1} ดำเนินการต่อเฉพาะเมื่ออุปกรณ์นั้นหายหรือจะไม่ใช้อีก อุปกรณ์นั้นจะถูกนำออกจากเครือข่ายของคุณ</value>
+    <comment>Under storage_move_lost_title. {when} is a date and a time.</comment>
+  </data>
+  <data name="storage_move_lost_changes" xml:space="preserve">
+    <value>การเปลี่ยนแปลงหลัง {} อาจหายไปด้วย: คนหรืออุปกรณ์ที่คุณเพิ่มหรือนำออก และการตั้งค่า อุปกรณ์อื่นของคุณจะนำสิ่งที่เคยเห็นกลับมา ดังนั้นเปิดอุปกรณ์เหล่านั้นไว้จนกว่าจะเสร็จ จากนั้นตรวจสอบรายการอุปกรณ์และคนของคุณ</value>
+    <comment>In that question.</comment>
+  </data>
+  <data name="storage_move_lost_go_on" xml:space="preserve">
+    <value>ดำเนินการต่อโดยไม่มีอุปกรณ์นั้น</value>
+    <comment>The question's red button, and the button that opens it.</comment>
+  </data>
+  <data name="storage_move_lost_gone" xml:space="preserve">
+    <value>สิ่งที่อยู่ใน {} เท่านั้นจะหายไป: อีเมล เซสชัน และไฟล์ที่ไม่มีอุปกรณ์อื่นของคุณเก็บไว้</value>
+    <comment>In that question, in the danger color.</comment>
+  </data>
+  <data name="storage_move_lost_title" xml:space="preserve">
+    <value>ดำเนินการต่อโดยไม่มี {} ไหม</value>
+    <comment>Title of the question where the device that does the moving hasn't answered for a day.</comment>
+  </data>
+  <data name="storage_move_lost_wait" xml:space="preserve">
+    <value>รอต่อไป</value>
+    <comment>The question's other button.</comment>
   </data>
   <data name="storage_move_no_room" xml:space="preserve">
     <value>ปลายทางมีพื้นที่ไม่พอ</value>
@@ -24627,13 +24735,137 @@
     <value>กำลังย้าย {}</value>
     <comment>Moving storage: {name} is what is being copied now</comment>
   </data>
+  <data name="storage_move_offer_action" xml:space="preserve">
+    <value>ย้ายและดำเนินการต่อ</value>
+    <comment>Button of the offer. It starts the move, and the payment comes after.</comment>
+  </data>
+  <data name="storage_move_offer_cost" xml:space="preserve">
+    <value>ส่วนที่เกินจากนั้นจ่ายจากเครดิตของคุณ ประมาณ {} ต่อเดือน</value>
+    <comment>Line of the offer under storage_move_offer_included, only where the person has more. {amount} is money, such as $1.20.</comment>
+  </data>
+  <data name="storage_move_offer_files" xml:space="preserve">
+    <value>อีเมล เซสชัน และไฟล์ของคุณจะย้ายตามไปหลังจากคุณชำระเงิน ระหว่างนั้นคุณใช้งานทุกอย่างได้</value>
+    <comment>Line of the offer: what moves after the purchase of the Team.</comment>
+  </data>
+  <data name="storage_move_offer_files_pro" xml:space="preserve">
+    <value>อีเมล เซสชัน และไฟล์ของคุณจะย้ายตามไปทันที ระหว่างนั้นคุณใช้งานทุกอย่างได้</value>
+    <comment>As storage_move_offer_files, for Pro, where nothing is paid.</comment>
+  </data>
+  <data name="storage_move_offer_files_time" xml:space="preserve">
+    <value>อีเมล เซสชัน และไฟล์ของคุณจะย้ายตามไปหลังจากคุณชำระเงิน ใช้เวลาประมาณ {} และระหว่างนั้นคุณใช้งานทุกอย่างได้</value>
+    <comment>As storage_move_offer_files, with how long it should take, such as 20 minutes.</comment>
+  </data>
+  <data name="storage_move_offer_files_time_pro" xml:space="preserve">
+    <value>อีเมล เซสชัน และไฟล์ของคุณจะย้ายตามไปทันที ใช้เวลาประมาณ {} และระหว่างนั้นคุณใช้งานทุกอย่างได้</value>
+    <comment>As storage_move_offer_files_pro, with how long it should take.</comment>
+  </data>
+  <data name="storage_move_offer_follows" xml:space="preserve">
+    <value>สิ่งที่อยู่ใน {0} จะย้ายตามไปเมื่อคุณเปิด URnetwork ที่อุปกรณ์นั้นและให้ความยินยอม จนกว่าจะถึงตอนนั้น ทุกอย่างที่นั่นยังทำงานเหมือนเดิม หลังจากนั้นจะกู้คืนสิ่งที่ลบใน {0} ในช่วง 7 วันที่ผ่านมาไม่ได้</value>
+    <comment>Line of the offer, one for each other device of the person that holds a storage of its own.</comment>
+  </data>
+  <data name="storage_move_offer_here" xml:space="preserve">
+    <value>การตั้งค่า อีเมล เซสชัน และไฟล์ของ Team จัดเก็บไว้กับ URnetwork อีเมล เซสชัน และไฟล์ของคุณเข้ารหัสไว้เพื่อให้อ่านได้เฉพาะบนอุปกรณ์ของคุณ ตอนนี้ข้อมูลอยู่ในอุปกรณ์นี้ ({})</value>
+    <comment>First line of the offer. {size} is what they hold, such as 1.2 GB.</comment>
+  </data>
+  <data name="storage_move_offer_here_pro" xml:space="preserve">
+    <value>Pro รวมพื้นที่กับ URnetwork {0} อีเมล เซสชัน และไฟล์ของคุณเข้ารหัสไว้เพื่อให้อ่านได้เฉพาะบนอุปกรณ์ของคุณ ตอนนี้ข้อมูลอยู่ในอุปกรณ์นี้ ({1})</value>
+    <comment>As storage_move_offer_here, for a person on Pro. {included} is the size that the plan includes, such as 10 GB.</comment>
+  </data>
+  <data name="storage_move_offer_included" xml:space="preserve">
+    <value>แพ็กเกจของคุณรวมพื้นที่จัดเก็บกับ URnetwork {}</value>
+    <comment>Line of the offer: what the plan includes, such as 10 GB.</comment>
+  </data>
+  <data name="storage_move_offer_keep_on" xml:space="preserve">
+    <value>เปิดอุปกรณ์นี้และให้ออนไลน์ไว้จนกว่าจะเสร็จ</value>
+    <comment>Line of the offer on a computer whose background service does the moving.</comment>
+  </data>
+  <data name="storage_move_offer_keep_open" xml:space="preserve">
+    <value>เปิด URnetwork ในอุปกรณ์นี้ไว้จนกว่าจะเสร็จ หากแอปปิดไป การย้ายจะดำเนินต่อเมื่อคุณเปิดอีกครั้ง</value>
+    <comment>Line of the offer where the app itself does the moving.</comment>
+  </data>
+  <data name="storage_move_offer_let_in" xml:space="preserve">
+    <value>{} จะได้รับสิทธิ์เข้าถึงเต็มรูปแบบ อุปกรณ์นั้นจะอ่านอีเมล เซสชัน และไฟล์ทั้งหมดของคุณได้ หากต้องการยกเลิก คุณต้องนำอุปกรณ์นั้นออก</value>
+    <comment>Line of the offer, one for each device that was only paired until now and gets the keys with the person's yes.</comment>
+  </data>
+  <data name="storage_move_offer_no_charge" xml:space="preserve">
+    <value>ไม่มีสิ่งใดส่งไปที่ URnetwork จนกว่าคุณจะเลือก “{}” และคุณไม่ต้องจ่ายอะไรก่อนที่การตั้งค่าของคุณจะไปถึง หากคุณหยุดแค่นั้น การตั้งค่าจะยังอยู่กับ URnetwork ส่วนอีเมล เซสชัน และไฟล์ของคุณจะยังอยู่ในอุปกรณ์นี้</value>
+    <comment>Under the offer's lines. {button} is the text of the button below it, storage_move_offer_action.</comment>
+  </data>
+  <data name="storage_move_offer_no_way_back" xml:space="preserve">
+    <value>แอปยังย้ายกลับมาที่อุปกรณ์ของคุณเองไม่ได้</value>
+    <comment>Line of the offer: the storage can't be moved home.</comment>
+  </data>
+  <data name="storage_move_offer_nothing_yet" xml:space="preserve">
+    <value>ไม่มีสิ่งใดส่งไปที่ URnetwork จนกว่าคุณจะเลือก “{}”</value>
+    <comment>As storage_move_offer_no_charge, for Pro. {button} is storage_move_title.</comment>
+  </data>
+  <data name="storage_move_offer_paired" xml:space="preserve">
+    <value>จับคู่เมื่อ {}</value>
+    <comment>Small line under storage_move_offer_let_in. {when} is a date.</comment>
+  </data>
+  <data name="storage_move_offer_plan_end" xml:space="preserve">
+    <value>เมื่อแพ็กเกจของคุณสิ้นสุด สิ่งที่คุณจัดเก็บไว้ยังอ่านได้ แต่อีเมลและไฟล์ใหม่ต้องใช้เครดิต</value>
+    <comment>Line of the offer: what happens to the storage after the plan.</comment>
+  </data>
+  <data name="storage_move_offer_second" xml:space="preserve">
+    <value>ผู้ดูแลระบบอีกคนต้องอนุมัติด้วย</value>
+    <comment>Line of the offer, where the network's rules want a second admin.</comment>
+  </data>
+  <data name="storage_move_offer_settings" xml:space="preserve">
+    <value>การตั้งค่าและรายการอุปกรณ์ของคุณจะย้ายตอนนี้ โดยปกติใช้เวลาประมาณหนึ่งนาที URnetwork อ่านรายการได้ แต่อ่านชื่อหรือข้อความของการตั้งค่าไม่ได้</value>
+    <comment>Line of the offer: what moves at once.</comment>
+  </data>
+  <data name="storage_move_offer_there" xml:space="preserve">
+    <value>การตั้งค่า อีเมล เซสชัน และไฟล์ของ Team จัดเก็บไว้กับ URnetwork อีเมล เซสชัน และไฟล์ของคุณเข้ารหัสไว้เพื่อให้อ่านได้เฉพาะบนอุปกรณ์ของคุณ ตอนนี้ข้อมูลอยู่ใน {}</value>
+    <comment>As storage_move_offer_here, where another device holds the storage.</comment>
+  </data>
+  <data name="storage_move_offer_there_pro" xml:space="preserve">
+    <value>Pro รวมพื้นที่กับ URnetwork {0} อีเมล เซสชัน และไฟล์ของคุณเข้ารหัสไว้เพื่อให้อ่านได้เฉพาะบนอุปกรณ์ของคุณ ตอนนี้ข้อมูลอยู่ใน {1}</value>
+    <comment>As storage_move_offer_here_pro, where another device holds the storage.</comment>
+  </data>
+  <data name="storage_move_offer_title" xml:space="preserve">
+    <value>พื้นที่จัดเก็บของคุณจะย้ายไปที่ URnetwork ก่อน</value>
+    <comment>Title of the page that opens before the purchase of a Team, where the person's storage is still on their own device and has to move to URnetwork's servers.</comment>
+  </data>
+  <data name="storage_move_offer_title_pro" xml:space="preserve">
+    <value>ย้ายพื้นที่จัดเก็บของคุณไปที่ URnetwork</value>
+    <comment>Title of the same page for a person on Pro, who opened it from the Storage page: nothing is bought.</comment>
+  </data>
+  <data name="storage_move_open_there" xml:space="preserve">
+    <value>เปิด URnetwork ใน {} และเปิดไว้จนกว่าพื้นที่จัดเก็บของคุณจะย้ายเสร็จ</value>
+    <comment>On another device: the phone that does the moving is away.</comment>
+  </data>
   <data name="storage_move_pause" xml:space="preserve">
     <value>หยุดชั่วคราว</value>
     <comment>Moving storage: pauses it, to go on later</comment>
   </data>
+  <data name="storage_move_pause_session" xml:space="preserve">
+    <value>หยุดชั่วคราว</value>
+    <comment>Button under storage_move_wait_session: ends the agent's current answer; the person can go on in the session later.</comment>
+  </data>
   <data name="storage_move_readmit" xml:space="preserve">
     <value>เอเจนต์และเซิร์ฟเวอร์ที่ที่เก็บเดิมเท่านั้นเคยอนุญาตต้องได้รับอนุญาตอีกครั้ง</value>
     <comment>Moving storage, done: agents and servers that only the old storage let in</comment>
+  </data>
+  <data name="storage_move_reconnect" xml:space="preserve">
+    <value>เชื่อมต่อรายการเหล่านี้อีกครั้งในภายหลัง: {}</value>
+    <comment>On the second device, while its part runs and at the end. {names} is a list of agents and servers that only this device knew.</comment>
+  </data>
+  <data name="storage_move_removed_body" xml:space="preserve">
+    <value>คุณนำ {} ออกในอุปกรณ์นี้แล้ว แต่ยังอยู่ในรายการของเครือข่ายของคุณ จะให้ออกจากเครือข่ายของคุณด้วยไหม</value>
+    <comment>Under storage_move_removed_title.</comment>
+  </data>
+  <data name="storage_move_removed_keep" xml:space="preserve">
+    <value>เก็บไว้ในเครือข่าย</value>
+    <comment>The question's other button.</comment>
+  </data>
+  <data name="storage_move_removed_remove" xml:space="preserve">
+    <value>นำออก</value>
+    <comment>Button of that question: the device leaves the network.</comment>
+  </data>
+  <data name="storage_move_removed_title" xml:space="preserve">
+    <value>{} ยังอยู่ในเครือข่ายของคุณ</value>
+    <comment>Title of a question on the second device: the person removed {device} here once, but the network's list still has it.</comment>
   </data>
   <data name="storage_move_room" xml:space="preserve">
     <value>พื้นที่ว่างที่นั่น</value>
@@ -24647,9 +24879,33 @@
     <value>ขนาด</value>
     <comment>Moving storage: the label before how much moves</comment>
   </data>
+  <data name="storage_move_still_works" xml:space="preserve">
+    <value>สิ่งที่ยังไม่ได้ย้ายจะยังอยู่ในอุปกรณ์นี้และทำงานเหมือนเดิม</value>
+    <comment>Under the line that says that the move stopped.</comment>
+  </data>
+  <data name="storage_move_still_works_there" xml:space="preserve">
+    <value>สิ่งที่ยังไม่ได้ย้ายจะยังอยู่ใน {} และทำงานเหมือนเดิม</value>
+    <comment>As storage_move_still_works, for another device.</comment>
+  </data>
   <data name="storage_move_stopped" xml:space="preserve">
     <value>การย้ายหยุดลง ไม่มีอะไรสูญหาย</value>
     <comment>Moving storage: it stopped and can go on</comment>
+  </data>
+  <data name="storage_move_stopped_there" xml:space="preserve">
+    <value>การย้ายหยุดลงที่ {} เปิด URnetwork ที่อุปกรณ์นั้นเพื่อดำเนินการต่อ</value>
+    <comment>On another device: the move failed.</comment>
+  </data>
+  <data name="storage_move_support" xml:space="preserve">
+    <value>ติดต่อฝ่ายสนับสนุน</value>
+    <comment>Button where the person can't help the move themselves. It opens a message to Support that they read and send.</comment>
+  </data>
+  <data name="storage_move_support_text" xml:space="preserve">
+    <value>การย้ายพื้นที่จัดเก็บของฉันไปที่ URnetwork หยุดลงที่ {0} เหตุผล: {1}</value>
+    <comment>The text that the button Contact Support fills in, in the person's words. {reason} is a short code and stays as it is.</comment>
+  </data>
+  <data name="storage_move_switch" xml:space="preserve">
+    <value>อุปกรณ์นี้กำลังสลับ ใช้เวลาประมาณหนึ่งนาที คุณอ่านทุกอย่างได้ สิ่งที่คุณเขียนตอนนี้จะบันทึกไว้ที่นี่และส่งในภายหลัง</value>
+    <comment>On the second device, near the end of its part.</comment>
   </data>
   <data name="storage_move_title" xml:space="preserve">
     <value>ย้ายที่เก็บข้อมูล</value>
@@ -24658,6 +24914,78 @@
   <data name="storage_move_to_here" xml:space="preserve">
     <value>จาก {} ไปยังอุปกรณ์นี้</value>
     <comment>Moving storage: one of several moves, to the device the app runs on; {from} is a device or storage; storage_move_from_to is the same with two names</comment>
+  </data>
+  <data name="storage_move_to_urnetwork" xml:space="preserve">
+    <value>ย้ายไปที่ URnetwork</value>
+    <comment>Row on the Storage page of a person on Pro whose storage is on their own device. It opens the offer.</comment>
+  </data>
+  <data name="storage_move_together" xml:space="preserve">
+    <value>กำลังรวมเซสชัน เอเจนต์ และอีเมลของคุณ</value>
+    <comment>On the second device, near the end of its part: what it had is put together with what is there already.</comment>
+  </data>
+  <data name="storage_move_trash" xml:space="preserve">
+    <value>รายการเหล่านี้ยังอยู่ในถังขยะของอุปกรณ์นี้ และจะกู้คืนไม่ได้หลังจากอุปกรณ์สลับแล้ว: {} กู้คืนสิ่งที่คุณต้องการเก็บไว้ตอนนี้</value>
+    <comment>On the second device, while its part runs. {names} is a list.</comment>
+  </data>
+  <data name="storage_move_unpaid" xml:space="preserve">
+    <value>การตั้งค่าและรายการอุปกรณ์ของคุณอยู่กับ URnetwork แล้ว อีเมล เซสชัน และไฟล์ของคุณจะยังอยู่ในอุปกรณ์นี้จนกว่าคุณจะชำระเงินค่า Team ทุกอย่างทำงานเหมือนเดิม</value>
+    <comment>After the first part of the move, before the payment.</comment>
+  </data>
+  <data name="storage_move_unpaid_action" xml:space="preserve">
+    <value>ไปที่การชำระเงิน</value>
+    <comment>Button under storage_move_unpaid. It opens the purchase of the Team.</comment>
+  </data>
+  <data name="storage_move_unpaid_there" xml:space="preserve">
+    <value>การตั้งค่าและรายการอุปกรณ์ของคุณอยู่กับ URnetwork แล้ว อีเมล เซสชัน และไฟล์ของคุณจะยังอยู่ใน {} จนกว่าคุณจะชำระเงินค่า Team ทุกอย่างทำงานเหมือนเดิม</value>
+    <comment>As storage_move_unpaid, seen on another device.</comment>
+  </data>
+  <data name="storage_move_use_mobile_data" xml:space="preserve">
+    <value>ใช้เน็ตมือถือ</value>
+    <comment>Button under storage_move_wait_unmetered: the move goes on over mobile data.</comment>
+  </data>
+  <data name="storage_move_wait_approval" xml:space="preserve">
+    <value>กำลังรอผู้ดูแลระบบอีกคนอนุมัติ</value>
+    <comment>What a running move waits for.</comment>
+  </data>
+  <data name="storage_move_wait_connection" xml:space="preserve">
+    <value>คุณออฟไลน์อยู่ การย้ายจะดำเนินต่อเมื่อคุณเชื่อมต่ออีกครั้ง</value>
+    <comment>What a running move waits for.</comment>
+  </data>
+  <data name="storage_move_wait_credit" xml:space="preserve">
+    <value>เครดิตของคุณยังไม่พอสำหรับพื้นที่จัดเก็บนี้ เพิ่ม {} แล้วการย้ายจะดำเนินต่อ</value>
+    <comment>What a running move waits for. {amount} is money, such as $1.20.</comment>
+  </data>
+  <data name="storage_move_wait_first" xml:space="preserve">
+    <value>สิ่งที่อยู่ในอุปกรณ์นี้จะย้ายตามไปเมื่อพื้นที่จัดเก็บของอุปกรณ์เครื่องแรกของคุณย้ายเสร็จแล้ว</value>
+    <comment>On the person's second device, before its part begins.</comment>
+  </data>
+  <data name="storage_move_wait_payment" xml:space="preserve">
+    <value>ยังไม่ได้ชำระเงินค่าแพ็กเกจของคุณ สิ่งที่ยังไม่ได้ย้ายจะอยู่ที่เดิมและทำงานต่อไป การย้ายจะดำเนินต่อเมื่อคุณชำระเงินแล้ว</value>
+    <comment>What a running move waits for: the plan ended meanwhile.</comment>
+  </data>
+  <data name="storage_move_wait_room" xml:space="preserve">
+    <value>อุปกรณ์นี้ใกล้เต็มแล้ว เพิ่มพื้นที่ว่างสักหน่อย แล้วการย้ายจะดำเนินต่อ</value>
+    <comment>What a running move waits for: the device's disk is full.</comment>
+  </data>
+  <data name="storage_move_wait_room_there" xml:space="preserve">
+    <value>{} ใกล้เต็มแล้ว เพิ่มพื้นที่ว่างที่อุปกรณ์นั้นสักหน่อย แล้วการย้ายจะดำเนินต่อ</value>
+    <comment>As storage_move_wait_room, for another device.</comment>
+  </data>
+  <data name="storage_move_wait_server" xml:space="preserve">
+    <value>ตอนนี้ URnetwork ไม่ตอบสนอง ระบบจะลองใหม่เอง</value>
+    <comment>What a running move waits for: URnetwork's servers.</comment>
+  </data>
+  <data name="storage_move_wait_session" xml:space="preserve">
+    <value>อุปกรณ์นี้จะสลับเมื่อเซสชันนี้หยุดชั่วคราวหรือเสร็จสิ้น: {}</value>
+    <comment>On the second device. A session is a piece of work with an AI agent; {name} is its title.</comment>
+  </data>
+  <data name="storage_move_wait_session_more" xml:space="preserve">
+    <value>อุปกรณ์นี้จะสลับเมื่อเซสชันเหล่านี้หยุดชั่วคราวหรือเสร็จสิ้น: {0} และอีก {1} รายการ</value>
+    <comment>As storage_move_wait_session, for several. {count} is how many there are beside {name}, 1 or more.</comment>
+  </data>
+  <data name="storage_move_wait_unmetered" xml:space="preserve">
+    <value>กำลังรอ Wi-Fi เพื่อไม่ให้ใช้เน็ตมือถือของคุณ ยังต้องส่งอีก {}</value>
+    <comment>What a running move waits for on a phone or a tablet.</comment>
   </data>
   <data name="storage_move_where" xml:space="preserve">
     <value>ไปที่ไหน</value>

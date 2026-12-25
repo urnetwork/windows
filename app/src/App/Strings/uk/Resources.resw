@@ -25659,6 +25659,10 @@
     <value>Плани обчислень і Team зберігають розміщену копію вашого сховища, зашифровану так, що прочитати її можуть лише ваші пристрої.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md) on a compute plan and on Team: what hosted storage is. Pro has none, its storage stays on the person’s devices. The compute plans are named as in compute_plans_title; Team is a plan’s name.</comment>
   </data>
+  <data name="storage_included" xml:space="preserve">
+    <value>{0} з {1} за планом</value>
+    <comment>On the Storage page: what is stored with URnetwork, and what the plan includes, such as 3.2 GB of 10 GB.</comment>
+  </data>
   <data name="storage_indexer" xml:space="preserve">
     <value>Індексатор сховища</value>
     <comment>Account &gt; Storage: the row for the device that keeps one storage for all the person's devices, a feature name</comment>
@@ -25755,6 +25759,74 @@
     <value>Назви пристроїв, теги й правила доступу спершу перевіряються. Додається лише схвалене.</value>
     <comment>Moving storage, under "Merge" for the network's settings: nothing is changed before a person approves it</comment>
   </data>
+  <data name="storage_move_account" xml:space="preserve">
+    <value>Переносяться ваші налаштування та список пристроїв</value>
+    <comment>Beside the running progress, for about a minute.</comment>
+  </data>
+  <data name="storage_move_ask_action" xml:space="preserve">
+    <value>Перенести сховище цього пристрою</value>
+    <comment>Button under storage_move_ask_body; beside it not_now.</comment>
+  </data>
+  <data name="storage_move_ask_body" xml:space="preserve">
+    <value>Те, що є на цьому пристрої ({}), додасться тоді до того, що там уже є, і буде зашифроване так, що прочитати це зможуть лише ваші пристрої. Діють налаштування вашої мережі. Власні правила, теги та групи цього пристрою не переносяться; їх і далі можна прочитати у файлі.</value>
+    <comment>Under storage_move_ask_title. {size} is what the device holds.</comment>
+  </data>
+  <data name="storage_move_ask_title" xml:space="preserve">
+    <value>Перенести до URnetwork і сховище цього пристрою?</value>
+    <comment>Title of the page on the person's second device, after their first device's storage has moved.</comment>
+  </data>
+  <data name="storage_move_blocked_busy" xml:space="preserve">
+    <value>Інше перенесення ще не завершено. Спочатку завершіть його.</value>
+    <comment>In place of the offer: a move of the storage still stands.</comment>
+  </data>
+  <data name="storage_move_blocked_device" xml:space="preserve">
+    <value>Перенести його може лише пристрій {}. Відкрийте там URnetwork і знову виберіть Team.</value>
+    <comment>In place of the offer: another device holds the storage. “Team” is the plan.</comment>
+  </data>
+  <data name="storage_move_blocked_device_pro" xml:space="preserve">
+    <value>Перенести його може лише пристрій {0}. Відкрийте там URnetwork і виберіть «{1}» у розділі «Сховище».</value>
+    <comment>As storage_move_blocked_device, for Pro. {button} is storage_move_to_urnetwork.</comment>
+  </data>
+  <data name="storage_move_blocked_let_in" xml:space="preserve">
+    <value>Спочатку впустіть пристрій {} у свою мережу або видаліть його.</value>
+    <comment>In place of the offer: that device signed in and waits to be let into the network.</comment>
+  </data>
+  <data name="storage_move_blocked_owner" xml:space="preserve">
+    <value>Перенести сховище цієї мережі може лише її власник.</value>
+    <comment>In place of the offer. “Owner” is the role.</comment>
+  </data>
+  <data name="storage_move_blocked_refused" xml:space="preserve">
+    <value>URnetwork не може прийняти це сховище. Нічого не втрачено, воно залишається там, де є.</value>
+    <comment>In place of the offer: URnetwork's servers refused the storage.</comment>
+  </data>
+  <data name="storage_move_blocked_repo_admin" xml:space="preserve">
+    <value>Спочатку пристрій {} має дозволити цьому пристрою перенести частину ваших файлів.</value>
+    <comment>In place of the offer: that device manages a part of the storage and this one doesn't.</comment>
+  </data>
+  <data name="storage_move_blocked_room" xml:space="preserve">
+    <value>Спочатку звільніть {} на цьому пристрої. Це місце потрібне для перенесення на короткий час.</value>
+    <comment>In place of the offer: this device's disk is too full.</comment>
+  </data>
+  <data name="storage_move_blocked_update" xml:space="preserve">
+    <value>Спочатку оновіть URnetwork на пристрої {}.</value>
+    <comment>In place of the offer: that device runs a version that can't follow the move.</comment>
+  </data>
+  <data name="storage_move_device_progress" xml:space="preserve">
+    <value>{0} з {1}</value>
+    <comment>In a device's row: how much of its storage has moved. Both are sizes, such as 1.2 GB.</comment>
+  </data>
+  <data name="storage_move_device_waits" xml:space="preserve">
+    <value>Почнеться, коли ви погодитеся там</value>
+    <comment>In another device's row, before its part began.</comment>
+  </data>
+  <data name="storage_move_device_waits_payment" xml:space="preserve">
+    <value>Почнеться, коли ви оплатите</value>
+    <comment>In a device's row, before the payment.</comment>
+  </data>
+  <data name="storage_move_devices_title" xml:space="preserve">
+    <value>Ваші пристрої</value>
+    <comment>Header above one row for each device of the person that brings its storage in.</comment>
+  </data>
   <data name="storage_move_done" xml:space="preserve">
     <value>Перенесено {0} на {1}</value>
     <comment>Moving storage, done: {size} is how much moved, {place} is where it is now</comment>
@@ -25762,6 +25834,10 @@
   <data name="storage_move_done_by" xml:space="preserve">
     <value>Перенесення виконує {}. Це можна закрити.</value>
     <comment>Moving storage: {device} is another device of the person's that does the moving</comment>
+  </data>
+  <data name="storage_move_done_by_phone" xml:space="preserve">
+    <value>Перенесення виконує {}. Не закривайте там URnetwork.</value>
+    <comment>On another device: a phone does the moving.</comment>
   </data>
   <data name="storage_move_done_here" xml:space="preserve">
     <value>Перенесено {} на цей пристрій</value>
@@ -25787,6 +25863,14 @@
     <value>З {0} на {1}</value>
     <comment>Moving storage: one of several moves; {from} and {to} are devices or storages</comment>
   </data>
+  <data name="storage_move_heard" xml:space="preserve">
+    <value>Останній сигнал: {}</value>
+    <comment>Small line under the lines about another device. {when} is a time, such as 5 minutes ago.</comment>
+  </data>
+  <data name="storage_move_kept" xml:space="preserve">
+    <value>Частину не вдалося прочитати або порівняти, вона залишається на цьому пристрої ({}).</value>
+    <comment>At the end of the second device's part.</comment>
+  </data>
   <data name="storage_move_kept_until" xml:space="preserve">
     <value>Усе лишається на місці, доки не буде перевірено в місці призначення.</value>
     <comment>Moving storage, before the person agrees</comment>
@@ -25794,6 +25878,30 @@
   <data name="storage_move_listed_first" xml:space="preserve">
     <value>Спершу складається список того, що переноситься. Якщо щось треба переглянути, вас спитають до перенесення.</value>
     <comment>Moving storage, before anything is listed: Move starts it, and it asks again only when something needs a look</comment>
+  </data>
+  <data name="storage_move_lost_body" xml:space="preserve">
+    <value>Перенесення зупинилося на півдорозі, і пристрій {0} не відповідає з {1}. Продовжуйте, лише якщо його втрачено або ним більше не користуватимуться. Його буде видалено з вашої мережі.</value>
+    <comment>Under storage_move_lost_title. {when} is a date and a time.</comment>
+  </data>
+  <data name="storage_move_lost_changes" xml:space="preserve">
+    <value>Можуть зникнути й зміни, зроблені після {}: додані або видалені люди й пристрої, а також налаштування. Інші ваші пристрої повернуть те, що вони бачили, тож не вимикайте їх, доки все не завершиться. Потім перевірте список пристроїв і людей.</value>
+    <comment>In that question.</comment>
+  </data>
+  <data name="storage_move_lost_go_on" xml:space="preserve">
+    <value>Продовжити без нього</value>
+    <comment>The question's red button, and the button that opens it.</comment>
+  </data>
+  <data name="storage_move_lost_gone" xml:space="preserve">
+    <value>Те, що було лише на пристрої {}, зникне: пошта, сеанси та файли, яких немає на жодному іншому вашому пристрої.</value>
+    <comment>In that question, in the danger color.</comment>
+  </data>
+  <data name="storage_move_lost_title" xml:space="preserve">
+    <value>Продовжити без пристрою {}?</value>
+    <comment>Title of the question where the device that does the moving hasn't answered for a day.</comment>
+  </data>
+  <data name="storage_move_lost_wait" xml:space="preserve">
+    <value>Чекати далі</value>
+    <comment>The question's other button.</comment>
   </data>
   <data name="storage_move_no_room" xml:space="preserve">
     <value>У місці призначення бракує місця</value>
@@ -25815,13 +25923,137 @@
     <value>Перенесення {}</value>
     <comment>Moving storage: {name} is what is being copied now</comment>
   </data>
+  <data name="storage_move_offer_action" xml:space="preserve">
+    <value>Перенести й продовжити</value>
+    <comment>Button of the offer. It starts the move, and the payment comes after.</comment>
+  </data>
+  <data name="storage_move_offer_cost" xml:space="preserve">
+    <value>Те, що понад це, оплачується з вашого балансу: приблизно {} на місяць.</value>
+    <comment>Line of the offer under storage_move_offer_included, only where the person has more. {amount} is money, such as $1.20.</comment>
+  </data>
+  <data name="storage_move_offer_files" xml:space="preserve">
+    <value>Пошта, сеанси та файли будуть перенесені після оплати. Увесь цей час можна користуватися всім.</value>
+    <comment>Line of the offer: what moves after the purchase of the Team.</comment>
+  </data>
+  <data name="storage_move_offer_files_pro" xml:space="preserve">
+    <value>Пошта, сеанси та файли будуть перенесені одразу після цього. Увесь цей час можна користуватися всім.</value>
+    <comment>As storage_move_offer_files, for Pro, where nothing is paid.</comment>
+  </data>
+  <data name="storage_move_offer_files_time" xml:space="preserve">
+    <value>Пошта, сеанси та файли будуть перенесені після оплати. Це триватиме приблизно {}, і весь цей час можна користуватися всім.</value>
+    <comment>As storage_move_offer_files, with how long it should take, such as 20 minutes.</comment>
+  </data>
+  <data name="storage_move_offer_files_time_pro" xml:space="preserve">
+    <value>Пошта, сеанси та файли будуть перенесені одразу після цього. Це триватиме приблизно {}, і весь цей час можна користуватися всім.</value>
+    <comment>As storage_move_offer_files_pro, with how long it should take.</comment>
+  </data>
+  <data name="storage_move_offer_follows" xml:space="preserve">
+    <value>Те, що є на пристрої {0}, буде перенесено, коли ви відкриєте там URnetwork і погодитеся. До того часу там усе працює як раніше. Те, що було видалено на пристрої {0} за останні 7 днів, після цього відновити не можна.</value>
+    <comment>Line of the offer, one for each other device of the person that holds a storage of its own.</comment>
+  </data>
+  <data name="storage_move_offer_here" xml:space="preserve">
+    <value>Налаштування, пошта, сеанси та файли Team зберігаються в URnetwork. Ваша пошта, сеанси та файли зашифровані так, що прочитати їх можуть лише ваші пристрої. Зараз вони на цьому пристрої ({}).</value>
+    <comment>First line of the offer. {size} is what they hold, such as 1.2 GB.</comment>
+  </data>
+  <data name="storage_move_offer_here_pro" xml:space="preserve">
+    <value>Pro містить {0} в URnetwork. Ваша пошта, сеанси та файли зашифровані так, що прочитати їх можуть лише ваші пристрої. Зараз вони на цьому пристрої ({1}).</value>
+    <comment>As storage_move_offer_here, for a person on Pro. {included} is the size that the plan includes, such as 10 GB.</comment>
+  </data>
+  <data name="storage_move_offer_included" xml:space="preserve">
+    <value>Ваш план містить {} сховища в URnetwork.</value>
+    <comment>Line of the offer: what the plan includes, such as 10 GB.</comment>
+  </data>
+  <data name="storage_move_offer_keep_on" xml:space="preserve">
+    <value>Не вимикайте цей пристрій і не відключайте його від мережі, доки все не завершиться.</value>
+    <comment>Line of the offer on a computer whose background service does the moving.</comment>
+  </data>
+  <data name="storage_move_offer_keep_open" xml:space="preserve">
+    <value>Не закривайте URnetwork на цьому пристрої, доки все не завершиться. Якщо застосунок закриється, перенесення продовжиться, коли ви відкриєте його знову.</value>
+    <comment>Line of the offer where the app itself does the moving.</comment>
+  </data>
+  <data name="storage_move_offer_let_in" xml:space="preserve">
+    <value>Пристрій {} отримає повний доступ: він зможе читати всю вашу пошту, сеанси та файли. Щоб скасувати це, потрібно видалити пристрій.</value>
+    <comment>Line of the offer, one for each device that was only paired until now and gets the keys with the person's yes.</comment>
+  </data>
+  <data name="storage_move_offer_no_charge" xml:space="preserve">
+    <value>Нічого не потрапить до URnetwork, доки ви не виберете «{}», і ви нічого не платите, доки ваші налаштування не перенесено. Якщо ви зупинитеся на цьому, вони залишаться в URnetwork, а пошта, сеанси та файли — на цьому пристрої.</value>
+    <comment>Under the offer's lines. {button} is the text of the button below it, storage_move_offer_action.</comment>
+  </data>
+  <data name="storage_move_offer_no_way_back" xml:space="preserve">
+    <value>Застосунки поки не вміють переносити його назад на ваші пристрої.</value>
+    <comment>Line of the offer: the storage can't be moved home.</comment>
+  </data>
+  <data name="storage_move_offer_nothing_yet" xml:space="preserve">
+    <value>Нічого не потрапить до URnetwork, доки ви не виберете «{}».</value>
+    <comment>As storage_move_offer_no_charge, for Pro. {button} is storage_move_title.</comment>
+  </data>
+  <data name="storage_move_offer_paired" xml:space="preserve">
+    <value>З’єднано {}</value>
+    <comment>Small line under storage_move_offer_let_in. {when} is a date.</comment>
+  </data>
+  <data name="storage_move_offer_plan_end" xml:space="preserve">
+    <value>Коли ваш план закінчиться, збережене можна буде читати, але для нової пошти й нових файлів потрібні кошти на балансі.</value>
+    <comment>Line of the offer: what happens to the storage after the plan.</comment>
+  </data>
+  <data name="storage_move_offer_second" xml:space="preserve">
+    <value>Це має схвалити ще один адміністратор.</value>
+    <comment>Line of the offer, where the network's rules want a second admin.</comment>
+  </data>
+  <data name="storage_move_offer_settings" xml:space="preserve">
+    <value>Ваші налаштування та список пристроїв переносяться зараз. Зазвичай це триває близько хвилини. URnetwork може прочитати список, але не назви й тексти ваших налаштувань.</value>
+    <comment>Line of the offer: what moves at once.</comment>
+  </data>
+  <data name="storage_move_offer_there" xml:space="preserve">
+    <value>Налаштування, пошта, сеанси та файли Team зберігаються в URnetwork. Ваша пошта, сеанси та файли зашифровані так, що прочитати їх можуть лише ваші пристрої. Зараз вони на пристрої {}.</value>
+    <comment>As storage_move_offer_here, where another device holds the storage.</comment>
+  </data>
+  <data name="storage_move_offer_there_pro" xml:space="preserve">
+    <value>Pro містить {0} в URnetwork. Ваша пошта, сеанси та файли зашифровані так, що прочитати їх можуть лише ваші пристрої. Зараз вони на пристрої {1}.</value>
+    <comment>As storage_move_offer_here_pro, where another device holds the storage.</comment>
+  </data>
+  <data name="storage_move_offer_title" xml:space="preserve">
+    <value>Спочатку ваше сховище переноситься до URnetwork</value>
+    <comment>Title of the page that opens before the purchase of a Team, where the person's storage is still on their own device and has to move to URnetwork's servers.</comment>
+  </data>
+  <data name="storage_move_offer_title_pro" xml:space="preserve">
+    <value>Перенесіть своє сховище до URnetwork</value>
+    <comment>Title of the same page for a person on Pro, who opened it from the Storage page: nothing is bought.</comment>
+  </data>
+  <data name="storage_move_open_there" xml:space="preserve">
+    <value>Відкрийте URnetwork на пристрої {} і не закривайте, доки сховище не буде перенесено.</value>
+    <comment>On another device: the phone that does the moving is away.</comment>
+  </data>
   <data name="storage_move_pause" xml:space="preserve">
     <value>Призупинити</value>
     <comment>Moving storage: pauses it, to go on later</comment>
   </data>
+  <data name="storage_move_pause_session" xml:space="preserve">
+    <value>Призупинити</value>
+    <comment>Button under storage_move_wait_session: ends the agent's current answer; the person can go on in the session later.</comment>
+  </data>
   <data name="storage_move_readmit" xml:space="preserve">
     <value>Агентів і сервери, яких допускало лише старе сховище, треба допустити знову.</value>
     <comment>Moving storage, done: agents and servers that only the old storage let in</comment>
+  </data>
+  <data name="storage_move_reconnect" xml:space="preserve">
+    <value>Потім підключіть знову: {}</value>
+    <comment>On the second device, while its part runs and at the end. {names} is a list of agents and servers that only this device knew.</comment>
+  </data>
+  <data name="storage_move_removed_body" xml:space="preserve">
+    <value>Ви видалили {} на цьому пристрої, але він досі є у списку вашої мережі. Видалити його й з мережі?</value>
+    <comment>Under storage_move_removed_title.</comment>
+  </data>
+  <data name="storage_move_removed_keep" xml:space="preserve">
+    <value>Залишити в мережі</value>
+    <comment>The question's other button.</comment>
+  </data>
+  <data name="storage_move_removed_remove" xml:space="preserve">
+    <value>Видалити</value>
+    <comment>Button of that question: the device leaves the network.</comment>
+  </data>
+  <data name="storage_move_removed_title" xml:space="preserve">
+    <value>Пристрій {} досі у вашій мережі</value>
+    <comment>Title of a question on the second device: the person removed {device} here once, but the network's list still has it.</comment>
   </data>
   <data name="storage_move_room" xml:space="preserve">
     <value>Місце там</value>
@@ -25835,9 +26067,33 @@
     <value>Розмір</value>
     <comment>Moving storage: the label before how much moves</comment>
   </data>
+  <data name="storage_move_still_works" xml:space="preserve">
+    <value>Те, що ще не перенесено, залишається на цьому пристрої й працює як раніше.</value>
+    <comment>Under the line that says that the move stopped.</comment>
+  </data>
+  <data name="storage_move_still_works_there" xml:space="preserve">
+    <value>Те, що ще не перенесено, залишається на пристрої {} і працює як раніше.</value>
+    <comment>As storage_move_still_works, for another device.</comment>
+  </data>
   <data name="storage_move_stopped" xml:space="preserve">
     <value>Перенесення зупинилося. Нічого не втрачено.</value>
     <comment>Moving storage: it stopped and can go on</comment>
+  </data>
+  <data name="storage_move_stopped_there" xml:space="preserve">
+    <value>Перенесення зупинилося на пристрої {}. Щоб продовжити, відкрийте там URnetwork.</value>
+    <comment>On another device: the move failed.</comment>
+  </data>
+  <data name="storage_move_support" xml:space="preserve">
+    <value>Звернутися до підтримки</value>
+    <comment>Button where the person can't help the move themselves. It opens a message to Support that they read and send.</comment>
+  </data>
+  <data name="storage_move_support_text" xml:space="preserve">
+    <value>Перенесення мого сховища до URnetwork зупинилося на пристрої {0}. Причина: {1}</value>
+    <comment>The text that the button Contact Support fills in, in the person's words. {reason} is a short code and stays as it is.</comment>
+  </data>
+  <data name="storage_move_switch" xml:space="preserve">
+    <value>Цей пристрій переходить на нове сховище, це триватиме близько хвилини. Читати можна все. Те, що ви напишете зараз, збережеться тут і надішлеться потім.</value>
+    <comment>On the second device, near the end of its part.</comment>
   </data>
   <data name="storage_move_title" xml:space="preserve">
     <value>Перенесення сховища</value>
@@ -25846,6 +26102,78 @@
   <data name="storage_move_to_here" xml:space="preserve">
     <value>З {} на цей пристрій</value>
     <comment>Moving storage: one of several moves, to the device the app runs on; {from} is a device or storage; storage_move_from_to is the same with two names</comment>
+  </data>
+  <data name="storage_move_to_urnetwork" xml:space="preserve">
+    <value>Перенести до URnetwork</value>
+    <comment>Row on the Storage page of a person on Pro whose storage is on their own device. It opens the offer.</comment>
+  </data>
+  <data name="storage_move_together" xml:space="preserve">
+    <value>Об’єднуються ваші сеанси, агенти та пошта</value>
+    <comment>On the second device, near the end of its part: what it had is put together with what is there already.</comment>
+  </data>
+  <data name="storage_move_trash" xml:space="preserve">
+    <value>Це ще лежить у кошику на цьому пристрої, і після переходу відновити його не можна: {}. Відновіть зараз те, що хочете залишити.</value>
+    <comment>On the second device, while its part runs. {names} is a list.</comment>
+  </data>
+  <data name="storage_move_unpaid" xml:space="preserve">
+    <value>Ваші налаштування та список пристроїв тепер в URnetwork. Пошта, сеанси та файли залишаться на цьому пристрої, доки ви не оплатите Team. Усе працює як раніше.</value>
+    <comment>After the first part of the move, before the payment.</comment>
+  </data>
+  <data name="storage_move_unpaid_action" xml:space="preserve">
+    <value>Перейти до оплати</value>
+    <comment>Button under storage_move_unpaid. It opens the purchase of the Team.</comment>
+  </data>
+  <data name="storage_move_unpaid_there" xml:space="preserve">
+    <value>Ваші налаштування та список пристроїв тепер в URnetwork. Пошта, сеанси та файли залишаться на пристрої {}, доки ви не оплатите Team. Усе працює як раніше.</value>
+    <comment>As storage_move_unpaid, seen on another device.</comment>
+  </data>
+  <data name="storage_move_use_mobile_data" xml:space="preserve">
+    <value>Використовувати мобільний трафік</value>
+    <comment>Button under storage_move_wait_unmetered: the move goes on over mobile data.</comment>
+  </data>
+  <data name="storage_move_wait_approval" xml:space="preserve">
+    <value>Очікування схвалення іншого адміністратора.</value>
+    <comment>What a running move waits for.</comment>
+  </data>
+  <data name="storage_move_wait_connection" xml:space="preserve">
+    <value>Немає підключення до мережі. Перенесення продовжиться, коли воно з’явиться.</value>
+    <comment>What a running move waits for.</comment>
+  </data>
+  <data name="storage_move_wait_credit" xml:space="preserve">
+    <value>Коштів на вашому балансі поки не вистачає на сховище. Додайте {}, і перенесення продовжиться.</value>
+    <comment>What a running move waits for. {amount} is money, such as $1.20.</comment>
+  </data>
+  <data name="storage_move_wait_first" xml:space="preserve">
+    <value>Те, що є на цьому пристрої, буде перенесено після сховища вашого першого пристрою.</value>
+    <comment>On the person's second device, before its part begins.</comment>
+  </data>
+  <data name="storage_move_wait_payment" xml:space="preserve">
+    <value>Ваш план не оплачено. Те, що ще не перенесено, залишається на місці й працює далі. Перенесення продовжиться, коли ви оплатите план.</value>
+    <comment>What a running move waits for: the plan ended meanwhile.</comment>
+  </data>
+  <data name="storage_move_wait_room" xml:space="preserve">
+    <value>Цей пристрій майже заповнений. Звільніть трохи місця, і перенесення продовжиться.</value>
+    <comment>What a running move waits for: the device's disk is full.</comment>
+  </data>
+  <data name="storage_move_wait_room_there" xml:space="preserve">
+    <value>Пристрій {} майже заповнений. Звільніть там трохи місця, і перенесення продовжиться.</value>
+    <comment>As storage_move_wait_room, for another device.</comment>
+  </data>
+  <data name="storage_move_wait_server" xml:space="preserve">
+    <value>URnetwork зараз не відповідає. Нову спробу буде зроблено автоматично.</value>
+    <comment>What a running move waits for: URnetwork's servers.</comment>
+  </data>
+  <data name="storage_move_wait_session" xml:space="preserve">
+    <value>Цей пристрій перейде на нове сховище, коли цей сеанс буде призупинено або завершено: {}</value>
+    <comment>On the second device. A session is a piece of work with an AI agent; {name} is its title.</comment>
+  </data>
+  <data name="storage_move_wait_session_more" xml:space="preserve">
+    <value>Цей пристрій перейде на нове сховище, коли ці сеанси буде призупинено або завершено: {0} і ще {1}</value>
+    <comment>As storage_move_wait_session, for several. {count} is how many there are beside {name}, 1 or more.</comment>
+  </data>
+  <data name="storage_move_wait_unmetered" xml:space="preserve">
+    <value>Очікування Wi-Fi, щоб не витрачати мобільний трафік. Залишилося надіслати: {}.</value>
+    <comment>What a running move waits for on a phone or a tablet.</comment>
   </data>
   <data name="storage_move_where" xml:space="preserve">
     <value>Куди</value>

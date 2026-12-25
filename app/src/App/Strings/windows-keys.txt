@@ -5086,6 +5086,9 @@ storage_merge_lists
 storage_merge_mail
 storage_merge_settings
 storage_move_account
+storage_move_ask_action
+storage_move_ask_body
+storage_move_ask_title
 storage_move_blocked_busy
 storage_move_blocked_device
 storage_move_blocked_device_pro
