@@ -82,7 +82,10 @@ bool TeamRuleEditor::LosesWork(const Editor& editor) {
 
 std::vector<kit::Action> TeamRuleEditor::Show(const kit::FrameworkElement& over, const ScreenContext& context,
                                               const Editor& editor) {
-  if (editor.id != editor_.id) CloseSheet();
+  if (editor.id != editor_.id) {
+    CloseSheet();
+    ++fill_;
+  }
   editor_ = editor;
   over_ = over;
   context_ = &context;
@@ -161,14 +164,14 @@ void TeamRuleEditor::AddTexts(std::vector<kit::Item>& items, const Editor& edito
   items.push_back({.key = "name",
                    .part = kit::Field{.label = Loc("approval_field_record_name"),
                                       .text = winrt::to_hstring(editor.name),
-                                      .fill = editor.id,
+                                      .fill = fill_,
                                       .edited = [act = act_](std::string text) {
                                         act([text = std::move(text)](const Controller& c) { c.setRuleName(text); });
                                       }}});
   items.push_back({.key = "note",
                    .part = kit::Field{.label = Loc("team_rule_note"),
                                       .text = winrt::to_hstring(editor.note),
-                                      .fill = editor.id,
+                                      .fill = fill_,
                                       .lines = kNoteLineCount,
                                       .edited = [act = act_](std::string text) {
                                         act([text = std::move(text)](const Controller& c) { c.setRuleNote(text); });

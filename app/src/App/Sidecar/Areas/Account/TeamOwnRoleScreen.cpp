@@ -131,6 +131,7 @@ class TeamOwnRoleScreen final : public ControllerScreen<Controller, Snapshot> {
         shown_ ? shown_->draft : std::nullopt,
         {.discard = [this] {
            Ask(DiscardQuestion([this] {
+             discards_ = true;
              Act([](const Controller& c) { c.discardDraft(); });
              // a role that was only in the draft is gone with it
              if (route().argument.empty()) Leave();
@@ -146,6 +147,8 @@ class TeamOwnRoleScreen final : public ControllerScreen<Controller, Snapshot> {
                });
   }
   void Mark(const std::string& rowKey) override { column_->Mark(rowKey); }
+  // the draft goes with the sidecar that has it
+  void OnLeavingSidecar() override { roleKey_.clear(); }
 
  private:
   void Leave() {
@@ -166,9 +169,12 @@ class TeamOwnRoleScreen final : public ControllerScreen<Controller, Snapshot> {
     if (const hstring why = PolicyEditReason(snapshot->edit_reason_id); !why.empty()) {
       items.push_back(NoteItem("edit-why", why));
     }
-    // another role's name takes the place of what was typed
-    if (roleKey_ != role->key) {
+    // another role's name takes the place of what was typed, and the saved one does once the
+    // draft is gone
+    const bool discarded = discards_ && (!snapshot->draft || snapshot->draft->edit_count == 0);
+    if (roleKey_ != role->key || discarded) {
       roleKey_ = role->key;
+      discards_ = false;
       ++nameFill_;
     }
     const hstring wrong = NameErrorWords(role->name_error_id);
@@ -254,6 +260,8 @@ class TeamOwnRoleScreen final : public ControllerScreen<Controller, Snapshot> {
   const ReviewActs reviews_ = ReviewActsOf<Controller>(act_);
   std::string roleKey_;
   int64_t nameFill_ = 0;
+  // Discard was pressed, and the draft isn't gone yet
+  bool discards_ = false;
   bool sizing_ = false;
   // last, so they close while what they draw still stands
   SheetSlot sizes_;

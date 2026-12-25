@@ -54,6 +54,8 @@ class TeamRuleEditor {
   const ActsOn<Controller> act_;
   FootedColumn column_;
   Editor editor_;
+  // moves with each rule that is opened. Another controller counts its ids from 1 again
+  int64_t fill_ = 0;
   kit::FrameworkElement over_{nullptr};
   const ScreenContext* context_ = nullptr;
   // the field whose sheet is open, "" for none
