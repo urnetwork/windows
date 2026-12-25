@@ -1151,6 +1151,7 @@
     <ClCompile Include="Sidecar\Areas\Bot\TuningScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\TuningWords.cpp" />
     <ClCompile Include="Sidecar\Areas\Programs\ProgramNotices.cpp" />
+    <ClCompile Include="Sidecar\Areas\Settings\LastingApprovalsScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\PrivateInput.cpp" />
     <ClCompile Include="Sidecar\Areas\Settings\SecretField.cpp" />
     <ClInclude Include="Sidecar\Host\DeletedNetworkKept.h" />
