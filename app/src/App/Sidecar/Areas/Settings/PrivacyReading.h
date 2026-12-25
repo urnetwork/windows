@@ -40,6 +40,9 @@ class PrivacyController {
   void stop() const { controller_.stop(); }
   void close() const { controller_.close(); }
   void refresh() const { controller_.refresh(); }
+  // Both narrow a long list, and the last version stays good to act on.
+  void setSearch(const std::string& text) const { controller_.setSearch(text); }
+  void setSection(const std::string& sectionId) const { controller_.setSection(sectionId); }
   void decide(int64_t version, int64_t index, bool keep, bool all) const {
     controller_.decide(version, index, keep, all);
   }
