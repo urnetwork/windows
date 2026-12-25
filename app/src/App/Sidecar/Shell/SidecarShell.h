@@ -39,6 +39,7 @@
 #include "Sidecar/Shell/Plans.h"
 #include "Sidecar/Shell/Screen.h"
 #include "Sidecar/Shell/SignOutAsk.h"
+#include "Sidecar/Shell/TopLine.h"
 #include "UrComponents.h"
 
 namespace urnw::sidecar {
@@ -153,6 +154,8 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
   void Cover();
   // The tabs' unread counts, and whether their icons move.
   void ShowTabs();
+  // The lines over every section.
+  void ShowLines();
   const urnet::SidecarShellSnapshot& Snapshot() const { return preview_ ? *preview_ : host_.shell(); }
   void DropClosed();
   bool ShowDialog(const winrt::Microsoft::UI::Xaml::Controls::ContentDialog& dialog);
@@ -205,6 +208,8 @@ class SidecarShell : public std::enable_shared_from_this<SidecarShell> {
   std::unique_ptr<SignOutAsk> signOut_;
   // the question or the sheet that is open
   winrt::Microsoft::UI::Xaml::Controls::ContentDialog sheet_{nullptr};
+  // the network needs a newer version than this one
+  std::unique_ptr<TopLine> updateLine_;
   std::unique_ptr<MigrationBar> migrationBar_;
   // what a screen says for a moment, over its foot
   winrt::Microsoft::UI::Xaml::Controls::InfoBar toldBar_{nullptr};
