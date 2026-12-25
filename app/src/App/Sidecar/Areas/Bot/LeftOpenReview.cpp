@@ -198,6 +198,11 @@ bool IsPast(const Review& review) {
          review.outcome_id == urnet::SidecarLeftOpenOutcomeRefused;
 }
 
+// What was shown before stays, and nothing can be confirmed by it.
+bool CouldNotReadAgain(const Review& review) {
+  return HasContent(review) && review.read->can_retry && !review.confirming;
+}
+
 }  // namespace
 
 hstring LeftOpenVerb(const std::string& verb, const std::string& kind) {
@@ -247,7 +252,9 @@ void LeftOpenReview::Show(const Review& review) {
     }
     Look();
   }
-  const hstring said = review.outcome_id.empty() ? BlockedWords(review) : NothingDoneWords(review.outcome_id);
+  const hstring said = !review.outcome_id.empty()   ? NothingDoneWords(review.outcome_id)
+                       : CouldNotReadAgain(review_) ? Loc("something_went_wrong")
+                                                    : BlockedWords(review);
   const bool news = said_.Text() != said;
   SetWords(said_, said);
   body_.SetFoot(said.empty() ? nullptr : said_);
@@ -279,8 +286,10 @@ std::vector<kit::Action> LeftOpenReview::actions() {
 kit::Action LeftOpenReview::Main() const {
   const int64_t version = review_.version;
   // what was shown is not so any more: it is read again before anything can be confirmed
-  if (IsPast(review_)) {
-    return {.label = Loc("retry"), .run = [ask = ask_] { ask([](const Controller& c) { c.retryReview(); }); }};
+  if (IsPast(review_) || CouldNotReadAgain(review_)) {
+    return {.label = Loc("retry"),
+            .run = [ask = ask_] { ask([](const Controller& c) { c.retryReview(); }); },
+            .busy = review_.read && review_.read->refreshing};
   }
   // all of it is shown before it can be confirmed
   if (!review_.query.empty() || !review_.filter.empty()) {
