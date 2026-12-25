@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <vector>
 
+#include "Sidecar/Areas/GoApps/GoAppRules.h"
 #include "Sidecar/Areas/Programs/ProgramParts.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 
@@ -78,8 +79,7 @@ hstring GoAppErrorsWords(int64_t count) {
 // ---- what it may do ----
 
 std::string GoAppAreaName(const std::optional<urnet::SidecarGoAppArea>& area) {
-  if (!area) return {};
-  return area->id == urnet::SidecarGoAppAreaOther ? area->name : area->id;
+  return area ? AreaNameOf(area->id, area->name, urnet::SidecarGoAppAreaOther) : std::string();
 }
 
 hstring GoAppAreaWords(const std::optional<urnet::SidecarGoAppArea>& area) {

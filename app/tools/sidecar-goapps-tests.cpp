@@ -50,6 +50,12 @@ void SourceCases() {
   Check(!IsGoSource(".go") && !IsGoSource("cargo") && !IsGoSource(""), "a name that only ends like it doesn't");
 }
 
+void AreaCases() {
+  Check(AreaNameOf("dial", "dial", "other") == "dial", "an area that the sdk knows goes by its id");
+  Check(AreaNameOf("other", "listen", "other") == "listen", "one that it doesn't goes by its own name");
+  Check(AreaNameOf("", "", "other").empty(), "and none has no name");
+}
+
 struct Row {
   std::string stream_id;
   std::string text;
@@ -77,6 +83,7 @@ void LogCases() {
 int main() {
   PlaceCases();
   SourceCases();
+  AreaCases();
   LogCases();
   std::cout << gChecks << " checks, " << gFailures << " failed\n";
   return gFailures == 0 ? 0 : 1;

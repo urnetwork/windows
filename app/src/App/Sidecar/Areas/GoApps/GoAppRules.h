@@ -37,6 +37,12 @@ inline bool IsGoSource(std::string_view path) {
   return name == "go.mod" || (3 < name.size() && name.ends_with(".go"));
 }
 
+// What an area that a Go app uses is called: the sdk's id, and under `other` the name that
+// the core gave, for an area that the sdk has no id for.
+inline std::string AreaNameOf(const std::string& id, const std::string& name, std::string_view other) {
+  return id == other ? name : id;
+}
+
 // Lines of a log that follow one another and are of one kind, drawn as one text. What the
 // app itself said is never in a block with what the Go app printed.
 struct LogBlock {
