@@ -254,6 +254,11 @@ class GoAppScreen final : public GoAppPage {
 
   // ---- its last lines ----
 
+  // the next controller of the log begins with this device
+  void OnLeavingSidecar() override {
+    GoAppPage::OnLeavingSidecar();
+    logDevice_.clear();
+  }
   // On which device its log is, the page's snapshot says; "" is this one.
   void FollowLog(const Snapshot& now) {
     if (!log_ || std::exchange(logDevice_, now.log_device_id) == now.log_device_id) return;
@@ -387,6 +392,7 @@ class GoAppScreen final : public GoAppPage {
   // without its lines
   std::optional<Log> logShown_;
   ListWindow<urnet::SidecarGoAppLogRow> lines_;
+  // what the log's controller was told last
   std::string logDevice_;
 };
 
