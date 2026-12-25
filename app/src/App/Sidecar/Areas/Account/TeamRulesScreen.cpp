@@ -1113,6 +1113,18 @@ Snapshot SampleReview(const char* step) {
   item.before = R"({"src":["group:design"],"dst":["tag:db"],"ports":["443"]})";
   item.after = R"({"src":["group:design"],"dst":["tag:db"],"ports":["8443"]})";
   change.items = urnet::SidecarTeamRulesChangeItemList{std::move(item)};
+  // what somebody else changed and nobody put in force yet, and what isn't saved again
+  const auto record = [](const char* id, const char* signer) {
+    urnet::SidecarTeamLeftOut settings;
+    settings.record_id = id;
+    settings.signer = SamplePerson(signer);
+    return settings;
+  };
+  change.pending = urnet::SidecarTeamLeftOutList{};
+  change.pending->push_back(record(urnet::SidecarTeamRecordPolicy, "ana@northwind.example"));
+  change.pending->push_back(record(urnet::SidecarTeamRecordBridge, "sam@northwind.example"));
+  change.left_out = urnet::SidecarTeamLeftOutList{};
+  change.left_out->push_back(record(urnet::SidecarTeamRecordServices, "kim@northwind.example"));
   snapshot.change = std::move(change);
   return snapshot;
 }

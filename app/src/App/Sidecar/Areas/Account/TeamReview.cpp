@@ -54,9 +54,12 @@ hstring RefusalOf(const std::string& id) {
   return Loc("storage_act_refused");
 }
 
-hstring LeftOutName(const std::string& id) {
-  if (id == "service_settings") return Loc("team_rules_left_services");
-  if (id == "versioning_rules") return Loc("team_rules_left_versions");
+// What a record of the Team's settings is.
+hstring RecordName(const std::string& id) {
+  if (id == urnet::SidecarTeamRecordServices) return Loc("team_rules_left_services");
+  if (id == urnet::SidecarTeamRecordVersions) return Loc("team_rules_left_versions");
+  if (id == urnet::SidecarTeamRecordPolicy) return Loc("team_scope_policy");
+  if (id == urnet::SidecarTeamRecordBridge) return Loc("team_rules_left_bridge");
   return Loc("team_rules_left_other");
 }
 
@@ -80,16 +83,17 @@ void AddTexts(std::vector<kit::Item>& items, const std::string& key, const hstri
   AddCard(items, key, title, std::move(group));
 }
 
-// Settings that the save leaves out, with who signed them.
-void AddLeftOut(std::vector<kit::Item>& items, const Change& change) {
+// Settings of somebody else that the save says something about, with who signed them.
+void AddRecords(std::vector<kit::Item>& items, const std::string& key, const hstring& title, const hstring& why,
+                const std::optional<urnet::SidecarTeamLeftOutList>& records) {
   kit::Facts facts;
-  for (const auto& record : ValuesOf(change.left_out)) {
-    facts.facts.push_back({LeftOutName(record.record_id), record.signer ? SubjectName(*record.signer) : hstring{}});
+  for (const auto& record : ValuesOf(records)) {
+    facts.facts.push_back({RecordName(record.record_id), record.signer ? SubjectName(*record.signer) : hstring{}});
   }
   if (facts.facts.empty()) return;
-  items.push_back({.key = "left-title", .part = kit::SectionTitle{Loc("approval_field_left_out")}});
-  items.push_back({.key = "left", .part = std::move(facts)});
-  items.push_back(NoteItem("left-why", Loc("team_rules_left_out")));
+  items.push_back({.key = key + "-title", .part = kit::SectionTitle{title}});
+  items.push_back({.key = key, .part = std::move(facts)});
+  items.push_back(NoteItem(key + "-why", why));
 }
 
 // ---- what keeps it from being saved ----
@@ -244,7 +248,8 @@ void AddAsked(std::vector<kit::Item>& items, const Change& change, const ReviewA
   AddItems(items, change);
   AddTexts(items, "added", Loc("team_rules_added"), change.added);
   AddTexts(items, "removed", Loc("team_rules_removed"), change.removed);
-  AddLeftOut(items, change);
+  AddRecords(items, "pending", Loc("team_rules_pending_title"), Loc("team_rules_pending"), change.pending);
+  AddRecords(items, "left", Loc("approval_field_left_out"), Loc("team_rules_left_out"), change.left_out);
 }
 
 // What came of it.
