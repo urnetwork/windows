@@ -7992,6 +7992,10 @@ de la manera correcta</value>
     <value>El correo se pausa mientras la aplicación está bloqueada.</value>
     <comment>The Burner tab on a phone (D-UI-132 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The app locks itself after ten minutes without use. Mail doesn't arrive then, and senders try again later.</comment>
   </data>
+  <data name="burner_mail_starts_at" xml:space="preserve">
+    <value>El correo llega a partir de {}. Hasta entonces, los remitentes vuelven a intentarlo.</value>
+    <comment>The Burner tab (B10, B11, B21 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. While a device that was just allowed to receive mail waits until its new key is known everywhere, about ten minutes. {time} is the time of day it receives from, such as '14:32'. The senders' mail servers try again by themselves until then, so nothing is lost.</comment>
+  </data>
   <data name="burner_mail_tools" xml:space="preserve">
     <value>Herramientas de correo</value>
     <comment>Title of the mail tools screen and its More menu item in a verified Burner inbox or group (Android B18).</comment>
@@ -8019,6 +8023,42 @@ de la manera correcta</value>
   <data name="burner_mail_turn_off_here_other_receives" xml:space="preserve">
     <value>Otro dispositivo de tu red lo sigue recibiendo.</value>
     <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under the question Turn off mail on this device?, where another device of the person's network goes on receiving. It is mail that the other device receives.</comment>
+  </data>
+  <data name="burner_mail_turn_off_network" xml:space="preserve">
+    <value>Desactivar el correo en toda la red</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A button for an Owner or Admin: mail off for everybody in the network, unlike 'Turn off mail on this device?'.</comment>
+  </data>
+  <data name="burner_mail_turn_off_network_ask" xml:space="preserve">
+    <value>¿Desactivar el correo en toda la red?</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The question before an Owner or Admin turns mail off for everybody in the network. The button says Turn off.</comment>
+  </data>
+  <data name="burner_mail_turn_off_network_domains" xml:space="preserve">
+    <value>Quita también los registros MX de {} en tu proveedor DNS. Hasta entonces, los remitentes lo intentan durante días antes de desistir.</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under what turning mail off for the whole network does, for a network with domains of its own. {domains} lists them, such as 'shop.example, team.example'. MX and DNS are technical names. The DNS host is the company where the person keeps the domain's DNS records. Senders are other people's mail servers.</comment>
+  </data>
+  <data name="burner_mail_turn_off_network_note" xml:space="preserve">
+    <value>Desde ese momento se rechaza el correo a todas sus direcciones, y los códigos enviados a ellas no llegan. Es posible que no puedas entrar en cuentas que envían códigos a estas direcciones. Tus direcciones y el correo guardado se conservan y vuelven a funcionar cuando lo actives.</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under the question 'Turn off mail for the whole network?': what it does. Codes are the sign-in codes that websites send by mail.</comment>
+  </data>
+  <data name="burner_mail_turn_on_again" xml:space="preserve">
+    <value>Volver a activar el correo</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A button, and the title of the question behind it, for an Owner or Admin, once mail was turned off for the whole network.</comment>
+  </data>
+  <data name="burner_mail_turn_on_again_domains" xml:space="preserve">
+    <value>Si quitaste los registros MX de {}, vuelve a agregarlos en tu proveedor DNS.</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under what turning mail on again does, for a network with domains of its own. {domains} lists them, such as 'shop.example, team.example'. MX and DNS are technical names. The DNS host is the company where the person keeps the domain's DNS records.</comment>
+  </data>
+  <data name="burner_mail_turn_on_again_note" xml:space="preserve">
+    <value>Las direcciones de la red vuelven a recibir correo. Cada dispositivo que lo recibía pregunta de nuevo si puede hacerlo. El correo a direcciones fuera de URnetwork espera un día.</value>
+    <comment>Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. What the person reads before they turn mail on again for the whole network. The devices ask for the permission to receive mail. URnetwork is a brand name.</comment>
+  </data>
+  <data name="burner_mail_turned_off" xml:space="preserve">
+    <value>Un propietario o administrador desactivó el correo en esta red.</value>
+    <comment>The Burner tab's first screen and Burner's settings (B1, B21 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown to everybody in place of 'Mail isn't on for this network yet', once an Owner or Admin turned mail off for the whole network, and as the answer where a device tries to turn it on. Owner and Admin are roles in the network.</comment>
+  </data>
+  <data name="burner_mail_turned_off_ask" xml:space="preserve">
+    <value>Un propietario o administrador puede volver a activarlo.</value>
+    <comment>The Burner tab's first screen and Burner's settings (B1, B21 in DESIGN-UI.md). Under 'An Owner or Admin turned off mail for this network.', for a member who can't turn it on. 'It' is mail. Owner and Admin are roles in the network.</comment>
   </data>
   <data name="burner_mark_spam" xml:space="preserve">
     <value>Marcar como spam</value>
@@ -8832,6 +8872,18 @@ de la manera correcta</value>
     <value>Reglas</value>
     <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The row and the page's title.</comment>
   </data>
+  <data name="burner_rules_ask_admin" xml:space="preserve">
+    <value>Nadie en esta red puede tener una dirección todavía. Pide a un propietario o administrador de esta red que active las direcciones.</value>
+    <comment>The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. For a member who can't change it. Owner and Admin are roles in the network.</comment>
+  </data>
+  <data name="burner_rules_failed" xml:space="preserve">
+    <value>No se pudieron activar las direcciones. Inténtalo de nuevo.</value>
+    <comment>The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. Under the button Turn on addresses, after it did nothing.</comment>
+  </data>
+  <data name="burner_rules_older_devices" xml:space="preserve">
+    <value>Los dispositivos con una versión anterior de URnetwork dejan de sincronizarse hasta que se actualicen.</value>
+    <comment>The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. Under the button Turn on addresses, where some of the network's devices have an older version of the app. Their VPN still works.</comment>
+  </data>
   <data name="burner_rules_on.one" xml:space="preserve">
     <value>{} activada</value>
     <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On the row Rules of Mail tools: how many rules are on. There is none of it for zero.</comment>
@@ -8839,6 +8891,22 @@ de la manera correcta</value>
   <data name="burner_rules_on.other" xml:space="preserve">
     <value>{} activadas</value>
     <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On the row Rules of Mail tools: how many rules are on. There is none of it for zero.</comment>
+  </data>
+  <data name="burner_rules_policy" xml:space="preserve">
+    <value>La política de tu red no te da ninguna dirección. Un propietario o administrador puede cambiarlo.</value>
+    <comment>The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address where the network's own access policy, which its Owners and Admins write, gives this person no email address. Owner and Admin are roles in the network.</comment>
+  </data>
+  <data name="burner_rules_turn_on" xml:space="preserve">
+    <value>Nadie en esta red puede tener una dirección todavía. Activa las direcciones una vez para todos.</value>
+    <comment>The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. For an Owner or Admin; the button Turn on addresses stands under it. It is done once and holds for the whole network.</comment>
+  </data>
+  <data name="burner_rules_turn_on_button" xml:space="preserve">
+    <value>Activar direcciones</value>
+    <comment>The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. The button that lets every member make an email address, for an Owner or Admin.</comment>
+  </data>
+  <data name="burner_rules_wait" xml:space="preserve">
+    <value>Nadie en esta red puede tener una dirección todavía, porque los servidores de URnetwork no están listos. Inténtalo de nuevo más tarde.</value>
+    <comment>The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. For everybody, while URnetwork's own servers are too old for it. Nothing can be done but wait.</comment>
   </data>
   <data name="burner_search_all" xml:space="preserve">
     <value>Buscar en todas las bandejas</value>
@@ -10703,6 +10771,10 @@ de la manera correcta</value>
   <data name="compute_window_week" xml:space="preserve">
     <value>Últimos 7 días</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A segment of a two-way switch over the spend: the last 7 days.</comment>
+  </data>
+  <data name="confirm_private_input" xml:space="preserve">
+    <value>Lo que escribiste se usa como elegiste. Tu agente no lo ve.</value>
+    <comment>On ur.io in a browser, in a small window with the buttons Cancel and Confirm with your passkey. An AI agent asked the person for a secret, such as a password, and they have just typed it and pressed Submit. It says what the passkey confirms: the secret goes where the person was shown, once or for as long as they chose, and the agent itself can't read it.</comment>
   </data>
   <data name="confirm_save_access_rule" xml:space="preserve">
     <value>Con esto agregas una regla de acceso a tu red.</value>
@@ -28741,6 +28813,10 @@ como debería ser.</value>
   <data name="tuning_delete_line" xml:space="preserve">
     <value>Sus ejecuciones y su resultado se eliminan de este dispositivo. Los ajustes en uso se conservan.</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): before a tuning is deleted.</comment>
+  </data>
+  <data name="tuning_duration" xml:space="preserve">
+    <value>Duración</value>
+    <comment>The Tuning sheet that starts one (DESIGN-THIRD-PASS.md, 55.6): the label of how long the whole tuning is likely to take, as in About 2 hr. A length of time, not a time of day.</comment>
   </data>
   <data name="tuning_elsewhere" xml:space="preserve">
     <value>El ajuste funciona en la app de URnetwork, en una computadora o un teléfono, y en ur.</value>

@@ -10,6 +10,7 @@
 #include <winrt/Microsoft.UI.Xaml.Automation.Peers.h>
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
 
+#include "Sidecar/Areas/Bot/TierParts.h"
 #include "Sidecar/Core/Navigator.h"
 #include "Sidecar/Core/SectionDrawing.h"
 #include "Sidecar/Kit/SectionIcon.h"
@@ -46,6 +47,22 @@ struct RunHead::Pill {
   // the Bot's own mark, where a count stands alone
   std::shared_ptr<kit::SectionIcon> mark = kit::SectionIcon::Make(Section::Bot, kMarkSize);
   TextBlock words{nullptr};
+  // who can read what the model is given, after its name and never cut
+  controls::Border tierPlace;
+  kit::Pill tier;
+
+  void ShowTier(const kit::Pill& now) {
+    if (std::exchange(tier, now) == now) return;
+    const bool has = !tier.text.empty();
+    tierPlace.Child(has ? kit::MakePill(tier) : kit::FrameworkElement{nullptr});
+    tierPlace.Margin(xaml::ThicknessHelper::FromLengths(has ? 6 : 0, 0, 0, 0));
+  }
+  double TierWidth() const {
+    constexpr float kAny = std::numeric_limits<float>::infinity();
+    if (tier.text.empty()) return 0;
+    tierPlace.Measure({kAny, kAny});
+    return tierPlace.DesiredSize().Width;
+  }
 
   void Show(const hstring& text, const hstring& spoken = {}, bool waits = false) {
     words.Text(text);
@@ -69,10 +86,14 @@ std::shared_ptr<RunHead::Pill> RunHead::AddPill(const wchar_t* automationId, std
   controls::Grid content;
   content.ColumnDefinitions().Append(ColumnOf(xaml::GridUnitType::Auto));
   content.ColumnDefinitions().Append(ColumnOf(xaml::GridUnitType::Star));
+  content.ColumnDefinitions().Append(ColumnOf(xaml::GridUnitType::Auto));
+  pill->tierPlace.VerticalAlignment(xaml::VerticalAlignment::Center);
   mark.Margin(xaml::ThicknessHelper::FromLengths(0, 0, 4, 0));
   controls::Grid::SetColumn(pill->words, 1);
+  controls::Grid::SetColumn(pill->tierPlace, 2);
   content.Children().Append(mark);
   content.Children().Append(pill->words);
+  content.Children().Append(pill->tierPlace);
   pill->button.Style(kit::StyleOf(L"BotPillStyle"));
   pill->button.Content(content);
   AutomationProperties::SetAutomationId(pill->button, automationId);
@@ -167,8 +188,13 @@ void RunHead::Show(const urnet::SidecarBotRunSnapshot* run, const urnet::Sidecar
   controls::ToolTipService::SetToolTip(session_, winrt::box_value(opens));
 
   const urnet::SidecarBotRunModel* model = run && run->model ? &*run->model : nullptr;
+  const kit::Pill tier = model ? TierPill(model->tier_id) : kit::Pill{};
+  // the tier says who can read it; where there is none, as on this device, the place does
   model_->Show(model && !model->short_name.empty() ? NameText(model->short_name) : Loc("models_title"),
-               model ? FactsLine({NameText(model->name), ModelSeenWords(model->seen)}) : hstring{});
+               model ? FactsLine({NameText(model->name), tier.text.empty() ? ModelSeenWords(model->seen) : tier.text})
+                     : hstring{});
+  model_->ShowTier(tier);
+  SetWidest();
   agentCount_ = run && run->has_agent_count ? run->agent_count : -1;
   agentsWait_ = run && run->agents_wait;
   ShowAgents();
@@ -212,8 +238,8 @@ bool RunHead::FitsWhole() const {
     if (button.Visibility() == xaml::Visibility::Collapsed) continue;
     button.Measure({kAny, kAny});
     const double takes = button.DesiredSize().Width;
-    // as wide as a pill may be: its words may be cut
-    if (0 < widest_ && widest_ <= takes) return false;
+    // as wide as this pill may be: its words may be cut
+    if (button.MaxWidth() <= takes) return false;
     width += takes + (width == 0 ? 0 : row_.Spacing());
   }
   return width <= room;
@@ -258,11 +284,13 @@ void RunHead::SetRoom(double width, bool low) {
   SetShown(line_, !oneLine);
 }
 
-// Only a name wider than half of the row is cut.
+// Only a name wider than half of the row is cut, and never for the tier after it.
 void RunHead::SetWidest() {
-  widest_ = scroller_.ActualWidth() / 2;
-  if (widest_ <= 0) return;
-  for (const auto& pill : {harness_, model_, agents_, balance_, leftOpen_}) pill->button.MaxWidth(widest_);
+  const double widest = scroller_.ActualWidth() / 2;
+  if (widest <= 0) return;
+  for (const auto& pill : {harness_, model_, agents_, balance_, leftOpen_}) {
+    pill->button.MaxWidth(widest + pill->TierWidth());
+  }
 }
 
 }  // namespace urnw::sidecar::bot

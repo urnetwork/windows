@@ -78,8 +78,6 @@ class RunHead : private Lives {
   hstring leftOpenShort_;
   hstring leftOpenLong_;
   bool leftOpenWaits_ = false;
-  // a pill's, half of the row
-  double widest_ = 0;
   bool wide_ = true;
   bool oneLine_ = false;
 };
