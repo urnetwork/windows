@@ -26,13 +26,16 @@ HRESULT CALLBACK OnQuestion(HWND question, UINT event, WPARAM, LPARAM, LONG_PTR)
 }  // namespace
 
 bool MayQuit(HWND window) {
-  if (!urnet::quitLosesEnclave()) return true;
+  const bool losesEnclave = urnet::quitLosesEnclave();
+  const bool stopsMail = urnet::quitStopsMail();
+  if (!losesEnclave && !stopsMail) return true;
   static bool asking = false;
   if (asking) return false;
   // Windows' own dialog: Quit is in the tray's menu, where the app may show no window, and a sheet
   // of the app's may be open over its pages, which takes no second one
-  const std::wstring title = Localized("quit_enclave_title");
-  const std::wstring text = Localized("quit_enclave_line");
+  const std::wstring title = Localized(losesEnclave ? "quit_enclave_title" : "quit_mail_title");
+  std::wstring text = Localized(losesEnclave ? "quit_enclave_line" : "quit_mail_line");
+  if (losesEnclave && stopsMail) text += L"\n\n" + Localized("quit_mail_line");
   const std::wstring quit = Localized("quit_anyway");
   const std::wstring keep = Localized("quit_keep_open");
   const TASKDIALOG_BUTTON buttons[] = {{kQuitAnyway, quit.c_str()}, {IDCANCEL, keep.c_str()}};

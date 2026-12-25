@@ -53,6 +53,8 @@ func signOutRegistrationProgramWithUi(t *testing.T, mutate, mutateUi func(string
 		"AuthResult SignInCallFailed(",
 		"AuthResult SignInRefused(",
 		"std::string RelayErrorOf(",
+		"void SdkHost::BeginAccountSignIn(",
+		"void SdkHost::KeepAccountSignIn(",
 		"void SdkHost::RegisterNetworkClient(",
 		"void SdkHost::ServerSignOutLocked(",
 		"void SdkHost::RemoveAbandonedClientLocked(",

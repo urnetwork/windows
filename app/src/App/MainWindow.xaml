@@ -116,6 +116,16 @@
                             MaxWidth="512" HorizontalAlignment="Stretch"
                             VerticalAlignment="Center">
 
+                    <!-- The account's sign-in on a device that is signed in
+                         (LoginPage::BeginAccountSignIn): Back, and why it is asked. -->
+                    <StackPanel x:Name="AccountSignInHead" Spacing="8" Visibility="Collapsed">
+                        <Button x:Name="AccountSignInBackButton" />
+                        <TextBlock x:Name="AccountSignInHeading" FontFamily="{StaticResource UrHeadingFontFamily}"
+                                   FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock x:Name="AccountSignInText" TextWrapping="Wrap"
+                                   Foreground="{StaticResource UrTextMutedBrush}" />
+                    </StackPanel>
+
                     <!-- Why the app signed out, when the server said another
                          device signed this session out (server
                          session/REVOKE-UI-FINAL.md §5): "This session was
@@ -2805,6 +2815,23 @@
                      the referral-network row are built by ReferralsPage into the two
                      hosts (SettingsPage still builds the referral-network row, which
                      owns that sheet). -->
+                <!-- In Account's place while the app holds no sign-in to it
+                     (MainWindow::AsksAccountSignIn). -->
+                <Grid x:Name="AccountSignInView" Visibility="Collapsed"
+                      Style="{StaticResource UrPaneStyle}">
+                    <Border Style="{StaticResource UrCardStyle}" Padding="24" Margin="24"
+                            MaxWidth="420" VerticalAlignment="Center">
+                        <StackPanel Spacing="12">
+                            <TextBlock x:Name="AccountSignInViewHeading" FontFamily="{StaticResource UrHeadingFontFamily}"
+                                       FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <TextBlock x:Name="AccountSignInViewText" TextWrapping="Wrap"
+                                       Foreground="{StaticResource UrTextMutedBrush}" />
+                            <Button x:Name="AccountSignInButton" Style="{StaticResource AccentButtonStyle}"
+                                    HorizontalAlignment="Stretch" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
                 <Grid x:Name="ReferralsView" Visibility="Collapsed"
                       Style="{StaticResource UrPaneStyle}">
                     <Grid x:Name="ReferralsPane" AutomationProperties.LandmarkType="Main">
