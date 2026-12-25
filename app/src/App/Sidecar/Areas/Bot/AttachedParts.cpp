@@ -7,7 +7,7 @@
 #include <utility>
 
 #include "Sidecar/Areas/Bot/BotParts.h"
-#include "Sidecar/Areas/Settings/DisclosureText.h"
+#include "Sidecar/Areas/Bot/TierParts.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 
 namespace urnw::sidecar::bot {
@@ -45,7 +45,6 @@ kit::Action Decide(const Run& run, const AsksAttached& ask, bool allow) {
 hstring SendTitle(const Send* send) {
   const hstring title = Loc("attached_title");
   if (!send) return title;
-  if (send->step == urnet::SidecarAttachedSendDisclosure && send->session) return NameText(send->session->harness);
   // more than are listed: the search finds the others
   if (send->has_more) {
     return Say("bot_sessions_group_count", std::wstring(title), CountIn(send->session_count));
@@ -69,6 +68,7 @@ void AddSessions(std::vector<kit::Item>& items, const Send& send, const AsksAtta
          .title = FactsLine({NameText(session.device),
                              NameText(session.project.empty() ? session.session : session.project)}),
          .whole = true,
+         .pill = TierPill(session.tier_id),
          // what the run may do there is always said
          .supporting = FactsLine({NameText(session.harness), NameText(session.model), NameText(session.effort),
                                   NameText(session.permission)}),
@@ -84,22 +84,6 @@ void AddSessions(std::vector<kit::Item>& items, const Send& send, const AsksAtta
   } else {
     items.push_back({.key = "sessions", .part = std::move(sessions)});
   }
-}
-
-void AddTerms(std::vector<kit::Item>& items, const Send& send, const AsksAttached& ask) {
-  if (send.disclosure) {
-    AddDisclosure(items, *send.disclosure);
-    return;
-  }
-  kit::Read read{.skeletonRowCount = 4};
-  if (send.disclosure_read && send.disclosure_read->state == urnet::SidecarReadFailed) {
-    read.view.body = ReadBody::Message;
-    read.view.message = std::wstring(Loc("something_went_wrong"));
-    read.action = {.label = Loc("retry"), .run = [ask] { ask([](const Controller& c) { c.retryDisclosure(); }); }};
-  } else {
-    read.view.body = ReadBody::Loading;
-  }
-  items.push_back({.key = "terms", .part = std::move(read)});
 }
 
 }  // namespace
@@ -125,6 +109,7 @@ hstring AttachedStateWords(const Run& run) {
 kit::Row AttachedRow(const Run& run, std::function<void()> press) {
   return {.key = run.key,
           .title = NameText(run.task.empty() ? run.session : run.task),
+          .pill = TierPill(run.tier_id),
           .supporting = FactsLine({NameText(run.device), NameText(run.harness),
                                    run.state == urnet::SidecarAttachedWorking ? NameText(run.tool) : hstring{}}),
           .end = kit::End::Status(DotOf(run), AttachedStateWords(run)),
@@ -188,16 +173,6 @@ SheetParts AttachedSendSheet(const Send* send, const AttachedTask& task, const A
   }
   if (step == urnet::SidecarAttachedSendChoose) {
     AddSessions(items, *send, ask);
-  } else if (step == urnet::SidecarAttachedSendDisclosure) {
-    AddTerms(items, *send, ask);
-    sheet.action = {.label = Loc("bot_run_understand"),
-                    .run =
-                        [ask, version = send->version] {
-                          ask([version](const Controller& c) { c.understand(version); });
-                        },
-                    .enabled = send->disclosure.has_value(),
-                    .agrees = true};
-    if (send->disclosure) sheet.asked = DisclosureKey(*send->disclosure);
   } else if (step == urnet::SidecarAttachedSendNoSession) {
     items.push_back(MessageItem("no-session", Loc("attached_no_session")));
     // the harnesses that would offer the model
@@ -243,6 +218,7 @@ Run SampleRun(const char* row, const char* state, std::string task) {
   run.project = "acme/login";
   run.harness = "Claude Code";
   run.model = "Opus 5.5";
+  run.tier_id = urnet::SidecarModelTierLight;
   run.effort = "high";
   run.task = std::move(task);
   run.sent_millis = 1'766'000'000'000;
@@ -310,6 +286,7 @@ urnet::SidecarAttachedSend SampleAttachedSend(const char* step) {
     one.session = "Fix the login";
     one.harness = "Claude Code";
     one.model = "Opus 5.5";
+    one.tier_id = urnet::SidecarModelTierLight;
     one.effort = "high";
     one.permission = permission;
     one.busy = busy;
@@ -318,10 +295,6 @@ urnet::SidecarAttachedSend SampleAttachedSend(const char* step) {
   send.sessions = {session("s1", "Dana's laptop", "acme/login", "Asks before it edits a file or runs a command", true),
                    session("s2", "Workstation", "", "Bypasses every permission: it runs any command without asking", false)};
   send.session_count = 2;
-  if (step == std::string_view(urnet::SidecarAttachedSendDisclosure)) {
-    send.session = send.sessions->front();
-    send.disclosure = SampleDisclosure();
-  }
   if (step == std::string_view(urnet::SidecarAttachedSendNoSession)) send.harnesses = urnet::StringList{"Claude Code", "Codex"};
   if (step == std::string_view(urnet::SidecarAttachedSendFailed)) {
     send.failed_reason = urnet::SidecarAttachedFailedUnsure;

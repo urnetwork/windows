@@ -17,6 +17,7 @@
 #include <winrt/Microsoft.UI.Dispatching.h>
 #include <winrt/Microsoft.UI.Xaml.Controls.h>
 
+#include "Sidecar/Areas/Bot/TiersScreen.h"
 #include "Sidecar/Shell/Areas.h"
 #include "Sidecar/Shell/Parts.h"
 #include "Sidecar/Shell/Plans.h"
@@ -49,7 +50,6 @@ class PlanSheet {
   // The person is done with it. `then` runs once it is gone.
   void Leave(std::function<void()> then = {});
   void Act(std::function<void(const Plans::Controller&)> act) { context_.plans->Act(std::move(act)); }
-  void TellDisclosure(const Snapshot& now);
 
   SheetParts Parts(const Snapshot& now);
   void AddBody(Items& items, const Snapshot& now);
@@ -76,14 +76,13 @@ class PlanSheet {
   winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer retry_{nullptr};
   // the comparison of the plans is open
   bool compares_ = false;
-  // the disclosure that was told to be on the screen
-  std::string told_;
   // what is left of a coin's quote, each second while it shows
   int64_t expiresMillis_ = 0;
   winrt::Microsoft::UI::Xaml::Controls::TextBlock timeLeft_{nullptr};
   winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer clock_{nullptr};
-  // last, so it closes while what it draws still stands
+  // last, so they close while what they draw still stands
   SheetSlot slot_;
+  bot::TiersOverAct tiers_;
 };
 
 }  // namespace urnw::sidecar::compute

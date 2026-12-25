@@ -13,6 +13,7 @@
 #include "Sidecar/Areas/Bot/BotParts.h"
 #include "Sidecar/Areas/Bot/BotWords.h"
 #include "Sidecar/Areas/Bot/ThreadRows.h"
+#include "Sidecar/Areas/Bot/TierParts.h"
 
 namespace urnw::sidecar::bot {
 
@@ -223,6 +224,12 @@ class ThreadRowView::CallPart final : public Part {
     plain_.Child(head_);
     SetShown(press_, false);
 
+    mailbox_ = kit::MakeText(L"BotCallTextStyle");
+    mail_ = kit::MakeText(L"KitDetailStrongTextStyle");
+    for (const TextBlock& each : {mailbox_, mail_}) {
+      each.TextWrapping(xaml::TextWrapping::Wrap);
+      each.Margin(xaml::ThicknessHelper::FromLengths(kCardEdge, 0, kCardEdge, 4));
+    }
     line_ = kit::MakeText(L"KitDetailTextStyle");
     line_.Margin(xaml::ThicknessHelper::FromLengths(kCardEdge, 0, kCardEdge, kTight));
     output_ = kit::MakeText(L"BotOutputTextStyle");
@@ -240,7 +247,8 @@ class ThreadRowView::CallPart final : public Part {
                            kit::Weight::Text);
     all_.Margin(xaml::ThicknessHelper::FromLengths(4, 0, 4, 4));
     controls::StackPanel card;
-    for (const xaml::UIElement& element : {xaml::UIElement{plain_}, xaml::UIElement{press_}, xaml::UIElement{line_},
+    for (const xaml::UIElement& element : {xaml::UIElement{plain_}, xaml::UIElement{press_}, xaml::UIElement{mailbox_},
+                                           xaml::UIElement{mail_}, xaml::UIElement{line_},
                                            xaml::UIElement{out_}, xaml::UIElement{all_}}) {
       card.Children().Append(element);
     }
@@ -249,6 +257,7 @@ class ThreadRowView::CallPart final : public Part {
     terms_ = kit::MakeText(L"KitDetailTextStyle");
     root_.Children().Append(card_);
     root_.Children().Append(found_.root());
+    root_.Children().Append(seenBy_);
     root_.Children().Append(terms_);
   }
 
@@ -286,7 +295,12 @@ class ThreadRowView::CallPart final : public Part {
  private:
   void SetHead(const urnet::SidecarThreadToolView& tool, bool open, bool folds) {
     SetWords(name_, Text(tool.name));
-    SetWords(summary_, Text(tool.summary));
+    // the mail that a call read says more to a person than the id it was asked by
+    const hstring summary = tool.mail ? hstring{} : Text(tool.summary);
+    SetWords(summary_, summary);
+    SetWords(mailbox_, tool.mail && !tool.mail->address.empty() ? LeftToRight(std::wstring{Text("ur://mail/" + tool.mail->address)})
+                                                                : hstring{});
+    SetWords(mail_, tool.mail ? FactsLine({NameText(tool.mail->sender), NameText(tool.mail->subject)}) : hstring{});
     summary_.TextWrapping(open ? xaml::TextWrapping::Wrap : xaml::TextWrapping::NoWrap);
     const hstring state = ShowState(tool);
     if (std::exchange(folds_, folds) != folds) {
@@ -312,7 +326,7 @@ class ThreadRowView::CallPart final : public Part {
     facts.push_back(ParkedOutcomeWords(tool.parked_outcome));
     SetWords(line_, FactsLine(facts));
 
-    const hstring called = FactsLine({Text(tool.name), Text(tool.summary), state});
+    const hstring called = FactsLine({Text(tool.name), summary, mailbox_.Text(), mail_.Text(), state});
     spoken_ = FactsLine({called, line_.Text()});
     ShowOpen(press_, chevron_, called, open);
   }
@@ -379,11 +393,15 @@ class ThreadRowView::CallPart final : public Part {
     SetShown(out_, has || 0 < diff_.Children().Size());
   }
 
-  // What a search found shows only under the words the person accepted it with.
+  // What a search found shows only with who saw it: its provider and tier, or for an older
+  // run the words that the person accepted.
   void ShowFound(const urnet::SidecarThreadToolView& tool) {
-    const hstring terms = tool.search && links_.disclosure ? links_.disclosure(tool.search->disclosure_id) : hstring{};
+    const bool named = tool.search && !tool.search->provider_name.empty();
+    const hstring terms = tool.search && !named && links_.disclosure ? links_.disclosure(tool.search->disclosure_id)
+                                                                     : hstring{};
+    const hstring cost = tool.search && 0 < tool.search->nano_usd ? PriceText(tool.search->nano_usd) : hstring{};
     std::vector<kit::Row> rows;
-    if (!terms.empty()) {
+    if (named || !terms.empty()) {
       int number = 0;
       for (const auto& result : ValuesOf(tool.search->results)) {
         kit::Row row{.key = "found-" + std::to_string(++number),
@@ -399,9 +417,9 @@ class ThreadRowView::CallPart final : public Part {
     }
     SetShown(found_.root(), !rows.empty());
     found_.Show(rows);
-    SetWords(terms_, terms.empty() ? terms
-                                   : FactsLine({terms, 0 < tool.search->nano_usd ? PriceText(tool.search->nano_usd)
-                                                                                 : hstring{}}));
+    SetShown(seenBy_, named);
+    if (named) ShowPillLine(seenBy_, NameText(tool.search->provider_name), TierPill(tool.search->tier_id), cost);
+    SetWords(terms_, terms.empty() ? terms : FactsLine({terms, cost}));
   }
 
   const ThreadLinks& links_;
@@ -419,6 +437,9 @@ class ThreadRowView::CallPart final : public Part {
   TextBlock summary_{nullptr};
   controls::Border state_;
   controls::FontIcon chevron_{nullptr};
+  // the inbox that a mail was read in, and the mail
+  TextBlock mailbox_{nullptr};
+  TextBlock mail_{nullptr};
   TextBlock line_{nullptr};
   controls::Border out_;
   TextBlock output_{nullptr};
@@ -426,6 +447,7 @@ class ThreadRowView::CallPart final : public Part {
   controls::StackPanel diff_;
   controls::Button all_{nullptr};
   kit::GroupView found_;
+  const controls::Panel seenBy_ = MakePillLine();
   TextBlock terms_{nullptr};
 };
 
@@ -433,14 +455,18 @@ namespace {
 
 // ---- the quiet lines -----------------------------------------------------------
 
-// After each answer: how its model was seen, what it cost and what the run did.
+// After each answer: what it cost and what the run did.
+hstring CostWords(const urnet::SidecarThreadStatusView& status) {
+  return FactsLine({0 < status.nano_usd ? Say("bot_run_cost_answer", PriceIn(status.nano_usd)) : hstring{},
+                    0 < status.run_nano_usd ? Say("bot_run_cost_run", PriceIn(status.run_nano_usd)) : hstring{},
+                    0 < status.mentor_count ? Say("amp_mentor_count", CountIn(status.mentor_count)) : hstring{},
+                    0 < status.mentor_nano_usd ? PriceText(status.mentor_nano_usd) : hstring{},
+                    1 < status.attempt ? Say("amp_attempt", CountIn(status.attempt)) : hstring{}});
+}
+
+// The same with its model and how that was seen, for a call whose tier nobody said.
 std::vector<QuietLine> LinesOf(const urnet::SidecarThreadStatusView& status) {
-  return {{FactsLine({ModelName(status.model_name, status.model), EvidenceWords(status.label),
-                      0 < status.nano_usd ? Say("bot_run_cost_answer", PriceIn(status.nano_usd)) : hstring{},
-                      0 < status.run_nano_usd ? Say("bot_run_cost_run", PriceIn(status.run_nano_usd)) : hstring{},
-                      0 < status.mentor_count ? Say("amp_mentor_count", CountIn(status.mentor_count)) : hstring{},
-                      0 < status.mentor_nano_usd ? PriceText(status.mentor_nano_usd) : hstring{},
-                      1 < status.attempt ? Say("amp_attempt", CountIn(status.attempt)) : hstring{}})}};
+  return {{FactsLine({ModelName(status.model_name, status.model), EvidenceWords(status.label), CostWords(status)})}};
 }
 
 // An approval that was decided, where it was asked. The ones that wait stand over the
@@ -673,6 +699,51 @@ class ThreadRowView::LinesPart final : public Part {
   bool leads_ = false;
 };
 
+// The line after an answer: its model with the tier that the call had, and what it cost. A
+// press says who ran it and what was checked.
+class ThreadRowView::StatusPart final : public Part {
+ public:
+  explicit StatusPart(const ThreadLinks& links) : links_(links) {
+    more_ = kit::MakeText(L"KitDetailTextStyle");
+    more_.TextWrapping(xaml::TextWrapping::Wrap);
+    words_.Spacing(4);
+    words_.Children().Append(line_);
+    words_.Children().Append(more_);
+    press_.Style(kit::StyleOf(L"KitRowButtonStyle"));
+    press_.MinHeight(0);
+    press_.Padding(xaml::ThicknessHelper::FromUniformLength(0));
+    press_.Click(Living([this](const auto&, const auto&) { links_.fold(key_); }));
+    press_.Content(words_);
+  }
+  kit::FrameworkElement root() const override { return press_; }
+  void Set(const ThreadRow& row, const ListText&, bool open) override {
+    const urnet::SidecarThreadStatusView& status = *row.status;
+    key_ = row.key;
+    const kit::Pill pill = TierPill(status.tier_id);
+    const hstring model = ModelName(status.model_name, status.model);
+    const hstring cost = CostWords(status);
+    ShowPillLine(line_, model, pill, cost);
+    const hstring more = FactsLine({NameText(status.provider_name), NameText(status.holder_text),
+                                    EvidenceWords(status.label)});
+    SetWords(more_, open ? more : hstring{});
+    name_ = FactsLine({model, pill.text, cost, open ? more : hstring{}});
+    press_.IsEnabled(!more.empty());
+    xaml::Automation::AutomationProperties::SetName(
+        press_, more.empty() ? name_ : FactsLine({name_, open ? Loc("bot_run_show_less") : Loc("bot_run_show_more")}));
+  }
+  hstring Name() const override { return name_; }
+  bool Focus() override { return press_.IsEnabled() && press_.Focus(xaml::FocusState::Programmatic); }
+
+ private:
+  const ThreadLinks& links_;
+  std::string key_;
+  hstring name_;
+  controls::Button press_;
+  controls::StackPanel words_;
+  const controls::Panel line_ = MakePillLine();
+  TextBlock more_{nullptr};
+};
+
 class ThreadRowView::ItemsPart final : public Part {
  public:
   explicit ItemsPart(const ThreadLinks& links) : links_(links) {}
@@ -702,6 +773,7 @@ winrt::hstring ThreadRowView::Name() const { return part_ ? part_->Name() : winr
 
 ThreadRowView::Form ThreadRowView::FormOf(const ThreadRow& row) {
   if (row.gone.empty() && IsCut(row)) return Form::Parts;
+  if (row.gone.empty() && row.status && !TierPill(row.status->tier_id).text.empty()) return Form::Status;
   if (!row.gone.empty() || row.status || row.approval || row.request || row.line) return Form::Lines;
   if (row.tool) return Form::Call;
   if (row.plan || row.review || row.result) return Form::Parts;
@@ -714,6 +786,8 @@ std::unique_ptr<ThreadRowView::Part> ThreadRowView::MakePart(Form form) const {
       return std::make_unique<CallPart>(links_);
     case Form::Lines:
       return std::make_unique<LinesPart>(links_);
+    case Form::Status:
+      return std::make_unique<StatusPart>(links_);
     case Form::Parts:
       return std::make_unique<ItemsPart>(links_);
     case Form::Text:

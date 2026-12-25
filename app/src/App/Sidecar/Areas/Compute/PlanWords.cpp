@@ -95,7 +95,6 @@ hstring ReasonWords(const std::string& reason) {
   if (reason == urnet::SidecarComputeReasonNameNeeded) return Loc("compute_launch_name_needed");
   if (reason == urnet::SidecarComputeReasonChooseSeller) return Loc("compute_launch_seller");
   if (reason == urnet::SidecarComputeReasonNoSellers) return Loc("compute_launch_no_sellers");
-  if (reason == urnet::SidecarComputeReasonDisclosure) return Loc("compute_launch_read_first");
   // loading shows on the button, a missing price on the plan's row, and a purchase or a
   // sent request says its own
   return {};
@@ -166,7 +165,6 @@ hstring ButtonWords(const std::string& sheet, const urnet::SidecarComputeButton&
   if (act == urnet::SidecarComputeActSignIn) return Loc("add_sign_in_method");
   if (act == urnet::SidecarComputeActPage) return Loc("compute_pay_open_page");
   if (act == urnet::SidecarComputeActRetry) return Loc("retry");
-  if (act == urnet::SidecarComputeActAcknowledge) return Loc("bot_run_understand");
   return Loc("continue_txt");
 }
 

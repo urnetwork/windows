@@ -34,8 +34,8 @@ hstring ModelTagWords(const std::optional<urnet::SidecarModelTag>& tag);
 // "Local · free", the prices of a million tokens, or the catalog's words for a plan or a pair.
 hstring ModelPriceWords(const urnet::SidecarModelRow& row);
 hstring ModelSellersWords(const urnet::SidecarModelSellers& sellers);
-// Its company, label, harness and what it is told, whole.
-hstring ModelMemberWords(const urnet::SidecarModelMember& member, bool named);
+// Its company, label, harness and what it is told, whole. Its name is its row's title.
+hstring ModelMemberWords(const urnet::SidecarModelMember& member);
 // "US$0.04 per finished task · 83% success · 12 min".
 hstring ModelFiguresWords(const urnet::SidecarModelFigures& figures);
 // A day the catalog writes as 2027-01-04, in the person's language; as it is where it is

@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "PageContext.h"
+#include "Sidecar/Areas/Bot/TierParts.h"
 #include "Sidecar/Areas/Burner/BurnerParts.h"
 #include "Sidecar/Areas/Burner/BurnerScreens.h"
 #include "Sidecar/Areas/Compute/PlanCards.h"
@@ -177,9 +178,12 @@ class IndexerScreen final : public ControllerScreen<Indexer, IndexerSnapshot> {
     std::vector<kit::Row> rows;
     rows.push_back({.key = key,
                     .title = MachineName(machine),
+                    .pill = bot::TierPill(machine.tier_id),
                     .supporting = FactsLine(
                         {Loc(MachineKey(machine.state, machine.unreachable, machine.stop_cause)),
-                         NameText(machine.shape), NameText(machine.provider), NameText(machine.label)}),
+                         NameText(machine.shape), NameText(machine.provider),
+                         bot::LabelWithout(machine.tier_id, machine.label),
+                         machine.tier_off ? Loc("model_tiers_enclave_off") : hstring{}}),
                     .end = busy ? kit::End::Busy(MachineName(machine)) : kit::End::Menu(MachineMenu(machine))});
     const hstring said = ActText(machine.task);
     if (!said.empty()) {
@@ -221,9 +225,6 @@ class IndexerScreen final : public ControllerScreen<Indexer, IndexerSnapshot> {
                       DrawSheet();
                     }});
     items.push_back({.key = key, .part = kit::Group{std::move(rows)}});
-    if (!machine.disclosure.empty()) {
-      items.push_back({.key = key + ":disclosure", .part = kit::Note{NameText(machine.disclosure)}});
-    }
   }
 
   std::vector<kit::Action> MachineMenu(const Machine& machine) {
@@ -372,6 +373,15 @@ class IndexerScreen final : public ControllerScreen<Indexer, IndexerSnapshot> {
     for (const hstring& line : ReviewLines(review)) {
       if (!line.empty()) items.push_back({.key = "line:" + std::to_string(items.size()), .part = kit::Note{line}});
     }
+    if (review.kind == urnet::SidecarMailIndexerMailbox && review.on) {
+      // who could read the mail there
+      for (const Machine& machine : ValuesOf(held_.machines)) {
+        const kit::Pill pill = bot::TierPill(machine.tier_id);
+        if (machine.provider != review.provider || pill.text.empty()) continue;
+        items.push_back(bot::PillLineItem("tier", {}, pill));
+        break;
+      }
+    }
     const hstring why = WordsOf(IndexerErrorKey(review.error_id));
     const hstring became = ActText(review.task);
     AddSaid(items, "said", FactsLine({why, became == why ? hstring{} : became}), kit::Tone::Caution);
@@ -404,13 +414,6 @@ class IndexerScreen final : public ControllerScreen<Indexer, IndexerSnapshot> {
     if (mailbox) lines.push_back(Loc(review.on ? "burner_indexer_mail_allow_line" : "burner_indexer_mail_stop_line"));
     lines.push_back(FactsLine(
         {NameText(review.name), NameText(review.shape), NameText(review.provider), NameText(review.label)}));
-    if (mailbox && review.on) {
-      for (const Machine& machine : ValuesOf(held_.machines)) {
-        if (machine.provider != review.provider || machine.disclosure.empty()) continue;
-        lines.push_back(NameText(machine.disclosure));
-        break;
-      }
-    }
     if (0 < review.commitment_nano_usd) {
       lines.push_back(Say("burner_indexer_commitment",
                           std::wstring{kit::MoneyText(review.commitment_nano_usd, kit::MoneyForm::Price)}));

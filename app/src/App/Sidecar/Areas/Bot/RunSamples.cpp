@@ -92,6 +92,8 @@ RowText Search(int number) {
                     "Implementers may provide for some small leeway, usually no more than a few minutes."}};
   found.nano_usd = 5'000'000;
   found.disclosure_id = "search:web";
+  found.provider_name = "Example Search";
+  found.tier_id = urnet::SidecarModelTierNotPrivate;
   search.first.tool->search = found;
   return search;
 }
@@ -101,6 +103,8 @@ RowText Status(int number, int64_t nanoUsd) {
   row.status = urnet::SidecarThreadStatusView{};
   row.status->model = "Qwen3 Coder 480B";
   row.status->label = "A1";
+  row.status->tier_id = urnet::SidecarModelTierEnterprise;
+  row.status->provider_name = "Example Cloud";
   row.status->nano_usd = nanoUsd;
   row.status->run_nano_usd = 41'200'000;
   return {row, ""};
@@ -880,7 +884,6 @@ void AddRunSamples(Areas& areas) {
     add(name, sample);
   };
   send("bot.run-task-choose", urnet::SidecarAttachedSendChoose);
-  send("bot.run-task-disclosure", urnet::SidecarAttachedSendDisclosure);
   send("bot.run-task-none", urnet::SidecarAttachedSendNoSession);
   send("bot.run-task-failed", urnet::SidecarAttachedSendFailed);
 }

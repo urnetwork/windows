@@ -18,6 +18,7 @@
 #include "Sidecar/Areas/Bot/FeedScreen.h"
 #include "Sidecar/Areas/Bot/ModelSamples.h"
 #include "Sidecar/Areas/Bot/ModelWords.h"
+#include "Sidecar/Areas/Bot/TierParts.h"
 #include "Sidecar/Core/ListWindow.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/Links.h"
@@ -160,10 +161,14 @@ class PickerScreen final : public ControllerScreen<Controller, Snapshot> {
                                             .press = [this] { this->context().open({"A6", ArgumentOf({"key", ""})}); }}}}});
       AddSearches(items);
     }
-    // what "TEE only" is set to says who reads the person's work, so it stands only once it is read
-    if (now.read && now.read->state != urnet::SidecarReadLoading) {
-      AddOptions(items);
+    if (0 < now.tiers_off_count) {
+      items.push_back({.key = "tiers",
+                       .part = kit::Group{{{.key = "tiers-off",
+                                            .title = CountOf("model_tiers_off_count", now.tiers_off_count),
+                                            .end = kit::End::Go(),
+                                            .press = [this] { this->context().open({"T86", ""}); }}}}});
     }
+    if (now.read && now.read->state != urnet::SidecarReadLoading) AddOptions(items);
     return items;
   }
 
@@ -249,6 +254,7 @@ class PickerScreen final : public ControllerScreen<Controller, Snapshot> {
       group.rows.push_back(
           {.key = "search-" + search.key,
            .title = NameText(search.provider_name),
+           .pill = TierPill(search.tier_id),
            .supporting = NameText(search.disclosure),
            .end = nanoUsd ? kit::End::Value(kit::MoneyText(*nanoUsd, kit::MoneyForm::Exact)) : kit::End{}});
     }
@@ -257,7 +263,7 @@ class PickerScreen final : public ControllerScreen<Controller, Snapshot> {
     items.push_back({.key = "searches", .part = std::move(group)});
   }
 
-  // What the list holds, who may read the work, and the way to how its tags are made.
+  // What the list holds, and the way to how its tags are made.
   void AddOptions(std::vector<kit::Item>& items) {
     const Snapshot& now = *shown_;
     kit::Group group;
@@ -269,14 +275,6 @@ class PickerScreen final : public ControllerScreen<Controller, Snapshot> {
                               Act([on](const Controller& c) { c.setShowAll(on); });
                             })});
     }
-    group.rows.push_back({.key = "tee-only",
-                          .title = Loc("models_tee_only"),
-                          .supporting = Loc(now.team_tee_only ? "models_team_tee_floor" : "models_tee_only_scope"),
-                          .end = kit::End::Switch(now.tee_only || now.team_tee_only,
-                                                  [this](bool on) {
-                                                    Act([on](const Controller& c) { c.setTeeOnly(on); });
-                                                  }),
-                          .enabled = now.can_set_tee_only && !now.team_tee_only});
     group.rows.push_back(MethodRow());
     items.push_back({.key = "options", .part = std::move(group)});
   }
@@ -299,9 +297,10 @@ class PickerScreen final : public ControllerScreen<Controller, Snapshot> {
     kit::Row drawn{.key = id,
                    .title = NameText(row.name),
                    .whole = true,
+                   .pill = TierPill(row.tier_id),
                    .supporting = Paragraphs(
                        {why ? ModelWhyWords(row.why_id) : hstring{},
-                        FactsLine({ModelPriceWords(row), row.local ? hstring{} : NameText(row.privacy),
+                        FactsLine({ModelPriceWords(row), row.local ? hstring{} : LabelWithout(row.tier_id, row.privacy),
                                    NameText(row.holder), row.any_seller ? Loc("models_any_seller") : hstring{},
                                    row.label_signed ? hstring{} : Loc("models_unsigned")}),
                         NameText(row.reason)}),
@@ -395,6 +394,7 @@ class PickerScreen final : public ControllerScreen<Controller, Snapshot> {
     kit::Row drawn{.key = row.key,
                    .title = NameText(row.name),
                    .whole = true,
+                   .pill = TierPill(row.tier_id),
                    .supporting = FactsLine({ModelSessionWords(session), NameText(session.harness),
                                             NameText(session.device), NameText(session.effort),
                                             NameText(session.permission), PathText(session.path),
@@ -477,15 +477,20 @@ class PickerScreen final : public ControllerScreen<Controller, Snapshot> {
     std::vector<kit::Item> items;
 
     kit::Group what;
-    std::vector<hstring> facts{NameText(row.privacy), NameText(row.holder), NameText(row.reason)};
+    std::vector<hstring> facts{LabelWithout(row.tier_id, row.privacy), NameText(row.holder), NameText(row.reason)};
     for (const auto& effort : ValuesOf(row.efforts)) facts.push_back(NameText(effort));
-    what.rows.push_back({.key = "price", .title = ModelPriceWords(row), .whole = true, .supporting = FactsLine(facts)});
+    what.rows.push_back({.key = "price",
+                         .title = ModelPriceWords(row),
+                         .whole = true,
+                         .pill = TierPill(row.tier_id),
+                         .supporting = FactsLine(facts)});
     int member = 0;
     for (const auto& each : ValuesOf(open.members)) {
       what.rows.push_back({.key = "member-" + std::to_string(++member),
                            .title = NameText(each.name),
                            .whole = true,
-                           .supporting = ModelMemberWords(each, false)});
+                           .pill = TierPill(each.tier_id),
+                           .supporting = ModelMemberWords(each)});
     }
     items.push_back({.key = "what", .part = std::move(what)});
     items.push_back({.key = "harness", .part = kit::Note{Loc("picker_harness_note")}});
@@ -585,6 +590,7 @@ class PickerScreen final : public ControllerScreen<Controller, Snapshot> {
       others.rows.push_back({.key = "alternate-" + other.key,
                              .title = NameText(other.provider_name.empty() ? other.name : other.provider_name),
                              .whole = true,
+                             .pill = TierPill(other.tier_id),
                              .supporting = FactsLine({NameText(other.price), NameText(other.disclosure)}),
                              .end = kit::End::Switch(other.on, [this, key = other.key](bool on) {
                                Act([key, on](const Controller& c) { c.setAlternate(key, on); });
@@ -606,12 +612,21 @@ class PickerScreen final : public ControllerScreen<Controller, Snapshot> {
     SheetParts sheet{.title = NameText(review.name)};
     if (review.changed) sheet.items.push_back(MessageItem("changed", Loc("models_changed")));
     sheet.items.push_back(
-        {.key = "price", .part = kit::Words{FactsLine({NameText(review.price), NameText(review.privacy)})}});
+        {.key = "price",
+         .part = kit::Words{FactsLine({NameText(review.price), LabelWithout(review.tier_id, review.privacy)})}});
+    if (const kit::Pill pill = TierPill(review.tier_id); !pill.text.empty()) {
+      sheet.items.push_back(PillLineItem("tier", {}, pill));
+    }
+    kit::Group members;
     int number = 0;
     for (const auto& member : ValuesOf(review.members)) {
-      sheet.items.push_back(
-          {.key = "member-" + std::to_string(++number), .part = kit::Words{ModelMemberWords(member, true)}});
+      members.rows.push_back({.key = "member-" + std::to_string(++number),
+                              .title = NameText(member.name),
+                              .whole = true,
+                              .pill = TierPill(member.tier_id),
+                              .supporting = ModelMemberWords(member)});
     }
+    if (!members.rows.empty()) sheet.items.push_back({.key = "members", .part = std::move(members)});
     sheet.action = {.label = Say("picker_use_for", std::wstring(TaskWords(shown_->task))),
                     .run = [this, revision = review.revision] {
                       Act([revision](const Controller& c) { c.confirmPick(revision); });

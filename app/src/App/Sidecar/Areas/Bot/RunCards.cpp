@@ -15,6 +15,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include "Sidecar/Areas/Bot/TierParts.h"
 #include "Sidecar/Areas/Bot/WorkWords.h"
 #include "Sidecar/Areas/Settings/ApprovalParts.h"
 #include "Sidecar/Areas/Settings/ApprovalWords.h"
@@ -174,6 +175,8 @@ hstring KeyMendWords(const urnet::SidecarRunRequest& request) {
 hstring RequestTitle(const urnet::SidecarRunRequest& request) {
   const std::string& purpose = request.purpose;
   const hstring model = ModelName(request.model_name, request.model);
+  // the tier of its model was switched off while it ran
+  if (request.reason == "tier") return Loc("model_tiers_run_stopped");
   if (purpose == urnet::SidecarRunPurposeDeliveryReview) return Loc("delivery_review_failed");
   if (purpose == urnet::SidecarRunPurposeProviderKey) return KeyStopWords(request);
   if (purpose == urnet::SidecarRunPurposePlanLimit && !request.plan.empty()) {
@@ -201,6 +204,7 @@ std::vector<kit::Row> ChoiceRows(const urnet::SidecarRunRequest& request,
                     // chosen by its words, and a paid model by its price
                     .title = ChoiceWords(option),
                     .whole = true,
+                    .pill = TierPill(option.tier_id),
                     .end = kit::End::Go(),
                     .enabled = enabled,
                     .press = [requests = acts.requests, key = request.key, answer = option.option] {
@@ -639,6 +643,14 @@ WaitingCard DialogCard(const urnet::SidecarThreadRow& row, const DialogState& st
   };
   const kit::Action cancel{.label = Loc("cancel"), .run = answer("cancelled", true), .enabled = state.idle};
   kit::Actions actions;
+  if (request.method == urnet::SidecarRunRequestModelTiers && state.tiers) {
+    // it goes on by itself once the page is accepted
+    card.title = Loc("model_tiers_waits");
+    actions.actions = {{.label = Loc("model_tiers_see"), .run = state.tiers}};
+    if (state.answer) actions.actions.push_back(cancel);
+    card.items.push_back({.key = key + "-acts", .part = std::move(actions)});
+    return card;
+  }
   // what a review found is on that device alone, and so is a connection's page
   if (!state.answer || request.is_delivery_review) {
     AddNote(card.items, key + "-where", Loc("bot_run_request_elsewhere"));

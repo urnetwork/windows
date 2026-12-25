@@ -16,6 +16,7 @@
 
 #include "Sidecar/Areas/Bot/BotParts.h"
 #include "Sidecar/Areas/Bot/Conversation.h"
+#include "Sidecar/Areas/Bot/TierParts.h"
 #include "Sidecar/Areas/Compute/CloudWords.h"
 #include "Sidecar/Areas/Compute/Compute.h"
 #include "Sidecar/Shell/ControllerScreen.h"
@@ -179,7 +180,10 @@ class CloudMachinesScreen final : public ControllerScreen<Controller, Snapshot> 
   }
 
   kit::Row RowOf(const Machine& machine) {
-    kit::Row row{.key = machine.key, .title = CloudKindWords(machine.kind_id), .whole = true};
+    kit::Row row{.key = machine.key,
+                 .title = CloudKindWords(machine.kind_id),
+                 .whole = true,
+                 .pill = bot::TierPill(machine.tier_id)};
     row.supporting =
         FactsLine({CloudName(machine.cloud_id), NameText(machine.region_id), NameText(machine.account_name)});
     row.end = CloudStateEnd(machine.state_id, true);
@@ -243,7 +247,11 @@ class CloudMachinesScreen final : public ControllerScreen<Controller, Snapshot> 
                                   kit::Action{.label = Loc("retry"),
                                               .run = [this] { Act([](const Controller& c) { c.refresh(); }); }}));
     }
-    kit::Row state{.key = "state", .title = cloud, .end = CloudStateEnd(machine->state_id, false)};
+    kit::Row state{.key = "state",
+                   .title = cloud,
+                   .pill = bot::TierPill(machine->tier_id),
+                   .supporting = machine->tier_off ? Loc("model_tiers_enclave_off") : hstring{},
+                   .end = CloudStateEnd(machine->state_id, false)};
     items.push_back({.key = "state", .part = kit::Group{{std::move(state)}}});
     items.push_back({.key = "facts", .part = CloudFacts(*machine, false)});
     const hstring label = CloudLabel(machine->kind_id, machine->cloud_id, machine->confidential_id);

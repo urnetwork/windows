@@ -223,10 +223,12 @@ Snapshot SampleEnclave() {
                  SampleSeller("Seller 11", "Seller 11", "Germany", 134'500'000, 10'440'000'000),
                  SampleSeller("cathedral", "Cathedral", "", 150'000'000, 21'600'000'000)};
   now.sellers->front().chosen = true;
+  for (auto& seller : *now.sellers) seller.tier_id = urnet::SidecarModelTierEnterprise;
   urnet::SidecarComputeEnclaveRow running;
   running.enclave_id = "e1";
   running.name = "release-farm";
-  running.running = true;
+  running.running = running.tier_off = true;
+  running.tier_id = urnet::SidecarModelTierEnterprise;
   running.reserved_until_millis = 1'768'400'000'000;
   running.reserve_left_nano_usd = 4'320'000'000;
   urnet::SidecarComputeEnclaveRow stopped;
@@ -248,25 +250,11 @@ Snapshot SampleTerms() {
   terms.shape = "2 cores, 8 GB";
   terms.provider = terms.provider_name = "Seller 4";
   terms.region_claim = "Finland";
+  terms.tier_id = urnet::SidecarModelTierEnterprise;
   terms.hour_nano_usd = 8'000'000;
   terms.reserve = true;
   terms.reserve_nano_usd = 5'760'000'000;
   now.launch->terms = terms;
-  urnet::SidecarComputeDisclosure disclosure;
-  disclosure.id = "enclave:seller";
-  disclosure.version = 3;
-  disclosure.asks = "Allow this machine's holder to run your network's mail?";
-  disclosure.summary = "Your network's mail is decrypted in this machine's memory while it is sorted.";
-  disclosure.exposed_lines = {"Every message it receives, to whoever holds the machine, by an attack no check can "
-                              "detect"};
-  disclosure.private_lines = {"Storage and sessions of your devices"};
-  now.launch->disclosure = disclosure;
-  now.button = SampleButton(urnet::SidecarComputeActAcknowledge);
-  return now;
-}
-
-Snapshot SampleStart() {
-  Snapshot now = SampleTerms();
   now.button = SampleButton(urnet::SidecarComputeActStart, 5'760'000'000);
   return now;
 }
@@ -292,7 +280,6 @@ void AddPlanSamples(Areas& areas) {
   add("account.plans-storage", SampleStorage());
   add("account.enclave", SampleEnclave());
   add("account.enclave-terms", SampleTerms());
-  add("account.enclave-start", SampleStart());
 }
 
 }  // namespace urnw::sidecar::compute

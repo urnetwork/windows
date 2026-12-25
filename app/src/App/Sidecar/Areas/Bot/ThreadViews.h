@@ -39,8 +39,9 @@ struct ThreadLinks {
   // again once they are found. Without it an answer shows none.
   std::function<const NamedFiles*(const std::string& rowKey, const std::string& text)> files;
   std::function<void(const std::string& path)> file;
-  // The words of the disclosure a web search names. "" while they aren't read, and then
-  // no result shows; asked again, as the row is drawn, once they are.
+  // The words of the disclosure that a web search of an older run names, whose provider
+  // isn't said. "" while they aren't read, and then no result shows; asked again, as the
+  // row is drawn, once they are.
   std::function<winrt::hstring(const std::string& id)> disclosure;
   // the menu of a text that the person selected; null for the system's own
   winrt::Microsoft::UI::Xaml::Controls::Primitives::FlyoutBase menu{nullptr};
@@ -70,11 +71,12 @@ class ThreadRowView final : public kit::WindowRow {
   void Set(const ThreadRow& row, const ListText& text, bool first, bool open);
 
  private:
-  enum class Form { None, Text, Call, Lines, Parts };
+  enum class Form { None, Text, Call, Lines, Status, Parts };
   class Part;
   class TextPart;
   class CallPart;
   class LinesPart;
+  class StatusPart;
   class ItemsPart;
 
   static Form FormOf(const ThreadRow& row);

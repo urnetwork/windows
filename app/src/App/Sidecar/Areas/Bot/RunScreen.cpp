@@ -18,6 +18,7 @@
 #include "Sidecar/Areas/Bot/RunSecrets.h"
 #include "Sidecar/Areas/Bot/RunSheets.h"
 #include "Sidecar/Areas/Bot/ThreadList.h"
+#include "Sidecar/Areas/Bot/TiersScreen.h"
 #include "Sidecar/Areas/Compute/PlanCards.h"
 #include "Sidecar/Shell/Links.h"
 #include "Sidecar/Shell/Plans.h"
@@ -606,7 +607,10 @@ class RunScreen final : public Screen {
       }
     }
     if (const auto* requests = Of(view_.requests)) {
-      for (const auto& request : ValuesOf(requests->requests)) cards.push_back(RequestCard(request, acts_, fields_));
+      for (const auto& request : ValuesOf(requests->requests)) {
+        // the page of who can read the work stands over the session itself (DrawSheet)
+        if (request.kind != urnet::SidecarRunRequestModelTiers) cards.push_back(RequestCard(request, acts_, fields_));
+      }
     }
     if (const auto* questions = Of(view_.questions)) {
       for (const auto& question : ValuesOf(questions->questions)) {
@@ -801,7 +805,38 @@ class RunScreen final : public Screen {
     return details_ ? "details" : "";
   }
 
+  // The run that waits until the person read who can read its work, null for none.
+  const urnet::SidecarRunRequest* AsksForTiers() const {
+    const auto* requests = Of(view_.requests);
+    if (!requests) return nullptr;
+    for (const auto& request : ValuesOf(requests->requests)) {
+      if (request.kind == urnet::SidecarRunRequestModelTiers) return &request;
+    }
+    return nullptr;
+  }
+
+  // That page, once before the first run or task off this device. True while it is over
+  // the screen, in the place of any other sheet.
+  bool DrawTiers() {
+    const urnet::SidecarRunRequest* run = view_.run ? AsksForTiers() : nullptr;
+    const bool sends = view_.run && Sending() && Sending()->needs_tiers;
+    if (run || sends) sheet_.Show(root(), context(), {});
+    return tiers_.Show(
+        root(), context(), run || sends,
+        [this, sends, key = run ? run->key : std::string()] {
+          if (sends) {
+            AskAttached()([](const AttachedController& c) { c.cancelSend(); });
+            writes_ = false;
+            task_.clear();
+          } else if (requests_) {
+            requests_->Act([key](const urnet::SidecarRunRequestsViewController& c) { c.cancel(key); });
+          }
+        },
+        [this] { DrawSheet(); });
+  }
+
   void DrawSheet() {
+    if (DrawTiers()) return;
     const std::string wanted = WantedSheet();
     if (wanted == "compact" && compacts_ != wanted) *focus_ = view_.run->compact->focus;
     compacts_ = wanted;
@@ -1048,8 +1083,9 @@ class RunScreen final : public Screen {
   ControllerHolder<urnet::SidecarCloudUnfinishedViewController, urnet::SidecarCloudUnfinishedSnapshot>* unfinished_ =
       nullptr;
   Plans::Listening listening_;
-  // last, so it closes while what it draws still stands
+  // last, so they close while what they draw still stands
   OneSheet sheet_;
+  TiersOverAct tiers_;
 };
 
 }  // namespace

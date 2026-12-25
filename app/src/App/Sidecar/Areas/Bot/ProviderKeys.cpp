@@ -11,6 +11,7 @@
 #include "PageContext.h"
 #include "Sidecar/Areas/Bot/BotWords.h"
 #include "Sidecar/Areas/Bot/Conversation.h"
+#include "Sidecar/Areas/Bot/TierParts.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/Links.h"
 
@@ -167,6 +168,7 @@ std::string ProviderKeys::RowOf(const std::string& key) const {
 kit::Row ProviderKeys::KeyRow(const Key& key) const {
   kit::Row row{.key = "key-" + key.key,
                .title = NameText(key.name),
+               .pill = TierPill(key.tier_id),
                .supporting = MonthWords(key),
                .enabled = IsFree()};
   if (key.can_connect) {

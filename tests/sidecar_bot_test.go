@@ -230,8 +230,9 @@ func TestSidecarBotApprovalsWaitForTheEnd(t *testing.T) {
 		{"AttachedParts.cpp", `Loc("hotspot_proxy_allow")`, ".agrees = allow}"},
 		// a notice too: who sees the person's words, and a price
 		{"RunSheets.cpp", `Loc("bot_run_understand")`, ".agrees = true}"},
-		{"AttachedParts.cpp", `Loc("bot_run_understand")`, ".agrees = true}"},
-		{"../Compute/PlanSheet.cpp", `if (button.act != urnet::SidecarComputeActAcknowledge || !now.launch) return;`,
+		// who can read the person's work, on its page and over the act that waits for it
+		{"TiersScreen.cpp", `return {.label = Loc("continue_txt")`, ".agrees = true}"},
+		{"../Compute/PlanSheet.cpp", `if (button.act != urnet::SidecarComputeActStart || !now.launch) return;`,
 			"sheet.action.agrees = true;"},
 		{"PlansScreen.cpp", `goesOn(Say("plans_continue_to", company));`, "agrees();"},
 		{"PlansScreen.cpp", `Loc("plans_grok_notice")`, "agrees();"},

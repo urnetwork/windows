@@ -14,6 +14,7 @@
 #include "Sidecar/Areas/Bot/Conversation.h"
 #include "Sidecar/Areas/Bot/ModelWords.h"
 #include "Sidecar/Areas/Bot/ProviderKeys.h"
+#include "Sidecar/Areas/Bot/TierParts.h"
 #include "Sidecar/Areas/Settings/AskedPage.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/Links.h"
@@ -236,6 +237,7 @@ class PlansScreen final : public ControllerScreen<Controller, Snapshot> {
     kit::Group group;
     group.rows.push_back({.key = id,
                           .title = NameText(plan.name),
+                          .pill = TierPill(plan.tier_id),
                           .supporting = FactsLine({NameText(plan.account), PlanStateWords(plan)}),
                           .end = PlanEnd(plan)});
     for (const Machine& machine : ValuesOf(plan.machines)) AddMachine(group.rows, machine, true);

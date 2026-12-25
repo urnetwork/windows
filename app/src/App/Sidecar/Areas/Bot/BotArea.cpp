@@ -25,6 +25,8 @@
 #include "Sidecar/Areas/Bot/RunSamples.h"
 #include "Sidecar/Areas/Bot/RunScreen.h"
 #include "Sidecar/Areas/Bot/SessionsScreen.h"
+#include "Sidecar/Areas/Bot/SwitchSheet.h"
+#include "Sidecar/Areas/Bot/TiersScreen.h"
 #include "Sidecar/Areas/Bot/TuningScreen.h"
 #include "Sidecar/Areas/GoApps/GoAppBuildScreen.h"
 #include "Sidecar/Areas/GoApps/GoAppLogScreen.h"
@@ -53,6 +55,7 @@ void AddBot(Areas& areas) {
   bot::AddPicker(areas, link);
   bot::AddMentor(areas, link);
   bot::AddModelSettings(areas, link);
+  bot::AddTiers(areas);
   bot::AddProviders(areas);
   bot::AddPlans(areas);
   bot::AddAgentSettings(areas);

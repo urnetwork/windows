@@ -18,6 +18,7 @@
 
 #include "Sidecar/Areas/Bot/BotParts.h"
 #include "Sidecar/Areas/Bot/Conversation.h"
+#include "Sidecar/Areas/Bot/TiersScreen.h"
 #include "Sidecar/Areas/Compute/CloudWords.h"
 #include "Sidecar/Areas/Compute/Compute.h"
 #include "Sidecar/Shell/ControllerScreen.h"
@@ -96,7 +97,7 @@ class CloudSetupScreen final : public ControllerScreen<Controller, Snapshot> {
 
   void Pick(const std::string& what) {
     picks_ = what;
-    pick_.Show(root(), context(), picks_);
+    DrawSheets();
   }
 
  protected:
@@ -125,7 +126,7 @@ class CloudSetupScreen final : public ControllerScreen<Controller, Snapshot> {
       inner().SetFoot(FootOf(step));
     }
     if (step != urnet::SidecarCloudSetupPlace || !shown_->act_id.empty()) picks_.clear();
-    pick_.Show(root(), context(), picks_);
+    DrawSheets();
   }
 
  private:
@@ -149,6 +150,16 @@ class CloudSetupScreen final : public ControllerScreen<Controller, Snapshot> {
       if (offer.cloud_id == Choice().cloud_id) return &offer;
     }
     return nullptr;
+  }
+
+  void DrawSheets() {
+    const bool needsTiers = shown_ && shown_->needs_tiers;
+    if (needsTiers) pick_.Show(root(), context(), "");
+    // who can read what runs there comes once before the first machine
+    const bool explains = tiers_.Show(
+        root(), context(), needsTiers, [this] { Act([](const Controller& c) { c.back(); }); },
+        [this] { DrawSheets(); });
+    if (!explains) pick_.Show(root(), context(), picks_);
   }
 
   void KeepKey(const std::string& key) {
@@ -484,6 +495,7 @@ class CloudSetupScreen final : public ControllerScreen<Controller, Snapshot> {
   std::optional<Snapshot> shown_;
   std::string picks_;
   bot::OneSheet pick_;
+  bot::TiersOverAct tiers_;
 };
 
 // ---- previews ------------------------------------------------------------------

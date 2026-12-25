@@ -14,6 +14,7 @@
 #include "Sidecar/Areas/Bot/FeedScreen.h"
 #include "Sidecar/Areas/Bot/ReviewParts.h"
 #include "Sidecar/Areas/Bot/RunLink.h"
+#include "Sidecar/Areas/Bot/TierParts.h"
 #include "Sidecar/Areas/Settings/DisclosureText.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 
@@ -133,7 +134,8 @@ class MentorScreen final : public ControllerScreen<Controller, Snapshot> {
     who.rows.push_back({.key = "terms-mentor",
                         .title = NameText(terms.model),
                         .whole = true,
-                        .supporting = FactsLine({NameText(terms.label), NameText(terms.price)})});
+                        .pill = TierPill(terms.tier_id),
+                        .supporting = FactsLine({LabelWithout(terms.tier_id, terms.label), NameText(terms.price)})});
     if (!terms.worker_label.empty()) {
       who.rows.push_back({.key = "terms-worker",
                           .title = NameText(shown_->worker),
@@ -154,7 +156,7 @@ class MentorScreen final : public ControllerScreen<Controller, Snapshot> {
     sheet.action = ReviewButton(shown_->review, Loc("amp_add"), acts);
     // its price, and who sees the work from then on
     sheet.action.agrees = IsReviewed(shown_->review);
-    sheet.asked = terms.model + "\n" + terms.label + "\n" + terms.price + "\n" + terms.worker_label;
+    sheet.asked = terms.model + "\n" + terms.label + "\n" + terms.tier_id + "\n" + terms.price + "\n" + terms.worker_label;
     if (shown_->review) {
       for (const auto& ask : ValuesOf(shown_->review->asks)) {
         if (ask.disclosure) sheet.asked += "\n" + DisclosureKey(*ask.disclosure);

@@ -289,8 +289,8 @@ bool IsFailedNotice(const std::string& id) {
 
 hstring HoldWords(const std::string& reason) {
   if (reason == urnet::SidecarBotHoldReview) return Loc("attached_title");
-  if (reason == urnet::SidecarBotHoldTeam) return Loc("models_team_tee_floor");
-  if (reason == urnet::SidecarBotHoldTeeOnly) return Loc("models_tee_only_active");
+  if (reason == urnet::SidecarBotHoldTeam) return Loc("model_tiers_model_off_team");
+  if (reason == urnet::SidecarBotHoldTeeOnly) return Loc("model_tiers_model_off");
   if (reason == urnet::SidecarBotHoldRefused) return Loc("models_not_allowed");
   return {};
 }

@@ -6,6 +6,8 @@
 #include <optional>
 #include <utility>
 
+#include "Sidecar/Areas/Bot/BotWords.h"
+#include "Sidecar/Areas/Bot/TierParts.h"
 #include "Sidecar/Areas/Compute/PlanWords.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 
@@ -28,10 +30,13 @@ void AddEnclaves(std::vector<kit::Item>& items, const Plans::Snapshot& now, cons
   kit::Group stopped;
   for (const auto& enclave : ValuesOf(now.enclaves)) {
     kit::Row row{.key = "enclave-" + enclave.enclave_id, .title = NameText(enclave.name), .whole = true};
-    if (0 < enclave.reserved_until_millis) {
-      row.supporting = Say("compute_tier_reserved", InSentence(DayText(enclave.reserved_until_millis)),
-                           ExactIn(enclave.reserve_left_nano_usd));
-    }
+    row.pill = bot::TierPill(enclave.tier_id);
+    row.supporting = bot::Paragraphs(
+        {enclave.reserved_until_millis <= 0
+             ? hstring{}
+             : Say("compute_tier_reserved", InSentence(DayText(enclave.reserved_until_millis)),
+                   ExactIn(enclave.reserve_left_nano_usd)),
+         enclave.tier_off ? Loc("model_tiers_enclave_off") : hstring{}});
     if (enclave.running) {
       running.rows.push_back(std::move(row));
       continue;
@@ -81,7 +86,7 @@ kit::Row SellerRow(const urnet::SidecarComputeSellerRow& seller, const EnclaveLi
   const hstring more =
       seller.more_nano_usd == 0 ? hstring{} : Say("compute_tier_more", ExactIn(seller.more_nano_usd));
   const bool isCloud = !seller.cloud.empty();
-  kit::Row row{.key = "seller-" + seller.key, .whole = true};
+  kit::Row row{.key = "seller-" + seller.key, .whole = true, .pill = bot::TierPill(seller.tier_id)};
   row.supporting = FactsLine({PerHour(seller.hour_nano_usd), more, ClaimWords(seller.region_claim),
                               isCloud ? CloudWords(seller.cloud_line) : HolderWords(seller.provider)});
   if (isCloud) {
@@ -145,10 +150,11 @@ void AddReserve(std::vector<kit::Item>& items, const Launch& launch, const Encla
 void AddTerms(std::vector<kit::Item>& items, const Launch& launch) {
   const urnet::SidecarComputeLaunchTerms& terms = *launch.terms;
   const bool isCathedral = terms.provider == kCathedral;
+  const hstring runs = FactsLine({NameText(terms.provider_name), bot::LabelWithout(terms.tier_id, terms.label),
+                                  isCathedral ? hstring{} : Loc("models_holder")});
   kit::Facts facts{{{Loc("compute_launch_name"), NameText(terms.name)},
                     {Loc("compute_launch_machine"), NameText(terms.shape)},
-                    {Loc("compute_launch_sellers"), FactsLine({NameText(terms.provider_name), NameText(terms.label),
-                                                               isCathedral ? hstring{} : Loc("models_holder")})},
+                    {.label = Loc("compute_launch_sellers"), .value = runs, .pill = bot::TierPill(terms.tier_id)},
                     {Loc("compute_launch_price"), PerHour(terms.hour_nano_usd)}}};
   if (terms.reserve) facts.facts.push_back({Loc("compute_launch_reserve"), ExactText(terms.reserve_nano_usd)});
   items.push_back({.key = "terms", .part = std::move(facts)});
@@ -157,21 +163,6 @@ void AddTerms(std::vector<kit::Item>& items, const Launch& launch) {
   if (terms.role == "indexer" && !isCathedral) {
     items.push_back({.key = "holder-mail", .part = kit::Words{Loc("compute_holder_indexer")}});
   }
-  if (!launch.disclosure) return;
-  // in the policy's own words, whole; its edition goes to the record alone
-  const urnet::SidecarComputeDisclosure& disclosure = *launch.disclosure;
-  const auto line = [&items](const std::string& key, const std::string& text) {
-    if (!text.empty()) items.push_back({.key = key, .part = kit::Words{NameText(text)}});
-  };
-  const auto list = [&](const std::string& key, const hstring& title, const std::vector<std::string>& lines) {
-    if (lines.empty()) return;
-    items.push_back({.key = key, .part = kit::SectionTitle{title}});
-    for (size_t i = 0; i < lines.size(); ++i) line(key + "-" + std::to_string(i), lines[i]);
-  };
-  line("disclosure-asks", disclosure.asks);
-  line("disclosure-summary", disclosure.summary);
-  list("exposed", Loc("bot_run_exposed"), ValuesOf(disclosure.exposed_lines));
-  list("private", Loc("bot_run_private"), ValuesOf(disclosure.private_lines));
 }
 
 }  // namespace
@@ -205,8 +196,9 @@ void AddEnclave(std::vector<kit::Item>& items, const Plans::Snapshot& now, const
 
 std::string TermsKey(const Launch& launch) {
   std::string key;
-  if (const auto& terms = launch.terms) key = terms->provider + "\n" + terms->label + "\n" + terms->region_claim;
-  if (const auto& text = launch.disclosure) key += "\n" + text->id + "\n" + std::to_string(text->version);
+  if (const auto& terms = launch.terms) {
+    key = terms->provider + "\n" + terms->label + "\n" + terms->tier_id + "\n" + terms->region_claim;
+  }
   return key;
 }
 

@@ -936,6 +936,8 @@
     <ClCompile Include="Sidecar\Areas\Bot\SwitchSheet.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\ThreadList.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\ThreadViews.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\TierParts.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\TiersScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\WorkWords.cpp" />
     <ClInclude Include="Sidecar\Areas\Bot\AgentParts.h" />
     <ClInclude Include="Sidecar\Areas\Bot\AgentScreen.h" />
@@ -979,6 +981,8 @@
     <ClInclude Include="Sidecar\Areas\Bot\ThreadList.h" />
     <ClInclude Include="Sidecar\Areas\Bot\ThreadRows.h" />
     <ClInclude Include="Sidecar\Areas\Bot\ThreadViews.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\TierParts.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\TiersScreen.h" />
     <ClInclude Include="Sidecar\Areas\Bot\WorkWords.h" />
     <Page Include="Sidecar\Areas\Bot\Bot.xaml"><SubType>Designer</SubType></Page>
   </ItemGroup>

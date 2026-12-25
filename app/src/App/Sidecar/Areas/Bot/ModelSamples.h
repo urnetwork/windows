@@ -23,4 +23,7 @@ urnet::SidecarModelSettingsSnapshot SampleModelSettings();
 urnet::SidecarModelSettingsSnapshot SampleModelsAllowed();
 urnet::SidecarModelSettingsSnapshot SampleModelsReset();
 
+// T86, accepted and with every tier on
+urnet::SidecarModelTiersSnapshot SampleTiers();
+
 }  // namespace urnw::sidecar::bot

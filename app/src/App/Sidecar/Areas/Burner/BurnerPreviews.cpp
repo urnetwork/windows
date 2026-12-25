@@ -271,7 +271,7 @@ std::string Standing(const std::string& more) {
       R"("indexer":"standing","domains":["lee.ur.xyz","example.com"],"inbox_count":4,"receiving":true,"serving":true,
     "can_change":true,"machine_read":{"state":"content","stale":"none"},"machines":[
       {"enclave_id":"n1","name":"mail-indexer","state":"running","shape":"cpu-1","provider":"Cathedral","label":"US East",
-       "disclosure":"Cathedral runs this machine. It can see when it runs and how much it stores.",
+       "tier_id":"enterprise",
        "month_nano_usd":4320000000,"keeper_id":"s1","keeper_name":"sam-desktop","reserved_until_millis":)" +
       Ago(-60 * 24 * 21) + R"(,"reserve_renews":true,"reserve_known":true}],
     "search_read":{"state":"content","stale":"none"},"search":[

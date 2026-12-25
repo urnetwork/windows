@@ -11,6 +11,7 @@
 #include "Sidecar/Areas/Bot/Conversation.h"
 #include "Sidecar/Areas/Bot/FeedScreen.h"
 #include "Sidecar/Areas/Bot/RemoteScreen.h"
+#include "Sidecar/Areas/Bot/TierParts.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/Plans.h"
 
@@ -206,12 +207,15 @@ class HarnessesScreen final : public ListScreen<Controller, Snapshot, Harness> {
     const int64_t count = static_cast<int64_t>(ValuesOf(harness.agents).size());
     kit::Row row{.key = harness.key,
                  .title = HarnessName(harness),
-                 .supporting = DeniedWords(harness.denied_by),
+                 .pill = TierPill(harness.tier_id),
+                 .supporting = !harness.denied_by.empty() ? DeniedWords(harness.denied_by)
+                               : harness.tier_off         ? Loc("model_tiers_enclave_off")
+                               : 0 < count                ? AgentCount(count)
+                                                          : hstring{},
                  .glyph = harness.kind == urnet::SidecarHarnessEnclave ? kEnclaveGlyph : kComputerGlyph,
                  .end = HarnessStatus(harness.status),
                  .selected = harness.key == openKey_};
     if (0 < count) {
-      row.supporting = AgentCount(count);
       row.press = [this, key = harness.key] {
         openKey_ = key;
         DrawAgents();

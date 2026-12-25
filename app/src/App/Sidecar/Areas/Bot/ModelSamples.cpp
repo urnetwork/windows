@@ -41,7 +41,8 @@ Row Model(const char* id, const char* group, const char* name) {
 }
 
 Row Own() {
-  Row row = Model("gemma", urnet::SidecarModelGroupDevice, "Gemma 4 27B");
+  Row row = Model("gemma", urnet::SidecarModelGroupEnterprise, "Gemma 4 27B");
+  row.tier_id = urnet::SidecarModelTierEnterprise;
   row.local = row.free = row.own = row.picked = true;
   row.why_id = urnet::SidecarModelWhyBest;
   row.tag = Tag(urnet::SidecarModelTagMeasured, "1\xC3\x97");
@@ -49,7 +50,8 @@ Row Own() {
 }
 
 Row Pair() {
-  Row row = Model("gemma+mentor:r2", urnet::SidecarModelGroupTee, "Gemma 4 27B with DeepSeek R2");
+  Row row = Model("gemma+mentor:r2", urnet::SidecarModelGroupEnterprise, "Gemma 4 27B with DeepSeek R2");
+  row.tier_id = urnet::SidecarModelTierEnterprise;
   row.price = "$0.02 a task";
   row.privacy = "Northwind sees what it reviews";
   row.tag = Tag(urnet::SidecarModelTagProjected, "3.2\xC3\x97", "Solved 74 of 100 like it");
@@ -58,7 +60,8 @@ Row Pair() {
 }
 
 Row Remote() {
-  Row row = Model("r2", urnet::SidecarModelGroupTee, "DeepSeek R2");
+  Row row = Model("r2", urnet::SidecarModelGroupEnterprise, "DeepSeek R2");
+  row.tier_id = urnet::SidecarModelTierEnterprise;
   row.provider_name = "Northwind";
   row.label = "AP";
   row.privacy = "In a TEE at northwind \xC2\xB7 AP";
@@ -79,7 +82,8 @@ Row Refused() {
 }
 
 Row Small(const char* state) {
-  Row row = Model("phi", urnet::SidecarModelGroupDevice, "phi-5-mini");
+  Row row = Model("phi", urnet::SidecarModelGroupEnterprise, "phi-5-mini");
+  row.tier_id = urnet::SidecarModelTierEnterprise;
   row.local = row.free = true;
   row.can_pick = false;
   row.on_device.emplace();
@@ -100,7 +104,6 @@ Picker Of(std::vector<Row> rows) {
   now.baseline = "Against Gemma 4 27B on this device";
   now.recommended = urnet::SidecarModelRowList{Own()};
   now.hidden_count = 3;
-  now.can_set_tee_only = true;
   urnet::SidecarModelTagSource day;
   day.source = "https://ur.io/models/2026-12";
   day.price_date = "2026-12-20";
@@ -118,6 +121,7 @@ urnet::SidecarModelMember Member(const char* name, const char* provider, const c
   member.label = label;
   member.label_signed = true;
   member.disclosure = told;
+  member.tier_id = urnet::SidecarModelTierEnterprise;
   member.harness = harness;
   return member;
 }
@@ -134,14 +138,16 @@ urnet::SidecarModelMemberList PairMembers() {
 Picker SampleModels() { return Of({Own(), Small(urnet::SidecarModelFileDownloading), Pair(), Remote(), Refused()}); }
 
 Picker SampleModelsAll() {
-  Row plan = Model("plan", urnet::SidecarModelGroupPlans, "Example Large");
+  Row plan = Model("plan", urnet::SidecarModelGroupLight, "Example Large");
+  plan.tier_id = urnet::SidecarModelTierLight;
   plan.can_pick = false;
   plan.price = "On your plan";
   plan.reason = "Connect the plan first";
   plan.fix = urnet::SidecarModelFixPlans;
   Row direct = Remote();
   direct.key = "direct";
-  direct.group = urnet::SidecarModelGroupProviders;
+  direct.group = urnet::SidecarModelGroupNotPrivate;
+  direct.tier_id = urnet::SidecarModelTierNotPrivate;
   direct.privacy = "Contoso reads what you send";
   direct.can_pick = false;
   direct.reason = "Contoso isn't allowed yet";
@@ -164,12 +170,13 @@ Picker SampleModelsAll() {
   failed.on_device->error_id = "download_no_space";
   Picker now = Of({Own(), failed, Pair(), Remote(), Refused(), plan, direct, open, busy});
   now.show_all = true;
-  now.tee_only = true;
+  now.tiers_off_count = 1;
   urnet::SidecarModelSearchRow search;
   search.key = "example-search";
   search.provider_name = "Example Search";
   search.usd_per_search = "0.0025";
   search.disclosure = "Example Search sees each search.";
+  search.tier_id = urnet::SidecarModelTierNotPrivate;
   now.search = {search};
   return now;
 }
@@ -261,6 +268,7 @@ Picker SampleModelsConfirm() {
   now.confirm->name = Pair().name;
   now.confirm->price = Pair().price;
   now.confirm->privacy = Pair().privacy;
+  now.confirm->tier_id = Pair().tier_id;
   now.confirm->members = PairMembers();
   return now;
 }
@@ -279,6 +287,7 @@ Settings SampleModelSettings() {
   bugs.task = urnet::SidecarModelTaskHardBug;
   bugs.mentor = "DeepSeek R2";
   bugs.local = false;
+  bugs.tier_id = urnet::SidecarModelTierEnterprise;
   urnet::SidecarModelPickRow files = chat;
   files.task = urnet::SidecarModelTaskFiles;
   files.uses = urnet::SidecarModelUsesDefault;
@@ -291,6 +300,8 @@ Settings SampleModelSettings() {
   now.default_model->key = "gemma";
   now.default_model->name = "Gemma 4 27B";
   now.default_model->local = true;
+  now.default_model->tier_id = urnet::SidecarModelTierEnterprise;
+  now.tiers_off_count = 1;
   now.default_model->effort = "medium";
   now.default_model->efforts = {"low", "medium", "high"};
   now.can_set_cache = true;
@@ -329,11 +340,13 @@ Settings SampleModelsAllowed() {
   rows[1].name = "DeepSeek R2";
   rows[1].provider_name = "Northwind";
   rows[1].label = "A1";
+  rows[1].tier_id = urnet::SidecarModelTierEnterprise;
   rows[1].allowed = true;
   rows[2].key = "c";
   rows[2].name = "Qwen4 Coder";
   rows[2].provider_name = "Contoso";
   rows[2].label = "AP";
+  rows[2].tier_id = urnet::SidecarModelTierNotPrivate;
   now.allow.emplace();
   now.allow->allowed_count = 2;
   now.allow->name_count = 66;
@@ -357,8 +370,49 @@ Settings SampleModelsReset() {
   bugs.name = Pair().name;
   bugs.price = Pair().price;
   bugs.privacy = Pair().privacy;
+  bugs.tier_id = Pair().tier_id;
   bugs.disclosures = {"Northwind sees what it reviews."};
   now.reset->rows = {chat, bugs};
+  return now;
+}
+
+urnet::SidecarModelTiersSnapshot SampleTiers() {
+  const auto company = [](const char* key, const char* name, const char* kind) {
+    urnet::SidecarModelTierCompanyRow row;
+    row.key = key;
+    row.name = name;
+    row.kind_id = kind;
+    row.can_open = true;
+    return row;
+  };
+  const auto tier = [](const char* id, const char* text, urnet::SidecarModelTierCompanyRowList companies) {
+    urnet::SidecarModelTierRow row;
+    row.key = row.tier_id = id;
+    row.version = 1;
+    row.text = text;
+    row.on = row.can_change = true;
+    row.companies = std::move(companies);
+    return row;
+  };
+  urnet::SidecarModelTiersSnapshot now;
+  now.version = 1;
+  now.read = SampleRead(urnet::SidecarReadContent);
+  now.title = "Who can read your work";
+  now.note = "Models never read your mail, calendar or files, except what you attach or an agent opens for a task.";
+  now.text_version = 1;
+  now.accepted = true;
+  auto fresh = company("enclave:example", "Example Cloud", urnet::SidecarModelTierCompanyEnclave);
+  fresh.is_new = true;
+  auto away = company("inference:fabrikam", "Fabrikam", urnet::SidecarModelTierCompanyModel);
+  away.off_id = urnet::SidecarModelTierCompanyOffRegion;
+  now.tiers = urnet::SidecarModelTierRowList{
+      tier(urnet::SidecarModelTierEnterprise, "Nobody but you can read it: it runs on your devices or in a sealed computer.",
+           {company("own", "", urnet::SidecarModelTierCompanyOwnDevice), fresh}),
+      tier(urnet::SidecarModelTierLight, "The company promises not to keep or read it, and could.",
+           {company("plan:contoso", "Contoso", urnet::SidecarModelTierCompanyPlan),
+            company("harness:example", "Example Code", urnet::SidecarModelTierCompanyHarness)}),
+      tier(urnet::SidecarModelTierNotPrivate, "The company can read it and may keep it.",
+           {company("search:example", "Example Search", urnet::SidecarModelTierCompanySearch), away})};
   return now;
 }
 

@@ -72,6 +72,10 @@ hstring TaskExample(const std::string& task) {
 }
 
 hstring ModelGroupWords(const std::string& group) {
+  if (group == urnet::SidecarModelGroupEnterprise) return Loc("model_tier_enterprise");
+  if (group == urnet::SidecarModelGroupLight) return Loc("model_tier_light");
+  if (group == urnet::SidecarModelGroupNotPrivate) return Loc("model_tier_not_private");
+  // the groups of a daemon older than the tiers
   if (group == urnet::SidecarModelGroupDevice) return Loc("picker_group_device");
   if (group == urnet::SidecarModelGroupTee) return Loc("picker_group_tee");
   if (group == urnet::SidecarModelGroupPlans) return Loc("picker_group_plans");
@@ -101,8 +105,12 @@ hstring ModelSessionWords(const urnet::SidecarModelSession& session) {
   if (session.state == urnet::SidecarModelSessionIdle) return Loc("bot_agent_status_idle");
   if (session.state == urnet::SidecarModelSessionBusy) return Loc("attached_busy");
   if (session.state == urnet::SidecarModelSessionClosed) return Loc("bot_agent_status_offline");
-  if (session.state == urnet::SidecarModelSessionTeamTeeOnly) return Loc("models_team_tee_floor");
-  if (session.state == urnet::SidecarModelSessionTeeOnly) return Loc("models_tee_only_active");
+  if (session.state == urnet::SidecarModelSessionTeamTierOff || session.state == urnet::SidecarModelSessionTeamTeeOnly) {
+    return Loc("model_tiers_model_off_team");
+  }
+  if (session.state == urnet::SidecarModelSessionTierOff || session.state == urnet::SidecarModelSessionTeeOnly) {
+    return Loc("model_tiers_model_off");
+  }
   if (session.state == urnet::SidecarModelSessionTeamNotAllowed) {
     return Say("models_team_unsupported_harness", InSentence(session.harness));
   }
@@ -129,11 +137,11 @@ hstring ModelSellersWords(const urnet::SidecarModelSellers& sellers) {
                   PriceIn(sellers.from_output_nano_usd_per_million), sellers.count);
 }
 
-hstring ModelMemberWords(const urnet::SidecarModelMember& member, bool named) {
+hstring ModelMemberWords(const urnet::SidecarModelMember& member) {
   hstring strength;
   if (member.harness == "strong") strength = Loc("picker_strong");
   if (member.harness == "weak") strength = Loc("picker_weak");
-  return FactsLine({named ? NameText(member.name) : hstring{}, NameText(member.provider_name),
+  return FactsLine({NameText(member.provider_name),
                     NameText(member.label), member.label_signed ? hstring{} : Loc("models_unsigned"), strength,
                     strength.empty()          ? hstring{}
                     : member.harness_measured ? ModelDayText(member.harness_measured_on)

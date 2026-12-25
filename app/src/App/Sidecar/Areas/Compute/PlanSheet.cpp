@@ -246,11 +246,17 @@ void PlanSheet::Draw() {
   const Snapshot* now = context_.plans->now();
   const std::string sheet = now && !context_.plans->isAddingSignIn() ? now->sheet : std::string();
   if (sheet != left_) left_.clear();
+  const bool needsTiers = !sheet.empty() && now->launch && now->launch->needs_tiers;
+  if (needsTiers) slot_.Close();
+  // who can read what runs there comes once before the first machine
+  const bool explains = tiers_.Show(
+      over_, context_, needsTiers, [this] { Act([](const Plans::Controller& c) { c.dismiss(); }); },
+      [this] { Draw(); });
+  if (explains) return;
   if (sheet.empty() || sheet == left_) {
     slot_.Close();
     clock_.Stop();
     timeLeft_ = nullptr;
-    told_.clear();
     compares_ = false;
     return;
   }
@@ -262,27 +268,12 @@ void PlanSheet::Draw() {
     left_ = sheet;
     Act([](const Plans::Controller& c) { c.dismiss(); });
   });
-  TellDisclosure(*now);
 }
 
 void PlanSheet::Leave(std::function<void()> then) {
   if (const Snapshot* now = context_.plans->now()) left_ = now->sheet;
   slot_.Close(std::move(then));
   Act([](const Plans::Controller& c) { c.dismiss(); });
-}
-
-// Only a disclosure whose text is on the screen can be accepted.
-void PlanSheet::TellDisclosure(const Snapshot& now) {
-  if (!now.launch || !now.launch->disclosure) {
-    told_.clear();
-    return;
-  }
-  const urnet::SidecarComputeDisclosure& disclosure = *now.launch->disclosure;
-  const std::string showing = disclosure.id + "\n" + std::to_string(disclosure.version);
-  if (std::exchange(told_, showing) == showing) return;
-  Act([id = disclosure.id, version = disclosure.version](const Plans::Controller& c) {
-    c.disclosureShown(id, version);
-  });
 }
 
 // ---- what scrolls ------------------------------------------------------------------
@@ -657,9 +648,8 @@ void PlanSheet::AddFoot(SheetParts& sheet, const Snapshot& now) {
   sheet.leave = IsSettled(now) ? Loc("done") : Loc("not_now");
   if (button.act.empty()) return;
   sheet.action = {.label = ButtonWords(now.sheet, button), .run = next, .enabled = isReady, .busy = isBusy};
-  // Who can read what runs there is agreed to once it was in view. Start comes after that
-  // and doesn't wait a second time.
-  if (button.act != urnet::SidecarComputeActAcknowledge || !now.launch) return;
+  // a start waits until all of what it starts was in view
+  if (button.act != urnet::SidecarComputeActStart || !now.launch) return;
   sheet.action.agrees = true;
   sheet.asked = TermsKey(*now.launch);
 }
