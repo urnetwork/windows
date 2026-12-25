@@ -58,6 +58,16 @@ const std::string& DeviceOf(const Approval& approval) {
   return access && !approval.target_device_name.empty() ? approval.target_device_name : approval.device_name;
 }
 
+hstring ForWords(const Approval& approval) {
+  const std::string& device = DeviceOf(approval);
+  return device.empty() ? hstring{} : Say("approvals_lasting_for", InSentence(device));
+}
+
+hstring UsesWords(const Approval& approval) {
+  return approval.use_count <= 0 ? hstring{}
+                                 : Say("approvals_lasting_uses", approval.use_left_count, approval.use_count);
+}
+
 hstring EndWords(const Approval& approval) {
   return approval.expires_at_millis == 0
              ? Loc("approvals_lasting_no_end")
@@ -237,13 +247,12 @@ class LastingApprovalsScreen final : public ControllerScreen<Controller, Snapsho
   }
 
   kit::Row RowOf(const Approval& approval) {
-    const hstring name = NameLines(approval);
-    const hstring facts = FactsLine({NameText(DeviceOf(approval)), EndWords(approval)});
     return {.key = approval.key,
             .title = KindWords(approval),
             .whole = true,
-            .supporting = name.empty() ? facts : name + L"\n" + facts,
-            .end = kit::End::Go(),
+            .supporting = FactsLine({NameText(approval.name), NameText(approval.host_name), ForWords(approval),
+                                     UsesWords(approval), EndWords(approval)}),
+            .end = approval.is_taking_back ? kit::End::Busy(Loc("approvals_lasting_take_back")) : kit::End::Go(),
             .press = [this, key = approval.key] { Act([key](const Controller& c) { c.select(key); }); }};
   }
 
@@ -280,24 +289,23 @@ class LastingApprovalsScreen final : public ControllerScreen<Controller, Snapsho
     };
     add("name", approval.name.empty() ? NameText(approval.host_name) : NameText(approval.name),
         approval.name.empty() ? hstring{} : NameText(approval.host_name));
-    if (const std::string& device = DeviceOf(approval); !device.empty()) {
-      add("for", Say("approvals_lasting_for", InSentence(device)));
-    }
+    add("for", ForWords(approval));
     add("approved", ApprovedWords(approval), DateTimeText(approval.approved_at_millis));
-    // an agent that isn't open here has no name, and its id says nothing
-    if (!approval.agent_name.empty()) add("agent", Loc("approval_field_agent"), NameText(approval.agent_name));
-    add("end", EndWords(approval),
-        0 < approval.use_count
-            ? Say("approvals_lasting_uses", approval.use_left_count, approval.use_count)
-            : hstring{});
+    add("uses", UsesWords(approval));
+    add("end", EndWords(approval));
     if (approval.cloud_computers) add("cloud", Loc("approvals_lasting_cloud"));
+    // an agent that isn't open here has no name, and its id says nothing
+    if (!approval.agent_name.empty()) {
+      facts.rows.push_back({.key = "agent",
+                            .title = Loc("approval_field_agent"),
+                            .end = kit::End::Value(NameText(approval.agent_name))});
+    }
     items.push_back({.key = "facts", .part = std::move(facts)});
     if (approval.tainted) {
       items.push_back({.key = "tainted", .part = kit::Note{Loc("approval_note_request_read_outside")}});
     }
-    if (const hstring outcome = OutcomeWords(approval.outcome_id, &approval); !outcome.empty()) {
-      items.push_back(MessageItem("outcome", outcome));
-    }
+    const hstring outcome = OutcomeWords(approval.outcome_id, &approval);
+    if (!outcome.empty()) items.push_back(MessageItem("outcome", outcome));
     if (approval.can_take_back || approval.is_taking_back) {
       std::vector<kit::Action> actions{
           {.label = Loc("approvals_lasting_take_back"),
@@ -305,7 +313,7 @@ class LastingApprovalsScreen final : public ControllerScreen<Controller, Snapsho
            .danger = true,
            .busy = approval.is_taking_back}};
       items.push_back({.key = "take-back", .part = kit::Actions{.actions = std::move(actions)}});
-    } else if (const hstring blocked = BlockedWords(approval); !blocked.empty()) {
+    } else if (const hstring blocked = BlockedWords(approval); !blocked.empty() && blocked != outcome) {
       items.push_back({.key = "blocked", .part = kit::Note{blocked}});
     }
     ShowInner(std::move(items));
@@ -341,7 +349,7 @@ class LastingApprovalsScreen final : public ControllerScreen<Controller, Snapsho
     what.rows.push_back({.key = "what",
                          .title = KindWords(approval),
                          .whole = true,
-                         .supporting = name.empty() ? NameText(DeviceOf(approval)) : name});
+                         .supporting = name.empty() ? ForWords(approval) : name + L"\n" + ForWords(approval)});
     parts.items.push_back({.key = "approval", .part = std::move(what)});
     int number = 0;
     for (const hstring& effect : EffectWords(approval)) {
