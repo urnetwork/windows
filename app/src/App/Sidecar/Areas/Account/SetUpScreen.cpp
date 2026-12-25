@@ -737,7 +737,7 @@ void AddPlaceSamples(Areas& areas) {
   unpaid.reasonId = "not_paired";
   unpaid.actionId = "pair";
   unpaid.actionErrorId = std::string(kTeamUnpaid);
-  areas.AddPreview("place-team-unpaid", {.section = Section::Account, .detail = [unpaid](const ScreenContext& context) {
+  areas.AddPreview("team-unpaid-buy", {.section = Section::Account, .detail = [unpaid](const ScreenContext& context) {
                                            return std::make_shared<PlacePreview>(context, unpaid);
                                          }});
 }

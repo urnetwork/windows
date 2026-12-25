@@ -381,6 +381,32 @@ urnet::SidecarApprovalNote SampleNote(const char* id, const char* field = "",
   return note;
 }
 
+// A recovery that somebody started with a code, the first in the list: whose code it was,
+// `stands` for what stops it, and from when its device can get in.
+Snapshot SampleRecovery(const char* stands, bool mine) {
+  constexpr int64_t kAt = 1'735'819'200'000;
+  Snapshot snapshot = Sample(5);
+  Item recovery = snapshot.rows->back();
+  recovery.at_millis = kAt;
+  snapshot.rows->pop_back();
+  snapshot.rows->insert(snapshot.rows->begin(), std::move(recovery));
+  snapshot.detail = SampleDetail(4, urnet::SidecarApprovalKindRecoveryWindow, "");
+  Detail& detail = *snapshot.detail;
+  detail.device_name.clear();
+  detail.claimed_device_name = "Noor\u2019s new phone";
+  detail.claimed_member_email = "noor@example.org";
+  detail.claimed_member_mine = detail.can_deny = mine;
+  detail.at_millis = kAt;
+  urnet::SidecarApprovalNoteList says;
+  says.push_back(
+      SampleNote(mine ? urnet::SidecarApprovalNoteDoesRecoverMine : urnet::SidecarApprovalNoteDoesRecoverAsk));
+  says.push_back(SampleNote(stands));
+  says.push_back(SampleNote(urnet::SidecarApprovalNoteDoesRecoverFrom, "",
+                            {SampleValue(urnet::SidecarApprovalValueTime, "time", "", kAt + 72 * 3'600'000LL)}));
+  detail.meanings = std::move(says);
+  return snapshot;
+}
+
 void SetWorded(auto& detail) {
   if constexpr (requires { detail.worded; }) detail.worded = true;
 }
@@ -531,6 +557,13 @@ void AddSamples(Areas& areas) {
   lasting.detail->instead = SampleNote(urnet::SidecarApprovalNoteInsteadDeviceKey);
   lasting.detail->text = "Share a folder\nFolder: /plans\nWith: sam@example.com";
   add("approval-unlock-lasting", lasting);
+
+  add("settings-approval-recovery-mine", SampleRecovery(urnet::SidecarApprovalNoteDoesRecoverOwner, true));
+  add("settings-approval-recovery-owner", SampleRecovery(urnet::SidecarApprovalNoteDoesRecoverOwner, false));
+  add("settings-approval-recovery-cosign", SampleRecovery(urnet::SidecarApprovalNoteDoesRecoverCosign, false));
+  add("settings-approval-recovery-signed", SampleRecovery(urnet::SidecarApprovalNoteDoesRecoverSigned, false));
+  // the same code let this device in, so denying doesn't stop it
+  add("settings-approval-recovery-same-code", SampleRecovery("does_recover_same_code", true));
 
   // a later core's ids, and what this device takes no approval of
   Snapshot refused = Sample(5);

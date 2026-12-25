@@ -1113,7 +1113,25 @@ Snapshot SampleReview(const char* step) {
   item.before = R"({"src":["group:design"],"dst":["tag:db"],"ports":["443"]})";
   item.after = R"({"src":["group:design"],"dst":["tag:db"],"ports":["8443"]})";
   change.items = urnet::SidecarTeamRulesChangeItemList{std::move(item)};
-  // what somebody else changed and nobody put in force yet, and what isn't saved again
+  snapshot.change = std::move(change);
+  return snapshot;
+}
+
+// One rule goes. With it comes in force what somebody else changed and nobody published yet,
+// and one record isn't saved again.
+Snapshot SamplePending() {
+  Snapshot snapshot = Sample();
+  snapshot.draft->edit_count = 1;
+  RulesChange change;
+  change.id = 1;
+  change.change_id = urnet::SidecarTeamRulesEdits;
+  change.state_id = urnet::SidecarTeamRulesStepConfirm;
+  change.can_confirm = true;
+  urnet::SidecarTeamRulesChangeItem item;
+  item.mark_id = urnet::SidecarTeamRulesMarkRemoved;
+  item.kind_id = urnet::SidecarTeamAccessRuleGrant;
+  item.before = R"({"src":["group:design"],"dst":["tag:db"],"ports":["8443"]})";
+  change.items = urnet::SidecarTeamRulesChangeItemList{std::move(item)};
   const auto record = [](const char* id, const char* signer) {
     urnet::SidecarTeamLeftOut settings;
     settings.record_id = id;
@@ -1121,10 +1139,10 @@ Snapshot SampleReview(const char* step) {
     return settings;
   };
   change.pending = urnet::SidecarTeamLeftOutList{};
-  change.pending->push_back(record(urnet::SidecarTeamRecordPolicy, "ana@northwind.example"));
-  change.pending->push_back(record(urnet::SidecarTeamRecordBridge, "sam@northwind.example"));
+  change.pending->push_back(record(urnet::SidecarTeamRecordVersions, "sam@example.test"));
+  change.pending->push_back(record(urnet::SidecarTeamRecordBridge, "sam@example.test"));
   change.left_out = urnet::SidecarTeamLeftOutList{};
-  change.left_out->push_back(record(urnet::SidecarTeamRecordServices, "kim@northwind.example"));
+  change.left_out->push_back(record(urnet::SidecarTeamRecordServices, "kim@example.test"));
   snapshot.change = std::move(change);
   return snapshot;
 }
@@ -1207,6 +1225,7 @@ void AddTeamRules(Areas& areas) {
   add("team-rules-edit-allows", SampleEdit(false), Over::None, "", urnet::SidecarTeamRuleFieldAllow);
   add("team-rules-edit-ends", SampleEdit(false), Over::None, "", urnet::SidecarTeamRuleFieldExpires);
   add("team-rules-review", SampleReview(urnet::SidecarTeamRulesStepConfirm));
+  add("team-rules-review-pending", SamplePending());
   add("team-rules-blocked", SampleReview(urnet::SidecarTeamRulesStepBlocked));
   add("team-rules-one", Sample(), Over::Rule, "r2");
   add("team-rules-request", Sample(), Over::Rule, "r3");
