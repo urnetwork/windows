@@ -17,6 +17,7 @@
 #include "AppLifetime.h"
 #include "AuthLogoutNotice.h"
 #include "BalanceGate.h"
+#include "CrashReports.h"
 #include "CryptoInvoice.h"
 #include "FailsafeNotice.h"
 #include "InstanceHandover.h"
@@ -45,6 +46,11 @@ class AppController {
   ~AppController();
 
   void Start();
+  // What the runs before this one left by crashing (App::OnLaunched took it), for
+  // the question once the first screen shows. Before Start; nullptr asks nothing.
+  void SetCrashReports(std::shared_ptr<urnet::CrashReportStore> store);
+  // Whether to ask to send them, and the answer; nullptr when nothing is kept.
+  CrashReportPrompt* crashReports() { return crashReports_.get(); }
   // End the app, once: the first call wins and every later one returns at
   // once. Every ending stops the app's own work and exits; the tray menu's
   // Quit also stops the tunnel and the provider in the service, after the
@@ -215,6 +221,12 @@ class AppController {
   // is up (a tunnel up at the start is recorded as a connection first, which
   // the sdk reads as no absence at all).
   void ObserveWelcomeBack();
+  // ---- the crash reports' question (CrashReports.h) ----
+  // The sdk's controller on the network space in use, from the first screen on,
+  // signed in or not, and its question in the window. At each presentation,
+  // each auth push (a network space replaced comes with one) and each change
+  // the controller tells.
+  void ObserveCrashQuestion();
   // The product-updates prompt at each return of the signed-in window to the
   // foreground. The run's first presentation asks through the welcome back,
   // which offers the prompt when it shows nothing (MainWindow::OfferWelcomeBack).
@@ -385,6 +397,8 @@ class AppController {
   SubscriptionBalanceStore balance_{sdk_};
   // after sdk_, so it closes its controller before the sdk host goes
   CryptoInvoiceStore cryptoInvoice_{sdk_};
+  // after sdk_ too, for the same reason
+  std::unique_ptr<CrashReportPrompt> crashReports_;
   UpdateChecker updates_;
   TrayIcon tray_;
   winrt::Microsoft::UI::Dispatching::DispatcherQueue uiThread_{nullptr};

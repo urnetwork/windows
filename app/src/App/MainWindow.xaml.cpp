@@ -4119,6 +4119,88 @@ winrt::fire_and_forget MainWindow::ShowRedeemSheet() {
   self->sheetOpen_ = false;
 }
 
+// ---- the crash reports' question (CrashReports.h) --------------------------------
+
+void MainWindow::OfferCrashQuestion() {
+  if (previewUi_) return;
+  urnw::CrashReportPrompt* const reports = urnw::App().crashReports();
+  const bool asks = reports && reports->Asks();
+  if (crashQuestion_) {
+    // the network space it was asked for went, and the controller with it
+    if (!asks) {
+      crashQuestionWithdrawn_ = true;
+      crashQuestion_.Hide();
+    }
+    return;
+  }
+  // out of sight: the window's return asks (AppController::ObserveCrashQuestion)
+  if (!asks || !Visible()) return;
+  const auto content = Content();
+  if (sheetOpen_ || (onboarding_ && onboarding_->Visible()) ||
+      (proCelebration_ && proCelebration_->Active()) || !content || !content.XamlRoot()) {
+    if (!crashQuestionRetry_) {
+      crashQuestionRetry_ = DispatcherQueue().CreateTimer();
+      crashQuestionRetry_.Interval(std::chrono::seconds(1));
+      crashQuestionRetry_.IsRepeating(false);
+      crashQuestionRetry_.Tick([weak = get_weak()](auto const&, auto const&) {
+        if (auto self = weak.get()) self->OfferCrashQuestion();
+      });
+    }
+    crashQuestionRetry_.Stop();
+    crashQuestionRetry_.Start();
+    return;
+  }
+  ShowCrashQuestion();
+}
+
+winrt::fire_and_forget MainWindow::ShowCrashQuestion() {
+  if (sheetOpen_) co_return;  // only one ContentDialog can show at a time
+  auto self = get_strong();
+  self->sheetOpen_ = true;
+  bool opened = false;
+  bool send = false;
+  try {
+    const winrt::hstring question = Loc("crash_report_prompt");
+    ContentDialog dialog = urnw::rows::MakeSheet(Content().XamlRoot(), winrt::hstring{});
+    // the question is the dialog's only text, so it has no title to leave room for
+    dialog.Title(nullptr);
+    TextBlock body;
+    body.Text(question);
+    body.TextWrapping(TextWrapping::Wrap);
+    body.MaxWidth(440);
+    dialog.Content(body);
+    dialog.PrimaryButtonText(Loc("send"));
+    dialog.CloseButtonText(Loc("dont_send"));
+    // Accented as the dialog's one step, but not what Enter presses: it comes up
+    // by itself, over whatever the user was typing, and only Send may send.
+    if (auto style = Application::Current()
+                         .Resources()
+                         .TryLookup(winrt::box_value(L"AccentButtonStyle"))
+                         .try_as<winrt::Microsoft::UI::Xaml::Style>()) {
+      dialog.PrimaryButtonStyle(style);
+    }
+    winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(dialog, question);
+    winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetAutomationId(
+        dialog, L"acceptance.crash-reports.question");
+    dialog.Opened([&opened](auto const&, auto const&) { opened = true; });
+    self->crashQuestion_ = dialog;
+    self->crashQuestionWithdrawn_ = false;
+    send = co_await dialog.ShowAsync() == ContentDialogResult::Primary;
+  } catch (...) {
+  }
+  self->crashQuestion_ = nullptr;
+  self->sheetOpen_ = false;
+  // a dialog that never opened asked nobody, and one the app took away was not
+  // answered: the reports stay
+  urnw::CrashReportPrompt* const reports = urnw::App().crashReports();
+  if (!opened || self->crashQuestionWithdrawn_ || !reports) co_return;
+  if (send) {
+    reports->Send();
+  } else {
+    reports->DontSend();
+  }
+}
+
 // ---- the in-app re-engagement's welcome back (WelcomeBackSheet.h) ----------------
 
 bool MainWindow::OfferWelcomeBack() {

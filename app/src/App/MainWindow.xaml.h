@@ -595,6 +595,11 @@ struct MainWindow : MainWindowT<MainWindow> {
   // a session another device ended, asks nothing.
   // Public: the Sessions page and btkeysheets::RequestSignOut ask it.
   winrt::Windows::Foundation::IAsyncOperation<bool> MaySignOut();
+  // ---- the crash reports' question (CrashReports.h) ----
+  // The app closed unexpectedly before: whether to send the report, while the
+  // sdk's controller asks. It waits for a sheet already open, and goes when the
+  // controller no longer asks. UI thread; AppController calls it at each change.
+  void OfferCrashQuestion();
   // ---- the in-app re-engagement's welcome back (WelcomeBackSheet.h) ----
   // The welcome back at this start: the sdk is asked (GetWelcomeBack) and its
   // sheet shown when it has one. False when it could not ask yet (signed out,
@@ -842,6 +847,15 @@ struct MainWindow : MainWindowT<MainWindow> {
   winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer guestSignInRetry_{nullptr};
   winrt::fire_and_forget ShowRedeemSheet();
   winrt::fire_and_forget ShowDataInfoSheet();
+  // ---- the crash reports' question (CrashReports.h) ----
+  // In the single-sheet gate. Send sends; every other way it closes is Don't send.
+  winrt::fire_and_forget ShowCrashQuestion();
+  // while it is on screen
+  winrt::Microsoft::UI::Xaml::Controls::ContentDialog crashQuestion_{nullptr};
+  // the app took it away unanswered (OfferCrashQuestion)
+  bool crashQuestionWithdrawn_ = false;
+  // asks again while something else holds the window
+  winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer crashQuestionRetry_{nullptr};
   // ---- the in-app re-engagement's welcome back (WelcomeBackSheet.h) ----
   // The sheet, in the single-sheet gate; once it has closed, its Connect is
   // the app's one-tap connect and its Something else the feedback page.

@@ -13,6 +13,7 @@
 #include <winrt/Windows.ApplicationModel.Activation.h>
 
 #include "AuthLink.h"
+#include "CrashHandler.h"
 #include "DataInfo.h"
 #include "Ids.h"
 #include "LaunchAtStartup.h"
@@ -669,6 +670,8 @@ void AppController::Shutdown(lifetime::Ending ending) {
   // process to end and starts the app itself, instead of being queued for a
   // window this thread will never show (InstanceHandover.h).
   BeginExiting();
+  // the app was asked to end: a crash from here on is not one it closes by
+  DisarmCrashHandler();
   // First, and joined: the checker's worker is the one thread here that does
   // long blocking I/O (a zip download), and it polls its stop flag between
   // reads, so this is bounded — see UpdateChecker::Stop.
@@ -709,6 +712,8 @@ void AppController::Shutdown(lifetime::Ending ending) {
   balance_.Stop();
   // the controller closes; a saved invoice stays for the next launch
   cryptoInvoice_.Stop(/*signedOut=*/false);
+  // before the window: its close then answers no question, and the next start asks
+  if (crashReports_) crashReports_->Close();
   // the Pro features controller and its hourly read end with the app
   CloseProFeatures();
   // the claim too; its notification's moment is kept for the next launch
@@ -909,6 +914,9 @@ void AppController::OnAuthState(AuthState state, const std::string& error) {
       (previous == AuthState::Authenticating || previous == AuthState::Error)) {
     tray_.ShowBalloon(Localized("app_name"), Localized("signed_in"));
   }
+  // the network space in use can be another one, and a report waits for a session
+  // to send it with
+  ObserveCrashQuestion();
   // a window already on screen when the sign-in lands
   ObserveWelcomeBack();
 }
@@ -1058,6 +1066,25 @@ void AppController::SetConnectionRemindersEnabled(bool on) {
   reengage->SetRemindersEnabled(on);
   // the sdk's plan with the switch as it is now: none while it is off
   reminders_.Reschedule();
+}
+
+void AppController::SetCrashReports(std::shared_ptr<urnet::CrashReportStore> store) {
+  if (!store) return;
+  crashReports_ = std::make_unique<CrashReportPrompt>(std::move(store), [this] {
+    OnUi([this] { ObserveCrashQuestion(); });
+  });
+}
+
+void AppController::ObserveCrashQuestion() {
+  if (!crashReports_ || !windowVisible_ || !window_) return;
+  // after the presentation or the auth push that brought it here has rendered
+  OnUi([this] {
+    if (!crashReports_ || !windowVisible_ || !window_ || !sdk_.apiReady()) return;
+    crashReports_->Follow(sdk_.api());
+    if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>()) {
+      self->OfferCrashQuestion();
+    }
+  });
 }
 
 void AppController::ObserveWelcomeBack() {
@@ -2312,6 +2339,8 @@ void AppController::ReconcileWindowPresentation() {
                                                         : StartWaitChange::Ended);
     if (authState_ == AuthState::LoggedIn) balance_.Refresh();
   }
+  // the first screen of this run, signed in or not
+  ObserveCrashQuestion();
   // the first signed-in window of this run, once the tunnel's state is known
   ObserveWelcomeBack();
   // ...and each return after it
