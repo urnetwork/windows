@@ -5552,6 +5552,10 @@ rätt sätt</value>
     <value>Inga sidor laddas i den här webbläsaren förrän en leverantör svarar eller du kopplar från.</value>
     <comment>Browser extension popup, under the Disconnect button while the status line reads Finding providers… (conn_finding_providers): the browser is connected, the extension's proxy is set, and no provider answers through it. The extension keeps the proxy set, so pages fail rather than load without URnetwork, until a provider answers or the user presses Disconnect. Worded like extension_out_of_data_held.</comment>
   </data>
+  <data name="extension_waiting_pick_location" xml:space="preserve">
+    <value>Du kan också välja en annan plats eller ”Bästa tillgängliga leverantör” i listan.</value>
+    <comment>Browser extension popup, under extension_waiting_for_provider_held while the browser is connected at a location the user chose and no provider answers there: the way out besides waiting and Disconnect. The list of locations is beside it, with best_available_provider first, which the sentence names in that entry's own words. Nothing changes until the user picks one.</comment>
+  </data>
   <data name="extension_webrtc_not_limited" xml:space="preserve">
     <value>URnetwork kan inte begränsa WebRTC i den här webbläsaren, så webbplatser kan fortfarande se din riktiga IP-adress via WebRTC.</value>
     <comment>Browser extension popup, under the button while connected, when the browser does not let URnetwork limit WebRTC (policy fixes the setting, or the browser has none), so WebRTC can skip URnetwork's proxy and websites can read the user's real IP address. Keep URnetwork and WebRTC as is.</comment>

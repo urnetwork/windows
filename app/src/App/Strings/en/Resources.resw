@@ -5799,6 +5799,10 @@ right way</value>
     <value>Pages won't load in this browser until a provider answers or you disconnect.</value>
     <comment>Browser extension popup, under the Disconnect button while the status line reads Finding providers… (conn_finding_providers): the browser is connected, the extension's proxy is set, and no provider answers through it. The extension keeps the proxy set, so pages fail rather than load without URnetwork, until a provider answers or the user presses Disconnect. Worded like extension_out_of_data_held.</comment>
   </data>
+  <data name="extension_waiting_pick_location" xml:space="preserve">
+    <value>You can also pick another location or "Best available provider" in the list.</value>
+    <comment>Browser extension popup, under extension_waiting_for_provider_held while the browser is connected at a location the user chose and no provider answers there: the way out besides waiting and Disconnect. The list of locations is beside it, with best_available_provider first, which the sentence names in that entry's own words. Nothing changes until the user picks one.</comment>
+  </data>
   <data name="extension_webrtc_not_limited" xml:space="preserve">
     <value>URnetwork can't limit WebRTC in this browser, so websites can still see your real IP address through WebRTC.</value>
     <comment>Browser extension popup, under the button while connected, when the browser does not let URnetwork limit WebRTC (policy fixes the setting, or the browser has none), so WebRTC can skip URnetwork's proxy and websites can read the user's real IP address. Keep URnetwork and WebRTC as is.</comment>
@@ -10681,6 +10685,10 @@ world's content</value>
     <value>Paste the whole binding payload: JSON with binding and client_signature.</value>
     <comment>App top200: unparseable paste</comment>
   </data>
+  <data name="site_app_top200_bad_start_epoch" xml:space="preserve">
+    <value>The first epoch has to be {}.</value>
+    <comment>App top200: the first epoch typed isn't one a binding can start with. {epochs} is one epoch number, or a few joined with or</comment>
+  </data>
   <data name="site_app_top200_binding_incomplete" xml:space="preserve">
     <value>Calldata appears once the device signature and the hotkey signature both verify.</value>
     <comment>App top200: binding not complete</comment>
@@ -10742,8 +10750,8 @@ world's content</value>
     <comment>App top200 limits: at most 7 devices per fleet draw ahead into the validator's measured cohort (cohort 1,500 over 200 seats); a bound device outside it has left the pool and earns nothing</comment>
   </data>
   <data name="site_app_top200_limit_pay" xml:space="preserve">
-    <value>A spot pays only while the SN25 validator steers its weights, and in proportion to your score, not your rank. All selected fleets share one channel: 3% of miner emission until epoch 8, and 5% from epoch 8.</value>
-    <comment>App top200 limits: a spot pays only while the validator steers, in proportion to EMA score and not rank; the head channel is 3% of miner emission before epoch 8 and 5% from epoch 8, when capture the flag splits the providers' tenth pool 4/10, CTF 1/10, head 5/10 (sn CAPTURETHEFLAG.md §2.1)</comment>
+    <value>A spot pays only while the SN25 validator steers its weights, and in proportion to your score, not your rank. All selected fleets share one channel: 3% of miner emission until capture the flag starts, and 5% from then on.</value>
+    <comment>App top200 limits: a spot pays only while the validator steers, in proportion to EMA score and not rank; the head channel is 3% of miner emission until capture the flag's first epoch (fixed by its signed settlement amendment) and 5% from it, when the providers' tenth is split pool 4/10, CTF 1/10, head 5/10 (sn CAPTURETHEFLAG.md §2.1)</comment>
   </data>
   <data name="site_app_top200_limit_republish" xml:space="preserve">
     <value>If you published before, you may need to publish again. Commitments in the old format aren't mirrored, and a mirror older than 14 days can't bind.</value>
@@ -10804,6 +10812,18 @@ world's content</value>
   <data name="site_app_top200_signatures_added" xml:space="preserve">
     <value>{count} devices added</value>
     <comment>App top200: progress</comment>
+  </data>
+  <data name="site_app_top200_starts_epoch" xml:space="preserve">
+    <value>Your spot starts with epoch {0}, around {1}.</value>
+    <comment>App top200: status headline for a network whose Top 200 binding is on record and starts later than the next settlement epoch. {epoch} is the epoch's number, {date} an estimated local date without a time; a Russian date ends in a period itself, so it can't end the sentence. 'Spot' is the word of claim_your_spot</comment>
+  </data>
+  <data name="site_app_top200_starts_epoch_undated" xml:space="preserve">
+    <value>Your spot starts with epoch {}.</value>
+    <comment>App top200: site_app_top200_starts_epoch while the epoch's date isn't known. {epoch} is the epoch's number</comment>
+  </data>
+  <data name="site_app_top200_starts_next" xml:space="preserve">
+    <value>Your spot starts with the next epoch.</value>
+    <comment>App top200: status headline for a network whose Top 200 binding is on record and starts with the next settlement epoch. 'Spot' is the word of claim_your_spot</comment>
   </data>
   <data name="site_app_top200_step_bind" xml:space="preserve">
     <value>Each provider device signs its own binding. Build the bindings below from your fleet manifest and copy each one to its device. In the URnetwork app, open Earnings › Top 200 › Sign fleet binding, paste the binding, check the fleet ID, hotkey and epochs, sign, and paste the payload the app shows here. On a CLI provider, run provider fleet sign with the fleet manifest, the device's client key seed (~/.urnetwork/.provider.key) and the validity epochs instead, and paste the JSON it prints. Neither sends anything and the seeds stay on the device. provider fleet bind instead signs and submits in one step from your own EVM key.</value>

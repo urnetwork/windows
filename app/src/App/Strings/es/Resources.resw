@@ -5620,6 +5620,10 @@ de la manera correcta</value>
     <value>Las páginas no cargarán en este navegador hasta que responda un proveedor o te desconectes.</value>
     <comment>Browser extension popup, under the Disconnect button while the status line reads Finding providers… (conn_finding_providers): the browser is connected, the extension's proxy is set, and no provider answers through it. The extension keeps the proxy set, so pages fail rather than load without URnetwork, until a provider answers or the user presses Disconnect. Worded like extension_out_of_data_held.</comment>
   </data>
+  <data name="extension_waiting_pick_location" xml:space="preserve">
+    <value>También puedes elegir en la lista otra ubicación o «Mejor proveedor disponible».</value>
+    <comment>Browser extension popup, under extension_waiting_for_provider_held while the browser is connected at a location the user chose and no provider answers there: the way out besides waiting and Disconnect. The list of locations is beside it, with best_available_provider first, which the sentence names in that entry's own words. Nothing changes until the user picks one.</comment>
+  </data>
   <data name="extension_webrtc_not_limited" xml:space="preserve">
     <value>URnetwork no puede limitar WebRTC en este navegador, así que los sitios web aún pueden ver tu dirección IP real a través de WebRTC.</value>
     <comment>Browser extension popup, under the button while connected, when the browser does not let URnetwork limit WebRTC (policy fixes the setting, or the browser has none), so WebRTC can skip URnetwork's proxy and websites can read the user's real IP address. Keep URnetwork and WebRTC as is.</comment>
@@ -10083,6 +10087,10 @@ del mundo</value>
     <value>Pega la carga útil de vinculación completa: JSON con binding y client_signature.</value>
     <comment>App top200: unparseable paste</comment>
   </data>
+  <data name="site_app_top200_bad_start_epoch" xml:space="preserve">
+    <value>La primera época tiene que ser {}.</value>
+    <comment>App top200: the first epoch typed isn't one a binding can start with. {epochs} is one epoch number, or a few joined with or</comment>
+  </data>
   <data name="site_app_top200_binding_incomplete" xml:space="preserve">
     <value>El calldata aparece cuando se verifican tanto la firma del dispositivo como la firma de la hotkey.</value>
     <comment>App top200: binding not complete</comment>
@@ -10144,8 +10152,8 @@ del mundo</value>
     <comment>App top200 limits: at most 7 devices per fleet draw ahead into the validator's measured cohort (cohort 1,500 over 200 seats); a bound device outside it has left the pool and earns nothing</comment>
   </data>
   <data name="site_app_top200_limit_pay" xml:space="preserve">
-    <value>Un puesto solo paga mientras el validador de SN25 dirige sus pesos, y lo hace en proporción a tu puntuación, no a tu posición. Todas las flotas seleccionadas comparten un canal: el 3 % de la emisión de mineros antes de la época 8, y el 5 % a partir de la época 8.</value>
-    <comment>App top200 limits: a spot pays only while the validator steers, in proportion to EMA score and not rank; the head channel is 3% of miner emission before epoch 8 and 5% from epoch 8, when capture the flag splits the providers' tenth pool 4/10, CTF 1/10, head 5/10 (sn CAPTURETHEFLAG.md §2.1)</comment>
+    <value>Un puesto solo paga mientras el validador de SN25 dirige sus pesos, y lo hace en proporción a tu puntuación, no a tu posición. Todas las flotas seleccionadas comparten un canal: el 3 % de la emisión de mineros hasta que empiece Captura la bandera, y el 5 % a partir de entonces.</value>
+    <comment>App top200 limits: a spot pays only while the validator steers, in proportion to EMA score and not rank; the head channel is 3% of miner emission until capture the flag's first epoch (fixed by its signed settlement amendment) and 5% from it, when the providers' tenth is split pool 4/10, CTF 1/10, head 5/10 (sn CAPTURETHEFLAG.md §2.1)</comment>
   </data>
   <data name="site_app_top200_limit_republish" xml:space="preserve">
     <value>Si ya publicaste, quizá tengas que publicar de nuevo. Los compromisos en el formato antiguo no se reflejan, y un reflejo con más de 14 días no puede vincular.</value>
@@ -10206,6 +10214,18 @@ del mundo</value>
   <data name="site_app_top200_signatures_added" xml:space="preserve">
     <value>Dispositivos añadidos: {count}</value>
     <comment>App top200: progress</comment>
+  </data>
+  <data name="site_app_top200_starts_epoch" xml:space="preserve">
+    <value>Tu puesto empieza con la época {0}, aproximadamente el {1}.</value>
+    <comment>App top200: status headline for a network whose Top 200 binding is on record and starts later than the next settlement epoch. {epoch} is the epoch's number, {date} an estimated local date without a time; a Russian date ends in a period itself, so it can't end the sentence. 'Spot' is the word of claim_your_spot</comment>
+  </data>
+  <data name="site_app_top200_starts_epoch_undated" xml:space="preserve">
+    <value>Tu puesto empieza con la época {}.</value>
+    <comment>App top200: site_app_top200_starts_epoch while the epoch's date isn't known. {epoch} is the epoch's number</comment>
+  </data>
+  <data name="site_app_top200_starts_next" xml:space="preserve">
+    <value>Tu puesto empieza con la próxima época.</value>
+    <comment>App top200: status headline for a network whose Top 200 binding is on record and starts with the next settlement epoch. 'Spot' is the word of claim_your_spot</comment>
   </data>
   <data name="site_app_top200_step_bind" xml:space="preserve">
     <value>Cada dispositivo proveedor firma su propia vinculación. Genera abajo las vinculaciones a partir de tu manifiesto de flota y copia cada una a su dispositivo. En la app URnetwork, abre Ganancias › Top 200 › Firmar vinculación de flota, pega la vinculación, comprueba el ID de flota, la hotkey y las épocas, fírmala y pega aquí los datos que muestra la app. En un proveedor de CLI, ejecuta en su lugar provider fleet sign con el manifiesto de flota, la semilla de la clave de cliente del dispositivo (~/.urnetwork/.provider.key) y las épocas de validez, y pega el JSON que imprime. Ninguno de los dos envía nada y las semillas se quedan en el dispositivo. En cambio, provider fleet bind firma y envía en un solo paso desde tu propia clave EVM.</value>
