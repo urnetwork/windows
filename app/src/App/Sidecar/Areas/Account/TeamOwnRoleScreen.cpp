@@ -193,12 +193,14 @@ class TeamOwnRoleScreen final : public ControllerScreen<Controller, Snapshot> {
          .part = kit::Group{std::vector<kit::Row>{
              {.key = "people",
               .title = Loc("team_own_role_people"),
+              .supporting = role->for_people && !role->for_devices ? Loc("team_own_role_for_one") : hstring{},
               .end = kit::End::Switch(role->for_people,
                                       [this](bool on) { Act([on](const Controller& c) { c.setForPeople(on); }); }),
               // a role is for one of the two at least
               .enabled = edits && (!role->for_people || role->for_devices)},
              {.key = "devices",
               .title = Loc("team_own_role_devices"),
+              .supporting = role->for_devices && !role->for_people ? Loc("team_own_role_for_one") : hstring{},
               .end = kit::End::Switch(role->for_devices,
                                       [this](bool on) { Act([on](const Controller& c) { c.setForDevices(on); }); }),
               .enabled = edits && (!role->for_devices || role->for_people)}}}});
