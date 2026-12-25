@@ -219,6 +219,8 @@ class TeamPlanScreen final : public ControllerScreen<PlanController, Snapshot> {
     if (snapshot) {
       RunHandoffs(*snapshot);
       TellPaid(PurchaseOf(*snapshot));
+      // once for each time that it is found on: this computer's set-up may have waited for it
+      if (!std::exchange(planOn_, snapshot->plan_on) && snapshot->plan_on) host().SetUpUnpaidTeam();
     }
     DrawNow();
     AskChange(snapshot ? ChangeOf(*snapshot) : SeatChange{});
@@ -629,6 +631,8 @@ class TeamPlanScreen final : public ControllerScreen<PlanController, Snapshot> {
   std::string guest_;
   Plans::Listening listening_;
   bool shown_ = false;
+  // the Team has its plan, by the last snapshot
+  bool planOn_ = false;
   // the move's page was opened from here
   bool moves_ = false;
   // last, so it closes while what it draws still stands

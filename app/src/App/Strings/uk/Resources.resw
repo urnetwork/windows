@@ -2658,7 +2658,7 @@
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A new device waits to join; its safety number stands on the page.</comment>
   </data>
   <data name="approval_note_does_attached_task" xml:space="preserve">
-    <value>Усе завдання потрапить у сеанс на тому пристрої. Воно виконується за вашим тарифом і з дозволами того пристрою.</value>
+    <value>Усе завдання потрапить у сеанс на тому пристрої. Воно виконується за вашим планом і з дозволами того пристрою.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A task for a coding agent’s session that runs on another of the person’s devices.</comment>
   </data>
   <data name="approval_note_does_call_service" xml:space="preserve">
@@ -2800,6 +2800,10 @@
   <data name="approval_note_does_recover_owner" xml:space="preserve">
     <value>Новий пристрій отримає доступ через три дні після початку відновлення, якщо його не зупинить власник або інший пристрій цієї людини.</value>
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
+  </data>
+  <data name="approval_note_does_recover_same_code" xml:space="preserve">
+    <value>Цей пристрій отримав доступ за тим самим кодом відновлення, тому відхилення не зупинить це відновлення. Новому пристрою тоді знадобиться ще й підпис адміністратора. Зупинити відновлення може інший власник.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that the same code let in earlier: either the Owner’s own device or that of a thief, which nobody can tell. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
   </data>
   <data name="approval_note_does_recover_signed" xml:space="preserve">
     <value>Новий пристрій отримає доступ, коли мине три дні й підпише достатньо адміністраторів, якщо його не зупинить власник або адміністратор.</value>
@@ -3014,7 +3018,7 @@
     <comment>Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. Something it holds or names, such as the versions of files it would release, could not be read or checked on this device.</comment>
   </data>
   <data name="approval_note_runs_unwatched" xml:space="preserve">
-    <value>За цими запусками ніхто не стежить. Діють умови вашого тарифу, і дотримуватися їх маєте ви.</value>
+    <value>За цими запусками ніхто не стежить. Діють умови вашого плану, і дотримуватися їх маєте ви.</value>
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person’s program would run on a schedule and use a plan they pay another company for, such as ChatGPT. That company’s terms apply to these runs.</comment>
   </data>
   <data name="approval_note_support_files" xml:space="preserve">
@@ -3542,7 +3546,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. The answer to what the line’s label asks.</comment>
   </data>
   <data name="approvals_failed" xml:space="preserve">
-    <value>Не вдалося завантажити підтвердження.</value>
+    <value>Не вдалося завантажити схвалення.</value>
     <comment>Settings &gt; Pending approvals: the list could not be read</comment>
   </data>
   <data name="approvals_lasting_admin" xml:space="preserve">
@@ -10229,7 +10233,7 @@
     <comment>Account &gt; Compute balance (T7) before it is built: one line, under Coming soon, on what it will show. All time as in since the network's first charge.</comment>
   </data>
   <data name="coming_plans_line" xml:space="preserve">
-    <value>Ваші власні тарифи ChatGPT і Grok: увійдіть один раз і користуйтеся їхніми моделями в Bot на всіх своїх пристроях.</value>
+    <value>Ваші власні плани ChatGPT і Grok: увійдіть один раз і користуйтеся їхніми моделями в Bot на всіх своїх пристроях.</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Before the sdk serves the screen: one line, under Coming soon, on what it will do.</comment>
   </data>
   <data name="coming_soon" xml:space="preserve">
@@ -10417,8 +10421,8 @@
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: the new enclave has no name yet.</comment>
   </data>
   <data name="compute_launch_no_room" xml:space="preserve">
-    <value>Мережа з безкоштовним планом не може орендувати в нас хмарний комп’ютер, бо її схвалення залишаються на ваших власних пристроях. Ви можете налаштувати його у власному обліковому записі Google Cloud або AWS.</value>
-    <comment>The sheet that starts an enclave (T67 in DESIGN-UI.md), a private cloud computer: in place of the list of sellers, and as the reason why the button is off, for a network on the free plan. Its approvals are kept on the person's own devices, where our servers can't check them, so we rent it no machine. The person can still use an account of their own at Google Cloud or AWS.</comment>
+    <value>Налаштування та файли цієї мережі є на ваших власних пристроях. Тому орендувати анклав тут не можна, але можна використати анклав у вашій власній хмарі.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network starts an enclave: in the place of the list of sellers, for a network whose settings and files are on its own devices. We rent an enclave only to a network whose storage is with URnetwork. An enclave that the person runs in their own Google Cloud or AWS account works for it.</comment>
   </data>
   <data name="compute_launch_no_sellers" xml:space="preserve">
     <value>Зараз жоден продавець не пропонує цю машину.</value>
@@ -17865,7 +17869,7 @@
     <comment>The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: why there is none. The person's own settings of their models, which they can change, let none of URnetwork's models through.</comment>
   </data>
   <data name="model_none_plans" xml:space="preserve">
-    <value>Підключити власний тариф або ключ провайдера</value>
+    <value>Підключити власний план або ключ провайдера</value>
     <comment>The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: a button that opens the page where they connect a subscription that they already have, such as ChatGPT, or a key from their own account at an AI company.</comment>
   </data>
   <data name="model_none_unread" xml:space="preserve">
@@ -19507,7 +19511,7 @@
     <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over models that can't be chosen any more.</comment>
   </data>
   <data name="picker_group_plans" xml:space="preserve">
-    <value>У ваших тарифах</value>
+    <value>У ваших планах</value>
     <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over the models of the person's own subscriptions with other companies.</comment>
   </data>
   <data name="picker_group_providers" xml:space="preserve">
@@ -19631,7 +19635,7 @@
     <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the reason a model is recommended: it runs on the device and nothing is sent anywhere.</comment>
   </data>
   <data name="picker_why_plans" xml:space="preserve">
-    <value>Оплачується вашим тарифом</value>
+    <value>Оплачується вашим планом</value>
     <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the reason a model is recommended: a subscription the person already has with another company pays for it.</comment>
   </data>
   <data name="pin_app" xml:space="preserve">
@@ -19715,7 +19719,7 @@
     <comment>The Bot run's card when the person's ChatGPT or Grok plan reached its limit (T23 in DESIGN-UI.md): the run stopped, and the person picks wait, a local model, or a paid model with its price; nothing runs or is charged until they pick. ChatGPT and Grok are product names. In place of the reset time, when ChatGPT or Grok gave none.</comment>
   </data>
   <data name="plan_limit_title" xml:space="preserve">
-    <value>Ваш тариф {} вичерпав ліміт</value>
+    <value>Ваш план {} вичерпав ліміт</value>
     <comment>The Bot run's card when the person's ChatGPT or Grok plan reached its limit (T23 in DESIGN-UI.md): the run stopped, and the person picks wait, a local model, or a paid model with its price; nothing runs or is charged until they pick. ChatGPT and Grok are product names. The card's title: the person's plan at {name}, ChatGPT or Grok, reached its limit.</comment>
   </data>
   <data name="plan_limit_wait" xml:space="preserve">
@@ -19891,7 +19895,7 @@
     <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: for an enclave (a private server) that is stopped, so nothing can be done on it.</comment>
   </data>
   <data name="plans_failed" xml:space="preserve">
-    <value>Не вдалося прочитати ваші тарифи.</value>
+    <value>Не вдалося прочитати ваші плани.</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. When the plans could not be read; a Retry button follows.</comment>
   </data>
   <data name="plans_gateway_recorded" xml:space="preserve">
@@ -19923,7 +19927,7 @@
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line: the company's usage limit was reached, and resets at {time} (a time, such as "3:30 PM", or a day and a time, in the person's own format).</comment>
   </data>
   <data name="plans_off" xml:space="preserve">
-    <value>Політика вашої мережі вимкнула цей тариф.</value>
+    <value>Політика вашої мережі вимкнула цей план.</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line: the network's signed policy turned the plan off; its login is kept and unused.</comment>
   </data>
   <data name="plans_refused" xml:space="preserve">
@@ -21203,7 +21207,7 @@
     <comment>A program is a set of AI agents that work on a goal. Under its schedule, on a computer whose app starts it: the app itself does the work, so a run starts only while the app is open, in a window or in the menu bar or the notification area.</comment>
   </data>
   <data name="programs_schedule_failed_plan_limit" xml:space="preserve">
-    <value>Запуск, призначений на {}, не вдався: ваш тариф ШІ вичерпав свій ліміт.</value>
+    <value>Запуск, призначений на {}, не вдався: ваш план ШІ вичерпав свій ліміт.</value>
     <comment>A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, beside its next run: the last run failed, because the person's own subscription at an AI provider was used up for now. It resets by itself, and the next run still comes. {time} is the localized date and time that this run was due.</comment>
   </data>
   <data name="programs_schedule_failed_provider" xml:space="preserve">
@@ -21255,7 +21259,7 @@
     <comment>A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because the money that the person gave this schedule for a run or a month is used up. Says what to do.</comment>
   </data>
   <data name="programs_schedule_paused_model" xml:space="preserve">
-    <value>Призупинено: ШІ-модель цієї програми не можна використовувати. Перевірте доступ, ключ або тариф чи виберіть іншу модель. Потім відкрийте розклад і підтвердьте його ще раз.</value>
+    <value>Призупинено: ШІ-модель цієї програми не можна використовувати. Перевірте доступ, ключ або план чи виберіть іншу модель. Потім відкрийте розклад і підтвердьте його ще раз.</value>
     <comment>A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because its AI model can't be used: the access, the key at an AI provider or the subscription is gone. Says what to do.</comment>
   </data>
   <data name="programs_schedule_paused_program" xml:space="preserve">
@@ -23426,15 +23430,15 @@
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. This device's sign-in is of an older kind, which can't set up. The person signs out and in again.</comment>
   </data>
   <data name="set_up_free_plan" xml:space="preserve">
-    <value>У вашому тарифі кожен пристрій має власну пошту й сеанси. Вони не передаються між пристроями. Якщо ви втратите цей пристрій або видалите застосунок, вони зникнуть.</value>
+    <value>У вашому плані кожен пристрій має власну пошту й сеанси. Вони не передаються між пристроями. Якщо ви втратите цей пристрій або видалите застосунок, вони зникнуть.</value>
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. On a phone or tablet.</comment>
   </data>
   <data name="set_up_free_plan_browser" xml:space="preserve">
-    <value>У вашому тарифі кожен пристрій має власну пошту й сеанси. Вони не передаються між пристроями. Якщо ви втратите цей пристрій або очистите дані цього сайту, вони зникнуть.</value>
+    <value>У вашому плані кожен пристрій має власну пошту й сеанси. Вони не передаються між пристроями. Якщо ви втратите цей пристрій або очистите дані цього сайту, вони зникнуть.</value>
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. In a web browser.</comment>
   </data>
   <data name="set_up_free_plan_computer" xml:space="preserve">
-    <value>У вашому тарифі кожен пристрій має власну пошту й сеанси. Вони не передаються між пристроями. Якщо ви втратите цей комп’ютер, вони зникнуть.</value>
+    <value>У вашому плані кожен пристрій має власну пошту й сеанси. Вони не передаються між пристроями. Якщо ви втратите цей комп’ютер, вони зникнуть.</value>
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. On a computer.</comment>
   </data>
   <data name="set_up_intro" xml:space="preserve">
@@ -23522,7 +23526,7 @@
     <comment>Pending approvals: the name of a request in the list, and the title of its page: a new device waits to join the network.</comment>
   </data>
   <data name="settings_approval_id" xml:space="preserve">
-    <value>ID підтвердження</value>
+    <value>ID схвалення</value>
     <comment>Account Settings, pending approvals for the enrolled device. Approval ID</comment>
   </data>
   <data name="settings_approval_proposal" xml:space="preserve">
@@ -23542,7 +23546,7 @@
     <comment>Account Settings, pending approvals for the enrolled device. Confirm this decision?</comment>
   </data>
   <data name="settings_approvals_empty" xml:space="preserve">
-    <value>Ніщо не чекає на ваше підтвердження.</value>
+    <value>Ніщо не чекає на ваше схвалення.</value>
     <comment>Settings &gt; Pending approvals: nothing waits for the person</comment>
   </data>
   <data name="settings_approvals_presence" xml:space="preserve">
@@ -23682,7 +23686,7 @@
     <comment>Status of the recorded personal acknowledgment and whether it covers current use. Current version needs acknowledgment</comment>
   </data>
   <data name="settings_group_approvals" xml:space="preserve">
-    <value>Підтвердження</value>
+    <value>Схвалення</value>
     <comment>Settings, the sidecar's part: the title over Pending approvals and Automatic approvals</comment>
   </data>
   <data name="settings_group_devices" xml:space="preserve">
@@ -23694,7 +23698,7 @@
     <comment>Settings on a Mac, in the System group: the button under settings_startup_login_items. It opens the Login Items page of the Mac's System Settings.</comment>
   </data>
   <data name="settings_pending_approvals" xml:space="preserve">
-    <value>Запити на підтвердження</value>
+    <value>Запити на схвалення</value>
     <comment>Account Settings, pending approvals for the enrolled device. Pending approvals</comment>
   </data>
   <data name="settings_rate_urnetwork" xml:space="preserve">
@@ -27628,7 +27632,7 @@
     <comment>Team (TM1). The question before the switch is turned off.</comment>
   </data>
   <data name="team_charges_who" xml:space="preserve">
-    <value>Це може змінити власник, адміністратор або адміністратор платежів.</value>
+    <value>Це може змінити власник, адміністратор або адміністратор оплати.</value>
     <comment>Team (TM1). Under the same switch, for a member who can only see it. The three are roles.</comment>
   </data>
   <data name="team_create_continuity" xml:space="preserve">
@@ -27952,7 +27956,7 @@
     <comment>Team People (TM1): Team directory role: person who performs audits.</comment>
   </data>
   <data name="team_people_role_billing_admin" xml:space="preserve">
-    <value>Адміністратор платежів</value>
+    <value>Адміністратор оплати</value>
     <comment>Team People (TM1): Team directory role: administrator responsible for the Team's billing.</comment>
   </data>
   <data name="team_people_role_it_admin" xml:space="preserve">
@@ -28172,7 +28176,7 @@
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Beside a person who is in the role, but whose rights nobody has signed.</comment>
   </data>
   <data name="team_right_billing" xml:space="preserve">
-    <value>Переглядати й змінювати тариф, місця та оплату</value>
+    <value>Переглядати й змінювати план, місця та оплату</value>
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. One right that a role can give, as a row with a switch.</comment>
   </data>
   <data name="team_right_change" xml:space="preserve">
@@ -28476,7 +28480,7 @@
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Whom a rule is about: the Team’s auditors.</comment>
   </data>
   <data name="team_rule_bad_approvers" xml:space="preserve">
-    <value>Тариф команди допускає одне схвалення, а не два.</value>
+    <value>План команди допускає одне схвалення, а не два.</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.</comment>
   </data>
   <data name="team_rule_bad_directory" xml:space="preserve">
@@ -28492,7 +28496,7 @@
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.</comment>
   </data>
   <data name="team_rule_bad_limit" xml:space="preserve">
-    <value>У тарифі команди немає місця для нових правил і груп.</value>
+    <value>У плані команди немає місця для нових правил і груп.</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.</comment>
   </data>
   <data name="team_rule_bad_network" xml:space="preserve">
@@ -28536,7 +28540,7 @@
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor and in the review: why the policy doesn’t take a rule.</comment>
   </data>
   <data name="team_rule_bad_too_long" xml:space="preserve">
-    <value>Тариф команди не допускає такого довгого доступу.</value>
+    <value>План команди не допускає такого довгого доступу.</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.</comment>
   </data>
   <data name="team_rule_bad_via" xml:space="preserve">
@@ -28887,6 +28891,10 @@
     <value>У політиці є й частини, яких тут не показано. Вони залишаться як є: {}</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Under the rules. {parts} are the policy’s own keys, such as hosts, ssh.</comment>
   </data>
+  <data name="team_rules_left_bridge" xml:space="preserve">
+    <value>Адреси Bridge команди</value>
+    <comment>Access rules (TM7): one of the settings that a save leaves out, or that it saves with its own. The range of addresses that the team’s devices, enclaves and services have on Bridge, URnetwork’s private network between a team’s devices.</comment>
+  </data>
   <data name="team_rules_left_other" xml:space="preserve">
     <value>Інші налаштування</value>
     <comment>Access rules (TM7): one of the settings that a save leaves out, of a kind that this version of the app does not know.</comment>
@@ -28966,6 +28974,14 @@
   <data name="team_rules_own_sessions_some" xml:space="preserve">
     <value>Правила дозволяють це лише деяким людям.</value>
     <comment>Access rules (TM7): under the switch for people’s own Bot sessions, when it is neither on nor off.</comment>
+  </data>
+  <data name="team_rules_pending" xml:space="preserve">
+    <value>Ці налаштування змінив хтось інший. Вони ще не чинні. Після збереження вони теж наберуть чинності.</value>
+    <comment>Access rules (TM7): in the question before a change is saved, under the heading Saved with this (team_rules_pending_title). Somebody else, who may do so, changed these settings of the team on their own device, and nobody has published them yet. In force = the team’s devices follow it.</comment>
+  </data>
+  <data name="team_rules_pending_title" xml:space="preserve">
+    <value>Збережеться разом із цим</value>
+    <comment>Access rules (TM7): in the question before a change is saved, the heading over settings that somebody else changed and that come in force together with this save. Each stands with the person who signed it. The opposite section says Left out.</comment>
   </data>
   <data name="team_rules_people" xml:space="preserve">
     <value>Указані вперше</value>
@@ -29236,7 +29252,7 @@
     <comment>Sign another admin’s change of a team (Team, Access rules, Waiting): some changes of the admins need the signatures of several admins. To sign is an admin’s device signing the change, not signing in. Over the button. {count} is a number of 1 or more.</comment>
   </data>
   <data name="team_sign_on_approvals" xml:space="preserve">
-    <value>Схваліть або відхиліть цей пристрій у розділі «Підтвердження».</value>
+    <value>Схваліть або відхиліть цей пристрій у розділі «Схвалення».</value>
     <comment>Sign another admin’s change of a team (Team, Access rules, Waiting): some changes of the admins need the signatures of several admins. To sign is an admin’s device signing the change, not signing in. In the button’s place, for a device that waits to be let in. Approvals is the page settings_group_approvals, which a button beside it opens.</comment>
   </data>
   <data name="team_sign_owed" xml:space="preserve">
@@ -29686,6 +29702,10 @@
   <data name="templates_signed" xml:space="preserve">
     <value>Від URnetwork, підписано разом із цим випуском</value>
     <comment>Android Programs gallery and install review. From URnetwork, signed with this release.</comment>
+  </data>
+  <data name="templates_skill_reworded" xml:space="preserve">
+    <value>З навичкою в іншому формулюванні</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the score of the runs that could open the same skill in other words, which shows how much the wording alone changes the result.</comment>
   </data>
   <data name="templates_skill_wordings" xml:space="preserve">
     <value>З навичкою і без неї</value>
@@ -30319,11 +30339,11 @@
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the model gave no answer, however often it was asked.</comment>
   </data>
   <data name="tuning_pause_plan" xml:space="preserve">
-    <value>Очікування ліміту вашого тарифу</value>
+    <value>Очікування ліміту вашого плану</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the person's plan at an AI provider lets no more calls through for now.</comment>
   </data>
   <data name="tuning_pause_plan_until" xml:space="preserve">
-    <value>Очікування ліміту вашого тарифу до {}</value>
+    <value>Очікування ліміту вашого плану до {}</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): as tuning_pause_plan, where the end is known. {time} is a day and a time.</comment>
   </data>
   <data name="tuning_pause_refused" xml:space="preserve">
@@ -30831,7 +30851,7 @@
     <comment>A button on the desktop apps where Burner, Bot, Support and Account say why they can't reach ur, the program of URnetwork that runs in the background on a computer. ur is a program's name, always lower case, never translated. Joins this computer's ur to the signed-in network.</comment>
   </data>
   <data name="ur_set_up_limit" xml:space="preserve">
-    <value>Ця мережа має стільки пристроїв, скільки дозволяє її тариф</value>
+    <value>Ця мережа має стільки пристроїв, скільки дозволяє її план</value>
     <comment>The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. The person pressed Set up this computer, and the network already has the most devices its plan holds.</comment>
   </data>
   <data name="ur_set_up_unready" xml:space="preserve">
@@ -31215,6 +31235,10 @@
   <data name="waiting_code_removed" xml:space="preserve">
     <value>Цей пристрій вилучено з вашої мережі. Увійдіть на ньому знову, а потім введіть свої 12 слів.</value>
     <comment>A signed-in device that the person's recovery code, 12 words they wrote down, let into their network. Another device removed it before the words were entered the second time. Every page shows this in place of its content, with a button that signs in again. 'On it' is this same device.</comment>
+  </data>
+  <data name="waiting_code_signature" xml:space="preserve">
+    <value>Перш ніж цей пристрій отримає доступ, адміністратор або інший власник має поставити підпис. Попросіть когось із них.</value>
+    <comment>The page of a signed-in device of a team that is not in its network yet, after its Owner entered their recovery code there (12 words the person wrote down). The code alone isn’t enough, or no longer. To sign = that person approves the device on a device of their own. To get in = to be let into the network, not to open a door. Owner and admin are roles of a team.</comment>
   </data>
   <data name="waiting_code_stopped" xml:space="preserve">
     <value>Інший пристрій зупинив це. Цей пристрій усе ще чекає.</value>

@@ -2785,6 +2785,10 @@
     <value>Η νέα συσκευή αποκτά πρόσβαση τρεις ημέρες μετά την έναρξη της ανάκτησης, εκτός αν τη σταματήσει ένας ιδιοκτήτης ή άλλη συσκευή αυτού του ατόμου.</value>
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
   </data>
+  <data name="approval_note_does_recover_same_code" xml:space="preserve">
+    <value>Αυτή η συσκευή απέκτησε πρόσβαση με τον ίδιο κωδικό ανάκτησης, οπότε η απόρριψη δεν σταματά αυτή την ανάκτηση. Η νέα συσκευή θα χρειάζεται τότε και την υπογραφή ενός διαχειριστή. Άλλος ιδιοκτήτης μπορεί να τη σταματήσει.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that the same code let in earlier: either the Owner’s own device or that of a thief, which nobody can tell. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
+  </data>
   <data name="approval_note_does_recover_signed" xml:space="preserve">
     <value>Η νέα συσκευή αποκτά πρόσβαση όταν περάσουν τρεις ημέρες και υπογράψουν αρκετοί διαχειριστές, εκτός αν το σταματήσει ένας ιδιοκτήτης ή διαχειριστής.</value>
     <comment>Pending approvals, the page of a recovery that somebody started with a recovery code, for a person who isn’t an Owner: what it takes until the new device gets in, a sentence under Recovery started.</comment>
@@ -2798,7 +2802,7 @@
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A program runs by the clock; the times and the limits stand on the page.</comment>
   </data>
   <data name="approval_note_does_scheduled" xml:space="preserve">
-    <value>Το πρόγραμμα εκτέλεσης ζητά εδώ την έγκρισή σας.</value>
+    <value>Το χρονοδιάγραμμα του προγράμματος ζητά εδώ την έγκρισή σας.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A program that runs by the clock asks before this act, each time.</comment>
   </data>
   <data name="approval_note_does_send_device" xml:space="preserve">
@@ -9989,11 +9993,11 @@
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button, and the title of the sheet it opens: buy credit for the balance.</comment>
   </data>
   <data name="compute_at_risk_enclaves.one" xml:space="preserve">
-    <value>{} enclave θα σταματούσε αν εξαντληθεί το υπόλοιπο</value>
+    <value>{} θύλακας θα σταματούσε αν εξαντληθεί το υπόλοιπο</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under a low balance: {count} enclaves (private servers the network runs) would stop if the balance runs out.</comment>
   </data>
   <data name="compute_at_risk_enclaves.other" xml:space="preserve">
-    <value>{} enclaves θα σταματούσαν αν εξαντληθεί το υπόλοιπο</value>
+    <value>{} θύλακες θα σταματούσαν αν εξαντληθεί το υπόλοιπο</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under a low balance: {count} enclaves (private servers the network runs) would stop if the balance runs out.</comment>
   </data>
   <data name="compute_auto_renew_turn_on" xml:space="preserve">
@@ -10129,8 +10133,8 @@
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: the new enclave has no name yet.</comment>
   </data>
   <data name="compute_launch_no_room" xml:space="preserve">
-    <value>Ένα δίκτυο με δωρεάν πλάνο δεν μπορεί να νοικιάσει από εμάς υπολογιστή στο cloud, γιατί οι εγκρίσεις του μένουν στις δικές σας συσκευές. Μπορείτε να ρυθμίσετε έναν στον δικό σας λογαριασμό Google Cloud ή AWS.</value>
-    <comment>The sheet that starts an enclave (T67 in DESIGN-UI.md), a private cloud computer: in place of the list of sellers, and as the reason why the button is off, for a network on the free plan. Its approvals are kept on the person's own devices, where our servers can't check them, so we rent it no machine. The person can still use an account of their own at Google Cloud or AWS.</comment>
+    <value>Οι ρυθμίσεις και τα αρχεία αυτού του δικτύου βρίσκονται στις δικές σας συσκευές. Γι’ αυτό δεν μπορείτε να νοικιάσετε θύλακα εδώ, αλλά μπορείτε να χρησιμοποιήσετε έναν στο δικό σας cloud.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network starts an enclave: in the place of the list of sellers, for a network whose settings and files are on its own devices. We rent an enclave only to a network whose storage is with URnetwork. An enclave that the person runs in their own Google Cloud or AWS account works for it.</comment>
   </data>
   <data name="compute_launch_no_sellers" xml:space="preserve">
     <value>Κανένας πωλητής δεν προσφέρει αυτό το μηχάνημα τώρα.</value>
@@ -10509,7 +10513,7 @@
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a button that asks the network's admins for a plan.</comment>
   </data>
   <data name="compute_request_sent" xml:space="preserve">
-    <value>Στάλθηκε στους Κατόχους και τους Διαχειριστές χρεώσεων του δικτύου σας.</value>
+    <value>Στάλθηκε στους Ιδιοκτήτες και τους Διαχειριστές χρεώσεων του δικτύου σας.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: asking the network's admins for a plan was sent.</comment>
   </data>
   <data name="compute_reserve_failed" xml:space="preserve">
@@ -10577,7 +10581,7 @@
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A service: corrections support made to the balance.</comment>
   </data>
   <data name="compute_service_enclaves" xml:space="preserve">
-    <value>Enclaves</value>
+    <value>Θύλακες</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A service: enclaves, private servers the network runs for its agents.</comment>
   </data>
   <data name="compute_service_inference" xml:space="preserve">
@@ -10609,7 +10613,7 @@
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the balance once the network was deleted.</comment>
   </data>
   <data name="compute_state_grace" xml:space="preserve">
-    <value>Το υπόλοιπο εξαντλήθηκε: νέες κλήσεις μοντέλων και αναζητήσεις απορρίπτονται και τα ενεργά enclaves σταματούν σταδιακά.</value>
+    <value>Το υπόλοιπο εξαντλήθηκε: νέες κλήσεις μοντέλων και αναζητήσεις απορρίπτονται και οι ενεργοί θύλακες σταματούν σταδιακά.</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under the balance once it reached zero.</comment>
   </data>
   <data name="compute_state_low" xml:space="preserve">
@@ -10617,7 +10621,7 @@
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under the balance.</comment>
   </data>
   <data name="compute_state_suspended" xml:space="preserve">
-    <value>Η υπολογιστική ισχύς έχει ανασταλεί: τα απομακρυσμένα μοντέλα απορρίπτονται και τα enclaves σταματούν μέχρι να προστεθεί πίστωση.</value>
+    <value>Η υπολογιστική ισχύς έχει ανασταλεί: τα απομακρυσμένα μοντέλα απορρίπτονται και οι θύλακες σταματούν μέχρι να προστεθεί πίστωση.</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under the balance once it fell well below zero.</comment>
   </data>
   <data name="compute_storage_delete_days.one" xml:space="preserve">
@@ -20378,7 +20382,7 @@
     <comment>Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. On a program's row, where its agents run: another of the person's devices whose name is not known.</comment>
   </data>
   <data name="programs_place_enclave" xml:space="preserve">
-    <value>Enclave</value>
+    <value>Θύλακας</value>
     <comment>Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. On a program's row, where its agents run: one of the person's enclaves, a protected computer in the cloud that runs agents.</comment>
   </data>
   <data name="programs_place_this_device" xml:space="preserve">
@@ -20442,7 +20446,7 @@
     <comment>Android Programs T18, standing thread approval. Update the pull request</comment>
   </data>
   <data name="programs_reach_unread" xml:space="preserve">
-    <value>Δεν ήταν δυνατή η ανάγνωση όσων μπορεί να χρησιμοποιεί και να ξοδεύει τώρα αυτός ο προγραμματισμός. Ό,τι δεν καταχωρίσετε ξανά δεν θα επιτρέπεται πλέον.</value>
+    <value>Δεν ήταν δυνατή η ανάγνωση όσων μπορεί να χρησιμοποιεί και να ξοδεύει τώρα αυτό το χρονοδιάγραμμα. Ό,τι δεν καταχωρίσετε ξανά δεν θα επιτρέπεται πλέον.</value>
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Editing a schedule whose present permissions and limits could not be loaded: whatever the member doesn't enter again is switched off.</comment>
   </data>
   <data name="programs_recipients" xml:space="preserve">
@@ -20802,7 +20806,7 @@
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The body of the question before a program's schedule is removed.</comment>
   </data>
   <data name="programs_unschedule_title" xml:space="preserve">
-    <value>Κατάργηση του προγραμματισμού του {};</value>
+    <value>Κατάργηση του χρονοδιαγράμματος του {};</value>
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The title of the question before a program's schedule is removed. The name of the program.</comment>
   </data>
   <data name="programs_weekly" xml:space="preserve">
@@ -28015,6 +28019,10 @@
     <value>Η πολιτική έχει και μέρη που δεν φαίνονται εδώ. Μένουν όπως είναι: {}</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Under the rules. {parts} are the policy’s own keys, such as hosts, ssh.</comment>
   </data>
+  <data name="team_rules_left_bridge" xml:space="preserve">
+    <value>Οι διευθύνσεις Bridge της ομάδας</value>
+    <comment>Access rules (TM7): one of the settings that a save leaves out, or that it saves with its own. The range of addresses that the team’s devices, enclaves and services have on Bridge, URnetwork’s private network between a team’s devices.</comment>
+  </data>
   <data name="team_rules_left_other" xml:space="preserve">
     <value>Άλλες ρυθμίσεις</value>
     <comment>Access rules (TM7): one of the settings that a save leaves out, of a kind that this version of the app does not know.</comment>
@@ -28094,6 +28102,14 @@
   <data name="team_rules_own_sessions_some" xml:space="preserve">
     <value>Οι κανόνες το επιτρέπουν μόνο σε ορισμένα άτομα.</value>
     <comment>Access rules (TM7): under the switch for people’s own Bot sessions, when it is neither on nor off.</comment>
+  </data>
+  <data name="team_rules_pending" xml:space="preserve">
+    <value>Κάποιος άλλος άλλαξε αυτές τις ρυθμίσεις. Δεν ισχύουν ακόμη. Με την αποθήκευση τίθενται κι αυτές σε ισχύ.</value>
+    <comment>Access rules (TM7): in the question before a change is saved, under the heading Saved with this (team_rules_pending_title). Somebody else, who may do so, changed these settings of the team on their own device, and nobody has published them yet. In force = the team’s devices follow it.</comment>
+  </data>
+  <data name="team_rules_pending_title" xml:space="preserve">
+    <value>Αποθηκεύονται μαζί</value>
+    <comment>Access rules (TM7): in the question before a change is saved, the heading over settings that somebody else changed and that come in force together with this save. Each stands with the person who signed it. The opposite section says Left out.</comment>
   </data>
   <data name="team_rules_people" xml:space="preserve">
     <value>Αναφέρονται για πρώτη φορά</value>
@@ -28806,6 +28822,10 @@
   <data name="templates_signed" xml:space="preserve">
     <value>Από την URnetwork, με υπογραφή μαζί με αυτή την έκδοση</value>
     <comment>Android Programs gallery and install review. From URnetwork, signed with this release.</comment>
+  </data>
+  <data name="templates_skill_reworded" xml:space="preserve">
+    <value>Με τη δεξιότητα, με άλλη διατύπωση</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the score of the runs that could open the same skill in other words, which shows how much the wording alone changes the result.</comment>
   </data>
   <data name="templates_skill_wordings" xml:space="preserve">
     <value>Με και χωρίς τη δεξιότητα</value>
@@ -30319,6 +30339,10 @@
   <data name="waiting_code_removed" xml:space="preserve">
     <value>Αυτή η συσκευή αφαιρέθηκε από το δίκτυό σας. Συνδεθείτε ξανά σε αυτή και μετά εισαγάγετε τις 12 λέξεις σας.</value>
     <comment>A signed-in device that the person's recovery code, 12 words they wrote down, let into their network. Another device removed it before the words were entered the second time. Every page shows this in place of its content, with a button that signs in again. 'On it' is this same device.</comment>
+  </data>
+  <data name="waiting_code_signature" xml:space="preserve">
+    <value>Πριν αποκτήσει πρόσβαση αυτή η συσκευή, πρέπει να υπογράψει ένας διαχειριστής ή άλλος ιδιοκτήτης. Ζητήστε το από έναν από αυτούς.</value>
+    <comment>The page of a signed-in device of a team that is not in its network yet, after its Owner entered their recovery code there (12 words the person wrote down). The code alone isn’t enough, or no longer. To sign = that person approves the device on a device of their own. To get in = to be let into the network, not to open a door. Owner and admin are roles of a team.</comment>
   </data>
   <data name="waiting_code_stopped" xml:space="preserve">
     <value>Άλλη συσκευή το σταμάτησε. Αυτή η συσκευή περιμένει ακόμη.</value>

@@ -2777,6 +2777,10 @@
     <value>Perangkat baru mendapat akses tiga hari setelah pemulihan dimulai, kecuali dihentikan oleh seorang Pemilik atau perangkat lain milik orang ini.</value>
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
   </data>
+  <data name="approval_note_does_recover_same_code" xml:space="preserve">
+    <value>Perangkat ini mendapat akses dengan kode pemulihan yang sama, jadi menolak tidak menghentikan pemulihan ini. Setelah itu perangkat baru juga memerlukan tanda tangan seorang admin. Pemilik lain dapat menghentikannya.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that the same code let in earlier: either the Owner’s own device or that of a thief, which nobody can tell. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
+  </data>
   <data name="approval_note_does_recover_signed" xml:space="preserve">
     <value>Perangkat baru mendapat akses setelah tiga hari berlalu dan cukup banyak admin menandatangani, kecuali dihentikan oleh seorang Pemilik atau admin.</value>
     <comment>Pending approvals, the page of a recovery that somebody started with a recovery code, for a person who isn’t an Owner: what it takes until the new device gets in, a sentence under Recovery started.</comment>
@@ -9425,7 +9429,7 @@ cara yang benar</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. On AWS's card: who bills the person, as Google Cloud's card says it.</comment>
   </data>
   <data name="cloud_aws_enclave_regions" xml:space="preserve">
-    <value>Enclave-nya hanya berjalan di US East (Ohio) dan Europe (Ireland).</value>
+    <value>Enklave-nya hanya berjalan di US East (Ohio) dan Europe (Ireland).</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. On AWS's card, under an enclave line: where AWS runs the enclaves. US East (Ohio) and Europe (Ireland) are AWS's own region names; keep them as written.</comment>
   </data>
   <data name="cloud_aws_sign_in_console" xml:space="preserve">
@@ -9525,7 +9529,7 @@ cara yang benar</value>
     <comment>Cloud setup: what the app keeps on this device afterwards. A disclosure: keep every part.</comment>
   </data>
   <data name="cloud_kind_agents_enclave" xml:space="preserve">
-    <value>Enclave agen untuk Anda</value>
+    <value>Enklave agen untuk Anda</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. A line on a cloud's card naming what it can make here: an enclave where this person's AI agents run (keep enclave as in bot_harnesses_enclaves).</comment>
   </data>
   <data name="cloud_kind_indexer" xml:space="preserve">
@@ -9533,7 +9537,7 @@ cara yang benar</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. A line on a cloud's card naming what it can make here: an indexer, a standard VM that keeps the network's mail, search and storage (keep the word as in burner_indexer).</comment>
   </data>
   <data name="cloud_kind_indexer_enclave" xml:space="preserve">
-    <value>Enclave pengindeks jaringan</value>
+    <value>Enklave pengindeks jaringan</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. A line on a cloud's card naming what it can make here: the network's indexer enclave, a confidential VM doing an indexer's work (keep enclave as in bot_harnesses_enclaves).</comment>
   </data>
   <data name="cloud_label_sev_google" xml:space="preserve">
@@ -9589,7 +9593,7 @@ cara yang benar</value>
     <comment>Under the steps while a cloud machine is made.</comment>
   </data>
   <data name="cloud_making_keep_open" xml:space="preserve">
-    <value>Biarkan aplikasi terbuka sampai enclave siap. Jika aplikasi tertutup, enclave tidak bisa diselesaikan.</value>
+    <value>Biarkan aplikasi terbuka sampai enklave siap. Jika aplikasi tertutup, enklave tidak bisa diselesaikan.</value>
     <comment>On a phone or tablet, under the steps while an enclave is being made in the person's own Google Cloud or AWS account, after cloud_making_goes_on: the system may close the app once the person leaves it, and only the running app can finish the enclave. enclave: a sealed, confidential machine (the word as in cloud_kind_agents_enclave).</comment>
   </data>
   <data name="cloud_notice_deleted" xml:space="preserve">
@@ -9701,7 +9705,7 @@ cara yang benar</value>
     <comment>Burner's indexer setup (B10 in DESIGN-UI.md): the row that opens the cloud setup wizard (CL1), to make an indexer or an enclave in the person's own Google Cloud or AWS account.</comment>
   </data>
   <data name="cloud_setup_entry_line" xml:space="preserve">
-    <value>Pengindeks atau enclave di akun Google Cloud atau AWS Anda, ditagih di sana.</value>
+    <value>Pengindeks atau enklave di akun Google Cloud atau AWS Anda, ditagih di sana.</value>
     <comment>Burner's indexer setup (B10 in DESIGN-UI.md): under In your own cloud, what it makes and who bills it. Google Cloud and AWS are product names.</comment>
   </data>
   <data name="cloud_setup_in_app" xml:space="preserve">
@@ -9777,7 +9781,7 @@ cara yang benar</value>
     <comment>Cloud setup, what to make: a switch that makes the machine hold the network's storage.</comment>
   </data>
   <data name="cloud_unfinished_line" xml:space="preserve">
-    <value>Enclave ini tidak bisa diselesaikan. Selama belum dihapus, biayanya mungkin tetap berjalan di akun {} Anda.</value>
+    <value>Enklave ini tidak bisa diselesaikan. Selama belum dihapus, biayanya mungkin tetap berjalan di akun {} Anda.</value>
     <comment>Under cloud_unfinished_title, beside a Delete button. cloud is the cloud's name, Google Cloud or AWS. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).</comment>
   </data>
   <data name="cloud_unfinished_signin" xml:space="preserve">
@@ -9785,7 +9789,7 @@ cara yang benar</value>
     <comment>In place of cloud_unfinished_line once a delete was refused for lack of a sign-in, beside a button that signs in: part of it may be gone already. cloud is the cloud's name, Google Cloud or AWS.</comment>
   </data>
   <data name="cloud_unfinished_title" xml:space="preserve">
-    <value>Ada enclave yang belum selesai</value>
+    <value>Ada enklave yang belum selesai</value>
     <comment>The cloud computers' page and one line on Bot's first page: the app was closed while an enclave was being made, and what was made of it is still in the person's cloud. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).</comment>
   </data>
   <data name="cloud_waits_approval" xml:space="preserve">
@@ -9813,7 +9817,7 @@ cara yang benar</value>
     <comment>Screen reader state of a row that shows or hides a section below it (Advanced, Why?): the section is hidden. The counterpart of expanded. Windows: the Sessions page's group headings, read as the heading's item status.</comment>
   </data>
   <data name="coming_bot_line" xml:space="preserve">
-    <value>AI pribadi yang menjalankan model lokal atau model di enclave aman, dengan pekerjaan setiap agen terlihat jelas.</value>
+    <value>AI pribadi yang menjalankan model lokal atau model di enklave aman, dengan pekerjaan setiap agen terlihat jelas.</value>
     <comment>The Bot tab (T1) before it is built: one line, under Coming soon, on what Bot will be. Bot is called private, never fully private (Q-OB-17). An agent is an AI agent; a secure enclave is a sealed machine in the cloud.</comment>
   </data>
   <data name="coming_compute_balance_line" xml:space="preserve">
@@ -9853,7 +9857,7 @@ cara yang benar</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button, and the title of the sheet it opens: buy credit for the balance.</comment>
   </data>
   <data name="compute_at_risk_enclaves.other" xml:space="preserve">
-    <value>{} enclave akan berhenti jika saldo habis</value>
+    <value>{} enklave akan berhenti jika saldo habis</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under a low balance: {count} enclaves (private servers the network runs) would stop if the balance runs out.</comment>
   </data>
   <data name="compute_auto_renew_turn_on" xml:space="preserve">
@@ -9917,7 +9921,7 @@ cara yang benar</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a coin was chosen to pay for credit with, and the amount was lowered to the most a coin may pay at once.</comment>
   </data>
   <data name="compute_for_enclaves" xml:space="preserve">
-    <value>Untuk enclave</value>
+    <value>Untuk enklave</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: enclaves, private servers the network runs for its agents.</comment>
   </data>
   <data name="compute_for_models" xml:space="preserve">
@@ -9969,7 +9973,7 @@ cara yang benar</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: starting an enclave (a private server) was stopped because the seller's terms are not those shown before.</comment>
   </data>
   <data name="compute_launch_failed" xml:space="preserve">
-    <value>Itu belum berhasil. Periksa enclave Anda, lalu coba lagi.</value>
+    <value>Itu belum berhasil. Periksa enklave Anda, lalu coba lagi.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: starting an enclave (a private server) didn't go through, and it isn't certain that nothing started.</comment>
   </data>
   <data name="compute_launch_machine" xml:space="preserve">
@@ -9977,16 +9981,16 @@ cara yang benar</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of an enclave's machine size, such as cpu-1.</comment>
   </data>
   <data name="compute_launch_name" xml:space="preserve">
-    <value>Nama enclave</value>
+    <value>Nama enklave</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of the field with an enclave's (a private server's) name.</comment>
   </data>
   <data name="compute_launch_name_needed" xml:space="preserve">
-    <value>Beri nama enclave dulu.</value>
+    <value>Beri nama enklave dulu.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: the new enclave has no name yet.</comment>
   </data>
   <data name="compute_launch_no_room" xml:space="preserve">
-    <value>Jaringan dengan paket gratis tidak dapat menyewa komputer cloud dari kami, karena persetujuannya tetap di perangkat Anda sendiri. Anda dapat menyiapkannya di akun Google Cloud atau AWS Anda sendiri.</value>
-    <comment>The sheet that starts an enclave (T67 in DESIGN-UI.md), a private cloud computer: in place of the list of sellers, and as the reason why the button is off, for a network on the free plan. Its approvals are kept on the person's own devices, where our servers can't check them, so we rent it no machine. The person can still use an account of their own at Google Cloud or AWS.</comment>
+    <value>Pengaturan dan file jaringan ini ada di perangkat Anda sendiri. Karena itu Anda tidak bisa menyewa enklave di sini, tetapi bisa memakai enklave di cloud Anda sendiri.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network starts an enclave: in the place of the list of sellers, for a network whose settings and files are on its own devices. We rent an enclave only to a network whose storage is with URnetwork. An enclave that the person runs in their own Google Cloud or AWS account works for it.</comment>
   </data>
   <data name="compute_launch_no_sellers" xml:space="preserve">
     <value>Saat ini tidak ada penjual yang menawarkan mesin ini.</value>
@@ -10429,7 +10433,7 @@ cara yang benar</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A service: corrections support made to the balance.</comment>
   </data>
   <data name="compute_service_enclaves" xml:space="preserve">
-    <value>Enclave</value>
+    <value>Enklave</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A service: enclaves, private servers the network runs for its agents.</comment>
   </data>
   <data name="compute_service_inference" xml:space="preserve">
@@ -10461,7 +10465,7 @@ cara yang benar</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the balance once the network was deleted.</comment>
   </data>
   <data name="compute_state_grace" xml:space="preserve">
-    <value>Saldo habis: panggilan model dan penelusuran baru ditolak, dan enclave yang berjalan perlahan berhenti.</value>
+    <value>Saldo habis: panggilan model dan penelusuran baru ditolak, dan enklave yang berjalan perlahan berhenti.</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under the balance once it reached zero.</comment>
   </data>
   <data name="compute_state_low" xml:space="preserve">
@@ -10469,7 +10473,7 @@ cara yang benar</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under the balance.</comment>
   </data>
   <data name="compute_state_suspended" xml:space="preserve">
-    <value>Komputasi ditangguhkan: model jarak jauh ditolak dan enclave dihentikan sampai kredit ditambahkan.</value>
+    <value>Komputasi ditangguhkan: model jarak jauh ditolak dan enklave dihentikan sampai kredit ditambahkan.</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under the balance once it fell well below zero.</comment>
   </data>
   <data name="compute_storage_delete_days.other" xml:space="preserve">
@@ -17377,7 +17381,7 @@ kami kirimkan untuk memverifikasi identitas Anda.</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. A way: the calls leave from this phone itself.</comment>
   </data>
   <data name="models_exits_enclave" xml:space="preserve">
-    <value>{}, enclave Anda</value>
+    <value>{}, enklave Anda</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. A way: one of the person's enclaves by its name {name}.</comment>
   </data>
   <data name="models_exits_exit" xml:space="preserve">
@@ -17409,7 +17413,7 @@ kami kirimkan untuk memverifikasi identitas Anda.</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under This device: what the AI company sees. With the phone's VPN on, the call goes through the VPN.</comment>
   </data>
   <data name="models_exits_sees_enclave" xml:space="preserve">
-    <value>Perusahaan melihat alamat enclave Anda</value>
+    <value>Perusahaan melihat alamat enklave Anda</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under an enclave: what the AI company sees.</comment>
   </data>
   <data name="models_exits_sees_exit" xml:space="preserve">
@@ -21287,11 +21291,11 @@ yang berjalan di perangkat komunitas di banyak pilihan negara.</value>
     <comment>Button of quit_enclave_title: quits the app although the enclave is lost.</comment>
   </data>
   <data name="quit_enclave_line" xml:space="preserve">
-    <value>Jika Anda keluar, enclave ini tidak bisa diselesaikan nanti. Anda harus menghapusnya, dan sampai saat itu biayanya mungkin berjalan di akun cloud Anda.</value>
+    <value>Jika Anda keluar, enklave ini tidak bisa diselesaikan nanti. Anda harus menghapusnya, dan sampai saat itu biayanya mungkin berjalan di akun cloud Anda.</value>
     <comment>Under quit_enclave_title, over the buttons quit_keep_open and quit_anyway. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).</comment>
   </data>
   <data name="quit_enclave_title" xml:space="preserve">
-    <value>Keluar sekarang? Enclave sedang dibuat</value>
+    <value>Keluar sekarang? Enklave sedang dibuat</value>
     <comment>Desktop, the question as the person quits the app while an enclave is being made that can't be finished later. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).</comment>
   </data>
   <data name="quit_keep_open" xml:space="preserve">
@@ -27579,6 +27583,10 @@ sebagaimana mestinya.</value>
     <value>Kebijakan juga punya bagian yang tidak ditampilkan di sini. Bagian itu tetap seperti semula: {}</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Under the rules. {parts} are the policy’s own keys, such as hosts, ssh.</comment>
   </data>
+  <data name="team_rules_left_bridge" xml:space="preserve">
+    <value>Alamat Bridge tim</value>
+    <comment>Access rules (TM7): one of the settings that a save leaves out, or that it saves with its own. The range of addresses that the team’s devices, enclaves and services have on Bridge, URnetwork’s private network between a team’s devices.</comment>
+  </data>
   <data name="team_rules_left_other" xml:space="preserve">
     <value>Setelan lain</value>
     <comment>Access rules (TM7): one of the settings that a save leaves out, of a kind that this version of the app does not know.</comment>
@@ -27658,6 +27666,14 @@ sebagaimana mestinya.</value>
   <data name="team_rules_own_sessions_some" xml:space="preserve">
     <value>Aturan hanya mengizinkan sebagian orang melakukan ini.</value>
     <comment>Access rules (TM7): under the switch for people’s own Bot sessions, when it is neither on nor off.</comment>
+  </data>
+  <data name="team_rules_pending" xml:space="preserve">
+    <value>Orang lain mengubah setelan ini. Setelan ini belum berlaku. Dengan menyimpan, setelan ini juga mulai berlaku.</value>
+    <comment>Access rules (TM7): in the question before a change is saved, under the heading Saved with this (team_rules_pending_title). Somebody else, who may do so, changed these settings of the team on their own device, and nobody has published them yet. In force = the team’s devices follow it.</comment>
+  </data>
+  <data name="team_rules_pending_title" xml:space="preserve">
+    <value>Ikut disimpan</value>
+    <comment>Access rules (TM7): in the question before a change is saved, the heading over settings that somebody else changed and that come in force together with this save. Each stands with the person who signed it. The opposite section says Left out.</comment>
   </data>
   <data name="team_rules_people" xml:space="preserve">
     <value>Disebut untuk pertama kali</value>
@@ -28366,6 +28382,10 @@ sebagaimana mestinya.</value>
   <data name="templates_signed" xml:space="preserve">
     <value>Dari URnetwork, ditandatangani bersama rilis ini</value>
     <comment>Android Programs gallery and install review. From URnetwork, signed with this release.</comment>
+  </data>
+  <data name="templates_skill_reworded" xml:space="preserve">
+    <value>Dengan keahlian, redaksi lain</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the score of the runs that could open the same skill in other words, which shows how much the wording alone changes the result.</comment>
   </data>
   <data name="templates_skill_wordings" xml:space="preserve">
     <value>Dengan dan tanpa keahlian</value>
@@ -29871,6 +29891,10 @@ sebagaimana mestinya.</value>
   <data name="waiting_code_removed" xml:space="preserve">
     <value>Perangkat ini telah dihapus dari jaringan Anda. Masuk lagi di perangkat ini, lalu masukkan 12 kata Anda.</value>
     <comment>A signed-in device that the person's recovery code, 12 words they wrote down, let into their network. Another device removed it before the words were entered the second time. Every page shows this in place of its content, with a button that signs in again. 'On it' is this same device.</comment>
+  </data>
+  <data name="waiting_code_signature" xml:space="preserve">
+    <value>Admin atau Pemilik lain harus menandatangani sebelum perangkat ini mendapat akses. Minta salah satu dari mereka.</value>
+    <comment>The page of a signed-in device of a team that is not in its network yet, after its Owner entered their recovery code there (12 words the person wrote down). The code alone isn’t enough, or no longer. To sign = that person approves the device on a device of their own. To get in = to be let into the network, not to open a door. Owner and admin are roles of a team.</comment>
   </data>
   <data name="waiting_code_stopped" xml:space="preserve">
     <value>Perangkat lain menghentikannya. Perangkat ini masih menunggu.</value>

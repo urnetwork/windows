@@ -2682,7 +2682,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: what approving does, for a repository on a git host outside URnetwork that isn’t on the person’s list yet.</comment>
   </data>
   <data name="approval_note_does_git_run" xml:space="preserve">
-    <value>Este repositorio está en tu lista, pero no lo elegiste para este programa programado. Al aprobar, lo permites para esta ejecución. Para permitirlo siempre, cambia el horario del programa.</value>
+    <value>Este repositorio está en tu lista, pero no lo elegiste para este programa programado. Al aprobar, lo permites para esta ejecución. Para permitirlo siempre, cambia la programación del programa.</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: why a scheduled program’s run asks for a repository the person already allowed, and what approving does.</comment>
   </data>
   <data name="approval_note_does_git_session" xml:space="preserve">
@@ -2784,6 +2784,10 @@
   <data name="approval_note_does_recover_owner" xml:space="preserve">
     <value>El dispositivo nuevo tendrá acceso tres días después de iniciarse la recuperación, a menos que la detenga un propietario u otro dispositivo de esta persona.</value>
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
+  </data>
+  <data name="approval_note_does_recover_same_code" xml:space="preserve">
+    <value>Este dispositivo obtuvo acceso con el mismo código de recuperación, así que denegarla no detiene esta recuperación. El dispositivo nuevo necesitará entonces también la firma de un administrador. Otro propietario puede detenerla.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that the same code let in earlier: either the Owner’s own device or that of a thief, which nobody can tell. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
   </data>
   <data name="approval_note_does_recover_signed" xml:space="preserve">
     <value>El dispositivo nuevo tendrá acceso cuando pasen tres días y hayan firmado suficientes administradores, a menos que lo detenga un propietario o un administrador.</value>
@@ -3142,7 +3146,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What it’s for. The command runs on another machine.</comment>
   </data>
   <data name="approval_word_draft_settings" xml:space="preserve">
-    <value>Solo cambia la configuración de borradores. Tu horario se mantiene y no se ejecuta nada ahora.</value>
+    <value>Solo cambia la configuración de borradores. Tu programación se mantiene y no se ejecuta nada ahora.</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After What it changes: only how a template drafts changes is set.</comment>
   </data>
   <data name="approval_word_every_day" xml:space="preserve">
@@ -10129,8 +10133,8 @@ de la manera correcta</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: the new enclave has no name yet.</comment>
   </data>
   <data name="compute_launch_no_room" xml:space="preserve">
-    <value>Una red con el plan gratuito no puede alquilar con nosotros una computadora en la nube, porque sus aprobaciones se quedan en tus propios dispositivos. Puedes configurar una en tu propia cuenta de Google Cloud o AWS.</value>
-    <comment>The sheet that starts an enclave (T67 in DESIGN-UI.md), a private cloud computer: in place of the list of sellers, and as the reason why the button is off, for a network on the free plan. Its approvals are kept on the person's own devices, where our servers can't check them, so we rent it no machine. The person can still use an account of their own at Google Cloud or AWS.</comment>
+    <value>La configuración y los archivos de esta red están en tus propios dispositivos. Por eso no puedes alquilar un enclave aquí, pero puedes usar uno en tu propia nube.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network starts an enclave: in the place of the list of sellers, for a network whose settings and files are on its own devices. We rent an enclave only to a network whose storage is with URnetwork. An enclave that the person runs in their own Google Cloud or AWS account works for it.</comment>
   </data>
   <data name="compute_launch_no_sellers" xml:space="preserve">
     <value>Ningún vendedor ofrece esta máquina ahora.</value>
@@ -20610,31 +20614,31 @@ más grande, seguro y descentralizado del mundo.</value>
     <comment>Android Programs, T13 through T18. Actions beyond this approval or after untrusted input pause the run and notify you.</comment>
   </data>
   <data name="programs_schedule_notice_failed" xml:space="preserve">
-    <value>Falló una ejecución programada. El horario continúa.</value>
+    <value>Falló una ejecución programada. La programación continúa.</value>
     <comment>A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. The text of a system notification whose title is the program's name: a run that the schedule started failed, the first after one that didn't. The next one still comes.</comment>
   </data>
   <data name="programs_schedule_notice_paused" xml:space="preserve">
-    <value>El horario está en pausa. Abre el programa para ver qué hacer.</value>
+    <value>La programación está en pausa. Abre el programa para ver qué hacer.</value>
     <comment>A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. The text of a system notification whose title is the program's name: its schedule runs no more until the person does something, which the program's page says.</comment>
   </data>
   <data name="programs_schedule_paused_approval" xml:space="preserve">
-    <value>En pausa: tu autorización ya no cubre este programa, por ejemplo, porque el programa ha cambiado. Abre el horario y confírmalo de nuevo.</value>
+    <value>En pausa: tu autorización ya no cubre este programa, por ejemplo, porque el programa ha cambiado. Abre la programación y confírmala de nuevo.</value>
     <comment>A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because the program is no longer what the person allowed. Says what to do; confirm as in the schedule's own form.</comment>
   </data>
   <data name="programs_schedule_paused_balance" xml:space="preserve">
-    <value>En pausa: no queda saldo de cómputo. Añade saldo y, después, abre el horario y confírmalo de nuevo.</value>
+    <value>En pausa: no queda saldo de cómputo. Añade saldo y, después, abre la programación y confírmala de nuevo.</value>
     <comment>A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because the credit for AI models and enclaves is used up. Compute balance as in account_compute_balance. Says what to do.</comment>
   </data>
   <data name="programs_schedule_paused_budget" xml:space="preserve">
-    <value>En pausa: el presupuesto de este horario se ha agotado. Abre el horario, aumenta el presupuesto y confírmalo de nuevo.</value>
+    <value>En pausa: el presupuesto de esta programación se ha agotado. Abre la programación, aumenta el presupuesto y confírmala de nuevo.</value>
     <comment>A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because the money that the person gave this schedule for a run or a month is used up. Says what to do.</comment>
   </data>
   <data name="programs_schedule_paused_model" xml:space="preserve">
-    <value>En pausa: no se puede usar el modelo de IA de este programa. Revisa tu acceso, tu clave o tu plan, o elige otro modelo. Después, abre el horario y confírmalo de nuevo.</value>
+    <value>En pausa: no se puede usar el modelo de IA de este programa. Revisa tu acceso, tu clave o tu plan, o elige otro modelo. Después, abre la programación y confírmala de nuevo.</value>
     <comment>A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because its AI model can't be used: the access, the key at an AI provider or the subscription is gone. Says what to do.</comment>
   </data>
   <data name="programs_schedule_paused_program" xml:space="preserve">
-    <value>En pausa: este programa no puede iniciarse tal como está. Revisa sus herramientas y lo que pide y, después, abre el horario y confírmalo de nuevo.</value>
+    <value>En pausa: este programa no puede iniciarse tal como está. Revisa sus herramientas y lo que pide y, después, abre la programación y confírmala de nuevo.</value>
     <comment>A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because the program can't start: a tool isn't there, or a value it asks for isn't set. Says what to do.</comment>
   </data>
   <data name="programs_schedule_skipped_busy" xml:space="preserve">
@@ -28011,6 +28015,10 @@ como debería ser.</value>
     <value>La política también tiene partes que aquí no se muestran. Se quedan como están: {}</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Under the rules. {parts} are the policy’s own keys, such as hosts, ssh.</comment>
   </data>
+  <data name="team_rules_left_bridge" xml:space="preserve">
+    <value>Direcciones de Bridge del equipo</value>
+    <comment>Access rules (TM7): one of the settings that a save leaves out, or that it saves with its own. The range of addresses that the team’s devices, enclaves and services have on Bridge, URnetwork’s private network between a team’s devices.</comment>
+  </data>
   <data name="team_rules_left_other" xml:space="preserve">
     <value>Otros ajustes</value>
     <comment>Access rules (TM7): one of the settings that a save leaves out, of a kind that this version of the app does not know.</comment>
@@ -28090,6 +28098,14 @@ como debería ser.</value>
   <data name="team_rules_own_sessions_some" xml:space="preserve">
     <value>Las reglas solo se lo permiten a algunas personas.</value>
     <comment>Access rules (TM7): under the switch for people’s own Bot sessions, when it is neither on nor off.</comment>
+  </data>
+  <data name="team_rules_pending" xml:space="preserve">
+    <value>Otra persona cambió estos ajustes. Aún no están en vigor. Al guardar, también entran en vigor.</value>
+    <comment>Access rules (TM7): in the question before a change is saved, under the heading Saved with this (team_rules_pending_title). Somebody else, who may do so, changed these settings of the team on their own device, and nobody has published them yet. In force = the team’s devices follow it.</comment>
+  </data>
+  <data name="team_rules_pending_title" xml:space="preserve">
+    <value>Se guarda también</value>
+    <comment>Access rules (TM7): in the question before a change is saved, the heading over settings that somebody else changed and that come in force together with this save. Each stands with the person who signed it. The opposite section says Left out.</comment>
   </data>
   <data name="team_rules_people" xml:space="preserve">
     <value>Nombrados por primera vez</value>
@@ -28802,6 +28818,10 @@ como debería ser.</value>
   <data name="templates_signed" xml:space="preserve">
     <value>De URnetwork, con la firma de esta versión</value>
     <comment>Android Programs gallery and install review. From URnetwork, signed with this release.</comment>
+  </data>
+  <data name="templates_skill_reworded" xml:space="preserve">
+    <value>Con la habilidad, redactada de otro modo</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the score of the runs that could open the same skill in other words, which shows how much the wording alone changes the result.</comment>
   </data>
   <data name="templates_skill_wordings" xml:space="preserve">
     <value>Con y sin la habilidad</value>
@@ -30315,6 +30335,10 @@ como debería ser.</value>
   <data name="waiting_code_removed" xml:space="preserve">
     <value>Este dispositivo se quitó de tu red. Vuelve a iniciar sesión en él y luego ingresa tus 12 palabras.</value>
     <comment>A signed-in device that the person's recovery code, 12 words they wrote down, let into their network. Another device removed it before the words were entered the second time. Every page shows this in place of its content, with a button that signs in again. 'On it' is this same device.</comment>
+  </data>
+  <data name="waiting_code_signature" xml:space="preserve">
+    <value>Un administrador u otro propietario tiene que firmar antes de que este dispositivo obtenga acceso. Pídeselo a uno de ellos.</value>
+    <comment>The page of a signed-in device of a team that is not in its network yet, after its Owner entered their recovery code there (12 words the person wrote down). The code alone isn’t enough, or no longer. To sign = that person approves the device on a device of their own. To get in = to be let into the network, not to open a door. Owner and admin are roles of a team.</comment>
   </data>
   <data name="waiting_code_stopped" xml:space="preserve">
     <value>Otro dispositivo lo detuvo. Este dispositivo sigue esperando.</value>

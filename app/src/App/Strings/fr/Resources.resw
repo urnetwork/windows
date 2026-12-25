@@ -2785,6 +2785,10 @@
     <value>Le nouvel appareil aura accès trois jours après le début de la récupération, sauf si un propriétaire ou un autre appareil de cette personne l’arrête.</value>
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
   </data>
+  <data name="approval_note_does_recover_same_code" xml:space="preserve">
+    <value>Cet appareil a obtenu l’accès avec le même code de récupération : refuser n’arrête donc pas cette récupération. Le nouvel appareil aura alors aussi besoin de la signature d’un administrateur. Un autre propriétaire peut l’arrêter.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that the same code let in earlier: either the Owner’s own device or that of a thief, which nobody can tell. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
+  </data>
   <data name="approval_note_does_recover_signed" xml:space="preserve">
     <value>Le nouvel appareil aura accès une fois trois jours passés et assez de signatures d’administrateurs réunies, sauf si un propriétaire ou un administrateur l’arrête.</value>
     <comment>Pending approvals, the page of a recovery that somebody started with a recovery code, for a person who isn’t an Owner: what it takes until the new device gets in, a sentence under Recovery started.</comment>
@@ -10129,8 +10133,8 @@ bonne manière</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: the new enclave has no name yet.</comment>
   </data>
   <data name="compute_launch_no_room" xml:space="preserve">
-    <value>Un réseau avec l’offre gratuite ne peut pas louer d’ordinateur cloud chez nous, car ses approbations restent sur vos propres appareils. Vous pouvez en configurer un dans votre propre compte Google Cloud ou AWS.</value>
-    <comment>The sheet that starts an enclave (T67 in DESIGN-UI.md), a private cloud computer: in place of the list of sellers, and as the reason why the button is off, for a network on the free plan. Its approvals are kept on the person's own devices, where our servers can't check them, so we rent it no machine. The person can still use an account of their own at Google Cloud or AWS.</comment>
+    <value>Les paramètres et les fichiers de ce réseau sont sur vos propres appareils. Vous ne pouvez donc pas louer d’enclave ici, mais vous pouvez en utiliser une dans votre propre cloud.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network starts an enclave: in the place of the list of sellers, for a network whose settings and files are on its own devices. We rent an enclave only to a network whose storage is with URnetwork. An enclave that the person runs in their own Google Cloud or AWS account works for it.</comment>
   </data>
   <data name="compute_launch_no_sellers" xml:space="preserve">
     <value>Aucun vendeur ne propose cette machine pour le moment.</value>
@@ -22722,15 +22726,15 @@ du monde</value>
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. This device's sign-in is of an older kind, which can't set up. The person signs out and in again.</comment>
   </data>
   <data name="set_up_free_plan" xml:space="preserve">
-    <value>Avec votre offre, chaque appareil garde ses propres e-mails et sessions. Ils ne sont pas partagés entre les appareils. Si vous perdez cet appareil ou supprimez l’application, ils sont perdus.</value>
+    <value>Avec votre forfait, chaque appareil garde ses propres e-mails et sessions. Ils ne sont pas partagés entre les appareils. Si vous perdez cet appareil ou supprimez l’application, ils sont perdus.</value>
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. On a phone or tablet.</comment>
   </data>
   <data name="set_up_free_plan_browser" xml:space="preserve">
-    <value>Avec votre offre, chaque appareil garde ses propres e-mails et sessions. Ils ne sont pas partagés entre les appareils. Si vous perdez cet appareil ou effacez les données de ce site, ils sont perdus.</value>
+    <value>Avec votre forfait, chaque appareil garde ses propres e-mails et sessions. Ils ne sont pas partagés entre les appareils. Si vous perdez cet appareil ou effacez les données de ce site, ils sont perdus.</value>
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. In a web browser.</comment>
   </data>
   <data name="set_up_free_plan_computer" xml:space="preserve">
-    <value>Avec votre offre, chaque appareil garde ses propres e-mails et sessions. Ils ne sont pas partagés entre les appareils. Si vous perdez cet ordinateur, ils sont perdus.</value>
+    <value>Avec votre forfait, chaque appareil garde ses propres e-mails et sessions. Ils ne sont pas partagés entre les appareils. Si vous perdez cet ordinateur, ils sont perdus.</value>
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. On a computer.</comment>
   </data>
   <data name="set_up_intro" xml:space="preserve">
@@ -27316,7 +27320,7 @@ comme il devrait être.</value>
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Beside a person who is in the role, but whose rights nobody has signed.</comment>
   </data>
   <data name="team_right_billing" xml:space="preserve">
-    <value>Voir et changer l’offre, les places et le paiement</value>
+    <value>Voir et changer le forfait, les places et le paiement</value>
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. One right that a role can give, as a row with a switch.</comment>
   </data>
   <data name="team_right_change" xml:space="preserve">
@@ -27604,7 +27608,7 @@ comme il devrait être.</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Whom a rule is about: the Team’s auditors.</comment>
   </data>
   <data name="team_rule_bad_approvers" xml:space="preserve">
-    <value>L’offre de l’équipe permet une approbation, pas deux.</value>
+    <value>Le forfait de l’équipe permet une approbation, pas deux.</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.</comment>
   </data>
   <data name="team_rule_bad_directory" xml:space="preserve">
@@ -27620,7 +27624,7 @@ comme il devrait être.</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.</comment>
   </data>
   <data name="team_rule_bad_limit" xml:space="preserve">
-    <value>L’offre de l’équipe ne permet pas plus de règles ou de groupes.</value>
+    <value>Le forfait de l’équipe ne permet pas plus de règles ou de groupes.</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.</comment>
   </data>
   <data name="team_rule_bad_network" xml:space="preserve">
@@ -27664,7 +27668,7 @@ comme il devrait être.</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor and in the review: why the policy doesn’t take a rule.</comment>
   </data>
   <data name="team_rule_bad_too_long" xml:space="preserve">
-    <value>L’offre de l’équipe ne permet pas un accès aussi long.</value>
+    <value>Le forfait de l’équipe ne permet pas un accès aussi long.</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.</comment>
   </data>
   <data name="team_rule_bad_via" xml:space="preserve">
@@ -28015,6 +28019,10 @@ comme il devrait être.</value>
     <value>La politique a aussi des parties qui ne sont pas affichées ici. Elles restent telles quelles : {}</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Under the rules. {parts} are the policy’s own keys, such as hosts, ssh.</comment>
   </data>
+  <data name="team_rules_left_bridge" xml:space="preserve">
+    <value>Adresses Bridge de l’équipe</value>
+    <comment>Access rules (TM7): one of the settings that a save leaves out, or that it saves with its own. The range of addresses that the team’s devices, enclaves and services have on Bridge, URnetwork’s private network between a team’s devices.</comment>
+  </data>
   <data name="team_rules_left_other" xml:space="preserve">
     <value>Autres réglages</value>
     <comment>Access rules (TM7): one of the settings that a save leaves out, of a kind that this version of the app does not know.</comment>
@@ -28094,6 +28102,14 @@ comme il devrait être.</value>
   <data name="team_rules_own_sessions_some" xml:space="preserve">
     <value>Les règles ne le permettent qu’à certaines personnes.</value>
     <comment>Access rules (TM7): under the switch for people’s own Bot sessions, when it is neither on nor off.</comment>
+  </data>
+  <data name="team_rules_pending" xml:space="preserve">
+    <value>Quelqu’un d’autre a changé ces réglages. Ils ne sont pas encore en vigueur. L’enregistrement les met aussi en vigueur.</value>
+    <comment>Access rules (TM7): in the question before a change is saved, under the heading Saved with this (team_rules_pending_title). Somebody else, who may do so, changed these settings of the team on their own device, and nobody has published them yet. In force = the team’s devices follow it.</comment>
+  </data>
+  <data name="team_rules_pending_title" xml:space="preserve">
+    <value>Enregistré en même temps</value>
+    <comment>Access rules (TM7): in the question before a change is saved, the heading over settings that somebody else changed and that come in force together with this save. Each stands with the person who signed it. The opposite section says Left out.</comment>
   </data>
   <data name="team_rules_people" xml:space="preserve">
     <value>Nommés pour la première fois</value>
@@ -28806,6 +28822,10 @@ comme il devrait être.</value>
   <data name="templates_signed" xml:space="preserve">
     <value>Par URnetwork, signé avec cette version</value>
     <comment>Android Programs gallery and install review. From URnetwork, signed with this release.</comment>
+  </data>
+  <data name="templates_skill_reworded" xml:space="preserve">
+    <value>Avec la compétence, formulée autrement</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the score of the runs that could open the same skill in other words, which shows how much the wording alone changes the result.</comment>
   </data>
   <data name="templates_skill_wordings" xml:space="preserve">
     <value>Avec et sans la compétence</value>
@@ -30319,6 +30339,10 @@ comme il devrait être.</value>
   <data name="waiting_code_removed" xml:space="preserve">
     <value>Cet appareil a été retiré de votre réseau. Reconnectez-vous dessus, puis saisissez vos 12 mots.</value>
     <comment>A signed-in device that the person's recovery code, 12 words they wrote down, let into their network. Another device removed it before the words were entered the second time. Every page shows this in place of its content, with a button that signs in again. 'On it' is this same device.</comment>
+  </data>
+  <data name="waiting_code_signature" xml:space="preserve">
+    <value>Un administrateur ou un autre propriétaire doit signer avant que cet appareil obtienne l’accès. Demandez-le à l’un d’eux.</value>
+    <comment>The page of a signed-in device of a team that is not in its network yet, after its Owner entered their recovery code there (12 words the person wrote down). The code alone isn’t enough, or no longer. To sign = that person approves the device on a device of their own. To get in = to be let into the network, not to open a door. Owner and admin are roles of a team.</comment>
   </data>
   <data name="waiting_code_stopped" xml:space="preserve">
     <value>Un autre appareil a arrêté cela. Cet appareil est toujours en attente.</value>

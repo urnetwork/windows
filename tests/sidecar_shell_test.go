@@ -33,6 +33,17 @@ func TestSidecarHostWiring(t *testing.T) {
 	provideRequire(t, "SidecarHost::SetForeground", definitionBody(t, "SidecarHost.cpp", host,
 		"void SidecarHost::SetForeground(bool foreground, HWND window) {"),
 		"urnet::setSidecarInAppPromptWindow(foreground ? static_cast<int64_t>(reinterpret_cast<intptr_t>(window)) : 0);")
+	// a Team that nobody had paid for is tried again as the window comes to the front, and once its plan is on;
+	// no other refusal is
+	provideRequire(t, "SidecarHost::SetForeground", definitionBody(t, "SidecarHost.cpp", host,
+		"void SidecarHost::SetForeground(bool foreground, HWND window) {"),
+		"if (!foreground || now - triedUnpaidTeam_ < settings_.unpaidTeamRest) return;",
+		"if (SetUpUnpaidTeam()) triedUnpaidTeam_ = now;")
+	provideRequire(t, "SidecarHost::SetUpUnpaidTeam", definitionBody(t, "SidecarHost.cpp", host,
+		"bool SidecarHost::SetUpUnpaidTeam() {"),
+		"if (daemon().actionErrorId != kTeamUnpaid || !daemon().busyId.empty()) return false;", `Do("pair");`)
+	provideRequire(t, "TeamPlanScreen.cpp", stripComments(readAppSource(t, "Sidecar/Areas/Account/TeamPlanScreen.cpp")),
+		"if (!std::exchange(planOn_, snapshot->plan_on) && snapshot->plan_on) host().SetUpUnpaidTeam();")
 	// what has not closed yet is not dropped: it goes on until the process ends
 	provideRequire(t, "SidecarHost::AwaitEnd", definitionBody(t, "SidecarHost.cpp", host,
 		"bool SidecarHost::AwaitEnd(std::chrono::steady_clock::time_point deadline) {"), "workers_.Settle(")
