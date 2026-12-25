@@ -14,6 +14,7 @@
 
 #include "Sidecar/Areas/Bot/BotParts.h"
 #include "Sidecar/Areas/Bot/RunCards.h"
+#include "Sidecar/Core/EndSeen.h"
 #include "Sidecar/Shell/Parts.h"
 #include "Sidecar/Shell/RowList.h"
 #include "urnetwork_sdk.hpp"
@@ -43,7 +44,7 @@ class LeftOpenReview : private Lives {
 
  private:
   kit::Action Main() const;
-  // Whether the end of the last row is in view, and none is missing before or after it.
+  // Whether the end of the last row there is came into view.
   void Look();
   std::vector<kit::Item> Head();
   void AddNeeds(std::vector<kit::Item>& items);
@@ -53,7 +54,7 @@ class LeftOpenReview : private Lives {
   const std::function<void()> seen_;
   urnet::SidecarLeftOpenReview review_;  // without its rows
   bool atEnd_ = false;
-  bool endSeen_ = false;
+  ListEndSeen end_;
   TypedFields fields_;
   RowList<urnet::SidecarLeftOpenEffect> effects_;
   FootedBody body_;

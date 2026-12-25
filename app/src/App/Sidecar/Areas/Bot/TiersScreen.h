@@ -44,6 +44,7 @@ class TiersOverAct {
  private:
   using Holder = ControllerHolder<urnet::SidecarModelTiersViewController, urnet::SidecarModelTiersSnapshot>;
 
+  void Open(const std::shared_ptr<const Attached>& attached);
   void Draw(const urnet::SidecarModelTiersSnapshot* snapshot);
 
   kit::FrameworkElement over_{nullptr};
@@ -57,6 +58,8 @@ class TiersOverAct {
   // left by the person, while the snapshot that says so is still to come
   bool left_ = false;
   std::unique_ptr<Holder> holder_;
+  // the sidecar that its controller is of
+  std::weak_ptr<const Attached> attached_;
   // last, so it closes while what it draws still stands
   SheetSlot sheet_;
 };
