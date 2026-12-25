@@ -128,6 +128,8 @@ class CloudMachinesScreen final : public ControllerScreen<Controller, Snapshot> 
     text += L"\n" + FactsLine({CloudKindWords(machine.kind_id), NameText(machine.region_id),
                                NameText(machine.account_name)});
     kit::Attention card{.title = Loc("cloud_unfinished_title"), .text = hstring{text}};
+    const bool isPaged = isOpen && now.sign_in_page_id != urnet::SidecarSignInPageNone;
+    if (isPaged) card.text = card.text + L"\n" + Loc("sign_in_finish_in_browser");
     if (asksSignIn) {
       card.actions.push_back(
           {.label = Loc("cloud_sign_in_here"),
@@ -140,6 +142,10 @@ class CloudMachinesScreen final : public ControllerScreen<Controller, Snapshot> 
                               .danger = true,
                               .enabled = isIdle,
                               .busy = isOpen && now.act_id == urnet::SidecarCloudMachineActDelete});
+    }
+    if (isPaged) {
+      card.actions.push_back(
+          OpenSignInPageAgain([this] { Act([](const Controller& c) { c.openSignInPageAgain(); }); }));
     }
     if (isOpen && now.can_delete_removed) {
       card.actions.push_back({.label = Loc("cloud_deleted_in_console"),
@@ -228,7 +234,11 @@ class CloudMachinesScreen final : public ControllerScreen<Controller, Snapshot> 
     const Snapshot& now = *shown_;
     Items items;
     AddNotice(items, machine ? machine->cloud_id : std::string());
-    if (now.needs_sign_in) items.push_back({.key = "sign-in", .part = kit::Words{Loc("cloud_error_sign_in")}});
+    if (now.sign_in_page_id != urnet::SidecarSignInPageNone) {
+      items.push_back(SignInPageItem([this] { Act([](const Controller& c) { c.openSignInPageAgain(); }); }));
+    } else if (now.needs_sign_in) {
+      items.push_back({.key = "sign-in", .part = kit::Words{Loc("cloud_error_sign_in")}});
+    }
     if (!machine) {
       const std::wstring unread{Loc("cloud_machines_unread")};
       if (!now.needs_sign_in) {

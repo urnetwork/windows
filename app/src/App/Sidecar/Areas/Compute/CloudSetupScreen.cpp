@@ -218,7 +218,7 @@ class CloudSetupScreen final : public ControllerScreen<Controller, Snapshot> {
       if (now.act_id == urnet::SidecarCloudSetupActSignIn) {
         return {{.label = Loc("cancel"), .run = run(&Controller::cancelSignIn), .plain = true}};
       }
-      if (now.projects) return {};
+      if (now.projects_in) return {};
       if (!now.account_name.empty()) return {{.label = Loc("continue_txt"), .run = run(&Controller::next)}};
       return {{.label = Loc("cloud_step_account"), .run = run(&Controller::signIn), .enabled = now.can_sign_in}};
     }
@@ -277,7 +277,7 @@ class CloudSetupScreen final : public ControllerScreen<Controller, Snapshot> {
   // What Google will ask for, then the projects of the account.
   void AddAccount(Items& items) {
     const Snapshot& now = *shown_;
-    if (now.projects) {
+    if (now.projects_in) {
       AddProjects(items);
     } else if (!now.account_name.empty()) {
       kit::Row account{.key = "account", .title = NameText(now.account_name), .supporting = Loc("cloud_project")};
@@ -289,7 +289,11 @@ class CloudSetupScreen final : public ControllerScreen<Controller, Snapshot> {
       items.push_back({.key = "asks", .part = kit::Words{Loc("cloud_google_asks")}});
       items.push_back({.key = "keeps", .part = kit::Note{Loc("cloud_key_keeps")}});
     }
-    if (!now.projects && !now.can_sign_in) items.push_back(MessageItem("browser", Loc("cloud_error_no_browser")));
+    if (now.sign_in_page_id != urnet::SidecarSignInPageNone) {
+      items.push_back(SignInPageItem([this] { Act([](const Controller& c) { c.openSignInPageAgain(); }); }));
+    } else if (!now.projects_in && !now.can_sign_in) {
+      items.push_back(MessageItem("browser", Loc("cloud_error_no_browser")));
+    }
     AddNotes(items, {CloudSignIn(Choice().cloud_id), CloudBills(Choice().cloud_id)});
   }
 
@@ -300,14 +304,15 @@ class CloudSetupScreen final : public ControllerScreen<Controller, Snapshot> {
       search.changed = [this](std::string text) { Act([text](const Controller& c) { c.searchProjects(text); }); };
       items.push_back({.key = "search", .part = std::move(search)});
     }
-    if (now.projects->empty()) {
+    const auto& projects = ValuesOf(now.projects);
+    if (projects.empty()) {
       items.push_back(MessageItem(
           "none", now.project_search.empty() ? Loc("cloud_projects_none") : Loc("cloud_projects_no_match")));
       return;
     }
     const bool isIdle = now.act_id.empty();
     kit::Group group;
-    for (const auto& project : *now.projects) {
+    for (const auto& project : projects) {
       kit::Row row{.key = "project-" + project.id, .title = NameText(project.name.empty() ? project.id : project.name)};
       if (project.billing_off) {
         row.supporting = Loc("cloud_project_no_billing");
@@ -535,6 +540,7 @@ Snapshot SampleStep(const char* step) {
 
 Snapshot SampleProjects() {
   Snapshot now = SampleStep(urnet::SidecarCloudSetupAccount);
+  now.projects_in = true;
   now.projects = {{"harbor-mail-4821", "Harbor mail", false}, {"old-tests", "Old tests", true}, {"scratch", "", false}};
   now.project_count = 3;
   return now;
@@ -625,6 +631,10 @@ void AddCloudSetup(Areas& areas) {
   };
   add("account.cloud", SampleStep(urnet::SidecarCloudSetupCloud));
   add("account.cloud-sign-in", SampleStep(urnet::SidecarCloudSetupAccount));
+  Snapshot browser = SampleStep(urnet::SidecarCloudSetupAccount);
+  browser.act_id = urnet::SidecarCloudSetupActSignIn;
+  browser.sign_in_page_id = urnet::SidecarSignInPageOpened;
+  add("account.cloud-browser", browser);
   add("account.cloud-projects", SampleProjects());
   add("account.cloud-kind", SampleStep(urnet::SidecarCloudSetupKind));
   add("account.cloud-place", SamplePlace());

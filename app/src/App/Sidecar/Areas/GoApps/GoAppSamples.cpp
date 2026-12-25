@@ -209,6 +209,14 @@ urnet::SidecarGoAppSnapshot SampleNewGoApp() {
   return sample;
 }
 
+urnet::SidecarGoAppSnapshot SampleFirstGoApp() {
+  auto sample = SampleNewGoApp();
+  urnet::SidecarGoAppBuild build;
+  build.tools_byte_count = 179'000'000;
+  sample.build = std::move(build);
+  return sample;
+}
+
 urnet::SidecarGoAppSnapshot SampleGoAppNoCompiler() {
   auto sample = SampleNewGoApp();
   sample.can_build = false;

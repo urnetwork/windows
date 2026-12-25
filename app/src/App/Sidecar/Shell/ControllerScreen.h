@@ -58,6 +58,26 @@ inline kit::Item MessageItem(std::string key, const kit::hstring& text, std::opt
   return {.key = std::move(key), .part = std::move(read)};
 }
 
+// On top of Storage while nothing brings back what is on the person's only device, and of
+// Burner where a recovery code would. `warning` is the sdk's SidecarShellWarning*.
+inline void AddOnlyDevice(std::vector<kit::Item>& items, const std::string& warning, std::function<void()> createCode) {
+  if (warning == urnet::SidecarShellWarningOnlyDevice) {
+    kit::Action create{.label = pages::Loc("recovery_code_create"), .run = std::move(createCode)};
+    items.push_back(MessageItem("only-device", pages::Loc("only_device_hosted"), std::move(create)));
+  } else if (warning == urnet::SidecarShellWarningOnlyStore) {
+    items.push_back(MessageItem("only-device", pages::Loc("only_device_store_computer")));
+  }
+}
+
+// A sign-in whose page the person's own browser has. Nobody can tell that its window was
+// closed, so the page here says that it waits, and `again` opens the same page once more.
+inline kit::Action OpenSignInPageAgain(std::function<void()> again) {
+  return {.label = pages::Loc("sign_in_open_page_again"), .run = std::move(again), .plain = true};
+}
+inline kit::Item SignInPageItem(std::function<void()> again) {
+  return MessageItem("sign-in-page", pages::Loc("sign_in_finish_in_browser"), OpenSignInPageAgain(std::move(again)));
+}
+
 template <class Controller, class Snapshot>
 class ControllerScreen : public Screen {
  public:
