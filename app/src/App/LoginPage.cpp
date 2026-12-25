@@ -1750,7 +1750,7 @@ void LoginPage::SwitchNetwork(std::string const& byJwt, std::function<void(bool 
       page.ShowLoginErrorFor(LoginStep::Initial,
                              key ? Loc(key)
                                  : page.SignInFailureLine(r.error, r.refusalText,
-                                                          Loc(newaccount::kClientFailedKey)));
+                                                          Loc(newaccount::kClientFailedKey), r.signInFailureKind));
       self->NoteReachFailure(r.error);
     });
   });

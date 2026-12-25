@@ -49,6 +49,12 @@ hstring GoAppErrorsWords(int64_t count);
 
 // What a file is able to use, as a sentence.
 hstring GoAppAreaWords(const std::optional<urnet::SidecarGoAppArea>& area);
+// The connections that the sdk has no ids for yet: it gives their own names under `other`.
+inline constexpr const char* kGoAppAreaInternet = "internet";
+inline constexpr const char* kGoAppAreaListen = "listen";
+inline constexpr const char* kGoAppAreaNet = "net";
+// An area's own name, also where the sdk only passes it on.
+std::string GoAppAreaName(const std::optional<urnet::SidecarGoAppArea>& area);
 hstring GoAppAccessWords(const std::string& accessId);
 // What a permission is for, and what it lets the Go app do with that, where and until when.
 hstring GoAppPermissionTitle(const urnet::SidecarGoAppPermission& permission);

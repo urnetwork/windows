@@ -70,7 +70,16 @@ hstring KindWords(const std::string& kind) {
   return winrt::to_hstring(kind);
 }
 
+constexpr const char* kStillMoving = "REVOKE_MOVING";
+
+// The ordinary removal is refused while the network's storage still comes from this device.
+// The sdk has no name for the code, and the daemon's refusal can have it in its text alone.
+bool IsStillMoving(const Revocation& revocation) {
+  return revocation.refusal_id == kStillMoving || revocation.refusal_text.find(kStillMoving) != std::string::npos;
+}
+
 hstring RefusalWords(const Revocation& revocation) {
+  if (IsStillMoving(revocation)) return Say("other_device_moving", InSentence(DeviceName(revocation.device_name)));
   if (revocation.refusal_id == urnet::SidecarCodeRevokeParksSelf) {
     return revocation.another_can_revoke ? Loc("other_device_parks_self_another") : Loc("other_device_parks_self");
   }
@@ -232,6 +241,31 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
     OpenInner(open_->device_key, DeviceName(open_->device_name), [this] { Act([](const Controller& c) { c.back(); }); }, body);
   }
 
+  // What the person can do about a device that their storage still comes from: go on without
+  // it, or remove it as lost or stolen, which always works and asks since when.
+  kit::Item WaysItem(const Revocation& revocation) {
+    return {.key = "ways",
+            .part = kit::Group{
+                {{.key = "without",
+                  .title = Loc("storage_move_lost_go_on"),
+                  .whole = true,
+                  .supporting = Say("storage_move_lost_gone", InSentence(DeviceName(revocation.device_name))),
+                  .end = kit::End::Go(),
+                  .press = [this] { context().open({"ST7", ""}); }},
+                 {.key = "gone",
+                  .title = Loc("other_device_gone"),
+                  .whole = true,
+                  .supporting = Loc("other_device_compromise_effect"),
+                  .end = kit::End::Go(),
+                  .press =
+                      [this] {
+                        Act([](const Controller& c) {
+                          c.back();
+                          c.answer(urnet::SidecarRevokeCompromise);
+                        });
+                      }}}}};
+  }
+
   // Whether the person still has it, and for one that is lost or stolen, since when. The
   // controller holds the answers: none is chosen before the person gives it.
   void ShowReason() {
@@ -248,6 +282,7 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
                             .run = [this] { Act([](const Controller& c) { c.previewAgain(); }); }};
       }
       items.push_back(MessageItem("refusal", RefusalWords(revocation), std::move(again)));
+      if (IsStillMoving(revocation)) items.push_back(WaysItem(revocation));
     } else if (step != urnet::SidecarRevokeStepReason) {
       items.push_back({.key = "reading", .part = kit::Read{}});
     }
@@ -480,6 +515,9 @@ void AddSamples(Areas& areas) {
   parks.revocation->refusal_id = urnet::SidecarCodeRevokeParksSelf;
   parks.revocation->another_can_revoke = true;
   add("device-refused-here", parks);
+  Snapshot moving = SampleStep(urnet::SidecarRevokeStepRefused, urnet::SidecarRevokeLost);
+  moving.revocation->refusal_id = kStillMoving;
+  add("device-refused-moving", moving);
 }
 
 }  // namespace

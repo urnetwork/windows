@@ -16708,6 +16708,14 @@ right way</value>
     <value>Opens web pages.</value>
     <comment>Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do.</comment>
   </data>
+  <data name="go_app_area_internet" xml:space="preserve">
+    <value>Connects to the internet.</value>
+    <comment>Go apps: what a Go app may do, a line below its name or the question. It connects to a host of the internet.</comment>
+  </data>
+  <data name="go_app_area_listen" xml:space="preserve">
+    <value>Takes connections from your network’s devices.</value>
+    <comment>Go apps: what a Go app may do, a line below its name or the question. Other devices of the network connect to it by a name.</comment>
+  </data>
   <data name="go_app_area_mail" xml:space="preserve">
     <value>Sends mail.</value>
     <comment>Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do.</comment>
@@ -16715,6 +16723,10 @@ right way</value>
   <data name="go_app_area_models" xml:space="preserve">
     <value>Asks AI models.</value>
     <comment>Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do. Models are AI models.</comment>
+  </data>
+  <data name="go_app_area_net" xml:space="preserve">
+    <value>Connects to other computers and takes connections.</value>
+    <comment>Go apps: what one of its files may use (Go's package net): connections in both directions. Each one is still asked for.</comment>
   </data>
   <data name="go_app_area_other" xml:space="preserve">
     <value>Uses “{}”, which this app doesn’t know.</value>
@@ -16732,6 +16744,10 @@ right way</value>
     <value>Publishes web addresses.</value>
     <comment>Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do: open web addresses that others can visit.</comment>
   </data>
+  <data name="go_app_ask_connect" xml:space="preserve">
+    <value>{0} wants to connect to {1}.</value>
+    <comment>Go apps: the question at the first use. {name} = the Go app, {thing} = a host of the internet or a name in the network.</comment>
+  </data>
   <data name="go_app_ask_folder_read" xml:space="preserve">
     <value>{0} wants to read the folder {1}.</value>
     <comment>Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. A question to the person. name is the Go app, thing a folder.</comment>
@@ -16739,6 +16755,10 @@ right way</value>
   <data name="go_app_ask_folder_write" xml:space="preserve">
     <value>{0} wants to read and write the folder {1}.</value>
     <comment>Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. A question to the person. name is the Go app, thing a folder.</comment>
+  </data>
+  <data name="go_app_ask_listen" xml:space="preserve">
+    <value>{0} wants to take connections as {1}.</value>
+    <comment>Go apps: the question at the first use. {name} = the Go app, {thing} = the name in the network that others connect to.</comment>
   </data>
   <data name="go_app_ask_mail" xml:space="preserve">
     <value>{0} wants to send mail to {1}.</value>
@@ -20279,6 +20299,10 @@ Claim your bonus by creating a network!</value>
   <data name="other_device_lost_effect" xml:space="preserve">
     <value>The device will receive nothing new and cannot act for you. It keeps what it already downloaded.</value>
     <comment>Android Settings L18 other-device revocation review. The device will receive nothing new and cannot act for you. It keeps what it already downloaded.</comment>
+  </data>
+  <data name="other_device_moving" xml:space="preserve">
+    <value>Your storage is still moving from {}. What hasn’t arrived yet is only there, so it can’t be removed now.</value>
+    <comment>Other devices, removing one: why an ordinary removal is refused. Two rows follow: continue without the device, and lost or stolen. {device} = its name.</comment>
   </data>
   <data name="other_device_no_key_here" xml:space="preserve">
     <value>This needs a presence check, and this device has no key for it. Use another device.</value>
@@ -29569,6 +29593,10 @@ as it should be.</value>
     <value>Update URnetwork on {} first.</value>
     <comment>In place of the offer: that device runs a version that can't follow the move.</comment>
   </data>
+  <data name="storage_move_closed" xml:space="preserve">
+    <value>Changes to {} wait until then. You can read it.</value>
+    <comment>Move storage: below what the move waits for. One folder is closed for changes on this device meanwhile. {name} = the folder.</comment>
+  </data>
   <data name="storage_move_device_progress" xml:space="preserve">
     <value>{0} of {1}</value>
     <comment>In a device's row: how much of its storage has moved. Both are sizes, such as 1.2 GB.</comment>
@@ -29940,6 +29968,10 @@ as it should be.</value>
   <data name="storage_move_which" xml:space="preserve">
     <value>Which move</value>
     <comment>Moving storage: the title over several moves, one of which is shown</comment>
+  </data>
+  <data name="storage_move_whole_arrival" xml:space="preserve">
+    <value>While these move, you can read them, and changes to them wait until all of it has arrived: {}</value>
+    <comment>Move storage, before the yes: folders that can't be changed while they move. {names} = their names, with commas.</comment>
   </data>
   <data name="storage_moving" xml:space="preserve">
     <value>Your storage is moving. Try again in a moment.</value>

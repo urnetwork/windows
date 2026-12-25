@@ -3260,14 +3260,19 @@ go_app_area_dns
 go_app_area_enclaves
 go_app_area_evs
 go_app_area_fetch
+go_app_area_internet
+go_app_area_listen
 go_app_area_mail
 go_app_area_models
+go_app_area_net
 go_app_area_other
 go_app_area_record
 go_app_area_search
 go_app_area_tls
+go_app_ask_connect
 go_app_ask_folder_read
 go_app_ask_folder_write
+go_app_ask_listen
 go_app_ask_mail
 go_app_ask_thing
 go_app_asks_offline
@@ -3853,6 +3858,7 @@ other_device_kind_share
 other_device_last_held
 other_device_live
 other_device_lost_effect
+other_device_moving
 other_device_no_key_here
 other_device_not_sure
 other_device_park
@@ -5207,6 +5213,7 @@ storage_move_blocked_refused
 storage_move_blocked_repo_admin
 storage_move_blocked_room
 storage_move_blocked_update
+storage_move_closed
 storage_move_device_progress
 storage_move_device_waits
 storage_move_device_waits_payment
@@ -5297,6 +5304,7 @@ storage_move_wait_session
 storage_move_wait_session_more
 storage_move_where
 storage_move_which
+storage_move_whole_arrival
 storage_moving
 storage_moving_waits
 storage_moving_waits_unnamed

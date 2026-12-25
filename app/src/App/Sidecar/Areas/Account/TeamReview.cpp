@@ -39,8 +39,17 @@ hstring TitleOf(const Change& change) {
 hstring EffectOf(const std::string& id) {
   if (id == urnet::SidecarTeamRulesOwnSessionsOn) return Loc("team_rules_own_sessions");
   if (id == urnet::SidecarTeamRulesOwnSessionsOff) return Loc("team_rules_own_sessions_off");
+  if (id == urnet::SidecarTeamRulesUnlockOn) return Loc("team_rules_unlock_ask_on");
+  if (id == urnet::SidecarTeamRulesUnlockOff) return Loc("team_rules_unlock_ask_off");
   if (id == urnet::SidecarTeamRulesStart) return Loc("team_rules_start_about");
   return {};
+}
+
+// What the button does: the switch for a computer's unlock says so in its own words.
+hstring ActOf(const std::string& id) {
+  if (id == urnet::SidecarTeamRulesUnlockOn) return Loc("turn_on");
+  if (id == urnet::SidecarTeamRulesUnlockOff) return Loc("turn_off");
+  return Loc("save");
 }
 
 // Why nothing was saved, or that nobody knows.
@@ -51,6 +60,7 @@ hstring RefusalOf(const std::string& id) {
   if (id == urnet::SidecarTeamErrorUnknown) return Loc("product_updates_email_outcome_unknown");
   if (id == urnet::SidecarTeamOwnSessionsEnclavesOff) return Loc("team_rules_enclaves_off");
   if (id == urnet::SidecarTeamRulesNoPolicy) return Loc("team_rules_no_policy");
+  if (id == urnet::SidecarTeamRulesErrorTests) return Loc("team_rules_tests_fail");
   if (id == urnet::SidecarViewNotBuilt) return Loc("coming_soon");
   if (id == urnet::SidecarViewUpdateRequired) return Loc("sidecar_update_required");
   return Loc("storage_act_refused");
@@ -315,7 +325,7 @@ SheetParts ReviewSheet(const Change& change, const ReviewActs& acts) {
   }
   kit::Action save;
   if (asked || reading) {
-    save = {.label = Loc("save"),
+    save = {.label = ActOf(change.change_id),
             .run = [confirm = acts.confirm, id = change.id] { confirm(id); },
             // nobody agrees to what this app can't say
             .enabled = change.can_confirm && SaysAll(change),

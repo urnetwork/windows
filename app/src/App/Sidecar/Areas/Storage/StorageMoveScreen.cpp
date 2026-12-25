@@ -12,6 +12,7 @@
 #include "Sidecar/Areas/Bot/AgentParts.h"
 #include "Sidecar/Areas/Bot/BotWords.h"
 #include "Sidecar/Areas/Compute/PlanSheet.h"
+#include "Sidecar/Areas/Programs/ProgramParts.h"
 #include "Sidecar/Areas/Storage/Storage.h"
 #include "Sidecar/Areas/Support/SupportDraft.h"
 #include "Sidecar/Shell/KeepsAwake.h"
@@ -439,9 +440,13 @@ kit::Facts ClashFacts(const Clash& clash, const Move& move) {
            {Loc("approval_field_reason"), ClashReason(clash.reason_id)}}};
 }
 
+hstring RepoName(const Repo& repo) {
+  return repo.name.empty() ? RepoKindOrFiles(repo.kind_id) : NameText(repo.name);
+}
+
 kit::Row RowOf(const Repo& repo) {
   return {.key = repo.key,
-          .title = repo.name.empty() ? RepoKindOrFiles(repo.kind_id) : NameText(repo.name),
+          .title = RepoName(repo),
           .supporting = FactsLine({RepoKind(repo.kind_id), SizeText(repo.byte_count), NameText(repo.text)}),
           .end = kit::End::Value(RepoState(repo.state_id))};
 }
@@ -477,6 +482,12 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
     list().Show(shown_->list, shown_->rows);
     // the rows are the list's
     shown_->rows.reset();
+    // the head names some of them
+    std::vector<hstring> names;
+    for (size_t i = 0; i < list().count(); ++i) {
+      if (const Repo& repo = list().At(i); repo.whole_arrival) names.push_back(RepoName(repo));
+    }
+    if (std::exchange(wholeNames_, names) != names) ShowMove();
   }
 
  private:
@@ -536,6 +547,7 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
     } else if (move) {
       AddState(head, *move);
       AddNames(head, *move);
+      AddWhole(head, *move);
       if (IsAsk(*move)) head.push_back({.key = "keep", .part = kit::Words{KeepText(*move)}});
       AddDevices(head, *move);
       AddPlaces(head, *move);
@@ -624,6 +636,13 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
     }
   }
 
+  // Before the yes, what can't be changed until all of it has arrived.
+  void AddWhole(std::vector<kit::Item>& head, const Move& move) {
+    if (wholeNames_.empty() || (!move.can_start && !IsAsk(move))) return;
+    head.push_back({.key = "whole",
+                    .part = kit::Words{Say("storage_move_whole_arrival", InSentence(bot::ListedText(wholeNames_)))}});
+  }
+
   // Each device that brings a storage in, once there is more than the one that moves.
   void AddDevices(std::vector<kit::Item>& head, const Move& move) {
     const std::vector<Device> devices = ValuesOf(move.devices);
@@ -657,6 +676,10 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
     const hstring words = WaitText(move);
     if (words.empty()) return;
     head.push_back(MarkedItem("wait", kit::Dot::Waiting, words, IsAway(move) ? HeardText(move) : hstring{}));
+    // one folder's changes wait with it
+    if (!move.closed_name.empty()) {
+      head.push_back({.key = "closed", .part = kit::Note{Say("storage_move_closed", InSentence(move.closed_name))}});
+    }
     if (!IsAway(move) && move.waits_for_id == urnet::SidecarStorageMoveWaitsForCredit) {
       head.push_back({.key = "credit",
                       .part = kit::Actions{{{.label = Loc("compute_add_credit"),
@@ -906,6 +929,8 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
   int64_t choiceOf_ = 0;
   // whether to go on without the device that does the moving
   bool asksLost_ = false;
+  // the folders in the list that can't be changed until all of them has arrived
+  std::vector<hstring> wholeNames_;
   // last, so it closes while what it draws still stands
   SheetSlot lost_;
 };
@@ -937,6 +962,7 @@ Snapshot Sample(const char* step, int repoCount) {
     repo.kind_id = kinds[i % 5];
     repo.state_id = states[i % 5];
     repo.byte_count = 40'000'000LL * (i + 1);
+    repo.whole_arrival = i == 2 || i == 4;
     rows.push_back(repo);
   }
   SampleRows(snapshot.list, snapshot.rows, std::move(rows));
@@ -1059,6 +1085,7 @@ void AddTeamSamples(Areas& areas) {
           const bool session = move.waits_for_id == urnet::SidecarStorageMoveWaitsForSession;
           move.waits_for_name = session ? "Fix the limiter" : "nas";
           move.waits_for_count = 3;
+          if (move.waits_for_id == urnet::SidecarStorageMoveWaitsForServer) move.closed_name = "limiter-fix";
         }));
   }
   for (const char* id : {urnet::SidecarStorageMovePhaseWait, urnet::SidecarStorageMovePhaseFiles,

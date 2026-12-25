@@ -77,8 +77,13 @@ hstring GoAppErrorsWords(int64_t count) {
 
 // ---- what it may do ----
 
+std::string GoAppAreaName(const std::optional<urnet::SidecarGoAppArea>& area) {
+  if (!area) return {};
+  return area->id == urnet::SidecarGoAppAreaOther ? area->name : area->id;
+}
+
 hstring GoAppAreaWords(const std::optional<urnet::SidecarGoAppArea>& area) {
-  const std::string id = area ? area->id : std::string();
+  const std::string id = GoAppAreaName(area);
   if (id == urnet::SidecarGoAppAreaTls) return Loc("go_app_area_tls");
   if (id == urnet::SidecarGoAppAreaEvs) return Loc("go_app_area_evs");
   if (id == urnet::SidecarGoAppAreaMail) return Loc("go_app_area_mail");
@@ -91,6 +96,9 @@ hstring GoAppAreaWords(const std::optional<urnet::SidecarGoAppArea>& area) {
   if (id == urnet::SidecarGoAppAreaEnclaves) return Loc("go_app_area_enclaves");
   if (id == urnet::SidecarGoAppAreaModels) return Loc("go_app_area_models");
   if (id == urnet::SidecarGoAppAreaDial) return Loc("go_app_area_dial");
+  if (id == kGoAppAreaInternet) return Loc("go_app_area_internet");
+  if (id == kGoAppAreaListen) return Loc("go_app_area_listen");
+  if (id == kGoAppAreaNet) return Loc("go_app_area_net");
   return Say("go_app_area_other", InSentence(area ? area->name : std::string()));
 }
 
@@ -137,13 +145,17 @@ hstring GoAppAskWords(const std::string& name, const urnet::SidecarGoAppQuestion
   }
   const std::wstring app = InSentence(name);
   const std::wstring thing = InSentence(question.thing);
-  const std::string area = question.area ? question.area->id : std::string();
+  const std::string area = GoAppAreaName(question.area);
   if (area == urnet::SidecarGoAppAreaEvs) {
     const auto& answers = ValuesOf(question.access_ids);
     const bool writes = std::ranges::find(answers, std::string(urnet::SidecarGoAppAccessReadWrite)) != answers.end();
     return writes ? Say("go_app_ask_folder_write", app, thing) : Say("go_app_ask_folder_read", app, thing);
   }
   if (area == urnet::SidecarGoAppAreaMail) return Say("go_app_ask_mail", app, thing);
+  if (area == urnet::SidecarGoAppAreaDial || area == kGoAppAreaInternet) {
+    return Say("go_app_ask_connect", app, thing);
+  }
+  if (area == kGoAppAreaListen) return Say("go_app_ask_listen", app, thing);
   return Say("go_app_ask_thing", app, thing);
 }
 

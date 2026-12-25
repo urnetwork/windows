@@ -38,6 +38,7 @@ using RulesChange = urnet::SidecarTeamRulesChange;
 using Editor = urnet::SidecarTeamRuleEditor;
 using Waiting = urnet::SidecarTeamAccessChange;
 using OwnSessions = urnet::SidecarTeamOwnSessions;
+using ComputerUnlock = urnet::SidecarTeamComputerUnlock;
 using Sign = std::decay_t<decltype(*std::declval<Snapshot>().sign)>;
 using kit::hstring;
 using pages::Loc;
@@ -104,8 +105,8 @@ hstring AnswerReason(const Check& check) {
   return DeviceReason(id).empty() ? PolicyWords(id) : Loc("team_rules_why_device");
 }
 
-// Why the switch for own sessions can't be changed, "" where it can.
-hstring OwnSessionsReason(const std::string& id) {
+// Why a switch over the rules can't be changed, "" where it can.
+hstring SwitchReason(const std::string& id) {
   if (id == urnet::SidecarTeamOwnSessionsEnclavesOff) return Loc("team_rules_enclaves_off");
   if (id == urnet::SidecarTeamRulesNoPolicy) return Loc("team_rules_no_policy");
   return TeamReason(id);
@@ -216,6 +217,7 @@ class TeamRulesScreen final : public ControllerScreen<Controller, Snapshot> {
                           .end = kit::End::Go(),
                           .press = [this] { OpenOver(Over::Check, {}); }}}}});
     if (snapshot->own_sessions) AddOwnSessions(items, *snapshot->own_sessions);
+    if (snapshot->computer_unlock) AddComputerUnlock(items, *snapshot->computer_unlock);
     AddPolicy(items, *snapshot);
     items.push_back({.key = "rules-title", .part = kit::SectionTitle{Loc("team_rules_rules")}});
     items.push_back({.key = "of-card",
@@ -311,7 +313,7 @@ class TeamRulesScreen final : public ControllerScreen<Controller, Snapshot> {
     kit::Row row{.key = "own-sessions",
                  .title = Loc("team_rules_own_sessions"),
                  .whole = true,
-                 .supporting = OwnSessionsReason(own.edit_reason_id),
+                 .supporting = SwitchReason(own.edit_reason_id),
                  .enabled = enabled};
     if (some) {
       // rules let some people alone: it is neither on nor off, and each way is offered
@@ -324,6 +326,27 @@ class TeamRulesScreen final : public ControllerScreen<Controller, Snapshot> {
     items.push_back({.key = "own-sessions-card", .part = kit::Group{std::vector<kit::Row>{std::move(row)}}});
     if (some) items.push_back(NoteItem("own-sessions-some", Loc("team_rules_own_sessions_some")));
     items.push_back(NoteItem("own-sessions-off", Loc("team_rules_own_sessions_off")));
+  }
+
+  // Whether a person may approve what an agent on their own computer asks for with its unlock.
+  void AddComputerUnlock(std::vector<kit::Item>& items, const ComputerUnlock& unlock) {
+    // not known: nothing is said to be on or off
+    if (unlock.state_id.empty()) return;
+    const bool on = unlock.state_id == urnet::SidecarTeamUnlockOn;
+    kit::Row row{.key = "unlock",
+                 .title = Loc("team_rules_unlock"),
+                 .whole = true,
+                 .supporting = SwitchReason(unlock.edit_reason_id),
+                 .end = kit::End::Switch(
+                     on, [this](bool wanted) { Act([wanted](const Controller& c) { c.openComputerUnlock(wanted); }); }),
+                 .enabled = unlock.edit_reason_id.empty()};
+    items.push_back({.key = "unlock-card", .part = kit::Group{std::vector<kit::Row>{std::move(row)}}});
+    if (unlock.state_id == urnet::SidecarTeamUnlockSome) {
+      items.push_back(NoteItem("unlock-some", Loc("team_rules_unlock_some")));
+    } else if (on && 0 < unlock.rule_count) {
+      items.push_back(NoteItem("unlock-except", Loc("team_rules_unlock_on_except")));
+    }
+    items.push_back(NoteItem("unlock-note", Loc("team_rules_unlock_note")));
   }
 
   // ---- the draft ----
@@ -941,6 +964,8 @@ Snapshot Sample() {
   snapshot.draft = urnet::SidecarTeamRulesDraftState{};
   snapshot.own_sessions = OwnSessions{};
   snapshot.own_sessions->state_id = urnet::SidecarTeamOwnSessionsOn;
+  snapshot.computer_unlock = ComputerUnlock{};
+  snapshot.computer_unlock->state_id = urnet::SidecarTeamUnlockOn;
   Check check;
   check.protocol_id = urnet::SidecarTeamAccessTcp;
   check.state_id = urnet::SidecarTeamAccessCheckEdit;
@@ -992,6 +1017,14 @@ Snapshot SampleSave(const char* step, const char* error = "") {
   change.removed = std::vector<std::string>{
       R"({"action":"accept","src":["autogroup:member"],"dst":["autogroup:self"],"app":["bot"]})"};
   snapshot.change = std::move(change);
+  return snapshot;
+}
+
+// The question before the switch for a computer's unlock is turned off, or why it can't be.
+Snapshot SampleUnlock(const char* step, const char* error = "") {
+  Snapshot snapshot = SampleSave(step, error);
+  snapshot.change->change_id = urnet::SidecarTeamRulesUnlockOff;
+  snapshot.change->removed.reset();
   return snapshot;
 }
 
@@ -1169,6 +1202,8 @@ void AddTeamRules(Areas& areas) {
   Snapshot waits = Sample();
   waits.waiting = std::vector<Waiting>{SampleWaiting()};
   waits.own_sessions->state_id = urnet::SidecarTeamOwnSessionsSome;
+  waits.computer_unlock->state_id = urnet::SidecarTeamUnlockSome;
+  waits.computer_unlock->rule_count = 1;
   add("team-rules-waiting", waits);
   add("team-rules-waiting-one", waits, Over::Change, "waits");
   Snapshot recovery = waits;
@@ -1202,6 +1237,7 @@ void AddTeamRules(Areas& areas) {
   Snapshot plain = Sample();
   plain.has_policy = false;
   plain.own_sessions->edit_reason_id = urnet::SidecarTeamRulesNoPolicy;
+  plain.computer_unlock->edit_reason_id = urnet::SidecarTeamRulesNoPolicy;
   plain.rows->resize(1);
   SampleRows(plain.list, plain.rows, *plain.rows);
   add("team-rules-default", std::move(plain));
@@ -1240,6 +1276,12 @@ void AddTeamRules(Areas& areas) {
   add("team-rules-change", SampleSave(urnet::SidecarTeamRulesStepConfirm));
   add("team-rules-saved", SampleSave(urnet::SidecarTeamRulesStepDone));
   add("team-rules-unsure", SampleSave(urnet::SidecarTeamRulesStepFailed, urnet::SidecarTeamErrorUnknown));
+  Snapshot except = Sample();
+  except.computer_unlock->rule_count = 2;
+  add("team-rules-unlock-except", std::move(except));
+  add("team-rules-unlock-off", SampleUnlock(urnet::SidecarTeamRulesStepConfirm));
+  add("team-rules-tests-fail",
+      SampleUnlock(urnet::SidecarTeamRulesStepFailed, urnet::SidecarTeamRulesErrorTests));
   add("team-rules-not-here", SampleSave(urnet::SidecarTeamRulesStepFailed, urnet::SidecarTeamRulesErrorDevice));
 }
 

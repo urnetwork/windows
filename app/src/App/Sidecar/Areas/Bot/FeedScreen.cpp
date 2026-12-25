@@ -336,7 +336,10 @@ class FeedScreen final : public ListScreen<Controller, Snapshot, FeedRow> {
   void AddWaiting(std::vector<kit::Item>& items) {
     std::vector<WaitingCard> cards;
     if (approvals_) {
-      for (const auto& approval : ValuesOf(approvals_->approvals)) cards.push_back(ApprovalCard(approval, acts_));
+      for (const auto& approval : ValuesOf(approvals_->approvals)) {
+        // a result that didn't pass its review is decided on its own card, below
+        if (approval.review_run_id.empty()) cards.push_back(ApprovalCard(approval, acts_));
+      }
     }
     if (deliveries_) {
       for (const auto& delivery : ValuesOf(deliveries_->deliveries)) {
