@@ -11,9 +11,9 @@ import (
 // and not its place, which is another one while something narrows the list.
 func TestSidecarPrivacyActsOnTheRowItShows(t *testing.T) {
 	const name = "PrivacyScreen.cpp"
-	page := stripComments(readAppSource(t, "Sidecar/Areas/Settings/"+name))
+	page := StripComments(ReadAppSource(t, "Sidecar/Areas/Settings/"+name))
 
-	provideRequire(t, name, page, "index = found.Index](bool keep, bool all) {", "c.decide(version, index, keep, all);",
+	ProvideRequire(t, name, page, "index = found.Index](bool keep, bool all) {", "c.decide(version, index, keep, all);",
 		"index = secret.Index, version = shown_->version] {", "c.erase(version, index);")
 	for _, place := range []string{"- found.begin()", "- saved.begin()"} {
 		if strings.Contains(page, place) {
@@ -22,7 +22,7 @@ func TestSidecarPrivacyActsOnTheRowItShows(t *testing.T) {
 	}
 
 	// the field stays while something narrows the list, also once the list is short again
-	provideRequireOrder(t, name, page, "if (!shown_->now.Split && !Narrows()) return;", ".part = kit::Search{")
-	provideRequire(t, name, page, "c.setSearch(query);", "c.setSection(section);", "if (Narrows()) Narrow();",
+	ProvideRequireOrder(t, name, page, "if (!shown_->now.Split && !Narrows()) return;", ".part = kit::Search{")
+	ProvideRequire(t, name, page, "c.setSearch(query);", "c.setSection(section);", "if (Narrows()) Narrow();",
 		`"private_no_matches"`)
 }

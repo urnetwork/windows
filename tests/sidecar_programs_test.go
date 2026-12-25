@@ -87,14 +87,14 @@ func TestSidecarProgramsRejects(t *testing.T) {
 // of its rewordings. What a score carries as its text is the whole file (T53).
 func TestSidecarSkillReportNamesItsRuns(t *testing.T) {
 	const name = "TemplateResultsScreen.cpp"
-	page := stripComments(readAppSource(t, "Sidecar/Areas/Programs/"+name))
+	page := StripComments(ReadAppSource(t, "Sidecar/Areas/Programs/"+name))
 	_, scores, found := strings.Cut(page, "for (const auto& score : ValuesOf(report.scores)) {")
 	if !found {
 		t.Fatalf("%s doesn't list the scores of a report", name)
 	}
 	scores, _, _ = strings.Cut(scores, "scores.rows.push_back(")
-	provideRequireOrder(t, name, scores, "if (at == 0) {", `"templates_without_skill"`)
-	provideRequireOrder(t, name, scores, "} else if (ofSkill) {",
+	ProvideRequireOrder(t, name, scores, "if (at == 0) {", `"templates_without_skill"`)
+	ProvideRequireOrder(t, name, scores, "} else if (ofSkill) {",
 		`wording = Loc(at == 1 ? "templates_with_skill" : "templates_skill_reworded");`)
 }
 
