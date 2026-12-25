@@ -50,6 +50,7 @@ hstring RefusalOf(const std::string& id) {
   if (id == urnet::SidecarTeamOwnSessionsEnclavesOff) return Loc("team_rules_enclaves_off");
   if (id == urnet::SidecarTeamRulesNoPolicy) return Loc("team_rules_no_policy");
   if (id == urnet::SidecarViewNotBuilt) return Loc("coming_soon");
+  if (id == urnet::SidecarViewUpdateRequired) return Loc("sidecar_update_required");
   return Loc("storage_act_refused");
 }
 
