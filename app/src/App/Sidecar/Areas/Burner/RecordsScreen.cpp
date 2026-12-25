@@ -1,5 +1,5 @@
-// Burner settings (B21): whether the network's mail is on, its indexer and mail tools, and
-// its domains with what each needs; one domain's records with its set up and its policy;
+// Burner settings (B21): whether the network's mail is on, whether this device receives it,
+// its indexer and mail tools, and its domains with what each needs; one domain's records with its set up and its policy;
 // and Fix (B22), which says what it changes and changes it a step at a time.
 //
 // SPDX-License-Identifier: MPL-2.0
@@ -85,7 +85,7 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
       record_.reset();
       sheet_.Close();
       std::vector<kit::Item> items;
-      if (domain_.empty()) AddMailRows(items, {}, {});
+      if (domain_.empty()) AddMailRows(items, {});
       items.push_back(ReadItem(nullptr, {}));
       Show(std::move(items));
       return;
@@ -100,6 +100,11 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
 
  private:
   bool IsBusy() const { return IsRunning(held_.task); }
+  // for the network, also in the place of what another device left
+  bool IsTurningOn() const {
+    return IsBusy() && (held_.act == urnet::SidecarMailRecordsActTurnOn ||
+                        held_.act == urnet::SidecarMailRecordsActStartAgain);
+  }
 
   void Redraw() {
     ReadWords words;
@@ -109,7 +114,7 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
     // what Fix came to is said where it was pressed
     if (!held_.fix) AddSaid(items, "said", ActText(held_.task), kit::Tone::Caution);
     if (domain_.empty()) {
-      AddMailRows(items, held_.mail_state, held_.receiver ? NameText(held_.receiver->name) : hstring{});
+      AddMailRows(items, held_);
       if (!HasContent(held_) || held_.can_search || !domains_.rows().empty()) {
         items.push_back({.key = "domains-title", .part = kit::SectionTitle{.text = Loc("burner_records_title")}});
       }
@@ -130,17 +135,73 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
 
   // ---- B21: whether the mail is on, and each domain with what it needs ----
 
-  void AddMailRows(std::vector<kit::Item>& items, const std::string& state, const hstring& receiver) {
-    items.push_back({.key = "mail",
-                     .part = kit::Group{{{.key = "mail-on", .title = Loc(NetworkMailKey(state))},
-                                         {.key = place::kIndexer,
-                                          .title = Loc("burner_indexer"),
-                                          .end = kit::End::Go(receiver),
-                                          .press = [this] { context().open({place::kIndexer}); }},
-                                         {.key = place::kMailTools,
-                                          .title = Loc("burner_mail_tools"),
-                                          .end = kit::End::Go(),
-                                          .press = [this] { context().open({place::kMailTools}); }}}}});
+  void AddMailRows(std::vector<kit::Item>& items, const RecordsSnapshot& now) {
+    std::vector<kit::Row> rows;
+    rows.push_back({.key = "mail-on",
+                    .title = Loc(NetworkMailKey(now.mail_state)),
+                    .supporting = now.unfinished ? LeftText(*now.unfinished) : hstring{}});
+    if (now.here_state == urnet::SidecarMailHereOn || now.here_state == urnet::SidecarMailHereOff) {
+      rows.push_back(HereRow(now));
+    }
+    rows.push_back({.key = place::kIndexer,
+                    .title = Loc("burner_indexer"),
+                    .end = kit::End::Go(now.receiver ? NameText(now.receiver->name) : hstring{}),
+                    .press = [this] { context().open({place::kIndexer}); }});
+    rows.push_back({.key = place::kMailTools,
+                    .title = Loc("burner_mail_tools"),
+                    .end = kit::End::Go(),
+                    .press = [this] { context().open({place::kMailTools}); }});
+    items.push_back({.key = "mail", .part = kit::Group{std::move(rows)}});
+  }
+
+  // Mail on this device alone, where it is on or the person turned it off.
+  kit::Row HereRow(const RecordsSnapshot& now) {
+    const bool on = now.here_state == urnet::SidecarMailHereOn;
+    const bool turning = IsBusy() && (now.act == urnet::SidecarMailRecordsActHereOff ||
+                                      now.act == urnet::SidecarMailRecordsActHereOn);
+    const hstring title = Loc("storage_on_this_device");
+    return {.key = "here",
+            .title = title,
+            .supporting = Loc(on ? "burner_mail_pauses_locked" : OffHereKey(now.others)),
+            .end = turning ? kit::End::Busy(title)
+                           : kit::End::Switch(on,
+                                              [this](bool turnOn) {
+                                                if (turnOn) {
+                                                  Act([](const RecordsMail& mail) { mail.turnOnHere(); });
+                                                } else {
+                                                  AskToTurnOffHere();
+                                                }
+                                              }),
+            .enabled = turning || now.can_turn_on_here || now.can_turn_off_here};
+  }
+
+  void AskToTurnOffHere() {
+    const char* means = TurnOffHereKey(held_.others);
+    Ask({.title = Loc("burner_mail_turn_off_here"),
+         .text = means ? Loc(means) : hstring{},
+         .action = {.label = Loc("turn_off"),
+                    .run = [this] { Act([](const RecordsMail& mail) { mail.turnOffHere(); }); },
+                    .danger = true}});
+  }
+
+  // What another device began of turning the mail on, and who can go on with it.
+  static hstring BegunText(const urnet::SidecarMailUnfinished& left) {
+    return left.device.empty() ? Loc("burner_records_unfinished_unnamed")
+                               : Say("burner_records_unfinished", InSentence(left.device));
+  }
+
+  hstring LeftText(const urnet::SidecarMailUnfinished& left) const {
+    if (left.can_start_again || IsTurningOn()) return BegunText(left);
+    return BegunText(left) + L"\n" + Loc("burner_records_unfinished_elsewhere");
+  }
+
+  // In the place of a device that is gone: the person hears that nothing is lost by it.
+  void AskToStartAgain(const urnet::SidecarMailUnfinished& left) {
+    Ask({.title = Loc("burner_records_start_again"),
+         .text = BegunText(left) + L"\n\n" + Loc("burner_records_start_again_note"),
+         .action = {.label = Loc("burner_records_start_again"), .run = [this, id = left.id] {
+                      Act([id](const RecordsMail& mail) { mail.startAgain(id); });
+                    }}});
   }
 
   void AddSearch(std::vector<kit::Item>& items, const std::string& query,
@@ -406,8 +467,12 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
           {.label = Loc(label), .run = std::move(run), .enabled = running || !IsBusy(), .busy = running});
     };
     const bool sets = !domain_.empty() && NeedsSetUp();
-    if (domain_.empty() && held_.can_turn_on) {
-      add("burner_records_enable", urnet::SidecarMailRecordsActTurnOn, [this] { AskToTurnOn(); });
+    if (domain_.empty() && (held_.can_turn_on || IsTurningOn())) {
+      add("burner_records_enable", IsTurningOn() ? held_.act : urnet::SidecarMailRecordsActTurnOn,
+          [this] { AskToTurnOn(); });
+    } else if (domain_.empty() && held_.unfinished && held_.unfinished->can_start_again) {
+      add("burner_records_start_again", urnet::SidecarMailRecordsActStartAgain,
+          [this, left = *held_.unfinished] { AskToStartAgain(left); });
     } else if (sets) {
       add("burner_records_setup", urnet::SidecarMailRecordsActSetUp, [this] { SetUp(); });
     } else if (held_.page && held_.page->can_fix) {

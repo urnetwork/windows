@@ -24,8 +24,8 @@ struct RestoreEntry {
 
 RestoreEntry RestoreEntryOf(const urnet::SidecarStorageRestoreSnapshot* now);
 
-// The row that opens the page, for a card.
-kit::Item RestoreItem(const ScreenContext& context);
+// The row that opens the page, for a card. One that `offers` it says whom it is for.
+kit::Item RestoreItem(const ScreenContext& context, bool offers);
 
 // In place of the page for a restore that has begun.
 void AddRestoreBegun(std::vector<kit::Item>& items, std::vector<kit::Action>& foot, const RestoreEntry& entry,

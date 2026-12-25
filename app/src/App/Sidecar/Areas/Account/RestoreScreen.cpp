@@ -56,11 +56,11 @@ hstring ErrorWords(std::string_view id) {
   return Loc("storage_restore_retry");
 }
 
-// From when the words are taken again, with the time, and the last day for it, which counts
-// whole. "" while the store doesn't say.
+// From when until when the words are taken again, both with the time: the last day doesn't
+// count whole. "" while the store doesn't say.
 hstring DatesWords(int64_t fromMillis, int64_t untilMillis) {
   if (fromMillis == 0 || untilMillis == 0) return {};
-  return Say("storage_restore_dates_app", InSentence(DateTimeText(fromMillis)), InSentence(DayText(untilMillis)));
+  return Say("storage_restore_dates_app", InSentence(DateTimeText(fromMillis)), InSentence(DateTimeText(untilMillis)));
 }
 
 hstring ActivityWords(std::string_view act) {
@@ -82,11 +82,27 @@ hstring ExportStops(const Export& chosen) {
 
 // ---- the page ----
 
+// Windows doesn't put the computer to sleep by itself while this is on: a computer that
+// sleeps reads nothing. UI thread only.
+class KeepsAwake {
+ public:
+  ~KeepsAwake() { Set(false); }
+  void Set(bool on) {
+    if (on == on_) return;
+    on_ = on;
+    ::SetThreadExecutionState(on ? ES_CONTINUOUS | ES_SYSTEM_REQUIRED : ES_CONTINUOUS);
+  }
+
+ private:
+  bool on_ = false;
+};
+
 class RestoreScreen final : public ControllerScreen<Controller, Snapshot> {
  public:
   explicit RestoreScreen(const ScreenContext& context)
       : ControllerScreen(context, Loc("storage_restore")),
         asked_(settings::AskedPage::Make([this](std::vector<kit::Action> foot) { page().SetFoot(std::move(foot)); })) {
+    ShowsBeforeNetwork();
     SetBody(asked_->root());
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
       return sidecar.openStorageRestoreViewController(api);
@@ -109,7 +125,15 @@ class RestoreScreen final : public ControllerScreen<Controller, Snapshot> {
 
   void Draw(const Snapshot* snapshot) override {
     const std::string was = Chosen();
+    // what was typed is for where it stood
+    if (snapshot && shown_ && snapshot->state_id != shown_->state_id) again_.Clear();
     shown_ = snapshot ? std::optional(*snapshot) : std::nullopt;
+    awake_.Set(shown_ && shown_->can_cancel);
+    if (IsOver() && canGoBack()) {
+      if (!std::exchange(left_, true)) context().back();
+      return;
+    }
+    begun_ = begun_ || (shown_ && shown_->begun);
     // what was said of one export isn't said of another
     if (Chosen() != was) noneLeft_ = false;
     if (!MayRestore()) entering_ = false;
@@ -123,6 +147,11 @@ class RestoreScreen final : public ControllerScreen<Controller, Snapshot> {
     return AskedBy(*shown_->export_, {"need_byte_count", "free_byte_count", "has_room"});
   }
   bool isBusy() const { return shown_ && !shown_->act_id.empty(); }
+  // What began is restored and this device let in.
+  bool IsOver() const {
+    return begun_ && !isBusy() && shown_ && shown_->error_id.empty() &&
+           shown_->state_id == urnet::SidecarStorageRestoreNone;
+  }
   bool TakesExport() const {
     return shown_->state_id == urnet::SidecarStorageRestoreReady ||
            shown_->state_id == urnet::SidecarStorageRestoreStopped;
@@ -154,7 +183,7 @@ class RestoreScreen final : public ControllerScreen<Controller, Snapshot> {
       } else if (state == urnet::SidecarStorageRestoreAdmitted) {
         AddWordsAgain(items, asked, foot, Loc("storage_restore_admitted_app"));
       } else if (state == urnet::SidecarStorageRestoreNone) {
-        items.push_back(WordsItem("none", Loc("storage_restore_in_use_app")));
+        items.push_back(WordsItem("none", IsOver() ? Loc("waiting_let_in") : Loc("storage_restore_in_use_app")));
       }
     }
     asked_->Show(std::move(items), std::move(asked), std::move(foot));
@@ -176,7 +205,7 @@ class RestoreScreen final : public ControllerScreen<Controller, Snapshot> {
              .progress = kit::ProgressOfCount(now.done_byte_count, 0, now.total_byte_count),
              .words = words,
              .activity = activity}});
-    if (now.act_id != urnet::SidecarStorageRestoreActGiveUp) {
+    if (now.act_id == urnet::SidecarStorageRestoreActRestore) {
       items.push_back(NoteItem("open", Loc("storage_restore_open_app")));
     }
     if (now.can_cancel) {
@@ -193,12 +222,11 @@ class RestoreScreen final : public ControllerScreen<Controller, Snapshot> {
       items.push_back(WordsItem("stopped", Loc("storage_restore_stopped")));
       if (now.stopped_export_millis != 0) {
         items.push_back(NoteItem(
-            "stopped-made", Say("storage_restore_stopped_made", InSentence(DateTimeText(now.stopped_export_millis)))));
+            "stopped-made", Say("storage_restore_stopped_made", InSentence(DayText(now.stopped_export_millis)))));
       }
     } else if (!now.export_) {
       items.push_back(WordsItem("about", Loc("storage_restore_about_app")));
     }
-    if (!now.export_) items.push_back(NoteItem("other-device", Loc("storage_restore_other_device_app")));
     AddSaid(asked.said, "error", ErrorWords(now.error_id), kit::Tone::Danger);
     kit::Action choose{.label = Loc("storage_restore_folder"), .run = [this] { ChooseFolder(); }};
     if (now.export_ && AddChosen(items, asked, *now.export_)) {
@@ -225,22 +253,28 @@ class RestoreScreen final : public ControllerScreen<Controller, Snapshot> {
   // What the export says of itself, and what follows from restoring it. False where it
   // can't be restored here.
   bool AddChosen(std::vector<kit::Item>& items, settings::Asked& asked, const Export& chosen) {
-    items.push_back(
-        WordsItem("made", Say("storage_restore_made", InSentence(DateTimeText(chosen.time_millis)))));
+    items.push_back(WordsItem("made", Say("storage_restore_made", InSentence(DayText(chosen.time_millis)))));
+    // what the disk has free isn't always known
+    items.push_back({.key = "size",
+                     .part = kit::Group{std::vector<kit::Row>{
+                         {.key = "size",
+                          .title = Loc("storage_move_size"),
+                          .supporting = chosen.free_byte_count < 0
+                                            ? hstring{}
+                                            : Say("storage_restore_room", SizeInSentence(chosen.need_byte_count),
+                                                  SizeInSentence(chosen.free_byte_count)),
+                          .end = kit::End::Value(SizeText(chosen.byte_count))}}}});
     if (const hstring stops = ExportStops(chosen); !stops.empty()) {
       items.push_back(MessageItem("stops", stops));
-      if (!chosen.has_room && 0 <= chosen.free_byte_count) {
-        items.push_back(NoteItem("room", Say("storage_restore_room", SizeInSentence(chosen.need_byte_count),
-                                             SizeInSentence(chosen.free_byte_count))));
-      }
       return false;
     }
+    AddDevices(items, chosen);
+    items.push_back(WordsItem("other-device", Loc("storage_restore_other_device_app")));
     if (const hstring dates = DatesWords(chosen.admits_at_millis, chosen.lapses_at_millis); !dates.empty()) {
       items.push_back(WordsItem("dates", dates));
     }
     items.push_back(WordsItem("meanwhile", Loc("storage_restore_meanwhile")));
     items.push_back(WordsItem("mail", Loc("storage_restore_mail")));
-    AddDevices(items, chosen);
     items.push_back({.key = "none-left-card",
                      .part = kit::Group{std::vector<kit::Row>{{.key = "none-left",
                                                                .title = Loc("storage_restore_none_left"),
@@ -261,9 +295,8 @@ class RestoreScreen final : public ControllerScreen<Controller, Snapshot> {
     for (const auto& device : ValuesOf(chosen.devices)) {
       group.rows.push_back(
           {.key = "device-" + device.sidecar_id,
-           .title = Say("storage_restore_device", InSentence(DayText(device.admitted_millis))),
-           .whole = true,
-           .supporting = FactsLine({ShortId(device.sidecar_id),
+           .title = ShortId(device.sidecar_id),
+           .supporting = FactsLine({Say("storage_restore_device", InSentence(DayText(device.admitted_millis))),
                                     device.ephemeral ? Loc("team_role_temporary_device") : hstring{}})});
     }
     if (group.rows.empty()) return;
@@ -311,7 +344,7 @@ class RestoreScreen final : public ControllerScreen<Controller, Snapshot> {
 
   kit::Item WordsField(const SecretField& field) const {
     return field.Of("code", Loc("recovery_code"), wrong_ ? Loc("storage_restore_words_wrong") : hstring{},
-                    kit::Tone::Danger, !isBusy());
+                    kit::Tone::Danger, !isBusy() && !sending_);
   }
 
   // Restored, and only the words are missing: before the wait, after it, or in place of one
@@ -334,22 +367,24 @@ class RestoreScreen final : public ControllerScreen<Controller, Snapshot> {
     if (!isBusy()) Send(again_, [](const Controller& c, const std::string& words) { return c.goOn(words); });
   }
 
-  // Hands the words over once, and empties the field whatever they were. `act` says at once
-  // whether they are 12 words at all; whether they are the export's own shows later.
+  // Hands the words over. `act` says at once whether they are 12 words at all, and those
+  // that aren't stay in the field to be corrected; whether they are the export's own shows
+  // later.
   void Send(SecretField& field, std::function<bool(const Controller&, const std::string&)> act) {
     if (field.empty() || sending_) return;
     sending_ = true;
     wrong_ = false;
     Query<bool>(
-        [secret = field.Take(), act = std::move(act)](const Controller& c) {
+        [secret = field.Read(), act = std::move(act)](const Controller& c) {
           std::string words(reinterpret_cast<const char*>(secret->data()), static_cast<size_t>(secret->size()));
           const bool are = act(c, words);
           apikeys::Wipe(words);
           return are;
         },
-        [this](const bool& are) {
+        [this, &field](const bool& are) {
           sending_ = false;
           wrong_ = !are;
+          if (are) field.Clear();
           DrawNow();
         });
     DrawNow();
@@ -374,6 +409,10 @@ class RestoreScreen final : public ControllerScreen<Controller, Snapshot> {
 
   const std::shared_ptr<settings::AskedPage> asked_;
   std::optional<Snapshot> shown_;
+  // a restore that this page has seen
+  bool begun_ = false;
+  bool left_ = false;
+  KeepsAwake awake_;
   // the person said so, of the export that is shown
   bool noneLeft_ = false;
   // the page of the words is open over it
@@ -430,10 +469,11 @@ RestoreEntry RestoreEntryOf(const Snapshot* now) {
   return {.offered = now->offered, .begun = now->begun, .needsPerson = now->begun && needsPerson};
 }
 
-kit::Item RestoreItem(const ScreenContext& context) {
+kit::Item RestoreItem(const ScreenContext& context, bool offers) {
   return {.key = kRestore,
           .part = kit::Group{std::vector<kit::Row>{{.key = kRestore,
                                                     .title = Loc("storage_restore"),
+                                                    .supporting = offers ? Loc("storage_restore_about_app") : hstring{},
                                                     .end = kit::End::Go(),
                                                     .press = [open = context.open] { open({kRestore}); }}}}};
 }
@@ -446,7 +486,7 @@ void AddRestoreBegun(std::vector<kit::Item>& items, std::vector<kit::Action>& fo
     foot.push_back({.label = Loc("continue_txt"), .run = [open = context.open] { open({kRestore}); }});
   } else {
     // its dates, and how far it is
-    items.push_back(RestoreItem(context));
+    items.push_back(RestoreItem(context, false));
   }
 }
 

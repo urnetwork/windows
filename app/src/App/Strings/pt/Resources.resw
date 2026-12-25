@@ -100,6 +100,22 @@
     <value>Planos</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Account's row that opens the screen, and the screen's title.</comment>
   </data>
+  <data name="account_sign_in_body" xml:space="preserve">
+    <value>Inicie sessão novamente para ver ou alterar a sua conta. Este dispositivo mantém-se ligado, e a sessão na sua conta mantém-se iniciada até fechar a aplicação.</value>
+    <comment>The account's pages (sessions, devices, plan, password, deletion), a card in place of a page's content, after the app was started again: the app doesn't keep the account's sign-in where other programs of the computer could read it, so it asks for it once per start. The text under the title account_sign_in_title. The device's connection doesn't depend on this sign-in and goes on.</comment>
+  </data>
+  <data name="account_sign_in_not_kept" xml:space="preserve">
+    <value>Não foi possível guardar este início de sessão. Tente novamente.</value>
+    <comment>The account's pages (sessions, devices, plan, password, deletion), a card in place of a page's content, after the app was started again: the app doesn't keep the account's sign-in where other programs of the computer could read it, so it asks for it once per start. The sign-in itself went well, but the app couldn't keep it for the time that it runs, so the pages stay closed.</comment>
+  </data>
+  <data name="account_sign_in_other_account" xml:space="preserve">
+    <value>Essa é outra conta. Inicie sessão com a conta que este dispositivo utiliza ou termine primeiro a sessão.</value>
+    <comment>The account's pages (sessions, devices, plan, password, deletion), a card in place of a page's content, after the app was started again: the app doesn't keep the account's sign-in where other programs of the computer could read it, so it asks for it once per start. The person signed in with another account than the one that this device is set up with, so nothing was changed. sign_out is the button that takes the device out of its account.</comment>
+  </data>
+  <data name="account_sign_in_title" xml:space="preserve">
+    <value>Inicie sessão na sua conta</value>
+    <comment>The account's pages (sessions, devices, plan, password, deletion), a card in place of a page's content, after the app was started again: the app doesn't keep the account's sign-in where other programs of the computer could read it, so it asks for it once per start. Its title. Below it are account_sign_in_body and the button sign_in.</comment>
+  </data>
   <data name="account_storage" xml:space="preserve">
     <value>Armazenamento</value>
     <comment>Account (A1): the row, and the title of the screen it opens (ST3), for Storage: where the network's data lives and moving it.</comment>
@@ -2285,6 +2301,10 @@
     <value>Para o suporte</value>
     <comment>Pending approvals, one item: the title over the ids that a person gives to support</comment>
   </data>
+  <data name="approval_key_add_hello" xml:space="preserve">
+    <value>O Windows pergunta duas vezes: uma para criar a chave e outra para testá-la.</value>
+    <comment>Settings &gt; Privacy on Windows, in the question before the approval key is made, after approval_key_none_hello. Windows shows its own prompt (Windows Hello) two times in a row, first to make the key and then because the new key signs once. Said beforehand, so that the second prompt doesn't look like a failure of the first.</comment>
+  </data>
   <data name="approval_key_added" xml:space="preserve">
     <value>Chave de aprovação adicionada. Agora tente de novo.</value>
     <comment>ur.io in a browser, on ur.io alone. A card that stands where something must be confirmed with an approval key, and this browser has none. The approval key is a passkey that the browser makes for ur.io. It is there now; the person presses the button of their act again.</comment>
@@ -2301,13 +2321,17 @@
     <value>Adicione primeiro uma chave de aprovação</value>
     <comment>ur.io in a browser, on ur.io alone. A card that stands where something must be confirmed with an approval key, and this browser has none. The approval key is a passkey that the browser makes for ur.io. The card’s title.</comment>
   </data>
+  <data name="approval_key_hello_lost" xml:space="preserve">
+    <value>Se você remover ou redefinir seu PIN do Windows, esta chave poderá ser perdida, e só outro dispositivo poderá substituí-la.</value>
+    <comment>Settings &gt; Privacy on Windows, under the approval key, and in the question before it is made. A warning: Windows Hello keeps the key under the PIN of this computer, and can drop it when the PIN is removed or reset; the computer can't make a new one by itself then. PIN is the word Windows uses in Settings. approval_key_only_device follows in the question.</comment>
+  </data>
   <data name="approval_key_locked_out" xml:space="preserve">
     <value>Tentativas demais. Bloqueie este dispositivo, desbloqueie com o código e tente de novo.</value>
     <comment>Settings &gt; Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. The phone takes no face or finger after too many failed tries, until its passcode is entered.</comment>
   </data>
   <data name="approval_key_locked_out_computer" xml:space="preserve">
     <value>Tentativas demais. Bloqueie este computador, desbloqueie com sua senha e tente de novo.</value>
-    <comment>Settings &gt; Privacy and the approvals on the Mac: the computer refused the check of the person's finger or password for the approval key after too many wrong tries. approval_key_locked_out is the same on a phone.</comment>
+    <comment>Settings &gt; Privacy and the approvals on the Mac: the computer refused the check of the person's finger or password for the approval key after too many wrong tries. approval_key_locked_out is the same on a phone. On Windows it is Windows Hello that takes no more tries.</comment>
   </data>
   <data name="approval_key_locked_out_pin" xml:space="preserve">
     <value>Tentativas demais. Bloqueie este dispositivo, desbloqueie com o PIN, o padrão ou a senha e tente de novo.</value>
@@ -2324,6 +2348,10 @@
   <data name="approval_key_no_fingerprint" xml:space="preserve">
     <value>Esta versão do Android só consegue verificar uma digital para isto, e nenhuma está configurada. Adicione uma em Configurações e tente de novo.</value>
     <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). The same on Android 8 to 10, which can tie one approval to a fingerprint alone, not to a PIN, pattern or password.</comment>
+  </data>
+  <data name="approval_key_no_hello" xml:space="preserve">
+    <value>O Windows Hello não está configurado neste computador. Configure um PIN, seu rosto ou um dedo nas configurações do Windows e tente novamente.</value>
+    <comment>Settings &gt; Privacy on Windows, in the approval key's place, with Retry: the computer has no PIN, face or fingerprint set up in Windows Hello, so Windows can't check that it's the person, and no key can be made. approval_key_no_passcode is the same on the iPhone. Windows Hello is the name in Windows' Settings and stays as it is.</comment>
   </data>
   <data name="approval_key_no_passcode" xml:space="preserve">
     <value>Este dispositivo não tem código, então não pode verificar que é você. Defina um em Ajustes e tente de novo.</value>
@@ -2345,6 +2373,10 @@
     <value>Com uma chave, este computador pode aprovar mudanças sozinho, depois de verificar seu dedo ou sua senha.</value>
     <comment>Settings &gt; Privacy on the Mac, the approval key: a key in the computer itself that confirms what the person approves, after their finger (Touch ID) or the password of their account on the computer. What it is for, before the person adds one, and in the question before it is added. approval_key_none is the same on a phone.</comment>
   </data>
+  <data name="approval_key_none_hello" xml:space="preserve">
+    <value>Com uma chave, este computador pode aprovar mudanças sozinho, depois que o Windows verificar seu rosto, seu dedo ou seu PIN.</value>
+    <comment>Settings &gt; Privacy on Windows, the approval key: a key that Windows Hello keeps on this computer and that confirms what the person approves, after their face, finger or PIN. What it is for, before the person adds one, and first in the question before it is added. approval_key_none_computer is the same on the Mac. PIN is the word Windows uses in Settings.</comment>
+  </data>
   <data name="approval_key_none_lock" xml:space="preserve">
     <value>Com uma chave, este dispositivo pode aprovar mudanças sozinho, depois de verificar sua digital, seu rosto ou seu bloqueio de tela.</value>
     <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Under the button that adds a key, on a phone that has none.</comment>
@@ -2355,7 +2387,7 @@
   </data>
   <data name="approval_key_only_device" xml:space="preserve">
     <value>Se este é seu único dispositivo, depois você não poderá aprovar nada por até um ano.</value>
-    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made.</comment>
+    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On Windows it follows approval_key_hello_lost, in the question before the key is made.</comment>
   </data>
   <data name="approval_key_passcode" xml:space="preserve">
     <value>Se você desativar o código deste dispositivo, esta chave será perdida, e só outro dispositivo poderá substituí-la.</value>
@@ -2403,7 +2435,7 @@
   </data>
   <data name="approval_key_unsupported" xml:space="preserve">
     <value>Este dispositivo não pode guardar uma chave de aprovação. Aprove em outro dispositivo seu.</value>
-    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). In place of the button that adds a key, on a phone whose hardware can't hold one safely.</comment>
+    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). In place of the button that adds a key, on a phone whose hardware can't hold one safely. On Windows: this computer has no Windows Hello that can keep one.</comment>
   </data>
   <data name="approval_key_until" xml:space="preserve">
     <value>Funciona até {}.</value>
@@ -2692,6 +2724,10 @@
   <data name="approval_note_does_internet_open" xml:space="preserve">
     <value>Este dispositivo volta a ter acesso à internet através da URnetwork.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A device whose internet access was off or limited.</comment>
+  </data>
+  <data name="approval_note_does_mail_again" xml:space="preserve">
+    <value>Depois disto, os agentes podem enviar e-mails deste endereço para estes endereços fora da sua rede sem lhe perguntar de novo, a não ser que tenham lido texto de fora. Aprovar com o desbloqueio de um computador permite apenas este e-mail.</value>
+    <comment>Pending approvals, and the card of a request in a run: a sentence under the request’s name, below approval_note_does_send_mail. An email that an agent wrote, from an address of the person to addresses of people outside the network. Approving it with an approval key or another device lets agents send from that address to those addresses again; approving it with the unlock of the computer that asks (Windows Hello, Touch ID, or the account's password) allows this one email. Text from outside: as in approval_note_does_git_session.</comment>
   </data>
   <data name="approval_note_does_mail_unverified" xml:space="preserve">
     <value>O correio para este domínio é enviado mesmo que o servidor não consiga provar quem é. Alguém pelo caminho poderia lê-lo.</value>
@@ -3472,6 +3508,10 @@
   <data name="approvals_lasting_admin" xml:space="preserve">
     <value>Um administrador da rede pode retirá-la.</value>
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. In place of Take back, where only an admin of the network can end the approval.</comment>
+  </data>
+  <data name="approvals_lasting_approver" xml:space="preserve">
+    <value>A pessoa que a deu pode retirá-la.</value>
+    <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. In place of Take back, in a Team, where another person approved it and is the only one who can end it.</comment>
   </data>
   <data name="approvals_lasting_ask" xml:space="preserve">
     <value>Retirar esta aprovação?</value>
@@ -10296,6 +10336,14 @@ maneira certa</value>
     <value>Com isto, aceita o texto que leu para todas as próximas execuções.</value>
     <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms: the person read a text about what their AI agents may do or send, and accepts it. It is said where that text names no provider. A run is one time that an agent does a task.</comment>
   </data>
+  <data name="confirm_save_go_app_budget" xml:space="preserve">
+    <value>O app pode gastar até este valor por dia, do seu saldo.</value>
+    <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey, where a person lets a Go app of theirs spend more in a day (T73). A Go app is a small program that they wrote in the Go language. It says what the passkey confirms: the amount typed above, each day, from the person's prepaid balance.</comment>
+  </data>
+  <data name="confirm_save_go_app_publish" xml:space="preserve">
+    <value>O app pode abrir este endereço para as pessoas que você escolheu, até o tempo acabar.</value>
+    <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey, where a person lets a Go app of theirs publish a web address (T74, T75). A Go app is a small program that they wrote in the Go language. It says what the passkey confirms: the app may serve that address, to the people and for the time chosen above.</comment>
+  </data>
   <data name="confirm_save_instructions" xml:space="preserve">
     <value>Todos os seus agentes vão seguir estas instruções.</value>
     <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey, in Settings &gt; Agents &gt; Instructions (T34). It says what the passkey confirms: the person changed the text that all of their AI agents follow. It counts for every AI agent of this person, not for one.</comment>
@@ -16844,6 +16892,114 @@ enviamos para você verificar sua identidade.</value>
     <value>A aguardar a localização de um fornecedor</value>
     <comment>Status shown while the mock location feature waits for a connected provider's location to become known.</comment>
   </data>
+  <data name="model_tier_enterprise" xml:space="preserve">
+    <value>Privacidade empresarial</value>
+    <comment>A privacy tier's name. It stands in a small pill beside an AI model, a provider, a plan or an enclave, everywhere one is shown, and must stay short. The most private: it runs on the person's own device, or on a machine that their device checked fully and that a named company answers for.</comment>
+  </data>
+  <data name="model_tier_light" xml:space="preserve">
+    <value>Privacidade ligeira</value>
+    <comment>A privacy tier's name. It stands in a small pill beside an AI model, a provider, a plan or an enclave, everywhere one is shown, and must stay short. The middle one: protected hardware, though part of that isn't proven.</comment>
+  </data>
+  <data name="model_tier_not_private" xml:space="preserve">
+    <value>Não privado</value>
+    <comment>A privacy tier's name. It stands in a small pill beside an AI model, a provider, a plan or an enclave, everywhere one is shown, and must stay short. The least: the provider reads what is sent.</comment>
+  </data>
+  <data name="model_tiers_admin_off" xml:space="preserve">
+    <value>{} desativou isto para a sua equipa.</value>
+    <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. Under a switch that an admin of the team turned off. {name} is the admin's name.</comment>
+  </data>
+  <data name="model_tiers_admin_off_unnamed" xml:space="preserve">
+    <value>Um administrador desativou isto para a sua equipa.</value>
+    <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. Under a switch that an admin of the team turned off, whose name isn't known.</comment>
+  </data>
+  <data name="model_tiers_changed" xml:space="preserve">
+    <value>Esta página mudou. Leia-a de novo.</value>
+    <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. Shown when its texts changed since the person accepted them, or while they read.</comment>
+  </data>
+  <data name="model_tiers_company_harness" xml:space="preserve">
+    <value>O seu {} ligado</value>
+    <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. In the list of who a tier covers: a coding agent of the person's own that they connected. {company} is its name, as in 'Your connected Claude Code'.</comment>
+  </data>
+  <data name="model_tiers_company_key" xml:space="preserve">
+    <value>As suas próprias chaves de fornecedores</value>
+    <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. In the list of who a tier covers: the keys for AI companies that the person added themselves, whichever company each is of.</comment>
+  </data>
+  <data name="model_tiers_company_own_cloud" xml:space="preserve">
+    <value>O seu próprio {}</value>
+    <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. In the list of who a tier covers: a machine in the person's own account with a cloud. {company} is its name, as in 'Your own Google Cloud'.</comment>
+  </data>
+  <data name="model_tiers_company_own_device" xml:space="preserve">
+    <value>Modelos locais</value>
+    <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. In the list of who a tier covers: the AI models that run on the person's own devices.</comment>
+  </data>
+  <data name="model_tiers_company_plan" xml:space="preserve">
+    <value>O seu plano {}</value>
+    <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. In the list of who a tier covers: a subscription of the person's own. {company} is its name, as in 'Your ChatGPT plan'.</comment>
+  </data>
+  <data name="model_tiers_company_region" xml:space="preserve">
+    <value>{} está desativado no EEE e no Reino Unido, porque não sabemos a quem pertencem as máquinas. O proprietário da sua rede pode permiti-lo.</value>
+    <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. Why a company of a tier that is on isn't used: the network is billed in the European Economic Area or the United Kingdom. {company} is its name.</comment>
+  </data>
+  <data name="model_tiers_company_search" xml:space="preserve">
+    <value>Pesquisa na web por {}</value>
+    <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. In the list of who a tier covers: the company that answers web searches. {company} is its name, as in 'Web search by Parallel'.</comment>
+  </data>
+  <data name="model_tiers_enclave_off" xml:space="preserve">
+    <value>O nível de privacidade está desativado, por isso não recebe trabalho novo.</value>
+    <comment>On the card of an enclave, a remote machine that runs agents, when the privacy tier it belongs to was switched off.</comment>
+  </data>
+  <data name="model_tiers_last" xml:space="preserve">
+    <value>Pelo menos um fica ativado.</value>
+    <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. Under the switch of the only tier that is still on, which can't be turned off.</comment>
+  </data>
+  <data name="model_tiers_model_off" xml:space="preserve">
+    <value>O nível de privacidade dele está desativado</value>
+    <comment>Under an AI model or an open session that can't be picked, because the person switched its privacy tier off.</comment>
+  </data>
+  <data name="model_tiers_model_off_team" xml:space="preserve">
+    <value>A sua equipa desativou o nível de privacidade dele</value>
+    <comment>Under an AI model or an open session that can't be picked, because an admin switched its privacy tier off for the team.</comment>
+  </data>
+  <data name="model_tiers_new" xml:space="preserve">
+    <value>Novo</value>
+    <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. A small mark after a company that joined since the person last had the page open.</comment>
+  </data>
+  <data name="model_tiers_off_count.one" xml:space="preserve">
+    <value>{} nível está desativado</value>
+    <comment>At the end of the list of AI models to choose from, and beside the row that opens the page "Who can read your work": how many of the three privacy tiers are switched off. A tap opens that page.</comment>
+  </data>
+  <data name="model_tiers_off_count.other" xml:space="preserve">
+    <value>{} níveis estão desativados</value>
+    <comment>At the end of the list of AI models to choose from, and beside the row that opens the page "Who can read your work": how many of the three privacy tiers are switched off. A tap opens that page.</comment>
+  </data>
+  <data name="model_tiers_page" xml:space="preserve">
+    <value>Privacidade dos modelos</value>
+    <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. The row in Settings, Models that opens it.</comment>
+  </data>
+  <data name="model_tiers_run_stopped" xml:space="preserve">
+    <value>O nível de privacidade deste modelo está desativado. Escolha outro modelo.</value>
+    <comment>An agent's run stopped, because the privacy tier of its AI model was switched off. A list of other models follows.</comment>
+  </data>
+  <data name="model_tiers_search_off" xml:space="preserve">
+    <value>A pesquisa na web está desativada porque «Não privado» está desativado.</value>
+    <comment>Why there is no web search: the privacy tier of the company that answers it was switched off. 'Not private' is that tier's name.</comment>
+  </data>
+  <data name="model_tiers_see" xml:space="preserve">
+    <value>Ver quem o pode ler</value>
+    <comment>Needs you: the button that opens the page "Who can read your work", beside the line that an agent is waiting.</comment>
+  </data>
+  <data name="model_tiers_switch" xml:space="preserve">
+    <value>Permitir «{}»</value>
+    <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. What a screen reader says for a tier's switch. {tier} is the tier's name, as in 'Allow Privacy light'.</comment>
+  </data>
+  <data name="model_tiers_title" xml:space="preserve">
+    <value>Quem pode ler o seu trabalho</value>
+    <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. The page's title until its own signed texts were read.</comment>
+  </data>
+  <data name="model_tiers_waits" xml:space="preserve">
+    <value>O seu agente está à espera de que veja quem pode ler o seu trabalho.</value>
+    <comment>Needs you: an agent's run waits until the person has seen the page "Who can read your work" and continued.</comment>
+  </data>
   <data name="models_allow" xml:space="preserve">
     <value>Modelos permitidos</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A card's title: the models agents may use.</comment>
@@ -22496,6 +22652,14 @@ conteúdo do mundo</value>
     <value>{} não está em execução até ser adicionado crédito.</value>
     <comment>A session of an agent on another device or in an enclave (T9 in DESIGN-UI.md), opened as the full conversation: the sentence under its bar where the enclave stands still because the network has no compute credit left. {device} is the name of that device or enclave.</comment>
   </data>
+  <data name="sidecar_update_required" xml:space="preserve">
+    <value>Esta rede precisa de uma versão mais recente do URnetwork</value>
+    <comment>One line at the top of every page of the Sidecar (Bot, Burner, Storage and the others) when the network uses a feature this version of the app doesn't know, so nothing there is up to date any more. The VPN still works. Owner decision 1264. Beside it stands a button that updates the app, or on ur.io reloads the page.</comment>
+  </data>
+  <data name="sidecar_update_required_reload" xml:space="preserve">
+    <value>Recarregar a página</value>
+    <comment>One line at the top of every page of the Sidecar (Bot, Burner, Storage and the others) when the network uses a feature this version of the app doesn't know, so nothing there is up to date any more. The VPN still works. Owner decision 1264. The button beside it on ur.io, which loads the newest version of the page.</comment>
+  </data>
   <data name="sign_in" xml:space="preserve">
     <value>Iniciar sessão</value>
     <comment>Used in Authenticate/LoginInitial/LoginInitialView.swift.</comment>
@@ -25306,6 +25470,10 @@ como ela deveria ser.</value>
     <value>Adicionar à equipe</value>
     <comment>Android Team TM2 title and primary Team action</comment>
   </data>
+  <data name="team_address_unconfirmed" xml:space="preserve">
+    <value>O servidor não confirma que este endereço é desta pessoa, por isso ela não pode receber uma função nem direitos.</value>
+    <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Also on a person’s page, where their role is changed. The address beside a person comes from the team’s own records, and the server’s list of members names somebody else for it, or nobody. So the person who gives a role or a right could give it to the wrong one.</comment>
+  </data>
   <data name="team_ask" xml:space="preserve">
     <value>Pedir entrada</value>
     <comment>Ask to be let in to a team (TM2 in DESIGN-UI.md): an invited person’s first device, once they joined the team, waits until somebody there lets it into the network. The page’s title, its row on the Team page, and its button.</comment>
@@ -25926,6 +26094,10 @@ como ela deveria ser.</value>
     <value>Uma função não pode ter este nome.</value>
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Under the name’s field: it has signs that no name can have, or is too long.</comment>
   </data>
+  <data name="team_own_role_name_first" xml:space="preserve">
+    <value>Dê primeiro um nome válido à função.</value>
+    <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Over the button that reviews the unsaved changes, which is off: a role among them has no name yet, or one that it can’t have.</comment>
+  </data>
   <data name="team_own_role_name_taken" xml:space="preserve">
     <value>Outra função já tem este nome.</value>
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Under the name’s field.</comment>
@@ -25961,6 +26133,10 @@ como ela deveria ser.</value>
   <data name="team_own_roles_turn_on_devices" xml:space="preserve">
     <value>Estes dispositivos ficam em pausa até serem atualizados</value>
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Under that question, a heading over the devices with an older version.</comment>
+  </data>
+  <data name="team_own_roles_turn_on_removals" xml:space="preserve">
+    <value>Até lá, estes dispositivos não ficam a saber quem foi removido da equipa.</value>
+    <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. In “Turn on the team’s own roles?” (team_own_roles_turn_on), right under the list of devices headed team_own_roles_turn_on_devices: what it means that they pause.</comment>
   </data>
   <data name="team_people" xml:space="preserve">
     <value>Pessoas</value>
@@ -26261,6 +26437,10 @@ como ela deveria ser.</value>
   <data name="team_right_no_people" xml:space="preserve">
     <value>Uma função só para dispositivos não tem direitos.</value>
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. In place of the rights.</comment>
+  </data>
+  <data name="team_right_not_saved" xml:space="preserve">
+    <value>Guarde primeiro a função.</value>
+    <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Under a right that can’t be given yet, because the role is only among the person’s unsaved changes to the access rules.</comment>
   </data>
   <data name="team_right_not_yours" xml:space="preserve">
     <value>Não pode alterar isto, porque a sua própria função não tem este direito.</value>
@@ -26842,6 +27022,14 @@ como ela deveria ser.</value>
     <value>Descartar as suas alterações?</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Asked before all unsaved changes are thrown away.</comment>
   </data>
+  <data name="team_rules_effect_approve" xml:space="preserve">
+    <value>Aprovar pedidos de {0}: {1}</value>
+    <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the review of changed rules, under a person: they may approve what others ask for. It goes with team_rules_effect_ask, “Ask for {what}: {ways}”. {what} is a device or a tag, {ways} are kinds of access.</comment>
+  </data>
+  <data name="team_rules_effect_approve_own" xml:space="preserve">
+    <value>Aprovar os próprios pedidos de {0}: {1}</value>
+    <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the review of changed rules, under a person: what they ask for needs nobody else’s yes. It goes with team_rules_effect_approve, “Approve requests for {what}: {ways}”. {what} is a device or a tag, {ways} are kinds of access.</comment>
+  </data>
   <data name="team_rules_effect_ask" xml:space="preserve">
     <value>Pedir {0}: {1}</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours: what they may ask for.</comment>
@@ -26865,6 +27053,10 @@ como ela deveria ser.</value>
   <data name="team_rules_effect_route" xml:space="preserve">
     <value>Aceder a outras redes através de {}</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor or the review, as its neighbours.</comment>
+  </data>
+  <data name="team_rules_effect_tag" xml:space="preserve">
+    <value>Deixar entrar dispositivos com a etiqueta {}</value>
+    <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the review of changed rules, under a person: they may let in devices that carry this tag. {what} is the tag’s name, such as db.</comment>
   </data>
   <data name="team_rules_effects_more" xml:space="preserve">
     <value>Nem todos aparecem na lista. Mais {}</value>

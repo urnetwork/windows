@@ -54,8 +54,18 @@ hstring GroupWords(const std::string& id) {
 
 // The computer that may: for a device's access, the one it goes to.
 const std::string& DeviceOf(const Approval& approval) {
-  const bool access = approval.kind_id == urnet::SidecarStandingKindDevice;
+  const bool access = approval.group_id == urnet::SidecarStandingGroupDevices;
   return access && !approval.target_device_name.empty() ? approval.target_device_name : approval.device_name;
+}
+
+hstring ForWords(const Approval& approval) {
+  const std::string& device = DeviceOf(approval);
+  return device.empty() ? hstring{} : Say("approvals_lasting_for", InSentence(device));
+}
+
+hstring UsesWords(const Approval& approval) {
+  return approval.use_count <= 0 ? hstring{}
+                                 : Say("approvals_lasting_uses", approval.use_left_count, approval.use_count);
 }
 
 hstring EndWords(const Approval& approval) {
@@ -77,6 +87,8 @@ hstring BlockedWords(const Approval& approval) {
   const std::string& why = approval.blocked_id;
   if (why.empty()) return {};
   if (why == urnet::SidecarStandingBlockedAdmin) return Loc("approvals_lasting_admin");
+  // another person of the Team gave it
+  if (why == "approver") return Loc("approvals_lasting_approver");
   if (why == urnet::SidecarStandingBlockedElsewhere && !approval.ends_on_device_name.empty()) {
     return Say("approvals_lasting_elsewhere", InSentence(approval.ends_on_device_name));
   }
@@ -105,7 +117,10 @@ hstring OutcomeWords(const std::string& id, const Approval* approval) {
 std::vector<hstring> EffectWords(const Approval& approval) {
   const std::string& kind = approval.kind_id;
   if (kind == urnet::SidecarStandingKindProgramShare) {
-    return {Say("programs_revoke_body", InSentence(approval.name))};
+    // the device that answers the link
+    const std::string& host = approval.host_name.empty() ? approval.device_name : approval.host_name;
+    if (host.empty()) return {};
+    return {Say("programs_revoke_body", InSentence(host))};
   }
   if (kind == urnet::SidecarStandingKindProgramSchedule) return {Loc("programs_unschedule_body")};
   if (kind == urnet::SidecarStandingKindRepository) {
@@ -115,8 +130,9 @@ std::vector<hstring> EffectWords(const Approval& approval) {
     return {Loc("approvals_lasting_ask_body")};
   }
   if (kind == urnet::SidecarStandingKindNetwork) return {Loc("approvals_lasting_ask_network")};
+  // the device that loses it
   const std::string& device =
-      approval.target_device_name.empty() ? approval.device_name : approval.target_device_name;
+      approval.device_name.empty() ? approval.target_device_name : approval.device_name;
   // with no name for the device, what the title says is all there is
   if (device.empty()) return {};
   return {Say("approvals_lasting_ask_access", InSentence(device))};
@@ -237,13 +253,12 @@ class LastingApprovalsScreen final : public ControllerScreen<Controller, Snapsho
   }
 
   kit::Row RowOf(const Approval& approval) {
-    const hstring name = NameLines(approval);
-    const hstring facts = FactsLine({NameText(DeviceOf(approval)), EndWords(approval)});
     return {.key = approval.key,
             .title = KindWords(approval),
             .whole = true,
-            .supporting = name.empty() ? facts : name + L"\n" + facts,
-            .end = kit::End::Go(),
+            .supporting = FactsLine({NameText(approval.name), NameText(approval.host_name), ForWords(approval),
+                                     UsesWords(approval), EndWords(approval)}),
+            .end = approval.is_taking_back ? kit::End::Busy(Loc("approvals_lasting_take_back")) : kit::End::Go(),
             .press = [this, key = approval.key] { Act([key](const Controller& c) { c.select(key); }); }};
   }
 
@@ -280,24 +295,31 @@ class LastingApprovalsScreen final : public ControllerScreen<Controller, Snapsho
     };
     add("name", approval.name.empty() ? NameText(approval.host_name) : NameText(approval.name),
         approval.name.empty() ? hstring{} : NameText(approval.host_name));
-    if (const std::string& device = DeviceOf(approval); !device.empty()) {
-      add("for", Say("approvals_lasting_for", InSentence(device)));
+    add("for", ForWords(approval));
+    // the device that has the access to that one
+    if (approval.group_id == urnet::SidecarStandingGroupDevices && !approval.target_device_name.empty() &&
+        !approval.device_name.empty()) {
+      facts.rows.push_back({.key = "device",
+                            .title = Loc("approval_field_device"),
+                            .whole = true,
+                            .supporting = NameText(approval.device_name)});
     }
     add("approved", ApprovedWords(approval), DateTimeText(approval.approved_at_millis));
-    // an agent that isn't open here has no name, and its id says nothing
-    if (!approval.agent_name.empty()) add("agent", Loc("approval_field_agent"), NameText(approval.agent_name));
-    add("end", EndWords(approval),
-        0 < approval.use_count
-            ? Say("approvals_lasting_uses", approval.use_left_count, approval.use_count)
-            : hstring{});
+    add("uses", UsesWords(approval));
+    add("end", EndWords(approval));
     if (approval.cloud_computers) add("cloud", Loc("approvals_lasting_cloud"));
+    // an agent that isn't open here has no name, and its id says nothing
+    if (!approval.agent_name.empty()) {
+      facts.rows.push_back({.key = "agent",
+                            .title = Loc("approval_field_agent"),
+                            .end = kit::End::Value(NameText(approval.agent_name))});
+    }
     items.push_back({.key = "facts", .part = std::move(facts)});
     if (approval.tainted) {
       items.push_back({.key = "tainted", .part = kit::Note{Loc("approval_note_request_read_outside")}});
     }
-    if (const hstring outcome = OutcomeWords(approval.outcome_id, &approval); !outcome.empty()) {
-      items.push_back(MessageItem("outcome", outcome));
-    }
+    const hstring outcome = OutcomeWords(approval.outcome_id, &approval);
+    if (!outcome.empty()) items.push_back(MessageItem("outcome", outcome));
     if (approval.can_take_back || approval.is_taking_back) {
       std::vector<kit::Action> actions{
           {.label = Loc("approvals_lasting_take_back"),
@@ -305,7 +327,7 @@ class LastingApprovalsScreen final : public ControllerScreen<Controller, Snapsho
            .danger = true,
            .busy = approval.is_taking_back}};
       items.push_back({.key = "take-back", .part = kit::Actions{.actions = std::move(actions)}});
-    } else if (const hstring blocked = BlockedWords(approval); !blocked.empty()) {
+    } else if (const hstring blocked = BlockedWords(approval); !blocked.empty() && blocked != outcome) {
       items.push_back({.key = "blocked", .part = kit::Note{blocked}});
     }
     ShowInner(std::move(items));
@@ -327,21 +349,21 @@ class LastingApprovalsScreen final : public ControllerScreen<Controller, Snapsho
       return;
     }
     const Approval& approval = *review->approval;
-    SheetParts parts = ActParts(
-        Loc("approvals_lasting_ask"),
-        {.label = Loc("approvals_lasting_take_back"),
-         .run = [this, revision = review->revision] {
-           Act([revision](const Controller& c) { c.confirm(revision); });
-         },
-         .danger = true,
-         .busy = approval.is_taking_back,
-         .agrees = true});
+    SheetParts parts{.title = Loc("approvals_lasting_ask")};
+    parts.action = {.label = Loc("approvals_lasting_take_back"),
+                    .run = [this, revision = review->revision] {
+                      Act([revision](const Controller& c) { c.confirm(revision); });
+                    },
+                    .danger = true,
+                    .busy = approval.is_taking_back,
+                    .agrees = true};
+    parts.canLeave = !approval.is_taking_back;
     const hstring name = NameLines(approval);
     kit::Group what;
     what.rows.push_back({.key = "what",
                          .title = KindWords(approval),
                          .whole = true,
-                         .supporting = name.empty() ? NameText(DeviceOf(approval)) : name});
+                         .supporting = name.empty() ? ForWords(approval) : name + L"\n" + ForWords(approval)});
     parts.items.push_back({.key = "approval", .part = std::move(what)});
     int number = 0;
     for (const hstring& effect : EffectWords(approval)) {
@@ -482,6 +504,10 @@ void AddLastingApprovals(Areas& areas) {
   blocked.selected->blocked_id = urnet::SidecarStandingBlockedElsewhere;
   blocked.selected->ends_on_device_name = "Work laptop";
   add("lasting-elsewhere", std::move(blocked));
+  Snapshot approver = SampleOpen(5);
+  approver.selected->can_take_back = false;
+  approver.selected->blocked_id = "approver";
+  add("lasting-approver", std::move(approver));
   Snapshot refused = SampleOpen(2);
   refused.selected->outcome_id = urnet::SidecarStandingOutcomeNotConfirmed;
   add("lasting-refused", std::move(refused));

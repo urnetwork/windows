@@ -227,7 +227,7 @@ class SetUpScreen final : public ControllerScreen<SetUp, SetUpSnapshot> {
     const SetUpSnapshot& now = *shown_;
     items.push_back(WordsItem("line", Loc("set_up_intro")));
     if (now.own_store) items.push_back(WordsItem("more", Loc("set_up_free_plan_computer")));
-    if (restore_.offered) items.push_back(RestoreItem(context()));
+    if (restore_.offered) items.push_back(RestoreItem(context(), true));
     AddError(asked.said);
     storage::AddLeftStorage(items, kept_,
                             {.ask = [this](const storage::KeptStorage& left) { AskToDelete(left); },

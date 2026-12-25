@@ -490,13 +490,30 @@ void AddPreviews(Areas& areas) {
       {"domain":"mail.example","recipients":["mo@mail.example"],"outcome":"deferred","retry_at_millis":)" +
           Ago(-30) + "}]}"));
 
+  const auto sent = [](const std::string& state, const std::string& outcome, const std::string& more) {
+    return With(R"("kind":"new","state":"sent","sent":{"state":")" + state +
+                R"(","from":"sam@lee.ur.xyz","subject":"Saturday","recipients":["dana@example.com"],
+    "read":{"state":"content","stale":"none"},"domains":[
+      {"domain":"example.com","recipients":["dana@example.com"],"outcome":")" +
+                outcome + R"("}])" + more + "}");
+  };
+  add("compose-waits", compose, PreviewCompose,
+      sent("on_way", "queued_needs_computer", R"(,"can_cancel":true,"cancel_error_id":"MAIL_NOT_WAITING")"));
+  add("compose-unconfirmed", compose, PreviewCompose,
+      sent("unconfirmed", "unconfirmed", R"(,"can_send_again":true,"can_remove":true)"));
+  add("compose-cancelled", compose, PreviewCompose, sent("cancelled", "cancelled", R"(,"can_remove":true)"));
+  add("compose-again", compose, PreviewCompose,
+      Form(Typed() + R"(,"can_send":true,"again":true,"needs_computer":true)"));
+
   const Route outbox{place::kOutbox};
   add("outbox", outbox, PreviewOutbox,
-      R"({"version":1,"count":4,"state":"waiting","list":)" + List(4) + R"(,"rows":[
+      R"({"version":1,"count":6,"state":"waiting","list":)" + List(6) + R"(,"rows":[
       {"key":"o1","version":1,"state":"waiting","kind":"new","recipients":["dana@example.com"],"recipient_count":1,"subject":"Saturday","can_remove":true},
       {"key":"o2","version":1,"state":"maybe_sent","kind":"reply","recipients":["mo@mail.example","lee@example.com"],"recipient_count":4,"subject":"Re: The keys","can_remove":true},
       {"key":"o3","version":1,"state":"problem","kind":"new","recipients":["events@example.com"],"recipient_count":1,"subject":"","can_remove":true},
-      {"key":"o4","version":1,"state":"draft","kind":"new","subject":"Prices","can_remove":true}]})");
+      {"key":"o4","version":1,"state":"draft","kind":"new","subject":"Prices","can_remove":true},
+      {"key":"o5","version":1,"state":"unconfirmed","kind":"new","recipients":["dana@example.com"],"recipient_count":1,"subject":"The invoice","can_remove":true},
+      {"key":"o6","version":1,"state":"cancelled","kind":"new","recipients":["mo@mail.example"],"recipient_count":1,"subject":"Lunch","can_remove":true}]})");
   add("outbox-empty", outbox, PreviewOutbox, R"({"version":1,"count":0})");
 
   const Route category{place::kCategory, "p4k2.lee.ur.xyz"};
@@ -616,6 +633,14 @@ void AddPreviews(Areas& areas) {
   const Route domain{place::kRecords, "example.com"};
   add("records", records, PreviewRecords, Records({}));
   add("records-off", records, PreviewRecords, With(R"("mail_state":"off","can_turn_on":true)"));
+  add("records-here", records, PreviewRecords,
+      Records(R"(,"here_state":"on","can_turn_off_here":true,"others":"none")"));
+  add("records-off-here", records, PreviewRecords,
+      Records(R"(,"here_state":"off","can_turn_on_here":true,"others":"none")"));
+  add("records-begun", records, PreviewRecords,
+      With(R"("mail_state":"off","unfinished":{"id":"d2","device":"sam-desktop","can_start_again":true})"));
+  add("records-begun-elsewhere", records, PreviewRecords,
+      With(R"("mail_state":"off","unfinished":{"id":"d2","device":"","can_start_again":false})"));
   add("domain", domain, PreviewRecords,
       DomainPage(
           R"(,"policy":{"managed":true,"stage":"quarantine","hold_id":"unsigned","hold_count":14,"hold_network":"192.0.2.0/24","since_millis":)" +
