@@ -5214,6 +5214,7 @@ storage_move_blocked_repo_admin
 storage_move_blocked_room
 storage_move_blocked_update
 storage_move_closed
+storage_move_depositing
 storage_move_device_progress
 storage_move_device_waits
 storage_move_device_waits_payment
@@ -5230,6 +5231,11 @@ storage_move_from_to
 storage_move_heard
 storage_move_kept
 storage_move_kept_until
+storage_move_left_ask
+storage_move_left_body
+storage_move_left_broken
+storage_move_left_keyless
+storage_move_left_title
 storage_move_listed_first
 storage_move_lost_body
 storage_move_lost_changes
@@ -5268,6 +5274,7 @@ storage_move_offer_title_pro
 storage_move_open_there
 storage_move_pause
 storage_move_pause_session
+storage_move_readers
 storage_move_readmit
 storage_move_reconnect
 storage_move_removed_body

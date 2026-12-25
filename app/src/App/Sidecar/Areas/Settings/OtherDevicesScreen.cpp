@@ -70,16 +70,8 @@ hstring KindWords(const std::string& kind) {
   return winrt::to_hstring(kind);
 }
 
-constexpr const char* kStillMoving = "REVOKE_MOVING";
-
-// The ordinary removal is refused while the network's storage still comes from this device.
-// The sdk has no name for the code, and the daemon's refusal can have it in its text alone.
-bool IsStillMoving(const Revocation& revocation) {
-  return revocation.refusal_id == kStillMoving || revocation.refusal_text.find(kStillMoving) != std::string::npos;
-}
-
 hstring RefusalWords(const Revocation& revocation) {
-  if (IsStillMoving(revocation)) return Say("other_device_moving", InSentence(DeviceName(revocation.device_name)));
+  if (revocation.refusal_id == urnet::SidecarCodeRevokeMoving) return Say("other_device_moving", InSentence(DeviceName(revocation.device_name)));
   if (revocation.refusal_id == urnet::SidecarCodeRevokeParksSelf) {
     return revocation.another_can_revoke ? Loc("other_device_parks_self_another") : Loc("other_device_parks_self");
   }
@@ -282,7 +274,8 @@ class OtherDevicesScreen final : public ListScreen<Controller, Snapshot, Device>
                             .run = [this] { Act([](const Controller& c) { c.previewAgain(); }); }};
       }
       items.push_back(MessageItem("refusal", RefusalWords(revocation), std::move(again)));
-      if (IsStillMoving(revocation)) items.push_back(WaysItem(revocation));
+      // the network's storage still comes from this device
+      if (revocation.refusal_id == urnet::SidecarCodeRevokeMoving) items.push_back(WaysItem(revocation));
     } else if (step != urnet::SidecarRevokeStepReason) {
       items.push_back({.key = "reading", .part = kit::Read{}});
     }
@@ -516,7 +509,7 @@ void AddSamples(Areas& areas) {
   parks.revocation->another_can_revoke = true;
   add("device-refused-here", parks);
   Snapshot moving = SampleStep(urnet::SidecarRevokeStepRefused, urnet::SidecarRevokeLost);
-  moving.revocation->refusal_id = kStillMoving;
+  moving.revocation->refusal_id = urnet::SidecarCodeRevokeMoving;
   add("device-refused-moving", moving);
 }
 

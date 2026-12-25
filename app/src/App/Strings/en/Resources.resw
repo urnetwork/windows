@@ -29597,6 +29597,10 @@ as it should be.</value>
     <value>Changes to {} wait until then. You can read it.</value>
     <comment>Move storage: below what the move waits for. One folder is closed for changes on this device meanwhile. {name} = the folder.</comment>
   </data>
+  <data name="storage_move_depositing" xml:space="preserve">
+    <value>Until you’ve connected them again, these can’t deliver into this device’s folders: {}</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. Under “Connect these again afterwards”. {names} is a list of agents and servers.</comment>
+  </data>
   <data name="storage_move_device_progress" xml:space="preserve">
     <value>{0} of {1}</value>
     <comment>In a device's row: how much of its storage has moved. Both are sizes, such as 1.2 GB.</comment>
@@ -29660,6 +29664,26 @@ as it should be.</value>
   <data name="storage_move_kept_until" xml:space="preserve">
     <value>Everything stays where it is until it’s checked where it goes.</value>
     <comment>Moving storage, before the person agrees</comment>
+  </data>
+  <data name="storage_move_left_ask" xml:space="preserve">
+    <value>Continue without these folders too?</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. The title of the second question, about the folders of that list.</comment>
+  </data>
+  <data name="storage_move_left_body" xml:space="preserve">
+    <value>Yours go to the trash for 7 days. If you can still turn {} on, do that instead, and the move goes on by itself.</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. The second question’s text. “The move” is the move of the storage. {device} is the name of the lost device.</comment>
+  </data>
+  <data name="storage_move_left_broken" xml:space="preserve">
+    <value>It didn’t arrive whole, or it’s someone else’s</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. Under a folder of that list.</comment>
+  </data>
+  <data name="storage_move_left_keyless" xml:space="preserve">
+    <value>Only {} can read it</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. Under a folder of that list: nobody else has its key. {device} is the name of the lost device.</comment>
+  </data>
+  <data name="storage_move_left_title" xml:space="preserve">
+    <value>These folders from {} can’t be kept</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. After “Continue without it” (storage_move_lost_go_on): the title over the list of folders that can’t be kept. {device} is the name of the lost device.</comment>
   </data>
   <data name="storage_move_listed_first" xml:space="preserve">
     <value>What moves is listed first. If something needs a look, you’re asked before anything moves.</value>
@@ -29816,6 +29840,10 @@ as it should be.</value>
   <data name="storage_move_pause_session" xml:space="preserve">
     <value>Pause it</value>
     <comment>Button under storage_move_wait_session: ends the agent's current answer; the person can go on in the session later.</comment>
+  </data>
+  <data name="storage_move_readers" xml:space="preserve">
+    <value>By your network’s rules, these can read this device’s folders once they’re there: {}</value>
+    <comment>DESIGN-UI.md ST7 to ST16, moving storage to our servers. On the second device, before the yes, which this makes the person say once more. {names} is a list of agents and people who get to read, by the rules of the network it joins.</comment>
   </data>
   <data name="storage_move_readmit" xml:space="preserve">
     <value>Agents and servers that only the old storage let in need to be admitted again.</value>

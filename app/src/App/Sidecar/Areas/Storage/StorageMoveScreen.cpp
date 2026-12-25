@@ -28,6 +28,7 @@ using Clash = urnet::SidecarStorageMoveClash;
 using Place = urnet::SidecarStorageMovePlace;
 using Repo = urnet::SidecarStorageMoveRepoRow;
 using Device = urnet::SidecarStorageMoveDeviceRow;
+using Left = urnet::SidecarStorageMoveLeftRow;
 using kit::hstring;
 
 hstring PlaceName(const std::optional<Place>& place) {
@@ -634,6 +635,31 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
       head.push_back(
           CardItem("reconnect", Say("storage_move_reconnect", std::wstring(bot::NamesText(move.reconnect_names)))));
     }
+    if ((before || move.step_id == urnet::SidecarStorageMoveStepDone) && !ValuesOf(move.depositing_names).empty()) {
+      head.push_back(CardItem("depositing", Say("storage_move_depositing",
+                                                std::wstring(bot::NamesText(move.depositing_names)))));
+    }
+    if (IsAsk(move) && !ValuesOf(move.reader_names).empty()) {
+      head.push_back(
+          CardItem("readers", Say("storage_move_readers", std::wstring(bot::NamesText(move.reader_names)))));
+    }
+  }
+
+  // What the lost device brought that can't be kept, once a yes to go on was refused for it.
+  void AddLeft(std::vector<kit::Item>& head, const Move& move) {
+    const std::vector<Left> left = ValuesOf(move.left);
+    if (left.empty()) return;
+    const std::wstring device = InSentence(move.done_by_name);
+    std::vector<kit::Row> rows;
+    for (const Left& repo : left) {
+      rows.push_back({.key = "left-" + repo.key,
+                      .title = NameText(repo.name.empty() ? repo.key : repo.name),
+                      .whole = true,
+                      .supporting = repo.keyless ? Say("storage_move_left_keyless", device)
+                                                 : Loc("storage_move_left_broken")});
+    }
+    head.push_back({.key = "left-title", .part = kit::SectionTitle{Say("storage_move_left_title", device)}});
+    head.push_back({.key = "left", .part = kit::Group{std::move(rows)}});
   }
 
   // Before the yes, what can't be changed until all of it has arrived.
@@ -676,8 +702,8 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
     const hstring words = WaitText(move);
     if (words.empty()) return;
     head.push_back(MarkedItem("wait", kit::Dot::Waiting, words, IsAway(move) ? HeardText(move) : hstring{}));
-    // one folder's changes wait with it
-    if (!move.closed_name.empty()) {
+    // one folder's changes wait with it, until what the line above names
+    if (!move.closed_name.empty() && !move.waits_for_id.empty()) {
       head.push_back({.key = "closed", .part = kit::Note{Say("storage_move_closed", InSentence(move.closed_name))}});
     }
     if (!IsAway(move) && move.waits_for_id == urnet::SidecarStorageMoveWaitsForCredit) {
@@ -701,6 +727,7 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
                                              .plain = true}}}});
     }
     if (move.step_id != urnet::SidecarStorageMoveStepLost) return;
+    AddLeft(head, move);
     if (!move.blocked_id.empty()) {
       head.push_back({.key = "lost-blocked", .part = kit::Note{BlockedText(move)}});
       return;
@@ -723,11 +750,18 @@ class StorageMoveScreen final : public ListScreen<Controller, Snapshot, Repo> {
     }
     const std::wstring device = InSentence(move->done_by_name);
     const std::wstring when = InSentence(DateTimeText(move->heard_at_millis));
-    SheetParts parts{.title = Say("storage_move_lost_title", device)};
-    parts.items.push_back({.key = "body", .part = kit::Words{Say("storage_move_lost_body", device, when)}});
-    AddSaid(parts.items, "gone", Say("storage_move_lost_gone", device), kit::Tone::Danger);
-    if (move->lost_changes) {
-      parts.items.push_back({.key = "changes", .part = kit::Words{Say("storage_move_lost_changes", when)}});
+    // the first yes was given, and the page names what can't be kept
+    const bool again = !ValuesOf(move->left).empty();
+    SheetParts parts{.title = again ? Loc("storage_move_left_ask") : Say("storage_move_lost_title", device)};
+    if (again) {
+      AddLeft(parts.items, *move);
+      parts.items.push_back({.key = "body", .part = kit::Words{Say("storage_move_left_body", device)}});
+    } else {
+      parts.items.push_back({.key = "body", .part = kit::Words{Say("storage_move_lost_body", device, when)}});
+      AddSaid(parts.items, "gone", Say("storage_move_lost_gone", device), kit::Tone::Danger);
+      if (move->lost_changes) {
+        parts.items.push_back({.key = "changes", .part = kit::Words{Say("storage_move_lost_changes", when)}});
+      }
     }
     parts.action = {.label = Loc("storage_move_lost_go_on"),
                     .run =
@@ -1062,6 +1096,8 @@ void AddTeamSamples(Areas& areas) {
         move.keep_open = false;
         move.trash_names = urnet::StringList{"old-notes", "site"};
         move.reconnect_names = urnet::StringList{"checker", "build1"};
+        move.depositing_names = urnet::StringList{"checker"};
+        move.reader_names = urnet::StringList{"mara-laptop"};
       }));
   add("account", SampleForTeam(urnet::SidecarStorageMoveStepAccount));
   add("unpaid", SampleForTeam(urnet::SidecarStorageMoveStepUnpaid));
@@ -1144,6 +1180,18 @@ void AddTeamSamples(Areas& areas) {
   };
   add("lost", SampleForTeam(urnet::SidecarStorageMoveStepLost, lost));
   add("lost-ask", SampleForTeam(urnet::SidecarStorageMoveStepLost, lost), true);
+  const auto left = [lost](Move& move) {
+    lost(move);
+    Left photos;
+    photos.key = "4d5b2c1e-7a90-4a3e-9a55-0d9f1c2b3a40";
+    photos.name = "photos";
+    Left keyless;
+    keyless.key = "a1f0c3d2-1b2c-4d3e-8f90-112233445566";
+    keyless.keyless = true;
+    move.left = urnet::SidecarStorageMoveLeftRowList{photos, keyless};
+  };
+  add("lost-left", SampleForTeam(urnet::SidecarStorageMoveStepLost, left));
+  add("lost-left-ask", SampleForTeam(urnet::SidecarStorageMoveStepLost, left), true);
 }
 
 void AddSamples(Areas& areas) {
