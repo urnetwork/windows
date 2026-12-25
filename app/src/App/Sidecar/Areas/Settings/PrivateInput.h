@@ -43,8 +43,8 @@ class PrivateInputController {
   auto addListener(std::function<void()> heard) const { return controller_.addListener(std::move(heard)); }
   std::optional<PrivateInputSnapshot> getSnapshotSince(int64_t version) const {
     std::optional<urnet::SidecarHumanInputSnapshot> now = controller_.getSnapshot();
-    if (!now || now->Version <= version) return std::nullopt;
-    const int64_t read = now->Version;
+    if (!now || now->version <= version) return std::nullopt;
+    const int64_t read = now->version;
     return PrivateInputSnapshot{read, *std::move(now)};
   }
   void start() const { controller_.start(); }
