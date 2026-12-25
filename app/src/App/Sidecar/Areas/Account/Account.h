@@ -25,6 +25,12 @@ inline constexpr const char* kTeamAsk = "team_ask";
 inline constexpr const char* kTeamWaiting = "TM3";
 // the roles; one of them, a group or a tag opens over them (TM6)
 inline constexpr const char* kTeamRoles = "TM5";
+// who is in one group of the policy; its argument is the group's key among the roles
+inline constexpr const char* kTeamGroup = "team_group";
+// a role of the Team's own: what it is and gives access to, and what its people may manage.
+// Their argument is the role's key; without one the first begins a new role
+inline constexpr const char* kTeamOwnRole = "team_own_role";
+inline constexpr const char* kTeamRights = "team_rights";
 // the access rules; one of them, a change that waits, and the check open over them
 inline constexpr const char* kTeamRules = "TM7";
 inline constexpr const char* kTeamAuthKeys = "TM4";
@@ -75,6 +81,8 @@ void AddTeamAccess(Areas& areas);
 void AddTeamJoin(Areas& areas);
 void AddTeamAsk(Areas& areas);
 void AddTeamRoles(Areas& areas);
+void AddTeamGroup(Areas& areas);
+void AddTeamOwnRole(Areas& areas);
 void AddTeamRules(Areas& areas);
 void AddTeamWaiting(Areas& areas);
 void AddTeamSignIn(Areas& areas);

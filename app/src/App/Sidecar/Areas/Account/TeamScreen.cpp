@@ -212,16 +212,22 @@ class TeamScreen final : public ControllerScreen<Controller, Snapshot> {
   void AddWaits(std::vector<kit::Item>& items, const Snapshot& now) {
     for (const auto& waits : ValuesOf(now.attention)) {
       const bool removals = waits.id == urnet::SidecarTeamAttentionRemovals;
+      // changes of other admins that this person's signature is asked for
+      const bool changes = waits.id == "changes";
       // one of a newer sdk has no words here
-      if (!removals && waits.id != urnet::SidecarTeamAttentionWaiting) continue;
+      if (!removals && !changes && waits.id != urnet::SidecarTeamAttentionWaiting) continue;
       items.push_back(
           {.key = "waits-" + waits.id,
            .part = kit::Attention{
-               .title = FactsLine({removals ? Loc("team_removals_owed") : Loc("waiting_for_approval"),
+               .title = FactsLine({removals  ? Loc("team_removals_owed")
+                                   : changes ? Loc("team_sign_owed")
+                                             : Loc("waiting_for_approval"),
                                    CountText(waits.count)}),
                .text = removals ? Loc("team_removal_owed") : hstring{},
                .actions = {{.label = Loc("other_device_review"),
-                            .run = [this, page = removals ? kTeamPeople : kTeamWaiting] { context().open({page}); }}}}});
+                            .run = [this, page = removals ? kTeamPeople : changes ? kTeamRules : kTeamWaiting] {
+                              context().open({page});
+                            }}}}});
     }
   }
 

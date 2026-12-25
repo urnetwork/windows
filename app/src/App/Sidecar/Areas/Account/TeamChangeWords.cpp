@@ -7,6 +7,7 @@
 
 #include "PageContext.h"
 #include "Sidecar/Areas/Account/TeamRuleWords.h"
+#include "Sidecar/Areas/Account/TeamSigning.h"
 #include "Sidecar/Areas/Account/TeamWords.h"
 #include "Sidecar/Shell/Words.h"
 
@@ -21,6 +22,15 @@ namespace {
 
 hstring FromTo(const hstring& before, const hstring& after) {
   return Say("team_change_from_to", InSentence(before), InSentence(after));
+}
+
+// The roles, then what tells the person apart from another one with their address.
+hstring RoleChangeWords(const urnet::SidecarTeamAccessRoleChange& role) {
+  hstring words = FromTo(TeamRole(role.before_role_id), TeamRole(role.after_role_id));
+  for (const hstring& line : {WhoElse({}, role.devices), AddressWords(role.address_id)}) {
+    if (!line.empty()) words = words + L"\n" + line;
+  }
+  return words;
 }
 
 }  // namespace
@@ -48,6 +58,7 @@ hstring ChangeTitle(const Change& change) {
   if (id == urnet::SidecarTeamChangeDeviceRevoke) return Loc("team_change_device_revoke");
   if (id == urnet::SidecarTeamChangeSuspend) return Loc("team_change_suspend");
   if (id == urnet::SidecarTeamChangeUnsuspend) return Loc("team_change_unsuspend");
+  if (id == "role_rights") return Loc("team_change_role_rights");
   return Loc("team_change_other");
 }
 
@@ -73,6 +84,8 @@ kit::Facts ChangeFacts(const Change& change) {
     facts.facts.push_back({subject.device_id.empty() ? Loc("approval_field_member") : Loc("approval_field_device"),
                            FactsLine({SubjectName(subject), SubjectFacts(subject)})});
   }
+  // a role of the Team's own, whose rights change
+  if (!change.role_name.empty()) facts.facts.push_back({Loc("team_change_role"), NameText(change.role_name)});
   if (!change.role_id.empty()) facts.facts.push_back({Loc("team_change_role"), TeamRole(change.role_id)});
   if (const hstring tags = Selectors(change.tags); !tags.empty()) {
     facts.facts.push_back({Loc("team_change_tags"), tags});
@@ -81,7 +94,7 @@ kit::Facts ChangeFacts(const Change& change) {
     for (const auto& role : *change.roles) {
       facts.facts.push_back({role.person ? FactsLine({SubjectName(*role.person), SubjectFacts(*role.person)})
                                          : Loc("approval_field_member"),
-                             FromTo(TeamRole(role.before_role_id), TeamRole(role.after_role_id))});
+                             RoleChangeWords(role)});
     }
   }
   if (0 < change.needed_after) {
@@ -93,6 +106,7 @@ kit::Facts ChangeFacts(const Change& change) {
 
 std::vector<hstring> ChangeNotes(const Change& change) {
   std::vector<hstring> notes;
+  if (change.needs_owner) notes.push_back(Loc("team_sign_owner_needed"));
   if (change.compromised) notes.push_back(Loc("team_change_compromised"));
   if (change.recovery_wait) notes.push_back(Loc("team_change_recovery_wait"));
   return notes;
@@ -124,6 +138,13 @@ hstring ChangeReason(const Change& change) {
   if (change.reason_id == urnet::SidecarTeamChangeSigned) return Loc("team_change_signed");
   if (change.reason_id == urnet::SidecarTeamChangeNotCounted) return Loc("team_change_not_counted");
   if (change.reason_id == urnet::SidecarTeamChangeNotShown) return Loc("team_change_not_shown");
+  if (change.reason_id == "superseded") return Loc("team_sign_superseded");
+  if (change.reason_id == "all_admins") return Loc("team_sign_all_admins");
+  if (change.reason_id == "on_approvals") return Loc("team_sign_on_approvals");
+  // somebody who would gain by it has none in the team yet
+  if (change.reason_id == "no_device") return Loc("team_right_no_device");
+  // before this person can
+  if (change.reason_id == "owner_first") return Loc("team_sign_owner_needed");
   return TeamReason(change.reason_id);
 }
 

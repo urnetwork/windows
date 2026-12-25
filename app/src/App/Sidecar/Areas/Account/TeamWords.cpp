@@ -54,6 +54,8 @@ hstring TeamReason(const std::string& id) {
   if (id == urnet::SidecarTeamNotUnsigned) return Loc("team_reason_unsigned");
   if (id == urnet::SidecarTeamNotOffline) return Loc("bot_agent_status_offline");
   if (id == urnet::SidecarViewNotBuilt) return Loc("coming_soon");
+  // nobody has let the person in yet, so there is no role to change
+  if (id == "not_admitted") return Loc("team_role_not_let_in");
   return Loc("sidecar_state_unavailable");
 }
 

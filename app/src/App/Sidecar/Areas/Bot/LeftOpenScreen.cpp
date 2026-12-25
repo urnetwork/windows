@@ -546,7 +546,8 @@ Snapshot Sample() {
   dropped.can_drop = false;
   dropped.can_restore = true;
   dropped.state = urnet::SidecarLeftOpenStateDropped;
-  // actions that waited for an approval, dropped in time and too late
+  // actions that waited for an approval, dropped in time, too late, and on a device that
+  // hasn't answered yet
   Row taken = SampleRow("d2", "dropped", urnet::SidecarLeftOpenQuestion, "Remove the old releases from web-1", 0);
   taken.since_millis = 0;
   taken.closed_millis = Ago(5);
@@ -559,14 +560,21 @@ Snapshot Sample() {
   late.title = "Restart the limiter on web-2";
   late.state = urnet::SidecarLeftOpenStateFinished;
   late.closed_by = kClosedStarted;
+  Row unconfirmed = taken;
+  unconfirmed.key = unconfirmed.revision = "d3";
+  unconfirmed.title = "Send the notes to the list";
+  unconfirmed.device_name = "Workstation";
+  unconfirmed.closed_by = "dropped";
+  unconfirmed.drop_unconfirmed = true;
   snapshot.groups = {SampleGroup("waiting", urnet::SidecarLeftOpenWaiting, "", 2, 0),
                      SampleGroup("login", urnet::SidecarLeftOpenRepository, "acme/login", 3, 2),
                      SampleGroup("closed", urnet::SidecarLeftOpenClosed, "", 1, 0),
-                     SampleGroup("dropped", urnet::SidecarLeftOpenDropped, "", 2, 0)};
+                     SampleGroup("dropped", urnet::SidecarLeftOpenDropped, "", 3, 0)};
   snapshot.open_count = 5;
   snapshot.finish_count = 2;
   SampleRows(snapshot.list, snapshot.rows,
-             urnet::SidecarLeftOpenRowList{question, secret, branch, stash, problem, late, taken, dropped});
+             urnet::SidecarLeftOpenRowList{question, secret, branch, stash, problem, late, unconfirmed, taken,
+                                           dropped});
   return snapshot;
 }
 

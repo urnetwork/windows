@@ -1,7 +1,7 @@
 // The Team's access rules (TM7): every rule of the policy that this device last checked,
 // whether one thing can reach another, the switch for people's own Bot sessions, and the
-// changes that wait for another admin. A change of the rules is confirmed on one sheet,
-// which says what it adds and takes out, as the policy writes it.
+// changes that wait for another admin. An admin adds, changes, moves and removes rules
+// here: that stays in a draft, which one sheet reviews and saves (TeamReview.h).
 //
 // An answer that can't be given is never shown as a no. Names, notes and selectors come
 // from whoever wrote the policy: they stand as they are, never as the app's own words.
@@ -9,15 +9,20 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "pch.h"
 
+#include <algorithm>
+#include <set>
 #include <utility>
 
 #include "PageContext.h"
 #include "Sidecar/Areas/Account/Account.h"
 #include "Sidecar/Areas/Account/TeamChangeWords.h"
 #include "Sidecar/Areas/Account/TeamParts.h"
+#include "Sidecar/Areas/Account/TeamReview.h"
+#include "Sidecar/Areas/Account/TeamRuleEditor.h"
+#include "Sidecar/Areas/Account/TeamRuleParts.h"
 #include "Sidecar/Areas/Account/TeamRuleWords.h"
+#include "Sidecar/Areas/Account/TeamSigning.h"
 #include "Sidecar/Areas/Account/TeamWords.h"
-#include "Sidecar/Core/LeftToRight.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/RowList.h"
 
@@ -30,8 +35,10 @@ using Rule = urnet::SidecarTeamAccessRuleRow;
 using Choice = urnet::SidecarTeamAccessChoice;
 using Check = urnet::SidecarTeamAccessCheck;
 using RulesChange = urnet::SidecarTeamRulesChange;
+using Editor = urnet::SidecarTeamRuleEditor;
 using Waiting = urnet::SidecarTeamAccessChange;
 using OwnSessions = urnet::SidecarTeamOwnSessions;
+using Sign = std::decay_t<decltype(*std::declval<Snapshot>().sign)>;
 using kit::hstring;
 using pages::Loc;
 
@@ -43,6 +50,11 @@ constexpr int kRuleLineCount = 4;
 
 constexpr const char* kCheckRow = "check";
 constexpr const char* kChangeRow = "change-";
+constexpr const char* kEditRow = "edit-";
+// the approvals' page, by its place in Settings
+constexpr const char* kApprovals = "pending_approvals";
+// Segoe Fluent's Add
+constexpr const wchar_t* kGlyphAdd = L"\xE710";
 
 // ---- words ----
 
@@ -99,30 +111,6 @@ hstring OwnSessionsReason(const std::string& id) {
   return TeamReason(id);
 }
 
-// What a change of the rules does; "" for one that this app has no words for, which
-// nobody can confirm here.
-hstring ChangeEffect(const std::string& id) {
-  if (id == urnet::SidecarTeamRulesOwnSessionsOn) return Loc("team_rules_own_sessions");
-  if (id == urnet::SidecarTeamRulesOwnSessionsOff) return Loc("team_rules_own_sessions_off");
-  return {};
-}
-
-// Why nothing was saved.
-hstring ChangeRefusal(const std::string& id) {
-  if (id == urnet::SidecarTeamRulesErrorDevice) return Loc("team_rules_not_here");
-  if (id == urnet::SidecarTeamErrorRole) return Loc("team_reason_role");
-  if (id == urnet::SidecarTeamOwnSessionsEnclavesOff) return Loc("team_rules_enclaves_off");
-  if (id == urnet::SidecarTeamRulesNoPolicy) return Loc("team_rules_no_policy");
-  if (id == urnet::SidecarViewNotBuilt) return Loc("coming_soon");
-  return Loc("storage_act_refused");
-}
-
-hstring LeftOutName(const std::string& id) {
-  if (id == "service_settings") return Loc("team_rules_left_services");
-  if (id == "versioning_rules") return Loc("team_rules_left_versions");
-  return Loc("team_rules_left_other");
-}
-
 hstring AsOf(int64_t atMillis) {
   return atMillis == 0 ? hstring{} : Say("go_app_last_seen", InSentence(DateTimeText(atMillis)));
 }
@@ -148,7 +136,7 @@ class TeamRulesScreen final : public ControllerScreen<Controller, Snapshot> {
                                                                             : hstring{};
                }},
               {.loadOlder = [this] { Act([](const Controller& c) { c.loadOlder(); }); }}) {
-    SetBody(list_.root());
+    SetBody(draft_.root());
     // opened from a role's page: that one's rules
     roleKey_ = route().argument;
     Open([role = roleKey_](const urnet::Sidecar& sidecar, const urnet::Api& api) {
@@ -172,16 +160,30 @@ class TeamRulesScreen final : public ControllerScreen<Controller, Snapshot> {
     DrawOver();
   }
 
+  // For a preview: the sheet of a field of the rule being written.
+  void OpenField(const std::string& field) {
+    editor_.OpenField(field);
+    DrawOver();
+  }
+
  protected:
   void Draw(const Snapshot* snapshot) override {
     shown_ = snapshot ? std::optional<Snapshot>{*snapshot} : std::nullopt;
+    if (shown_ && shown_->sign && shown_->sign->error_id == urnet::SidecarTeamErrorUnknown) {
+      unsure_.insert(shown_->sign->key);
+    }
     if (shown_) list_.Show(shown_->list, shown_->rows);
     list_.ShowHead(Head());
+    DrawDraft();
     DrawOver();
     DrawChoosing();
-    ShowChange(shown_ && shown_->change ? &*shown_->change : nullptr);
+    DrawNew();
+    DrawReview();
+    DrawSign();
   }
   void Mark(const std::string& rowKey) override { list_.Mark(rowKey); }
+  // a rule being written takes the whole width
+  bool InnerBeside() const override { return !shown_ || !shown_->editor; }
 
  private:
   // Whom a sheet chooses, if one is open.
@@ -198,6 +200,7 @@ class TeamRulesScreen final : public ControllerScreen<Controller, Snapshot> {
       if (const hstring asOf = AsOf(snapshot->as_of_millis); !asOf.empty()) items.push_back(NoteItem("as-of", asOf));
     }
     if (!snapshot->has_policy) items.push_back(NoteItem("default", Loc("team_roles_default_policy")));
+    AddStart(items, *snapshot);
     AddWaiting(items, *snapshot);
     items.push_back({.key = "check-card",
                      .part = kit::Group{std::vector<kit::Row>{
@@ -206,6 +209,7 @@ class TeamRulesScreen final : public ControllerScreen<Controller, Snapshot> {
                           .end = kit::End::Go(),
                           .press = [this] { OpenOver(Over::Check, {}); }}}}});
     if (snapshot->own_sessions) AddOwnSessions(items, *snapshot->own_sessions);
+    AddPolicy(items, *snapshot);
     items.push_back({.key = "rules-title", .part = kit::SectionTitle{Loc("team_rules_rules")}});
     items.push_back({.key = "of-card",
                      .part = kit::Group{std::vector<kit::Row>{
@@ -237,10 +241,40 @@ class TeamRulesScreen final : public ControllerScreen<Controller, Snapshot> {
   kit::Row RowOf(const Rule& rule) {
     return {.key = rule.key,
             .title = RuleTitle(rule),
-            .supporting = RuleLine(rule),
+            // what the draft does with it comes first
+            .supporting = FactsLine({MarkWords(rule.mark_id), RuleLine(rule)}),
             .supportingLines = kRuleLineCount,
             .end = kit::End::Go(),
             .press = [this, key = rule.key] { OpenOver(Over::Rule, key); }};
+  }
+
+  // A Team follows the policy that every Team has until it takes one of its own, and only
+  // that can be changed.
+  void AddStart(std::vector<kit::Item>& items, const Snapshot& snapshot) {
+    if (snapshot.edit_reason_id != urnet::SidecarTeamRulesNoPolicy) return;
+    items.push_back({.key = "start-card",
+                     .part = kit::Group{std::vector<kit::Row>{
+                         {.key = "start",
+                          .title = Loc("team_rules_start"),
+                          .whole = true,
+                          .supporting = Loc("team_rules_start_about"),
+                          .end = kit::End::Go(),
+                          .press = [this] { Act([](const Controller& c) { c.startPolicy(); }); }}}}});
+  }
+
+  // What the policy is besides its rules, and why they can't be changed here.
+  static void AddPolicy(std::vector<kit::Item>& items, const Snapshot& snapshot) {
+    if (const hstring why = PolicyEditReason(snapshot.edit_reason_id); !why.empty()) {
+      items.push_back(NoteItem("edit-why", why));
+    }
+    if (snapshot.saved_by && snapshot.as_of_millis != 0) {
+      items.push_back(NoteItem("saved-by", Say("team_rules_saved_by", std::wstring(SubjectName(*snapshot.saved_by)),
+                                               InSentence(DateTimeText(snapshot.as_of_millis)))));
+    }
+    if (0 < snapshot.test_count) items.push_back(NoteItem("tests", Say("team_rules_tests", snapshot.test_count)));
+    if (const hstring kept = Selectors(snapshot.kept_keys); !kept.empty()) {
+      items.push_back(NoteItem("kept", Say("team_rules_kept", std::wstring(kept))));
+    }
   }
 
   void AddWaiting(std::vector<kit::Item>& items, const Snapshot& snapshot) {
@@ -285,9 +319,100 @@ class TeamRulesScreen final : public ControllerScreen<Controller, Snapshot> {
     items.push_back(NoteItem("own-sessions-off", Loc("team_rules_own_sessions_off")));
   }
 
+  // ---- the draft ----
+
+  bool CanEdit() const { return shown_ && HasContent(*shown_) && shown_->edit_reason_id.empty(); }
+
+  // The plus in the bar, and the foot while something waits to be saved.
+  void DrawDraft() {
+    page().SetAction(CanEdit() ? std::optional<kit::Action>(kit::Action{.label = Loc("team_rules_new"),
+                                                                        .run = [this] { ChooseNew(true); },
+                                                                        .glyph = kGlyphAdd})
+                               : std::nullopt);
+    page().SetFoot(draft_.Show(
+        shown_ ? shown_->draft : std::nullopt,
+        {.discard = [this] {
+           Ask(DiscardQuestion([this] { Act([](const Controller& c) { c.discardDraft(); }); }));
+         },
+         .review = [this] { Act([](const Controller& c) { c.review(); }); }}));
+  }
+
+  // A new rule gives access, or lets people ask for it: a sheet asks which.
+  void ChooseNew(bool open) {
+    choosesNew_ = open;
+    DrawNew();
+  }
+  void DrawNew() {
+    if (!CanEdit()) choosesNew_ = false;
+    if (!choosesNew_) {
+      new_.Close();
+      return;
+    }
+    const auto row = [this](const char* kind, const hstring& title, const hstring& about) {
+      return kit::Row{.key = kind,
+                      .title = title,
+                      .whole = true,
+                      .supporting = about,
+                      .end = kit::End::Go(),
+                      .press = [this, kind] {
+                        ChooseNew(false);
+                        Act([kind](const Controller& c) { c.addRule(kind); });
+                      }};
+    };
+    SheetParts parts{.title = Loc("team_rules_new")};
+    parts.items.push_back(
+        {.key = "kinds",
+         .part = kit::Group{std::vector<kit::Row>{
+             row(urnet::SidecarTeamAccessRuleGrant, Loc("team_rules_new_access"), {}),
+             row(urnet::SidecarTeamAccessRuleRequest, Loc("team_rules_new_request"), Loc("team_role_rule_request"))}}});
+    parts.leave = Loc("cancel");
+    new_.Show(root(), context(), std::move(parts), [this] { choosesNew_ = false; });
+  }
+
+  void DrawReview() {
+    if (!shown_ || !shown_->change) {
+      review_.Close();
+      return;
+    }
+    const RulesChange& change = *shown_->change;
+    review_.Show(root(), context(), ReviewSheet(change, reviews_),
+                 [this, id = change.id] { Act([id](const Controller& c) { c.closeChange(id); }); });
+  }
+
   // ---- the page over it ----
 
+  // The rule being written, over whatever was open: the same page is there after it.
+  void DrawEditor(const Editor& editor) {
+    const std::vector<Rule>& rows = ValuesOf(shown_->rows);
+    const auto row = std::find_if(rows.begin(), rows.end(), [&](const Rule& r) { return r.key == editor.row_key; });
+    // it keeps its name while a search or somebody else's save takes its row away
+    if (editorId_ != editor.id) editorName_ = {};
+    editorId_ = editor.id;
+    if (row != rows.end()) {
+      editorName_ = RuleTitle(*row);
+    } else if (editorName_.empty()) {
+      editorName_ = editor.row_key.empty() ? Loc("team_rules_new")
+                    : rule_                ? RuleTitle(*rule_)
+                                           : Loc("team_rules_rules");
+    }
+    OpenInner(kEditRow + std::to_string(editor.id), editorName_, [this] { LeaveEditor(); }, editor_.root());
+    inner().SetFoot(editor_.Show(root(), context(), editor));
+  }
+  void LeaveEditor() {
+    const auto close = [this] { Act([](const Controller& c) { c.closeRule(); }); };
+    if (shown_ && shown_->editor && TeamRuleEditor::LosesWork(*shown_->editor)) {
+      Ask(DiscardQuestion(close));
+    } else {
+      close();
+    }
+  }
+
   void DrawOver() {
+    if (shown_ && shown_->editor) {
+      DrawEditor(*shown_->editor);
+      return;
+    }
+    editor_.Close();
     if (!shown_) over_ = Over::None;
     if (over_ == Over::None) {
       CloseInner();
@@ -305,13 +430,15 @@ class TeamRulesScreen final : public ControllerScreen<Controller, Snapshot> {
       OpenInner(kChangeRow + overKey_, changeName_, back, change_.root());
       if (Reads(items)) AddChange(items, change);
       change_.Show(std::move(items));
-      change_.SetWords(change ? ChangeReason(*change) : hstring{});
-      inner().SetFoot({});
+      change_.SetWords(change ? CantSign(*change) : hstring{});
+      inner().SetFoot(change && HasContent(*shown_) ? SignFoot(*change) : std::vector<kit::Action>{});
       return;
     } else {
       FindRule();
       OpenInner(overKey_, rule_ ? RuleTitle(*rule_) : Loc("team_rules_rules"), back);
-      if (Reads(items)) AddRule(items);
+      std::vector<kit::Action> menu;
+      if (Reads(items)) foot = AddRule(items, menu);
+      inner().SetMenu(std::move(menu));
     }
     ShowInner(std::move(items));
     inner().SetFoot(std::move(foot));
@@ -337,16 +464,137 @@ class TeamRulesScreen final : public ControllerScreen<Controller, Snapshot> {
     }
   }
 
-  void AddRule(std::vector<kit::Item>& items) const {
+  // The answer is the page's foot, and `menu` what else can be done with the rule.
+  std::vector<kit::Action> AddRule(std::vector<kit::Item>& items, std::vector<kit::Action>& menu) {
     if (!rule_ || ruleGone_) {
       items.push_back(MessageItem("gone", Loc("team_role_gone")));
-      return;
+      return {};
     }
-    items.push_back({.key = "rule", .part = RuleFacts(*rule_)});
-    if (rule_->kind_id == urnet::SidecarTeamAccessRuleRequest) {
+    const Rule& rule = *rule_;
+    const bool conflict = rule.mark_id == urnet::SidecarTeamRulesMarkConflict;
+    const bool removed = rule.mark_id == urnet::SidecarTeamRulesMarkRemoved;
+    if (!rule.mark_id.empty()) items.push_back({.key = "mark", .part = MarkOf(rule)});
+    items.push_back({.key = "rule", .part = RuleFacts(rule)});
+    if (rule.kind_id == urnet::SidecarTeamAccessRuleRequest) {
       items.push_back(NoteItem("request", Loc("team_role_rule_request")));
     }
-    if (!rule_->note.empty()) items.push_back(NoteItem("note", NameText(rule_->note)));
+    if (!rule.note.empty()) items.push_back(NoteItem("note", NameText(rule.note)));
+    if (!rule.comment.empty()) {
+      items.push_back({.key = "comment-title", .part = kit::SectionTitle{Loc("team_rule_comment")}});
+      items.push_back({.key = "comment", .part = kit::Words{PolicyText(rule.comment), kit::WordsUse::Code}});
+    }
+    if (const hstring kept = Selectors(rule.kept_keys); !kept.empty()) {
+      items.push_back(NoteItem("kept", Say("team_rule_kept", std::wstring(kept))));
+    }
+    if (!CanEdit() || conflict || removed) return {};
+    const auto move = [this, key = rule.key](bool up) {
+      Act([key, up](const Controller& c) { up ? c.moveRuleUp(key) : c.moveRuleDown(key); });
+    };
+    if (rule.can_move) {
+      menu.push_back(
+          {.label = Loc("bot_deadline_move_up"), .run = [move] { move(true); }, .enabled = rule.can_move_up});
+      menu.push_back(
+          {.label = Loc("team_rule_move_down"), .run = [move] { move(false); }, .enabled = rule.can_move_down});
+    }
+    // it can be undone until the draft is saved, so nothing is asked
+    menu.push_back({.label = Loc("remove"),
+                    .run = [this, key = rule.key, added = IsAdded(rule)] {
+                      if (added) OpenOver(Over::None, {});
+                      Act([key](const Controller& c) { c.removeRule(key); });
+                    },
+                    .danger = true});
+    return {{.label = Loc("programs_edit"),
+             .run = [this, key = rule.key] { Act([key](const Controller& c) { c.editRule(key); }); }}};
+  }
+
+  // A rule that is only in the draft is gone with what is undone.
+  static bool IsAdded(const Rule& rule) { return rule.mark_id == urnet::SidecarTeamRulesMarkAdded; }
+
+  // What the draft does with the open rule, and the way back.
+  kit::Attention MarkOf(const Rule& rule) {
+    const bool conflict = rule.mark_id == urnet::SidecarTeamRulesMarkConflict;
+    const bool wasRemoved = rule.wanted_id == urnet::SidecarTeamRulesMarkRemoved;
+    kit::Attention mark{.title = MarkWords(rule.mark_id), .text = Loc("team_rule_unsaved")};
+    if (rule.mark_id == urnet::SidecarTeamRulesMarkMoved) mark.text = mark.text + L" " + Loc("team_rule_order");
+    if (conflict) mark.text = wasRemoved ? Loc("team_rule_conflict_removed") : Loc("team_rule_conflict_changed");
+    mark.actions.push_back({.label = Loc("burner_undo"), .run = [this, key = rule.key, added = IsAdded(rule)] {
+                              if (added) OpenOver(Over::None, {});
+                              Act([key](const Controller& c) { c.undoRule(key); });
+                            }});
+    if (conflict && !wasRemoved) {
+      // the person's version becomes a rule of its own, with a row of its own
+      mark.actions.push_back({.label = Loc("team_rule_keep"), .run = [this, key = rule.key] {
+                                OpenOver(Over::None, {});
+                                Act([key](const Controller& c) { c.keepConflict(key); });
+                              }});
+    }
+    return mark;
+  }
+
+  // ---- this person's signature on another admin's change ----
+
+  // Whether this app can say all of the change: nobody signs what the page leaves out.
+  static bool Shows(const Waiting& change) {
+    return change.change_id != "role_rights" || SaysRightsChange(change);
+  }
+
+  hstring CantSign(const Waiting& change) const {
+    if (change.reason_id.empty() && !Shows(change)) return Loc("team_change_not_shown");
+    if (change.reason_id.empty() && unsure_.contains(change.key)) return Loc("connections_check");
+    return ChangeReason(change);
+  }
+
+  std::vector<kit::Action> SignFoot(const Waiting& change) {
+    // a device that waits is looked at where the rest of it stands
+    if (change.reason_id == "on_approvals") {
+      return {{.label = Loc("other_device_review"), .run = [this] { context().open({kApprovals, ""}); }}};
+    }
+    if (!change.reason_id.empty() || !Shows(change) || unsure_.contains(change.key)) return {};
+    return {{.label = Loc("team_sign"),
+             .run = [this, key = change.key] { Act([key](const Controller& c) { c.openSign(key); }); }}};
+  }
+
+  // All of the change once more with what the signature does. What is signed is what the
+  // row said when this opened.
+  void DrawSign() {
+    if (!shown_ || !shown_->sign) {
+      sign_.Close();
+      return;
+    }
+    const Sign& sign = *shown_->sign;
+    const std::string& step = sign.state_id;
+    const int64_t id = sign.id;
+    const Waiting* change = WaitingAt(sign.key);
+    const bool done = step == urnet::SidecarTeamStepDone;
+    const bool failed = step == urnet::SidecarTeamStepFailed;
+    kit::Action act;
+    if (!done && !failed) {
+      act = {.label = Loc("team_sign"),
+             .run = [this, id] { Act([id](const Controller& c) { c.confirmSign(id); }); },
+             .enabled = step == urnet::SidecarTeamStepConfirm && change && Shows(*change),
+             .busy = step == urnet::SidecarTeamStepSending,
+             .agrees = true};
+    }
+    SheetParts parts = ActParts(change ? ChangeTitle(*change) : Loc("team_sign"), std::move(act));
+    if (done) {
+      // when it ends is said by its row, while it still waits
+      AddSigned(parts.items, sign.signature_id, Loc("team_sign_done"), change ? change->ends_millis : 0);
+    } else if (failed) {
+      AddSaid(parts.items, "failed", SigningRefusal(sign.error_id, sign.presence_id), kit::Tone::Danger);
+    } else {
+      AddChange(parts.items, change);
+      if (change) {
+        const int64_t missing = change->needed_count - change->signed_count - 1;
+        if (sign.completes) {
+          parts.items.push_back(WordsItem("completes", Loc("team_sign_completes")));
+        } else if (0 < missing) {
+          parts.items.push_back(WordsItem("missing", Say("team_sign_missing", missing)));
+        }
+        parts.asked = AskedBy(*change);
+      }
+    }
+    sign_.Show(root(), context(), std::move(parts),
+               [this, id] { Act([id](const Controller& c) { c.cancelSign(id); }); });
   }
 
   const Waiting* WaitingAt(const std::string& key) const {
@@ -364,6 +612,13 @@ class TeamRulesScreen final : public ControllerScreen<Controller, Snapshot> {
     }
     if (kit::Facts facts = ChangeFacts(*change); !facts.facts.empty()) {
       items.push_back({.key = "facts", .part = std::move(facts)});
+    }
+    // the rights of a role, and then person by person
+    if (kit::Group role = RoleRightsRows(change->role_name, *change); !role.rows.empty()) {
+      items.push_back({.key = "role-rights", .part = std::move(role)});
+    }
+    if (kit::Group rights = RightsRows(change->people); !rights.rows.empty()) {
+      items.push_back({.key = "rights", .part = std::move(rights)});
     }
     int number = 0;
     for (const hstring& note : ChangeNotes(*change)) {
@@ -561,79 +816,11 @@ class TeamRulesScreen final : public ControllerScreen<Controller, Snapshot> {
     choice_.Show(root(), context(), std::move(parts), [this] { EndChoosing(); });
   }
 
-  // ---- a change of the rules ----
-
-  void ShowChange(const RulesChange* change) {
-    if (!change) {
-      save_.Close();
-      return;
-    }
-    const std::string& step = change->state_id;
-    const int64_t id = change->id;
-    const bool saving = step == urnet::SidecarTeamRulesStepSaving;
-    const bool asked = saving || step == urnet::SidecarTeamRulesStepConfirm;
-    const bool reading = step == urnet::SidecarTeamRulesStepReading;
-    const hstring effect = ChangeEffect(change->change_id);
-    kit::Action save;
-    if (asked || reading) {
-      save = {.label = Loc("save"),
-              .run = [this, id] { Act([id](const Controller& c) { c.confirmChange(id); }); },
-              // nobody agrees to what this app can't say
-              .enabled = step == urnet::SidecarTeamRulesStepConfirm && !effect.empty(),
-              .busy = saving,
-              .agrees = true};
-    }
-    SheetParts parts = ActParts(Loc("team_rules_change"), std::move(save));
-    if (reading) {
-      parts.items.push_back({.key = "reading", .part = kit::Read{.skeletonRowCount = 2}});
-    } else if (asked) {
-      parts.items.push_back(WordsItem("effect", effect.empty() ? Loc("team_change_not_shown") : effect));
-      AddRules(parts.items, "added", Loc("team_rules_added"), change->added);
-      AddRules(parts.items, "removed", Loc("team_rules_removed"), change->removed);
-      AddLeftOut(parts.items, *change);
-      parts.asked = AskedBy(*change, {"state_id", "error_id"});
-    } else {
-      const bool done = step == urnet::SidecarTeamRulesStepDone;
-      const bool changed = step == urnet::SidecarTeamRulesStepChanged;
-      AddSaid(parts.items, "told",
-              done      ? Loc("team_rules_saved")
-              : changed ? Loc("team_rules_changed")
-                        : ChangeRefusal(change->error_id),
-              done || changed ? kit::Tone::Neutral : kit::Tone::Danger);
-    }
-    save_.Show(root(), context(), std::move(parts),
-               [this, id] { Act([id](const Controller& c) { c.closeChange(id); }); });
-  }
-
-  // Rules as the policy writes them, each whole.
-  static void AddRules(std::vector<kit::Item>& items, const std::string& key, const hstring& title,
-                       const std::optional<urnet::StringList>& rules) {
-    kit::Group group;
-    for (const std::string& rule : ValuesOf(rules)) {
-      group.rows.push_back({.key = key + "-" + std::to_string(group.rows.size()),
-                            .title = hstring{LeftToRightText(std::wstring(NameText(rule)))},
-                            .code = true,
-                            .whole = true});
-    }
-    if (group.rows.empty()) return;
-    items.push_back({.key = key + "-title", .part = kit::SectionTitle{title}});
-    items.push_back({.key = key, .part = std::move(group)});
-  }
-
-  // Settings that the save leaves out, with who signed them.
-  static void AddLeftOut(std::vector<kit::Item>& items, const RulesChange& change) {
-    kit::Facts facts;
-    for (const auto& record : ValuesOf(change.left_out)) {
-      facts.facts.push_back({LeftOutName(record.record_id), record.signer ? SubjectName(*record.signer) : hstring{}});
-    }
-    if (facts.facts.empty()) return;
-    items.push_back({.key = "left-title", .part = kit::SectionTitle{Loc("approval_field_left_out")}});
-    items.push_back({.key = "left", .part = std::move(facts)});
-    items.push_back(NoteItem("left-why", Loc("team_rules_left_out")));
-  }
-
   std::optional<Snapshot> shown_;
   RowList<Rule> list_;
+  DraftBody draft_{list_.root()};
+  const ReviewActs reviews_ = ReviewActsOf<Controller>(
+      [this](std::function<void(const Controller&)> act) { Act(std::move(act)); });
   Over over_ = Over::None;
   std::string overKey_;
   // the open rule as it was last seen, in which list, and whether that lost it
@@ -643,15 +830,25 @@ class TeamRulesScreen final : public ControllerScreen<Controller, Snapshot> {
   // the page of a change that waits; one that waits no more keeps the name it had
   FootedColumn change_;
   hstring changeName_;
+  // the rule being written, and its page's name
+  TeamRuleEditor editor_{[this](std::function<void(const Controller&)> act) { Act(std::move(act)); }};
+  int64_t editorId_ = 0;
+  hstring editorName_;
+  bool choosesNew_ = false;
   // whose rules alone were asked for, "" for all
   std::string roleKey_;
   std::string port_;
   int64_t portFill_ = 0;
   bool portLeft_ = false;
   Choosing choosing_ = Choosing::None;
+  // The changes whose signature got no answer. It may count already, so another isn't asked
+  // for until the page is opened again.
+  std::set<std::string> unsure_;
   // last, so they close while what they draw still stands
   SheetSlot choice_;
-  SheetSlot save_;
+  SheetSlot new_;
+  SheetSlot review_;
+  SheetSlot sign_;
 };
 
 // ---- to look at with no account ------------------------------------------------
@@ -692,6 +889,10 @@ Waiting SampleWaiting() {
   role.person = SamplePerson("ana@northwind.example");
   role.before_role_id = urnet::SidecarTeamRoleMember;
   role.after_role_id = urnet::SidecarTeamRoleAdmin;
+  urnet::SidecarTeamAccessSubject device;
+  device.device_id = "2";
+  device.device_name = "Laptop";
+  role.devices = urnet::SidecarTeamAccessSubjectList{std::move(device)};
   change.roles = std::vector<urnet::SidecarTeamAccessRoleChange>{std::move(role)};
   urnet::SidecarTeamAccessSubject signer = SamplePerson("sam@northwind.example");
   signer.device_id = "1";
@@ -710,6 +911,7 @@ Snapshot Sample() {
   snapshot.as_of_millis = 1'797'000'000'000;
   snapshot.needed_count = 2;
   snapshot.admin_count = 3;
+  snapshot.draft = urnet::SidecarTeamRulesDraftState{};
   snapshot.own_sessions = OwnSessions{};
   snapshot.own_sessions->state_id = urnet::SidecarTeamOwnSessionsOn;
   Check check;
@@ -759,8 +961,131 @@ Snapshot SampleSave(const char* step, const char* error = "") {
   change.change_id = urnet::SidecarTeamRulesOwnSessionsOff;
   change.state_id = step;
   change.error_id = error;
+  change.can_confirm = change.state_id == urnet::SidecarTeamRulesStepConfirm;
   change.removed = std::vector<std::string>{
       R"({"action":"accept","src":["autogroup:member"],"dst":["autogroup:self"],"app":["bot"]})"};
+  snapshot.change = std::move(change);
+  return snapshot;
+}
+
+// Three of the rules changed, and one that somebody else changed too.
+Snapshot SampleDraft() {
+  Snapshot snapshot = Sample();
+  snapshot.draft->edit_count = 4;
+  snapshot.draft->conflict_count = 1;
+  snapshot.draft->review_reason_id = urnet::SidecarTeamRulesMarkConflict;
+  urnet::SidecarTeamAccessRuleRowList rules = *snapshot.rows;
+  rules[0].mark_id = urnet::SidecarTeamRulesMarkMoved;
+  rules[0].can_move = rules[0].can_move_down = true;
+  rules[1].mark_id = urnet::SidecarTeamRulesMarkConflict;
+  rules[1].wanted_id = urnet::SidecarTeamRulesMarkChanged;
+  rules[2].mark_id = urnet::SidecarTeamRulesMarkRemoved;
+  Rule added = SampleRule("r4", 3, "Preview", {"autogroup:member"}, {"tag:web"}, {});
+  added.mark_id = urnet::SidecarTeamRulesMarkAdded;
+  rules.insert(rules.begin() + 2, std::move(added));
+  SampleRows(snapshot.list, snapshot.rows, std::move(rules));
+  return snapshot;
+}
+
+urnet::SidecarTeamRulePart SamplePart(const char* text, const char* kind, const char* name) {
+  urnet::SidecarTeamRulePart part;
+  part.text = text;
+  part.kind_id = kind;
+  part.name = name;
+  return part;
+}
+
+// A rule being written: one that is there, or a new one that asks.
+Snapshot SampleEdit(bool request) {
+  Snapshot snapshot = Sample();
+  Editor editor;
+  editor.id = 1;
+  editor.kind_id = request ? urnet::SidecarTeamAccessRuleRequest : urnet::SidecarTeamAccessRuleGrant;
+  editor.from =
+      urnet::SidecarTeamRulePartList{SamplePart("group:design", urnet::SidecarTeamAccessGroup, "group:design")};
+  editor.to = urnet::SidecarTeamRulePartList{SamplePart("tag:db", urnet::SidecarTeamAccessTag, "tag:db")};
+  urnet::SidecarTeamRuleWayList ways(3);
+  ways[0].way_id = "dial";
+  ways[0].on = true;
+  ways[1].way_id = "listen";
+  ways[2].way_id = "ssh";
+  editor.ways = std::move(ways);
+  if (request) {
+    editor.approvers =
+        urnet::SidecarTeamRulePartList{SamplePart("autogroup:admin", urnet::SidecarTeamRulePartEveryone, "admin")};
+    editor.approver_count = 1;
+    editor.max_duration_millis = 8 * 3'600'000;
+    // nothing says whom it is for
+    editor.from.reset();
+    editor.problem = urnet::SidecarTeamRuleProblem{};
+    editor.problem->field_id = urnet::SidecarTeamRuleFieldFrom;
+    editor.problem->reason_id = urnet::SidecarTeamRuleProblemEmpty;
+  } else {
+    editor.row_key = "r2";
+    editor.name = "Databases";
+    editor.note = "Until the move is done.";
+    editor.ports = urnet::SidecarTeamRulePartList{SamplePart("8443", urnet::SidecarTeamRulePartOther, "8443")};
+    editor.expires_millis = 1'798'000'000'000;
+    editor.comment = "// asked for by the design team";
+    editor.changed = editor.can_keep = true;
+  }
+  editor.choice_field_id = urnet::SidecarTeamRuleFieldFrom;
+  editor.choices = urnet::SidecarTeamRulePartList{
+      SamplePart("autogroup:member", urnet::SidecarTeamRulePartEveryone, "member"),
+      SamplePart("autogroup:network", urnet::SidecarTeamRulePartEveryone, "network"),
+      SamplePart("user:ana@northwind.example", urnet::SidecarTeamRulePartPerson, "ana@northwind.example")};
+  snapshot.editor = std::move(editor);
+  return snapshot;
+}
+
+// What a save of the draft would do, or what keeps it back.
+Snapshot SampleReview(const char* step) {
+  Snapshot snapshot = SampleDraft();
+  RulesChange change;
+  change.id = 1;
+  change.change_id = urnet::SidecarTeamRulesEdits;
+  change.state_id = step;
+  if (change.state_id == urnet::SidecarTeamRulesStepBlocked) {
+    urnet::SidecarTeamRuleProblem problem;
+    problem.reason_id = urnet::SidecarTeamRuleProblemGroup;
+    problem.value = "group:ops";
+    change.problems = urnet::SidecarTeamRuleProblemList{std::move(problem)};
+    urnet::SidecarTeamRulesFailedCheck test;
+    test.key = "1";
+    test.asker = SamplePart("group:design", urnet::SidecarTeamAccessGroup, "group:design");
+    test.check = "tag:db:8443#dial";
+    test.wants_allowed = true;
+    change.failed = urnet::SidecarTeamRulesFailedCheckList{std::move(test)};
+    change.departed = urnet::StringList{"kim@northwind.example"};
+    snapshot.change = std::move(change);
+    return snapshot;
+  }
+  urnet::SidecarTeamRulesWarning warning;
+  warning.warning_id = urnet::SidecarTeamRulesWarnYou;
+  warning.hard = true;
+  change.warnings = urnet::SidecarTeamRulesWarningList{std::move(warning)};
+  change.needs_understood = true;
+  urnet::SidecarTeamRulesEffect gain;
+  gain.kind_id = urnet::SidecarTeamRulesEffectReach;
+  gain.who = urnet::SidecarTeamAccessSubjectList{SamplePerson("ana@northwind.example")};
+  gain.who_count = 6;
+  urnet::SidecarTeamAccessSubject device;
+  device.device_id = "2";
+  device.device_name = "db-1";
+  gain.to = urnet::SidecarTeamAccessSubjectList{std::move(device)};
+  gain.to_count = 1;
+  gain.ports = urnet::StringList{"8443"};
+  urnet::SidecarTeamRulesEffect loss = gain;
+  loss.who = urnet::SidecarTeamAccessSubjectList{SamplePerson("sam@northwind.example")};
+  loss.who_count = 1;
+  change.gains = urnet::SidecarTeamRulesEffectList{std::move(gain)};
+  change.loses = urnet::SidecarTeamRulesEffectList{std::move(loss)};
+  urnet::SidecarTeamRulesChangeItem item;
+  item.mark_id = urnet::SidecarTeamRulesMarkChanged;
+  item.kind_id = urnet::SidecarTeamAccessRuleGrant;
+  item.before = R"({"src":["group:design"],"dst":["tag:db"],"ports":["443"]})";
+  item.after = R"({"src":["group:design"],"dst":["tag:db"],"ports":["8443"]})";
+  change.items = urnet::SidecarTeamRulesChangeItemList{std::move(item)};
   snapshot.change = std::move(change);
   return snapshot;
 }
@@ -770,13 +1095,15 @@ Snapshot SampleSave(const char* step, const char* error = "") {
 void AddTeamRules(Areas& areas) {
   using Over = TeamRulesScreen::Over;
   areas.AddScreen(kTeamRules, MakesScreen<TeamRulesScreen>());
-  const auto add = [&areas](const char* name, Snapshot sample, Over over = Over::None, const char* key = "") {
+  const auto add = [&areas](const char* name, Snapshot sample, Over over = Over::None, const char* key = "",
+                            const char* field = "") {
     areas.AddPreview(name, {.section = Section::Account,
                             .detail =
-                                [sample = std::move(sample), over, key](const ScreenContext& context) {
+                                [sample = std::move(sample), over, key, field](const ScreenContext& context) {
                                   auto screen = std::make_shared<TeamRulesScreen>(context);
                                   screen->ShowSample(sample);
                                   if (over != Over::None) screen->OpenOver(over, key);
+                                  if (*field != 0) screen->OpenField(field);
                                   return screen;
                                 },
                             .at = {{kTeam, ""}, {kTeamRules, ""}}});
@@ -786,7 +1113,30 @@ void AddTeamRules(Areas& areas) {
   waits.waiting = std::vector<Waiting>{SampleWaiting()};
   waits.own_sessions->state_id = urnet::SidecarTeamOwnSessionsSome;
   add("team-rules-waiting", waits);
-  add("team-rules-waiting-one", std::move(waits), Over::Change, "waits");
+  add("team-rules-waiting-one", waits, Over::Change, "waits");
+  Snapshot signs = waits;
+  Sign sign;
+  sign.id = 1;
+  sign.key = "waits";
+  sign.state_id = urnet::SidecarTeamStepConfirm;
+  sign.completes = true;
+  signs.sign = std::move(sign);
+  add("team-rules-sign", signs, Over::Change, "waits");
+  signs.sign->state_id = urnet::SidecarTeamStepDone;
+  add("team-rules-signed", std::move(signs), Over::Change, "waits");
+  Snapshot rights = std::move(waits);
+  Waiting& change = rights.waiting->front();
+  change.change_id = "role_rights";
+  change.roles.reset();
+  std::decay_t<decltype(*change.people)> people(1);
+  people[0].member_id = "2";
+  people[0].email = "lee@northwind.example";
+  people[0].gains = std::vector<std::string>{"read", "devices"};
+  change.people = std::move(people);
+  change.role_name = "Support";
+  change.rights_before = std::vector<std::string>{"read"};
+  change.rights_after = std::vector<std::string>{"read", "devices"};
+  add("team-rules-waiting-rights", std::move(rights), Over::Change, "waits");
   Snapshot plain = Sample();
   plain.has_policy = false;
   plain.own_sessions->edit_reason_id = urnet::SidecarTeamRulesNoPolicy;
@@ -797,6 +1147,20 @@ void AddTeamRules(Areas& areas) {
   forked.read = SampleRead("unavailable");
   forked.read->error_id = urnet::SidecarTeamAccessForked;
   add("team-rules-forked", std::move(forked));
+  Snapshot start = Sample();
+  start.edit_reason_id = urnet::SidecarTeamRulesNoPolicy;
+  start.has_policy = false;
+  add("team-rules-start", std::move(start));
+  add("team-rules-draft", SampleDraft());
+  add("team-rules-moved", SampleDraft(), Over::Rule, "r1");
+  add("team-rules-conflict", SampleDraft(), Over::Rule, "r2");
+  add("team-rules-edit", SampleEdit(false));
+  add("team-rules-new", SampleEdit(true));
+  add("team-rules-edit-from", SampleEdit(true), Over::None, "", urnet::SidecarTeamRuleFieldFrom);
+  add("team-rules-edit-allows", SampleEdit(false), Over::None, "", urnet::SidecarTeamRuleFieldAllow);
+  add("team-rules-edit-ends", SampleEdit(false), Over::None, "", urnet::SidecarTeamRuleFieldExpires);
+  add("team-rules-review", SampleReview(urnet::SidecarTeamRulesStepConfirm));
+  add("team-rules-blocked", SampleReview(urnet::SidecarTeamRulesStepBlocked));
   add("team-rules-one", Sample(), Over::Rule, "r2");
   add("team-rules-request", Sample(), Over::Rule, "r3");
   add("team-rules-gone", Sample(), Over::Rule, "r9");
