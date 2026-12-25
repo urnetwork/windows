@@ -84,7 +84,7 @@ func TestSidecarTeamRulesUnlockSwitch(t *testing.T) {
 func TestSidecarRemovalWhileTheStorageMoves(t *testing.T) {
 	const name = "OtherDevicesScreen.cpp"
 	page := StripComments(ReadAppSource(t, "Sidecar/Areas/Settings/"+name))
-	ProvideRequire(t, name, page, 
+	ProvideRequire(t, name, page,
 		"if (revocation.refusal_id == urnet::SidecarCodeRevokeMoving) items.push_back(WaysItem(revocation));")
 	ways := DefinitionBody(t, name, page, "kit::Item WaysItem(const Revocation& revocation) {")
 	ProvideRequireOrder(t, "WaysItem", ways, `context().open({"ST7", ""});`, "c.back();")

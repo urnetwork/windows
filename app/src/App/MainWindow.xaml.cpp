@@ -902,7 +902,9 @@ void MainWindow::ApplyDeletedNetwork(bool signedOut) {
         });
     const FrameworkElement page = deletedNetwork_->root();
     Controls::Grid::SetRow(page, Controls::Grid::GetRow(LoginRoot()));
-    LoginRoot().Parent().as<Controls::Grid>().Children().Append(page);
+    // the window's own grid, which holds LoginRoot: Parent() can be null while the window
+    // is made (ConnectPage's SameElement), and this runs in its constructor
+    Content().as<Controls::Grid>().Children().Append(page);
     deletedNetwork_->SetSight(sidecarSight_);
   }
   if (deletedNetwork_) deletedNetwork_->SetSignedOut(signedOut);

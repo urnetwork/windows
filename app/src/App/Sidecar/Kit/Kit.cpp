@@ -1566,6 +1566,7 @@ class FactsView final : public ItemView {
     const std::vector<Fact> before = std::exchange(facts_, std::get<Facts>(item.part).facts);
     while (facts_.size() < values_.size()) {
       values_.pop_back();
+      places_.pop_back();
       lines_.Children().RemoveAtEnd();
     }
     while (values_.size() < facts_.size()) {
@@ -1585,6 +1586,7 @@ class FactsView final : public ItemView {
       PutAt(line, withPill, 0, 1);
       lines_.Children().Append(line);
       values_.push_back(value);
+      places_.push_back(withPill);
     }
     for (size_t i = 0; i < facts_.size(); ++i) {
       SetText(lines_.Children().GetAt(static_cast<uint32_t>(i)).as<Grid>().Children().GetAt(0).as<TextBlock>(),
@@ -1594,7 +1596,7 @@ class FactsView final : public ItemView {
       // the value alone says nothing
       SetName(values_[i], JoinSpoken({facts_[i].label, facts_[i].value, facts_[i].pill.text}));
       if (facts_[i].pill == (i < before.size() ? before[i].pill : Pill{})) continue;
-      const auto children = PlaceOfValue(i).Children();
+      const auto children = places_[i].Children();
       if (1 < children.Size()) children.RemoveAtEnd();
       if (facts_[i].pill.text.empty()) continue;
       const FrameworkElement pill = MakePill(facts_[i].pill);
@@ -1605,8 +1607,6 @@ class FactsView final : public ItemView {
   }
 
  private:
-  // What holds a value and its pill.
-  controls::Panel PlaceOfValue(size_t i) const { return values_[i].Parent().as<controls::Panel>(); }
   static const wchar_t* ValueStyleKey(const Fact& fact) {
     return fact.code ? L"KitFactCodeTextStyle" : L"KitDetailStrongTextStyle";
   }
@@ -1620,7 +1620,7 @@ class FactsView final : public ItemView {
       const bool under = SplitFor(WidthOfText(L"KitDetailTextStyle", facts_[i].label),
                                   WidthOfText(ValueStyleKey(facts_[i]), facts_[i].value) + pillWidth, kEdge,
                                   width) == kit::Split::Under;
-      const controls::Panel place = PlaceOfValue(i);
+      const controls::Panel& place = places_[i];
       Grid::SetRow(place, under ? 1 : 0);
       Grid::SetColumn(place, under ? 0 : 1);
       Grid::SetColumnSpan(place, under ? 2 : 1);
@@ -1632,6 +1632,8 @@ class FactsView final : public ItemView {
   StackPanel lines_;
   std::vector<Fact> facts_;
   std::vector<TextBlock> values_;
+  // what holds each value and its pill: Parent() can be null before the page is shown
+  std::vector<controls::Panel> places_;
 };
 
 class AttentionView final : public ItemView {
