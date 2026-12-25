@@ -95,6 +95,7 @@ hstring ChargeText(int64_t amount, std::string currency) {
 hstring NotSoldWords(const std::string& reason) {
   if (reason == urnet::SidecarTeamReasonComingSoon) return Loc("coming_soon");
   if (reason == urnet::SidecarTeamReasonOnWeb) return Loc("team_plan_on_web");
+  if (reason == urnet::SidecarComputeReasonOwnStorage) return Loc("plan_own_storage");
   if (reason == urnet::SidecarComputeReasonNotSoldHere) return Loc("compute_plan_not_here");
   if (reason == urnet::SidecarComputeReasonBetaBuild) return Loc("compute_plan_test_build");
   return {};
@@ -108,6 +109,7 @@ hstring SeatsOffWords(const std::string& reason) {
   if (reason == urnet::SidecarTeamReasonInStore) return Loc("team_plan_in_store");
   if (reason == urnet::SidecarTeamReasonLeast) return Loc("team_plan_least");
   if (reason == urnet::SidecarTeamReasonComingSoon) return Loc("coming_soon");
+  if (reason == urnet::SidecarComputeReasonOwnStorage) return Loc("plan_own_storage");
   if (reason == urnet::SidecarTeamReasonUnread) return Loc("team_plan_failed");
   return {};
 }
@@ -175,6 +177,8 @@ hstring ButtonText(const Snapshot& now) {
   if (button.act == urnet::SidecarComputeActPlan) return FactsLine({Loc("team_plan_buy"), price});
   if (button.act == urnet::SidecarTeamActSeats) return FactsLine({Loc("team_seats_add"), price});
   if (button.act == urnet::SidecarComputeActCheck) return Loc("compute_pay_check");
+  // it takes no money
+  if (button.act == urnet::SidecarTeamActMove) return Loc("continue_txt");
   return compute::ButtonWords({}, button);
 }
 
@@ -231,6 +235,10 @@ class TeamPlanScreen final : public ControllerScreen<PlanController, Snapshot> {
   // ---- before there is a plan ----
 
   void AddUpgrade(std::vector<kit::Item>& items, settings::Asked& asked, const Snapshot& now) {
+    const urnet::SidecarComputeButton& button = ButtonOf(now);
+    // before anything about a team, which this network can't become yet
+    const bool ownStorage = button.act.empty() && button.reason == urnet::SidecarComputeReasonOwnStorage;
+    if (ownStorage) items.push_back(MessageItem("own-storage", NotSoldWords(button.reason)));
     if (now.team) {
       items.push_back(WordsItem("none", Loc("team_plan_none")));
     } else {
@@ -238,7 +246,8 @@ class TeamPlanScreen final : public ControllerScreen<PlanController, Snapshot> {
       items.push_back(WordsItem("continuity", Loc("team_create_continuity")));
       items.push_back(WordsItem("storage", Loc("team_create_storage")));
     }
-    const urnet::SidecarComputeButton& button = ButtonOf(now);
+    // no price where nothing can be paid
+    if (ownStorage) return;
     if (const hstring words = NotSoldWords(button.reason); button.act.empty() && !words.empty()) {
       items.push_back(MessageItem("not-sold", words));
     }
@@ -304,6 +313,9 @@ class TeamPlanScreen final : public ControllerScreen<PlanController, Snapshot> {
       asked.said.push_back(NoteItem("charged", Loc("compute_pay_no_second_charge")));
     }
     if (button.sign_in_first) asked.said.push_back(NoteItem("guest", Loc("compute_pay_guest")));
+    if (button.act == urnet::SidecarTeamActMove) {
+      asked.said.push_back(WordsItem("storage-first", Loc("team_storage_first")));
+    }
     if (!purchase.url.empty()) {
       asked.said.push_back({.key = "link",
                             .part = kit::Actions{{{.label = Loc("vless_copy_link"),
@@ -670,6 +682,12 @@ void AddTeamPlan(Areas& areas) {
   add("team-plan", SampleOffer(urnet::SidecarTeamTermMonth));
   add("team-plan-year", SampleOffer(urnet::SidecarTeamTermYear));
   add("team-plan-soon", SampleUnsold(urnet::SidecarTeamReasonComingSoon));
+  add("team-plan-own-storage", SampleUnsold(urnet::SidecarComputeReasonOwnStorage));
+  Snapshot move = SampleOffer(urnet::SidecarTeamTermMonth);
+  move.button->act = urnet::SidecarTeamActMove;
+  move.button->reason = urnet::SidecarComputeReasonOwnStorage;
+  move.button->nano_usd = 0;
+  add("team-plan-move-first", std::move(move));
   Snapshot none = SampleOffer(urnet::SidecarTeamTermMonth);
   none.team = true;
   none.notes->erase(none.notes->begin());
