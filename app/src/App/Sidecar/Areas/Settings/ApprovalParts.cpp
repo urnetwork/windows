@@ -66,18 +66,21 @@ hstring NoteWords(const Note& note) {
     if (!std::all_of(values.begin(), values.end(), IsContent)) return {};
     return names ? Say(key, InSentence(ApprovalFieldLabel(note.field_id))) : Loc(key);
   }
-  const auto valueOf = [&values](std::string_view id) -> std::optional<hstring> {
+  // each keeps its own order in the sentence
+  const auto valueOf = [&values](std::string_view id) -> std::optional<std::wstring> {
     const auto value = std::find_if(values.begin(), values.end(), [id](const Value& each) { return each.id == id; });
-    return value == values.end() ? std::nullopt : ValueText(*value);
+    if (value == values.end()) return std::nullopt;
+    const std::optional<hstring> text = ValueText(*value);
+    return text ? std::optional(InSentence(*text)) : std::nullopt;
   };
   const auto device = valueOf("device");
   const auto time = valueOf("time");
   if (words.find(L"{1}") == std::wstring::npos) {
     // the one it has a place for: a time alone, as when a recovery's device can get in
     const auto& named = time && values.size() == 1 ? time : device;
-    return named ? Say(key, InSentence(*named)) : hstring{};
+    return named ? Say(key, *named) : hstring{};
   }
-  return device && time ? Say(key, InSentence(*device), InSentence(*time)) : hstring{};
+  return device && time ? Say(key, *device, *time) : hstring{};
 }
 
 // Told letter by letter. A member goes by the id: this page has no names of others.

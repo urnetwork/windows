@@ -99,6 +99,7 @@ class PrivacyScreen final : public ControllerScreen<Controller, Snapshot> {
     const auto add = [&items](bool shown, const char* part, const hstring& text) {
       if (shown) items.push_back({.key = part, .part = kit::Note{text}});
     };
+    add(LeavesCommits(now.NoteId), "commits", Loc("private_commits"));
     add(now.DeviceOnly, "local", Loc("private_local"));
     add(now.RewritePending, "copies-pending", Loc("private_copies"));
     add(now.RescanPending, "rescan", Loc("private_rescan"));
@@ -231,6 +232,7 @@ class PrivacyScreen final : public ControllerScreen<Controller, Snapshot> {
       items.push_back(
           {.key = "recommended", .part = kit::Note{Loc("private_recommended") + L": " + Loc("private_redact")}});
     }
+    if (LeavesCommits(found.NoteId)) items.push_back({.key = "commits", .part = kit::Note{Loc("private_commits")}});
     kit::Facts facts;
     const auto add = [&facts](const hstring& label, const hstring& value) {
       if (!value.empty()) facts.facts.push_back({label, value});

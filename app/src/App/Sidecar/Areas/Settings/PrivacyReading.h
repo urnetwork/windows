@@ -9,6 +9,7 @@
 #include <cstdint>
 #include <functional>
 #include <optional>
+#include <string>
 #include <utility>
 
 #include "PageContext.h"
@@ -60,5 +61,8 @@ class PrivacyController {
 inline kit::hstring FoundName(const urnet::SidecarPrivacyRow& found) {
   return found.KindClass == "vendor" && !found.Kind.empty() ? NameText(found.Kind) : pages::Loc("private_secret");
 }
+
+// Whether a redaction leaves commits as they are, which is said before it and after it (T39).
+inline bool LeavesCommits(const std::string& noteId) { return noteId == urnet::SidecarPrivacyNoteCommits; }
 
 }  // namespace urnw::sidecar::settings
