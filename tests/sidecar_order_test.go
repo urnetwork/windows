@@ -20,7 +20,7 @@ import (
 var (
 	// The functions that make a day or a time to show, and those that hand one on.
 	orderDates = []string{"DayText", "DateTimeText", "ClockText", "HourText", "MailTime", "MomentText", "MailDayText",
-		"DayWords", "MonthWords", "ApprovalFieldText", "DateWords", "TimeOfDayWords", "ModelDayText",
+		"DayWords", "MonthWords", "ApprovalFieldText", "DateWords", "TimeOfDayWords", "ModelDayText", "TuningDay",
 		// an approval's value, which may be a time (ApprovalParts.cpp)
 		"ValueText"}
 	// The fields of the sdk that hold a code or a number to compare.
@@ -34,15 +34,18 @@ var (
 	orderHolders = map[string]bool{"InSentence": true, "FactsLine": true, "SetText": true, "kit::SetText": true,
 		"add": true, "facts.push_back": true, "facts.facts.push_back": true,
 		"about.facts.push_back": true, "kit::Facts": true, "kit::End::Value": true,
+		"kit::End::Go": true,
 		"kit::Words": true, "kit::Note": true, "kit::SectionTitle": true, ".title =": true, ".text =": true,
 		".supporting =": true,
 		"code_.Show":    true,
 		// a waiting device's number in lines, a kit::Words in Code (TeamWaitingScreen.cpp),
 		// to which orderOf holds it
 		"NumberLines": true,
+		// a key's fingerprint as a path, which reads from the left (BotWords.cpp, GitWords.cpp)
+		"PathText": true, "GitFingerprintText": true,
 		// what a button agrees to, by its words (Shell/ReadThrough.h): only compared, never
 		// drawn, so no order is lost there
-		".asked =": true}
+		".asked =": true, "AskedBy": true}
 	// Functions that give a windowed list the title over a day, which it draws with
 	// kit::SetText.
 	orderTitles = map[string]bool{"DayTitle": true}
@@ -51,6 +54,11 @@ var (
 	orderPlain = map[string]string{
 		"Areas/Burner/ComposeScreen.cpp":  `Format("burner_quote_line"`,
 		"Areas/Burner/CategoryScreen.cpp": `Format("burner_rotate_password_note"`,
+	}
+
+	// A part of the sdk under a name of its own: orderOf holds what shows it.
+	orderNamed = map[string]string{
+		"Areas/Bot/GitScreen.cpp": "const auto& shown = *ask.fingerprint;",
 	}
 
 	orderShown = regexp.MustCompile(`(?:[^\w:.>](` + strings.Join(orderDates, "|") + `)\(|[\w)\]](?:\.|->)(` +
@@ -147,7 +155,9 @@ func orderOf(sources map[string]string) (places, faults []string) {
 			at, end := found[2], found[3]
 			if at < 0 {
 				at, end = found[4], found[5]
-				if strings.HasPrefix(source[end:], ".empty()") || strings.HasPrefix(strings.TrimSpace(source[end:]), "= ") {
+				// whether there is one, or the kind of a key, which is a word
+				if strings.HasPrefix(source[end:], ".empty()") || strings.HasPrefix(source[end:], "->type_name") ||
+					strings.HasPrefix(strings.TrimSpace(source[end:]), "= ") {
 					continue
 				}
 			} else if orderDefined.MatchString(source[strings.LastIndexByte(source[:at], '\n')+1 : at]) {
@@ -160,6 +170,9 @@ func orderOf(sources map[string]string) (places, faults []string) {
 				if holder == "kit::Words" && !isDate[what] && !strings.HasPrefix(source[end:], "), kit::WordsUse::Code}") {
 					fault(at, "%s is not shown as a code", what)
 				}
+			case holder == "if" && !isDate[what]:
+				// a condition shows nothing
+			case orderNamed[name] != "" && strings.HasSuffix(source[:end]+";", orderNamed[name]):
 			case holder == "Format" && orderPlain[name] != "" && strings.Contains(source[max(0, at-120):at], orderPlain[name]):
 			case (holder == "return" || strings.HasSuffix(holder, " =")) && (isDate[inside(at)] || orderTitles[inside(at)]):
 			case strings.HasSuffix(holder, " =") && orderKept(source, end, strings.TrimSuffix(holder, " =")):
@@ -188,6 +201,9 @@ func orderOf(sources map[string]string) (places, faults []string) {
 			"so does the chip with a sign-in code"},
 		{"Areas/Account/TeamWaitingScreen.cpp", "kit::Words{number, kit::WordsUse::Code}",
 			"a waiting device's number is shown as a code"},
+		{"Areas/Bot/GitScreen.cpp", "kit::Words{PathText(shown.text), kit::WordsUse::Code}",
+			"a Git host's fingerprint is shown as a code"},
+		{"Areas/Bot/BotWords.cpp", "return LeftToRight(std::wstring{NameText(path)});", "a path reads from the left"},
 		{"Areas/Settings/ApprovalParts.cpp", "const bool alone = values.size() == 1 && !field.changes;",
 			"an approval's value goes without the rule only where it is the whole text"},
 		{"Areas/Burner/MessageScreen.cpp", `block = kit::MakeText(L"BurnerMessageTextStyle");`,
@@ -268,6 +284,8 @@ func TestSidecarOrderRejects(t *testing.T) {
 		{"an approval's new time over the one before", "Areas/Settings/ApprovalParts.cpp",
 			"values.size() == 1 && !field.changes", "values.size() == 1",
 			"an approval's value goes without the rule only where it is the whole text"},
+		{"a Git host's fingerprint as a name", "Areas/Bot/GitScreen.cpp", "PathText(shown.text)", "NameText(shown.text)",
+			"a Git host's fingerprint is shown as a code"},
 		{"a chip that follows the page", "Areas/Burner/BurnerParts.cpp",
 			"button_.FlowDirection(xaml::FlowDirection::LeftToRight);", "", "so does the chip with a sign-in code"},
 		{"an area's own way to set a text", "Areas/Burner/MailRow.cpp", "kit::SetText(block, text);",
