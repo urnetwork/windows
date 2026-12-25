@@ -412,6 +412,14 @@ inline const char* CategoryRefusalKey(std::string_view errorId) {
   return "burner_unavailable";
 }
 
+// Why the site's lists were not left as the person was done with its login
+// (SidecarMailEndReason*).
+inline const char* EndUnsubscribeKey(std::string_view reasonId) {
+  if (reasonId == "no_answer") return "burner_end_unsubscribe_no_answer";
+  if (reasonId == "offline") return "burner_end_unsubscribe_offline";
+  return "burner_end_unsubscribe_refused";
+}
+
 // A person's part in the network.
 inline const char* RoleKey(std::string_view role) {
   if (role == "owner") return "team_people_role_owner";

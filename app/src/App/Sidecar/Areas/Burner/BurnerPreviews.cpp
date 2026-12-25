@@ -184,7 +184,7 @@ std::string Category(const std::string& more) {
       Ago(60 * 24 * 3) + R"(,"ends_millis":)" + Ago(-60 * 24 * 27) + R"(}],
     "login_count":2,"login_list":)" +
       List(2) + R"(,"logins":[
-      {"key":"e1","version":1,"name":"Shop","url":"https://shop.example","username":"sam","address":"shop@p4k2.lee.ur.xyz","has_password":true,"has_notes":true,"has_code":true,"can_rotate":true},
+      {"key":"e1","version":1,"name":"Shop","url":"https://shop.example","username":"sam","address":"shop@p4k2.lee.ur.xyz","has_password":true,"has_notes":true,"has_code":true,"can_rotate":true,"can_end":true},
       {"key":"e2","version":1,"name":"Market","url":"https://market.example","address":"shop@p4k2.lee.ur.xyz","has_passkey":true}],
     "mail_read":{"state":"content","stale":"none"},"mail_unread":{"count":3},"mail_list":)" +
       List(1) + R"(,"mail":[)" +
@@ -548,6 +548,22 @@ void AddPreviews(Areas& areas) {
       },
       Category(
           R"(,"password_rotation":{"entry_id":"e1","name":"Shop","drawn":{"state":"content","stale":"none"},"has_password":true,"draw_number":0,"can_draw":true,"can_rotate":true,"length":24,"capital":true,"digits":true,"symbols":true})"));
+  const auto end = [](const std::string& more) {
+    return Category(R"(,"end":{"entry_id":"e1","version":1,"read":{"state":"content","stale":"none"},"site":"Shop",
+      "site_url":"https://shop.example/account","address":"shop@p4k2.lee.ur.xyz","list_count":1,)" +
+                    more + "}");
+  };
+  add("category-end", category, drawCategory,
+      end(R"("can_end":true,"unsubscribe":"waiting","burn":"waiting","delete":"waiting")"));
+  add("category-end-working", category, drawCategory,
+      end(R"("unsubscribe":"failed","unsubscribe_reason_id":"no_answer","burn":"working","delete":"waiting","task":{"state":"running"})"));
+  add("category-end-done", category, drawCategory,
+      end(R"("unsubscribe":"done","burn":"done","delete":"done","task":{"state":"done"})"));
+  add("category-end-kept", category, drawCategory,
+      end(R"("can_end":true,"kept_for":["Library","Forum"],"unsubscribe":"skipped","burn":"skipped","delete":"waiting")"));
+  add("category-trash", category, drawCategory,
+      Category(R"(,"trash":[{"key":"t1","version":1,"name":"Forum","address":"forum@p4k2.lee.ur.xyz","can_put_back":true,"ends_millis":)" +
+               Ago(-60 * 24 * 12) + "}]"));
   const char* const alone = R"("label":"login:e7","name":"Library","state":"logins","can_edit_logins":true,
     "login_count":1,"login_list":)";
   const char* const library = R"(,"logins":[

@@ -880,6 +880,8 @@
     <ClCompile Include="Sidecar\Areas\Burner\InboxEdit.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\MailListScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\MailRow.cpp" />
+    <ClInclude Include="Sidecar\Areas\Burner\LoginEnd.h" />
+    <ClCompile Include="Sidecar\Areas\Burner\LoginEnd.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\MailToolsScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\MessageScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Burner\NewCategoryScreen.cpp" />

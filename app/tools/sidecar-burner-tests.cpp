@@ -150,6 +150,14 @@ void TestUnknownIds() {
   CHECK(Is(TrashKey(kNew, true, "Desk"), "burner_trash_failed"));
   CHECK(Is(RoleKey(kNew), "team_people_role_member"));
   CHECK(Is(DecisionKey(kNew), "burner_unavailable"));
+  CHECK(Is(EndUnsubscribeKey("no_answer"), "burner_end_unsubscribe_no_answer"));
+  CHECK(Is(EndUnsubscribeKey("offline"), "burner_end_unsubscribe_offline"));
+  CHECK(Is(EndUnsubscribeKey("refused"), "burner_end_unsubscribe_refused"));
+  CHECK(Is(EndUnsubscribeKey(kNew), "burner_end_unsubscribe_refused"));
+  CHECK(Is(RuleNameKey("unopened_lists"), "burner_rule_unopened_lists"));
+  // no rule, and one of a newer sdk: nothing is said of either
+  CHECK(!RuleNameKey(""));
+  CHECK(!RuleNameKey(kNew));
   CHECK(Is(UnsubscribeFailureKey(kNew), "burner_cleanup_unsafe"));
   CHECK(Is(DomainPromptKey(kNew), "burner_unavailable"));
   CHECK(Is(RecordState(kNew).key, "burner_check_failed"));
