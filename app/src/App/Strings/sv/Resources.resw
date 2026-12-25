@@ -1374,7 +1374,7 @@
     <comment>What an agent asks to do: push commits to a repository on a git host outside URnetwork</comment>
   </data>
   <data name="approval_act_git_repository_use" xml:space="preserve">
-    <value>Använda ett Git-förråd</value>
+    <value>Använda ett Git-kodförråd</value>
     <comment>What an agent asks to do: use a repository on a git host outside URnetwork</comment>
   </data>
   <data name="approval_act_invite" xml:space="preserve">
@@ -1810,7 +1810,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before the kinds of thing found in it, such as Agent Skills or MCP servers; those names stay in English.</comment>
   </data>
   <data name="approval_field_import_repository" xml:space="preserve">
-    <value>Arkiv den arbetar med</value>
+    <value>Kodförråd den arbetar med</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before the person’s own repository the import would work on, None, or It asks later.</comment>
   </data>
   <data name="approval_field_import_source" xml:space="preserve">
@@ -1898,7 +1898,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before domains; the agents may send mail to every address at them. Or None.</comment>
   </data>
   <data name="approval_field_may_use_git" xml:space="preserve">
-    <value>Får använda git-arkiv</value>
+    <value>Får använda Git-kodförråd</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before names of git repositories, such as github.com/example/app.</comment>
   </data>
   <data name="approval_field_may_write_calendars" xml:space="preserve">
@@ -2078,7 +2078,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the host and path of a git repository, as an agent asks to use it or to push to it.</comment>
   </data>
   <data name="approval_field_repository_id" xml:space="preserve">
-    <value>Repo-id</value>
+    <value>Kodförrådets id</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the id of the repository that holds what would change.</comment>
   </data>
   <data name="approval_field_restored" xml:space="preserve">
@@ -2690,7 +2690,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: why a session asks again for a repository the person already allowed, and what approving does.</comment>
   </data>
   <data name="approval_note_does_git_use" xml:space="preserve">
-    <value>En agent ber om att få använda Git-förrådet som anges här.</value>
+    <value>En agent ber om att få använda Git-kodförrådet som anges här.</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, for a repository whose request this device can’t read whole.</comment>
   </data>
   <data name="approval_note_does_host_runs" xml:space="preserve">
@@ -2764,6 +2764,22 @@
   <data name="approval_note_does_raise_budget" xml:space="preserve">
     <value>Därefter kan det nya budgetbeloppet användas fullt ut.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An agent asks for more money to spend; the new amount stands on the page.</comment>
+  </data>
+  <data name="approval_note_does_recover_ask" xml:space="preserve">
+    <value>Någon har använt den här personens återställningskod. Fråga personen på ett annat sätt om det var hen.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with another person’s recovery code, and of the device that it wants to let in: the first sentence. this person = the one whose code it is, named on the page where known. A thief may have the code, so the reader asks the person directly, for example by phone, and not through this network.</comment>
+  </data>
+  <data name="approval_note_does_recover_cosign" xml:space="preserve">
+    <value>Den nya enheten får tillgång när tre dagar har gått och tillräckligt många administratörer har signerat, om inte en ägare eller en annan av personens enheter stoppar det.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, where the code alone isn’t enough, for example because a newer recovery with the same code waits: what it takes until the new device gets in, a sentence under Recovery started. this person = the Owner whose code it is.</comment>
+  </data>
+  <data name="approval_note_does_recover_from" xml:space="preserve">
+    <value>Enheten kan få tillgång tidigast: {}.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started, and of the device that it wants to let in: the last sentence. {time} is a date and a time as the app writes them, three days after the recovery started. The device can’t get in before it; it may take signatures too, which another sentence says.</comment>
+  </data>
+  <data name="approval_note_does_recover_mine" xml:space="preserve">
+    <value>Någon har använt din återställningskod. Om det inte var du måste återställningen stoppas innan enheten får tillgång.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started (Recovery started), on another device of the person whose recovery code was used: the first sentence. It may be the person who did it, or a thief. The device is the new one that the recovery lets in.</comment>
   </data>
   <data name="approval_note_does_recover_owner" xml:space="preserve">
     <value>Den nya enheten får tillgång tre dagar efter att återställningen påbörjades, om inte en ägare eller en annan av personens enheter stoppar den.</value>
@@ -3082,7 +3098,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After How it starts.</comment>
   </data>
   <data name="approval_word_all_work" xml:space="preserve">
-    <value>Allt arbete i det här arkivet från och med nu, tills du återkallar det</value>
+    <value>Allt arbete i det här kodförrådet från och med nu, tills du återkallar det</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After Applies to: the approval stands for later work too.</comment>
   </data>
   <data name="approval_word_any_account" xml:space="preserve">
@@ -3450,11 +3466,11 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After the name of an AI model. TEE = a protected area of a computer’s processor, stays as written. Lower case where the language allows it.</comment>
   </data>
   <data name="approval_word_template_install" xml:space="preserve">
-    <value>Installerar mallen i arkivet</value>
+    <value>Installerar mallen i kodförrådet</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After What it changes: the template’s files are added by a pull request.</comment>
   </data>
   <data name="approval_word_template_update" xml:space="preserve">
-    <value>Uppdaterar mallen i arkivet</value>
+    <value>Uppdaterar mallen i kodförrådet</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After What it changes: a newer version of the template replaces the one in the repository, by a pull request.</comment>
   </data>
   <data name="approval_word_text_file" xml:space="preserve">
@@ -10111,6 +10127,10 @@ rätt sätt</value>
   <data name="compute_launch_name_needed" xml:space="preserve">
     <value>Ge enklaven ett namn först.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: the new enclave has no name yet.</comment>
+  </data>
+  <data name="compute_launch_no_room" xml:space="preserve">
+    <value>Ett nätverk med gratisplanen kan inte hyra en molndator av oss, eftersom dess godkännanden stannar på dina egna enheter. Du kan ställa in en i ditt eget Google Cloud- eller AWS-konto.</value>
+    <comment>The sheet that starts an enclave (T67 in DESIGN-UI.md), a private cloud computer: in place of the list of sellers, and as the reason why the button is off, for a network on the free plan. Its approvals are kept on the person's own devices, where our servers can't check them, so we rent it no machine. The person can still use an account of their own at Google Cloud or AWS.</comment>
   </data>
   <data name="compute_launch_no_sellers" xml:space="preserve">
     <value>Ingen säljare erbjuder den här maskinen just nu.</value>
@@ -19975,7 +19995,7 @@ som körs på communityns enheter i ett stort urval av länder.</value>
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program by link: the heading over the choice between the member's own network and anyone with the link.</comment>
   </data>
   <data name="programs_bad_branch" xml:space="preserve">
-    <value>Ange ett kodarkiv och grenar utan mönster.</value>
+    <value>Ange ett kodförråd och grenar utan mönster.</value>
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Under a field of the schedule form: it needs exactly one code repository and full branch names, with no * patterns.</comment>
   </data>
   <data name="programs_bad_name" xml:space="preserve">
@@ -23156,6 +23176,10 @@ innehåll i världen</value>
   <data name="sidecar_state_store_failed" xml:space="preserve">
     <value>En del av det den här enheten har sparat kan inte läsas. Försöker igen…</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. A file the sidecar saved on this device is damaged, so it cannot connect; it tries again later.</comment>
+  </data>
+  <data name="sidecar_state_team_unpaid" xml:space="preserve">
+    <value>Det här teamet är inte betalt än. När det har ett Team-abonnemang kan du konfigurera den här enheten.</value>
+    <comment>In place of Burner, Bot or the page that sets up a device: this would be the first device of a network that was made a team, and nobody has bought its Team plan yet. Nothing was set up. The person who reads it may be the owner or anybody else in the team.</comment>
   </data>
   <data name="sidecar_state_unavailable" xml:space="preserve">
     <value>Inte tillgängligt just nu</value>
@@ -28664,7 +28688,7 @@ som det borde vara.</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. Under the time a program takes: nine of ten runs take this long or less.</comment>
   </data>
   <data name="templates_no_checks" xml:space="preserve">
-    <value>Ingen av kontrollerna passar det här kodarkivet.</value>
+    <value>Ingen av kontrollerna passar det här kodförrådet.</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A ready made program can't check this code repository, because none of its checks is made for its languages.</comment>
   </data>
   <data name="templates_no_checks_yet" xml:space="preserve">

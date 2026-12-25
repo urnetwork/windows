@@ -2757,6 +2757,22 @@
     <value>หลังจากนี้จะใช้จ่ายได้ถึงงบประมาณใหม่</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An agent asks for more money to spend; the new amount stands on the page.</comment>
   </data>
+  <data name="approval_note_does_recover_ask" xml:space="preserve">
+    <value>มีคนใช้รหัสกู้คืนของบุคคลนี้ โปรดถามเจ้าตัวด้วยวิธีอื่นว่าเป็นเขาเองหรือไม่</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with another person’s recovery code, and of the device that it wants to let in: the first sentence. this person = the one whose code it is, named on the page where known. A thief may have the code, so the reader asks the person directly, for example by phone, and not through this network.</comment>
+  </data>
+  <data name="approval_note_does_recover_cosign" xml:space="preserve">
+    <value>อุปกรณ์ใหม่จะเข้าถึงได้เมื่อครบสามวันและมีผู้ดูแลระบบลงนามเพียงพอ เว้นแต่เจ้าของหรืออุปกรณ์อื่นของบุคคลนี้จะหยุดไว้</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, where the code alone isn’t enough, for example because a newer recovery with the same code waits: what it takes until the new device gets in, a sentence under Recovery started. this person = the Owner whose code it is.</comment>
+  </data>
+  <data name="approval_note_does_recover_from" xml:space="preserve">
+    <value>อุปกรณ์จะเข้าถึงได้ตั้งแต่ {}</value>
+    <comment>Pending approvals, the page of a recovery that somebody started, and of the device that it wants to let in: the last sentence. {time} is a date and a time as the app writes them, three days after the recovery started. The device can’t get in before it; it may take signatures too, which another sentence says.</comment>
+  </data>
+  <data name="approval_note_does_recover_mine" xml:space="preserve">
+    <value>มีคนใช้รหัสกู้คืนของคุณ หากไม่ใช่คุณ ต้องหยุดการกู้คืนก่อนที่อุปกรณ์จะเข้าถึงได้</value>
+    <comment>Pending approvals, the page of a recovery that somebody started (Recovery started), on another device of the person whose recovery code was used: the first sentence. It may be the person who did it, or a thief. The device is the new one that the recovery lets in.</comment>
+  </data>
   <data name="approval_note_does_recover_owner" xml:space="preserve">
     <value>อุปกรณ์ใหม่จะเข้าถึงได้สามวันหลังเริ่มการกู้คืน เว้นแต่เจ้าของหรืออุปกรณ์อื่นของบุคคลนี้จะหยุดไว้</value>
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
@@ -9409,7 +9425,7 @@
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. On AWS's card: who bills the person, as Google Cloud's card says it.</comment>
   </data>
   <data name="cloud_aws_enclave_regions" xml:space="preserve">
-    <value>enclave ของ AWS ทำงานได้เฉพาะใน US East (Ohio) และ Europe (Ireland)</value>
+    <value>เอนเคลฟของ AWS ทำงานได้เฉพาะใน US East (Ohio) และ Europe (Ireland)</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. On AWS's card, under an enclave line: where AWS runs the enclaves. US East (Ohio) and Europe (Ireland) are AWS's own region names; keep them as written.</comment>
   </data>
   <data name="cloud_aws_sign_in_console" xml:space="preserve">
@@ -9509,7 +9525,7 @@
     <comment>Cloud setup: what the app keeps on this device afterwards. A disclosure: keep every part.</comment>
   </data>
   <data name="cloud_kind_agents_enclave" xml:space="preserve">
-    <value>enclave สำหรับเอเจนต์ของคุณ</value>
+    <value>เอนเคลฟสำหรับเอเจนต์ของคุณ</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. A line on a cloud's card naming what it can make here: an enclave where this person's AI agents run (keep enclave as in bot_harnesses_enclaves).</comment>
   </data>
   <data name="cloud_kind_indexer" xml:space="preserve">
@@ -9517,7 +9533,7 @@
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. A line on a cloud's card naming what it can make here: an indexer, a standard VM that keeps the network's mail, search and storage (keep the word as in burner_indexer).</comment>
   </data>
   <data name="cloud_kind_indexer_enclave" xml:space="preserve">
-    <value>enclave ตัวทำดัชนีของเครือข่าย</value>
+    <value>เอนเคลฟตัวทำดัชนีของเครือข่าย</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. A line on a cloud's card naming what it can make here: the network's indexer enclave, a confidential VM doing an indexer's work (keep enclave as in bot_harnesses_enclaves).</comment>
   </data>
   <data name="cloud_label_sev_google" xml:space="preserve">
@@ -9573,7 +9589,7 @@
     <comment>Under the steps while a cloud machine is made.</comment>
   </data>
   <data name="cloud_making_keep_open" xml:space="preserve">
-    <value>เปิดแอปค้างไว้จนกว่า enclave จะพร้อม หากแอปปิด จะทำ enclave ต่อให้เสร็จไม่ได้</value>
+    <value>เปิดแอปค้างไว้จนกว่าเอนเคลฟจะพร้อม หากแอปปิด จะทำเอนเคลฟต่อให้เสร็จไม่ได้</value>
     <comment>On a phone or tablet, under the steps while an enclave is being made in the person's own Google Cloud or AWS account, after cloud_making_goes_on: the system may close the app once the person leaves it, and only the running app can finish the enclave. enclave: a sealed, confidential machine (the word as in cloud_kind_agents_enclave).</comment>
   </data>
   <data name="cloud_notice_deleted" xml:space="preserve">
@@ -9685,7 +9701,7 @@
     <comment>Burner's indexer setup (B10 in DESIGN-UI.md): the row that opens the cloud setup wizard (CL1), to make an indexer or an enclave in the person's own Google Cloud or AWS account.</comment>
   </data>
   <data name="cloud_setup_entry_line" xml:space="preserve">
-    <value>ตัวทำดัชนีหรือ enclave ในบัญชี Google Cloud หรือ AWS ของคุณ เรียกเก็บเงินที่นั่น</value>
+    <value>ตัวทำดัชนีหรือเอนเคลฟในบัญชี Google Cloud หรือ AWS ของคุณ เรียกเก็บเงินที่นั่น</value>
     <comment>Burner's indexer setup (B10 in DESIGN-UI.md): under In your own cloud, what it makes and who bills it. Google Cloud and AWS are product names.</comment>
   </data>
   <data name="cloud_setup_in_app" xml:space="preserve">
@@ -9769,7 +9785,7 @@
     <comment>In place of cloud_unfinished_line once a delete was refused for lack of a sign-in, beside a button that signs in: part of it may be gone already. cloud is the cloud's name, Google Cloud or AWS.</comment>
   </data>
   <data name="cloud_unfinished_title" xml:space="preserve">
-    <value>มี enclave ที่ยังไม่เสร็จค้างอยู่</value>
+    <value>มีเอนเคลฟที่ยังไม่เสร็จค้างอยู่</value>
     <comment>The cloud computers' page and one line on Bot's first page: the app was closed while an enclave was being made, and what was made of it is still in the person's cloud. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).</comment>
   </data>
   <data name="cloud_waits_approval" xml:space="preserve">
@@ -9901,7 +9917,7 @@
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a coin was chosen to pay for credit with, and the amount was lowered to the most a coin may pay at once.</comment>
   </data>
   <data name="compute_for_enclaves" xml:space="preserve">
-    <value>สำหรับ Enclave</value>
+    <value>สำหรับเอนเคลฟ</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: enclaves, private servers the network runs for its agents.</comment>
   </data>
   <data name="compute_for_models" xml:space="preserve">
@@ -9953,7 +9969,7 @@
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: starting an enclave (a private server) was stopped because the seller's terms are not those shown before.</comment>
   </data>
   <data name="compute_launch_failed" xml:space="preserve">
-    <value>ไม่สำเร็จ โปรดตรวจสอบ enclave ของคุณแล้วลองอีกครั้ง</value>
+    <value>ไม่สำเร็จ โปรดตรวจสอบเอนเคลฟของคุณแล้วลองอีกครั้ง</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: starting an enclave (a private server) didn't go through, and it isn't certain that nothing started.</comment>
   </data>
   <data name="compute_launch_machine" xml:space="preserve">
@@ -9961,12 +9977,16 @@
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of an enclave's machine size, such as cpu-1.</comment>
   </data>
   <data name="compute_launch_name" xml:space="preserve">
-    <value>ชื่อ enclave</value>
+    <value>ชื่อเอนเคลฟ</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of the field with an enclave's (a private server's) name.</comment>
   </data>
   <data name="compute_launch_name_needed" xml:space="preserve">
-    <value>ตั้งชื่อ enclave ก่อน</value>
+    <value>ตั้งชื่อเอนเคลฟก่อน</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: the new enclave has no name yet.</comment>
+  </data>
+  <data name="compute_launch_no_room" xml:space="preserve">
+    <value>เครือข่ายที่ใช้แพลนฟรีเช่าคอมพิวเตอร์คลาวด์จากเราไม่ได้ เพราะการอนุมัติของเครือข่ายอยู่ในอุปกรณ์ของคุณเอง คุณตั้งค่าเครื่องในบัญชี Google Cloud หรือ AWS ของคุณเองได้</value>
+    <comment>The sheet that starts an enclave (T67 in DESIGN-UI.md), a private cloud computer: in place of the list of sellers, and as the reason why the button is off, for a network on the free plan. Its approvals are kept on the person's own devices, where our servers can't check them, so we rent it no machine. The person can still use an account of their own at Google Cloud or AWS.</comment>
   </data>
   <data name="compute_launch_no_sellers" xml:space="preserve">
     <value>ตอนนี้ไม่มีผู้ขายรายใดเสนอเครื่องนี้</value>
@@ -17357,7 +17377,7 @@
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. A way: the calls leave from this phone itself.</comment>
   </data>
   <data name="models_exits_enclave" xml:space="preserve">
-    <value>{} enclave ของคุณ</value>
+    <value>{} เอนเคลฟของคุณ</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. A way: one of the person's enclaves by its name {name}.</comment>
   </data>
   <data name="models_exits_exit" xml:space="preserve">
@@ -17389,7 +17409,7 @@
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under This device: what the AI company sees. With the phone's VPN on, the call goes through the VPN.</comment>
   </data>
   <data name="models_exits_sees_enclave" xml:space="preserve">
-    <value>บริษัทจะเห็นที่อยู่ของ enclave ของคุณ</value>
+    <value>บริษัทจะเห็นที่อยู่ของเอนเคลฟของคุณ</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under an enclave: what the AI company sees.</comment>
   </data>
   <data name="models_exits_sees_exit" xml:space="preserve">
@@ -21271,7 +21291,7 @@
     <comment>Under quit_enclave_title, over the buttons quit_keep_open and quit_anyway. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).</comment>
   </data>
   <data name="quit_enclave_title" xml:space="preserve">
-    <value>ออกตอนนี้ไหม กำลังสร้าง enclave อยู่</value>
+    <value>ออกตอนนี้ไหม กำลังสร้างเอนเคลฟอยู่</value>
     <comment>Desktop, the question as the person quits the app while an enclave is being made that can't be finished later. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).</comment>
   </data>
   <data name="quit_keep_open" xml:space="preserve">
@@ -22800,6 +22820,10 @@
   <data name="sidecar_state_store_failed" xml:space="preserve">
     <value>อ่านข้อมูลบางส่วนที่อุปกรณ์นี้บันทึกไว้ไม่ได้ กำลังลองอีกครั้ง…</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. A file the sidecar saved on this device is damaged, so it cannot connect; it tries again later.</comment>
+  </data>
+  <data name="sidecar_state_team_unpaid" xml:space="preserve">
+    <value>ทีมนี้ยังไม่ได้ชำระเงิน เมื่อมีแพ็กเกจ Team แล้ว คุณจะตั้งค่าอุปกรณ์นี้ได้</value>
+    <comment>In place of Burner, Bot or the page that sets up a device: this would be the first device of a network that was made a team, and nobody has bought its Team plan yet. Nothing was set up. The person who reads it may be the owner or anybody else in the team.</comment>
   </data>
   <data name="sidecar_state_unavailable" xml:space="preserve">
     <value>ไม่พร้อมใช้งานในขณะนี้</value>

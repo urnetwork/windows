@@ -1790,7 +1790,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: how many agents the shared program has.</comment>
   </data>
   <data name="approval_field_holds_file_reads" xml:space="preserve">
-    <value>ملفات قرأتها العوامل</value>
+    <value>ملفات قرأها الوكلاء</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: how often the agents read a file, whose text the share then holds.</comment>
   </data>
   <data name="approval_field_holds_files" xml:space="preserve">
@@ -1802,7 +1802,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: how many values the program asks for at its start.</comment>
   </data>
   <data name="approval_field_holds_links" xml:space="preserve">
-    <value>روابط بين العوامل</value>
+    <value>روابط بين الوكلاء</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: how many agents start or message another one in the shared program.</comment>
   </data>
   <data name="approval_field_holds_messages" xml:space="preserve">
@@ -1966,7 +1966,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before names of tools, addresses, calendars, services and sites that the earlier approval did not allow.</comment>
   </data>
   <data name="approval_field_new_agents" xml:space="preserve">
-    <value>عوامل جديدة أو معدّلة</value>
+    <value>وكلاء جدد أو معدّلون</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the names of agents that are new, or whose model changed, since the earlier approval.</comment>
   </data>
   <data name="approval_field_new_commits" xml:space="preserve">
@@ -2797,6 +2797,22 @@
     <value>بعد ذلك يمكن إنفاق ما يصل إلى الميزانية الجديدة.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An agent asks for more money to spend; the new amount stands on the page.</comment>
   </data>
+  <data name="approval_note_does_recover_ask" xml:space="preserve">
+    <value>استخدم شخص ما رمز الاسترداد الخاص بهذا الشخص. اسأله بطريقة أخرى عمّا إذا كان هو من فعل ذلك.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with another person’s recovery code, and of the device that it wants to let in: the first sentence. this person = the one whose code it is, named on the page where known. A thief may have the code, so the reader asks the person directly, for example by phone, and not through this network.</comment>
+  </data>
+  <data name="approval_note_does_recover_cosign" xml:space="preserve">
+    <value>يحصل الجهاز الجديد على الوصول بعد مرور ثلاثة أيام وتوقيع عدد كافٍ من المشرفين، ما لم يوقفه أحد المالكين أو جهاز آخر لهذا الشخص.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, where the code alone isn’t enough, for example because a newer recovery with the same code waits: what it takes until the new device gets in, a sentence under Recovery started. this person = the Owner whose code it is.</comment>
+  </data>
+  <data name="approval_note_does_recover_from" xml:space="preserve">
+    <value>يمكن للجهاز الحصول على الوصول بدءًا من {}.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started, and of the device that it wants to let in: the last sentence. {time} is a date and a time as the app writes them, three days after the recovery started. The device can’t get in before it; it may take signatures too, which another sentence says.</comment>
+  </data>
+  <data name="approval_note_does_recover_mine" xml:space="preserve">
+    <value>استخدم شخص ما رمز الاسترداد الخاص بك. إذا لم تكن أنت، فيجب إيقاف ذلك قبل أن يحصل الجهاز على الوصول.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started (Recovery started), on another device of the person whose recovery code was used: the first sentence. It may be the person who did it, or a thief. The device is the new one that the recovery lets in.</comment>
+  </data>
   <data name="approval_note_does_recover_owner" xml:space="preserve">
     <value>يحصل الجهاز الجديد على الوصول بعد ثلاثة أيام من بدء الاسترداد، ما لم يوقفه أحد المالكين أو جهاز آخر لهذا الشخص.</value>
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
@@ -3254,7 +3270,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Allows: other devices’ traffic to these addresses goes through this device.</comment>
   </data>
   <data name="approval_word_may_run_agents" xml:space="preserve">
-    <value>بدء العوامل هناك والرد عليها</value>
+    <value>بدء الوكلاء هناك والرد عليهم</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Allows: from one device, a person or agent may start agents on another one and answer them.</comment>
   </data>
   <data name="approval_word_merge_push" xml:space="preserve">
@@ -3430,7 +3446,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What happens there: commits the branch has on the git host are gone from it afterwards.</comment>
   </data>
   <data name="approval_word_runs_agents" xml:space="preserve">
-    <value>تشغيل العوامل</value>
+    <value>تشغيل الوكلاء</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. After Used for.</comment>
   </data>
   <data name="approval_word_runs_search" xml:space="preserve">
@@ -3466,7 +3482,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. The settings of the software that runs the agent.</comment>
   </data>
   <data name="approval_word_share_preview" xml:space="preserve">
-    <value>اسمه ووصفه وعدد عوامله وتاريخه، واسم شبكتك</value>
+    <value>اسمه ووصفه وعدد وكلائه وتاريخه، واسم شبكتك</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After Anyone with the link sees. Name and description are the program’s.</comment>
   </data>
   <data name="approval_word_signed_link" xml:space="preserve">
@@ -3546,7 +3562,7 @@
     <comment>Settings &gt; Pending approvals: the list could not be read</comment>
   </data>
   <data name="approvals_lasting_admin" xml:space="preserve">
-    <value>يمكن لمسؤول الشبكة سحب هذه الموافقة.</value>
+    <value>يمكن لأحد مشرفي الشبكة سحب هذه الموافقة.</value>
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. In place of Take back, where only an admin of the network can end the approval.</comment>
   </data>
   <data name="approvals_lasting_approver" xml:space="preserve">
@@ -5247,7 +5263,7 @@
     <comment>Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. The button that opens Create remote harness (T3), and that screen's title.</comment>
   </data>
   <data name="bot_harnesses_denied_feature" xml:space="preserve">
-    <value>أوقفت شبكتك هذه الميزة. يمكن للمالك أو المسؤول تغيير ذلك.</value>
+    <value>أوقفت شبكتك هذه الميزة. يمكن للمالك أو المشرف تغيير ذلك.</value>
     <comment>Harnesses (T2). In the place of the list of the person's other devices, or under one device: the network has turned it off that people open their own other devices (SidecarHarnessDeniedByFeature). Nothing on this page can change it.</comment>
   </data>
   <data name="bot_harnesses_denied_policy" xml:space="preserve">
@@ -8905,7 +8921,7 @@
     <comment>ur.io’s Burner page in a browser (B1 in DESIGN-UI.md), on ur.io alone. Burner is a product’s name, its private email and password manager. A card on that page says whether this browser receives the person’s mail while the page is open, and asks for their yes. It receives now.</comment>
   </data>
   <data name="burner_receive_refused" xml:space="preserve">
-    <value>لا يسمح مسؤولو فريقك للمتصفح باستقبال البريد.</value>
+    <value>لا يسمح مشرفو فريقك للمتصفح باستقبال البريد.</value>
     <comment>ur.io’s Burner page in a browser (B1 in DESIGN-UI.md), on ur.io alone. Burner is a product’s name, its private email and password manager. A card on that page says whether this browser receives the person’s mail while the page is open, and asks for their yes. The rules of the person’s team don’t let a browser receive mail. Admins are the team’s administrators.</comment>
   </data>
   <data name="burner_receive_starting" xml:space="preserve">
@@ -9165,7 +9181,7 @@
     <comment>Burner, a product name, is the app's private email and password manager. Burner settings, where mail is off for the network because another of the network's devices began to turn it on and never finished, and may be lost. {device} is the name of that device. Said on the page, and at the top of the question whether to start again on this device.</comment>
   </data>
   <data name="burner_records_unfinished_elsewhere" xml:space="preserve">
-    <value>شغّل البريد مرة أخرى على ذلك الجهاز، أو على جهاز المالك أو أحد المسؤولين.</value>
+    <value>شغّل البريد مرة أخرى على ذلك الجهاز، أو على جهاز المالك أو أحد المشرفين.</value>
     <comment>Burner, a product name, is the app's private email and password manager. Burner settings, where mail is off for the network because another of the network's devices began to turn it on and never finished, and may be lost. Under the line that names the other device, where this one may not start again in its place. An Owner or an Admin is a member of the network who may change its mail.</comment>
   </data>
   <data name="burner_records_unfinished_unnamed" xml:space="preserve">
@@ -9461,7 +9477,7 @@
     <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On the row Rules of Mail tools: how many rules are on. There is none of it for zero.</comment>
   </data>
   <data name="burner_rules_policy" xml:space="preserve">
-    <value>لا تمنحك سياسة شبكتك أي عنوان. يمكن للمالك أو المسؤول تغيير ذلك.</value>
+    <value>لا تمنحك سياسة شبكتك أي عنوان. يمكن للمالك أو المشرف تغيير ذلك.</value>
     <comment>The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address where the network's own access policy, which its Owners and Admins write, gives this person no email address. Owner and Admin are roles in the network.</comment>
   </data>
   <data name="burner_rules_turn_on" xml:space="preserve">
@@ -10161,7 +10177,7 @@
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. On AWS's card: who bills the person, as Google Cloud's card says it.</comment>
   </data>
   <data name="cloud_aws_enclave_regions" xml:space="preserve">
-    <value>تعمل جيوبها الآمنة في US East (Ohio) وEurope (Ireland) فقط.</value>
+    <value>تعمل بيئاتها المعزولة في US East (Ohio) وEurope (Ireland) فقط.</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. On AWS's card, under an enclave line: where AWS runs the enclaves. US East (Ohio) and Europe (Ireland) are AWS's own region names; keep them as written.</comment>
   </data>
   <data name="cloud_aws_sign_in_console" xml:space="preserve">
@@ -10261,7 +10277,7 @@
     <comment>Cloud setup: what the app keeps on this device afterwards. A disclosure: keep every part.</comment>
   </data>
   <data name="cloud_kind_agents_enclave" xml:space="preserve">
-    <value>جيب آمن لوكلائك</value>
+    <value>بيئة معزولة لوكلائك</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. A line on a cloud's card naming what it can make here: an enclave where this person's AI agents run (keep enclave as in bot_harnesses_enclaves).</comment>
   </data>
   <data name="cloud_kind_indexer" xml:space="preserve">
@@ -10269,7 +10285,7 @@
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. A line on a cloud's card naming what it can make here: an indexer, a standard VM that keeps the network's mail, search and storage (keep the word as in burner_indexer).</comment>
   </data>
   <data name="cloud_kind_indexer_enclave" xml:space="preserve">
-    <value>الجيب الآمن للمُفهرِس الخاص بالشبكة</value>
+    <value>البيئة المعزولة للمُفهرِس الخاص بالشبكة</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. A line on a cloud's card naming what it can make here: the network's indexer enclave, a confidential VM doing an indexer's work (keep enclave as in bot_harnesses_enclaves).</comment>
   </data>
   <data name="cloud_label_sev_google" xml:space="preserve">
@@ -10325,7 +10341,7 @@
     <comment>Under the steps while a cloud machine is made.</comment>
   </data>
   <data name="cloud_making_keep_open" xml:space="preserve">
-    <value>أبقِ التطبيق مفتوحًا حتى يصبح الجيب الآمن جاهزًا. إذا أُغلق التطبيق، فلا يمكن إكمال الجيب الآمن.</value>
+    <value>أبقِ التطبيق مفتوحًا حتى تصبح البيئة المعزولة جاهزة. إذا أُغلق التطبيق، فلا يمكن إكمال البيئة المعزولة.</value>
     <comment>On a phone or tablet, under the steps while an enclave is being made in the person's own Google Cloud or AWS account, after cloud_making_goes_on: the system may close the app once the person leaves it, and only the running app can finish the enclave. enclave: a sealed, confidential machine (the word as in cloud_kind_agents_enclave).</comment>
   </data>
   <data name="cloud_notice_deleted" xml:space="preserve">
@@ -10437,7 +10453,7 @@
     <comment>Burner's indexer setup (B10 in DESIGN-UI.md): the row that opens the cloud setup wizard (CL1), to make an indexer or an enclave in the person's own Google Cloud or AWS account.</comment>
   </data>
   <data name="cloud_setup_entry_line" xml:space="preserve">
-    <value>مُفهرِس أو جيب آمن في حسابك على Google Cloud أو AWS، تُدفع فاتورته هناك.</value>
+    <value>مُفهرِس أو بيئة معزولة في حسابك على Google Cloud أو AWS، تُدفع الفاتورة هناك.</value>
     <comment>Burner's indexer setup (B10 in DESIGN-UI.md): under In your own cloud, what it makes and who bills it. Google Cloud and AWS are product names.</comment>
   </data>
   <data name="cloud_setup_in_app" xml:space="preserve">
@@ -10521,7 +10537,7 @@
     <comment>In place of cloud_unfinished_line once a delete was refused for lack of a sign-in, beside a button that signs in: part of it may be gone already. cloud is the cloud's name, Google Cloud or AWS.</comment>
   </data>
   <data name="cloud_unfinished_title" xml:space="preserve">
-    <value>بقي جيب آمن غير مكتمل</value>
+    <value>بقيت بيئة معزولة غير مكتملة</value>
     <comment>The cloud computers' page and one line on Bot's first page: the app was closed while an enclave was being made, and what was made of it is still in the person's cloud. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).</comment>
   </data>
   <data name="cloud_waits_approval" xml:space="preserve">
@@ -10673,7 +10689,7 @@
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a coin was chosen to pay for credit with, and the amount was lowered to the most a coin may pay at once.</comment>
   </data>
   <data name="compute_for_enclaves" xml:space="preserve">
-    <value>للإنكليفات</value>
+    <value>للبيئات المعزولة</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: enclaves, private servers the network runs for its agents.</comment>
   </data>
   <data name="compute_for_models" xml:space="preserve">
@@ -10759,6 +10775,10 @@
   <data name="compute_launch_name_needed" xml:space="preserve">
     <value>سمِّ البيئة المعزولة أولًا.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: the new enclave has no name yet.</comment>
+  </data>
+  <data name="compute_launch_no_room" xml:space="preserve">
+    <value>لا يمكن لشبكة على الخطة المجانية استئجار حاسوب سحابي منّا، لأن موافقاتها تبقى على أجهزتك أنت. يمكنك إعداد واحد في حسابك على Google Cloud أو AWS.</value>
+    <comment>The sheet that starts an enclave (T67 in DESIGN-UI.md), a private cloud computer: in place of the list of sellers, and as the reason why the button is off, for a network on the free plan. Its approvals are kept on the person's own devices, where our servers can't check them, so we rent it no machine. The person can still use an account of their own at Google Cloud or AWS.</comment>
   </data>
   <data name="compute_launch_no_sellers" xml:space="preserve">
     <value>لا يوجد بائع يعرض هذا الجهاز الآن.</value>
@@ -11117,7 +11137,7 @@
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under a spend amount: it already has {amount} (as "$1.20") of refunds taken off.</comment>
   </data>
   <data name="compute_request_body" xml:space="preserve">
-    <value>يقرر مالكو شبكتك ومسؤولو الفوترة شأن الحوسبة. يرون اسمك وما يحتاج إليها والخطة.</value>
+    <value>يقرر مالكو شبكتك ومشرفو الفوترة شأن الحوسبة. يرون اسمك وما يحتاج إليها والخطة.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: for a member who may not buy: who decides, and what they are shown of the request.</comment>
   </data>
   <data name="compute_request_failed" xml:space="preserve">
@@ -11137,7 +11157,7 @@
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a button that asks the network's admins for a plan.</comment>
   </data>
   <data name="compute_request_sent" xml:space="preserve">
-    <value>أُرسل إلى مالكي شبكتك ومسؤولي الفوترة.</value>
+    <value>أُرسل إلى مالكي شبكتك ومشرفي الفوترة.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: asking the network's admins for a plan was sent.</comment>
   </data>
   <data name="compute_reserve_failed" xml:space="preserve">
@@ -16430,7 +16450,7 @@
     <comment>Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why no Go app was made.</comment>
   </data>
   <data name="go_app_new_team" xml:space="preserve">
-    <value>على المالك أو المسؤول إنشاء أول مستودع خاص لفريقك.</value>
+    <value>على المالك أو المشرف إنشاء أول مستودع خاص لفريقك.</value>
     <comment>Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why no Go app was made, for a member of a team that has no private repository yet. Owner and Admin are roles in the team.</comment>
   </data>
   <data name="go_app_no_source" xml:space="preserve">
@@ -20489,7 +20509,7 @@
     <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after Disconnect, when the company still has the login on record. {company} is the company's name, such as OpenAI.</comment>
   </data>
   <data name="plans_error_stopped" xml:space="preserve">
-    <value>هذه الحاوية المعزولة متوقفة.</value>
+    <value>هذه البيئة المعزولة متوقفة.</value>
     <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: for an enclave (a private server) that is stopped, so nothing can be done on it.</comment>
   </data>
   <data name="plans_failed" xml:space="preserve">
@@ -23005,7 +23025,7 @@
     <comment>Under quit_enclave_title, over the buttons quit_keep_open and quit_anyway. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).</comment>
   </data>
   <data name="quit_enclave_title" xml:space="preserve">
-    <value>هل تريد الإنهاء الآن؟ يجري إنشاء جيب آمن</value>
+    <value>هل تريد الإنهاء الآن؟ يجري إنشاء بيئة معزولة</value>
     <comment>Desktop, the question as the person quits the app while an enclave is being made that can't be finished later. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).</comment>
   </data>
   <data name="quit_keep_open" xml:space="preserve">
@@ -23097,7 +23117,7 @@
     <comment>The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Also on the page of a new device that waits to be let in, where the code is the person's own way. Under the field for the recovery code, when what was typed has fewer or more words.</comment>
   </data>
   <data name="recovery_code_needs_admin" xml:space="preserve">
-    <value>يجب أن يوافق مسؤول آخر على هذا الرمز. حتى ذلك الحين لن يكون مفعّلًا.</value>
+    <value>يجب أن يوافق مشرف آخر على هذا الرمز. حتى ذلك الحين لن يكون مفعّلًا.</value>
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. In a team with several admins: the new recovery code counts only once another one of them approved it.</comment>
   </data>
   <data name="recovery_code_not_active" xml:space="preserve">
@@ -24659,6 +24679,10 @@
   <data name="sidecar_state_store_failed" xml:space="preserve">
     <value>تعذّرت قراءة بعض ما حفظه هذا الجهاز. جارٍ المحاولة مرة أخرى…</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. A file the sidecar saved on this device is damaged, so it cannot connect; it tries again later.</comment>
+  </data>
+  <data name="sidecar_state_team_unpaid" xml:space="preserve">
+    <value>لم يُدفع ثمن هذا الفريق بعد. بعد شراء خطة Team يمكنك إعداد هذا الجهاز.</value>
+    <comment>In place of Burner, Bot or the page that sets up a device: this would be the first device of a network that was made a team, and nobody has bought its Team plan yet. Nothing was set up. The person who reads it may be the owner or anybody else in the team.</comment>
   </data>
   <data name="sidecar_state_unavailable" xml:space="preserve">
     <value>غير متاح حاليًا</value>
@@ -28031,7 +28055,7 @@
     <comment>Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on a confidential VM (a sealed machine) in the person's own Google Cloud project {account}. Google Cloud and Google are product and company names.</comment>
   </data>
   <data name="storage_enclave_provider" xml:space="preserve">
-    <value>بياناتك موجودة على جيب المُفهرِس لديك، على قرصه لدى {0}. إنها مختومة: يرى {0} أحجامها وتوقيتها، ولا يرى محتواها أبدًا.</value>
+    <value>بياناتك موجودة على البيئة المعزولة للمُفهرِس لديك، على قرصها لدى {0}. إنها مختومة: يرى {0} أحجامها وتوقيتها، ولا يرى محتواها أبدًا.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on an indexer enclave, a sealed confidential machine, rented from the compute provider {provider} (a company name, such as Hippius).</comment>
   </data>
   <data name="storage_ends_on" xml:space="preserve">
@@ -28671,7 +28695,7 @@
     <comment>Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on {holder}, a virtual machine the person runs in their own Google Cloud project {account}. Google Cloud is a product name.</comment>
   </data>
   <data name="storage_on_enclave" xml:space="preserve">
-    <value>على جيبك الآمن للتخزين</value>
+    <value>على بيئتك المعزولة للتخزين</value>
     <comment>Account &gt; Storage: where it is, a sealed cloud machine that keeps it</comment>
   </data>
   <data name="storage_on_indexer" xml:space="preserve">

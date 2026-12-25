@@ -200,8 +200,12 @@ bool TiersOverAct::Show(const kit::FrameworkElement& over, const ScreenContext& 
     return closing_;
   }
   notNow_ = std::move(notNow);
-  if (holder_) return true;
   const auto attached = context.host.attached();
+  if (holder_) {
+    // what waits is another sidecar's now: the controller of the last one is gone with it
+    if (attached && attached != attached_.lock()) Open(attached);
+    return true;
+  }
   if (!attached) return false;
   over_ = over;
   ScreenContext own = context;
@@ -222,9 +226,18 @@ bool TiersOverAct::Show(const kit::FrameworkElement& over, const ScreenContext& 
                                      [this](const Holder::SnapshotPtr& snapshot) { Draw(snapshot.get()); });
   holder_->SetShown(true);
   holder_->SetDrawing(true);
-  holder_->Open([attached] { return attached->sidecar.openModelTiersViewController(*attached->api, ClientEventLocale()); });
-  Draw(nullptr);
+  Open(attached);
   return true;
+}
+
+void TiersOverAct::Open(const std::shared_ptr<const Attached>& attached) {
+  attached_ = attached;
+  left_ = false;
+  holder_->Open([attached] { return attached->sidecar.openModelTiersViewController(*attached->api, ClientEventLocale()); });
+  // on its way, and not something that can't be read
+  Snapshot reading;
+  reading.read.emplace().state = urnet::SidecarReadLoading;
+  Draw(&reading);
 }
 
 void TiersOverAct::Draw(const Snapshot* snapshot) {

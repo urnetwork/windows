@@ -233,6 +233,7 @@ amp_text_invalid
 amp_title
 amp_tuned
 amp_unchecked
+amp_what_it_remembers
 amp_worked
 anonymous
 anything_else
@@ -616,6 +617,10 @@ approval_note_does_price_unknown
 approval_note_does_push
 approval_note_does_push_again
 approval_note_does_raise_budget
+approval_note_does_recover_ask
+approval_note_does_recover_cosign
+approval_note_does_recover_from
+approval_note_does_recover_mine
 approval_note_does_recover_owner
 approval_note_does_recover_signed
 approval_note_does_replace_commits
@@ -2283,6 +2288,7 @@ compute_launch_failed
 compute_launch_machine
 compute_launch_name
 compute_launch_name_needed
+compute_launch_no_room
 compute_launch_no_sellers
 compute_launch_price
 compute_launch_reserve
@@ -3809,6 +3815,7 @@ out_of_data_free_title
 out_of_data_pro_body
 overrun_active
 overrun_admins
+overrun_again
 overrun_agent
 overrun_answered
 overrun_asked
@@ -3831,6 +3838,7 @@ overrun_notice
 overrun_pause_title
 overrun_paused
 overrun_policy
+overrun_question
 overrun_reservation
 overrun_resume
 overrun_resume_ask
@@ -3843,6 +3851,7 @@ overrun_stops
 overrun_tagged
 overrun_title
 overrun_title_admin
+overrun_title_member
 overrun_total
 overrun_unread
 password_label
@@ -4782,6 +4791,7 @@ sidecar_state_setting_up
 sidecar_state_signing_in_again
 sidecar_state_starting
 sidecar_state_store_failed
+sidecar_state_team_unpaid
 sidecar_state_unavailable
 sidecar_state_unenrolled
 sidecar_thread_link_denied

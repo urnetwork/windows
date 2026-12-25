@@ -2765,6 +2765,22 @@
     <value>Dopo si potrà spendere fino al nuovo budget.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An agent asks for more money to spend; the new amount stands on the page.</comment>
   </data>
+  <data name="approval_note_does_recover_ask" xml:space="preserve">
+    <value>Qualcuno ha usato il codice di recupero di questa persona. Chiedile in un altro modo se è stata lei.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with another person’s recovery code, and of the device that it wants to let in: the first sentence. this person = the one whose code it is, named on the page where known. A thief may have the code, so the reader asks the person directly, for example by phone, and not through this network.</comment>
+  </data>
+  <data name="approval_note_does_recover_cosign" xml:space="preserve">
+    <value>Il nuovo dispositivo avrà accesso quando saranno passati tre giorni e avranno firmato abbastanza amministratori, a meno che un proprietario o un altro dispositivo di questa persona non lo fermi.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, where the code alone isn’t enough, for example because a newer recovery with the same code waits: what it takes until the new device gets in, a sentence under Recovery started. this person = the Owner whose code it is.</comment>
+  </data>
+  <data name="approval_note_does_recover_from" xml:space="preserve">
+    <value>Il dispositivo potrà avere accesso a partire da: {}.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started, and of the device that it wants to let in: the last sentence. {time} is a date and a time as the app writes them, three days after the recovery started. The device can’t get in before it; it may take signatures too, which another sentence says.</comment>
+  </data>
+  <data name="approval_note_does_recover_mine" xml:space="preserve">
+    <value>Qualcuno ha usato il tuo codice di recupero. Se non l’hai fatto tu, il recupero va fermato prima che il dispositivo abbia accesso.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started (Recovery started), on another device of the person whose recovery code was used: the first sentence. It may be the person who did it, or a thief. The device is the new one that the recovery lets in.</comment>
+  </data>
   <data name="approval_note_does_recover_owner" xml:space="preserve">
     <value>Il nuovo dispositivo avrà accesso tre giorni dopo l’avvio del recupero, a meno che un proprietario o un altro dispositivo di questa persona non lo fermi.</value>
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
@@ -10111,6 +10127,10 @@ modo giusto</value>
   <data name="compute_launch_name_needed" xml:space="preserve">
     <value>Prima dai un nome all’enclave.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: the new enclave has no name yet.</comment>
+  </data>
+  <data name="compute_launch_no_room" xml:space="preserve">
+    <value>Una rete con il piano gratuito non può noleggiare da noi un computer cloud, perché le sue approvazioni restano sui tuoi dispositivi. Puoi configurarne uno nel tuo account Google Cloud o AWS.</value>
+    <comment>The sheet that starts an enclave (T67 in DESIGN-UI.md), a private cloud computer: in place of the list of sellers, and as the reason why the button is off, for a network on the free plan. Its approvals are kept on the person's own devices, where our servers can't check them, so we rent it no machine. The person can still use an account of their own at Google Cloud or AWS.</comment>
   </data>
   <data name="compute_launch_no_sellers" xml:space="preserve">
     <value>Nessun venditore offre questa macchina al momento.</value>
@@ -23156,6 +23176,10 @@ contenuti del mondo</value>
   <data name="sidecar_state_store_failed" xml:space="preserve">
     <value>Parte di ciò che questo dispositivo ha salvato non è leggibile. Nuovo tentativo…</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. A file the sidecar saved on this device is damaged, so it cannot connect; it tries again later.</comment>
+  </data>
+  <data name="sidecar_state_team_unpaid" xml:space="preserve">
+    <value>Questo team non è ancora stato pagato. Quando avrà un piano Team, potrai configurare questo dispositivo.</value>
+    <comment>In place of Burner, Bot or the page that sets up a device: this would be the first device of a network that was made a team, and nobody has bought its Team plan yet. Nothing was set up. The person who reads it may be the owner or anybody else in the team.</comment>
   </data>
   <data name="sidecar_state_unavailable" xml:space="preserve">
     <value>Non disponibile al momento</value>
