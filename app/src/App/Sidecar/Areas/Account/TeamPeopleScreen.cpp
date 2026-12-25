@@ -42,7 +42,9 @@ class TeamPeopleScreen final : public ListScreen<Controller, Snapshot, Person> {
       : ListScreen(context, Loc("team_people"), Loc("team_failed"),
                    {.row = [this](const Person& person) { return RowOf(person); }},
                    {.atNewest = [this](bool at) { Act([at](const Controller& c) { c.setAtNewest(at); }); }}) {
-    Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openTeamPeopleViewController(api); });
+    Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+      return sidecar.openTeamPeopleViewController(api);
+    });
   }
 
  protected:
@@ -51,6 +53,8 @@ class TeamPeopleScreen final : public ListScreen<Controller, Snapshot, Person> {
     if (snapshot) list().Show(snapshot->list, snapshot->rows);
     std::vector<kit::Item> head;
     if (snapshot) AddOwed(head, *snapshot);
+    // with nobody left to sign for a new one
+    if (snapshot && snapshot->one_owner) head.push_back(NoteItem("one-owner", Loc("team_one_owner_advice")));
     if (snapshot && snapshot->show_search) {
       head.push_back({.key = "search",
                       .part = kit::Search{.name = Loc("team_people_search"),
@@ -359,6 +363,9 @@ void AddTeamPeople(Areas& areas) {
                             .at = {{kTeam, ""}, {kTeamPeople, ""}}});
   };
   add("team-people", Sample());
+  Snapshot oneOwner = Sample();
+  oneOwner.one_owner = true;
+  add("team-people-one-owner", std::move(oneOwner));
   Snapshot owed = Sample();
   owed.owed_member_ids = urnet::StringList{owed.rows->at(3).key};
   add("team-people-owed", std::move(owed));
