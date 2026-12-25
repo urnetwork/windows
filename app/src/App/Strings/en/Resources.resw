@@ -2444,9 +2444,13 @@
     <value>With a security key that has a fingerprint reader, this computer can approve changes itself. Plug it in, then add it.</value>
     <comment>Settings &gt; Privacy on Linux, the approval key: a USB security key with a fingerprint reader, which confirms what the person approves. What it is for and what to do first, before the person adds one. approval_key_none_computer is the same on a Mac.</comment>
   </data>
+  <data name="approval_key_only_computer" xml:space="preserve">
+    <value>If this is your only device, it then can’t let in another one for up to a year.</value>
+    <comment>Settings &gt; Privacy on Windows, in the question before the approval key is made, after approval_key_hello_lost, in the same paragraph: 'then' is after the key was lost. This computer then can't let another device into the person's network, which is to approve it and not to open a door, and can't add a new key by itself. It still approves its own agents' requests with the person's Windows sign-in, so the sentence must not say that nothing can be approved. The network counts on the lost key until another device removes it or until it expires, a year after it was made. 'It' is this device. Phones have approval_key_only_device.</comment>
+  </data>
   <data name="approval_key_only_device" xml:space="preserve">
     <value>If this is your only device, you then can’t approve anything for up to a year.</value>
-    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On Windows it follows approval_key_hello_lost, in the question before the key is made.</comment>
+    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On the iPhone it follows approval_key_passcode, whose end is that the passcode was turned off. For phones alone: a computer still approves its own agents' requests without the key (approval_key_only_computer).</comment>
   </data>
   <data name="approval_key_passcode" xml:space="preserve">
     <value>If you turn off your passcode, this key is gone, and only another device can replace it.</value>
@@ -2483,6 +2487,10 @@
   <data name="approval_key_screen_lock" xml:space="preserve">
     <value>If you turn off your screen lock, this key is gone, and only another device can replace it.</value>
     <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Before the person makes a key, on the page and in the question that asks them: the phone destroys the key when its screen lock is turned off, and can't make a new one by itself. The iPhone says approval_key_passcode.</comment>
+  </data>
+  <data name="approval_key_security_lost" xml:space="preserve">
+    <value>If you lose this security key, only another device can replace it. If this is your only device, it then can’t let in another one for up to a year.</value>
+    <comment>Settings &gt; Privacy on Linux, in the question before the approval key is made, after approval_key_none_security. A warning: the key is a USB security key with a fingerprint reader. Once it is lost, this computer can't add a new one by itself, and can't let another device into the person's network, which is to approve it and not to open a door. The network counts on the lost key until another device removes it or until it expires, a year after it was made. 'It' in the second sentence is this device.</comment>
   </data>
   <data name="approval_key_title" xml:space="preserve">
     <value>Approval key</value>
@@ -2845,8 +2853,8 @@
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
   </data>
   <data name="approval_note_does_recover_same_code" xml:space="preserve">
-    <value>This device got in with the same recovery code, so denying doesn’t stop this recovery. The new device then also needs an admin’s signature. Another Owner can stop it.</value>
-    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that the same code let in earlier: either the Owner’s own device or that of a thief, which nobody can tell. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
+    <value>This device got in with one of this person’s recovery codes, so denying doesn’t stop this recovery. The new device then also needs an admin’s signature. Another Owner can stop it, or a device of this person that got in another way.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that one of that Owner’s codes let in earlier, this one or an older one: either the Owner’s own device or that of a thief, which nobody can tell. this person = the Owner whose code it is. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
   </data>
   <data name="approval_note_does_recover_signed" xml:space="preserve">
     <value>The new device gets in once three days have passed and enough admins have signed, unless an Owner or an admin stops it.</value>

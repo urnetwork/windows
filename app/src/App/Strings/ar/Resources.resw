@@ -2441,9 +2441,13 @@
     <value>بمفتاح أمان فيه قارئ بصمة، يوافق هذا الكمبيوتر بنفسه على التغييرات. وصّله أولًا ثم أضفه.</value>
     <comment>Settings &gt; Privacy on Linux, the approval key: a USB security key with a fingerprint reader, which confirms what the person approves. What it is for and what to do first, before the person adds one. approval_key_none_computer is the same on a Mac.</comment>
   </data>
+  <data name="approval_key_only_computer" xml:space="preserve">
+    <value>وإذا كان هذا جهازك الوحيد، فلن يتمكن بعدها من الموافقة على جهاز آخر لمدة تصل إلى سنة.</value>
+    <comment>Settings &gt; Privacy on Windows, in the question before the approval key is made, after approval_key_hello_lost, in the same paragraph: 'then' is after the key was lost. This computer then can't let another device into the person's network, which is to approve it and not to open a door, and can't add a new key by itself. It still approves its own agents' requests with the person's Windows sign-in, so the sentence must not say that nothing can be approved. The network counts on the lost key until another device removes it or until it expires, a year after it was made. 'It' is this device. Phones have approval_key_only_device.</comment>
+  </data>
   <data name="approval_key_only_device" xml:space="preserve">
     <value>إذا كان هذا جهازك الوحيد، فلن تتمكن بعدها من الموافقة على أي شيء لمدة تصل إلى سنة.</value>
-    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On Windows it follows approval_key_hello_lost, in the question before the key is made.</comment>
+    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On the iPhone it follows approval_key_passcode, whose end is that the passcode was turned off. For phones alone: a computer still approves its own agents' requests without the key (approval_key_only_computer).</comment>
   </data>
   <data name="approval_key_passcode" xml:space="preserve">
     <value>إذا أوقفت رمز الدخول، فسيضيع هذا المفتاح، ولن يمكن استبداله إلا من جهاز آخر.</value>
@@ -2480,6 +2484,10 @@
   <data name="approval_key_screen_lock" xml:space="preserve">
     <value>إذا أوقفت قفل الشاشة، فسيضيع هذا المفتاح، ولن يمكن استبداله إلا من جهاز آخر.</value>
     <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Before the person makes a key, on the page and in the question that asks them: the phone destroys the key when its screen lock is turned off, and can't make a new one by itself. The iPhone says approval_key_passcode.</comment>
+  </data>
+  <data name="approval_key_security_lost" xml:space="preserve">
+    <value>إذا فقدت مفتاح الأمان هذا، فلن يمكن استبداله إلا من جهاز آخر. وإذا كان هذا جهازك الوحيد، فلن يتمكن بعدها من الموافقة على جهاز آخر لمدة تصل إلى سنة.</value>
+    <comment>Settings &gt; Privacy on Linux, in the question before the approval key is made, after approval_key_none_security. A warning: the key is a USB security key with a fingerprint reader. Once it is lost, this computer can't add a new one by itself, and can't let another device into the person's network, which is to approve it and not to open a door. The network counts on the lost key until another device removes it or until it expires, a year after it was made. 'It' in the second sentence is this device.</comment>
   </data>
   <data name="approval_key_title" xml:space="preserve">
     <value>مفتاح الموافقة</value>
@@ -2842,8 +2850,8 @@
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
   </data>
   <data name="approval_note_does_recover_same_code" xml:space="preserve">
-    <value>حصل هذا الجهاز على الوصول برمز الاسترداد نفسه، لذا لا يؤدي الرفض إلى إيقاف هذا الاسترداد. بعد الرفض يحتاج الجهاز الجديد أيضًا إلى توقيع أحد المشرفين. ويمكن لمالك آخر إيقافه.</value>
-    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that the same code let in earlier: either the Owner’s own device or that of a thief, which nobody can tell. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
+    <value>حصل هذا الجهاز على الوصول بأحد رموز الاسترداد الخاصة بهذا الشخص، لذا لا يؤدي الرفض إلى إيقاف هذا الاسترداد. بعد الرفض يحتاج الجهاز الجديد أيضًا إلى توقيع أحد المشرفين. ويمكن لمالك آخر إيقافه، أو لجهاز لهذا الشخص حصل على الوصول بطريقة أخرى.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that one of that Owner’s codes let in earlier, this one or an older one: either the Owner’s own device or that of a thief, which nobody can tell. this person = the Owner whose code it is. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
   </data>
   <data name="approval_note_does_recover_signed" xml:space="preserve">
     <value>يحصل الجهاز الجديد على الوصول بعد مرور ثلاثة أيام وتوقيع عدد كافٍ من المشرفين، ما لم يوقفه أحد المالكين أو المشرفين.</value>
@@ -2998,7 +3006,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence in place of Approve, on a computer where nobody can say yes to an agent’s request to use a git repository that isn’t on the person’s list. Settings is the app’s settings page, named as in settings.</comment>
   </data>
   <data name="approval_note_instead_key" xml:space="preserve">
-    <value>أضف مفتاح موافقة إلى هذا الكمبيوتر، ثم وافق عليه هنا.</value>
+    <value>أضف مفتاح موافقة إلى هذا الكمبيوتر، ثم وافق على الطلب هنا.</value>
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). What the person can do in place of approving with the unlock, under the sentence that says why the unlock can't approve this request. Approval key: as in approval_key_title, a key in this computer or a security key plugged into it.</comment>
   </data>
   <data name="approval_note_key_approves" xml:space="preserve">
@@ -3150,7 +3158,7 @@
     <comment>Pending approvals and the card of a request in a run, on Windows, under approval_unlock_code, where the person's approval key approves what an agent on this computer asks for, and not the unlock (approval_note_key_lasting stands over it). The person presses Approve once; the system first asks for the computer's own unlock (Windows Hello) and then, in a second prompt that can't show our words, for the approval key. Said beforehand so that the second prompt is expected. Approval key: as in approval_key_title.</comment>
   </data>
   <data name="approval_unlock_unsupported" xml:space="preserve">
-    <value>لا يستطيع URnetwork طلب فتح القفل على هذا الكمبيوتر. وافق عليه من جهاز آخر لك.</value>
+    <value>لا يستطيع URnetwork طلب فتح القفل على هذا الكمبيوتر. وافق على الطلب من جهاز آخر لك.</value>
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. This computer has no way for URnetwork to ask for an unlock (UNLOCK_UNSUPPORTED). Another device: a phone or computer that is signed in to the same network.</comment>
   </data>
   <data name="approval_word_afterwards" xml:space="preserve">
@@ -3678,7 +3686,7 @@
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the title.</comment>
   </data>
   <data name="approvals_lasting_on" xml:space="preserve">
-    <value>تمت الموافقة على {}</value>
+    <value>تمت الموافقة من الجهاز {}</value>
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. A line of an approval: the device the person said yes on.</comment>
   </data>
   <data name="approvals_lasting_own_key" xml:space="preserve">
@@ -8529,7 +8537,7 @@
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. A line under the form. Leaving the screen keeps the unfinished email in the Outbox (burner_outbox), but only until the app closes.</comment>
   </data>
   <data name="burner_keeps_draft_saved" xml:space="preserve">
-    <value>إذا غادرت، تنتظر هذه الرسالة في صندوق الصادر حتى ترسلها أو تتجاهلها.</value>
+    <value>إذا غادرت، تنتظر هذه الرسالة في صندوق الصادر حتى ترسلها أو تتخلص منها.</value>
     <comment>Writing an email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. A line under the form, and in the question before the unfinished email is thrown away. Leaving the screen keeps the unfinished email in the Outbox (burner_outbox) on this device, also after the app closes. Nothing sends it but the person.</comment>
   </data>
   <data name="burner_label_member" xml:space="preserve">
@@ -10441,7 +10449,7 @@
     <comment>Cloud setup stopped: the new machine did not join the network before its invite ran out.</comment>
   </data>
   <data name="cloud_error_evidence" xml:space="preserve">
-    <value>لم يجتز هذا الجهاز فحص جهازك لما يشغّله، ولن تتم الموافقة عليه.</value>
+    <value>لم يجتز الجهاز الذي أنشأته فحص جهازك لما يشغّله، ولن تتم الموافقة عليه.</value>
     <comment>Cloud setup stopped: an enclave's evidence of what it runs did not pass this device's check.</comment>
   </data>
   <data name="cloud_error_holds_store" xml:space="preserve">
@@ -10457,7 +10465,7 @@
     <comment>Cloud setup was refused: this kind of machine is not offered to this network there.</comment>
   </data>
   <data name="cloud_error_revoke_first" xml:space="preserve">
-    <value>ألغِ وصول هذا الجهاز في الأجهزة قبل حذفه.</value>
+    <value>ألغِ وصول هذا الجهاز في «الأجهزة» قبل حذفه.</value>
     <comment>Deleting a cloud machine was refused: its device must be revoked first.</comment>
   </data>
   <data name="cloud_error_sign_in" xml:space="preserve">
@@ -19952,7 +19960,7 @@
     <comment>Settings &gt; Other devices, the plan: the title over the security keys that go with the device. Each has a switch</comment>
   </data>
   <data name="other_device_kind_delegation" xml:space="preserve">
-    <value>إذن ممنوح</value>
+    <value>إذن منحه الجهاز</value>
     <comment>Settings &gt; Other devices, the plan: a line for permission the device had given to another</comment>
   </data>
   <data name="other_device_kind_recovery" xml:space="preserve">
@@ -20228,7 +20236,7 @@
     <comment>The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: over the list of providers when none of them is stopped or paused.</comment>
   </data>
   <data name="overrun_notice" xml:space="preserve">
-    <value>طلب بمبلغ {0}، المتبقي من {1} هو {2}.</value>
+    <value>استدعاء بمبلغ {0}، وكان المتبقي من {1} هو {2}.</value>
     <comment>Android Model providers and the charge summary on Compute balance. {amount} for a call · {budget} had {left} left. {amount} is a USD amount already formatted. {budget} is a budget description. {left} is the reserved USD amount.</comment>
   </data>
   <data name="overrun_pause_title" xml:space="preserve">
@@ -20300,7 +20308,7 @@
     <comment>Android Model providers and the charge summary on Compute balance. {provider} charged past your budget {provider} is a direct model provider name.</comment>
   </data>
   <data name="overrun_total" xml:space="preserve">
-    <value>آخر ثلاثين يومًا، التجاوزات {0}، المجموع {1}</value>
+    <value>آخر ثلاثين يومًا، التجاوزات {0}، إجمالي التجاوز {1}</value>
     <comment>Android Model providers and the charge summary on Compute balance. Last 30 days · {count} over budget · {amount} total excess {count} is the overrun count. {amount} is a USD amount already formatted.</comment>
   </data>
   <data name="overrun_unread" xml:space="preserve">
@@ -29047,7 +29055,7 @@
     <comment>The text that the button Contact Support fills in, in the person's words. {reason} is a short code and stays as it is.</comment>
   </data>
   <data name="storage_move_switch" xml:space="preserve">
-    <value>يتحول هذا الجهاز الآن، ويستغرق ذلك نحو دقيقة. يمكنك قراءة كل شيء. وما تكتبه الآن يُحفظ هنا ويُرسل لاحقًا.</value>
+    <value>ينتقل هذا الجهاز الآن إلى التخزين الجديد، ويستغرق ذلك نحو دقيقة. يمكنك قراءة كل شيء. وما تكتبه الآن يُحفظ هنا ويُرسل لاحقًا.</value>
     <comment>On the second device, near the end of its part.</comment>
   </data>
   <data name="storage_move_title" xml:space="preserve">
@@ -29067,7 +29075,7 @@
     <comment>On the second device, near the end of its part: what it had is put together with what is there already.</comment>
   </data>
   <data name="storage_move_trash" xml:space="preserve">
-    <value>لا تزال هذه في مهملات هذا الجهاز ولا يمكن استعادتها بعد أن يتحول: {}. استعد الآن ما تريد الاحتفاظ به.</value>
+    <value>لا تزال هذه في مهملات هذا الجهاز ولا يمكن استعادتها بعد أن ينتقل الجهاز إلى التخزين الجديد: {}. استعد الآن ما تريد الاحتفاظ به.</value>
     <comment>On the second device, while its part runs. {names} is a list.</comment>
   </data>
   <data name="storage_move_unpaid" xml:space="preserve">
@@ -29119,11 +29127,11 @@
     <comment>What a running move waits for: URnetwork's servers.</comment>
   </data>
   <data name="storage_move_wait_session" xml:space="preserve">
-    <value>يتحول هذا الجهاز عندما تتوقف هذه الجلسة مؤقتًا أو تنتهي: {}</value>
+    <value>ينتقل هذا الجهاز إلى التخزين الجديد عندما تتوقف هذه الجلسة مؤقتًا أو تنتهي: {}</value>
     <comment>On the second device. A session is a piece of work with an AI agent; {name} is its title.</comment>
   </data>
   <data name="storage_move_wait_session_more" xml:space="preserve">
-    <value>يتحول هذا الجهاز عندما تتوقف هذه الجلسات مؤقتًا أو تنتهي: {0} و{1} غيرها</value>
+    <value>ينتقل هذا الجهاز إلى التخزين الجديد عندما تتوقف هذه الجلسات مؤقتًا أو تنتهي: {0} و{1} غيرها</value>
     <comment>As storage_move_wait_session, for several. {count} is how many there are beside {name}, 1 or more.</comment>
   </data>
   <data name="storage_move_wait_unmetered" xml:space="preserve">
@@ -29467,11 +29475,11 @@
     <comment>The page "Restore from an export", for a person whose only device is this one: under the list of the devices in the export, before the person says that none of them is left. 'Let in' is to approve this device</comment>
   </data>
   <data name="storage_restore_other_export" xml:space="preserve">
-    <value>توقفت على هذا الجهاز استعادة لنسخة أخرى أو بكلمات أخرى. تابعها أو تخلَّ عنها أولًا.</value>
+    <value>توقفت على هذا الجهاز استعادة لنسخة أخرى أو باستخدام 12 كلمة مختلفة. تابعها أو تخلَّ عنها أولًا.</value>
     <comment>The page "Restore from an export", for a person whose only device is this one: refused, because an earlier restore stopped here. The person goes on with that one or gives it up</comment>
   </data>
   <data name="storage_restore_other_export_browser" xml:space="preserve">
-    <value>توقفت في هذا المتصفح استعادة لنسخة أخرى أو بكلمات أخرى. تابعها أو تخلَّ عنها أولًا.</value>
+    <value>توقفت في هذا المتصفح استعادة لنسخة أخرى أو باستخدام 12 كلمة مختلفة. تابعها أو تخلَّ عنها أولًا.</value>
     <comment>ur.io/app, on the free plan, "Restore from an export": why the export or the words that the person gave were not taken. An earlier restore stopped halfway and is still in this browser.</comment>
   </data>
   <data name="storage_restore_parts" xml:space="preserve">
@@ -32303,7 +32311,7 @@
     <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): more were chosen than one plan can have.</comment>
   </data>
   <data name="team_seats_used" xml:space="preserve">
-    <value>{0} من {1} مقاعد مستخدمة</value>
+    <value>المقاعد المستخدمة: {0} من {1}</value>
     <comment>Team (TM1). How many of the team's paid seats are taken, beside the role and the plan.</comment>
   </data>
   <data name="team_seats_waiting" xml:space="preserve">
@@ -33986,7 +33994,7 @@
     <comment>Call to action</comment>
   </data>
   <data name="unlock_changed" xml:space="preserve">
-    <value>تغيّر تسجيل الدخول هذا بينما كان يُطلب منك فتح القفل، لذلك لم يُعرض شيء. حاول مرة أخرى.</value>
+    <value>تغيّرت بيانات الدخول هذه بينما كان يُطلب منك فتح القفل، لذلك لم يُعرض شيء. حاول مرة أخرى.</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The login's site, account or address was changed while the prompt was open, so it was not the login the person had allowed (UNLOCK_CHANGED).</comment>
   </data>
   <data name="unlock_failed" xml:space="preserve">
@@ -34006,7 +34014,7 @@
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: the computer's own rules say yes to such requests without asking anyone, which proves nothing, so URnetwork refuses (UNLOCK_NEVER_ASKS).</comment>
   </data>
   <data name="unlock_no_agent" xml:space="preserve">
-    <value>لا يوجد في سطح المكتب هذا ما يمكنه طلب كلمة مرورك. في الطرفية، شغِّل ur burner password متبوعًا باسم تسجيل الدخول.</value>
+    <value>لا يوجد في سطح المكتب هذا ما يمكنه طلب كلمة مرورك. في الطرفية، شغِّل ur burner password متبوعًا باسم بيانات الدخول.</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: nothing in this desktop session shows the system's password prompts (no polkit agent). The command `ur burner password`, typed in a terminal with the login's name, asks there. Keep the words `ur burner password` as they are (UNLOCK_NO_AGENT).</comment>
   </data>
   <data name="unlock_no_display" xml:space="preserve">

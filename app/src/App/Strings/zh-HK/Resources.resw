@@ -1342,7 +1342,7 @@
     <comment>What an agent asks to do: change a calendar</comment>
   </data>
   <data name="approval_act_compute_budget_raise" xml:space="preserve">
-    <value>提高運算預算</value>
+    <value>提高算力預算</value>
     <comment>What an agent asks to do: raise the limit on what compute may cost</comment>
   </data>
   <data name="approval_act_delivery_review" xml:space="preserve">
@@ -1422,7 +1422,7 @@
     <comment>What an agent asks to do: set when a program runs by itself</comment>
   </data>
   <data name="approval_act_program_share" xml:space="preserve">
-    <value>分享計劃</value>
+    <value>分享程式</value>
     <comment>What an agent asks to do: share a program with others</comment>
   </data>
   <data name="approval_act_publish" xml:space="preserve">
@@ -2318,11 +2318,11 @@
     <comment>Pending approvals, one item: the title over the ids that a person gives to support</comment>
   </data>
   <data name="approval_key_add_hello" xml:space="preserve">
-    <value>Windows 會詢問兩次：一次是建立密鑰，一次是試用密鑰。</value>
+    <value>Windows 會詢問兩次：一次是建立金鑰，一次是試用金鑰。</value>
     <comment>Settings &gt; Privacy on Windows, in the question before the approval key is made, after approval_key_none_hello. Windows shows its own prompt (Windows Hello) two times in a row, first to make the key and then because the new key signs once. Said beforehand, so that the second prompt doesn't look like a failure of the first.</comment>
   </data>
   <data name="approval_key_added" xml:space="preserve">
-    <value>已新增審批金鑰。請重試。</value>
+    <value>已新增批准金鑰。請重試。</value>
     <comment>ur.io in a browser, on ur.io alone. A card that stands where something must be confirmed with an approval key, and this browser has none. The approval key is a passkey that the browser makes for ur.io. It is there now; the person presses the button of their act again.</comment>
   </data>
   <data name="approval_key_adding" xml:space="preserve">
@@ -2330,15 +2330,15 @@
     <comment>Settings &gt; Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. The key was made and registered here, and the network has not recorded it yet.</comment>
   </data>
   <data name="approval_key_failed" xml:space="preserve">
-    <value>批准密鑰目前無法使用。沒有任何更改。請重試。</value>
+    <value>批准金鑰目前無法使用。沒有任何更改。請重試。</value>
     <comment>Settings &gt; Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. The phone could not read or use the key at this moment.</comment>
   </data>
   <data name="approval_key_first" xml:space="preserve">
-    <value>請先新增審批金鑰</value>
+    <value>請先新增批准金鑰</value>
     <comment>ur.io in a browser, on ur.io alone. A card that stands where something must be confirmed with an approval key, and this browser has none. The approval key is a passkey that the browser makes for ur.io. The card’s title.</comment>
   </data>
   <data name="approval_key_hello_lost" xml:space="preserve">
-    <value>如果移除或重設 Windows PIN，此密鑰可能會遺失，而且只能由其他裝置取代。</value>
+    <value>如果移除或重設 Windows PIN，此金鑰可能會遺失，而且只能由其他裝置取代。</value>
     <comment>Settings &gt; Privacy on Windows, under the approval key, and in the question before it is made. A warning: Windows Hello keeps the key under the PIN of this computer, and can drop it when the PIN is removed or reset; the computer can't make a new one by itself then. PIN is the word Windows uses in Settings. approval_key_only_device follows in the question.</comment>
   </data>
   <data name="approval_key_locked_out" xml:space="preserve">
@@ -2354,11 +2354,11 @@
     <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). After too many tries the phone checks no finger or face until it was unlocked with its PIN, pattern or password.</comment>
   </data>
   <data name="approval_key_locked_security" xml:space="preserve">
-    <value>嘗試次數過多，安全密鑰已鎖定。請用密鑰本身的 PIN 解鎖，然後再試。</value>
+    <value>嘗試次數過多，安全金鑰已鎖定。請用金鑰本身的 PIN 解鎖，然後再試。</value>
     <comment>Settings &gt; Privacy on Linux, the approval key, and Pending approvals: the person's USB security key takes no more fingerprints after too many wrong ones. Its own PIN, not the computer's, unlocks it, in another program: this app doesn't ask for it. Waiting doesn't help.</comment>
   </data>
   <data name="approval_key_lost" xml:space="preserve">
-    <value>批准密鑰已不在此裝置上，因此無法批准。請在你另一部有批准密鑰的裝置上移除它，然後在此加入新的。</value>
+    <value>批准金鑰已不在此裝置上，因此無法批准。請在你另一部有批准金鑰的裝置上移除它，然後在此加入新的。</value>
     <comment>Settings &gt; Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. The network still counts on the key, and the phone no longer has it, as after its passcode was turned off.</comment>
   </data>
   <data name="approval_key_no_fingerprint" xml:space="preserve">
@@ -2378,35 +2378,39 @@
     <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). In place of the button that adds a key, on a phone whose screen lock is off. A button beside it opens the phone's own settings. Said too where an approval could not be confirmed for that reason.</comment>
   </data>
   <data name="approval_key_no_security" xml:space="preserve">
-    <value>沒有附指紋辨識器的安全密鑰回應。請插入一個，然後再試。</value>
+    <value>沒有附指紋辨識器的安全金鑰回應。請插入一個，然後再試。</value>
     <comment>Settings &gt; Privacy on Linux, the approval key, and Pending approvals: the person added or used an approval key, and no security key that can check a fingerprint answered: none is plugged in, it has no fingerprint reader, or this computer doesn't let the app reach it. Nothing changed and nothing was approved.</comment>
   </data>
   <data name="approval_key_none" xml:space="preserve">
-    <value>有了密鑰，此裝置在驗證你的面容、手指或密碼後，便可自行批准更改。</value>
+    <value>有了金鑰，此裝置在驗證你的面容、手指或密碼後，便可自行批准更改。</value>
     <comment>Settings &gt; Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. What it is for, before the person adds one.</comment>
   </data>
   <data name="approval_key_none_computer" xml:space="preserve">
-    <value>有了密鑰，此電腦在驗證你的手指或密碼後，便可自行批准更改。</value>
+    <value>有了金鑰，此電腦在驗證你的手指或密碼後，便可自行批准更改。</value>
     <comment>Settings &gt; Privacy on the Mac, the approval key: a key in the computer itself that confirms what the person approves, after their finger (Touch ID) or the password of their account on the computer. What it is for, before the person adds one, and in the question before it is added. approval_key_none is the same on a phone.</comment>
   </data>
   <data name="approval_key_none_hello" xml:space="preserve">
-    <value>有了密鑰，Windows 驗證你的臉部、手指或 PIN 後，此電腦便可自行批准更改。</value>
+    <value>有了金鑰，Windows 驗證你的臉部、手指或 PIN 後，此電腦便可自行批准更改。</value>
     <comment>Settings &gt; Privacy on Windows, the approval key: a key that Windows Hello keeps on this computer and that confirms what the person approves, after their face, finger or PIN. What it is for, before the person adds one, and first in the question before it is added. approval_key_none_computer is the same on the Mac. PIN is the word Windows uses in Settings.</comment>
   </data>
   <data name="approval_key_none_lock" xml:space="preserve">
-    <value>有了密鑰，此裝置在驗證你的指紋、面容或螢幕鎖定後，便可自行批准更改。</value>
+    <value>有了金鑰，此裝置在驗證你的指紋、面容或螢幕鎖定後，便可自行批准更改。</value>
     <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Under the button that adds a key, on a phone that has none.</comment>
   </data>
   <data name="approval_key_none_security" xml:space="preserve">
-    <value>有了附指紋辨識器的安全密鑰，此電腦便可自行批准更改。請先插入密鑰，再新增。</value>
+    <value>有了附指紋辨識器的安全金鑰，此電腦便可自行批准更改。請先插入金鑰，再新增。</value>
     <comment>Settings &gt; Privacy on Linux, the approval key: a USB security key with a fingerprint reader, which confirms what the person approves. What it is for and what to do first, before the person adds one. approval_key_none_computer is the same on a Mac.</comment>
+  </data>
+  <data name="approval_key_only_computer" xml:space="preserve">
+    <value>如果這是你唯一的裝置，此後最長一年內它將無法批准其他裝置。</value>
+    <comment>Settings &gt; Privacy on Windows, in the question before the approval key is made, after approval_key_hello_lost, in the same paragraph: 'then' is after the key was lost. This computer then can't let another device into the person's network, which is to approve it and not to open a door, and can't add a new key by itself. It still approves its own agents' requests with the person's Windows sign-in, so the sentence must not say that nothing can be approved. The network counts on the lost key until another device removes it or until it expires, a year after it was made. 'It' is this device. Phones have approval_key_only_device.</comment>
   </data>
   <data name="approval_key_only_device" xml:space="preserve">
     <value>如果這是你唯一的裝置，此後最長一年內你將無法批准任何內容。</value>
-    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On Windows it follows approval_key_hello_lost, in the question before the key is made.</comment>
+    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On the iPhone it follows approval_key_passcode, whose end is that the passcode was turned off. For phones alone: a computer still approves its own agents' requests without the key (approval_key_only_computer).</comment>
   </data>
   <data name="approval_key_passcode" xml:space="preserve">
-    <value>如果關閉此裝置的密碼，此密鑰將會遺失，而且只能由其他裝置取代。</value>
+    <value>如果關閉此裝置的密碼，此金鑰將會遺失，而且只能由其他裝置取代。</value>
     <comment>Settings &gt; Privacy on the iPhone and iPad, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. A warning before the person makes the first key: the phone destroys the key when its passcode is turned off, and can't make a new one by itself. Passcode is the word iOS uses in Settings. Android's text for the same will say screen lock.</comment>
   </data>
   <data name="approval_key_reason_change" xml:space="preserve">
@@ -2426,11 +2430,11 @@
     <comment>Settings &gt; Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. The person cancelled the check, or the phone did not know them.</comment>
   </data>
   <data name="approval_key_remove" xml:space="preserve">
-    <value>移除批准密鑰</value>
+    <value>移除批准金鑰</value>
     <comment>Settings &gt; Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. The heading of the question before one is removed, and what the phone’s own prompt then says.</comment>
   </data>
   <data name="approval_key_remove_body" xml:space="preserve">
-    <value>那部裝置將無法再用它批准。你可以稍後加入新的密鑰。</value>
+    <value>那部裝置將無法再用它批准。你可以稍後加入新的金鑰。</value>
     <comment>Settings &gt; Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. What removing one does, in the question before it.</comment>
   </data>
   <data name="approval_key_removing" xml:space="preserve">
@@ -2438,19 +2442,23 @@
     <comment>Settings &gt; Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. The key was removed here, and the network has not recorded that yet.</comment>
   </data>
   <data name="approval_key_screen_lock" xml:space="preserve">
-    <value>如果關閉螢幕鎖定，此密鑰將會遺失，而且只能由其他裝置取代。</value>
+    <value>如果關閉螢幕鎖定，此金鑰將會遺失，而且只能由其他裝置取代。</value>
     <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Before the person makes a key, on the page and in the question that asks them: the phone destroys the key when its screen lock is turned off, and can't make a new one by itself. The iPhone says approval_key_passcode.</comment>
   </data>
+  <data name="approval_key_security_lost" xml:space="preserve">
+    <value>如果遺失此安全金鑰，只能由其他裝置取代。如果這是你唯一的裝置，此後最長一年內它將無法批准其他裝置。</value>
+    <comment>Settings &gt; Privacy on Linux, in the question before the approval key is made, after approval_key_none_security. A warning: the key is a USB security key with a fingerprint reader. Once it is lost, this computer can't add a new one by itself, and can't let another device into the person's network, which is to approve it and not to open a door. The network counts on the lost key until another device removes it or until it expires, a year after it was made. 'It' in the second sentence is this device.</comment>
+  </data>
   <data name="approval_key_title" xml:space="preserve">
-    <value>批准密鑰</value>
+    <value>批准金鑰</value>
     <comment>Settings &gt; Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. Its heading.</comment>
   </data>
   <data name="approval_key_touch" xml:space="preserve">
-    <value>安全密鑰閃爍時，請將手指放在上面。</value>
+    <value>安全金鑰閃爍時，請將手指放在上面。</value>
     <comment>Settings &gt; Privacy on Linux, the approval key: shown while the person's USB security key waits for their finger. The key itself blinks, and no window of the system appears.</comment>
   </data>
   <data name="approval_key_unsupported" xml:space="preserve">
-    <value>此裝置無法保存批准密鑰。請在你的另一部裝置上批准。</value>
+    <value>此裝置無法保存批准金鑰。請在你的另一部裝置上批准。</value>
     <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). In place of the button that adds a key, on a phone whose hardware can't hold one safely. On Windows: this computer has no Windows Hello that can keep one.</comment>
   </data>
   <data name="approval_key_until" xml:space="preserve">
@@ -2538,7 +2546,7 @@
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. Who can run commands inside the enclave. Cathedral is the proper name of a provider. The same words as compute_holder_cathedral.</comment>
   </data>
   <data name="approval_note_cathedral_reads_mail" xml:space="preserve">
-    <value>Cathedral 以及持有 URnetwork 帳戶密鑰的任何人都可以讀取這些郵件，包括密碼重設郵件。</value>
+    <value>Cathedral 以及持有 URnetwork 帳戶金鑰的任何人都可以讀取這些郵件，包括密碼重設郵件。</value>
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. For an enclave that sorts the network’s mail on Cathedral’s machines. Cathedral is the proper name of a provider.</comment>
   </data>
   <data name="approval_note_check_always" xml:space="preserve">
@@ -2802,8 +2810,8 @@
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
   </data>
   <data name="approval_note_does_recover_same_code" xml:space="preserve">
-    <value>此裝置是以同一個復原碼獲得存取權的，因此拒絕並不會停止這次復原。拒絕後，新裝置還需要一位管理員簽署。另一位擁有人可以停止復原。</value>
-    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that the same code let in earlier: either the Owner’s own device or that of a thief, which nobody can tell. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
+    <value>此裝置是以此人的其中一個復原碼獲得存取權的，因此拒絕並不會停止這次復原。拒絕後，新裝置還需要一位管理員簽署。另一位擁有人可以停止復原，此人以其他方式獲得存取權的裝置也可以。</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that one of that Owner’s codes let in earlier, this one or an older one: either the Owner’s own device or that of a thief, which nobody can tell. this person = the Owner whose code it is. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
   </data>
   <data name="approval_note_does_recover_signed" xml:space="preserve">
     <value>除非擁有人或管理員將其停止，否則三天過後並有足夠管理員簽署時，新裝置將獲得存取權。</value>
@@ -2950,7 +2958,7 @@
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). What the person can do in place of approving with the unlock, under the sentence that says why the unlock can't approve this request. Another device: a phone or computer that is signed in to the same network.</comment>
   </data>
   <data name="approval_note_instead_device_key" xml:space="preserve">
-    <value>請在你的另一部裝置上批准，或為此電腦加入批准密鑰，然後在這裡批准。</value>
+    <value>請在你的另一部裝置上批准，或為此電腦加入批准金鑰，然後在這裡批准。</value>
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). What the person can do in place of approving with the unlock, under the sentence that says why the unlock can't approve this request. Another device: a phone or computer that is signed in to the same network. Approval key: as in approval_key_title, a key in this computer or a security key plugged into it.</comment>
   </data>
   <data name="approval_note_instead_git_list" xml:space="preserve">
@@ -2958,19 +2966,19 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence in place of Approve, on a computer where nobody can say yes to an agent’s request to use a git repository that isn’t on the person’s list. Settings is the app’s settings page, named as in settings.</comment>
   </data>
   <data name="approval_note_instead_key" xml:space="preserve">
-    <value>請先為此電腦加入批准密鑰，然後在這裡批准。</value>
+    <value>請先為此電腦加入批准金鑰，然後在這裡批准。</value>
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). What the person can do in place of approving with the unlock, under the sentence that says why the unlock can't approve this request. Approval key: as in approval_key_title, a key in this computer or a security key plugged into it.</comment>
   </data>
   <data name="approval_note_key_approves" xml:space="preserve">
-    <value>此請求由此電腦上的批准密鑰批准。</value>
+    <value>此請求由此電腦上的批准金鑰批准。</value>
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, under the request's name, where the person's approval key approves it and the computer's own unlock (Windows Hello, Touch ID, or the account's password) doesn't. The person is not to take the key for the unlock. Approval key: as in approval_key_title. It stands alone where nothing says why the unlock does not.</comment>
   </data>
   <data name="approval_note_key_lasting" xml:space="preserve">
-    <value>在此電腦上解鎖一次只能批准一個操作，而此請求允許的不止於此。此請求由此電腦上的批准密鑰批准。</value>
+    <value>在此電腦上解鎖一次只能批准一個操作，而此請求允許的不止於此。此請求由此電腦上的批准金鑰批准。</value>
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, under the request's name, where the person's approval key approves it and the computer's own unlock (Windows Hello, Touch ID, or the account's password) doesn't. The person is not to take the key for the unlock. Approval key: as in approval_key_title. The first sentences are approval_note_unlock_lasting: an unlock approves a single act, and this request allows several, or something that goes on afterwards.</comment>
   </data>
   <data name="approval_note_key_policy" xml:space="preserve">
-    <value>你的網絡規則不接受以解鎖此電腦的方式批准此請求。此請求由此電腦上的批准密鑰批准。</value>
+    <value>你的網絡規則不接受以解鎖此電腦的方式批准此請求。此請求由此電腦上的批准金鑰批准。</value>
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, under the request's name, where the person's approval key approves it and the computer's own unlock (Windows Hello, Touch ID, or the account's password) doesn't. The person is not to take the key for the unlock. Approval key: as in approval_key_title. The first sentence is approval_note_unlock_policy: the rules of the person's network, which its Admins set, take no unlock for a request like this one, or for any.</comment>
   </data>
   <data name="approval_note_link_host" xml:space="preserve">
@@ -3090,7 +3098,7 @@
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. The system's prompt itself failed (UNLOCK_FAILED).</comment>
   </data>
   <data name="approval_unlock_keys_lost" xml:space="preserve">
-    <value>此電腦上有網絡遺失了密鑰，在此期間無法在這裡批准任何內容。請先開啟該網絡或重新開始。</value>
+    <value>此電腦上有網絡遺失了金鑰，在此期間無法在這裡批准任何內容。請先開啟該網絡或重新開始。</value>
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. The keys of a network on this computer are gone, so ur asks for no unlock until the person opens that network again or starts it new, which the app offers elsewhere (UNLOCK_KEYS_LOST, UNLOCK_KEYS_LOST_OTHER).</comment>
   </data>
   <data name="approval_unlock_never_asks" xml:space="preserve">
@@ -3106,7 +3114,7 @@
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. Another program on the computer asked for an unlock while this one was open, so both were closed (UNLOCK_OTHER_ASKED).</comment>
   </data>
   <data name="approval_unlock_then_key" xml:space="preserve">
-    <value>系統會詢問兩次：先要求解鎖，然後要求使用你的批准密鑰。</value>
+    <value>系統會詢問兩次：先要求解鎖，然後要求使用你的批准金鑰。</value>
     <comment>Pending approvals and the card of a request in a run, on Windows, under approval_unlock_code, where the person's approval key approves what an agent on this computer asks for, and not the unlock (approval_note_key_lasting stands over it). The person presses Approve once; the system first asks for the computer's own unlock (Windows Hello) and then, in a second prompt that can't show our words, for the approval key. Said beforehand so that the second prompt is expected. Approval key: as in approval_key_title.</comment>
   </data>
   <data name="approval_unlock_unsupported" xml:space="preserve">
@@ -3598,7 +3606,7 @@
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. In place of Take back, where another device of the person's is the only one that can end the approval.</comment>
   </data>
   <data name="approvals_lasting_empty" xml:space="preserve">
-    <value>沒有任何事項獲允許不只一次。</value>
+    <value>沒有不限於一次的批准。</value>
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. When nothing lasts.</comment>
   </data>
   <data name="approvals_lasting_ended" xml:space="preserve">
@@ -3634,7 +3642,7 @@
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. After Take back, when the person's key or passkey didn't confirm it.</comment>
   </data>
   <data name="approvals_lasting_note" xml:space="preserve">
-    <value>你允許了不只一次的事項。收回後，你的智能體必須重新詢問。</value>
+    <value>你允許的、不限於一次的事項。收回後，你的智能體必須重新詢問。</value>
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the title.</comment>
   </data>
   <data name="approvals_lasting_on" xml:space="preserve">
@@ -5271,7 +5279,7 @@
     <comment>The Bot’s run (T1): over a request that is not shown whole, which can’t be approved.</comment>
   </data>
   <data name="bot_run_approval_elsewhere" xml:space="preserve">
-    <value>請在你的其他裝置上、用在場密鑰或用 ur approve 作決定。在此之前執行會等待。</value>
+    <value>請在你的其他裝置上、用在場金鑰或用 ur approve 作決定。在此之前執行會等待。</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. On the approval card when this device may not decide it: where the person can. A presence key is a hardware security key; ur approve is a command typed as written.</comment>
   </data>
   <data name="bot_run_approval_title" xml:space="preserve">
@@ -8545,7 +8553,7 @@
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
   </data>
   <data name="burner_records_device" xml:space="preserve">
-    <value>在 {} 上開啟 URnetwork 以還原其密鑰。你仍可收到電郵。</value>
+    <value>在 {} 上開啟 URnetwork 以還原其金鑰。你仍可收到電郵。</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
   </data>
   <data name="burner_records_dmarc" xml:space="preserve">
@@ -8565,7 +8573,7 @@
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
   </data>
   <data name="burner_records_encrypted" xml:space="preserve">
-    <value>加密傳遞 · 確認接收端密鑰</value>
+    <value>加密傳遞 · 確認接收端金鑰</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
   </data>
   <data name="burner_records_fix" xml:space="preserve">
@@ -8621,7 +8629,7 @@
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
   </data>
   <data name="burner_records_key_step" xml:space="preserve">
-    <value>密鑰 {0}/{1}</value>
+    <value>金鑰 {0}/{1}</value>
     <comment>Burner, a product name, is the app's private email and password manager. Fix, which repairs the network's email records, asks about signing keys one at a time, before the other changes. Which key this is, and how many there are.</comment>
   </data>
   <data name="burner_records_manage" xml:space="preserve">
@@ -8689,11 +8697,11 @@
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
   </data>
   <data name="burner_records_replace" xml:space="preserve">
-    <value>DNS 有另一個密鑰。取代後將還原此裝置的密鑰。</value>
+    <value>DNS 有另一個金鑰。取代後將還原此裝置的金鑰。</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
   </data>
   <data name="burner_records_replace_button" xml:space="preserve">
-    <value>取代密鑰</value>
+    <value>取代金鑰</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
   </data>
   <data name="burner_records_replace_cname" xml:space="preserve">
@@ -9617,7 +9625,7 @@
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. On AWS's card, under an enclave line: where AWS runs the enclaves. US East (Ohio) and Europe (Ireland) are AWS's own region names; keep them as written.</comment>
   </data>
   <data name="cloud_aws_sign_in_console" xml:space="preserve">
-    <value>你在 AWS 自己的控制台中登入 AWS，絕不在此應用程式中登入。</value>
+    <value>你在 AWS 自己的主控台中登入 AWS，絕不在此應用程式中登入。</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. On AWS's card: on AWS the person signs in only in AWS's own web console, never in the app (CL3).</comment>
   </data>
   <data name="cloud_choose" xml:space="preserve">
@@ -11949,15 +11957,15 @@
     <comment>The same page, right after each of the three sentences delete_account_storage_*. A copy exported from the app opens only with keys that go with the account, so the person has to save what they want to keep in another way, before they delete.</comment>
   </data>
   <data name="delete_account_storage_either" xml:space="preserve">
-    <value>如果你的個人網絡中有郵件、已儲存的登入資料、機械人工作階段或檔案，你將永久失去它們：URnetwork 儲存的內容和此裝置上的內容會被刪除，你其他裝置上的內容應用程式亦無法再開啟。</value>
+    <value>如果你的個人網絡中有郵件、已儲存的登入資料、Bot 工作階段或檔案，你將永久失去它們：URnetwork 儲存的內容和此裝置上的內容會被刪除，你其他裝置上的內容應用程式亦無法再開啟。</value>
     <comment>The page that deletes the person's account, under the question and before the delete button. One sentence for both places: it isn't known where these things are, or whether there are any, or a part is in each place. “Personal network” is the person's own, not a Team's.</comment>
   </data>
   <data name="delete_account_storage_hosted" xml:space="preserve">
-    <value>你在 URnetwork 上的郵件、已儲存的登入資料、機械人工作階段和檔案將被永久刪除。任何人都無法恢復。</value>
+    <value>你在 URnetwork 上的郵件、已儲存的登入資料、Bot 工作階段和檔案將被永久刪除。任何人都無法恢復。</value>
     <comment>The page that deletes the person's account, under the question and before the delete button. Their mail, saved logins, bot sessions and files are stored by URnetwork, which deletes them with the account, with no way back.</comment>
   </data>
   <data name="delete_account_storage_own_devices" xml:space="preserve">
-    <value>你的郵件、已儲存的登入資料、機械人工作階段和檔案都在你自己的裝置上，URnetwork 沒有副本。刪除帳戶會將它們從此裝置永久清除。你的其他裝置上的內容會保留，直到你在那裡清除，但應用程式將無法再開啟它們。</value>
+    <value>你的郵件、已儲存的登入資料、Bot 工作階段和檔案都在你自己的裝置上，URnetwork 沒有副本。刪除帳戶會將它們從此裝置永久清除。你的其他裝置上的內容會保留，直到你在那裡清除，但應用程式將無法再開啟它們。</value>
     <comment>The page that deletes the person's account, under the question and before the delete button. The same things are stored on the person's own devices alone. Never say that removing the app erases them.</comment>
   </data>
   <data name="delete_account_subscription_app_store" xml:space="preserve">
@@ -11997,7 +12005,7 @@
     <comment>The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. Its title for a person's own account.</comment>
   </data>
   <data name="deleted_network_body" xml:space="preserve">
-    <value>資料和密鑰仍在此裝置上。你已無法再開啟它們。</value>
+    <value>資料和金鑰仍在此裝置上。你已無法再開啟它們。</value>
     <comment>The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. Its text under the title and the network's name: what is still on this device, encrypted, with nothing left that opens it. "Its" is the account's or the team's.</comment>
   </data>
   <data name="deleted_network_checking" xml:space="preserve">
@@ -17253,11 +17261,11 @@
     <comment>The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. The question before that button's act.</comment>
   </data>
   <data name="lost_keys_text" xml:space="preserve">
-    <value>此裝置已遺失該網絡的密鑰。沒有密鑰，它無法打開儲存在這裡的內容。</value>
+    <value>此裝置已遺失該網絡的金鑰。沒有金鑰，它無法打開儲存在這裡的內容。</value>
     <comment>The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. The first line on that page. "It" is the device; what it kept is mail, passwords and sessions.</comment>
   </data>
   <data name="lost_keys_title" xml:space="preserve">
-    <value>密鑰遺失</value>
+    <value>金鑰遺失</value>
     <comment>The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. The title of that page.</comment>
   </data>
   <data name="low_data_warning_byte_count" xml:space="preserve">
@@ -17749,7 +17757,7 @@
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under URnetwork or an exit: what the AI company sees.</comment>
   </data>
   <data name="models_exits_tee" xml:space="preserve">
-    <value>提供者永遠看不到你的地址：由 URnetwork 的中介呼叫它</value>
+    <value>供應商永遠看不到你的地址：由 URnetwork 的中介呼叫它</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. For a provider whose models run in a TEE: URnetwork's broker calls the provider, so the provider never sees the person's address; the way chosen covers only the path to the broker.</comment>
   </data>
   <data name="models_exits_title" xml:space="preserve">
@@ -18518,15 +18526,15 @@
     <comment>Android Settings L18 other-device revocation review. Inactive</comment>
   </data>
   <data name="other_device_key" xml:space="preserve">
-    <value>已登記的密鑰</value>
+    <value>已登記的金鑰</value>
     <comment>Android Settings L18 other-device revocation review. Registered key</comment>
   </data>
   <data name="other_device_keys_removed" xml:space="preserve">
-    <value>一併移除的密鑰</value>
+    <value>一併移除的金鑰</value>
     <comment>Settings &gt; Other devices, the plan: the title over the security keys that go with the device. Each has a switch</comment>
   </data>
   <data name="other_device_kind_delegation" xml:space="preserve">
-    <value>已授予的權限</value>
+    <value>該裝置授予的權限</value>
     <comment>Settings &gt; Other devices, the plan: a line for permission the device had given to another</comment>
   </data>
   <data name="other_device_kind_recovery" xml:space="preserve">
@@ -18554,7 +18562,7 @@
     <comment>Android Settings L18 other-device revocation review. The device will receive nothing new and cannot act for you. It keeps what it already downloaded.</comment>
   </data>
   <data name="other_device_no_key_here" xml:space="preserve">
-    <value>需要驗證本人在場，但此裝置沒有相應的密鑰。請使用其他裝置。</value>
+    <value>需要驗證本人在場，但此裝置沒有相應的金鑰。請使用其他裝置。</value>
     <comment>Settings &gt; Other devices: the revocation asks for a check of presence, and this device has no key for it</comment>
   </data>
   <data name="other_device_not_sure" xml:space="preserve">
@@ -19607,7 +19615,7 @@
     <comment>Connect screen notice (post_quantum_no_exits): the second action, which turns post-quantum encryption off and saves it, as the option's own switch (post_quantum_encryption) does, so the connection can use the location's other exits. Name the option as its label does.</comment>
   </data>
   <data name="private_add_key" xml:space="preserve">
-    <value>新增審批金鑰</value>
+    <value>新增批准金鑰</value>
     <comment>Privacy settings button for registering a device key to confirm approvals.</comment>
   </data>
   <data name="private_add_key_confirm" xml:space="preserve">
@@ -21767,7 +21775,7 @@
     <comment>The page that makes a recovery code, 12 words that get a person back into Burner and Bot, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The button that makes a new code, where there is one already or the last one didn't come into force.</comment>
   </data>
   <data name="recovery_code_free_plan" xml:space="preserve">
-    <value>如果此裝置遺失密鑰，這 12 個單字可以開啟裝置上的郵件和工作階段。如果裝置本身遺失，它們無法找回這些內容。</value>
+    <value>如果此裝置遺失金鑰，這 12 個單字可以開啟裝置上的郵件和工作階段。如果裝置本身遺失，它們無法找回這些內容。</value>
     <comment>The page that makes a recovery code, 12 words to write down, on the free plan. Its keys are what the device opens its own data with; they can be lost while the device is still there.</comment>
   </data>
   <data name="recovery_code_leave" xml:space="preserve">
@@ -22786,7 +22794,7 @@
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. On a computer.</comment>
   </data>
   <data name="set_up_intro" xml:space="preserve">
-    <value>此裝置會為你的郵件、密碼和 Bot 工作階段建立密鑰。URnetwork 無法讀取或復原它們。</value>
+    <value>此裝置會為你的郵件、密碼和 Bot 工作階段建立金鑰。URnetwork 無法讀取或復原它們。</value>
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Its first words, over the button Set up. The keys are cryptographic keys, made on this device and kept there. Bot sessions are the conversations with coding agents.</comment>
   </data>
   <data name="set_up_later" xml:space="preserve">
@@ -22894,7 +22902,7 @@
     <comment>Settings &gt; Pending approvals: nothing waits for the person</comment>
   </data>
   <data name="settings_approvals_presence" xml:space="preserve">
-    <value>此請求需要配備在場驗證密鑰的裝置。</value>
+    <value>此請求需要配備在場驗證金鑰的裝置。</value>
     <comment>Account Settings, pending approvals for the enrolled device. This request needs a device with a presence key.</comment>
   </data>
   <data name="settings_approvals_recorded" xml:space="preserve">
@@ -23154,7 +23162,7 @@
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. The device is unlocked but its secure storage would not open the sidecar's keys for the network.</comment>
   </data>
   <data name="sidecar_state_keystore_lost" xml:space="preserve">
-    <value>此裝置已遺失該網絡的密鑰</value>
+    <value>此裝置已遺失該網絡的金鑰</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. The keys this device kept for the network are gone (the device's secure storage lost them), so what it stored for the network cannot be opened.</comment>
   </data>
   <data name="sidecar_state_locked" xml:space="preserve">
@@ -23372,7 +23380,7 @@
     <comment>On ur.io in a browser, after the person chose Also remove this browser while signing out without a connection: what this browser kept is deleted, but the person’s network still shows the browser among their devices. A Sign out button follows.</comment>
   </data>
   <data name="sign_out_device_leaves" xml:space="preserve">
-    <value>此裝置會離開你的網絡，其密鑰會被刪除。當你再次在這裡登入時，必須由你的另一部裝置或復原碼批准它。</value>
+    <value>此裝置會離開你的網絡，其金鑰會被刪除。當你再次在這裡登入時，必須由你的另一部裝置或復原碼批准它。</value>
     <comment>Under "Sign out?": what happens to this device. "Let it in" is to approve the device, not to open a door. The keys are the ones that open the person's mail and sessions.</comment>
   </data>
   <data name="sign_out_device_stays" xml:space="preserve">
@@ -23392,7 +23400,7 @@
     <comment>Under "Sign out?", in place of what would let the device in again: nothing could. The button above Sign out is "Create a recovery code". Burner and Bot are names.</comment>
   </data>
   <data name="sign_out_leave" xml:space="preserve">
-    <value>登出並留在這裡</value>
+    <value>登出，一切留在這裡</value>
     <comment>A button: ends the sign-in on this device alone. The device stays one of the person's devices, with its keys and its storage.</comment>
   </data>
   <data name="sign_out_no_answer" xml:space="preserve">
@@ -23400,7 +23408,7 @@
     <comment>Signing out of the desktop app, in place of the question what goes with it: the part of the app or of ur that runs Burner and Bot does not answer, so the app does not know what would stay. The buttons are "Try again", "Sign out and leave it here" and Cancel.</comment>
   </data>
   <data name="sign_out_offline" xml:space="preserve">
-    <value>你目前離線，所以此裝置仍是你的裝置之一。它的密鑰和儲存的內容都留在這裡，下次在這裡登入時可以找到。要移除此裝置，請在連線時登出。</value>
+    <value>你目前離線，所以此裝置仍是你的裝置之一。它的金鑰和儲存的內容都留在這裡，下次在這裡登入時可以找到。要移除此裝置，請在連線時登出。</value>
     <comment>In place of the question when there is no connection: only the sign-in on this device ends. The buttons are "Sign out and leave it here" and Cancel.</comment>
   </data>
   <data name="sign_out_own_ur" xml:space="preserve">
@@ -23456,7 +23464,7 @@
     <comment>Under "Delete this network's storage?", which comes after "Sign out?" where this device alone uses the storage it holds. The button is "Delete storage and sign out".</comment>
   </data>
   <data name="sign_out_storage_shared" xml:space="preserve">
-    <value>其他裝置或用戶正在使用此裝置上的網絡儲存空間：{}。因此此裝置必須留在你的網絡中。你仍可以登出，並把一切留在這裡。</value>
+    <value>其他裝置或用戶正在使用你的網絡在此裝置上的儲存空間：{}。因此此裝置必須留在你的網絡中。你仍可以登出，並把一切留在這裡。</value>
     <comment>In place of "Sign out?" where this device holds the storage of a network that others use too. {others} is a list: device names, then "1 more device" or "1 more person". The buttons are "Sign out and leave it here", Devices and Cancel.</comment>
   </data>
   <data name="sign_out_storage_shared_reach" xml:space="preserve">
@@ -24844,11 +24852,11 @@
     <comment>Moving storage, a clash: a network has only one of this repo, such as its settings</comment>
   </data>
   <data name="storage_clash_skip_means" xml:space="preserve">
-    <value>在你移動或刪除之前，僅留在 {} 上</value>
+    <value>僅留在 {} 上，直到你在那裡移動或刪除它</value>
     <comment>Moving storage, under "Skip": {place} is the device or storage it stays on</comment>
   </data>
   <data name="storage_clash_skip_means_here" xml:space="preserve">
-    <value>在你移動或刪除之前，僅留在這部裝置上</value>
+    <value>僅留在這部裝置上，直到你在這裡移動或刪除它</value>
     <comment>Moving storage, under "Skip", when it stays on the device the app runs on; storage_clash_skip_means is the same with a name</comment>
   </data>
   <data name="storage_cloud_vm_memory_aws" xml:space="preserve">
@@ -25720,7 +25728,7 @@
     <comment>ur.io/app and the apps, on the free plan, "Restore from an export": the export was made before the person had 12 words</comment>
   </data>
   <data name="storage_restore_none_left" xml:space="preserve">
-    <value>我沒有其他裝置了。以上裝置會失去存取權。</value>
+    <value>我沒有其他裝置了。這些裝置會失去存取權。</value>
     <comment>ur.io/app and the apps, on the free plan, "Restore from an export": a box the person ticks before it goes on</comment>
   </data>
   <data name="storage_restore_open_app" xml:space="preserve">
@@ -26132,7 +26140,7 @@
     <comment>The Support tab (S1), in the dialog "This may hold a secret": the scan found it in an attached file. {name} is the file's name.</comment>
   </data>
   <data name="support_secret_text" xml:space="preserve">
-    <value>你的訊息似乎包含密碼、密鑰或驗證碼。支援團隊可以閱讀你傳送的一切內容。</value>
+    <value>你的訊息似乎包含密碼、金鑰或驗證碼。支援團隊可以閱讀你傳送的一切內容。</value>
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. A check on the device found something that looks like a secret in the person's message, and asks before it is sent. The dialog's text. What was found and where is beneath it.</comment>
   </data>
   <data name="support_secret_title" xml:space="preserve">
@@ -26836,11 +26844,11 @@
     <comment>Android Account and Team deletion, A3. Couldn’t confirm Team deletion. Check your access before trying again.</comment>
   </data>
   <data name="team_delete_key_warning" xml:space="preserve">
-    <value>刪除團隊會從此裝置移除其未備份的 Bittensor 密鑰。URnetwork 無法還原此密鑰。</value>
+    <value>刪除團隊會從此裝置移除其未備份的 Bittensor 金鑰。URnetwork 無法還原此金鑰。</value>
     <comment>Android Account and Team deletion, A3. Deleting this Team removes its unsaved Bittensor key from this device. URnetwork can’t recover it.</comment>
   </data>
   <data name="team_delete_storage" xml:space="preserve">
-    <value>團隊在 URnetwork 上的郵件、已儲存的登入資料、機械人工作階段和檔案將被永久刪除。任何人都無法恢復。</value>
+    <value>團隊在 URnetwork 上的郵件、已儲存的登入資料、Bot 工作階段和檔案將被永久刪除。任何人都無法恢復。</value>
     <comment>The question before a whole Team is deleted (A3, TM1). The Team's own mail, saved logins, bot sessions and files are deleted with it, with no way back.</comment>
   </data>
   <data name="team_domain_add" xml:space="preserve">
@@ -29967,11 +29975,11 @@
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The system's prompt could not open or ended in an error of its own (UNLOCK_FAILED).</comment>
   </data>
   <data name="unlock_keys_lost" xml:space="preserve">
-    <value>「{}」在此電腦上遺失了密鑰，因此無法顯示密碼。請先開啟該網絡或重新開始使用它。</value>
+    <value>「{}」在此電腦上遺失了金鑰，因此無法顯示密碼。請先開啟該網絡或重新開始。</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B7, B8). A line under a saved login, in the place of what the person asked to see or to change. The network that is signed in to the app has lost the keys that open its data on this computer. Until the person opens that network again with its recovery code, or starts it new as a new device, URnetwork shows no password, one-time code or notes of any network on this computer (UNLOCK_KEYS_LOST). {network} is that network's name.</comment>
   </data>
   <data name="unlock_keys_lost_other" xml:space="preserve">
-    <value>此電腦上的另一個網絡遺失了密鑰，因此無法顯示密碼。請先開啟該網絡或重新開始使用它。</value>
+    <value>此電腦上的另一個網絡遺失了金鑰，因此無法顯示密碼。請先開啟該網絡或重新開始。</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B7, B8). A line under a saved login, in the place of what the person asked to see or to change. Another network than the app's own has lost the keys that open its data on this computer, and its name can't be read without them; the app shows its id in the details. Until the person opens that network again with its recovery code, or starts it new as a new device, URnetwork shows no password, one-time code or notes of any network on this computer (UNLOCK_KEYS_LOST_OTHER).</comment>
   </data>
   <data name="unlock_never_asks" xml:space="preserve">

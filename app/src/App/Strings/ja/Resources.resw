@@ -1342,7 +1342,7 @@
     <comment>What an agent asks to do: change a calendar</comment>
   </data>
   <data name="approval_act_compute_budget_raise" xml:space="preserve">
-    <value>計算予算を引き上げる</value>
+    <value>コンピュート予算を引き上げる</value>
     <comment>What an agent asks to do: raise the limit on what compute may cost</comment>
   </data>
   <data name="approval_act_delivery_review" xml:space="preserve">
@@ -2322,7 +2322,7 @@
     <comment>Settings &gt; Privacy on Windows, in the question before the approval key is made, after approval_key_none_hello. Windows shows its own prompt (Windows Hello) two times in a row, first to make the key and then because the new key signs once. Said beforehand, so that the second prompt doesn't look like a failure of the first.</comment>
   </data>
   <data name="approval_key_added" xml:space="preserve">
-    <value>承認用の鍵を追加しました。もう一度お試しください。</value>
+    <value>承認キーを追加しました。もう一度お試しください。</value>
     <comment>ur.io in a browser, on ur.io alone. A card that stands where something must be confirmed with an approval key, and this browser has none. The approval key is a passkey that the browser makes for ur.io. It is there now; the person presses the button of their act again.</comment>
   </data>
   <data name="approval_key_adding" xml:space="preserve">
@@ -2334,7 +2334,7 @@
     <comment>Settings &gt; Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. The phone could not read or use the key at this moment.</comment>
   </data>
   <data name="approval_key_first" xml:space="preserve">
-    <value>先に承認用の鍵を追加してください</value>
+    <value>先に承認キーを追加してください</value>
     <comment>ur.io in a browser, on ur.io alone. A card that stands where something must be confirmed with an approval key, and this browser has none. The approval key is a passkey that the browser makes for ur.io. The card’s title.</comment>
   </data>
   <data name="approval_key_hello_lost" xml:space="preserve">
@@ -2401,9 +2401,13 @@
     <value>指紋センサー付きのセキュリティキーがあると、このコンピューターだけで変更を承認できます。接続してから追加してください。</value>
     <comment>Settings &gt; Privacy on Linux, the approval key: a USB security key with a fingerprint reader, which confirms what the person approves. What it is for and what to do first, before the person adds one. approval_key_none_computer is the same on a Mac.</comment>
   </data>
+  <data name="approval_key_only_computer" xml:space="preserve">
+    <value>これが唯一のデバイスの場合、その後は最長 1 年間、別のデバイスを承認できなくなります。</value>
+    <comment>Settings &gt; Privacy on Windows, in the question before the approval key is made, after approval_key_hello_lost, in the same paragraph: 'then' is after the key was lost. This computer then can't let another device into the person's network, which is to approve it and not to open a door, and can't add a new key by itself. It still approves its own agents' requests with the person's Windows sign-in, so the sentence must not say that nothing can be approved. The network counts on the lost key until another device removes it or until it expires, a year after it was made. 'It' is this device. Phones have approval_key_only_device.</comment>
+  </data>
   <data name="approval_key_only_device" xml:space="preserve">
     <value>これが唯一のデバイスの場合、その後は最長 1 年間、何も承認できなくなります。</value>
-    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On Windows it follows approval_key_hello_lost, in the question before the key is made.</comment>
+    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On the iPhone it follows approval_key_passcode, whose end is that the passcode was turned off. For phones alone: a computer still approves its own agents' requests without the key (approval_key_only_computer).</comment>
   </data>
   <data name="approval_key_passcode" xml:space="preserve">
     <value>パスコードをオフにすると、このキーは失われ、別のデバイスからしか置き換えられません。</value>
@@ -2441,6 +2445,10 @@
     <value>画面ロックをオフにすると、このキーは失われ、別のデバイスからしか置き換えられません。</value>
     <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Before the person makes a key, on the page and in the question that asks them: the phone destroys the key when its screen lock is turned off, and can't make a new one by itself. The iPhone says approval_key_passcode.</comment>
   </data>
+  <data name="approval_key_security_lost" xml:space="preserve">
+    <value>このセキュリティキーを紛失すると、別のデバイスからしか置き換えられません。これが唯一のデバイスの場合、その後は最長 1 年間、別のデバイスを承認できなくなります。</value>
+    <comment>Settings &gt; Privacy on Linux, in the question before the approval key is made, after approval_key_none_security. A warning: the key is a USB security key with a fingerprint reader. Once it is lost, this computer can't add a new one by itself, and can't let another device into the person's network, which is to approve it and not to open a door. The network counts on the lost key until another device removes it or until it expires, a year after it was made. 'It' in the second sentence is this device.</comment>
+  </data>
   <data name="approval_key_title" xml:space="preserve">
     <value>承認キー</value>
     <comment>Settings &gt; Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. Its heading.</comment>
@@ -2458,7 +2466,7 @@
     <comment>Settings &gt; Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. How long a key signs. {date} is a date.</comment>
   </data>
   <data name="approval_key_why" xml:space="preserve">
-    <value>このブラウザにはまだありません。鍵は本人であることを確認します。</value>
+    <value>このブラウザにはまだありません。キーは本人であることを確認します。</value>
     <comment>ur.io in a browser, on ur.io alone. A card that stands where something must be confirmed with an approval key, and this browser has none. The approval key is a passkey that the browser makes for ur.io. Under the title.</comment>
   </data>
   <data name="approval_kind_admission_alarm" xml:space="preserve">
@@ -2802,8 +2810,8 @@
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
   </data>
   <data name="approval_note_does_recover_same_code" xml:space="preserve">
-    <value>このデバイスは同じ復元コードでアクセスを得たため、拒否してもこの復元は止まりません。拒否すると、新しいデバイスには管理者の署名も必要になります。別のオーナーなら復元を止められます。</value>
-    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that the same code let in earlier: either the Owner’s own device or that of a thief, which nobody can tell. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
+    <value>このデバイスはこの人の復元コードの1つでアクセスを得たため、拒否してもこの復元は止まりません。拒否すると、新しいデバイスには管理者の署名も必要になります。別のオーナー、または別の方法でアクセスを得たこの人のデバイスなら復元を止められます。</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that one of that Owner’s codes let in earlier, this one or an older one: either the Owner’s own device or that of a thief, which nobody can tell. this person = the Owner whose code it is. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
   </data>
   <data name="approval_note_does_recover_signed" xml:space="preserve">
     <value>オーナーまたは管理者が止めないかぎり、3日が過ぎ、必要な数の管理者が署名すると、新しいデバイスがアクセスできるようになります。</value>
@@ -9645,7 +9653,7 @@
     <comment>The body of the confirm before a cloud machine is deleted.</comment>
   </data>
   <data name="cloud_delete_store_too" xml:space="preserve">
-    <value>ストアも削除する</value>
+    <value>ストレージも削除する</value>
     <comment>A switch in the confirm before a cloud machine that holds the network's storage is deleted.</comment>
   </data>
   <data name="cloud_deleted_in_console" xml:space="preserve">
@@ -15294,7 +15302,7 @@
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. That section while empty.</comment>
   </data>
   <data name="git_repositories_note" xml:space="preserve">
-    <value>エージェントは、このリストのリポジトリを確認なしで読めます。プッシュのたびに確認は続きます。</value>
+    <value>エージェントは、このリストのリポジトリを確認なしで読めます。プッシュのたびに、これまでどおりあなたに確認します。</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under it. A push sends commits to the host.</comment>
   </data>
   <data name="git_repository_add" xml:space="preserve">
@@ -18159,7 +18167,7 @@
     <comment>Paired devices in the desktop app (ST18).</comment>
   </data>
   <data name="network_pair_indexer" xml:space="preserve">
-    <value>ストアインデクサーはすべてのデバイスでストレージを共有し、これらのペアリングを置き換えます。</value>
+    <value>ストレージインデクサーはすべてのデバイスでストレージを共有し、これらのペアリングを置き換えます。</value>
     <comment>Paired devices in the desktop app (ST18).</comment>
   </data>
   <data name="network_pair_match" xml:space="preserve">
@@ -18799,7 +18807,7 @@
     <comment>The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: over the list of providers when none of them is stopped or paused.</comment>
   </data>
   <data name="overrun_notice" xml:space="preserve">
-    <value>呼び出しに {0} · {1} の残額は {2}。</value>
+    <value>呼び出しに {0} · {1} の残額は {2} でした。</value>
     <comment>Android Model providers and the charge summary on Compute balance. {amount} for a call · {budget} had {left} left. {amount} is a USD amount already formatted. {budget} is a budget description. {left} is the reserved USD amount.</comment>
   </data>
   <data name="overrun_pause_title" xml:space="preserve">
@@ -19192,7 +19200,7 @@
     <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the reason a model is recommended: it runs on the device and nothing is sent anywhere.</comment>
   </data>
   <data name="picker_why_plans" xml:space="preserve">
-    <value>お持ちのプランで支払い済み</value>
+    <value>お持ちのプランで支払われます</value>
     <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the reason a model is recommended: a subscription the person already has with another company pays for it.</comment>
   </data>
   <data name="pin_app" xml:space="preserve">
@@ -19604,7 +19612,7 @@
     <comment>Connect screen notice (post_quantum_no_exits): the second action, which turns post-quantum encryption off and saves it, as the option's own switch (post_quantum_encryption) does, so the connection can use the location's other exits. Name the option as its label does.</comment>
   </data>
   <data name="private_add_key" xml:space="preserve">
-    <value>承認用の鍵を追加</value>
+    <value>承認キーを追加</value>
     <comment>Privacy settings button for registering a device key to confirm approvals.</comment>
   </data>
   <data name="private_add_key_confirm" xml:space="preserve">
@@ -23223,7 +23231,7 @@
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. A file the sidecar saved on this device is damaged, so it cannot connect; it tries again later.</comment>
   </data>
   <data name="sidecar_state_team_unpaid" xml:space="preserve">
-    <value>このチームはまだ支払われていません。Team プランを購入すると、このデバイスを設定できます。</value>
+    <value>このチームの料金はまだ支払われていません。Team プランを購入すると、このデバイスを設定できます。</value>
     <comment>In place of Burner, Bot or the page that sets up a device: this would be the first device of a network that was made a team, and nobody has bought its Team plan yet. Nothing was set up. The person who reads it may be the owner or anybody else in the team.</comment>
   </data>
   <data name="sidecar_state_unavailable" xml:space="preserve">
@@ -24857,7 +24865,7 @@
     <comment>Account › Storage (ST3 in DESIGN-UI.md), under the line naming the person's Google Cloud VM that holds their data: what Google Cloud can and cannot see. Google Cloud is a product name.</comment>
   </data>
   <data name="storage_devices_own" xml:space="preserve">
-    <value>デバイスごとに自分のストレージを持ちます。ペアリングすると互いにアクセスできます。ストアインデクサーを設定すると、すべてで一つのストレージを使えます。</value>
+    <value>デバイスごとに自分のストレージを持ちます。ペアリングすると互いにアクセスできます。ストレージインデクサーを設定すると、すべてで一つのストレージを使えます。</value>
     <comment>Account &gt; Storage, when the person's devices each keep their own storage and can be paired</comment>
   </data>
   <data name="storage_enclave_cloud_aws" xml:space="preserve">
@@ -24933,7 +24941,7 @@
     <comment>On the Storage page: what is stored with URnetwork, and what the plan includes, such as 3.2 GB of 10 GB.</comment>
   </data>
   <data name="storage_indexer" xml:space="preserve">
-    <value>ストアインデクサー</value>
+    <value>ストレージインデクサー</value>
     <comment>Account &gt; Storage: the row for the device that keeps one storage for all the person's devices, a feature name</comment>
   </data>
   <data name="storage_kept_shared" xml:space="preserve">
@@ -25677,7 +25685,7 @@
     <comment>The page "Restore from an export", for a person whose only device is this one: refused, because there is storage on this device already. 'Another program' is another program of this app, such as its command line</comment>
   </data>
   <data name="storage_restore_indexer_app" xml:space="preserve">
-    <value>この書き出しはストアインデクサーのものです。このデバイスには復元できません。</value>
+    <value>この書き出しはストレージインデクサーのものです。このデバイスには復元できません。</value>
     <comment>The page "Restore from an export", for a person whose only device is this one: refused. A store indexer is a server that kept the network's storage</comment>
   </data>
   <data name="storage_restore_known_app" xml:space="preserve">
@@ -28033,7 +28041,7 @@
     <comment>Access rules (TM7): one of the settings that a save leaves out, of a kind that this version of the app does not know.</comment>
   </data>
   <data name="team_rules_left_out" xml:space="preserve">
-    <value>次の設定は再び保存されません。署名した人が、もう変更を許可されていないためです。</value>
+    <value>これらの設定は再び保存されません。署名した人が、もう変更を許可されていないためです。</value>
     <comment>Access rules (TM7): in the question before a change is saved, under settings that the save leaves out. Each stands with the person who signed it.</comment>
   </data>
   <data name="team_rules_left_services" xml:space="preserve">
@@ -29956,7 +29964,7 @@
     <comment>Call to action</comment>
   </data>
   <data name="unlock_changed" xml:space="preserve">
-    <value>ロック解除を求めている間にこのログインが変更されたため、何も表示されませんでした。もう一度お試しください。</value>
+    <value>ロック解除を求めている間にこのログイン情報が変更されたため、何も表示されませんでした。もう一度お試しください。</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The login's site, account or address was changed while the prompt was open, so it was not the login the person had allowed (UNLOCK_CHANGED).</comment>
   </data>
   <data name="unlock_failed" xml:space="preserve">
@@ -29976,7 +29984,7 @@
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: the computer's own rules say yes to such requests without asking anyone, which proves nothing, so URnetwork refuses (UNLOCK_NEVER_ASKS).</comment>
   </data>
   <data name="unlock_no_agent" xml:space="preserve">
-    <value>このデスクトップにはパスワードを尋ねる機能がありません。ターミナルで、ログインの名前を付けて ur burner password を実行してください。</value>
+    <value>このデスクトップにはパスワードを尋ねる機能がありません。ターミナルで、ログイン情報の名前を付けて ur burner password を実行してください。</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: nothing in this desktop session shows the system's password prompts (no polkit agent). The command `ur burner password`, typed in a terminal with the login's name, asks there. Keep the words `ur burner password` as they are (UNLOCK_NO_AGENT).</comment>
   </data>
   <data name="unlock_no_display" xml:space="preserve">
@@ -30590,7 +30598,7 @@
     <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. In a team, after the code was entered.</comment>
   </data>
   <data name="waiting_code_after" xml:space="preserve">
-    <value>復元コードを使うと、{} 時間後にこのデバイスを承認できます。それまでは、ほかのデバイスから止めることができます。そのときにもう一度コードが必要です。</value>
+    <value>復元コードを使うと、{} 時間後にこのデバイスを承認できます。それまでは、ほかのデバイスから止めることができます。待ち時間が終わったら、もう一度コードが必要です。</value>
     <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Above the field for the code. The person enters the same code a second time after the wait.</comment>
   </data>
   <data name="waiting_code_again" xml:space="preserve">

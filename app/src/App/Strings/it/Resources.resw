@@ -2034,7 +2034,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before short technical names, such as h2 or http/1.1.</comment>
   </data>
   <data name="approval_field_provider" xml:space="preserve">
-    <value>Fornitore</value>
+    <value>Provider</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the company or network that runs a cloud machine.</comment>
   </data>
   <data name="approval_field_query" xml:space="preserve">
@@ -2409,9 +2409,13 @@
     <value>Con una chiave di sicurezza dotata di lettore di impronte, questo computer può approvare da solo le modifiche. Collegala, poi aggiungila.</value>
     <comment>Settings &gt; Privacy on Linux, the approval key: a USB security key with a fingerprint reader, which confirms what the person approves. What it is for and what to do first, before the person adds one. approval_key_none_computer is the same on a Mac.</comment>
   </data>
+  <data name="approval_key_only_computer" xml:space="preserve">
+    <value>Se questo è il tuo unico dispositivo, dopo non potrà approvarne un altro per un periodo fino a un anno.</value>
+    <comment>Settings &gt; Privacy on Windows, in the question before the approval key is made, after approval_key_hello_lost, in the same paragraph: 'then' is after the key was lost. This computer then can't let another device into the person's network, which is to approve it and not to open a door, and can't add a new key by itself. It still approves its own agents' requests with the person's Windows sign-in, so the sentence must not say that nothing can be approved. The network counts on the lost key until another device removes it or until it expires, a year after it was made. 'It' is this device. Phones have approval_key_only_device.</comment>
+  </data>
   <data name="approval_key_only_device" xml:space="preserve">
     <value>Se questo è il tuo unico dispositivo, dopo non potrai approvare nulla per un periodo fino a un anno.</value>
-    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On Windows it follows approval_key_hello_lost, in the question before the key is made.</comment>
+    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On the iPhone it follows approval_key_passcode, whose end is that the passcode was turned off. For phones alone: a computer still approves its own agents' requests without the key (approval_key_only_computer).</comment>
   </data>
   <data name="approval_key_passcode" xml:space="preserve">
     <value>Se disattivi il codice di questo dispositivo, questa chiave va persa e solo un altro dispositivo può sostituirla.</value>
@@ -2448,6 +2452,10 @@
   <data name="approval_key_screen_lock" xml:space="preserve">
     <value>Se disattivi il blocco schermo, questa chiave va persa e solo un altro dispositivo può sostituirla.</value>
     <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Before the person makes a key, on the page and in the question that asks them: the phone destroys the key when its screen lock is turned off, and can't make a new one by itself. The iPhone says approval_key_passcode.</comment>
+  </data>
+  <data name="approval_key_security_lost" xml:space="preserve">
+    <value>Se perdi questa chiave di sicurezza, solo un altro dispositivo può sostituirla. Se questo è il tuo unico dispositivo, dopo non potrà approvarne un altro per un periodo fino a un anno.</value>
+    <comment>Settings &gt; Privacy on Linux, in the question before the approval key is made, after approval_key_none_security. A warning: the key is a USB security key with a fingerprint reader. Once it is lost, this computer can't add a new one by itself, and can't let another device into the person's network, which is to approve it and not to open a door. The network counts on the lost key until another device removes it or until it expires, a year after it was made. 'It' in the second sentence is this device.</comment>
   </data>
   <data name="approval_key_title" xml:space="preserve">
     <value>Chiave di approvazione</value>
@@ -2810,8 +2818,8 @@
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
   </data>
   <data name="approval_note_does_recover_same_code" xml:space="preserve">
-    <value>Questo dispositivo ha avuto accesso con lo stesso codice di recupero, quindi rifiutare non ferma questo recupero. Al nuovo dispositivo servirà però anche la firma di un amministratore. Un altro proprietario può fermarlo.</value>
-    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that the same code let in earlier: either the Owner’s own device or that of a thief, which nobody can tell. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
+    <value>Questo dispositivo ha avuto accesso con uno dei codici di recupero di questa persona, quindi rifiutare non ferma questo recupero. Al nuovo dispositivo servirà però anche la firma di un amministratore. Può fermarlo un altro proprietario o un dispositivo di questa persona che ha avuto accesso in altro modo.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that one of that Owner’s codes let in earlier, this one or an older one: either the Owner’s own device or that of a thief, which nobody can tell. this person = the Owner whose code it is. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
   </data>
   <data name="approval_note_does_recover_signed" xml:space="preserve">
     <value>Il nuovo dispositivo avrà accesso quando saranno passati tre giorni e avranno firmato abbastanza amministratori, a meno che un proprietario o un amministratore non lo fermi.</value>
@@ -2866,7 +2874,7 @@
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A program the person built is shared by a link.</comment>
   </data>
   <data name="approval_note_does_straight" xml:space="preserve">
-    <value>Il suo traffico va su internet direttamente dal fornitore, che può vedere quali indirizzi raggiunge.</value>
+    <value>Il suo traffico va su internet direttamente dal provider, che può vedere quali indirizzi raggiunge.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A private cloud machine’s traffic would no longer go through URnetwork.</comment>
   </data>
   <data name="approval_note_does_support" xml:space="preserve">
@@ -2966,7 +2974,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence in place of Approve, on a computer where nobody can say yes to an agent’s request to use a git repository that isn’t on the person’s list. Settings is the app’s settings page, named as in settings.</comment>
   </data>
   <data name="approval_note_instead_key" xml:space="preserve">
-    <value>Aggiungi una chiave di approvazione a questo computer, poi approvala qui.</value>
+    <value>Aggiungi una chiave di approvazione a questo computer, poi approva la richiesta qui.</value>
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). What the person can do in place of approving with the unlock, under the sentence that says why the unlock can't approve this request. Approval key: as in approval_key_title, a key in this computer or a security key plugged into it.</comment>
   </data>
   <data name="approval_note_key_approves" xml:space="preserve">
@@ -3042,7 +3050,7 @@
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. An agent asks to send a message to URnetwork’s support.</comment>
   </data>
   <data name="approval_note_support_readers_triage" xml:space="preserve">
-    <value>Una persona del team di assistenza di URnetwork, l’agente IA e il fornitore del suo modello leggeranno questo messaggio.</value>
+    <value>Una persona del team di assistenza di URnetwork, l’agente IA e il provider del suo modello leggeranno questo messaggio.</value>
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. An agent asks to send a message to URnetwork’s support. An AI agent sorts the messages first; the company that runs its model sees them too.</comment>
   </data>
   <data name="approval_note_unlock_lasting" xml:space="preserve">
@@ -3106,7 +3114,7 @@
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. The computer's administrator set it to allow such a prompt without asking, so an answer would prove nothing and URnetwork takes none (UNLOCK_NEVER_ASKS).</comment>
   </data>
   <data name="approval_unlock_no_agent" xml:space="preserve">
-    <value>Su questo desktop non c’è nulla che possa chiederti la password. Approvala su un altro tuo dispositivo.</value>
+    <value>Su questo desktop non c’è nulla che possa chiederti la password. Approva la richiesta su un altro tuo dispositivo.</value>
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. Linux: the desktop has no program that can show the system's password prompt (UNLOCK_NO_AGENT). Another device: a phone or computer that is signed in to the same network.</comment>
   </data>
   <data name="approval_unlock_other_asked" xml:space="preserve">
@@ -3230,7 +3238,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Internet access.</comment>
   </data>
   <data name="approval_word_internet_straight" xml:space="preserve">
-    <value>Direttamente dal suo fornitore</value>
+    <value>Direttamente dal suo provider</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Internet access. The company that runs the machine sees where its traffic goes.</comment>
   </data>
   <data name="approval_word_into_running" xml:space="preserve">
@@ -3306,7 +3314,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After a label whose list is empty: no address, no calendar, no file.</comment>
   </data>
   <data name="approval_word_not_in_tee" xml:space="preserve">
-    <value>non in un TEE: il fornitore può leggerlo</value>
+    <value>non in un TEE: il provider può leggerlo</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After the name of an AI model.</comment>
   </data>
   <data name="approval_word_not_read" xml:space="preserve">
@@ -5275,7 +5283,7 @@
     <comment>An answer of a run whose AI model failed: it asks next which other model goes on. Also the title of that list.</comment>
   </data>
   <data name="bot_run_another_provider" xml:space="preserve">
-    <value>Un altro fornitore</value>
+    <value>Un altro provider</value>
     <comment>An answer of a run whose AI model failed: the same model, run by another company; it asks next which one. Also the title of that list.</comment>
   </data>
   <data name="bot_run_answer_failed" xml:space="preserve">
@@ -5339,11 +5347,11 @@
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Part of the line under each of the agent's answers, after the AI model's name: the model ran on this device, so nothing left it. Also read aloud for the phone icon on the model pill.</comment>
   </data>
   <data name="bot_run_badge_none" xml:space="preserve">
-    <value>non in un TEE: il fornitore può leggerlo</value>
+    <value>non in un TEE: il provider può leggerlo</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Part of the line under each of the agent's answers, after the AI model's name: the model is not in a TEE, so the company that runs it can read what is sent to it. TEE stays as written.</comment>
   </data>
   <data name="bot_run_badge_provider" xml:space="preserve">
-    <value>fornitore attendibile</value>
+    <value>provider attendibile</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Part of the line under each of the agent's answers, after the AI model's name: the model is not in a TEE, but its provider is one URnetwork trusts.</comment>
   </data>
   <data name="bot_run_badge_tee" xml:space="preserve">
@@ -7909,7 +7917,7 @@ modo giusto</value>
     <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The question before it is deleted.</comment>
   </data>
   <data name="burner_indexer_disclosure" xml:space="preserve">
-    <value>Prima leggi e accetta l’informativa di questo fornitore nelle Impostazioni.</value>
+    <value>Prima leggi e accetta l’informativa di questo provider nelle Impostazioni.</value>
     <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Why it cannot be given this member's mailbox yet: the company that rents the machine has a notice about what it could see, which the person reads and accepts first, in Settings.</comment>
   </data>
   <data name="burner_indexer_keeper" xml:space="preserve">
@@ -9817,7 +9825,7 @@ modo giusto</value>
     <comment>Cloud setup stopped: an enclave's evidence of what it runs did not pass this device's check.</comment>
   </data>
   <data name="cloud_error_holds_store" xml:space="preserve">
-    <value>Contiene l’archivio della tua rete. Prima spostalo.</value>
+    <value>Contiene lo spazio di archiviazione della tua rete. Prima spostalo.</value>
     <comment>The confirm before a cloud machine is deleted, and a refusal: the network's storage is on it.</comment>
   </data>
   <data name="cloud_error_no_browser" xml:space="preserve">
@@ -10097,11 +10105,11 @@ modo giusto</value>
     <comment>A cloud machine the cloud itself stopped, for the reason the cloud gives. cloud is the cloud's name, reason its words.</comment>
   </data>
   <data name="cloud_store_line" xml:space="preserve">
-    <value>L’archivio si sposta lì da questo dispositivo.</value>
+    <value>Lo spazio di archiviazione si sposta lì da questo dispositivo.</value>
     <comment>Cloud setup, what to make: what the switch that puts the network's storage on the machine means.</comment>
   </data>
   <data name="cloud_store_switch" xml:space="preserve">
-    <value>Conservare l’archivio della tua rete</value>
+    <value>Conservare lo spazio di archiviazione della tua rete</value>
     <comment>Cloud setup, what to make: a switch that makes the machine hold the network's storage.</comment>
   </data>
   <data name="cloud_unfinished_line" xml:space="preserve">
@@ -10825,7 +10833,7 @@ modo giusto</value>
     <comment>The suspended storage notice offers the existing local storage migration wizard. The command placeholder is a literal command to run on the user's computer.</comment>
   </data>
   <data name="compute_storage_reserve" xml:space="preserve">
-    <value>Riservato alla conservazione dell’archivio</value>
+    <value>Riservato alla conservazione dello spazio di archiviazione</value>
     <comment>The compute balance page and the compute plan sheets (T7 and T63 to T67 in DESIGN-UI.md): the label of the amount set aside, beside the enclaves' reserves, for the time that stored files may be kept after they are deleted or after the balance ran out.</comment>
   </data>
   <data name="compute_takes_over_app_store" xml:space="preserve">
@@ -10933,7 +10941,7 @@ modo giusto</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). Renews the first value</comment>
   </data>
   <data name="compute_tier_reserve" xml:space="preserve">
-    <value>Prenota questo mese · {} per 30 giorni</value>
+    <value>Riserva questo mese · {} per 30 giorni</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). Reserve this month · the first value for 30 days</comment>
   </data>
   <data name="compute_tier_reserved" xml:space="preserve">
@@ -15370,7 +15378,7 @@ modo giusto</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. That card's text.</comment>
   </data>
   <data name="git_provider_keys" xml:space="preserve">
-    <value>Chiavi dei fornitori</value>
+    <value>Chiavi dei provider</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. One of the links: the person's own keys for AI model providers.</comment>
   </data>
   <data name="git_refused_address" xml:space="preserve">
@@ -15482,7 +15490,7 @@ modo giusto</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. That section while empty.</comment>
   </data>
   <data name="git_repositories_note" xml:space="preserve">
-    <value>I tuoi agenti possono leggere un repository di questo elenco senza chiedere. Ogni push ti viene comunque chiesto.</value>
+    <value>I tuoi agenti possono leggere un repository di questo elenco senza chiedere. Per ogni push ti viene comunque chiesta conferma.</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under it. A push sends commits to the host.</comment>
   </data>
   <data name="git_repository_add" xml:space="preserve">
@@ -17737,7 +17745,7 @@ ti abbiamo inviato per verificare la tua identità.</value>
     <comment>The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: why there is none. The person's own settings of their models, which they can change, let none of URnetwork's models through.</comment>
   </data>
   <data name="model_none_plans" xml:space="preserve">
-    <value>Collega il tuo abbonamento o la tua chiave di un fornitore</value>
+    <value>Collega il tuo abbonamento o la tua chiave di un provider</value>
     <comment>The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: a button that opens the page where they connect a subscription that they already have, such as ChatGPT, or a key from their own account at an AI company.</comment>
   </data>
   <data name="model_none_unread" xml:space="preserve">
@@ -17997,7 +18005,7 @@ ti abbiamo inviato per verificare la tua identità.</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under URnetwork or an exit: what the AI company sees.</comment>
   </data>
   <data name="models_exits_tee" xml:space="preserve">
-    <value>Il fornitore non vede mai il tuo indirizzo: lo chiama l’intermediario di URnetwork</value>
+    <value>Il provider non vede mai il tuo indirizzo: lo chiama l’intermediario di URnetwork</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. For a provider whose models run in a TEE: URnetwork's broker calls the provider, so the provider never sees the person's address; the way chosen covers only the path to the broker.</comment>
   </data>
   <data name="models_exits_title" xml:space="preserve">
@@ -18133,7 +18141,7 @@ ti abbiamo inviato per verificare la tua identità.</value>
     <comment>Settings for the model picker and where computing is permitted. TEE means trusted execution environment. Holder means the organization in physical possession of a machine.</comment>
   </data>
   <data name="models_residency_line" xml:space="preserve">
-    <value>Le restrizioni escludono i detentori anonimi e i fornitori senza TEE. La sola dichiarazione del venditore sulla posizione delle macchine non è mai una prova.</value>
+    <value>Le restrizioni escludono i detentori anonimi e i provider senza TEE. La sola dichiarazione del venditore sulla posizione delle macchine non è mai una prova.</value>
     <comment>Settings for the model picker and where computing is permitted. TEE means trusted execution environment. Holder means the organization in physical possession of a machine.</comment>
   </data>
   <data name="models_residency_off_holder" xml:space="preserve">
@@ -18418,11 +18426,11 @@ Richiedi il tuo bonus creando una rete!</value>
     <comment>Create Network Form</comment>
   </data>
   <data name="network_pair_explained" xml:space="preserve">
-    <value>I dispositivi abbinati accedono ai servizi e agli agenti reciproci e leggono la posta dal dispositivo che la riceve. Ciascuno conserva il proprio spazio.</value>
+    <value>I dispositivi abbinati accedono ai servizi e agli agenti reciproci e leggono la posta dal dispositivo che la riceve. Ciascuno conserva il proprio spazio di archiviazione.</value>
     <comment>Paired devices in the desktop app (ST18).</comment>
   </data>
   <data name="network_pair_indexer" xml:space="preserve">
-    <value>Un indicizzatore gestisce un unico spazio per tutti i dispositivi e sostituisce questi abbinamenti.</value>
+    <value>Un indicizzatore gestisce un unico spazio di archiviazione per tutti i dispositivi e sostituisce questi abbinamenti.</value>
     <comment>Paired devices in the desktop app (ST18).</comment>
   </data>
   <data name="network_pair_match" xml:space="preserve">
@@ -18798,7 +18806,7 @@ Richiedi il tuo bonus creando una rete!</value>
     <comment>Settings &gt; Other devices, the plan: the title over the security keys that go with the device. Each has a switch</comment>
   </data>
   <data name="other_device_kind_delegation" xml:space="preserve">
-    <value>Autorizzazione concessa</value>
+    <value>Autorizzazione che ha concesso</value>
     <comment>Settings &gt; Other devices, the plan: a line for permission the device had given to another</comment>
   </data>
   <data name="other_device_kind_recovery" xml:space="preserve">
@@ -19026,7 +19034,7 @@ Richiedi il tuo bonus creando una rete!</value>
     <comment>Android Model providers and the charge summary on Compute balance. Device ceiling</comment>
   </data>
   <data name="overrun_changed" xml:space="preserve">
-    <value>Il fornitore è cambiato o non è stato possibile verificare la scelta. Ricontrolla.</value>
+    <value>Il provider è cambiato o non è stato possibile verificare la scelta. Ricontrolla.</value>
     <comment>Android Model providers and the charge summary on Compute balance. The provider changed or the choice couldn’t be verified. Review it again.</comment>
   </data>
   <data name="overrun_charged" xml:space="preserve">
@@ -19038,7 +19046,7 @@ Richiedi il tuo bonus creando una rete!</value>
     <comment>Android Model providers and the charge summary on Compute balance. Daily budget</comment>
   </data>
   <data name="overrun_effects" xml:space="preserve">
-    <value>Senza {} le chiamate passano agli altri fornitori scelti o si fermano.</value>
+    <value>Senza {} le chiamate passano agli altri provider scelti o si fermano.</value>
     <comment>Android Model providers and the charge summary on Compute balance. Stopping {provider} moves your network’s calls to the other providers you set, or stops them. {provider} is a direct model provider name.</comment>
   </data>
   <data name="overrun_hardware" xml:space="preserve">
@@ -19070,7 +19078,7 @@ Richiedi il tuo bonus creando una rete!</value>
     <comment>Android Model providers and the charge summary on Compute balance. Never charged past a budget</comment>
   </data>
   <data name="overrun_none" xml:space="preserve">
-    <value>Nessun fornitore interrotto o in pausa.</value>
+    <value>Nessun provider interrotto o in pausa.</value>
     <comment>The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: over the list of providers when none of them is stopped or paused.</comment>
   </data>
   <data name="overrun_notice" xml:space="preserve">
@@ -19134,7 +19142,7 @@ Richiedi il tuo bonus creando una rete!</value>
     <comment>Android Model providers and the charge summary on Compute balance. Tagged device</comment>
   </data>
   <data name="overrun_title" xml:space="preserve">
-    <value>Fornitori di modelli</value>
+    <value>Provider di modelli</value>
     <comment>Android Model providers and the charge summary on Compute balance. Model providers</comment>
   </data>
   <data name="overrun_title_admin" xml:space="preserve">
@@ -19150,7 +19158,7 @@ Richiedi il tuo bonus creando una rete!</value>
     <comment>Android Model providers and the charge summary on Compute balance. Last 30 days · {count} over budget · {amount} total excess {count} is the overrun count. {amount} is a USD amount already formatted.</comment>
   </data>
   <data name="overrun_unread" xml:space="preserve">
-    <value>Impossibile leggere i fornitori.</value>
+    <value>Impossibile leggere i provider.</value>
     <comment>The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: in place of the list of providers, which couldn't be read. A Retry button is beside it.</comment>
   </data>
   <data name="paid_in_usdc_on_solana" xml:space="preserve">
@@ -19307,7 +19315,7 @@ eseguito sui dispositivi della community in un'ampia scelta di paesi.</value>
     <comment>Sign-up pages: the marketing opt-out switch shown at collection, on by default.</comment>
   </data>
   <data name="picker_alternates" xml:space="preserve">
-    <value>Altri fornitori di questo modello</value>
+    <value>Altri provider di questo modello</value>
     <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over the other companies that run the same model, which its calls may go to too.</comment>
   </data>
   <data name="picker_build" xml:space="preserve">
@@ -19359,7 +19367,7 @@ eseguito sui dispositivi della community in un'ampia scelta di paesi.</value>
     <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over the models of the person's own subscriptions with other companies.</comment>
   </data>
   <data name="picker_group_providers" xml:space="preserve">
-    <value>Dai fornitori</value>
+    <value>Dai provider</value>
     <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over the models that run on their makers' own servers.</comment>
   </data>
   <data name="picker_group_tee" xml:space="preserve">
@@ -21459,7 +21467,7 @@ eseguito sui dispositivi della community in un'ampia scelta di paesi.</value>
     <comment>The provider says that the limit the person set there, or their credit there, is used up.</comment>
   </data>
   <data name="provider_key_error_listed" xml:space="preserve">
-    <value>Questo fornitore è nell’elenco. Collegalo da lì.</value>
+    <value>Questo provider è nell’elenco. Collegalo da lì.</value>
     <comment>When a web address the person entered is that of a provider with a row of its own, such as Anthropic.</comment>
   </data>
   <data name="provider_key_error_many_models" xml:space="preserve">
@@ -21699,7 +21707,7 @@ eseguito sui dispositivi della community in un'ampia scelta di paesi.</value>
     <comment>The label of a field, for a key that belongs to a whole organization: the id of the workspace at the provider that calls are made in.</comment>
   </data>
   <data name="provider_keys_about" xml:space="preserve">
-    <value>I tuoi agenti possono usare i modelli con la tua chiave presso un fornitore. Il fornitore addebita a te e il tuo saldo di calcolo non viene usato.</value>
+    <value>I tuoi agenti possono usare i modelli con la tua chiave presso un provider. Il provider addebita a te e il tuo saldo di calcolo non viene usato.</value>
     <comment>Under the list of the person's own provider keys: what they are for, who bills, and that credit bought from URnetwork (the compute balance) isn't used.</comment>
   </data>
   <data name="provider_keys_add" xml:space="preserve">
@@ -23586,7 +23594,7 @@ contenuti del mondo</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. A file the sidecar saved on this device is damaged, so it cannot connect; it tries again later.</comment>
   </data>
   <data name="sidecar_state_team_unpaid" xml:space="preserve">
-    <value>Questo team non è ancora stato pagato. Quando avrà un piano Team, potrai configurare questo dispositivo.</value>
+    <value>Nessuno ha ancora pagato per questo team. Quando avrà un piano Team, potrai configurare questo dispositivo.</value>
     <comment>In place of Burner, Bot or the page that sets up a device: this would be the first device of a network that was made a team, and nobody has bought its Team plan yet. Nothing was set up. The person who reads it may be the owner or anybody else in the team.</comment>
   </data>
   <data name="sidecar_state_unavailable" xml:space="preserve">
@@ -25168,7 +25176,7 @@ come dovrebbe essere.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): a switch, on by default, for whether the storage this phone holds goes into the phone's own operating-system backup.</comment>
   </data>
   <data name="storage_being_set_up" xml:space="preserve">
-    <value>Il tuo archivio privato è ancora in fase di configurazione. Riprova tra un momento.</value>
+    <value>Il tuo spazio di archiviazione privato è ancora in fase di configurazione. Riprova tra un momento.</value>
     <comment>In place of a person's saved chats, programs and the like, in the Bot tab and on ur.io, while there is nowhere to keep them yet. Their private storage, which only their own devices can read, is made by the device they set up first. That is still running and finishes by itself.</comment>
   </data>
   <data name="storage_cache_cap" xml:space="preserve">
@@ -25260,7 +25268,7 @@ come dovrebbe essere.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md), under the line naming the person's Google Cloud VM that holds their data: what Google Cloud can and cannot see. Google Cloud is a product name.</comment>
   </data>
   <data name="storage_devices_own" xml:space="preserve">
-    <value>Ogni dispositivo tiene il proprio. Abbinali per raggiungerne uno da un altro, o configura un indicizzatore per tenere un solo spazio per tutti.</value>
+    <value>Ogni dispositivo tiene il proprio. Abbinali per raggiungerne uno da un altro, o configura un indicizzatore per tenere un solo spazio di archiviazione per tutti.</value>
     <comment>Account &gt; Storage, when the person's devices each keep their own storage and can be paired</comment>
   </data>
   <data name="storage_enclave_cloud_aws" xml:space="preserve">
@@ -25276,11 +25284,11 @@ come dovrebbe essere.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on an indexer enclave, a sealed confidential machine, rented from the compute provider {provider} (a company name, such as Hippius).</comment>
   </data>
   <data name="storage_ends_on" xml:space="preserve">
-    <value>Questo spazio termina il {}, a meno che tu non lo sposti.</value>
+    <value>Questo spazio di archiviazione termina il {}, a meno che tu non lo sposti.</value>
     <comment>Account &gt; Storage: when a provider deletes the storage, or a plan's hosted storage ends, unless it was moved before; {date} is a date</comment>
   </data>
   <data name="storage_export_about" xml:space="preserve">
-    <value>Una copia sigillata di tutto lo spazio della tua rete in una cartella a tua scelta. Resta cifrata: solo le chiavi della tua rete la aprono. Puoi ripristinarla solo finché lo spazio della tua rete è sui tuoi dispositivi, non più quando è sui nostri server.</value>
+    <value>Una copia sigillata di tutto lo spazio di archiviazione della tua rete in una cartella a tua scelta. Resta cifrata: solo le chiavi della tua rete la aprono. Puoi ripristinarla solo finché lo spazio di archiviazione della tua rete è sui tuoi dispositivi, non più quando è sui nostri server.</value>
     <comment>Account &gt; Storage, Export: what it does. The last sentence says until when the copy can be restored</comment>
   </data>
   <data name="storage_export_choose" xml:space="preserve">
@@ -25312,7 +25320,7 @@ come dovrebbe essere.</value>
     <comment>Account &gt; Storage, the Export row while it runs; {size} is how much was written so far</comment>
   </data>
   <data name="storage_finish_first_device" xml:space="preserve">
-    <value>Apri URnetwork sul dispositivo che hai configurato per primo. Completerà la configurazione del tuo archivio privato.</value>
+    <value>Apri URnetwork sul dispositivo che hai configurato per primo. Completerà la configurazione del tuo spazio di archiviazione privato.</value>
     <comment>In place of a person's saved chats, programs and the like, in the Bot tab and on ur.io, while there is nowhere to keep them yet. Their private storage, which only their own devices can read, is made by the device they set up first. This device can't make it, so the person has to open the app on the other one. "The device you set up first" is the first one of theirs that they signed in on and set up, not the first in a list.</comment>
   </data>
   <data name="storage_full_body" xml:space="preserve">
@@ -25328,7 +25336,7 @@ come dovrebbe essere.</value>
     <comment>Account &gt; Storage: the storage a compute plan or Team keeps for the network</comment>
   </data>
   <data name="storage_hosted_line" xml:space="preserve">
-    <value>I piani di calcolo e Team conservano una copia ospitata del tuo archivio, crittografata in modo che solo i tuoi dispositivi possano leggerla.</value>
+    <value>I piani di calcolo e Team conservano una copia ospitata del tuo spazio di archiviazione, crittografata in modo che solo i tuoi dispositivi possano leggerla.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md) on a compute plan and on Team: what hosted storage is. Pro has none, its storage stays on the person’s devices. The compute plans are named as in compute_plans_title; Team is a plan’s name.</comment>
   </data>
   <data name="storage_included" xml:space="preserve">
@@ -25336,7 +25344,7 @@ come dovrebbe essere.</value>
     <comment>On the Storage page: what is stored with URnetwork, and what the plan includes, such as 3.2 GB of 10 GB.</comment>
   </data>
   <data name="storage_indexer" xml:space="preserve">
-    <value>Indicizzatore dello spazio</value>
+    <value>Indicizzatore di archiviazione</value>
     <comment>Account &gt; Storage: the row for the device that keeps one storage for all the person's devices, a feature name</comment>
   </data>
   <data name="storage_kept_shared" xml:space="preserve">
@@ -25348,19 +25356,19 @@ come dovrebbe essere.</value>
     <comment>In the row of a storage that this device keeps beside the one it uses, after a try to delete it: the device can't look into it, so it can't tell who uses it, and nothing was deleted.</comment>
   </data>
   <data name="storage_key_no_device" xml:space="preserve">
-    <value>Non ci risulta un altro tuo dispositivo che abbia la chiave del tuo archivio privato. Apri gli altri tuoi dispositivi: uno di loro potrebbe averla ancora.</value>
+    <value>Non ci risulta un altro tuo dispositivo che abbia la chiave del tuo spazio di archiviazione privato. Apri gli altri tuoi dispositivi: uno di loro potrebbe averla ancora.</value>
     <comment>In place of a person's saved chats, programs and the like, in the Bot tab and on ur.io, on a device they added. Their private storage exists, but this device doesn't have the key that opens it, and we know of no other device of theirs that has it. We can't be sure: a device that was turned off early may have the key and not be known. So never say here that the key or the storage is lost. Opening a device that has the key passes it on by itself. The key is a cryptographic one: nobody types it or sees it. storage_key_other_device is the sentence when such a device is known.</comment>
   </data>
   <data name="storage_key_other_device" xml:space="preserve">
-    <value>Apri URnetwork su un altro dei tuoi dispositivi. Darà a questo la chiave del tuo archivio privato.</value>
+    <value>Apri URnetwork su un altro dei tuoi dispositivi. Darà a questo la chiave del tuo spazio di archiviazione privato.</value>
     <comment>In place of a person's saved chats, programs and the like, in the Bot tab and on ur.io, on a device they added. Their private storage exists, and only their own devices hold the key that opens it. This device doesn't have that key yet. Any other device of theirs that has it passes it on by itself once the app is open there. The key is a cryptographic one: nobody types it or sees it.</comment>
   </data>
   <data name="storage_keys_missing" xml:space="preserve">
-    <value>Lo spazio di questo telefono è tornato dal backup, ma le sue chiavi no. Il recupero le riporta; senza, questo spazio non si può leggere.</value>
+    <value>Lo spazio di archiviazione di questo telefono è tornato dal backup, ma le sue chiavi no. Il recupero le riporta; senza, questo spazio non si può leggere.</value>
     <comment>Account &gt; Storage, on a phone restored from its backup without its keys</comment>
   </data>
   <data name="storage_keys_missing_computer" xml:space="preserve">
-    <value>Lo spazio di questo computer è tornato dal backup, ma le sue chiavi no. Il recupero le riporta; senza, questo spazio non si può leggere.</value>
+    <value>Lo spazio di archiviazione di questo computer è tornato dal backup, ma le sue chiavi no. Il recupero le riporta; senza, questo spazio non si può leggere.</value>
     <comment>Account, Storage, on a computer whose files were restored from a backup without the keys, which the backup never holds.</comment>
   </data>
   <data name="storage_kind_directory" xml:space="preserve">
@@ -25436,7 +25444,7 @@ come dovrebbe essere.</value>
     <comment>Beside the running progress, for about a minute.</comment>
   </data>
   <data name="storage_move_ask_action" xml:space="preserve">
-    <value>Sposta lo spazio di questo dispositivo</value>
+    <value>Sposta lo spazio di archiviazione di questo dispositivo</value>
     <comment>Button under storage_move_ask_body; beside it not_now.</comment>
   </data>
   <data name="storage_move_ask_body" xml:space="preserve">
@@ -25444,7 +25452,7 @@ come dovrebbe essere.</value>
     <comment>Under storage_move_ask_title. {size} is what the device holds.</comment>
   </data>
   <data name="storage_move_ask_title" xml:space="preserve">
-    <value>Spostare su URnetwork anche lo spazio di questo dispositivo?</value>
+    <value>Spostare su URnetwork anche lo spazio di archiviazione di questo dispositivo?</value>
     <comment>Title of the page on the person's second device, after their first device's storage has moved.</comment>
   </data>
   <data name="storage_move_blocked_busy" xml:space="preserve">
@@ -25456,7 +25464,7 @@ come dovrebbe essere.</value>
     <comment>In place of the offer: another device holds the storage. “Team” is the plan.</comment>
   </data>
   <data name="storage_move_blocked_device_pro" xml:space="preserve">
-    <value>Solo {0} può spostarlo. Apri URnetwork lì e scegli “{1}” in Spazio di archiviazione.</value>
+    <value>Solo {0} può spostarlo. Apri URnetwork lì e scegli “{1}” in Archiviazione.</value>
     <comment>As storage_move_blocked_device, for Pro. {button} is storage_move_to_urnetwork.</comment>
   </data>
   <data name="storage_move_blocked_let_in" xml:space="preserve">
@@ -25464,11 +25472,11 @@ come dovrebbe essere.</value>
     <comment>In place of the offer: that device signed in and waits to be let into the network.</comment>
   </data>
   <data name="storage_move_blocked_owner" xml:space="preserve">
-    <value>Solo un proprietario di questa rete può spostarne lo spazio.</value>
+    <value>Solo un proprietario di questa rete può spostarne lo spazio di archiviazione.</value>
     <comment>In place of the offer. “Owner” is the role.</comment>
   </data>
   <data name="storage_move_blocked_refused" xml:space="preserve">
-    <value>URnetwork non può prendere in carico questo spazio. Non si è perso nulla e resta dov’è.</value>
+    <value>URnetwork non può prendere in carico questo spazio di archiviazione. Non si è perso nulla e resta dov’è.</value>
     <comment>In place of the offer: URnetwork's servers refused the storage.</comment>
   </data>
   <data name="storage_move_blocked_repo_admin" xml:space="preserve">
@@ -25588,7 +25596,7 @@ come dovrebbe essere.</value>
     <comment>Moving storage: this device may not run the move</comment>
   </data>
   <data name="storage_move_not_on_phone" xml:space="preserve">
-    <value>Questo telefono non può ancora spostare il suo spazio. Resta su questo telefono.</value>
+    <value>Questo telefono non può ancora spostare il suo spazio di archiviazione. Resta su questo telefono.</value>
     <comment>Moving storage (ST7) on a phone, whose storage can’t be moved yet by it or by another device. The second sentence is about that storage.</comment>
   </data>
   <data name="storage_move_now" xml:space="preserve">
@@ -25632,7 +25640,7 @@ come dovrebbe essere.</value>
     <comment>As storage_move_offer_here, for a person on Pro. {included} is the size that the plan includes, such as 10 GB.</comment>
   </data>
   <data name="storage_move_offer_included" xml:space="preserve">
-    <value>{} di spazio presso URnetwork sono inclusi nel tuo piano.</value>
+    <value>{} di spazio di archiviazione presso URnetwork sono inclusi nel tuo piano.</value>
     <comment>Line of the offer: what the plan includes, such as 10 GB.</comment>
   </data>
   <data name="storage_move_offer_keep_on" xml:space="preserve">
@@ -25684,15 +25692,15 @@ come dovrebbe essere.</value>
     <comment>As storage_move_offer_here_pro, where another device holds the storage.</comment>
   </data>
   <data name="storage_move_offer_title" xml:space="preserve">
-    <value>Il tuo spazio passa prima a URnetwork</value>
+    <value>Il tuo spazio di archiviazione passa prima a URnetwork</value>
     <comment>Title of the page that opens before the purchase of a Team, where the person's storage is still on their own device and has to move to URnetwork's servers.</comment>
   </data>
   <data name="storage_move_offer_title_pro" xml:space="preserve">
-    <value>Sposta il tuo spazio su URnetwork</value>
+    <value>Sposta il tuo spazio di archiviazione su URnetwork</value>
     <comment>Title of the same page for a person on Pro, who opened it from the Storage page: nothing is bought.</comment>
   </data>
   <data name="storage_move_open_there" xml:space="preserve">
-    <value>Apri URnetwork su {} e tienilo aperto finché il tuo spazio non è stato spostato.</value>
+    <value>Apri URnetwork su {} e tienilo aperto finché il tuo spazio di archiviazione non è stato spostato.</value>
     <comment>On another device: the phone that does the moving is away.</comment>
   </data>
   <data name="storage_move_pause" xml:space="preserve">
@@ -25704,7 +25712,7 @@ come dovrebbe essere.</value>
     <comment>Button under storage_move_wait_session: ends the agent's current answer; the person can go on in the session later.</comment>
   </data>
   <data name="storage_move_readmit" xml:space="preserve">
-    <value>Gli agenti e i server ammessi solo dal vecchio spazio vanno ammessi di nuovo.</value>
+    <value>Gli agenti e i server ammessi solo dal vecchio spazio di archiviazione vanno ammessi di nuovo.</value>
     <comment>Moving storage, done: agents and servers that only the old storage let in</comment>
   </data>
   <data name="storage_move_reconnect" xml:space="preserve">
@@ -25760,15 +25768,15 @@ come dovrebbe essere.</value>
     <comment>Button where the person can't help the move themselves. It opens a message to Support that they read and send.</comment>
   </data>
   <data name="storage_move_support_text" xml:space="preserve">
-    <value>Lo spostamento del mio spazio su URnetwork si è fermato su {0}. Motivo: {1}</value>
+    <value>Lo spostamento del mio spazio di archiviazione su URnetwork si è fermato su {0}. Motivo: {1}</value>
     <comment>The text that the button Contact Support fills in, in the person's words. {reason} is a short code and stays as it is.</comment>
   </data>
   <data name="storage_move_switch" xml:space="preserve">
-    <value>Questo dispositivo sta passando, ci vuole circa un minuto. Puoi leggere tutto. Quello che scrivi ora viene salvato qui e inviato dopo.</value>
+    <value>Questo dispositivo sta passando al nuovo spazio, ci vuole circa un minuto. Puoi leggere tutto. Quello che scrivi ora viene salvato qui e inviato dopo.</value>
     <comment>On the second device, near the end of its part.</comment>
   </data>
   <data name="storage_move_title" xml:space="preserve">
-    <value>Sposta lo spazio</value>
+    <value>Sposta lo spazio di archiviazione</value>
     <comment>The page that moves storage from one device or plan to another: its title</comment>
   </data>
   <data name="storage_move_to_here" xml:space="preserve">
@@ -25812,11 +25820,11 @@ come dovrebbe essere.</value>
     <comment>What a running move waits for.</comment>
   </data>
   <data name="storage_move_wait_credit" xml:space="preserve">
-    <value>Il tuo credito non basta ancora per lo spazio. Aggiungi {} e lo spostamento riprende.</value>
+    <value>Il tuo credito non basta ancora per lo spazio di archiviazione. Aggiungi {} e lo spostamento riprende.</value>
     <comment>What a running move waits for. {amount} is money, such as $1.20.</comment>
   </data>
   <data name="storage_move_wait_first" xml:space="preserve">
-    <value>Quello che è su questo dispositivo segue quando lo spazio del tuo primo dispositivo è stato spostato.</value>
+    <value>Quello che è su questo dispositivo segue quando lo spazio di archiviazione del tuo primo dispositivo è stato spostato.</value>
     <comment>On the person's second device, before its part begins.</comment>
   </data>
   <data name="storage_move_wait_payment" xml:space="preserve">
@@ -25832,15 +25840,15 @@ come dovrebbe essere.</value>
     <comment>As storage_move_wait_room, for another device.</comment>
   </data>
   <data name="storage_move_wait_server" xml:space="preserve">
-    <value>URnetwork non risponde in questo momento. Si riprova da solo.</value>
+    <value>URnetwork non risponde in questo momento. Il tentativo si ripete automaticamente.</value>
     <comment>What a running move waits for: URnetwork's servers.</comment>
   </data>
   <data name="storage_move_wait_session" xml:space="preserve">
-    <value>Questo dispositivo passa quando questa sessione è in pausa o finita: {}</value>
+    <value>Questo dispositivo passa al nuovo spazio quando questa sessione è in pausa o finita: {}</value>
     <comment>On the second device. A session is a piece of work with an AI agent; {name} is its title.</comment>
   </data>
   <data name="storage_move_wait_session_more" xml:space="preserve">
-    <value>Questo dispositivo passa quando queste sessioni sono in pausa o finite: {0} e altre {1}</value>
+    <value>Questo dispositivo passa al nuovo spazio quando queste sessioni sono in pausa o finite: {0} e altre {1}</value>
     <comment>As storage_move_wait_session, for several. {count} is how many there are beside {name}, 1 or more.</comment>
   </data>
   <data name="storage_move_wait_unmetered" xml:space="preserve">
@@ -25956,7 +25964,7 @@ come dovrebbe essere.</value>
     <comment>Account › Storage › Paired devices (ST18). Paired</comment>
   </data>
   <data name="storage_pair_replaced" xml:space="preserve">
-    <value>Un indicizzatore sostituisce l’abbinamento con un archivio condiviso da tutti i dispositivi.</value>
+    <value>Un indicizzatore sostituisce l’abbinamento con uno spazio di archiviazione condiviso da tutti i dispositivi.</value>
     <comment>Account › Storage › Paired devices (ST18). A store indexer replaces pairing with shared storage for all your devices.</comment>
   </data>
   <data name="storage_pair_start" xml:space="preserve">
@@ -25972,7 +25980,7 @@ come dovrebbe essere.</value>
     <comment>Account › Storage › Paired devices (ST18). Unpair</comment>
   </data>
   <data name="storage_pair_unpair_body" xml:space="preserve">
-    <value>Dopo, nessuno dei due dispositivi raggiunge servizi, agenti o posta dell’altro. Ciascuno tiene il proprio spazio.</value>
+    <value>Dopo, nessuno dei due dispositivi raggiunge servizi, agenti o posta dell’altro. Ciascuno tiene il proprio spazio di archiviazione.</value>
     <comment>Paired devices: what follows from unpairing, before the person confirms</comment>
   </data>
   <data name="storage_pair_unpair_title" xml:space="preserve">
@@ -25992,7 +26000,7 @@ come dovrebbe essere.</value>
     <comment>Account &gt; Storage: the row for the storage this device holds</comment>
   </data>
   <data name="storage_part_unread" xml:space="preserve">
-    <value>Non è stato possibile leggere parte del tuo archivio.</value>
+    <value>Non è stato possibile leggere parte del tuo spazio di archiviazione.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): part of what the screen shows (such as the migrations or the paired devices) could not be read; the reason follows in the app's own words.</comment>
   </data>
   <data name="storage_repo_checked" xml:space="preserve">
@@ -26080,7 +26088,7 @@ come dovrebbe essere.</value>
     <comment>The page "Restore from an export", for a person whose only device is this one: refused, because there is storage on this device already. 'Another program' is another program of this app, such as its command line</comment>
   </data>
   <data name="storage_restore_indexer_app" xml:space="preserve">
-    <value>Questa esportazione proviene da un indicizzatore dello spazio. Non può essere ripristinata su questo dispositivo.</value>
+    <value>Questa esportazione proviene da un indicizzatore di archiviazione. Non può essere ripristinata su questo dispositivo.</value>
     <comment>The page "Restore from an export", for a person whose only device is this one: refused. A store indexer is a server that kept the network's storage</comment>
   </data>
   <data name="storage_restore_known_app" xml:space="preserve">
@@ -26224,7 +26232,7 @@ come dovrebbe essere.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): the app could not read where the network's data lives. A Retry button follows.</comment>
   </data>
   <data name="storage_use" xml:space="preserve">
-    <value>Usa questo spazio</value>
+    <value>Usa questo spazio di archiviazione</value>
     <comment>A button beside one of two storages that this device keeps: from then on the device uses this one.</comment>
   </data>
   <data name="storage_used_now" xml:space="preserve">
@@ -26372,7 +26380,7 @@ come dovrebbe essere.</value>
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. An item could not be deleted at support. The app's own message is beneath it. {entry} is the item's number, such as 100171.</comment>
   </data>
   <data name="support_delete_text" xml:space="preserve">
-    <value>L’assistenza elimina la sua copia di messaggi, file e log. La registrazione nella tua cassaforte resta.</value>
+    <value>L’assistenza elimina la sua copia di messaggi, file e log. La copia nella tua cassaforte resta.</value>
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. The dialog that asks before an item is deleted: what goes, at support, and what stays, the person's own sealed record of what they sent. The vault is where the person's devices keep it.</comment>
   </data>
   <data name="support_delete_title" xml:space="preserve">
@@ -26396,31 +26404,31 @@ come dovrebbe essere.</value>
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md) on ur.io/app, where nothing can be attached to a message. Support is the support team, not backing. Shown while the person has written nothing yet.</comment>
   </data>
   <data name="support_erase" xml:space="preserve">
-    <value>Cancella la mia registrazione</value>
+    <value>Cancella la mia copia</value>
     <comment>The Support tab (S1). The button that erases the person's own record of a deleted item.</comment>
   </data>
   <data name="support_erase_done" xml:space="preserve">
-    <value>La tua registrazione di #{} è stata cancellata.</value>
+    <value>La tua copia di #{} è stata cancellata.</value>
     <comment>The Support tab (S1). The person's own record of a deleted item is gone. {entry} is the item's number.</comment>
   </data>
   <data name="support_erase_failed" xml:space="preserve">
-    <value>Impossibile cancellare la tua registrazione di #{}.</value>
+    <value>Impossibile cancellare la tua copia di #{}.</value>
     <comment>The Support tab (S1). The person's own record of a deleted item could not be erased. {entry} is the item's number.</comment>
   </data>
   <data name="support_erase_runs" xml:space="preserve">
-    <value>Cancellazione della tua registrazione di #{}…</value>
+    <value>Cancellazione della tua copia di #{}…</value>
     <comment>The Support tab (S1). The person's own record of a deleted item is being erased from their devices. {entry} is the item's number.</comment>
   </data>
   <data name="support_erase_team" xml:space="preserve">
-    <value>Il registro del tuo team ne conserva una riga finché un admin non la cancella.</value>
+    <value>Il registro del tuo team ne conserva una riga finché un amministratore non la cancella.</value>
     <comment>The Support tab (S1). A note under the erasure of a person's own record: their team's record keeps one line that the item existed, until an admin of the team erases it.</comment>
   </data>
   <data name="support_erase_text" xml:space="preserve">
-    <value>L’assistenza ha eliminato la sua copia di #{}. La tua cassaforte contiene ancora la tua registrazione. La cancellazione non si può annullare.</value>
+    <value>L’assistenza ha eliminato la sua copia di #{}. La tua cassaforte contiene ancora la tua copia. La cancellazione non si può annullare.</value>
     <comment>The Support tab (S1). Under "Erase your record too?". {entry} is the item's number, such as 100171.</comment>
   </data>
   <data name="support_erase_title" xml:space="preserve">
-    <value>Cancellare anche la tua registrazione?</value>
+    <value>Cancellare anche la tua copia?</value>
     <comment>The Support tab (S1). A sheet after an item was deleted at support: it asks whether to erase the person's own record of it too. The record is the copy their own devices keep in their vault.</comment>
   </data>
   <data name="support_exposed" xml:space="preserve">
@@ -27244,7 +27252,7 @@ come dovrebbe essere.</value>
     <comment>Account Team (A4): three-seat Google Play subscription and where to buy additional seats.</comment>
   </data>
   <data name="team_create_storage" xml:space="preserve">
-    <value>Con Community, ogni dispositivo continua a usare il proprio spazio finché non termina il trasferimento nello spazio ospitato di Team.</value>
+    <value>Con Community, ogni dispositivo continua a usare il proprio spazio di archiviazione finché non termina il trasferimento nello spazio ospitato di Team.</value>
     <comment>Account Team (A4): the per-device storage move from Community to Team.</comment>
   </data>
   <data name="team_create_upgrade" xml:space="preserve">
@@ -27420,11 +27428,11 @@ come dovrebbe essere.</value>
     <comment>Team, People (owner decision 1315): a note above the list while the team has only one Owner, for somebody who can change that. Making somebody an Owner takes an Owner’s signature, so a team whose only Owner is gone can never name another. Owner is the role team_people_role_owner; the recovery key is the one a person keeps for the time when their devices are lost.</comment>
   </data>
   <data name="team_own_keys" xml:space="preserve">
-    <value>Chiavi dei fornitori personali dei membri</value>
+    <value>Chiavi dei provider personali dei membri</value>
     <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. The switch's name.</comment>
   </data>
   <data name="team_own_keys_about" xml:space="preserve">
-    <value>I membri possono usare agenti con una chiave del proprio account presso un fornitore. In quel caso il fornitore addebita i costi a loro, non al team.</value>
+    <value>I membri possono usare agenti con una chiave del proprio account presso un provider. In quel caso il provider addebita i costi a loro, non al team.</value>
     <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch's name: what it allows and who is billed.</comment>
   </data>
   <data name="team_own_keys_elsewhere" xml:space="preserve">
@@ -27440,7 +27448,7 @@ come dovrebbe essere.</value>
     <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. The question before the switch is turned off.</comment>
   </data>
   <data name="team_own_keys_some" xml:space="preserve">
-    <value>Le regole del tuo team consentono solo le chiavi di alcuni fornitori.</value>
+    <value>Le regole del tuo team consentono solo le chiavi di alcuni provider.</value>
     <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch while it is on: the team's access rules have a list of AI providers, and a member's key works for those on it only.</comment>
   </data>
   <data name="team_own_keys_who" xml:space="preserve">
@@ -30215,7 +30223,7 @@ come dovrebbe essere.</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): as tuning_pause_plan, where the end is known. {time} is a day and a time.</comment>
   </data>
   <data name="tuning_pause_refused" xml:space="preserve">
-    <value>Il fornitore ha rifiutato il modello o la chiave</value>
+    <value>Il provider ha rifiutato il modello o la chiave</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the AI provider refused the model or the person's key.</comment>
   </data>
   <data name="tuning_pause_restarted" xml:space="preserve">
@@ -30243,7 +30251,7 @@ come dovrebbe essere.</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-COMPUTE.md, 55.9 and 55.16), showing another computer of the person: who pays for the calls of a tuning: nobody. {device} is that computer's name.</comment>
   </data>
   <data name="tuning_pays_key" xml:space="preserve">
-    <value>Ogni chiamata viene addebitata alla tua chiave dal suo fornitore.</value>
+    <value>Ogni chiamata viene addebitata alla tua chiave dal suo provider.</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): who pays for the calls of a tuning: the person, at the AI provider their key is from.</comment>
   </data>
   <data name="tuning_pays_plan" xml:space="preserve">
@@ -30263,7 +30271,7 @@ come dovrebbe essere.</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): the heading over the file that is sent, shown whole.</comment>
   </data>
   <data name="tuning_send_line" xml:space="preserve">
-    <value>Può portare a impostazioni migliori per tutti. La tua chiave, la sua etichetta e l’indirizzo del tuo fornitore non sono mai inclusi.</value>
+    <value>Può portare a impostazioni migliori per tutti. La tua chiave, la sua etichetta e l’indirizzo del tuo provider non sono mai inclusi.</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): on the page that sends a tuning's result: why to send it, and what is never in it. The key is the person's key at an AI provider.</comment>
   </data>
   <data name="tuning_send_message" xml:space="preserve">
@@ -31053,7 +31061,7 @@ come dovrebbe essere.</value>
     <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. In a team, after the code was entered.</comment>
   </data>
   <data name="waiting_code_after" xml:space="preserve">
-    <value>Il tuo codice di recupero approva questo dispositivo dopo {} ore. Fino ad allora gli altri tuoi dispositivi possono fermarlo. A quel punto il codice ti servirà di nuovo.</value>
+    <value>Il tuo codice di recupero approva questo dispositivo dopo {} ore. Fino ad allora gli altri tuoi dispositivi possono fermarlo. Passato questo tempo, il codice ti servirà di nuovo.</value>
     <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Above the field for the code. The person enters the same code a second time after the wait.</comment>
   </data>
   <data name="waiting_code_again" xml:space="preserve">

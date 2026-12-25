@@ -2401,9 +2401,13 @@
     <value>Với khóa bảo mật có đầu đọc vân tay, máy tính này có thể tự phê duyệt thay đổi. Hãy cắm khóa vào rồi thêm.</value>
     <comment>Settings &gt; Privacy on Linux, the approval key: a USB security key with a fingerprint reader, which confirms what the person approves. What it is for and what to do first, before the person adds one. approval_key_none_computer is the same on a Mac.</comment>
   </data>
+  <data name="approval_key_only_computer" xml:space="preserve">
+    <value>Nếu đây là thiết bị duy nhất của bạn, sau đó nó sẽ không thể phê duyệt thiết bị khác trong tối đa một năm.</value>
+    <comment>Settings &gt; Privacy on Windows, in the question before the approval key is made, after approval_key_hello_lost, in the same paragraph: 'then' is after the key was lost. This computer then can't let another device into the person's network, which is to approve it and not to open a door, and can't add a new key by itself. It still approves its own agents' requests with the person's Windows sign-in, so the sentence must not say that nothing can be approved. The network counts on the lost key until another device removes it or until it expires, a year after it was made. 'It' is this device. Phones have approval_key_only_device.</comment>
+  </data>
   <data name="approval_key_only_device" xml:space="preserve">
     <value>Nếu đây là thiết bị duy nhất của bạn, sau đó bạn sẽ không thể phê duyệt bất cứ điều gì trong tối đa một năm.</value>
-    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On Windows it follows approval_key_hello_lost, in the question before the key is made.</comment>
+    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On the iPhone it follows approval_key_passcode, whose end is that the passcode was turned off. For phones alone: a computer still approves its own agents' requests without the key (approval_key_only_computer).</comment>
   </data>
   <data name="approval_key_passcode" xml:space="preserve">
     <value>Nếu bạn tắt mật mã, khóa này sẽ mất và chỉ thiết bị khác mới thay thế được.</value>
@@ -2440,6 +2444,10 @@
   <data name="approval_key_screen_lock" xml:space="preserve">
     <value>Nếu bạn tắt khóa màn hình, khóa này sẽ mất và chỉ thiết bị khác mới thay thế được.</value>
     <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Before the person makes a key, on the page and in the question that asks them: the phone destroys the key when its screen lock is turned off, and can't make a new one by itself. The iPhone says approval_key_passcode.</comment>
+  </data>
+  <data name="approval_key_security_lost" xml:space="preserve">
+    <value>Nếu bạn làm mất khóa bảo mật này, chỉ thiết bị khác mới thay thế được. Nếu đây là thiết bị duy nhất của bạn, sau đó nó sẽ không thể phê duyệt thiết bị khác trong tối đa một năm.</value>
+    <comment>Settings &gt; Privacy on Linux, in the question before the approval key is made, after approval_key_none_security. A warning: the key is a USB security key with a fingerprint reader. Once it is lost, this computer can't add a new one by itself, and can't let another device into the person's network, which is to approve it and not to open a door. The network counts on the lost key until another device removes it or until it expires, a year after it was made. 'It' in the second sentence is this device.</comment>
   </data>
   <data name="approval_key_title" xml:space="preserve">
     <value>Khóa phê duyệt</value>
@@ -2802,8 +2810,8 @@
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
   </data>
   <data name="approval_note_does_recover_same_code" xml:space="preserve">
-    <value>Thiết bị này có quyền truy cập nhờ cùng mã khôi phục đó, nên việc từ chối không dừng lần khôi phục này. Khi đó thiết bị mới còn cần chữ ký của một quản trị viên. Một Chủ sở hữu khác có thể dừng việc này.</value>
-    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that the same code let in earlier: either the Owner’s own device or that of a thief, which nobody can tell. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
+    <value>Thiết bị này có quyền truy cập nhờ một trong các mã khôi phục của người này, nên việc từ chối không dừng lần khôi phục này. Khi đó thiết bị mới còn cần chữ ký của một quản trị viên. Một Chủ sở hữu khác có thể dừng việc này, hoặc một thiết bị của người này đã được cấp quyền truy cập theo cách khác.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that one of that Owner’s codes let in earlier, this one or an older one: either the Owner’s own device or that of a thief, which nobody can tell. this person = the Owner whose code it is. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
   </data>
   <data name="approval_note_does_recover_signed" xml:space="preserve">
     <value>Thiết bị mới có quyền truy cập khi đã qua ba ngày và đủ số quản trị viên đã ký, trừ khi một Chủ sở hữu hoặc quản trị viên dừng việc đó.</value>
@@ -3598,7 +3606,7 @@
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. In place of Take back, where another device of the person's is the only one that can end the approval.</comment>
   </data>
   <data name="approvals_lasting_empty" xml:space="preserve">
-    <value>Không có gì được cho phép nhiều hơn một lần.</value>
+    <value>Không có gì được phép dùng quá một lần.</value>
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. When nothing lasts.</comment>
   </data>
   <data name="approvals_lasting_ended" xml:space="preserve">
@@ -3634,7 +3642,7 @@
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. After Take back, when the person's key or passkey didn't confirm it.</comment>
   </data>
   <data name="approvals_lasting_note" xml:space="preserve">
-    <value>Những gì bạn đã cho phép nhiều hơn một lần. Nếu bạn thu hồi, tác nhân của bạn phải hỏi lại.</value>
+    <value>Những gì bạn cho phép dùng quá một lần. Nếu bạn thu hồi, tác nhân của bạn phải hỏi lại.</value>
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the title.</comment>
   </data>
   <data name="approvals_lasting_on" xml:space="preserve">
@@ -9257,7 +9265,7 @@ cách đúng đắn</value>
     <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They have not been erased for days, because a change to the mail, made on one device, has not reached the place where the mail is stored, which may be another of the person's devices. It arrives once those devices are online.</comment>
   </data>
   <data name="burner_trash_unerased.other" xml:space="preserve">
-    <value>Không xóa hết được {} thư đã xóa. Ứng dụng sẽ thử lại mỗi ngày.</value>
+    <value>Không thể xóa hoàn toàn {} thư đã xóa. Ứng dụng sẽ thử lại mỗi ngày.</value>
     <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. This many messages are past their 30 days, but could not be erased whole, or not provably: most are in no list any more, a few may still stand in Trash. The app keeps trying.</comment>
   </data>
   <data name="burner_trash_unreadable" xml:space="preserve">
@@ -10189,7 +10197,7 @@ cách đúng đắn</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why the button is off: the disclosure above it has to be read first.</comment>
   </data>
   <data name="compute_launch_reserve" xml:space="preserve">
-    <value>Đặt trước tháng này</value>
+    <value>Dành trước tháng này</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a switch that sets the next 30 days' cost of an enclave aside from the balance.</comment>
   </data>
   <data name="compute_launch_seller" xml:space="preserve">
@@ -15922,7 +15930,7 @@ cách đúng đắn</value>
     <comment>Android account plans and the Google AI connection screen. This removes the plan’s login from the enclave.</comment>
   </data>
   <data name="google_plan_footer" xml:space="preserve">
-    <value>Google AI chạy trong Antigravity của Google. URnetwork không thấy thông tin đăng nhập Google của bạn.</value>
+    <value>Google AI chạy trong Antigravity của chính Google. URnetwork không bao giờ thấy thông tin đăng nhập Google của bạn.</value>
     <comment>Android account plans and the Google AI connection screen. Google AI runs in Google’s own Antigravity. URnetwork never sees your Google login.</comment>
   </data>
   <data name="google_plan_identity" xml:space="preserve">
@@ -18526,7 +18534,7 @@ Nhận thưởng bằng cách tạo mạng!</value>
     <comment>Settings &gt; Other devices, the plan: the title over the security keys that go with the device. Each has a switch</comment>
   </data>
   <data name="other_device_kind_delegation" xml:space="preserve">
-    <value>Quyền đã cấp</value>
+    <value>Quyền mà thiết bị đã cấp</value>
     <comment>Settings &gt; Other devices, the plan: a line for permission the device had given to another</comment>
   </data>
   <data name="other_device_kind_recovery" xml:space="preserve">
@@ -18802,7 +18810,7 @@ Nhận thưởng bằng cách tạo mạng!</value>
     <comment>The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: over the list of providers when none of them is stopped or paused.</comment>
   </data>
   <data name="overrun_notice" xml:space="preserve">
-    <value>Lệnh gọi {0} · {1} còn {2}.</value>
+    <value>Lượt gọi {0} · khi đó {1} còn {2}.</value>
     <comment>Android Model providers and the charge summary on Compute balance. {amount} for a call · {budget} had {left} left. {amount} is a USD amount already formatted. {budget} is a budget description. {left} is the reserved USD amount.</comment>
   </data>
   <data name="overrun_pause_title" xml:space="preserve">
@@ -21767,7 +21775,7 @@ chạy trên thiết bị của cộng đồng tại nhiều quốc gia.</value>
     <comment>The page that makes a recovery code, 12 words that get a person back into Burner and Bot, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The button that makes a new code, where there is one already or the last one didn't come into force.</comment>
   </data>
   <data name="recovery_code_free_plan" xml:space="preserve">
-    <value>12 từ này mở thư và phiên trên thiết bị này nếu nó mất khóa. Chúng không thể lấy lại nếu bạn làm mất thiết bị.</value>
+    <value>12 từ này mở thư và phiên trên thiết bị này nếu nó mất khóa. Nếu bạn làm mất thiết bị, các từ này không thể khôi phục thư và phiên đó.</value>
     <comment>The page that makes a recovery code, 12 words to write down, on the free plan. Its keys are what the device opens its own data with; they can be lost while the device is still there.</comment>
   </data>
   <data name="recovery_code_leave" xml:space="preserve">
@@ -23226,7 +23234,7 @@ nội dung thế giới</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. A file the sidecar saved on this device is damaged, so it cannot connect; it tries again later.</comment>
   </data>
   <data name="sidecar_state_team_unpaid" xml:space="preserve">
-    <value>Nhóm này chưa được thanh toán. Khi nhóm có gói Team, bạn có thể thiết lập thiết bị này.</value>
+    <value>Phí của nhóm này chưa được thanh toán. Khi nhóm có gói Team, bạn có thể thiết lập thiết bị này.</value>
     <comment>In place of Burner, Bot or the page that sets up a device: this would be the first device of a network that was made a team, and nobody has bought its Team plan yet. Nothing was set up. The person who reads it may be the owner or anybody else in the team.</comment>
   </data>
   <data name="sidecar_state_unavailable" xml:space="preserve">
@@ -25056,7 +25064,7 @@ như nó vốn phải thế.</value>
     <comment>In place of the offer: another device holds the storage. “Team” is the plan.</comment>
   </data>
   <data name="storage_move_blocked_device_pro" xml:space="preserve">
-    <value>Chỉ {0} mới chuyển được. Hãy mở URnetwork ở đó và chọn “{1}” trong mục Bộ nhớ.</value>
+    <value>Chỉ {0} mới chuyển được. Hãy mở URnetwork ở đó và chọn “{1}” trong mục Lưu trữ.</value>
     <comment>As storage_move_blocked_device, for Pro. {button} is storage_move_to_urnetwork.</comment>
   </data>
   <data name="storage_move_blocked_let_in" xml:space="preserve">
@@ -25680,7 +25688,7 @@ như nó vốn phải thế.</value>
     <comment>The page "Restore from an export", for a person whose only device is this one: refused, because there is storage on this device already. 'Another program' is another program of this app, such as its command line</comment>
   </data>
   <data name="storage_restore_indexer_app" xml:space="preserve">
-    <value>Bản xuất này đến từ bộ lập chỉ mục lưu trữ. Không thể khôi phục nó vào thiết bị này.</value>
+    <value>Bản xuất này đến từ trình lập chỉ mục lưu trữ. Không thể khôi phục nó vào thiết bị này.</value>
     <comment>The page "Restore from an export", for a person whose only device is this one: refused. A store indexer is a server that kept the network's storage</comment>
   </data>
   <data name="storage_restore_known_app" xml:space="preserve">
@@ -27380,7 +27388,7 @@ như nó vốn phải thế.</value>
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Under the right to see everything, which can’t be turned off while another right is on.</comment>
   </data>
   <data name="team_right_no_admin" xml:space="preserve">
-    <value>Chỉ Chủ sở hữu và Quản trị viên mới cấp quyền.</value>
+    <value>Chỉ Chủ sở hữu và Quản trị viên mới cấp quyền quản lý.</value>
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Under a right whose switch is off for this person.</comment>
   </data>
   <data name="team_right_no_device" xml:space="preserve">
@@ -28072,7 +28080,7 @@ như nó vốn phải thế.</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In that sheet: a rule by which people may ask, and somebody approves each time. team_role_rule_request stands under it.</comment>
   </data>
   <data name="team_rules_no_policy" xml:space="preserve">
-    <value>Chính sách mà mọi nhóm bắt đầu với nó cho phép việc này. Có thể thay đổi khi nhóm có chính sách riêng.</value>
+    <value>Chính sách ban đầu của mọi nhóm cho phép việc này. Có thể thay đổi khi nhóm có chính sách riêng.</value>
     <comment>Access rules (TM7): why the switch for people’s own Bot sessions can’t be changed: it is on.</comment>
   </data>
   <data name="team_rules_not_here" xml:space="preserve">
@@ -28256,7 +28264,7 @@ như nó vốn phải thế.</value>
     <comment>Check access (TM7): why there is no yes or no.</comment>
   </data>
   <data name="team_rules_why_shared" xml:space="preserve">
-    <value>Quy tắc chỉ mở cổng này khi thiết bị kia đang chia sẻ một dịch vụ trên đó, và thiết bị này không thấy được điều đó.</value>
+    <value>Quy tắc chỉ mở cổng này khi thiết bị kia đang chia sẻ một dịch vụ trên đó, và thiết bị này không thấy được thiết bị kia có đang chia sẻ hay không.</value>
     <comment>Check access (TM7): why there is no yes or no. The first “device” is the one to reach, and “this device” is the one the person holds.</comment>
   </data>
   <data name="team_scope_all" xml:space="preserve">
@@ -30593,7 +30601,7 @@ như nó vốn phải thế.</value>
     <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. In a team, after the code was entered.</comment>
   </data>
   <data name="waiting_code_after" xml:space="preserve">
-    <value>Mã khôi phục của bạn sẽ phê duyệt thiết bị này sau {} giờ. Cho đến lúc đó, các thiết bị khác của bạn có thể chặn việc này. Khi đó bạn sẽ cần mã một lần nữa.</value>
+    <value>Mã khôi phục của bạn sẽ phê duyệt thiết bị này sau {} giờ. Cho đến lúc đó, các thiết bị khác của bạn có thể chặn việc này. Hết thời gian đó, bạn sẽ cần mã một lần nữa.</value>
     <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Above the field for the code. The person enters the same code a second time after the wait.</comment>
   </data>
   <data name="waiting_code_again" xml:space="preserve">

@@ -1658,7 +1658,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before what the agent does before it finishes a branch: bringing it up to date, resolving a conflict.</comment>
   </data>
   <data name="approval_field_drafts_cost" xml:space="preserve">
-    <value>ค่าใช้จ่ายเพิ่มเติมต่อการเรียกใช้</value>
+    <value>ค่าใช้จ่ายเพิ่มเติมต่อการรัน</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before an amount: the most the drafts add to a run’s cost.</comment>
   </data>
   <data name="approval_field_drafts_model" xml:space="preserve">
@@ -2118,7 +2118,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before an amount: the most one check of an agent’s work by another model can cost.</comment>
   </data>
   <data name="approval_field_review_hold" xml:space="preserve">
-    <value>เงินสำรองสำหรับการตรวจสอบสองครั้งต่อการทำงานหนึ่งรอบ</value>
+    <value>เงินสำรองสำหรับการตรวจสอบสองครั้งต่อการรัน</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before an amount set aside for checking an agent’s work.</comment>
   </data>
   <data name="approval_field_reviewer" xml:space="preserve">
@@ -2322,7 +2322,7 @@
     <comment>Settings &gt; Privacy on Windows, in the question before the approval key is made, after approval_key_none_hello. Windows shows its own prompt (Windows Hello) two times in a row, first to make the key and then because the new key signs once. Said beforehand, so that the second prompt doesn't look like a failure of the first.</comment>
   </data>
   <data name="approval_key_added" xml:space="preserve">
-    <value>เพิ่มคีย์สำหรับการอนุมัติแล้ว ลองอีกครั้ง</value>
+    <value>เพิ่มคีย์อนุมัติแล้ว ลองอีกครั้ง</value>
     <comment>ur.io in a browser, on ur.io alone. A card that stands where something must be confirmed with an approval key, and this browser has none. The approval key is a passkey that the browser makes for ur.io. It is there now; the person presses the button of their act again.</comment>
   </data>
   <data name="approval_key_adding" xml:space="preserve">
@@ -2334,7 +2334,7 @@
     <comment>Settings &gt; Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. The phone could not read or use the key at this moment.</comment>
   </data>
   <data name="approval_key_first" xml:space="preserve">
-    <value>เพิ่มคีย์สำหรับการอนุมัติก่อน</value>
+    <value>เพิ่มคีย์อนุมัติก่อน</value>
     <comment>ur.io in a browser, on ur.io alone. A card that stands where something must be confirmed with an approval key, and this browser has none. The approval key is a passkey that the browser makes for ur.io. The card’s title.</comment>
   </data>
   <data name="approval_key_hello_lost" xml:space="preserve">
@@ -2401,9 +2401,13 @@
     <value>เมื่อมีคีย์ความปลอดภัยที่มีเครื่องอ่านลายนิ้วมือ คอมพิวเตอร์เครื่องนี้จะอนุมัติการเปลี่ยนแปลงได้เอง เสียบคีย์ก่อน แล้วจึงเพิ่ม</value>
     <comment>Settings &gt; Privacy on Linux, the approval key: a USB security key with a fingerprint reader, which confirms what the person approves. What it is for and what to do first, before the person adds one. approval_key_none_computer is the same on a Mac.</comment>
   </data>
+  <data name="approval_key_only_computer" xml:space="preserve">
+    <value>หากนี่เป็นอุปกรณ์เครื่องเดียวของคุณ หลังจากนั้นเครื่องนี้จะอนุมัติอุปกรณ์อื่นไม่ได้นานสูงสุดหนึ่งปี</value>
+    <comment>Settings &gt; Privacy on Windows, in the question before the approval key is made, after approval_key_hello_lost, in the same paragraph: 'then' is after the key was lost. This computer then can't let another device into the person's network, which is to approve it and not to open a door, and can't add a new key by itself. It still approves its own agents' requests with the person's Windows sign-in, so the sentence must not say that nothing can be approved. The network counts on the lost key until another device removes it or until it expires, a year after it was made. 'It' is this device. Phones have approval_key_only_device.</comment>
+  </data>
   <data name="approval_key_only_device" xml:space="preserve">
     <value>หากนี่เป็นอุปกรณ์เครื่องเดียวของคุณ หลังจากนั้นคุณจะอนุมัติอะไรไม่ได้นานสูงสุดหนึ่งปี</value>
-    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On Windows it follows approval_key_hello_lost, in the question before the key is made.</comment>
+    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On the iPhone it follows approval_key_passcode, whose end is that the passcode was turned off. For phones alone: a computer still approves its own agents' requests without the key (approval_key_only_computer).</comment>
   </data>
   <data name="approval_key_passcode" xml:space="preserve">
     <value>หากปิดรหัสผ่านของอุปกรณ์ คีย์นี้จะหายไป และมีเพียงอุปกรณ์เครื่องอื่นเท่านั้นที่เปลี่ยนคีย์ใหม่ได้</value>
@@ -2440,6 +2444,10 @@
   <data name="approval_key_screen_lock" xml:space="preserve">
     <value>หากปิดการล็อกหน้าจอ คีย์นี้จะหายไป และมีเพียงอุปกรณ์เครื่องอื่นเท่านั้นที่เปลี่ยนคีย์ใหม่ได้</value>
     <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Before the person makes a key, on the page and in the question that asks them: the phone destroys the key when its screen lock is turned off, and can't make a new one by itself. The iPhone says approval_key_passcode.</comment>
+  </data>
+  <data name="approval_key_security_lost" xml:space="preserve">
+    <value>หากคีย์ความปลอดภัยนี้หาย มีเพียงอุปกรณ์เครื่องอื่นเท่านั้นที่เปลี่ยนคีย์ใหม่ได้ หากนี่เป็นอุปกรณ์เครื่องเดียวของคุณ หลังจากนั้นเครื่องนี้จะอนุมัติอุปกรณ์อื่นไม่ได้นานสูงสุดหนึ่งปี</value>
+    <comment>Settings &gt; Privacy on Linux, in the question before the approval key is made, after approval_key_none_security. A warning: the key is a USB security key with a fingerprint reader. Once it is lost, this computer can't add a new one by itself, and can't let another device into the person's network, which is to approve it and not to open a door. The network counts on the lost key until another device removes it or until it expires, a year after it was made. 'It' in the second sentence is this device.</comment>
   </data>
   <data name="approval_key_title" xml:space="preserve">
     <value>คีย์อนุมัติ</value>
@@ -2802,8 +2810,8 @@
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
   </data>
   <data name="approval_note_does_recover_same_code" xml:space="preserve">
-    <value>อุปกรณ์นี้เข้าถึงได้ด้วยรหัสกู้คืนเดียวกัน การปฏิเสธจึงไม่หยุดการกู้คืนนี้ แต่อุปกรณ์ใหม่จะต้องมีลายเซ็นของผู้ดูแลระบบด้วย เจ้าของคนอื่นหยุดการกู้คืนนี้ได้</value>
-    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that the same code let in earlier: either the Owner’s own device or that of a thief, which nobody can tell. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
+    <value>อุปกรณ์นี้เข้าถึงได้ด้วยรหัสกู้คืนรหัสหนึ่งของบุคคลนี้ การปฏิเสธจึงไม่หยุดการกู้คืนนี้ แต่อุปกรณ์ใหม่จะต้องมีลายเซ็นของผู้ดูแลระบบด้วย เจ้าของคนอื่นหยุดการกู้คืนนี้ได้ หรืออุปกรณ์ของบุคคลนี้ที่เข้าถึงได้ด้วยวิธีอื่นก็หยุดได้</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that one of that Owner’s codes let in earlier, this one or an older one: either the Owner’s own device or that of a thief, which nobody can tell. this person = the Owner whose code it is. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
   </data>
   <data name="approval_note_does_recover_signed" xml:space="preserve">
     <value>อุปกรณ์ใหม่จะเข้าถึงได้เมื่อครบสามวันและมีผู้ดูแลระบบลงนามเพียงพอ เว้นแต่เจ้าของหรือผู้ดูแลระบบจะหยุดไว้</value>
@@ -2818,7 +2826,7 @@
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A program runs by the clock; the times and the limits stand on the page.</comment>
   </data>
   <data name="approval_note_does_scheduled" xml:space="preserve">
-    <value>กำหนดการของโปรแกรมขอการอนุมัติจากคุณตรงนี้</value>
+    <value>กำหนดเวลาของโปรแกรมขอการอนุมัติจากคุณตรงนี้</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A program that runs by the clock asks before this act, each time.</comment>
   </data>
   <data name="approval_note_does_send_device" xml:space="preserve">
@@ -3090,7 +3098,7 @@
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. The system's prompt itself failed (UNLOCK_FAILED).</comment>
   </data>
   <data name="approval_unlock_keys_lost" xml:space="preserve">
-    <value>จะอนุมัติอะไรที่นี่ไม่ได้ตราบใดที่เครือข่ายหนึ่งในคอมพิวเตอร์เครื่องนี้ยังไม่มีกุญแจ เปิดเครือข่ายนั้นหรือเริ่มใหม่ก่อน</value>
+    <value>จะอนุมัติอะไรที่นี่ไม่ได้ในขณะที่คีย์ของเครือข่ายหนึ่งในคอมพิวเตอร์เครื่องนี้สูญหาย เปิดเครือข่ายนั้นหรือเริ่มใหม่ก่อน</value>
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. The keys of a network on this computer are gone, so ur asks for no unlock until the person opens that network again or starts it new, which the app offers elsewhere (UNLOCK_KEYS_LOST, UNLOCK_KEYS_LOST_OTHER).</comment>
   </data>
   <data name="approval_unlock_never_asks" xml:space="preserve">
@@ -3454,7 +3462,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After When, before a time or another weekday: a day a program starts by itself.</comment>
   </data>
   <data name="approval_word_scheduled" xml:space="preserve">
-    <value>กำหนดการของโปรแกรมขอการอนุมัติจากคุณตรงนี้</value>
+    <value>กำหนดเวลาของโปรแกรมขอการอนุมัติจากคุณตรงนี้</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why this asks: nothing is wrong with the request, the program’s schedule asks for an answer each time.</comment>
   </data>
   <data name="approval_word_security" xml:space="preserve">
@@ -3598,7 +3606,7 @@
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. In place of Take back, where another device of the person's is the only one that can end the approval.</comment>
   </data>
   <data name="approvals_lasting_empty" xml:space="preserve">
-    <value>ไม่มีสิ่งใดที่อนุญาตไว้มากกว่าหนึ่งครั้ง</value>
+    <value>ไม่มีสิ่งใดที่อนุญาตให้ใช้ได้เกินหนึ่งครั้ง</value>
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. When nothing lasts.</comment>
   </data>
   <data name="approvals_lasting_ended" xml:space="preserve">
@@ -3630,11 +3638,11 @@
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. A line of an approval that no request asked for: the person set it up themselves, such as a repository they added to their list.</comment>
   </data>
   <data name="approvals_lasting_not_confirmed" xml:space="preserve">
-    <value>กุญแจของคุณไม่ได้ยืนยันรายการนี้ จึงยังไม่ได้เพิกถอนสิ่งใด</value>
+    <value>คีย์ของคุณไม่ได้ยืนยันรายการนี้ จึงยังไม่ได้เพิกถอนสิ่งใด</value>
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. After Take back, when the person's key or passkey didn't confirm it.</comment>
   </data>
   <data name="approvals_lasting_note" xml:space="preserve">
-    <value>สิ่งที่คุณอนุญาตไว้มากกว่าหนึ่งครั้ง หากเพิกถอน เอเจนต์ของคุณจะต้องถามอีกครั้ง</value>
+    <value>สิ่งที่คุณอนุญาตให้ใช้ได้เกินหนึ่งครั้ง หากเพิกถอน เอเจนต์ของคุณจะต้องถามอีกครั้ง</value>
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the title.</comment>
   </data>
   <data name="approvals_lasting_on" xml:space="preserve">
@@ -3642,7 +3650,7 @@
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. A line of an approval: the device the person said yes on.</comment>
   </data>
   <data name="approvals_lasting_own_key" xml:space="preserve">
-    <value>อนุมัติด้วยกุญแจบน {}</value>
+    <value>อนุมัติด้วยคีย์บน {}</value>
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. A line of an approval: the computer that asked also approved it, with the approval key it holds.</comment>
   </data>
   <data name="approvals_lasting_route" xml:space="preserve">
@@ -9257,7 +9265,7 @@
     <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They have not been erased for days, because a change to the mail, made on one device, has not reached the place where the mail is stored, which may be another of the person's devices. It arrives once those devices are online.</comment>
   </data>
   <data name="burner_trash_unerased.other" xml:space="preserve">
-    <value>ลบข้อความที่ทิ้งไปแล้ว {} ข้อความได้ไม่หมด แอปจะลองใหม่ทุกวัน</value>
+    <value>ลบข้อความที่ทิ้งไปแล้ว {} ข้อความอย่างสมบูรณ์ไม่ได้ แอปจะลองใหม่ทุกวัน</value>
     <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. This many messages are past their 30 days, but could not be erased whole, or not provably: most are in no list any more, a few may still stand in Trash. The app keeps trying.</comment>
   </data>
   <data name="burner_trash_unreadable" xml:space="preserve">
@@ -9689,7 +9697,7 @@
     <comment>Cloud setup was refused: this kind of machine is not offered to this network there.</comment>
   </data>
   <data name="cloud_error_revoke_first" xml:space="preserve">
-    <value>เพิกถอนอุปกรณ์นี้ในอุปกรณ์ก่อนลบ</value>
+    <value>เพิกถอนอุปกรณ์นี้ใน “อุปกรณ์” ก่อนลบ</value>
     <comment>Deleting a cloud machine was refused: its device must be revoked first.</comment>
   </data>
   <data name="cloud_error_sign_in" xml:space="preserve">
@@ -15922,7 +15930,7 @@
     <comment>Android account plans and the Google AI connection screen. This removes the plan’s login from the enclave.</comment>
   </data>
   <data name="google_plan_footer" xml:space="preserve">
-    <value>Google AI ทำงานใน Antigravity ของ Google โดย URnetwork ไม่เห็นข้อมูลลงชื่อเข้าใช้ Google ของคุณ</value>
+    <value>Google AI ทำงานใน Antigravity ของ Google เอง โดย URnetwork จะไม่เห็นข้อมูลลงชื่อเข้าใช้ Google ของคุณเลย</value>
     <comment>Android account plans and the Google AI connection screen. Google AI runs in Google’s own Antigravity. URnetwork never sees your Google login.</comment>
   </data>
   <data name="google_plan_identity" xml:space="preserve">
@@ -17749,7 +17757,7 @@
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under URnetwork or an exit: what the AI company sees.</comment>
   </data>
   <data name="models_exits_tee" xml:space="preserve">
-    <value>ผู้ให้บริการจะไม่เห็นที่อยู่ของคุณ: ตัวกลางของ URnetwork เป็นผู้เรียก</value>
+    <value>ผู้ให้บริการจะไม่เห็นที่อยู่ของคุณเลย: ตัวกลางของ URnetwork เป็นผู้เรียก</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. For a provider whose models run in a TEE: URnetwork's broker calls the provider, so the provider never sees the person's address; the way chosen covers only the path to the broker.</comment>
   </data>
   <data name="models_exits_title" xml:space="preserve">
@@ -18526,7 +18534,7 @@
     <comment>Settings &gt; Other devices, the plan: the title over the security keys that go with the device. Each has a switch</comment>
   </data>
   <data name="other_device_kind_delegation" xml:space="preserve">
-    <value>สิทธิ์ที่มอบให้</value>
+    <value>สิทธิ์ที่อุปกรณ์นั้นมอบให้</value>
     <comment>Settings &gt; Other devices, the plan: a line for permission the device had given to another</comment>
   </data>
   <data name="other_device_kind_recovery" xml:space="preserve">
@@ -18802,7 +18810,7 @@
     <comment>The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: over the list of providers when none of them is stopped or paused.</comment>
   </data>
   <data name="overrun_notice" xml:space="preserve">
-    <value>คำขอ {0} · {1} เหลือ {2}</value>
+    <value>การเรียก {0} · ตอนนั้น {1} เหลือ {2}</value>
     <comment>Android Model providers and the charge summary on Compute balance. {amount} for a call · {budget} had {left} left. {amount} is a USD amount already formatted. {budget} is a budget description. {left} is the reserved USD amount.</comment>
   </data>
   <data name="overrun_pause_title" xml:space="preserve">
@@ -19607,7 +19615,7 @@
     <comment>Connect screen notice (post_quantum_no_exits): the second action, which turns post-quantum encryption off and saves it, as the option's own switch (post_quantum_encryption) does, so the connection can use the location's other exits. Name the option as its label does.</comment>
   </data>
   <data name="private_add_key" xml:space="preserve">
-    <value>เพิ่มคีย์สำหรับการอนุมัติ</value>
+    <value>เพิ่มคีย์อนุมัติ</value>
     <comment>Privacy settings button for registering a device key to confirm approvals.</comment>
   </data>
   <data name="private_add_key_confirm" xml:space="preserve">
@@ -24880,7 +24888,7 @@
     <comment>Account &gt; Storage: when a provider deletes the storage, or a plan's hosted storage ends, unless it was moved before; {date} is a date</comment>
   </data>
   <data name="storage_export_about" xml:space="preserve">
-    <value>สำเนาที่ผนึกไว้ของที่เก็บข้อมูลทั้งหมดของเครือข่ายในโฟลเดอร์ที่คุณเลือก ยังคงเข้ารหัสอยู่ มีเพียงกุญแจของเครือข่ายที่เปิดได้ คุณกู้คืนสำเนานี้ได้เฉพาะเมื่อที่เก็บข้อมูลของเครือข่ายอยู่บนอุปกรณ์ของคุณเองเท่านั้น เมื่อไปอยู่บนเซิร์ฟเวอร์ของเราแล้วจะกู้คืนไม่ได้</value>
+    <value>สำเนาที่ผนึกไว้ของพื้นที่จัดเก็บทั้งหมดของเครือข่ายในโฟลเดอร์ที่คุณเลือก ยังคงเข้ารหัสอยู่ มีเพียงคีย์ของเครือข่ายที่เปิดได้ คุณกู้คืนสำเนานี้ได้เฉพาะเมื่อพื้นที่จัดเก็บของเครือข่ายอยู่บนอุปกรณ์ของคุณเองเท่านั้น เมื่อไปอยู่บนเซิร์ฟเวอร์ของเราแล้วจะกู้คืนไม่ได้</value>
     <comment>Account &gt; Storage, Export: what it does. The last sentence says until when the copy can be restored</comment>
   </data>
   <data name="storage_export_choose" xml:space="preserve">
@@ -25184,11 +25192,11 @@
     <comment>Moving storage: there is nothing outside the network's storage</comment>
   </data>
   <data name="storage_move_not_here" xml:space="preserve">
-    <value>ย้ายจากอุปกรณ์นี้ไม่ได้</value>
+    <value>ไม่สามารถดำเนินการย้ายนี้จากอุปกรณ์นี้ได้</value>
     <comment>Moving storage: this device may not run the move</comment>
   </data>
   <data name="storage_move_not_on_phone" xml:space="preserve">
-    <value>โทรศัพท์เครื่องนี้ยังย้ายที่เก็บข้อมูลไม่ได้ ข้อมูลจะอยู่บนโทรศัพท์เครื่องนี้ต่อไป</value>
+    <value>โทรศัพท์เครื่องนี้ยังย้ายพื้นที่จัดเก็บของตัวเองไม่ได้ ข้อมูลจะอยู่บนโทรศัพท์เครื่องนี้ต่อไป</value>
     <comment>Moving storage (ST7) on a phone, whose storage can’t be moved yet by it or by another device. The second sentence is about that storage.</comment>
   </data>
   <data name="storage_move_now" xml:space="preserve">
@@ -25304,7 +25312,7 @@
     <comment>Button under storage_move_wait_session: ends the agent's current answer; the person can go on in the session later.</comment>
   </data>
   <data name="storage_move_readmit" xml:space="preserve">
-    <value>เอเจนต์และเซิร์ฟเวอร์ที่ที่เก็บเดิมเท่านั้นเคยอนุญาตต้องได้รับอนุญาตอีกครั้ง</value>
+    <value>เอเจนต์และเซิร์ฟเวอร์ที่มีเพียงพื้นที่จัดเก็บเดิมอนุญาตไว้ ต้องได้รับอนุญาตอีกครั้ง</value>
     <comment>Moving storage, done: agents and servers that only the old storage let in</comment>
   </data>
   <data name="storage_move_reconnect" xml:space="preserve">
@@ -25368,7 +25376,7 @@
     <comment>On the second device, near the end of its part.</comment>
   </data>
   <data name="storage_move_title" xml:space="preserve">
-    <value>ย้ายที่เก็บข้อมูล</value>
+    <value>ย้ายพื้นที่จัดเก็บ</value>
     <comment>The page that moves storage from one device or plan to another: its title</comment>
   </data>
   <data name="storage_move_to_here" xml:space="preserve">
@@ -25680,7 +25688,7 @@
     <comment>The page "Restore from an export", for a person whose only device is this one: refused, because there is storage on this device already. 'Another program' is another program of this app, such as its command line</comment>
   </data>
   <data name="storage_restore_indexer_app" xml:space="preserve">
-    <value>ข้อมูลนี้ส่งออกจากตัวจัดทำดัชนีที่เก็บข้อมูล จึงกู้คืนลงในอุปกรณ์นี้ไม่ได้</value>
+    <value>ข้อมูลนี้ส่งออกจากตัวทำดัชนีพื้นที่จัดเก็บ จึงกู้คืนลงในอุปกรณ์นี้ไม่ได้</value>
     <comment>The page "Restore from an export", for a person whose only device is this one: refused. A store indexer is a server that kept the network's storage</comment>
   </data>
   <data name="storage_restore_known_app" xml:space="preserve">
@@ -26996,7 +27004,7 @@
     <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch's name: what it allows and who is billed.</comment>
   </data>
   <data name="team_own_keys_elsewhere" xml:space="preserve">
-    <value>ผู้ดูแลเปลี่ยนการตั้งค่านี้ได้บนอุปกรณ์เครื่องอื่น</value>
+    <value>ผู้ดูแลระบบเปลี่ยนการตั้งค่านี้ได้บนอุปกรณ์เครื่องอื่น</value>
     <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch on a device that can't change the team's rules, though the person may.</comment>
   </data>
   <data name="team_own_keys_off_effect" xml:space="preserve">
@@ -27012,7 +27020,7 @@
     <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch while it is on: the team's access rules have a list of AI providers, and a member's key works for those on it only.</comment>
   </data>
   <data name="team_own_keys_who" xml:space="preserve">
-    <value>เจ้าของ ผู้ดูแล หรือผู้ดูแลเครือข่ายเปลี่ยนการตั้งค่านี้ได้</value>
+    <value>เจ้าของ ผู้ดูแลระบบ หรือผู้ดูแลเครือข่ายเปลี่ยนการตั้งค่านี้ได้</value>
     <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch, for a member who can only see it. The three are roles; use their names from the People page.</comment>
   </data>
   <data name="team_own_role_addresses" xml:space="preserve">
@@ -27212,7 +27220,7 @@
     <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): why none can be added.</comment>
   </data>
   <data name="team_plan_pro_beside" xml:space="preserve">
-    <value>UR Pro ของคุณจะใช้งานต่อและไม่เป็นเครดิต ยกเลิกเมื่อแพ็กเกจ Team เปิดใช้แล้ว ไม่เช่นนั้นคุณจะจ่ายทั้งสองอย่าง</value>
+    <value>UR Pro ของคุณจะใช้งานต่อและจะไม่นำมูลค่ามาหักให้ ยกเลิกเมื่อแพ็กเกจ Team เปิดใช้แล้ว ไม่เช่นนั้นคุณจะจ่ายทั้งสองอย่าง</value>
     <comment>The Team plan (A4 in DESIGN-UI.md): said before the payment to a person whose UR Pro goes on beside the Team plan and isn't credited. Keep UR Pro and Team as they are.</comment>
   </data>
   <data name="team_plan_pro_ends" xml:space="preserve">
@@ -28512,7 +28520,7 @@
     <comment>Team waiting for approval (TM3): the 60-digit safety number on the device admission.</comment>
   </data>
   <data name="team_wait_other" xml:space="preserve">
-    <value>เจ้าของ ผู้ดูแล หรือผู้ดูแลไอทีต้องอนุมัติอุปกรณ์นี้</value>
+    <value>เจ้าของ ผู้ดูแลระบบ หรือผู้ดูแลไอทีต้องอนุมัติอุปกรณ์นี้</value>
     <comment>Team, waiting devices (TM3). Who can approve a device that this person can't.</comment>
   </data>
   <data name="team_wait_own_device" xml:space="preserve">
@@ -30003,7 +30011,7 @@
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The system's prompt of an earlier request is still open, and only the person can close it (UNLOCK_STILL_OPEN).</comment>
   </data>
   <data name="unlock_too_many" xml:space="preserve">
-    <value>มีคำขอปลดล็อกมากเกินไปในเวลาสั้นๆ รอสักครู่แล้วลองอีกครั้ง</value>
+    <value>มีคำขอปลดล็อกมากเกินไปในเวลาสั้นๆ รอสองสามนาทีแล้วลองอีกครั้ง</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Several prompts came within a minute, or the person turned three down, so the computer asks no more for up to five minutes (UNLOCK_TOO_MANY).</comment>
   </data>
   <data name="unlock_unsupported" xml:space="preserve">
@@ -30585,7 +30593,7 @@
     <comment>Upgrade screen, when a connect blocked by insufficient balance opened it: closes the screen to wait for the free daily data instead of upgrading.</comment>
   </data>
   <data name="waiting_ask_admin" xml:space="preserve">
-    <value>ขอให้เจ้าของ ผู้ดูแล หรือผู้ดูแลไอทีอนุมัติอุปกรณ์นี้ เทียบหมายเลขนี้กับบุคคลนั้น:</value>
+    <value>ขอให้เจ้าของ ผู้ดูแลระบบ หรือผู้ดูแลไอทีอนุมัติอุปกรณ์นี้ เทียบหมายเลขนี้กับบุคคลนั้น:</value>
     <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. In a team, above a number of 60 digits. Owner, Admin and IT admin are roles of a team.</comment>
   </data>
   <data name="waiting_code_admin" xml:space="preserve">

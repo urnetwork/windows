@@ -1350,7 +1350,7 @@
     <comment>What an agent asks to do: change a calendar</comment>
   </data>
   <data name="approval_act_compute_budget_raise" xml:space="preserve">
-    <value>İşlem bütçesini artırma</value>
+    <value>Hesaplama bütçesini artırma</value>
     <comment>What an agent asks to do: raise the limit on what compute may cost</comment>
   </data>
   <data name="approval_act_delivery_review" xml:space="preserve">
@@ -2409,9 +2409,13 @@
     <value>Parmak izi okuyuculu bir güvenlik anahtarıyla bu bilgisayar değişiklikleri kendisi onaylayabilir. Önce takın, sonra ekleyin.</value>
     <comment>Settings &gt; Privacy on Linux, the approval key: a USB security key with a fingerprint reader, which confirms what the person approves. What it is for and what to do first, before the person adds one. approval_key_none_computer is the same on a Mac.</comment>
   </data>
+  <data name="approval_key_only_computer" xml:space="preserve">
+    <value>Bu tek cihazınızsa, sonrasında bir yıla kadar başka bir cihazı onaylayamaz.</value>
+    <comment>Settings &gt; Privacy on Windows, in the question before the approval key is made, after approval_key_hello_lost, in the same paragraph: 'then' is after the key was lost. This computer then can't let another device into the person's network, which is to approve it and not to open a door, and can't add a new key by itself. It still approves its own agents' requests with the person's Windows sign-in, so the sentence must not say that nothing can be approved. The network counts on the lost key until another device removes it or until it expires, a year after it was made. 'It' is this device. Phones have approval_key_only_device.</comment>
+  </data>
   <data name="approval_key_only_device" xml:space="preserve">
     <value>Bu tek cihazınızsa, sonrasında bir yıla kadar hiçbir şeyi onaylayamazsınız.</value>
-    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On Windows it follows approval_key_hello_lost, in the question before the key is made.</comment>
+    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On the iPhone it follows approval_key_passcode, whose end is that the passcode was turned off. For phones alone: a computer still approves its own agents' requests without the key (approval_key_only_computer).</comment>
   </data>
   <data name="approval_key_passcode" xml:space="preserve">
     <value>Parolanızı kapatırsanız bu anahtar kaybolur ve onu yalnızca başka bir cihaz değiştirebilir.</value>
@@ -2449,6 +2453,10 @@
     <value>Ekran kilidini kapatırsanız bu anahtar kaybolur ve onu yalnızca başka bir cihaz değiştirebilir.</value>
     <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Before the person makes a key, on the page and in the question that asks them: the phone destroys the key when its screen lock is turned off, and can't make a new one by itself. The iPhone says approval_key_passcode.</comment>
   </data>
+  <data name="approval_key_security_lost" xml:space="preserve">
+    <value>Bu güvenlik anahtarını kaybederseniz onu yalnızca başka bir cihaz değiştirebilir. Bu tek cihazınızsa, sonrasında bir yıla kadar başka bir cihazı onaylayamaz.</value>
+    <comment>Settings &gt; Privacy on Linux, in the question before the approval key is made, after approval_key_none_security. A warning: the key is a USB security key with a fingerprint reader. Once it is lost, this computer can't add a new one by itself, and can't let another device into the person's network, which is to approve it and not to open a door. The network counts on the lost key until another device removes it or until it expires, a year after it was made. 'It' in the second sentence is this device.</comment>
+  </data>
   <data name="approval_key_title" xml:space="preserve">
     <value>Onay anahtarı</value>
     <comment>Settings &gt; Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. Its heading.</comment>
@@ -2478,7 +2486,7 @@
     <comment>Pending approvals: the network holds nearly as many browser devices as it may, so old ones should go</comment>
   </data>
   <data name="approval_kind_recovery_rebind" xml:space="preserve">
-    <value>Kurtarma oturumu değişti</value>
+    <value>Kurtarma girişi değişti</value>
     <comment>Pending approvals: the sign-in that can recover this account was changed</comment>
   </data>
   <data name="approval_kind_recovery_unseen" xml:space="preserve">
@@ -2790,7 +2798,7 @@
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An agent asks for more money to spend; the new amount stands on the page.</comment>
   </data>
   <data name="approval_note_does_recover_ask" xml:space="preserve">
-    <value>Biri bu kişinin kurtarma kodunu kullandı. Bunu kendisinin yapıp yapmadığını ona başka bir yoldan sor.</value>
+    <value>Biri bu kişinin kurtarma kodunu kullandı. Bunu kendisinin yapıp yapmadığını ona başka bir yoldan sorun.</value>
     <comment>Pending approvals, the page of a recovery that somebody started with another person’s recovery code, and of the device that it wants to let in: the first sentence. this person = the one whose code it is, named on the page where known. A thief may have the code, so the reader asks the person directly, for example by phone, and not through this network.</comment>
   </data>
   <data name="approval_note_does_recover_cosign" xml:space="preserve">
@@ -2802,7 +2810,7 @@
     <comment>Pending approvals, the page of a recovery that somebody started, and of the device that it wants to let in: the last sentence. {time} is a date and a time as the app writes them, three days after the recovery started. The device can’t get in before it; it may take signatures too, which another sentence says.</comment>
   </data>
   <data name="approval_note_does_recover_mine" xml:space="preserve">
-    <value>Biri kurtarma kodunu kullandı. Bu sen değilsen kurtarmanın, cihaz erişim kazanmadan önce durdurulması gerekir.</value>
+    <value>Biri kurtarma kodunuzu kullandı. Bu siz değilseniz kurtarmanın, cihaz erişim kazanmadan önce durdurulması gerekir.</value>
     <comment>Pending approvals, the page of a recovery that somebody started (Recovery started), on another device of the person whose recovery code was used: the first sentence. It may be the person who did it, or a thief. The device is the new one that the recovery lets in.</comment>
   </data>
   <data name="approval_note_does_recover_owner" xml:space="preserve">
@@ -2810,8 +2818,8 @@
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
   </data>
   <data name="approval_note_does_recover_same_code" xml:space="preserve">
-    <value>Bu cihaz aynı kurtarma koduyla erişim kazandı, bu yüzden reddetmek bu kurtarmayı durdurmaz. Reddederseniz yeni cihaz için bir yöneticinin imzası da gerekir. Başka bir sahip kurtarmayı durdurabilir.</value>
-    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that the same code let in earlier: either the Owner’s own device or that of a thief, which nobody can tell. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
+    <value>Bu cihaz bu kişinin kurtarma kodlarından biriyle erişim kazandı, bu yüzden reddetmek bu kurtarmayı durdurmaz. Reddederseniz yeni cihaz için bir yöneticinin imzası da gerekir. Başka bir sahip veya bu kişinin başka bir yolla erişim kazanmış bir cihazı kurtarmayı durdurabilir.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that one of that Owner’s codes let in earlier, this one or an older one: either the Owner’s own device or that of a thief, which nobody can tell. this person = the Owner whose code it is. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
   </data>
   <data name="approval_note_does_recover_signed" xml:space="preserve">
     <value>Bir sahip veya yönetici durdurmazsa yeni cihaz, üç gün geçip yeterli sayıda yönetici imzaladığında erişim kazanır.</value>
@@ -3098,7 +3106,7 @@
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. The system's prompt itself failed (UNLOCK_FAILED).</comment>
   </data>
   <data name="approval_unlock_keys_lost" xml:space="preserve">
-    <value>Bu bilgisayardaki bir ağın anahtarları kayıpken burada hiçbir şey onaylanamaz. Önce o ağı açın ya da yeniden başlatın.</value>
+    <value>Bu bilgisayardaki bir ağın anahtarları kayıpken burada hiçbir şey onaylanamaz. Önce o ağı açın ya da yeni baştan başlayın.</value>
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. The keys of a network on this computer are gone, so ur asks for no unlock until the person opens that network again or starts it new, which the app offers elsewhere (UNLOCK_KEYS_LOST, UNLOCK_KEYS_LOST_OTHER).</comment>
   </data>
   <data name="approval_unlock_never_asks" xml:space="preserve">
@@ -3134,7 +3142,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After Who can open it.</comment>
   </data>
   <data name="approval_word_any_connection" xml:space="preserve">
-    <value>Her şifreli bağlantı, URnetwork oturumu olmadan</value>
+    <value>Her şifreli bağlantı, URnetwork girişi olmadan</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What it is: other apps than a browser may connect, and URnetwork asks nobody to sign in there.</comment>
   </data>
   <data name="approval_word_asks_later" xml:space="preserve">
@@ -9785,7 +9793,7 @@ inşa edin</value>
     <comment>The body of the confirm before a cloud machine is deleted.</comment>
   </data>
   <data name="cloud_delete_store_too" xml:space="preserve">
-    <value>Depoyu da sil</value>
+    <value>Depolama alanını da sil</value>
     <comment>A switch in the confirm before a cloud machine that holds the network's storage is deleted.</comment>
   </data>
   <data name="cloud_deleted_in_console" xml:space="preserve">
@@ -15334,7 +15342,7 @@ inşa edin</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A field: the secret words that protect a key's file.</comment>
   </data>
   <data name="git_passphrase_note" xml:space="preserve">
-    <value>Yalnızca anahtarının parolası varsa. Saklanmaz.</value>
+    <value>Yalnızca anahtarınızın parolası varsa. Saklanmaz.</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under that field.</comment>
   </data>
   <data name="git_person" xml:space="preserve">
@@ -17457,15 +17465,15 @@ size gönderdiğimiz kodu girin.</value>
     <comment>The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. The button that starts new on this device: it gives up what the device kept and sets it up as a new one. Also the button of the question that comes first.</comment>
   </data>
   <data name="lost_keys_start_back" xml:space="preserve">
-    <value>Başka bir cihaz bu cihazı onaylayana kadar kurtarma kodunuzla eski cihaza dönebilirsiniz. Bundan sonra burada sakladıkları kaybolur. Eski cihaz, iznini kaldırana kadar listenizde kalır.</value>
+    <value>Başka bir cihaz bu cihazı onaylayana kadar kurtarma kodunuzla eski cihaza dönebilirsiniz. Bundan sonra burada sakladıkları kaybolur. Eski cihaz, siz iznini kaldırana kadar listenizde kalır.</value>
     <comment>Asked before a device that lost its keys starts as a new one, under the title "Start new on this device?". Shown where the person's recovery code could still bring the old device back. "Lets this one in" is to approve the device, not to open a door.</comment>
   </data>
   <data name="lost_keys_start_back_pass" xml:space="preserve">
-    <value>Başka bir cihaz bu cihazı onaylayana kadar eski parolanızla eski cihaza dönebilirsiniz. Bundan sonra burada sakladıkları kaybolur. Eski cihaz, iznini kaldırana kadar listenizde kalır.</value>
+    <value>Başka bir cihaz bu cihazı onaylayana kadar eski parolanızla eski cihaza dönebilirsiniz. Bundan sonra burada sakladıkları kaybolur. Eski cihaz, siz iznini kaldırana kadar listenizde kalır.</value>
     <comment>The same as lost_keys_start_back, on a computer where the person had set a passphrase for the keys. The old passphrase is the one that opened the old device's keys.</comment>
   </data>
   <data name="lost_keys_start_body" xml:space="preserve">
-    <value>Bu ağ için sakladıkları kaybolur. Bu tek cihazınızsa yalnızca onun açabildiği her şey de kaybolur. Eski cihaz, iznini kaldırana kadar listenizde kalır.</value>
+    <value>Bu ağ için sakladıkları kaybolur. Bu tek cihazınızsa yalnızca onun açabildiği her şey de kaybolur. Eski cihaz, siz iznini kaldırana kadar listenizde kalır.</value>
     <comment>The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. The question's text. "Revoke" is the button on the old device's page in the device list (agent_prefs_revoke): use the same verb.</comment>
   </data>
   <data name="lost_keys_start_changed" xml:space="preserve">
@@ -18798,11 +18806,11 @@ Bir ağ oluşturarak bonusunuzu alın!</value>
     <comment>Settings &gt; Other devices, the plan: the title over the security keys that go with the device. Each has a switch</comment>
   </data>
   <data name="other_device_kind_delegation" xml:space="preserve">
-    <value>Verilen izin</value>
+    <value>Verdiği izin</value>
     <comment>Settings &gt; Other devices, the plan: a line for permission the device had given to another</comment>
   </data>
   <data name="other_device_kind_recovery" xml:space="preserve">
-    <value>Kurtarma oturumu</value>
+    <value>Kurtarma girişi</value>
     <comment>Settings &gt; Other devices, the plan: a line for the sign-in that can recover the account</comment>
   </data>
   <data name="other_device_kind_share" xml:space="preserve">
@@ -19030,7 +19038,7 @@ Bir ağ oluşturarak bonusunuzu alın!</value>
     <comment>Android Model providers and the charge summary on Compute balance. The provider changed or the choice couldn’t be verified. Review it again.</comment>
   </data>
   <data name="overrun_charged" xml:space="preserve">
-    <value>{0} için {1} alındı. Aşım {2} · {3}</value>
+    <value>{0} {1} ücret aldı. Aşım {2} · {3}</value>
     <comment>Android Model providers and the charge summary on Compute balance. {provider} charged {amount}. {over} over budget · {budget} {provider} is a direct model provider name. {amount} is a USD amount already formatted. {over} is the excess in USD. {budget} is a budget description.</comment>
   </data>
   <data name="overrun_daily" xml:space="preserve">
@@ -19074,7 +19082,7 @@ Bir ağ oluşturarak bonusunuzu alın!</value>
     <comment>The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: over the list of providers when none of them is stopped or paused.</comment>
   </data>
   <data name="overrun_notice" xml:space="preserve">
-    <value>Çağrı ücreti {0} · {1} için kalan {2}.</value>
+    <value>Çağrı ücreti {0} · o sırada {1} için kalan {2}.</value>
     <comment>Android Model providers and the charge summary on Compute balance. {amount} for a call · {budget} had {left} left. {amount} is a USD amount already formatted. {budget} is a budget description. {left} is the reserved USD amount.</comment>
   </data>
   <data name="overrun_pause_title" xml:space="preserve">
@@ -23586,7 +23594,7 @@ içeriğine erişin</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. A file the sidecar saved on this device is damaged, so it cannot connect; it tries again later.</comment>
   </data>
   <data name="sidecar_state_team_unpaid" xml:space="preserve">
-    <value>Bu takımın ödemesi henüz yapılmadı. Team planı alındığında bu cihazı kurabilirsiniz.</value>
+    <value>Bu ekibin ödemesi henüz yapılmadı. Team planı alındığında bu cihazı kurabilirsiniz.</value>
     <comment>In place of Burner, Bot or the page that sets up a device: this would be the first device of a network that was made a team, and nobody has bought its Team plan yet. Nothing was set up. The person who reads it may be the owner or anybody else in the team.</comment>
   </data>
   <data name="sidecar_state_unavailable" xml:space="preserve">
@@ -25260,7 +25268,7 @@ bir internete adım atın.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md), under the line naming the person's Google Cloud VM that holds their data: what Google Cloud can and cannot see. Google Cloud is a product name.</comment>
   </data>
   <data name="storage_devices_own" xml:space="preserve">
-    <value>Her cihazınız kendi depolamasını tutar. Birinden diğerine ulaşmak için eşleştirin veya hepsi için tek depolama tutmak üzere bir depo dizinleyici kurun.</value>
+    <value>Her cihazınız kendi depolamasını tutar. Birinden diğerine ulaşmak için eşleştirin veya hepsi için tek depolama tutmak üzere bir depolama dizinleyicisi kurun.</value>
     <comment>Account &gt; Storage, when the person's devices each keep their own storage and can be paired</comment>
   </data>
   <data name="storage_enclave_cloud_aws" xml:space="preserve">
@@ -25280,7 +25288,7 @@ bir internete adım atın.</value>
     <comment>Account &gt; Storage: when a provider deletes the storage, or a plan's hosted storage ends, unless it was moved before; {date} is a date</comment>
   </data>
   <data name="storage_export_about" xml:space="preserve">
-    <value>Ağınızın tüm depolamasının seçtiğiniz klasörde mühürlü bir kopyası. Şifreli kalır; yalnızca ağınızın anahtarları açar. Yalnızca ağınızın depolaması kendi cihazlarınızdayken geri yükleyebilirsiniz; sunucularımıza geçtikten sonra yükleyemezsiniz.</value>
+    <value>Ağınızın tüm depolamasının seçtiğiniz klasörde mühürlü bir kopyası. Şifreli kalır; yalnızca ağınızın anahtarları açar. Yalnızca ağınızın depolaması kendi cihazlarınızdayken geri yükleyebilirsiniz; sunucularımıza geçtikten sonra geri yükleyemezsiniz.</value>
     <comment>Account &gt; Storage, Export: what it does. The last sentence says until when the copy can be restored</comment>
   </data>
   <data name="storage_export_choose" xml:space="preserve">
@@ -25336,7 +25344,7 @@ bir internete adım atın.</value>
     <comment>On the Storage page: what is stored with URnetwork, and what the plan includes, such as 3.2 GB of 10 GB.</comment>
   </data>
   <data name="storage_indexer" xml:space="preserve">
-    <value>Depo dizinleyici</value>
+    <value>Depolama dizinleyicisi</value>
     <comment>Account &gt; Storage: the row for the device that keeps one storage for all the person's devices, a feature name</comment>
   </data>
   <data name="storage_kept_shared" xml:space="preserve">
@@ -26080,7 +26088,7 @@ bir internete adım atın.</value>
     <comment>The page "Restore from an export", for a person whose only device is this one: refused, because there is storage on this device already. 'Another program' is another program of this app, such as its command line</comment>
   </data>
   <data name="storage_restore_indexer_app" xml:space="preserve">
-    <value>Bu dışa aktarım bir depo dizinleyiciden geliyor. Bu cihaza geri yüklenemez.</value>
+    <value>Bu dışa aktarım bir depolama dizinleyicisinden geliyor. Bu cihaza geri yüklenemez.</value>
     <comment>The page "Restore from an export", for a person whose only device is this one: refused. A store indexer is a server that kept the network's storage</comment>
   </data>
   <data name="storage_restore_known_app" xml:space="preserve">
@@ -27644,7 +27652,7 @@ bir internete adım atın.</value>
     <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): why none can be added.</comment>
   </data>
   <data name="team_plan_pro_beside" xml:space="preserve">
-    <value>UR Pro’nuz devam eder ve sayılmaz. Team planı açılınca onu sonlandırın, yoksa ikisine de ödeme yaparsınız.</value>
+    <value>UR Pro’nuz devam eder ve bedeli mahsup edilmez. Team planı açılınca onu sonlandırın, yoksa ikisine de ödeme yaparsınız.</value>
     <comment>The Team plan (A4 in DESIGN-UI.md): said before the payment to a person whose UR Pro goes on beside the Team plan and isn't credited. Keep UR Pro and Team as they are.</comment>
   </data>
   <data name="team_plan_pro_ends" xml:space="preserve">
@@ -27852,7 +27860,7 @@ bir internete adım atın.</value>
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. The button that shows what would change for whom, before it is signed.</comment>
   </data>
   <data name="team_right_too_few" xml:space="preserve">
-    <value>Ekipte bunu imzalayabilecek çok az kişi var.</value>
+    <value>Ekipte bunu imzalayabilecek yeterli sayıda kişi yok.</value>
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Under a right whose switch is off: with so few people, a change of it could never get enough signatures.</comment>
   </data>
   <data name="team_role_change" xml:space="preserve">
@@ -28860,7 +28868,7 @@ bir internete adım atın.</value>
     <comment>Sign another admin’s change of a team (Team, Access rules, Waiting): some changes of the admins need the signatures of several admins. To sign is an admin’s device signing the change, not signing in. After it, also where a person has just changed a role: no answer came, so the signature may have arrived or not, and it is sent again.</comment>
   </data>
   <data name="team_sign_superseded" xml:space="preserve">
-    <value>Daha yeni bir değişiklik bekliyor. Onun yerine onu imzalayın.</value>
+    <value>Daha yeni bir değişiklik bekliyor. Bunun yerine onu imzalayın.</value>
     <comment>Sign another admin’s change of a team (Team, Access rules, Waiting): some changes of the admins need the signatures of several admins. To sign is an admin’s device signing the change, not signing in. In the button’s place: a later change took this one’s place.</comment>
   </data>
   <data name="team_sign_waits" xml:space="preserve">
@@ -28940,7 +28948,7 @@ bir internete adım atın.</value>
     <comment>The approval of a new device. The button that leads to a warning. It refuses nothing.</comment>
   </data>
   <data name="team_wait_no_match_warning" xml:space="preserve">
-    <value>Onaylama. Başka biri girmeye çalışıyor olabilir.</value>
+    <value>Onaylamayın. Başka biri girmeye çalışıyor olabilir.</value>
     <comment>The approval of a new device, after “It doesn’t match”. The device wasn't refused and still waits: never say that it was refused.</comment>
   </data>
   <data name="team_wait_no_number" xml:space="preserve">
@@ -30415,7 +30423,7 @@ bir internete adım atın.</value>
     <comment>Call to action</comment>
   </data>
   <data name="unlock_changed" xml:space="preserve">
-    <value>Kilidi açmanız istenirken bu giriş değiştiği için hiçbir şey gösterilmedi. Tekrar deneyin.</value>
+    <value>Kilidi açmanız istenirken bu giriş bilgileri değiştiği için hiçbir şey gösterilmedi. Tekrar deneyin.</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The login's site, account or address was changed while the prompt was open, so it was not the login the person had allowed (UNLOCK_CHANGED).</comment>
   </data>
   <data name="unlock_failed" xml:space="preserve">
@@ -30423,11 +30431,11 @@ bir internete adım atın.</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The system's prompt could not open or ended in an error of its own (UNLOCK_FAILED).</comment>
   </data>
   <data name="unlock_keys_lost" xml:space="preserve">
-    <value>“{}” bu bilgisayardaki anahtarlarını kaybetmiş durumdayken parolalar gösterilemez. Önce o ağı açın veya yeniden başlatın.</value>
+    <value>“{}” bu bilgisayardaki anahtarlarını kaybetmiş durumdayken parolalar gösterilemez. Önce o ağı açın ya da yeni baştan başlayın.</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B7, B8). A line under a saved login, in the place of what the person asked to see or to change. The network that is signed in to the app has lost the keys that open its data on this computer. Until the person opens that network again with its recovery code, or starts it new as a new device, URnetwork shows no password, one-time code or notes of any network on this computer (UNLOCK_KEYS_LOST). {network} is that network's name.</comment>
   </data>
   <data name="unlock_keys_lost_other" xml:space="preserve">
-    <value>Bu bilgisayardaki başka bir ağ anahtarlarını kaybetmiş durumdayken parolalar gösterilemez. Önce o ağı açın veya yeniden başlatın.</value>
+    <value>Bu bilgisayardaki başka bir ağ anahtarlarını kaybetmiş durumdayken parolalar gösterilemez. Önce o ağı açın ya da yeni baştan başlayın.</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B7, B8). A line under a saved login, in the place of what the person asked to see or to change. Another network than the app's own has lost the keys that open its data on this computer, and its name can't be read without them; the app shows its id in the details. Until the person opens that network again with its recovery code, or starts it new as a new device, URnetwork shows no password, one-time code or notes of any network on this computer (UNLOCK_KEYS_LOST_OTHER).</comment>
   </data>
   <data name="unlock_never_asks" xml:space="preserve">
@@ -30435,7 +30443,7 @@ bir internete adım atın.</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: the computer's own rules say yes to such requests without asking anyone, which proves nothing, so URnetwork refuses (UNLOCK_NEVER_ASKS).</comment>
   </data>
   <data name="unlock_no_agent" xml:space="preserve">
-    <value>Bu masaüstünde parolanızı sorabilecek bir şey yok. Terminalde ur burner password komutunu girişin adıyla çalıştırın.</value>
+    <value>Bu masaüstünde parolanızı sorabilecek bir şey yok. Terminalde ur burner password komutunu giriş bilgilerinin adıyla çalıştırın.</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: nothing in this desktop session shows the system's password prompts (no polkit agent). The command `ur burner password`, typed in a terminal with the login's name, asks there. Keep the words `ur burner password` as they are (UNLOCK_NO_AGENT).</comment>
   </data>
   <data name="unlock_no_display" xml:space="preserve">

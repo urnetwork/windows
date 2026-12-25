@@ -2330,7 +2330,7 @@
     <comment>Settings &gt; Privacy on Windows, in the question before the approval key is made, after approval_key_none_hello. Windows shows its own prompt (Windows Hello) two times in a row, first to make the key and then because the new key signs once. Said beforehand, so that the second prompt doesn't look like a failure of the first.</comment>
   </data>
   <data name="approval_key_added" xml:space="preserve">
-    <value>Clave de aprobación agregada. Ahora inténtalo de nuevo.</value>
+    <value>Llave de aprobación agregada. Ahora inténtalo de nuevo.</value>
     <comment>ur.io in a browser, on ur.io alone. A card that stands where something must be confirmed with an approval key, and this browser has none. The approval key is a passkey that the browser makes for ur.io. It is there now; the person presses the button of their act again.</comment>
   </data>
   <data name="approval_key_adding" xml:space="preserve">
@@ -2342,7 +2342,7 @@
     <comment>Settings &gt; Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. The phone could not read or use the key at this moment.</comment>
   </data>
   <data name="approval_key_first" xml:space="preserve">
-    <value>Agrega primero una clave de aprobación</value>
+    <value>Agrega primero una llave de aprobación</value>
     <comment>ur.io in a browser, on ur.io alone. A card that stands where something must be confirmed with an approval key, and this browser has none. The approval key is a passkey that the browser makes for ur.io. The card’s title.</comment>
   </data>
   <data name="approval_key_hello_lost" xml:space="preserve">
@@ -2409,9 +2409,13 @@
     <value>Con una llave de seguridad con lector de huellas, esta computadora puede aprobar cambios por sí misma. Conéctala y luego agrégala.</value>
     <comment>Settings &gt; Privacy on Linux, the approval key: a USB security key with a fingerprint reader, which confirms what the person approves. What it is for and what to do first, before the person adds one. approval_key_none_computer is the same on a Mac.</comment>
   </data>
+  <data name="approval_key_only_computer" xml:space="preserve">
+    <value>Si este es tu único dispositivo, después no podrá aprobar otro durante un máximo de un año.</value>
+    <comment>Settings &gt; Privacy on Windows, in the question before the approval key is made, after approval_key_hello_lost, in the same paragraph: 'then' is after the key was lost. This computer then can't let another device into the person's network, which is to approve it and not to open a door, and can't add a new key by itself. It still approves its own agents' requests with the person's Windows sign-in, so the sentence must not say that nothing can be approved. The network counts on the lost key until another device removes it or until it expires, a year after it was made. 'It' is this device. Phones have approval_key_only_device.</comment>
+  </data>
   <data name="approval_key_only_device" xml:space="preserve">
     <value>Si este es tu único dispositivo, después no podrás aprobar nada durante un máximo de un año.</value>
-    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On Windows it follows approval_key_hello_lost, in the question before the key is made.</comment>
+    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On the iPhone it follows approval_key_passcode, whose end is that the passcode was turned off. For phones alone: a computer still approves its own agents' requests without the key (approval_key_only_computer).</comment>
   </data>
   <data name="approval_key_passcode" xml:space="preserve">
     <value>Si desactivas el código del dispositivo, esta llave se pierde y solo otro dispositivo puede reemplazarla.</value>
@@ -2449,6 +2453,10 @@
     <value>Si desactivas el bloqueo de pantalla, esta llave se pierde y solo otro dispositivo puede reemplazarla.</value>
     <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Before the person makes a key, on the page and in the question that asks them: the phone destroys the key when its screen lock is turned off, and can't make a new one by itself. The iPhone says approval_key_passcode.</comment>
   </data>
+  <data name="approval_key_security_lost" xml:space="preserve">
+    <value>Si pierdes esta llave de seguridad, solo otro dispositivo puede reemplazarla. Si este es tu único dispositivo, después no podrá aprobar otro durante un máximo de un año.</value>
+    <comment>Settings &gt; Privacy on Linux, in the question before the approval key is made, after approval_key_none_security. A warning: the key is a USB security key with a fingerprint reader. Once it is lost, this computer can't add a new one by itself, and can't let another device into the person's network, which is to approve it and not to open a door. The network counts on the lost key until another device removes it or until it expires, a year after it was made. 'It' in the second sentence is this device.</comment>
+  </data>
   <data name="approval_key_title" xml:space="preserve">
     <value>Llave de aprobación</value>
     <comment>Settings &gt; Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. Its heading.</comment>
@@ -2466,7 +2474,7 @@
     <comment>Settings &gt; Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. How long a key signs. {date} is a date.</comment>
   </data>
   <data name="approval_key_why" xml:space="preserve">
-    <value>Este navegador aún no tiene ninguna. La clave confirma que eres tú.</value>
+    <value>Este navegador aún no tiene ninguna. La llave confirma que eres tú.</value>
     <comment>ur.io in a browser, on ur.io alone. A card that stands where something must be confirmed with an approval key, and this browser has none. The approval key is a passkey that the browser makes for ur.io. Under the title.</comment>
   </data>
   <data name="approval_kind_admission_alarm" xml:space="preserve">
@@ -2810,8 +2818,8 @@
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
   </data>
   <data name="approval_note_does_recover_same_code" xml:space="preserve">
-    <value>Este dispositivo obtuvo acceso con el mismo código de recuperación, así que denegarla no detiene esta recuperación. El dispositivo nuevo necesitará entonces también la firma de un administrador. Otro propietario puede detenerla.</value>
-    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that the same code let in earlier: either the Owner’s own device or that of a thief, which nobody can tell. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
+    <value>Este dispositivo obtuvo acceso con uno de los códigos de recuperación de esta persona, así que denegarla no detiene esta recuperación. El dispositivo nuevo necesitará entonces también la firma de un administrador. Puede detenerla otro propietario o un dispositivo de esta persona que haya obtenido acceso de otra forma.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that one of that Owner’s codes let in earlier, this one or an older one: either the Owner’s own device or that of a thief, which nobody can tell. this person = the Owner whose code it is. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
   </data>
   <data name="approval_note_does_recover_signed" xml:space="preserve">
     <value>El dispositivo nuevo tendrá acceso cuando pasen tres días y hayan firmado suficientes administradores, a menos que lo detenga un propietario o un administrador.</value>
@@ -2966,7 +2974,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence in place of Approve, on a computer where nobody can say yes to an agent’s request to use a git repository that isn’t on the person’s list. Settings is the app’s settings page, named as in settings.</comment>
   </data>
   <data name="approval_note_instead_key" xml:space="preserve">
-    <value>Agrega una llave de aprobación a esta computadora y apruébala aquí.</value>
+    <value>Agrega una llave de aprobación a esta computadora y aprueba la solicitud aquí.</value>
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). What the person can do in place of approving with the unlock, under the sentence that says why the unlock can't approve this request. Approval key: as in approval_key_title, a key in this computer or a security key plugged into it.</comment>
   </data>
   <data name="approval_note_key_approves" xml:space="preserve">
@@ -3106,7 +3114,7 @@
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. The computer's administrator set it to allow such a prompt without asking, so an answer would prove nothing and URnetwork takes none (UNLOCK_NEVER_ASKS).</comment>
   </data>
   <data name="approval_unlock_no_agent" xml:space="preserve">
-    <value>Nada en este escritorio puede pedirte la contraseña. Apruébala en otro de tus dispositivos.</value>
+    <value>Nada en este escritorio puede pedirte la contraseña. Aprueba la solicitud en otro de tus dispositivos.</value>
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. Linux: the desktop has no program that can show the system's password prompt (UNLOCK_NO_AGENT). Another device: a phone or computer that is signed in to the same network.</comment>
   </data>
   <data name="approval_unlock_other_asked" xml:space="preserve">
@@ -3118,7 +3126,7 @@
     <comment>Pending approvals and the card of a request in a run, on Windows, under approval_unlock_code, where the person's approval key approves what an agent on this computer asks for, and not the unlock (approval_note_key_lasting stands over it). The person presses Approve once; the system first asks for the computer's own unlock (Windows Hello) and then, in a second prompt that can't show our words, for the approval key. Said beforehand so that the second prompt is expected. Approval key: as in approval_key_title.</comment>
   </data>
   <data name="approval_unlock_unsupported" xml:space="preserve">
-    <value>URnetwork no puede pedir el desbloqueo en esta computadora. Apruébala en otro de tus dispositivos.</value>
+    <value>URnetwork no puede pedir el desbloqueo en esta computadora. Aprueba la solicitud en otro de tus dispositivos.</value>
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. This computer has no way for URnetwork to ask for an unlock (UNLOCK_UNSUPPORTED). Another device: a phone or computer that is signed in to the same network.</comment>
   </data>
   <data name="approval_word_afterwards" xml:space="preserve">
@@ -9785,7 +9793,7 @@ de la manera correcta</value>
     <comment>The body of the confirm before a cloud machine is deleted.</comment>
   </data>
   <data name="cloud_delete_store_too" xml:space="preserve">
-    <value>Eliminar también el almacén</value>
+    <value>Eliminar también el almacenamiento</value>
     <comment>A switch in the confirm before a cloud machine that holds the network's storage is deleted.</comment>
   </data>
   <data name="cloud_deleted_in_console" xml:space="preserve">
@@ -15482,7 +15490,7 @@ de la manera correcta</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. That section while empty.</comment>
   </data>
   <data name="git_repositories_note" xml:space="preserve">
-    <value>Tus agentes pueden leer un repositorio de esta lista sin preguntar. Cada push te lo seguirá preguntando.</value>
+    <value>Tus agentes pueden leer un repositorio de esta lista sin preguntar. Se te seguirá preguntando antes de cada push.</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under it. A push sends commits to the host.</comment>
   </data>
   <data name="git_repository_add" xml:space="preserve">
@@ -18797,7 +18805,7 @@ enviamos para verificar tu identidad.</value>
     <comment>Settings &gt; Other devices, the plan: the title over the security keys that go with the device. Each has a switch</comment>
   </data>
   <data name="other_device_kind_delegation" xml:space="preserve">
-    <value>Permiso concedido</value>
+    <value>Permiso que concedió</value>
     <comment>Settings &gt; Other devices, the plan: a line for permission the device had given to another</comment>
   </data>
   <data name="other_device_kind_recovery" xml:space="preserve">
@@ -19890,7 +19898,7 @@ más grande, seguro y descentralizado del mundo.</value>
     <comment>Connect screen notice (post_quantum_no_exits): the second action, which turns post-quantum encryption off and saves it, as the option's own switch (post_quantum_encryption) does, so the connection can use the location's other exits. Name the option as its label does.</comment>
   </data>
   <data name="private_add_key" xml:space="preserve">
-    <value>Agregar una clave de aprobación</value>
+    <value>Agregar una llave de aprobación</value>
     <comment>Privacy settings button for registering a device key to confirm approvals.</comment>
   </data>
   <data name="private_add_key_confirm" xml:space="preserve">
@@ -23586,7 +23594,7 @@ del mundo</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. A file the sidecar saved on this device is damaged, so it cannot connect; it tries again later.</comment>
   </data>
   <data name="sidecar_state_team_unpaid" xml:space="preserve">
-    <value>Este equipo aún no está pagado. Cuando tenga un plan Team, podrás configurar este dispositivo.</value>
+    <value>Nadie ha pagado aún por este equipo. Cuando tenga un plan Team, podrás configurar este dispositivo.</value>
     <comment>In place of Burner, Bot or the page that sets up a device: this would be the first device of a network that was made a team, and nobody has bought its Team plan yet. Nothing was set up. The person who reads it may be the owner or anybody else in the team.</comment>
   </data>
   <data name="sidecar_state_unavailable" xml:space="preserve">
@@ -25644,7 +25652,7 @@ como debería ser.</value>
     <comment>Line of the offer, one for each device that was only paired until now and gets the keys with the person's yes.</comment>
   </data>
   <data name="storage_move_offer_no_charge" xml:space="preserve">
-    <value>Nada va a URnetwork hasta que elijas «{}», y no pagas nada antes de que hayan llegado tus ajustes. Si te detienes ahí, se quedan con URnetwork, y tu correo, tus sesiones y tus archivos se quedan en este dispositivo.</value>
+    <value>Nada va a URnetwork hasta que elijas «{}», y no pagas nada antes de que hayan llegado tus ajustes. Si te detienes ahí, tus ajustes se quedan en URnetwork, y tu correo, tus sesiones y tus archivos se quedan en este dispositivo.</value>
     <comment>Under the offer's lines. {button} is the text of the button below it, storage_move_offer_action.</comment>
   </data>
   <data name="storage_move_offer_no_way_back" xml:space="preserve">
@@ -25760,7 +25768,7 @@ como debería ser.</value>
     <comment>The text that the button Contact Support fills in, in the person's words. {reason} is a short code and stays as it is.</comment>
   </data>
   <data name="storage_move_switch" xml:space="preserve">
-    <value>Este dispositivo está cambiando, lo que tarda alrededor de un minuto. Puedes leerlo todo. Lo que escribas ahora se guarda aquí y se envía después.</value>
+    <value>Este dispositivo está pasando al nuevo almacenamiento, lo que tarda alrededor de un minuto. Puedes leerlo todo. Lo que escribas ahora se guarda aquí y se envía después.</value>
     <comment>On the second device, near the end of its part.</comment>
   </data>
   <data name="storage_move_title" xml:space="preserve">
@@ -25780,7 +25788,7 @@ como debería ser.</value>
     <comment>On the second device, near the end of its part: what it had is put together with what is there already.</comment>
   </data>
   <data name="storage_move_trash" xml:space="preserve">
-    <value>Esto sigue en la papelera de este dispositivo y no se podrá restaurar cuando haya cambiado: {}. Restaura ahora lo que quieras conservar.</value>
+    <value>Esto sigue en la papelera de este dispositivo y no se podrá restaurar cuando el dispositivo haya pasado al nuevo almacenamiento: {}. Restaura ahora lo que quieras conservar.</value>
     <comment>On the second device, while its part runs. {names} is a list.</comment>
   </data>
   <data name="storage_move_unpaid" xml:space="preserve">
@@ -25832,11 +25840,11 @@ como debería ser.</value>
     <comment>What a running move waits for: URnetwork's servers.</comment>
   </data>
   <data name="storage_move_wait_session" xml:space="preserve">
-    <value>Este dispositivo cambia cuando esta sesión esté en pausa o terminada: {}</value>
+    <value>Este dispositivo pasará al nuevo almacenamiento cuando esta sesión esté en pausa o terminada: {}</value>
     <comment>On the second device. A session is a piece of work with an AI agent; {name} is its title.</comment>
   </data>
   <data name="storage_move_wait_session_more" xml:space="preserve">
-    <value>Este dispositivo cambia cuando estas sesiones estén en pausa o terminadas: {0} y {1} más</value>
+    <value>Este dispositivo pasará al nuevo almacenamiento cuando estas sesiones estén en pausa o terminadas: {0} y {1} más</value>
     <comment>As storage_move_wait_session, for several. {count} is how many there are beside {name}, 1 or more.</comment>
   </data>
   <data name="storage_move_wait_unmetered" xml:space="preserve">
@@ -27640,7 +27648,7 @@ como debería ser.</value>
     <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): why none can be added.</comment>
   </data>
   <data name="team_plan_pro_beside" xml:space="preserve">
-    <value>Tu UR Pro continúa y no se abona. Cancélalo cuando el plan Team esté activo; si no, pagarás los dos.</value>
+    <value>Tu UR Pro continúa y su valor no se descuenta. Cancélalo cuando el plan Team esté activo; si no, pagarás los dos.</value>
     <comment>The Team plan (A4 in DESIGN-UI.md): said before the payment to a person whose UR Pro goes on beside the Team plan and isn't credited. Keep UR Pro and Team as they are.</comment>
   </data>
   <data name="team_plan_pro_ends" xml:space="preserve">
@@ -27848,7 +27856,7 @@ como debería ser.</value>
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. The button that shows what would change for whom, before it is signed.</comment>
   </data>
   <data name="team_right_too_few" xml:space="preserve">
-    <value>Muy pocas personas del equipo podrían firmar esto.</value>
+    <value>No hay suficientes personas en el equipo que puedan firmar esto.</value>
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Under a right whose switch is off: with so few people, a change of it could never get enough signatures.</comment>
   </data>
   <data name="team_role_change" xml:space="preserve">
@@ -27888,7 +27896,7 @@ como debería ser.</value>
     <comment>Change a person’s role in a team (Team, People, one person): an admin chooses another built-in role and signs the change. Before the person agrees. {count} is a number of 2 or more, and the person is one of them.</comment>
   </data>
   <data name="team_role_change_too_few" xml:space="preserve">
-    <value>No hay suficientes administradores más que puedan firmar esto.</value>
+    <value>No hay suficientes administradores, aparte de ti, que puedan firmar esto.</value>
     <comment>Change a person’s role in a team (Team, People, one person): an admin chooses another built-in role and signs the change. Why it can’t be done: it takes more signatures than there are other admins who could give one.</comment>
   </data>
   <data name="team_role_directory" xml:space="preserve">
@@ -28860,7 +28868,7 @@ como debería ser.</value>
     <comment>Sign another admin’s change of a team (Team, Access rules, Waiting): some changes of the admins need the signatures of several admins. To sign is an admin’s device signing the change, not signing in. In the button’s place: a later change took this one’s place.</comment>
   </data>
   <data name="team_sign_waits" xml:space="preserve">
-    <value>Firmaste esto. Tendrá efecto cuando también hayan firmado suficientes administradores más.</value>
+    <value>Firmaste esto. Tendrá efecto cuando también haya firmado un número suficiente de otros administradores.</value>
     <comment>Sign another admin’s change of a team (Team, Access rules, Waiting): some changes of the admins need the signatures of several admins. To sign is an admin’s device signing the change, not signing in. After it, also where a person has just changed a role: other admins must sign too. Promise no time.</comment>
   </data>
   <data name="team_standing" xml:space="preserve">
@@ -30411,7 +30419,7 @@ como debería ser.</value>
     <comment>Call to action</comment>
   </data>
   <data name="unlock_changed" xml:space="preserve">
-    <value>Este inicio de sesión cambió mientras se te pedía desbloquear, así que no se mostró nada. Inténtalo de nuevo.</value>
+    <value>Estos datos de acceso cambiaron mientras se te pedía desbloquear, así que no se mostró nada. Inténtalo de nuevo.</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The login's site, account or address was changed while the prompt was open, so it was not the login the person had allowed (UNLOCK_CHANGED).</comment>
   </data>
   <data name="unlock_failed" xml:space="preserve">
@@ -30431,7 +30439,7 @@ como debería ser.</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: the computer's own rules say yes to such requests without asking anyone, which proves nothing, so URnetwork refuses (UNLOCK_NEVER_ASKS).</comment>
   </data>
   <data name="unlock_no_agent" xml:space="preserve">
-    <value>Nada en este escritorio puede pedirte la contraseña. En una terminal, ejecuta ur burner password con el nombre del inicio de sesión.</value>
+    <value>Nada en este escritorio puede pedirte la contraseña. En una terminal, ejecuta ur burner password con el nombre de los datos de acceso.</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: nothing in this desktop session shows the system's password prompts (no polkit agent). The command `ur burner password`, typed in a terminal with the login's name, asks there. Keep the words `ur burner password` as they are (UNLOCK_NO_AGENT).</comment>
   </data>
   <data name="unlock_no_display" xml:space="preserve">

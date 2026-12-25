@@ -1682,7 +1682,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before what the agent does before it finishes a branch: bringing it up to date, resolving a conflict.</comment>
   </data>
   <data name="approval_field_drafts_cost" xml:space="preserve">
-    <value>עלות נוספת לכל הפעלה</value>
+    <value>עלות נוספת לכל הרצה</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before an amount: the most the drafts add to a run’s cost.</comment>
   </data>
   <data name="approval_field_drafts_model" xml:space="preserve">
@@ -2425,9 +2425,13 @@
     <value>עם מפתח אבטחה שיש בו קורא טביעות אצבע, המחשב הזה יכול לאשר שינויים בעצמו. חברו אותו ואז הוסיפו אותו.</value>
     <comment>Settings &gt; Privacy on Linux, the approval key: a USB security key with a fingerprint reader, which confirms what the person approves. What it is for and what to do first, before the person adds one. approval_key_none_computer is the same on a Mac.</comment>
   </data>
+  <data name="approval_key_only_computer" xml:space="preserve">
+    <value>אם זה המכשיר היחיד שלכם, הוא לא יוכל אחר כך לאשר מכשיר נוסף למשך עד שנה.</value>
+    <comment>Settings &gt; Privacy on Windows, in the question before the approval key is made, after approval_key_hello_lost, in the same paragraph: 'then' is after the key was lost. This computer then can't let another device into the person's network, which is to approve it and not to open a door, and can't add a new key by itself. It still approves its own agents' requests with the person's Windows sign-in, so the sentence must not say that nothing can be approved. The network counts on the lost key until another device removes it or until it expires, a year after it was made. 'It' is this device. Phones have approval_key_only_device.</comment>
+  </data>
   <data name="approval_key_only_device" xml:space="preserve">
     <value>אם זה המכשיר היחיד שלכם, לא תוכלו אחר כך לאשר שום דבר למשך עד שנה.</value>
-    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On Windows it follows approval_key_hello_lost, in the question before the key is made.</comment>
+    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On the iPhone it follows approval_key_passcode, whose end is that the passcode was turned off. For phones alone: a computer still approves its own agents' requests without the key (approval_key_only_computer).</comment>
   </data>
   <data name="approval_key_passcode" xml:space="preserve">
     <value>אם תכבו את קוד הגישה, המפתח הזה יאבד, ורק מכשיר אחר יוכל להחליף אותו.</value>
@@ -2464,6 +2468,10 @@
   <data name="approval_key_screen_lock" xml:space="preserve">
     <value>אם תכבו את נעילת המסך, המפתח הזה יאבד, ורק מכשיר אחר יוכל להחליף אותו.</value>
     <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Before the person makes a key, on the page and in the question that asks them: the phone destroys the key when its screen lock is turned off, and can't make a new one by itself. The iPhone says approval_key_passcode.</comment>
+  </data>
+  <data name="approval_key_security_lost" xml:space="preserve">
+    <value>אם תאבדו את מפתח האבטחה הזה, רק מכשיר אחר יוכל להחליף אותו. אם זה המכשיר היחיד שלכם, הוא לא יוכל אחר כך לאשר מכשיר נוסף למשך עד שנה.</value>
+    <comment>Settings &gt; Privacy on Linux, in the question before the approval key is made, after approval_key_none_security. A warning: the key is a USB security key with a fingerprint reader. Once it is lost, this computer can't add a new one by itself, and can't let another device into the person's network, which is to approve it and not to open a door. The network counts on the lost key until another device removes it or until it expires, a year after it was made. 'It' in the second sentence is this device.</comment>
   </data>
   <data name="approval_key_title" xml:space="preserve">
     <value>מפתח אישור</value>
@@ -2826,8 +2834,8 @@
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
   </data>
   <data name="approval_note_does_recover_same_code" xml:space="preserve">
-    <value>המכשיר הזה קיבל גישה באמצעות אותו קוד שחזור, ולכן דחייה לא עוצרת את השחזור הזה. לאחר מכן המכשיר החדש יצטרך גם חתימה של מנהל. בעלים אחר יכול לעצור אותו.</value>
-    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that the same code let in earlier: either the Owner’s own device or that of a thief, which nobody can tell. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
+    <value>המכשיר הזה קיבל גישה באמצעות אחד מקודי השחזור של האדם הזה, ולכן דחייה לא עוצרת את השחזור הזה. לאחר מכן המכשיר החדש יצטרך גם חתימה של מנהל. בעלים אחר יכול לעצור אותו, או מכשיר של אותו אדם שקיבל גישה בדרך אחרת.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that one of that Owner’s codes let in earlier, this one or an older one: either the Owner’s own device or that of a thief, which nobody can tell. this person = the Owner whose code it is. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
   </data>
   <data name="approval_note_does_recover_signed" xml:space="preserve">
     <value>המכשיר החדש יקבל גישה אחרי שיעברו שלושה ימים ומספיק מנהלים יחתמו, אלא אם בעלים או מנהל יעצור זאת.</value>
@@ -3118,11 +3126,11 @@
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. The keys of a network on this computer are gone, so ur asks for no unlock until the person opens that network again or starts it new, which the app offers elsewhere (UNLOCK_KEYS_LOST, UNLOCK_KEYS_LOST_OTHER).</comment>
   </data>
   <data name="approval_unlock_never_asks" xml:space="preserve">
-    <value>המחשב הזה מוגדר לאשר את זה בלי לשאול אותך, ולכן לא אושר דבר. מנהל המערכת שלו יכול לשנות זאת.</value>
+    <value>המחשב הזה מוגדר להתיר את זה בלי לשאול אותך, ולכן לא אושר דבר. מנהל המערכת שלו יכול לשנות זאת.</value>
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. The computer's administrator set it to allow such a prompt without asking, so an answer would prove nothing and URnetwork takes none (UNLOCK_NEVER_ASKS).</comment>
   </data>
   <data name="approval_unlock_no_agent" xml:space="preserve">
-    <value>אין בשולחן העבודה הזה דבר שיכול לבקש את הסיסמה שלך. אפשר לאשר אותה במכשיר אחר שלך.</value>
+    <value>אין בשולחן העבודה הזה דבר שיכול לבקש את הסיסמה שלך. אפשר לאשר את הבקשה במכשיר אחר שלך.</value>
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. Linux: the desktop has no program that can show the system's password prompt (UNLOCK_NO_AGENT). Another device: a phone or computer that is signed in to the same network.</comment>
   </data>
   <data name="approval_unlock_other_asked" xml:space="preserve">
@@ -9065,7 +9073,7 @@
     <comment>Burner, a product name, is the app's private email and password manager. Burner settings, where mail is off for the network because another of the network's devices began to turn it on and never finished, and may be lost. {device} is the name of that device. Said on the page, and at the top of the question whether to start again on this device.</comment>
   </data>
   <data name="burner_records_unfinished_elsewhere" xml:space="preserve">
-    <value>יש להפעיל את הדואר שוב במכשיר ההוא, או במכשיר של בעלים או מנהל מערכת.</value>
+    <value>יש להפעיל את הדואר שוב במכשיר ההוא, או במכשיר של בעלים או מנהל.</value>
     <comment>Burner, a product name, is the app's private email and password manager. Burner settings, where mail is off for the network because another of the network's devices began to turn it on and never finished, and may be lost. Under the line that names the other device, where this one may not start again in its place. An Owner or an Admin is a member of the network who may change its mail.</comment>
   </data>
   <data name="burner_records_unfinished_unnamed" xml:space="preserve">
@@ -10293,11 +10301,11 @@
     <comment>The body of the confirm before a cloud machine is resized. price is the new monthly estimate, cloud the cloud's name.</comment>
   </data>
   <data name="cloud_sees_enclave" xml:space="preserve">
-    <value>מכונה וירטואלית חסויה. הזיכרון שלה מוצפן, והמכשירים שלך בודקים את הראיות של השבב לפני שהם מכניסים אותה. בדיסק שלה יש רק נתונים חתומים.</value>
+    <value>מכונה וירטואלית חסויה. הזיכרון שלה מוצפן, והמכשירים שלך בודקים את הראיות של השבב לפני שהם מכניסים אותה. בדיסק שלה יש רק נתונים אטומים.</value>
     <comment>Cloud setup, what to make: what the cloud can see of a confidential machine. A disclosure: keep every part.</comment>
   </data>
   <data name="cloud_sees_vm" xml:space="preserve">
-    <value>מכונה וירטואלית רגילה. כמו בכל שרת ששוכרים, {} יכול לקרוא את הזיכרון שלה, שבו נמצאים המפתחות לדואר ולחיפוש שלך. בדיסק שלה יש רק נתונים חתומים.</value>
+    <value>מכונה וירטואלית רגילה. כמו בכל שרת ששוכרים, {} יכול לקרוא את הזיכרון שלה, שבו נמצאים המפתחות לדואר ולחיפוש שלך. בדיסק שלה יש רק נתונים אטומים.</value>
     <comment>Cloud setup, what to make: what the cloud can see of a standard machine. A disclosure: keep every part. cloud is the cloud's name.</comment>
   </data>
   <data name="cloud_setup_empty" xml:space="preserve">
@@ -17688,7 +17696,7 @@
     <comment>Linux: the banner on Connect, where the system service isn't installed.</comment>
   </data>
   <data name="linux_service_no_systemd_body" xml:space="preserve">
-    <value>השירות זקוק ל-systemd, שהמחשב הזה לא משתמש בו. ההתחברות והסיסמאות השמורות לא פועלות כאן. שאר האפליקציה פועלת.</value>
+    <value>השירות זקוק ל-systemd, שהמחשב הזה לא משתמש בו. החיבור לרשת והסיסמאות השמורות לא פועלים כאן. שאר האפליקציה פועלת.</value>
     <comment>Linux: why the system service can't be installed on a computer without systemd, and what still works.</comment>
   </data>
   <data name="linux_service_none_title" xml:space="preserve">
@@ -17736,7 +17744,7 @@
     <comment>Linux: the dialog's step while the service starts.</comment>
   </data>
   <data name="linux_service_system_body" xml:space="preserve">
-    <value>האפליקציה לא יכולה להתקין את השירות במערכת הזו. ההתחברות והסיסמאות השמורות לא פועלות כאן. שאר האפליקציה פועלת.</value>
+    <value>האפליקציה לא יכולה להתקין את השירות במערכת הזו. החיבור לרשת והסיסמאות השמורות לא פועלים כאן. שאר האפליקציה פועלת.</value>
     <comment>Linux: why the system service can't be installed on a system that we have no package for, and what still works.</comment>
   </data>
   <data name="linux_service_unlock_body" xml:space="preserve">
@@ -18337,7 +18345,7 @@
     <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. The page's title until its own signed texts were read.</comment>
   </data>
   <data name="model_tiers_waits" xml:space="preserve">
-    <value>הסוכן שלך מחכה שתראה מי יכול לקרוא את העבודה שלך.</value>
+    <value>הסוכן שלך מחכה שתראו מי יכול לקרוא את העבודה שלך.</value>
     <comment>Needs you: an agent's run waits until the person has seen the page "Who can read your work" and continued.</comment>
   </data>
   <data name="models_allow" xml:space="preserve">
@@ -19342,7 +19350,7 @@
     <comment>Settings &gt; Other devices, the plan: the title over the security keys that go with the device. Each has a switch</comment>
   </data>
   <data name="other_device_kind_delegation" xml:space="preserve">
-    <value>הרשאה שניתנה</value>
+    <value>הרשאה שהמכשיר נתן</value>
     <comment>Settings &gt; Other devices, the plan: a line for permission the device had given to another</comment>
   </data>
   <data name="other_device_kind_recovery" xml:space="preserve">
@@ -23862,7 +23870,7 @@
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Beside "I wrote it down", under the 12 words of a recovery code: sets up without the code, which can be made later.</comment>
   </data>
   <data name="set_up_later_text" xml:space="preserve">
-    <value>אם תאבד גישה בכל המכשירים שלך, אי אפשר יהיה לשחזר דבר בלי המילים האלה.</value>
+    <value>במקרה של אובדן הגישה בכל המכשירים שלך, אי אפשר יהיה לשחזר דבר בלי המילים האלה.</value>
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. After "Later" was pressed beside "I wrote them down", under the 12 words of a new recovery code, over the buttons "Back" and "Continue without them": what going on without the words costs. "These words" are the 12 words shown on the same page.</comment>
   </data>
   <data name="set_up_no_screen_lock" xml:space="preserve">
@@ -24306,7 +24314,7 @@
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. A file the sidecar saved on this device is damaged, so it cannot connect; it tries again later.</comment>
   </data>
   <data name="sidecar_state_team_unpaid" xml:space="preserve">
-    <value>הצוות הזה עדיין לא שולם. אחרי שתהיה לו תוכנית Team, אפשר יהיה להגדיר את המכשיר הזה.</value>
+    <value>עדיין לא שולם על הצוות הזה. אחרי שתהיה לו תוכנית Team, אפשר יהיה להגדיר את המכשיר הזה.</value>
     <comment>In place of Burner, Bot or the page that sets up a device: this would be the first device of a network that was made a team, and nobody has bought its Team plan yet. Nothing was set up. The person who reads it may be the owner or anybody else in the team.</comment>
   </data>
   <data name="sidecar_state_unavailable" xml:space="preserve">
@@ -25956,7 +25964,7 @@
     <comment>A row on Storage: a storage of this device's own that it doesn't use now, since its person went back to an older one. They can use it again.</comment>
   </data>
   <data name="storage_backup_line" xml:space="preserve">
-    <value>הגיבוי אצל Google מחזיק עותקים חתומים בלבד, והמפתחות עוברים איתו רק אם הגיבוי של הטלפון שלך כולל אותם.</value>
+    <value>הגיבוי אצל Google מחזיק עותקים אטומים בלבד, והמפתחות עוברים איתו רק אם הגיבוי של הטלפון שלך כולל אותם.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md), under the switch that puts this phone's storage in its operating-system backup with Google: the backup holds only sealed (encrypted) copies, and the keys that open them go with it only if the phone's own backup carries them. Google is a company name.</comment>
   </data>
   <data name="storage_backup_not_yet" xml:space="preserve">
@@ -26052,11 +26060,11 @@
     <comment>Moving storage, under "Skip", when it stays on the device the app runs on; storage_clash_skip_means is the same with a name</comment>
   </data>
   <data name="storage_cloud_vm_memory_aws" xml:space="preserve">
-    <value>AWS יכולה לקרוא את הזיכרון של המכונה הזו, כמו של כל שרת שכור, בעוד מה שהיא מאחסנת נשאר חתום.</value>
+    <value>AWS יכולה לקרוא את הזיכרון של המכונה הזו, כמו של כל שרת שכור, בעוד מה שהיא מאחסנת נשאר אטום.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md), under the line naming the person's AWS VM that holds their data: what AWS can and cannot see. AWS is a product name.</comment>
   </data>
   <data name="storage_cloud_vm_memory_gcp" xml:space="preserve">
-    <value>Google Cloud יכול לקרוא את הזיכרון של המכונה הזו, כמו של כל שרת שכור, בעוד מה שהיא מאחסנת נשאר חתום.</value>
+    <value>Google Cloud יכול לקרוא את הזיכרון של המכונה הזו, כמו של כל שרת שכור, בעוד מה שהיא מאחסנת נשאר אטום.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md), under the line naming the person's Google Cloud VM that holds their data: what Google Cloud can and cannot see. Google Cloud is a product name.</comment>
   </data>
   <data name="storage_devices_own" xml:space="preserve">
@@ -26064,15 +26072,15 @@
     <comment>Account &gt; Storage, when the person's devices each keep their own storage and can be paired</comment>
   </data>
   <data name="storage_enclave_cloud_aws" xml:space="preserve">
-    <value>הנתונים שלך נמצאים במכונה הווירטואלית החסויה שלך בחשבון AWS {}. הם חתומים: Amazon רואה גדלים ותזמון, אף פעם לא את התוכן.</value>
+    <value>הנתונים שלך נמצאים במכונה הווירטואלית החסויה שלך בחשבון AWS {}. הם אטומים: Amazon רואה גדלים ותזמון, אף פעם לא את התוכן.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on a confidential VM (a sealed machine) in the person's own AWS account {account}. AWS and Amazon are product and company names.</comment>
   </data>
   <data name="storage_enclave_cloud_gcp" xml:space="preserve">
-    <value>הנתונים שלך נמצאים במכונה הווירטואלית החסויה שלך בפרויקט Google Cloud {}. הם חתומים: Google רואה גדלים ותזמון, אף פעם לא את התוכן.</value>
+    <value>הנתונים שלך נמצאים במכונה הווירטואלית החסויה שלך בפרויקט Google Cloud {}. הם אטומים: Google רואה גדלים ותזמון, אף פעם לא את התוכן.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on a confidential VM (a sealed machine) in the person's own Google Cloud project {account}. Google Cloud and Google are product and company names.</comment>
   </data>
   <data name="storage_enclave_provider" xml:space="preserve">
-    <value>הנתונים שלך נמצאים במובלעת האינדקסר שלך, בדיסק שלה אצל {0}. הם חתומים: {0} רואה גדלים ותזמון, אף פעם לא את התוכן.</value>
+    <value>הנתונים שלך נמצאים במובלעת האינדקסר שלך, בדיסק שלה אצל {0}. הם אטומים: {0} רואה גדלים ותזמון, אף פעם לא את התוכן.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on an indexer enclave, a sealed confidential machine, rented from the compute provider {provider} (a company name, such as Hippius).</comment>
   </data>
   <data name="storage_ends_on" xml:space="preserve">
@@ -26080,7 +26088,7 @@
     <comment>Account &gt; Storage: when a provider deletes the storage, or a plan's hosted storage ends, unless it was moved before; {date} is a date</comment>
   </data>
   <data name="storage_export_about" xml:space="preserve">
-    <value>עותק חתום של כל האחסון של הרשת שלך בתיקייה שתבחרו. הוא נשאר מוצפן, ורק המפתחות של הרשת פותחים אותו. אפשר לשחזר אותו רק כל עוד האחסון של הרשת שלך נמצא במכשירים שלך, ולא אחרי שהוא נמצא בשרתים שלנו.</value>
+    <value>עותק אטום של כל האחסון של הרשת שלך בתיקייה שתבחרו. הוא נשאר מוצפן, ורק המפתחות של הרשת פותחים אותו. אפשר לשחזר אותו רק כל עוד האחסון של הרשת שלך נמצא במכשירים שלך, ולא אחרי שהוא נמצא בשרתים שלנו.</value>
     <comment>Account &gt; Storage, Export: what it does. The last sentence says until when the copy can be restored</comment>
   </data>
   <data name="storage_export_choose" xml:space="preserve">
@@ -26240,7 +26248,7 @@
     <comment>Button under storage_move_ask_body; beside it not_now.</comment>
   </data>
   <data name="storage_move_ask_body" xml:space="preserve">
-    <value>מה שנמצא במכשיר הזה ({}) יצטרף למה שכבר נמצא שם, מוצפן כך שרק המכשירים שלכם יכולים לקרוא אותו. ההגדרות של הרשת שלכם קובעות. הכללים, התגים והקבוצות של המכשיר הזה לא עוברים; עדיין אפשר לקרוא אותם בקובץ.</value>
+    <value>מה שנמצא במכשיר הזה ({}) יצטרף למה שכבר נמצא שם, מוצפן כך שרק המכשירים שלכם יכולים לקרוא אותו. ההגדרות של הרשת שלכם קובעות. הכללים, התגיות והקבוצות של המכשיר הזה לא עוברים; עדיין אפשר לקרוא אותם בקובץ.</value>
     <comment>Under storage_move_ask_title. {size} is what the device holds.</comment>
   </data>
   <data name="storage_move_ask_title" xml:space="preserve">
@@ -26500,7 +26508,7 @@
     <comment>Moving storage: pauses it, to go on later</comment>
   </data>
   <data name="storage_move_pause_session" xml:space="preserve">
-    <value>השהיה שלו</value>
+    <value>השהיה</value>
     <comment>Button under storage_move_wait_session: ends the agent's current answer; the person can go on in the session later.</comment>
   </data>
   <data name="storage_move_readmit" xml:space="preserve">
@@ -26564,7 +26572,7 @@
     <comment>The text that the button Contact Support fills in, in the person's words. {reason} is a short code and stays as it is.</comment>
   </data>
   <data name="storage_move_switch" xml:space="preserve">
-    <value>המכשיר הזה מתחלף, וזה נמשך כדקה. אפשר לקרוא הכול. מה שתכתבו עכשיו יישמר כאן ויישלח לאחר מכן.</value>
+    <value>המכשיר הזה עובר עכשיו לאחסון החדש, וזה נמשך כדקה. אפשר לקרוא הכול. מה שתכתבו עכשיו יישמר כאן ויישלח לאחר מכן.</value>
     <comment>On the second device, near the end of its part.</comment>
   </data>
   <data name="storage_move_title" xml:space="preserve">
@@ -26584,7 +26592,7 @@
     <comment>On the second device, near the end of its part: what it had is put together with what is there already.</comment>
   </data>
   <data name="storage_move_trash" xml:space="preserve">
-    <value>אלה עדיין באשפה של המכשיר הזה, ואי אפשר יהיה לשחזר אותם אחרי שיתחלף: {}. שחזרו עכשיו את מה שתרצו לשמור.</value>
+    <value>אלה עדיין באשפה של המכשיר הזה, ואי אפשר יהיה לשחזר אותם אחרי שהמכשיר יעבור לאחסון החדש: {}. שחזרו עכשיו את מה שתרצו לשמור.</value>
     <comment>On the second device, while its part runs. {names} is a list.</comment>
   </data>
   <data name="storage_move_unpaid" xml:space="preserve">
@@ -26636,11 +26644,11 @@
     <comment>What a running move waits for: URnetwork's servers.</comment>
   </data>
   <data name="storage_move_wait_session" xml:space="preserve">
-    <value>המכשיר הזה יתחלף כשהסשן הזה יושהה או יסתיים: {}</value>
+    <value>המכשיר הזה יעבור לאחסון החדש כשהסשן הזה יושהה או יסתיים: {}</value>
     <comment>On the second device. A session is a piece of work with an AI agent; {name} is its title.</comment>
   </data>
   <data name="storage_move_wait_session_more" xml:space="preserve">
-    <value>המכשיר הזה יתחלף כשהסשנים האלה יושהו או יסתיימו: {0} ועוד {1}</value>
+    <value>המכשיר הזה יעבור לאחסון החדש כשהסשנים האלה יושהו או יסתיימו: {0} ועוד {1}</value>
     <comment>As storage_move_wait_session, for several. {count} is how many there are beside {name}, 1 or more.</comment>
   </data>
   <data name="storage_move_wait_unmetered" xml:space="preserve">
@@ -26880,7 +26888,7 @@
     <comment>The page "Restore from an export", for a person whose only device is this one: refused, because there is storage on this device already. 'Another program' is another program of this app, such as its command line</comment>
   </data>
   <data name="storage_restore_indexer_app" xml:space="preserve">
-    <value>הייצוא הזה הגיע ממאנדקס אחסון. אי אפשר לשחזר אותו למכשיר הזה.</value>
+    <value>הייצוא הזה הגיע מאינדקסר אחסון. אי אפשר לשחזר אותו למכשיר הזה.</value>
     <comment>The page "Restore from an export", for a person whose only device is this one: refused. A store indexer is a server that kept the network's storage</comment>
   </data>
   <data name="storage_restore_known_app" xml:space="preserve">
@@ -28732,7 +28740,7 @@
     <comment>Change a person’s role in a team (Team, People, one person): an admin chooses another built-in role and signs the change. Before the person agrees: with the new role the other person can no longer invite, so invitations they sent stop working.</comment>
   </data>
   <data name="team_role_change_last_owner" xml:space="preserve">
-    <value>זה מקום הבעלים האחרון בצוות. קודם יש להפוך מישהו אחר לבעלים.</value>
+    <value>זה הבעלים האחרון של הצוות. קודם יש להפוך מישהו אחר לבעלים.</value>
     <comment>Change a person’s role in a team (Team, People, one person): an admin chooses another built-in role and signs the change. Why it can’t be done. Owner is the role team_people_role_owner.</comment>
   </data>
   <data name="team_role_change_member_first" xml:space="preserve">
@@ -31347,7 +31355,7 @@
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: the computer's own rules say yes to such requests without asking anyone, which proves nothing, so URnetwork refuses (UNLOCK_NEVER_ASKS).</comment>
   </data>
   <data name="unlock_no_agent" xml:space="preserve">
-    <value>אין בשולחן העבודה הזה דבר שיכול לבקש את הסיסמה שלך. במסוף, יש להריץ ur burner password עם שם ההתחברות.</value>
+    <value>אין בשולחן העבודה הזה דבר שיכול לבקש את הסיסמה שלך. במסוף, יש להריץ ur burner password עם השם של פרטי ההתחברות.</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: nothing in this desktop session shows the system's password prompts (no polkit agent). The command `ur burner password`, typed in a terminal with the login's name, asks there. Keep the words `ur burner password` as they are (UNLOCK_NO_AGENT).</comment>
   </data>
   <data name="unlock_no_display" xml:space="preserve">

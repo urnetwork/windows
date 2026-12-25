@@ -852,15 +852,15 @@
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. When a model’s first words are slow, the call is also sent to another copy of the model, and the first to answer is kept. You pay for both. Auto does this only while you’re watching the run.</comment>
   </data>
   <data name="agent_prefs_index_cache" xml:space="preserve">
-    <value>O cache da pasta não está disponível.</value>
+    <value>A cache da pasta está indisponível.</value>
     <comment>T34 Agents settings beside exact counts when the folder cache is unavailable.</comment>
   </data>
   <data name="agent_prefs_index_periodic" xml:space="preserve">
-    <value>Esta pasta é verificada novamente de tempos em tempos.</value>
+    <value>Esta pasta é analisada novamente de forma periódica.</value>
     <comment>T34 Agents settings beside exact counts from a folder that uses periodic scans.</comment>
   </data>
   <data name="agent_prefs_index_totals" xml:space="preserve">
-    <value>Arquivos {0} · Repositórios {1}</value>
+    <value>Ficheiros {0} · Repositórios {1}</value>
     <comment>T34 Agents settings after a completed scan. {files} and {repositories} are exact, already formatted nonnegative counts. Either can be zero.</comment>
   </data>
   <data name="agent_prefs_index_unavailable" xml:space="preserve">
@@ -868,7 +868,7 @@
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. Repository and file counts and indexing progress are unavailable on this device.</comment>
   </data>
   <data name="agent_prefs_indexing" xml:space="preserve">
-    <value>Indexando a pasta…</value>
+    <value>A indexar a pasta…</value>
     <comment>T34 Agents settings while the first authenticated folder scan runs. Do not imply a percentage or completion.</comment>
   </data>
   <data name="agent_prefs_instructions" xml:space="preserve">
@@ -1006,7 +1006,7 @@
     <comment>Bot amplifier controls and checked run results. Fallback.</comment>
   </data>
   <data name="amp_future_runs" xml:space="preserve">
-    <value>Salva uma nova versão para as próximas execuções. Tentativas em paralelo exigem um teste para escolher o resultado e orçamento suficiente para todas as tentativas.</value>
+    <value>Guarda uma nova versão para as próximas execuções. As tentativas em paralelo exigem um teste para escolher o resultado e orçamento suficiente para todas as tentativas.</value>
     <comment>Program parallel attempts, confirmation. Future runs.</comment>
   </data>
   <data name="amp_goal" xml:space="preserve">
@@ -2378,11 +2378,11 @@
     <comment>Settings &gt; Privacy on Windows, in the approval key's place, with Retry: the computer has no PIN, face or fingerprint set up in Windows Hello, so Windows can't check that it's the person, and no key can be made. approval_key_no_passcode is the same on the iPhone. Windows Hello is the name in Windows' Settings and stays as it is.</comment>
   </data>
   <data name="approval_key_no_passcode" xml:space="preserve">
-    <value>Este dispositivo não tem código, por isso não pode verificar que é você. Defina um em Definições e tente novamente.</value>
+    <value>Este dispositivo não tem código, por isso não pode verificar a sua identidade. Defina um em Definições e tente novamente.</value>
     <comment>Settings &gt; Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. The phone has no passcode, so it can check nobody.</comment>
   </data>
   <data name="approval_key_no_screen_lock" xml:space="preserve">
-    <value>Este dispositivo não tem bloqueio de ecrã, por isso não pode verificar que é você. Ative-o em Definições e tente novamente.</value>
+    <value>Este dispositivo não tem bloqueio de ecrã, por isso não pode verificar a sua identidade. Ative-o em Definições e tente novamente.</value>
     <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). In place of the button that adds a key, on a phone whose screen lock is off. A button beside it opens the phone's own settings. Said too where an approval could not be confirmed for that reason.</comment>
   </data>
   <data name="approval_key_no_security" xml:space="preserve">
@@ -2409,9 +2409,13 @@
     <value>Com uma chave de segurança com leitor de impressões digitais, este computador pode aprovar alterações sozinho. Ligue-a e depois adicione-a.</value>
     <comment>Settings &gt; Privacy on Linux, the approval key: a USB security key with a fingerprint reader, which confirms what the person approves. What it is for and what to do first, before the person adds one. approval_key_none_computer is the same on a Mac.</comment>
   </data>
+  <data name="approval_key_only_computer" xml:space="preserve">
+    <value>Se este é o seu único dispositivo, depois não poderá aprovar outro durante um período até um ano.</value>
+    <comment>Settings &gt; Privacy on Windows, in the question before the approval key is made, after approval_key_hello_lost, in the same paragraph: 'then' is after the key was lost. This computer then can't let another device into the person's network, which is to approve it and not to open a door, and can't add a new key by itself. It still approves its own agents' requests with the person's Windows sign-in, so the sentence must not say that nothing can be approved. The network counts on the lost key until another device removes it or until it expires, a year after it was made. 'It' is this device. Phones have approval_key_only_device.</comment>
+  </data>
   <data name="approval_key_only_device" xml:space="preserve">
     <value>Se este é o seu único dispositivo, depois não poderá aprovar nada durante um período até um ano.</value>
-    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On Windows it follows approval_key_hello_lost, in the question before the key is made.</comment>
+    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On the iPhone it follows approval_key_passcode, whose end is that the passcode was turned off. For phones alone: a computer still approves its own agents' requests without the key (approval_key_only_computer).</comment>
   </data>
   <data name="approval_key_passcode" xml:space="preserve">
     <value>Se desativar o código deste dispositivo, esta chave perde-se e só outro dispositivo a pode substituir.</value>
@@ -2448,6 +2452,10 @@
   <data name="approval_key_screen_lock" xml:space="preserve">
     <value>Se desativar o bloqueio de ecrã, esta chave perde-se e só outro dispositivo a pode substituir.</value>
     <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Before the person makes a key, on the page and in the question that asks them: the phone destroys the key when its screen lock is turned off, and can't make a new one by itself. The iPhone says approval_key_passcode.</comment>
+  </data>
+  <data name="approval_key_security_lost" xml:space="preserve">
+    <value>Se perder esta chave de segurança, só outro dispositivo a pode substituir. Se este é o seu único dispositivo, depois não poderá aprovar outro durante um período até um ano.</value>
+    <comment>Settings &gt; Privacy on Linux, in the question before the approval key is made, after approval_key_none_security. A warning: the key is a USB security key with a fingerprint reader. Once it is lost, this computer can't add a new one by itself, and can't let another device into the person's network, which is to approve it and not to open a door. The network counts on the lost key until another device removes it or until it expires, a year after it was made. 'It' in the second sentence is this device.</comment>
   </data>
   <data name="approval_key_title" xml:space="preserve">
     <value>Chave de aprovação</value>
@@ -2802,7 +2810,7 @@
     <comment>Pending approvals, the page of a recovery that somebody started, and of the device that it wants to let in: the last sentence. {time} is a date and a time as the app writes them, three days after the recovery started. The device can’t get in before it; it may take signatures too, which another sentence says.</comment>
   </data>
   <data name="approval_note_does_recover_mine" xml:space="preserve">
-    <value>Alguém utilizou o seu código de recuperação. Se não foi você, a recuperação tem de ser interrompida antes de o dispositivo ter acesso.</value>
+    <value>Alguém utilizou o seu código de recuperação. Se não partiu de si, a recuperação tem de ser interrompida antes de o dispositivo ter acesso.</value>
     <comment>Pending approvals, the page of a recovery that somebody started (Recovery started), on another device of the person whose recovery code was used: the first sentence. It may be the person who did it, or a thief. The device is the new one that the recovery lets in.</comment>
   </data>
   <data name="approval_note_does_recover_owner" xml:space="preserve">
@@ -2810,8 +2818,8 @@
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
   </data>
   <data name="approval_note_does_recover_same_code" xml:space="preserve">
-    <value>Este dispositivo obteve acesso com o mesmo código de recuperação, por isso recusar não interrompe esta recuperação. O novo dispositivo passa então a precisar também da assinatura de um administrador. Outro proprietário pode interrompê-la.</value>
-    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that the same code let in earlier: either the Owner’s own device or that of a thief, which nobody can tell. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
+    <value>Este dispositivo obteve acesso com um dos códigos de recuperação desta pessoa, por isso recusar não interrompe esta recuperação. O novo dispositivo passa então a precisar também da assinatura de um administrador. Outro proprietário pode interrompê-la, ou um dispositivo desta pessoa que tenha obtido acesso de outra forma.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that one of that Owner’s codes let in earlier, this one or an older one: either the Owner’s own device or that of a thief, which nobody can tell. this person = the Owner whose code it is. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
   </data>
   <data name="approval_note_does_recover_signed" xml:space="preserve">
     <value>O novo dispositivo passa a ter acesso quando passarem três dias e administradores suficientes tiverem assinado, a menos que um proprietário ou administrador o impeça.</value>
@@ -2826,7 +2834,7 @@
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A program runs by the clock; the times and the limits stand on the page.</comment>
   </data>
   <data name="approval_note_does_scheduled" xml:space="preserve">
-    <value>A programação do programa pede aqui a sua aprovação.</value>
+    <value>O agendamento do programa pede aqui a sua aprovação.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A program that runs by the clock asks before this act, each time.</comment>
   </data>
   <data name="approval_note_does_send_device" xml:space="preserve">
@@ -2870,7 +2878,7 @@
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A private cloud machine’s traffic would no longer go through URnetwork.</comment>
   </data>
   <data name="approval_note_does_support" xml:space="preserve">
-    <value>Ao aprovar, esta mensagem é enviada ao apoio.</value>
+    <value>Ao aprovar, esta mensagem é enviada ao suporte.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A message that an agent wrote to URnetwork’s support.</comment>
   </data>
   <data name="approval_note_does_unsubscribe" xml:space="preserve">
@@ -2962,11 +2970,11 @@
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). What the person can do in place of approving with the unlock, under the sentence that says why the unlock can't approve this request. Another device: a phone or computer that is signed in to the same network. Approval key: as in approval_key_title, a key in this computer or a security key plugged into it.</comment>
   </data>
   <data name="approval_note_instead_git_list" xml:space="preserve">
-    <value>Outro dispositivo pode aprovar isto, ou adicione o repositório nas Configurações.</value>
+    <value>Outro dispositivo pode aprovar isto, ou adicione o repositório nas Definições.</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence in place of Approve, on a computer where nobody can say yes to an agent’s request to use a git repository that isn’t on the person’s list. Settings is the app’s settings page, named as in settings.</comment>
   </data>
   <data name="approval_note_instead_key" xml:space="preserve">
-    <value>Adicione uma chave de aprovação a este computador e aprove-o aqui.</value>
+    <value>Adicione uma chave de aprovação a este computador e aprove o pedido aqui.</value>
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). What the person can do in place of approving with the unlock, under the sentence that says why the unlock can't approve this request. Approval key: as in approval_key_title, a key in this computer or a security key plugged into it.</comment>
   </data>
   <data name="approval_note_key_approves" xml:space="preserve">
@@ -3118,7 +3126,7 @@
     <comment>Pending approvals and the card of a request in a run, on Windows, under approval_unlock_code, where the person's approval key approves what an agent on this computer asks for, and not the unlock (approval_note_key_lasting stands over it). The person presses Approve once; the system first asks for the computer's own unlock (Windows Hello) and then, in a second prompt that can't show our words, for the approval key. Said beforehand so that the second prompt is expected. Approval key: as in approval_key_title.</comment>
   </data>
   <data name="approval_unlock_unsupported" xml:space="preserve">
-    <value>O URnetwork não consegue pedir o desbloqueio neste computador. Aprove-o noutro dispositivo seu.</value>
+    <value>O URnetwork não consegue pedir o desbloqueio neste computador. Aprove o pedido noutro dispositivo seu.</value>
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. This computer has no way for URnetwork to ask for an unlock (UNLOCK_UNSUPPORTED). Another device: a phone or computer that is signed in to the same network.</comment>
   </data>
   <data name="approval_word_afterwards" xml:space="preserve">
@@ -3462,7 +3470,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After When, before a time or another weekday: a day a program starts by itself.</comment>
   </data>
   <data name="approval_word_scheduled" xml:space="preserve">
-    <value>A programação do programa pede aqui a sua aprovação</value>
+    <value>O agendamento do programa pede aqui a sua aprovação</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why this asks: nothing is wrong with the request, the program’s schedule asks for an answer each time.</comment>
   </data>
   <data name="approval_word_security" xml:space="preserve">
@@ -5047,11 +5055,11 @@
     <comment>On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. The person changed it on another device of theirs. {time} is an age or a day, such as "5 minutes ago", {device} is the device's name.</comment>
   </data>
   <data name="bot_file_conflict" xml:space="preserve">
-    <value>O arquivo mudou durante a edição</value>
+    <value>O ficheiro mudou durante a edição</value>
     <comment>Bot file editor (T43–T46). Changed while you edited</comment>
   </data>
   <data name="bot_file_copy" xml:space="preserve">
-    <value>Salvar minha versão como cópia</value>
+    <value>Guardar a minha versão como cópia</value>
     <comment>Bot file editor (T43–T46). Save mine as a copy</comment>
   </data>
   <data name="bot_file_copy_line" xml:space="preserve">
@@ -5071,7 +5079,7 @@
     <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. The body of the question before the member's unsaved edits of a file are thrown away.</comment>
   </data>
   <data name="bot_file_draft" xml:space="preserve">
-    <value>Há alterações não salvas</value>
+    <value>Há alterações por guardar</value>
     <comment>Bot file editor (T43–T46). You have unsaved changes</comment>
   </data>
   <data name="bot_file_draft_number" xml:space="preserve">
@@ -5095,7 +5103,7 @@
     <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. Searching or opening a file failed because the device that holds it is offline or unreachable.</comment>
   </data>
   <data name="bot_file_keep" xml:space="preserve">
-    <value>Manter minha versão</value>
+    <value>Manter a minha versão</value>
     <comment>Bot file editor (T43–T46). Keep mine</comment>
   </data>
   <data name="bot_file_keep_line" xml:space="preserve">
@@ -5103,7 +5111,7 @@
     <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. Under the choice "Keep mine" when a file was changed while the member edited it: the member's text overwrites the other one.</comment>
   </data>
   <data name="bot_file_merged" xml:space="preserve">
-    <value>Alterações mescladas</value>
+    <value>Alterações unidas</value>
     <comment>Bot file editor (T43–T46). Changes merged</comment>
   </data>
   <data name="bot_file_redo" xml:space="preserve">
@@ -5119,7 +5127,7 @@
     <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. Saving a file failed. The edits are still in the editor and nothing is lost.</comment>
   </data>
   <data name="bot_file_save_now" xml:space="preserve">
-    <value>Salvar agora</value>
+    <value>Guardar agora</value>
     <comment>Bot file editor (T43–T46). Save now</comment>
   </data>
   <data name="bot_file_save_offline" xml:space="preserve">
@@ -5143,19 +5151,19 @@
     <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. Two versions of a file look the same because they differ only in invisible characters.</comment>
   </data>
   <data name="bot_file_waiting" xml:space="preserve">
-    <value>Aguardando para salvar</value>
+    <value>A aguardar gravação</value>
     <comment>Bot file editor (T43–T46). Waiting to save</comment>
   </data>
   <data name="bot_file_wants" xml:space="preserve">
-    <value>Um agente quer alterar este arquivo</value>
+    <value>Um agente quer alterar este ficheiro</value>
     <comment>Bot file editor (T43–T46). An agent wants to change this file</comment>
   </data>
   <data name="bot_file_warning" xml:space="preserve">
-    <value>Os arquivos exportados deixam de ser protegidos pela URnetwork.</value>
+    <value>Os ficheiros exportados deixam de estar protegidos pela URnetwork.</value>
     <comment>Bot file editor (T43–T46). Exported files are no longer protected by URnetwork.</comment>
   </data>
   <data name="bot_file_which" xml:space="preserve">
-    <value>Qual arquivo?</value>
+    <value>Qual ficheiro?</value>
     <comment>Bot file editor (T43–T46). Which file?</comment>
   </data>
   <data name="bot_file_why_mail" xml:space="preserve">
@@ -5171,7 +5179,7 @@
     <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. The heading over the member's own version of a file, beside "Theirs".</comment>
   </data>
   <data name="bot_harness_strength_explanation" xml:space="preserve">
-    <value>Mais estrutura para modelos menores, menos para os mais potentes.</value>
+    <value>Mais estrutura para modelos mais pequenos, menos para os mais potentes.</value>
     <comment>Explains why models have different amounts of structure in the Bot run and model picker.</comment>
   </data>
   <data name="bot_harness_strong" xml:space="preserve">
@@ -5611,7 +5619,7 @@
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A heading on the notice's sheet, above what stays private.</comment>
   </data>
   <data name="bot_run_problem_reported" xml:space="preserve">
-    <value>Problema relatado</value>
+    <value>Problema comunicado</value>
     <comment>A program run reports a broken task or environment. Label for Problem reported.</comment>
   </data>
   <data name="bot_run_provider_for" xml:space="preserve">
@@ -5743,7 +5751,7 @@
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A line above the message field when the person named a model after /model that the list does not have. {name} is what they typed.</comment>
   </data>
   <data name="bot_run_untrusted_text" xml:space="preserve">
-    <value>Texto não confiável</value>
+    <value>Texto não fidedigno</value>
     <comment>A program run reports a broken task or environment. Label for Untrusted text.</comment>
   </data>
   <data name="bot_run_use_local" xml:space="preserve">
@@ -6007,7 +6015,7 @@
     <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
   </data>
   <data name="bot_thr_close_pull" xml:space="preserve">
-    <value>Fechar também o pull request</value>
+    <value>Fechar também o pedido de integração</value>
     <comment>Bot thread review (T35 through T37). Close the pull request too. Open a preview before changing the selected work, answering a question or resolving a reported problem.</comment>
   </data>
   <data name="bot_thr_closed" xml:space="preserve">
@@ -6131,7 +6139,7 @@
     <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
   </data>
   <data name="bot_thr_merge" xml:space="preserve">
-    <value>Mesclar e enviar</value>
+    <value>Intercalar e enviar</value>
     <comment>Bot thread review (T35 through T37). Merge and push. Open a preview before changing the selected work, answering a question or resolving a reported problem.</comment>
   </data>
   <data name="bot_thr_note_action_dropped" xml:space="preserve">
@@ -6231,7 +6239,7 @@
     <comment>Open thread indicator beside the balance. Count each open thread once, even when several runs reported a single problem.</comment>
   </data>
   <data name="bot_thr_pull" xml:space="preserve">
-    <value>Abrir um pull request</value>
+    <value>Abrir um pedido de integração</value>
     <comment>Bot thread review (T35 through T37). Open a pull request. Open a preview before changing the selected work, answering a question or resolving a reported problem.</comment>
   </data>
   <data name="bot_thr_questions.one" xml:space="preserve">
@@ -6255,7 +6263,7 @@
     <comment>Bot thread review (T35 through T37). Enter the full proposed answer to a question.</comment>
   </data>
   <data name="bot_thr_reports" xml:space="preserve">
-    <value>Execuções que informaram o problema · {}</value>
+    <value>Execuções que comunicaram o problema · {}</value>
     <comment>Bot thread review (T35 through T37). Runs reporting this problem · {count}. Number of distinct runs reporting this one problem.</comment>
   </data>
   <data name="bot_thr_restore" xml:space="preserve">
@@ -6263,7 +6271,7 @@
     <comment>Bot thread review (T35 through T37). Restore. Open a preview before changing the selected work, answering a question or resolving a reported problem.</comment>
   </data>
   <data name="bot_thr_review" xml:space="preserve">
-    <value>Revisar</value>
+    <value>Rever</value>
     <comment>Bot thread review (T35 through T37). Read the whole proposed answer before confirming.</comment>
   </data>
   <data name="bot_thr_review_search" xml:space="preserve">
@@ -6319,11 +6327,11 @@
     <comment>Bot thread review (T35 through T37). Current thread information could not be verified.</comment>
   </data>
   <data name="bot_thr_unmerged.one" xml:space="preserve">
-    <value>{} sem mesclar</value>
+    <value>{} por intercalar</value>
     <comment>Open thread indicator beside the balance. Count each open thread once, even when several runs reported a single problem.</comment>
   </data>
   <data name="bot_thr_unmerged.other" xml:space="preserve">
-    <value>{} sem mesclar</value>
+    <value>{} por intercalar</value>
     <comment>Open thread indicator beside the balance. Count each open thread once, even when several runs reported a single problem.</comment>
   </data>
   <data name="bot_thr_unsure" xml:space="preserve">
@@ -6335,7 +6343,7 @@
     <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
   </data>
   <data name="bot_thr_untrusted" xml:space="preserve">
-    <value>Conteúdo não confiável</value>
+    <value>Conteúdo não fidedigno</value>
     <comment>Bot thread review (T35 through T37). Untrusted content. Open a preview before changing the selected work, answering a question or resolving a reported problem.</comment>
   </data>
   <data name="bot_thr_waiting" xml:space="preserve">
@@ -8177,7 +8185,7 @@ maneira certa</value>
     <comment>The Burner tab (B10, B11, B21 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. While a device that was just allowed to receive mail waits until its new key is known everywhere, about ten minutes. {time} is the time of day it receives from, such as '14:32'. The senders' mail servers try again by themselves until then, so nothing is lost.</comment>
   </data>
   <data name="burner_mail_tools" xml:space="preserve">
-    <value>Ferramentas de e-mail</value>
+    <value>Ferramentas de correio</value>
     <comment>Title of the mail tools screen and its More menu item in a verified Burner inbox or group (Android B18).</comment>
   </data>
   <data name="burner_mail_tools_checking_access" xml:space="preserve">
@@ -10565,7 +10573,7 @@ maneira certa</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the app store hasn't finished the purchase, for example because a parent must approve it.</comment>
   </data>
   <data name="compute_paygo_state" xml:space="preserve">
-    <value>São adicionados {0} conforme o uso · {1} de {2} neste mês</value>
+    <value>São adicionados {0} à medida que usa · {1} de {2} este mês</value>
     <comment>The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time the balance runs low. {block} is that amount, {added} is what was charged so this month, and {cap} is the most it may charge in a month, each a dollar amount such as "$5.00".</comment>
   </data>
   <data name="compute_per_month" xml:space="preserve">
@@ -12101,15 +12109,15 @@ maneira certa</value>
     <comment>Used in Main/Account/Settings/SettingsForm-iOS.swift.</comment>
   </data>
   <data name="delete_account_action" xml:space="preserve">
-    <value>Excluir minha conta</value>
+    <value>Apagar a minha conta</value>
     <comment>Android Account and Team deletion, A3. Delete my account</comment>
   </data>
   <data name="delete_account_effect" xml:space="preserve">
-    <value>Você perderá o acesso à conta, a participação em todas as equipes e sua rede pessoal, se houver. As equipes permanecerão.</value>
+    <value>Perderá o acesso à conta, a participação em todas as equipas e a sua rede pessoal, caso exista. As equipas permanecem.</value>
     <comment>Android Account and Team deletion, A3. You’ll lose your sign-in, your membership in every Team and your personal network if you have one. The Teams will remain.</comment>
   </data>
   <data name="delete_account_last_owner" xml:space="preserve">
-    <value>Abra {0} ({1}) e torne outro membro proprietário antes de excluir sua conta.</value>
+    <value>Abra {0} ({1}) e torne outro membro proprietário antes de apagar a sua conta.</value>
     <comment>Android Account and Team deletion, A3. Open {team} ({id}) and make another member an Owner before deleting your account.</comment>
   </data>
   <data name="delete_account_save_first" xml:space="preserve">
@@ -15482,7 +15490,7 @@ maneira certa</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. That section while empty.</comment>
   </data>
   <data name="git_repositories_note" xml:space="preserve">
-    <value>Os seus agentes podem ler um repositório desta lista sem perguntar. Cada push continua a ser-lhe perguntado.</value>
+    <value>Os seus agentes podem ler um repositório desta lista sem perguntar. Continua a ser-lhe pedida confirmação para cada push.</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under it. A push sends commits to the host.</comment>
   </data>
   <data name="git_repository_add" xml:space="preserve">
@@ -18169,7 +18177,7 @@ enviamos para você verificar sua identidade.</value>
     <comment>The network's model policy overrides personal preferences. TEE means trusted execution environment.</comment>
   </data>
   <data name="models_team_unsupported_harness" xml:space="preserve">
-    <value>Sua equipe não permite {}</value>
+    <value>A sua equipa não permite {}</value>
     <comment>The Team has excluded this harness provider. {name} is the name of a supported product such as Codex.</comment>
   </data>
   <data name="models_tee_only" xml:space="preserve">
@@ -18177,7 +18185,7 @@ enviamos para você verificar sua identidade.</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A switch's title: only models in a trusted execution environment (TEE), or on the phone, may run.</comment>
   </data>
   <data name="models_tee_only_active" xml:space="preserve">
-    <value>O modo Somente TEE está ativado</value>
+    <value>O modo Apenas TEE está ativo</value>
     <comment>Reason an attached session cannot receive a task. TEE means trusted execution environment.</comment>
   </data>
   <data name="models_tee_only_scope" xml:space="preserve">
@@ -18749,11 +18757,11 @@ enviamos para você verificar sua identidade.</value>
     <comment>Used in Main/Account/Wallets/ConnectWalletSheet/ConnectWalletSheetView.swift.</comment>
   </data>
   <data name="other_device_admin_approval" xml:space="preserve">
-    <value>Outro administrador precisa aprovar. Até lá, o dispositivo ficaria em pausa e não receberia novos dados.</value>
+    <value>É necessária a aprovação de outro administrador. Até lá, o dispositivo ficaria em pausa e não receberia novos dados.</value>
     <comment>Android Settings L18 device review guidance. Another admin must approve. Until then the device would be paused and receive nothing new.</comment>
   </data>
   <data name="other_device_compromise" xml:space="preserve">
-    <value>Alguém pode ter usado o dispositivo</value>
+    <value>Alguém poderá tê-lo usado</value>
     <comment>Android Settings L18 other-device revocation review. Someone may have used it</comment>
   </data>
   <data name="other_device_compromise_effect" xml:space="preserve">
@@ -18789,7 +18797,7 @@ enviamos para você verificar sua identidade.</value>
     <comment>Android Settings L18 other-device revocation review. Inactive</comment>
   </data>
   <data name="other_device_key" xml:space="preserve">
-    <value>Chave registrada</value>
+    <value>Chave registada</value>
     <comment>Android Settings L18 other-device revocation review. Registered key</comment>
   </data>
   <data name="other_device_keys_removed" xml:space="preserve">
@@ -18797,7 +18805,7 @@ enviamos para você verificar sua identidade.</value>
     <comment>Settings &gt; Other devices, the plan: the title over the security keys that go with the device. Each has a switch</comment>
   </data>
   <data name="other_device_kind_delegation" xml:space="preserve">
-    <value>Permissão concedida</value>
+    <value>Permissão que concedeu</value>
     <comment>Settings &gt; Other devices, the plan: a line for permission the device had given to another</comment>
   </data>
   <data name="other_device_kind_recovery" xml:space="preserve">
@@ -18809,7 +18817,7 @@ enviamos para você verificar sua identidade.</value>
     <comment>Settings &gt; Other devices, the plan: a line for access to a folder that the device had shared</comment>
   </data>
   <data name="other_device_last_held" xml:space="preserve">
-    <value>Quando foi a última vez que você esteve com este dispositivo?</value>
+    <value>Quando teve este dispositivo consigo pela última vez?</value>
     <comment>Android Settings L18 other-device revocation review. When did you last have this device?</comment>
   </data>
   <data name="other_device_live" xml:space="preserve">
@@ -18821,7 +18829,7 @@ enviamos para você verificar sua identidade.</value>
     <comment>Android Settings L18 other-device revocation review. It’s lost</comment>
   </data>
   <data name="other_device_lost_effect" xml:space="preserve">
-    <value>O dispositivo não receberá novos dados nem poderá agir em seu nome. Os dados já baixados serão mantidos.</value>
+    <value>O dispositivo não receberá novos dados nem poderá agir em seu nome. Conserva os dados já transferidos.</value>
     <comment>Android Settings L18 other-device revocation review. The device will receive nothing new and cannot act for you. It keeps what it already downloaded.</comment>
   </data>
   <data name="other_device_no_key_here" xml:space="preserve">
@@ -18833,11 +18841,11 @@ enviamos para você verificar sua identidade.</value>
     <comment>Other devices, under the date "When did you last have this device?".</comment>
   </data>
   <data name="other_device_park" xml:space="preserve">
-    <value>Em pausa até a confirmação</value>
+    <value>Em pausa até à confirmação</value>
     <comment>Android Settings L18 other-device revocation review. Paused until confirmed</comment>
   </data>
   <data name="other_device_parks_self" xml:space="preserve">
-    <value>Este dispositivo também seria pausado. Escolha um horário posterior se você ainda tinha o outro dispositivo nesse momento.</value>
+    <value>Este dispositivo também ficaria em pausa. Escolha uma hora posterior se ainda tinha o outro dispositivo nessa altura.</value>
     <comment>Other devices: the chosen time would pause this device as well, because the other device added it after that time. Shown where no third device can remove it.</comment>
   </data>
   <data name="other_device_parks_self_another" xml:space="preserve">
@@ -18845,7 +18853,7 @@ enviamos para você verificar sua identidade.</value>
     <comment>other_device_parks_self, where the person has a third device that can remove the lost one.</comment>
   </data>
   <data name="other_device_pending" xml:space="preserve">
-    <value>Aguardando outro administrador</value>
+    <value>A aguardar outro administrador</value>
     <comment>Android Settings L18 other-device revocation review. Waiting for another admin</comment>
   </data>
   <data name="other_device_plan_failed" xml:space="preserve">
@@ -18853,7 +18861,7 @@ enviamos para você verificar sua identidade.</value>
     <comment>Settings &gt; Other devices: more of what the revocation does could not be read</comment>
   </data>
   <data name="other_device_presence_required" xml:space="preserve">
-    <value>É preciso verificar sua presença</value>
+    <value>É necessário verificar a sua presença</value>
     <comment>Android Settings L18. Presence requirement on the read-only selection summary.</comment>
   </data>
   <data name="other_device_question" xml:space="preserve">
@@ -18869,11 +18877,11 @@ enviamos para você verificar sua identidade.</value>
     <comment>The kind of removal, as a fact, for a device the person still has: what the device did before still counts.</comment>
   </data>
   <data name="other_device_reseal" xml:space="preserve">
-    <value>Pode conter uma cópia de segurança legível. Verifique este dispositivo também.</value>
+    <value>Pode conter uma cópia de segurança legível. Verifique também este dispositivo.</value>
     <comment>Android Settings L18 other-device revocation review. May hold a readable backup. Review this device too.</comment>
   </data>
   <data name="other_device_review" xml:space="preserve">
-    <value>Revisar</value>
+    <value>Rever</value>
     <comment>Android Settings L18 other-device revocation review. Review</comment>
   </data>
   <data name="other_device_revoked" xml:space="preserve">
@@ -18889,7 +18897,7 @@ enviamos para você verificar sua identidade.</value>
     <comment>Android Settings L18 other-device revocation review. Signatures required</comment>
   </data>
   <data name="other_device_stale_plan" xml:space="preserve">
-    <value>Algo mudou. Verifique a lista de dispositivos novamente.</value>
+    <value>Algo mudou. Verifique novamente a lista de dispositivos.</value>
     <comment>Android Settings L18 device review guidance. Something changed. Check the device list again.</comment>
   </data>
   <data name="other_device_stands" xml:space="preserve">
@@ -18909,7 +18917,7 @@ enviamos para você verificar sua identidade.</value>
     <comment>Settings &gt; Other devices: no answer came to the revocation, so it may stand</comment>
   </data>
   <data name="other_device_unreachable" xml:space="preserve">
-    <value>Não foi possível acessar a rede para verificar o plano.</value>
+    <value>Não é possível aceder à rede para verificar o plano.</value>
     <comment>Android Settings L18 device review guidance. Cannot reach the network to check the plan.</comment>
   </data>
   <data name="other_device_void" xml:space="preserve">
@@ -19926,7 +19934,7 @@ executado em dispositivos da comunidade numa grande seleção de países.</value
     <comment>The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a quiet line under the exact command or request that the agent wants to run, when it is too long to be seen whole and scrolls. {count} is how many characters it has, so the person knows there is more to read.</comment>
   </data>
   <data name="private_cannot_answer" xml:space="preserve">
-    <value>Este dispositivo não consegue verificar que é você, por isso não pode responder.</value>
+    <value>Este dispositivo não consegue verificar a sua identidade, por isso não pode responder.</value>
     <comment>The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): shown in place of the field where this device has no way to check that the person is there (no screen lock, fingerprint or passkey). The only button beside it is Cancel.</comment>
   </data>
   <data name="private_commits" xml:space="preserve">
@@ -20434,7 +20442,7 @@ executado em dispositivos da comunidade numa grande seleção de países.</value
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The value of a row where no model is picked yet. Tapping it opens the list of models.</comment>
   </data>
   <data name="programs_choose_plan_model" xml:space="preserve">
-    <value>Usar {0} para {1} em {2} com meu plano</value>
+    <value>Utilizar {0} para {1} em {2} com o meu plano</value>
     <comment>Android Programs. Consent to use a specific plan model for an agent in a derived program.</comment>
   </data>
   <data name="programs_count_calendar" xml:space="preserve">
@@ -20450,7 +20458,7 @@ executado em dispositivos da comunidade numa grande seleção de países.</value
     <comment>The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. Messages in the program’s past sessions: what the person and the agents wrote and what the tools answered.</comment>
   </data>
   <data name="programs_count_omitted" xml:space="preserve">
-    <value>Arquivos excluídos</value>
+    <value>Ficheiros excluídos</value>
     <comment>The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. Files that stay out, such as pictures: the safety check can’t look into them and nobody chose them.</comment>
   </data>
   <data name="programs_count_pages" xml:space="preserve">
@@ -20594,7 +20602,7 @@ executado em dispositivos da comunidade numa grande seleção de países.</value
     <comment>Android Programs, T13 through T18. External agents</comment>
   </data>
   <data name="programs_failed" xml:space="preserve">
-    <value>Não foi possível carregar seus programas.</value>
+    <value>Não foi possível carregar os seus programas.</value>
     <comment>Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. The list could not be read; a Retry button sits beside it. The same words as the desktop menu's Programs (D4).</comment>
   </data>
   <data name="programs_favorite" xml:space="preserve">
@@ -20650,7 +20658,7 @@ executado em dispositivos da comunidade numa grande seleção de países.</value
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A button that opens a program file someone sent, to read it before it is added.</comment>
   </data>
   <data name="programs_import_notice" xml:space="preserve">
-    <value>Importar só instruções. O histórico fica no arquivo. Confiança e agendamento ficam desativados. Nada inicia.</value>
+    <value>Importar só instruções. O histórico fica no ficheiro. Confiança e agendamento ficam desativados. Nada inicia.</value>
     <comment>Android Programs, T13 through T18. Import instructions only. History stays in the file. Trust and schedules stay off. Nothing starts.</comment>
   </data>
   <data name="programs_import_unreadable" xml:space="preserve">
@@ -20662,7 +20670,7 @@ executado em dispositivos da comunidade numa grande seleção de países.</value
     <comment>Android Programs, T13 through T18. Imported</comment>
   </data>
   <data name="programs_include_history" xml:space="preserve">
-    <value>Incluir o histórico no arquivo</value>
+    <value>Incluir o histórico no ficheiro</value>
     <comment>Android Programs, T13 through T18. Include history in the file</comment>
   </data>
   <data name="programs_input_date" xml:space="preserve">
@@ -20682,11 +20690,11 @@ executado em dispositivos da comunidade numa grande seleção de países.</value
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over what was not put into a program file that is being saved or shared, such as passwords.</comment>
   </data>
   <data name="programs_link_warning" xml:space="preserve">
-    <value>Qualquer pessoa com o link vê o nome do programa, a sua descrição e o nome da sua rede. Só os membros da sua rede que iniciem sessão podem ver os seus agentes e importá-lo, enquanto um dispositivo verificado disponibilizar o link.</value>
+    <value>Qualquer pessoa com a ligação vê o nome do programa, a sua descrição e o nome da sua rede. Só os membros da sua rede que iniciem sessão podem ver os seus agentes e importá-lo, enquanto um dispositivo verificado disponibilizar a ligação.</value>
     <comment>The Bot tab’s page that shares a program by link (T16 in DESIGN-UI.md): a warning under the choices, before the link is made. A program is a saved set of AI agents. Without a sign-in the page at the link shows the program’s name, description, number of agents, date and the sharing network’s name. Its agents and its file open only to signed-in members of that network; programs_link_warning_accounts is its other version, for a link for anyone with an account. The link works only while one of the network’s own devices, whose identity was checked, is online to answer it.</comment>
   </data>
   <data name="programs_link_warning_accounts" xml:space="preserve">
-    <value>Qualquer pessoa com o link vê o nome do programa, a sua descrição e o nome da sua rede. Quem iniciar sessão com uma conta URnetwork, em qualquer rede, pode ver os seus agentes e importá-lo, enquanto um dispositivo verificado disponibilizar o link.</value>
+    <value>Qualquer pessoa com a ligação vê o nome do programa, a sua descrição e o nome da sua rede. Quem iniciar sessão com uma conta URnetwork, em qualquer rede, pode ver os seus agentes e importá-lo, enquanto um dispositivo verificado disponibilizar a ligação.</value>
     <comment>The Bot tab’s page that shares a program by link (T16 in DESIGN-UI.md). A program is a saved set of AI agents. The warning under the choices once the person has picked that anyone with a URnetwork account may open the link, in place of programs_link_warning. Without a sign-in the page at the link shows the name, description, number of agents, date and the sharing network’s name. The link works only while one of the network’s own devices, whose identity was checked, is online to answer it.</comment>
   </data>
   <data name="programs_local_month_saving" xml:space="preserve">
@@ -20862,7 +20870,7 @@ executado em dispositivos da comunidade numa grande seleção de países.</value
     <comment>Program refinement, T14. A refined run asks before every outward action.</comment>
   </data>
   <data name="programs_refine_copies" xml:space="preserve">
-    <value>Cada execução é testada em cópias sem efeitos externos e depois realizada uma única vez.</value>
+    <value>Cada execução é testada em cópias sem efeitos externos e depois efetuada uma única vez.</value>
     <comment>Program refinement, T14. Each run is tried in copies that act on nothing, then once for real.</comment>
   </data>
   <data name="programs_refine_estimate" xml:space="preserve">
@@ -20886,7 +20894,7 @@ executado em dispositivos da comunidade numa grande seleção de países.</value
     <comment>Program refinement, T14. Refine runs</comment>
   </data>
   <data name="programs_refine_scheduled" xml:space="preserve">
-    <value>Uma execução agendada aguarda sua aprovação.</value>
+    <value>Uma execução agendada aguarda a sua aprovação.</value>
     <comment>Program refinement, T14. A scheduled run waits for your approval.</comment>
   </data>
   <data name="programs_remote" xml:space="preserve">
@@ -20914,7 +20922,7 @@ executado em dispositivos da comunidade numa grande seleção de países.</value
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A model that checks what agents are about to send out. The label of a row, and the name of the page.</comment>
   </data>
   <data name="programs_revoke" xml:space="preserve">
-    <value>Revogar link</value>
+    <value>Revogar ligação</value>
     <comment>Android Programs, T13 through T18. Revoke link</comment>
   </data>
   <data name="programs_revoke_body" xml:space="preserve">
@@ -20938,7 +20946,7 @@ executado em dispositivos da comunidade numa grande seleção de países.</value
     <comment>Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. On a program's row, when its schedule starts it next. {time} is a localized date and time.</comment>
   </data>
   <data name="programs_row_schedule_paused" xml:space="preserve">
-    <value>Agendamento pausado</value>
+    <value>Agendamento em pausa</value>
     <comment>Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. On a program's row: its schedule is paused until the person answers it (an approval or a raise).</comment>
   </data>
   <data name="programs_row_spend_today" xml:space="preserve">
@@ -21086,19 +21094,19 @@ executado em dispositivos da comunidade numa grande seleção de países.</value
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program by link: the heading over the member's devices that answer the link.</comment>
   </data>
   <data name="programs_share_accounts_history" xml:space="preserve">
-    <value>Qualquer pessoa com conta URnetwork poderia então ler as suas sessões anteriores e os respetivos arquivos.</value>
+    <value>Qualquer pessoa com conta URnetwork poderia então ler as suas sessões anteriores e os respetivos ficheiros.</value>
     <comment>The Bot tab’s page that shares a program by link (T16 in DESIGN-UI.md). A program is a saved set of AI agents. Under the switch that puts the program’s history in the file, while the link is for anyone with a URnetwork account. The history is what the agents and the person wrote in past sessions, with the files they used.</comment>
   </data>
   <data name="programs_share_accounts_notice" xml:space="preserve">
-    <value>Podem ler as instruções completas de cada agente. O arquivo é partilhado tal como está escrito: nomes, endereços, nomes de pastas e notas não são removidos.</value>
+    <value>Podem ler as instruções completas de cada agente. O ficheiro é partilhado tal como está escrito: nomes, endereços, nomes de pastas e notas não são removidos.</value>
     <comment>The Bot tab’s page that shares a program by link (T16 in DESIGN-UI.md). A program is a saved set of AI agents. A warning right under the choice of who can open the link, once it is anyone with a URnetwork account, people outside the network included. The safety check takes out only passwords, keys and other secrets, so everything else in the file reaches them.</comment>
   </data>
   <data name="programs_share_closed" xml:space="preserve">
-    <value>Por agora ninguém o pode abrir: a sua rede desativou a partilha ou este dispositivo ainda não leu a definição</value>
+    <value>Por agora ninguém a pode abrir: a sua rede desativou a partilha ou este dispositivo ainda não leu a definição</value>
     <comment>The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. Beside a link that opens for nobody at the moment: the network’s own setting has turned the sharing of programs off, or this device has not read that setting yet.</comment>
   </data>
   <data name="programs_share_held" xml:space="preserve">
-    <value>A definição da sua rede só permite, por agora, que os seus membros o abram</value>
+    <value>A definição da sua rede só permite, por agora, que os seus membros a abram</value>
     <comment>The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. Beside a link that was shared with anyone with a URnetwork account, while the network’s own setting lets only its members open shared programs. The link opens to everyone again if the setting changes back.</comment>
   </data>
   <data name="programs_share_narrow" xml:space="preserve">
@@ -21106,7 +21114,7 @@ executado em dispositivos da comunidade numa grande seleção de países.</value
     <comment>The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. The button beside a link that anyone with a URnetwork account may open: from then on only the network’s own members can. Also the button of the question that follows (programs_share_narrow_title).</comment>
   </data>
   <data name="programs_share_narrow_body" xml:space="preserve">
-    <value>A partir de agora, todos os outros são recusados. O que alguém já abriu ou guardou não pode ser recuperado. Para voltar a partilhá-lo com qualquer conta, crie um novo link.</value>
+    <value>A partir de agora, todos os outros são recusados. O que alguém já abriu ou guardou não pode ser recuperado. Para voltar a partilhá-lo com qualquer conta, crie uma nova ligação.</value>
     <comment>The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. Under programs_share_narrow_title: what changes and what doesn’t. A link can never be opened to more people again; that takes a new link.</comment>
   </data>
   <data name="programs_share_narrow_title" xml:space="preserve">
@@ -23245,7 +23253,7 @@ conteúdo do mundo</value>
     <comment>Account Settings, pending approvals for the enrolled device. Confirm this decision?</comment>
   </data>
   <data name="settings_approvals_empty" xml:space="preserve">
-    <value>Nada aguarda sua aprovação.</value>
+    <value>Nada aguarda a sua aprovação.</value>
     <comment>Settings &gt; Pending approvals: nothing waits for the person</comment>
   </data>
   <data name="settings_approvals_presence" xml:space="preserve">
@@ -23585,7 +23593,7 @@ conteúdo do mundo</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. A file the sidecar saved on this device is damaged, so it cannot connect; it tries again later.</comment>
   </data>
   <data name="sidecar_state_team_unpaid" xml:space="preserve">
-    <value>Esta equipa ainda não está paga. Assim que tiver um plano Team, pode configurar este dispositivo.</value>
+    <value>Ainda ninguém pagou por esta equipa. Assim que tiver um plano Team, pode configurar este dispositivo.</value>
     <comment>In place of Burner, Bot or the page that sets up a device: this would be the first device of a network that was made a team, and nobody has bought its Team plan yet. Nothing was set up. The person who reads it may be the owner or anybody else in the team.</comment>
   </data>
   <data name="sidecar_state_unavailable" xml:space="preserve">
@@ -24339,7 +24347,7 @@ conteúdo do mundo</value>
     <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. Beside a new price or value: what it was before, for example "was $5".</comment>
   </data>
   <data name="skills_binary" xml:space="preserve">
-    <value>Arquivo binário</value>
+    <value>Ficheiro binário</value>
     <comment>Android personal skill review, binary.</comment>
   </data>
   <data name="skills_branches" xml:space="preserve">
@@ -24403,7 +24411,7 @@ conteúdo do mundo</value>
     <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. Under a field of a skill's setup: the value is of the wrong kind or too long.</comment>
   </data>
   <data name="skills_folder" xml:space="preserve">
-    <value>Escolhidas para esta versão e fixadas nas versões que revisamos</value>
+    <value>Escolhidas para esta edição e fixadas nas versões que revimos</value>
     <comment>Android personal skill review, folder.</comment>
   </data>
   <data name="skills_get" xml:space="preserve">
@@ -24419,7 +24427,7 @@ conteúdo do mundo</value>
     <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. In a review of a skill: parts that are not installed because the safety check did not allow them.</comment>
   </data>
   <data name="skills_hour" xml:space="preserve">
-    <value>Por hora em execução. Sem custo quando parado.</value>
+    <value>Por hora de execução. Sem custos quando parado.</value>
     <comment>Android personal skill review, hour.</comment>
   </data>
   <data name="skills_idle" xml:space="preserve">
@@ -24435,7 +24443,7 @@ conteúdo do mundo</value>
     <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The list of the member's imported skills could not be loaded.</comment>
   </data>
   <data name="skills_intro" xml:space="preserve">
-    <value>Competências prontas para os seus agentes. Configure cada uma em seu próprio enclave com um toque.</value>
+    <value>Competências prontas para os seus agentes. Configure cada uma no seu próprio enclave com um toque.</value>
     <comment>Android personal skill review, intro.</comment>
   </data>
   <data name="skills_items_off" xml:space="preserve">
@@ -24483,7 +24491,7 @@ conteúdo do mundo</value>
     <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. Under the field that raises the monthly spending limit: the number must be higher than the limit now.</comment>
   </data>
   <data name="skills_link" xml:space="preserve">
-    <value>Importar de um link</value>
+    <value>Importar de uma ligação</value>
     <comment>Android personal skill review, link.</comment>
   </data>
   <data name="skills_log" xml:space="preserve">
@@ -24507,7 +24515,7 @@ conteúdo do mundo</value>
     <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A button on the page after a skill was imported: goes to that import's page.</comment>
   </data>
   <data name="skills_paste" xml:space="preserve">
-    <value>Cole um repositório, link ou arquivo</value>
+    <value>Cole um repositório, ligação ou arquivo</value>
     <comment>Android personal skill review, paste.</comment>
   </data>
   <data name="skills_phase_fetch" xml:space="preserve">
@@ -24539,11 +24547,11 @@ conteúdo do mundo</value>
     <comment>The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A button that lets the member spend more on enclaves this month.</comment>
   </data>
   <data name="skills_reach" xml:space="preserve">
-    <value>O que uma importação pode acessar</value>
+    <value>A que pode aceder uma importação</value>
     <comment>Android personal skill review, reach.</comment>
   </data>
   <data name="skills_remove" xml:space="preserve">
-    <value>O enclave e o instantâneo da configuração serão removidos. O histórico do programa, as branches e as solicitações de pull abertas serão mantidos.</value>
+    <value>O enclave e o instantâneo da configuração serão removidos. O histórico do programa, os ramos e os pedidos de integração abertos serão mantidos.</value>
     <comment>Android personal skill review, remove.</comment>
   </data>
   <data name="skills_retry" xml:space="preserve">
@@ -24587,7 +24595,7 @@ conteúdo do mundo</value>
     <comment>Android personal skill review, talk.</comment>
   </data>
   <data name="skills_terms" xml:space="preserve">
-    <value>Revisar a licença alterada</value>
+    <value>Rever a licença alterada</value>
     <comment>Android personal skill review, terms.</comment>
   </data>
   <data name="skills_update_available" xml:space="preserve">
@@ -25587,7 +25595,7 @@ como ela deveria ser.</value>
     <comment>Moving storage: this device may not run the move</comment>
   </data>
   <data name="storage_move_not_on_phone" xml:space="preserve">
-    <value>Este telemóvel ainda não consegue mudar o seu armazenamento. Fica neste telemóvel.</value>
+    <value>Este telemóvel ainda não consegue mover o seu armazenamento. Fica neste telemóvel.</value>
     <comment>Moving storage (ST7) on a phone, whose storage can’t be moved yet by it or by another device. The second sentence is about that storage.</comment>
   </data>
   <data name="storage_move_now" xml:space="preserve">
@@ -26063,7 +26071,7 @@ como ela deveria ser.</value>
     <comment>The page "Restore from an export", for a person whose only device is this one: a button. It removes what a stopped restore wrote on this device</comment>
   </data>
   <data name="storage_restore_give_up_body" xml:space="preserve">
-    <value>Isto remove os {} que escreveu neste dispositivo. A sua exportação fica como está e pode escolhê-la novamente.</value>
+    <value>Isto remove os {} que o restauro escreveu neste dispositivo. A sua exportação fica como está e pode escolhê-la novamente.</value>
     <comment>The page "Restore from an export", for a person whose only device is this one: under the question storage_restore_give_up_title. {size} is a size, such as 2.1 GB. The button that says yes is 'Remove'</comment>
   </data>
   <data name="storage_restore_give_up_title" xml:space="preserve">
@@ -26415,7 +26423,7 @@ como ela deveria ser.</value>
     <comment>The Support tab (S1). A note under the erasure of a person's own record: their team's record keeps one line that the item existed, until an admin of the team erases it.</comment>
   </data>
   <data name="support_erase_text" xml:space="preserve">
-    <value>O suporte eliminou a sua cópia de #{}. O seu cofre ainda guarda o seu próprio registo. Apagar não pode ser anulado.</value>
+    <value>O suporte eliminou a cópia que tinha de #{}. O seu cofre ainda guarda o seu próprio registo. Apagar não pode ser anulado.</value>
     <comment>The Support tab (S1). Under "Erase your record too?". {entry} is the item's number, such as 100171.</comment>
   </data>
   <data name="support_erase_title" xml:space="preserve">
@@ -26807,7 +26815,7 @@ como ela deveria ser.</value>
     <comment>Team (TM1 in DESIGN-UI.md). The heading over auth keys, OAuth clients and roles.</comment>
   </data>
   <data name="team_add" xml:space="preserve">
-    <value>Adicionar à equipe</value>
+    <value>Adicionar à equipa</value>
     <comment>Android Team TM2 title and primary Team action</comment>
   </data>
   <data name="team_address_unconfirmed" xml:space="preserve">
@@ -27255,19 +27263,19 @@ como ela deveria ser.</value>
     <comment>Android Team TM1 and TM9 team domain</comment>
   </data>
   <data name="team_delete_action" xml:space="preserve">
-    <value>Excluir equipe</value>
+    <value>Apagar equipa</value>
     <comment>Android Account and Team deletion, A3. Delete Team</comment>
   </data>
   <data name="team_delete_effect" xml:space="preserve">
-    <value>Excluir {} remove seus dados e encerra o acesso de todos os membros. Cada um conserva a própria conta.</value>
+    <value>Apagar {} remove os dados da equipa e o acesso de todos os membros. Cada membro mantém a sua conta.</value>
     <comment>Android Account and Team deletion, A3. Deleting {team} removes its data and ends access for every member. Everyone keeps their own account.</comment>
   </data>
   <data name="team_delete_failed" xml:space="preserve">
-    <value>Não foi possível confirmar a exclusão da equipe. Confira seu acesso antes de tentar novamente.</value>
+    <value>Não foi possível confirmar a eliminação da equipa. Verifique o acesso antes de tentar novamente.</value>
     <comment>Android Account and Team deletion, A3. Couldn’t confirm Team deletion. Check your access before trying again.</comment>
   </data>
   <data name="team_delete_key_warning" xml:space="preserve">
-    <value>Excluir a equipe apaga deste dispositivo a chave Bittensor sem cópia de segurança. A URnetwork não pode recuperá-la.</value>
+    <value>Apagar a equipa remove deste dispositivo a chave Bittensor sem cópia de segurança. A URnetwork não a consegue recuperar.</value>
     <comment>Android Account and Team deletion, A3. Deleting this Team removes its unsaved Bittensor key from this device. URnetwork can’t recover it.</comment>
   </data>
   <data name="team_delete_storage" xml:space="preserve">
@@ -27331,7 +27339,7 @@ como ela deveria ser.</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Its search field.</comment>
   </data>
   <data name="team_identity_provider" xml:space="preserve">
-    <value>Provedor de identidade</value>
+    <value>Fornecedor de identidade</value>
     <comment>Android Team TM2 and TM8 identity provider</comment>
   </data>
   <data name="team_invite_email" xml:space="preserve">
@@ -27395,7 +27403,7 @@ como ela deveria ser.</value>
     <comment>Team, auth keys. How many devices a key has added, of how many it may.</comment>
   </data>
   <data name="team_mdm_profile" xml:space="preserve">
-    <value>Perfil de MDM</value>
+    <value>Perfil MDM</value>
     <comment>Android Team TM2 managed device enrollment</comment>
   </data>
   <data name="team_network_switch" xml:space="preserve">
@@ -27415,7 +27423,7 @@ como ela deveria ser.</value>
     <comment>Android Account and Team: OAuth clients section; status appears on the next line.</comment>
   </data>
   <data name="team_one_owner_advice" xml:space="preserve">
-    <value>Esta equipa tem apenas um proprietário. Se perder os dispositivos e não tiver uma chave de recuperação, ninguém poderá nomear outro. Torne também uma segunda pessoa proprietária.</value>
+    <value>Esta equipa tem apenas um proprietário. Se ele perder os dispositivos e não tiver uma chave de recuperação, ninguém poderá nomear outro. Torne também uma segunda pessoa proprietária.</value>
     <comment>Team, People (owner decision 1315): a note above the list while the team has only one Owner, for somebody who can change that. Making somebody an Owner takes an Owner’s signature, so a team whose only Owner is gone can never name another. Owner is the role team_people_role_owner; the recovery key is the one a person keeps for the time when their devices are lost.</comment>
   </data>
   <data name="team_own_keys" xml:space="preserve">
@@ -27851,7 +27859,7 @@ como ela deveria ser.</value>
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. The button that shows what would change for whom, before it is signed.</comment>
   </data>
   <data name="team_right_too_few" xml:space="preserve">
-    <value>Poucas pessoas da equipa poderiam assinar isto.</value>
+    <value>Não há pessoas suficientes na equipa que possam assinar isto.</value>
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Under a right whose switch is off: with so few people, a change of it could never get enough signatures.</comment>
   </data>
   <data name="team_role_change" xml:space="preserve">
@@ -27871,11 +27879,11 @@ como ela deveria ser.</value>
     <comment>Change a person’s role in a team (Team, People, one person): an admin chooses another built-in role and signs the change. Why it can’t be done. Owner is the role team_people_role_owner.</comment>
   </data>
   <data name="team_role_change_member_first" xml:space="preserve">
-    <value>Um administrador não pode receber esta função diretamente. Torne-o primeiro membro.</value>
+    <value>Um administrador não pode receber esta função diretamente. Primeiro, torne-o membro.</value>
     <comment>Change a person’s role in a team (Team, People, one person): an admin chooses another built-in role and signs the change. Why it can’t be done: an admin becomes a Member (team_people_role_member) before they get a role such as Billing admin.</comment>
   </data>
   <data name="team_role_change_needed" xml:space="preserve">
-    <value>Assinaturas necessárias para alterar administradores: {0} agora, {1} depois desta.</value>
+    <value>Assinaturas necessárias para alterar administradores: {0} agora, {1} depois desta alteração.</value>
     <comment>Change a person’s role in a team (Team, People, one person): an admin chooses another built-in role and signs the change. Before the person agrees: how many admins must sign each later change of the admins. Both are numbers.</comment>
   </data>
   <data name="team_role_change_no_device" xml:space="preserve">
@@ -27887,7 +27895,7 @@ como ela deveria ser.</value>
     <comment>Change a person’s role in a team (Team, People, one person): an admin chooses another built-in role and signs the change. Before the person agrees: only one change of the admins can wait at a time.</comment>
   </data>
   <data name="team_role_change_signatures" xml:space="preserve">
-    <value>Administradores que têm de assinar: {}, incluindo o utilizador. Até lá nada muda.</value>
+    <value>Administradores que têm de assinar: {}, contando consigo. Até lá nada muda.</value>
     <comment>Change a person’s role in a team (Team, People, one person): an admin chooses another built-in role and signs the change. Before the person agrees. {count} is a number of 2 or more, and the person is one of them.</comment>
   </data>
   <data name="team_role_change_too_few" xml:space="preserve">
@@ -28167,7 +28175,7 @@ como ela deveria ser.</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the editor. {parts} are the policy’s own keys.</comment>
   </data>
   <data name="team_rule_let_in" xml:space="preserve">
-    <value>Todos os dispositivos que deixaram entrar</value>
+    <value>Todos os dispositivos cuja entrada foi permitida</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Whom or what a rule is about: every device that somebody let into the team’s network.</comment>
   </data>
   <data name="team_rule_meanwhile" xml:space="preserve">
@@ -28183,7 +28191,7 @@ como ela deveria ser.</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Mark of a rule that the person moved up or down and hasn’t saved. Agrees with rule.</comment>
   </data>
   <data name="team_rule_network" xml:space="preserve">
-    <value>Todos os dispositivos, também os que não deixaram entrar</value>
+    <value>Todos os dispositivos, também aqueles cuja entrada não foi permitida</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Whom or what a rule is about: every device that uses the network, also one that nobody let in. An admin has to notice that before choosing it.</comment>
   </data>
   <data name="team_rule_note" xml:space="preserve">
@@ -28995,7 +29003,7 @@ como ela deveria ser.</value>
     <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: what the open pull request does, for a first skill for a library that helped.</comment>
   </data>
   <data name="templates_agents" xml:space="preserve">
-    <value>Rascunho: como os agentes trabalham</value>
+    <value>Rascunho: como trabalham os agentes</value>
     <comment>Android Programs private checks and evaluation report. Draft: how the agents work.</comment>
   </data>
   <data name="templates_all_instructions" xml:space="preserve">
@@ -29063,7 +29071,7 @@ como ela deveria ser.</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. About a problem a program found: a draft pull request with the fix is open on the code host.</comment>
   </data>
   <data name="templates_draft_settings" xml:space="preserve">
-    <value>Só as configurações de rascunhos mudam. A programação continua a mesma e nada é executado agora.</value>
+    <value>Só as definições dos rascunhos mudam. O agendamento mantém-se e nada é executado agora.</value>
     <comment>Programs T14. A change to eval drafts cannot install files, trigger a run or alter the schedule.</comment>
   </data>
   <data name="templates_drafted" xml:space="preserve">
@@ -29131,7 +29139,7 @@ como ela deveria ser.</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The label of a row: the programming languages a ready made program works with.</comment>
   </data>
   <data name="templates_margin" xml:space="preserve">
-    <value>Margem planejada</value>
+    <value>Margem planeada</value>
     <comment>Android Programs private checks and evaluation report. Planned margin.</comment>
   </data>
   <data name="templates_measure" xml:space="preserve">
@@ -29143,11 +29151,11 @@ como ela deveria ser.</value>
     <comment>Android Programs private checks and evaluation report. Measured on.</comment>
   </data>
   <data name="templates_merged" xml:space="preserve">
-    <value>Mesclado</value>
+    <value>Intercalado</value>
     <comment>Android Programs gallery and install review. Merged.</comment>
   </data>
   <data name="templates_minimum" xml:space="preserve">
-    <value>Menor efeito detectável</value>
+    <value>Menor efeito detetável</value>
     <comment>Android Programs private checks and evaluation report. Smallest detectable effect.</comment>
   </data>
   <data name="templates_missing_pins" xml:space="preserve">
@@ -29155,7 +29163,7 @@ como ela deveria ser.</value>
     <comment>Android Programs gallery and install review. Missing verified tools.</comment>
   </data>
   <data name="templates_new" xml:space="preserve">
-    <value>Novo arquivo</value>
+    <value>Novo ficheiro</value>
     <comment>Android Programs gallery and install review. New file.</comment>
   </data>
   <data name="templates_new_files" xml:space="preserve">
@@ -29267,7 +29275,7 @@ como ela deveria ser.</value>
     <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: what the open pull request does, for a skill that hurts.</comment>
   </data>
   <data name="templates_repo_draft" xml:space="preserve">
-    <value>Rascunho: o que este repositório precisa</value>
+    <value>Rascunho: do que este repositório precisa</value>
     <comment>Android Programs private checks and evaluation report. Draft: what this repository needs.</comment>
   </data>
   <data name="templates_resume" xml:space="preserve">
@@ -29363,7 +29371,7 @@ como ela deveria ser.</value>
     <comment>Android Programs gallery and install review. Unavailable.</comment>
   </data>
   <data name="templates_unsupported" xml:space="preserve">
-    <value>Sem suporte</value>
+    <value>Não suportado</value>
     <comment>Android Programs gallery and install review. Unsupported.</comment>
   </data>
   <data name="templates_verdict_none" xml:space="preserve">
@@ -30414,7 +30422,7 @@ como ela deveria ser.</value>
     <comment>Call to action</comment>
   </data>
   <data name="unlock_changed" xml:space="preserve">
-    <value>Este início de sessão mudou enquanto o desbloqueio era pedido, por isso nada foi mostrado. Tente novamente.</value>
+    <value>Estes dados de acesso mudaram enquanto o desbloqueio era pedido, por isso nada foi mostrado. Tente novamente.</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The login's site, account or address was changed while the prompt was open, so it was not the login the person had allowed (UNLOCK_CHANGED).</comment>
   </data>
   <data name="unlock_failed" xml:space="preserve">
@@ -30434,7 +30442,7 @@ como ela deveria ser.</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: the computer's own rules say yes to such requests without asking anyone, which proves nothing, so URnetwork refuses (UNLOCK_NEVER_ASKS).</comment>
   </data>
   <data name="unlock_no_agent" xml:space="preserve">
-    <value>Nada neste ambiente de trabalho pode pedir a sua palavra-passe. Num terminal, execute ur burner password com o nome do início de sessão.</value>
+    <value>Nada neste ambiente de trabalho pode pedir a sua palavra-passe. Num terminal, execute ur burner password com o nome dos dados de acesso.</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: nothing in this desktop session shows the system's password prompts (no polkit agent). The command `ur burner password`, typed in a terminal with the login's name, asks there. Keep the words `ur burner password` as they are (UNLOCK_NO_AGENT).</comment>
   </data>
   <data name="unlock_no_display" xml:space="preserve">
@@ -31052,7 +31060,7 @@ como ela deveria ser.</value>
     <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. In a team, after the code was entered.</comment>
   </data>
   <data name="waiting_code_after" xml:space="preserve">
-    <value>O seu código de recuperação aprova este dispositivo passadas {} horas. Até lá, os seus outros dispositivos podem impedi-lo. Nessa altura vai precisar novamente do código.</value>
+    <value>O seu código de recuperação aprova este dispositivo passadas {} horas. Até lá, os seus outros dispositivos podem impedi-lo. Passado esse tempo, vai precisar novamente do código.</value>
     <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Above the field for the code. The person enters the same code a second time after the wait.</comment>
   </data>
   <data name="waiting_code_again" xml:space="preserve">

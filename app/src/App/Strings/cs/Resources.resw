@@ -2150,7 +2150,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the AI model that checked a result before it was sent.</comment>
   </data>
   <data name="approval_field_run_budget" xml:space="preserve">
-    <value>Rozpočet na běh</value>
+    <value>Rozpočet na spuštění</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before an amount: the most one run may spend.</comment>
   </data>
   <data name="approval_field_run_id" xml:space="preserve">
@@ -2346,7 +2346,7 @@
     <comment>Settings &gt; Privacy on Windows, in the question before the approval key is made, after approval_key_none_hello. Windows shows its own prompt (Windows Hello) two times in a row, first to make the key and then because the new key signs once. Said beforehand, so that the second prompt doesn't look like a failure of the first.</comment>
   </data>
   <data name="approval_key_added" xml:space="preserve">
-    <value>Klíč pro schvalování byl přidán. Zkuste to teď znovu.</value>
+    <value>Schvalovací klíč byl přidán. Zkuste to teď znovu.</value>
     <comment>ur.io in a browser, on ur.io alone. A card that stands where something must be confirmed with an approval key, and this browser has none. The approval key is a passkey that the browser makes for ur.io. It is there now; the person presses the button of their act again.</comment>
   </data>
   <data name="approval_key_adding" xml:space="preserve">
@@ -2358,7 +2358,7 @@
     <comment>Settings &gt; Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. The phone could not read or use the key at this moment.</comment>
   </data>
   <data name="approval_key_first" xml:space="preserve">
-    <value>Nejdřív přidejte klíč pro schvalování</value>
+    <value>Nejdřív přidejte schvalovací klíč</value>
     <comment>ur.io in a browser, on ur.io alone. A card that stands where something must be confirmed with an approval key, and this browser has none. The approval key is a passkey that the browser makes for ur.io. The card’s title.</comment>
   </data>
   <data name="approval_key_hello_lost" xml:space="preserve">
@@ -2425,9 +2425,13 @@
     <value>S bezpečnostním klíčem se čtečkou otisků může změny schvalovat přímo tento počítač. Připojte ho a pak ho přidejte.</value>
     <comment>Settings &gt; Privacy on Linux, the approval key: a USB security key with a fingerprint reader, which confirms what the person approves. What it is for and what to do first, before the person adds one. approval_key_none_computer is the same on a Mac.</comment>
   </data>
+  <data name="approval_key_only_computer" xml:space="preserve">
+    <value>Pokud je toto vaše jediné zařízení, nebude pak moct až rok schválit žádné další.</value>
+    <comment>Settings &gt; Privacy on Windows, in the question before the approval key is made, after approval_key_hello_lost, in the same paragraph: 'then' is after the key was lost. This computer then can't let another device into the person's network, which is to approve it and not to open a door, and can't add a new key by itself. It still approves its own agents' requests with the person's Windows sign-in, so the sentence must not say that nothing can be approved. The network counts on the lost key until another device removes it or until it expires, a year after it was made. 'It' is this device. Phones have approval_key_only_device.</comment>
+  </data>
   <data name="approval_key_only_device" xml:space="preserve">
     <value>Pokud je to vaše jediné zařízení, nebudete pak moct až rok nic schválit.</value>
-    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On Windows it follows approval_key_hello_lost, in the question before the key is made.</comment>
+    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On the iPhone it follows approval_key_passcode, whose end is that the passcode was turned off. For phones alone: a computer still approves its own agents' requests without the key (approval_key_only_computer).</comment>
   </data>
   <data name="approval_key_passcode" xml:space="preserve">
     <value>Pokud vypnete kód zařízení, o tento klíč přijdete a nahradit ho půjde jen z jiného zařízení.</value>
@@ -2464,6 +2468,10 @@
   <data name="approval_key_screen_lock" xml:space="preserve">
     <value>Pokud vypnete zámek obrazovky, o tento klíč přijdete a nahradit ho půjde jen z jiného zařízení.</value>
     <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Before the person makes a key, on the page and in the question that asks them: the phone destroys the key when its screen lock is turned off, and can't make a new one by itself. The iPhone says approval_key_passcode.</comment>
+  </data>
+  <data name="approval_key_security_lost" xml:space="preserve">
+    <value>Pokud tento bezpečnostní klíč ztratíte, nahradit ho půjde jen z jiného zařízení. Pokud je toto vaše jediné zařízení, nebude pak moct až rok schválit žádné další.</value>
+    <comment>Settings &gt; Privacy on Linux, in the question before the approval key is made, after approval_key_none_security. A warning: the key is a USB security key with a fingerprint reader. Once it is lost, this computer can't add a new one by itself, and can't let another device into the person's network, which is to approve it and not to open a door. The network counts on the lost key until another device removes it or until it expires, a year after it was made. 'It' in the second sentence is this device.</comment>
   </data>
   <data name="approval_key_title" xml:space="preserve">
     <value>Schvalovací klíč</value>
@@ -2826,8 +2834,8 @@
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
   </data>
   <data name="approval_note_does_recover_same_code" xml:space="preserve">
-    <value>Toto zařízení získalo přístup stejným kódem pro obnovu, takže zamítnutí tuto obnovu nezastaví. Nové zařízení pak bude potřebovat i podpis správce. Zastavit ji může jiný vlastník.</value>
-    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that the same code let in earlier: either the Owner’s own device or that of a thief, which nobody can tell. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
+    <value>Toto zařízení získalo přístup jedním z kódů pro obnovu této osoby, takže zamítnutí tuto obnovu nezastaví. Nové zařízení pak bude potřebovat i podpis správce. Zastavit ji může jiný vlastník nebo zařízení této osoby, které získalo přístup jinak.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that one of that Owner’s codes let in earlier, this one or an older one: either the Owner’s own device or that of a thief, which nobody can tell. this person = the Owner whose code it is. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
   </data>
   <data name="approval_note_does_recover_signed" xml:space="preserve">
     <value>Nové zařízení získá přístup, až uplynou tři dny a podepíše dost správců, pokud to nezastaví vlastník nebo správce.</value>
@@ -3622,7 +3630,7 @@
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. In place of Take back, where another device of the person's is the only one that can end the approval.</comment>
   </data>
   <data name="approvals_lasting_empty" xml:space="preserve">
-    <value>Nic není povoleno na delší dobu než jednou.</value>
+    <value>Nic není povoleno na víc než jedno použití.</value>
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. When nothing lasts.</comment>
   </data>
   <data name="approvals_lasting_ended" xml:space="preserve">
@@ -3658,7 +3666,7 @@
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. After Take back, when the person's key or passkey didn't confirm it.</comment>
   </data>
   <data name="approvals_lasting_note" xml:space="preserve">
-    <value>Co jste povolili na delší dobu než jednou. Když něco odvoláte, agenti se vás musí znovu zeptat.</value>
+    <value>Co jste povolili na víc než jedno použití. Když něco odvoláte, agenti se vás musí znovu zeptat.</value>
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the title.</comment>
   </data>
   <data name="approvals_lasting_on" xml:space="preserve">
@@ -7756,7 +7764,7 @@ správným způsobem</value>
     <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. One of up to three steps, drawn as a list, is done: the login's email address was burned.</comment>
   </data>
   <data name="burner_end_confirm" xml:space="preserve">
-    <value>Spálit adresu a smazat údaje</value>
+    <value>Spálit adresu a smazat přihlašovací údaje</value>
     <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. The button that does it, under the list of what will happen.</comment>
   </data>
   <data name="burner_end_confirm_kept" xml:space="preserve">
@@ -9624,15 +9632,15 @@ správným způsobem</value>
     <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They have not been erased for days, for a reason that the app can't name to the person. It keeps trying.</comment>
   </data>
   <data name="burner_trash_offline" xml:space="preserve">
-    <value>Zprávy zůstávají v koši déle než 30 dní: toto zařízení se k nám nedostalo. Připojte ho k internetu.</value>
+    <value>Zprávy zůstávají v koši déle než 30 dní: toto zařízení se s námi nespojilo. Připojte ho k internetu.</value>
     <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They have not been erased for days, because the device in the person's hands could not reach URnetwork's servers, which it needs for the right time. The person can connect it.</comment>
   </data>
   <data name="burner_trash_offline_device" xml:space="preserve">
-    <value>Zprávy zůstávají v koši déle než 30 dní: zařízení {} se k nám nedostalo. Připojte ho k internetu.</value>
+    <value>Zprávy zůstávají v koši déle než 30 dní: zařízení {} se s námi nespojilo. Připojte ho k internetu.</value>
     <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They have not been erased for days, because the named device, which receives the mail, could not reach URnetwork's servers, which it needs for the right time. The person can connect that device.</comment>
   </data>
   <data name="burner_trash_offline_other" xml:space="preserve">
-    <value>Zprávy zůstávají v koši déle než 30 dní: vaše druhé zařízení se k nám nedostalo. Připojte ho k internetu.</value>
+    <value>Zprávy zůstávají v koši déle než 30 dní: vaše druhé zařízení se s námi nespojilo. Připojte ho k internetu.</value>
     <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They have not been erased for days, because another device of the person's, which receives the mail and whose name is not known here, could not reach URnetwork's servers, which it needs for the right time. The person can connect that device.</comment>
   </data>
   <data name="burner_trash_queued" xml:space="preserve">
@@ -10092,7 +10100,7 @@ správným způsobem</value>
     <comment>Cloud setup stopped: the new machine did not join the network before its invite ran out.</comment>
   </data>
   <data name="cloud_error_evidence" xml:space="preserve">
-    <value>Stroj neprošel kontrolou toho, co na něm běží, a nebude schválen.</value>
+    <value>Toto zařízení zkontrolovalo, co na stroji běží, a stroj neprošel. Nebude schválen.</value>
     <comment>Cloud setup stopped: an enclave's evidence of what it runs did not pass this device's check.</comment>
   </data>
   <data name="cloud_error_holds_store" xml:space="preserve">
@@ -11300,7 +11308,7 @@ správným způsobem</value>
     <comment>On ur.io in a browser, in a small window with the buttons Cancel and Confirm with your passkey. An AI agent asked the person for a secret, such as a password, and they have just typed it and pressed Submit. It says what the passkey confirms: the secret goes where the person was shown, once or for as long as they chose, and the agent itself can't read it.</comment>
   </data>
   <data name="confirm_save_access_rule" xml:space="preserve">
-    <value>Tím do své sítě přidáte přístupové pravidlo.</value>
+    <value>Tím do své sítě přidáte pravidlo přístupu.</value>
     <comment>On ur.io in a browser, on Bridge's page of a blocked endpoint (BR4), above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms: the access rule shown above, which opens the endpoint, joins the rules of the person's network.</comment>
   </data>
   <data name="confirm_save_access_rules" xml:space="preserve">
@@ -17919,11 +17927,11 @@ správným způsobem</value>
     <comment>The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. The button that starts new on this device: it gives up what the device kept and sets it up as a new one. Also the button of the question that comes first.</comment>
   </data>
   <data name="lost_keys_start_back" xml:space="preserve">
-    <value>Ke starému zařízení se můžete vrátit pomocí kódu pro obnovu, dokud toto zařízení neschválí jiné. Potom je ztraceno vše, co si zde uložilo. Staré zařízení zůstane v seznamu, dokud ho neodvoláte.</value>
+    <value>Ke starému zařízení se můžete vrátit pomocí kódu pro obnovu, dokud toto zařízení nebude schváleno z jiného zařízení. Potom je ztraceno vše, co si zde uložilo. Staré zařízení zůstane v seznamu, dokud ho neodvoláte.</value>
     <comment>Asked before a device that lost its keys starts as a new one, under the title "Start new on this device?". Shown where the person's recovery code could still bring the old device back. "Lets this one in" is to approve the device, not to open a door.</comment>
   </data>
   <data name="lost_keys_start_back_pass" xml:space="preserve">
-    <value>Ke starému zařízení se můžete vrátit pomocí starého hesla, dokud toto zařízení neschválí jiné. Potom je ztraceno vše, co si zde uložilo. Staré zařízení zůstane v seznamu, dokud ho neodvoláte.</value>
+    <value>Ke starému zařízení se můžete vrátit pomocí starého hesla, dokud toto zařízení nebude schváleno z jiného zařízení. Potom je ztraceno vše, co si zde uložilo. Staré zařízení zůstane v seznamu, dokud ho neodvoláte.</value>
     <comment>The same as lost_keys_start_back, on a computer where the person had set a passphrase for the keys. The old passphrase is the one that opened the old device's keys.</comment>
   </data>
   <data name="lost_keys_start_body" xml:space="preserve">
@@ -19340,7 +19348,7 @@ Získejte svůj bonus vytvořením sítě!</value>
     <comment>Settings &gt; Other devices, the plan: the title over the security keys that go with the device. Each has a switch</comment>
   </data>
   <data name="other_device_kind_delegation" xml:space="preserve">
-    <value>Udělené oprávnění</value>
+    <value>Oprávnění, které udělilo</value>
     <comment>Settings &gt; Other devices, the plan: a line for permission the device had given to another</comment>
   </data>
   <data name="other_device_kind_recovery" xml:space="preserve">
@@ -19572,7 +19580,7 @@ Získejte svůj bonus vytvořením sítě!</value>
     <comment>Android Model providers and the charge summary on Compute balance. The provider changed or the choice couldn’t be verified. Review it again.</comment>
   </data>
   <data name="overrun_charged" xml:space="preserve">
-    <value>{0} účtoval {1}. Navíc {2} · {3}</value>
+    <value>{0} účtoval {1}. Nad rozpočet {2} · {3}</value>
     <comment>Android Model providers and the charge summary on Compute balance. {provider} charged {amount}. {over} over budget · {budget} {provider} is a direct model provider name. {amount} is a USD amount already formatted. {over} is the excess in USD. {budget} is a budget description.</comment>
   </data>
   <data name="overrun_daily" xml:space="preserve">
@@ -20457,7 +20465,7 @@ který běží na zařízeních komunity ve velkém výběru zemí.</value>
     <comment>Connect screen notice (post_quantum_no_exits): the second action, which turns post-quantum encryption off and saves it, as the option's own switch (post_quantum_encryption) does, so the connection can use the location's other exits. Name the option as its label does.</comment>
   </data>
   <data name="private_add_key" xml:space="preserve">
-    <value>Přidat klíč pro schvalování</value>
+    <value>Přidat schvalovací klíč</value>
     <comment>Privacy settings button for registering a device key to confirm approvals.</comment>
   </data>
   <data name="private_add_key_confirm" xml:space="preserve">
@@ -26042,7 +26050,7 @@ jaký by měl být.</value>
     <comment>Moving storage, a clash: a network has only one of this repo, such as its settings</comment>
   </data>
   <data name="storage_clash_skip_means" xml:space="preserve">
-    <value>Zůstane jen na {}, dokud ho tam nepřesunete nebo nesmažete</value>
+    <value>Zůstane jen na {}, dokud ho odtamtud nepřesunete nebo nesmažete</value>
     <comment>Moving storage, under "Skip": {place} is the device or storage it stays on</comment>
   </data>
   <data name="storage_clash_skip_means_here" xml:space="preserve">
@@ -26446,7 +26454,7 @@ jaký by měl být.</value>
     <comment>Line of the offer, one for each device that was only paired until now and gets the keys with the person's yes.</comment>
   </data>
   <data name="storage_move_offer_no_charge" xml:space="preserve">
-    <value>Do URnetwork nic neodejde, dokud nezvolíte „{}“, a nic neplatíte, dokud vaše nastavení nedorazí. Pokud tam skončíte, zůstanou u URnetwork a vaše pošta, relace a soubory zůstanou na tomto zařízení.</value>
+    <value>Do URnetwork nic neodejde, dokud nezvolíte „{}“, a nic neplatíte, dokud vaše nastavení nedorazí. Pokud v tu chvíli přestanete, nastavení zůstanou u URnetwork a vaše pošta, relace a soubory zůstanou na tomto zařízení.</value>
     <comment>Under the offer's lines. {button} is the text of the button below it, storage_move_offer_action.</comment>
   </data>
   <data name="storage_move_offer_no_way_back" xml:space="preserve">
@@ -26562,7 +26570,7 @@ jaký by měl být.</value>
     <comment>The text that the button Contact Support fills in, in the person's words. {reason} is a short code and stays as it is.</comment>
   </data>
   <data name="storage_move_switch" xml:space="preserve">
-    <value>Toto zařízení právě přechází, což trvá asi minutu. Můžete vše číst. Co teď napíšete, se uloží tady a odešle se potom.</value>
+    <value>Toto zařízení právě přechází na nové úložiště, což trvá asi minutu. Můžete vše číst. Co teď napíšete, se uloží tady a odešle se potom.</value>
     <comment>On the second device, near the end of its part.</comment>
   </data>
   <data name="storage_move_title" xml:space="preserve">
@@ -26634,11 +26642,11 @@ jaký by měl být.</value>
     <comment>What a running move waits for: URnetwork's servers.</comment>
   </data>
   <data name="storage_move_wait_session" xml:space="preserve">
-    <value>Toto zařízení přejde, až bude tato relace pozastavená nebo dokončená: {}</value>
+    <value>Toto zařízení přejde na nové úložiště, až bude tato relace pozastavená nebo dokončená: {}</value>
     <comment>On the second device. A session is a piece of work with an AI agent; {name} is its title.</comment>
   </data>
   <data name="storage_move_wait_session_more" xml:space="preserve">
-    <value>Toto zařízení přejde, až budou tyto relace pozastavené nebo dokončené: {0} a ještě {1}</value>
+    <value>Toto zařízení přejde na nové úložiště, až budou tyto relace pozastavené nebo dokončené: {0} a ještě {1}</value>
     <comment>As storage_move_wait_session, for several. {count} is how many there are beside {name}, 1 or more.</comment>
   </data>
   <data name="storage_move_wait_unmetered" xml:space="preserve">
@@ -31325,7 +31333,7 @@ jaký by měl být.</value>
     <comment>Call to action</comment>
   </data>
   <data name="unlock_changed" xml:space="preserve">
-    <value>Toto přihlášení se změnilo, zatímco jste byli vyzváni k odemknutí, takže se nic nezobrazilo. Zkuste to znovu.</value>
+    <value>Tyto přihlašovací údaje se změnily, zatímco jste byli vyzváni k odemknutí, takže se nic nezobrazilo. Zkuste to znovu.</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The login's site, account or address was changed while the prompt was open, so it was not the login the person had allowed (UNLOCK_CHANGED).</comment>
   </data>
   <data name="unlock_failed" xml:space="preserve">
@@ -31345,7 +31353,7 @@ jaký by měl být.</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: the computer's own rules say yes to such requests without asking anyone, which proves nothing, so URnetwork refuses (UNLOCK_NEVER_ASKS).</comment>
   </data>
   <data name="unlock_no_agent" xml:space="preserve">
-    <value>Na této ploše vás nic nemůže požádat o heslo. V terminálu spusťte ur burner password s názvem přihlášení.</value>
+    <value>Na této ploše vás nic nemůže požádat o heslo. V terminálu spusťte ur burner password s názvem přihlašovacích údajů.</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: nothing in this desktop session shows the system's password prompts (no polkit agent). The command `ur burner password`, typed in a terminal with the login's name, asks there. Keep the words `ur burner password` as they are (UNLOCK_NO_AGENT).</comment>
   </data>
   <data name="unlock_no_display" xml:space="preserve">
@@ -32055,7 +32063,7 @@ jaký by měl být.</value>
     <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. The line on the Burner, Bot and Storage screens of a team, over a button Continue.</comment>
   </data>
   <data name="waiting_line_device" xml:space="preserve">
-    <value>Toto zařízení musí schválit jiné z vašich zařízení.</value>
+    <value>Toto zařízení je potřeba schválit na jiném z vašich zařízení.</value>
     <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. The line on the Burner, Bot and Storage screens, over a button Continue.</comment>
   </data>
   <data name="waiting_look_again" xml:space="preserve">

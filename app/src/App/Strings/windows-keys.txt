@@ -533,7 +533,7 @@ approval_key_locked_out_computer
 approval_key_lost
 approval_key_no_hello
 approval_key_none_hello
-approval_key_only_device
+approval_key_only_computer
 approval_key_refused
 approval_key_remove
 approval_key_remove_body

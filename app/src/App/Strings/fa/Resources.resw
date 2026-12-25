@@ -2409,9 +2409,13 @@
     <value>با یک کلید امنیتی که حسگر اثر انگشت دارد، این رایانه می‌تواند خودش تغییرات را تأیید کند. آن را وصل کنید، سپس اضافه کنید.</value>
     <comment>Settings &gt; Privacy on Linux, the approval key: a USB security key with a fingerprint reader, which confirms what the person approves. What it is for and what to do first, before the person adds one. approval_key_none_computer is the same on a Mac.</comment>
   </data>
+  <data name="approval_key_only_computer" xml:space="preserve">
+    <value>اگر این تنها دستگاه شماست، پس از آن تا یک سال نمی‌تواند دستگاه دیگری را تأیید کند.</value>
+    <comment>Settings &gt; Privacy on Windows, in the question before the approval key is made, after approval_key_hello_lost, in the same paragraph: 'then' is after the key was lost. This computer then can't let another device into the person's network, which is to approve it and not to open a door, and can't add a new key by itself. It still approves its own agents' requests with the person's Windows sign-in, so the sentence must not say that nothing can be approved. The network counts on the lost key until another device removes it or until it expires, a year after it was made. 'It' is this device. Phones have approval_key_only_device.</comment>
+  </data>
   <data name="approval_key_only_device" xml:space="preserve">
     <value>اگر این تنها دستگاه شماست، پس از آن تا یک سال نمی‌توانید چیزی را تأیید کنید.</value>
-    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On Windows it follows approval_key_hello_lost, in the question before the key is made.</comment>
+    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On the iPhone it follows approval_key_passcode, whose end is that the passcode was turned off. For phones alone: a computer still approves its own agents' requests without the key (approval_key_only_computer).</comment>
   </data>
   <data name="approval_key_passcode" xml:space="preserve">
     <value>اگر رمز دستگاه را خاموش کنید، این کلید از بین می‌رود و فقط دستگاهی دیگر می‌تواند آن را جایگزین کند.</value>
@@ -2448,6 +2452,10 @@
   <data name="approval_key_screen_lock" xml:space="preserve">
     <value>اگر قفل صفحه را خاموش کنید، این کلید از بین می‌رود و فقط دستگاهی دیگر می‌تواند آن را جایگزین کند.</value>
     <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Before the person makes a key, on the page and in the question that asks them: the phone destroys the key when its screen lock is turned off, and can't make a new one by itself. The iPhone says approval_key_passcode.</comment>
+  </data>
+  <data name="approval_key_security_lost" xml:space="preserve">
+    <value>اگر این کلید امنیتی را گم کنید، فقط دستگاهی دیگر می‌تواند آن را جایگزین کند. اگر این تنها دستگاه شماست، پس از آن تا یک سال نمی‌تواند دستگاه دیگری را تأیید کند.</value>
+    <comment>Settings &gt; Privacy on Linux, in the question before the approval key is made, after approval_key_none_security. A warning: the key is a USB security key with a fingerprint reader. Once it is lost, this computer can't add a new one by itself, and can't let another device into the person's network, which is to approve it and not to open a door. The network counts on the lost key until another device removes it or until it expires, a year after it was made. 'It' in the second sentence is this device.</comment>
   </data>
   <data name="approval_key_title" xml:space="preserve">
     <value>کلید تأیید</value>
@@ -2678,11 +2686,11 @@
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A new email address at the network’s domain.</comment>
   </data>
   <data name="approval_note_does_create_enclave" xml:space="preserve">
-    <value>این یک دستگاه خصوصی در فضای ابری می‌سازد.</value>
+    <value>این یک ماشین خصوصی در فضای ابری می‌سازد.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A private cloud machine for the person’s agents.</comment>
   </data>
   <data name="approval_note_does_delete_enclave" xml:space="preserve">
-    <value>دستگاه با هر چه در آن است نابود و تنظیماتش پاک می‌شود.</value>
+    <value>ماشین با هر چه در آن است نابود و تنظیماتش پاک می‌شود.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A private cloud machine is deleted for good.</comment>
   </data>
   <data name="approval_note_does_delete_record" xml:space="preserve">
@@ -2810,8 +2818,8 @@
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
   </data>
   <data name="approval_note_does_recover_same_code" xml:space="preserve">
-    <value>این دستگاه با همین کد بازیابی دسترسی پیدا کرده است، پس رد کردن این بازیابی را متوقف نمی‌کند. دستگاه جدید پس از آن به امضای یک مدیر هم نیاز دارد. مالک دیگری می‌تواند آن را متوقف کند.</value>
-    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that the same code let in earlier: either the Owner’s own device or that of a thief, which nobody can tell. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
+    <value>این دستگاه با یکی از کدهای بازیابی این شخص دسترسی پیدا کرده است، پس رد کردن این بازیابی را متوقف نمی‌کند. دستگاه جدید پس از آن به امضای یک مدیر هم نیاز دارد. مالک دیگری یا دستگاهی از همین شخص که به روش دیگری دسترسی پیدا کرده است می‌تواند آن را متوقف کند.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that one of that Owner’s codes let in earlier, this one or an older one: either the Owner’s own device or that of a thief, which nobody can tell. this person = the Owner whose code it is. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
   </data>
   <data name="approval_note_does_recover_signed" xml:space="preserve">
     <value>دستگاه جدید وقتی دسترسی پیدا می‌کند که سه روز گذشته باشد و مدیران کافی امضا کرده باشند، مگر اینکه یک مالک یا مدیر جلوی آن را بگیرد.</value>
@@ -2966,7 +2974,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence in place of Approve, on a computer where nobody can say yes to an agent’s request to use a git repository that isn’t on the person’s list. Settings is the app’s settings page, named as in settings.</comment>
   </data>
   <data name="approval_note_instead_key" xml:space="preserve">
-    <value>یک کلید تأیید به این رایانه اضافه کنید، سپس همین‌جا تأییدش کنید.</value>
+    <value>یک کلید تأیید به این رایانه اضافه کنید، سپس این درخواست را همین‌جا تأیید کنید.</value>
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). What the person can do in place of approving with the unlock, under the sentence that says why the unlock can't approve this request. Approval key: as in approval_key_title, a key in this computer or a security key plugged into it.</comment>
   </data>
   <data name="approval_note_key_approves" xml:space="preserve">
@@ -7925,7 +7933,7 @@
     <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. After the person chose a keeper: that device may not be one.</comment>
   </data>
   <data name="burner_indexer_lost" xml:space="preserve">
-    <value>متوقف‌شده: دستگاه آن از دست رفت</value>
+    <value>متوقف‌شده: ماشین آن از دست رفت</value>
     <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Its state: it stopped because the rented machine failed or disappeared.</comment>
   </data>
   <data name="burner_indexer_mail_allow" xml:space="preserve">
@@ -9369,15 +9377,15 @@
     <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They have not been erased for days, for a reason that the app can't name to the person. It keeps trying.</comment>
   </data>
   <data name="burner_trash_offline" xml:space="preserve">
-    <value>پیام‌ها بیش از ۳۰ روز در زباله‌دان می‌مانند: این دستگاه به ما نرسیده است. آن را به اینترنت وصل کنید.</value>
+    <value>پیام‌ها بیش از ۳۰ روز در زباله‌دان می‌مانند: این دستگاه نتوانسته است با ما ارتباط برقرار کند. آن را به اینترنت وصل کنید.</value>
     <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They have not been erased for days, because the device in the person's hands could not reach URnetwork's servers, which it needs for the right time. The person can connect it.</comment>
   </data>
   <data name="burner_trash_offline_device" xml:space="preserve">
-    <value>پیام‌ها بیش از ۳۰ روز در زباله‌دان می‌مانند: {} به ما نرسیده است. آن را به اینترنت وصل کنید.</value>
+    <value>پیام‌ها بیش از ۳۰ روز در زباله‌دان می‌مانند: {} نتوانسته است با ما ارتباط برقرار کند. آن را به اینترنت وصل کنید.</value>
     <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They have not been erased for days, because the named device, which receives the mail, could not reach URnetwork's servers, which it needs for the right time. The person can connect that device.</comment>
   </data>
   <data name="burner_trash_offline_other" xml:space="preserve">
-    <value>پیام‌ها بیش از ۳۰ روز در زباله‌دان می‌مانند: دستگاه دیگر شما به ما نرسیده است. آن را به اینترنت وصل کنید.</value>
+    <value>پیام‌ها بیش از ۳۰ روز در زباله‌دان می‌مانند: دستگاه دیگر شما نتوانسته است با ما ارتباط برقرار کند. آن را به اینترنت وصل کنید.</value>
     <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They have not been erased for days, because another device of the person's, which receives the mail and whose name is not known here, could not reach URnetwork's servers, which it needs for the right time. The person can connect that device.</comment>
   </data>
   <data name="burner_trash_queued" xml:space="preserve">
@@ -9785,7 +9793,7 @@
     <comment>The body of the confirm before a cloud machine is deleted.</comment>
   </data>
   <data name="cloud_delete_store_too" xml:space="preserve">
-    <value>حذف مخزن هم</value>
+    <value>فضای ذخیره‌سازی هم حذف شود</value>
     <comment>A switch in the confirm before a cloud machine that holds the network's storage is deleted.</comment>
   </data>
   <data name="cloud_deleted_in_console" xml:space="preserve">
@@ -12117,15 +12125,15 @@
     <comment>The same page, right after each of the three sentences delete_account_storage_*. A copy exported from the app opens only with keys that go with the account, so the person has to save what they want to keep in another way, before they delete.</comment>
   </data>
   <data name="delete_account_storage_either" xml:space="preserve">
-    <value>اگر شبکهٔ شخصی شما ایمیل، اطلاعات ورود ذخیره‌شده، نشست ربات یا فایل دارد، آن‌ها را برای همیشه از دست می‌دهید: آنچه URnetwork ذخیره کرده و آنچه روی این دستگاه است حذف می‌شود و برنامه دیگر نمی‌تواند آنچه را روی دستگاه‌های دیگرتان است باز کند.</value>
+    <value>اگر شبکهٔ شخصی شما ایمیل، اطلاعات ورود ذخیره‌شده، نشست Bot یا فایل دارد، آن‌ها را برای همیشه از دست می‌دهید: آنچه URnetwork ذخیره کرده و آنچه روی این دستگاه است حذف می‌شود و برنامه دیگر نمی‌تواند آنچه را روی دستگاه‌های دیگرتان است باز کند.</value>
     <comment>The page that deletes the person's account, under the question and before the delete button. One sentence for both places: it isn't known where these things are, or whether there are any, or a part is in each place. “Personal network” is the person's own, not a Team's.</comment>
   </data>
   <data name="delete_account_storage_hosted" xml:space="preserve">
-    <value>ایمیل، اطلاعات ورود ذخیره‌شده، نشست‌های ربات و فایل‌های شما در URnetwork برای همیشه حذف می‌شوند. هیچ‌کس نمی‌تواند آن‌ها را برگرداند.</value>
+    <value>ایمیل، اطلاعات ورود ذخیره‌شده، نشست‌های Bot و فایل‌های شما در URnetwork برای همیشه حذف می‌شوند. هیچ‌کس نمی‌تواند آن‌ها را برگرداند.</value>
     <comment>The page that deletes the person's account, under the question and before the delete button. Their mail, saved logins, bot sessions and files are stored by URnetwork, which deletes them with the account, with no way back.</comment>
   </data>
   <data name="delete_account_storage_own_devices" xml:space="preserve">
-    <value>ایمیل، اطلاعات ورود ذخیره‌شده، نشست‌های ربات و فایل‌های شما روی دستگاه‌های خودتان است و URnetwork نسخه‌ای از آن‌ها ندارد. حذف حساب آن‌ها را برای همیشه از این دستگاه پاک می‌کند. روی دستگاه‌های دیگرتان می‌مانند تا آنجا پاکشان کنید، اما برنامه دیگر نمی‌تواند بازشان کند.</value>
+    <value>ایمیل، اطلاعات ورود ذخیره‌شده، نشست‌های Bot و فایل‌های شما روی دستگاه‌های خودتان است و URnetwork نسخه‌ای از آن‌ها ندارد. حذف حساب آن‌ها را برای همیشه از این دستگاه پاک می‌کند. روی دستگاه‌های دیگرتان می‌مانند تا آنجا پاکشان کنید، اما برنامه دیگر نمی‌تواند بازشان کند.</value>
     <comment>The page that deletes the person's account, under the question and before the delete button. The same things are stored on the person's own devices alone. Never say that removing the app erases them.</comment>
   </data>
   <data name="delete_account_subscription_app_store" xml:space="preserve">
@@ -18798,7 +18806,7 @@
     <comment>Settings &gt; Other devices, the plan: the title over the security keys that go with the device. Each has a switch</comment>
   </data>
   <data name="other_device_kind_delegation" xml:space="preserve">
-    <value>اجازه داده‌شده</value>
+    <value>اجازه‌ای که داده است</value>
     <comment>Settings &gt; Other devices, the plan: a line for permission the device had given to another</comment>
   </data>
   <data name="other_device_kind_recovery" xml:space="preserve">
@@ -19030,7 +19038,7 @@
     <comment>Android Model providers and the charge summary on Compute balance. The provider changed or the choice couldn’t be verified. Review it again.</comment>
   </data>
   <data name="overrun_charged" xml:space="preserve">
-    <value>هزینهٔ {0} برابر {1}. اضافه {2}، {3}</value>
+    <value>هزینهٔ {0} برابر {1}. {2} بیش از بودجه، {3}</value>
     <comment>Android Model providers and the charge summary on Compute balance. {provider} charged {amount}. {over} over budget · {budget} {provider} is a direct model provider name. {amount} is a USD amount already formatted. {over} is the excess in USD. {budget} is a budget description.</comment>
   </data>
   <data name="overrun_daily" xml:space="preserve">
@@ -19074,7 +19082,7 @@
     <comment>The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: over the list of providers when none of them is stopped or paused.</comment>
   </data>
   <data name="overrun_notice" xml:space="preserve">
-    <value>درخواست {0}، ماندهٔ {1} برابر {2} بود.</value>
+    <value>فراخوانی {0}، ماندهٔ {1} برابر {2} بود.</value>
     <comment>Android Model providers and the charge summary on Compute balance. {amount} for a call · {budget} had {left} left. {amount} is a USD amount already formatted. {budget} is a budget description. {left} is the reserved USD amount.</comment>
   </data>
   <data name="overrun_pause_title" xml:space="preserve">
@@ -19110,7 +19118,7 @@
     <comment>Android Model providers and the charge summary on Compute balance. Served {model} · Declared {declared} {model} is a served model. {declared} is the declared model.</comment>
   </data>
   <data name="overrun_since" xml:space="preserve">
-    <value>{0}، {1} بار عبور پس از پاسخ</value>
+    <value>{0}، {1} بار عبور از بودجه پس از پاسخ شما</value>
     <comment>Android Model providers and the charge summary on Compute balance. {provider} · {count} over budget since your answer {provider} is a direct model provider name. {count} is the overrun count.</comment>
   </data>
   <data name="overrun_stop" xml:space="preserve">
@@ -19146,7 +19154,7 @@
     <comment>Android Model providers and the charge summary on Compute balance. {provider} charged past your budget {provider} is a direct model provider name.</comment>
   </data>
   <data name="overrun_total" xml:space="preserve">
-    <value>سی روز گذشته، {0} بار عبور، جمع اضافه {1}</value>
+    <value>سی روز گذشته، {0} بار عبور از بودجه، جمع مبلغ اضافه {1}</value>
     <comment>Android Model providers and the charge summary on Compute balance. Last 30 days · {count} over budget · {amount} total excess {count} is the overrun count. {amount} is a USD amount already formatted.</comment>
   </data>
   <data name="overrun_unread" xml:space="preserve">
@@ -25244,11 +25252,11 @@
     <comment>Moving storage, a clash: a network has only one of this repo, such as its settings</comment>
   </data>
   <data name="storage_clash_skip_means" xml:space="preserve">
-    <value>تا وقتی آن را آنجا منتقل یا حذف نکنید فقط روی {} می‌ماند</value>
+    <value>تا وقتی آن را از آنجا منتقل یا حذف نکنید فقط روی {} می‌ماند</value>
     <comment>Moving storage, under "Skip": {place} is the device or storage it stays on</comment>
   </data>
   <data name="storage_clash_skip_means_here" xml:space="preserve">
-    <value>تا وقتی آن را اینجا منتقل یا حذف نکنید فقط روی این دستگاه می‌ماند</value>
+    <value>تا وقتی آن را از اینجا منتقل یا حذف نکنید فقط روی این دستگاه می‌ماند</value>
     <comment>Moving storage, under "Skip", when it stays on the device the app runs on; storage_clash_skip_means is the same with a name</comment>
   </data>
   <data name="storage_cloud_vm_memory_aws" xml:space="preserve">
@@ -25280,7 +25288,7 @@
     <comment>Account &gt; Storage: when a provider deletes the storage, or a plan's hosted storage ends, unless it was moved before; {date} is a date</comment>
   </data>
   <data name="storage_export_about" xml:space="preserve">
-    <value>یک رونوشت مهرشده از همهٔ ذخیرهٔ شبکه‌تان در پوشه‌ای که برمی‌گزینید. رمزنگاری‌شده می‌ماند و فقط کلیدهای شبکهٔ شما بازش می‌کنند. فقط تا زمانی می‌توانید آن را بازیابی کنید که ذخیرهٔ شبکه‌تان روی دستگاه‌های خودتان است، نه پس از آنکه روی سرورهای ما باشد.</value>
+    <value>یک رونوشت مهرشده از همهٔ فضای ذخیره‌سازی شبکه‌تان در پوشه‌ای که برمی‌گزینید. رمزنگاری‌شده می‌ماند و فقط کلیدهای شبکهٔ شما بازش می‌کنند. فقط تا زمانی می‌توانید آن را بازیابی کنید که فضای ذخیره‌سازی شبکه‌تان روی دستگاه‌های خودتان است، نه پس از آنکه روی سرورهای ما باشد.</value>
     <comment>Account &gt; Storage, Export: what it does. The last sentence says until when the copy can be restored</comment>
   </data>
   <data name="storage_export_choose" xml:space="preserve">
@@ -25456,7 +25464,7 @@
     <comment>In place of the offer: another device holds the storage. “Team” is the plan.</comment>
   </data>
   <data name="storage_move_blocked_device_pro" xml:space="preserve">
-    <value>فقط {0} می‌تواند آن را منتقل کند. URnetwork را آنجا باز کنید و در بخش ذخیره‌سازی «{1}» را انتخاب کنید.</value>
+    <value>فقط {0} می‌تواند آن را منتقل کند. URnetwork را آنجا باز کنید و در بخش فضای ذخیره‌سازی «{1}» را انتخاب کنید.</value>
     <comment>As storage_move_blocked_device, for Pro. {button} is storage_move_to_urnetwork.</comment>
   </data>
   <data name="storage_move_blocked_let_in" xml:space="preserve">
@@ -25588,7 +25596,7 @@
     <comment>Moving storage: this device may not run the move</comment>
   </data>
   <data name="storage_move_not_on_phone" xml:space="preserve">
-    <value>این گوشی هنوز نمی‌تواند ذخیره‌اش را منتقل کند. روی همین گوشی می‌ماند.</value>
+    <value>این گوشی هنوز نمی‌تواند فضای ذخیره‌سازی‌اش را منتقل کند. این فضا روی همین گوشی می‌ماند.</value>
     <comment>Moving storage (ST7) on a phone, whose storage can’t be moved yet by it or by another device. The second sentence is about that storage.</comment>
   </data>
   <data name="storage_move_now" xml:space="preserve">
@@ -25700,11 +25708,11 @@
     <comment>Moving storage: pauses it, to go on later</comment>
   </data>
   <data name="storage_move_pause_session" xml:space="preserve">
-    <value>مکث آن</value>
+    <value>مکث</value>
     <comment>Button under storage_move_wait_session: ends the agent's current answer; the person can go on in the session later.</comment>
   </data>
   <data name="storage_move_readmit" xml:space="preserve">
-    <value>عامل‌ها و سرورهایی که فقط ذخیرهٔ قبلی می‌پذیرفت باید دوباره پذیرفته شوند.</value>
+    <value>عامل‌ها و سرورهایی که فقط فضای ذخیره‌سازی قبلی می‌پذیرفت باید دوباره پذیرفته شوند.</value>
     <comment>Moving storage, done: agents and servers that only the old storage let in</comment>
   </data>
   <data name="storage_move_reconnect" xml:space="preserve">
@@ -25764,11 +25772,11 @@
     <comment>The text that the button Contact Support fills in, in the person's words. {reason} is a short code and stays as it is.</comment>
   </data>
   <data name="storage_move_switch" xml:space="preserve">
-    <value>این دستگاه در حال تغییر است و حدود یک دقیقه طول می‌کشد. می‌توانید همه‌چیز را بخوانید. آنچه اکنون می‌نویسید اینجا ذخیره و پس از آن ارسال می‌شود.</value>
+    <value>این دستگاه در حال رفتن به فضای ذخیره‌سازی جدید است و حدود یک دقیقه طول می‌کشد. می‌توانید همه‌چیز را بخوانید. آنچه اکنون می‌نویسید اینجا ذخیره و پس از آن ارسال می‌شود.</value>
     <comment>On the second device, near the end of its part.</comment>
   </data>
   <data name="storage_move_title" xml:space="preserve">
-    <value>انتقال ذخیره</value>
+    <value>انتقال فضای ذخیره‌سازی</value>
     <comment>The page that moves storage from one device or plan to another: its title</comment>
   </data>
   <data name="storage_move_to_here" xml:space="preserve">
@@ -25784,7 +25792,7 @@
     <comment>On the second device, near the end of its part: what it had is put together with what is there already.</comment>
   </data>
   <data name="storage_move_trash" xml:space="preserve">
-    <value>این‌ها هنوز در زباله‌دان این دستگاه هستند و پس از تغییر دستگاه قابل بازیابی نیستند: {}. آنچه را می‌خواهید نگه دارید همین حالا بازیابی کنید.</value>
+    <value>این‌ها هنوز در زباله‌دان این دستگاه هستند و پس از رفتن دستگاه به فضای ذخیره‌سازی جدید قابل بازیابی نیستند: {}. آنچه را می‌خواهید نگه دارید همین حالا بازیابی کنید.</value>
     <comment>On the second device, while its part runs. {names} is a list.</comment>
   </data>
   <data name="storage_move_unpaid" xml:space="preserve">
@@ -25836,11 +25844,11 @@
     <comment>What a running move waits for: URnetwork's servers.</comment>
   </data>
   <data name="storage_move_wait_session" xml:space="preserve">
-    <value>این دستگاه وقتی این نشست مکث یا تمام شود تغییر می‌کند: {}</value>
+    <value>وقتی این نشست مکث یا تمام شود، این دستگاه به فضای ذخیره‌سازی جدید می‌رود: {}</value>
     <comment>On the second device. A session is a piece of work with an AI agent; {name} is its title.</comment>
   </data>
   <data name="storage_move_wait_session_more" xml:space="preserve">
-    <value>این دستگاه وقتی این نشست‌ها مکث یا تمام شوند تغییر می‌کند: {0} و {1} مورد دیگر</value>
+    <value>وقتی این نشست‌ها مکث یا تمام شوند، این دستگاه به فضای ذخیره‌سازی جدید می‌رود: {0} و {1} مورد دیگر</value>
     <comment>As storage_move_wait_session, for several. {count} is how many there are beside {name}, 1 or more.</comment>
   </data>
   <data name="storage_move_wait_unmetered" xml:space="preserve">
@@ -26080,7 +26088,7 @@
     <comment>The page "Restore from an export", for a person whose only device is this one: refused, because there is storage on this device already. 'Another program' is another program of this app, such as its command line</comment>
   </data>
   <data name="storage_restore_indexer_app" xml:space="preserve">
-    <value>این برون‌بری از یک نمایه‌ساز ذخیره است و روی این دستگاه بازیابی نمی‌شود.</value>
+    <value>این برون‌بری از یک نمایه‌ساز فضای ذخیره‌سازی است و روی این دستگاه بازیابی نمی‌شود.</value>
     <comment>The page "Restore from an export", for a person whose only device is this one: refused. A store indexer is a server that kept the network's storage</comment>
   </data>
   <data name="storage_restore_known_app" xml:space="preserve">
@@ -27272,7 +27280,7 @@
     <comment>Android Account and Team deletion, A3. Deleting this Team removes its unsaved Bittensor key from this device. URnetwork can’t recover it.</comment>
   </data>
   <data name="team_delete_storage" xml:space="preserve">
-    <value>ایمیل، اطلاعات ورود ذخیره‌شده، نشست‌های ربات و فایل‌های تیم در URnetwork برای همیشه حذف می‌شوند. هیچ‌کس نمی‌تواند آن‌ها را برگرداند.</value>
+    <value>ایمیل، اطلاعات ورود ذخیره‌شده، نشست‌های Bot و فایل‌های تیم در URnetwork برای همیشه حذف می‌شوند. هیچ‌کس نمی‌تواند آن‌ها را برگرداند.</value>
     <comment>The question before a whole Team is deleted (A3, TM1). The Team's own mail, saved logins, bot sessions and files are deleted with it, with no way back.</comment>
   </data>
   <data name="team_domain_add" xml:space="preserve">
@@ -27852,7 +27860,7 @@
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. The button that shows what would change for whom, before it is signed.</comment>
   </data>
   <data name="team_right_too_few" xml:space="preserve">
-    <value>افراد بسیار کمی در تیم می‌توانند این را امضا کنند.</value>
+    <value>تعداد افرادی که در تیم می‌توانند این را امضا کنند کافی نیست.</value>
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Under a right whose switch is off: with so few people, a change of it could never get enough signatures.</comment>
   </data>
   <data name="team_role_change" xml:space="preserve">
@@ -30415,7 +30423,7 @@
     <comment>Call to action</comment>
   </data>
   <data name="unlock_changed" xml:space="preserve">
-    <value>هنگامی که از شما خواسته شد قفل را باز کنید این ورود تغییر کرد، برای همین چیزی نشان داده نشد. دوباره امتحان کنید.</value>
+    <value>هنگامی که از شما خواسته شد قفل را باز کنید این اطلاعات ورود تغییر کرد، برای همین چیزی نشان داده نشد. دوباره امتحان کنید.</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The login's site, account or address was changed while the prompt was open, so it was not the login the person had allowed (UNLOCK_CHANGED).</comment>
   </data>
   <data name="unlock_failed" xml:space="preserve">
@@ -30435,11 +30443,11 @@
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: the computer's own rules say yes to such requests without asking anyone, which proves nothing, so URnetwork refuses (UNLOCK_NEVER_ASKS).</comment>
   </data>
   <data name="unlock_no_agent" xml:space="preserve">
-    <value>در این میزکار چیزی نیست که بتواند گذرواژه شما را بپرسد. در پایانه، ur burner password را همراه نام ورود اجرا کنید.</value>
+    <value>در این میزکار چیزی نیست که بتواند گذرواژه شما را بپرسد. در پایانه، ur burner password را همراه نام اطلاعات ورود اجرا کنید.</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: nothing in this desktop session shows the system's password prompts (no polkit agent). The command `ur burner password`, typed in a terminal with the login's name, asks there. Keep the words `ur burner password` as they are (UNLOCK_NO_AGENT).</comment>
   </data>
   <data name="unlock_no_display" xml:space="preserve">
-    <value>اینجا صفحه‌ای نیست که باز کردن قفل از شما خواسته شود. روی خود رایانه وارد شوید و دوباره امتحان کنید.</value>
+    <value>اینجا صفحه‌نمایشی نیست که روی آن باز کردن قفل از شما خواسته شود. روی خود رایانه وارد شوید و دوباره امتحان کنید.</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. ur runs where nobody could see a prompt: started over a remote terminal, as a service, or with the screen locked (UNLOCK_NO_DISPLAY).</comment>
   </data>
   <data name="unlock_not_installed" xml:space="preserve">

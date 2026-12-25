@@ -990,7 +990,7 @@
     <comment>Bot amplifier controls and checked run results. Erase all.</comment>
   </data>
   <data name="amp_erase_all_body" xml:space="preserve">
-    <value>Deine Agenten starten ohne sie. Das lässt sich nicht rückgängig machen.</value>
+    <value>Deine Agenten starten ohne dieses Gedächtnis. Das lässt sich nicht rückgängig machen.</value>
     <comment>The Bot tab's models page and Settings &gt; Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. The body of the question before all of the bot's memory is erased.</comment>
   </data>
   <data name="amp_erase_all_title" xml:space="preserve">
@@ -2126,7 +2126,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before an amount: the most one check of an agent’s work by another model can cost.</comment>
   </data>
   <data name="approval_field_review_hold" xml:space="preserve">
-    <value>Für zwei Prüfungen pro Durchlauf reserviert</value>
+    <value>Für zwei Prüfungen pro Lauf reserviert</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before an amount set aside for checking an agent’s work.</comment>
   </data>
   <data name="approval_field_reviewer" xml:space="preserve">
@@ -2134,7 +2134,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the AI model that checked a result before it was sent.</comment>
   </data>
   <data name="approval_field_run_budget" xml:space="preserve">
-    <value>Budget pro Durchlauf</value>
+    <value>Budget pro Lauf</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before an amount: the most one run may spend.</comment>
   </data>
   <data name="approval_field_run_id" xml:space="preserve">
@@ -2409,9 +2409,13 @@
     <value>Mit einem Sicherheitsschlüssel mit Fingerabdruckleser kann dieser Computer Änderungen selbst genehmigen. Steck ihn ein und füge ihn dann hinzu.</value>
     <comment>Settings &gt; Privacy on Linux, the approval key: a USB security key with a fingerprint reader, which confirms what the person approves. What it is for and what to do first, before the person adds one. approval_key_none_computer is the same on a Mac.</comment>
   </data>
+  <data name="approval_key_only_computer" xml:space="preserve">
+    <value>Wenn das dein einziges Gerät ist, kann es dann bis zu ein Jahr lang kein weiteres zulassen.</value>
+    <comment>Settings &gt; Privacy on Windows, in the question before the approval key is made, after approval_key_hello_lost, in the same paragraph: 'then' is after the key was lost. This computer then can't let another device into the person's network, which is to approve it and not to open a door, and can't add a new key by itself. It still approves its own agents' requests with the person's Windows sign-in, so the sentence must not say that nothing can be approved. The network counts on the lost key until another device removes it or until it expires, a year after it was made. 'It' is this device. Phones have approval_key_only_device.</comment>
+  </data>
   <data name="approval_key_only_device" xml:space="preserve">
     <value>Wenn das dein einziges Gerät ist, kannst du dann bis zu ein Jahr lang nichts genehmigen.</value>
-    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On Windows it follows approval_key_hello_lost, in the question before the key is made.</comment>
+    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On the iPhone it follows approval_key_passcode, whose end is that the passcode was turned off. For phones alone: a computer still approves its own agents' requests without the key (approval_key_only_computer).</comment>
   </data>
   <data name="approval_key_passcode" xml:space="preserve">
     <value>Wenn du den Code dieses Geräts deaktivierst, ist dieser Schlüssel weg, und nur ein anderes Gerät kann ihn ersetzen.</value>
@@ -2448,6 +2452,10 @@
   <data name="approval_key_screen_lock" xml:space="preserve">
     <value>Wenn du die Displaysperre ausschaltest, ist dieser Schlüssel weg, und nur ein anderes Gerät kann ihn ersetzen.</value>
     <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Before the person makes a key, on the page and in the question that asks them: the phone destroys the key when its screen lock is turned off, and can't make a new one by itself. The iPhone says approval_key_passcode.</comment>
+  </data>
+  <data name="approval_key_security_lost" xml:space="preserve">
+    <value>Wenn du diesen Sicherheitsschlüssel verlierst, kann ihn nur ein anderes Gerät ersetzen. Wenn das dein einziges Gerät ist, kann es dann bis zu ein Jahr lang kein weiteres zulassen.</value>
+    <comment>Settings &gt; Privacy on Linux, in the question before the approval key is made, after approval_key_none_security. A warning: the key is a USB security key with a fingerprint reader. Once it is lost, this computer can't add a new one by itself, and can't let another device into the person's network, which is to approve it and not to open a door. The network counts on the lost key until another device removes it or until it expires, a year after it was made. 'It' in the second sentence is this device.</comment>
   </data>
   <data name="approval_key_title" xml:space="preserve">
     <value>Freigabeschlüssel</value>
@@ -2490,7 +2498,7 @@
     <comment>Pending approvals: someone started account recovery, and there is time to refuse it</comment>
   </data>
   <data name="approval_kind_revocation_proposal" xml:space="preserve">
-    <value>Geräteentfernung braucht deine Unterschrift</value>
+    <value>Geräteentfernung braucht deine Signatur</value>
     <comment>Pending approvals: another admin asks for this person's signature to take a device away</comment>
   </data>
   <data name="approval_more_below" xml:space="preserve">
@@ -2794,7 +2802,7 @@
     <comment>Pending approvals, the page of a recovery that somebody started with another person’s recovery code, and of the device that it wants to let in: the first sentence. this person = the one whose code it is, named on the page where known. A thief may have the code, so the reader asks the person directly, for example by phone, and not through this network.</comment>
   </data>
   <data name="approval_note_does_recover_cosign" xml:space="preserve">
-    <value>Das neue Gerät bekommt Zugang, sobald drei Tage vergangen sind und genug Administratoren signiert haben, wenn kein Inhaber und kein anderes Gerät dieser Person es stoppt.</value>
+    <value>Das neue Gerät bekommt Zugang, sobald drei Tage vergangen sind und genug Admins signiert haben, wenn kein Inhaber und kein anderes Gerät dieser Person es stoppt.</value>
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, where the code alone isn’t enough, for example because a newer recovery with the same code waits: what it takes until the new device gets in, a sentence under Recovery started. this person = the Owner whose code it is.</comment>
   </data>
   <data name="approval_note_does_recover_from" xml:space="preserve">
@@ -2810,11 +2818,11 @@
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
   </data>
   <data name="approval_note_does_recover_same_code" xml:space="preserve">
-    <value>Dieses Gerät hat mit demselben Wiederherstellungscode Zugang bekommen. Ablehnen stoppt diese Wiederherstellung deshalb nicht. Das neue Gerät braucht dann aber auch die Signatur eines Admins. Ein anderer Inhaber kann sie stoppen.</value>
-    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that the same code let in earlier: either the Owner’s own device or that of a thief, which nobody can tell. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
+    <value>Dieses Gerät hat mit einem der Wiederherstellungscodes dieser Person Zugang bekommen. Ablehnen stoppt diese Wiederherstellung deshalb nicht. Das neue Gerät braucht dann aber auch die Signatur eines Admins. Ein anderer Inhaber kann sie stoppen, oder ein Gerät dieser Person, das auf anderem Weg Zugang bekommen hat.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that one of that Owner’s codes let in earlier, this one or an older one: either the Owner’s own device or that of a thief, which nobody can tell. this person = the Owner whose code it is. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
   </data>
   <data name="approval_note_does_recover_signed" xml:space="preserve">
-    <value>Das neue Gerät bekommt Zugang, sobald drei Tage vergangen sind und genug Administratoren signiert haben, wenn kein Inhaber oder Administrator es stoppt.</value>
+    <value>Das neue Gerät bekommt Zugang, sobald drei Tage vergangen sind und genug Admins signiert haben, wenn kein Inhaber oder Admin es stoppt.</value>
     <comment>Pending approvals, the page of a recovery that somebody started with a recovery code, for a person who isn’t an Owner: what it takes until the new device gets in, a sentence under Recovery started.</comment>
   </data>
   <data name="approval_note_does_replace_commits" xml:space="preserve">
@@ -2946,7 +2954,7 @@
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own. Under approval_note_import_offline: what the imported skills can read in this version.</comment>
   </data>
   <data name="approval_note_import_reads_repos" xml:space="preserve">
-    <value>Es kann deine Repositories und deinen Verlauf lesen. Es fragt, bevor es deine E-Mails, deinen Kalender, deine Dienste oder privaten Dateien liest und bevor es schreibt oder sendet.</value>
+    <value>Es kann deine Repositorys und deinen Verlauf lesen. Es fragt, bevor es deine E-Mails, deinen Kalender, deine Dienste oder privaten Dateien liest und bevor es schreibt oder sendet.</value>
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own. Under approval_note_import_online: what the imported skills can read in this version. Repos are the person’s own, stored in URnetwork.</comment>
   </data>
   <data name="approval_note_indexer_reads_mail" xml:space="preserve">
@@ -3066,7 +3074,7 @@
     <comment>Pending approvals, old browser devices near the network's cap: the title over the devices to remove</comment>
   </data>
   <data name="approval_outcome_cosign" xml:space="preserve">
-    <value>Unterschrieben. Ein weiterer Administrator muss noch unterschreiben.</value>
+    <value>Signiert. Ein weiterer Admin muss auch signieren.</value>
     <comment>Pending approvals: the decision is signed here, and another admin has to sign too</comment>
   </data>
   <data name="approval_outcome_not_here" xml:space="preserve">
@@ -7985,7 +7993,7 @@ richtig auf</value>
     <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The name of the setting for its keeper: the person's own always-on device that starts it again after its machine is lost. Shown beside that device's name, and as the title of the choice.</comment>
   </data>
   <data name="burner_indexer_keeper_line" xml:space="preserve">
-    <value>Eines deiner Geräte, das immer an ist und diesen Indexer neu startet, wenn seine Maschine ausfällt.</value>
+    <value>Eines deiner Geräte, das immer an ist und diesen Indexer neu startet, wenn seine Maschine verloren geht.</value>
     <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Explains the keeper, the person's own device that starts it again.</comment>
   </data>
   <data name="burner_indexer_keeper_refused" xml:space="preserve">
@@ -7993,7 +8001,7 @@ richtig auf</value>
     <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. After the person chose a keeper: that device may not be one.</comment>
   </data>
   <data name="burner_indexer_lost" xml:space="preserve">
-    <value>Gestoppt: Die Maschine ist ausgefallen</value>
+    <value>Gestoppt: Die Maschine ging verloren</value>
     <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Its state: it stopped because the rented machine failed or disappeared.</comment>
   </data>
   <data name="burner_indexer_mail_allow" xml:space="preserve">
@@ -8597,7 +8605,7 @@ richtig auf</value>
     <comment>Draft for Android Burner password and passkey provider. The status of an attempted designation could not be confirmed.</comment>
   </data>
   <data name="burner_provider_store_restricted" xml:space="preserve">
-    <value>Nur der Eigentümer eines Community-Netzwerks ohne Speicherindexer kann hier einen einrichten.</value>
+    <value>Nur der Inhaber eines Community-Netzwerks ohne Speicherindexer kann hier einen einrichten.</value>
     <comment>Draft for Android Burner password and passkey provider. The signed-in account cannot make this designation.</comment>
   </data>
   <data name="burner_provider_store_title" xml:space="preserve">
@@ -8681,7 +8689,7 @@ richtig auf</value>
     <comment>ur.io’s Burner page in a browser (B1 in DESIGN-UI.md), on ur.io alone. Burner is a product’s name, its private email and password manager. A card on that page says whether this browser receives the person’s mail while the page is open, and asks for their yes. The card’s title.</comment>
   </data>
   <data name="burner_records_admin" xml:space="preserve">
-    <value>Ein Eigentümer oder Admin kann dies beheben</value>
+    <value>Ein Inhaber oder Admin kann dies beheben</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
   </data>
   <data name="burner_records_approve" xml:space="preserve">
@@ -8925,7 +8933,7 @@ richtig auf</value>
     <comment>Burner, a product name, is the app's private email and password manager. Burner settings, where mail is off for the network because another of the network's devices began to turn it on and never finished, and may be lost. {device} is the name of that device. Said on the page, and at the top of the question whether to start again on this device.</comment>
   </data>
   <data name="burner_records_unfinished_elsewhere" xml:space="preserve">
-    <value>Aktiviere E-Mail erneut auf diesem anderen Gerät oder auf dem Gerät eines Eigentümers oder Admins.</value>
+    <value>Aktiviere E-Mail erneut auf diesem anderen Gerät oder auf dem Gerät eines Inhabers oder Admins.</value>
     <comment>Burner, a product name, is the app's private email and password manager. Burner settings, where mail is off for the network because another of the network's devices began to turn it on and never finished, and may be lost. Under the line that names the other device, where this one may not start again in its place. An Owner or an Admin is a member of the network who may change its mail.</comment>
   </data>
   <data name="burner_records_unfinished_unnamed" xml:space="preserve">
@@ -9881,7 +9889,7 @@ richtig auf</value>
     <comment>Cloud setup stopped: the new machine did not join the network before its invite ran out.</comment>
   </data>
   <data name="cloud_error_evidence" xml:space="preserve">
-    <value>Die Maschine hat die Prüfung dieses Geräts nicht bestanden und wird nicht genehmigt.</value>
+    <value>Dieses Gerät hat geprüft, was auf der Maschine läuft, und sie hat nicht bestanden. Sie wird nicht genehmigt.</value>
     <comment>Cloud setup stopped: an enclave's evidence of what it runs did not pass this device's check.</comment>
   </data>
   <data name="cloud_error_holds_store" xml:space="preserve">
@@ -10461,7 +10469,7 @@ richtig auf</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the monthly plan's line: it is billed through Apple's App Store (keep the name as is), where its person changes or ends it.</comment>
   </data>
   <data name="compute_monthly_card" xml:space="preserve">
-    <value>Abrechnung per Karte. Hier kannst du den Plan ändern oder beenden.</value>
+    <value>Abrechnung per Karte. Hier kannst du den Tarif ändern oder beenden.</value>
     <comment>On ur.io/app, Compute balance and the plan sheets (T7, T63, T64 in DESIGN-UI.md): the plan was bought by card on this website. A row that opens the page where the plan is changed or ended. The apps say compute_monthly_stripe, which names the website.</comment>
   </data>
   <data name="compute_monthly_google_play" xml:space="preserve">
@@ -10469,7 +10477,7 @@ richtig auf</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the monthly plan's line: it is billed through Google Play (keep the name as is), where its person changes or ends it.</comment>
   </data>
   <data name="compute_monthly_stripe" xml:space="preserve">
-    <value>Abrechnung per Karte auf ur.io: Dort kannst du den Plan ändern oder beenden.</value>
+    <value>Abrechnung per Karte auf ur.io: Dort kannst du den Tarif ändern oder beenden.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the plan was bought by card on the website ur.io, and is changed or ended there.</comment>
   </data>
   <data name="compute_next_spent" xml:space="preserve">
@@ -11121,7 +11129,7 @@ richtig auf</value>
     <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms, in a program's settings: the person chose, changed or took away the reviewer, an AI model that checks what their agents made before it is sent or published.</comment>
   </data>
   <data name="confirm_save_team_change" xml:space="preserve">
-    <value>Damit unterschreibst du die Änderung an deinem Team, die oben steht.</value>
+    <value>Damit signierst du die Änderung an deinem Team, die oben steht.</value>
     <comment>On ur.io in a browser, where an admin of a team changes a person's role or rights, or signs a change that another admin made. It stands above the buttons Cancel and Confirm with your passkey, and says what the passkey confirms: this person's signature of the change that is shown above. It may still need other admins' signatures.</comment>
   </data>
   <data name="confirm_save_team_delete" xml:space="preserve">
@@ -17469,11 +17477,11 @@ gesendet haben, um deine Identität zu überprüfen.</value>
     <comment>Points leaderboard: secondary stat, the best run of consecutive weeks (blocks) with points; a week whose points couldn't be awarded doesn't break a run.</comment>
   </data>
   <data name="lost_keys_admit_admin" xml:space="preserve">
-    <value>Ein Administrator muss dieses Gerät zulassen.</value>
+    <value>Ein Admin muss dieses Gerät zulassen.</value>
     <comment>The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. To let a device in is to approve it, not to open a door. Above the button Start new: who approves this device as a new one. An admin of the person's team.</comment>
   </data>
   <data name="lost_keys_admit_admin_and_code" xml:space="preserve">
-    <value>Ein Administrator muss dieses Gerät zulassen, und du brauchst auch deinen Wiederherstellungscode.</value>
+    <value>Ein Admin muss dieses Gerät zulassen, und du brauchst auch deinen Wiederherstellungscode.</value>
     <comment>The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. To let a device in is to approve it, not to open a door. Above the button Start new: both are needed, an admin's approval and the person's recovery code.</comment>
   </data>
   <data name="lost_keys_admit_code" xml:space="preserve">
@@ -18817,7 +18825,7 @@ gesendet haben, um deine Identität zu überprüfen.</value>
     <comment>Used in Main/Account/Wallets/ConnectWalletSheet/ConnectWalletSheetView.swift.</comment>
   </data>
   <data name="other_device_admin_approval" xml:space="preserve">
-    <value>Ein weiterer Administrator muss zustimmen. Bis dahin wäre das Gerät pausiert und würde nichts Neues empfangen.</value>
+    <value>Ein weiterer Admin muss zustimmen. Bis dahin wäre das Gerät pausiert und würde nichts Neues empfangen.</value>
     <comment>Android Settings L18 device review guidance. Another admin must approve. Until then the device would be paused and receive nothing new.</comment>
   </data>
   <data name="other_device_compromise" xml:space="preserve">
@@ -18837,7 +18845,7 @@ gesendet haben, um deine Identität zu überprüfen.</value>
     <comment>Settings &gt; Other devices: what revoking a device means</comment>
   </data>
   <data name="other_device_cosign" xml:space="preserve">
-    <value>Unterschrieben. {} ist pausiert, bis ein weiterer Administrator unterschreibt.</value>
+    <value>Signiert. {} ist pausiert, bis ein weiterer Admin signiert.</value>
     <comment>Settings &gt; Other devices: the revocation is signed here and another admin must sign it. {name} is the device</comment>
   </data>
   <data name="other_device_done" xml:space="preserve">
@@ -18865,7 +18873,7 @@ gesendet haben, um deine Identität zu überprüfen.</value>
     <comment>Settings &gt; Other devices, the plan: the title over the security keys that go with the device. Each has a switch</comment>
   </data>
   <data name="other_device_kind_delegation" xml:space="preserve">
-    <value>Erteilte Berechtigung</value>
+    <value>Berechtigung, die es erteilt hat</value>
     <comment>Settings &gt; Other devices, the plan: a line for permission the device had given to another</comment>
   </data>
   <data name="other_device_kind_recovery" xml:space="preserve">
@@ -18913,7 +18921,7 @@ gesendet haben, um deine Identität zu überprüfen.</value>
     <comment>other_device_parks_self, where the person has a third device that can remove the lost one.</comment>
   </data>
   <data name="other_device_pending" xml:space="preserve">
-    <value>Wartet auf einen weiteren Administrator</value>
+    <value>Wartet auf einen weiteren Admin</value>
     <comment>Android Settings L18 other-device revocation review. Waiting for another admin</comment>
   </data>
   <data name="other_device_plan_failed" xml:space="preserve">
@@ -18949,7 +18957,7 @@ gesendet haben, um deine Identität zu überprüfen.</value>
     <comment>Android Settings L18 other-device revocation review. Revoked</comment>
   </data>
   <data name="other_device_sending" xml:space="preserve">
-    <value>Unterschrieben. Der Entzug für {} wird noch gesendet.</value>
+    <value>Signiert. Der Entzug für {} wird noch gesendet.</value>
     <comment>Settings &gt; Other devices: the revocation is signed and on its way to the network. {name} is the device</comment>
   </data>
   <data name="other_device_signatures" xml:space="preserve">
@@ -19478,7 +19486,7 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
     <comment>The Bot model picker, T4, T47 to T49. One example of a task in this group on the explanation screen.</comment>
   </data>
   <data name="picker_parts" xml:space="preserve">
-    <value>{0} pro erledigter Aufgabe · {1} Erfolg · {2} Min.</value>
+    <value>{0} pro erledigte Aufgabe · {1} Erfolg · {2} Min.</value>
     <comment>The Bot model picker, T4, T47 to T49. What went into a measured score. {price} is the cost per task in USD, {success} a percentage, and {time} minutes per completed task.</comment>
   </data>
   <data name="picker_projected" xml:space="preserve">
@@ -23662,7 +23670,7 @@ der Welt</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. A file the sidecar saved on this device is damaged, so it cannot connect; it tries again later.</comment>
   </data>
   <data name="sidecar_state_team_unpaid" xml:space="preserve">
-    <value>Dieses Team ist noch nicht bezahlt. Sobald es einen Team-Tarif hat, kannst du dieses Gerät einrichten.</value>
+    <value>Für dieses Team wurde noch nicht bezahlt. Sobald es einen Team-Tarif hat, kannst du dieses Gerät einrichten.</value>
     <comment>In place of Burner, Bot or the page that sets up a device: this would be the first device of a network that was made a team, and nobody has bought its Team plan yet. Nothing was set up. The person who reads it may be the owner or anybody else in the team.</comment>
   </data>
   <data name="sidecar_state_unavailable" xml:space="preserve">
@@ -23812,7 +23820,7 @@ der Welt</value>
     <comment>On ur.io in a browser, after the person chose Also remove this browser while signing out without a connection: what this browser kept is deleted, but the person’s network still shows the browser among their devices. A Sign out button follows.</comment>
   </data>
   <data name="sign_out_browser_storage_own" xml:space="preserve">
-    <value>Nur dieser Browser nutzt den Speicher dieses Netzwerks. Wenn du diesen Browser entfernst, wird er endgültig gelöscht: Dateien, E-Mails, gespeicherte Anmeldungen und Sitzungen. URnetwork hat keine Kopie.</value>
+    <value>Nur dieser Browser nutzt den Speicher dieses Netzwerks. Wenn du diesen Browser entfernst, wird der Speicher endgültig gelöscht: Dateien, E-Mails, gespeicherte Anmeldungen und Sitzungen. URnetwork hat keine Kopie.</value>
     <comment>ur.io/app, the dialog that Sign out opens, under "Delete this network's storage?". A line under it counts what is there</comment>
   </data>
   <data name="sign_out_browser_storage_shared" xml:space="preserve">
@@ -26792,7 +26800,7 @@ wie es sein sollte.</value>
     <comment>Account &gt; Storage on ur.io/app, on the free plan, where the browser itself holds the network's storage: the first line</comment>
   </data>
   <data name="storage_browser_kept" xml:space="preserve">
-    <value>Dein Browser behält ihn. Wenn du die Daten dieser Website löschst, gehen ihre Mails, gespeicherten Anmeldungen, Sitzungen und Programme trotzdem verloren.</value>
+    <value>Dein Browser hat zugesagt, ihn zu behalten. Wenn du die Daten dieser Website löschst, gehen ihre Mails, gespeicherten Anmeldungen, Sitzungen und Programme trotzdem verloren.</value>
     <comment>Account &gt; Storage on ur.io/app, on the free plan, where the browser itself holds the network's storage, under the first line, where the browser agreed to keep the site's data</comment>
   </data>
   <data name="storage_browser_keys" xml:space="preserve">
@@ -27184,11 +27192,11 @@ wie es sein sollte.</value>
     <comment>Moving storage, done: {size} is how much moved to the device the app runs on; storage_move_done is the same with a name</comment>
   </data>
   <data name="storage_move_freeing" xml:space="preserve">
-    <value>{0} wird auf {1} freigegeben</value>
+    <value>Speicherplatz von {0} auf {1} wird freigegeben</value>
     <comment>Moving storage: {name} was checked at its destination and is now being removed from {place}</comment>
   </data>
   <data name="storage_move_freeing_here" xml:space="preserve">
-    <value>{} wird auf diesem Gerät freigegeben</value>
+    <value>Speicherplatz von {} auf diesem Gerät wird freigegeben</value>
     <comment>Moving storage: {name} was checked at its destination and is now being removed from the device the app runs on; storage_move_freeing is the same with a name</comment>
   </data>
   <data name="storage_move_from_export" xml:space="preserve">
@@ -27336,7 +27344,7 @@ wie es sein sollte.</value>
     <comment>Line of the offer: what happens to the storage after the plan.</comment>
   </data>
   <data name="storage_move_offer_second" xml:space="preserve">
-    <value>Ein weiterer Administrator muss ebenfalls zustimmen.</value>
+    <value>Ein weiterer Admin muss ebenfalls zustimmen.</value>
     <comment>Line of the offer, where the network's rules want a second admin.</comment>
   </data>
   <data name="storage_move_offer_settings" xml:space="preserve">
@@ -27472,7 +27480,7 @@ wie es sein sollte.</value>
     <comment>Button under storage_move_wait_unmetered: the move goes on over mobile data.</comment>
   </data>
   <data name="storage_move_wait_approval" xml:space="preserve">
-    <value>Es wird auf die Zustimmung eines weiteren Administrators gewartet.</value>
+    <value>Es wird auf die Zustimmung eines weiteren Admins gewartet.</value>
     <comment>What a running move waits for.</comment>
   </data>
   <data name="storage_move_wait_connection" xml:space="preserve">
@@ -27800,7 +27808,7 @@ wie es sein sollte.</value>
     <comment>ur.io/app and the apps, on the free plan, "Restore from an export": of the checked export. The page can't say that nothing came after it</comment>
   </data>
   <data name="storage_restore_mail" xml:space="preserve">
-    <value>Mails, die bis dahin ankommen, können verloren gehen. Manche Absender versuchen es bis zu fünf Tage lang, andere geben nach einem Tag auf.</value>
+    <value>Mails, die bis dahin ankommen, können verloren gehen. Manche Absender versuchen es bis zu fünf Tage lang, andere geben innerhalb eines Tages auf.</value>
     <comment>ur.io/app and the apps, on the free plan, "Restore from an export": below the dates</comment>
   </data>
   <data name="storage_restore_meanwhile" xml:space="preserve">
@@ -28844,7 +28852,7 @@ wie es sein sollte.</value>
     <comment>Team (TM1). The row for the team's seats and bill.</comment>
   </data>
   <data name="team_change_compromised" xml:space="preserve">
-    <value>Das Gerät ging verloren oder wurde gestohlen. Deshalb wird auch zurückgehalten, was es unterschrieben hat.</value>
+    <value>Das Gerät ging verloren oder wurde gestohlen. Deshalb wird auch zurückgehalten, was es signiert hat.</value>
     <comment>A change by the team’s admins that waits for another admin (TM7): the removal of a device that somebody else may have used.</comment>
   </data>
   <data name="team_change_device_admit" xml:space="preserve">
@@ -28872,11 +28880,11 @@ wie es sein sollte.</value>
     <comment>A change by the team’s admins that waits for another admin (TM7): its name in the list. A person joins the team.</comment>
   </data>
   <data name="team_change_needed" xml:space="preserve">
-    <value>Administratoren, die unterschreiben müssen</value>
+    <value>Admins, die signieren müssen</value>
     <comment>A change by the team’s admins that waits for another admin (TM7): the label before how many admins every later change takes, now and then.</comment>
   </data>
   <data name="team_change_not_counted" xml:space="preserve">
-    <value>Deine Unterschrift zählt für diese Änderung nicht.</value>
+    <value>Deine Signatur zählt für diese Änderung nicht.</value>
     <comment>A change by the team’s admins that waits for another admin (TM7): why the person can’t sign it: their role has no say, or it is about them.</comment>
   </data>
   <data name="team_change_not_shown" xml:space="preserve">
@@ -28892,7 +28900,7 @@ wie es sein sollte.</value>
     <comment>A change by the team’s admins that waits for another admin (TM7): beside a person who signed it with a recovery key, and not on one of their devices.</comment>
   </data>
   <data name="team_change_recovery_wait" xml:space="preserve">
-    <value>Die Änderung wurde mit einem Wiederherstellungsschlüssel unterschrieben. Sie gilt daher frühestens drei Tage danach, egal wie viele Administratoren unterschreiben. Bis dahin kann ein Administrator sie stoppen.</value>
+    <value>Die Änderung wurde mit einem Wiederherstellungsschlüssel signiert. Sie gilt daher frühestens drei Tage danach, egal wie viele Admins signieren. Bis dahin kann ein Admin sie stoppen.</value>
     <comment>A change by the team’s admins that waits for another admin (TM7): why more signatures don’t hurry it.</comment>
   </data>
   <data name="team_change_recovery_wait_owner" xml:space="preserve">
@@ -28912,11 +28920,11 @@ wie es sein sollte.</value>
     <comment>A change by the team’s admins that waits for another admin (TM7): its name in the list. Some people get another role.</comment>
   </data>
   <data name="team_change_signatures" xml:space="preserve">
-    <value>{0} von {1} Unterschriften</value>
+    <value>{0} von {1} Signaturen</value>
     <comment>A change by the team’s admins that waits for another admin (TM7): how many of them signed. Both are numbers.</comment>
   </data>
   <data name="team_change_signed" xml:space="preserve">
-    <value>Du hast das auf diesem Gerät unterschrieben.</value>
+    <value>Du hast das auf diesem Gerät signiert.</value>
     <comment>A change by the team’s admins that waits for another admin (TM7): why the person can’t sign it.</comment>
   </data>
   <data name="team_change_suspend" xml:space="preserve">
@@ -28928,7 +28936,7 @@ wie es sein sollte.</value>
     <comment>A change by the team’s admins that waits for another admin (TM7): the label before the tags that a new device gets. A tag is a word that devices carry and rules name.</comment>
   </data>
   <data name="team_change_takes" xml:space="preserve">
-    <value>Solche Änderungen brauchen die Unterschriften von {0} der {1} Administratoren des Teams.</value>
+    <value>Solche Änderungen brauchen die Signaturen von {0} der {1} Admins des Teams.</value>
     <comment>Access rules (TM7): under the changes that wait for another admin. Both are numbers, and the first is 2 or more.</comment>
   </data>
   <data name="team_change_unsuspend" xml:space="preserve">
@@ -28948,7 +28956,7 @@ wie es sein sollte.</value>
     <comment>Team (TM1). Under the switch, just after it was turned off.</comment>
   </data>
   <data name="team_charges_off_effect" xml:space="preserve">
-    <value>Das Ausschalten beendet auch, was Mitglieder schon zugestimmt haben. Wieder einschalten bringt das nicht zurück. Websites, bei denen Besucher zahlen müssen, öffnen sich für dein Team nicht. Bei einer gerade geöffneten Website kann es etwa 10 Minuten dauern.</value>
+    <value>Das Ausschalten beendet auch das, dem Mitglieder schon zugestimmt haben. Wieder einschalten bringt das nicht zurück. Websites, bei denen Besucher zahlen müssen, öffnen sich für dein Team nicht. Bei einer gerade geöffneten Website kann es etwa 10 Minuten dauern, bis sie stoppt.</value>
     <comment>Team (TM1). What turning it off does. Never say that it stops at once.</comment>
   </data>
   <data name="team_charges_off_title" xml:space="preserve">
@@ -30208,7 +30216,7 @@ wie es sein sollte.</value>
     <comment>Access rules (TM7): one of the settings that a save leaves out, of a kind that this version of the app does not know.</comment>
   </data>
   <data name="team_rules_left_out" xml:space="preserve">
-    <value>Diese Einstellungen werden nicht erneut gespeichert, weil die Person, die sie unterschrieben hat, sie nicht mehr ändern darf.</value>
+    <value>Diese Einstellungen werden nicht erneut gespeichert, weil die Person, die sie signiert hat, sie nicht mehr ändern darf.</value>
     <comment>Access rules (TM7): in the question before a change is saved, under settings that the save leaves out. Each stands with the person who signed it.</comment>
   </data>
   <data name="team_rules_left_services" xml:space="preserve">
@@ -32147,7 +32155,7 @@ wie es sein sollte.</value>
     <comment>Call to action</comment>
   </data>
   <data name="unlock_changed" xml:space="preserve">
-    <value>Diese Anmeldung wurde geändert, während du zum Entsperren aufgefordert wurdest, daher wurde nichts angezeigt. Versuche es noch einmal.</value>
+    <value>Diese Zugangsdaten wurden geändert, während du zum Entsperren aufgefordert wurdest, daher wurde nichts angezeigt. Versuche es noch einmal.</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The login's site, account or address was changed while the prompt was open, so it was not the login the person had allowed (UNLOCK_CHANGED).</comment>
   </data>
   <data name="unlock_failed" xml:space="preserve">
@@ -32155,11 +32163,11 @@ wie es sein sollte.</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The system's prompt could not open or ended in an error of its own (UNLOCK_FAILED).</comment>
   </data>
   <data name="unlock_keys_lost" xml:space="preserve">
-    <value>Passwörter können nicht angezeigt werden, solange „{}“ auf diesem Computer seine Schlüssel verloren hat. Öffne es zuerst wieder oder starte es neu.</value>
+    <value>Passwörter können nicht angezeigt werden, solange „{}“ auf diesem Computer seine Schlüssel verloren hat. Öffne es zuerst oder beginne es neu.</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B7, B8). A line under a saved login, in the place of what the person asked to see or to change. The network that is signed in to the app has lost the keys that open its data on this computer. Until the person opens that network again with its recovery code, or starts it new as a new device, URnetwork shows no password, one-time code or notes of any network on this computer (UNLOCK_KEYS_LOST). {network} is that network's name.</comment>
   </data>
   <data name="unlock_keys_lost_other" xml:space="preserve">
-    <value>Passwörter können nicht angezeigt werden, solange ein anderes Netzwerk auf diesem Computer seine Schlüssel verloren hat. Öffne es zuerst wieder oder starte es neu.</value>
+    <value>Passwörter können nicht angezeigt werden, solange ein anderes Netzwerk auf diesem Computer seine Schlüssel verloren hat. Öffne es zuerst oder beginne es neu.</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B7, B8). A line under a saved login, in the place of what the person asked to see or to change. Another network than the app's own has lost the keys that open its data on this computer, and its name can't be read without them; the app shows its id in the details. Until the person opens that network again with its recovery code, or starts it new as a new device, URnetwork shows no password, one-time code or notes of any network on this computer (UNLOCK_KEYS_LOST_OTHER).</comment>
   </data>
   <data name="unlock_never_asks" xml:space="preserve">
@@ -32167,7 +32175,7 @@ wie es sein sollte.</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: the computer's own rules say yes to such requests without asking anyone, which proves nothing, so URnetwork refuses (UNLOCK_NEVER_ASKS).</comment>
   </data>
   <data name="unlock_no_agent" xml:space="preserve">
-    <value>Auf diesem Desktop kann nichts nach deinem Passwort fragen. Führe in einem Terminal ur burner password mit dem Namen der Anmeldung aus.</value>
+    <value>Auf diesem Desktop kann nichts nach deinem Passwort fragen. Führe in einem Terminal ur burner password mit dem Namen der Zugangsdaten aus.</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: nothing in this desktop session shows the system's password prompts (no polkit agent). The command `ur burner password`, typed in a terminal with the login's name, asks there. Keep the words `ur burner password` as they are (UNLOCK_NO_AGENT).</comment>
   </data>
   <data name="unlock_no_display" xml:space="preserve">
@@ -32781,7 +32789,7 @@ wie es sein sollte.</value>
     <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. In a team, above a number of 60 digits. Owner, Admin and IT admin are roles of a team.</comment>
   </data>
   <data name="waiting_code_admin" xml:space="preserve">
-    <value>Dein Code wurde angenommen. Ein Administrator muss dieses Gerät auch noch zulassen.</value>
+    <value>Dein Code wurde angenommen. Ein Admin muss dieses Gerät auch noch zulassen.</value>
     <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. In a team, after the code was entered.</comment>
   </data>
   <data name="waiting_code_after" xml:space="preserve">
@@ -32829,7 +32837,7 @@ wie es sein sollte.</value>
     <comment>A signed-in device that the person's recovery code, 12 words they wrote down, let into their network. Another device removed it before the words were entered the second time. Every page shows this in place of its content, with a button that signs in again. 'On it' is this same device.</comment>
   </data>
   <data name="waiting_code_signature" xml:space="preserve">
-    <value>Bevor dieses Gerät Zugang bekommt, muss ein Administrator oder ein anderer Inhaber signieren. Bitte einen von ihnen darum.</value>
+    <value>Bevor dieses Gerät Zugang bekommt, muss ein Admin oder ein anderer Inhaber signieren. Bitte einen von ihnen darum.</value>
     <comment>The page of a signed-in device of a team that is not in its network yet, after its Owner entered their recovery code there (12 words the person wrote down). The code alone isn’t enough, or no longer. To sign = that person approves the device on a device of their own. To get in = to be let into the network, not to open a door. Owner and admin are roles of a team.</comment>
   </data>
   <data name="waiting_code_stopped" xml:space="preserve">
@@ -32865,7 +32873,7 @@ wie es sein sollte.</value>
     <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Another device approved it, and its keys are on their way.</comment>
   </data>
   <data name="waiting_line_admin" xml:space="preserve">
-    <value>Ein Administrator muss dieses Gerät zulassen.</value>
+    <value>Ein Admin muss dieses Gerät zulassen.</value>
     <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. The line on the Burner, Bot and Storage screens of a team, over a button Continue.</comment>
   </data>
   <data name="waiting_line_device" xml:space="preserve">

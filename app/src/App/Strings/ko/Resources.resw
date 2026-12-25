@@ -2401,9 +2401,13 @@
     <value>지문 인식기가 있는 보안 키가 있으면 이 컴퓨터에서 직접 변경 사항을 승인할 수 있습니다. 키를 꽂은 다음 추가하세요.</value>
     <comment>Settings &gt; Privacy on Linux, the approval key: a USB security key with a fingerprint reader, which confirms what the person approves. What it is for and what to do first, before the person adds one. approval_key_none_computer is the same on a Mac.</comment>
   </data>
+  <data name="approval_key_only_computer" xml:space="preserve">
+    <value>이 기기가 유일한 기기라면 그 후 최대 1년 동안 다른 기기를 승인할 수 없습니다.</value>
+    <comment>Settings &gt; Privacy on Windows, in the question before the approval key is made, after approval_key_hello_lost, in the same paragraph: 'then' is after the key was lost. This computer then can't let another device into the person's network, which is to approve it and not to open a door, and can't add a new key by itself. It still approves its own agents' requests with the person's Windows sign-in, so the sentence must not say that nothing can be approved. The network counts on the lost key until another device removes it or until it expires, a year after it was made. 'It' is this device. Phones have approval_key_only_device.</comment>
+  </data>
   <data name="approval_key_only_device" xml:space="preserve">
     <value>이 기기가 유일한 기기라면 그 후 최대 1년 동안 아무것도 승인할 수 없습니다.</value>
-    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On Windows it follows approval_key_hello_lost, in the question before the key is made.</comment>
+    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On the iPhone it follows approval_key_passcode, whose end is that the passcode was turned off. For phones alone: a computer still approves its own agents' requests without the key (approval_key_only_computer).</comment>
   </data>
   <data name="approval_key_passcode" xml:space="preserve">
     <value>암호를 끄면 이 키가 사라지며, 다른 기기에서만 교체할 수 있습니다.</value>
@@ -2440,6 +2444,10 @@
   <data name="approval_key_screen_lock" xml:space="preserve">
     <value>화면 잠금을 끄면 이 키가 사라지며, 다른 기기에서만 교체할 수 있습니다.</value>
     <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Before the person makes a key, on the page and in the question that asks them: the phone destroys the key when its screen lock is turned off, and can't make a new one by itself. The iPhone says approval_key_passcode.</comment>
+  </data>
+  <data name="approval_key_security_lost" xml:space="preserve">
+    <value>이 보안 키를 잃어버리면 다른 기기에서만 교체할 수 있습니다. 이 기기가 유일한 기기라면 그 후 최대 1년 동안 다른 기기를 승인할 수 없습니다.</value>
+    <comment>Settings &gt; Privacy on Linux, in the question before the approval key is made, after approval_key_none_security. A warning: the key is a USB security key with a fingerprint reader. Once it is lost, this computer can't add a new one by itself, and can't let another device into the person's network, which is to approve it and not to open a door. The network counts on the lost key until another device removes it or until it expires, a year after it was made. 'It' in the second sentence is this device.</comment>
   </data>
   <data name="approval_key_title" xml:space="preserve">
     <value>승인 키</value>
@@ -2802,8 +2810,8 @@
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
   </data>
   <data name="approval_note_does_recover_same_code" xml:space="preserve">
-    <value>이 기기는 같은 복구 코드로 접근 권한을 얻었으므로 거부해도 이 복구가 중지되지 않습니다. 거부하면 새 기기에 관리자의 서명도 필요해집니다. 다른 소유자는 복구를 중지할 수 있습니다.</value>
-    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that the same code let in earlier: either the Owner’s own device or that of a thief, which nobody can tell. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
+    <value>이 기기는 이 사람의 복구 코드 중 하나로 접근 권한을 얻었으므로 거부해도 이 복구가 중지되지 않습니다. 거부하면 새 기기에 관리자의 서명도 필요해집니다. 다른 소유자나, 다른 방법으로 접근 권한을 얻은 이 사람의 기기는 복구를 중지할 수 있습니다.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that one of that Owner’s codes let in earlier, this one or an older one: either the Owner’s own device or that of a thief, which nobody can tell. this person = the Owner whose code it is. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
   </data>
   <data name="approval_note_does_recover_signed" xml:space="preserve">
     <value>소유자나 관리자가 중지하지 않으면 3일이 지나고 필요한 수의 관리자가 서명했을 때 새 기기가 접근하게 됩니다.</value>
@@ -3562,7 +3570,7 @@
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. The question before an approval ends.</comment>
   </data>
   <data name="approvals_lasting_ask_access" xml:space="preserve">
-    <value>{}에서 이 접근 권한이 사라집니다. 다시 얻으려면 요청해야 합니다.</value>
+    <value>{}에서 이 접근 권한이 사라집니다. 다시 얻으려면 그 기기가 회원님에게 요청해야 합니다.</value>
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for a device's access: a port, a published name, a private network, a shell. The device is the one that loses it.</comment>
   </data>
   <data name="approvals_lasting_ask_body" xml:space="preserve">
@@ -9645,7 +9653,7 @@
     <comment>The body of the confirm before a cloud machine is deleted.</comment>
   </data>
   <data name="cloud_delete_store_too" xml:space="preserve">
-    <value>저장소도 삭제</value>
+    <value>저장 공간도 삭제</value>
     <comment>A switch in the confirm before a cloud machine that holds the network's storage is deleted.</comment>
   </data>
   <data name="cloud_deleted_in_console" xml:space="preserve">
@@ -9689,7 +9697,7 @@
     <comment>Cloud setup was refused: this kind of machine is not offered to this network there.</comment>
   </data>
   <data name="cloud_error_revoke_first" xml:space="preserve">
-    <value>삭제하기 전에 기기에서 이 기기를 해지하세요.</value>
+    <value>삭제하기 전에 ‘기기’에서 이 기기를 해지하세요.</value>
     <comment>Deleting a cloud machine was refused: its device must be revoked first.</comment>
   </data>
   <data name="cloud_error_sign_in" xml:space="preserve">
@@ -10665,7 +10673,7 @@
     <comment>The compute balance shows billing contacts how many days remain before a suspended network loses its hosted files. The SDK rounds up. The exact local deletion date and time follow.</comment>
   </data>
   <data name="compute_storage_move_files" xml:space="preserve">
-    <value>이 파일은 읽기 전용입니다. 독립 로컬 저장소로 옮기려면 컴퓨터에서 {} 명령을 실행하세요.</value>
+    <value>이 파일은 읽기 전용입니다. 독립 로컬 저장 공간으로 옮기려면 컴퓨터에서 {} 명령을 실행하세요.</value>
     <comment>The suspended storage notice offers the existing local storage migration wizard. The command placeholder is a literal command to run on the user's computer.</comment>
   </data>
   <data name="compute_storage_reserve" xml:space="preserve">
@@ -10733,7 +10741,7 @@
     <comment>Compute plans, balance and storage (T7 and T63–T68). cpu-1 · Included in Compute Mini</comment>
   </data>
   <data name="compute_tier_local" xml:space="preserve">
-    <value>메일은 자체 관리 클라우드 또는 크레딧 사용 · 로컬 모델과 독립 로컬 저장소 · 웹 검색 건별 결제</value>
+    <value>메일은 자체 관리 클라우드 또는 크레딧 사용 · 로컬 모델과 독립 로컬 저장 공간 · 웹 검색 건별 결제</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). Self-service cloud or credits for mail · Local models and storage islands · Pay per web search</comment>
   </data>
   <data name="compute_tier_monthly" xml:space="preserve">
@@ -10901,7 +10909,7 @@
     <comment>On ur.io in a browser, where an admin of a team changes a person's role or rights, or signs a change that another admin made. It stands above the buttons Cancel and Confirm with your passkey, and says what the passkey confirms: this person's signature of the change that is shown above. It may still need other admins' signatures.</comment>
   </data>
   <data name="confirm_save_team_delete" xml:space="preserve">
-    <value>팀이 모든 멤버에게서 삭제됩니다.</value>
+    <value>팀이 모든 구성원에게서 삭제됩니다.</value>
     <comment>On ur.io in a browser, on Settings, in the question before an Owner deletes their whole Team, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms: the Team goes for every person in it.</comment>
   </data>
   <data name="confirm_save_team_roles" xml:space="preserve">
@@ -17245,7 +17253,7 @@
     <comment>The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Starting new did not work, and nothing was given up.</comment>
   </data>
   <data name="lost_keys_start_kept" xml:space="preserve">
-    <value>단, 이 기기에만 있던 저장소는 예외로, 삭제할 때까지 여기에 남습니다. 이전 기기로 돌아가더라도 그때까지 이 기기가 저장한 내용도 여기에 남습니다.</value>
+    <value>단, 이 기기에만 있던 저장 공간은 예외로, 삭제할 때까지 여기에 남습니다. 이전 기기로 돌아가더라도 그때까지 이 기기가 저장한 내용도 여기에 남습니다.</value>
     <comment>A paragraph after "You can go back to the old device …" and before a device that lost its keys starts as a new one. It names the exception to "what it kept here is gone", and that going back loses nothing either.</comment>
   </data>
   <data name="lost_keys_start_title" xml:space="preserve">
@@ -17365,7 +17373,7 @@
     <comment>The migration bar's button during a move (ST1 in DESIGN-UI.md): opens the move's progress.</comment>
   </data>
   <data name="migration_bar_outside" xml:space="preserve">
-    <value>{}가 아직 네트워크의 현재 저장소에 없습니다</value>
+    <value>{}가 아직 네트워크의 현재 저장 공간에 없습니다</value>
     <comment>The migration bar (ST1 in DESIGN-UI.md) when the app knows only how much content ({size}, such as 1.2 GB) is outside the network's current store, not yet which repos. The bar's button, Move, opens the migration wizard.</comment>
   </data>
   <data name="migration_bar_review" xml:space="preserve">
@@ -17561,7 +17569,7 @@
     <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. In the list of who a tier covers: a subscription of the person's own. {company} is its name, as in 'Your ChatGPT plan'.</comment>
   </data>
   <data name="model_tiers_company_region" xml:space="preserve">
-    <value>{}은(는) 기기의 소유자를 알 수 없어 아직 이 네트워크에서 사용할 수 없습니다. 네트워크 소유자가 허용할 수 있습니다.</value>
+    <value>{}의 머신을 누가 소유하는지 알 수 없어 아직 이 네트워크에서 사용할 수 없습니다. 네트워크 소유자가 허용할 수 있습니다.</value>
     <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. Why a company of a tier that is on isn't used: who owns its machines isn't known, and nothing shows yet that this network may use such machines (it may be billed in the European Economic Area or the United Kingdom, which the person need not be told). {company} is its name.</comment>
   </data>
   <data name="model_tiers_company_search" xml:space="preserve">
@@ -18157,11 +18165,11 @@
     <comment>Create Network Form</comment>
   </data>
   <data name="network_pair_explained" xml:space="preserve">
-    <value>페어링된 기기는 서로의 서비스와 에이전트에 접근하고 메일을 받은 기기에서 메일을 읽습니다. 저장소는 각 기기에 남습니다.</value>
+    <value>페어링된 기기는 서로의 서비스와 에이전트에 접근하고 메일을 받은 기기에서 메일을 읽습니다. 저장 공간은 각 기기에 남습니다.</value>
     <comment>Paired devices in the desktop app (ST18).</comment>
   </data>
   <data name="network_pair_indexer" xml:space="preserve">
-    <value>저장소 인덱서가 모든 기기에 하나의 저장소를 제공하고 이 페어링을 대체합니다.</value>
+    <value>저장 공간 인덱서가 모든 기기에 하나의 저장 공간을 제공하고 이 페어링을 대체합니다.</value>
     <comment>Paired devices in the desktop app (ST18).</comment>
   </data>
   <data name="network_pair_match" xml:space="preserve">
@@ -18645,7 +18653,7 @@
     <comment>Android Settings L18 other-device revocation review. Stops working</comment>
   </data>
   <data name="other_device_was_gone" xml:space="preserve">
-    <value>분실하거나 도난당했어요</value>
+    <value>분실하거나 도난당했습니다</value>
     <comment>Other devices, on a device that was already removed the ordinary way: reports it as lost or stolen afterwards.</comment>
   </data>
   <data name="other_devices_none" xml:space="preserve">
@@ -23419,11 +23427,11 @@
     <comment>On ur.io in a browser, in the dialog that Sign out opens, when the switch Also remove this browser can’t be used, or removing the browser failed. The person can still sign out without it.</comment>
   </data>
   <data name="sign_out_storage_delete" xml:space="preserve">
-    <value>저장소 삭제하고 로그아웃</value>
+    <value>저장 공간 삭제하고 로그아웃</value>
     <comment>ur.io/app, the dialog that Sign out opens, the button of "Delete this network's storage?"</comment>
   </data>
   <data name="sign_out_storage_elsewhere" xml:space="preserve">
-    <value>네트워크의 저장소는 {}에 있습니다. 거기에 그대로 남습니다.</value>
+    <value>네트워크의 저장 공간은 {}에 있습니다. 거기에 그대로 남습니다.</value>
     <comment>Under "Sign out?": which of the person's other devices holds their network's storage. {device} is its name.</comment>
   </data>
   <data name="sign_out_storage_folders.other" xml:space="preserve">
@@ -23431,7 +23439,7 @@
     <comment>Part of the line that counts what is in a network's storage before it is deleted: "12 folders, 2 mailboxes, 1 vault of saved logins · 3.4 GB"</comment>
   </data>
   <data name="sign_out_storage_hosted" xml:space="preserve">
-    <value>네트워크의 저장소는 URnetwork가 보관합니다. 거기에 그대로 남습니다.</value>
+    <value>네트워크의 저장 공간은 URnetwork가 보관합니다. 거기에 그대로 남습니다.</value>
     <comment>Under "Sign out?": the network's storage is on URnetwork's servers, so signing out on this device deletes nothing of it.</comment>
   </data>
   <data name="sign_out_storage_mailboxes.other" xml:space="preserve">
@@ -23447,15 +23455,15 @@
     <comment>Ends the list of who else uses a network's storage, after the devices whose names are known: "nas, sam-phone and 1 more person"</comment>
   </data>
   <data name="sign_out_storage_moving" xml:space="preserve">
-    <value>저장소를 옮기는 중입니다. 완료되면 이 기기가 네트워크에서 나갈 수 있습니다. 그래도 모든 것을 여기에 두고 로그아웃할 수 있습니다.</value>
+    <value>저장 공간을 옮기는 중입니다. 완료되면 이 기기가 네트워크에서 나갈 수 있습니다. 그래도 모든 것을 여기에 두고 로그아웃할 수 있습니다.</value>
     <comment>In place of "Sign out?" while the network's storage is on its way from or to this device. The buttons are "Sign out and leave it here" and Cancel.</comment>
   </data>
   <data name="sign_out_storage_own" xml:space="preserve">
-    <value>이 네트워크의 저장소는 이 기기만 사용합니다. 로그아웃하면 파일, 메일, 저장된 로그인 정보, 세션이 영구적으로 삭제됩니다. URnetwork에는 사본이 없습니다.</value>
+    <value>이 네트워크의 저장 공간은 이 기기만 사용합니다. 로그아웃하면 파일, 메일, 저장된 로그인 정보, 세션이 영구적으로 삭제됩니다. URnetwork에는 사본이 없습니다.</value>
     <comment>Under "Delete this network's storage?", which comes after "Sign out?" where this device alone uses the storage it holds. The button is "Delete storage and sign out".</comment>
   </data>
   <data name="sign_out_storage_shared" xml:space="preserve">
-    <value>이 기기에 있는 네트워크 저장소를 다른 곳에서도 사용합니다: {}. 그래서 이 기기는 네트워크에 남아 있어야 합니다. 그래도 모든 것을 여기에 두고 로그아웃할 수 있습니다.</value>
+    <value>이 기기에 있는 네트워크 저장 공간을 다른 곳에서도 사용합니다: {}. 그래서 이 기기는 네트워크에 남아 있어야 합니다. 그래도 모든 것을 여기에 두고 로그아웃할 수 있습니다.</value>
     <comment>In place of "Sign out?" where this device holds the storage of a network that others use too. {others} is a list: device names, then "1 more device" or "1 more person". The buttons are "Sign out and leave it here", Devices and Cancel.</comment>
   </data>
   <data name="sign_out_storage_shared_reach" xml:space="preserve">
@@ -23463,11 +23471,11 @@
     <comment>After sign_out_storage_shared: what signing out means for the others, whose storage is on this device. "They" are those devices and people.</comment>
   </data>
   <data name="sign_out_storage_title" xml:space="preserve">
-    <value>이 네트워크의 저장소를 삭제할까요?</value>
+    <value>이 네트워크의 저장 공간을 삭제할까요?</value>
     <comment>ur.io/app, the dialog that Sign out opens, the second question: the network's storage is in this browser and goes with it</comment>
   </data>
   <data name="sign_out_storage_unreadable" xml:space="preserve">
-    <value>이 기기의 저장소를 읽을 수 없습니다. 로그아웃하면 저장소는 여기에 남으며, 네트워크의 다른 기기에서 아직 필요할 수 있습니다. 여기에서 이 네트워크에 다시 로그인하면 다시 찾을 수 있습니다. 다른 기기가 없으면 저장소를 열 때 복구 코드가 필요합니다.</value>
+    <value>이 기기의 저장 공간을 읽을 수 없습니다. 로그아웃하면 저장 공간은 여기에 남으며, 네트워크의 다른 기기에서 아직 필요할 수 있습니다. 여기에서 이 네트워크에 다시 로그인하면 다시 찾을 수 있습니다. 다른 기기가 없으면 저장 공간을 열 때 복구 코드가 필요합니다.</value>
     <comment>In place of "Sign out?" where the storage on this device can't be read, so nobody can tell who uses it. Signing out leaves it. "It" in the last sentence is the storage. The buttons are Try again, "Sign out and leave it here" and Cancel.</comment>
   </data>
   <data name="sign_out_storage_vaults.other" xml:space="preserve">
@@ -24751,7 +24759,7 @@
     <comment>The second paragraph under "Delete this storage for good?", for a storage of this device's own that it could use again. "It" is the storage.</comment>
   </data>
   <data name="storage_aside_row" xml:space="preserve">
-    <value>이 기기가 이전에 사용한 저장소</value>
+    <value>이 기기가 이전에 사용한 저장 공간</value>
     <comment>A row on Storage: a storage of this device's own that it doesn't use now, since its person went back to an older one. They can use it again.</comment>
   </data>
   <data name="storage_backup_line" xml:space="preserve">
@@ -24859,7 +24867,7 @@
     <comment>Account › Storage (ST3 in DESIGN-UI.md), under the line naming the person's Google Cloud VM that holds their data: what Google Cloud can and cannot see. Google Cloud is a product name.</comment>
   </data>
   <data name="storage_devices_own" xml:space="preserve">
-    <value>기기마다 자체 저장소를 둡니다. 페어링하면 서로 접근할 수 있고, 스토어 인덱서를 설정하면 하나의 저장소를 함께 씁니다.</value>
+    <value>기기마다 자체 저장 공간을 둡니다. 페어링하면 서로 접근할 수 있고, 저장 공간 인덱서를 설정하면 하나의 저장 공간을 함께 씁니다.</value>
     <comment>Account &gt; Storage, when the person's devices each keep their own storage and can be paired</comment>
   </data>
   <data name="storage_enclave_cloud_aws" xml:space="preserve">
@@ -24875,11 +24883,11 @@
     <comment>Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on an indexer enclave, a sealed confidential machine, rented from the compute provider {provider} (a company name, such as Hippius).</comment>
   </data>
   <data name="storage_ends_on" xml:space="preserve">
-    <value>옮기지 않으면 이 저장소는 {}에 종료됩니다.</value>
+    <value>옮기지 않으면 이 저장 공간은 {}에 종료됩니다.</value>
     <comment>Account &gt; Storage: when a provider deletes the storage, or a plan's hosted storage ends, unless it was moved before; {date} is a date</comment>
   </data>
   <data name="storage_export_about" xml:space="preserve">
-    <value>선택한 폴더에 네트워크 저장소 전체의 봉인된 사본을 만듭니다. 암호화된 상태로 남아 네트워크의 키로만 열 수 있습니다. 네트워크 저장소가 내 기기에 있는 동안에만 복원할 수 있으며, 저희 서버에 있게 된 뒤에는 복원할 수 없습니다.</value>
+    <value>선택한 폴더에 네트워크 저장 공간 전체의 봉인된 사본을 만듭니다. 암호화된 상태로 남아 네트워크의 키로만 열 수 있습니다. 네트워크 저장 공간이 내 기기에 있는 동안에만 복원할 수 있으며, 저희 서버에 있게 된 뒤에는 복원할 수 없습니다.</value>
     <comment>Account &gt; Storage, Export: what it does. The last sentence says until when the copy can be restored</comment>
   </data>
   <data name="storage_export_choose" xml:space="preserve">
@@ -24923,7 +24931,7 @@
     <comment>Storage's notice (ST2 in DESIGN-UI.md): the device {holder} that holds the network's data has reached its storage cap, so new files, mail and history are not saved until there is room.</comment>
   </data>
   <data name="storage_hosted" xml:space="preserve">
-    <value>호스팅 저장소</value>
+    <value>호스팅 저장 공간</value>
     <comment>Account &gt; Storage: the storage a compute plan or Team keeps for the network</comment>
   </data>
   <data name="storage_hosted_line" xml:space="preserve">
@@ -24935,7 +24943,7 @@
     <comment>On the Storage page: what is stored with URnetwork, and what the plan includes, such as 3.2 GB of 10 GB.</comment>
   </data>
   <data name="storage_indexer" xml:space="preserve">
-    <value>스토어 인덱서</value>
+    <value>저장 공간 인덱서</value>
     <comment>Account &gt; Storage: the row for the device that keeps one storage for all the person's devices, a feature name</comment>
   </data>
   <data name="storage_kept_shared" xml:space="preserve">
@@ -24995,7 +25003,7 @@
     <comment>Under "Delete this storage for good?". Whoever is signed in now may be somebody else than the person the storage belongs to.</comment>
   </data>
   <data name="storage_left_delete_title" xml:space="preserve">
-    <value>이 저장소를 영구적으로 삭제할까요?</value>
+    <value>이 저장 공간을 영구적으로 삭제할까요?</value>
     <comment>Asked once, before a storage from an earlier sign-in is deleted from this device.</comment>
   </data>
   <data name="storage_left_person" xml:space="preserve">
@@ -25035,7 +25043,7 @@
     <comment>Beside the running progress, for about a minute.</comment>
   </data>
   <data name="storage_move_ask_action" xml:space="preserve">
-    <value>이 기기의 저장소 옮기기</value>
+    <value>이 기기의 저장 공간 옮기기</value>
     <comment>Button under storage_move_ask_body; beside it not_now.</comment>
   </data>
   <data name="storage_move_ask_body" xml:space="preserve">
@@ -25043,7 +25051,7 @@
     <comment>Under storage_move_ask_title. {size} is what the device holds.</comment>
   </data>
   <data name="storage_move_ask_title" xml:space="preserve">
-    <value>이 기기의 저장소도 URnetwork로 옮길까요?</value>
+    <value>이 기기의 저장 공간도 URnetwork로 옮길까요?</value>
     <comment>Title of the page on the person's second device, after their first device's storage has moved.</comment>
   </data>
   <data name="storage_move_blocked_busy" xml:space="preserve">
@@ -25055,7 +25063,7 @@
     <comment>In place of the offer: another device holds the storage. “Team” is the plan.</comment>
   </data>
   <data name="storage_move_blocked_device_pro" xml:space="preserve">
-    <value>{0}에서만 옮길 수 있습니다. 그 기기에서 URnetwork를 열고 저장소에서 ‘{1}’을(를) 선택하세요.</value>
+    <value>{0}에서만 옮길 수 있습니다. 그 기기에서 URnetwork를 열고 저장 공간에서 ‘{1}’을(를) 선택하세요.</value>
     <comment>As storage_move_blocked_device, for Pro. {button} is storage_move_to_urnetwork.</comment>
   </data>
   <data name="storage_move_blocked_let_in" xml:space="preserve">
@@ -25063,11 +25071,11 @@
     <comment>In place of the offer: that device signed in and waits to be let into the network.</comment>
   </data>
   <data name="storage_move_blocked_owner" xml:space="preserve">
-    <value>이 네트워크의 소유자만 저장소를 옮길 수 있습니다.</value>
+    <value>이 네트워크의 소유자만 저장 공간을 옮길 수 있습니다.</value>
     <comment>In place of the offer. “Owner” is the role.</comment>
   </data>
   <data name="storage_move_blocked_refused" xml:space="preserve">
-    <value>URnetwork가 이 저장소를 넘겨받을 수 없습니다. 잃은 것은 없으며 지금 있는 곳에 그대로 남습니다.</value>
+    <value>URnetwork가 이 저장 공간을 넘겨받을 수 없습니다. 잃은 것은 없으며 지금 있는 곳에 그대로 남습니다.</value>
     <comment>In place of the offer: URnetwork's servers refused the storage.</comment>
   </data>
   <data name="storage_move_blocked_repo_admin" xml:space="preserve">
@@ -25187,7 +25195,7 @@
     <comment>Moving storage: this device may not run the move</comment>
   </data>
   <data name="storage_move_not_on_phone" xml:space="preserve">
-    <value>이 휴대폰은 아직 저장소를 옮길 수 없습니다. 저장소는 이 휴대폰에 그대로 있습니다.</value>
+    <value>이 휴대폰은 아직 저장 공간을 옮길 수 없습니다. 저장 공간은 이 휴대폰에 그대로 있습니다.</value>
     <comment>Moving storage (ST7) on a phone, whose storage can’t be moved yet by it or by another device. The second sentence is about that storage.</comment>
   </data>
   <data name="storage_move_now" xml:space="preserve">
@@ -25283,15 +25291,15 @@
     <comment>As storage_move_offer_here_pro, where another device holds the storage.</comment>
   </data>
   <data name="storage_move_offer_title" xml:space="preserve">
-    <value>저장소가 먼저 URnetwork로 옮겨집니다</value>
+    <value>저장 공간이 먼저 URnetwork로 옮겨집니다</value>
     <comment>Title of the page that opens before the purchase of a Team, where the person's storage is still on their own device and has to move to URnetwork's servers.</comment>
   </data>
   <data name="storage_move_offer_title_pro" xml:space="preserve">
-    <value>저장소를 URnetwork로 옮기기</value>
+    <value>저장 공간을 URnetwork로 옮기기</value>
     <comment>Title of the same page for a person on Pro, who opened it from the Storage page: nothing is bought.</comment>
   </data>
   <data name="storage_move_open_there" xml:space="preserve">
-    <value>{}에서 URnetwork를 열고 저장소가 다 옮겨질 때까지 열어 두세요.</value>
+    <value>{}에서 URnetwork를 열고 저장 공간이 다 옮겨질 때까지 열어 두세요.</value>
     <comment>On another device: the phone that does the moving is away.</comment>
   </data>
   <data name="storage_move_pause" xml:space="preserve">
@@ -25303,7 +25311,7 @@
     <comment>Button under storage_move_wait_session: ends the agent's current answer; the person can go on in the session later.</comment>
   </data>
   <data name="storage_move_readmit" xml:space="preserve">
-    <value>이전 저장소만 허용했던 에이전트와 서버는 다시 허용해야 합니다.</value>
+    <value>이전 저장 공간만 허용했던 에이전트와 서버는 다시 허용해야 합니다.</value>
     <comment>Moving storage, done: agents and servers that only the old storage let in</comment>
   </data>
   <data name="storage_move_reconnect" xml:space="preserve">
@@ -25359,7 +25367,7 @@
     <comment>Button where the person can't help the move themselves. It opens a message to Support that they read and send.</comment>
   </data>
   <data name="storage_move_support_text" xml:space="preserve">
-    <value>내 저장소를 URnetwork로 옮기는 작업이 {0}에서 멈췄습니다. 이유: {1}</value>
+    <value>내 저장 공간을 URnetwork로 옮기는 작업이 {0}에서 멈췄습니다. 이유: {1}</value>
     <comment>The text that the button Contact Support fills in, in the person's words. {reason} is a short code and stays as it is.</comment>
   </data>
   <data name="storage_move_switch" xml:space="preserve">
@@ -25367,7 +25375,7 @@
     <comment>On the second device, near the end of its part.</comment>
   </data>
   <data name="storage_move_title" xml:space="preserve">
-    <value>저장소 이동</value>
+    <value>저장 공간 이동</value>
     <comment>The page that moves storage from one device or plan to another: its title</comment>
   </data>
   <data name="storage_move_to_here" xml:space="preserve">
@@ -25415,7 +25423,7 @@
     <comment>What a running move waits for. {amount} is money, such as $1.20.</comment>
   </data>
   <data name="storage_move_wait_first" xml:space="preserve">
-    <value>첫 번째 기기의 저장소를 다 옮기면 이 기기에 있는 것도 옮겨집니다.</value>
+    <value>첫 번째 기기의 저장 공간을 다 옮기면 이 기기에 있는 것도 옮겨집니다.</value>
     <comment>On the person's second device, before its part begins.</comment>
   </data>
   <data name="storage_move_wait_payment" xml:space="preserve">
@@ -25475,7 +25483,7 @@
     <comment>The second paragraph under "Delete this storage for good?", where the person's recovery code could still open that storage. "It" is the storage.</comment>
   </data>
   <data name="storage_old_row" xml:space="preserve">
-    <value>이전 기기의 저장소</value>
+    <value>이전 기기의 저장 공간</value>
     <comment>A row on Storage: what this device stored before it lost its keys and started over as a new device. The old device is this same phone or computer, under the number it had before.</comment>
   </data>
   <data name="storage_on_cloud_vm_aws" xml:space="preserve">
@@ -25487,11 +25495,11 @@
     <comment>Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on {holder}, a virtual machine the person runs in their own Google Cloud project {account}. Google Cloud is a product name.</comment>
   </data>
   <data name="storage_on_enclave" xml:space="preserve">
-    <value>내 저장소 엔클레이브</value>
+    <value>내 저장 공간 엔클레이브</value>
     <comment>Account &gt; Storage: where it is, a sealed cloud machine that keeps it</comment>
   </data>
   <data name="storage_on_indexer" xml:space="preserve">
-    <value>{}(저장소 인덱서)에</value>
+    <value>{}(저장 공간 인덱서)에</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on {holder}, an always-on device of the person's that they chose as the store indexer.</comment>
   </data>
   <data name="storage_on_this_device" xml:space="preserve">
@@ -25511,7 +25519,7 @@
     <comment>Account › Storage › Paired devices (ST18). Check that {device} shows the same number.</comment>
   </data>
   <data name="storage_pair_choose" xml:space="preserve">
-    <value>저장소 인덱서 선택</value>
+    <value>저장 공간 인덱서 선택</value>
     <comment>Account › Storage › Paired devices (ST18). Choose a store indexer</comment>
   </data>
   <data name="storage_pair_compare" xml:space="preserve">
@@ -25555,7 +25563,7 @@
     <comment>Account › Storage › Paired devices (ST18). Paired</comment>
   </data>
   <data name="storage_pair_replaced" xml:space="preserve">
-    <value>저장소 인덱서를 사용하면 페어링 대신 모든 기기에서 저장소를 공유합니다.</value>
+    <value>저장 공간 인덱서를 사용하면 페어링 대신 모든 기기에서 저장 공간을 공유합니다.</value>
     <comment>Account › Storage › Paired devices (ST18). A store indexer replaces pairing with shared storage for all your devices.</comment>
   </data>
   <data name="storage_pair_start" xml:space="preserve">
@@ -25571,7 +25579,7 @@
     <comment>Account › Storage › Paired devices (ST18). Unpair</comment>
   </data>
   <data name="storage_pair_unpair_body" xml:space="preserve">
-    <value>해제하면 두 기기는 서로의 서비스, 에이전트, 메일에 접근할 수 없습니다. 각자의 저장소는 그대로 있습니다.</value>
+    <value>해제하면 두 기기는 서로의 서비스, 에이전트, 메일에 접근할 수 없습니다. 각자의 저장 공간은 그대로 있습니다.</value>
     <comment>Paired devices: what follows from unpairing, before the person confirms</comment>
   </data>
   <data name="storage_pair_unpair_title" xml:space="preserve">
@@ -25679,7 +25687,7 @@
     <comment>The page "Restore from an export", for a person whose only device is this one: refused, because there is storage on this device already. 'Another program' is another program of this app, such as its command line</comment>
   </data>
   <data name="storage_restore_indexer_app" xml:space="preserve">
-    <value>이 내보내기는 스토어 인덱서에서 만든 것입니다. 이 기기에 복원할 수 없습니다.</value>
+    <value>이 내보내기는 저장 공간 인덱서에서 만든 것입니다. 이 기기에 복원할 수 없습니다.</value>
     <comment>The page "Restore from an export", for a person whose only device is this one: refused. A store indexer is a server that kept the network's storage</comment>
   </data>
   <data name="storage_restore_known_app" xml:space="preserve">
@@ -25783,11 +25791,11 @@
     <comment>Account › Storage (ST3 in DESIGN-UI.md): the size of the network's store ({size}, such as 1.2 GB) and the free room left ({free}) on the disk of the device that holds it.</comment>
   </data>
   <data name="storage_start_joined" xml:space="preserve">
-    <value>네트워크의 저장소는 {}에 있습니다. 이제부터 이 기기가 그 저장소를 사용합니다.</value>
+    <value>네트워크의 저장 공간은 {}에 있습니다. 이제부터 이 기기가 그 저장 공간을 사용합니다.</value>
     <comment>On Storage, after this device lost its keys and started over: the network's storage was on another device of the person's all along, and this device now uses that one. {device} is that device's name.</comment>
   </data>
   <data name="storage_start_own" xml:space="preserve">
-    <value>네트워크의 저장소가 이 기기에만 있었기 때문에 새 저장소를 시작했습니다. 이전 저장소는 다시 열거나 삭제할 때까지 여기에 남습니다.</value>
+    <value>네트워크의 저장 공간이 이 기기에만 있었기 때문에 새 저장 공간을 시작했습니다. 이전 저장 공간은 다시 열거나 삭제할 때까지 여기에 남습니다.</value>
     <comment>On Storage, after this device lost its keys and started over: no other device had the network's storage, so this device made a new, empty one. The old one is listed further down the page.</comment>
   </data>
   <data name="storage_store_cap" xml:space="preserve">
@@ -25815,7 +25823,7 @@
     <comment>Account › Storage (ST3 in DESIGN-UI.md): the app could not read where the network's data lives. A Retry button follows.</comment>
   </data>
   <data name="storage_use" xml:space="preserve">
-    <value>이 저장소 사용</value>
+    <value>이 저장 공간 사용</value>
     <comment>A button beside one of two storages that this device keeps: from then on the device uses this one.</comment>
   </data>
   <data name="storage_used_now" xml:space="preserve">
@@ -26339,11 +26347,11 @@
     <comment>The answer of the page "Go back to the old device" where the person already removed the old device from their network on another one.</comment>
   </data>
   <data name="take_back_shared" xml:space="preserve">
-    <value>다른 기기나 사용자가 이 기기의 저장소를 사용합니다. 먼저 해당 기기를 제거한 후 다시 시도하세요.</value>
+    <value>다른 기기나 사용자가 이 기기의 저장 공간을 사용합니다. 먼저 해당 기기를 제거한 후 다시 시도하세요.</value>
     <comment>The answer of the page "Go back to the old device" while other devices or people use the storage that this device keeps: they would lose it. "Remove" is to take a device out of the network, on the page Devices.</comment>
   </data>
   <data name="take_back_stays" xml:space="preserve">
-    <value>{} 이후 이 기기가 저장한 내용도 여기에 남습니다. 두 저장소는 합쳐지지 않습니다. 이 기기가 사용할 저장소를 직접 선택합니다.</value>
+    <value>{} 이후 이 기기가 저장한 내용도 여기에 남습니다. 두 저장 공간은 합쳐지지 않습니다. 이 기기가 사용할 저장 공간을 직접 선택합니다.</value>
     <comment>On "Go back to the old device": the storage made since this device started over isn't lost. The two storages are the old device's and the newer one. {date} is a day and a time.</comment>
   </data>
   <data name="take_back_title" xml:space="preserve">
@@ -26811,7 +26819,7 @@
     <comment>Account Team (A4): three-seat Google Play subscription and where to buy additional seats.</comment>
   </data>
   <data name="team_create_storage" xml:space="preserve">
-    <value>Community에서는 각 기기가 Team 호스팅 저장소로 이전을 마칠 때까지 자체 저장소를 계속 사용합니다.</value>
+    <value>Community에서는 각 기기가 Team 호스팅 저장 공간으로 이전을 마칠 때까지 자체 저장 공간을 계속 사용합니다.</value>
     <comment>Account Team (A4): the per-device storage move from Community to Team.</comment>
   </data>
   <data name="team_create_upgrade" xml:space="preserve">
@@ -27159,7 +27167,7 @@
     <comment>Team (TM1, TM3). The name of a person whose email address isn't known; the start of their id stands under it.</comment>
   </data>
   <data name="team_plan_becomes_team" xml:space="preserve">
-    <value>요금제가 끝나도 네트워크는 계속 팀으로 남습니다.</value>
+    <value>요금제가 끝나도 네트워크는 영구적으로 팀으로 남습니다.</value>
     <comment>The Team plan (A4 in DESIGN-UI.md): said before the payment that turns a personal network into a team. It can't be turned back.</comment>
   </data>
   <data name="team_plan_buy" xml:space="preserve">
@@ -27211,7 +27219,7 @@
     <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): why none can be added.</comment>
   </data>
   <data name="team_plan_pro_beside" xml:space="preserve">
-    <value>UR Pro는 계속되며 적립되지 않습니다. Team 요금제가 켜지면 종료하세요. 그러지 않으면 둘 다 결제됩니다.</value>
+    <value>UR Pro는 계속되며 그 금액은 공제되지 않습니다. Team 요금제가 켜지면 종료하세요. 그러지 않으면 둘 다 결제됩니다.</value>
     <comment>The Team plan (A4 in DESIGN-UI.md): said before the payment to a person whose UR Pro goes on beside the Team plan and isn't credited. Keep UR Pro and Team as they are.</comment>
   </data>
   <data name="team_plan_pro_ends" xml:space="preserve">
@@ -29958,7 +29966,7 @@
     <comment>Call to action</comment>
   </data>
   <data name="unlock_changed" xml:space="preserve">
-    <value>잠금 해제를 요청하는 동안 이 로그인이 변경되어 아무것도 표시하지 않았습니다. 다시 시도하세요.</value>
+    <value>잠금 해제를 요청하는 동안 이 로그인 정보가 변경되어 아무것도 표시하지 않았습니다. 다시 시도하세요.</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The login's site, account or address was changed while the prompt was open, so it was not the login the person had allowed (UNLOCK_CHANGED).</comment>
   </data>
   <data name="unlock_failed" xml:space="preserve">
@@ -29978,7 +29986,7 @@
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: the computer's own rules say yes to such requests without asking anyone, which proves nothing, so URnetwork refuses (UNLOCK_NEVER_ASKS).</comment>
   </data>
   <data name="unlock_no_agent" xml:space="preserve">
-    <value>이 데스크톱에는 암호를 물을 수 있는 기능이 없습니다. 터미널에서 로그인 이름을 붙여 ur burner password를 실행하세요.</value>
+    <value>이 데스크톱에는 비밀번호를 물을 수 있는 기능이 없습니다. 터미널에서 로그인 정보의 이름을 붙여 ur burner password를 실행하세요.</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: nothing in this desktop session shows the system's password prompts (no polkit agent). The command `ur burner password`, typed in a terminal with the login's name, asks there. Keep the words `ur burner password` as they are (UNLOCK_NO_AGENT).</comment>
   </data>
   <data name="unlock_no_display" xml:space="preserve">
@@ -29986,11 +29994,11 @@
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. ur runs where nobody could see a prompt: started over a remote terminal, as a service, or with the screen locked (UNLOCK_NO_DISPLAY).</comment>
   </data>
   <data name="unlock_not_installed" xml:space="preserve">
-    <value>표시하려면 사용 중인 시스템용 URnetwork 패키지가 필요합니다. 암호를 묻는 부분이 함께 설치됩니다.</value>
+    <value>표시하려면 사용 중인 시스템용 URnetwork 패키지가 필요합니다. 비밀번호를 묻는 부분이 함께 설치됩니다.</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: URnetwork came as a plain archive, an AppImage or a flatpak. Only its packages for Debian and Ubuntu, Fedora and Arch install the part that asks for the password (UNLOCK_NOT_INSTALLED).</comment>
   </data>
   <data name="unlock_not_set_up" xml:space="preserve">
-    <value>이 컴퓨터의 사용자 계정에는 잠금 해제에 쓸 암호가 없습니다. 시스템 설정에서 암호를 설정한 다음 다시 시도하세요.</value>
+    <value>이 컴퓨터의 사용자 계정에는 잠금 해제에 쓸 비밀번호가 없습니다. 시스템 설정에서 비밀번호를 설정한 다음 다시 시도하세요.</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The person's account on the computer has no password, so there is nothing to unlock with (UNLOCK_NOT_SET_UP).</comment>
   </data>
   <data name="unlock_other_asked" xml:space="preserve">
@@ -30588,11 +30596,11 @@
     <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. In a team, above a number of 60 digits. Owner, Admin and IT admin are roles of a team.</comment>
   </data>
   <data name="waiting_code_admin" xml:space="preserve">
-    <value>코드가 승인되었습니다. 관리자도 이 기기를 승인해야 합니다.</value>
+    <value>코드가 확인되었습니다. 관리자도 이 기기를 승인해야 합니다.</value>
     <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. In a team, after the code was entered.</comment>
   </data>
   <data name="waiting_code_after" xml:space="preserve">
-    <value>복구 코드를 사용하면 {}시간 후에 이 기기가 승인됩니다. 그 전까지는 다른 내 기기에서 중지할 수 있습니다. 그때 코드가 다시 필요합니다.</value>
+    <value>복구 코드를 사용하면 {}시간 후에 이 기기가 승인됩니다. 그 전까지는 내 다른 기기에서 중지할 수 있습니다. 대기 시간이 끝나면 코드가 다시 필요합니다.</value>
     <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Above the field for the code. The person enters the same code a second time after the wait.</comment>
   </data>
   <data name="waiting_code_again" xml:space="preserve">
