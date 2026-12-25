@@ -634,7 +634,7 @@ class TuningScreen final : public ControllerScreen<Controller, Snapshot> {
       }
       if (0 < start.likely_seconds) {
         facts.facts.push_back(
-            {Loc("programs_time"), Say("tuning_about", InSentence(DurationText(start.likely_seconds)))});
+            {Loc("tuning_duration"), Say("tuning_about", InSentence(DurationText(start.likely_seconds)))});
       }
       facts.facts.push_back(
           {Loc("bot_runs"), Say("tuning_about_most", CountIn(start.likely_runs), CountIn(start.most_runs))});
