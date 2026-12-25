@@ -1,6 +1,7 @@
 // A message (B12) with what came with it (B19): who it says it is from, what the
-// receiver checked, the text, and what can be done with it. Its text is drawn as text:
-// nothing in it is fetched, and a link opens only once the person says so.
+// receiver checked, the message as it was sent or its text, and what can be done with it.
+// No HTML is drawn and nothing is fetched by itself: a link and a file open only once the
+// person says so, and a picture on the web is asked for only then.
 //
 // SPDX-License-Identifier: MPL-2.0
 #include "pch.h"
@@ -15,7 +16,8 @@
 #include "PageContext.h"
 #include "Sidecar/Areas/Burner/BurnerParts.h"
 #include "Sidecar/Areas/Burner/BurnerScreens.h"
-#include "UrColors.h"
+#include "Sidecar/Areas/Burner/MailFileSheet.h"
+#include "Sidecar/Areas/Burner/SentBody.h"
 
 namespace urnw::sidecar::burner {
 
@@ -35,6 +37,7 @@ using Acts = urnet::SidecarMailActList;
 constexpr double kGap = 12;
 constexpr double kReadableWidth = 640;
 constexpr const wchar_t* kGlyphFile = L"\xE723";
+constexpr const wchar_t* kGlyphWarning = L"\xE7BA";
 
 const wchar_t* ActGlyph(std::string_view act) {
   if (act == urnet::SidecarMailActReply) return L"\xE97A";
@@ -47,14 +50,6 @@ const wchar_t* ActGlyph(std::string_view act) {
   if (act == urnet::SidecarMailChangeFlag || act == urnet::SidecarMailChangeUnflag) return L"\xE7C1";
   // to the inbox, or back to where it was
   return L"\xE8DE";
-}
-
-// A link in the app's own colour, in either theme (KitActionBrush): as made it has the
-// system's, and it takes neither a style nor its text's theme.
-documents::Hyperlink MakeLink() {
-  documents::Hyperlink link;
-  link.Foreground(colors::MakeBrush(colors::kActionText));
-  return link;
 }
 
 // What can be done with a message, a picture over its name for each, across the foot.
@@ -157,15 +152,33 @@ class MessageScreen final : public ControllerScreen<Mail, MailSnapshot> {
     const urnet::SidecarMailMessage& message = *held_.message;
     SetTitle(AddressText(message.category_name.empty() ? LocalPart(message.address) : message.category_name));
     if (contentChanged_) DrawContent();
+    sent_->SetWebLoad(held_.web_picture_load);
     DrawMenu();
     Redraw(view);
     bar_.Show(ValuesOf(held_.bar));
     DrawFoot(held_.notice);
   }
 
+  // The place the person pressed, which opens only once they say so. One to write to opens
+  // a message, which they send themselves.
+  void Follow(const urnet::SidecarMailLink& link) {
+    if (link.url.empty()) {
+      context().open({place::kFromLink, JoinParts({id_, std::to_string(link.number)})});
+      return;
+    }
+    AskLink(context(), root().XamlRoot(), link.url, link.host, [this](const hstring& text) { Copy(text); },
+            link.other_host);
+  }
+
+  // For a preview: how a picture is answered, and a file's sheet with what came of reading it.
+  void AnswerPictures(std::function<void(int64_t number, SentBody::Answer then)> read) { samples_ = std::move(read); }
+  MailFileSheet& file() { return *file_; }
+
  private:
   void DrawNone(const ReadView& view, const std::optional<urnet::SidecarMailNotice>& notice) {
     shown_ = false;
+    // it went with its message
+    file_->Close();
     SetTitle({});
     page().SetMenu({});
     page_->Show({ReadPart(view)});
@@ -200,9 +213,15 @@ class MessageScreen final : public ControllerScreen<Mail, MailSnapshot> {
                                            }}});
     }
     if (content_) {
-      items.push_back({.key = "text",
-                       .part = kit::Custom{.make = [this] { return kit::FrameworkElement(text_); }, .update = {}}});
-      items.push_back({.key = "text-only", .part = kit::Note{Loc("burner_text_only")}});
+      AddPictures(items, held_.web_pictures);
+      if (asSent_) {
+        items.push_back({.key = "sent", .part = kit::Custom{.make = [this] { return sent_->root(); }, .update = {}}});
+      } else {
+        items.push_back({.key = "text",
+                         .part = kit::Custom{.make = [this] { return kit::FrameworkElement(text_); }, .update = {}}});
+      }
+      const hstring leftOut = WordsOf(LeftOutKey(content_->left_out));
+      if (!leftOut.empty()) items.push_back({.key = "left-out", .part = kit::Note{leftOut}});
     }
     AddFiles(items);
     if (!message.reply_from.empty()) {
@@ -299,13 +318,65 @@ class MessageScreen final : public ControllerScreen<Mail, MailSnapshot> {
                                             .busy = sending}}}});
   }
 
-  // The text, a block of it at a time, and the message's own header fields.
+  // The images on the web, which nothing asks for until the person does, knowing what their
+  // sender learns.
+  void AddPictures(std::vector<kit::Item>& items, const std::string& state) {
+    const WebPictures said = WebPictureKeys(state);
+    if (!said.line) return;
+    if (state == urnet::SidecarMailWebPicturesOffered || state == urnet::SidecarMailWebPicturesLoading) {
+      items.push_back({.key = "pictures", .part = kit::Note{WordsOf(said.line)}});
+    } else {
+      AddSaid(items, "pictures-end", WordsOf(said.line), kit::Tone::Neutral);
+    }
+    if (!said.act) return;
+    items.push_back({.key = "pictures-load",
+                     .part = kit::Actions{{{.label = WordsOf(said.act),
+                                            .run = [this] { Act([](const Mail& mail) { mail.loadPictures(); }); },
+                                            .busy = state == urnet::SidecarMailWebPicturesLoading}}}});
+  }
+
+  void ReadPicture(int64_t number, SentBody::Answer then) {
+    if (samples_) {
+      samples_(number, std::move(then));
+      return;
+    }
+    Act([id = id_, number, then = std::move(then), main = main_](const Mail& mail) {
+      mail.readPicture(id, number,
+                       [then, main](std::optional<urnet::SidecarMailPictureCopy> copy, std::optional<std::string>) {
+                         main([then, copy = std::move(copy)] { then(copy); });
+                       });
+    });
+  }
+
+  void ReadFile(int64_t number, std::function<void(const MailFileSheet::Copy& copy)> then) {
+    Act([id = id_, number, then = std::move(then), main = main_](const Mail& mail) {
+      mail.readFile(id, number, MailFileDirectory(),
+                    [then, main](std::optional<urnet::SidecarMailFileCopy> copy, std::optional<std::string>) {
+                      main([then, copy = std::move(copy)] { then(copy); });
+                    });
+    });
+  }
+
+  // The message as it was sent, or its text, a block of it at a time, and its own header
+  // fields.
   void DrawContent() {
     contentChanged_ = false;
+    asSent_ = content_ && !ValuesOf(content_->blocks).empty();
+    sent_->Show(asSent_ ? *content_->blocks : std::vector<urnet::SidecarMailBlock>{}, held_.web_picture_load);
     text_.Children().Clear();
     headers_ = {};
     if (!content_) return;
-    const auto parts = ValuesOf(content_->parts);
+    if (!asSent_) DrawText(ValuesOf(content_->parts));
+    std::wstring lines;
+    for (const auto& header : ValuesOf(content_->headers)) {
+      // a field's own name, which no language changes
+      if (!lines.empty()) lines += L"\n";
+      lines += std::wstring(NameText(header.name)) + L": " + std::wstring(NameText(header.value));
+    }
+    headers_ = hstring{lines};
+  }
+
+  void DrawText(const std::vector<urnet::SidecarMailTextPart>& parts) {
     // the blocks come in their order
     for (size_t from = 0, to = 0; from < parts.size(); from = to) {
       std::vector<std::wstring> texts;
@@ -324,17 +395,9 @@ class MessageScreen final : public ControllerScreen<Mail, MailSnapshot> {
       text_.Children().Append(lines);
     }
     if (parts.empty()) text_.Children().Append(kit::MakeText(L"KitDetailTextStyle", Loc("burner_no_text")));
-    std::wstring lines;
-    for (const auto& header : ValuesOf(content_->headers)) {
-      // a field's own name, which no language changes
-      if (!lines.empty()) lines += L"\n";
-      lines += std::wstring(NameText(header.name)) + L": " + std::wstring(NameText(header.value));
-    }
-    headers_ = hstring{lines};
   }
 
-  template <typename Part>
-  void AddPiece(const controls::TextBlock& block, const std::wstring& text, const Part& part) {
+  void AddPiece(const controls::TextBlock& block, const std::wstring& text, const urnet::SidecarMailTextPart& part) {
     documents::Run run;
     run.Text(text);
     if (part.url.empty()) {
@@ -350,7 +413,7 @@ class MessageScreen final : public ControllerScreen<Mail, MailSnapshot> {
     block.Inlines().Append(link);
   }
 
-  // What came with it (B19). Nothing in the sdk opens one yet, and the note says so.
+  // What came with it (B19). A press says what it is, and offers to save or open it.
   void AddFiles(std::vector<kit::Item>& items) {
     if (held_.file_count <= 0) return;
     const std::wstring count{CountText(held_.file_count)};
@@ -367,15 +430,18 @@ class MessageScreen final : public ControllerScreen<Mail, MailSnapshot> {
     std::vector<kit::Row> rows;
     for (const auto& file : files_.rows()) {
       const hstring name = NameText(file->name);
-      rows.push_back({.key = "file:" + file->key,
-                      .title = name.empty() ? Loc("burner_attachment") : name,
-                      .glyph = kGlyphFile,
-                      .end = kit::End::Value(SizeText(file->byte_count))});
+      const hstring facts = FactsLine({NameText(file->format), SizeText(file->byte_count)});
+      kit::Row row{.key = "file:" + file->key,
+                   .title = name.empty() ? Loc("burner_attachment") : name,
+                   // the sheet says why
+                   .glyph = file->runs || file->disagrees ? kGlyphWarning : kGlyphFile,
+                   .end = file->can_save ? kit::End::Go(facts) : kit::End::Value(facts)};
+      if (file->can_save) row.press = [this, file] { file_->Open(*file); };
+      rows.push_back(std::move(row));
     }
     if (!rows.empty()) items.push_back({.key = "files", .part = kit::Group{std::move(rows)}});
     AddMore(items, "files-more", files_.end(), [this] { Act([](const Mail& mail) { mail.loadMoreFiles(); }); });
-    items.push_back({.key = "files-note",
-                     .part = kit::Note{FactsLine({SizeText(held_.file_byte_count), Loc("burner_attachments_coming")})}});
+    items.push_back({.key = "files-note", .part = kit::Note{SizeText(held_.file_byte_count)}});
   }
 
   // ---- what can be done ----
@@ -409,6 +475,11 @@ class MessageScreen final : public ControllerScreen<Mail, MailSnapshot> {
       menu.push_back({.label = WordsOf(ActKey(act.act)),
                       .run = [this, act] { Do(act); },
                       .danger = act.act == urnet::SidecarMailChangeTrash});
+    }
+    if (held_.can_show_as_text) {
+      menu.push_back({.label = Loc("burner_show_as_text"),
+                      .run = [this, on = !held_.as_text] { Act([on](const Mail& mail) { mail.showAsText(on); }); },
+                      .checked = held_.as_text});
     }
     page().SetMenu(std::move(menu));
   }
@@ -451,6 +522,8 @@ class MessageScreen final : public ControllerScreen<Mail, MailSnapshot> {
   ReadView view_;
   std::optional<urnet::SidecarMailContent> content_;
   bool contentChanged_ = true;
+  // it has the message as it was sent, and not its text alone
+  bool asSent_ = false;
   hstring headers_;
   bool detailsOpen_ = false;
   HeldList<urnet::SidecarMailFile> files_;
@@ -467,6 +540,17 @@ class MessageScreen final : public ControllerScreen<Mail, MailSnapshot> {
   controls::Button category_{nullptr};
   CodeChip code_{[this](const hstring& code) { Copy(code, true); }};
   controls::StackPanel text_;
+  const Post main_ = host().MakeLoops().main;
+  std::function<void(int64_t number, SentBody::Answer then)> samples_;
+  const std::unique_ptr<SentBody> sent_ = std::make_unique<SentBody>(
+      SentBody::Acts{.read = [this](int64_t number, SentBody::Answer then) { ReadPicture(number, std::move(then)); },
+                     .follow = [this](const urnet::SidecarMailLink& link) { Follow(link); }});
+  const std::unique_ptr<MailFileSheet> file_ = std::make_unique<MailFileSheet>(
+      root(), context(), main_,
+      MailFileSheet::Ways{
+          .read = [this](int64_t number,
+                         std::function<void(const MailFileSheet::Copy&)> then) { ReadFile(number, std::move(then)); },
+          .drop = [this] { Act([](const Mail& mail) { mail.dropFile(); }); }});
   std::shared_ptr<NoticeBar> notice_;
   ActBar bar_{[this](const urnet::SidecarMailAct& act) { Do(act); }};
 };
@@ -479,13 +563,57 @@ ScreenPtr MakeMessage(const ScreenContext& context, const SharedPtr& shared) {
   return screen;
 }
 
-ScreenPtr PreviewMessage(const ScreenContext& context, const std::string& message) {
+namespace {
+
+// A sample's picture: 1 is there, 2 is one that this device never shows, 3 did not come.
+void AnswerSample(int64_t number, const SentBody::Answer& then) {
+  urnet::SidecarMailPictureCopy copy{.number = number};
+  if (number == 1) {
+    copy.width = 16;
+    copy.height = 9;
+    copy.data =
+        "iVBORw0KGgoAAAANSUhEUgAAABAAAAAJCAIAAAC0SDtlAAAATklEQVR42mOoWHCHJMRQt+wOSYihZc0dkhBD16Y7yMgm"
+        "LwANoSlgmLDjDgRhKkVGcGUM0/bdASL8qiEIopJhzhGiVEMQUDED8aohiGQNAIW210UOJgHrAAAAAElFTkSuQmCC";
+  } else {
+    copy.error_id = number == 2 ? urnet::SidecarMailPictureRefused : urnet::SidecarMailPictureFailed;
+  }
+  then(copy);
+}
+
+std::shared_ptr<MessageScreen> SampleMessage(const ScreenContext& context, const std::string& message) {
   const auto snapshot = SnapshotOf<MailSnapshot>(message).value_or(MailSnapshot{});
   // the route's own message, whose id the snapshot has
   ScreenContext own = context;
   own.route = {place::kMessage, snapshot.id};
   auto screen = std::make_shared<MessageScreen>(own, nullptr);
+  screen->AnswerPictures(AnswerSample);
   screen->ShowSample(snapshot);
+  return screen;
+}
+
+}  // namespace
+
+ScreenPtr PreviewMessage(const ScreenContext& context, const std::string& message) {
+  return SampleMessage(context, message);
+}
+
+ScreenPtr PreviewMessageFile(const ScreenContext& context, const std::string& message, const std::string& file,
+                             const std::string& copy) {
+  auto screen = SampleMessage(context, message);
+  screen->file().Open(SnapshotOf<urnet::SidecarMailFile>(file).value_or(urnet::SidecarMailFile{}));
+  if (!copy.empty()) screen->file().ShowRead(SnapshotOf<urnet::SidecarMailFileCopy>(copy));
+  return screen;
+}
+
+ScreenPtr PreviewMessageLink(const ScreenContext& context, const std::string& message, const std::string& link) {
+  auto screen = SampleMessage(context, message);
+  // the question needs the window that the page is not in yet
+  screen->root().Loaded([weak = std::weak_ptr<MessageScreen>(screen), asked = std::make_shared<bool>(false),
+                         to = SnapshotOf<urnet::SidecarMailLink>(link).value_or(urnet::SidecarMailLink{})](
+                            const IInspectable&, const xaml::RoutedEventArgs&) {
+    const auto shown = weak.lock();
+    if (shown && !std::exchange(*asked, true)) shown->Follow(to);
+  });
   return screen;
 }
 
