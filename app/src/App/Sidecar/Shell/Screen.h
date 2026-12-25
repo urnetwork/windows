@@ -364,7 +364,7 @@ class Screen : public std::enable_shared_from_this<Screen> {
 struct HostStateActs {
   // gets the id of what helps
   std::function<void(const std::string& actionId)> act;
-  // opens the page where the person goes on: the set-up, the wait, or lost keys
+  // opens the page where the person goes on: the set-up, the wait, lost keys or a Team's plan
   std::function<void(const std::string& screen)> open;
 };
 std::vector<kit::Item> HostStateItems(const DesktopDaemon::View& daemon, HostStateActs acts);

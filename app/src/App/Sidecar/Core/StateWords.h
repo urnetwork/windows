@@ -159,11 +159,16 @@ inline const char* DaemonActionKey(std::string_view action) {
   return nullptr;
 }
 
+// Why the network's first device can't be set up: the network is a Team, and nobody has
+// bought its plan yet. The page offers the plan then.
+inline constexpr std::string_view kTeamUnpaid = "team_unpaid";
+
 // The key of why the last action failed, or null while there is nothing to say.
 inline const char* DaemonActionErrorKey(std::string_view error, bool inApp) {
   if (error.empty()) return nullptr;
   if (error == "pair_refused" || error == "failed") return "sidecar_state_enroll_refused";
   if (error == "pair_limit") return "ur_set_up_limit";
+  if (error == kTeamUnpaid) return "sidecar_state_team_unpaid";
   if (error == "pair_unready") return inApp ? "sidecar_state_starting" : "ur_set_up_unready";
   if (error == "daemon_lost") return inApp ? "sidecar_state_unavailable" : "ur_ended";
   return "sidecar_state_unavailable";

@@ -77,6 +77,9 @@ constexpr int kBalloonProEnding = 8;
 // A program of the Bot ended (Sidecar/Areas/Programs/ProgramNotices.h): its click opens
 // the program.
 constexpr int kBalloonProgram = 9;
+// A model provider charged past a budget (Sidecar/Areas/Bot/ProviderNotices.h): its click
+// opens the provider.
+constexpr int kBalloonProvider = 10;
 std::unique_ptr<AppController> g_app;
 
 // The controller, and the SdkHost in it, outlive a thread still running inside
@@ -225,6 +228,7 @@ void AppController::Start() {
     if (tag == kBalloonDataLow) ShowWindow(nullptr);
     if (tag == kBalloonProEnding) OpenAccountPlan();
     if (tag == kBalloonProgram) OpenProgram(noticedProgram_);
+    if (tag == kBalloonProvider) OpenProvider(noticedProvider_);
     // the notification's link, by the route a protocol activation's takes
     if (tag == kBalloonHotspotProxyDeviceJoined) {
       OpenHotspotProxyLink(proxyJoinLink_.empty() ? std::string(urnet::HotspotProxyDevicesLink) : proxyJoinLink_);
@@ -333,6 +337,14 @@ void AppController::Start() {
                           // what its click opens (the tray's click names no notification of its own)
                           noticedProgram_ = programId;
                           return tray_.ShowBalloon(title, text, kBalloonProgram);
+                        },
+                    .isPermitted = [] { return ReengageNotificationsPermitted(); }});
+  providerNotices_ = std::make_unique<sidecar::bot::ProviderNotices>(
+      sidecar_, sidecar::bot::ProviderNotices::Callbacks{
+                    .show =
+                        [this](const std::wstring& title, const std::wstring& text, const std::string& provider) {
+                          noticedProvider_ = provider;
+                          return tray_.ShowBalloon(title, text, kBalloonProvider);
                         },
                     .isPermitted = [] { return ReengageNotificationsPermitted(); }});
 
@@ -710,6 +722,7 @@ void AppController::Shutdown(lifetime::Ending ending) {
   window_ = nullptr;
   windowHwnd_ = nullptr;
   programNotices_.reset();
+  providerNotices_.reset();
   // The sidecar's work ends with the app, once its pages are gone, which hold its
   // controllers. It ends on its own threads, beside the service's stop, and is
   // waited for last, so the user's Disconnect never waits for it (ExitDrain.h).
@@ -793,6 +806,7 @@ sidecar::SidecarHost::Callbacks AppController::SidecarCallbacks() {
               self->OnSidecarChanged();
             // after the tray, which shows them, and not once the app is quitting
             if (programNotices_) programNotices_->OnHost();
+            if (providerNotices_) providerNotices_->OnHost();
           },
   };
 }
@@ -1426,6 +1440,11 @@ void AppController::OpenHotspotProxySheet(const std::string& link) {
 void AppController::OpenProgram(const std::string& programId) {
   ShowWindow(nullptr);
   if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>()) self->OpenSidecarProgram(programId);
+}
+
+void AppController::OpenProvider(const std::string& provider) {
+  ShowWindow(nullptr);
+  if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>()) self->OpenSidecarProvider(provider);
 }
 
 void AppController::OpenAccountPlan() {
@@ -2325,6 +2344,7 @@ void AppController::SetSidecarSight() {
 
 void AppController::SetSidecarLocked(bool locked) {
   if (programNotices_) programNotices_->SetLocked(locked);
+  if (providerNotices_) providerNotices_->SetLocked(locked);
   if (!window_) return;
   if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>()) self->SetSidecarLocked(locked);
 }

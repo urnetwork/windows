@@ -932,6 +932,7 @@
     <ClCompile Include="Sidecar\Areas\Bot\ModelSamples.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\ModelSettingsScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\PlansScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Bot\ProviderNotices.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\ProvidersScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\ModelWords.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\PickerScreen.cpp" />
@@ -975,6 +976,7 @@
     <ClInclude Include="Sidecar\Areas\Bot\ModelSamples.h" />
     <ClInclude Include="Sidecar\Areas\Bot\ModelSettingsScreen.h" />
     <ClInclude Include="Sidecar\Areas\Bot\PlansScreen.h" />
+    <ClInclude Include="Sidecar\Areas\Bot\ProviderNotices.h" />
     <ClInclude Include="Sidecar\Areas\Bot\ProvidersScreen.h" />
     <ClInclude Include="Sidecar\Areas\Bot\ModelWords.h" />
     <ClInclude Include="Sidecar\Areas\Bot\PickerScreen.h" />
