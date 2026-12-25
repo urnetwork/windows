@@ -107,7 +107,7 @@ class TakeBackScreen final : public ControllerScreen<Controller, Snapshot> {
     if (!now.needs_nothing) items.push_back({.key = "opens", .part = kit::Words{Loc("take_back_opens")}});
     if (now.stays_since) {
       items.push_back({.key = "stays",
-                       .part = kit::Words{Say("take_back_stays", std::wstring{DateTimeText(now.started_at_millis)})}});
+                       .part = kit::Words{Say("take_back_stays", InSentence(DateTimeText(now.started_at_millis)))}});
     }
     if (now.needs_nothing) {
       if (!now.error_id.empty()) AddSaid(items, "error", ErrorWords(now.error_id, 0), kit::Tone::Danger);

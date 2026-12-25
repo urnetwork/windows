@@ -189,7 +189,7 @@ class GitScreen final : public ControllerScreen<Controller, Snapshot> {
       const GitAsk& ask = *shown_->ask;
       std::string sheet = std::string(kAskSheet) + ask.id + "\n" + ask.host_name + "\n" + ask.repository_name;
       // another key is another question
-      if (ask.fingerprint) sheet += "\n" + ask.fingerprint->type_name + "\n" + ask.fingerprint->text;
+      if (ask.fingerprint) sheet += "\n" + AskedBy(*ask.fingerprint);
       return sheet;
     }
     if (shown_->new_key) return std::string(kStepsSheet) + shown_->new_key->key;

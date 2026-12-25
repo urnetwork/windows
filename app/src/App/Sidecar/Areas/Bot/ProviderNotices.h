@@ -26,6 +26,8 @@ class ProviderNotices {
   struct Callbacks {
     // Shows it. A click opens the provider. False where Windows refused it.
     std::function<bool(const std::wstring& title, const std::wstring& text, const std::string& provider)> show;
+    // Takes back the one shown last, which is no longer so.
+    std::function<void()> withdraw;
     // Whether Windows shows the app's notifications at all.
     std::function<bool()> isPermitted;
   };
@@ -52,6 +54,8 @@ class ProviderNotices {
   const Callbacks callbacks_;
   urnet::SidecarModelProviderNoticeList notices_;
   NoticeLine line_;
+  // the notice shown last, "" for none or one that was taken back
+  std::string shown_;
   bool locked_ = false;
   // the sidecar the controller was opened on
   std::optional<uint64_t> openedFor_;

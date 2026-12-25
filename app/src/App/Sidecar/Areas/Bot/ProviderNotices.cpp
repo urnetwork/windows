@@ -61,6 +61,11 @@ void ProviderNotices::Take(const Snapshot* snapshot) {
   notices_ = snapshot ? ValuesOf(snapshot->notices) : urnet::SidecarModelProviderNoticeList{};
   std::vector<std::string> keys;
   for (const auto& notice : notices_) keys.push_back(notice.key);
+  // answered meanwhile, here or on another device, or another member's
+  if (!shown_.empty() && std::ranges::find(keys, shown_) == keys.end()) {
+    shown_.clear();
+    callbacks_.withdraw();
+  }
   line_.Take(std::move(keys));
   TellNext();
 }
@@ -71,7 +76,9 @@ void ProviderNotices::TellNext() {
   const auto next = std::ranges::find(notices_, key, &urnet::SidecarModelProviderNotice::key);
   if (key.empty() || next == notices_.end()) return;
   const auto [title, text] = ProviderNoticeWords(*next);
-  line_.Asked(key, callbacks_.show(std::wstring(title), std::wstring(text), next->provider));
+  const bool shown = callbacks_.show(std::wstring(title), std::wstring(text), next->provider);
+  if (shown) shown_ = key;
+  line_.Asked(key, shown);
   rest_.Start();
 }
 
