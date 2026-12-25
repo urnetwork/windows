@@ -185,6 +185,8 @@ hstring RequestTitle(const urnet::SidecarRunRequest& request) {
   if (purpose == urnet::SidecarRunPurposeModelFailure && !model.empty()) {
     return Say("bot_run_model_stopped", InSentence(model));
   }
+  // a run on another device doesn't say which
+  if (purpose == urnet::SidecarRunPurposeModelFailure) return Loc("bot_run_model_stopped_unnamed");
   if (purpose == urnet::SidecarRunPurposeModel) return Loc("bot_run_another_model");
   if (purpose == urnet::SidecarRunPurposeProvider) return Loc("bot_run_another_provider");
   if (purpose == urnet::SidecarRunPurposeProviderScope && !request.provider.empty() && !model.empty()) {
@@ -751,6 +753,10 @@ WaitingCard DeliveryCard(const urnet::SidecarDelivery& delivery, const RunCardAc
                      .enabled = delivery.can_send && !delivery.acting,
                      .agrees = true});
   if (openRun) actions.push_back({.label = Loc("delivery_review_open"), .run = std::move(openRun)});
+  if (acts.request) {
+    actions.push_back({.label = Loc("delivery_request"),
+                       .run = [request = acts.request, text = delivery.text] { request(text); }});
+  }
   items.push_back({.key = key + "-acts", .part = kit::Actions{std::move(actions)}});
   return card;
 }

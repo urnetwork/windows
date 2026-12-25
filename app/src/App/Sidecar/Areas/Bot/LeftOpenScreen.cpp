@@ -15,6 +15,7 @@
 #include "Sidecar/Areas/Bot/GitScreen.h"
 #include "Sidecar/Areas/Bot/LeftOpenReview.h"
 #include "Sidecar/Areas/Bot/RunCards.h"
+#include "Sidecar/Areas/Bot/RunSheets.h"
 #include "Sidecar/Areas/Bot/SwitchSheet.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 
@@ -475,13 +476,17 @@ class LeftOpenScreen final : public ListScreen<Controller, Snapshot, Row> {
   ControllerHolder<urnet::SidecarDeliveriesViewController, Deliveries>* deliveriesHolder_ = nullptr;
   const RunCardActs acts_{.deliveries = [this](std::function<void(const urnet::SidecarDeliveriesViewController&)> act) {
     if (deliveriesHolder_) deliveriesHolder_->Act(std::move(act));
-  }};
+  },
+                         .request = [this](const std::string& text) {
+                           request_.Show(root(), context(), RequestSheet(text), [] {});
+                         }};
   bool asksPerson_ = false;
   int64_t keptCount_ = 0;
   bool keptFailed_ = false;
   const std::shared_ptr<KeptText> query_ = std::make_shared<KeptText>();
   PageAct finishAll_;
   WaitingCards waiting_;
+  SheetSlot request_;
   std::unique_ptr<LeftOpenReview> review_;
   RunOpener opener_;
 };

@@ -32,6 +32,9 @@ SheetParts ModelChangeSheet(const urnet::SidecarBotRunModelChange& change, const
 // It isn't offered before it is read, and the yes is to the edition that shows.
 SheetParts DisclosureSheet(const urnet::SidecarRunRequest& request, const RunCardActs& acts);
 
+// All of what a delivery would send, as the run wrote it.
+SheetParts RequestSheet(const std::string& text);
+
 SheetParts DueSheet(const urnet::SidecarRunCard& card, int64_t dueMillis, std::function<void(int64_t dueMillis)> picked,
                     std::function<void()> save);
 

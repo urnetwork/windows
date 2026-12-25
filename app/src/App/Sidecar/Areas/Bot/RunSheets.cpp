@@ -251,6 +251,12 @@ SheetParts DisclosureSheet(const urnet::SidecarRunRequest& request, const RunCar
   return sheet;
 }
 
+SheetParts RequestSheet(const std::string& text) {
+  SheetParts sheet{.title = Loc("delivery_request")};
+  sheet.items.push_back({.key = "request", .part = kit::Words{NameText(text), kit::WordsUse::Code}});
+  return sheet;
+}
+
 SheetParts DueSheet(const urnet::SidecarRunCard& card, int64_t dueMillis, std::function<void(int64_t dueMillis)> picked,
                     std::function<void()> save) {
   const hstring title = Say("bot_deadline_datetime", InSentence(LocalZone().name));
