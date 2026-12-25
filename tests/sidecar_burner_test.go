@@ -99,3 +99,59 @@ func TestSidecarBurnerStyleKeys(t *testing.T) {
 		}
 	}
 }
+
+// A message comes from a stranger: no page draws its HTML, nothing of it opens by itself, and
+// a file of it reaches the person's folder only as Windows' own copy, which keeps the mark
+// that it came from outside.
+func TestSidecarBurnerMessageIsOutside(t *testing.T) {
+	sources, err := filepath.Glob(filepath.Join(repositoryRoot(t), "app", "src", "App", sidecarBurnerDir, "*.*"))
+	if err != nil || len(sources) == 0 {
+		t.Fatalf("no sources of Burner: %v", err)
+	}
+	for _, source := range sources {
+		name := filepath.Base(source)
+		code := readAppSource(t, sidecarBurnerDir+name)
+		if filepath.Ext(name) == ".xaml" {
+			code = stripXamlComments(code)
+		} else {
+			code = stripComments(code)
+		}
+		for _, web := range []string{"WebView2", "NavigateToString", "XamlReader"} {
+			if strings.Contains(code, web) {
+				t.Errorf("%s names %s", name, web)
+			}
+		}
+	}
+
+	sheet := stripComments(readAppSource(t, sidecarBurnerDir+"MailFileSheet.cpp"))
+	for _, need := range []string{"::CopyFile2(", "urnet::markSavedSidecarMailFile(", "urnet::removeSidecarMailFiles(", "burner_file_unmarked"} {
+		if !strings.Contains(sheet, need) {
+			t.Errorf("MailFileSheet.cpp has no %s", need)
+		}
+	}
+	for _, wrong := range []string{"ofstream", "WriteBufferAsync", "WriteFile("} {
+		if strings.Contains(sheet, wrong) {
+			t.Errorf("MailFileSheet.cpp writes a file's bytes itself: %s", wrong)
+		}
+	}
+	// a file that may only be saved has no way to open
+	_, mayOpen, found := strings.Cut(sheet, "if (file.can_open) {")
+	mayOpen, _, ends := strings.Cut(mayOpen, "} else {")
+	if !found || !ends || !strings.Contains(mayOpen, `"migration_bar_open"`) || strings.Count(sheet, `"migration_bar_open"`) != 1 {
+		t.Error("Open stands on a file that may only be saved")
+	}
+	if !strings.Contains(stripComments(readAppSource(t, sidecarBurnerDir+"BurnerArea.cpp")), "burner::ClearMailFiles();") {
+		t.Error("nothing removes the files that an app which stopped left")
+	}
+
+	// a link asks first: only its own sheet opens one
+	parts := stripComments(readAppSource(t, sidecarBurnerDir+"BurnerParts.cpp"))
+	if strings.Count(parts, "LaunchUriAsync(") != 1 || !strings.Contains(parts, `Loc("burner_link_open"), .run = [held, url]`) {
+		t.Error("a link of a message opens in another way than by its sheet's button")
+	}
+	for _, page := range []string{"MessageScreen.cpp", "SentBody.cpp"} {
+		if strings.Contains(stripComments(readAppSource(t, sidecarBurnerDir+page)), "Launch") {
+			t.Errorf("%s opens something by itself", page)
+		}
+	}
+}

@@ -64,6 +64,11 @@ ScreenPtr PreviewHome(const ScreenContext& context, const std::string& home, con
                       const std::string& records);
 ScreenPtr PreviewMailList(const ScreenContext& context, const std::string& mail, const std::string& edit = {});
 ScreenPtr PreviewMessage(const ScreenContext& context, const std::string& message);
+// Its file's sheet, and what came of reading it, "" for not yet.
+ScreenPtr PreviewMessageFile(const ScreenContext& context, const std::string& message, const std::string& file,
+                             const std::string& copy);
+// What a link of it asks.
+ScreenPtr PreviewMessageLink(const ScreenContext& context, const std::string& message, const std::string& link);
 ScreenPtr PreviewCompose(const ScreenContext& context, const std::string& compose);
 ScreenPtr PreviewOutbox(const ScreenContext& context, const std::string& outbox);
 // `secret` is the text of the one that shows, which no snapshot has.

@@ -229,8 +229,9 @@ class NoticeBar : public std::enable_shared_from_this<NoticeBar> {
 // ---- a link --------------------------------------------------------------------
 
 // Where a link of a message or a list leads, before the person opens it: whose it is
-// and all of its address. `copy` puts the address on the clipboard.
+// and all of its address. `copy` puts the address on the clipboard. `otherHost`: the place
+// that the link's own words name, where it opens another.
 void AskLink(const ScreenContext& context, const winrt::Microsoft::UI::Xaml::XamlRoot& root, const std::string& url,
-             const std::string& host, std::function<void(const hstring& text)> copy);
+             const std::string& host, std::function<void(const hstring& text)> copy, const std::string& otherHost = {});
 
 }  // namespace urnw::sidecar::burner

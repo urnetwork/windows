@@ -162,7 +162,9 @@ class HomeScreen final : public ControllerScreen<Home, HomeSnapshot> {
 
   void DrawRecords(const RecordsSnapshot* snapshot) {
     needCount_ = snapshot ? snapshot->need_count : 0;
-    canTurnOn_ = snapshot && snapshot->can_turn_on;
+    // also in the place of a device that began it and is gone
+    canTurnOn_ = snapshot &&
+                 (snapshot->can_turn_on || (snapshot->unfinished && snapshot->unfinished->can_start_again));
     Redraw();
   }
 
