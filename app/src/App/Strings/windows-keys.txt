@@ -209,6 +209,7 @@ amp_erase_all_body
 amp_erase_all_title
 amp_failed
 amp_fallback
+amp_future_runs
 amp_goal
 amp_guardrails
 amp_left_open
@@ -233,6 +234,7 @@ amp_text_invalid
 amp_title
 amp_tuned
 amp_unchecked
+amp_what_it_remembers
 amp_worked
 anonymous
 anything_else
@@ -619,6 +621,10 @@ approval_note_does_price_unknown
 approval_note_does_push
 approval_note_does_push_again
 approval_note_does_raise_budget
+approval_note_does_recover_ask
+approval_note_does_recover_cosign
+approval_note_does_recover_from
+approval_note_does_recover_mine
 approval_note_does_recover_owner
 approval_note_does_recover_signed
 approval_note_does_replace_commits
@@ -1238,6 +1244,7 @@ bot_run_incomplete
 bot_run_maybe_charged
 bot_run_model_failed
 bot_run_model_stopped
+bot_run_model_stopped_unnamed
 bot_run_models_empty
 bot_run_models_title
 bot_run_needs_approval
@@ -1247,6 +1254,7 @@ bot_run_needs_disclosure
 bot_run_needs_file
 bot_run_needs_private_input
 bot_run_needs_private_input_not_here
+bot_run_needs_private_input_on
 bot_run_new_session
 bot_run_newest
 bot_run_next_model
@@ -2325,6 +2333,7 @@ compute_launch_failed
 compute_launch_machine
 compute_launch_name
 compute_launch_name_needed
+compute_launch_no_room
 compute_launch_no_sellers
 compute_launch_price
 compute_launch_reserve
@@ -2713,6 +2722,7 @@ deleted_network_unsaved
 deleted_network_waits
 delivery_changed
 delivery_dropped_at
+delivery_request
 delivery_review_blocker
 delivery_review_check
 delivery_review_criterion
@@ -3884,6 +3894,7 @@ out_of_data_free_title
 out_of_data_pro_body
 overrun_active
 overrun_admins
+overrun_again
 overrun_agent
 overrun_answered
 overrun_asked
@@ -3906,6 +3917,7 @@ overrun_notice
 overrun_pause_title
 overrun_paused
 overrun_policy
+overrun_question
 overrun_reservation
 overrun_resume
 overrun_resume_ask
@@ -3918,6 +3930,7 @@ overrun_stops
 overrun_tagged
 overrun_title
 overrun_title_admin
+overrun_title_member
 overrun_total
 overrun_unread
 password_label
@@ -4870,6 +4883,7 @@ sidecar_state_setting_up
 sidecar_state_signing_in_again
 sidecar_state_starting
 sidecar_state_store_failed
+sidecar_state_team_unpaid
 sidecar_state_unavailable
 sidecar_state_unenrolled
 sidecar_thread_link_denied
@@ -5021,6 +5035,7 @@ skills_terms
 skills_update_available
 skills_updated
 skills_variables
+skills_what
 skills_withdrawn
 skip
 slow_internet
@@ -5643,6 +5658,7 @@ team_own_keys_who
 team_own_role_addresses
 team_own_role_addresses_about
 team_own_role_devices
+team_own_role_for_one
 team_own_role_halves
 team_own_role_has_rights
 team_own_role_name_bad
@@ -5682,6 +5698,7 @@ team_plan_first_seats
 team_plan_from_before
 team_plan_further_seat
 team_plan_in_store
+team_plan_info
 team_plan_least
 team_plan_none
 team_plan_on_web
@@ -6014,8 +6031,10 @@ team_webhook_failing
 team_webhook_remove_effect
 team_webhooks
 templates
+templates_adds_skill
 templates_agents
 templates_all_instructions
+templates_always_read
 templates_baseline
 templates_beside
 templates_branch
@@ -6026,6 +6045,8 @@ templates_checks
 templates_costs
 templates_create_enclave
 templates_draft_cost
+templates_draft_description
+templates_draft_dropped
 templates_draft_hint
 templates_draft_pull
 templates_draft_settings
@@ -6046,6 +6067,7 @@ templates_interval
 templates_kept
 templates_languages
 templates_margin
+templates_measure
 templates_measured
 templates_merged
 templates_minimum
@@ -6059,6 +6081,11 @@ templates_no_model
 templates_no_report
 templates_no_runner
 templates_not_useful
+templates_opened
+templates_opened_clearer
+templates_opened_gain
+templates_opened_gain_note
+templates_opened_not_known
 templates_over
 templates_parked
 templates_pass_all
@@ -6068,21 +6095,40 @@ templates_per_fix
 templates_per_pass
 templates_proposal
 templates_proposal_only
+templates_rarely_opened
 templates_record
 templates_removes_rule
+templates_removes_skill
 templates_repo_draft
 templates_resume
 templates_runner_reviewer
 templates_runs
 templates_signed
+templates_skill_wordings
 templates_spread
 templates_tasks
+templates_teach
+templates_teach_add
+templates_teach_asks
+templates_teach_cost
+templates_teach_few
+templates_teach_has_skill
+templates_teach_library
+templates_teach_line
+templates_teach_model
+templates_teach_not_needed
+templates_teach_not_used
+templates_teach_proposal
+templates_teach_split
+templates_teach_tasks
 templates_unavailable
 templates_unsupported
 templates_verdict_none
 templates_verdict_points
+templates_with_skill
 templates_within
 templates_without_rule
+templates_without_skill
 templates_wordings
 terms_checkbox
 thanks_for_building_the_new_internet_with_us

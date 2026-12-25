@@ -26,6 +26,8 @@ using ThreadRow = urnet::SidecarThreadRow;
 
 // What a row opens, and what it asks about. A row shows no way to where there is none.
 struct ThreadLinks {
+  // the device whose session it is, "" for this one's own
+  std::string device;
   // a search result's page, in the person's browser
   std::function<void(const std::string& url)> link;
   // the whole output of a call

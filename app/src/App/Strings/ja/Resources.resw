@@ -784,7 +784,7 @@
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. When a harness session is busy</comment>
   </data>
   <data name="agent_prefs_busy_help" xml:space="preserve">
-    <value>自動では別のフォルダの独立した作業や読み取り専用の作業だけ新しいセッションで開始し、他は待機させます。追加は端末ごとに最大 2 セッションです。</value>
+    <value>自動では別のフォルダの独立した作業や読み取り専用の作業だけ新しいセッションで開始し、他は待機させます。追加はデバイスごとに最大 2 セッションです。</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. Auto starts a new session only for separate work in another folder, or work that only reads, and queues everything else. At most 2 extra sessions run on a device.</comment>
   </data>
   <data name="agent_prefs_byte_count" xml:space="preserve">
@@ -2780,6 +2780,22 @@
   <data name="approval_note_does_raise_budget" xml:space="preserve">
     <value>承認後は、新しい予算まで使えるようになります。</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An agent asks for more money to spend; the new amount stands on the page.</comment>
+  </data>
+  <data name="approval_note_does_recover_ask" xml:space="preserve">
+    <value>だれかがこの人の復元コードを使いました。本人が使ったのかどうか、別の方法で本人に確認してください。</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with another person’s recovery code, and of the device that it wants to let in: the first sentence. this person = the one whose code it is, named on the page where known. A thief may have the code, so the reader asks the person directly, for example by phone, and not through this network.</comment>
+  </data>
+  <data name="approval_note_does_recover_cosign" xml:space="preserve">
+    <value>オーナーまたはこの人の別のデバイスが止めないかぎり、3日が過ぎ、必要な数の管理者が署名すると、新しいデバイスがアクセスできるようになります。</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, where the code alone isn’t enough, for example because a newer recovery with the same code waits: what it takes until the new device gets in, a sentence under Recovery started. this person = the Owner whose code it is.</comment>
+  </data>
+  <data name="approval_note_does_recover_from" xml:space="preserve">
+    <value>デバイスがアクセスできるようになるのは、早くて {} です。</value>
+    <comment>Pending approvals, the page of a recovery that somebody started, and of the device that it wants to let in: the last sentence. {time} is a date and a time as the app writes them, three days after the recovery started. The device can’t get in before it; it may take signatures too, which another sentence says.</comment>
+  </data>
+  <data name="approval_note_does_recover_mine" xml:space="preserve">
+    <value>だれかがあなたの復元コードを使いました。心当たりがない場合は、デバイスがアクセスできるようになる前に復元を止める必要があります。</value>
+    <comment>Pending approvals, the page of a recovery that somebody started (Recovery started), on another device of the person whose recovery code was used: the first sentence. It may be the person who did it, or a thief. The device is the new one that the recovery lets in.</comment>
   </data>
   <data name="approval_note_does_recover_owner" xml:space="preserve">
     <value>オーナーまたはこの人の別のデバイスが止めないかぎり、復元の開始から3日後に新しいデバイスがアクセスできるようになります。</value>
@@ -5135,7 +5151,7 @@
     <comment>Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. The button that opens Create remote harness (T3), and that screen's title.</comment>
   </data>
   <data name="bot_harnesses_denied_feature" xml:space="preserve">
-    <value>あなたのネットワークではオフになっています。所有者または管理者が変更できます。</value>
+    <value>あなたのネットワークではオフになっています。オーナーまたは管理者が変更できます。</value>
     <comment>Harnesses (T2). In the place of the list of the person's other devices, or under one device: the network has turned it off that people open their own other devices (SidecarHarnessDeniedByFeature). Nothing on this page can change it.</comment>
   </data>
   <data name="bot_harnesses_denied_policy" xml:space="preserve">
@@ -8249,8 +8265,8 @@
     <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The placeholder {domain} is the part of an email address after the @, such as example.com.</comment>
   </data>
   <data name="burner_outcome_queued" xml:space="preserve">
-    <value>お使いのコンピューターのいずれかが送信するのを待っています。</value>
-    <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The phone cannot send mail to the internet itself: one of the person's own computers does.</comment>
+    <value>お使いのほかのデバイスが送信するのを待っています。</value>
+    <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. This device doesn't send it itself: another of the person's own devices, the one that keeps their mail, does, as soon as it runs.</comment>
   </data>
   <data name="burner_outcome_queued_here" xml:space="preserve">
     <value>送信中…</value>
@@ -8733,7 +8749,7 @@
     <comment>Burner, a product name, is the app's private email and password manager. Burner settings, where mail is off for the network because another of the network's devices began to turn it on and never finished, and may be lost. {device} is the name of that device. Said on the page, and at the top of the question whether to start again on this device.</comment>
   </data>
   <data name="burner_records_unfinished_elsewhere" xml:space="preserve">
-    <value>そのデバイス、または所有者か管理者のデバイスで、もう一度メールを有効にしてください。</value>
+    <value>そのデバイス、またはオーナーか管理者のデバイスで、もう一度メールを有効にしてください。</value>
     <comment>Burner, a product name, is the app's private email and password manager. Burner settings, where mail is off for the network because another of the network's devices began to turn it on and never finished, and may be lost. Under the line that names the other device, where this one may not start again in its place. An Owner or an Admin is a member of the network who may change its mail.</comment>
   </data>
   <data name="burner_records_unfinished_unnamed" xml:space="preserve">
@@ -10151,6 +10167,10 @@
   <data name="compute_launch_name_needed" xml:space="preserve">
     <value>先にエンクレーブに名前を付けてください。</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: the new enclave has no name yet.</comment>
+  </data>
+  <data name="compute_launch_no_room" xml:space="preserve">
+    <value>無料プランのネットワークは、承認がご自身のデバイスに残るため、URnetwork からクラウドコンピューターを借りることはできません。ご自身の Google Cloud または AWS アカウントには設定できます。</value>
+    <comment>The sheet that starts an enclave (T67 in DESIGN-UI.md), a private cloud computer: in place of the list of sellers, and as the reason why the button is off, for a network on the free plan. Its approvals are kept on the person's own devices, where our servers can't check them, so we rent it no machine. The person can still use an account of their own at Google Cloud or AWS.</comment>
   </data>
   <data name="compute_launch_no_sellers" xml:space="preserve">
     <value>現在このマシンを提供している販売者はいません。</value>
@@ -15658,7 +15678,7 @@
     <comment>Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why no Go app was made.</comment>
   </data>
   <data name="go_app_new_team" xml:space="preserve">
-    <value>チームの最初の非公開リポジトリは、所有者または管理者が作る必要があります。</value>
+    <value>チームの最初の非公開リポジトリは、オーナーまたは管理者が作る必要があります。</value>
     <comment>Android Go apps (T13 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why no Go app was made, for a member of a team that has no private repository yet. Owner and Admin are roles in the team.</comment>
   </data>
   <data name="go_app_no_source" xml:space="preserve">
@@ -19032,7 +19052,7 @@
     <comment>The Bot model picker, T4, T47 to T49. One example of a task in this group on the explanation screen.</comment>
   </data>
   <data name="picker_explanation" xml:space="preserve">
-    <value>N× は費用と時間あたりの完了作業量を Opus 5.5 単独と比較します。予測には公開結果とこのリリースの価格を使います。実測では 8 件のタスクを各 3 回実行します。価格が低いとスコアが上がることがあり、遅いと下がります。ローカルモデルはデータを端末内に保持し、トークン料金はありません。電気代のみを計算します。</value>
+    <value>N× は費用と時間あたりの完了作業量を Opus 5.5 単独と比較します。予測には公開結果とこのリリースの価格を使います。実測では 8 件のタスクを各 3 回実行します。価格が低いとスコアが上がることがあり、遅いと下がります。ローカルモデルはデータをデバイス内に保持し、トークン料金はありません。電気代のみを計算します。</value>
     <comment>The Bot model picker, T4, T47 to T49. How to interpret scores. N× and Opus 5.5 are the score notation and reference model.</comment>
   </data>
   <data name="picker_files" xml:space="preserve">
@@ -20344,11 +20364,11 @@
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over what was not put into a program file that is being saved or shared, such as passwords.</comment>
   </data>
   <data name="programs_link_warning" xml:space="preserve">
-    <value>リンクを持つ人は誰でも、プログラムの名前と説明、あなたのネットワークの名前を見られます。エージェントを見たりインポートしたりできるのは、サインインしたあなたのネットワークのメンバーだけです。確認済み端末がリンクを提供している間に限ります。</value>
+    <value>リンクを持つ人は誰でも、プログラムの名前と説明、あなたのネットワークの名前を見られます。エージェントを見たりインポートしたりできるのは、サインインしたあなたのネットワークのメンバーだけです。確認済みデバイスがリンクを提供している間に限ります。</value>
     <comment>The Bot tab’s page that shares a program by link (T16 in DESIGN-UI.md): a warning under the choices, before the link is made. A program is a saved set of AI agents. Without a sign-in the page at the link shows the program’s name, description, number of agents, date and the sharing network’s name. Its agents and its file open only to signed-in members of that network; programs_link_warning_accounts is its other version, for a link for anyone with an account. The link works only while one of the network’s own devices, whose identity was checked, is online to answer it.</comment>
   </data>
   <data name="programs_link_warning_accounts" xml:space="preserve">
-    <value>リンクを持つ人は誰でも、プログラムの名前と説明、あなたのネットワークの名前を見られます。どのネットワークの人でも、URnetwork アカウントでサインインすれば、エージェントを見たりインポートしたりできます。確認済み端末がリンクを提供している間に限ります。</value>
+    <value>リンクを持つ人は誰でも、プログラムの名前と説明、あなたのネットワークの名前を見られます。どのネットワークの人でも、URnetwork アカウントでサインインすれば、エージェントを見たりインポートしたりできます。確認済みデバイスがリンクを提供している間に限ります。</value>
     <comment>The Bot tab’s page that shares a program by link (T16 in DESIGN-UI.md). A program is a saved set of AI agents. The warning under the choices once the person has picked that anyone with a URnetwork account may open the link, in place of programs_link_warning. Without a sign-in the page at the link shows the name, description, number of agents, date and the sharing network’s name. The link works only while one of the network’s own devices, whose identity was checked, is online to answer it.</comment>
   </data>
   <data name="programs_local_month_saving" xml:space="preserve">
@@ -20752,7 +20772,7 @@
     <comment>The Bot tab’s page that shares a program by link (T16 in DESIGN-UI.md). A program is a saved set of AI agents. A warning right under the choice of who can open the link, once it is anyone with a URnetwork account, people outside the network included. The safety check takes out only passwords, keys and other secrets, so everything else in the file reaches them.</comment>
   </data>
   <data name="programs_share_closed" xml:space="preserve">
-    <value>今は誰も開けません。あなたのネットワークが共有をオフにしているか、この端末がまだ設定を読み取っていません</value>
+    <value>今は誰も開けません。あなたのネットワークが共有をオフにしているか、このデバイスがまだ設定を読み取っていません</value>
     <comment>The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. Beside a link that opens for nobody at the moment: the network’s own setting has turned the sharing of programs off, or this device has not read that setting yet.</comment>
   </data>
   <data name="programs_share_held" xml:space="preserve">
@@ -23197,6 +23217,10 @@
   <data name="sidecar_state_store_failed" xml:space="preserve">
     <value>このデバイスに保存されたデータの一部を読み取れません。再試行しています…</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. A file the sidecar saved on this device is damaged, so it cannot connect; it tries again later.</comment>
+  </data>
+  <data name="sidecar_state_team_unpaid" xml:space="preserve">
+    <value>このチームはまだ支払われていません。Team プランを購入すると、このデバイスを設定できます。</value>
+    <comment>In place of Burner, Bot or the page that sets up a device: this would be the first device of a network that was made a team, and nobody has bought its Team plan yet. Nothing was set up. The person who reads it may be the owner or anybody else in the team.</comment>
   </data>
   <data name="sidecar_state_unavailable" xml:space="preserve">
     <value>現在は利用できません</value>
@@ -28508,6 +28532,10 @@
     <value>テンプレート</value>
     <comment>Android Programs gallery and install review. Templates.</comment>
   </data>
+  <data name="templates_adds_skill" xml:space="preserve">
+    <value>スキルを追加します</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: what the open pull request does, for a first skill for a library that helped.</comment>
+  </data>
   <data name="templates_agents" xml:space="preserve">
     <value>下書き：エージェントの作業方法</value>
     <comment>Android Programs private checks and evaluation report. Draft: how the agents work.</comment>
@@ -28515,6 +28543,10 @@
   <data name="templates_all_instructions" xml:space="preserve">
     <value>すべての指示を読む</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A row that opens the complete instructions of a program's agents.</comment>
+  </data>
+  <data name="templates_always_read" xml:space="preserve">
+    <value>常に読まれます</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: in place of the count of openings, for a rule file such as AGENTS.md, which every run reads.</comment>
   </data>
   <data name="templates_baseline" xml:space="preserve">
     <value>ベースライン</value>
@@ -28555,6 +28587,14 @@
   <data name="templates_draft_cost" xml:space="preserve">
     <value>実行ごとの追加費用</value>
     <comment>Android Programs private checks and evaluation report. Extra cost per run.</comment>
+  </data>
+  <data name="templates_draft_description" xml:space="preserve">
+    <value>下書き：説明</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the title of a draft that changes only a skill's description, the short line a model reads to decide whether to open it.</comment>
+  </data>
+  <data name="templates_draft_dropped" xml:space="preserve">
+    <value>測定していません：下書き内のコマンドがここでは失敗します。</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: in place of a draft that was given up before it was measured, because a command written in it doesn't work in this repository.</comment>
   </data>
   <data name="templates_draft_hint" xml:space="preserve">
     <value>ルールの変更案を作成する最先端のモデルを選択してください。</value>
@@ -28636,6 +28676,10 @@
     <value>事前に決めた差</value>
     <comment>Android Programs private checks and evaluation report. Planned margin.</comment>
   </data>
+  <data name="templates_measure" xml:space="preserve">
+    <value>ルールとスキルを測定</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: the choice that has the eval suite measure the rule files and skills the repository has. The other choice is templates_teach.</comment>
+  </data>
   <data name="templates_measured" xml:space="preserve">
     <value>測定対象</value>
     <comment>Android Programs private checks and evaluation report. Measured on.</comment>
@@ -28688,6 +28732,26 @@
     <value>役に立たない</value>
     <comment>Android Programs private checks and evaluation report. Not useful.</comment>
   </data>
+  <data name="templates_opened" xml:space="preserve">
+    <value>{1} 回の実行のうち {0} 回で開かれました</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: under a skill's score, how many of the measured runs opened the skill's file. Two numbers.</comment>
+  </data>
+  <data name="templates_opened_clearer" xml:space="preserve">
+    <value>説明をわかりやすくするほうが効果的かもしれません</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: under the verdict on a skill that helps although fewer than half of the runs opened it. The description is the short line a model reads to decide whether to open the skill.</comment>
+  </data>
+  <data name="templates_opened_gain" xml:space="preserve">
+    <value>開いた実行では：{} ポイント</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: how much better or worse the runs that opened the skill did than the same tasks without it, in percentage points with a sign.</comment>
+  </data>
+  <data name="templates_opened_gain_note" xml:space="preserve">
+    <value>これらの実行はモデルが選んだものなので、この数値で何かが決まることはありません。</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: under the line on the runs that opened the skill. The model chose when to open it, so the comparison is not a fair one and has no part in the verdict.</comment>
+  </data>
+  <data name="templates_opened_not_known.other" xml:space="preserve">
+    <value>{} 回の実行で記録が残りませんでした</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: beside how many runs opened the skill, how many runs left no record that says so. They are not counted.</comment>
+  </data>
   <data name="templates_over" xml:space="preserve">
     <value>上限超過</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. Beside a measured time: it is longer than the limit.</comment>
@@ -28724,6 +28788,10 @@
     <value>その後プログラムが変更されたため、このアップデートは読むための提案です。インストールはできません。</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The member changed the program after this update was made, so the update can only be read, and not installed over those changes.</comment>
   </data>
+  <data name="templates_rarely_opened" xml:space="preserve">
+    <value>ほとんど開かれませんでした：本文は評価されていません</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the verdict on a skill that fewer than half of the runs opened. Nothing is said about whether its text is good.</comment>
+  </data>
   <data name="templates_record" xml:space="preserve">
     <value>直近 {1} 件のうち {0} 件を修正してマージ、{2} 件は役に立たない</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A program's record: of its last findings, how many were fixed and merged, and how many the member marked as not useful. Three numbers.</comment>
@@ -28731,6 +28799,10 @@
   <data name="templates_removes_rule" xml:space="preserve">
     <value>ルールを削除します</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. About an update of a ready made program: it takes one of its rules away.</comment>
+  </data>
+  <data name="templates_removes_skill" xml:space="preserve">
+    <value>スキルを削除します</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: what the open pull request does, for a skill that hurts.</comment>
   </data>
   <data name="templates_repo_draft" xml:space="preserve">
     <value>下書き：このリポジトリに必要なもの</value>
@@ -28752,6 +28824,10 @@
     <value>URnetwork 提供、このリリースと一緒に署名済み</value>
     <comment>Android Programs gallery and install review. From URnetwork, signed with this release.</comment>
   </data>
+  <data name="templates_skill_wordings" xml:space="preserve">
+    <value>スキルありとなし</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the heading over the texts that were compared: no skill, the skill, and the same skill in other words.</comment>
+  </data>
   <data name="templates_spread" xml:space="preserve">
     <value>表現によるばらつき</value>
     <comment>Android Programs private checks and evaluation report. Wording spread.</comment>
@@ -28759,6 +28835,62 @@
   <data name="templates_tasks" xml:space="preserve">
     <value>タスク</value>
     <comment>Android Programs private checks and evaluation report. Tasks.</comment>
+  </data>
+  <data name="templates_teach" xml:space="preserve">
+    <value>エージェントにこのライブラリを教える</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: the choice that has the eval suite write a first skill for a library, command or internal tool that the person names.</comment>
+  </data>
+  <data name="templates_teach_add" xml:space="preserve">
+    <value>{} に自分のタスクを追加してください。</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: what the person can do about too few tasks. {path} is a folder in the repository.</comment>
+  </data>
+  <data name="templates_teach_asks" xml:space="preserve">
+    <value>{} を超えて支出する前に一度だけ確認します。</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: under the cost, where it is over the budget of one run. {amount} is that budget, already formatted.</comment>
+  </data>
+  <data name="templates_teach_cost" xml:space="preserve">
+    <value>{1} 回の実行で約 {0}</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: what teaching the library may cost and how many runs that is. {amount} is an amount of money that is already formatted.</comment>
+  </data>
+  <data name="templates_teach_few" xml:space="preserve">
+    <value>測定に使えるタスクは {0} 件しか残らず、{1} 件必要です。何も実行されず、費用もかかりません。</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: why the library can't be taught yet. {count} tasks would be left to measure on and {count2} are needed.</comment>
+  </data>
+  <data name="templates_teach_has_skill" xml:space="preserve">
+    <value>リポジトリにはすでにこのためのスキルがあります。そのスキルを測定してください。</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: why a first skill can't be written: there is one for the library already, which the other choice measures.</comment>
+  </data>
+  <data name="templates_teach_library" xml:space="preserve">
+    <value>ライブラリ、コマンド、または社内ツール</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: the label of the field where the person types the name of what is to be taught, such as a package's name.</comment>
+  </data>
+  <data name="templates_teach_line" xml:space="preserve">
+    <value>まずエージェントが手助けなしで試します。次に、モデルがライブラリのソースと失敗した実行からスキルを1つ書き、残りのタスクで測定します。</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: under the choice to teach a library, what will happen. A skill is a file a model opens when it needs it.</comment>
+  </data>
+  <data name="templates_teach_model" xml:space="preserve">
+    <value>スキルを書くモデルを選択してください。</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: a hint where no model was chosen yet. Teaching a library needs one.</comment>
+  </data>
+  <data name="templates_teach_not_needed" xml:space="preserve">
+    <value>エージェントはスキルなしで対応できたため、スキルは作成されませんでした。</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the result where every practice run passed without a skill for the library.</comment>
+  </data>
+  <data name="templates_teach_not_used" xml:space="preserve">
+    <value>このリポジトリでは使われていません。</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: why the library can't be taught: nothing in the chosen repository uses it.</comment>
+  </data>
+  <data name="templates_teach_proposal" xml:space="preserve">
+    <value>効果があれば、プルリクエストがスキルを追加し、あなたの確認を待ちます。</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: the last line of the plan, what comes of a skill that helps. Nothing is merged without the person.</comment>
+  </data>
+  <data name="templates_teach_split" xml:space="preserve">
+    <value>{0} 件のタスクから作成し、{1} 件で測定</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: how the tasks are divided. The skill is written from some and measured on the others, never on the same ones. Two numbers.</comment>
+  </data>
+  <data name="templates_teach_tasks" xml:space="preserve">
+    <value>これを使うマージ済みプルリクエストから {0} 件、自分で追加したタスク {1} 件</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: how many tasks were found for the library: from pull requests that were merged and use it, and the person's own files. Two numbers.</comment>
   </data>
   <data name="templates_unavailable" xml:space="preserve">
     <value>利用できません</value>
@@ -28776,6 +28908,10 @@
     <value>{0}: {1} ポイント</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The result of an evaluation of a rule: what was measured, then the change in percentage points, for example "Fixed: +4 points".</comment>
   </data>
+  <data name="templates_with_skill" xml:space="preserve">
+    <value>スキルあり</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the score of the runs that could open the skill.</comment>
+  </data>
   <data name="templates_within" xml:space="preserve">
     <value>上限以内</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. Beside a measured time: it is shorter than the limit.</comment>
@@ -28783,6 +28919,10 @@
   <data name="templates_without_rule" xml:space="preserve">
     <value>ルールなし</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The heading over the results of the runs that did not have the rule.</comment>
+  </data>
+  <data name="templates_without_skill" xml:space="preserve">
+    <value>スキルなし</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the score of the runs that didn't have the skill at all.</comment>
   </data>
   <data name="templates_wordings" xml:space="preserve">
     <value>ルールありとなし</value>

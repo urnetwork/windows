@@ -104,7 +104,7 @@ func TestSidecarBurnerStyleKeys(t *testing.T) {
 // a file of it reaches the person's folder only as Windows' own copy, which keeps the mark
 // that it came from outside.
 func TestSidecarBurnerMessageIsOutside(t *testing.T) {
-	sources, err := filepath.Glob(filepath.Join(repositoryRoot(t), "app", "src", "App", sidecarBurnerDir, "*.*"))
+	sources, err := filepath.Glob(filepath.Join(RepositoryRoot(t), "app", "src", "App", sidecarBurnerDir, "*.*"))
 	if err != nil || len(sources) == 0 {
 		t.Fatalf("no sources of Burner: %v", err)
 	}

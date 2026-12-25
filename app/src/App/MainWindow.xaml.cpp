@@ -2473,6 +2473,10 @@ void MainWindow::OpenSidecarProgram(std::string const& programId) {
   if (!sidecarShell_) return;
   sidecarShell_->Follow(urnw::sidecar::Section::Bot, {{"T13", ""}, {"T14", programId}});
 }
+void MainWindow::OpenSidecarProvider(std::string const& provider) {
+  if (!sidecarShell_) return;
+  sidecarShell_->Follow(urnw::sidecar::Section::Bot, {{"T7", ""}, {"T60", provider}});
+}
 
 // ---- the sidecar's shell (Sidecar/Shell/SidecarShell.h) ----------------------
 // Made as the sidecar's gate opens and ended as it closes. The gate is closed as

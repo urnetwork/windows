@@ -352,9 +352,9 @@ func TestSidecarBotReviewIsWhole(t *testing.T) {
 // a row says and never from its provider or its label, and what asked for one model or one
 // machine at a time stays gone since the page of the three tiers asks once.
 func TestSidecarTierIsTheSdksWord(t *testing.T) {
-	root := filepath.Join(repositoryRoot(t), "app", "src", "App", "Sidecar")
+	root := filepath.Join(RepositoryRoot(t), "app", "src", "App", "Sidecar")
 	pill := regexp.MustCompile(`\bTierPill\(([^()]*)\)`)
-	gone := regexp.MustCompile(`\b(setTeeOnly|disclosureShown|retryDisclosure|SidecarAttachedSendDisclosure|SidecarComputeActAcknowledge|SidecarBotHoldTeeOnly)\b|"models_tee_only(?:_scope)?"`)
+	gone := regexp.MustCompile(`\b(setTeeOnly|disclosureShown|retryDisclosure|SidecarModelSessionTeeOnly|SidecarModelActTeeOnly|SidecarComputeReasonDisclosure|SidecarAttachedSendDisclosure|SidecarComputeActAcknowledge|SidecarBotHoldTeeOnly)\b|"models_tee_only(?:_scope)?"`)
 	pills := 0
 	err := filepath.WalkDir(root, func(path string, entry os.DirEntry, err error) error {
 		if err != nil || entry.IsDir() || filepath.Ext(path) != ".cpp" && filepath.Ext(path) != ".h" {

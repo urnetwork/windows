@@ -387,10 +387,13 @@ hstring RunFailedWords(const std::string& failedId) {
   return {};
 }
 
-hstring NeedsWords(const urnet::SidecarThreadToolView& tool) {
+hstring NeedsWords(const urnet::SidecarThreadToolView& tool, const std::string& device) {
   const std::string& needs = tool.needs;
   if (needs == urnet::SidecarThreadNeedsApproval) return Loc("bot_run_needs_approval");
-  if (needs == urnet::SidecarThreadNeedsPrivateInput) return Loc("bot_run_needs_private_input");
+  if (needs == urnet::SidecarThreadNeedsPrivateInput) {
+    return device.empty() ? Loc("bot_run_needs_private_input")
+                          : Say("bot_run_needs_private_input_on", InSentence(DeviceName(device)));
+  }
   if (needs == urnet::SidecarThreadNeedsPrivateInputNotHere) return Loc("bot_run_needs_private_input_not_here");
   if (needs == urnet::SidecarThreadNeedsFile) return Say("bot_run_needs_file", InSentence(PathText(tool.needs_of)));
   if (needs == urnet::SidecarThreadNeedsDisclosure) return Loc("bot_run_needs_disclosure");

@@ -1398,7 +1398,7 @@
     <comment>What an agent asks to do: push commits to a repository on a git host outside URnetwork</comment>
   </data>
   <data name="approval_act_git_repository_use" xml:space="preserve">
-    <value>Använda ett Git-förråd</value>
+    <value>Använda ett Git-kodförråd</value>
     <comment>What an agent asks to do: use a repository on a git host outside URnetwork</comment>
   </data>
   <data name="approval_act_invite" xml:space="preserve">
@@ -1834,7 +1834,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before the kinds of thing found in it, such as Agent Skills or MCP servers; those names stay in English.</comment>
   </data>
   <data name="approval_field_import_repository" xml:space="preserve">
-    <value>Arkiv den arbetar med</value>
+    <value>Kodförråd den arbetar med</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before the person’s own repository the import would work on, None, or It asks later.</comment>
   </data>
   <data name="approval_field_import_source" xml:space="preserve">
@@ -1922,7 +1922,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before domains; the agents may send mail to every address at them. Or None.</comment>
   </data>
   <data name="approval_field_may_use_git" xml:space="preserve">
-    <value>Får använda git-arkiv</value>
+    <value>Får använda Git-kodförråd</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before names of git repositories, such as github.com/example/app.</comment>
   </data>
   <data name="approval_field_may_write_calendars" xml:space="preserve">
@@ -2102,7 +2102,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the host and path of a git repository, as an agent asks to use it or to push to it.</comment>
   </data>
   <data name="approval_field_repository_id" xml:space="preserve">
-    <value>Repo-id</value>
+    <value>Kodförrådets id</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the id of the repository that holds what would change.</comment>
   </data>
   <data name="approval_field_restored" xml:space="preserve">
@@ -2714,7 +2714,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: why a session asks again for a repository the person already allowed, and what approving does.</comment>
   </data>
   <data name="approval_note_does_git_use" xml:space="preserve">
-    <value>En agent ber om att få använda Git-förrådet som anges här.</value>
+    <value>En agent ber om att få använda Git-kodförrådet som anges här.</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, for a repository whose request this device can’t read whole.</comment>
   </data>
   <data name="approval_note_does_host_runs" xml:space="preserve">
@@ -2788,6 +2788,22 @@
   <data name="approval_note_does_raise_budget" xml:space="preserve">
     <value>Därefter kan det nya budgetbeloppet användas fullt ut.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An agent asks for more money to spend; the new amount stands on the page.</comment>
+  </data>
+  <data name="approval_note_does_recover_ask" xml:space="preserve">
+    <value>Någon har använt den här personens återställningskod. Fråga personen på ett annat sätt om det var hen.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with another person’s recovery code, and of the device that it wants to let in: the first sentence. this person = the one whose code it is, named on the page where known. A thief may have the code, so the reader asks the person directly, for example by phone, and not through this network.</comment>
+  </data>
+  <data name="approval_note_does_recover_cosign" xml:space="preserve">
+    <value>Den nya enheten får tillgång när tre dagar har gått och tillräckligt många administratörer har signerat, om inte en ägare eller en annan av personens enheter stoppar det.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, where the code alone isn’t enough, for example because a newer recovery with the same code waits: what it takes until the new device gets in, a sentence under Recovery started. this person = the Owner whose code it is.</comment>
+  </data>
+  <data name="approval_note_does_recover_from" xml:space="preserve">
+    <value>Enheten kan få tillgång tidigast: {}.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started, and of the device that it wants to let in: the last sentence. {time} is a date and a time as the app writes them, three days after the recovery started. The device can’t get in before it; it may take signatures too, which another sentence says.</comment>
+  </data>
+  <data name="approval_note_does_recover_mine" xml:space="preserve">
+    <value>Någon har använt din återställningskod. Om det inte var du måste återställningen stoppas innan enheten får tillgång.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started (Recovery started), on another device of the person whose recovery code was used: the first sentence. It may be the person who did it, or a thief. The device is the new one that the recovery lets in.</comment>
   </data>
   <data name="approval_note_does_recover_owner" xml:space="preserve">
     <value>Den nya enheten får tillgång tre dagar efter att återställningen påbörjades, om inte en ägare eller en annan av personens enheter stoppar den.</value>
@@ -3106,7 +3122,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After How it starts.</comment>
   </data>
   <data name="approval_word_all_work" xml:space="preserve">
-    <value>Allt arbete i det här arkivet från och med nu, tills du återkallar det</value>
+    <value>Allt arbete i det här kodförrådet från och med nu, tills du återkallar det</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After Applies to: the approval stands for later work too.</comment>
   </data>
   <data name="approval_word_any_account" xml:space="preserve">
@@ -3474,11 +3490,11 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After the name of an AI model. TEE = a protected area of a computer’s processor, stays as written. Lower case where the language allows it.</comment>
   </data>
   <data name="approval_word_template_install" xml:space="preserve">
-    <value>Installerar mallen i arkivet</value>
+    <value>Installerar mallen i kodförrådet</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After What it changes: the template’s files are added by a pull request.</comment>
   </data>
   <data name="approval_word_template_update" xml:space="preserve">
-    <value>Uppdaterar mallen i arkivet</value>
+    <value>Uppdaterar mallen i kodförrådet</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After What it changes: a newer version of the template replaces the one in the repository, by a pull request.</comment>
   </data>
   <data name="approval_word_text_file" xml:space="preserve">
@@ -8353,8 +8369,8 @@ rätt sätt</value>
     <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The placeholder {domain} is the part of an email address after the @, such as example.com.</comment>
   </data>
   <data name="burner_outcome_queued" xml:space="preserve">
-    <value>Väntar på att en av dina datorer ska skicka det.</value>
-    <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The phone cannot send mail to the internet itself: one of the person's own computers does.</comment>
+    <value>Väntar på att en annan av dina enheter ska skicka det.</value>
+    <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. This device doesn't send it itself: another of the person's own devices, the one that keeps their mail, does, as soon as it runs.</comment>
   </data>
   <data name="burner_outcome_queued_here" xml:space="preserve">
     <value>Skickas…</value>
@@ -10299,6 +10315,10 @@ rätt sätt</value>
   <data name="compute_launch_name_needed" xml:space="preserve">
     <value>Ge enklaven ett namn först.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: the new enclave has no name yet.</comment>
+  </data>
+  <data name="compute_launch_no_room" xml:space="preserve">
+    <value>Ett nätverk med gratisplanen kan inte hyra en molndator av oss, eftersom dess godkännanden stannar på dina egna enheter. Du kan ställa in en i ditt eget Google Cloud- eller AWS-konto.</value>
+    <comment>The sheet that starts an enclave (T67 in DESIGN-UI.md), a private cloud computer: in place of the list of sellers, and as the reason why the button is off, for a network on the free plan. Its approvals are kept on the person's own devices, where our servers can't check them, so we rent it no machine. The person can still use an account of their own at Google Cloud or AWS.</comment>
   </data>
   <data name="compute_launch_no_sellers" xml:space="preserve">
     <value>Ingen säljare erbjuder den här maskinen just nu.</value>
@@ -20379,7 +20399,7 @@ som körs på communityns enheter i ett stort urval av länder.</value>
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program by link: the heading over the choice between the member's own network and anyone with the link.</comment>
   </data>
   <data name="programs_bad_branch" xml:space="preserve">
-    <value>Ange ett kodarkiv och grenar utan mönster.</value>
+    <value>Ange ett kodförråd och grenar utan mönster.</value>
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Under a field of the schedule form: it needs exactly one code repository and full branch names, with no * patterns.</comment>
   </data>
   <data name="programs_bad_name" xml:space="preserve">
@@ -23560,6 +23580,10 @@ innehåll i världen</value>
   <data name="sidecar_state_store_failed" xml:space="preserve">
     <value>En del av det den här enheten har sparat kan inte läsas. Försöker igen…</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. A file the sidecar saved on this device is damaged, so it cannot connect; it tries again later.</comment>
+  </data>
+  <data name="sidecar_state_team_unpaid" xml:space="preserve">
+    <value>Det här teamet är inte betalt än. När det har ett Team-abonnemang kan du konfigurera den här enheten.</value>
+    <comment>In place of Burner, Bot or the page that sets up a device: this would be the first device of a network that was made a team, and nobody has bought its Team plan yet. Nothing was set up. The person who reads it may be the owner or anybody else in the team.</comment>
   </data>
   <data name="sidecar_state_unavailable" xml:space="preserve">
     <value>Inte tillgängligt just nu</value>
@@ -28951,6 +28975,10 @@ som det borde vara.</value>
     <value>Mallar</value>
     <comment>Android Programs gallery and install review. Templates.</comment>
   </data>
+  <data name="templates_adds_skill" xml:space="preserve">
+    <value>Lägger till färdigheten</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: what the open pull request does, for a first skill for a library that helped.</comment>
+  </data>
   <data name="templates_agents" xml:space="preserve">
     <value>Utkast: så arbetar agenterna</value>
     <comment>Android Programs private checks and evaluation report. Draft: how the agents work.</comment>
@@ -28958,6 +28986,10 @@ som det borde vara.</value>
   <data name="templates_all_instructions" xml:space="preserve">
     <value>Läs alla instruktioner</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A row that opens the complete instructions of a program's agents.</comment>
+  </data>
+  <data name="templates_always_read" xml:space="preserve">
+    <value>Läses alltid</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: in place of the count of openings, for a rule file such as AGENTS.md, which every run reads.</comment>
   </data>
   <data name="templates_baseline" xml:space="preserve">
     <value>Utgångsläge</value>
@@ -28998,6 +29030,14 @@ som det borde vara.</value>
   <data name="templates_draft_cost" xml:space="preserve">
     <value>Extra kostnad per körning</value>
     <comment>Android Programs private checks and evaluation report. Extra cost per run.</comment>
+  </data>
+  <data name="templates_draft_description" xml:space="preserve">
+    <value>Utkast: beskrivningen</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the title of a draft that changes only a skill's description, the short line a model reads to decide whether to open it.</comment>
+  </data>
+  <data name="templates_draft_dropped" xml:space="preserve">
+    <value>Inte uppmätt: ett kommando i utkastet misslyckas här.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: in place of a draft that was given up before it was measured, because a command written in it doesn't work in this repository.</comment>
   </data>
   <data name="templates_draft_hint" xml:space="preserve">
     <value>Välj en ledande modell för att ta fram ändringsförslag till dina regler.</value>
@@ -29079,6 +29119,10 @@ som det borde vara.</value>
     <value>Planerad marginal</value>
     <comment>Android Programs private checks and evaluation report. Planned margin.</comment>
   </data>
+  <data name="templates_measure" xml:space="preserve">
+    <value>Mät regler och färdigheter</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: the choice that has the eval suite measure the rule files and skills the repository has. The other choice is templates_teach.</comment>
+  </data>
   <data name="templates_measured" xml:space="preserve">
     <value>Uppmätt på</value>
     <comment>Android Programs private checks and evaluation report. Measured on.</comment>
@@ -29108,7 +29152,7 @@ som det borde vara.</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. Under the time a program takes: nine of ten runs take this long or less.</comment>
   </data>
   <data name="templates_no_checks" xml:space="preserve">
-    <value>Ingen av kontrollerna passar det här kodarkivet.</value>
+    <value>Ingen av kontrollerna passar det här kodförrådet.</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A ready made program can't check this code repository, because none of its checks is made for its languages.</comment>
   </data>
   <data name="templates_no_checks_yet" xml:space="preserve">
@@ -29130,6 +29174,30 @@ som det borde vara.</value>
   <data name="templates_not_useful" xml:space="preserve">
     <value>Inte användbart</value>
     <comment>Android Programs private checks and evaluation report. Not useful.</comment>
+  </data>
+  <data name="templates_opened" xml:space="preserve">
+    <value>Öppnad i {0} av {1} körningar</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: under a skill's score, how many of the measured runs opened the skill's file. Two numbers.</comment>
+  </data>
+  <data name="templates_opened_clearer" xml:space="preserve">
+    <value>En tydligare beskrivning kan hjälpa mer</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: under the verdict on a skill that helps although fewer than half of the runs opened it. The description is the short line a model reads to decide whether to open the skill.</comment>
+  </data>
+  <data name="templates_opened_gain" xml:space="preserve">
+    <value>I körningarna som öppnade den: {} poäng</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: how much better or worse the runs that opened the skill did than the same tasks without it, in percentage points with a sign.</comment>
+  </data>
+  <data name="templates_opened_gain_note" xml:space="preserve">
+    <value>Modellen valde de körningarna, så detta avgör ingenting.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: under the line on the runs that opened the skill. The model chose when to open it, so the comparison is not a fair one and has no part in the verdict.</comment>
+  </data>
+  <data name="templates_opened_not_known.one" xml:space="preserve">
+    <value>{} körning lämnade ingen logg</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: beside how many runs opened the skill, how many runs left no record that says so. They are not counted.</comment>
+  </data>
+  <data name="templates_opened_not_known.other" xml:space="preserve">
+    <value>{} körningar lämnade ingen logg</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: beside how many runs opened the skill, how many runs left no record that says so. They are not counted.</comment>
   </data>
   <data name="templates_over" xml:space="preserve">
     <value>Över gränsen</value>
@@ -29167,6 +29235,10 @@ som det borde vara.</value>
     <value>Programmet har ändrats sedan dess, så uppdateringen är ett förslag att läsa. Den går inte att installera.</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The member changed the program after this update was made, so the update can only be read, and not installed over those changes.</comment>
   </data>
+  <data name="templates_rarely_opened" xml:space="preserve">
+    <value>Öppnades sällan: texten har inte bedömts</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the verdict on a skill that fewer than half of the runs opened. Nothing is said about whether its text is good.</comment>
+  </data>
   <data name="templates_record" xml:space="preserve">
     <value>{0} av de senaste {1} åtgärdade och sammanslagna, {2} inte användbara</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A program's record: of its last findings, how many were fixed and merged, and how many the member marked as not useful. Three numbers.</comment>
@@ -29174,6 +29246,10 @@ som det borde vara.</value>
   <data name="templates_removes_rule" xml:space="preserve">
     <value>Tar bort regeln</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. About an update of a ready made program: it takes one of its rules away.</comment>
+  </data>
+  <data name="templates_removes_skill" xml:space="preserve">
+    <value>Tar bort färdigheten</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: what the open pull request does, for a skill that hurts.</comment>
   </data>
   <data name="templates_repo_draft" xml:space="preserve">
     <value>Utkast: vad kodförrådet behöver</value>
@@ -29195,6 +29271,10 @@ som det borde vara.</value>
     <value>Från URnetwork, signerat med den här versionen</value>
     <comment>Android Programs gallery and install review. From URnetwork, signed with this release.</comment>
   </data>
+  <data name="templates_skill_wordings" xml:space="preserve">
+    <value>Med och utan färdigheten</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the heading over the texts that were compared: no skill, the skill, and the same skill in other words.</comment>
+  </data>
   <data name="templates_spread" xml:space="preserve">
     <value>Spridning mellan formuleringar</value>
     <comment>Android Programs private checks and evaluation report. Wording spread.</comment>
@@ -29202,6 +29282,62 @@ som det borde vara.</value>
   <data name="templates_tasks" xml:space="preserve">
     <value>Uppgifter</value>
     <comment>Android Programs private checks and evaluation report. Tasks.</comment>
+  </data>
+  <data name="templates_teach" xml:space="preserve">
+    <value>Lär dina agenter det här biblioteket</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: the choice that has the eval suite write a first skill for a library, command or internal tool that the person names.</comment>
+  </data>
+  <data name="templates_teach_add" xml:space="preserve">
+    <value>Lägg till egna uppgifter i {}.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: what the person can do about too few tasks. {path} is a folder in the repository.</comment>
+  </data>
+  <data name="templates_teach_asks" xml:space="preserve">
+    <value>Du får frågan en gång innan mer än {} används.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: under the cost, where it is over the budget of one run. {amount} is that budget, already formatted.</comment>
+  </data>
+  <data name="templates_teach_cost" xml:space="preserve">
+    <value>Ungefär {0} för {1} körningar</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: what teaching the library may cost and how many runs that is. {amount} is an amount of money that is already formatted.</comment>
+  </data>
+  <data name="templates_teach_few" xml:space="preserve">
+    <value>Bara {0} uppgifter skulle bli kvar att mäta på och det behövs {1}. Inget körs och inget spenderas.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: why the library can't be taught yet. {count} tasks would be left to measure on and {count2} are needed.</comment>
+  </data>
+  <data name="templates_teach_has_skill" xml:space="preserve">
+    <value>Kodförrådet har redan en färdighet för det. Mät den.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: why a first skill can't be written: there is one for the library already, which the other choice measures.</comment>
+  </data>
+  <data name="templates_teach_library" xml:space="preserve">
+    <value>Bibliotek, kommando eller internt verktyg</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: the label of the field where the person types the name of what is to be taught, such as a package's name.</comment>
+  </data>
+  <data name="templates_teach_line" xml:space="preserve">
+    <value>Dina agenter försöker först utan hjälp. Sedan skriver en modell en färdighet utifrån bibliotekets källkod och de misslyckade körningarna, och den mäts på de andra uppgifterna.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: under the choice to teach a library, what will happen. A skill is a file a model opens when it needs it.</comment>
+  </data>
+  <data name="templates_teach_model" xml:space="preserve">
+    <value>Välj modellen som skriver färdigheten.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: a hint where no model was chosen yet. Teaching a library needs one.</comment>
+  </data>
+  <data name="templates_teach_not_needed" xml:space="preserve">
+    <value>Dina agenter klarade sig utan en färdighet, så ingen skrevs.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the result where every practice run passed without a skill for the library.</comment>
+  </data>
+  <data name="templates_teach_not_used" xml:space="preserve">
+    <value>Det här kodförrådet använder det inte.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: why the library can't be taught: nothing in the chosen repository uses it.</comment>
+  </data>
+  <data name="templates_teach_proposal" xml:space="preserve">
+    <value>Om den hjälper lägger en pull request till färdigheten och väntar på dig.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: the last line of the plan, what comes of a skill that helps. Nothing is merged without the person.</comment>
+  </data>
+  <data name="templates_teach_split" xml:space="preserve">
+    <value>Skrivs utifrån {0} uppgifter, mäts på {1}</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: how the tasks are divided. The skill is written from some and measured on the others, never on the same ones. Two numbers.</comment>
+  </data>
+  <data name="templates_teach_tasks" xml:space="preserve">
+    <value>{0} uppgifter från sammanslagna pull requests som använder det, {1} egna</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: how many tasks were found for the library: from pull requests that were merged and use it, and the person's own files. Two numbers.</comment>
   </data>
   <data name="templates_unavailable" xml:space="preserve">
     <value>Inte tillgänglig</value>
@@ -29219,6 +29355,10 @@ som det borde vara.</value>
     <value>{0}: {1} poäng</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The result of an evaluation of a rule: what was measured, then the change in percentage points, for example "Fixed: +4 points".</comment>
   </data>
+  <data name="templates_with_skill" xml:space="preserve">
+    <value>Med färdigheten</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the score of the runs that could open the skill.</comment>
+  </data>
   <data name="templates_within" xml:space="preserve">
     <value>Inom gränsen</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. Beside a measured time: it is shorter than the limit.</comment>
@@ -29226,6 +29366,10 @@ som det borde vara.</value>
   <data name="templates_without_rule" xml:space="preserve">
     <value>Utan regeln</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The heading over the results of the runs that did not have the rule.</comment>
+  </data>
+  <data name="templates_without_skill" xml:space="preserve">
+    <value>Utan färdigheten</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the score of the runs that didn't have the skill at all.</comment>
   </data>
   <data name="templates_wordings" xml:space="preserve">
     <value>Med och utan regeln</value>

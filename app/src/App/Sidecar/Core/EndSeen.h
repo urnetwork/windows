@@ -9,6 +9,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -55,6 +56,39 @@ class EndSeen {
  private:
   std::optional<std::string> request_;
   bool drawn_ = false;
+  bool seen_ = false;
+};
+
+// The same of a list of which only some rows are held, such as all that a review does: more
+// come as the person nears the last one, and the first ones go then. So a long list never
+// holds its first and its last row together.
+class ListEndSeen {
+ public:
+  // What was read, by the version of the reading. `past` says that it isn't so any more:
+  // nothing of it counts then, and it is read again. True for what was read since, which
+  // is looked at from its first row.
+  bool Show(int64_t version, bool past) {
+    if (past) {
+      past_ = version;
+      seen_ = false;
+      return false;
+    }
+    if (!past_ || *past_ == version) return false;
+    past_.reset();
+    return true;
+  }
+  // True where the end came into view with this for the first time. `whole` is false for
+  // the rows of a search, and while others are read in their place. `goesOn` says that more
+  // rows come after the last one held, and `atEnd` that the end of that one is in view.
+  bool Look(bool whole, size_t count, bool goesOn, bool atEnd) {
+    if (seen_ || past_ || !whole || goesOn || (0 < count && !atEnd)) return false;
+    seen_ = true;
+    return true;
+  }
+  bool seen() const { return seen_; }
+
+ private:
+  std::optional<int64_t> past_;
   bool seen_ = false;
 };
 

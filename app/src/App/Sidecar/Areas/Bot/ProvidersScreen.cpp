@@ -63,6 +63,12 @@ hstring BudgetWords(const Overrun& call) {
   return FactsLine({BudgetOwner(call), Loc(call.budget.ends_with("_day") ? "overrun_daily" : "overrun_monthly")});
 }
 
+// What a call cost, and what its budget had left for it.
+hstring CallWords(const Overrun& call) {
+  return Say("overrun_notice", ExactIn(call.amount_nano_usd), InSentence(BudgetOwner(call)),
+             ExactIn(call.left_nano_usd));
+}
+
 hstring TotalWords(const Row& row) {
   return row.overrun_count == 0 ? hstring{}
                                 : Say("overrun_total", row.overrun_count, ExactIn(row.overrun_nano_usd));
@@ -96,10 +102,7 @@ kit::Attention Question(const Row& row, const ProviderAct& act) {
                                    InSentence(row.name)),
                       .equal = true};
   std::vector<hstring> lines;
-  if (row.latest) {
-    lines.push_back(Say("overrun_notice", ExactIn(row.latest->amount_nano_usd), InSentence(BudgetOwner(*row.latest)),
-                        ExactIn(row.latest->left_nano_usd)));
-  }
+  if (row.latest) lines.push_back(CallWords(*row.latest));
   if (row.stop_unknown) lines.push_back(Loc("overrun_stop_unknown"));
   card.text = Paragraphs(lines);
   if (row.can_keep) card.actions.push_back(Answer(row, urnet::SidecarModelProviderKeep, act));
@@ -355,6 +358,26 @@ Snapshot SampleOpen() {
 }
 
 }  // namespace
+
+// ---- in Windows' notification (ProviderNotices.h) ----------------------------------
+
+std::pair<hstring, hstring> ProviderNoticeWords(const urnet::SidecarModelProviderNotice& notice) {
+  const std::wstring name = InSentence(notice.name);
+  const char* title = notice.again        ? "overrun_again"
+                      : notice.paused     ? "overrun_pause_title"
+                      : notice.can_answer ? "overrun_title_admin"
+                                          : "overrun_title_member";
+  hstring ask;
+  if (!notice.can_answer) {
+    ask = Say("overrun_asked", name);
+  } else if (notice.can_stop) {
+    ask = Say("overrun_stop_ask", name);
+  } else if (!notice.again) {
+    ask = Say("overrun_question", name);
+  }
+  const hstring call = notice.overrun ? CallWords(*notice.overrun) : hstring{};
+  return {Say(title, name), call.empty() || ask.empty() ? call + ask : call + L"\n" + ask};
+}
 
 // ---- on the balance's page ---------------------------------------------------------
 

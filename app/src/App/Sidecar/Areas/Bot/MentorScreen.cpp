@@ -16,6 +16,7 @@
 #include "Sidecar/Areas/Bot/RunLink.h"
 #include "Sidecar/Areas/Bot/TierParts.h"
 #include "Sidecar/Areas/Settings/DisclosureText.h"
+#include "Sidecar/Areas/Settings/MemoryRows.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 
 namespace urnw::sidecar::bot {
@@ -47,7 +48,12 @@ class MentorScreen final : public ControllerScreen<Controller, Snapshot> {
       return agent.empty() ? sidecar.openMentorViewController(api)
                            : sidecar.openAgentMentorViewController(api, agent);
     });
+    memory_.SetHolder(&Hold<settings::MemoryRows::Controller, settings::MemoryRows::Snapshot>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openMemoryViewController(api); },
+        [this](const settings::MemoryRows::Snapshot* snapshot) { memory_.Draw(snapshot); }));
   }
+
+  void ShowMemory(const settings::MemoryRows::Snapshot& sample) { memory_.Draw(&sample); }
 
  protected:
   void Draw(const Snapshot* snapshot) override {
@@ -70,13 +76,9 @@ class MentorScreen final : public ControllerScreen<Controller, Snapshot> {
     if (!HasContent(*shown_)) return items;
     if (!shown_->terms) AddReviewState(items, shown_->review);
     AddPair(items);
-    items.push_back({.key = "memory",
-                     .part = kit::Group{{{.key = "to-memory",
-                                          .title = Loc("amp_memory"),
-                                          .whole = true,
-                                          .supporting = Loc("amp_memory_line"),
-                                          .end = kit::End::Go(),
-                                          .press = [this] { this->context().open({"memory", ""}); }}}}});
+    kit::Group memory;
+    memory_.AddTo(memory);
+    if (!memory.rows.empty()) items.push_back({.key = "memory", .part = std::move(memory)});
     AddAlwaysOn(items);
     return items;
   }
@@ -170,6 +172,7 @@ class MentorScreen final : public ControllerScreen<Controller, Snapshot> {
 
   std::shared_ptr<RunLink> link_;
   std::optional<Snapshot> shown_;
+  settings::MemoryRows memory_{[this] { context().open({"memory", ""}); }, [this] { Show(Items()); }};
   // last, so it closes while what it draws still stands
   OneSheet terms_;
 };
@@ -244,7 +247,12 @@ void AddMentor(Areas& areas, std::shared_ptr<RunLink> link) {
   const auto add = [&areas](const char* name, Snapshot sample) {
     AddBotPreview(areas, name, {}, MakesSample<MentorScreen>(std::move(sample)));
   };
-  add("bot.mentor", Sample());
+  AddBotPreview(areas, "bot.mentor", {}, [](const ScreenContext& context) {
+    auto screen = std::make_shared<MentorScreen>(context);
+    screen->ShowMemory(settings::SampleMemory());
+    screen->ShowSample(Sample());
+    return screen;
+  });
   Snapshot chosen = Sample();
   chosen.agent.clear();
   chosen.suggestion.reset();

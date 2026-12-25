@@ -1,5 +1,6 @@
-// Burner settings (B21): whether the network's mail is on, whether this device receives it,
-// its indexer and mail tools, and its domains with what each needs; one domain's records with its set up and its policy;
+// Burner settings (B21): whether the network's mail is on, which an Owner or Admin turns off
+// for all of it and on again, whether this device receives it, its indexer and mail tools,
+// and its domains with what each needs; one domain's records with its set up and its policy;
 // and Fix (B22), which says what it changes and changes it a step at a time.
 //
 // SPDX-License-Identifier: MPL-2.0
@@ -137,9 +138,17 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
 
   void AddMailRows(std::vector<kit::Item>& items, const RecordsSnapshot& now) {
     std::vector<kit::Row> rows;
-    rows.push_back({.key = "mail-on",
-                    .title = Loc(NetworkMailKey(now.mail_state)),
-                    .supporting = now.unfinished ? LeftText(*now.unfinished) : hstring{}});
+    if (now.turned_off) {
+      // everybody hears who did it, and who can't undo it hears who can
+      const char* ask = TurnedOffAskKey(now.can_turn_on || IsTurningOn());
+      rows.push_back({.key = "mail-on",
+                      .title = Loc("burner_mail_turned_off"),
+                      .supporting = ask ? Loc(ask) : hstring{}});
+    } else {
+      rows.push_back({.key = "mail-on",
+                      .title = Loc(NetworkMailKey(now.mail_state)),
+                      .supporting = now.unfinished ? LeftText(*now.unfinished) : hstring{}});
+    }
     if (now.here_state == urnet::SidecarMailHereOn || now.here_state == urnet::SidecarMailHereOff) {
       rows.push_back(HereRow(now));
     }
@@ -152,6 +161,36 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
                     .end = kit::End::Go(),
                     .press = [this] { context().open({place::kMailTools}); }});
     items.push_back({.key = "mail", .part = kit::Group{std::move(rows)}});
+    const bool turningOff = IsBusy() && now.act == urnet::SidecarMailRecordsActTurnOff;
+    if (now.can_turn_off || turningOff) {
+      items.push_back({.key = "turn-off-network",
+                       .part = kit::Actions{{{.label = Loc("burner_mail_turn_off_network"),
+                                              .run = [this] { AskToTurnOffNetwork(); },
+                                              .danger = true,
+                                              .busy = turningOff}}}});
+    }
+  }
+
+  // What the question says of the network's own domains, whose MX records the person keeps.
+  hstring WithDomains(const char* note, const char* domains) const {
+    const std::string named = OwnDomainsText(ValuesOf(held_.own_domains));
+    if (named.empty()) return Loc(note);
+    return Loc(note) + L"\n\n" + Say(domains, InSentence(named));
+  }
+
+  void AskToTurnOffNetwork() {
+    Ask({.title = Loc("burner_mail_turn_off_network_ask"),
+         .text = WithDomains("burner_mail_turn_off_network_note", "burner_mail_turn_off_network_domains"),
+         .action = {.label = Loc("turn_off"),
+                    .run = [this] { Act([](const RecordsMail& mail) { mail.turnOffMail(); }); },
+                    .danger = true}});
+  }
+
+  void AskToTurnOnAgain() {
+    Ask({.title = Loc("burner_mail_turn_on_again"),
+         .text = WithDomains("burner_mail_turn_on_again_note", "burner_mail_turn_on_again_domains"),
+         .action = {.label = Loc("burner_mail_turn_on_again"),
+                    .run = [this] { Act([](const RecordsMail& mail) { mail.turnOnMail(); }); }}});
   }
 
   // Mail on this device alone, where it is on or the person turned it off.
@@ -162,7 +201,7 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
     const hstring title = Loc("storage_on_this_device");
     return {.key = "here",
             .title = title,
-            .supporting = on ? hstring{} : Loc(OffHereKey(now.others)),
+            .supporting = on ? StartsAtText(now.starts_at_millis) : Loc(OffHereKey(now.others)),
             .end = turning ? kit::End::Busy(title)
                            : kit::End::Switch(on,
                                               [this](bool turnOn) {
@@ -468,8 +507,9 @@ class RecordsScreen final : public ControllerScreen<RecordsMail, RecordsSnapshot
     };
     const bool sets = !domain_.empty() && NeedsSetUp();
     if (domain_.empty() && (held_.can_turn_on || IsTurningOn())) {
-      add("burner_records_enable", IsTurningOn() ? held_.act : urnet::SidecarMailRecordsActTurnOn,
-          [this] { AskToTurnOn(); });
+      add(held_.turned_off ? "burner_mail_turn_on_again" : "burner_records_enable",
+          IsTurningOn() ? held_.act : urnet::SidecarMailRecordsActTurnOn,
+          [this, again = held_.turned_off] { again ? AskToTurnOnAgain() : AskToTurnOn(); });
     } else if (domain_.empty() && held_.unfinished && held_.unfinished->can_start_again) {
       add("burner_records_start_again", urnet::SidecarMailRecordsActStartAgain,
           [this, left = *held_.unfinished] { AskToStartAgain(left); });

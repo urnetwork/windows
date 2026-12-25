@@ -21,6 +21,7 @@
 #include "Sidecar/Areas/Account/TeamParts.h"
 #include "Sidecar/Areas/Settings/AskedPage.h"
 #include "Sidecar/Areas/Storage/LeftStorage.h"
+#include "Sidecar/Core/StateWords.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/NetworkWatch.h"
 #include "Sidecar/Shell/Parts.h"
@@ -729,6 +730,14 @@ void AddPlaceSamples(Areas& areas) {
   areas.AddPreview("place-lost-keys", {.section = Section::Account, .detail = [lost](const ScreenContext& context) {
                                          return std::make_shared<PlacePreview>(context, lost);
                                        }});
+  DesktopDaemon::View unpaid;
+  unpaid.state = "unavailable";
+  unpaid.reasonId = "not_paired";
+  unpaid.actionId = "pair";
+  unpaid.actionErrorId = std::string(kTeamUnpaid);
+  areas.AddPreview("place-team-unpaid", {.section = Section::Account, .detail = [unpaid](const ScreenContext& context) {
+                                           return std::make_shared<PlacePreview>(context, unpaid);
+                                         }});
 }
 
 void AddWaitingSamples(Areas& areas) {

@@ -11,6 +11,7 @@
 #include "Sidecar/Areas/Account/Account.h"
 #include "Sidecar/Areas/Account/TeamParts.h"
 #include "Sidecar/Areas/Account/TeamWords.h"
+#include "Sidecar/Core/OneMore.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/Links.h"
 #include "Sidecar/Shell/Parts.h"
@@ -104,8 +105,8 @@ class BridgeSignInScreen final : public ControllerScreen<Controller, Snapshot> {
   void Draw(const Snapshot* snapshot) override {
     drawn_ = snapshot ? std::optional<Snapshot>(*snapshot) : std::nullopt;
     if (snapshot && !snapshot->host.empty()) SetTitle(NameText(snapshot->host));
-    route_.Keep(snapshot ? ValuesOf(snapshot->routes).size() : 0);
-    invite_.Keep(snapshot ? ValuesOf(snapshot->invites).size() : 0);
+    route_.more.Held(snapshot ? ValuesOf(snapshot->routes).size() : 0);
+    invite_.more.Held(snapshot ? ValuesOf(snapshot->invites).size() : 0);
     DrawColumn();
     std::vector<kit::Action> foot;
     // a save whose payments haven't ended yet is opened again by the same button
@@ -123,22 +124,12 @@ class BridgeSignInScreen final : public ControllerScreen<Controller, Snapshot> {
   }
 
  private:
-  // A field for one more of a list: what was typed stays until it was taken.
+  // A field for one more of a list.
   struct More {
     std::string key;
     hstring label;
     std::function<void(const std::string&)> add;
-    std::string typed;
-    int64_t fill = 1;
-    size_t held = 0;
-
-    // It was taken once the list holds another number.
-    void Keep(size_t count) {
-      if (std::exchange(held, count) == count) return;
-      typed.clear();
-      ++fill;
-    }
-    bool empty() const { return typed.find_first_not_of(" \t\r\n") == std::string::npos; }
+    OneMore more;
   };
 
   void DrawColumn() {
@@ -271,25 +262,26 @@ class BridgeSignInScreen final : public ControllerScreen<Controller, Snapshot> {
     if (now.can_edit_rules) AddMore(items, invite_, now.invite_error_id);
   }
 
-  void AddMore(std::vector<kit::Item>& items, More& more, const std::string& errorId) {
-    const auto add = [&more] {
-      if (!more.empty()) more.add(more.typed);
+  void AddMore(std::vector<kit::Item>& items, More& field, const std::string& errorId) {
+    OneMore& more = field.more;
+    const auto add = [&field] {
+      if (field.more.Ask()) field.add(field.more.typed());
     };
-    items.push_back({.key = more.key,
-                     .part = kit::Field{.label = more.label,
-                                        .text = winrt::to_hstring(more.typed),
-                                        .fill = more.fill,
+    items.push_back({.key = field.key,
+                     .part = kit::Field{.label = field.label,
+                                        .text = winrt::to_hstring(more.typed()),
+                                        .fill = more.fill(),
                                         .line = FieldWords(errorId),
                                         .tone = errorId.empty() ? kit::Tone::Neutral : kit::Tone::Danger,
                                         .edited =
                                             [this, &more](std::string text) {
                                               const bool before = more.empty();
-                                              more.typed = std::move(text);
+                                              more.Type(std::move(text));
                                               // the button follows whether there is anything to add
                                               if (more.empty() != before) DrawColumn();
                                             },
                                         .entered = add}});
-    items.push_back({.key = more.key + "-add",
+    items.push_back({.key = field.key + "-add",
                      .part = kit::Actions{{{.label = Loc("add"), .run = add, .enabled = !more.empty()}}}});
   }
 

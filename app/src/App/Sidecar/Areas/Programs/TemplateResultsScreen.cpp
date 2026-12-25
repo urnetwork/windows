@@ -28,9 +28,9 @@ using Snapshot = urnet::SidecarTemplateResultsSnapshot;
 using Check = urnet::SidecarTemplateCheckRow;
 using Finding = urnet::SidecarTemplateFinding;
 
-// of the two drafts, whose changed rule is open
-constexpr char kAgentsRule[] = "agents-rule";
-constexpr char kRepositoryRule[] = "repository-rule";
+// the sheets: what one draft changes, by its kind, and the skill that was written
+std::string RuleKeyOf(const std::string& draftKind) { return draftKind + "-rule"; }
+constexpr char kSkill[] = "skill";
 
 constexpr double kMillisPerMinute = 60'000;
 
@@ -53,14 +53,53 @@ hstring VerdictWords(const urnet::SidecarTemplateEffect& effect) {
     return Say("templates_verdict_points", std::wstring{Loc("templates_hurts")}, PointsIn(effect.gain_points));
   }
   if (effect.verdict == urnet::SidecarTemplateCostsMore) return Loc("templates_costs");
+  // no points: its text wasn't judged
+  if (effect.verdict == urnet::SidecarTemplateRarelyOpened) return Loc("templates_rarely_opened");
   return Say("templates_verdict_none", CountIn(effect.up_to_points));
+}
+// The verdict, or why there is none: a library may need no skill, or its draft was dropped.
+hstring ReportWords(const urnet::SidecarTemplateReport& report) {
+  if (report.effect) return VerdictWords(*report.effect);
+  if (report.teach_state_id == urnet::SidecarTemplateTeachNotNeeded) return Loc("templates_teach_not_needed");
+  return Loc("templates_draft_dropped");
+}
+
+hstring DraftTitle(const std::string& kind) {
+  if (kind == urnet::SidecarTemplateDraftAgents) return Loc("templates_agents");
+  if (kind == urnet::SidecarTemplateDraftDescription) return Loc("templates_draft_description");
+  return Loc("templates_repo_draft");
+}
+
+// "Opened in 31 of 36 runs", with the runs that nothing is known of beside it and in no rate.
+hstring OpenedWords(const std::optional<urnet::SidecarTemplateOpenings>& openings) {
+  if (!openings) return {};
+  hstring rate;
+  hstring notKnown;
+  if (0 < openings->known_count) {
+    rate = Say("templates_opened", CountIn(openings->opened_count), CountIn(openings->known_count));
+  }
+  if (0 < openings->not_known_count) {
+    notKnown = SayCount("templates_opened_not_known", openings->not_known_count, CountIn(openings->not_known_count));
+  }
+  return FactsLine({rate, notKnown});
+}
+
+// Those that say something, each on a line of its own.
+hstring LinesOf(const std::vector<hstring>& lines) {
+  std::wstring all;
+  for (const hstring& line : lines) {
+    if (line.empty()) continue;
+    if (!all.empty()) all += L"\n";
+    all += line;
+  }
+  return hstring{all};
 }
 
 hstring CheckName(const Check& check) { return FactsLine({NameText(check.tool), NameText(check.language)}); }
 
 // The sdk has no address for a pull request, so its row opens nothing.
-kit::Row PullRow(const char* at, const urnet::SidecarTemplatePull& pull, const hstring& what) {
-  return {.key = at, .title = NameText(pull.name), .whole = true, .supporting = FactsLine({what, PullWords(pull.ci)})};
+kit::Row PullRow(std::string at, const urnet::SidecarTemplatePull& pull, const hstring& what) {
+  return {.key = std::move(at), .title = NameText(pull.name), .whole = true, .supporting = FactsLine({what, PullWords(pull.ci)})};
 }
 
 class ResultsScreen final : public ControllerScreen<Controller, Snapshot> {
@@ -68,16 +107,16 @@ class ResultsScreen final : public ControllerScreen<Controller, Snapshot> {
   ResultsScreen(const ScreenContext& context, bool reporting)
       : ControllerScreen(context, reporting ? Loc("templates_evaluation") : Loc("templates_checks")),
         reporting_(reporting),
-        sheet_([this](const std::string& sheet) { return RuleSheet(sheet); }, [this](const std::string&) { OpenRule({}); }) {}
+        sheet_([this](const std::string&) { return SheetNow(); }, [this](const std::string&) { OpenSheet({}); }) {}
 
   void OpenController() {
     Open([id = route().argument, reporting = reporting_](const urnet::Sidecar& sidecar, const urnet::Api& api) {
       return reporting ? sidecar.openTemplateReportViewController(api, id) : sidecar.openTemplateChecksViewController(api, id);
     });
   }
-  // What one draft changes in the rule, "" for none.
-  void OpenRule(const std::string& rule) {
-    open_ = rule;
+  // What one draft changes, or the skill that was written; "" for none.
+  void OpenSheet(const std::string& sheet) {
+    open_ = sheet;
     DrawSheet();
   }
 
@@ -202,107 +241,172 @@ class ResultsScreen final : public ControllerScreen<Controller, Snapshot> {
 
   // ---- the report ----
 
-  // The verdict first and in words, then with and without the rule, then how it was
-  // measured.
+  // The verdict first and in words, then with and without the rule or the skill, then how
+  // it was measured.
   void AddReport(std::vector<kit::Item>& items, const urnet::SidecarTemplateReport& report) {
-    const urnet::SidecarTemplateEffect effect = report.effect.value_or(urnet::SidecarTemplateEffect{});
-    kit::Group verdict{
-        {{.key = "verdict", .title = VerdictWords(effect), .whole = true, .supporting = PathText(report.path)}}};
-    if (report.removal) verdict.rows.push_back(PullRow("removal", *report.removal, Loc("templates_removes_rule")));
+    const bool ofSkill = !report.skill.empty();
+    // where no skill was written, its path is no file
+    const bool unwritten = !report.effect && !report.library.empty();
+    kit::Group verdict{{{.key = "verdict",
+                         .title = ReportWords(report),
+                         .whole = true,
+                         .supporting = unwritten ? NameText(report.library) : PathText(report.path)}}};
+    if (report.effect && report.effect->clearer_description) {
+      verdict.rows.push_back({.key = "clearer", .title = Loc("templates_opened_clearer"), .whole = true});
+    }
+    if (report.removal) {
+      verdict.rows.push_back(
+          PullRow("removal", *report.removal, Loc(ofSkill ? "templates_removes_skill" : "templates_removes_rule")));
+    }
+    if (report.effect && !report.library.empty()) AddTaught(verdict, report);
     items.push_back({.key = "verdict", .part = std::move(verdict)});
     kit::Group scores;
     for (const auto& score : ValuesOf(report.scores)) {
-      const bool without = scores.rows.empty();
-      scores.rows.push_back(RowOf(score, without ? Loc("templates_without_rule") : NameText(score.text),
-                                  "score-" + std::to_string(scores.rows.size())));
+      const size_t at = scores.rows.size();
+      hstring wording = NameText(score.text);
+      // the first runs are always the ones without; a skill's text is a whole file
+      if (at == 0) wording = Loc(ofSkill ? "templates_without_skill" : "templates_without_rule");
+      if (at == 1 && ofSkill) wording = Loc("templates_with_skill");
+      const hstring opened = at == 1 && report.always_read ? Loc("templates_always_read") : OpenedWords(score.openings);
+      scores.rows.push_back(RowOf(score, wording, opened, "score-" + std::to_string(at)));
     }
     if (!scores.rows.empty()) {
-      items.push_back({.key = "scores-title", .part = kit::SectionTitle{Loc("templates_wordings")}});
+      items.push_back({.key = "scores-title",
+                       .part = kit::SectionTitle{Loc(ofSkill ? "templates_skill_wordings" : "templates_wordings")}});
       items.push_back({.key = "scores", .part = std::move(scores)});
     }
     for (const auto& draft : ValuesOf(report.drafts)) AddDraft(items, draft);
-    AddMeasured(items, report, effect);
+    if (0 < report.dropped_draft_count) {
+      items.push_back({.key = "dropped", .part = kit::Note{Loc("templates_draft_dropped")}});
+    }
+    AddMeasured(items, report);
   }
-  static kit::Row RowOf(const urnet::SidecarTemplateScore& score, const hstring& wording, std::string at) {
+  // The skill that was written for a library, which opens whole, and the pull request that
+  // adds it.
+  void AddTaught(kit::Group& group, const urnet::SidecarTemplateReport& report) {
+    const hstring split = Say("templates_teach_split", CountIn(static_cast<int64_t>(ValuesOf(report.drafted_from).size())),
+                              CountIn(static_cast<int64_t>(ValuesOf(report.tasks).size())));
+    kit::Row skill{.key = kSkill,
+                   .title = NameText(report.skill),
+                   .whole = true,
+                   .supporting = LinesOf({NameText(report.library), split})};
+    if (report.skill_lines) {
+      skill.end = kit::End::Go();
+      skill.press = [this] { OpenSheet(kSkill); };
+    }
+    group.rows.push_back(std::move(skill));
+    if (report.addition) {
+      group.rows.push_back(PullRow("addition", *report.addition,
+                                   FactsLine({Loc("templates_adds_skill"), Loc("templates_draft_pull")})));
+    }
+  }
+  static kit::Row RowOf(const urnet::SidecarTemplateScore& score, const hstring& wording, const hstring& opened,
+                        std::string at) {
     // the rule's own words are a sentence or more, and stand whole under the figure
-    std::wstring under{wording};
-    under += L"\n";
-    under += FactsLine({Say("templates_pass_all", InSentence(PartText(score.pass_all))),
-                        score.has_per_pass
-                            ? hstring{std::wstring{Loc("templates_per_pass")} + L" " + PriceIn(score.nano_usd_per_pass)}
-                            : hstring{},
-                        score.has_per_pass ? WaitText(std::llround(score.minutes_per_pass * kMillisPerMinute)) : hstring{}});
-    return {.key = std::move(at), .title = PartText(score.pass), .supporting = hstring{under}};
+    std::vector<hstring> under{
+        wording,
+        FactsLine({Say("templates_pass_all", InSentence(PartText(score.pass_all))),
+                   score.has_per_pass
+                       ? hstring{std::wstring{Loc("templates_per_pass")} + L" " + PriceIn(score.nano_usd_per_pass)}
+                       : hstring{},
+                   score.has_per_pass ? WaitText(std::llround(score.minutes_per_pass * kMillisPerMinute)) : hstring{}}),
+        opened};
+    // the model chose those runs: it stands under the rate and is no verdict
+    if (score.openings && score.openings->has_gain) {
+      under.push_back(Say("templates_opened_gain", PointsIn(score.openings->gain_points)));
+      under.push_back(Loc("templates_opened_gain_note"));
+    }
+    return {.key = std::move(at), .title = PartText(score.pass), .supporting = LinesOf(under)};
   }
   void AddDraft(std::vector<kit::Item>& items, const urnet::SidecarTemplateDraft& draft) {
-    const std::string rule = draft.for_agents ? kAgentsRule : kRepositoryRule;
+    const std::string rule = RuleKeyOf(draft.kind_id);
     kit::Group group{{{.key = rule + "-verdict",
                        .title = VerdictWords(draft.effect.value_or(urnet::SidecarTemplateEffect{})),
                        .whole = true,
                        .supporting = NameText(draft.model)}}};
     if (draft.before && draft.after) {
+      const hstring before = OpenedWords(draft.before->openings);
+      const hstring after = OpenedWords(draft.after->openings);
       group.rows.push_back({.key = rule + "-rate",
                             .title = Loc("templates_pass_rate"),
+                            .supporting = before.empty() || after.empty()
+                                              ? LinesOf({before, after})
+                                              : FromTo(hstring{InSentence(before)}, L" \x2192 ", hstring{InSentence(after)}),
                             .end = kit::End::Value(FromTo(PartText(draft.before->pass), L" \x2192 ", PartText(draft.after->pass)))});
     }
     group.rows.push_back({.key = rule,
                           .title = Loc("templates_changed_rule"),
                           .end = kit::End::Go(),
-                          .press = [this, rule] { OpenRule(rule); }});
-    if (draft.pull) group.rows.push_back(PullRow(draft.for_agents ? "agents-pull" : "repository-pull", *draft.pull, {}));
-    items.push_back({.key = rule + "-title",
-                     .part = kit::SectionTitle{draft.for_agents ? Loc("templates_agents") : Loc("templates_repo_draft")}});
+                          .press = [this, rule] { OpenSheet(rule); }});
+    if (draft.pull) group.rows.push_back(PullRow(rule + "-pull", *draft.pull, {}));
+    items.push_back({.key = rule + "-title", .part = kit::SectionTitle{DraftTitle(draft.kind_id)}});
     items.push_back({.key = rule, .part = std::move(group)});
   }
-  static void AddMeasured(std::vector<kit::Item>& items, const urnet::SidecarTemplateReport& report,
-                          const urnet::SidecarTemplateEffect& effect) {
+  static void AddMeasured(std::vector<kit::Item>& items, const urnet::SidecarTemplateReport& report) {
     kit::Group group;
     const auto fact = [&group](const char* at, const hstring& title, const hstring& text) {
       group.rows.push_back({.key = at, .title = title, .end = kit::End::Value(text)});
     };
-    fact("interval", Loc("templates_interval"), FromTo(PartText(effect.low), L" \x2013 ", PartText(effect.high)));
-    fact("margin", Loc("templates_margin"), PartText(effect.margin));
-    fact("minimum", Loc("templates_minimum"), ShareText(effect.minimum_points));
-    fact("spread", Loc("templates_spread"), PartText(effect.wording_spread));
+    // none where nothing was compared
+    if (report.effect) {
+      const urnet::SidecarTemplateEffect& effect = *report.effect;
+      fact("interval", Loc("templates_interval"), FromTo(PartText(effect.low), L" \x2013 ", PartText(effect.high)));
+      fact("margin", Loc("templates_margin"), PartText(effect.margin));
+      fact("minimum", Loc("templates_minimum"), ShareText(effect.minimum_points));
+      fact("spread", Loc("templates_spread"), PartText(effect.wording_spread));
+    }
     fact("runs", Loc("templates_runs"), hstring{CountIn(report.total_run_count)});
     group.rows.push_back({.key = "model",
                           .title = Loc("bot_run_models_title"),
                           .supporting = NameText(report.cli),
                           .end = kit::End::Value(NameText(report.model))});
     group.rows.push_back({.key = "tasks", .title = Loc("templates_tasks"), .supporting = NamesText(report.tasks)});
-    group.rows.push_back({.key = "digest",
-                          .title = winrt::to_hstring(report.sha256),
-                          .code = true,
-                          .whole = true,
-                          .supporting = Loc("programs_file_digest")});
+    if (!report.sha256.empty()) {
+      group.rows.push_back({.key = "digest",
+                            .title = winrt::to_hstring(report.sha256),
+                            .code = true,
+                            .whole = true,
+                            .supporting = Loc("programs_file_digest")});
+    }
     items.push_back({.key = "measured-title", .part = kit::SectionTitle{Loc("templates_how_measured")}});
     items.push_back({.key = "measured", .part = std::move(group)});
   }
 
-  // ---- what a draft changes ----
+  // ---- what a draft changes, and the skill that was written ----
 
   const urnet::SidecarTemplateDraft* DraftNow() const {
     if (open_.empty() || !shown_ || !shown_->report) return nullptr;
     for (const auto& draft : ValuesOf(shown_->report->drafts)) {
-      if (open_ == (draft.for_agents ? kAgentsRule : kRepositoryRule)) return &draft;
+      if (open_ == RuleKeyOf(draft.kind_id)) return &draft;
     }
     return nullptr;
   }
-  void DrawSheet() { sheet_.Show(root(), context(), DraftNow() ? open_ : std::string()); }
-  SheetParts RuleSheet(const std::string&) {
+  bool ShowsSkill() const { return open_ == kSkill && shown_ && shown_->report && shown_->report->skill_lines; }
+  void DrawSheet() { sheet_.Show(root(), context(), ShowsSkill() || DraftNow() ? open_ : std::string()); }
+  SheetParts SheetNow() const {
+    if (ShowsSkill()) {
+      const urnet::SidecarTemplateReport& report = *shown_->report;
+      return LinesSheet(NameText(report.skill), ValuesOf(report.skill_lines), NamesText(report.drafted_from),
+                        NamesText(report.tasks));
+    }
     const urnet::SidecarTemplateDraft& draft = *DraftNow();
-    SheetParts parts{.title = Loc("templates_changed_rule")};
-    parts.items.push_back(DiffItem("lines", ValuesOf(draft.lines)));
-    parts.items.push_back(
-        {.key = "tasks",
-         .part = kit::Facts{{{Loc("templates_drafted"), NamesText(draft.drafted_from)},
-                             {Loc("templates_measured"), NamesText(draft.measured_on)}}}});
+    return LinesSheet(Loc("templates_changed_rule"), ValuesOf(draft.lines), NamesText(draft.drafted_from),
+                      NamesText(draft.measured_on));
+  }
+  // The lines, and the tasks that they were drafted from and measured on.
+  static SheetParts LinesSheet(const hstring& title, const std::vector<urnet::SidecarDiffLine>& lines,
+                               const hstring& draftedFrom, const hstring& measuredOn) {
+    SheetParts parts{.title = title};
+    parts.items.push_back(DiffItem("lines", lines));
+    parts.items.push_back({.key = "tasks",
+                           .part = kit::Facts{{{Loc("templates_drafted"), draftedFrom},
+                                               {Loc("templates_measured"), measuredOn}}}});
     return parts;
   }
 
   const bool reporting_;
   std::optional<Snapshot> shown_;
-  // the draft whose changed rule is open, "" for none
+  // the sheet that is open, "" for none
   std::string open_;
   // last, so it closes while what it draws still stands
   OneSheet sheet_;
@@ -318,18 +422,23 @@ void AddTemplateResults(Areas& areas) {
       return screen;
     });
   }
-  const auto add = [&areas](const char* name, Snapshot sample, bool reporting, const std::string& rule = {}) {
-    AddBotPreview(areas, name, {}, [sample = std::move(sample), reporting, rule](const ScreenContext& context) {
+  const auto add = [&areas](const char* name, Snapshot sample, bool reporting, const std::string& sheet = {}) {
+    AddBotPreview(areas, name, {}, [sample = std::move(sample), reporting, sheet](const ScreenContext& context) {
       auto screen = std::make_shared<ResultsScreen>(context, reporting);
       screen->ShowSample(sample);
-      if (!rule.empty()) screen->OpenRule(rule);
+      if (!sheet.empty()) screen->OpenSheet(sheet);
       return screen;
     });
   };
   add("programs.checks", SampleTemplateChecks(), false);
   add("programs.checks-none", SampleNoChecks(), false);
   add("programs.report", SampleTemplateReport(), true);
-  add("programs.report-rule", SampleTemplateReport(), true, kRepositoryRule);
+  add("programs.report-rule", SampleTemplateReport(), true, RuleKeyOf(urnet::SidecarTemplateDraftRepository));
+  add("programs.report-skill", SampleSkillReport(), true);
+  add("programs.report-library", SampleLibraryReport(urnet::SidecarTemplateTeachMeasured), true);
+  add("programs.report-library-skill", SampleLibraryReport(urnet::SidecarTemplateTeachMeasured), true, kSkill);
+  add("programs.report-library-not-needed", SampleLibraryReport(urnet::SidecarTemplateTeachNotNeeded), true);
+  add("programs.report-library-dropped", SampleLibraryReport(urnet::SidecarTemplateTeachDropped), true);
 }
 
 }  // namespace urnw::sidecar::bot

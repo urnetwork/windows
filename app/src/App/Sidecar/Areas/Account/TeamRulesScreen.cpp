@@ -911,6 +911,26 @@ Waiting SampleWaiting() {
   return change;
 }
 
+// A new device that a recovery lets in after its time. An Owner's takes no other signature.
+Waiting SampleRecovery(bool owner) {
+  Waiting change;
+  change.key = "waits";
+  change.change_id = urnet::SidecarTeamChangeDeviceAdmit;
+  change.subject = SamplePerson("sam@northwind.example");
+  change.subject->device_id = "3";
+  change.subject->device_name = "New laptop";
+  urnet::SidecarTeamAccessSubject signer = SamplePerson("sam@northwind.example");
+  signer.recovery = true;
+  change.signers = std::vector<urnet::SidecarTeamAccessSubject>{std::move(signer)};
+  change.signed_count = 1;
+  change.needed_count = owner ? 1 : 2;
+  change.ends_millis = 1'798'000'000'000;
+  change.recovery_wait = true;
+  change.recovery_owner = owner;
+  change.reason_id = "on_approvals";
+  return change;
+}
+
 Snapshot Sample() {
   Snapshot snapshot;
   snapshot.read = SampleRead("content");
@@ -1121,6 +1141,11 @@ void AddTeamRules(Areas& areas) {
   waits.own_sessions->state_id = urnet::SidecarTeamOwnSessionsSome;
   add("team-rules-waiting", waits);
   add("team-rules-waiting-one", waits, Over::Change, "waits");
+  Snapshot recovery = waits;
+  recovery.waiting = std::vector<Waiting>{SampleRecovery(false)};
+  add("team-rules-recovery", recovery, Over::Change, "waits");
+  recovery.waiting = std::vector<Waiting>{SampleRecovery(true)};
+  add("team-rules-recovery-owner", std::move(recovery), Over::Change, "waits");
   Snapshot signs = waits;
   Sign sign;
   sign.id = 1;

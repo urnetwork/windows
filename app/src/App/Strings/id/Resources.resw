@@ -1810,11 +1810,11 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: files in the share that could not be searched for secrets.</comment>
   </data>
   <data name="approval_field_host_runs" xml:space="preserve">
-    <value>Berkas yang diubah dan dijalankan server Git</value>
+    <value>File yang diubah dan dijalankan server Git</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the names of changed files that tell the git host what to run, a build or a test.</comment>
   </data>
   <data name="approval_field_host_runs_more" xml:space="preserve">
-    <value>Berkas lain seperti itu</value>
+    <value>File lain seperti itu</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: more changed files that tell the git host what to run, beside those listed.</comment>
   </data>
   <data name="approval_field_idle_stop" xml:space="preserve">
@@ -1890,7 +1890,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the time of the last entry of the app’s log.</comment>
   </data>
   <data name="approval_field_mail_domain" xml:space="preserve">
-    <value>Surel ke</value>
+    <value>Email ke</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a domain, the part of an email address after the @: mail to it could go through a server that can’t prove who it is.</comment>
   </data>
   <data name="approval_field_may_call" xml:space="preserve">
@@ -2210,7 +2210,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: how many of these steps were marked as suspicious.</comment>
   </data>
   <data name="approval_field_takes_mails" xml:space="preserve">
-    <value>Surel di dalamnya</value>
+    <value>Email di dalamnya</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a number: how many emails the content that goes along holds.</comment>
   </data>
   <data name="approval_field_takes_outside" xml:space="preserve">
@@ -2538,7 +2538,7 @@
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. Who can run commands inside the enclave. Cathedral is the proper name of a provider. The same words as compute_holder_cathedral.</comment>
   </data>
   <data name="approval_note_cathedral_reads_mail" xml:space="preserve">
-    <value>Cathedral dan siapa pun yang memiliki kunci akun URnetwork dapat membaca surel ini, termasuk pesan pengaturan ulang kata sandi.</value>
+    <value>Cathedral dan siapa pun yang memiliki kunci akun URnetwork dapat membaca email ini, termasuk pesan pengaturan ulang kata sandi.</value>
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. For an enclave that sorts the network’s mail on Cathedral’s machines. Cathedral is the proper name of a provider.</comment>
   </data>
   <data name="approval_note_check_always" xml:space="preserve">
@@ -2710,7 +2710,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, for a repository whose request this device can’t read whole.</comment>
   </data>
   <data name="approval_note_does_host_runs" xml:space="preserve">
-    <value>Push ini mengubah berkas yang memberi tahu server Git apa yang harus dijalankan.</value>
+    <value>Push ini mengubah file yang memberi tahu server Git apa yang harus dijalankan.</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, after the one that says what the push does: it changes build or test files, which the git host runs.</comment>
   </data>
   <data name="approval_note_does_import" xml:space="preserve">
@@ -2780,6 +2780,22 @@
   <data name="approval_note_does_raise_budget" xml:space="preserve">
     <value>Setelah ini, pengeluaran bisa mencapai anggaran baru.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An agent asks for more money to spend; the new amount stands on the page.</comment>
+  </data>
+  <data name="approval_note_does_recover_ask" xml:space="preserve">
+    <value>Seseorang menggunakan kode pemulihan orang ini. Tanyakan kepadanya lewat cara lain apakah itu memang dia.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with another person’s recovery code, and of the device that it wants to let in: the first sentence. this person = the one whose code it is, named on the page where known. A thief may have the code, so the reader asks the person directly, for example by phone, and not through this network.</comment>
+  </data>
+  <data name="approval_note_does_recover_cosign" xml:space="preserve">
+    <value>Perangkat baru mendapat akses setelah tiga hari berlalu dan cukup banyak admin menandatangani, kecuali dihentikan oleh seorang Pemilik atau perangkat lain milik orang ini.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, where the code alone isn’t enough, for example because a newer recovery with the same code waits: what it takes until the new device gets in, a sentence under Recovery started. this person = the Owner whose code it is.</comment>
+  </data>
+  <data name="approval_note_does_recover_from" xml:space="preserve">
+    <value>Perangkat bisa mendapat akses mulai {}.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started, and of the device that it wants to let in: the last sentence. {time} is a date and a time as the app writes them, three days after the recovery started. The device can’t get in before it; it may take signatures too, which another sentence says.</comment>
+  </data>
+  <data name="approval_note_does_recover_mine" xml:space="preserve">
+    <value>Seseorang menggunakan kode pemulihan Anda. Jika itu bukan Anda, pemulihan harus dihentikan sebelum perangkat mendapat akses.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started (Recovery started), on another device of the person whose recovery code was used: the first sentence. It may be the person who did it, or a thief. The device is the new one that the recovery lets in.</comment>
   </data>
   <data name="approval_note_does_recover_owner" xml:space="preserve">
     <value>Perangkat baru mendapat akses tiga hari setelah pemulihan dimulai, kecuali dihentikan oleh seorang Pemilik atau perangkat lain milik orang ini.</value>
@@ -2898,7 +2914,7 @@
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The holder is whoever physically controls the machine the enclave runs on. The same words as compute_holder_notice.</comment>
   </data>
   <data name="approval_note_holder_reads_mail" xml:space="preserve">
-    <value>Pemegangnya bisa membaca surel yang diterima mesin untuk setiap anggota.</value>
+    <value>Pemegangnya bisa membaca email yang diterima mesin untuk setiap anggota.</value>
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. Under approval_note_holder_reads, for an enclave that sorts the network’s mail. The same words as compute_holder_indexer.</comment>
   </data>
   <data name="approval_note_host_international" xml:space="preserve">
@@ -2914,15 +2930,15 @@
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own.</comment>
   </data>
   <data name="approval_note_import_reads_all" xml:space="preserve">
-    <value>Ini dapat membaca file, surel, kalender, dan riwayat Anda. Ini bertanya sebelum menulis atau mengirim.</value>
+    <value>Ini dapat membaca file, email, kalender, dan riwayat Anda. Ini bertanya sebelum menulis atau mengirim.</value>
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own. Under approval_note_import_offline: what the imported skills can read in this version.</comment>
   </data>
   <data name="approval_note_import_reads_repos" xml:space="preserve">
-    <value>Ini dapat membaca repositori dan riwayat Anda. Ini bertanya sebelum membaca surel, kalender, layanan, atau file pribadi Anda, dan sebelum menulis atau mengirim.</value>
+    <value>Ini dapat membaca repositori dan riwayat Anda. Ini bertanya sebelum membaca email, kalender, layanan, atau file pribadi Anda, dan sebelum menulis atau mengirim.</value>
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own. Under approval_note_import_online: what the imported skills can read in this version. Repos are the person’s own, stored in URnetwork.</comment>
   </data>
   <data name="approval_note_indexer_reads_mail" xml:space="preserve">
-    <value>Ini akan membaca surel masuk setiap anggota, dan setiap kotak surat yang aksesnya diberikan anggota.</value>
+    <value>Ini akan membaca email masuk setiap anggota, dan setiap kotak surat yang aksesnya diberikan anggota.</value>
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The enclave would sort mail for the whole network. A mailbox is read only where its member gives access.</comment>
   </data>
   <data name="approval_note_instead_device" xml:space="preserve">
@@ -7785,7 +7801,7 @@ cara yang benar</value>
     <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The question before it is deleted.</comment>
   </data>
   <data name="burner_indexer_disclosure" xml:space="preserve">
-    <value>Baca dan setujui dulu pengungkapan penyedia ini di Setelan.</value>
+    <value>Baca dan setujui dulu pengungkapan penyedia ini di Pengaturan.</value>
     <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Why it cannot be given this member's mailbox yet: the company that rents the machine has a notice about what it could see, which the person reads and accepts first, in Settings.</comment>
   </data>
   <data name="burner_indexer_keeper" xml:space="preserve">
@@ -8249,8 +8265,8 @@ cara yang benar</value>
     <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The placeholder {domain} is the part of an email address after the @, such as example.com.</comment>
   </data>
   <data name="burner_outcome_queued" xml:space="preserve">
-    <value>Menunggu salah satu komputer Anda mengirimnya.</value>
-    <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The phone cannot send mail to the internet itself: one of the person's own computers does.</comment>
+    <value>Menunggu perangkat Anda yang lain mengirimnya.</value>
+    <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. This device doesn't send it itself: another of the person's own devices, the one that keeps their mail, does, as soon as it runs.</comment>
   </data>
   <data name="burner_outcome_queued_here" xml:space="preserve">
     <value>Mengirim…</value>
@@ -9857,7 +9873,7 @@ cara yang benar</value>
     <comment>Cloud setup, what to make: what the cloud can see of a confidential machine. A disclosure: keep every part.</comment>
   </data>
   <data name="cloud_sees_vm" xml:space="preserve">
-    <value>VM standar. Seperti server sewaan mana pun, {} dapat membaca memorinya, tempat kunci untuk surel dan pencarian Anda berada. Disknya hanya berisi data tersegel.</value>
+    <value>VM standar. Seperti server sewaan mana pun, {} dapat membaca memorinya, tempat kunci untuk email dan pencarian Anda berada. Disknya hanya berisi data tersegel.</value>
     <comment>Cloud setup, what to make: what the cloud can see of a standard machine. A disclosure: keep every part. cloud is the cloud's name.</comment>
   </data>
   <data name="cloud_setup_empty" xml:space="preserve">
@@ -10151,6 +10167,10 @@ cara yang benar</value>
   <data name="compute_launch_name_needed" xml:space="preserve">
     <value>Beri nama enclave dulu.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: the new enclave has no name yet.</comment>
+  </data>
+  <data name="compute_launch_no_room" xml:space="preserve">
+    <value>Jaringan dengan paket gratis tidak dapat menyewa komputer cloud dari kami, karena persetujuannya tetap di perangkat Anda sendiri. Anda dapat menyiapkannya di akun Google Cloud atau AWS Anda sendiri.</value>
+    <comment>The sheet that starts an enclave (T67 in DESIGN-UI.md), a private cloud computer: in place of the list of sellers, and as the reason why the button is off, for a network on the free plan. Its approvals are kept on the person's own devices, where our servers can't check them, so we rent it no machine. The person can still use an account of their own at Google Cloud or AWS.</comment>
   </data>
   <data name="compute_launch_no_sellers" xml:space="preserve">
     <value>Saat ini tidak ada penjual yang menawarkan mesin ini.</value>
@@ -10761,7 +10781,7 @@ cara yang benar</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). Reserved until the first value · the second value</comment>
   </data>
   <data name="compute_tier_retention" xml:space="preserve">
-    <value>Berkas tersimpan dapat bertahan hingga 30 hari setelah Anda menghapusnya atau saldo Anda habis. Biayanya disisihkan sekarang, dan kembali saat Anda menyimpan lebih sedikit.</value>
+    <value>File tersimpan dapat bertahan hingga 30 hari setelah Anda menghapusnya atau saldo Anda habis. Biayanya disisihkan sekarang, dan kembali saat Anda menyimpan lebih sedikit.</value>
     <comment>The compute balance page and the compute plan sheets (T7 and T63 to T67 in DESIGN-UI.md): why an amount is set aside for storage (COMPUTE §48.11). It is one month of what is stored, held once and returned as less is stored, and is not the monthly cost, which is charged beside it.</comment>
   </data>
   <data name="compute_tier_return" xml:space="preserve">
@@ -19787,7 +19807,7 @@ yang berjalan di perangkat komunitas di banyak pilihan negara.</value>
     <comment>Android privacy settings and secure prompts. The redacted text.</comment>
   </data>
   <data name="private_repository" xml:space="preserve">
-    <value>Juga ada dalam nama berkas di {}. Nama berkas tidak akan berubah.</value>
+    <value>Juga ada dalam nama file di {}. Nama file tidak akan berubah.</value>
     <comment>A redaction also affects a file name. The repository URL is safe to show. Omit the file name.</comment>
   </data>
   <data name="private_rescan" xml:space="preserve">
@@ -20131,7 +20151,7 @@ yang berjalan di perangkat komunitas di banyak pilihan negara.</value>
     <comment>The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. Messages in the program’s past sessions: what the person and the agents wrote and what the tools answered.</comment>
   </data>
   <data name="programs_count_omitted" xml:space="preserve">
-    <value>Berkas yang tidak disertakan</value>
+    <value>File yang tidak disertakan</value>
     <comment>The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. Files that stay out, such as pictures: the safety check can’t look into them and nobody chose them.</comment>
   </data>
   <data name="programs_count_pages" xml:space="preserve">
@@ -20143,7 +20163,7 @@ yang berjalan di perangkat komunitas di banyak pilihan negara.</value>
     <comment>The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. Sessions that the person kept private, so they are not in the file.</comment>
   </data>
   <data name="programs_count_reads" xml:space="preserve">
-    <value>Pembacaan berkas</value>
+    <value>Pembacaan file</value>
     <comment>The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. How many times the agents read a file.</comment>
   </data>
   <data name="programs_count_searches" xml:space="preserve">
@@ -20747,11 +20767,11 @@ yang berjalan di perangkat komunitas di banyak pilihan negara.</value>
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program by link: the heading over the member's devices that answer the link.</comment>
   </data>
   <data name="programs_share_accounts_history" xml:space="preserve">
-    <value>Siapa saja dengan akun URnetwork kemudian dapat membaca sesi-sesi sebelumnya beserta berkasnya.</value>
+    <value>Siapa saja dengan akun URnetwork kemudian dapat membaca sesi-sesi sebelumnya beserta filenya.</value>
     <comment>The Bot tab’s page that shares a program by link (T16 in DESIGN-UI.md). A program is a saved set of AI agents. Under the switch that puts the program’s history in the file, while the link is for anyone with a URnetwork account. The history is what the agents and the person wrote in past sessions, with the files they used.</comment>
   </data>
   <data name="programs_share_accounts_notice" xml:space="preserve">
-    <value>Mereka dapat membaca petunjuk lengkap setiap agen. Berkas dibagikan sebagaimana ditulis: nama, alamat, nama folder, dan catatan di dalamnya tidak dihapus.</value>
+    <value>Mereka dapat membaca petunjuk lengkap setiap agen. File dibagikan sebagaimana ditulis: nama, alamat, nama folder, dan catatan di dalamnya tidak dihapus.</value>
     <comment>The Bot tab’s page that shares a program by link (T16 in DESIGN-UI.md). A program is a saved set of AI agents. A warning right under the choice of who can open the link, once it is anyone with a URnetwork account, people outside the network included. The safety check takes out only passwords, keys and other secrets, so everything else in the file reaches them.</comment>
   </data>
   <data name="programs_share_closed" xml:space="preserve">
@@ -23030,7 +23050,7 @@ konten dunia</value>
     <comment>Settings on a Mac, in the System section: shown under the switch "Launch URnetwork on system startup" while macOS doesn't open the app at the sign-in, because the person has to allow it in System Settings, under Login Items. A button to that page follows (settings_open_login_items).</comment>
   </data>
   <data name="settings_startup_sidecar_line" xml:space="preserve">
-    <value>Di komputer ini, surel masuk dan Bot bekerja hanya selama URnetwork berjalan.</value>
+    <value>Di komputer ini, email masuk dan Bot bekerja hanya selama URnetwork berjalan.</value>
     <comment>Settings on Windows, in the General section, and on a Mac, in the System section, the line under the switch "Launch URnetwork on system startup", shown while the app has its Burner and Bot tabs. The app itself receives the mail and runs Bot on this computer: with the window closed it goes on in the notification area, and after Quit it does neither until it is started again. The switch starts it hidden when the person signs in to Windows. "Bot" is the name of a tab and stays as it is.</comment>
   </data>
   <data name="settings_trial_reminder" xml:space="preserve">
@@ -23200,6 +23220,10 @@ konten dunia</value>
   <data name="sidecar_state_store_failed" xml:space="preserve">
     <value>Sebagian data yang disimpan perangkat ini tidak dapat dibaca. Mencoba lagi…</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. A file the sidecar saved on this device is damaged, so it cannot connect; it tries again later.</comment>
+  </data>
+  <data name="sidecar_state_team_unpaid" xml:space="preserve">
+    <value>Tim ini belum dibayar. Setelah memiliki paket Team, Anda bisa menyiapkan perangkat ini.</value>
+    <comment>In place of Burner, Bot or the page that sets up a device: this would be the first device of a network that was made a team, and nobody has bought its Team plan yet. Nothing was set up. The person who reads it may be the owner or anybody else in the team.</comment>
   </data>
   <data name="sidecar_state_unavailable" xml:space="preserve">
     <value>Tidak tersedia saat ini</value>
@@ -24776,11 +24800,11 @@ sebagaimana mestinya.</value>
     <comment>Account &gt; Storage: the cap this device's storage has, as "Cap 120 GB"</comment>
   </data>
   <data name="storage_cap_refuses" xml:space="preserve">
-    <value>Itu kurang dari yang dipakai sekarang. Berkas, surel, dan riwayat baru tidak disimpan sampai ada ruang. Tidak ada yang dihapus.</value>
+    <value>Itu kurang dari yang dipakai sekarang. File, email, dan riwayat baru tidak disimpan sampai ada ruang. Tidak ada yang dihapus.</value>
     <comment>Account &gt; Storage, storage cap of the device that holds the storage: the chosen cap is below what is used</comment>
   </data>
   <data name="storage_cap_store_note" xml:space="preserve">
-    <value>Saat mencapai batas, berkas, surel, dan riwayat baru tidak disimpan sampai ada ruang. Membaca dan menghapus tetap bisa.</value>
+    <value>Saat mencapai batas, file, email, dan riwayat baru tidak disimpan sampai ada ruang. Membaca dan menghapus tetap bisa.</value>
     <comment>Account &gt; Storage, storage cap of the device that holds the storage: what the cap does</comment>
   </data>
   <data name="storage_clash_changed" xml:space="preserve">
@@ -24888,7 +24912,7 @@ sebagaimana mestinya.</value>
     <comment>In place of a person's saved chats, programs and the like, in the Bot tab and on ur.io, while there is nowhere to keep them yet. Their private storage, which only their own devices can read, is made by the device they set up first. This device can't make it, so the person has to open the app on the other one. "The device you set up first" is the first one of theirs that they signed in on and set up, not the first in a list.</comment>
   </data>
   <data name="storage_full_body" xml:space="preserve">
-    <value>Berkas, surel, dan riwayat baru tidak disimpan di sana sampai ada ruang. Membaca dan menghapus tetap bisa, dan surel masuk menunggu di pengirimnya.</value>
+    <value>File, email, dan riwayat baru tidak disimpan di sana sampai ada ruang. Membaca dan menghapus tetap bisa, dan email masuk menunggu di pengirimnya.</value>
     <comment>Account &gt; Storage, under "Storage full on nas": what still works</comment>
   </data>
   <data name="storage_full_on_holder" xml:space="preserve">
@@ -24940,7 +24964,7 @@ sebagaimana mestinya.</value>
     <comment>Moving storage: a repo that holds the team's list of people and devices</comment>
   </data>
   <data name="storage_kind_files" xml:space="preserve">
-    <value>Berkas</value>
+    <value>File</value>
     <comment>Moving storage: a repo of the person's files</comment>
   </data>
   <data name="storage_kind_listeners" xml:space="preserve">
@@ -24948,7 +24972,7 @@ sebagaimana mestinya.</value>
     <comment>Moving storage: a repo that holds the services the network's devices share</comment>
   </data>
   <data name="storage_kind_mail" xml:space="preserve">
-    <value>Surel</value>
+    <value>Email</value>
     <comment>Moving storage: a repo that holds a mailbox</comment>
   </data>
   <data name="storage_kind_record" xml:space="preserve">
@@ -25136,7 +25160,7 @@ sebagaimana mestinya.</value>
     <comment>The question's red button, and the button that opens it.</comment>
   </data>
   <data name="storage_move_lost_gone" xml:space="preserve">
-    <value>Yang hanya ada di {} akan hilang: surel, sesi, dan file yang tidak dimiliki perangkat Anda yang lain.</value>
+    <value>Yang hanya ada di {} akan hilang: email, sesi, dan file yang tidak dimiliki perangkat Anda yang lain.</value>
     <comment>In that question, in the danger color.</comment>
   </data>
   <data name="storage_move_lost_title" xml:space="preserve">
@@ -25176,19 +25200,19 @@ sebagaimana mestinya.</value>
     <comment>Line of the offer under storage_move_offer_included, only where the person has more. {amount} is money, such as $1.20.</comment>
   </data>
   <data name="storage_move_offer_files" xml:space="preserve">
-    <value>Surel, sesi, dan file Anda menyusul setelah Anda membayar. Sementara itu Anda bisa memakai semuanya.</value>
+    <value>Email, sesi, dan file Anda menyusul setelah Anda membayar. Sementara itu Anda bisa memakai semuanya.</value>
     <comment>Line of the offer: what moves after the purchase of the Team.</comment>
   </data>
   <data name="storage_move_offer_files_pro" xml:space="preserve">
-    <value>Surel, sesi, dan file Anda menyusul segera sesudahnya. Sementara itu Anda bisa memakai semuanya.</value>
+    <value>Email, sesi, dan file Anda menyusul segera sesudahnya. Sementara itu Anda bisa memakai semuanya.</value>
     <comment>As storage_move_offer_files, for Pro, where nothing is paid.</comment>
   </data>
   <data name="storage_move_offer_files_time" xml:space="preserve">
-    <value>Surel, sesi, dan file Anda menyusul setelah Anda membayar. Perlu sekitar {}, dan sementara itu Anda bisa memakai semuanya.</value>
+    <value>Email, sesi, dan file Anda menyusul setelah Anda membayar. Perlu sekitar {}, dan sementara itu Anda bisa memakai semuanya.</value>
     <comment>As storage_move_offer_files, with how long it should take, such as 20 minutes.</comment>
   </data>
   <data name="storage_move_offer_files_time_pro" xml:space="preserve">
-    <value>Surel, sesi, dan file Anda menyusul segera sesudahnya. Perlu sekitar {}, dan sementara itu Anda bisa memakai semuanya.</value>
+    <value>Email, sesi, dan file Anda menyusul segera sesudahnya. Perlu sekitar {}, dan sementara itu Anda bisa memakai semuanya.</value>
     <comment>As storage_move_offer_files_pro, with how long it should take.</comment>
   </data>
   <data name="storage_move_offer_follows" xml:space="preserve">
@@ -25196,11 +25220,11 @@ sebagaimana mestinya.</value>
     <comment>Line of the offer, one for each other device of the person that holds a storage of its own.</comment>
   </data>
   <data name="storage_move_offer_here" xml:space="preserve">
-    <value>Pengaturan, surel, sesi, dan file sebuah Team disimpan di URnetwork. Surel, sesi, dan file Anda dienkripsi sehingga hanya perangkat Anda yang bisa membacanya. Sekarang semuanya ada di perangkat ini ({}).</value>
+    <value>Pengaturan, email, sesi, dan file sebuah Team disimpan di URnetwork. Email, sesi, dan file Anda dienkripsi sehingga hanya perangkat Anda yang bisa membacanya. Sekarang semuanya ada di perangkat ini ({}).</value>
     <comment>First line of the offer. {size} is what they hold, such as 1.2 GB.</comment>
   </data>
   <data name="storage_move_offer_here_pro" xml:space="preserve">
-    <value>Pro mencakup {0} di URnetwork. Surel, sesi, dan file Anda dienkripsi sehingga hanya perangkat Anda yang bisa membacanya. Sekarang semuanya ada di perangkat ini ({1}).</value>
+    <value>Pro mencakup {0} di URnetwork. Email, sesi, dan file Anda dienkripsi sehingga hanya perangkat Anda yang bisa membacanya. Sekarang semuanya ada di perangkat ini ({1}).</value>
     <comment>As storage_move_offer_here, for a person on Pro. {included} is the size that the plan includes, such as 10 GB.</comment>
   </data>
   <data name="storage_move_offer_included" xml:space="preserve">
@@ -25216,11 +25240,11 @@ sebagaimana mestinya.</value>
     <comment>Line of the offer where the app itself does the moving.</comment>
   </data>
   <data name="storage_move_offer_let_in" xml:space="preserve">
-    <value>{} mendapat akses penuh: perangkat itu bisa membaca semua surel, sesi, dan file Anda. Untuk membatalkannya, Anda harus menghapus perangkat itu.</value>
+    <value>{} mendapat akses penuh: perangkat itu bisa membaca semua email, sesi, dan file Anda. Untuk membatalkannya, Anda harus menghapus perangkat itu.</value>
     <comment>Line of the offer, one for each device that was only paired until now and gets the keys with the person's yes.</comment>
   </data>
   <data name="storage_move_offer_no_charge" xml:space="preserve">
-    <value>Tidak ada yang dikirim ke URnetwork sampai Anda memilih “{}”, dan Anda tidak membayar apa pun sebelum pengaturan Anda sampai. Jika Anda berhenti di sana, pengaturan tetap di URnetwork, sedangkan surel, sesi, dan file Anda tetap di perangkat ini.</value>
+    <value>Tidak ada yang dikirim ke URnetwork sampai Anda memilih “{}”, dan Anda tidak membayar apa pun sebelum pengaturan Anda sampai. Jika Anda berhenti di sana, pengaturan tetap di URnetwork, sedangkan email, sesi, dan file Anda tetap di perangkat ini.</value>
     <comment>Under the offer's lines. {button} is the text of the button below it, storage_move_offer_action.</comment>
   </data>
   <data name="storage_move_offer_no_way_back" xml:space="preserve">
@@ -25236,7 +25260,7 @@ sebagaimana mestinya.</value>
     <comment>Small line under storage_move_offer_let_in. {when} is a date.</comment>
   </data>
   <data name="storage_move_offer_plan_end" xml:space="preserve">
-    <value>Saat paket Anda berakhir, yang sudah Anda simpan tetap bisa dibaca, tetapi surel dan file baru memerlukan kredit.</value>
+    <value>Saat paket Anda berakhir, yang sudah Anda simpan tetap bisa dibaca, tetapi email dan file baru memerlukan kredit.</value>
     <comment>Line of the offer: what happens to the storage after the plan.</comment>
   </data>
   <data name="storage_move_offer_second" xml:space="preserve">
@@ -25248,11 +25272,11 @@ sebagaimana mestinya.</value>
     <comment>Line of the offer: what moves at once.</comment>
   </data>
   <data name="storage_move_offer_there" xml:space="preserve">
-    <value>Pengaturan, surel, sesi, dan file sebuah Team disimpan di URnetwork. Surel, sesi, dan file Anda dienkripsi sehingga hanya perangkat Anda yang bisa membacanya. Sekarang semuanya ada di {}.</value>
+    <value>Pengaturan, email, sesi, dan file sebuah Team disimpan di URnetwork. Email, sesi, dan file Anda dienkripsi sehingga hanya perangkat Anda yang bisa membacanya. Sekarang semuanya ada di {}.</value>
     <comment>As storage_move_offer_here, where another device holds the storage.</comment>
   </data>
   <data name="storage_move_offer_there_pro" xml:space="preserve">
-    <value>Pro mencakup {0} di URnetwork. Surel, sesi, dan file Anda dienkripsi sehingga hanya perangkat Anda yang bisa membacanya. Sekarang semuanya ada di {1}.</value>
+    <value>Pro mencakup {0} di URnetwork. Email, sesi, dan file Anda dienkripsi sehingga hanya perangkat Anda yang bisa membacanya. Sekarang semuanya ada di {1}.</value>
     <comment>As storage_move_offer_here_pro, where another device holds the storage.</comment>
   </data>
   <data name="storage_move_offer_title" xml:space="preserve">
@@ -25352,7 +25376,7 @@ sebagaimana mestinya.</value>
     <comment>Row on the Storage page of a person on Pro whose storage is on their own device. It opens the offer.</comment>
   </data>
   <data name="storage_move_together" xml:space="preserve">
-    <value>Menggabungkan sesi, agen, dan surel Anda</value>
+    <value>Menggabungkan sesi, agen, dan email Anda</value>
     <comment>On the second device, near the end of its part: what it had is put together with what is there already.</comment>
   </data>
   <data name="storage_move_trash" xml:space="preserve">
@@ -25360,7 +25384,7 @@ sebagaimana mestinya.</value>
     <comment>On the second device, while its part runs. {names} is a list.</comment>
   </data>
   <data name="storage_move_unpaid" xml:space="preserve">
-    <value>Pengaturan dan daftar perangkat Anda sekarang ada di URnetwork. Surel, sesi, dan file Anda tetap di perangkat ini sampai Anda membayar Team. Semuanya berfungsi seperti sebelumnya.</value>
+    <value>Pengaturan dan daftar perangkat Anda sekarang ada di URnetwork. Email, sesi, dan file Anda tetap di perangkat ini sampai Anda membayar Team. Semuanya berfungsi seperti sebelumnya.</value>
     <comment>After the first part of the move, before the payment.</comment>
   </data>
   <data name="storage_move_unpaid_action" xml:space="preserve">
@@ -25368,7 +25392,7 @@ sebagaimana mestinya.</value>
     <comment>Button under storage_move_unpaid. It opens the purchase of the Team.</comment>
   </data>
   <data name="storage_move_unpaid_there" xml:space="preserve">
-    <value>Pengaturan dan daftar perangkat Anda sekarang ada di URnetwork. Surel, sesi, dan file Anda tetap di {} sampai Anda membayar Team. Semuanya berfungsi seperti sebelumnya.</value>
+    <value>Pengaturan dan daftar perangkat Anda sekarang ada di URnetwork. Email, sesi, dan file Anda tetap di {} sampai Anda membayar Team. Semuanya berfungsi seperti sebelumnya.</value>
     <comment>As storage_move_unpaid, seen on another device.</comment>
   </data>
   <data name="storage_move_use_mobile_data" xml:space="preserve">
@@ -25500,7 +25524,7 @@ sebagaimana mestinya.</value>
     <comment>Account › Storage › Paired devices (ST18). Paired devices can reach each other’s services and agents and read mail from the receiving device. Each keeps its own storage. Keep the app open on both devices.</comment>
   </data>
   <data name="storage_pair_mail" xml:space="preserve">
-    <value>Menerima surel Anda</value>
+    <value>Menerima email Anda</value>
     <comment>Paired devices: under the name of the device that receives the network's mail</comment>
   </data>
   <data name="storage_pair_match" xml:space="preserve">
@@ -25544,7 +25568,7 @@ sebagaimana mestinya.</value>
     <comment>Account › Storage › Paired devices (ST18). Unpair</comment>
   </data>
   <data name="storage_pair_unpair_body" xml:space="preserve">
-    <value>Setelah itu, kedua perangkat tidak bisa mengakses layanan, agen, atau surel satu sama lain. Masing-masing menyimpan penyimpanannya.</value>
+    <value>Setelah itu, kedua perangkat tidak bisa mengakses layanan, agen, atau email satu sama lain. Masing-masing menyimpan penyimpanannya.</value>
     <comment>Paired devices: what follows from unpairing, before the person confirms</comment>
   </data>
   <data name="storage_pair_unpair_title" xml:space="preserve">
@@ -28511,6 +28535,10 @@ sebagaimana mestinya.</value>
     <value>Templat</value>
     <comment>Android Programs gallery and install review. Templates.</comment>
   </data>
+  <data name="templates_adds_skill" xml:space="preserve">
+    <value>Menambahkan keahlian</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: what the open pull request does, for a first skill for a library that helped.</comment>
+  </data>
   <data name="templates_agents" xml:space="preserve">
     <value>Draf: cara kerja agen</value>
     <comment>Android Programs private checks and evaluation report. Draft: how the agents work.</comment>
@@ -28518,6 +28546,10 @@ sebagaimana mestinya.</value>
   <data name="templates_all_instructions" xml:space="preserve">
     <value>Baca semua petunjuk</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A row that opens the complete instructions of a program's agents.</comment>
+  </data>
+  <data name="templates_always_read" xml:space="preserve">
+    <value>Selalu dibaca</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: in place of the count of openings, for a rule file such as AGENTS.md, which every run reads.</comment>
   </data>
   <data name="templates_baseline" xml:space="preserve">
     <value>Kondisi awal</value>
@@ -28558,6 +28590,14 @@ sebagaimana mestinya.</value>
   <data name="templates_draft_cost" xml:space="preserve">
     <value>Biaya tambahan per proses</value>
     <comment>Android Programs private checks and evaluation report. Extra cost per run.</comment>
+  </data>
+  <data name="templates_draft_description" xml:space="preserve">
+    <value>Draf: deskripsinya</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the title of a draft that changes only a skill's description, the short line a model reads to decide whether to open it.</comment>
+  </data>
+  <data name="templates_draft_dropped" xml:space="preserve">
+    <value>Tidak diukur: sebuah perintah dalam draf gagal di sini.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: in place of a draft that was given up before it was measured, because a command written in it doesn't work in this repository.</comment>
   </data>
   <data name="templates_draft_hint" xml:space="preserve">
     <value>Pilih model terdepan untuk menyusun perubahan aturan Anda.</value>
@@ -28639,6 +28679,10 @@ sebagaimana mestinya.</value>
     <value>Margin terencana</value>
     <comment>Android Programs private checks and evaluation report. Planned margin.</comment>
   </data>
+  <data name="templates_measure" xml:space="preserve">
+    <value>Ukur aturan dan keahlian</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: the choice that has the eval suite measure the rule files and skills the repository has. The other choice is templates_teach.</comment>
+  </data>
   <data name="templates_measured" xml:space="preserve">
     <value>Diukur pada</value>
     <comment>Android Programs private checks and evaluation report. Measured on.</comment>
@@ -28691,6 +28735,26 @@ sebagaimana mestinya.</value>
     <value>Tidak berguna</value>
     <comment>Android Programs private checks and evaluation report. Not useful.</comment>
   </data>
+  <data name="templates_opened" xml:space="preserve">
+    <value>Dibuka dalam {0} dari {1} proses</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: under a skill's score, how many of the measured runs opened the skill's file. Two numbers.</comment>
+  </data>
+  <data name="templates_opened_clearer" xml:space="preserve">
+    <value>Deskripsi yang lebih jelas mungkin lebih membantu</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: under the verdict on a skill that helps although fewer than half of the runs opened it. The description is the short line a model reads to decide whether to open the skill.</comment>
+  </data>
+  <data name="templates_opened_gain" xml:space="preserve">
+    <value>Dalam proses yang membukanya: {} poin persentase</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: how much better or worse the runs that opened the skill did than the same tasks without it, in percentage points with a sign.</comment>
+  </data>
+  <data name="templates_opened_gain_note" xml:space="preserve">
+    <value>Model yang memilih proses itu, jadi angka ini tidak menentukan apa pun.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: under the line on the runs that opened the skill. The model chose when to open it, so the comparison is not a fair one and has no part in the verdict.</comment>
+  </data>
+  <data name="templates_opened_not_known.other" xml:space="preserve">
+    <value>{} proses tidak meninggalkan catatan</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: beside how many runs opened the skill, how many runs left no record that says so. They are not counted.</comment>
+  </data>
   <data name="templates_over" xml:space="preserve">
     <value>Melebihi batas</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. Beside a measured time: it is longer than the limit.</comment>
@@ -28727,6 +28791,10 @@ sebagaimana mestinya.</value>
     <value>Program telah diubah sejak itu, jadi pembaruan ini adalah usulan untuk dibaca. Pembaruan ini tidak dapat dipasang.</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The member changed the program after this update was made, so the update can only be read, and not installed over those changes.</comment>
   </data>
+  <data name="templates_rarely_opened" xml:space="preserve">
+    <value>Jarang dibuka: teksnya tidak dinilai</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the verdict on a skill that fewer than half of the runs opened. Nothing is said about whether its text is good.</comment>
+  </data>
   <data name="templates_record" xml:space="preserve">
     <value>{0} dari {1} terakhir diperbaiki dan digabung, {2} tidak berguna</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A program's record: of its last findings, how many were fixed and merged, and how many the member marked as not useful. Three numbers.</comment>
@@ -28734,6 +28802,10 @@ sebagaimana mestinya.</value>
   <data name="templates_removes_rule" xml:space="preserve">
     <value>Menghapus aturan</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. About an update of a ready made program: it takes one of its rules away.</comment>
+  </data>
+  <data name="templates_removes_skill" xml:space="preserve">
+    <value>Menghapus keahlian</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: what the open pull request does, for a skill that hurts.</comment>
   </data>
   <data name="templates_repo_draft" xml:space="preserve">
     <value>Draf: kebutuhan repositori ini</value>
@@ -28755,6 +28827,10 @@ sebagaimana mestinya.</value>
     <value>Dari URnetwork, ditandatangani bersama rilis ini</value>
     <comment>Android Programs gallery and install review. From URnetwork, signed with this release.</comment>
   </data>
+  <data name="templates_skill_wordings" xml:space="preserve">
+    <value>Dengan dan tanpa keahlian</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the heading over the texts that were compared: no skill, the skill, and the same skill in other words.</comment>
+  </data>
   <data name="templates_spread" xml:space="preserve">
     <value>Rentang redaksi</value>
     <comment>Android Programs private checks and evaluation report. Wording spread.</comment>
@@ -28762,6 +28838,62 @@ sebagaimana mestinya.</value>
   <data name="templates_tasks" xml:space="preserve">
     <value>Tugas</value>
     <comment>Android Programs private checks and evaluation report. Tasks.</comment>
+  </data>
+  <data name="templates_teach" xml:space="preserve">
+    <value>Ajari agen Anda pustaka ini</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: the choice that has the eval suite write a first skill for a library, command or internal tool that the person names.</comment>
+  </data>
+  <data name="templates_teach_add" xml:space="preserve">
+    <value>Tambahkan tugas Anda sendiri di {}.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: what the person can do about too few tasks. {path} is a folder in the repository.</comment>
+  </data>
+  <data name="templates_teach_asks" xml:space="preserve">
+    <value>Anda ditanya sekali sebelum pengeluaran melebihi {}.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: under the cost, where it is over the budget of one run. {amount} is that budget, already formatted.</comment>
+  </data>
+  <data name="templates_teach_cost" xml:space="preserve">
+    <value>Sekitar {0} untuk {1} proses</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: what teaching the library may cost and how many runs that is. {amount} is an amount of money that is already formatted.</comment>
+  </data>
+  <data name="templates_teach_few" xml:space="preserve">
+    <value>Hanya {0} tugas yang tersisa untuk pengukuran, padahal perlu {1}. Tidak ada yang dijalankan dan tidak ada biaya.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: why the library can't be taught yet. {count} tasks would be left to measure on and {count2} are needed.</comment>
+  </data>
+  <data name="templates_teach_has_skill" xml:space="preserve">
+    <value>Repositori sudah punya keahlian untuk ini. Ukur yang itu.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: why a first skill can't be written: there is one for the library already, which the other choice measures.</comment>
+  </data>
+  <data name="templates_teach_library" xml:space="preserve">
+    <value>Pustaka, perintah, atau alat internal</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: the label of the field where the person types the name of what is to be taught, such as a package's name.</comment>
+  </data>
+  <data name="templates_teach_line" xml:space="preserve">
+    <value>Agen Anda mencoba tanpa bantuan dulu. Lalu sebuah model menulis satu keahlian dari kode sumber pustaka dan proses yang gagal, dan keahlian itu diukur pada tugas lainnya.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: under the choice to teach a library, what will happen. A skill is a file a model opens when it needs it.</comment>
+  </data>
+  <data name="templates_teach_model" xml:space="preserve">
+    <value>Pilih model yang menulis keahlian.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: a hint where no model was chosen yet. Teaching a library needs one.</comment>
+  </data>
+  <data name="templates_teach_not_needed" xml:space="preserve">
+    <value>Agen Anda berhasil tanpa keahlian, jadi tidak ada yang ditulis.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the result where every practice run passed without a skill for the library.</comment>
+  </data>
+  <data name="templates_teach_not_used" xml:space="preserve">
+    <value>Repositori ini tidak memakainya.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: why the library can't be taught: nothing in the chosen repository uses it.</comment>
+  </data>
+  <data name="templates_teach_proposal" xml:space="preserve">
+    <value>Jika membantu, sebuah pull request menambahkan keahlian dan menunggu Anda.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: the last line of the plan, what comes of a skill that helps. Nothing is merged without the person.</comment>
+  </data>
+  <data name="templates_teach_split" xml:space="preserve">
+    <value>Ditulis dari {0} tugas, diukur pada {1}</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: how the tasks are divided. The skill is written from some and measured on the others, never on the same ones. Two numbers.</comment>
+  </data>
+  <data name="templates_teach_tasks" xml:space="preserve">
+    <value>{0} tugas dari pull request yang sudah digabung dan memakainya, {1} dari Anda</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: how many tasks were found for the library: from pull requests that were merged and use it, and the person's own files. Two numbers.</comment>
   </data>
   <data name="templates_unavailable" xml:space="preserve">
     <value>Tidak tersedia</value>
@@ -28779,6 +28911,10 @@ sebagaimana mestinya.</value>
     <value>{0}: {1} poin persentase</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The result of an evaluation of a rule: what was measured, then the change in percentage points, for example "Fixed: +4 points".</comment>
   </data>
+  <data name="templates_with_skill" xml:space="preserve">
+    <value>Dengan keahlian</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the score of the runs that could open the skill.</comment>
+  </data>
   <data name="templates_within" xml:space="preserve">
     <value>Dalam batas</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. Beside a measured time: it is shorter than the limit.</comment>
@@ -28786,6 +28922,10 @@ sebagaimana mestinya.</value>
   <data name="templates_without_rule" xml:space="preserve">
     <value>Tanpa aturan</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The heading over the results of the runs that did not have the rule.</comment>
+  </data>
+  <data name="templates_without_skill" xml:space="preserve">
+    <value>Tanpa keahlian</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the score of the runs that didn't have the skill at all.</comment>
   </data>
   <data name="templates_wordings" xml:space="preserve">
     <value>Dengan dan tanpa aturan</value>

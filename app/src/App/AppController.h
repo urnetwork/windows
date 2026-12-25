@@ -24,6 +24,7 @@
 #include "ProFeaturesNotice.h"
 #include "ReengageReminders.h"
 #include "SdkHost.h"
+#include "Sidecar/Areas/Bot/ProviderNotices.h"
 #include "Sidecar/Areas/Programs/ProgramNotices.h"
 #include "Sidecar/Host/SidecarHost.h"
 #include "SlowInternet.h"
@@ -324,6 +325,8 @@ class AppController {
   bool PostTop200Reminder();
   // A program's notification was clicked: the window, on the program.
   void OpenProgram(const std::string& programId);
+  // A model provider's notification was clicked: the window, on the provider.
+  void OpenProvider(const std::string& provider);
   // A hotspot proxy devices link (sdk PROXY-DEVICES.md), the one route of a
   // protocol activation's (HandleDeepLink) and of the join notification's
   // click: when the sdk's parser takes it, the window on Settings with the
@@ -422,6 +425,9 @@ class AppController {
   // after sidecar_, which it follows; the program whose notification was shown last
   std::unique_ptr<sidecar::bot::ProgramNotices> programNotices_;
   std::string noticedProgram_;
+  // the same, for the model providers
+  std::unique_ptr<sidecar::bot::ProviderNotices> providerNotices_;
+  std::string noticedProvider_;
   // The open sidecar if it is this sign-in's, else null.
   std::shared_ptr<const urnet::Sidecar> CurrentSidecar() const;
   UpdateChecker updates_;

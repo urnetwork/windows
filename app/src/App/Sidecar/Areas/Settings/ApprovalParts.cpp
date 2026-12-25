@@ -55,7 +55,7 @@ std::optional<hstring> ValueText(const Value& value) {
 
 // The note in this build's words, empty where they don't say all of it: then the core's own
 // sentence stands, which has its values in it. The words name the line that the note is
-// about, or the device that may have done the act already and when it began.
+// about, or the device that may have done the act already and when it began, or a time.
 hstring NoteWords(const Note& note) {
   const std::string_view key = ApprovalKey("approval_note_", note.id);
   if (key.empty()) return {};
@@ -71,10 +71,13 @@ hstring NoteWords(const Note& note) {
     return value == values.end() ? std::nullopt : ValueText(*value);
   };
   const auto device = valueOf("device");
-  if (!device) return {};
-  if (words.find(L"{1}") == std::wstring::npos) return Say(key, InSentence(*device));
   const auto time = valueOf("time");
-  return time ? Say(key, InSentence(*device), InSentence(*time)) : hstring{};
+  if (words.find(L"{1}") == std::wstring::npos) {
+    // the one it has a place for: a time alone, as when a recovery's device can get in
+    const auto& named = time && values.size() == 1 ? time : device;
+    return named ? Say(key, InSentence(*named)) : hstring{};
+  }
+  return device && time ? Say(key, InSentence(*device), InSentence(*time)) : hstring{};
 }
 
 // Told letter by letter. A member goes by the id: this page has no names of others.

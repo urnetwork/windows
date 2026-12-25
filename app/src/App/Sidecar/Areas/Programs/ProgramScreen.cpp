@@ -23,6 +23,7 @@
 #include "Sidecar/Areas/Programs/ProgramRules.h"
 #include "Sidecar/Areas/Programs/ProgramSamples.h"
 #include "Sidecar/Areas/Programs/ProgramSheets.h"
+#include "Sidecar/Areas/Settings/MemoryRows.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/RowList.h"
 
@@ -78,7 +79,12 @@ class ProgramScreen final : public ControllerScreen<Controller, Snapshot>, priva
          [columns = columns_](const Controller& c) {
            if (const int64_t count = columns->load(); 0 < count) c.setGraphColumns(count);
          });
+    memory_.SetHolder(&Hold<settings::MemoryRows::Controller, settings::MemoryRows::Snapshot>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openMemoryViewController(api); },
+        [this](const settings::MemoryRows::Snapshot* snapshot) { memory_.Draw(snapshot); }));
   }
+
+  void ShowMemory(const settings::MemoryRows::Snapshot& sample) { memory_.Draw(&sample); }
 
   bool FocusRow(const Route& closed) override {
     if (opener_.Return()) return true;
@@ -168,6 +174,15 @@ class ProgramScreen final : public ControllerScreen<Controller, Snapshot>, priva
                       .danger = true});
     }
     return menu;
+  }
+  // More attempts cost more, and the change holds for the runs to come.
+  void AskAttempts(const std::string& version, bool on) {
+    Ask({.title = Loc("amp_parallel"),
+         .text = Loc("amp_future_runs"),
+         .action = {.label = Loc(on ? "compute_auto_renew_turn_on" : "turn_off"),
+                    .run = [this, version, on] {
+                      Act([=](const Controller& c) { c.setParallelAttempts(version, on); });
+                    }}});
   }
   void AskUnschedule(const std::string& name, const std::string& times) {
     Ask({.title = Say("programs_unschedule_title", InSentence(name)),
@@ -391,19 +406,26 @@ class ProgramScreen final : public ControllerScreen<Controller, Snapshot>, priva
     items.push_back({.key = "how", .part = std::move(group)});
   }
   // What makes its runs better or keeps them going (T31). The mentor and the fallback are
-  // picked with its models.
+  // picked with its models, and memory is every agent's.
   void AddAmplifiers(std::vector<kit::Item>& items, const Page& now) {
-    if (!now.models) return;
-    const auto& models = *now.models;
+    kit::Group group;
+    if (now.models) AddModelRows(group, *now.models);
+    memory_.AddTo(group);
+    if (group.rows.empty()) return;
+    items.push_back({.key = "amplifiers-title", .part = kit::SectionTitle{Loc("amp_title")}});
+    items.push_back({.key = "amplifiers", .part = std::move(group)});
+    AddAlwaysOn(items);
+  }
+  void AddModelRows(kit::Group& group, const urnet::SidecarProgramModels& models) {
     const auto opens = [this, models] {
       context().open({"T4", ModelLink::ForProgram(models.task, id_, models.version, models.pick)});
     };
     const auto named = [](const std::string& model) { return model.empty() ? Loc("none") : NameText(model); };
-    kit::Group group{{{.key = "mentor",
-                       .title = Loc("amp_mentor"),
-                       .supporting = Loc("amp_mentor_line"),
-                       .end = kit::End::Go(named(models.mentor)),
-                       .press = opens}}};
+    group.rows.push_back({.key = "mentor",
+                          .title = Loc("amp_mentor"),
+                          .supporting = Loc("amp_mentor_line"),
+                          .end = kit::End::Go(named(models.mentor)),
+                          .press = opens});
     if (models.has_attempts) {
       const hstring title = Loc("amp_parallel");
       group.rows.push_back(
@@ -413,16 +435,13 @@ class ProgramScreen final : public ControllerScreen<Controller, Snapshot>, priva
            .end = Makes(urnet::SidecarProgramActAttempts)
                       ? kit::End::Busy(title)
                       : kit::End::Switch(models.parallel_attempts, [this, version = models.version](bool on) {
-                          Act([=](const Controller& c) { c.setParallelAttempts(version, on); });
+                          AskAttempts(version, on);
                         })});
     }
     group.rows.push_back({.key = "fallback",
                           .title = Loc("amp_fallback"),
                           .end = kit::End::Go(named(models.fallback)),
                           .press = opens});
-    items.push_back({.key = "amplifiers-title", .part = kit::SectionTitle{Loc("amp_title")}});
-    items.push_back({.key = "amplifiers", .part = std::move(group)});
-    AddAlwaysOn(items);
   }
   // On asks for the model first, and either way its terms are read before anything is.
   kit::Row RefineRow(const Page& now) {
@@ -636,6 +655,7 @@ class ProgramScreen final : public ControllerScreen<Controller, Snapshot>, priva
   RunOpener opener_;
   RowList<Run> runs_;
   PageAct act_;
+  settings::MemoryRows memory_{[this] { context().open({"memory", ""}); }, [this] { Redraw(); }};
   // last, so it closes while what it draws still stands
   OneSheet sheet_;
 };
@@ -656,7 +676,8 @@ void AddProgram(Areas& areas, std::shared_ptr<RunLink> link) {
       return screen;
     });
   };
-  add("programs.program", SampleProgram());
+  add("programs.program", SampleProgram(),
+      [](ProgramScreen& screen) { screen.ShowMemory(settings::SampleMemory()); });
   add("programs.program-idle", SampleIdleProgram());
   add("programs.program-runs", SampleProgram(), [](ProgramScreen& screen) { screen.ShowRuns(); });
   add("programs.program-drawing", SampleProgram(), [](ProgramScreen& screen) { screen.ShowDrawing(); });

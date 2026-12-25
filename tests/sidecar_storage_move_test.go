@@ -15,9 +15,13 @@ func TestSidecarStorageMovesForATeam(t *testing.T) {
 
 	// that it can't come back, what it costs and whom it gives full access stand in the
 	// offer, whose button the controller allows
-	ProvideRequireOrder(t, "OfferItems", DefinitionBody(t, name, page, "std::vector<kit::Item> OfferItems(const Move& move) {"),
-		"storage_move_offer_cost", "storage_move_offer_plan_end", "storage_move_offer_follows", "storage_move_offer_let_in",
-		"storage_move_offer_paired", "storage_move_offer_second", "storage_move_offer_no_way_back", "storage_move_offer_no_charge")
+	offer := DefinitionBody(t, name, page, "std::vector<kit::Item> OfferItems(const Move& move) {")
+	said := []string{"storage_move_offer_cost", "storage_move_offer_plan_end", "storage_move_offer_follows",
+		"storage_move_offer_let_in", "storage_move_offer_paired", "storage_move_offer_second",
+		"storage_move_offer_no_way_back", "storage_move_offer_no_charge"}
+	for i := range said[1:] {
+		ProvideRequireOrder(t, "OfferItems", offer, said[i], said[i+1])
+	}
 	ProvideRequireOrder(t, "ShowAct", page, "if (!move->can_start) {", ".label = OfferAct(*move)")
 	ProvideRequire(t, name, page, "if (controller && forTeam) controller.lookForTeam();",
 		"if (controller && forPro) controller.lookForPro();")

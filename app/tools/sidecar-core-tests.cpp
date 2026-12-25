@@ -46,6 +46,7 @@
 #include "Sidecar/Core/ListWindow.h"
 #include "Sidecar/Core/MarkedText.h"
 #include "Sidecar/Core/Navigator.h"
+#include "Sidecar/Core/OneMore.h"
 #include "Sidecar/Core/Posting.h"
 #include "Sidecar/Core/ReadState.h"
 #include "Sidecar/Core/SectionDrawing.h"
@@ -241,6 +242,7 @@ void DaemonWordsCases() {
       {"pair_refused", "sidecar_state_enroll_refused"}, {"failed", "sidecar_state_enroll_refused"},
       {"pair_limit", "ur_set_up_limit"},                {"pair_unready", "ur_set_up_unready"},
       {"daemon_lost", "ur_ended"},                      {"a_newer_error", "sidecar_state_unavailable"},
+      {"team_unpaid", "sidecar_state_team_unpaid"},
   };
   Check(!DaemonActionErrorKey("", false) && !DaemonActionErrorKey("", true), "words: no failure, no line");
   for (const auto& [error, key] : errors) {
@@ -1970,6 +1972,56 @@ void EndSeenCases() {
   Check(nameless.Ask("") && !nameless.seen(), "a request without a name is one too");
 }
 
+void ListEndSeenCases() {
+  ListEndSeen nothing;
+  nothing.Show(1, false);
+  Check(nothing.Look(true, 0, false, false) && nothing.seen(), "a list with no row has nothing to look through");
+
+  ListEndSeen list;
+  Check(!list.Show(1, false), "the first reading");
+  Check(!list.Look(true, 50, true, true) && !list.seen(), "the last row held is not the last one there is");
+  Check(!list.Look(true, 200, false, false) && !list.seen(), "all rows were read, and the last one is out of view");
+  Check(!list.Look(false, 2, false, true) && !list.seen(), "the end of what a search found is not the list's");
+  Check(list.Look(true, 200, false, true) && list.seen(), "the end is in view, also where the first rows are held no more");
+  Check(!list.Look(true, 200, false, true) && list.seen(), "that is said once");
+  Check(!list.Show(2, false) && list.seen(), "the person changed it: it stays seen");
+
+  Check(!list.Show(2, true) && !list.seen(), "it isn't so any more");
+  Check(!list.Look(true, 200, false, true) && !list.seen(), "its end still stands there, and doesn't count");
+  Check(!list.Show(2, false), "it is asked for again, and the old rows stand there until it came");
+  Check(!list.Look(true, 200, false, true) && !list.seen(), "they don't count either");
+  Check(list.Show(3, false), "it was read again: it starts from its first row");
+  Check(!list.Look(true, 50, true, false) && list.Look(true, 60, false, true) && list.seen(), "and is looked through again");
+}
+
+void OneMoreCases() {
+  OneMore more;
+  Check(more.empty() && !more.Ask(), "an empty field asks for nothing");
+  more.Held(3);
+  more.Type(" \t");
+  Check(more.empty() && !more.Ask(), "nor does one with blanks alone");
+
+  more.Type("/admin");
+  const int64_t fill = more.fill();
+  more.Held(2);
+  Check(more.typed() == "/admin" && more.fill() == fill, "another one is removed: what is typed stays");
+  more.Held(3);
+  Check(more.typed() == "/admin" && more.fill() == fill, "one comes from elsewhere: it stays too");
+
+  Check(more.Ask(), "it is asked for");
+  more.Held(3);
+  Check(more.typed() == "/admin" && more.fill() == fill, "it stays while the list is the same, as when it is refused");
+  more.Held(4);
+  Check(more.typed().empty() && more.fill() == fill + 1, "the list took it, and the field is empty");
+
+  more.Type("/docs");
+  Check(more.Ask(), "the next one");
+  more.Type("/docs/new");
+  more.Held(5);
+  Check(more.typed() == "/docs/new" && more.fill() == fill + 1,
+        "what is typed after it was asked for is of another one, and stays");
+}
+
 // Texts whose lines are all as high as the second number, from the first one down.
 void WholeLinesCases() {
   struct Lines {
@@ -2036,6 +2088,8 @@ int main() {
   TabCases();
   LeftToRightCases();
   EndSeenCases();
+  ListEndSeenCases();
+  OneMoreCases();
   WholeLinesCases();
   std::cout << "sidecar core: " << gChecks << " checks, " << gFailures << " failed\n";
   return gFailures == 0 ? 0 : 1;

@@ -6,6 +6,7 @@
 
 #include <optional>
 
+#include "Sidecar/Areas/Settings/MemoryRows.h"
 #include "Sidecar/Areas/Settings/Settings.h"
 #include "Sidecar/Shell/TextCard.h"
 
@@ -28,15 +29,6 @@ hstring KindWords(const std::string& kind) {
   return Loc("plan_other");
 }
 
-hstring Problem(const std::string& reason) {
-  if (reason.empty()) return {};
-  if (reason == urnet::SidecarMemoryChanged) return Loc("amp_memory_changed");
-  if (reason == urnet::SidecarMemoryNotAllowed) return Loc("models_not_allowed");
-  if (reason == urnet::SidecarMemoryOffline) return Loc("load_failed");
-  if (reason == urnet::SidecarMemoryTextInvalid) return Loc("amp_text_invalid");
-  return Loc("connected_apps_unconfirmed");
-}
-
 class MemoryScreen final : public ListScreen<Controller, Snapshot, Entry> {
  public:
   explicit MemoryScreen(const ScreenContext& context)
@@ -55,9 +47,7 @@ class MemoryScreen final : public ListScreen<Controller, Snapshot, Entry> {
     std::vector<kit::Item> head;
     int64_t held = 0;
     if (snapshot) {
-      // without a read nobody knows whether it is on, and before the first record there is
-      // no place that could keep it
-      if (IsRead(*snapshot) && !snapshot->no_vault) {
+      if (KnowsMemory(*snapshot)) {
         const auto change = [this](bool on) { Act([on](const Controller& c) { c.setEnabled(on); }); };
         head.push_back({.key = "enabled",
                         .part = kit::Group{{{.key = "enabled",
@@ -66,7 +56,7 @@ class MemoryScreen final : public ListScreen<Controller, Snapshot, Entry> {
                                              .end = kit::End::Switch(snapshot->enabled, change),
                                              .enabled = canAct_}}}});
       }
-      const hstring problem = Problem(snapshot->failed_reason);
+      const hstring problem = MemoryProblem(snapshot->failed_reason);
       if (!problem.empty()) head.push_back(MessageItem("problem", problem));
       held = snapshot->preference_count + snapshot->success_count + snapshot->repair_count;
       if (kSearchFrom <= held) AddSearch(head, *snapshot);
@@ -98,10 +88,6 @@ class MemoryScreen final : public ListScreen<Controller, Snapshot, Entry> {
   }
 
  private:
-  static bool IsRead(const Snapshot& snapshot) {
-    return HasContent(snapshot) || (snapshot.read && snapshot.read->state == urnet::SidecarReadEmpty);
-  }
-
   // An entry that isn't among the rows is gone, and not only out of sight.
   static bool HoldsAll(const Snapshot& snapshot) {
     return snapshot.query.empty() && snapshot.kind.empty() && snapshot.list && !snapshot.list->has_older &&

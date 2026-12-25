@@ -56,6 +56,9 @@ hstring MailDayText(const std::string& day);
 // When a message came, or a record was checked: WhenShown. `day` is the heading its row
 // stands under, {} for none.
 hstring MailTime(int64_t millis, const std::string& day);
+// From when mail comes in on a device that was just allowed to receive it; empty for
+// nothing to wait for.
+hstring StartsAtText(int64_t millis);
 // A moment to come, as when a message is tried again: the time today, else its date too.
 hstring MomentText(int64_t millis);
 hstring MailSizeText(const std::optional<urnet::SidecarMailSize>& size);

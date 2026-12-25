@@ -1542,7 +1542,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before what the approval allows: Connect, Answer connections, Publish it.</comment>
   </data>
   <data name="approval_field_also_read" xml:space="preserve">
-    <value>ההפעלה הזאת קראה גם את</value>
+    <value>הסשן הזה קרא גם את</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the other git repositories outside URnetwork that the session has read, a hint that something may be carried from them into this one.</comment>
   </data>
   <data name="approval_field_amount_kept" xml:space="preserve">
@@ -2178,7 +2178,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of a connected service, such as a notes app.</comment>
   </data>
   <data name="approval_field_session" xml:space="preserve">
-    <value>הפעלה</value>
+    <value>סשן</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the session a task goes to.</comment>
   </data>
   <data name="approval_field_setting" xml:space="preserve">
@@ -2514,11 +2514,11 @@
     <comment>Where a person approves what an AI agent asks (a card in a run, the approval page, a mail's text, a list of files), and the request is longer than its place. Stands at the line where the text is cut, and says that it goes on further down. It is also a button: a press scrolls to the end. Approve can't be pressed until the end was on screen. Short, as it stands on one line.</comment>
   </data>
   <data name="approval_note_act_done" xml:space="preserve">
-    <value>המכשיר {0} כבר ביצע בדיוק את הפעולה הזאת ({1}), לפני שההפעלה המשיכה כאן. אישור יגרום לכך שהיא תתבצע שוב.</value>
+    <value>המכשיר {0} כבר ביצע בדיוק את הפעולה הזאת ({1}), לפני שהסשן המשיך כאן. אישור יגרום לכך שהיא תתבצע שוב.</value>
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve, before every other. The device did it, and this one learned of it only after it went on with the Bot session. The device did this same action, to the last character. {device} is the name of another device of the person’s, or of this one, and {time} the date and time when that device began, as the app writes them.</comment>
   </data>
   <data name="approval_note_act_done_similar" xml:space="preserve">
-    <value>המכשיר {0} כבר ביצע פעולה מהסוג הזה ({1}), לפני שההפעלה המשיכה כאן. ייתכן שזו אותה פעולה. אישור עלול לגרום לכך שהיא תתבצע פעמיים.</value>
+    <value>המכשיר {0} כבר ביצע פעולה מהסוג הזה ({1}), לפני שהסשן המשיך כאן. ייתכן שזו אותה פעולה. אישור עלול לגרום לכך שהיא תתבצע פעמיים.</value>
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve, before every other. The device did it, and this one learned of it only after it went on with the Bot session. What the device did is of the same kind as this action, such as an email that was sent, and it isn’t known whether it is the same one. {device} is the name of another device of the person’s, or of this one, and {time} the date and time when that device began, as the app writes them.</comment>
   </data>
   <data name="approval_note_act_offline" xml:space="preserve">
@@ -2654,7 +2654,7 @@
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. A secret = a password, a key or a sign-in code.</comment>
   </data>
   <data name="approval_note_check_session" xml:space="preserve">
-    <value>זה פותח הפעלה שמקבלת פקודות עד שסוגרים אותה.</value>
+    <value>זה פותח סשן שמקבל פקודות עד שסוגרים אותו.</value>
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. A terminal in which commands can be typed for as long as it is open.</comment>
   </data>
   <data name="approval_note_check_support_private" xml:space="preserve">
@@ -2682,7 +2682,7 @@
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A new device waits to join; its safety number stands on the page.</comment>
   </data>
   <data name="approval_note_does_attached_task" xml:space="preserve">
-    <value>המשימה כולה נשלחת להפעלה במכשיר ההוא. היא רצה על חשבון התוכנית שלך ועם ההרשאות של המכשיר ההוא.</value>
+    <value>המשימה כולה נשלחת לסשן במכשיר ההוא. היא רצה על חשבון התוכנית שלך ועם ההרשאות של המכשיר ההוא.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A task for a coding agent’s session that runs on another of the person’s devices.</comment>
   </data>
   <data name="approval_note_does_call_service" xml:space="preserve">
@@ -2726,7 +2726,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: why a scheduled program’s run asks for a repository the person already allowed, and what approving does.</comment>
   </data>
   <data name="approval_note_does_git_session" xml:space="preserve">
-    <value>המאגר הזה ברשימה שלך, אבל ההפעלה קראה טקסט מבחוץ, שעלול להטעות סוכן. האישור מתיר אותו להפעלה הזאת.</value>
+    <value>המאגר הזה ברשימה שלך, אבל הסשן קרא טקסט מבחוץ, שעלול להטעות סוכן. האישור מתיר אותו לסשן הזה.</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: why a session asks again for a repository the person already allowed, and what approving does.</comment>
   </data>
   <data name="approval_note_does_git_use" xml:space="preserve">
@@ -2798,12 +2798,28 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: what approving a push to a git host does, where nothing there is taken away.</comment>
   </data>
   <data name="approval_note_does_push_again" xml:space="preserve">
-    <value>ההפעלה הזאת כבר ביקשה בדיוק את הדחיפה הזאת.</value>
+    <value>הסשן הזה כבר ביקש בדיוק את הדחיפה הזאת.</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, the last: the session has had an answer to exactly this push before.</comment>
   </data>
   <data name="approval_note_does_raise_budget" xml:space="preserve">
     <value>אחרי זה אפשר להוציא עד גובה התקציב החדש.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An agent asks for more money to spend; the new amount stands on the page.</comment>
+  </data>
+  <data name="approval_note_does_recover_ask" xml:space="preserve">
+    <value>מישהו השתמש בקוד השחזור של האדם הזה. כדאי לשאול אותו בדרך אחרת אם זה היה הוא.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with another person’s recovery code, and of the device that it wants to let in: the first sentence. this person = the one whose code it is, named on the page where known. A thief may have the code, so the reader asks the person directly, for example by phone, and not through this network.</comment>
+  </data>
+  <data name="approval_note_does_recover_cosign" xml:space="preserve">
+    <value>המכשיר החדש יקבל גישה אחרי שיעברו שלושה ימים ומספיק מנהלים יחתמו, אלא אם בעלים או מכשיר אחר של אותו אדם יעצור זאת.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, where the code alone isn’t enough, for example because a newer recovery with the same code waits: what it takes until the new device gets in, a sentence under Recovery started. this person = the Owner whose code it is.</comment>
+  </data>
+  <data name="approval_note_does_recover_from" xml:space="preserve">
+    <value>המכשיר יוכל לקבל גישה החל מ: {}.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started, and of the device that it wants to let in: the last sentence. {time} is a date and a time as the app writes them, three days after the recovery started. The device can’t get in before it; it may take signatures too, which another sentence says.</comment>
+  </data>
+  <data name="approval_note_does_recover_mine" xml:space="preserve">
+    <value>מישהו השתמש בקוד השחזור שלך. אם זה לא נעשה על ידך, צריך לעצור את השחזור לפני שהמכשיר יקבל גישה.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started (Recovery started), on another device of the person whose recovery code was used: the first sentence. It may be the person who did it, or a thief. The device is the new one that the recovery lets in.</comment>
   </data>
   <data name="approval_note_does_recover_owner" xml:space="preserve">
     <value>המכשיר החדש יקבל גישה שלושה ימים אחרי תחילת השחזור, אלא אם בעלים או מכשיר אחר של אותו אדם יעצור אותו.</value>
@@ -2930,11 +2946,11 @@
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. A host of the request has letters outside a to z, such as ü or Cyrillic ones, which can look like another host’s. The page writes it in its encoded form, which begins with xn--. The host stands on a line of its own under the sentence, never in it.</comment>
   </data>
   <data name="approval_note_import_offline" xml:space="preserve">
-    <value>הוא רץ במתחם מבודד משלו, ללא אינטרנט.</value>
+    <value>הוא רץ במובלעת משלו, ללא אינטרנט.</value>
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own.</comment>
   </data>
   <data name="approval_note_import_online" xml:space="preserve">
-    <value>הוא רץ במתחם מבודד משלו ומשתמש באינטרנט של הרשת שלך, כמו המתחמים האחרים שלך.</value>
+    <value>הוא רץ במובלעת משלו ומשתמש באינטרנט של הרשת שלך, כמו המובלעות האחרות שלך.</value>
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own.</comment>
   </data>
   <data name="approval_note_import_reads_all" xml:space="preserve">
@@ -3410,7 +3426,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. A web page, an email or a file somebody else wrote.</comment>
   </data>
   <data name="approval_word_reads_unseen" xml:space="preserve">
-    <value>URnetwork לא רואה מה ההפעלה הזו קוראת</value>
+    <value>URnetwork לא רואה מה הסשן הזה קורא</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. The agent runs in another app, whose own reading URnetwork does not see.</comment>
   </data>
   <data name="approval_word_record_unread" xml:space="preserve">
@@ -3450,7 +3466,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After the name of the AI model that checks an agent’s work.</comment>
   </data>
   <data name="approval_word_same_program" xml:space="preserve">
-    <value>הפעלה אחרת של אותה אפליקציה קראה תוכן חיצוני</value>
+    <value>סשן אחר של אותה אפליקציה קרא תוכן חיצוני</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. Another session of the software that runs this agent.</comment>
   </data>
   <data name="approval_word_saturday" xml:space="preserve">
@@ -3466,7 +3482,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After About, in a message to support: a weakness somebody could abuse.</comment>
   </data>
   <data name="approval_word_session_folder" xml:space="preserve">
-    <value>התיקייה של ההפעלה</value>
+    <value>התיקייה של הסשן</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Folder.</comment>
   </data>
   <data name="approval_word_settings_changed" xml:space="preserve">
@@ -3761,7 +3777,7 @@
     <comment>A task sent from Bot to an attached session on a device. No stop.</comment>
   </data>
   <data name="attached_none" xml:space="preserve">
-    <value>עדיין לא נשלח דבר להפעלה פתוחה.</value>
+    <value>עדיין לא נשלח דבר לסשן פתוח.</value>
     <comment>The runs in harnesses open on the person’s other sessions (T19 to T22 in DESIGN-UI.md).</comment>
   </data>
   <data name="attached_position" xml:space="preserve">
@@ -5439,7 +5455,7 @@
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. The placeholder of the field on the compact sheet: what the summary should keep, in the person's words. Optional.</comment>
   </data>
   <data name="bot_run_compact_kept" xml:space="preserve">
-    <value>ההפעלה המלאה נשמרת.</value>
+    <value>הסשן המלא נשמר.</value>
     <comment>The Bot’s run (T1).</comment>
   </data>
   <data name="bot_run_compact_nothing" xml:space="preserve">
@@ -5515,7 +5531,7 @@
     <comment>The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. The model’s own side failed, or no way to it was found in time.</comment>
   </data>
   <data name="bot_run_failed_long" xml:space="preserve">
-    <value>ההפעלה ארוכה מדי למודל הזה. יש לדחוס אותה או לבחור מודל אחר.</value>
+    <value>הסשן ארוך מדי למודל הזה. יש לדחוס אותו או לבחור מודל אחר.</value>
     <comment>The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. The session holds more than the model can read at once. Compacting replaces old messages with a summary.</comment>
   </data>
   <data name="bot_run_failed_model" xml:space="preserve">
@@ -5747,7 +5763,7 @@
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Read aloud for the stop button while the agent works: ends its work now.</comment>
   </data>
   <data name="bot_run_stop_asking_away" xml:space="preserve">
-    <value>לא לשאול יותר בהפעלה הזאת</value>
+    <value>לא לשאול יותר בסשן הזה</value>
     <comment>The card of a request in a run, where its warning is approval_note_act_offline: a second, quiet choice beside Deny and Approve. From then on, the agent’s actions in this Bot session are no longer held for the person because of what the offline device may have done. It doesn’t answer the request on the card. Only the person can choose it.</comment>
   </data>
   <data name="bot_run_stop_asking_twice" xml:space="preserve">
@@ -5823,11 +5839,11 @@
     <comment>One line on the page of a session, over its composer and beside bot_session_go_on: the app was closed, or the system ended it, while the session's agent was at work, and nothing went on since. Also on the session's row in the list of sessions.</comment>
   </data>
   <data name="bot_session_files_elsewhere" xml:space="preserve">
-    <value>הקבצים של ההפעלה הזאת נמצאים במכשיר {}. אפשר לפתוח אותם שם.</value>
+    <value>הקבצים של הסשן הזה נמצאים במכשיר {}. אפשר לפתוח אותם שם.</value>
     <comment>The Bot tab’s session page (T9 in DESIGN-UI.md) in a desktop app: the person joined a session that an AI agent runs on another of their devices. Its files, changes and editor are not offered here, because only that device has them. {device} is that device’s name, as the person gave it.</comment>
   </data>
   <data name="bot_session_files_elsewhere_unnamed" xml:space="preserve">
-    <value>הקבצים של ההפעלה הזאת נמצאים במכשיר השני. אפשר לפתוח אותם שם.</value>
+    <value>הקבצים של הסשן הזה נמצאים במכשיר השני. אפשר לפתוח אותם שם.</value>
     <comment>The Bot tab’s session page (T9 in DESIGN-UI.md) in a desktop app: the person joined a session that an AI agent runs on another of their devices. Its files, changes and editor are not offered here, because only that device has them. Shown where that device’s name is not known.</comment>
   </data>
   <data name="bot_session_go_on" xml:space="preserve">
@@ -5935,7 +5951,7 @@
     <comment>Android Bot Switch (T10 in DESIGN-UI.md): a sheet over Sessions before this device's harness picks up a session that ran elsewhere or earlier. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. The sheet's button: this device's harness takes the session up.</comment>
   </data>
   <data name="bot_sessions_switch_context" xml:space="preserve">
-    <value>אי אפשר להעביר חלק מההפעלה הזאת, ולכן היא לא יכולה להמשיך כאן.</value>
+    <value>אי אפשר להעביר חלק מהסשן הזה, ולכן הוא לא יכול להמשיך כאן.</value>
     <comment>Sessions, and going on with one here (T9, T10).</comment>
   </data>
   <data name="bot_sessions_switch_cut" xml:space="preserve">
@@ -5951,7 +5967,7 @@
     <comment>Android Bot Switch (T10 in DESIGN-UI.md): a sheet over Sessions before this device's harness picks up a session that ran elsewhere or earlier. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. A field's label: where the session last ran (This device or Another device, then its agent).</comment>
   </data>
   <data name="bot_sessions_switch_held" xml:space="preserve">
-    <value>מכשיר אחר משתמש בהפעלה הזאת כרגע.</value>
+    <value>מכשיר אחר משתמש בסשן הזה כרגע.</value>
     <comment>Sessions, and going on with one here (T9, T10).</comment>
   </data>
   <data name="bot_sessions_switch_limited" xml:space="preserve">
@@ -5979,11 +5995,11 @@
     <comment>Android Bot Switch (T10 in DESIGN-UI.md): a sheet over Sessions before this device's harness picks up a session that ran elsewhere or earlier. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Shown when the session's model can't run on this device. {model} is a model's name, such as gemma-4-12b, never translated.</comment>
   </data>
   <data name="bot_sessions_switch_not_found" xml:space="preserve">
-    <value>ההפעלה הזאת לא נמצאת במכשיר הזה.</value>
+    <value>הסשן הזה לא נמצא במכשיר הזה.</value>
     <comment>Sessions, and going on with one here (T9, T10).</comment>
   </data>
   <data name="bot_sessions_switch_not_held" xml:space="preserve">
-    <value>סוף ההפעלה הזאת לא נמצא במכשיר הזה, ולכן היא לא יכולה להמשיך כאן.</value>
+    <value>סוף הסשן הזה לא נמצא במכשיר הזה, ולכן הוא לא יכול להמשיך כאן.</value>
     <comment>Sessions, and going on with one here (T9, T10).</comment>
   </data>
   <data name="bot_sessions_switch_private" xml:space="preserve">
@@ -6619,11 +6635,11 @@
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. How far along: {done} steps finished of {total} in all, as "12 of 20".</comment>
   </data>
   <data name="bot_work_on_device" xml:space="preserve">
-    <value>אם יש תוכנית להפעלה הזאת, היא נמצאת במכשיר {}.</value>
+    <value>אם יש תוכנית לסשן הזה, היא נמצאת במכשיר {}.</value>
     <comment>The Bot tab, a session that an AI agent runs on another of the person’s devices and that they joined from here (T9 and T26 in DESIGN-UI.md): one quiet line where the plan’s progress would stand. A plan here is the agent’s list of steps toward a goal, not a paid plan. The plan is only on that device, and this app can’t know whether there is one, so it says “any”. {device} is that device’s name, as the person gave it.</comment>
   </data>
   <data name="bot_work_on_other_device" xml:space="preserve">
-    <value>אם יש תוכנית להפעלה הזאת, היא נמצאת במכשיר אחר.</value>
+    <value>אם יש תוכנית לסשן הזה, היא נמצאת במכשיר אחר.</value>
     <comment>The Bot tab, a session that an AI agent runs on another of the person’s devices and that they joined from here (T9 and T26 in DESIGN-UI.md): one quiet line where the plan’s progress would stand. A plan here is the agent’s list of steps toward a goal, not a paid plan. The plan is only on that device, and this app can’t know whether there is one, so it says “any”. Shown where that device’s name is not known.</comment>
   </data>
   <data name="bot_work_open_plan" xml:space="preserve">
@@ -8561,8 +8577,8 @@
     <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The placeholder {domain} is the part of an email address after the @, such as example.com.</comment>
   </data>
   <data name="burner_outcome_queued" xml:space="preserve">
-    <value>ממתינה שאחד המחשבים שלכם ישלח אותה.</value>
-    <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The phone cannot send mail to the internet itself: one of the person's own computers does.</comment>
+    <value>ממתינה שמכשיר אחר שלכם ישלח אותה.</value>
+    <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. This device doesn't send it itself: another of the person's own devices, the one that keeps their mail, does, as soon as it runs.</comment>
   </data>
   <data name="burner_outcome_queued_here" xml:space="preserve">
     <value>בשליחה…</value>
@@ -10596,6 +10612,10 @@
     <value>קודם יש לתת שם למובלעת.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: the new enclave has no name yet.</comment>
   </data>
+  <data name="compute_launch_no_room" xml:space="preserve">
+    <value>רשת בתוכנית החינמית לא יכולה לשכור מאיתנו מחשב ענן, כי האישורים שלה נשארים במכשירים שלך. אפשר להגדיר מחשב כזה בחשבון Google Cloud או AWS שלך.</value>
+    <comment>The sheet that starts an enclave (T67 in DESIGN-UI.md), a private cloud computer: in place of the list of sellers, and as the reason why the button is off, for a network on the free plan. Its approvals are kept on the person's own devices, where our servers can't check them, so we rent it no machine. The person can still use an account of their own at Google Cloud or AWS.</comment>
+  </data>
   <data name="compute_launch_no_sellers" xml:space="preserve">
     <value>אף מוכר לא מציע את המכונה הזו כרגע.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: no seller offers a machine of the chosen size now.</comment>
@@ -10889,7 +10909,7 @@
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the list of plans couldn't be read. A Retry button is beside it.</comment>
   </data>
   <data name="compute_plans_include" xml:space="preserve">
-    <value>כל אחת כוללת Pro וסביבת דואר מבודדת לכל החודש.</value>
+    <value>כל אחת כוללת Pro ומובלעת דואר לכל החודש.</value>
     <comment>The plan sheet (T63 in DESIGN-UI.md): one line above the three compute plans to choose from, for what every one of them includes. Pro is UR Pro, the plan without compute. The mail enclave is the protected computer that indexes the person's mail.</comment>
   </data>
   <data name="compute_plans_title" xml:space="preserve">
@@ -12429,15 +12449,15 @@
     <comment>The same page, right after each of the three sentences delete_account_storage_*. A copy exported from the app opens only with keys that go with the account, so the person has to save what they want to keep in another way, before they delete.</comment>
   </data>
   <data name="delete_account_storage_either" xml:space="preserve">
-    <value>אם יש ברשת האישית שלך דואר, פרטי כניסה שמורים, שיחות בוט או קבצים, הם יאבדו לתמיד: מה ש־URnetwork מאחסנת ומה שנמצא במכשיר הזה יימחק, ואת מה שנמצא במכשירים האחרים שלך האפליקציה כבר לא תוכל לפתוח.</value>
+    <value>אם יש ברשת האישית שלך דואר, פרטי כניסה שמורים, סשנים של Bot או קבצים, הם יאבדו לתמיד: מה ש־URnetwork מאחסנת ומה שנמצא במכשיר הזה יימחק, ואת מה שנמצא במכשירים האחרים שלך האפליקציה כבר לא תוכל לפתוח.</value>
     <comment>The page that deletes the person's account, under the question and before the delete button. One sentence for both places: it isn't known where these things are, or whether there are any, or a part is in each place. “Personal network” is the person's own, not a Team's.</comment>
   </data>
   <data name="delete_account_storage_hosted" xml:space="preserve">
-    <value>הדואר, פרטי הכניסה השמורים, שיחות הבוט והקבצים שלך ב־URnetwork יימחקו לתמיד. אף אחד לא יוכל לשחזר אותם.</value>
+    <value>הדואר, פרטי הכניסה השמורים, הסשנים של Bot והקבצים שלך ב־URnetwork יימחקו לתמיד. אף אחד לא יוכל לשחזר אותם.</value>
     <comment>The page that deletes the person's account, under the question and before the delete button. Their mail, saved logins, bot sessions and files are stored by URnetwork, which deletes them with the account, with no way back.</comment>
   </data>
   <data name="delete_account_storage_own_devices" xml:space="preserve">
-    <value>הדואר, פרטי הכניסה השמורים, שיחות הבוט והקבצים שלך נמצאים במכשירים שלך, ול־URnetwork אין עותק. מחיקת החשבון מוחקת אותם מהמכשיר הזה לתמיד. במכשירים האחרים שלך הם יישארו עד שיימחקו שם, אבל האפליקציה כבר לא תוכל לפתוח אותם.</value>
+    <value>הדואר, פרטי הכניסה השמורים, הסשנים של Bot והקבצים שלך נמצאים במכשירים שלך, ול־URnetwork אין עותק. מחיקת החשבון מוחקת אותם מהמכשיר הזה לתמיד. במכשירים האחרים שלך הם יישארו עד שיימחקו שם, אבל האפליקציה כבר לא תוכל לפתוח אותם.</value>
     <comment>The page that deletes the person's account, under the question and before the delete button. The same things are stored on the person's own devices alone. Never say that removing the app erases them.</comment>
   </data>
   <data name="delete_account_subscription_app_store" xml:space="preserve">
@@ -12509,39 +12529,39 @@
     <comment>The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. Its title for a Team, for every member of it.</comment>
   </data>
   <data name="deleted_network_unchecked" xml:space="preserve">
-    <value>לא ניתן היה לבדוק אם יש בהפעלות שכאן עבודה שלא נשמרה. אם יש, גם היא תימחק.</value>
+    <value>לא ניתן היה לבדוק אם יש בסשנים שכאן עבודה שלא נשמרה. אם יש, גם היא תימחק.</value>
     <comment>The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. Under its text where the bot sessions here couldn't be checked at all. It never says that nothing is unsaved.</comment>
   </data>
   <data name="deleted_network_unread.one" xml:space="preserve">
-    <value>לא ניתן היה לבדוק אם יש בהפעלה אחת כאן עבודה שלא נשמרה. אם יש, גם היא תימחק.</value>
+    <value>לא ניתן היה לבדוק אם יש בסשן אחד כאן עבודה שלא נשמרה. אם יש, גם היא תימחק.</value>
     <comment>The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. Under its text, before the button: how many bot sessions on this device couldn't be read, so that nobody knows whether they have unsaved work. They are erased with the rest.</comment>
   </data>
   <data name="deleted_network_unread.two" xml:space="preserve">
-    <value>לא ניתן היה לבדוק אם יש ב־{} הפעלות כאן עבודה שלא נשמרה. אם יש, גם היא תימחק.</value>
+    <value>לא ניתן היה לבדוק אם יש ב־{} סשנים כאן עבודה שלא נשמרה. אם יש, גם היא תימחק.</value>
     <comment>The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. Under its text, before the button: how many bot sessions on this device couldn't be read, so that nobody knows whether they have unsaved work. They are erased with the rest.</comment>
   </data>
   <data name="deleted_network_unread.many" xml:space="preserve">
-    <value>לא ניתן היה לבדוק אם יש ב־{} הפעלות כאן עבודה שלא נשמרה. אם יש, גם היא תימחק.</value>
+    <value>לא ניתן היה לבדוק אם יש ב־{} סשנים כאן עבודה שלא נשמרה. אם יש, גם היא תימחק.</value>
     <comment>The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. Under its text, before the button: how many bot sessions on this device couldn't be read, so that nobody knows whether they have unsaved work. They are erased with the rest.</comment>
   </data>
   <data name="deleted_network_unread.other" xml:space="preserve">
-    <value>לא ניתן היה לבדוק אם יש ב־{} הפעלות כאן עבודה שלא נשמרה. אם יש, גם היא תימחק.</value>
+    <value>לא ניתן היה לבדוק אם יש ב־{} סשנים כאן עבודה שלא נשמרה. אם יש, גם היא תימחק.</value>
     <comment>The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. Under its text, before the button: how many bot sessions on this device couldn't be read, so that nobody knows whether they have unsaved work. They are erased with the rest.</comment>
   </data>
   <data name="deleted_network_unsaved.one" xml:space="preserve">
-    <value>בהפעלה אחת כאן יש עבודה שלא נשמרה בשום מקום אחר. גם היא תימחק.</value>
+    <value>בסשן אחד כאן יש עבודה שלא נשמרה בשום מקום אחר. גם היא תימחק.</value>
     <comment>The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. Under its text, before the button: how many bot sessions on this device have files or commits that are saved nowhere else. They are erased with the rest.</comment>
   </data>
   <data name="deleted_network_unsaved.two" xml:space="preserve">
-    <value>ב־{} הפעלות כאן יש עבודה שלא נשמרה בשום מקום אחר. גם היא תימחק.</value>
+    <value>ב־{} סשנים כאן יש עבודה שלא נשמרה בשום מקום אחר. גם היא תימחק.</value>
     <comment>The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. Under its text, before the button: how many bot sessions on this device have files or commits that are saved nowhere else. They are erased with the rest.</comment>
   </data>
   <data name="deleted_network_unsaved.many" xml:space="preserve">
-    <value>ב־{} הפעלות כאן יש עבודה שלא נשמרה בשום מקום אחר. גם היא תימחק.</value>
+    <value>ב־{} סשנים כאן יש עבודה שלא נשמרה בשום מקום אחר. גם היא תימחק.</value>
     <comment>The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. Under its text, before the button: how many bot sessions on this device have files or commits that are saved nowhere else. They are erased with the rest.</comment>
   </data>
   <data name="deleted_network_unsaved.other" xml:space="preserve">
-    <value>ב־{} הפעלות כאן יש עבודה שלא נשמרה בשום מקום אחר. גם היא תימחק.</value>
+    <value>ב־{} סשנים כאן יש עבודה שלא נשמרה בשום מקום אחר. גם היא תימחק.</value>
     <comment>The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. Under its text, before the button: how many bot sessions on this device have files or commits that are saved nowhere else. They are erased with the rest.</comment>
   </data>
   <data name="deleted_network_waits" xml:space="preserve">
@@ -19222,15 +19242,15 @@
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. A warning, after Later, and on top of the Burner and Storage screens while the person has one device and no recovery code. A recovery code is 12 words to write down.</comment>
   </data>
   <data name="only_device_store" xml:space="preserve">
-    <value>אם המכשיר הזה יאבד או שהאפליקציה תימחק, הדואר וההפעלות שבו יאבדו.</value>
+    <value>אם המכשיר הזה יאבד או שהאפליקציה תימחק, הדואר והסשנים שבו יאבדו.</value>
     <comment>On the free plan, the line on top of Burner and Storage, and what the first set-up ends with: the mail and the sessions (the runs of coding agents) are on this device alone. On a phone or tablet.</comment>
   </data>
   <data name="only_device_store_browser" xml:space="preserve">
-    <value>אם המכשיר הזה יאבד או שנתוני האתר הזה יימחקו, הדואר וההפעלות שבו יאבדו.</value>
+    <value>אם המכשיר הזה יאבד או שנתוני האתר הזה יימחקו, הדואר והסשנים שבו יאבדו.</value>
     <comment>On the free plan, the line on top of Burner and Storage, and what the first set-up ends with: the mail and the sessions (the runs of coding agents) are on this device alone. In a web browser.</comment>
   </data>
   <data name="only_device_store_computer" xml:space="preserve">
-    <value>אם המחשב הזה יאבד, הדואר וההפעלות שבו יאבדו.</value>
+    <value>אם המחשב הזה יאבד, הדואר והסשנים שבו יאבדו.</value>
     <comment>On the free plan, the line on top of Burner and Storage, and what the first set-up ends with: the mail and the sessions (the runs of coding agents) are on this device alone. On a computer.</comment>
   </data>
   <data name="open_nested_link" xml:space="preserve">
@@ -20271,7 +20291,7 @@
     <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after Disconnect, when the company still has the login on record. {company} is the company's name, such as OpenAI.</comment>
   </data>
   <data name="plans_error_stopped" xml:space="preserve">
-    <value>הסביבה המוגנת הזו עצורה.</value>
+    <value>המובלעת הזו עצורה.</value>
     <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: for an enclave (a private server) that is stopped, so nothing can be done on it.</comment>
   </data>
   <data name="plans_failed" xml:space="preserve">
@@ -21027,7 +21047,7 @@
     <comment>The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. Web pages the agents read.</comment>
   </data>
   <data name="programs_count_private" xml:space="preserve">
-    <value>הפעלות פרטיות שהושמטו</value>
+    <value>סשנים פרטיים שהושמטו</value>
     <comment>The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. Sessions that the person kept private, so they are not in the file.</comment>
   </data>
   <data name="programs_count_reads" xml:space="preserve">
@@ -21695,7 +21715,7 @@
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program by link: the heading over the member's devices that answer the link.</comment>
   </data>
   <data name="programs_share_accounts_history" xml:space="preserve">
-    <value>כל מי שיש לו חשבון URnetwork יוכל אז לקרוא את ההפעלות הקודמות שלה ואת הקבצים שלהן.</value>
+    <value>כל מי שיש לו חשבון URnetwork יוכל אז לקרוא את הסשנים הקודמים שלה ואת הקבצים שלהם.</value>
     <comment>The Bot tab’s page that shares a program by link (T16 in DESIGN-UI.md). A program is a saved set of AI agents. Under the switch that puts the program’s history in the file, while the link is for anyone with a URnetwork account. The history is what the agents and the person wrote in past sessions, with the files they used.</comment>
   </data>
   <data name="programs_share_accounts_notice" xml:space="preserve">
@@ -22751,7 +22771,7 @@
     <comment>The page that makes a recovery code, 12 words that get a person back into Burner and Bot, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The button that makes a new code, where there is one already or the last one didn't come into force.</comment>
   </data>
   <data name="recovery_code_free_plan" xml:space="preserve">
-    <value>12 המילים האלה פותחות את הדואר וההפעלות במכשיר הזה אם הוא מאבד את המפתחות שלו. הן לא יכולות להחזיר אותם אם המכשיר עצמו אבד.</value>
+    <value>12 המילים האלה פותחות את הדואר והסשנים במכשיר הזה אם הוא מאבד את המפתחות שלו. הן לא יכולות להחזיר אותם אם המכשיר עצמו אבד.</value>
     <comment>The page that makes a recovery code, 12 words to write down, on the free plan. Its keys are what the device opens its own data with; they can be lost while the device is still there.</comment>
   </data>
   <data name="recovery_code_leave" xml:space="preserve">
@@ -23818,19 +23838,19 @@
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. This device's sign-in is of an older kind, which can't set up. The person signs out and in again.</comment>
   </data>
   <data name="set_up_free_plan" xml:space="preserve">
-    <value>בתוכנית שלך, לכל מכשיר יש דואר והפעלות משלו. הם לא משותפים בין מכשירים. אם המכשיר הזה יאבד או שהאפליקציה תימחק, הם יאבדו.</value>
+    <value>בתוכנית שלך, לכל מכשיר יש דואר וסשנים משלו. הם לא משותפים בין מכשירים. אם המכשיר הזה יאבד או שהאפליקציה תימחק, הם יאבדו.</value>
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. On a phone or tablet.</comment>
   </data>
   <data name="set_up_free_plan_browser" xml:space="preserve">
-    <value>בתוכנית שלך, לכל מכשיר יש דואר והפעלות משלו. הם לא משותפים בין מכשירים. אם המכשיר הזה יאבד או שנתוני האתר הזה יימחקו, הם יאבדו.</value>
+    <value>בתוכנית שלך, לכל מכשיר יש דואר וסשנים משלו. הם לא משותפים בין מכשירים. אם המכשיר הזה יאבד או שנתוני האתר הזה יימחקו, הם יאבדו.</value>
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. In a web browser.</comment>
   </data>
   <data name="set_up_free_plan_computer" xml:space="preserve">
-    <value>בתוכנית שלך, לכל מכשיר יש דואר והפעלות משלו. הם לא משותפים בין מכשירים. אם המחשב הזה יאבד, הם יאבדו.</value>
+    <value>בתוכנית שלך, לכל מכשיר יש דואר וסשנים משלו. הם לא משותפים בין מכשירים. אם המחשב הזה יאבד, הם יאבדו.</value>
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. On a computer.</comment>
   </data>
   <data name="set_up_intro" xml:space="preserve">
-    <value>המכשיר הזה יוצר את המפתחות לדואר, לסיסמאות ולהפעלות Bot שלך. URnetwork לא יכולה לקרוא אותם או לשחזר אותם.</value>
+    <value>המכשיר הזה יוצר את המפתחות לדואר, לסיסמאות ולסשנים של Bot שלך. URnetwork לא יכולה לקרוא אותם או לשחזר אותם.</value>
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. Its first words, over the button Set up. The keys are cryptographic keys, made on this device and kept there. Bot sessions are the conversations with coding agents.</comment>
   </data>
   <data name="set_up_later" xml:space="preserve">
@@ -24280,6 +24300,10 @@
   <data name="sidecar_state_store_failed" xml:space="preserve">
     <value>חלק ממה שהמכשיר הזה שמר אינו ניתן לקריאה. מנסה שוב…</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. A file the sidecar saved on this device is damaged, so it cannot connect; it tries again later.</comment>
+  </data>
+  <data name="sidecar_state_team_unpaid" xml:space="preserve">
+    <value>הצוות הזה עדיין לא שולם. אחרי שיהיה לו מסלול Team, אפשר יהיה להגדיר את המכשיר הזה.</value>
+    <comment>In place of Burner, Bot or the page that sets up a device: this would be the first device of a network that was made a team, and nobody has bought its Team plan yet. Nothing was set up. The person who reads it may be the owner or anybody else in the team.</comment>
   </data>
   <data name="sidecar_state_unavailable" xml:space="preserve">
     <value>לא זמין כרגע</value>
@@ -26796,7 +26820,7 @@
     <comment>The page "Restore from an export", for a person whose only device is this one: what it is for, above the button that opens the system's folder picker</comment>
   </data>
   <data name="storage_restore_admitted_app" xml:space="preserve">
-    <value>המכשיר הזה אושר. יש להזין את 12 המילים שלך כדי לפתוח את הדואר וההפעלות.</value>
+    <value>המכשיר הזה אושר. יש להזין את 12 המילים שלך כדי לפתוח את הדואר והסשנים.</value>
     <comment>The page "Restore from an export", for a person whose only device is this one: the three days are over and this device is approved. The field for the 12 words of the recovery code is under it</comment>
   </data>
   <data name="storage_restore_checking" xml:space="preserve">
@@ -28108,7 +28132,7 @@
     <comment>Android Account and Team deletion, A3. Deleting this Team removes its unsaved Bittensor key from this device. URnetwork can’t recover it.</comment>
   </data>
   <data name="team_delete_storage" xml:space="preserve">
-    <value>הדואר, פרטי הכניסה השמורים, שיחות הבוט והקבצים של הצוות ב־URnetwork יימחקו לתמיד. אף אחד לא יוכל לשחזר אותם.</value>
+    <value>הדואר, פרטי הכניסה השמורים, הסשנים של Bot והקבצים של הצוות ב־URnetwork יימחקו לתמיד. אף אחד לא יוכל לשחזר אותם.</value>
     <comment>The question before a whole Team is deleted (A3, TM1). The Team's own mail, saved logins, bot sessions and files are deleted with it, with no way back.</comment>
   </data>
   <data name="team_domain_add" xml:space="preserve">
@@ -29712,7 +29736,7 @@
     <comment>Team (TM1). The network became a team after this device signed in, so its sign-in names no member.</comment>
   </data>
   <data name="team_storage_first" xml:space="preserve">
-    <value>ההגדרות, הדואר, השיחות והקבצים של צוות נמצאים אצל URnetwork. שלך נמצאים עכשיו במכשירים שלך. ההגדרות שלך עוברות קודם, ולא משלמים כלום לפני שהן הגיעו.</value>
+    <value>ההגדרות, הדואר, הסשנים והקבצים של צוות נמצאים אצל URnetwork. שלך נמצאים עכשיו במכשירים שלך. ההגדרות שלך עוברות קודם, ולא משלמים כלום לפני שהן הגיעו.</value>
     <comment>The Team plan (A4 in DESIGN-UI.md), above the button Continue, which opens the page Move storage. For a network whose storage is on its own devices. The settings move before the payment, the rest follows after it.</comment>
   </data>
   <data name="team_storage_included" xml:space="preserve">
@@ -29804,7 +29828,7 @@
     <comment>The approval of a new device, under its safety number, over the buttons “It matches. Approve” and “It doesn’t match”.</comment>
   </data>
   <data name="team_wait_reads_all" xml:space="preserve">
-    <value>מי שמחזיק במכשיר הזה יוכל לקרוא את הדואר, הסיסמאות ושיחות הבוט שלך.</value>
+    <value>מי שמחזיק במכשיר הזה יוכל לקרוא את הדואר, הסיסמאות והסשנים של Bot שלך.</value>
     <comment>The approval of the person's own new device, in a network of their own. What it can read once it is approved.</comment>
   </data>
   <data name="team_wait_reads_mail" xml:space="preserve">
@@ -29831,6 +29855,10 @@
     <value>תבניות</value>
     <comment>Android Programs gallery and install review. Templates.</comment>
   </data>
+  <data name="templates_adds_skill" xml:space="preserve">
+    <value>מוסיפה את המיומנות</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: what the open pull request does, for a first skill for a library that helped.</comment>
+  </data>
   <data name="templates_agents" xml:space="preserve">
     <value>טיוטה: איך הסוכנים פועלים</value>
     <comment>Android Programs private checks and evaluation report. Draft: how the agents work.</comment>
@@ -29838,6 +29866,10 @@
   <data name="templates_all_instructions" xml:space="preserve">
     <value>קריאת כל ההוראות</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A row that opens the complete instructions of a program's agents.</comment>
+  </data>
+  <data name="templates_always_read" xml:space="preserve">
+    <value>נקרא תמיד</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: in place of the count of openings, for a rule file such as AGENTS.md, which every run reads.</comment>
   </data>
   <data name="templates_baseline" xml:space="preserve">
     <value>מצב התחלתי</value>
@@ -29878,6 +29910,14 @@
   <data name="templates_draft_cost" xml:space="preserve">
     <value>עלות נוספת לכל הפעלה</value>
     <comment>Android Programs private checks and evaluation report. Extra cost per run.</comment>
+  </data>
+  <data name="templates_draft_description" xml:space="preserve">
+    <value>טיוטה: התיאור שלה</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the title of a draft that changes only a skill's description, the short line a model reads to decide whether to open it.</comment>
+  </data>
+  <data name="templates_draft_dropped" xml:space="preserve">
+    <value>לא נמדדה: פקודה בטיוטה נכשלת כאן.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: in place of a draft that was given up before it was measured, because a command written in it doesn't work in this repository.</comment>
   </data>
   <data name="templates_draft_hint" xml:space="preserve">
     <value>יש לבחור מודל מתקדם לניסוח שינויים בכללים שלך.</value>
@@ -29959,6 +29999,10 @@
     <value>מרווח מתוכנן</value>
     <comment>Android Programs private checks and evaluation report. Planned margin.</comment>
   </data>
+  <data name="templates_measure" xml:space="preserve">
+    <value>מדידת כללים ומיומנויות</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: the choice that has the eval suite measure the rule files and skills the repository has. The other choice is templates_teach.</comment>
+  </data>
   <data name="templates_measured" xml:space="preserve">
     <value>נמדד על</value>
     <comment>Android Programs private checks and evaluation report. Measured on.</comment>
@@ -30011,6 +30055,38 @@
     <value>לא מועיל</value>
     <comment>Android Programs private checks and evaluation report. Not useful.</comment>
   </data>
+  <data name="templates_opened" xml:space="preserve">
+    <value>נפתחה ב-{0} מתוך {1} הרצות</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: under a skill's score, how many of the measured runs opened the skill's file. Two numbers.</comment>
+  </data>
+  <data name="templates_opened_clearer" xml:space="preserve">
+    <value>ייתכן שתיאור ברור יותר יעזור יותר</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: under the verdict on a skill that helps although fewer than half of the runs opened it. The description is the short line a model reads to decide whether to open the skill.</comment>
+  </data>
+  <data name="templates_opened_gain" xml:space="preserve">
+    <value>בהרצות שפתחו אותה: {} נקודות אחוז</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: how much better or worse the runs that opened the skill did than the same tasks without it, in percentage points with a sign.</comment>
+  </data>
+  <data name="templates_opened_gain_note" xml:space="preserve">
+    <value>המודל בחר את ההרצות האלה, ולכן זה לא מכריע דבר.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: under the line on the runs that opened the skill. The model chose when to open it, so the comparison is not a fair one and has no part in the verdict.</comment>
+  </data>
+  <data name="templates_opened_not_known.one" xml:space="preserve">
+    <value>הרצה {} לא השאירה תיעוד</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: beside how many runs opened the skill, how many runs left no record that says so. They are not counted.</comment>
+  </data>
+  <data name="templates_opened_not_known.two" xml:space="preserve">
+    <value>{} הרצות לא השאירו תיעוד</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: beside how many runs opened the skill, how many runs left no record that says so. They are not counted.</comment>
+  </data>
+  <data name="templates_opened_not_known.many" xml:space="preserve">
+    <value>{} הרצות לא השאירו תיעוד</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: beside how many runs opened the skill, how many runs left no record that says so. They are not counted.</comment>
+  </data>
+  <data name="templates_opened_not_known.other" xml:space="preserve">
+    <value>{} הרצות לא השאירו תיעוד</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: beside how many runs opened the skill, how many runs left no record that says so. They are not counted.</comment>
+  </data>
   <data name="templates_over" xml:space="preserve">
     <value>מעל המגבלה</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. Beside a measured time: it is longer than the limit.</comment>
@@ -30047,6 +30123,10 @@
     <value>התוכנית שונתה מאז, ולכן העדכון הזה הוא הצעה לקריאה. אי אפשר להתקין אותו.</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The member changed the program after this update was made, so the update can only be read, and not installed over those changes.</comment>
   </data>
+  <data name="templates_rarely_opened" xml:space="preserve">
+    <value>נפתחה לעיתים רחוקות: הטקסט שלה לא נשפט</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the verdict on a skill that fewer than half of the runs opened. Nothing is said about whether its text is good.</comment>
+  </data>
   <data name="templates_record" xml:space="preserve">
     <value>{0} מתוך {1} האחרונים תוקנו ומוזגו, {2} לא מועילים</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A program's record: of its last findings, how many were fixed and merged, and how many the member marked as not useful. Three numbers.</comment>
@@ -30054,6 +30134,10 @@
   <data name="templates_removes_rule" xml:space="preserve">
     <value>מסיר את הכלל</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. About an update of a ready made program: it takes one of its rules away.</comment>
+  </data>
+  <data name="templates_removes_skill" xml:space="preserve">
+    <value>מסירה את המיומנות</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: what the open pull request does, for a skill that hurts.</comment>
   </data>
   <data name="templates_repo_draft" xml:space="preserve">
     <value>טיוטה: מה דרוש למאגר הזה</value>
@@ -30075,6 +30159,10 @@
     <value>מאת URnetwork, חתום יחד עם גרסה זו</value>
     <comment>Android Programs gallery and install review. From URnetwork, signed with this release.</comment>
   </data>
+  <data name="templates_skill_wordings" xml:space="preserve">
+    <value>עם המיומנות ובלעדיה</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the heading over the texts that were compared: no skill, the skill, and the same skill in other words.</comment>
+  </data>
   <data name="templates_spread" xml:space="preserve">
     <value>טווח בין ניסוחים</value>
     <comment>Android Programs private checks and evaluation report. Wording spread.</comment>
@@ -30082,6 +30170,62 @@
   <data name="templates_tasks" xml:space="preserve">
     <value>משימות</value>
     <comment>Android Programs private checks and evaluation report. Tasks.</comment>
+  </data>
+  <data name="templates_teach" xml:space="preserve">
+    <value>ללמד את הסוכנים שלך את הספרייה הזו</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: the choice that has the eval suite write a first skill for a library, command or internal tool that the person names.</comment>
+  </data>
+  <data name="templates_teach_add" xml:space="preserve">
+    <value>אפשר להוסיף משימות משלך ב-{}.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: what the person can do about too few tasks. {path} is a folder in the repository.</comment>
+  </data>
+  <data name="templates_teach_asks" xml:space="preserve">
+    <value>תישאל שאלה אחת לפני הוצאה של יותר מ-{}.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: under the cost, where it is over the budget of one run. {amount} is that budget, already formatted.</comment>
+  </data>
+  <data name="templates_teach_cost" xml:space="preserve">
+    <value>בערך {0} עבור {1} הרצות</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: what teaching the library may cost and how many runs that is. {amount} is an amount of money that is already formatted.</comment>
+  </data>
+  <data name="templates_teach_few" xml:space="preserve">
+    <value>למדידה יישארו רק {0} משימות, ודרושות {1}. שום דבר לא רץ ושום סכום לא מוצא.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: why the library can't be taught yet. {count} tasks would be left to measure on and {count2} are needed.</comment>
+  </data>
+  <data name="templates_teach_has_skill" xml:space="preserve">
+    <value>למאגר כבר יש מיומנות עבורה. אפשר למדוד אותה.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: why a first skill can't be written: there is one for the library already, which the other choice measures.</comment>
+  </data>
+  <data name="templates_teach_library" xml:space="preserve">
+    <value>ספרייה, פקודה או כלי פנימי</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: the label of the field where the person types the name of what is to be taught, such as a package's name.</comment>
+  </data>
+  <data name="templates_teach_line" xml:space="preserve">
+    <value>הסוכנים שלך מנסים קודם בלי עזרה. אחר כך מודל כותב מיומנות אחת מקוד המקור של הספרייה ומההרצות שנכשלו, והיא נמדדת על המשימות האחרות.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: under the choice to teach a library, what will happen. A skill is a file a model opens when it needs it.</comment>
+  </data>
+  <data name="templates_teach_model" xml:space="preserve">
+    <value>יש לבחור את המודל שיכתוב את המיומנות.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: a hint where no model was chosen yet. Teaching a library needs one.</comment>
+  </data>
+  <data name="templates_teach_not_needed" xml:space="preserve">
+    <value>הסוכנים שלך הסתדרו בלי מיומנות, ולכן לא נכתבה אחת.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the result where every practice run passed without a skill for the library.</comment>
+  </data>
+  <data name="templates_teach_not_used" xml:space="preserve">
+    <value>המאגר הזה לא משתמש בה.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: why the library can't be taught: nothing in the chosen repository uses it.</comment>
+  </data>
+  <data name="templates_teach_proposal" xml:space="preserve">
+    <value>אם היא עוזרת, בקשת משיכה מוסיפה את המיומנות ומחכה לך.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: the last line of the plan, what comes of a skill that helps. Nothing is merged without the person.</comment>
+  </data>
+  <data name="templates_teach_split" xml:space="preserve">
+    <value>נכתבת על סמך {0} משימות, נמדדת על {1}</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: how the tasks are divided. The skill is written from some and measured on the others, never on the same ones. Two numbers.</comment>
+  </data>
+  <data name="templates_teach_tasks" xml:space="preserve">
+    <value>משימות: {0} מבקשות משיכה שמוזגו ומשתמשות בה, {1} משלך</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: how many tasks were found for the library: from pull requests that were merged and use it, and the person's own files. Two numbers.</comment>
   </data>
   <data name="templates_unavailable" xml:space="preserve">
     <value>לא זמין</value>
@@ -30099,6 +30243,10 @@
     <value>{0}: {1} נקודות אחוז</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The result of an evaluation of a rule: what was measured, then the change in percentage points, for example "Fixed: +4 points".</comment>
   </data>
+  <data name="templates_with_skill" xml:space="preserve">
+    <value>עם המיומנות</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the score of the runs that could open the skill.</comment>
+  </data>
   <data name="templates_within" xml:space="preserve">
     <value>בתוך המגבלה</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. Beside a measured time: it is shorter than the limit.</comment>
@@ -30106,6 +30254,10 @@
   <data name="templates_without_rule" xml:space="preserve">
     <value>בלי הכלל</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The heading over the results of the runs that did not have the rule.</comment>
+  </data>
+  <data name="templates_without_skill" xml:space="preserve">
+    <value>בלי המיומנות</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the score of the runs that didn't have the skill at all.</comment>
   </data>
   <data name="templates_wordings" xml:space="preserve">
     <value>עם הכלל ובלעדיו</value>

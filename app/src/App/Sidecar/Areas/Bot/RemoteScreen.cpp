@@ -63,7 +63,8 @@ class RemoteScreen final : public ControllerScreen<Controller, Snapshot> {
                      },
                  .goToNewest = [this] { Act([](const Controller& c) { c.goToNewest(); }); }},
                 // the plan, the files and what was left open are where the session is
-                {.link = OpenLink,
+                {.device = session_.harnessName,
+                 .link = OpenLink,
                  .output = [this](const std::string& key) { ReadOutput(key, 0); }}),
         composer_(L"session-message", {.edited = [this](std::string) { DrawComposer(); }, .send = [this] { Send(); }}),
         talk_(page().root(), thread_.root(), composer_.root(), {}),

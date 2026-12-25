@@ -240,7 +240,7 @@ class TeamPlanScreen final : public ControllerScreen<PlanController, Snapshot> {
     items.push_back(ReadItem(now, words));
     settings::Asked asked;
     std::vector<kit::Action> foot;
-    SetTitle(now && !now->team && HasContent(*now) ? Loc("team_create_upgrade") : Loc("team_billing"));
+    SetTitle(now && !now->team && HasContent(*now) ? Loc("team_plan_info") : Loc("team_billing"));
     if (now && HasContent(*now)) {
       if (now->plan_on && now->seats) {
         AddSeats(items, asked, foot, *now, *now->seats);

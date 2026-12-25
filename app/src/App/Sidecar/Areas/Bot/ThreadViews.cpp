@@ -321,7 +321,7 @@ class ThreadRowView::CallPart final : public Part {
       facts.push_back(
           LeftToRight(L"+" + CountIn(tool.diff->added_count) + L" \x2212" + CountIn(tool.diff->removed_count)));
     }
-    facts.push_back(NeedsWords(tool));
+    facts.push_back(NeedsWords(tool, links_.device));
     if (tool.state == urnet::SidecarThreadToolParked) facts.push_back(Loc("bot_run_carries_on"));
     facts.push_back(ParkedOutcomeWords(tool.parked_outcome));
     SetWords(line_, FactsLine(facts));

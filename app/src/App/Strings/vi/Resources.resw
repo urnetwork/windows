@@ -1770,7 +1770,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before Yes or No: whether what the agents said and did in earlier runs is shared too.</comment>
   </data>
   <data name="approval_field_holds_agents" xml:space="preserve">
-    <value>Tác tử</value>
+    <value>Tác nhân</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: how many agents the shared program has.</comment>
   </data>
   <data name="approval_field_holds_file_reads" xml:space="preserve">
@@ -2781,6 +2781,22 @@
     <value>Sau đó có thể chi tiêu đến mức ngân sách mới.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An agent asks for more money to spend; the new amount stands on the page.</comment>
   </data>
+  <data name="approval_note_does_recover_ask" xml:space="preserve">
+    <value>Ai đó đã dùng mã khôi phục của người này. Hãy hỏi họ bằng cách khác xem có phải chính họ không.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with another person’s recovery code, and of the device that it wants to let in: the first sentence. this person = the one whose code it is, named on the page where known. A thief may have the code, so the reader asks the person directly, for example by phone, and not through this network.</comment>
+  </data>
+  <data name="approval_note_does_recover_cosign" xml:space="preserve">
+    <value>Thiết bị mới có quyền truy cập khi đã qua ba ngày và đủ số quản trị viên đã ký, trừ khi một Chủ sở hữu hoặc thiết bị khác của người này dừng việc đó.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, where the code alone isn’t enough, for example because a newer recovery with the same code waits: what it takes until the new device gets in, a sentence under Recovery started. this person = the Owner whose code it is.</comment>
+  </data>
+  <data name="approval_note_does_recover_from" xml:space="preserve">
+    <value>Thiết bị có thể có quyền truy cập từ {}.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started, and of the device that it wants to let in: the last sentence. {time} is a date and a time as the app writes them, three days after the recovery started. The device can’t get in before it; it may take signatures too, which another sentence says.</comment>
+  </data>
+  <data name="approval_note_does_recover_mine" xml:space="preserve">
+    <value>Ai đó đã dùng mã khôi phục của bạn. Nếu không phải bạn, việc khôi phục phải được dừng trước khi thiết bị có quyền truy cập.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started (Recovery started), on another device of the person whose recovery code was used: the first sentence. It may be the person who did it, or a thief. The device is the new one that the recovery lets in.</comment>
+  </data>
   <data name="approval_note_does_recover_owner" xml:space="preserve">
     <value>Thiết bị mới có quyền truy cập ba ngày sau khi bắt đầu khôi phục, trừ khi một Chủ sở hữu hoặc thiết bị khác của người này dừng việc đó.</value>
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
@@ -2906,11 +2922,11 @@
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. A host of the request has letters outside a to z, such as ü or Cyrillic ones, which can look like another host’s. The page writes it in its encoded form, which begins with xn--. The host stands on a line of its own under the sentence, never in it.</comment>
   </data>
   <data name="approval_note_import_offline" xml:space="preserve">
-    <value>Nó chạy trong vùng biệt lập riêng, không có internet.</value>
+    <value>Nó chạy trong vùng bảo mật riêng, không có internet.</value>
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own.</comment>
   </data>
   <data name="approval_note_import_online" xml:space="preserve">
-    <value>Nó chạy trong vùng biệt lập riêng và dùng internet của mạng bạn, như các vùng biệt lập khác của bạn.</value>
+    <value>Nó chạy trong vùng bảo mật riêng và dùng internet của mạng bạn, như các vùng bảo mật khác của bạn.</value>
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own.</comment>
   </data>
   <data name="approval_note_import_reads_all" xml:space="preserve">
@@ -4815,7 +4831,7 @@
     <comment>The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. A line over the message box when the message reached some of the agents it named but not these; names is a comma-separated list of agent names.</comment>
   </data>
   <data name="bot_agents_search" xml:space="preserve">
-    <value>Tìm tác tử và tin nhắn</value>
+    <value>Tìm tác nhân và tin nhắn</value>
     <comment>The agents’ feed (T5, T6).</comment>
   </data>
   <data name="bot_agents_send_unsure" xml:space="preserve">
@@ -5179,7 +5195,7 @@
     <comment>Android Bot Harnesses (T2 in DESIGN-UI.md): this device's harness is open and no agent is at work. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses.</comment>
   </data>
   <data name="bot_harnesses_search" xml:space="preserve">
-    <value>Tìm harness và tác tử</value>
+    <value>Tìm harness và tác nhân</value>
     <comment>Harnesses (T2).</comment>
   </data>
   <data name="bot_harnesses_title" xml:space="preserve">
@@ -5295,7 +5311,7 @@
     <comment>What protects a secret where it goes or went (T42 and the page of a redacted value under Settings, Privacy, in DESIGN-UI.md), one of the facts in a line such as “Example provider · in a TEE, holder known”. Like bot_run_badge_tee, and also known: which organization physically holds the machine (holder as in models_holder, its opposite). TEE stays as written. Lower case where the language allows it, no full stop.</comment>
   </data>
   <data name="bot_run_carries_on" xml:space="preserve">
-    <value>Trong lúc đó tác tử vẫn tiếp tục.</value>
+    <value>Trong lúc đó tác nhân vẫn tiếp tục.</value>
     <comment>The Bot’s run (T1).</comment>
   </data>
   <data name="bot_run_choose_paid" xml:space="preserve">
@@ -5483,7 +5499,7 @@
     <comment>The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that has not been carried out yet, while the agent goes on with other work: what the step waits for: a secret such as a password, which the person types into a dialog of its own (T42).</comment>
   </data>
   <data name="bot_run_needs_private_input_not_here" xml:space="preserve">
-    <value>Tác tử cần một thông tin bí mật từ bạn, nhưng thiết bị mà nó đang chạy trên đó không thể yêu cầu thông tin này một cách an toàn.</value>
+    <value>Tác nhân cần một thông tin bí mật từ bạn, nhưng thiết bị mà nó đang chạy trên đó không thể yêu cầu thông tin này một cách an toàn.</value>
     <comment>The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that was not carried out: it needed a secret such as a password from the person, and the device that runs the agent has no protected dialog for it, or no way to check that it is the person (no screen lock, fingerprint or passkey).</comment>
   </data>
   <data name="bot_run_needs_private_input_on" xml:space="preserve">
@@ -5715,7 +5731,7 @@
     <comment>Button beside bot_session_cut_off. It sends this same text to the agent as the person's message, so it must read as a request to go on with the work.</comment>
   </data>
   <data name="bot_session_stop_unsure" xml:space="preserve">
-    <value>Tác tử có thể chưa dừng. Nếu nó vẫn đang làm việc, hãy dừng lại lần nữa.</value>
+    <value>Tác nhân có thể chưa dừng. Nếu nó vẫn đang làm việc, hãy dừng lại lần nữa.</value>
     <comment>The session of another device or of a cloud computer, opened from here (T9, T2): Stop was pressed and no answer came.</comment>
   </data>
   <data name="bot_sessions_another_device" xml:space="preserve">
@@ -5779,7 +5795,7 @@
     <comment>Android Bot Sessions (T9 in DESIGN-UI.md), opened from the session pill of the Bot's run screen: every session newest first, each naming its agent and where it last ran, with Switch, Compact on the current one and New session. Shown when the sessions could not be read, beside Retry.</comment>
   </data>
   <data name="bot_sessions_no_harness" xml:space="preserve">
-    <value>Các phiên sẽ hiện ở đây khi thiết bị này sẵn sàng chạy tác tử.</value>
+    <value>Các phiên sẽ hiện ở đây khi thiết bị này sẵn sàng chạy tác nhân.</value>
     <comment>Android Bot Sessions (T9 in DESIGN-UI.md), opened from the session pill of the Bot's run screen: every session newest first, each naming its agent and where it last ran, with Switch, Compact on the current one and New session. Shown while this device's harness is not open yet (the run screen opens it).</comment>
   </data>
   <data name="bot_sessions_no_matches" xml:space="preserve">
@@ -6075,7 +6091,7 @@
     <comment>Bot thread review (T35 through T37). Merge and push. Open a preview before changing the selected work, answering a question or resolving a reported problem.</comment>
   </data>
   <data name="bot_thr_note_action_dropped" xml:space="preserve">
-    <value>Phê duyệt sau đó sẽ không có tác dụng. Tác tử phải yêu cầu lại.</value>
+    <value>Phê duyệt sau đó sẽ không có tác dụng. Tác nhân phải yêu cầu lại.</value>
     <comment>Bot, left open (T37). Said before a person drops an action of an agent that still waits for an approval: approving it afterwards has no effect, and the agent has to ask for it once more.</comment>
   </data>
   <data name="bot_thr_note_archive_bytes" xml:space="preserve">
@@ -6371,7 +6387,7 @@
     <comment>The Bot tab's plan screen (T25 in DESIGN-UI.md): what an AI agent reports of its work, a goal and its steps. The agent can be on this device, on another of the person's devices or on a computer in the cloud. "Run" is one stretch of the agent's work; "session" is the conversation it is part of, which the person can open on this device too. In place of the plan, when the run is not on this device and its session isn't open here either, or the run has ended.</comment>
   </data>
   <data name="bot_work_not_known" xml:space="preserve">
-    <value>Lần chạy này chưa gửi kế hoạch nào. Kế hoạch sẽ hiện ở đây khi tác tử thay đổi nó lần tới.</value>
+    <value>Lần chạy này chưa gửi kế hoạch nào. Kế hoạch sẽ hiện ở đây khi tác nhân thay đổi nó lần tới.</value>
     <comment>The Bot tab's plan screen (T25 in DESIGN-UI.md): what an AI agent reports of its work, a goal and its steps. The agent can be on this device, on another of the person's devices or on a computer in the cloud. "Run" is one stretch of the agent's work; "session" is the conversation it is part of, which the person can open on this device too. In place of the plan, when the session is open here and the other device or computer has an earlier version of the app, which says nothing of a plan until the agent changes it. Whether the run has a plan is not known until then.</comment>
   </data>
   <data name="bot_work_of" xml:space="preserve">
@@ -8249,8 +8265,8 @@ cách đúng đắn</value>
     <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The placeholder {domain} is the part of an email address after the @, such as example.com.</comment>
   </data>
   <data name="burner_outcome_queued" xml:space="preserve">
-    <value>Đang chờ một trong các máy tính của bạn gửi.</value>
-    <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The phone cannot send mail to the internet itself: one of the person's own computers does.</comment>
+    <value>Đang chờ một thiết bị khác của bạn gửi.</value>
+    <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. This device doesn't send it itself: another of the person's own devices, the one that keeps their mail, does, as soon as it runs.</comment>
   </data>
   <data name="burner_outcome_queued_here" xml:space="preserve">
     <value>Đang gửi…</value>
@@ -9593,7 +9609,7 @@ cách đúng đắn</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. On AWS's card: who bills the person, as Google Cloud's card says it.</comment>
   </data>
   <data name="cloud_aws_enclave_regions" xml:space="preserve">
-    <value>Các enclave của AWS chỉ chạy ở US East (Ohio) và Europe (Ireland).</value>
+    <value>Các vùng bảo mật của AWS chỉ chạy ở US East (Ohio) và Europe (Ireland).</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. On AWS's card, under an enclave line: where AWS runs the enclaves. US East (Ohio) and Europe (Ireland) are AWS's own region names; keep them as written.</comment>
   </data>
   <data name="cloud_aws_sign_in_console" xml:space="preserve">
@@ -9693,7 +9709,7 @@ cách đúng đắn</value>
     <comment>Cloud setup: what the app keeps on this device afterwards. A disclosure: keep every part.</comment>
   </data>
   <data name="cloud_kind_agents_enclave" xml:space="preserve">
-    <value>Một enclave tác tử cho bạn</value>
+    <value>Một vùng bảo mật tác nhân cho bạn</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. A line on a cloud's card naming what it can make here: an enclave where this person's AI agents run (keep enclave as in bot_harnesses_enclaves).</comment>
   </data>
   <data name="cloud_kind_indexer" xml:space="preserve">
@@ -9701,7 +9717,7 @@ cách đúng đắn</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. A line on a cloud's card naming what it can make here: an indexer, a standard VM that keeps the network's mail, search and storage (keep the word as in burner_indexer).</comment>
   </data>
   <data name="cloud_kind_indexer_enclave" xml:space="preserve">
-    <value>Enclave lập chỉ mục của mạng</value>
+    <value>Vùng bảo mật lập chỉ mục của mạng</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. A line on a cloud's card naming what it can make here: the network's indexer enclave, a confidential VM doing an indexer's work (keep enclave as in bot_harnesses_enclaves).</comment>
   </data>
   <data name="cloud_label_sev_google" xml:space="preserve">
@@ -9757,7 +9773,7 @@ cách đúng đắn</value>
     <comment>Under the steps while a cloud machine is made.</comment>
   </data>
   <data name="cloud_making_keep_open" xml:space="preserve">
-    <value>Hãy giữ ứng dụng mở cho đến khi enclave sẵn sàng. Nếu ứng dụng đóng, không thể hoàn tất enclave.</value>
+    <value>Hãy giữ ứng dụng mở cho đến khi vùng bảo mật sẵn sàng. Nếu ứng dụng đóng, không thể hoàn tất vùng bảo mật.</value>
     <comment>On a phone or tablet, under the steps while an enclave is being made in the person's own Google Cloud or AWS account, after cloud_making_goes_on: the system may close the app once the person leaves it, and only the running app can finish the enclave. enclave: a sealed, confidential machine (the word as in cloud_kind_agents_enclave).</comment>
   </data>
   <data name="cloud_notice_deleted" xml:space="preserve">
@@ -9869,7 +9885,7 @@ cách đúng đắn</value>
     <comment>Burner's indexer setup (B10 in DESIGN-UI.md): the row that opens the cloud setup wizard (CL1), to make an indexer or an enclave in the person's own Google Cloud or AWS account.</comment>
   </data>
   <data name="cloud_setup_entry_line" xml:space="preserve">
-    <value>Một trình lập chỉ mục hoặc enclave trong tài khoản Google Cloud hoặc AWS của bạn, tính phí ở đó.</value>
+    <value>Một trình lập chỉ mục hoặc vùng bảo mật trong tài khoản Google Cloud hoặc AWS của bạn, tính phí ở đó.</value>
     <comment>Burner's indexer setup (B10 in DESIGN-UI.md): under In your own cloud, what it makes and who bills it. Google Cloud and AWS are product names.</comment>
   </data>
   <data name="cloud_setup_in_app" xml:space="preserve">
@@ -9953,7 +9969,7 @@ cách đúng đắn</value>
     <comment>In place of cloud_unfinished_line once a delete was refused for lack of a sign-in, beside a button that signs in: part of it may be gone already. cloud is the cloud's name, Google Cloud or AWS.</comment>
   </data>
   <data name="cloud_unfinished_title" xml:space="preserve">
-    <value>Còn lại một enclave chưa hoàn tất</value>
+    <value>Còn lại một vùng bảo mật chưa hoàn tất</value>
     <comment>The cloud computers' page and one line on Bot's first page: the app was closed while an enclave was being made, and what was made of it is still in the person's cloud. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).</comment>
   </data>
   <data name="cloud_waits_approval" xml:space="preserve">
@@ -10045,11 +10061,11 @@ cách đúng đắn</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A heading: the spend split by AI agent.</comment>
   </data>
   <data name="compute_by_agent_month" xml:space="preserve">
-    <value>Tác tử chỉ hiển thị 30 ngày qua.</value>
+    <value>Tác nhân chỉ hiển thị 30 ngày qua.</value>
     <comment>The Bot tab's compute balance screen (T30 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the agent heading when the all-time window is chosen: agents' figures cover 30 days only.</comment>
   </data>
   <data name="compute_by_agent_week" xml:space="preserve">
-    <value>Tác tử chỉ hiển thị 7 ngày qua.</value>
+    <value>Tác nhân chỉ hiển thị 7 ngày qua.</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the agent heading when the all-time window is chosen: agents' figures cover 7 days only.</comment>
   </data>
   <data name="compute_by_model" xml:space="preserve">
@@ -10085,7 +10101,7 @@ cách đúng đắn</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a coin was chosen to pay for credit with, and the amount was lowered to the most a coin may pay at once.</comment>
   </data>
   <data name="compute_for_enclaves" xml:space="preserve">
-    <value>Cho enclave</value>
+    <value>Cho vùng bảo mật</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: enclaves, private servers the network runs for its agents.</comment>
   </data>
   <data name="compute_for_models" xml:space="preserve">
@@ -10137,7 +10153,7 @@ cách đúng đắn</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: starting an enclave (a private server) was stopped because the seller's terms are not those shown before.</comment>
   </data>
   <data name="compute_launch_failed" xml:space="preserve">
-    <value>Chưa hoàn tất. Hãy kiểm tra các enclave của bạn rồi thử lại.</value>
+    <value>Chưa hoàn tất. Hãy kiểm tra các vùng bảo mật của bạn rồi thử lại.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: starting an enclave (a private server) didn't go through, and it isn't certain that nothing started.</comment>
   </data>
   <data name="compute_launch_machine" xml:space="preserve">
@@ -10145,12 +10161,16 @@ cách đúng đắn</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of an enclave's machine size, such as cpu-1.</comment>
   </data>
   <data name="compute_launch_name" xml:space="preserve">
-    <value>Tên enclave</value>
+    <value>Tên vùng bảo mật</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of the field with an enclave's (a private server's) name.</comment>
   </data>
   <data name="compute_launch_name_needed" xml:space="preserve">
-    <value>Hãy đặt tên cho enclave trước.</value>
+    <value>Hãy đặt tên cho vùng bảo mật trước.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: the new enclave has no name yet.</comment>
+  </data>
+  <data name="compute_launch_no_room" xml:space="preserve">
+    <value>Mạng dùng gói miễn phí không thể thuê máy tính đám mây của chúng tôi, vì các phê duyệt của mạng nằm trên thiết bị của chính bạn. Bạn có thể thiết lập một máy trong tài khoản Google Cloud hoặc AWS của chính mình.</value>
+    <comment>The sheet that starts an enclave (T67 in DESIGN-UI.md), a private cloud computer: in place of the list of sellers, and as the reason why the button is off, for a network on the free plan. Its approvals are kept on the person's own devices, where our servers can't check them, so we rent it no machine. The person can still use an account of their own at Google Cloud or AWS.</comment>
   </data>
   <data name="compute_launch_no_sellers" xml:space="preserve">
     <value>Hiện không có người bán nào cung cấp máy này.</value>
@@ -15322,7 +15342,7 @@ cách đúng đắn</value>
     <comment>Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What Add module does when the source uses several libraries that go.mod does not name, asked before: packages is the list of their names, with commas.</comment>
   </data>
   <data name="go_app_agent_built" xml:space="preserve">
-    <value>{} đã dựng tệp này. Nó không được làm nhiều hơn lượt chạy của tác tử đó cho đến khi bạn cho phép tại đây.</value>
+    <value>{} đã dựng tệp này. Nó không được làm nhiều hơn lượt chạy của tác nhân đó cho đến khi bạn cho phép tại đây.</value>
     <comment>Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. An agent built it, by its name.</comment>
   </data>
   <data name="go_app_allowed_before" xml:space="preserve">
@@ -15334,7 +15354,7 @@ cách đúng đắn</value>
     <comment>Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Under it.</comment>
   </data>
   <data name="go_app_area_agents" xml:space="preserve">
-    <value>Chạy tác tử.</value>
+    <value>Chạy tác nhân.</value>
     <comment>Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. What it is able to do.</comment>
   </data>
   <data name="go_app_area_calendars" xml:space="preserve">
@@ -17593,7 +17613,7 @@ gặp lại bạn</value>
     <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. The page's title until its own signed texts were read.</comment>
   </data>
   <data name="model_tiers_waits" xml:space="preserve">
-    <value>Tác tử của bạn đang chờ bạn xem ai có thể đọc công việc của bạn.</value>
+    <value>Tác nhân của bạn đang chờ bạn xem ai có thể đọc công việc của bạn.</value>
     <comment>Needs you: an agent's run waits until the person has seen the page "Who can read your work" and continued.</comment>
   </data>
   <data name="models_allow" xml:space="preserve">
@@ -17685,7 +17705,7 @@ gặp lại bạn</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. A way: the calls leave from this phone itself.</comment>
   </data>
   <data name="models_exits_enclave" xml:space="preserve">
-    <value>{}, enclave của bạn</value>
+    <value>{}, vùng bảo mật của bạn</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. A way: one of the person's enclaves by its name {name}.</comment>
   </data>
   <data name="models_exits_exit" xml:space="preserve">
@@ -17717,7 +17737,7 @@ gặp lại bạn</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under This device: what the AI company sees. With the phone's VPN on, the call goes through the VPN.</comment>
   </data>
   <data name="models_exits_sees_enclave" xml:space="preserve">
-    <value>Công ty thấy địa chỉ enclave của bạn</value>
+    <value>Công ty thấy địa chỉ vùng bảo mật của bạn</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under an enclave: what the AI company sees.</comment>
   </data>
   <data name="models_exits_sees_exit" xml:space="preserve">
@@ -19667,11 +19687,11 @@ chạy trên thiết bị của cộng đồng tại nhiều quốc gia.</value>
     <comment>Secrets found in a run and private input for an agent (T38 to T42): the title over why a private input ended.</comment>
   </data>
   <data name="private_ended_check" xml:space="preserve">
-    <value>Kiểm tra trên thiết bị này không thành công. Tác tử của bạn có thể hỏi lại.</value>
+    <value>Kiểm tra trên thiết bị này không thành công. Tác nhân của bạn có thể hỏi lại.</value>
     <comment>Secrets found in a run and private input for an agent (T38 to T42).</comment>
   </data>
   <data name="private_ended_late" xml:space="preserve">
-    <value>Yêu cầu đã hết hạn. Tác tử của bạn có thể hỏi lại.</value>
+    <value>Yêu cầu đã hết hạn. Tác nhân của bạn có thể hỏi lại.</value>
     <comment>Secrets found in a run and private input for an agent (T38 to T42).</comment>
   </data>
   <data name="private_ended_run" xml:space="preserve">
@@ -19759,7 +19779,7 @@ chạy trên thiết bị của cộng đồng tại nhiều quốc gia.</value>
     <comment>Android privacy settings and secure prompts. The prompt text.</comment>
   </data>
   <data name="private_prompt_agent" xml:space="preserve">
-    <value>Tác tử {0} của bạn yêu cầu: {1}</value>
+    <value>Tác nhân {0} của bạn yêu cầu: {1}</value>
     <comment>Secrets found in a run and private input for an agent (T38 to T42).</comment>
   </data>
   <data name="private_questions" xml:space="preserve">
@@ -20347,11 +20367,11 @@ chạy trên thiết bị của cộng đồng tại nhiều quốc gia.</value>
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over what was not put into a program file that is being saved or shared, such as passwords.</comment>
   </data>
   <data name="programs_link_warning" xml:space="preserve">
-    <value>Ai có liên kết cũng thấy tên chương trình, mô tả và tên mạng của bạn. Chỉ thành viên trong mạng của bạn đã đăng nhập mới xem được các tác tử và nhập chương trình, khi thiết bị đã xác minh cung cấp liên kết.</value>
+    <value>Ai có liên kết cũng thấy tên chương trình, mô tả và tên mạng của bạn. Chỉ thành viên trong mạng của bạn đã đăng nhập mới xem được các tác nhân và nhập chương trình, khi thiết bị đã xác minh cung cấp liên kết.</value>
     <comment>The Bot tab’s page that shares a program by link (T16 in DESIGN-UI.md): a warning under the choices, before the link is made. A program is a saved set of AI agents. Without a sign-in the page at the link shows the program’s name, description, number of agents, date and the sharing network’s name. Its agents and its file open only to signed-in members of that network; programs_link_warning_accounts is its other version, for a link for anyone with an account. The link works only while one of the network’s own devices, whose identity was checked, is online to answer it.</comment>
   </data>
   <data name="programs_link_warning_accounts" xml:space="preserve">
-    <value>Ai có liên kết cũng thấy tên chương trình, mô tả và tên mạng của bạn. Bất kỳ ai đăng nhập bằng tài khoản URnetwork, ở bất kỳ mạng nào, đều xem được các tác tử và nhập chương trình, khi thiết bị đã xác minh cung cấp liên kết.</value>
+    <value>Ai có liên kết cũng thấy tên chương trình, mô tả và tên mạng của bạn. Bất kỳ ai đăng nhập bằng tài khoản URnetwork, ở bất kỳ mạng nào, đều xem được các tác nhân và nhập chương trình, khi thiết bị đã xác minh cung cấp liên kết.</value>
     <comment>The Bot tab’s page that shares a program by link (T16 in DESIGN-UI.md). A program is a saved set of AI agents. The warning under the choices once the person has picked that anyone with a URnetwork account may open the link, in place of programs_link_warning. Without a sign-in the page at the link shows the name, description, number of agents, date and the sharing network’s name. The link works only while one of the network’s own devices, whose identity was checked, is online to answer it.</comment>
   </data>
   <data name="programs_local_month_saving" xml:space="preserve">
@@ -20751,7 +20771,7 @@ chạy trên thiết bị của cộng đồng tại nhiều quốc gia.</value>
     <comment>The Bot tab’s page that shares a program by link (T16 in DESIGN-UI.md). A program is a saved set of AI agents. Under the switch that puts the program’s history in the file, while the link is for anyone with a URnetwork account. The history is what the agents and the person wrote in past sessions, with the files they used.</comment>
   </data>
   <data name="programs_share_accounts_notice" xml:space="preserve">
-    <value>Họ đọc được toàn bộ chỉ dẫn của từng tác tử. Tệp được chia sẻ đúng như đã viết: tên, địa chỉ, tên thư mục và ghi chú trong đó không bị xóa.</value>
+    <value>Họ đọc được toàn bộ chỉ dẫn của từng tác nhân. Tệp được chia sẻ đúng như đã viết: tên, địa chỉ, tên thư mục và ghi chú trong đó không bị xóa.</value>
     <comment>The Bot tab’s page that shares a program by link (T16 in DESIGN-UI.md). A program is a saved set of AI agents. A warning right under the choice of who can open the link, once it is anyone with a URnetwork account, people outside the network included. The safety check takes out only passwords, keys and other secrets, so everything else in the file reaches them.</comment>
   </data>
   <data name="programs_share_closed" xml:space="preserve">
@@ -21215,7 +21235,7 @@ chạy trên thiết bị của cộng đồng tại nhiều quốc gia.</value>
     <comment>Under a provider key in the list: the provider refused it, or it was typed on a device that the person removed.</comment>
   </data>
   <data name="provider_key_no_tools" xml:space="preserve">
-    <value>Không dùng được công cụ, nên tác tử không làm việc được với mô hình này</value>
+    <value>Không dùng được công cụ, nên tác nhân không làm việc được với mô hình này</value>
     <comment>Under a model of a provider that can't be chosen. Tools are what an agent works with: files, commands, search.</comment>
   </data>
   <data name="provider_key_not_reported" xml:space="preserve">
@@ -21255,7 +21275,7 @@ chạy trên thiết bị của cộng đồng tại nhiều quốc gia.</value>
     <comment>The provider didn't accept the person's key. {provider} is a company such as Anthropic.</comment>
   </data>
   <data name="provider_key_remove_body" xml:space="preserve">
-    <value>Các tác tử của bạn ngừng dùng khóa này. Khóa vẫn dùng được cho đến khi bạn xóa tại {}.</value>
+    <value>Các tác nhân của bạn ngừng dùng khóa này. Khóa vẫn dùng được cho đến khi bạn xóa tại {}.</value>
     <comment>Under the question before a key is removed. {provider} is a company such as Anthropic, or the web address the key is for.</comment>
   </data>
   <data name="provider_key_remove_title" xml:space="preserve">
@@ -21355,7 +21375,7 @@ chạy trên thiết bị của cộng đồng tại nhiều quốc gia.</value>
     <comment>The label of a field, for a key that belongs to a whole organization: the id of the workspace at the provider that calls are made in.</comment>
   </data>
   <data name="provider_keys_about" xml:space="preserve">
-    <value>Các tác tử của bạn có thể dùng mô hình bằng khóa riêng của bạn tại một nhà cung cấp. Nhà cung cấp tính tiền bạn, còn số dư điện toán của bạn không bị dùng.</value>
+    <value>Các tác nhân của bạn có thể dùng mô hình bằng khóa riêng của bạn tại một nhà cung cấp. Nhà cung cấp tính tiền bạn, còn số dư điện toán của bạn không bị dùng.</value>
     <comment>Under the list of the person's own provider keys: what they are for, who bills, and that credit bought from URnetwork (the compute balance) isn't used.</comment>
   </data>
   <data name="provider_keys_add" xml:space="preserve">
@@ -21671,7 +21691,7 @@ chạy trên thiết bị của cộng đồng tại nhiều quốc gia.</value>
     <comment>Under quit_enclave_title, over the buttons quit_keep_open and quit_anyway. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).</comment>
   </data>
   <data name="quit_enclave_title" xml:space="preserve">
-    <value>Thoát bây giờ? Một enclave đang được tạo</value>
+    <value>Thoát bây giờ? Một vùng bảo mật đang được tạo</value>
     <comment>Desktop, the question as the person quits the app while an enclave is being made that can't be finished later. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).</comment>
   </data>
   <data name="quit_keep_open" xml:space="preserve">
@@ -23200,6 +23220,10 @@ nội dung thế giới</value>
   <data name="sidecar_state_store_failed" xml:space="preserve">
     <value>Không đọc được một phần dữ liệu thiết bị này đã lưu. Đang thử lại…</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. A file the sidecar saved on this device is damaged, so it cannot connect; it tries again later.</comment>
+  </data>
+  <data name="sidecar_state_team_unpaid" xml:space="preserve">
+    <value>Nhóm này chưa được thanh toán. Khi nhóm có gói Team, bạn có thể thiết lập thiết bị này.</value>
+    <comment>In place of Burner, Bot or the page that sets up a device: this would be the first device of a network that was made a team, and nobody has bought its Team plan yet. Nothing was set up. The person who reads it may be the owner or anybody else in the team.</comment>
   </data>
   <data name="sidecar_state_unavailable" xml:space="preserve">
     <value>Hiện không khả dụng</value>
@@ -24844,7 +24868,7 @@ như nó vốn phải thế.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on a confidential VM (a sealed machine) in the person's own Google Cloud project {account}. Google Cloud and Google are product and company names.</comment>
   </data>
   <data name="storage_enclave_provider" xml:space="preserve">
-    <value>Dữ liệu của bạn nằm trên enclave lập chỉ mục của bạn, trên đĩa của nó tại {0}. Dữ liệu được niêm phong: {0} chỉ thấy kích thước và thời điểm, không bao giờ thấy nội dung.</value>
+    <value>Dữ liệu của bạn nằm trên vùng bảo mật lập chỉ mục của bạn, trên đĩa của nó tại {0}. Dữ liệu được niêm phong: {0} chỉ thấy kích thước và thời điểm, không bao giờ thấy nội dung.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on an indexer enclave, a sealed confidential machine, rented from the compute provider {provider} (a company name, such as Hippius).</comment>
   </data>
   <data name="storage_ends_on" xml:space="preserve">
@@ -26124,7 +26148,7 @@ như nó vốn phải thế.</value>
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. A small label above a message on the person's side, beside the name of what sent it: one of the person's AI agents wrote and sent it.</comment>
   </data>
   <data name="support_sent_by_agent_approved" xml:space="preserve">
-    <value>do tác tử gửi · bạn đã duyệt</value>
+    <value>do tác nhân gửi · bạn đã duyệt</value>
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. A small label above a message on the person's side, beside the name of what sent it: one of the person's AI agents wrote it, and the person approved sending it.</comment>
   </data>
   <data name="support_status_closed" xml:space="preserve">
@@ -26964,7 +26988,7 @@ như nó vốn phải thế.</value>
     <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. The switch's name.</comment>
   </data>
   <data name="team_own_keys_about" xml:space="preserve">
-    <value>Thành viên có thể chạy tác tử bằng khóa từ tài khoản riêng của họ tại một nhà cung cấp. Khi đó nhà cung cấp tính phí cho họ, không phải cho nhóm.</value>
+    <value>Thành viên có thể chạy tác nhân bằng khóa từ tài khoản riêng của họ tại một nhà cung cấp. Khi đó nhà cung cấp tính phí cho họ, không phải cho nhóm.</value>
     <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch's name: what it allows and who is billed.</comment>
   </data>
   <data name="team_own_keys_elsewhere" xml:space="preserve">
@@ -26972,7 +26996,7 @@ như nó vốn phải thế.</value>
     <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch on a device that can't change the team's rules, though the person may.</comment>
   </data>
   <data name="team_own_keys_off_effect" xml:space="preserve">
-    <value>Tác tử chạy bằng khóa của thành viên sẽ dừng trước yêu cầu tiếp theo tới mô hình. Thành viên vẫn giữ khóa của họ và dùng lại được khi bạn bật mục này.</value>
+    <value>Tác nhân chạy bằng khóa của thành viên sẽ dừng trước yêu cầu tiếp theo tới mô hình. Thành viên vẫn giữ khóa của họ và dùng lại được khi bạn bật mục này.</value>
     <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. What turning it off does. An agent's request to a model that is already running isn't cut off.</comment>
   </data>
   <data name="team_own_keys_off_title" xml:space="preserve">
@@ -28511,6 +28535,10 @@ như nó vốn phải thế.</value>
     <value>Mẫu</value>
     <comment>Android Programs gallery and install review. Templates.</comment>
   </data>
+  <data name="templates_adds_skill" xml:space="preserve">
+    <value>Thêm kỹ năng</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: what the open pull request does, for a first skill for a library that helped.</comment>
+  </data>
   <data name="templates_agents" xml:space="preserve">
     <value>Bản nháp: cách các tác nhân làm việc</value>
     <comment>Android Programs private checks and evaluation report. Draft: how the agents work.</comment>
@@ -28518,6 +28546,10 @@ như nó vốn phải thế.</value>
   <data name="templates_all_instructions" xml:space="preserve">
     <value>Đọc tất cả hướng dẫn</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A row that opens the complete instructions of a program's agents.</comment>
+  </data>
+  <data name="templates_always_read" xml:space="preserve">
+    <value>Luôn được đọc</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: in place of the count of openings, for a rule file such as AGENTS.md, which every run reads.</comment>
   </data>
   <data name="templates_baseline" xml:space="preserve">
     <value>Trạng thái ban đầu</value>
@@ -28552,12 +28584,20 @@ như nó vốn phải thế.</value>
     <comment>Android Programs private checks and evaluation report. Costs more without a benefit.</comment>
   </data>
   <data name="templates_create_enclave" xml:space="preserve">
-    <value>Đang tạo enclave</value>
+    <value>Đang tạo vùng bảo mật</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A state on a template's start page: a private cloud machine is being made for it.</comment>
   </data>
   <data name="templates_draft_cost" xml:space="preserve">
     <value>Chi phí bổ sung mỗi lần chạy</value>
     <comment>Android Programs private checks and evaluation report. Extra cost per run.</comment>
+  </data>
+  <data name="templates_draft_description" xml:space="preserve">
+    <value>Bản nháp: phần mô tả</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the title of a draft that changes only a skill's description, the short line a model reads to decide whether to open it.</comment>
+  </data>
+  <data name="templates_draft_dropped" xml:space="preserve">
+    <value>Chưa đo: một lệnh trong bản nháp bị lỗi ở đây.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: in place of a draft that was given up before it was measured, because a command written in it doesn't work in this repository.</comment>
   </data>
   <data name="templates_draft_hint" xml:space="preserve">
     <value>Chọn mô hình tiên tiến để soạn đề xuất thay đổi quy tắc của bạn.</value>
@@ -28639,6 +28679,10 @@ như nó vốn phải thế.</value>
     <value>Biên dự kiến</value>
     <comment>Android Programs private checks and evaluation report. Planned margin.</comment>
   </data>
+  <data name="templates_measure" xml:space="preserve">
+    <value>Đo quy tắc và kỹ năng</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: the choice that has the eval suite measure the rule files and skills the repository has. The other choice is templates_teach.</comment>
+  </data>
   <data name="templates_measured" xml:space="preserve">
     <value>Đo trên</value>
     <comment>Android Programs private checks and evaluation report. Measured on.</comment>
@@ -28684,12 +28728,32 @@ như nó vốn phải thế.</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. There is no measurement yet of whether this rule helps.</comment>
   </data>
   <data name="templates_no_runner" xml:space="preserve">
-    <value>Bạn chưa có enclave để chạy chương trình này.</value>
+    <value>Bạn chưa có vùng bảo mật để chạy chương trình này.</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The program needs an enclave (a private cloud machine), and the member has none.</comment>
   </data>
   <data name="templates_not_useful" xml:space="preserve">
     <value>Không hữu ích</value>
     <comment>Android Programs private checks and evaluation report. Not useful.</comment>
+  </data>
+  <data name="templates_opened" xml:space="preserve">
+    <value>Được mở trong {0} trên {1} lần chạy</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: under a skill's score, how many of the measured runs opened the skill's file. Two numbers.</comment>
+  </data>
+  <data name="templates_opened_clearer" xml:space="preserve">
+    <value>Mô tả rõ hơn có thể giúp ích nhiều hơn</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: under the verdict on a skill that helps although fewer than half of the runs opened it. The description is the short line a model reads to decide whether to open the skill.</comment>
+  </data>
+  <data name="templates_opened_gain" xml:space="preserve">
+    <value>Trong các lần chạy đã mở kỹ năng: {} điểm phần trăm</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: how much better or worse the runs that opened the skill did than the same tasks without it, in percentage points with a sign.</comment>
+  </data>
+  <data name="templates_opened_gain_note" xml:space="preserve">
+    <value>Mô hình đã chọn những lần chạy đó, nên con số này không quyết định điều gì.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: under the line on the runs that opened the skill. The model chose when to open it, so the comparison is not a fair one and has no part in the verdict.</comment>
+  </data>
+  <data name="templates_opened_not_known.other" xml:space="preserve">
+    <value>{} lần chạy không để lại bản ghi</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: beside how many runs opened the skill, how many runs left no record that says so. They are not counted.</comment>
   </data>
   <data name="templates_over" xml:space="preserve">
     <value>Vượt giới hạn</value>
@@ -28727,6 +28791,10 @@ như nó vốn phải thế.</value>
     <value>Chương trình đã thay đổi kể từ đó, nên bản cập nhật này là đề xuất để đọc. Không thể cài đặt.</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The member changed the program after this update was made, so the update can only be read, and not installed over those changes.</comment>
   </data>
+  <data name="templates_rarely_opened" xml:space="preserve">
+    <value>Hiếm khi được mở: nội dung chưa được đánh giá</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the verdict on a skill that fewer than half of the runs opened. Nothing is said about whether its text is good.</comment>
+  </data>
   <data name="templates_record" xml:space="preserve">
     <value>{0} trên {1} mục gần nhất đã sửa và hợp nhất, {2} không hữu ích</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A program's record: of its last findings, how many were fixed and merged, and how many the member marked as not useful. Three numbers.</comment>
@@ -28734,6 +28802,10 @@ như nó vốn phải thế.</value>
   <data name="templates_removes_rule" xml:space="preserve">
     <value>Loại bỏ quy tắc</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. About an update of a ready made program: it takes one of its rules away.</comment>
+  </data>
+  <data name="templates_removes_skill" xml:space="preserve">
+    <value>Loại bỏ kỹ năng</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: what the open pull request does, for a skill that hurts.</comment>
   </data>
   <data name="templates_repo_draft" xml:space="preserve">
     <value>Bản nháp: nhu cầu của kho này</value>
@@ -28755,6 +28827,10 @@ như nó vốn phải thế.</value>
     <value>Từ URnetwork, được ký cùng bản phát hành này</value>
     <comment>Android Programs gallery and install review. From URnetwork, signed with this release.</comment>
   </data>
+  <data name="templates_skill_wordings" xml:space="preserve">
+    <value>Có và không có kỹ năng</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the heading over the texts that were compared: no skill, the skill, and the same skill in other words.</comment>
+  </data>
   <data name="templates_spread" xml:space="preserve">
     <value>Độ phân tán cách diễn đạt</value>
     <comment>Android Programs private checks and evaluation report. Wording spread.</comment>
@@ -28762,6 +28838,62 @@ như nó vốn phải thế.</value>
   <data name="templates_tasks" xml:space="preserve">
     <value>Tác vụ</value>
     <comment>Android Programs private checks and evaluation report. Tasks.</comment>
+  </data>
+  <data name="templates_teach" xml:space="preserve">
+    <value>Dạy thư viện này cho các tác nhân của bạn</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: the choice that has the eval suite write a first skill for a library, command or internal tool that the person names.</comment>
+  </data>
+  <data name="templates_teach_add" xml:space="preserve">
+    <value>Thêm tác vụ của riêng bạn trong {}.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: what the person can do about too few tasks. {path} is a folder in the repository.</comment>
+  </data>
+  <data name="templates_teach_asks" xml:space="preserve">
+    <value>Bạn sẽ được hỏi một lần trước khi chi hơn {}.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: under the cost, where it is over the budget of one run. {amount} is that budget, already formatted.</comment>
+  </data>
+  <data name="templates_teach_cost" xml:space="preserve">
+    <value>Khoảng {0} cho {1} lần chạy</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: what teaching the library may cost and how many runs that is. {amount} is an amount of money that is already formatted.</comment>
+  </data>
+  <data name="templates_teach_few" xml:space="preserve">
+    <value>Chỉ còn {0} tác vụ để đo, trong khi cần {1}. Không có gì chạy và không tốn chi phí nào.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: why the library can't be taught yet. {count} tasks would be left to measure on and {count2} are needed.</comment>
+  </data>
+  <data name="templates_teach_has_skill" xml:space="preserve">
+    <value>Kho đã có kỹ năng cho thư viện này. Hãy đo kỹ năng đó.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: why a first skill can't be written: there is one for the library already, which the other choice measures.</comment>
+  </data>
+  <data name="templates_teach_library" xml:space="preserve">
+    <value>Thư viện, lệnh hoặc công cụ nội bộ</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: the label of the field where the person types the name of what is to be taught, such as a package's name.</comment>
+  </data>
+  <data name="templates_teach_line" xml:space="preserve">
+    <value>Trước tiên, các tác nhân của bạn thử mà không có trợ giúp. Sau đó một mô hình viết một kỹ năng từ mã nguồn của thư viện và các lần chạy thất bại, rồi kỹ năng đó được đo trên các tác vụ còn lại.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: under the choice to teach a library, what will happen. A skill is a file a model opens when it needs it.</comment>
+  </data>
+  <data name="templates_teach_model" xml:space="preserve">
+    <value>Chọn mô hình viết kỹ năng.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: a hint where no model was chosen yet. Teaching a library needs one.</comment>
+  </data>
+  <data name="templates_teach_not_needed" xml:space="preserve">
+    <value>Các tác nhân của bạn làm được mà không cần kỹ năng, nên không có kỹ năng nào được viết.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the result where every practice run passed without a skill for the library.</comment>
+  </data>
+  <data name="templates_teach_not_used" xml:space="preserve">
+    <value>Kho này không dùng thư viện đó.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: why the library can't be taught: nothing in the chosen repository uses it.</comment>
+  </data>
+  <data name="templates_teach_proposal" xml:space="preserve">
+    <value>Nếu có ích, một yêu cầu kéo sẽ thêm kỹ năng và chờ bạn.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: the last line of the plan, what comes of a skill that helps. Nothing is merged without the person.</comment>
+  </data>
+  <data name="templates_teach_split" xml:space="preserve">
+    <value>Viết từ {0} tác vụ, đo trên {1}</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: how the tasks are divided. The skill is written from some and measured on the others, never on the same ones. Two numbers.</comment>
+  </data>
+  <data name="templates_teach_tasks" xml:space="preserve">
+    <value>{0} tác vụ từ các yêu cầu kéo đã hợp nhất có dùng thư viện này, {1} tác vụ của bạn</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: how many tasks were found for the library: from pull requests that were merged and use it, and the person's own files. Two numbers.</comment>
   </data>
   <data name="templates_unavailable" xml:space="preserve">
     <value>Không có sẵn</value>
@@ -28779,6 +28911,10 @@ như nó vốn phải thế.</value>
     <value>{0}: {1} điểm phần trăm</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The result of an evaluation of a rule: what was measured, then the change in percentage points, for example "Fixed: +4 points".</comment>
   </data>
+  <data name="templates_with_skill" xml:space="preserve">
+    <value>Khi có kỹ năng</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the score of the runs that could open the skill.</comment>
+  </data>
   <data name="templates_within" xml:space="preserve">
     <value>Trong giới hạn</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. Beside a measured time: it is shorter than the limit.</comment>
@@ -28786,6 +28922,10 @@ như nó vốn phải thế.</value>
   <data name="templates_without_rule" xml:space="preserve">
     <value>Khi không có quy tắc</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The heading over the results of the runs that did not have the rule.</comment>
+  </data>
+  <data name="templates_without_skill" xml:space="preserve">
+    <value>Khi không có kỹ năng</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the score of the runs that didn't have the skill at all.</comment>
   </data>
   <data name="templates_wordings" xml:space="preserve">
     <value>Có và không có quy tắc</value>

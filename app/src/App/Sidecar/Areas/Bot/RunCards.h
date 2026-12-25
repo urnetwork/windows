@@ -39,6 +39,8 @@ struct RunCardActs {
   std::function<void()> changeDue;
   // the whole of what is accepted, of the request `key`
   std::function<void(const std::string& key)> disclosure;
+  // the whole request of a delivery, which its card may show in part
+  std::function<void(const std::string& text)> request;
   // the page of the person's provider key `key`
   std::function<void(const std::string& key)> providerKey;
 };
