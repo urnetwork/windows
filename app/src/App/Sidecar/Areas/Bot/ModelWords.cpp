@@ -180,9 +180,18 @@ hstring ModelFileWords(const urnet::SidecarModelLocal& file) {
 hstring ModelFileErrorWords(const std::string& errorId) {
   if (errorId == "download_corrupt") return Loc("models_pull_corrupt");
   if (errorId == "download_unavailable") return Loc("models_pull_unavailable");
+  if (errorId == "download_absent") return Loc("models_pull_absent");
   if (errorId == "download_no_space") return Loc("models_pull_no_space_device");
   if (errorId == "model_refused") return Loc("models_pull_refused_device");
   return Loc("models_pull_failed");
+}
+
+hstring LocalNoneWords(const std::string& noneId) {
+  if (noneId.empty()) return {};
+  if (noneId == urnet::SidecarModelLocalNoneEngineMissing) return Loc("models_local_none_missing");
+  if (noneId == urnet::SidecarModelLocalNoneSystem) return Loc("models_local_none_system");
+  if (noneId == urnet::SidecarModelLocalNoneUnread) return Loc("models_local_none_unread");
+  return Loc("models_local_none");
 }
 
 hstring WayWords(const std::string& kind, const std::string& target) {
