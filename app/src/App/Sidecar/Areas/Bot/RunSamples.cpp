@@ -640,12 +640,13 @@ RunSample Offline() {
   return Sample(std::move(run), std::move(thread));
 }
 
-// The message wasn't taken: the agents' settings can't be read yet.
-RunSample NotReady() {
+// The message wasn't taken: the agents' settings can't be read yet, or no model is picked and
+// this computer has none of its own.
+RunSample NotTaken(const char* failedId) {
   urnet::SidecarBotRunSnapshot run = Run();
   run.notice = urnet::SidecarBotRunNotice{};
   run.notice->id = urnet::SidecarBotNoticeSendFailed;
-  run.notice->failed_id = urnet::SidecarBotFailedNotReady;
+  run.notice->failed_id = failedId;
   run.draft = "And add the test for a token that ended an hour ago.";
   run.draft_version = 1;
   run.can_send = true;
@@ -884,7 +885,8 @@ void AddRunSamples(Areas& areas) {
   disclosing.sheet = "disclosure";
   add("bot.run-disclosure-sheet", disclosing);
   add("bot.run-offline", Offline());
-  add("bot.run-not-ready", NotReady());
+  add("bot.run-not-ready", NotTaken(urnet::SidecarBotFailedNotReady));
+  add("bot.run-no-model", NotTaken(urnet::SidecarBotFailedPickModel));
   add("bot.run-failed", Failed());
   add("bot.run-unavailable", RunSample{});
   add("bot.run-empty", Empty());

@@ -219,6 +219,12 @@ void LoginPage::Initialize() {
     if (auto self = weak.get()) self->login().RenderFinishSignIn();
   });
 
+  w_.AccountSignInBackButton().Click([weak = w_.get_weak()](auto const&, auto const&) {
+    auto self = weak.get();
+    if (!self) return;
+    if (const auto closed = self->login().accountSignInClosed_) closed(false);
+  });
+
   // window-level acknowledgements (the account menu's referral copy)
   snackbar_ = std::make_unique<urnw::kit::Snackbar>(w_.AccountSnackbar(), queue);
 
@@ -311,7 +317,8 @@ void LoginPage::ApplyLoginLayout() {
   // thresholds: hiding the slot also removes its StackPanel gap, which gives
   // `want` back more than the gap is worth and would otherwise flap.
   const bool showing = host.Visibility() == Visibility::Visible;
-  const bool show = showing ? (want >= kCarouselMinHeight) : (want >= kCarouselShowHeight);
+  const bool show = !accountSignInClosed_ &&
+                    (showing ? (want >= kCarouselMinHeight) : (want >= kCarouselShowHeight));
 
   inLayoutPass_ = true;
   if (showing != show) host.Visibility(show ? Visibility::Visible : Visibility::Collapsed);
@@ -350,6 +357,9 @@ void LoginPage::ApplyStrings() {
   for (auto& button : ssoButtons_) button.ApplyStrings();
   RenderSsoStack();
   w_.InstantAccountButton().Content(LocBox("create_instant_account"));
+  w_.AccountSignInBackButton().Content(LocBox("back"));
+  w_.AccountSignInHeading().Text(Loc("account_sign_in_title"));
+  w_.AccountSignInText().Text(Loc("account_sign_in_body"));
   // The tiles carry a one-word caption; the sentence each stands for is their
   // UIA name (ApplySignInAutomationNames). Secret key is the seedphrase sign-in
   // (macOS LoginSeedphrase); Auth code is SdkHost::LoginWithCode.
@@ -495,10 +505,52 @@ void LoginPage::HideSignedOutNotice() {
   notice.Visibility(Visibility::Collapsed);
 }
 
+// ---- the account's sign-in on a device that stays signed in -----------------
+
+void LoginPage::BeginAccountSignIn(std::function<void(bool kept)> closed) {
+  accountSignInClosed_ = std::move(closed);
+  auto queue = w_.DispatcherQueue();
+  auto weak = w_.get_weak();
+  Sdk().BeginAccountSignIn([queue, weak](std::string outcome) {
+    queue.TryEnqueue([weak, outcome = std::move(outcome)] {
+      if (auto self = weak.get()) self->login().OnAccountSignIn(outcome);
+    });
+  });
+  SetInitialLoginError(hstring());
+  ResetToInitialStep();
+  w_.AccountSignInBackButton().Focus(FocusState::Programmatic);
+}
+
+void LoginPage::EndAccountSignIn() {
+  if (!accountSignInClosed_) return;
+  accountSignInClosed_ = nullptr;
+  Sdk().EndAccountSignIn();
+  // one that was in the browser answers nothing any more
+  if (walletSignInInFlight_) {
+    walletSignInInFlight_ = false;
+    SetWalletSignInEnabled(true);
+  }
+  SetInitialLoginError(hstring());
+  ResetToInitialStep();
+}
+
+void LoginPage::OnAccountSignIn(std::string const& outcome) {
+  if (!accountSignInClosed_) return;
+  if (outcome == urnet::AccountSignInKept) {
+    const auto closed = accountSignInClosed_;
+    closed(true);
+    return;
+  }
+  ShowLoginErrorFor(loginStep_, Loc(outcome == urnet::AccountSignInOtherAccount
+                                        ? "account_sign_in_other_account"
+                                        : "account_sign_in_not_kept"));
+}
+
 // ---- Finish signing in (owner decision 10) ----------------------------------
 
 void LoginPage::RenderFinishSignIn() {
   const bool offer =
+      !accountSignInClosed_ &&
       newaccount::OffersFinishSigningIn(Sdk().HasUnregisteredSignIn(), Sdk().IsLoggedIn());
   w_.FinishSignInPanel().Visibility(offer ? Visibility::Visible : Visibility::Collapsed);
   if (!offer) {
@@ -648,6 +700,12 @@ void LoginPage::ShowLoginStep(LoginStep step) {
   w_.InstantPanel().Visibility(step == LoginStep::Instant ? Visibility::Visible
                                                           : Visibility::Collapsed);
   UpdateCarouselRunning();
+  const bool account = static_cast<bool>(accountSignInClosed_);
+  w_.AccountSignInHead().Visibility(account ? Visibility::Visible : Visibility::Collapsed);
+  for (const FrameworkElement& other :
+       {w_.InstantAccountButton().as<FrameworkElement>(), w_.NetworkServerLink().as<FrameworkElement>()}) {
+    other.Visibility(account ? Visibility::Collapsed : Visibility::Visible);
+  }
   if (step == LoginStep::Initial) ApplyLoginLayout();
   // a kept token whose client step never went through: Finish signing in
   if (step == LoginStep::Initial) RenderFinishSignIn();
@@ -924,6 +982,12 @@ bool LoginPage::ShowPasswordResetError(urnw::VerifySendNotice const& notice) {
 
 void LoginPage::EnterCreateStep(std::string const& userAuth, CreateMode mode,
                                 std::string const& suggestedName) {
+  // a sign-in that has no account isn't this device's
+  if (accountSignInClosed_) {
+    ShowLoginStep(LoginStep::Initial);
+    ShowLoginErrorFor(LoginStep::Initial, Loc("account_sign_in_other_account"));
+    return;
+  }
   loginUserAuth_ = userAuth;
   createMode_ = mode;
   // a new create step's flow, for this identity

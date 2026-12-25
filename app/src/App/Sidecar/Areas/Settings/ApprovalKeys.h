@@ -272,6 +272,7 @@ inline constexpr std::string_view kApprovalKeys[] = {
     "approval_note_does_internet_kept",
     "approval_note_does_internet_none",
     "approval_note_does_internet_open",
+    "approval_note_does_mail_again",
     "approval_note_does_mail_unverified",
     "approval_note_does_manage_agents",
     "approval_note_does_move_tag",

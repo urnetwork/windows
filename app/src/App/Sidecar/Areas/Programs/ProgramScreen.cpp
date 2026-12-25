@@ -15,6 +15,7 @@
 #include "Sidecar/Areas/Bot/MentorScreen.h"
 #include "Sidecar/Areas/Bot/SwitchSheet.h"
 #include "Sidecar/Areas/Bot/WorkWords.h"
+#include "Sidecar/Areas/Programs/ArchiveParts.h"
 #include "Sidecar/Areas/Programs/ProgramGraph.h"
 #include "Sidecar/Areas/Programs/ProgramParts.h"
 #include "Sidecar/Areas/Programs/ProgramRules.h"
@@ -542,7 +543,7 @@ class ProgramScreen final : public ControllerScreen<Controller, Snapshot>, priva
     kit::Row row{.key = "audience:" + shared.key,
                  .title = Loc("programs_audience"),
                  .whole = true,
-                 .supporting = FactsLine({who == LinkFor::Team ? Loc("your_network") : Loc("bridge_visitor_accounts"), now})};
+                 .supporting = FactsLine({AudienceWords(who), now})};
     if (Makes(urnet::SidecarProgramActNarrow) && shown_->making_key == shared.key) {
       row.end = kit::End::Busy(Loc("programs_share_narrow"));
     } else if (who == LinkFor::AnyAccount && canShare) {

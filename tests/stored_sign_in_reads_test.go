@@ -16,7 +16,7 @@ import (
 
 // the stored sign-in's reads on the ui thread: ParsedJwt (the window's
 // identity and first connect, the balance store, the wallet, settings,
-// sessions, protocol and Bittensor pages) and StoredByJwt (the balance store's
+// sessions, protocol and Bittensor pages) and StoredClaimsJwt (the balance store's
 // Pro decision). The sdk reads the stored sign-in under the LocalState's auth
 // lock (sdk local_state.go GetByJwt, ParseByJwt), which every write of it holds
 // through its sync to disk (local_state_auth.go writeAuthStateLocked: a sign-in,
@@ -43,9 +43,9 @@ var storedSignInCalls = []storedSignInPart{
 		definition:  "std::optional<urnet::ByJwt> SdkHost::ParsedJwt(",
 	},
 	{
-		name:        "StoredByJwt",
-		declaration: regexp.MustCompile(`std::string StoredByJwt\(\)[^;{]*;`),
-		definition:  "std::string SdkHost::StoredByJwt(",
+		name:        "StoredClaimsJwt",
+		declaration: regexp.MustCompile(`std::string StoredClaimsJwt\(\)[^;{]*;`),
+		definition:  "std::string SdkHost::StoredClaimsJwt(",
 	},
 	{
 		name:        "RefreshJwt",
@@ -273,6 +273,10 @@ class LocalAuthStateSnapshot {
     if (byJwt_.empty()) throw std::runtime_error("Not found.");
     return ParseJwt(byJwt_);
   }
+  std::optional<ByJwt> parseByClientJwt() const {
+    if (byClientJwt_.empty()) throw std::runtime_error("Not found.");
+    return ParseJwt(byClientJwt_);
+  }
 
  private:
   std::string byJwt_;
@@ -462,7 +466,7 @@ bool Answers(SdkHost& host, const Call& call, const char* whileHeld,
 // what the ui reads of the stored sign-in, said for a failure
 [[maybe_unused]] std::string Shown(SdkHost& host) {
   const std::optional<urnet::ByJwt> jwt = host.ParsedJwt();
-  return "jwt '" + host.StoredByJwt() + "', claims " +
+  return "jwt '" + host.StoredClaimsJwt() + "', claims " +
          (jwt ? jwt->NetworkName + (jwt->Pro ? " pro" : " free") : std::string("none"));
 }
 }  // namespace
@@ -489,7 +493,7 @@ int main() {
            const std::optional<urnet::ByJwt> jwt = h.ParsedJwt();
            return jwt && jwt->NetworkName == "example-a" && !jwt->Pro;
          }},
-        {"StoredByJwt", [](SdkHost& h) { return h.StoredByJwt() == "example-a:0:0"; }},
+        {"StoredClaimsJwt", [](SdkHost& h) { return h.StoredClaimsJwt() == "example-a:0:0"; }},
     };
     for (const Call& call : reads) {
       Holder bringUp(host.mutex_.held);
@@ -557,7 +561,7 @@ const storedSignInPhases = `
     // read waits on the lock off the ui thread, then reads the renewal
     {
       Holder renewal(store->authStateLock, [&] { store->byJwt = "example-a:0:1"; });
-      const Call read = {"StoredByJwt", [](SdkHost& h) { return h.StoredByJwt() == "example-a:0:0"; }};
+      const Call read = {"StoredClaimsJwt", [](SdkHost& h) { return h.StoredClaimsJwt() == "example-a:0:0"; }};
       if (!Answers(host, read, "while the api's renewal holds the sdk's auth lock", [&] {
             if (watch.Done() && !watch.WaitOtherAuthWaiting()) {
               std::printf("no read off the ui thread followed the ui's read in 30 s\n");
@@ -572,8 +576,23 @@ const storedSignInPhases = `
     host.storedSignInReader_.Stop();
     {
       const std::optional<urnet::ByJwt> jwt = host.ParsedJwt();
-      if (!jwt || !jwt->Pro || host.StoredByJwt() != "example-a:0:1") {
+      if (!jwt || !jwt->Pro || host.StoredClaimsJwt() != "example-a:0:1") {
         std::printf("the renewal never reached the ui's reads: %s\n", Shown(host).c_str());
+        ++failures;
+      }
+    }
+
+    // a store that keeps no network jwt: the claims are the device's client's
+    {
+      std::lock_guard<std::mutex> write(store->authStateLock);
+      store->byJwt.clear();
+      store->byClientJwt = "example-a:0:1";
+    }
+    host.ReadStoredSignIn();
+    {
+      const std::optional<urnet::ByJwt> jwt = host.ParsedJwt();
+      if (!jwt || jwt->NetworkName != "example-a" || !jwt->Pro || host.StoredClaimsJwt() != "example-a:0:1") {
+        std::printf("the device's client doesn't say whose it is: %s\n", Shown(host).c_str());
         ++failures;
       }
     }
@@ -595,13 +614,13 @@ const storedSignInPhases = `
       }
       std::thread tail([&] { host.ReadStoredSignIn(); });
       tail.join();
-      if (host.ParsedJwt() || !host.StoredByJwt().empty()) {
+      if (host.ParsedJwt() || !host.StoredClaimsJwt().empty()) {
         std::printf("the ui told of the sign-out reads the account: %s\n", Shown(host).c_str());
         ++failures;
       }
       store->ReleaseHeld();
       stale.join();
-      if (host.ParsedJwt() || !host.StoredByJwt().empty()) {
+      if (host.ParsedJwt() || !host.StoredClaimsJwt().empty()) {
         std::printf("a read that landed after the sign-out's showed the signed-out account: %s\n",
                     Shown(host).c_str());
         ++failures;
@@ -739,7 +758,7 @@ func TestStoredSignInReadsDoNotWaitOnTheAuthLock(t *testing.T) {
 			"  const std::shared_ptr<const urnet::LocalState> localState = LocalStateForRead();\n" +
 			"  if (!localState) return std::nullopt;\n" +
 			"  return localState->parseByJwt();\n}\n",
-		"StoredByJwt": "std::string SdkHost::StoredByJwt() {\n" +
+		"StoredClaimsJwt": "std::string SdkHost::StoredClaimsJwt() {\n" +
 			"  const std::shared_ptr<const urnet::LocalState> localState = LocalStateForRead();\n" +
 			"  if (!localState) return std::string();\n" +
 			"  return localState->getByJwt();\n}\n",
@@ -755,7 +774,7 @@ func TestStoredSignInReadsDoNotWaitOnTheAuthLock(t *testing.T) {
 	if err == nil {
 		t.Fatalf("reads through the LocalState passed: the fixture no longer catches the wait\n%s", output)
 	}
-	for _, name := range []string{"ParsedJwt", "StoredByJwt"} {
+	for _, name := range []string{"ParsedJwt", "StoredClaimsJwt"} {
 		if !strings.Contains(output, name+": waits on the sdk's auth lock while a bring-up holds mutex_ and a write holds the sdk's auth lock") {
 			t.Errorf("the control did not catch %s waiting on the auth lock\n%s", name, output)
 		}
@@ -775,7 +794,7 @@ func TestStoredSignInReadsDoNotWaitOnTheAuthLock(t *testing.T) {
 	if err == nil {
 		t.Fatalf("calls that take mutex_ passed: the fixture no longer catches the wait\n%s", output)
 	}
-	for _, name := range []string{"ParsedJwt", "StoredByJwt"} {
+	for _, name := range []string{"ParsedJwt", "StoredClaimsJwt"} {
 		if !strings.Contains(output, name+": waits on mutex_ while a bring-up holds mutex_ and a write holds the sdk's auth lock") {
 			t.Errorf("the control did not catch %s waiting on mutex_\n%s", name, output)
 		}
@@ -852,7 +871,7 @@ func TestStoredSignInIsReadWhereItChanges(t *testing.T) {
 	}
 	initialize := body("bool SdkHost::Initialize() {")
 	quitRequireSequence(t, "SdkHost::Initialize", initialize,
-		quote("api_->setByJwt(stored.byJwt);"),
+		quote("networkSpace_->restoreApiAuthorization();"),
 		quote("loggedIn_.store(!stored.byClientJwt.empty(), std::memory_order_release);"),
 		quote("PublishStoredSignIn("))
 
@@ -913,7 +932,7 @@ func TestStoredSignInIsReadWhereItChanges(t *testing.T) {
 		quote("storedSignInPublished_ = revision;"),
 		quote("std::swap(storedSignIn_, read);"))
 	// the ui's reads answer from the published sign-in and ask the reader again
-	for _, signature := range []string{"std::optional<urnet::ByJwt> SdkHost::ParsedJwt() {", "std::string SdkHost::StoredByJwt() {"} {
+	for _, signature := range []string{"std::optional<urnet::ByJwt> SdkHost::ParsedJwt() {", "std::string SdkHost::StoredClaimsJwt() {"} {
 		read := body(signature)
 		quitRequireSequence(t, signature, read,
 			quote("storedSignInReader_.Request();"),
@@ -940,7 +959,7 @@ func TestStoredSignInIsReadWhereItChanges(t *testing.T) {
 // thread like ParsedJwt's.
 func TestNoUiThreadReadsTheStoredSignIn(t *testing.T) {
 	reads := regexp.MustCompile(
-		`\b(?:localState_?|localStateRead_)\s*(?:->|\.)\s*(getByJwt|parseByJwt|getByClientJwt|getInstanceId|getAuthStateSnapshot)\(`)
+		`\b(?:localState_?|localStateRead_)\s*(?:->|\.)\s*(getByJwt|parseByJwt|parseByClientJwt|getByClientJwt|getInstanceId|getAuthStateSnapshot)\(`)
 	// the functions that read it, with the thread each runs on
 	allowed := map[string]string{
 		"ReadStoredSignInFrom":         "the reader's, the sdk's listeners', a sign-in's and the sign-out tail's, and Initialize's and ApplyNetworkServer's one snapshot",
@@ -1005,7 +1024,7 @@ func TestNoUiThreadReadsTheStoredSignIn(t *testing.T) {
 	}
 
 	// no other app source calls the LocalState
-	calls := regexp.MustCompile(`\b(?:getByJwt|parseByJwt|getByClientJwt|getInstanceId|getAuthStateSnapshot|getLocalState|LocalStateForRead)\(`)
+	calls := regexp.MustCompile(`\b(?:getByJwt|parseByJwt|parseByClientJwt|getByClientJwt|getInstanceId|getAuthStateSnapshot|getLocalState|LocalStateForRead)\(`)
 	for name, source := range appSourceFiles(t, ".cpp", ".h") {
 		if name == "SdkHost.cpp" || name == "SdkHost.h" {
 			continue

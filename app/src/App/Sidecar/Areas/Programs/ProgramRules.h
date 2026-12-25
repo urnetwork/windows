@@ -180,6 +180,10 @@ inline LinkFor LinkForOf(std::string_view audience) {
   return LinkFor::Unsaid;
 }
 
+// Whether the person picks whom a link is for: of a share that isn't sent, where the
+// network's own setting leaves more than one.
+inline bool PicksAudience(bool shares, bool sent, size_t audiences) { return shares && !sent && 1 < audiences; }
+
 // ---- the system's notifications ----------------------------------------------
 
 // Which program's end is told next (ProgramNotices.h), by the keys of the sdk's notices.

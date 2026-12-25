@@ -690,6 +690,13 @@ class RunScreen final : public Screen {
         items.push_back(NoticeItem("notice", NoticeWords(*run.notice),
                                    IsFailedNotice(run.notice->id) ? kit::Tone::Danger : kit::Tone::Neutral,
                                    [this] { OnRun([](const RunController& c) { c.dismissNotice(); }); }));
+        if (run.notice->failed_id == urnet::SidecarBotFailedPickModel) {
+          items.push_back({.key = "pick-model",
+                           .part = kit::Group{{{.key = "models",
+                                                .title = Loc("models_title"),
+                                                .end = kit::End::Go(),
+                                                .press = [this] { GoToModels(); }}}}});
+        }
       }
       const hstring hold = run.model ? HoldWords(run.model->hold_reason) : hstring{};
       if (!hold.empty()) {

@@ -973,8 +973,9 @@ bool SdkHost::Initialize() {
     // ever rendered a 200 - every Class A surface was being judged against
     // "empty states" that were really auth failures.
     //
-    // byJwt is the USER jwt, which is what the Api authorizes with;
-    // byClientJwt is the device credential the tunnel session needs.
+    // byJwt is the USER jwt, which the store keeps only until this device has a
+    // client (NetworkSpaceStartup.h); byClientJwt is the device credential, which
+    // the tunnel session needs and which the Api authorizes with after a restart.
     //
     // Both from one snapshot of the stored sign-in, published with its claims
     // before the auth push below (PublishStoredSignIn): the window built right
@@ -986,15 +987,12 @@ bool SdkHost::Initialize() {
     // would show the sign-in screen at every launch until it landed.
     const std::uint64_t storedRevision = BeginStoredSignInRead();
     StoredSignIn stored = ReadStoredSignInFrom(*localState_);
-    if (!stored.byJwt.empty()) {
-      api_->setByJwt(stored.byJwt);
-      LogInfo("sdkhost: restored the api session from local state");
-    }
+    networkSpace_->restoreApiAuthorization();
     // A new account's saved sign-in (owner decision 10): its token with no
     // device client stored is the unregistered sign-in, which the sign-in page
     // offers to finish (RetryRegistration).
     LoadNewAccountSignInLocked(networkSpace_->getHostName(), !stored.byClientJwt.empty(),
-                               stored.byJwt);
+                               stored.claimsJwt());
 
     loggedIn_.store(!stored.byClientJwt.empty(), std::memory_order_release);
     PublishStoredSignIn(storedRevision, std::move(stored));
@@ -1089,6 +1087,8 @@ void SdkHost::SetAuthState(AuthState s, const std::string& error) {
 // under mutex_, and UI callbacks run after releasing the short epoch lock.
 bool SdkHost::SetRegistrationAuthState(std::uint64_t epoch, AuthState s,
                                       const std::string& error) {
+  // this device is signed in and stays so: the page that asks shows each answer itself
+  if (IsAccountSignIn(epoch)) return AuthEventIsCurrent(epoch);
   if (!signOutRun_.ApplyIfCurrent(epoch, [&] {
         authState_ = s;
         if (s == AuthState::LoggedIn) loggedIn_.store(true, std::memory_order_release);
@@ -1107,7 +1107,7 @@ bool SdkHost::ContinueAuthAttempt(std::uint64_t epoch,
 void SdkHost::LoginWithPassword(const std::string& userAuth,
                                 const std::string& password,
                                 std::function<void(AuthResult)> done) {
-  const std::uint64_t authEpoch = signOutRun_.Epoch();
+  const std::uint64_t authEpoch = AttemptEpoch();
   SetRegistrationAuthState(authEpoch, AuthState::Authenticating);
   urnet::AuthLoginWithPasswordArgs args;
   args.user_auth = userAuth;
@@ -1153,7 +1153,7 @@ void SdkHost::LoginWithPassword(const std::string& userAuth,
 
 void SdkHost::LoginWithCode(const std::string& authCode,
                             std::function<void(AuthResult)> done) {
-  const std::uint64_t authEpoch = signOutRun_.Epoch();
+  const std::uint64_t authEpoch = AttemptEpoch();
   SetRegistrationAuthState(authEpoch, AuthState::Authenticating);
   urnet::AuthCodeLoginArgs args;
   args.auth_code = authCode;
@@ -1192,7 +1192,7 @@ void SdkHost::LoginWithCode(const std::string& authCode,
 
 void SdkHost::StartLogin(const std::string& userAuth,
                          std::function<void(LoginRouting)> done) {
-  const std::uint64_t authEpoch = signOutRun_.Epoch();
+  const std::uint64_t authEpoch = AttemptEpoch();
   urnet::AuthLoginArgs args;
   args.user_auth = userAuth;
 
@@ -1509,7 +1509,7 @@ void SdkHost::SendNetworkCreate(KeptSignUp kept, std::function<void(AuthResult)>
 
 void SdkHost::VerifyCode(const std::string& userAuth, const std::string& code,
                          std::function<void(AuthResult)> done, bool newAccount) {
-  const std::uint64_t authEpoch = signOutRun_.Epoch();
+  const std::uint64_t authEpoch = AttemptEpoch();
   SetRegistrationAuthState(authEpoch, AuthState::Authenticating);
   urnet::AuthVerifyArgs args;
   args.user_auth = userAuth;
@@ -1625,7 +1625,7 @@ std::string NormalizeSeedphrase(const std::string& raw) {
 
 void SdkHost::LoginWithSeedphrase(const std::string& seedphrase,
                                   std::function<void(AuthResult)> done) {
-  const std::uint64_t authEpoch = signOutRun_.Epoch();
+  const std::uint64_t authEpoch = AttemptEpoch();
   SetRegistrationAuthState(authEpoch, AuthState::Authenticating);
   urnet::AuthLoginArgs args;
   args.seedphrase = NormalizeSeedphrase(seedphrase);
@@ -1987,7 +1987,7 @@ void SdkHost::LoadNewAccountSignInLocked(const std::string& hostName, bool clien
 bool SdkHost::RecoveryPhraseUnconfirmed() {
   if (!IsLoggedIn()) return false;
   const std::string networkId =
-      JwtClaimString(StoredByJwt(), "network_id").value_or(std::string());
+      JwtClaimString(StoredClaimsJwt(), "network_id").value_or(std::string());
   std::scoped_lock lock(newAccountMutex_);
   return newaccount::OfferFor(newAccount_, newAccountHostName_, true, networkId).showPhrase;
 }
@@ -2021,7 +2021,7 @@ void SdkHost::RegenerateSeedphrase(
 }
 
 void SdkHost::ConfirmRegeneratedPhrase() {
-  NoteRecoveryPhraseConfirmed(StoredByJwt());
+  NoteRecoveryPhraseConfirmed(StoredClaimsJwt());
 }
 
 // ---- network server (iOS NetworkServerSheet parity) ------------------------
@@ -2151,12 +2151,10 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
       loggedIn = !stored.byClientJwt.empty();
       loggedIn_.store(loggedIn, std::memory_order_release);
       // the new space's name for a new account's saved sign-in
-      LoadNewAccountSignInLocked(networkSpace_->getHostName(), loggedIn, stored.byJwt);
+      LoadNewAccountSignInLocked(networkSpace_->getHostName(), loggedIn, stored.claimsJwt());
       // the new space's Api needs the new space's jwt, for the same reason
       // Initialize() does (see the note there)
-      if (!stored.byJwt.empty()) {
-        api_->setByJwt(stored.byJwt);
-      }
+      networkSpace_->restoreApiAuthorization();
       PublishStoredSignIn(storedRevision, std::move(stored));
       // and the new space's saved settings, as Initialize() reads them
       {
@@ -2706,9 +2704,9 @@ SdkHost::StoredSignIn SdkHost::ReadStoredSignInFrom(const urnet::LocalState& loc
     const urnet::LocalAuthStateSnapshot snapshot = localState.getAuthStateSnapshot();
     read.byJwt = snapshot.getByJwt();
     read.byClientJwt = snapshot.getByClientJwt();
-    if (!read.byJwt.empty()) {
+    if (!read.claimsJwt().empty()) {
       try {
-        read.parsedJwt = snapshot.parseByJwt();
+        read.parsedJwt = read.byJwt.empty() ? snapshot.parseByClientJwt() : snapshot.parseByJwt();
       } catch (const std::exception& e) {
         LogWarn("sdkhost: parse jwt failed: {}", e.what());
       }
@@ -2751,10 +2749,10 @@ std::optional<urnet::ByJwt> SdkHost::ParsedJwt() {
   return storedSignIn_.parsedJwt;
 }
 
-std::string SdkHost::StoredByJwt() {
+std::string SdkHost::StoredClaimsJwt() {
   storedSignInReader_.Request();
   std::scoped_lock lock(storedSignInMutex_);
-  return storedSignIn_.byJwt;
+  return storedSignIn_.claimsJwt();
 }
 
 std::optional<urnet::LowDataWarning> SdkHost::LowDataWarningForBalance(
@@ -2806,9 +2804,50 @@ void SdkHost::RefreshJwt() {
   });
 }
 
+bool SdkHost::AccountSignInNeeded() {
+  return IsLoggedIn() && apiReady() && !api().hasNetworkCredential();
+}
+
+void SdkHost::BeginAccountSignIn(std::function<void(std::string outcome)> told) {
+  {
+    std::scoped_lock lock(accountSignInMutex_);
+    accountSignInTold_ = std::move(told);
+  }
+  accountSignIn_.store(kAccountSignInEpochs | ++accountSignIns_, std::memory_order_release);
+}
+
+void SdkHost::KeepAccountSignIn(const std::string& byJwt,
+                                const std::function<void(AuthResult)>& done,
+                                std::uint64_t authEpoch) {
+  AuthResult r;
+  std::string outcome;
+  {
+    std::scoped_lock lock(mutex_);
+    if (AuthEventIsCurrent(authEpoch) && networkSpace_) {
+      outcome = networkSpace_->keepAccountSignIn(byJwt);
+      r.ok = outcome == urnet::AccountSignInKept;
+    } else {
+      r.error = "the account's sign-in was closed while this one was pending";
+    }
+  }
+  LogInfo("sdkhost: the account's sign-in: {}", r.error.empty() ? outcome : r.error);
+  if (done) done(r);
+  if (outcome.empty()) return;
+  std::function<void(std::string)> told;
+  {
+    std::scoped_lock lock(accountSignInMutex_);
+    told = accountSignInTold_;
+  }
+  if (told) told(outcome);
+}
+
 void SdkHost::RegisterNetworkClient(const std::string& byJwt,
                                      std::function<void(AuthResult)> done,
                                      std::uint64_t authEpoch) {
+  if (IsAccountSignIn(authEpoch)) {
+    KeepAccountSignIn(byJwt, done, authEpoch);
+    return;
+  }
   // A sign-out still running: this sign-in waits for its tail and runs after it
   // (SignOutRun.h), so the tail never logs out, or clears the credential of, an
   // account that signed in after it began. An older one waiting is told.
@@ -2865,6 +2904,8 @@ void SdkHost::RegisterNetworkClient(const std::string& byJwt,
   urnet::AuthNetworkClientArgs args;
   args.description = DeviceDescription();
   args.device_spec = DeviceSpec();
+  // its token stays on the disk, so it must not administer the account
+  args.admin_refused = true;
 
   AuthNetworkClientWithLocale(args, [this, byJwt, done, signOutEpoch, reconnectAfterRegistration](
                                         std::optional<urnet::AuthNetworkClientResult> result,
@@ -2924,6 +2965,14 @@ void SdkHost::RegisterNetworkClient(const std::string& byJwt,
     if (const std::string error = sessionlimit::SignInErrorOf(result->error); !error.empty()) {
       // with the server's words for the screen (SignInRefused)
       complete(SignInRefused(error));
+      return;
+    }
+    if (result->by_client_jwt && !result->admin_refused.value_or(false)) {
+      {
+        std::scoped_lock lock(mutex_);
+        RemoveAbandonedClientLocked(result->client_id);
+      }
+      complete(SignInCallFailed(std::nullopt, "the server made a client that administers the account"));
       return;
     }
     if (result->by_client_jwt) {
@@ -3189,7 +3238,7 @@ void SdkHost::SetupWalletCallbacks() {
       return;
     }
     auto done = std::exchange(walletAuthDone_, nullptr);
-    SetAuthState(AuthState::Error, err);
+    SetRegistrationAuthState(walletAuthEpoch_, AuthState::Error, err);
     done({false, false, err});
   };
   // A Solana wallet's failure (WalletConnect::FailSolana) is answered as any
@@ -3255,7 +3304,7 @@ uint64_t SdkHost::CancelPendingWalletFlows(const char* reason) {
 
 void SdkHost::SignInWithSolana(WalletConnect::Provider provider,
                                std::function<void(AuthResult)> done) {
-  const std::uint64_t authEpoch = signOutRun_.Epoch();
+  const std::uint64_t authEpoch = AttemptEpoch();
   SetRegistrationAuthState(authEpoch, AuthState::Authenticating);
   {
     std::scoped_lock lock(mutex_);
@@ -3270,7 +3319,7 @@ void SdkHost::SignInWithSolana(WalletConnect::Provider provider,
 
 void SdkHost::SignInWithBittensor(const std::string& walletId,
                                   std::function<void(AuthResult)> done) {
-  const std::uint64_t authEpoch = signOutRun_.Epoch();
+  const std::uint64_t authEpoch = AttemptEpoch();
   SetRegistrationAuthState(authEpoch, AuthState::Authenticating);
   {
     std::scoped_lock lock(mutex_);
@@ -3611,7 +3660,7 @@ void SdkHost::SignInWithSso(const std::string& provider, std::function<void(Auth
     if (done) done({false, false, "unknown sign-in provider"});
     return;
   }
-  const std::uint64_t authEpoch = signOutRun_.Epoch();
+  const std::uint64_t authEpoch = AttemptEpoch();
   SetRegistrationAuthState(authEpoch, AuthState::Authenticating);
   {
     std::scoped_lock lock(mutex_);
@@ -3948,7 +3997,7 @@ void SdkHost::AuthLoginWithWallet(const std::string& address, const std::string&
     std::function<void(AuthResult)> done;
     // Logout invalidates the epoch before answering this slot. An older API
     // response must not take the callback of a newer wallet sign-in.
-    if (!signOutRun_.ApplyIfCurrent(authEpoch, [&] {
+    if (!ApplyToAttempt(authEpoch, [&] {
           if (walletFlows_.IsCurrent(flow)) done = std::exchange(walletAuthDone_, nullptr);
         }) || !done) return;
     if (err || !result) {
@@ -4795,12 +4844,12 @@ bool SdkHost::OpenManageDevicesOnApiLocked(bool forSignIn) {
     // a removal freed a slot: the refused sign-in registers again
     retry = [this] { RetryRefusedSignIn(); };
   } else {
-    // no device to add again: the stored sign-in token, and no retry
-    if (!loggedIn_.load(std::memory_order_acquire) || !localState_) return false;
-    byJwt = localState_->getByJwt();
+    // no device to add again: the account's sign-in that the api holds, and no retry
+    if (!loggedIn_.load(std::memory_order_acquire)) return false;
   }
-  if (byJwt.empty()) return false;
-  manageDevicesVc_ = urnet::newSignInManageDevicesViewController(*api_, byJwt, std::move(retry));
+  manageDevicesVc_ = forSignIn
+                         ? urnet::newSignInManageDevicesViewController(*api_, byJwt, std::move(retry))
+                         : api_->openManageDevicesViewController();
   manageDevicesOwner_ = forSignIn ? ManageDevicesOwner::SignIn : ManageDevicesOwner::Api;
   manageDevicesSession_ = 0;
   return static_cast<bool>(manageDevicesVc_);
@@ -11526,6 +11575,9 @@ void SdkHost::TeardownSessionLocked(bool stopTunnel, bool hold) {
   ReopenManageDevicesOffDeviceLocked();
   subs_.clear();
   if (device_) { device_->close(); device_.reset(); }
+  // The close took the Api's credential with it: the stored one again, for the calls
+  // that need no session. A sign-out clears it after this, with the store.
+  if (networkSpace_) networkSpace_->restoreApiAuthorization();
   // A pending rpc-sync check must not act on the session that is ending — its
   // generation stops matching here, which is the whole point of the counter.
   ++sessionGeneration_;

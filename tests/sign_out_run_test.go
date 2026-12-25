@@ -203,7 +203,7 @@ func TestSignOutRunViewWiring(t *testing.T) {
 		`std::uint64_t epoch`, `OnUi\(`, `if \(!sdk_\.AuthEventIsCurrent\(epoch\)\) return;`, `OnAuthState\(s, e\)`)
 	header := stripComments(readAppSource(t, "SdkHost.h"))
 	quitRequireSequence(t, "SdkHost::AuthEventIsCurrent", header,
-		`bool AuthEventIsCurrent\(std::uint64_t epoch\) const`, `return signOutRun_\.Epoch\(\) == epoch;`)
+		`bool AuthEventIsCurrent\(std::uint64_t epoch\) const`, `: signOutRun_\.Epoch\(\)\) == epoch;`)
 	handler := handlerSource(t, "AppController.cpp", controller, "sdk_.SetSignOutProgressHandler(")
 	quitRequireSequence(t, "the sign-out progress handler", handler,
 		`OnUi\(`, `UpdateTray\(\)`, `SetSigningOut\(sdk_\.SigningOut\(\)\)`)

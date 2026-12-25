@@ -131,6 +131,13 @@ class LoginPage {
   // says so in the sign-in's place until it is there; one that failed says why on the
   // first step and is not tried again by itself. `done` hears which, on the UI thread.
   void SwitchNetwork(std::string const& byJwt, std::function<void(bool in)> done);
+  // The page as the account's sign-in on a device that stays signed in
+  // (SdkHost::BeginAccountSignIn): with Back, and without what makes an account or changes
+  // the server. `closed(kept)` runs on Back and on a sign-in that was kept; one that
+  // wasn't says why here.
+  void BeginAccountSignIn(std::function<void(bool kept)> closed);
+  // The page as it is while signed out. `closed` is dropped.
+  void EndAccountSignIn();
 
   // ---- XAML event handlers (forwarded from MainWindow) ----
   void OnGetStarted(winrt::Windows::Foundation::IInspectable const&,
@@ -213,6 +220,9 @@ class LoginPage {
   enum class CreateMode { Password, Wallet, AuthJwt };
 
   void ShowLoginStep(LoginStep step);
+  void OnAccountSignIn(std::string const& outcome);
+  // while the page asks for the account's sign-in
+  std::function<void(bool kept)> accountSignInClosed_;
   // The initial step's Finish signing in, shown while SdkHost keeps a token
   // whose client step never went through and the app is signed out
   // (newaccount::OffersFinishSigningIn), with the line of its last failure.

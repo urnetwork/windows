@@ -155,6 +155,9 @@ class ArchiveScreen final : public ControllerScreen<Controller, Snapshot> {
   // All of what leaves, or its outline while it is read. `history` off: the switch above
   // says it.
   void AddLeaving(std::vector<kit::Item>& items, bool history) {
+    // the choice stays while a pick is reviewed again
+    const bool picks = PicksAudience(sharing_, StateNow().sent, ValuesOf(shown_->audiences).size());
+    if (picks) AddAudienceChoice(items);
     if (!shown_->contents) {
       if (IsReviewing(shown_->review)) items.push_back(ReviewOutline());
       return;
@@ -166,8 +169,35 @@ class ArchiveScreen final : public ControllerScreen<Controller, Snapshot> {
         Act([=](const Controller& c) { c.setBinary(version, file, on); });
       };
     }
-    AddAudience(items, *shown_->contents);
+    if (!picks) AddAudience(items, *shown_->contents);
     AddContents(items, *shown_->contents, history, binary);
+  }
+  // Whom the link is for. What the page says of the link is what was reviewed, never the
+  // pick.
+  void AddAudienceChoice(std::vector<kit::Item>& items) {
+    std::vector<kit::Option> options;
+    for (const std::string& audience : ValuesOf(shown_->audiences)) {
+      options.push_back({audience, AudienceWords(LinkForOf(audience))});
+    }
+    items.push_back({.key = "audience-title", .part = kit::SectionTitle{Loc("programs_audience")}});
+    items.push_back({.key = "audience-choice",
+                     .part = kit::Choice{.name = Loc("programs_audience"),
+                                         .options = std::move(options),
+                                         .chosenKey = shown_->audience,
+                                         .chosen = [this](const std::string& audience) { Pick(audience); }}});
+    if (!shown_->contents) return;
+    if (const hstring answers = AnswersWords(*shown_->contents); !answers.empty()) {
+      items.push_back({.key = "audience-answers", .part = kit::Note{answers}});
+    }
+  }
+  void Pick(const std::string& audience) {
+    if (shown_ && shown_->contents && shown_->review && !shown_->review->acting) {
+      Act([audience](const Controller& c) { c.setAudience(audience); });
+    } else {
+      // nothing takes it now, and no snapshot will come to set it back
+      const std::optional<Snapshot> now = shown_;
+      Draw(now ? &*now : nullptr);
+    }
   }
   // It waits for an approval elsewhere, or is done: the link or the file stands first.
   void AddSent(std::vector<kit::Item>& items) {

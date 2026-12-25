@@ -14,6 +14,7 @@
 
 #include "Localization.h"
 #include "PageContext.h"
+#include "Sidecar/Areas/Account/Account.h"
 #include "Sidecar/Areas/Burner/BurnerParts.h"
 #include "Sidecar/Areas/Burner/BurnerScreens.h"
 #include "Sidecar/Areas/Compute/PlanCards.h"
@@ -133,6 +134,7 @@ class HomeScreen final : public ControllerScreen<Home, HomeSnapshot> {
     return found != rowOf_.end() && Screen::FocusRow({.screen = found->second, .argument = {}});
   }
 
+  void OnShell() override { Redraw(); }
   void Draw(const HomeSnapshot* snapshot) override {
     drawn_ = snapshot != nullptr;
     if (snapshot) {
@@ -187,6 +189,9 @@ class HomeScreen final : public ControllerScreen<Home, HomeSnapshot> {
     }
     rowOf_.clear();
     std::vector<kit::Item> items;
+    if (const std::string& warning = host().shell().warning_id; warning == urnet::SidecarShellWarningOnlyDevice) {
+      AddOnlyDevice(items, warning, [this] { context().open({account::kRecoveryCode}); });
+    }
     // a record that needs the person comes before the mail it may lose
     if (0 < needCount_) {
       items.push_back({.key = "records",

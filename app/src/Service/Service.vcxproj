@@ -65,6 +65,7 @@
     <ClCompile Include="FlowOwner.cpp" />
     <ClCompile Include="ServiceDiagnostics.cpp" />
     <ClCompile Include="SelfTest.cpp" />
+    <ClCompile Include="StorageSecurity.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AppLogHandles.h" />
@@ -91,6 +92,7 @@
     <ClInclude Include="ServiceDiagnostics.h" />
     <ClInclude Include="SelfTest.h" />
     <ClInclude Include="StopBudget.h" />
+    <ClInclude Include="StorageSecurity.h" />
   </ItemGroup>
   <ItemGroup>
     <!-- VERSIONINFO only (see Service.rc for why the service is stamped) -->

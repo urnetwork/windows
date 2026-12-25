@@ -139,6 +139,7 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
       items.push_back(MessageItem("elsewhere", Loc("other_device_no_key_here")));
     }
     AddApprovalRequest(items, detail);
+    AddClaims(items, detail);
     if (!detail.safety_number.empty()) {
       items.push_back({.key = "safety-title", .part = kit::SectionTitle{Loc("team_wait_number")}});
       items.push_back({.key = "safety",
@@ -181,6 +182,22 @@ class ApprovalsScreen final : public ListScreen<Controller, Snapshot, Item> {
       }
     }
     item_->Show(std::move(items), std::move(asked), DecisionsOf(detail, deciding));
+  }
+
+  // The name that a new device gave itself, and whose it is said to be.
+  static void AddClaims(std::vector<kit::Item>& items, const Detail& detail) {
+    kit::Facts claims;
+    if (!detail.claimed_device_name.empty()) {
+      claims.facts.push_back({Loc("name_label"), NameText(detail.claimed_device_name)});
+    }
+    if (detail.claimed_member_mine) {
+      claims.facts.push_back({Loc("approval_claims_whose"), Loc("approval_claims_yours")});
+    } else if (!detail.claimed_member_email.empty()) {
+      claims.facts.push_back({Loc("approval_claims_whose"), NameText(detail.claimed_member_email)});
+    }
+    if (claims.facts.empty()) return;
+    items.push_back({.key = "claims-note", .part = kit::Note{Loc("approval_claims_note")}});
+    items.push_back({.key = "claims", .part = std::move(claims)});
   }
 
   // A calendar write's events, each with the switch that says whether it goes.
@@ -564,6 +581,8 @@ void AddSamples(Areas& areas) {
   admission.detail = SampleDetail(2, "admission", "");
   admission.detail->safety_number = "04271 55830 19962 70418\n88105 32764 90031 45527\n61390 07745 22816 53904";
   admission.detail->asks_compare = true;
+  admission.detail->claimed_device_name = "sam-laptop";
+  admission.detail->claimed_member_email = "sam@example.com";
   admission.detail->can_approve = false;
   admission.detail->device_id = "a81f27c0-88f1-4a4f-9c5e-4a1f0c6bb0e4";
   add("approval-admission", admission);
