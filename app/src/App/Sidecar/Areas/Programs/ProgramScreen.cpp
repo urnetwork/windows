@@ -170,7 +170,7 @@ class ProgramScreen final : public ControllerScreen<Controller, Snapshot>, priva
     return menu;
   }
   // More attempts cost more, and the change holds for the runs to come.
-  void AskAttempts(int64_t version, bool on) {
+  void AskAttempts(const std::string& version, bool on) {
     Ask({.title = Loc("amp_parallel"),
          .text = Loc("amp_future_runs"),
          .action = {.label = Loc(on ? "compute_auto_renew_turn_on" : "turn_off"),
