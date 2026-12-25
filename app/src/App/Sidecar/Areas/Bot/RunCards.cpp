@@ -751,6 +751,10 @@ WaitingCard DeliveryCard(const urnet::SidecarDelivery& delivery, const RunCardAc
                      .enabled = delivery.can_send && !delivery.acting,
                      .agrees = true});
   if (openRun) actions.push_back({.label = Loc("delivery_review_open"), .run = std::move(openRun)});
+  if (acts.request) {
+    actions.push_back({.label = Loc("delivery_request"),
+                       .run = [request = acts.request, text = delivery.text] { request(text); }});
+  }
   items.push_back({.key = key + "-acts", .part = kit::Actions{std::move(actions)}});
   return card;
 }

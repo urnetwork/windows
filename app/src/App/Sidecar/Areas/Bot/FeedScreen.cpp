@@ -17,6 +17,7 @@
 #include "Sidecar/Areas/Bot/Composer.h"
 #include "Sidecar/Areas/Bot/Conversation.h"
 #include "Sidecar/Areas/Bot/RunCards.h"
+#include "Sidecar/Areas/Bot/RunSheets.h"
 #include "Sidecar/Areas/Bot/SwitchSheet.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/Parts.h"
@@ -482,12 +483,14 @@ class FeedScreen final : public ListScreen<Controller, Snapshot, FeedRow> {
       .deliveries =
           [this](std::function<void(const urnet::SidecarDeliveriesViewController&)> act) {
             if (deliveriesHolder_) deliveriesHolder_->Act(std::move(act));
-          }};
+          },
+      .request = [this](const std::string& text) { request_.Show(root(), context(), RequestSheet(text), [] {}); }};
   const std::shared_ptr<KeptText> query_ = std::make_shared<KeptText>();
   const std::shared_ptr<KeptText> draft_ = std::make_shared<KeptText>();
   // the row whose agent is open
   std::string openedRow_;
   WaitingCards waiting_;
+  SheetSlot request_;
   AgentStrip strip_;
   FeedComposer composer_;
   std::optional<FootedBody> body_;

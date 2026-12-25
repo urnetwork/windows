@@ -309,6 +309,7 @@ class RunScreen final : public Screen {
     if (session) compute::UseFirstSuggestion(context(), urnet::SidecarComputeSuggestionBot);
     details_ = deciding_ = isStopping_ = false;
     disclosing_.clear();
+    request_.clear();
     changing_.reset();
     return true;
   }
@@ -426,6 +427,11 @@ class RunScreen final : public Screen {
             .disclosure =
                 [this](const std::string& key) {
                   disclosing_ = key;
+                  DrawSheet();
+                },
+            .request =
+                [this](const std::string& text) {
+                  request_ = text;
                   DrawSheet();
                 },
             .providerKey = [this](const std::string& key) { Go("A6", ArgumentOf({"key", key})); }};
@@ -864,6 +870,7 @@ class RunScreen final : public Screen {
     if (view_.run->compact) return "compact";
     if (view_.run->model_change) return "model";
     if (Disclosing()) return "disclosure";
+    if (!request_.empty()) return "request";
     if (view_.secrets && view_.secrets->now.Preview) return "redact";
     const auto* deadline = Of(view_.deadline);
     // the time is another run's no longer than that one's card shows
@@ -918,6 +925,7 @@ class RunScreen final : public Screen {
     if (sheet == "compact") return CompactSheet(*view_.run->compact, focus_, ask);
     if (sheet == "model") return ModelChangeSheet(*view_.run->model_change, ask);
     if (sheet == "disclosure") return DisclosureSheet(*Disclosing(), acts_);
+    if (sheet == "request") return RequestSheet(request_);
     if (sheet == "redact") return RedactSheet(*view_.secrets, secretsBusy_, AskPrivacy());
     if (sheet == "task") {
       return AttachedSendSheet(Sending(),
@@ -981,6 +989,8 @@ class RunScreen final : public Screen {
       OnRun([](const RunController& c) { c.cancelModel(); });
     } else if (sheet == "disclosure") {
       disclosing_.clear();
+    } else if (sheet == "request") {
+      request_.clear();
     } else if (sheet == "due") {
       changing_.reset();
     } else if (sheet == "secrets") {
@@ -1126,6 +1136,8 @@ class RunScreen final : public Screen {
   bool low_ = false;
   bool short_ = false;
   std::string disclosing_;
+  // the delivery's request the person reads whole, "" for none
+  std::string request_;
   // the card whose time the person changes, and the time so far
   std::optional<urnet::SidecarRunCard> changing_;
   int64_t dueMillis_ = 0;
