@@ -78,6 +78,10 @@ class GoAppBuildScreen final : public GoAppPage {
     const urnet::SidecarGoAppBuild& build = *now.build;
     if (!build.phase_id.empty()) AddPhase(items, now);
     if (Builds(now)) return;
+    if (build.phase_id.empty() && build.tools_byte_count != 0) {
+      items.push_back({.key = "tools-first",
+                       .part = kit::Note{Say("go_app_tools_first", SizeInSentence(build.tools_byte_count))}});
+    }
     if (const auto& missing = ValuesOf(build.missing_modules); !missing.empty()) {
       AddSaid(items, "modules-missing", Loc("go_app_modules_missing"), kit::Tone::Danger);
       kit::Group group;
@@ -267,6 +271,7 @@ void AddGoAppBuild(Areas& areas) {
   add("goapps.source-errors-many", SampleGoAppErrors(SampleCount::Many));
   add("goapps.source-modules", SampleGoAppNoModules());
   add("goapps.source-new", SampleNewGoApp());
+  add("goapps.source-first", SampleFirstGoApp());
   add("goapps.source-no-compiler", SampleGoAppNoCompiler());
   add("goapps.source-preparing", SampleGoAppPreparing());
 }

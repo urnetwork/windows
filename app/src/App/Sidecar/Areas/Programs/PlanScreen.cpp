@@ -91,8 +91,10 @@ class PlanScreen final : public ControllerScreen<Controller, Snapshot> {
   void Draw(const Snapshot* snapshot) override {
     shown_ = snapshot ? std::optional(*snapshot) : std::nullopt;
     // another of the person's devices runs it, or it is over
-    const bool elsewhere = shown_ && shown_->read && shown_->read->error_id == urnet::SidecarPlanRunNotHere;
-    const std::wstring unavailable{elsewhere ? Loc("bot_work_not_here") : Loc("bot_work_unavailable")};
+    const std::string why = shown_ && shown_->read ? shown_->read->error_id : std::string();
+    const std::wstring unavailable{why == urnet::SidecarPlanRunNotHere ? Loc("bot_work_not_here")
+                                   : why == urnet::SidecarPlanNotKnown ? Loc("bot_work_not_known")
+                                                                       : Loc("bot_work_unavailable")};
     std::vector<kit::Item> items{ReadItem(
         snapshot,
         {.empty = unavailable, .failed = unavailable, .unavailable = unavailable, .notAllowed = std::wstring(Loc("models_not_allowed"))})};

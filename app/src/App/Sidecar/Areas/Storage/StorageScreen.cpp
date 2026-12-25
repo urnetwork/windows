@@ -81,6 +81,16 @@ std::vector<hstring> About(const Snapshot& storage) {
   return lines;
 }
 
+// This device changes over to the network's store: until it has, its reads and saves fail
+// and none is lost.
+hstring MovingWords(const urnet::SidecarStorageMoving& moving) {
+  if (moving.state_id == urnet::SidecarStorageMovingWaits) {
+    return Say("storage_moving_waits", InSentence(moving.holder_name));
+  }
+  if (moving.state_id == urnet::SidecarStorageMovingWaitsUnnamed) return Loc("storage_moving_waits_unnamed");
+  return Loc("storage_moving");
+}
+
 hstring WaitsLine(const Snapshot& storage) {
   if (storage.export_waits_for_name.empty()) return {};
   return Say("storage_export_waits", InSentence(storage.export_waits_for_name));
@@ -131,6 +141,7 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
   }
 
  protected:
+  void OnShell() override { DrawHome(); }
   void Draw(const Snapshot* snapshot) override {
     shown_ = snapshot ? std::optional<Snapshot>(*snapshot) : std::nullopt;
     // what the open page was of is no longer there
@@ -159,6 +170,7 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
     std::vector<kit::Item> items;
     // on the open page, where there is one
     if (page_ == Page::Home) AddActNotice(items);
+    AddOnlyDevice(items, host().shell().warning_id, [this] { context().open({account::kRecoveryCode}); });
     const std::wstring failed{Loc("storage_unread")};
     items.push_back(ReadItem(shown_ ? &*shown_ : nullptr, {.empty = failed, .failed = failed}));
     // what is left here is there also while the network's own storage can't be read
@@ -168,6 +180,7 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
       return;
     }
     const Snapshot& storage = *shown_;
+    if (storage.moving) items.push_back(MessageItem("moving", MovingWords(*storage.moving)));
     if (storage.keys_missing) {
       items.push_back({.key = "attention", .part = kit::Attention{.title = Loc("sidecar_state_keystore_lost")}});
     } else if (!storage.full_holder_name.empty()) {
@@ -445,6 +458,7 @@ void AddSamples(Areas& areas) {
   indexer.part->cap_byte_count = 0;
   indexer.sync = urnet::SidecarStorageSync{urnet::SidecarStorageSyncOffline, "nas", 12};
   indexer.full_holder_name = "nas";
+  indexer.moving = urnet::SidecarStorageMoving{urnet::SidecarStorageMovingWaits, "nas"};
   indexer.can_export = false;
   indexer.read = SampleRead("content", "offline", true);
   add("storage-indexer", MakesSample<StorageScreen>(indexer));

@@ -16,6 +16,8 @@ urnet::SidecarGoAppsSnapshot SampleGoAppsState(const char* state);
 urnet::SidecarGoAppSnapshot SampleGoApp();
 // Made just now: nothing of it was built.
 urnet::SidecarGoAppSnapshot SampleNewGoApp();
+// The build tools are still to be downloaded.
+urnet::SidecarGoAppSnapshot SampleFirstGoApp();
 // The same where the app came without the compiler.
 urnet::SidecarGoAppSnapshot SampleGoAppNoCompiler();
 // The same while the app's compiler gets ready, before anybody asked for a build.

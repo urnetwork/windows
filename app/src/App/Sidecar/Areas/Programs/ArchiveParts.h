@@ -11,6 +11,7 @@
 #include <string>
 #include <vector>
 
+#include "Sidecar/Areas/Programs/ProgramRules.h"
 #include "Sidecar/Kit/Kit.h"
 #include "urnetwork_sdk.hpp"
 
@@ -35,6 +36,10 @@ void AddProposal(std::vector<kit::Item>& items, const urnet::SidecarProgramPropo
 // no scan can read, empty where nothing can be chosen now.
 void AddContents(std::vector<kit::Item>& items, const urnet::SidecarProgramContents& contents, bool history,
                  const std::function<void(const std::string& key, bool included)>& binary);
+// Whom a link is for, "" where this build has no word for it.
+hstring AudienceWords(LinkFor audience);
+// Whether anything answers the link.
+hstring AnswersWords(const urnet::SidecarProgramContents& contents);
 // Who can open the link, and whether anything answers it.
 void AddAudience(std::vector<kit::Item>& items, const urnet::SidecarProgramContents& contents);
 

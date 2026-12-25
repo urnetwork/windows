@@ -1079,9 +1079,18 @@ bot_deadline_tried
 bot_file_cant_edit
 bot_file_changed
 bot_file_changed_by
+bot_file_changed_by_on
+bot_file_changed_now
+bot_file_changed_now_by
+bot_file_changed_now_by_on
+bot_file_changed_now_you
+bot_file_changed_now_you_on
+bot_file_changed_you
+bot_file_changed_you_on
 bot_file_conflict
 bot_file_copy
 bot_file_copy_line
+bot_file_deleted_mail
 bot_file_discard_body
 bot_file_draft
 bot_file_draft_number
@@ -1105,6 +1114,8 @@ bot_file_waiting
 bot_file_wants
 bot_file_warning
 bot_file_which
+bot_file_why_mail
+bot_file_why_mail_you
 bot_file_yours
 bot_harness_strength_explanation
 bot_harness_strong
@@ -3255,6 +3266,7 @@ go_app_still_needed_body
 go_app_still_needed_on
 go_app_strangers
 go_app_tools
+go_app_tools_first
 go_app_uncertain
 go_app_until
 go_app_withdraw_body
