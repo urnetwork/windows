@@ -1,5 +1,5 @@
 // Executable spec for the rules of Support's screens (App/Sidecar/Areas/Support/
-// SupportRules.h).
+// SupportRules.h, SupportDraft.h).
 //
 //   c++ -std=c++20 -Wall -Wextra -Werror -I ../src/App sidecar-support-tests.cpp -o /tmp/t && /tmp/t
 //
@@ -16,6 +16,7 @@
 #define small char
 #define interface struct
 
+#include "Sidecar/Areas/Support/SupportDraft.h"
 #include "Sidecar/Areas/Support/SupportRules.h"
 
 namespace {
@@ -69,12 +70,23 @@ void FormCases() {
   says("writing", "newer", false, "feedback_send_failed", "an error this app doesn't know is one");
 }
 
+void DraftCases() {
+  const auto gives = [](const char* text, const char* proposed, const char* draft, const char* what) {
+    Check(WithProposed(text, proposed) == draft, what);
+  };
+  gives("", "The move stopped.", "The move stopped.", "an empty field takes the proposed text");
+  gives(" \n", "The move stopped.", "The move stopped.", "and so does one with nothing but spaces");
+  gives("Hello", "The move stopped.", "Hello\n\nThe move stopped.", "what the person wrote stays, and stands first");
+  gives("Hello\n\nThe move stopped.", "The move stopped.", "Hello\n\nThe move stopped.", "a second press adds nothing");
+}
+
 }  // namespace
 
 int main() {
   DayCases();
   FormCases();
   PictureCases();
+  DraftCases();
   std::cout << "sidecar support: " << gChecks << " checks, " << gFailures << " failed\n";
   return gFailures == 0 ? 0 : 1;
 }

@@ -1105,6 +1105,7 @@
     <ClInclude Include="Sidecar\Areas\Support\SupportForm.h" />
     <ClInclude Include="Sidecar\Areas\Support\SupportImages.h" />
     <ClInclude Include="Sidecar\Areas\Support\SupportParts.h" />
+    <ClInclude Include="Sidecar\Areas\Support\SupportDraft.h" />
     <ClInclude Include="Sidecar\Areas\Support\SupportRules.h" />
     <ClInclude Include="Sidecar\Areas\Support\SupportSheets.h" />
     <ClInclude Include="Sidecar\Areas\Support\SupportWords.h" />
