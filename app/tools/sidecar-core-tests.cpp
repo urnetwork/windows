@@ -175,8 +175,8 @@ void NetworkStateCases() {
 void DaemonWordsCases() {
   const std::vector<std::pair<std::string, std::string>> reasons = {
       {"signed_out", "sidecar_state_not_signed_in"}, {"no_device", "sidecar_state_setting_up"},
-      {"unsupported", "ur_unsupported"},             {"not_installed", "ur_not_installed"},
-      {"no_daemon", "ur_not_running"},               {"start_failed", "ur_start_failed"},
+      {"unsupported", "ur_unsupported"},             {"not_installed", "sidecar_state_unavailable"},
+      {"no_daemon", "sidecar_state_unavailable"},    {"start_failed", "sidecar_state_open_failed"},
       {"refused", "ur_refused"},                     {"no_sidecar", "ur_not_ready"},
       {"locked", "ur_locked"},                       {"keystore_lost", "sidecar_state_keystore_lost"},
       {"not_paired", "ur_not_set_up"},               {"other_sign_in", "ur_other_sign_in"},
@@ -184,7 +184,19 @@ void DaemonWordsCases() {
       {"a_newer_reason", "sidecar_state_unavailable"}, {"", "sidecar_state_unavailable"},
   };
   for (const auto& [reason, key] : reasons) {
-    Check(DaemonWordsKey(reason, "", "") == key, "words: no ur, " + reason);
+    Check(DaemonWordsKey(reason, "", "", false) == key, "words: no sidecar here, " + reason);
+  }
+  // this process runs the daemon: no line speaks of an ur, but for the one whose pass only ur takes
+  const std::map<std::string, std::string> inApp = {
+      {"refused", "sidecar_state_unavailable"},
+      {"no_sidecar", "sidecar_state_open_failed"},
+      {"other_sign_in", "sidecar_state_other_sign_in"},
+      {"failed", "sidecar_state_unavailable"},
+  };
+  for (const auto& [reason, key] : reasons) {
+    const auto own = inApp.find(reason);
+    Check(DaemonWordsKey(reason, "", "", true) == (own == inApp.end() ? key : own->second),
+          "words: no sidecar in this app, " + reason);
   }
   for (const auto& [id, key] : std::initializer_list<std::pair<const char*, const char*>>{
            {"vault_not_ready", "storage_being_set_up"},
@@ -200,34 +212,34 @@ void DaemonWordsCases() {
   Check(StorageWordsKey("storage_switching_waits", true) == std::string("storage_moving_waits") &&
             StorageWordsKey("storage_switching", true) == std::string("storage_moving"),
         "words: storage that waits for a device names it, and no other does");
-  Check(DaemonWordsKey("other_version", "restart", "") == std::string("ur_restart_needed") &&
-            DaemonWordsKey("other_version", "update_ur", "") == std::string("ur_older_than_app") &&
-            DaemonWordsKey("other_version", "update_app", "") == std::string("ur_newer_than_app"),
+  Check(DaemonWordsKey("other_version", "update_ur", "", false) == std::string("ur_older_than_app") &&
+            DaemonWordsKey("other_version", "update_app", "", false) == std::string("ur_newer_than_app"),
         "words: which of the two is older");
-  Check(DaemonWordsKey("other_version", "restart", "restart") == std::string("ur_restarting") &&
-            DaemonWordsKey("no_daemon", "retry", "start") == std::string("ur_starting") &&
-            DaemonWordsKey("not_paired", "pair", "pair") == std::string("sidecar_state_setting_up") &&
-            DaemonWordsKey("no_daemon", "retry", "other") == std::string("ur_busy_other"),
+  Check(DaemonWordsKey("no_daemon", "retry", "start", false) == std::string("sidecar_state_starting") &&
+            DaemonWordsKey("not_paired", "pair", "pair", true) == std::string("sidecar_state_setting_up") &&
+            DaemonWordsKey("no_daemon", "retry", "other", true) == std::string("ur_busy_other"),
         "words: what is under way stands for the reason");
 
   Check(DaemonActionKey("retry") == std::string("retry") && DaemonActionKey("pair") == std::string("ur_set_up_computer") &&
-            DaemonActionKey("restart") == std::string("ur_restart") &&
             DaemonActionKey("update_ur") == std::string("retry") &&
             DaemonActionKey("update_app") == std::string("dev_check_updates"),
         "words: the daemon's actions");
-  for (const char* elsewhere : {"", "sign_in", "install", "unlock", "a_newer_action"}) {
+  for (const char* elsewhere : {"", "sign_in", "install", "restart", "unlock", "a_newer_action"}) {
     Check(!DaemonActionKey(elsewhere), std::string("words: no button for ") + elsewhere);
   }
   const std::vector<std::pair<std::string, std::string>> errors = {
       {"pair_refused", "sidecar_state_enroll_refused"}, {"failed", "sidecar_state_enroll_refused"},
       {"pair_limit", "ur_set_up_limit"},                {"pair_unready", "ur_set_up_unready"},
-      {"restart_failed", "ur_restart_failed"},          {"daemon_lost", "ur_ended"},
-      {"a_newer_error", "sidecar_state_unavailable"},
+      {"daemon_lost", "ur_ended"},                      {"a_newer_error", "sidecar_state_unavailable"},
   };
-  Check(!DaemonActionErrorKey(""), "words: no failure, no line");
+  Check(!DaemonActionErrorKey("", false) && !DaemonActionErrorKey("", true), "words: no failure, no line");
   for (const auto& [error, key] : errors) {
-    Check(DaemonActionErrorKey(error) == key, "words: why an action failed, " + error);
+    Check(DaemonActionErrorKey(error, false) == key, "words: why an action failed, " + error);
   }
+  Check(DaemonActionErrorKey("pair_unready", true) == std::string("sidecar_state_starting") &&
+            DaemonActionErrorKey("daemon_lost", true) == std::string("sidecar_state_unavailable") &&
+            DaemonActionErrorKey("pair_limit", true) == std::string("ur_set_up_limit"),
+        "words: and of this app's own daemon without an ur");
 }
 
 // ---- the connection -----------------------------------------------------------
@@ -646,6 +658,23 @@ void WorkerCases() {
     stopping.join();
     Check(ranCount == 4 && ran, "workers: a quit runs what was queued, in its time");
     Check(!strand([] {}), "workers: and then takes nothing");
+  }
+  {
+    // a quit looks twice: what the first wait left goes on, and the second finds it done
+    Workers workers(WorkersSettings{.maxThreadCount = 1});
+    const Post strand = MakeStrand(workers.Poster());
+    std::latch entered(1), release(1);
+    std::atomic<bool> closed = false;
+    strand([&] {
+      entered.count_down();
+      release.wait();
+    });
+    strand([&] { closed = true; });
+    entered.wait();
+    Check(!workers.Settle(0) && !closed, "workers: the first wait gives up at its limit");
+    Check(!workers.Poster()([] {}), "workers: and takes nothing from outside");
+    release.count_down();
+    Check(workers.Settle(60'000) && closed, "workers: what was queued runs, and the next wait sees it");
   }
   {
     // a task still running at a quit is left behind once the wait runs out

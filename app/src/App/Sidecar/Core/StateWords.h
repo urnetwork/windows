@@ -100,64 +100,64 @@ inline const char* StorageWordsKey(std::string_view id, bool named) {
 
 // The key of why there is no sidecar here, from the desktop daemon's snapshot: its
 // reason, the action that helps (which side of a version clash is older) and the one
-// under way.
-inline const char* DaemonWordsKey(std::string_view reason, std::string_view action, std::string_view busy) {
-  if (busy == "start") return "ur_starting";
-  if (busy == "restart") return "ur_restarting";
+// under way. `inApp`: this process runs the daemon, so the line doesn't speak of an
+// `ur` that the person may never have installed. The app's own start never does.
+inline const char* DaemonWordsKey(std::string_view reason, std::string_view action, std::string_view busy,
+                                  bool inApp) {
+  if (busy == "start") return "sidecar_state_starting";
   if (busy == "pair") return "sidecar_state_setting_up";
   // what somebody signed in here before pressed still runs: neither what nor whose is said
   if (busy == "other") return "ur_busy_other";
   if (reason == "other_version") {
-    if (action == "restart") return "ur_restart_needed";
     if (action == "update_ur") return "ur_older_than_app";
     if (action == "update_app") return "ur_newer_than_app";
   }
   struct Row {
     std::string_view reason;
     const char* key;
+    // in place of it while this process runs the daemon
+    const char* inAppKey = nullptr;
   };
   static constexpr Row kRows[] = {
       {"signed_out", "sidecar_state_not_signed_in"},
       {"no_device", "sidecar_state_setting_up"},
       {"unsupported", "ur_unsupported"},
-      {"not_installed", "ur_not_installed"},
-      {"no_daemon", "ur_not_running"},
-      {"start_failed", "ur_start_failed"},
-      {"refused", "ur_refused"},
-      {"no_sidecar", "ur_not_ready"},
-      // an app cannot unlock it: the person does, in a terminal
+      {"no_daemon", "sidecar_state_unavailable"},
+      {"start_failed", "sidecar_state_open_failed"},
+      {"refused", "ur_refused", "sidecar_state_unavailable"},
+      {"no_sidecar", "ur_not_ready", "sidecar_state_open_failed"},
+      // an app cannot unlock it: the person does, in a terminal, with the ur whose
+      // pass it is
       {"locked", "ur_locked"},
       {"keystore_lost", "sidecar_state_keystore_lost"},
       {"not_paired", "ur_not_set_up"},
-      {"other_sign_in", "ur_other_sign_in"},
+      {"other_sign_in", "ur_other_sign_in", "sidecar_state_other_sign_in"},
       {"revoked", "sidecar_state_revoked"},
-      {"failed", "ur_no_answer"},
+      {"failed", "ur_no_answer", "sidecar_state_unavailable"},
   };
   for (const Row& row : kRows) {
-    if (row.reason == reason) return row.key;
+    if (row.reason == reason) return inApp && row.inAppKey ? row.inAppKey : row.key;
   }
   return "sidecar_state_unavailable";
 }
 
 // The key of the daemon's action as a button, or null where the person does it
-// elsewhere (an install, a sign-in, an unlock) and the line above says so. An older ur
+// elsewhere (a sign-in, an unlock) and the line above says so. An older ur
 // is updated elsewhere too, and Retry then looks at once.
 inline const char* DaemonActionKey(std::string_view action) {
   if (action == "retry" || action == "update_ur") return "retry";
   if (action == "update_app") return "dev_check_updates";
   if (action == "pair") return "ur_set_up_computer";
-  if (action == "restart") return "ur_restart";
   return nullptr;
 }
 
 // The key of why the last action failed, or null while there is nothing to say.
-inline const char* DaemonActionErrorKey(std::string_view error) {
+inline const char* DaemonActionErrorKey(std::string_view error, bool inApp) {
   if (error.empty()) return nullptr;
   if (error == "pair_refused" || error == "failed") return "sidecar_state_enroll_refused";
   if (error == "pair_limit") return "ur_set_up_limit";
-  if (error == "pair_unready") return "ur_set_up_unready";
-  if (error == "restart_failed") return "ur_restart_failed";
-  if (error == "daemon_lost") return "ur_ended";
+  if (error == "pair_unready") return inApp ? "sidecar_state_starting" : "ur_set_up_unready";
+  if (error == "daemon_lost") return inApp ? "sidecar_state_unavailable" : "ur_ended";
   return "sidecar_state_unavailable";
 }
 

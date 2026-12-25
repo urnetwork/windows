@@ -360,10 +360,8 @@ class Screen : public std::enable_shared_from_this<Screen> {
 // The words for where the daemon, or with a sidecar this computer, stands, and what helps, as
 // a page's body.
 struct HostStateActs {
-  // gets the id of an action that needs no question
+  // gets the id of what helps
   std::function<void(const std::string& actionId)> act;
-  // is asked first: it stops what `ur` runs
-  std::function<void()> restart;
   // opens the page where the person goes on: the set-up, the wait, or lost keys
   std::function<void(const std::string& screen)> open;
 };

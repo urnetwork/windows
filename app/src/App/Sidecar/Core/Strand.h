@@ -57,13 +57,20 @@ class Workers {
     };
   }
 
-  // Whether everything queued ran before the wait ran out.
-  bool Stop(int64_t waitMillis) {
-    std::deque<Task> dropped;
+  // Refuses tasks from outside and waits for what is queued. Whether all of it ran
+  // before the wait ran out; what didn't goes on.
+  bool Settle(int64_t waitMillis) {
     std::unique_lock lock(shared_->stateLock);
     shared_->stopping = true;
-    const bool ran = shared_->idle.wait_for(lock, std::chrono::milliseconds(waitMillis),
-                                            [this] { return shared_->threadCount == 0; });
+    return shared_->idle.wait_for(lock, std::chrono::milliseconds(waitMillis),
+                                  [this] { return shared_->threadCount == 0; });
+  }
+
+  // Settle, and what has not started by then is dropped.
+  bool Stop(int64_t waitMillis) {
+    const bool ran = Settle(waitMillis);
+    std::deque<Task> dropped;
+    std::unique_lock lock(shared_->stateLock);
     shared_->dropping = true;
     dropped.swap(shared_->tasks);
     lock.unlock();

@@ -746,7 +746,7 @@ class FormPreview final : public Screen {
     daemon.reasonId = "start_failed";
     daemon.actionId = "retry";
     const auto nothing = [](const std::string&) {};
-    why_->Show(HostStateItems(daemon, {.act = nothing, .restart = [] {}, .open = nothing}));
+    why_->Show(HostStateItems(daemon, {.act = nothing, .open = nothing}));
     form_.SetDraft(sample.draft);
     form_.Show(sample);
     sized_ = root().SizeChanged(winrt::auto_revoke, [this](const auto&, const xaml::SizeChangedEventArgs& args) {

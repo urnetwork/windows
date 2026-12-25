@@ -1943,11 +1943,12 @@ class SdkHost {
   // developer's build opens it with URNETWORK_SIDECAR_SHELL=1. Empty where the
   // sign-in has passed meanwhile.
   urnet::SidecarShellViewController OpenSidecarShell(std::uint64_t epoch);
-  // This computer's `ur daemon` for the sign-in of `epoch`: the sdk starts one
-  // where none runs, so this is called only behind the sidecar's gate. Empty where
-  // the sign-in has passed meanwhile. These four take mutex_, which a session pass
-  // holds through its rpcs: never on the UI thread. The caller closes it. With it
-  // the member's Api, which the sidecar's controllers open on too.
+  // This computer's sidecar daemon for the sign-in of `epoch`: the sdk runs it in
+  // this process where the person's own `ur` runs none, so this is called only behind
+  // the sidecar's gate. Empty where the sign-in has passed meanwhile. These four take
+  // mutex_, which a session pass holds through its rpcs: never on the UI thread. The
+  // caller closes it. With it the member's Api, which the sidecar's controllers open
+  // on too.
   std::pair<urnet::SidecarDaemon, urnet::Api> OpenSidecarDaemon(std::uint64_t epoch);
   // The same while nobody is signed in, for the page of a deleted account alone. It runs
   // nothing by itself. Empty where somebody is signed in. The caller closes it.

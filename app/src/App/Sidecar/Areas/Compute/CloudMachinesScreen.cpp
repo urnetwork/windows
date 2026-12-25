@@ -31,6 +31,8 @@ using Machine = urnet::SidecarCloudMachine;
 constexpr char kSize[] = "size";
 constexpr char kDisk[] = "disk";
 constexpr char kDelete[] = "delete";
+// the person deleted it in the cloud's own console
+constexpr char kRemoved[] = "removed";
 
 class CloudMachinesScreen final : public ControllerScreen<Controller, Snapshot> {
  public:
@@ -51,10 +53,12 @@ class CloudMachinesScreen final : public ControllerScreen<Controller, Snapshot> 
         });
   }
 
-  void ShowSheet(const std::string& what) {
+  // `key`: an enclave of the list that was never finished, "" for the machine that is open.
+  void ShowSheet(const std::string& what, const std::string& key = "") {
     // the yes to the network's store is said anew each time
     withStore_ = false;
     asked_ = what;
+    askedKey_ = key;
     DrawSheet();
   }
 
@@ -63,8 +67,8 @@ class CloudMachinesScreen final : public ControllerScreen<Controller, Snapshot> 
     shown_ = snapshot ? std::optional(*snapshot) : std::nullopt;
     if (shown_) openKey_->Set(shown_->machine_key);
     DrawList();
-    if (!shown_ || shown_->machine_key.empty()) {
-      asked_.clear();
+    if (!shown_ || shown_->machine_key.empty() || Unfinished(shown_->machine_key)) {
+      if (askedKey_.empty()) asked_.clear();
       CloseInner();
     } else {
       DrawMachine();
@@ -96,17 +100,73 @@ class CloudMachinesScreen final : public ControllerScreen<Controller, Snapshot> 
                                     [this] { Act([](const Controller& c) { c.dismissNotice(); }); }));
   }
 
+  // ---- an enclave that was never finished ----
+
+  // One of the list, by its key, or null.
+  const Machine* Unfinished(const std::string& key) const {
+    if (key.empty()) return nullptr;
+    for (const Machine& machine : ValuesOf(shown_->machines)) {
+      if (machine.key == key) return machine.is_unfinished ? &machine : nullptr;
+    }
+    return nullptr;
+  }
+
+  // The app was closed while it was made. What it may cost, and its Delete, until it is gone.
+  void AddUnfinished(Items& items, const Machine& machine) {
+    const Snapshot& now = *shown_;
+    const bool isOpen = now.machine_key == machine.key;
+    const bool isIdle = now.act_id.empty();
+    // the read after a refused delete may succeed, and then only the notice still has it
+    const bool refusedForSignIn = now.notice_error_id == urnet::SidecarCloudErrorSignIn ||
+                                  now.notice_error_id == urnet::SidecarCloudErrorAccessRemoved;
+    const bool asksSignIn =
+        isOpen && now.act_id != urnet::SidecarCloudMachineActDelete && (now.needs_sign_in || refusedForSignIn);
+    if (isOpen && !refusedForSignIn) AddNotice(items, machine.cloud_id);
+    const std::wstring cloud = InSentence(CloudName(machine.cloud_id));
+    std::wstring text{asksSignIn ? Say("cloud_unfinished_signin", cloud) : Say("cloud_unfinished_line", cloud)};
+    text += L"\n" + FactsLine({CloudKindWords(machine.kind_id), NameText(machine.region_id),
+                               NameText(machine.account_name)});
+    kit::Attention card{.title = Loc("cloud_unfinished_title"), .text = hstring{text}};
+    if (asksSignIn) {
+      card.actions.push_back(
+          {.label = Loc("cloud_sign_in_here"),
+           .run = [this, key = machine.key] { Act([key](const Controller& c) { c.signInHere(key); }); },
+           .enabled = isIdle,
+           .busy = now.act_id == urnet::SidecarCloudMachineActSignIn});
+    } else {
+      card.actions.push_back({.label = Loc("delete"),
+                              .run = [this, key = machine.key] { ShowSheet(kDelete, key); },
+                              .danger = true,
+                              .enabled = isIdle,
+                              .busy = isOpen && now.act_id == urnet::SidecarCloudMachineActDelete});
+    }
+    if (isOpen && now.can_delete_removed) {
+      card.actions.push_back({.label = Loc("cloud_deleted_in_console"),
+                              .run = [this, key = machine.key] { ShowSheet(kRemoved, key); },
+                              .enabled = isIdle,
+                              .plain = true});
+    }
+    items.push_back({.key = "unfinished-" + machine.key, .part = std::move(card)});
+  }
+
   // ---- the list ----
 
   void DrawList() {
     Items items;
     const Snapshot* now = shown_ ? &*shown_ : nullptr;
+    if (now) {
+      for (const Machine& machine : ValuesOf(now->machines)) {
+        if (machine.is_unfinished) AddUnfinished(items, machine);
+      }
+    }
     if (now && now->machine_key.empty()) AddNotice(items, "");
     items.push_back(ReadItem(now, {.empty = std::wstring(Loc("cloud_machines_none")),
                                    .failed = std::wstring(Loc("cloud_machines_unread"))}));
     if (now && HasContent(*now)) {
       kit::Group group;
-      for (const Machine& machine : ValuesOf(now->machines)) group.rows.push_back(RowOf(machine));
+      for (const Machine& machine : ValuesOf(now->machines)) {
+        if (!machine.is_unfinished) group.rows.push_back(RowOf(machine));
+      }
       if (!group.rows.empty()) items.push_back({.key = "machines", .part = std::move(group)});
     }
     // where nobody knows what there is, none is offered
@@ -123,6 +183,8 @@ class CloudMachinesScreen final : public ControllerScreen<Controller, Snapshot> 
     row.supporting =
         FactsLine({CloudName(machine.cloud_id), NameText(machine.region_id), NameText(machine.account_name)});
     row.end = CloudStateEnd(machine.state_id, true);
+    // the controller has one machine at a time
+    row.enabled = shown_->act_id.empty() || !Unfinished(shown_->machine_key);
     // what is still being made, or failed at it, is where it is made
     const bool isMaking = machine.state_id == urnet::SidecarCloudMachineCreating ||
                           machine.state_id == urnet::SidecarCloudMachineFailed;
@@ -188,6 +250,14 @@ class CloudMachinesScreen final : public ControllerScreen<Controller, Snapshot> 
     if (!label.empty()) items.push_back({.key = "label", .part = kit::Note{label}});
     items.push_back({.key = "bills", .part = kit::Note{CloudBills(machine->cloud_id)}});
     if (!now.needs_sign_in && !ValuesOf(now.size_ids).empty()) AddSize(items, *machine);
+    // the cloud lets this device in no more, so no Delete here can go through
+    if (now.can_delete_removed) {
+      items.push_back({.key = "removed",
+                       .part = kit::Actions{{{.label = Loc("cloud_deleted_in_console"),
+                                              .run = [this] { ShowSheet(kRemoved); },
+                                              .enabled = now.act_id.empty(),
+                                              .plain = true}}}});
+    }
     return items;
   }
 
@@ -272,15 +342,24 @@ class CloudMachinesScreen final : public ControllerScreen<Controller, Snapshot> 
                     }}});
   }
 
+  // What the sheet is about, or null.
+  const Machine* Asked() const {
+    if (!shown_) return nullptr;
+    if (!askedKey_.empty()) return Unfinished(askedKey_);
+    return shown_->machine ? &*shown_->machine : nullptr;
+  }
+
   void DrawSheet() {
-    const bool has = shown_ && shown_->machine && !shown_->needs_sign_in && shown_->act_id.empty();
-    if (!has) asked_.clear();
+    const bool may = asked_ == kRemoved ? shown_ && shown_->can_delete_removed
+                                        : shown_ && (!askedKey_.empty() || !shown_->needs_sign_in);
+    if (!may || !Asked() || !shown_->act_id.empty()) asked_.clear();
     sheet_.Show(root(), context(), asked_);
   }
 
   SheetParts SheetOf(const std::string& what) {
     const Snapshot& now = *shown_;
-    if (what == kDelete) return DeleteSheet(*now.machine);
+    if (what == kDelete) return DeleteSheet(*Asked());
+    if (what == kRemoved) return RemovedSheet(*Asked());
     const auto take = [this](const std::string& size, int64_t disk) {
       Act([size, disk](const Controller& c) { c.setSize(size, disk); });
       ShowSheet("");
@@ -307,20 +386,48 @@ class CloudMachinesScreen final : public ControllerScreen<Controller, Snapshot> 
         ShowSheet("");
         context().follow(Section::Account, {{"ST3", ""}, {"ST7", ""}});
       };
-      kit::Row too{.key = "store",
-                   .title = Loc("cloud_delete_store_too"),
-                   .whole = true,
-                   .supporting = Loc("cloud_delete_means")};
-      too.end = kit::End::Switch(withStore_, [this](bool on) {
-        withStore_ = on;
-        DrawSheet();
-      });
+      kit::Row too = StoreToo();
+      too.supporting = Loc("cloud_delete_means");
       sheet.items.push_back({.key = "store", .part = kit::Group{{std::move(move), std::move(too)}}});
     }
     sheet.action = {.label = Loc("delete"),
                     .run =
+                        [this, key = machine.key, with = withStore_, unfinished = machine.is_unfinished] {
+                          Act([key, with, unfinished](const Controller& c) {
+                            if (unfinished) {
+                              // it has no page: opened anew, as one opened before the list was read
+                              // isn't known to the controller, which would do nothing
+                              c.closeMachine();
+                              c.open(key);
+                            }
+                            c.delete_(key, with);
+                          });
+                          ShowSheet("");
+                        },
+                    .danger = true,
+                    .enabled = !machine.holds_store || withStore_};
+    return sheet;
+  }
+
+  kit::Row StoreToo() {
+    kit::Row too{.key = "store", .title = Loc("cloud_delete_store_too"), .whole = true};
+    too.end = kit::End::Switch(withStore_, [this](bool on) {
+      withStore_ = on;
+      DrawSheet();
+    });
+    return too;
+  }
+
+  // It takes the machine off the list and deletes nothing, so it names the one that the
+  // person should have deleted: nothing here shows one that still runs and costs money.
+  SheetParts RemovedSheet(const Machine& machine) {
+    SheetParts sheet{.title = Loc("cloud_deleted_in_console")};
+    sheet.items.push_back({.key = "facts", .part = CloudFacts(machine, false)});
+    if (machine.holds_store) sheet.items.push_back({.key = "store", .part = kit::Group{{StoreToo()}}});
+    sheet.action = {.label = Loc("remove"),
+                    .run =
                         [this, key = machine.key, with = withStore_] {
-                          Act([key, with](const Controller& c) { c.delete_(key, with); });
+                          Act([key, with](const Controller& c) { c.deleteRemoved(key, with); });
                           ShowSheet("");
                         },
                     .danger = true,
@@ -332,6 +439,7 @@ class CloudMachinesScreen final : public ControllerScreen<Controller, Snapshot> 
   const std::shared_ptr<bot::KeptText> openKey_ = std::make_shared<bot::KeptText>();
   std::optional<Snapshot> shown_;
   std::string asked_;
+  std::string askedKey_;
   bool withStore_ = false;
   bot::OneSheet sheet_;
 };
@@ -394,6 +502,25 @@ Snapshot SampleStore() {
   return now;
 }
 
+Snapshot SampleUnfinished() {
+  Snapshot now = SampleList();
+  Machine left = SampleMachine("m4", urnet::SidecarCloudGoogle, urnet::SidecarCloudKindAgentsEnclave,
+                               urnet::SidecarCloudMachineFailed);
+  left.is_unfinished = true;
+  now.machines->insert(now.machines->begin(), left);
+  now.unfinished_count = 1;
+  return now;
+}
+
+// Its delete went through in part, and the cloud wants a sign-in for the rest.
+Snapshot SampleShutOut() {
+  Snapshot now = SampleUnfinished();
+  now.machine = now.machines->at(0);
+  now.machine_key = now.machine->key;
+  now.needs_sign_in = now.can_sign_in = now.can_delete_removed = true;
+  return now;
+}
+
 Snapshot SampleSignIn() {
   Snapshot now = SampleOpen(1);
   now.needs_sign_in = now.can_sign_in = true;
@@ -423,6 +550,8 @@ void AddCloudMachines(Areas& areas) {
   add("account.cloud-machine-stopped", SampleOpen(1));
   add("account.cloud-machine-resize", SampleResize());
   add("account.cloud-machine-sign-in", SampleSignIn());
+  add("account.cloud-unfinished", SampleUnfinished());
+  add("account.cloud-unfinished-sign-in", SampleShutOut());
   add("account.cloud-machine-delete", SampleStore(), kDelete);
 }
 

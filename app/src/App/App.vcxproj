@@ -176,9 +176,10 @@
            winhttp.lib + bcrypt.lib: UpdateChecker.cpp (WinHttp* / BCrypt*).
            version.lib: ServiceSetup.cpp reads ProductVersion resources
            (GetFileVersionInfoW / VerQueryValueW) for the mismatch banner.
-           wtsapi32.lib: TrayIcon.cpp hears the session's lock. -->
+           wtsapi32.lib: TrayIcon.cpp hears the session's lock.
+           comctl32.lib: QuitQuestion.cpp's TaskDialogIndirect, of the version app.manifest names. -->
       <!-- ZXing.lib: the QR decoder behind the extender import sheet (K8). -->
-      <AdditionalDependencies>ZXing.lib;URnetworkSdk.lib;shell32.lib;advapi32.lib;ws2_32.lib;iphlpapi.lib;crypt32.lib;winhttp.lib;bcrypt.lib;version.lib;wtsapi32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>ZXing.lib;URnetworkSdk.lib;shell32.lib;advapi32.lib;ws2_32.lib;iphlpapi.lib;crypt32.lib;winhttp.lib;bcrypt.lib;version.lib;wtsapi32.lib;comctl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Manifest>
       <AdditionalManifestFiles>app.manifest</AdditionalManifestFiles>
@@ -397,9 +398,6 @@
          no WinRT, so no pch). Its decisions are Common/StartupRegistration.h,
          which tools/startup-registration-tests.cpp runs on any host. -->
     <ClCompile Include="LaunchAtStartup.cpp"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
-    <!-- "Keep running in the background" at a sign-in: starts ur.exe and ends
-         (plain Win32, no WinRT, so no pch). -->
-    <ClCompile Include="SidecarStart.cpp"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
     <!-- The per-user urnetwork:// handler, refreshed at each launch when an earlier
          build wrote one (HKEY_CURRENT_USER only; plain Win32, no WinRT, so no pch).
          Its decisions are Common/ProtocolRegistration.h, which
@@ -672,7 +670,6 @@
     <ClInclude Include="SystemProxy.h" />
     <ClInclude Include="SingleInstance.h" />
     <ClInclude Include="LaunchAtStartup.h" />
-    <ClInclude Include="SidecarStart.h" />
     <ClInclude Include="ProtocolHandler.h" />
     <ClInclude Include="ServiceClient.h" />
     <ClInclude Include="ServiceSetup.h" />
@@ -809,6 +806,8 @@
     <ClInclude Include="Sidecar\Core\SectionMotion.h" />
   </ItemGroup>
   <ItemGroup Label="Sidecar Host">
+    <ClCompile Include="Sidecar\Host\QuitQuestion.cpp" />
+    <ClInclude Include="Sidecar\Host\QuitQuestion.h" />
     <ClCompile Include="Sidecar\Host\SidecarHost.cpp" />
     <ClInclude Include="Sidecar\Host\SidecarHost.h" />
   </ItemGroup>

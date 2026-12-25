@@ -19,16 +19,31 @@ import (
 // against the sign-in, and given up at the quit in bounded time.
 func TestSidecarHostWiring(t *testing.T) {
 	host := stripComments(readAppSource(t, "Sidecar/Host/SidecarHost.cpp"))
-	provideRequireOrder(t, "SidecarHost::End", definitionBody(t, "SidecarHost.cpp", host, "bool SidecarHost::End() {"),
-		"gate_.SetSignIn(std::nullopt);", "workers_.Stop(settings_.endWaitMillis)")
+	// the daemon this process runs takes no more work first, and ends after the last call to it
+	provideRequireOrder(t, "SidecarHost::BeginEnd", definitionBody(t, "SidecarHost.cpp", host,
+		"void SidecarHost::BeginEnd(std::chrono::milliseconds budget) {"),
+		"urnet::drainSidecarInApp();", "gate_.SetSignIn(std::nullopt);")
+	provideRequireOrder(t, "SidecarHost::BeginEnd", definitionBody(t, "SidecarHost.cpp", host,
+		"void SidecarHost::BeginEnd(std::chrono::milliseconds budget) {"),
+		"gate_.SetSignIn(std::nullopt);", "loops_.worker([millis = static_cast<int64_t>(budget.count())] {")
+	provideRequireOrder(t, "SidecarHost::BeginEnd", definitionBody(t, "SidecarHost.cpp", host,
+		"void SidecarHost::BeginEnd(std::chrono::milliseconds budget) {"),
+		"loops_.worker(", "urnet::closeSidecarInApp(millis)")
+	// Windows' own password prompt opens over the window, and over nothing while it is away
+	provideRequire(t, "SidecarHost::SetForeground", definitionBody(t, "SidecarHost.cpp", host,
+		"void SidecarHost::SetForeground(bool foreground, HWND window) {"),
+		"urnet::setSidecarInAppPromptWindow(foreground ? static_cast<int64_t>(reinterpret_cast<intptr_t>(window)) : 0);")
+	// what has not closed yet is not dropped: it goes on until the process ends
+	provideRequire(t, "SidecarHost::AwaitEnd", definitionBody(t, "SidecarHost.cpp", host,
+		"bool SidecarHost::AwaitEnd(std::chrono::steady_clock::time_point deadline) {"), "workers_.Settle(")
 
 	// each of the daemon's actions with a button does something when it is pressed
 	words := stripComments(readAppSource(t, "Sidecar/Core/StateWords.h"))
 	buttons := definitionBody(t, "StateWords.h", words, "inline const char* DaemonActionKey(std::string_view action) {")
 	do := definitionBody(t, "SidecarHost.cpp", host, "void SidecarHost::Do(const std::string& actionId) {")
 	actions := regexp.MustCompile(`action == ("\w+")`).FindAllStringSubmatch(buttons, -1)
-	if len(actions) < 5 {
-		t.Errorf("DaemonActionKey: found %d actions with a button, expected 5 or more", len(actions))
+	if len(actions) < 4 {
+		t.Errorf("DaemonActionKey: found %d actions with a button, expected 4 or more", len(actions))
 	}
 	for _, action := range actions {
 		provideRequire(t, "SidecarHost::Do", do, "actionId == "+action[1])
@@ -44,6 +59,15 @@ func TestSidecarHostWiring(t *testing.T) {
 		provideRequireOrder(t, signature, body, "std::scoped_lock lock(mutex_);", "!AuthEventIsCurrent(epoch)")
 		provideRequireOrder(t, signature, body, "!AuthEventIsCurrent(epoch)", open)
 	}
+	// this process runs the services: the sdk is never left to look for a ur to start
+	provideRequireOrder(t, "OpenSidecarDaemon", definitionBody(t, "SdkHost.cpp", sdkHost,
+		"std::pair<urnet::SidecarDaemon, urnet::Api> SdkHost::OpenSidecarDaemon(std::uint64_t epoch) {"),
+		"settings.in_app = true;", "api.openSidecarDaemon(asyncLocalState_->getLocalState(), {}, settings)")
+	for name, source := range appSourceFiles(t, ".cpp") {
+		if name != "SdkHost.cpp" && strings.Contains(stripComments(source), "openSidecarDaemon(") {
+			t.Errorf("%s opens the daemon beside SdkHost::OpenSidecarDaemon", name)
+		}
+	}
 	// a shipping build has no switch of its own: only the network's answer opens the gate
 	shell := definitionBody(t, "SdkHost.cpp", sdkHost,
 		"urnet::SidecarShellViewController SdkHost::OpenSidecarShell(std::uint64_t epoch) {")
@@ -57,8 +81,7 @@ func TestSidecarHostWiring(t *testing.T) {
 	controller := stripComments(readAppSource(t, "AppController.cpp"))
 	provideRequireOrder(t, "the auth handler", controller, "sidecar_.SetSignIn(epoch);", "OnAuthState(s, e);")
 	shutdown := definitionBody(t, "AppController.cpp", controller, "void AppController::Shutdown(")
-	provideRequireOrder(t, "Shutdown", shutdown, "window_ = nullptr;", "const bool sidecarEnded = sidecar_.End();")
-	provideRequire(t, "Shutdown", shutdown, "if (!sidecarEnded) LeaveAppToProcessExit();")
+	provideRequireOrder(t, "Shutdown", shutdown, "window_ = nullptr;", "sidecar_.BeginEnd(")
 }
 
 // The shipped window is what it was while the gate is closed: the shell takes the
@@ -81,7 +104,16 @@ func TestSidecarShellWiring(t *testing.T) {
 	provideRequire(t, "OpenSidecarShell",
 		definitionBody(t, "MainWindow.xaml.cpp", window, "void MainWindow::OpenSidecarShell() {"),
 		"settings_->ShowSurveyRow(true);")
-	provideRequire(t, "SettingsPage.h", readAppSource(t, "SettingsPage.h"), "bool surveyRowShown_ = false;")
+	provideRequire(t, "SettingsPage.h", readAppSource(t, "SettingsPage.h"), "bool surveyRowShown_ = false;",
+		"bool startupSidecarLineShown_ = false;")
+	// so does the line that says what a start at the sign-in is good for, unless the person's own ur has the sidecar
+	provideRequireOrder(t, "OnSidecarChanged", changed, "sidecarShell_->End()", "settings_->ShowStartupSidecarLine(false);")
+	provideRequireOrder(t, "OnSidecarChanged", changed, "OpenSidecarShell();",
+		"settings_->ShowStartupSidecarLine(urnw::App().sidecarHost().endsWithApp());")
+	provideRequireOrder(t, "BuildGeneralSection",
+		definitionBody(t, "SettingsPage.cpp", stripComments(readAppSource(t, "SettingsPage.cpp")),
+			"void SettingsPage::BuildGeneralSection("),
+		`Loc("launch_urnetwork_on_system_startup")`, `Supporting(startupSidecarLine_, Loc("settings_startup_sidecar_line"));`)
 	provideRequireOrder(t, "BuildGeneralSection",
 		definitionBody(t, "SettingsPage.cpp", stripComments(readAppSource(t, "SettingsPage.cpp")),
 			"void SettingsPage::BuildGeneralSection("),

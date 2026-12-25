@@ -273,14 +273,6 @@ void Screen::ShowHostState() {
     CloseInner();
     hostState_->Show(HostStateItems(
         host().daemon(), {.act = [host = &host()](const std::string& actionId) { host->Do(actionId); },
-                          .restart =
-                              [this] {
-                                Ask({.title = Loc("ur_restart_title"),
-                                     .text = Loc("ur_restart_text"),
-                                     .action = {.label = Loc("ur_restart"),
-                                                .run = [host = &host()] { host->Do("restart"); },
-                                                .danger = true}});
-                              },
                           .open = [open = context_.open](const std::string& screen) { open({screen}); }}));
   }
   page_.SetCovered(covered);
@@ -334,13 +326,11 @@ std::vector<kit::Item> HostStateItems(const DesktopDaemon::View& daemon, HostSta
   // the first look has said nothing yet: a placeholder, as for any first read
   if (daemon.state != "starting" || !daemon.busyId.empty()) {
     read.view.body = ReadBody::Message;
-    read.view.message = Localized(DaemonWordsKey(daemon.reasonId, daemon.actionId, daemon.busyId));
+    read.view.message = Localized(DaemonWordsKey(daemon.reasonId, daemon.actionId, daemon.busyId, daemon.inApp));
     if (const char* label = DaemonActionKey(daemon.actionId)) {
       read.action = kit::Action{
           .label = Loc(label),
-          .run = daemon.actionId == "restart"
-                     ? std::move(acts.restart)
-                     : [act = std::move(acts.act), actionId = daemon.actionId] { act(actionId); },
+          .run = [act = std::move(acts.act), actionId = daemon.actionId] { act(actionId); },
           .busy = !daemon.busyId.empty()};
     } else if (daemon.reasonId == urnet::SidecarDaemonReasonKeystoreLost && daemon.busyId.empty()) {
       read.action = kit::Action{.label = Loc("continue_txt"),
@@ -348,7 +338,7 @@ std::vector<kit::Item> HostStateItems(const DesktopDaemon::View& daemon, HostSta
     }
   }
   std::vector<kit::Item> items{{.key = "daemon", .part = std::move(read)}};
-  if (const char* error = DaemonActionErrorKey(daemon.actionErrorId)) {
+  if (const char* error = DaemonActionErrorKey(daemon.actionErrorId, daemon.inApp)) {
     items.push_back({.key = "daemon-error", .part = kit::Note{Loc(error)}});
   }
   return items;

@@ -31,6 +31,7 @@
 #include "ReferralShare.h"
 #include "SessionLimitNotice.h"  // a refused sign-in's retry, in the device list
 #include "Sidecar/Areas/Account/Account.h"
+#include "Sidecar/Host/QuitQuestion.h"
 #include "StatsFormat.h"
 #include "Top200Binding.h"
 #include "UrColors.h"
@@ -2428,6 +2429,7 @@ void MainWindow::OnSidecarChanged() {
     sidecarShell_.reset();
     sidecarShown_ = false;
     settings_->ShowSurveyRow(false);
+    settings_->ShowStartupSidecarLine(false);
     settings_->ShowSidecarRows({});
     ApplyDeveloperNavItem(advancedMode_);
     SelectDestination(tag);
@@ -2439,6 +2441,7 @@ void MainWindow::OnSidecarChanged() {
   } else {
     OpenSidecarShell();
   }
+  settings_->ShowStartupSidecarLine(urnw::App().sidecarHost().endsWithApp());
   settings_->ShowSidecarRows(sidecarShell_->SettingsGroups());
   if (urnw::App().sidecarHost().AsksToBeLetIn()) {
     sidecarShell_->Follow(urnw::sidecar::Section::Account,
@@ -3647,6 +3650,8 @@ void MainWindow::OnUpdateBannerAction() {
   switch (updateSnapshot_.phase) {
     case Phase::Available:
     case Phase::Failed:
+      // the installer closes the app
+      if (!urnw::sidecar::MayQuit(::GetActiveWindow())) return;
       // Download / verify / install, or retry it from scratch — the
       // checker re-runs the whole pipeline rather than resuming a half state.
       // An installer that could not be shown because GitHub could not be

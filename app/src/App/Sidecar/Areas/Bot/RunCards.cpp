@@ -16,6 +16,7 @@
 #include <nlohmann/json.hpp>
 
 #include "Sidecar/Areas/Bot/WorkWords.h"
+#include "Sidecar/Areas/Settings/ApprovalParts.h"
 #include "Sidecar/Areas/Settings/ApprovalWords.h"
 #include "Sidecar/Shell/Parts.h"
 #include "Sidecar/Shell/TextCard.h"
@@ -567,6 +568,14 @@ WaitingCard ApprovalCard(const urnet::SidecarAgentApproval& approval, const RunC
                        .enabled = idle,
                        .busy = approval.deciding_id == decision};
   };
+  // why this device takes no yes, where Approve would be, and what helps
+  const std::vector<hstring> reasons = settings::ApprovalNoteTexts(detail.reasons);
+  settings::AddApprovalWarnings(items, key + "-reason", detail.reasons);
+  if (detail.instead) AddNote(items, key + "-instead", settings::ApprovalNoteText(*detail.instead));
+  if (detail.can_approve) {
+    if (detail.asks_key) settings::AddApprovalMeanings(items, key + "-key", detail.meanings);
+    AddNote(items, key + "-prompt", settings::ApprovalPromptWords(detail));
+  }
   std::vector<kit::Action> actions;
   if (detail.can_deny) actions.push_back(decision("bot_run_deny", urnet::SidecarDecisionDeny));
   if (detail.can_approve) {
@@ -579,13 +588,13 @@ WaitingCard ApprovalCard(const urnet::SidecarAgentApproval& approval, const RunC
     const bool failed = outcome == urnet::SidecarApprovalsOutcomeRefused;
     const hstring words = failed && !approval.outcome_text.empty()
                               ? NameText(approval.outcome_text)
-                              : settings::ApprovalOutcome(outcome, approval.outcome_text, {});
+                              : settings::ApprovalOutcome(outcome, approval.outcome_text, approval.outcome_unlock_id, {});
     if (failed) {
       card.problem = words;
     } else {
       AddSaid(items, key + "-outcome", words, kit::Tone::Neutral);
     }
-  } else if (actions.empty()) {
+  } else if (actions.empty() && reasons.empty() && !detail.instead) {
     AddNote(items, key + "-elsewhere", AnswerOnWords(approval.answer_devices, approval.answer_devices_more));
   }
   items.push_back({.key = key + "-acts", .part = kit::Actions{.actions = std::move(actions), .equal = true}});

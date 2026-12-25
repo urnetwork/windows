@@ -56,7 +56,7 @@ class CategoryScreen final : public ControllerScreen<Category, CategorySnapshot>
   void ShowSecret(const hstring& text) { secret_ = drawnPassword_ = text; }
 
   void HideSecret() override {
-    // not one that is still asked for: ur's own unlock comes in front of this window
+    // not one that is still asked for: Windows' own prompt comes in front of this window
     if (!secret_.empty()) {
       secret_ = {};
       held_.reveal.reset();
@@ -293,7 +293,7 @@ class CategoryScreen final : public ControllerScreen<Category, CategorySnapshot>
   }
 
   // A secret's row, with Show or Hide, and the text itself under it while it shows. On
-  // this computer `ur` asks for the unlock and gives the one text (owner decision 1102):
+  // this computer the daemon asks for the unlock and gives the one text (owner decision 1102):
   // the row waits for it, and says so where the device can't show one.
   void AddSecret(std::vector<kit::Row>& rows, const std::string& login, const std::string& secret,
                  const hstring& name) {
@@ -301,7 +301,7 @@ class CategoryScreen final : public ControllerScreen<Category, CategorySnapshot>
     kit::Row row{.key = key, .title = name};
     const auto toggle = [this, login, secret] { Toggle(login, secret); };
     if (AsksHere(login, secret)) {
-      // `ur` asks for the unlock on this computer. An ask of the app's is one it can't put.
+      // the daemon asks for the unlock on this computer. An ask of the app's is one it can't put.
       row.supporting = Loc("sidecar_state_unavailable");
       row.enabled = false;
       rows.push_back(std::move(row));

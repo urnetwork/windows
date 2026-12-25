@@ -157,6 +157,14 @@ class RunScreen final : public Screen {
           DrawFoot();
           DrawSheet();
         });
+    unfinished_ = &Hold<urnet::SidecarCloudUnfinishedViewController, urnet::SidecarCloudUnfinishedSnapshot>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+          return sidecar.openCloudUnfinishedViewController(api);
+        },
+        [this](const auto*) {
+          view_.unfinished = unfinished_->snapshot();
+          DrawThreadHead();
+        });
     files_ = &Hold<FileNames, FileNames::Nothing>(
         [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
           return FileNames(sidecar.openFileEditorViewController(api));
@@ -542,6 +550,17 @@ class RunScreen final : public Screen {
            [this] { OnRun([](const RunController& c) { c.retry(); }); });
     } else if (agentId_.empty()) {
       items.push_back({.key = "ask", .part = kit::Note{Loc("bot_run_ask")}});
+      // it may cost money until the person deletes it, so it stands here until it is gone
+      if (view_.unfinished && 0 < view_.unfinished->unfinished_count) {
+        items.push_back({.key = "unfinished",
+                         .part = kit::Group{{{.key = "enclave",
+                                              .title = Loc("cloud_unfinished_title"),
+                                              .whole = true,
+                                              .end = kit::End::Go(),
+                                              .press = [this] {
+                                                context().follow(Section::Account, {{"CL10", ""}});
+                                              }}}}});
+      }
       compute::AddFirstSuggestion(items, context(), urnet::SidecarComputeSuggestionBot, [this] { composer_.Focus(); });
     } else if (!view_.thread) {
       urnet::SidecarReadState state;
@@ -620,6 +639,17 @@ class RunScreen final : public Screen {
     }
     if (view_.run) {
       const urnet::SidecarBotRunSnapshot& run = *view_.run;
+      if (const urnet::SidecarBotRunSession* session = Session(); session && session->cut_off) {
+        std::optional<kit::Action> goOn;
+        if (run.can_go_on) {
+          // what the button says is what the agent is told
+          goOn = {.label = Loc("bot_session_go_on"),
+                  .run = [this, words = winrt::to_string(Loc("bot_session_go_on"))] {
+                    OnRun([words](const RunController& c) { c.goOn(words); });
+                  }};
+        }
+        items.push_back(MessageItem("cut-off", Loc("bot_session_cut_off"), std::move(goOn)));
+      }
       if (run.notice) {
         items.push_back(NoticeItem("notice", NoticeWords(*run.notice),
                                    IsFailedNotice(run.notice->id) ? kit::Tone::Danger : kit::Tone::Neutral,
@@ -1015,6 +1045,8 @@ class RunScreen final : public Screen {
   ControllerHolder<urnet::SidecarLeftOpenViewController, urnet::SidecarLeftOpenSnapshot>* leftOpen_ = nullptr;
   ControllerHolder<settings::PrivacyController, settings::PrivacySnapshot>* secrets_ = nullptr;
   ControllerHolder<AttachedController, urnet::SidecarAttachedRunsSnapshot>* attached_ = nullptr;
+  ControllerHolder<urnet::SidecarCloudUnfinishedViewController, urnet::SidecarCloudUnfinishedSnapshot>* unfinished_ =
+      nullptr;
   Plans::Listening listening_;
   // last, so it closes while what it draws still stands
   OneSheet sheet_;

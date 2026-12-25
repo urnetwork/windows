@@ -687,7 +687,7 @@ class PlacePreview final : public Screen {
       : Screen(context, Loc("account_storage")) {
     ShowsWithoutSidecar();
     const auto nothing = [](const std::string&) {};
-    Show(HostStateItems(daemon, {.act = nothing, .restart = [] {}, .open = nothing}));
+    Show(HostStateItems(daemon, {.act = nothing, .open = nothing}));
   }
 };
 
