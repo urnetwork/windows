@@ -1306,11 +1306,11 @@
     <comment>A person or agent asks for access to something of this network</comment>
   </data>
   <data name="approval_act_agent_config_delete" xml:space="preserve">
-    <value>Supprimer les réglages d’un agent</value>
+    <value>Supprimer les paramètres d’un agent</value>
     <comment>What an agent asks to do: delete an agent's settings</comment>
   </data>
   <data name="approval_act_agent_config_write" xml:space="preserve">
-    <value>Modifier les réglages d’un agent</value>
+    <value>Modifier les paramètres d’un agent</value>
     <comment>What an agent asks to do: change an agent's settings</comment>
   </data>
   <data name="approval_act_alias_create" xml:space="preserve">
@@ -2102,7 +2102,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before an amount: the most one check of an agent’s work by another model can cost.</comment>
   </data>
   <data name="approval_field_review_hold" xml:space="preserve">
-    <value>Réserve pour deux contrôles par exécution</value>
+    <value>Réserve pour deux vérifications par exécution</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before an amount set aside for checking an agent’s work.</comment>
   </data>
   <data name="approval_field_reviewer" xml:space="preserve">
@@ -2142,7 +2142,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the session a task goes to.</comment>
   </data>
   <data name="approval_field_setting" xml:space="preserve">
-    <value>Réglage</value>
+    <value>Paramètre</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before the name of a setting the import’s programs get, such as DO_NOT_TRACK.</comment>
   </data>
   <data name="approval_field_setup_sites" xml:space="preserve">
@@ -2385,9 +2385,13 @@
     <value>Avec une clé de sécurité dotée d’un lecteur d’empreintes, cet ordinateur peut approuver lui-même les changements. Branchez-la, puis ajoutez-la.</value>
     <comment>Settings &gt; Privacy on Linux, the approval key: a USB security key with a fingerprint reader, which confirms what the person approves. What it is for and what to do first, before the person adds one. approval_key_none_computer is the same on a Mac.</comment>
   </data>
+  <data name="approval_key_only_computer" xml:space="preserve">
+    <value>Si c’est votre seul appareil, il ne pourra alors plus en approuver d’autre pendant un an au maximum.</value>
+    <comment>Settings &gt; Privacy on Windows, in the question before the approval key is made, after approval_key_hello_lost, in the same paragraph: 'then' is after the key was lost. This computer then can't let another device into the person's network, which is to approve it and not to open a door, and can't add a new key by itself. It still approves its own agents' requests with the person's Windows sign-in, so the sentence must not say that nothing can be approved. The network counts on the lost key until another device removes it or until it expires, a year after it was made. 'It' is this device. Phones have approval_key_only_device.</comment>
+  </data>
   <data name="approval_key_only_device" xml:space="preserve">
     <value>Si c’est votre seul appareil, vous ne pourrez alors plus rien approuver pendant un an au maximum.</value>
-    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On Windows it follows approval_key_hello_lost, in the question before the key is made.</comment>
+    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On the iPhone it follows approval_key_passcode, whose end is that the passcode was turned off. For phones alone: a computer still approves its own agents' requests without the key (approval_key_only_computer).</comment>
   </data>
   <data name="approval_key_passcode" xml:space="preserve">
     <value>Si vous désactivez le code de cet appareil, cette clé est perdue et seul un autre appareil peut la remplacer.</value>
@@ -2424,6 +2428,10 @@
   <data name="approval_key_screen_lock" xml:space="preserve">
     <value>Si vous désactivez le verrouillage de l’écran, cette clé est perdue et seul un autre appareil peut la remplacer.</value>
     <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Before the person makes a key, on the page and in the question that asks them: the phone destroys the key when its screen lock is turned off, and can't make a new one by itself. The iPhone says approval_key_passcode.</comment>
+  </data>
+  <data name="approval_key_security_lost" xml:space="preserve">
+    <value>Si vous perdez cette clé de sécurité, seul un autre appareil peut la remplacer. Si c’est votre seul appareil, il ne pourra alors plus en approuver d’autre pendant un an au maximum.</value>
+    <comment>Settings &gt; Privacy on Linux, in the question before the approval key is made, after approval_key_none_security. A warning: the key is a USB security key with a fingerprint reader. Once it is lost, this computer can't add a new one by itself, and can't let another device into the person's network, which is to approve it and not to open a door. The network counts on the lost key until another device removes it or until it expires, a year after it was made. 'It' in the second sentence is this device.</comment>
   </data>
   <data name="approval_key_title" xml:space="preserve">
     <value>Clé d’approbation</value>
@@ -2658,7 +2666,7 @@
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A private cloud machine for the person’s agents.</comment>
   </data>
   <data name="approval_note_does_delete_enclave" xml:space="preserve">
-    <value>La machine est détruite avec tout ce qu’elle contient, et ses réglages sont effacés.</value>
+    <value>La machine est détruite avec tout ce qu’elle contient, et ses paramètres sont effacés.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A private cloud machine is deleted for good.</comment>
   </data>
   <data name="approval_note_does_delete_record" xml:space="preserve">
@@ -2786,8 +2794,8 @@
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
   </data>
   <data name="approval_note_does_recover_same_code" xml:space="preserve">
-    <value>Cet appareil a obtenu l’accès avec le même code de récupération : refuser n’arrête donc pas cette récupération. Le nouvel appareil aura alors aussi besoin de la signature d’un administrateur. Un autre propriétaire peut l’arrêter.</value>
-    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that the same code let in earlier: either the Owner’s own device or that of a thief, which nobody can tell. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
+    <value>Cet appareil a obtenu l’accès avec l’un des codes de récupération de cette personne : refuser n’arrête donc pas cette récupération. Le nouvel appareil aura alors aussi besoin de la signature d’un administrateur. Un autre propriétaire peut l’arrêter, ou un appareil de cette personne qui a obtenu l’accès autrement.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that one of that Owner’s codes let in earlier, this one or an older one: either the Owner’s own device or that of a thief, which nobody can tell. this person = the Owner whose code it is. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
   </data>
   <data name="approval_note_does_recover_signed" xml:space="preserve">
     <value>Le nouvel appareil aura accès une fois trois jours passés et assez de signatures d’administrateurs réunies, sauf si un propriétaire ou un administrateur l’arrête.</value>
@@ -2938,11 +2946,11 @@
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). What the person can do in place of approving with the unlock, under the sentence that says why the unlock can't approve this request. Another device: a phone or computer that is signed in to the same network. Approval key: as in approval_key_title, a key in this computer or a security key plugged into it.</comment>
   </data>
   <data name="approval_note_instead_git_list" xml:space="preserve">
-    <value>Un autre appareil peut l’approuver, ou ajoutez vous-même le dépôt dans Réglages.</value>
+    <value>Un autre appareil peut l’approuver, ou ajoutez vous-même le dépôt dans Paramètres.</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence in place of Approve, on a computer where nobody can say yes to an agent’s request to use a git repository that isn’t on the person’s list. Settings is the app’s settings page, named as in settings.</comment>
   </data>
   <data name="approval_note_instead_key" xml:space="preserve">
-    <value>Ajoutez une clé d’approbation à cet ordinateur, puis approuvez-la ici.</value>
+    <value>Ajoutez une clé d’approbation à cet ordinateur, puis approuvez la demande ici.</value>
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). What the person can do in place of approving with the unlock, under the sentence that says why the unlock can't approve this request. Approval key: as in approval_key_title, a key in this computer or a security key plugged into it.</comment>
   </data>
   <data name="approval_note_key_approves" xml:space="preserve">
@@ -3146,7 +3154,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What it’s for. The command runs on another machine.</comment>
   </data>
   <data name="approval_word_draft_settings" xml:space="preserve">
-    <value>Seuls les réglages des brouillons changent. Votre planning reste le même et rien ne se lance maintenant.</value>
+    <value>Seuls les paramètres des brouillons changent. Votre planning reste le même et rien ne se lance maintenant.</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After What it changes: only how a template drafts changes is set.</comment>
   </data>
   <data name="approval_word_every_day" xml:space="preserve">
@@ -3450,7 +3458,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Folder.</comment>
   </data>
   <data name="approval_word_settings_changed" xml:space="preserve">
-    <value>Les réglages de l’agent ont changé</value>
+    <value>Les paramètres de l’agent ont changé</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. The settings of the software that runs the agent.</comment>
   </data>
   <data name="approval_word_share_preview" xml:space="preserve">
@@ -5459,7 +5467,7 @@
     <comment>Title of the question after bot_run_another_provider, with the answers Once and Always: whether the company named runs this model from now on, or for this run alone.</comment>
   </data>
   <data name="bot_run_provider_once" xml:space="preserve">
-    <value>{} est utilisé pour cette fois seulement. Vos réglages de modèles n’ont pas changé.</value>
+    <value>{} est utilisé pour cette fois seulement. Vos paramètres de modèles n’ont pas changé.</value>
     <comment>On ur.io in a browser, one line in an agent's run. The person chose another provider of an AI model for always, and then didn't confirm that change with their passkey. The run goes on with that provider for this one request, and nothing was saved in Settings &gt; Models. {provider} is the provider's name, e.g. Engy.</comment>
   </data>
   <data name="bot_run_queue" xml:space="preserve">
@@ -7717,7 +7725,7 @@ bonne manière</value>
     <comment>The Burner tab's sheet for adding another email address (B9 in DESIGN-UI.md). A row with Coming soon beside it: what the app calls the inbox, apart from its address.</comment>
   </data>
   <data name="burner_inbox_settings_failed" xml:space="preserve">
-    <value>Boîte de réception créée. Ses réglages n’ont pas été enregistrés.</value>
+    <value>Boîte de réception créée. Ses paramètres n’ont pas été enregistrés.</value>
     <comment>Burner, a product name, is the app's private email and password manager. New inbox (B9 in DESIGN-UI.md): the new email address was made, but the name the person gave it and whether All inboxes shows it could not be saved. A Retry button under it saves those alone.</comment>
   </data>
   <data name="burner_inboxes" xml:space="preserve">
@@ -7745,11 +7753,11 @@ bonne manière</value>
     <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The menu action that deletes it, the title of the question before it, and its button.</comment>
   </data>
   <data name="burner_indexer_delete_line" xml:space="preserve">
-    <value>Il s’arrête, et son nom et ses réglages sont supprimés. C’est irréversible.</value>
+    <value>Il s’arrête, et son nom et ses paramètres sont supprimés. C’est irréversible.</value>
     <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The question before it is deleted.</comment>
   </data>
   <data name="burner_indexer_disclosure" xml:space="preserve">
-    <value>Lisez et acceptez d’abord l’avis de ce fournisseur dans les Réglages.</value>
+    <value>Lisez et acceptez d’abord l’avis de ce fournisseur dans les Paramètres.</value>
     <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Why it cannot be given this member's mailbox yet: the company that rents the machine has a notice about what it could see, which the person reads and accepts first, in Settings.</comment>
   </data>
   <data name="burner_indexer_keeper" xml:space="preserve">
@@ -8489,7 +8497,7 @@ bonne manière</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
   </data>
   <data name="burner_records_device" xml:space="preserve">
-    <value>Ouvrez URnetwork sur {} pour restaurer sa clé. Vos courriels arrivent toujours.</value>
+    <value>Ouvrez URnetwork sur {} pour restaurer sa clé. Vos e-mails arrivent toujours.</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
   </data>
   <data name="burner_records_dmarc" xml:space="preserve">
@@ -9089,7 +9097,7 @@ bonne manière</value>
     <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. Under the email's subject. The placeholder is the person's own address it went out from.</comment>
   </data>
   <data name="burner_settings" xml:space="preserve">
-    <value>Réglages de Burner</value>
+    <value>Paramètres de Burner</value>
     <comment>Burner, a product name, is the app's private email and password manager. The title of Burner's own settings, and what a screen reader calls the gear that opens them: whether email is on, the indexer, the mail tools, and the email records of each domain. Burner is a name and stays as it is.</comment>
   </data>
   <data name="burner_show_as_text" xml:space="preserve">
@@ -9205,7 +9213,7 @@ bonne manière</value>
     <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They are not erased now, because the clock of another device of the person's, which receives the mail and whose name is not known here, is set to a time in the future. The person can set it right on that device.</comment>
   </data>
   <data name="burner_trash_failed" xml:space="preserve">
-    <value>Des messages restent dans la corbeille plus de 30 jours : leur effacement a échoué. L’application réessaie toutes les quelques minutes.</value>
+    <value>Des messages restent dans la corbeille plus de 30 jours : leur effacement a échoué. L’application réessaie à quelques minutes d’intervalle.</value>
     <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They have not been erased for days, for a reason that the app can't name to the person. It keeps trying.</comment>
   </data>
   <data name="burner_trash_offline" xml:space="preserve">
@@ -9613,7 +9621,7 @@ bonne manière</value>
     <comment>A cloud machine this device can no longer manage: its key was removed in the cloud's console. cloud is the cloud's name.</comment>
   </data>
   <data name="cloud_error_console" xml:space="preserve">
-    <value>L’appareil qui a rejoint n’est pas la machine que vous avez créée, il n’a donc pas été approuvé.</value>
+    <value>L’appareil qui a rejoint le réseau n’est pas la machine que vous avez créée, il n’a donc pas été approuvé.</value>
     <comment>Cloud setup stopped: the device that joined did not match the machine that was made.</comment>
   </data>
   <data name="cloud_error_denied" xml:space="preserve">
@@ -10845,7 +10853,7 @@ bonne manière</value>
     <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms, in Bot's settings: the person chose or changed the mentor, an AI model that their agents ask for advice while they work.</comment>
   </data>
   <data name="confirm_save_models" xml:space="preserve">
-    <value>Vos agents choisiront leurs modèles selon ces réglages.</value>
+    <value>Vos agents choisiront leurs modèles selon ces paramètres.</value>
     <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms, in Settings &gt; Models: the person changed which AI models their agents may use and in which order.</comment>
   </data>
   <data name="confirm_save_parallel" xml:space="preserve">
@@ -15170,7 +15178,7 @@ bonne manière</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Exit: where a network's traffic leaves to the internet.</comment>
   </data>
   <data name="git_refused_policy_unread" xml:space="preserve">
-    <value>Cet appareil n’a pas encore lu les réglages du réseau. Réessayez dans un instant.</value>
+    <value>Cet appareil n’a pas encore lu les paramètres du réseau. Réessayez dans un instant.</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.</comment>
   </data>
   <data name="git_refused_unavailable" xml:space="preserve">
@@ -15198,7 +15206,7 @@ bonne manière</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. That section while empty.</comment>
   </data>
   <data name="git_repositories_note" xml:space="preserve">
-    <value>Vos agents peuvent lire un dépôt de cette liste sans demander. Chaque push vous est toujours demandé.</value>
+    <value>Vos agents peuvent lire un dépôt de cette liste sans demander. Votre accord reste demandé à chaque push.</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under it. A push sends commits to the host.</comment>
   </data>
   <data name="git_repository_add" xml:space="preserve">
@@ -17401,7 +17409,7 @@ vous avons envoyé pour vérifier votre identité.</value>
     <comment>The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: why there is none. The rules of the network that they belong to, which its Owner or Admin sets, let none of URnetwork's models through.</comment>
   </data>
   <data name="model_none_own_settings" xml:space="preserve">
-    <value>Vos propres réglages n’autorisent aucun modèle d’URnetwork.</value>
+    <value>Vos propres paramètres n’autorisent aucun modèle d’URnetwork.</value>
     <comment>The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: why there is none. The person's own settings of their models, which they can change, let none of URnetwork's models through.</comment>
   </data>
   <data name="model_none_plans" xml:space="preserve">
@@ -17861,7 +17869,7 @@ vous avons envoyé pour vérifier votre identité.</value>
     <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: in place of the list of models, which couldn't be read. A Retry button is beside it.</comment>
   </data>
   <data name="models_unreadable" xml:space="preserve">
-    <value>Ces réglages sont illisibles : aucun modèle n’est autorisé.</value>
+    <value>Ces paramètres sont illisibles : aucun modèle n’est autorisé.</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A warning at the top: the saved settings could not be read, and the sdk then refuses every model.</comment>
   </data>
   <data name="models_unsigned" xml:space="preserve">
@@ -18461,7 +18469,7 @@ vous avons envoyé pour vérifier votre identité.</value>
     <comment>Settings &gt; Other devices, the plan: the title over the security keys that go with the device. Each has a switch</comment>
   </data>
   <data name="other_device_kind_delegation" xml:space="preserve">
-    <value>Autorisation accordée</value>
+    <value>Autorisation qu’il a accordée</value>
     <comment>Settings &gt; Other devices, the plan: a line for permission the device had given to another</comment>
   </data>
   <data name="other_device_kind_recovery" xml:space="preserve">
@@ -19194,7 +19202,7 @@ exécuté sur les appareils de la communauté dans un large choix de pays.</valu
     <comment>Android T32, a question from the agent working on this run. Other</comment>
   </data>
   <data name="plan_own_storage" xml:space="preserve">
-    <value>Les réglages et les fichiers de ce réseau sont sur vos propres appareils. Ce forfait en a besoin chez URnetwork, et il n’est pas encore possible de les déplacer.</value>
+    <value>Les paramètres et les fichiers de ce réseau sont sur vos propres appareils. Ce forfait en a besoin chez URnetwork, et il n’est pas encore possible de les déplacer.</value>
     <comment>In place of the button on the pages that sell a compute plan and the Team plan, for a network whose settings and files are on its own devices and can’t be moved to URnetwork yet. Also the error when that is found after the press; nothing was charged then.</comment>
   </data>
   <data name="plan_price_per_month" xml:space="preserve">
@@ -20690,11 +20698,11 @@ exécuté sur les appareils de la communauté dans un large choix de pays.</valu
     <comment>The Bot tab’s page that shares a program by link (T16 in DESIGN-UI.md). A program is a saved set of AI agents. A warning right under the choice of who can open the link, once it is anyone with a URnetwork account, people outside the network included. The safety check takes out only passwords, keys and other secrets, so everything else in the file reaches them.</comment>
   </data>
   <data name="programs_share_closed" xml:space="preserve">
-    <value>Personne ne peut l’ouvrir pour l’instant : votre réseau a désactivé le partage, ou cet appareil n’a pas encore lu son réglage</value>
+    <value>Personne ne peut l’ouvrir pour l’instant : votre réseau a désactivé le partage, ou cet appareil n’a pas encore lu son paramètre</value>
     <comment>The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. Beside a link that opens for nobody at the moment: the network’s own setting has turned the sharing of programs off, or this device has not read that setting yet.</comment>
   </data>
   <data name="programs_share_held" xml:space="preserve">
-    <value>Le réglage de votre réseau ne laisse actuellement que ses membres l’ouvrir</value>
+    <value>Le paramètre de votre réseau ne laisse actuellement que ses membres l’ouvrir</value>
     <comment>The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. Beside a link that was shared with anyone with a URnetwork account, while the network’s own setting lets only its members open shared programs. The link opens to everyone again if the setting changes back.</comment>
   </data>
   <data name="programs_share_narrow" xml:space="preserve">
@@ -23182,7 +23190,7 @@ du monde</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. A file the sidecar saved on this device is damaged, so it cannot connect; it tries again later.</comment>
   </data>
   <data name="sidecar_state_team_unpaid" xml:space="preserve">
-    <value>Cette équipe n’est pas encore payée. Dès qu’elle aura un forfait Team, vous pourrez configurer cet appareil.</value>
+    <value>Personne n’a encore payé pour cette équipe. Dès qu’elle aura un forfait Team, vous pourrez configurer cet appareil.</value>
     <comment>In place of Burner, Bot or the page that sets up a device: this would be the first device of a network that was made a team, and nobody has bought its Team plan yet. Nothing was set up. The person who reads it may be the owner or anybody else in the team.</comment>
   </data>
   <data name="sidecar_state_unavailable" xml:space="preserve">
@@ -24808,11 +24816,11 @@ comme il devrait être.</value>
     <comment>Moving storage, a clash: a network has only one of this repo, such as its settings</comment>
   </data>
   <data name="storage_clash_skip_means" xml:space="preserve">
-    <value>Il reste seulement sur {} jusqu’à ce que vous l’y déplaciez ou supprimiez</value>
+    <value>Il reste seulement sur {} jusqu’à ce que vous le déplaciez ou le supprimiez sur place</value>
     <comment>Moving storage, under "Skip": {place} is the device or storage it stays on</comment>
   </data>
   <data name="storage_clash_skip_means_here" xml:space="preserve">
-    <value>Il reste seulement sur cet appareil jusqu’à ce que vous l’y déplaciez ou supprimiez</value>
+    <value>Il reste seulement sur cet appareil jusqu’à ce que vous le déplaciez ou le supprimiez ici</value>
     <comment>Moving storage, under "Skip", when it stays on the device the app runs on; storage_clash_skip_means is the same with a name</comment>
   </data>
   <data name="storage_cloud_vm_memory_aws" xml:space="preserve">
@@ -24972,7 +24980,7 @@ comme il devrait être.</value>
     <comment>Storage page, under "On this device": a storage that somebody left here when they signed out of the app. The row names nobody. Under it stand the day and the size, and a button Delete.</comment>
   </data>
   <data name="storage_merge_addresses" xml:space="preserve">
-    <value>Les adresses des deux. Celles en commun gardent les réglages de la destination.</value>
+    <value>Les adresses des deux. Celles en commun gardent les paramètres de la destination.</value>
     <comment>Moving storage, under "Merge" for the network's mail addresses</comment>
   </data>
   <data name="storage_merge_entries" xml:space="preserve">
@@ -24996,7 +25004,7 @@ comme il devrait être.</value>
     <comment>Moving storage, under "Merge" for the network's settings: nothing is changed before a person approves it</comment>
   </data>
   <data name="storage_move_account" xml:space="preserve">
-    <value>Déplacement de vos réglages et de la liste de vos appareils</value>
+    <value>Déplacement de vos paramètres et de la liste de vos appareils</value>
     <comment>Beside the running progress, for about a minute.</comment>
   </data>
   <data name="storage_move_ask_action" xml:space="preserve">
@@ -25004,7 +25012,7 @@ comme il devrait être.</value>
     <comment>Button under storage_move_ask_body; beside it not_now.</comment>
   </data>
   <data name="storage_move_ask_body" xml:space="preserve">
-    <value>Ce qui est sur cet appareil ({}) rejoint alors ce qui s’y trouve déjà, chiffré pour que seuls vos appareils puissent le lire. Les réglages de votre réseau s’appliquent. Les règles, tags et groupes propres à cet appareil ne sont pas repris ; vous pouvez toujours les lire dans un fichier.</value>
+    <value>Ce qui est sur cet appareil ({}) rejoint alors ce qui s’y trouve déjà, chiffré pour que seuls vos appareils puissent le lire. Les paramètres de votre réseau s’appliquent. Les règles, étiquettes et groupes propres à cet appareil ne sont pas repris ; vous pouvez toujours les lire dans un fichier.</value>
     <comment>Under storage_move_ask_title. {size} is what the device holds.</comment>
   </data>
   <data name="storage_move_ask_title" xml:space="preserve">
@@ -25120,7 +25128,7 @@ comme il devrait être.</value>
     <comment>Under storage_move_lost_title. {when} is a date and a time.</comment>
   </data>
   <data name="storage_move_lost_changes" xml:space="preserve">
-    <value>Les modifications faites après {} peuvent aussi manquer : personnes ou appareils ajoutés ou retirés, et réglages. Vos autres appareils rapportent ce qu’ils ont vu, alors laissez-les allumés jusqu’à la fin. Vérifiez ensuite la liste de vos appareils et des personnes.</value>
+    <value>Les modifications faites après {} peuvent aussi manquer : personnes ou appareils ajoutés ou retirés, et paramètres. Vos autres appareils rapportent ce qu’ils ont vu, alors laissez-les allumés jusqu’à la fin. Vérifiez ensuite la liste de vos appareils et des personnes.</value>
     <comment>In that question.</comment>
   </data>
   <data name="storage_move_lost_go_on" xml:space="preserve">
@@ -25188,7 +25196,7 @@ comme il devrait être.</value>
     <comment>Line of the offer, one for each other device of the person that holds a storage of its own.</comment>
   </data>
   <data name="storage_move_offer_here" xml:space="preserve">
-    <value>Les réglages, e-mails, sessions et fichiers d’une Team sont conservés chez URnetwork. Vos e-mails, sessions et fichiers sont chiffrés pour que seuls vos appareils puissent les lire. Ils sont actuellement sur cet appareil ({}).</value>
+    <value>Les paramètres, e-mails, sessions et fichiers d’une Team sont conservés chez URnetwork. Vos e-mails, sessions et fichiers sont chiffrés pour que seuls vos appareils puissent les lire. Ils sont actuellement sur cet appareil ({}).</value>
     <comment>First line of the offer. {size} is what they hold, such as 1.2 GB.</comment>
   </data>
   <data name="storage_move_offer_here_pro" xml:space="preserve">
@@ -25212,7 +25220,7 @@ comme il devrait être.</value>
     <comment>Line of the offer, one for each device that was only paired until now and gets the keys with the person's yes.</comment>
   </data>
   <data name="storage_move_offer_no_charge" xml:space="preserve">
-    <value>Rien n’est envoyé à URnetwork tant que vous n’avez pas choisi « {} », et vous ne payez rien avant l’arrivée de vos réglages. Si vous vous arrêtez là, ils restent chez URnetwork, et vos e-mails, sessions et fichiers restent sur cet appareil.</value>
+    <value>Rien n’est envoyé à URnetwork tant que vous n’avez pas choisi « {} », et vous ne payez rien avant l’arrivée de vos paramètres. Si vous vous arrêtez là, ils restent chez URnetwork, et vos e-mails, sessions et fichiers restent sur cet appareil.</value>
     <comment>Under the offer's lines. {button} is the text of the button below it, storage_move_offer_action.</comment>
   </data>
   <data name="storage_move_offer_no_way_back" xml:space="preserve">
@@ -25236,11 +25244,11 @@ comme il devrait être.</value>
     <comment>Line of the offer, where the network's rules want a second admin.</comment>
   </data>
   <data name="storage_move_offer_settings" xml:space="preserve">
-    <value>Vos réglages et la liste de vos appareils sont déplacés maintenant. Cela prend en général environ une minute. URnetwork peut lire la liste, mais pas les noms ni les textes de vos réglages.</value>
+    <value>Vos paramètres et la liste de vos appareils sont déplacés maintenant. Cela prend en général environ une minute. URnetwork peut lire la liste, mais pas les noms ni les textes de vos paramètres.</value>
     <comment>Line of the offer: what moves at once.</comment>
   </data>
   <data name="storage_move_offer_there" xml:space="preserve">
-    <value>Les réglages, e-mails, sessions et fichiers d’une Team sont conservés chez URnetwork. Vos e-mails, sessions et fichiers sont chiffrés pour que seuls vos appareils puissent les lire. Ils sont actuellement sur {}.</value>
+    <value>Les paramètres, e-mails, sessions et fichiers d’une Team sont conservés chez URnetwork. Vos e-mails, sessions et fichiers sont chiffrés pour que seuls vos appareils puissent les lire. Ils sont actuellement sur {}.</value>
     <comment>As storage_move_offer_here, where another device holds the storage.</comment>
   </data>
   <data name="storage_move_offer_there_pro" xml:space="preserve">
@@ -25296,7 +25304,7 @@ comme il devrait être.</value>
     <comment>Moving storage: the label before how much room the destination has</comment>
   </data>
   <data name="storage_move_settings" xml:space="preserve">
-    <value>Les réglages du réseau attendent une personne autorisée à les modifier. Le reste se déplace sans eux.</value>
+    <value>Les paramètres du réseau attendent une personne autorisée à les modifier. Le reste se déplace sans eux.</value>
     <comment>Moving storage: the network's settings wait for someone who may change them</comment>
   </data>
   <data name="storage_move_size" xml:space="preserve">
@@ -25352,7 +25360,7 @@ comme il devrait être.</value>
     <comment>On the second device, while its part runs. {names} is a list.</comment>
   </data>
   <data name="storage_move_unpaid" xml:space="preserve">
-    <value>Vos réglages et la liste de vos appareils sont maintenant chez URnetwork. Vos e-mails, sessions et fichiers restent sur cet appareil jusqu’à ce que vous ayez payé la Team. Tout fonctionne comme avant.</value>
+    <value>Vos paramètres et la liste de vos appareils sont maintenant chez URnetwork. Vos e-mails, sessions et fichiers restent sur cet appareil jusqu’à ce que vous ayez payé la Team. Tout fonctionne comme avant.</value>
     <comment>After the first part of the move, before the payment.</comment>
   </data>
   <data name="storage_move_unpaid_action" xml:space="preserve">
@@ -25360,7 +25368,7 @@ comme il devrait être.</value>
     <comment>Button under storage_move_unpaid. It opens the purchase of the Team.</comment>
   </data>
   <data name="storage_move_unpaid_there" xml:space="preserve">
-    <value>Vos réglages et la liste de vos appareils sont maintenant chez URnetwork. Vos e-mails, sessions et fichiers restent sur {} jusqu’à ce que vous ayez payé la Team. Tout fonctionne comme avant.</value>
+    <value>Vos paramètres et la liste de vos appareils sont maintenant chez URnetwork. Vos e-mails, sessions et fichiers restent sur {} jusqu’à ce que vous ayez payé la Team. Tout fonctionne comme avant.</value>
     <comment>As storage_move_unpaid, seen on another device.</comment>
   </data>
   <data name="storage_move_use_mobile_data" xml:space="preserve">
@@ -25976,7 +25984,7 @@ comme il devrait être.</value>
     <comment>The Support tab (S1). The person's own record of a deleted item is being erased from their devices. {entry} is the item's number.</comment>
   </data>
   <data name="support_erase_team" xml:space="preserve">
-    <value>Le registre de votre équipe en garde une ligne jusqu’à ce qu’un admin l’efface.</value>
+    <value>Le registre de votre équipe en garde une ligne jusqu’à ce qu’un administrateur l’efface.</value>
     <comment>The Support tab (S1). A note under the erasure of a person's own record: their team's record keeps one line that the item existed, until an admin of the team erases it.</comment>
   </data>
   <data name="support_erase_text" xml:space="preserve">
@@ -27396,7 +27404,7 @@ comme il devrait être.</value>
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. One right that a role can give, as a row with a switch.</comment>
   </data>
   <data name="team_right_read" xml:space="preserve">
-    <value>Voir les réglages, les appareils et le journal d’audit de l’équipe</value>
+    <value>Voir les paramètres, les appareils et le journal d’audit de l’équipe</value>
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. One right that a role can give, as a row with a switch.</comment>
   </data>
   <data name="team_right_review" xml:space="preserve">
@@ -28024,7 +28032,7 @@ comme il devrait être.</value>
     <comment>Access rules (TM7): one of the settings that a save leaves out, or that it saves with its own. The range of addresses that the team’s devices, enclaves and services have on Bridge, URnetwork’s private network between a team’s devices.</comment>
   </data>
   <data name="team_rules_left_other" xml:space="preserve">
-    <value>Autres réglages</value>
+    <value>Autres paramètres</value>
     <comment>Access rules (TM7): one of the settings that a save leaves out, of a kind that this version of the app does not know.</comment>
   </data>
   <data name="team_rules_left_out" xml:space="preserve">
@@ -28032,7 +28040,7 @@ comme il devrait être.</value>
     <comment>Access rules (TM7): in the question before a change is saved, under settings that the save leaves out. Each stands with the person who signed it.</comment>
   </data>
   <data name="team_rules_left_services" xml:space="preserve">
-    <value>Réglages des services</value>
+    <value>Paramètres des services</value>
     <comment>Access rules (TM7): one of the settings that a save leaves out. Which services the network has turned on.</comment>
   </data>
   <data name="team_rules_left_versions" xml:space="preserve">
@@ -28104,7 +28112,7 @@ comme il devrait être.</value>
     <comment>Access rules (TM7): under the switch for people’s own Bot sessions, when it is neither on nor off.</comment>
   </data>
   <data name="team_rules_pending" xml:space="preserve">
-    <value>Quelqu’un d’autre a changé ces réglages. Ils ne sont pas encore en vigueur. L’enregistrement les met aussi en vigueur.</value>
+    <value>Quelqu’un d’autre a changé ces paramètres. Ils ne sont pas encore en vigueur. L’enregistrement les met aussi en vigueur.</value>
     <comment>Access rules (TM7): in the question before a change is saved, under the heading Saved with this (team_rules_pending_title). Somebody else, who may do so, changed these settings of the team on their own device, and nobody has published them yet. In force = the team’s devices follow it.</comment>
   </data>
   <data name="team_rules_pending_title" xml:space="preserve">
@@ -28408,7 +28416,7 @@ comme il devrait être.</value>
     <comment>Team (TM1). The network became a team after this device signed in, so its sign-in names no member.</comment>
   </data>
   <data name="team_storage_first" xml:space="preserve">
-    <value>Une équipe garde ses réglages, ses e-mails, ses sessions et ses fichiers chez URnetwork. Les vôtres sont pour l’instant sur vos propres appareils. Vos réglages sont déplacés d’abord, et vous ne payez rien avant leur arrivée.</value>
+    <value>Une équipe garde ses paramètres, ses e-mails, ses sessions et ses fichiers chez URnetwork. Les vôtres sont pour l’instant sur vos propres appareils. Vos paramètres sont déplacés d’abord, et vous ne payez rien avant leur arrivée.</value>
     <comment>The Team plan (A4 in DESIGN-UI.md), above the button Continue, which opens the page Move storage. For a network whose storage is on its own devices. The settings move before the payment, the rest follows after it.</comment>
   </data>
   <data name="team_storage_included" xml:space="preserve">
@@ -30297,7 +30305,7 @@ comme il devrait être.</value>
     <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. In a team, after the code was entered.</comment>
   </data>
   <data name="waiting_code_after" xml:space="preserve">
-    <value>Votre code de récupération approuve cet appareil au bout de {} heures. D’ici là, vos autres appareils peuvent l’arrêter. Vous aurez alors de nouveau besoin du code.</value>
+    <value>Votre code de récupération approuve cet appareil au bout de {} heures. D’ici là, vos autres appareils peuvent l’arrêter. Passé ce délai, vous aurez de nouveau besoin du code.</value>
     <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Above the field for the code. The person enters the same code a second time after the wait.</comment>
   </data>
   <data name="waiting_code_again" xml:space="preserve">

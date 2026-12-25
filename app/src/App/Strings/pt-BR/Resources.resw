@@ -1406,7 +1406,7 @@
     <comment>What an agent asks to do: set when a program runs by itself</comment>
   </data>
   <data name="approval_act_program_share" xml:space="preserve">
-    <value>Comcompartilhar um programa</value>
+    <value>Compartilhar um programa</value>
     <comment>What an agent asks to do: share a program with others</comment>
   </data>
   <data name="approval_act_publish" xml:space="preserve">
@@ -1422,7 +1422,7 @@
     <comment>What an agent asks to do: change something in a connected service</comment>
   </data>
   <data name="approval_act_share" xml:space="preserve">
-    <value>Comcompartilhar o acesso</value>
+    <value>Compartilhar o acesso</value>
     <comment>What an agent asks to do: share access to something</comment>
   </data>
   <data name="approval_act_support_send" xml:space="preserve">
@@ -2385,9 +2385,13 @@
     <value>Com uma chave de segurança com leitor de digitais, este computador pode aprovar mudanças sozinho. Conecte-a e depois adicione-a.</value>
     <comment>Settings &gt; Privacy on Linux, the approval key: a USB security key with a fingerprint reader, which confirms what the person approves. What it is for and what to do first, before the person adds one. approval_key_none_computer is the same on a Mac.</comment>
   </data>
+  <data name="approval_key_only_computer" xml:space="preserve">
+    <value>Se este é seu único dispositivo, depois ele não poderá aprovar outro por até um ano.</value>
+    <comment>Settings &gt; Privacy on Windows, in the question before the approval key is made, after approval_key_hello_lost, in the same paragraph: 'then' is after the key was lost. This computer then can't let another device into the person's network, which is to approve it and not to open a door, and can't add a new key by itself. It still approves its own agents' requests with the person's Windows sign-in, so the sentence must not say that nothing can be approved. The network counts on the lost key until another device removes it or until it expires, a year after it was made. 'It' is this device. Phones have approval_key_only_device.</comment>
+  </data>
   <data name="approval_key_only_device" xml:space="preserve">
     <value>Se este é seu único dispositivo, depois você não poderá aprovar nada por até um ano.</value>
-    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On Windows it follows approval_key_hello_lost, in the question before the key is made.</comment>
+    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On the iPhone it follows approval_key_passcode, whose end is that the passcode was turned off. For phones alone: a computer still approves its own agents' requests without the key (approval_key_only_computer).</comment>
   </data>
   <data name="approval_key_passcode" xml:space="preserve">
     <value>Se você desativar o código deste dispositivo, esta chave será perdida, e só outro dispositivo poderá substituí-la.</value>
@@ -2424,6 +2428,10 @@
   <data name="approval_key_screen_lock" xml:space="preserve">
     <value>Se você desativar o bloqueio de tela, esta chave será perdida, e só outro dispositivo poderá substituí-la.</value>
     <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Before the person makes a key, on the page and in the question that asks them: the phone destroys the key when its screen lock is turned off, and can't make a new one by itself. The iPhone says approval_key_passcode.</comment>
+  </data>
+  <data name="approval_key_security_lost" xml:space="preserve">
+    <value>Se você perder esta chave de segurança, só outro dispositivo poderá substituí-la. Se este é seu único dispositivo, depois ele não poderá aprovar outro por até um ano.</value>
+    <comment>Settings &gt; Privacy on Linux, in the question before the approval key is made, after approval_key_none_security. A warning: the key is a USB security key with a fingerprint reader. Once it is lost, this computer can't add a new one by itself, and can't let another device into the person's network, which is to approve it and not to open a door. The network counts on the lost key until another device removes it or until it expires, a year after it was made. 'It' in the second sentence is this device.</comment>
   </data>
   <data name="approval_key_title" xml:space="preserve">
     <value>Chave de aprovação</value>
@@ -2786,8 +2794,8 @@
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
   </data>
   <data name="approval_note_does_recover_same_code" xml:space="preserve">
-    <value>Este dispositivo obteve acesso com o mesmo código de recuperação, por isso negar não interrompe esta recuperação. O novo dispositivo passa então a precisar também da assinatura de um administrador. Outro proprietário pode interrompê-la.</value>
-    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that the same code let in earlier: either the Owner’s own device or that of a thief, which nobody can tell. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
+    <value>Este dispositivo obteve acesso com um dos códigos de recuperação desta pessoa, por isso negar não interrompe esta recuperação. O novo dispositivo passa então a precisar também da assinatura de um administrador. Outro proprietário pode interrompê-la, ou um dispositivo desta pessoa que tenha obtido acesso de outra forma.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that one of that Owner’s codes let in earlier, this one or an older one: either the Owner’s own device or that of a thief, which nobody can tell. this person = the Owner whose code it is. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
   </data>
   <data name="approval_note_does_recover_signed" xml:space="preserve">
     <value>O novo dispositivo passa a ter acesso quando passarem três dias e administradores suficientes tiverem assinado, a menos que um proprietário ou administrador o impeça.</value>
@@ -2802,7 +2810,7 @@
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A program runs by the clock; the times and the limits stand on the page.</comment>
   </data>
   <data name="approval_note_does_scheduled" xml:space="preserve">
-    <value>A programação do programa pede sua aprovação aqui.</value>
+    <value>O agendamento do programa pede sua aprovação aqui.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A program that runs by the clock asks before this act, each time.</comment>
   </data>
   <data name="approval_note_does_send_device" xml:space="preserve">
@@ -2942,7 +2950,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence in place of Approve, on a computer where nobody can say yes to an agent’s request to use a git repository that isn’t on the person’s list. Settings is the app’s settings page, named as in settings.</comment>
   </data>
   <data name="approval_note_instead_key" xml:space="preserve">
-    <value>Adicione uma chave de aprovação a este computador e aprove-a aqui.</value>
+    <value>Adicione uma chave de aprovação a este computador e aprove a solicitação aqui.</value>
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). What the person can do in place of approving with the unlock, under the sentence that says why the unlock can't approve this request. Approval key: as in approval_key_title, a key in this computer or a security key plugged into it.</comment>
   </data>
   <data name="approval_note_key_approves" xml:space="preserve">
@@ -3082,7 +3090,7 @@
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. The computer's administrator set it to allow such a prompt without asking, so an answer would prove nothing and URnetwork takes none (UNLOCK_NEVER_ASKS).</comment>
   </data>
   <data name="approval_unlock_no_agent" xml:space="preserve">
-    <value>Nada nesta área de trabalho pode pedir sua senha. Aprove-a em outro dispositivo seu.</value>
+    <value>Nada nesta área de trabalho pode pedir sua senha. Aprove a solicitação em outro dispositivo seu.</value>
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. Linux: the desktop has no program that can show the system's password prompt (UNLOCK_NO_AGENT). Another device: a phone or computer that is signed in to the same network.</comment>
   </data>
   <data name="approval_unlock_other_asked" xml:space="preserve">
@@ -3438,7 +3446,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After When, before a time or another weekday: a day a program starts by itself.</comment>
   </data>
   <data name="approval_word_scheduled" xml:space="preserve">
-    <value>A programação do programa pede sua aprovação aqui</value>
+    <value>O agendamento do programa pede sua aprovação aqui</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why this asks: nothing is wrong with the request, the program’s schedule asks for an answer each time.</comment>
   </data>
   <data name="approval_word_security" xml:space="preserve">
@@ -11193,7 +11201,7 @@ maneira certa</value>
     <comment>Settings &gt; Connected services: the chip on a connection made on another device, which does not work here yet</comment>
   </data>
   <data name="connections_elsewhere_detail" xml:space="preserve">
-    <value>Ligado em outro dispositivo. Entre aqui para usá-lo também neste.</value>
+    <value>Conectado em outro dispositivo. Entre aqui para usá-lo também neste.</value>
     <comment>Settings &gt; Connected services, one connection: it was made on another device</comment>
   </data>
   <data name="connections_ending_failed" xml:space="preserve">
@@ -11213,7 +11221,7 @@ maneira certa</value>
     <comment>Settings &gt; Connected services: the title over what an agent may do with a connection</comment>
   </data>
   <data name="connections_features_off" xml:space="preserve">
-    <value>{} está ligado, mas o serviço não permitiu tudo o que você escolheu.</value>
+    <value>{} está conectado, mas o serviço não permitiu tudo o que você escolheu.</value>
     <comment>Settings &gt; Connected services: connected, but the service did not allow every feature the person chose. {name} is its label</comment>
   </data>
   <data name="connections_max" xml:space="preserve">
@@ -11221,7 +11229,7 @@ maneira certa</value>
     <comment>Settings &gt; Connected services: the person has as many connections as they may</comment>
   </data>
   <data name="connections_no_browser" xml:space="preserve">
-    <value>Este app não consegue abrir o login de um serviço. Ligue-o a partir de outro dispositivo.</value>
+    <value>Este app não consegue abrir o login de um serviço. Conecte-o a partir de outro dispositivo.</value>
     <comment>Settings &gt; Connected services: this app cannot open the sign-in of a service</comment>
   </data>
   <data name="connections_no_services" xml:space="preserve">
@@ -15198,7 +15206,7 @@ maneira certa</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. That section while empty.</comment>
   </data>
   <data name="git_repositories_note" xml:space="preserve">
-    <value>Seus agentes podem ler um repositório desta lista sem perguntar. Cada push continua sendo perguntado a você.</value>
+    <value>Seus agentes podem ler um repositório desta lista sem perguntar. Você continua recebendo um pedido de confirmação para cada push.</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under it. A push sends commits to the host.</comment>
   </data>
   <data name="git_repository_add" xml:space="preserve">
@@ -18461,7 +18469,7 @@ enviamos para você verificar sua identidade.</value>
     <comment>Settings &gt; Other devices, the plan: the title over the security keys that go with the device. Each has a switch</comment>
   </data>
   <data name="other_device_kind_delegation" xml:space="preserve">
-    <value>Permissão concedida</value>
+    <value>Permissão que concedeu</value>
     <comment>Settings &gt; Other devices, the plan: a line for permission the device had given to another</comment>
   </data>
   <data name="other_device_kind_recovery" xml:space="preserve">
@@ -23181,7 +23189,7 @@ conteúdo do mundo</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. A file the sidecar saved on this device is damaged, so it cannot connect; it tries again later.</comment>
   </data>
   <data name="sidecar_state_team_unpaid" xml:space="preserve">
-    <value>Esta equipe ainda não foi paga. Assim que tiver um plano Team, você poderá configurar este dispositivo.</value>
+    <value>Ninguém pagou por esta equipe ainda. Assim que tiver um plano Team, você poderá configurar este dispositivo.</value>
     <comment>In place of Burner, Bot or the page that sets up a device: this would be the first device of a network that was made a team, and nobody has bought its Team plan yet. Nothing was set up. The person who reads it may be the owner or anybody else in the team.</comment>
   </data>
   <data name="sidecar_state_unavailable" xml:space="preserve">
@@ -25003,7 +25011,7 @@ como ela deveria ser.</value>
     <comment>Button under storage_move_ask_body; beside it not_now.</comment>
   </data>
   <data name="storage_move_ask_body" xml:space="preserve">
-    <value>O que está neste dispositivo ({}) se junta então ao que já está lá, criptografado para que só os seus dispositivos possam ler. Valem as configurações da sua rede. As regras, tags e grupos próprios deste dispositivo não vão junto; você ainda pode lê-los em um arquivo.</value>
+    <value>O que está neste dispositivo ({}) se junta então ao que já está lá, criptografado para que só os seus dispositivos possam ler. Valem as configurações da sua rede. As regras, etiquetas e grupos próprios deste dispositivo não vão junto; você ainda pode lê-los em um arquivo.</value>
     <comment>Under storage_move_ask_title. {size} is what the device holds.</comment>
   </data>
   <data name="storage_move_ask_title" xml:space="preserve">
@@ -25295,7 +25303,7 @@ como ela deveria ser.</value>
     <comment>Moving storage: the label before how much room the destination has</comment>
   </data>
   <data name="storage_move_settings" xml:space="preserve">
-    <value>Os ajustes da rede esperam por alguém que possa mudá-los. O resto vai sem eles.</value>
+    <value>As configurações da rede esperam por alguém que possa mudá-las. O resto vai sem elas.</value>
     <comment>Moving storage: the network's settings wait for someone who may change them</comment>
   </data>
   <data name="storage_move_size" xml:space="preserve">
@@ -25979,7 +25987,7 @@ como ela deveria ser.</value>
     <comment>The Support tab (S1). A note under the erasure of a person's own record: their team's record keeps one line that the item existed, until an admin of the team erases it.</comment>
   </data>
   <data name="support_erase_text" xml:space="preserve">
-    <value>O suporte eliminou a sua cópia de #{}. O seu cofre ainda guarda o seu próprio registo. Apagar não pode ser anulado.</value>
+    <value>O suporte eliminou a cópia que tinha de #{}. O seu cofre ainda guarda o seu próprio registo. Apagar não pode ser anulado.</value>
     <comment>The Support tab (S1). Under "Erase your record too?". {entry} is the item's number, such as 100171.</comment>
   </data>
   <data name="support_erase_title" xml:space="preserve">
@@ -27403,7 +27411,7 @@ como ela deveria ser.</value>
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. The button that shows what would change for whom, before it is signed.</comment>
   </data>
   <data name="team_right_too_few" xml:space="preserve">
-    <value>Poucas pessoas da equipe poderiam assinar isto.</value>
+    <value>Não há pessoas suficientes na equipe que possam assinar isto.</value>
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Under a right whose switch is off: with so few people, a change of it could never get enough signatures.</comment>
   </data>
   <data name="team_role_change" xml:space="preserve">
@@ -27427,7 +27435,7 @@ como ela deveria ser.</value>
     <comment>Change a person’s role in a team (Team, People, one person): an admin chooses another built-in role and signs the change. Why it can’t be done: an admin becomes a Member (team_people_role_member) before they get a role such as Billing admin.</comment>
   </data>
   <data name="team_role_change_needed" xml:space="preserve">
-    <value>Assinaturas necessárias para alterar administradores: {0} agora, {1} depois desta.</value>
+    <value>Assinaturas necessárias para alterar administradores: {0} agora, {1} depois desta alteração.</value>
     <comment>Change a person’s role in a team (Team, People, one person): an admin chooses another built-in role and signs the change. Before the person agrees: how many admins must sign each later change of the admins. Both are numbers.</comment>
   </data>
   <data name="team_role_change_no_device" xml:space="preserve">
@@ -30296,7 +30304,7 @@ como ela deveria ser.</value>
     <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. In a team, after the code was entered.</comment>
   </data>
   <data name="waiting_code_after" xml:space="preserve">
-    <value>Seu código de recuperação aprova este dispositivo depois de {} horas. Até lá, seus outros dispositivos podem impedir isso. Você vai precisar do código de novo nesse momento.</value>
+    <value>Seu código de recuperação aprova este dispositivo depois de {} horas. Até lá, seus outros dispositivos podem impedir isso. Passado esse tempo, você vai precisar do código de novo.</value>
     <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Above the field for the code. The person enters the same code a second time after the wait.</comment>
   </data>
   <data name="waiting_code_again" xml:space="preserve">

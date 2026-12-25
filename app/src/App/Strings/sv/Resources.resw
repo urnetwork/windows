@@ -2306,7 +2306,7 @@
     <comment>Settings &gt; Privacy on Windows, in the question before the approval key is made, after approval_key_none_hello. Windows shows its own prompt (Windows Hello) two times in a row, first to make the key and then because the new key signs once. Said beforehand, so that the second prompt doesn't look like a failure of the first.</comment>
   </data>
   <data name="approval_key_added" xml:space="preserve">
-    <value>Nyckeln för godkännanden har lagts till. Försök igen nu.</value>
+    <value>Godkännandenyckeln har lagts till. Försök igen nu.</value>
     <comment>ur.io in a browser, on ur.io alone. A card that stands where something must be confirmed with an approval key, and this browser has none. The approval key is a passkey that the browser makes for ur.io. It is there now; the person presses the button of their act again.</comment>
   </data>
   <data name="approval_key_adding" xml:space="preserve">
@@ -2318,7 +2318,7 @@
     <comment>Settings &gt; Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. The phone could not read or use the key at this moment.</comment>
   </data>
   <data name="approval_key_first" xml:space="preserve">
-    <value>Lägg först till en nyckel för godkännanden</value>
+    <value>Lägg först till en godkännandenyckel</value>
     <comment>ur.io in a browser, on ur.io alone. A card that stands where something must be confirmed with an approval key, and this browser has none. The approval key is a passkey that the browser makes for ur.io. The card’s title.</comment>
   </data>
   <data name="approval_key_hello_lost" xml:space="preserve">
@@ -2385,9 +2385,13 @@
     <value>Med en säkerhetsnyckel som har fingeravtrycksläsare kan den här datorn själv godkänna ändringar. Anslut den och lägg sedan till den.</value>
     <comment>Settings &gt; Privacy on Linux, the approval key: a USB security key with a fingerprint reader, which confirms what the person approves. What it is for and what to do first, before the person adds one. approval_key_none_computer is the same on a Mac.</comment>
   </data>
+  <data name="approval_key_only_computer" xml:space="preserve">
+    <value>Om det här är din enda enhet kan den sedan inte godkänna någon annan på upp till ett år.</value>
+    <comment>Settings &gt; Privacy on Windows, in the question before the approval key is made, after approval_key_hello_lost, in the same paragraph: 'then' is after the key was lost. This computer then can't let another device into the person's network, which is to approve it and not to open a door, and can't add a new key by itself. It still approves its own agents' requests with the person's Windows sign-in, so the sentence must not say that nothing can be approved. The network counts on the lost key until another device removes it or until it expires, a year after it was made. 'It' is this device. Phones have approval_key_only_device.</comment>
+  </data>
   <data name="approval_key_only_device" xml:space="preserve">
     <value>Om det här är din enda enhet kan du sedan inte godkänna något på upp till ett år.</value>
-    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On Windows it follows approval_key_hello_lost, in the question before the key is made.</comment>
+    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On the iPhone it follows approval_key_passcode, whose end is that the passcode was turned off. For phones alone: a computer still approves its own agents' requests without the key (approval_key_only_computer).</comment>
   </data>
   <data name="approval_key_passcode" xml:space="preserve">
     <value>Om du stänger av koden på den här enheten försvinner nyckeln, och bara en annan enhet kan ersätta den.</value>
@@ -2424,6 +2428,10 @@
   <data name="approval_key_screen_lock" xml:space="preserve">
     <value>Om du stänger av skärmlåset försvinner den här nyckeln, och bara en annan enhet kan ersätta den.</value>
     <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Before the person makes a key, on the page and in the question that asks them: the phone destroys the key when its screen lock is turned off, and can't make a new one by itself. The iPhone says approval_key_passcode.</comment>
+  </data>
+  <data name="approval_key_security_lost" xml:space="preserve">
+    <value>Om du tappar bort säkerhetsnyckeln kan bara en annan enhet ersätta den. Om det här är din enda enhet kan den sedan inte godkänna någon annan på upp till ett år.</value>
+    <comment>Settings &gt; Privacy on Linux, in the question before the approval key is made, after approval_key_none_security. A warning: the key is a USB security key with a fingerprint reader. Once it is lost, this computer can't add a new one by itself, and can't let another device into the person's network, which is to approve it and not to open a door. The network counts on the lost key until another device removes it or until it expires, a year after it was made. 'It' in the second sentence is this device.</comment>
   </data>
   <data name="approval_key_title" xml:space="preserve">
     <value>Godkännandenyckel</value>
@@ -2786,8 +2794,8 @@
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
   </data>
   <data name="approval_note_does_recover_same_code" xml:space="preserve">
-    <value>Den här enheten fick tillgång med samma återställningskod, så att neka stoppar inte den här återställningen. Den nya enheten behöver då även en administratörs signatur. En annan ägare kan stoppa den.</value>
-    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that the same code let in earlier: either the Owner’s own device or that of a thief, which nobody can tell. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
+    <value>Den här enheten fick tillgång med en av personens återställningskoder, så att neka stoppar inte den här återställningen. Den nya enheten behöver då även en administratörs signatur. En annan ägare kan stoppa den, eller en av personens enheter som fick tillgång på annat sätt.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that one of that Owner’s codes let in earlier, this one or an older one: either the Owner’s own device or that of a thief, which nobody can tell. this person = the Owner whose code it is. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
   </data>
   <data name="approval_note_does_recover_signed" xml:space="preserve">
     <value>Den nya enheten får tillgång när tre dagar har gått och tillräckligt många administratörer har signerat, om inte en ägare eller administratör stoppar det.</value>
@@ -2922,7 +2930,7 @@
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own. Under approval_note_import_offline: what the imported skills can read in this version.</comment>
   </data>
   <data name="approval_note_import_reads_repos" xml:space="preserve">
-    <value>Det kan läsa dina repon och din historik. Det frågar innan det läser din e-post, kalender, dina tjänster eller privata filer, och innan det skriver eller skickar.</value>
+    <value>Det kan läsa dina kodförråd och din historik. Det frågar innan det läser din e-post, kalender, dina tjänster eller privata filer, och innan det skriver eller skickar.</value>
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own. Under approval_note_import_online: what the imported skills can read in this version. Repos are the person’s own, stored in URnetwork.</comment>
   </data>
   <data name="approval_note_indexer_reads_mail" xml:space="preserve">
@@ -2942,7 +2950,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence in place of Approve, on a computer where nobody can say yes to an agent’s request to use a git repository that isn’t on the person’s list. Settings is the app’s settings page, named as in settings.</comment>
   </data>
   <data name="approval_note_instead_key" xml:space="preserve">
-    <value>Lägg till en godkännandenyckel på den här datorn och godkänn den sedan här.</value>
+    <value>Lägg till en godkännandenyckel på den här datorn och godkänn sedan begäran här.</value>
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). What the person can do in place of approving with the unlock, under the sentence that says why the unlock can't approve this request. Approval key: as in approval_key_title, a key in this computer or a security key plugged into it.</comment>
   </data>
   <data name="approval_note_key_approves" xml:space="preserve">
@@ -3094,7 +3102,7 @@
     <comment>Pending approvals and the card of a request in a run, on Windows, under approval_unlock_code, where the person's approval key approves what an agent on this computer asks for, and not the unlock (approval_note_key_lasting stands over it). The person presses Approve once; the system first asks for the computer's own unlock (Windows Hello) and then, in a second prompt that can't show our words, for the approval key. Said beforehand so that the second prompt is expected. Approval key: as in approval_key_title.</comment>
   </data>
   <data name="approval_unlock_unsupported" xml:space="preserve">
-    <value>URnetwork kan inte be om upplåsning på den här datorn. Godkänn den på en annan av dina enheter.</value>
+    <value>URnetwork kan inte be om upplåsning på den här datorn. Godkänn begäran på en annan av dina enheter.</value>
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. This computer has no way for URnetwork to ask for an unlock (UNLOCK_UNSUPPORTED). Another device: a phone or computer that is signed in to the same network.</comment>
   </data>
   <data name="approval_word_afterwards" xml:space="preserve">
@@ -9221,7 +9229,7 @@ rätt sätt</value>
     <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They have not been erased for days, because another device of the person's, which receives the mail and whose name is not known here, could not reach URnetwork's servers, which it needs for the right time. The person can connect that device.</comment>
   </data>
   <data name="burner_trash_queued" xml:space="preserve">
-    <value>Meddelanden ligger kvar i papperskorgen längre än 30 dagar: en ändring i din e-post är inte sparad än. Anslut alla dina enheter.</value>
+    <value>Meddelanden ligger kvar i papperskorgen längre än 30 dagar: en ändring i din e-post är inte sparad än. Anslut alla dina enheter till internet.</value>
     <comment>A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They have not been erased for days, because a change to the mail, made on one device, has not reached the place where the mail is stored, which may be another of the person's devices. It arrives once those devices are online.</comment>
   </data>
   <data name="burner_trash_unerased.one" xml:space="preserve">
@@ -10637,7 +10645,7 @@ rätt sätt</value>
     <comment>The suspended storage notice offers the existing local storage migration wizard. The command placeholder is a literal command to run on the user's computer.</comment>
   </data>
   <data name="compute_storage_reserve" xml:space="preserve">
-    <value>Reserverat för lagringens kvarhållning</value>
+    <value>Reserverat för att behålla lagrade filer</value>
     <comment>The compute balance page and the compute plan sheets (T7 and T63 to T67 in DESIGN-UI.md): the label of the amount set aside, beside the enclaves' reserves, for the time that stored files may be kept after they are deleted or after the balance ran out.</comment>
   </data>
   <data name="compute_takes_over_app_store" xml:space="preserve">
@@ -19495,7 +19503,7 @@ som körs på communityns enheter i ett stort urval av länder.</value>
     <comment>Connect screen notice (post_quantum_no_exits): the second action, which turns post-quantum encryption off and saves it, as the option's own switch (post_quantum_encryption) does, so the connection can use the location's other exits. Name the option as its label does.</comment>
   </data>
   <data name="private_add_key" xml:space="preserve">
-    <value>Lägg till en nyckel för godkännanden</value>
+    <value>Lägg till en godkännandenyckel</value>
     <comment>Privacy settings button for registering a device key to confirm approvals.</comment>
   </data>
   <data name="private_add_key_confirm" xml:space="preserve">
@@ -23182,7 +23190,7 @@ innehåll i världen</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. A file the sidecar saved on this device is damaged, so it cannot connect; it tries again later.</comment>
   </data>
   <data name="sidecar_state_team_unpaid" xml:space="preserve">
-    <value>Det här teamet är inte betalt än. När det har en Team-plan kan du konfigurera den här enheten.</value>
+    <value>Ingen har betalat för det här teamet än. När det har en Team-plan kan du konfigurera den här enheten.</value>
     <comment>In place of Burner, Bot or the page that sets up a device: this would be the first device of a network that was made a team, and nobody has bought its Team plan yet. Nothing was set up. The person who reads it may be the owner or anybody else in the team.</comment>
   </data>
   <data name="sidecar_state_unavailable" xml:space="preserve">
@@ -25328,7 +25336,7 @@ som det borde vara.</value>
     <comment>The text that the button Contact Support fills in, in the person's words. {reason} is a short code and stays as it is.</comment>
   </data>
   <data name="storage_move_switch" xml:space="preserve">
-    <value>Den här enheten går över, vilket tar ungefär en minut. Du kan läsa allt. Det du skriver nu sparas här och skickas efteråt.</value>
+    <value>Den här enheten byter till den nya lagringen, vilket tar ungefär en minut. Du kan läsa allt. Det du skriver nu sparas här och skickas efteråt.</value>
     <comment>On the second device, near the end of its part.</comment>
   </data>
   <data name="storage_move_title" xml:space="preserve">
@@ -25348,7 +25356,7 @@ som det borde vara.</value>
     <comment>On the second device, near the end of its part: what it had is put together with what is there already.</comment>
   </data>
   <data name="storage_move_trash" xml:space="preserve">
-    <value>De här ligger kvar i papperskorgen på den här enheten och går inte att återställa när den har gått över: {}. Återställ nu det du vill behålla.</value>
+    <value>De här ligger kvar i papperskorgen på den här enheten och går inte att återställa när enheten har bytt till den nya lagringen: {}. Återställ nu det du vill behålla.</value>
     <comment>On the second device, while its part runs. {names} is a list.</comment>
   </data>
   <data name="storage_move_unpaid" xml:space="preserve">
@@ -25400,11 +25408,11 @@ som det borde vara.</value>
     <comment>What a running move waits for: URnetwork's servers.</comment>
   </data>
   <data name="storage_move_wait_session" xml:space="preserve">
-    <value>Den här enheten går över när den här sessionen är pausad eller klar: {}</value>
+    <value>Den här enheten byter till den nya lagringen när den här sessionen är pausad eller klar: {}</value>
     <comment>On the second device. A session is a piece of work with an AI agent; {name} is its title.</comment>
   </data>
   <data name="storage_move_wait_session_more" xml:space="preserve">
-    <value>Den här enheten går över när de här sessionerna är pausade eller klara: {0} och {1} till</value>
+    <value>Den här enheten byter till den nya lagringen när de här sessionerna är pausade eller klara: {0} och {1} till</value>
     <comment>As storage_move_wait_session, for several. {count} is how many there are beside {name}, 1 or more.</comment>
   </data>
   <data name="storage_move_wait_unmetered" xml:space="preserve">
@@ -25696,7 +25704,7 @@ som det borde vara.</value>
     <comment>The page "Restore from an export", for a person whose only device is this one: under the list of the devices in the export, before the person says that none of them is left. 'Let in' is to approve this device</comment>
   </data>
   <data name="storage_restore_other_export" xml:space="preserve">
-    <value>En återställning från en annan export, eller med andra ord, stoppade på den här enheten. Fortsätt med den, eller ge upp den först.</value>
+    <value>En återställning från en annan export, eller med 12 andra ord, stoppade på den här enheten. Fortsätt med den, eller ge upp den först.</value>
     <comment>The page "Restore from an export", for a person whose only device is this one: refused, because an earlier restore stopped here. The person goes on with that one or gives it up</comment>
   </data>
   <data name="storage_restore_retry" xml:space="preserve">
@@ -25936,7 +25944,7 @@ som det borde vara.</value>
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. An item could not be deleted at support. The app's own message is beneath it. {entry} is the item's number, such as 100171.</comment>
   </data>
   <data name="support_delete_text" xml:space="preserve">
-    <value>Supporten tar bort sin kopia av meddelandena, filerna och loggarna. Posten i ditt valv finns kvar.</value>
+    <value>Supporten tar bort sin kopia av meddelandena, filerna och loggarna. Kopian i ditt valv finns kvar.</value>
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. The dialog that asks before an item is deleted: what goes, at support, and what stays, the person's own sealed record of what they sent. The vault is where the person's devices keep it.</comment>
   </data>
   <data name="support_delete_title" xml:space="preserve">
@@ -25960,19 +25968,19 @@ som det borde vara.</value>
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md) on ur.io/app, where nothing can be attached to a message. Support is the support team, not backing. Shown while the person has written nothing yet.</comment>
   </data>
   <data name="support_erase" xml:space="preserve">
-    <value>Radera min post</value>
+    <value>Radera min kopia</value>
     <comment>The Support tab (S1). The button that erases the person's own record of a deleted item.</comment>
   </data>
   <data name="support_erase_done" xml:space="preserve">
-    <value>Din post om #{} är raderad.</value>
+    <value>Din kopia av #{} är raderad.</value>
     <comment>The Support tab (S1). The person's own record of a deleted item is gone. {entry} is the item's number.</comment>
   </data>
   <data name="support_erase_failed" xml:space="preserve">
-    <value>Din post om #{} kunde inte raderas.</value>
+    <value>Din kopia av #{} kunde inte raderas.</value>
     <comment>The Support tab (S1). The person's own record of a deleted item could not be erased. {entry} is the item's number.</comment>
   </data>
   <data name="support_erase_runs" xml:space="preserve">
-    <value>Raderar din post om #{}…</value>
+    <value>Raderar din kopia av #{}…</value>
     <comment>The Support tab (S1). The person's own record of a deleted item is being erased from their devices. {entry} is the item's number.</comment>
   </data>
   <data name="support_erase_team" xml:space="preserve">
@@ -25980,11 +25988,11 @@ som det borde vara.</value>
     <comment>The Support tab (S1). A note under the erasure of a person's own record: their team's record keeps one line that the item existed, until an admin of the team erases it.</comment>
   </data>
   <data name="support_erase_text" xml:space="preserve">
-    <value>Supporten har tagit bort sin kopia av #{}. Ditt valv har fortfarande din egen post. Raderingen kan inte ångras.</value>
+    <value>Supporten har tagit bort sin kopia av #{}. Ditt valv har fortfarande din egen kopia. Raderingen kan inte ångras.</value>
     <comment>The Support tab (S1). Under "Erase your record too?". {entry} is the item's number, such as 100171.</comment>
   </data>
   <data name="support_erase_title" xml:space="preserve">
-    <value>Radera även din post?</value>
+    <value>Radera även din kopia?</value>
     <comment>The Support tab (S1). A sheet after an item was deleted at support: it asks whether to erase the person's own record of it too. The record is the copy their own devices keep in their vault.</comment>
   </data>
   <data name="support_exposed" xml:space="preserve">
@@ -27964,11 +27972,11 @@ som det borde vara.</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Asked before all unsaved changes are thrown away.</comment>
   </data>
   <data name="team_rules_effect_approve" xml:space="preserve">
-    <value>Godkänna förfrågningar om {0}: {1}</value>
+    <value>Godkänna begäranden om {0}: {1}</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the review of changed rules, under a person: they may approve what others ask for. It goes with team_rules_effect_ask, “Ask for {what}: {ways}”. {what} is a device or a tag, {ways} are kinds of access.</comment>
   </data>
   <data name="team_rules_effect_approve_own" xml:space="preserve">
-    <value>Godkänna sina egna förfrågningar om {0}: {1}</value>
+    <value>Godkänna sina egna begäranden om {0}: {1}</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the review of changed rules, under a person: what they ask for needs nobody else’s yes. It goes with team_rules_effect_approve, “Approve requests for {what}: {ways}”. {what} is a device or a tag, {ways} are kinds of access.</comment>
   </data>
   <data name="team_rules_effect_ask" xml:space="preserve">
@@ -29443,7 +29451,7 @@ som det borde vara.</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: it used what the person allows.</comment>
   </data>
   <data name="tuning_pause_lost" xml:space="preserve">
-    <value>Det sista försöket gick förlorat och kan ha debiterats</value>
+    <value>Det senaste försöket gick förlorat och kan ha debiterats</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the answer to a call was lost, and the call may have been paid, so nothing asks again until the person goes on.</comment>
   </data>
   <data name="tuning_pause_outage" xml:space="preserve">
@@ -30297,7 +30305,7 @@ som det borde vara.</value>
     <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. In a team, after the code was entered.</comment>
   </data>
   <data name="waiting_code_after" xml:space="preserve">
-    <value>Din återställningskod godkänner den här enheten efter {} timmar. Fram till dess kan dina andra enheter stoppa det. Då behöver du koden igen.</value>
+    <value>Din återställningskod godkänner den här enheten efter {} timmar. Fram till dess kan dina andra enheter stoppa det. När tiden har gått behöver du koden igen.</value>
     <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Above the field for the code. The person enters the same code a second time after the wait.</comment>
   </data>
   <data name="waiting_code_again" xml:space="preserve">

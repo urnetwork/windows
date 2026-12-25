@@ -1642,7 +1642,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before what the agent does before it finishes a branch: bringing it up to date, resolving a conflict.</comment>
   </data>
   <data name="approval_field_drafts_cost" xml:space="preserve">
-    <value>Gharama ya ziada kwa kila utekelezaji</value>
+    <value>Gharama ya ziada kwa kila uendeshaji</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before an amount: the most the drafts add to a run’s cost.</comment>
   </data>
   <data name="approval_field_drafts_model" xml:space="preserve">
@@ -2102,7 +2102,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before an amount: the most one check of an agent’s work by another model can cost.</comment>
   </data>
   <data name="approval_field_review_hold" xml:space="preserve">
-    <value>Kiasi kilichotengwa kwa ukaguzi mara mbili kwa kila utekelezaji</value>
+    <value>Kiasi kilichotengwa kwa ukaguzi mara mbili kwa kila uendeshaji</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before an amount set aside for checking an agent’s work.</comment>
   </data>
   <data name="approval_field_reviewer" xml:space="preserve">
@@ -2306,7 +2306,7 @@
     <comment>Settings &gt; Privacy on Windows, in the question before the approval key is made, after approval_key_none_hello. Windows shows its own prompt (Windows Hello) two times in a row, first to make the key and then because the new key signs once. Said beforehand, so that the second prompt doesn't look like a failure of the first.</comment>
   </data>
   <data name="approval_key_added" xml:space="preserve">
-    <value>Ufunguo wa kuidhinisha umeongezwa. Sasa jaribu tena.</value>
+    <value>Ufunguo wa idhini umeongezwa. Sasa jaribu tena.</value>
     <comment>ur.io in a browser, on ur.io alone. A card that stands where something must be confirmed with an approval key, and this browser has none. The approval key is a passkey that the browser makes for ur.io. It is there now; the person presses the button of their act again.</comment>
   </data>
   <data name="approval_key_adding" xml:space="preserve">
@@ -2318,7 +2318,7 @@
     <comment>Settings &gt; Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. The phone could not read or use the key at this moment.</comment>
   </data>
   <data name="approval_key_first" xml:space="preserve">
-    <value>Ongeza kwanza ufunguo wa kuidhinisha</value>
+    <value>Ongeza kwanza ufunguo wa idhini</value>
     <comment>ur.io in a browser, on ur.io alone. A card that stands where something must be confirmed with an approval key, and this browser has none. The approval key is a passkey that the browser makes for ur.io. The card’s title.</comment>
   </data>
   <data name="approval_key_hello_lost" xml:space="preserve">
@@ -2385,9 +2385,13 @@
     <value>Ukiwa na ufunguo wa usalama wenye kisoma alama za vidole, kompyuta hii inaweza kuidhinisha mabadiliko yenyewe. Uchomeke, kisha uuongeze.</value>
     <comment>Settings &gt; Privacy on Linux, the approval key: a USB security key with a fingerprint reader, which confirms what the person approves. What it is for and what to do first, before the person adds one. approval_key_none_computer is the same on a Mac.</comment>
   </data>
+  <data name="approval_key_only_computer" xml:space="preserve">
+    <value>Ikiwa hiki ndicho kifaa chako pekee, baada ya hapo hakitaweza kuidhinisha kingine kwa hadi mwaka mmoja.</value>
+    <comment>Settings &gt; Privacy on Windows, in the question before the approval key is made, after approval_key_hello_lost, in the same paragraph: 'then' is after the key was lost. This computer then can't let another device into the person's network, which is to approve it and not to open a door, and can't add a new key by itself. It still approves its own agents' requests with the person's Windows sign-in, so the sentence must not say that nothing can be approved. The network counts on the lost key until another device removes it or until it expires, a year after it was made. 'It' is this device. Phones have approval_key_only_device.</comment>
+  </data>
   <data name="approval_key_only_device" xml:space="preserve">
     <value>Ikiwa hiki ndicho kifaa chako pekee, baada ya hapo hutaweza kuidhinisha chochote kwa hadi mwaka mmoja.</value>
-    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On Windows it follows approval_key_hello_lost, in the question before the key is made.</comment>
+    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On the iPhone it follows approval_key_passcode, whose end is that the passcode was turned off. For phones alone: a computer still approves its own agents' requests without the key (approval_key_only_computer).</comment>
   </data>
   <data name="approval_key_passcode" xml:space="preserve">
     <value>Ukizima nambari ya siri, ufunguo huu utapotea, na ni kifaa kingine tu kinachoweza kuubadilisha.</value>
@@ -2424,6 +2428,10 @@
   <data name="approval_key_screen_lock" xml:space="preserve">
     <value>Ukizima kufuli ya skrini, ufunguo huu utapotea, na ni kifaa kingine tu kinachoweza kuubadilisha.</value>
     <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Before the person makes a key, on the page and in the question that asks them: the phone destroys the key when its screen lock is turned off, and can't make a new one by itself. The iPhone says approval_key_passcode.</comment>
+  </data>
+  <data name="approval_key_security_lost" xml:space="preserve">
+    <value>Ukipoteza ufunguo huu wa usalama, ni kifaa kingine tu kinachoweza kuubadilisha. Ikiwa hiki ndicho kifaa chako pekee, baada ya hapo hakitaweza kuidhinisha kingine kwa hadi mwaka mmoja.</value>
+    <comment>Settings &gt; Privacy on Linux, in the question before the approval key is made, after approval_key_none_security. A warning: the key is a USB security key with a fingerprint reader. Once it is lost, this computer can't add a new one by itself, and can't let another device into the person's network, which is to approve it and not to open a door. The network counts on the lost key until another device removes it or until it expires, a year after it was made. 'It' in the second sentence is this device.</comment>
   </data>
   <data name="approval_key_title" xml:space="preserve">
     <value>Ufunguo wa idhini</value>
@@ -2786,8 +2794,8 @@
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
   </data>
   <data name="approval_note_does_recover_same_code" xml:space="preserve">
-    <value>Kifaa hiki kilipata ufikiaji kwa msimbo uleule wa urejeshaji, kwa hiyo kukataa hakusimamishi urejeshaji huu. Baada ya hapo kifaa kipya kitahitaji pia saini ya msimamizi. Mmiliki mwingine anaweza kuusimamisha.</value>
-    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that the same code let in earlier: either the Owner’s own device or that of a thief, which nobody can tell. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
+    <value>Kifaa hiki kilipata ufikiaji kwa mojawapo ya misimbo ya urejeshaji ya mtu huyu, kwa hiyo kukataa hakusimamishi urejeshaji huu. Baada ya hapo kifaa kipya kitahitaji pia saini ya msimamizi. Mmiliki mwingine anaweza kuusimamisha, au kifaa cha mtu huyu kilichopata ufikiaji kwa njia nyingine.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that one of that Owner’s codes let in earlier, this one or an older one: either the Owner’s own device or that of a thief, which nobody can tell. this person = the Owner whose code it is. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
   </data>
   <data name="approval_note_does_recover_signed" xml:space="preserve">
     <value>Kifaa kipya kinapata ufikiaji siku tatu zikipita na wasimamizi wa kutosha wakitia saini, isipokuwa mmiliki au msimamizi asimamishe.</value>
@@ -7813,7 +7821,7 @@ kwa njia sahihi</value>
     <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. A switch: its cost for the next 30 days is set aside from the balance each time a month begins.</comment>
   </data>
   <data name="burner_indexer_reserve_line" xml:space="preserve">
-    <value>Hutengwa kutoka salio lako kwa kiindeksi hiki pekee. Kikisimama mapema, salio linarudi.</value>
+    <value>Hutengwa kutoka salio lako kwa kiindeksi hiki pekee. Kikisimama mapema, kiasi kilichobaki kinarudi.</value>
     <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Under the switch that sets its cost for a month aside from the balance.</comment>
   </data>
   <data name="burner_indexer_reserved" xml:space="preserve">
@@ -9569,7 +9577,7 @@ kwa njia sahihi</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. On AWS's card, under an enclave line: where AWS runs the enclaves. US East (Ohio) and Europe (Ireland) are AWS's own region names; keep them as written.</comment>
   </data>
   <data name="cloud_aws_sign_in_console" xml:space="preserve">
-    <value>Unaingia kwenye AWS kupitia dashibodi yake yenyewe, kamwe si katika programu hii.</value>
+    <value>Unaingia kwenye AWS kupitia konsoli yake yenyewe, kamwe si katika programu hii.</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. On AWS's card: on AWS the person signs in only in AWS's own web console, never in the app (CL3).</comment>
   </data>
   <data name="cloud_choose" xml:space="preserve">
@@ -9961,7 +9969,7 @@ kwa njia sahihi</value>
     <comment>Account &gt; Compute balance (T7) before it is built: one line, under Coming soon, on what it will show. All time as in since the network's first charge.</comment>
   </data>
   <data name="coming_plans_line" xml:space="preserve">
-    <value>Mipango yako mwenyewe ya ChatGPT na Grok: ingia mara moja, na utumie miundo yake kwenye Bot katika vifaa vyako vyote.</value>
+    <value>Mipango yako mwenyewe ya ChatGPT na Grok: ingia mara moja, na utumie modeli zake kwenye Bot katika vifaa vyako vyote.</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Before the sdk serves the screen: one line, under Coming soon, on what it will do.</comment>
   </data>
   <data name="coming_soon" xml:space="preserve">
@@ -10149,7 +10157,7 @@ kwa njia sahihi</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why the button is off: the disclosure above it has to be read first.</comment>
   </data>
   <data name="compute_launch_reserve" xml:space="preserve">
-    <value>Hifadhi nafasi ya mwezi huu</value>
+    <value>Tenga fedha za mwezi huu</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a switch that sets the next 30 days' cost of an enclave aside from the balance.</comment>
   </data>
   <data name="compute_launch_seller" xml:space="preserve">
@@ -10205,7 +10213,7 @@ kwa njia sahihi</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the monthly plan's line: it is billed through Apple's App Store (keep the name as is), where its person changes or ends it.</comment>
   </data>
   <data name="compute_monthly_card" xml:space="preserve">
-    <value>Hulipwa kwa kadi. Ibadilishe au uikomeshe hapa.</value>
+    <value>Hulipwa kwa kadi. Ubadilishe au uukomeshe hapa.</value>
     <comment>On ur.io/app, Compute balance and the plan sheets (T7, T63, T64 in DESIGN-UI.md): the plan was bought by card on this website. A row that opens the page where the plan is changed or ended. The apps say compute_monthly_stripe, which names the website.</comment>
   </data>
   <data name="compute_monthly_google_play" xml:space="preserve">
@@ -10213,7 +10221,7 @@ kwa njia sahihi</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the monthly plan's line: it is billed through Google Play (keep the name as is), where its person changes or ends it.</comment>
   </data>
   <data name="compute_monthly_stripe" xml:space="preserve">
-    <value>Hulipwa kwa kadi kwenye ur.io: ibadilishe au uikomeshe huko.</value>
+    <value>Hulipwa kwa kadi kwenye ur.io: ubadilishe au uukomeshe huko.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the plan was bought by card on the website ur.io, and is changed or ended there.</comment>
   </data>
   <data name="compute_next_spent" xml:space="preserve">
@@ -10265,7 +10273,7 @@ kwa njia sahihi</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: under the line that a plan is on or that credit was added, when a payment page that this person opened may still be open. That page can still take money, and the app can’t close it. The person may not have paid yet, so a translation must not say that they are charged again.</comment>
   </data>
   <data name="compute_pay_credit_came" xml:space="preserve">
-    <value>Salio limeongezwa kwenye mizani.</value>
+    <value>Fedha zimeongezwa kwenye salio.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after someone went to pay for credit, the network’s balance shows that credit was added. The balance as it is now stands under it. Another member may have paid for that credit, so a translation must not say that this person’s payment went through.</comment>
   </data>
   <data name="compute_pay_daily_limit" xml:space="preserve">
@@ -10637,7 +10645,7 @@ kwa njia sahihi</value>
     <comment>The suspended storage notice offers the existing local storage migration wizard. The command placeholder is a literal command to run on the user's computer.</comment>
   </data>
   <data name="compute_storage_reserve" xml:space="preserve">
-    <value>Imehifadhiwa kwa utunzaji wa hifadhi</value>
+    <value>Imetengwa kwa utunzaji wa hifadhi</value>
     <comment>The compute balance page and the compute plan sheets (T7 and T63 to T67 in DESIGN-UI.md): the label of the amount set aside, beside the enclaves' reserves, for the time that stored files may be kept after they are deleted or after the balance ran out.</comment>
   </data>
   <data name="compute_takes_over_app_store" xml:space="preserve">
@@ -10745,11 +10753,11 @@ kwa njia sahihi</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). Renews the first value</comment>
   </data>
   <data name="compute_tier_reserve" xml:space="preserve">
-    <value>Hifadhi kwa mwezi huu · {} kwa siku 30</value>
+    <value>Tenga fedha za mwezi huu · {} kwa siku 30</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). Reserve this month · the first value for 30 days</comment>
   </data>
   <data name="compute_tier_reserved" xml:space="preserve">
-    <value>Imehifadhiwa hadi {0} · {1}</value>
+    <value>Imetengwa hadi {0} · {1}</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). Reserved until the first value · the second value</comment>
   </data>
   <data name="compute_tier_retention" xml:space="preserve">
@@ -10873,7 +10881,7 @@ kwa njia sahihi</value>
     <comment>On ur.io in a browser, on Settings, in the question before an Owner deletes their whole Team, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms: the Team goes for every person in it.</comment>
   </data>
   <data name="confirm_save_team_roles" xml:space="preserve">
-    <value>Kwa hili unawasha kabisa majukumu ya timu yenyewe.</value>
+    <value>Kwa hili unawasha majukumu ya timu yenyewe kwa kudumu.</value>
     <comment>On ur.io in a browser, in the question 'Turn on the team's own roles?'. It stands above the buttons Cancel and Confirm with your passkey, and says what the passkey confirms: the team can make roles of its own from now on, and nobody can turn that off again.</comment>
   </data>
   <data name="confirm_with_passkey" xml:space="preserve">
@@ -11901,15 +11909,15 @@ kwa njia sahihi</value>
     <comment>The same page, right after each of the three sentences delete_account_storage_*. A copy exported from the app opens only with keys that go with the account, so the person has to save what they want to keep in another way, before they delete.</comment>
   </data>
   <data name="delete_account_storage_either" xml:space="preserve">
-    <value>Ikiwa mtandao wako binafsi una barua pepe, maelezo ya kuingia yaliyohifadhiwa, vipindi vya boti au faili, utazipoteza kabisa: kile URnetwork inachohifadhi na kilicho kwenye kifaa hiki kinafutwa, na programu haitaweza tena kufungua kilicho kwenye vifaa vyako vingine.</value>
+    <value>Ikiwa mtandao wako binafsi una barua pepe, maelezo ya kuingia yaliyohifadhiwa, vipindi vya Bot au faili, utazipoteza kabisa: kile URnetwork inachohifadhi na kilicho kwenye kifaa hiki kinafutwa, na programu haitaweza tena kufungua kilicho kwenye vifaa vyako vingine.</value>
     <comment>The page that deletes the person's account, under the question and before the delete button. One sentence for both places: it isn't known where these things are, or whether there are any, or a part is in each place. “Personal network” is the person's own, not a Team's.</comment>
   </data>
   <data name="delete_account_storage_hosted" xml:space="preserve">
-    <value>Barua pepe zako, maelezo ya kuingia yaliyohifadhiwa, vipindi vya boti na faili zako kwenye URnetwork hufutwa kabisa. Hakuna anayeweza kuzirudisha.</value>
+    <value>Barua pepe zako, maelezo ya kuingia yaliyohifadhiwa, vipindi vya Bot na faili zako kwenye URnetwork hufutwa kabisa. Hakuna anayeweza kuzirudisha.</value>
     <comment>The page that deletes the person's account, under the question and before the delete button. Their mail, saved logins, bot sessions and files are stored by URnetwork, which deletes them with the account, with no way back.</comment>
   </data>
   <data name="delete_account_storage_own_devices" xml:space="preserve">
-    <value>Barua pepe zako, maelezo ya kuingia yaliyohifadhiwa, vipindi vya boti na faili zako ziko kwenye vifaa vyako mwenyewe, na URnetwork haina nakala. Kufuta akaunti kunazifuta kabisa kwenye kifaa hiki. Kwenye vifaa vyako vingine zinabaki hadi uzifute huko, lakini programu haitaweza kuzifungua tena.</value>
+    <value>Barua pepe zako, maelezo ya kuingia yaliyohifadhiwa, vipindi vya Bot na faili zako ziko kwenye vifaa vyako mwenyewe, na URnetwork haina nakala. Kufuta akaunti kunazifuta kabisa kwenye kifaa hiki. Kwenye vifaa vyako vingine zinabaki hadi uzifute huko, lakini programu haitaweza kuzifungua tena.</value>
     <comment>The page that deletes the person's account, under the question and before the delete button. The same things are stored on the person's own devices alone. Never say that removing the app erases them.</comment>
   </data>
   <data name="delete_account_subscription_app_store" xml:space="preserve">
@@ -15350,7 +15358,7 @@ kwa njia sahihi</value>
     <comment>Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Under the field, when what was typed is no amount.</comment>
   </data>
   <data name="go_app_budget_body" xml:space="preserve">
-    <value>Kiasi ambacho {} inaweza kutumia kwa siku kwenye miundo ya AI, utafutaji wa wavuti na enclave. Hutoka kwenye salio lako.</value>
+    <value>Kiasi ambacho {} inaweza kutumia kwa siku kwenye modeli za AI, utafutaji wa wavuti na enclave. Hutoka kwenye salio lako.</value>
     <comment>Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. On the sheet where the amount is typed.</comment>
   </data>
   <data name="go_app_budget_field" xml:space="preserve">
@@ -15466,7 +15474,7 @@ kwa njia sahihi</value>
     <comment>Android Go apps (T73 to T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why nothing was done.</comment>
   </data>
   <data name="go_app_error_rules" xml:space="preserve">
-    <value>Sheria za mtandao wako haziruhusu hili.</value>
+    <value>Kanuni za mtandao wako haziruhusu hili.</value>
     <comment>Android Go apps (T75, T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why nothing was published.</comment>
   </data>
   <data name="go_app_errors" xml:space="preserve">
@@ -17665,7 +17673,7 @@ kutumia ili kuthibitisha utambulisho wako.</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under URnetwork or an exit: what the AI company sees.</comment>
   </data>
   <data name="models_exits_tee" xml:space="preserve">
-    <value>Mtoa huduma haoni kamwe anwani yako: wakala wa URnetwork ndiye huiita</value>
+    <value>Mtoa huduma haoni kamwe anwani yako: dalali wa URnetwork ndiye humwita</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. For a provider whose models run in a TEE: URnetwork's broker calls the provider, so the provider never sees the person's address; the way chosen covers only the path to the broker.</comment>
   </data>
   <data name="models_exits_title" xml:space="preserve">
@@ -18461,7 +18469,7 @@ kutumia ili kuthibitisha utambulisho wako.</value>
     <comment>Settings &gt; Other devices, the plan: the title over the security keys that go with the device. Each has a switch</comment>
   </data>
   <data name="other_device_kind_delegation" xml:space="preserve">
-    <value>Ruhusa iliyotolewa</value>
+    <value>Ruhusa ambayo kifaa kilitoa</value>
     <comment>Settings &gt; Other devices, the plan: a line for permission the device had given to another</comment>
   </data>
   <data name="other_device_kind_recovery" xml:space="preserve">
@@ -18653,7 +18661,7 @@ kutumia ili kuthibitisha utambulisho wako.</value>
     <comment>Android Model providers and the charge summary on Compute balance. The provider changed or the choice couldn’t be verified. Review it again.</comment>
   </data>
   <data name="overrun_charged" xml:space="preserve">
-    <value>{0} ametoza {1}. Ziada {2} · {3}</value>
+    <value>{0} ametoza {1}. Imezidi bajeti kwa {2} · {3}</value>
     <comment>Android Model providers and the charge summary on Compute balance. {provider} charged {amount}. {over} over budget · {budget} {provider} is a direct model provider name. {amount} is a USD amount already formatted. {over} is the excess in USD. {budget} is a budget description.</comment>
   </data>
   <data name="overrun_daily" xml:space="preserve">
@@ -18697,7 +18705,7 @@ kutumia ili kuthibitisha utambulisho wako.</value>
     <comment>The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: over the list of providers when none of them is stopped or paused.</comment>
   </data>
   <data name="overrun_notice" xml:space="preserve">
-    <value>Ombi la {0} · {1} ilikuwa imebaki {2}.</value>
+    <value>Mwito wa {0} · {1} ilikuwa imebaki {2}.</value>
     <comment>Android Model providers and the charge summary on Compute balance. {amount} for a call · {budget} had {left} left. {amount} is a USD amount already formatted. {budget} is a budget description. {left} is the reserved USD amount.</comment>
   </data>
   <data name="overrun_pause_title" xml:space="preserve">
@@ -18733,7 +18741,7 @@ kutumia ili kuthibitisha utambulisho wako.</value>
     <comment>Android Model providers and the charge summary on Compute balance. Served {model} · Declared {declared} {model} is a served model. {declared} is the declared model.</comment>
   </data>
   <data name="overrun_since" xml:space="preserve">
-    <value>{0} · mara {1} juu ya bajeti tangu jibu</value>
+    <value>{0} · bajeti imevukwa mara {1} tangu jibu lako</value>
     <comment>Android Model providers and the charge summary on Compute balance. {provider} · {count} over budget since your answer {provider} is a direct model provider name. {count} is the overrun count.</comment>
   </data>
   <data name="overrun_stop" xml:space="preserve">
@@ -18769,7 +18777,7 @@ kutumia ili kuthibitisha utambulisho wako.</value>
     <comment>Android Model providers and the charge summary on Compute balance. {provider} charged past your budget {provider} is a direct model provider name.</comment>
   </data>
   <data name="overrun_total" xml:space="preserve">
-    <value>Siku 30 zilizopita · mara {0} juu ya bajeti · ziada {1}</value>
+    <value>Siku 30 zilizopita · bajeti imevukwa mara {0} · jumla ya ziada {1}</value>
     <comment>Android Model providers and the charge summary on Compute balance. Last 30 days · {count} over budget · {amount} total excess {count} is the overrun count. {amount} is a USD amount already formatted.</comment>
   </data>
   <data name="overrun_unread" xml:space="preserve">
@@ -19494,7 +19502,7 @@ inayoendeshwa kwenye vifaa vya jamii katika nchi nyingi.</value>
     <comment>Connect screen notice (post_quantum_no_exits): the second action, which turns post-quantum encryption off and saves it, as the option's own switch (post_quantum_encryption) does, so the connection can use the location's other exits. Name the option as its label does.</comment>
   </data>
   <data name="private_add_key" xml:space="preserve">
-    <value>Ongeza ufunguo wa kuidhinisha</value>
+    <value>Ongeza ufunguo wa idhini</value>
     <comment>Privacy settings button for registering a device key to confirm approvals.</comment>
   </data>
   <data name="private_add_key_confirm" xml:space="preserve">
@@ -22725,15 +22733,15 @@ maudhui ya dunia</value>
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. This device's sign-in is of an older kind, which can't set up. The person signs out and in again.</comment>
   </data>
   <data name="set_up_free_plan" xml:space="preserve">
-    <value>Kwenye mpango wako, kila kifaa huhifadhi barua pepe na vipindi vyake. Haviwi pamoja kati ya vifaa. Ukipoteza kifaa hiki au ukifuta programu, vitapotea.</value>
+    <value>Kwenye mpango wako, kila kifaa huhifadhi barua pepe na vipindi vyake. Havishirikiwi kati ya vifaa. Ukipoteza kifaa hiki au ukifuta programu, vitapotea.</value>
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. On a phone or tablet.</comment>
   </data>
   <data name="set_up_free_plan_browser" xml:space="preserve">
-    <value>Kwenye mpango wako, kila kifaa huhifadhi barua pepe na vipindi vyake. Haviwi pamoja kati ya vifaa. Ukipoteza kifaa hiki au ukifuta data ya tovuti hii, vitapotea.</value>
+    <value>Kwenye mpango wako, kila kifaa huhifadhi barua pepe na vipindi vyake. Havishirikiwi kati ya vifaa. Ukipoteza kifaa hiki au ukifuta data ya tovuti hii, vitapotea.</value>
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. In a web browser.</comment>
   </data>
   <data name="set_up_free_plan_computer" xml:space="preserve">
-    <value>Kwenye mpango wako, kila kifaa huhifadhi barua pepe na vipindi vyake. Haviwi pamoja kati ya vifaa. Ukipoteza kompyuta hii, vitapotea.</value>
+    <value>Kwenye mpango wako, kila kifaa huhifadhi barua pepe na vipindi vyake. Havishirikiwi kati ya vifaa. Ukipoteza kompyuta hii, vitapotea.</value>
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. On a computer.</comment>
   </data>
   <data name="set_up_intro" xml:space="preserve">
@@ -23343,7 +23351,7 @@ maudhui ya dunia</value>
     <comment>Signing out of the desktop app, in place of the question what goes with it: the part of the app or of ur that runs Burner and Bot does not answer, so the app does not know what would stay. The buttons are "Try again", "Sign out and leave it here" and Cancel.</comment>
   </data>
   <data name="sign_out_offline" xml:space="preserve">
-    <value>Uko nje ya mtandao, kwa hivyo kifaa hiki kinabaki kuwa mojawapo ya vifaa vyako. Funguo zake na kilichohifadhi vinabaki hapa, na utavikuta ukiingia tena hapa. Ili kuondoa kifaa hiki, toka ukiwa mtandaoni.</value>
+    <value>Uko nje ya mtandao, kwa hivyo kifaa hiki kinabaki kuwa mojawapo ya vifaa vyako. Funguo zake na vilivyohifadhiwa ndani yake vinabaki hapa, na utavikuta ukiingia tena hapa. Ili kuondoa kifaa hiki, toka ukiwa mtandaoni.</value>
     <comment>In place of the question when there is no connection: only the sign-in on this device ends. The buttons are "Sign out and leave it here" and Cancel.</comment>
   </data>
   <data name="sign_out_own_ur" xml:space="preserve">
@@ -25003,7 +25011,7 @@ kama inavyopaswa kuwa.</value>
     <comment>Button under storage_move_ask_body; beside it not_now.</comment>
   </data>
   <data name="storage_move_ask_body" xml:space="preserve">
-    <value>Kilicho kwenye kifaa hiki ({}) kitajiunga na kilichopo huko tayari, kikiwa kimesimbwa kwa njia fiche ili vifaa vyako pekee viweze kukisoma. Mipangilio ya mtandao wako ndiyo inayotumika. Sheria, lebo na vikundi vya kifaa hiki chenyewe havihamishwi; bado unaweza kuvisoma kwenye faili.</value>
+    <value>Kilicho kwenye kifaa hiki ({}) kitajiunga na kilichopo huko tayari, kikiwa kimesimbwa kwa njia fiche ili vifaa vyako pekee viweze kukisoma. Mipangilio ya mtandao wako ndiyo inayotumika. Kanuni, lebo na vikundi vya kifaa hiki chenyewe havihamishwi; bado unaweza kuvisoma kwenye faili.</value>
     <comment>Under storage_move_ask_title. {size} is what the device holds.</comment>
   </data>
   <data name="storage_move_ask_title" xml:space="preserve">
@@ -25327,7 +25335,7 @@ kama inavyopaswa kuwa.</value>
     <comment>The text that the button Contact Support fills in, in the person's words. {reason} is a short code and stays as it is.</comment>
   </data>
   <data name="storage_move_switch" xml:space="preserve">
-    <value>Kifaa hiki kinabadilika, jambo linalochukua takriban dakika moja. Unaweza kusoma kila kitu. Unachoandika sasa kinahifadhiwa hapa na kutumwa baadaye.</value>
+    <value>Kifaa hiki kinahamia kwenye hifadhi mpya, jambo linalochukua takriban dakika moja. Unaweza kusoma kila kitu. Unachoandika sasa kinahifadhiwa hapa na kutumwa baadaye.</value>
     <comment>On the second device, near the end of its part.</comment>
   </data>
   <data name="storage_move_title" xml:space="preserve">
@@ -25347,7 +25355,7 @@ kama inavyopaswa kuwa.</value>
     <comment>On the second device, near the end of its part: what it had is put together with what is there already.</comment>
   </data>
   <data name="storage_move_trash" xml:space="preserve">
-    <value>Hivi bado viko kwenye tupio la kifaa hiki na haviwezi kurejeshwa kifaa kikishabadilika: {}. Rejesha sasa unachotaka kubaki nacho.</value>
+    <value>Hivi bado viko kwenye tupio la kifaa hiki na haviwezi kurejeshwa kifaa kikishahamia kwenye hifadhi mpya: {}. Rejesha sasa unachotaka kubaki nacho.</value>
     <comment>On the second device, while its part runs. {names} is a list.</comment>
   </data>
   <data name="storage_move_unpaid" xml:space="preserve">
@@ -25399,11 +25407,11 @@ kama inavyopaswa kuwa.</value>
     <comment>What a running move waits for: URnetwork's servers.</comment>
   </data>
   <data name="storage_move_wait_session" xml:space="preserve">
-    <value>Kifaa hiki kitabadilika kipindi hiki kikisitishwa au kikimalizika: {}</value>
+    <value>Kifaa hiki kitahamia kwenye hifadhi mpya kipindi hiki kikisitishwa au kikimalizika: {}</value>
     <comment>On the second device. A session is a piece of work with an AI agent; {name} is its title.</comment>
   </data>
   <data name="storage_move_wait_session_more" xml:space="preserve">
-    <value>Kifaa hiki kitabadilika vipindi hivi vikisitishwa au vikimalizika: {0} na vingine {1}</value>
+    <value>Kifaa hiki kitahamia kwenye hifadhi mpya vipindi hivi vikisitishwa au vikimalizika: {0} na vingine {1}</value>
     <comment>As storage_move_wait_session, for several. {count} is how many there are beside {name}, 1 or more.</comment>
   </data>
   <data name="storage_move_wait_unmetered" xml:space="preserve">
@@ -25643,7 +25651,7 @@ kama inavyopaswa kuwa.</value>
     <comment>The page "Restore from an export", for a person whose only device is this one: refused, because there is storage on this device already. 'Another program' is another program of this app, such as its command line</comment>
   </data>
   <data name="storage_restore_indexer_app" xml:space="preserve">
-    <value>Uhamishaji huu umetoka kwenye kielezo cha hifadhi. Hauwezi kurejeshwa kwenye kifaa hiki.</value>
+    <value>Uhamishaji huu umetoka kwenye kiindeksi cha hifadhi. Hauwezi kurejeshwa kwenye kifaa hiki.</value>
     <comment>The page "Restore from an export", for a person whose only device is this one: refused. A store indexer is a server that kept the network's storage</comment>
   </data>
   <data name="storage_restore_known_app" xml:space="preserve">
@@ -25695,7 +25703,7 @@ kama inavyopaswa kuwa.</value>
     <comment>The page "Restore from an export", for a person whose only device is this one: under the list of the devices in the export, before the person says that none of them is left. 'Let in' is to approve this device</comment>
   </data>
   <data name="storage_restore_other_export" xml:space="preserve">
-    <value>Urejeshaji wa uhamishaji mwingine, au kwa maneno mengine, ulisimama kwenye kifaa hiki. Endelea na huo, au uuache kwanza.</value>
+    <value>Urejeshaji wa uhamishaji mwingine, au uliotumia maneno 12 tofauti, ulisimama kwenye kifaa hiki. Endelea na huo, au uuache kwanza.</value>
     <comment>The page "Restore from an export", for a person whose only device is this one: refused, because an earlier restore stopped here. The person goes on with that one or gives it up</comment>
   </data>
   <data name="storage_restore_retry" xml:space="preserve">
@@ -26663,7 +26671,7 @@ kama inavyopaswa kuwa.</value>
     <comment>Team (TM1). The row for the team's seats and bill.</comment>
   </data>
   <data name="team_change_compromised" xml:space="preserve">
-    <value>Kifaa kilipotea au kiliibwa, kwa hiyo kilichosaini nacho kimezuiwa.</value>
+    <value>Kifaa kilipotea au kiliibwa, kwa hiyo yale kiliyotia saini pia yamezuiwa.</value>
     <comment>A change by the team’s admins that waits for another admin (TM7): the removal of a device that somebody else may have used.</comment>
   </data>
   <data name="team_change_device_admit" xml:space="preserve">
@@ -26823,7 +26831,7 @@ kama inavyopaswa kuwa.</value>
     <comment>Android Account and Team deletion, A3. Deleting this Team removes its unsaved Bittensor key from this device. URnetwork can’t recover it.</comment>
   </data>
   <data name="team_delete_storage" xml:space="preserve">
-    <value>Barua pepe za timu, maelezo ya kuingia yaliyohifadhiwa, vipindi vya boti na faili kwenye URnetwork hufutwa kabisa. Hakuna anayeweza kuzirudisha.</value>
+    <value>Barua pepe za timu, maelezo ya kuingia yaliyohifadhiwa, vipindi vya Bot na faili kwenye URnetwork hufutwa kabisa. Hakuna anayeweza kuzirudisha.</value>
     <comment>The question before a whole Team is deleted (A3, TM1). The Team's own mail, saved logins, bot sessions and files are deleted with it, with no way back.</comment>
   </data>
   <data name="team_domain_add" xml:space="preserve">
@@ -27015,7 +27023,7 @@ kama inavyopaswa kuwa.</value>
     <comment>Making or changing a team’s own role (Team, Roles): under the switch For people (team_own_role_people) or For devices (team_own_role_devices) while the other one is off. This one can’t be turned off then, since a role has to be for something.</comment>
   </data>
   <data name="team_own_role_halves" xml:space="preserve">
-    <value>Mtu anayeongezwa kwenye jukumu hupata ufikiaji wake mara moja. Hupata haki zake wamiliki na wasimamizi wakishatia saini tu.</value>
+    <value>Mtu anayeongezwa kwenye jukumu hupata ufikiaji wake mara moja. Hupata haki zake pale tu wamiliki na wasimamizi wanapokuwa wametia saini.</value>
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. A role’s page, under “Can manage”. The most important sentence of the page: the access comes at once, the right to manage only once enough people have signed.</comment>
   </data>
   <data name="team_own_role_has_rights" xml:space="preserve">
@@ -27243,7 +27251,7 @@ kama inavyopaswa kuwa.</value>
     <comment>Team, identity provider (TM8). What the company's sign-in does not do.</comment>
   </data>
   <data name="team_provider_required" xml:space="preserve">
-    <value>Unahitajika kuingia</value>
+    <value>Inahitajika ili kuingia</value>
     <comment>Team, identity provider (TM8). The team has turned every other way to sign in off.</comment>
   </data>
   <data name="team_qr_code" xml:space="preserve">
@@ -29658,7 +29666,7 @@ kama inavyopaswa kuwa.</value>
     <comment>Call to action</comment>
   </data>
   <data name="unlock_changed" xml:space="preserve">
-    <value>Kuingia huku kulibadilika ulipokuwa unaombwa kufungua, kwa hiyo hakuna kilichoonyeshwa. Jaribu tena.</value>
+    <value>Taarifa hizi za kuingia zilibadilika ulipokuwa unaombwa kufungua, kwa hiyo hakuna kilichoonyeshwa. Jaribu tena.</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The login's site, account or address was changed while the prompt was open, so it was not the login the person had allowed (UNLOCK_CHANGED).</comment>
   </data>
   <data name="unlock_failed" xml:space="preserve">
@@ -29678,7 +29686,7 @@ kama inavyopaswa kuwa.</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: the computer's own rules say yes to such requests without asking anyone, which proves nothing, so URnetwork refuses (UNLOCK_NEVER_ASKS).</comment>
   </data>
   <data name="unlock_no_agent" xml:space="preserve">
-    <value>Hakuna kitu kwenye eneo-kazi hili kinachoweza kuomba nenosiri lako. Kwenye terminali, endesha ur burner password pamoja na jina la kuingia.</value>
+    <value>Hakuna kitu kwenye eneo-kazi hili kinachoweza kuomba nenosiri lako. Kwenye terminali, endesha ur burner password pamoja na jina la taarifa za kuingia.</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: nothing in this desktop session shows the system's password prompts (no polkit agent). The command `ur burner password`, typed in a terminal with the login's name, asks there. Keep the words `ur burner password` as they are (UNLOCK_NO_AGENT).</comment>
   </data>
   <data name="unlock_no_display" xml:space="preserve">

@@ -1010,7 +1010,7 @@
     <comment>Program parallel attempts, confirmation. Future runs.</comment>
   </data>
   <data name="amp_goal" xml:space="preserve">
-    <value>Εξηγεί πρώτα τι κατάλαβε, ρωτά μόνο για δικές σου επιλογές και ελέγχει το αποτέλεσμα με βάση τον στόχο.</value>
+    <value>Εξηγεί πρώτα τι κατάλαβε, ρωτά μόνο για δικές σας επιλογές και ελέγχει το αποτέλεσμα με βάση τον στόχο.</value>
     <comment>The Bot shows how these amplifiers affect a run. Goal.</comment>
   </data>
   <data name="amp_guardrails" xml:space="preserve">
@@ -2385,9 +2385,13 @@
     <value>Με ένα κλειδί ασφαλείας που έχει αναγνώστη δακτυλικών αποτυπωμάτων, αυτός ο υπολογιστής μπορεί να εγκρίνει αλλαγές μόνος του. Συνδέστε το και μετά προσθέστε το.</value>
     <comment>Settings &gt; Privacy on Linux, the approval key: a USB security key with a fingerprint reader, which confirms what the person approves. What it is for and what to do first, before the person adds one. approval_key_none_computer is the same on a Mac.</comment>
   </data>
+  <data name="approval_key_only_computer" xml:space="preserve">
+    <value>Αν αυτή είναι η μοναδική σας συσκευή, δεν θα μπορεί μετά να εγκρίνει άλλη για έως και έναν χρόνο.</value>
+    <comment>Settings &gt; Privacy on Windows, in the question before the approval key is made, after approval_key_hello_lost, in the same paragraph: 'then' is after the key was lost. This computer then can't let another device into the person's network, which is to approve it and not to open a door, and can't add a new key by itself. It still approves its own agents' requests with the person's Windows sign-in, so the sentence must not say that nothing can be approved. The network counts on the lost key until another device removes it or until it expires, a year after it was made. 'It' is this device. Phones have approval_key_only_device.</comment>
+  </data>
   <data name="approval_key_only_device" xml:space="preserve">
     <value>Αν αυτή είναι η μοναδική σας συσκευή, δεν θα μπορείτε μετά να εγκρίνετε τίποτα για έως και έναν χρόνο.</value>
-    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On Windows it follows approval_key_hello_lost, in the question before the key is made.</comment>
+    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On the iPhone it follows approval_key_passcode, whose end is that the passcode was turned off. For phones alone: a computer still approves its own agents' requests without the key (approval_key_only_computer).</comment>
   </data>
   <data name="approval_key_passcode" xml:space="preserve">
     <value>Αν απενεργοποιήσετε τον κωδικό της συσκευής, αυτό το κλειδί χάνεται και μόνο άλλη συσκευή μπορεί να το αντικαταστήσει.</value>
@@ -2424,6 +2428,10 @@
   <data name="approval_key_screen_lock" xml:space="preserve">
     <value>Αν απενεργοποιήσετε το κλείδωμα οθόνης, αυτό το κλειδί χάνεται και μόνο άλλη συσκευή μπορεί να το αντικαταστήσει.</value>
     <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Before the person makes a key, on the page and in the question that asks them: the phone destroys the key when its screen lock is turned off, and can't make a new one by itself. The iPhone says approval_key_passcode.</comment>
+  </data>
+  <data name="approval_key_security_lost" xml:space="preserve">
+    <value>Αν χάσετε αυτό το κλειδί ασφαλείας, μόνο άλλη συσκευή μπορεί να το αντικαταστήσει. Αν αυτή είναι η μοναδική σας συσκευή, δεν θα μπορεί μετά να εγκρίνει άλλη για έως και έναν χρόνο.</value>
+    <comment>Settings &gt; Privacy on Linux, in the question before the approval key is made, after approval_key_none_security. A warning: the key is a USB security key with a fingerprint reader. Once it is lost, this computer can't add a new one by itself, and can't let another device into the person's network, which is to approve it and not to open a door. The network counts on the lost key until another device removes it or until it expires, a year after it was made. 'It' in the second sentence is this device.</comment>
   </data>
   <data name="approval_key_title" xml:space="preserve">
     <value>Κλειδί έγκρισης</value>
@@ -2466,7 +2474,7 @@
     <comment>Pending approvals: someone started account recovery, and there is time to refuse it</comment>
   </data>
   <data name="approval_kind_revocation_proposal" xml:space="preserve">
-    <value>Η αφαίρεση συσκευής χρειάζεται υπογραφή</value>
+    <value>Η αφαίρεση συσκευής χρειάζεται την υπογραφή σας</value>
     <comment>Pending approvals: another admin asks for this person's signature to take a device away</comment>
   </data>
   <data name="approval_more_below" xml:space="preserve">
@@ -2682,7 +2690,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: what approving does, for a repository on a git host outside URnetwork that isn’t on the person’s list yet.</comment>
   </data>
   <data name="approval_note_does_git_run" xml:space="preserve">
-    <value>Αυτό το αποθετήριο είναι στη λίστα σας, αλλά δεν το επιλέξατε για αυτό το προγραμματισμένο πρόγραμμα. Με την έγκριση επιτρέπεται για αυτή την εκτέλεση. Για να επιτρέπεται πάντα, αλλάξτε το πρόγραμμα εκτέλεσης.</value>
+    <value>Αυτό το αποθετήριο είναι στη λίστα σας, αλλά δεν το επιλέξατε για αυτό το προγραμματισμένο πρόγραμμα. Με την έγκριση επιτρέπεται για αυτή την εκτέλεση. Για να επιτρέπεται πάντα, αλλάξτε το χρονοδιάγραμμα του προγράμματος.</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: why a scheduled program’s run asks for a repository the person already allowed, and what approving does.</comment>
   </data>
   <data name="approval_note_does_git_session" xml:space="preserve">
@@ -2786,8 +2794,8 @@
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
   </data>
   <data name="approval_note_does_recover_same_code" xml:space="preserve">
-    <value>Αυτή η συσκευή απέκτησε πρόσβαση με τον ίδιο κωδικό ανάκτησης, οπότε η απόρριψη δεν σταματά αυτή την ανάκτηση. Η νέα συσκευή θα χρειάζεται τότε και την υπογραφή ενός διαχειριστή. Άλλος ιδιοκτήτης μπορεί να τη σταματήσει.</value>
-    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that the same code let in earlier: either the Owner’s own device or that of a thief, which nobody can tell. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
+    <value>Αυτή η συσκευή απέκτησε πρόσβαση με έναν από τους κωδικούς ανάκτησης αυτού του ατόμου, οπότε η απόρριψη δεν σταματά αυτή την ανάκτηση. Η νέα συσκευή θα χρειάζεται τότε και την υπογραφή ενός διαχειριστή. Μπορεί να τη σταματήσει άλλος ιδιοκτήτης ή μια συσκευή αυτού του ατόμου που απέκτησε πρόσβαση με άλλον τρόπο.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that one of that Owner’s codes let in earlier, this one or an older one: either the Owner’s own device or that of a thief, which nobody can tell. this person = the Owner whose code it is. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
   </data>
   <data name="approval_note_does_recover_signed" xml:space="preserve">
     <value>Η νέα συσκευή αποκτά πρόσβαση όταν περάσουν τρεις ημέρες και υπογράψουν αρκετοί διαχειριστές, εκτός αν το σταματήσει ένας ιδιοκτήτης ή διαχειριστής.</value>
@@ -2942,7 +2950,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence in place of Approve, on a computer where nobody can say yes to an agent’s request to use a git repository that isn’t on the person’s list. Settings is the app’s settings page, named as in settings.</comment>
   </data>
   <data name="approval_note_instead_key" xml:space="preserve">
-    <value>Προσθέστε κλειδί έγκρισης σε αυτόν τον υπολογιστή και εγκρίνετέ το εδώ.</value>
+    <value>Προσθέστε κλειδί έγκρισης σε αυτόν τον υπολογιστή και εγκρίνετε το αίτημα εδώ.</value>
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). What the person can do in place of approving with the unlock, under the sentence that says why the unlock can't approve this request. Approval key: as in approval_key_title, a key in this computer or a security key plugged into it.</comment>
   </data>
   <data name="approval_note_key_approves" xml:space="preserve">
@@ -3094,7 +3102,7 @@
     <comment>Pending approvals and the card of a request in a run, on Windows, under approval_unlock_code, where the person's approval key approves what an agent on this computer asks for, and not the unlock (approval_note_key_lasting stands over it). The person presses Approve once; the system first asks for the computer's own unlock (Windows Hello) and then, in a second prompt that can't show our words, for the approval key. Said beforehand so that the second prompt is expected. Approval key: as in approval_key_title.</comment>
   </data>
   <data name="approval_unlock_unsupported" xml:space="preserve">
-    <value>Το URnetwork δεν μπορεί να ζητήσει ξεκλείδωμα σε αυτόν τον υπολογιστή. Εγκρίνετέ το από άλλη συσκευή σας.</value>
+    <value>Το URnetwork δεν μπορεί να ζητήσει ξεκλείδωμα σε αυτόν τον υπολογιστή. Εγκρίνετε το αίτημα από άλλη συσκευή σας.</value>
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. This computer has no way for URnetwork to ask for an unlock (UNLOCK_UNSUPPORTED). Another device: a phone or computer that is signed in to the same network.</comment>
   </data>
   <data name="approval_word_afterwards" xml:space="preserve">
@@ -3438,7 +3446,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After When, before a time or another weekday: a day a program starts by itself.</comment>
   </data>
   <data name="approval_word_scheduled" xml:space="preserve">
-    <value>Το πρόγραμμα εκτέλεσης ζητά εδώ την έγκρισή σας</value>
+    <value>Το χρονοδιάγραμμα του προγράμματος ζητά εδώ την έγκρισή σας</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why this asks: nothing is wrong with the request, the program’s schedule asks for an answer each time.</comment>
   </data>
   <data name="approval_word_security" xml:space="preserve">
@@ -7405,7 +7413,7 @@
     <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. One of up to three steps, drawn as a list, is done: the login's email address was burned.</comment>
   </data>
   <data name="burner_end_confirm" xml:space="preserve">
-    <value>Κάψιμο διεύθυνσης και διαγραφή στοιχείων</value>
+    <value>Κάψιμο διεύθυνσης και διαγραφή στοιχείων σύνδεσης</value>
     <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. The button that does it, under the list of what will happen.</comment>
   </data>
   <data name="burner_end_confirm_kept" xml:space="preserve">
@@ -7729,7 +7737,7 @@
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Its line about the indexer, an always-on device (a computer, a NAS, a cloud machine) that receives the network's mail while the app is closed. The title of the screen the line opens.</comment>
   </data>
   <data name="burner_indexer_ask" xml:space="preserve">
-    <value>Ζητήστε από έναν κάτοχο ή διαχειριστή του δικτύου να ρυθμίσει έναν.</value>
+    <value>Ζητήστε από έναν ιδιοκτήτη ή διαχειριστή του δικτύου να ρυθμίσει έναν.</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Its line about the indexer, an always-on device (a computer, a NAS, a cloud machine) that receives the network's mail while the app is closed. For people who may not set one up. Owner and Admin are roles in the network.</comment>
   </data>
   <data name="burner_indexer_busy" xml:space="preserve">
@@ -8369,7 +8377,7 @@
     <comment>Draft for Android Burner password and passkey provider. The status of an attempted designation could not be confirmed.</comment>
   </data>
   <data name="burner_provider_store_restricted" xml:space="preserve">
-    <value>Μόνο ο κάτοχος δικτύου Community χωρίς ευρετηριαστή αποθήκευσης μπορεί να τον ρυθμίσει εδώ.</value>
+    <value>Μόνο ο ιδιοκτήτης δικτύου Community χωρίς ευρετηριαστή αποθήκευσης μπορεί να τον ρυθμίσει εδώ.</value>
     <comment>Draft for Android Burner password and passkey provider. The signed-in account cannot make this designation.</comment>
   </data>
   <data name="burner_provider_store_title" xml:space="preserve">
@@ -8453,7 +8461,7 @@
     <comment>ur.io’s Burner page in a browser (B1 in DESIGN-UI.md), on ur.io alone. Burner is a product’s name, its private email and password manager. A card on that page says whether this browser receives the person’s mail while the page is open, and asks for their yes. The card’s title.</comment>
   </data>
   <data name="burner_records_admin" xml:space="preserve">
-    <value>Ένας κάτοχος ή διαχειριστής μπορεί να το διορθώσει</value>
+    <value>Ένας ιδιοκτήτης ή διαχειριστής μπορεί να το διορθώσει</value>
     <comment>Draft Android Burner records text for email owners. Preserve all placeholders.</comment>
   </data>
   <data name="burner_records_approve" xml:space="preserve">
@@ -8697,7 +8705,7 @@
     <comment>Burner, a product name, is the app's private email and password manager. Burner settings, where mail is off for the network because another of the network's devices began to turn it on and never finished, and may be lost. {device} is the name of that device. Said on the page, and at the top of the question whether to start again on this device.</comment>
   </data>
   <data name="burner_records_unfinished_elsewhere" xml:space="preserve">
-    <value>Ενεργοποιήστε ξανά την αλληλογραφία σε εκείνη τη συσκευή ή στη συσκευή ενός κατόχου ή διαχειριστή.</value>
+    <value>Ενεργοποιήστε ξανά την αλληλογραφία σε εκείνη τη συσκευή ή στη συσκευή ενός ιδιοκτήτη ή διαχειριστή.</value>
     <comment>Burner, a product name, is the app's private email and password manager. Burner settings, where mail is off for the network because another of the network's devices began to turn it on and never finished, and may be lost. Under the line that names the other device, where this one may not start again in its place. An Owner or an Admin is a member of the network who may change its mail.</comment>
   </data>
   <data name="burner_records_unfinished_unnamed" xml:space="preserve">
@@ -9613,7 +9621,7 @@
     <comment>A cloud machine this device can no longer manage: its key was removed in the cloud's console. cloud is the cloud's name.</comment>
   </data>
   <data name="cloud_error_console" xml:space="preserve">
-    <value>Η συσκευή που συνδέθηκε δεν είναι το μηχάνημα που δημιούργησες, γι’ αυτό δεν εγκρίθηκε.</value>
+    <value>Η συσκευή που συνδέθηκε δεν είναι το μηχάνημα που δημιουργήσατε, γι’ αυτό δεν εγκρίθηκε.</value>
     <comment>Cloud setup stopped: the device that joined did not match the machine that was made.</comment>
   </data>
   <data name="cloud_error_denied" xml:space="preserve">
@@ -9641,7 +9649,7 @@
     <comment>Cloud setup was refused: this kind of machine is not offered to this network there.</comment>
   </data>
   <data name="cloud_error_revoke_first" xml:space="preserve">
-    <value>Ανακάλεσε αυτή τη συσκευή στις Συσκευές πριν τη διαγράψεις.</value>
+    <value>Ανακαλέστε αυτή τη συσκευή στις Συσκευές πριν τη διαγράψετε.</value>
     <comment>Deleting a cloud machine was refused: its device must be revoked first.</comment>
   </data>
   <data name="cloud_error_sign_in" xml:space="preserve">
@@ -9725,7 +9733,7 @@
     <comment>A step of making a cloud machine: a one-time invite is written for it.</comment>
   </data>
   <data name="cloud_making_goes_on" xml:space="preserve">
-    <value>Μπορείς να φύγεις από αυτή τη σελίδα. Η ρύθμιση συνεχίζεται.</value>
+    <value>Μπορείτε να φύγετε από αυτή τη σελίδα. Η ρύθμιση συνεχίζεται.</value>
     <comment>Under the steps while a cloud machine is made.</comment>
   </data>
   <data name="cloud_making_keep_open" xml:space="preserve">
@@ -9785,7 +9793,7 @@
     <comment>A search of Google Cloud projects with no result.</comment>
   </data>
   <data name="cloud_projects_none" xml:space="preserve">
-    <value>Δεν υπάρχουν έργα Google Cloud σε αυτόν τον λογαριασμό. Δημιούργησε ένα στο Google Cloud και συνδέσου ξανά.</value>
+    <value>Δεν υπάρχουν έργα Google Cloud σε αυτόν τον λογαριασμό. Δημιουργήστε ένα στο Google Cloud και συνδεθείτε ξανά.</value>
     <comment>The person's Google Cloud account has no project to make the machine in.</comment>
   </data>
   <data name="cloud_region" xml:space="preserve">
@@ -9937,7 +9945,7 @@
     <comment>Cloud setup on AWS: the app waits for the stack the person approves in the AWS console.</comment>
   </data>
   <data name="cloud_waits_console_line" xml:space="preserve">
-    <value>Έγκρινέ το στην κονσόλα AWS. Όταν ολοκληρωθεί, άνοιξε το Return to the app στα Outputs του.</value>
+    <value>Εγκρίνετέ το στην κονσόλα AWS. Όταν ολοκληρωθεί, ανοίξτε το Return to the app στα Outputs του.</value>
     <comment>Cloud setup on AWS, under Waiting for your stack: what to do there. Return to the app is the name of a stack output.</comment>
   </data>
   <data name="code" xml:space="preserve">
@@ -10149,7 +10157,7 @@
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why the button is off: the disclosure above it has to be read first.</comment>
   </data>
   <data name="compute_launch_reserve" xml:space="preserve">
-    <value>Κράτηση αυτού του μήνα</value>
+    <value>Δέσμευση για αυτόν τον μήνα</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a switch that sets the next 30 days' cost of an enclave aside from the balance.</comment>
   </data>
   <data name="compute_launch_seller" xml:space="preserve">
@@ -10197,7 +10205,7 @@
     <comment>Compute balance (T7 and T63 in DESIGN-UI.md), after a compute plan is paid for while an older subscription still renews in another store: when the store's page of subscriptions could not be opened.</comment>
   </data>
   <data name="compute_may_not_buy" xml:space="preserve">
-    <value>Μόνο ο Κάτοχος ή ένας Διαχειριστής χρεώσεων μπορεί να προσθέσει πίστωση.</value>
+    <value>Μόνο ο Ιδιοκτήτης ή ένας Διαχειριστής χρεώσεων μπορεί να προσθέσει πίστωση.</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Where the person's role can't buy credit.</comment>
   </data>
   <data name="compute_monthly_app_store" xml:space="preserve">
@@ -10549,7 +10557,7 @@
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the clause: an older version was accepted, and this new text is not yet.</comment>
   </data>
   <data name="compute_search_not_accepted" xml:space="preserve">
-    <value>Η αναζήτηση στο web είναι απενεργοποιημένη μέχρι ο Κάτοχος ή ένας Διαχειριστής να αποδεχτεί τους όρους.</value>
+    <value>Η αναζήτηση στο web είναι απενεργοποιημένη μέχρι ο Ιδιοκτήτης ή ένας Διαχειριστής να αποδεχτεί τους όρους.</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the clause: no version was ever accepted, so no search runs.</comment>
   </data>
   <data name="compute_search_terms_changed" xml:space="preserve">
@@ -11237,7 +11245,7 @@
     <comment>Settings &gt; Connected services: the agents no longer use the connection, but the service did not confirm that it ended its token. The person can still delete what is kept here</comment>
   </data>
   <data name="connections_provider_page" xml:space="preserve">
-    <value>Διαχείριση πρόσβασης στην υπηρεσία</value>
+    <value>Διαχείριση της πρόσβασης στη σελίδα της υπηρεσίας</value>
     <comment>Settings &gt; Connected services: opens the service's own page, where the person removes what it keeps of the connection</comment>
   </data>
   <data name="connections_read_first" xml:space="preserve">
@@ -11893,7 +11901,7 @@
     <comment>Android Account and Team deletion, A3. You’ll lose your sign-in, your membership in every Team and your personal network if you have one. The Teams will remain.</comment>
   </data>
   <data name="delete_account_last_owner" xml:space="preserve">
-    <value>Ανοίξτε το {0} ({1}) και ορίστε άλλο μέλος ως κάτοχο πριν διαγράψετε τον λογαριασμό σας.</value>
+    <value>Ανοίξτε το {0} ({1}) και ορίστε άλλο μέλος ως ιδιοκτήτη πριν διαγράψετε τον λογαριασμό σας.</value>
     <comment>Android Account and Team deletion, A3. Open {team} ({id}) and make another member an Owner before deleting your account.</comment>
   </data>
   <data name="delete_account_save_first" xml:space="preserve">
@@ -16444,7 +16452,7 @@
     <comment>Left open &gt; Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. {name} is a session's name.</comment>
   </data>
   <data name="kept_disk_low" xml:space="preserve">
-    <value>Αυτή η συσκευή έχει λίγο χώρο ακόμη. Διαγράψτε έναν φάκελο που δεν χρειάζεστε πια.</value>
+    <value>Σε αυτή τη συσκευή απομένει λίγος χώρος. Διαγράψτε έναν φάκελο που δεν χρειάζεστε πια.</value>
     <comment>Left open &gt; Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Over the folders, where the disk is nearly full.</comment>
   </data>
   <data name="kept_empty" xml:space="preserve">
@@ -17833,7 +17841,7 @@
     <comment>Where models may run (T62 in DESIGN-UI.md): the title above the rule that the person's team set, shown greyed above the person's own. It names nobody, since who set it isn't known.</comment>
   </data>
   <data name="models_team_tee_floor" xml:space="preserve">
-    <value>Η ομάδα σου επιτρέπει μοντέλα σε TEE ή στη συσκευή σου</value>
+    <value>Η ομάδα σας επιτρέπει μοντέλα σε TEE ή στη συσκευή σας</value>
     <comment>The network's model policy overrides personal preferences. TEE means trusted execution environment.</comment>
   </data>
   <data name="models_team_unsupported_harness" xml:space="preserve">
@@ -18461,7 +18469,7 @@
     <comment>Settings &gt; Other devices, the plan: the title over the security keys that go with the device. Each has a switch</comment>
   </data>
   <data name="other_device_kind_delegation" xml:space="preserve">
-    <value>Παραχωρημένη άδεια</value>
+    <value>Άδεια που έδωσε</value>
     <comment>Settings &gt; Other devices, the plan: a line for permission the device had given to another</comment>
   </data>
   <data name="other_device_kind_recovery" xml:space="preserve">
@@ -18697,7 +18705,7 @@
     <comment>The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: over the list of providers when none of them is stopped or paused.</comment>
   </data>
   <data name="overrun_notice" xml:space="preserve">
-    <value>Κλήση {0} · {1} με υπόλοιπο {2}.</value>
+    <value>{0} για μια κλήση · {1} είχε υπόλοιπο {2}.</value>
     <comment>Android Model providers and the charge summary on Compute balance. {amount} for a call · {budget} had {left} left. {amount} is a USD amount already formatted. {budget} is a budget description. {left} is the reserved USD amount.</comment>
   </data>
   <data name="overrun_pause_title" xml:space="preserve">
@@ -18769,7 +18777,7 @@
     <comment>Android Model providers and the charge summary on Compute balance. {provider} charged past your budget {provider} is a direct model provider name.</comment>
   </data>
   <data name="overrun_total" xml:space="preserve">
-    <value>Τελευταίες 30 ημέρες · {0} υπερβάσεις · σύνολο {1}</value>
+    <value>Τελευταίες 30 ημέρες · {0} υπερβάσεις · συνολική υπέρβαση {1}</value>
     <comment>Android Model providers and the charge summary on Compute balance. Last 30 days · {count} over budget · {amount} total excess {count} is the overrun count. {amount} is a USD amount already formatted.</comment>
   </data>
   <data name="overrun_unread" xml:space="preserve">
@@ -23182,7 +23190,7 @@
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. A file the sidecar saved on this device is damaged, so it cannot connect; it tries again later.</comment>
   </data>
   <data name="sidecar_state_team_unpaid" xml:space="preserve">
-    <value>Αυτή η ομάδα δεν έχει πληρωθεί ακόμη. Μόλις αποκτήσει το πρόγραμμα Team, μπορείτε να ρυθμίσετε αυτή τη συσκευή.</value>
+    <value>Δεν έχει γίνει ακόμη πληρωμή για αυτή την ομάδα. Μόλις αποκτήσει το πρόγραμμα Team, μπορείτε να ρυθμίσετε αυτή τη συσκευή.</value>
     <comment>In place of Burner, Bot or the page that sets up a device: this would be the first device of a network that was made a team, and nobody has bought its Team plan yet. Nothing was set up. The person who reads it may be the owner or anybody else in the team.</comment>
   </data>
   <data name="sidecar_state_unavailable" xml:space="preserve">
@@ -23312,7 +23320,7 @@
     <comment>Used in NetworkApp.swift.</comment>
   </data>
   <data name="sign_out_browser_still_listed" xml:space="preserve">
-    <value>Τα δεδομένα αυτού του προγράμματος περιήγησης διαγράφηκαν. Δεν ήταν δυνατή η ενημέρωση του δικτύου σας, οπότε θα παραμείνει στις συσκευές σας μέχρι να το καταργήσετε από άλλη συσκευή.</value>
+    <value>Τα δεδομένα αυτού του προγράμματος περιήγησης διαγράφηκαν. Δεν ήταν δυνατή η ενημέρωση του δικτύου σας, οπότε αυτό το πρόγραμμα περιήγησης θα παραμείνει στις συσκευές σας μέχρι να το καταργήσετε από άλλη συσκευή.</value>
     <comment>On ur.io in a browser, after the person chose Also remove this browser while signing out without a connection: what this browser kept is deleted, but the person’s network still shows the browser among their devices. A Sign out button follows.</comment>
   </data>
   <data name="sign_out_device_leaves" xml:space="preserve">
@@ -23336,7 +23344,7 @@
     <comment>Under "Sign out?", in place of what would let the device in again: nothing could. The button above Sign out is "Create a recovery code". Burner and Bot are names.</comment>
   </data>
   <data name="sign_out_leave" xml:space="preserve">
-    <value>Αποσύνδεση και παραμονή εδώ</value>
+    <value>Αποσύνδεση και διατήρηση εδώ</value>
     <comment>A button: ends the sign-in on this device alone. The device stays one of the person's devices, with its keys and its storage.</comment>
   </data>
   <data name="sign_out_no_answer" xml:space="preserve">
@@ -24844,7 +24852,7 @@
     <comment>Account &gt; Storage: when a provider deletes the storage, or a plan's hosted storage ends, unless it was moved before; {date} is a date</comment>
   </data>
   <data name="storage_export_about" xml:space="preserve">
-    <value>Ένα σφραγισμένο αντίγραφο όλου του χώρου του δικτύου σας σε φάκελο που επιλέγετε. Μένει κρυπτογραφημένο και ανοίγει μόνο με τα κλειδιά του δικτύου σας. Μπορείτε να το επαναφέρετε μόνο όσο ο χώρος του δικτύου σας βρίσκεται στις δικές σας συσκευές, όχι αφού βρεθεί στους διακομιστές μας.</value>
+    <value>Ένα σφραγισμένο αντίγραφο όλου του χώρου αποθήκευσης του δικτύου σας σε φάκελο που επιλέγετε. Μένει κρυπτογραφημένο και ανοίγει μόνο με τα κλειδιά του δικτύου σας. Μπορείτε να το επαναφέρετε μόνο όσο ο χώρος αποθήκευσης του δικτύου σας βρίσκεται στις δικές σας συσκευές, όχι αφού βρεθεί στους διακομιστές μας.</value>
     <comment>Account &gt; Storage, Export: what it does. The last sentence says until when the copy can be restored</comment>
   </data>
   <data name="storage_export_choose" xml:space="preserve">
@@ -25020,7 +25028,7 @@
     <comment>In place of the offer: another device holds the storage. “Team” is the plan.</comment>
   </data>
   <data name="storage_move_blocked_device_pro" xml:space="preserve">
-    <value>Μόνο η συσκευή {0} μπορεί να τον μετακινήσει. Ανοίξτε εκεί το URnetwork και επιλέξτε «{1}» στην ενότητα Χώρος αποθήκευσης.</value>
+    <value>Μόνο η συσκευή {0} μπορεί να τον μετακινήσει. Ανοίξτε εκεί το URnetwork και επιλέξτε «{1}» στην ενότητα Αποθήκευση.</value>
     <comment>As storage_move_blocked_device, for Pro. {button} is storage_move_to_urnetwork.</comment>
   </data>
   <data name="storage_move_blocked_let_in" xml:space="preserve">
@@ -25328,7 +25336,7 @@
     <comment>The text that the button Contact Support fills in, in the person's words. {reason} is a short code and stays as it is.</comment>
   </data>
   <data name="storage_move_switch" xml:space="preserve">
-    <value>Αυτή η συσκευή αλλάζει τώρα, κάτι που διαρκεί περίπου ένα λεπτό. Μπορείτε να διαβάζετε τα πάντα. Ό,τι γράφετε τώρα αποθηκεύεται εδώ και αποστέλλεται μετά.</value>
+    <value>Αυτή η συσκευή περνά τώρα στον νέο χώρο αποθήκευσης, κάτι που διαρκεί περίπου ένα λεπτό. Μπορείτε να διαβάζετε τα πάντα. Ό,τι γράφετε τώρα αποθηκεύεται εδώ και αποστέλλεται μετά.</value>
     <comment>On the second device, near the end of its part.</comment>
   </data>
   <data name="storage_move_title" xml:space="preserve">
@@ -25400,11 +25408,11 @@
     <comment>What a running move waits for: URnetwork's servers.</comment>
   </data>
   <data name="storage_move_wait_session" xml:space="preserve">
-    <value>Αυτή η συσκευή αλλάζει μόλις τεθεί σε παύση ή ολοκληρωθεί αυτή η συνεδρία: {}</value>
+    <value>Αυτή η συσκευή περνά στον νέο χώρο αποθήκευσης μόλις τεθεί σε παύση ή ολοκληρωθεί αυτή η συνεδρία: {}</value>
     <comment>On the second device. A session is a piece of work with an AI agent; {name} is its title.</comment>
   </data>
   <data name="storage_move_wait_session_more" xml:space="preserve">
-    <value>Αυτή η συσκευή αλλάζει μόλις τεθούν σε παύση ή ολοκληρωθούν αυτές οι συνεδρίες: {0} και άλλες {1}</value>
+    <value>Αυτή η συσκευή περνά στον νέο χώρο αποθήκευσης μόλις τεθούν σε παύση ή ολοκληρωθούν αυτές οι συνεδρίες: {0} και άλλες {1}</value>
     <comment>As storage_move_wait_session, for several. {count} is how many there are beside {name}, 1 or more.</comment>
   </data>
   <data name="storage_move_wait_unmetered" xml:space="preserve">
@@ -26780,7 +26788,7 @@
     <comment>Team (TM1). Under the same switch, for a member who can only see it. The three are roles.</comment>
   </data>
   <data name="team_create_continuity" xml:space="preserve">
-    <value>Αναβάθμισε το προσωπικό σου δίκτυο. Οι συσκευές, οι διευθύνσεις και η αλληλογραφία του παραμένουν σε αυτό και γίνεσαι ο πρώτος κάτοχος.</value>
+    <value>Αναβαθμίστε το προσωπικό σας δίκτυο. Οι συσκευές, οι διευθύνσεις και η αλληλογραφία του παραμένουν σε αυτό και γίνεστε ο πρώτος ιδιοκτήτης.</value>
     <comment>Account Team (A4): the effect on the personal network and the first Owner.</comment>
   </data>
   <data name="team_create_credit" xml:space="preserve">
@@ -27300,11 +27308,11 @@
     <comment>Team. Under the question whether to remove a person, after what they lose and keep: invitations into this team that this person sent, or got from others, and that nobody has accepted yet, stop working too.</comment>
   </data>
   <data name="team_remove_key_admits" xml:space="preserve">
-    <value>Ένα αντίγραφο κλειδιού μπορεί ακόμη να προσθέσει συσκευή μέχρι να λήξει το κλειδί.</value>
+    <value>Ένα αντίγραφο κλειδιού ελέγχου ταυτότητας μπορεί ακόμη να προσθέσει συσκευή μέχρι να λήξει το κλειδί.</value>
     <comment>Team. After removing a person or revoking an auth key: a copy of the key may still be used until it expires.</comment>
   </data>
   <data name="team_remove_pending" xml:space="preserve">
-    <value>Υπογράφηκε σε αυτή τη συσκευή. Ισχύει μόλις συνδεθείτε.</value>
+    <value>Υπογράφηκε σε αυτή τη συσκευή. Ισχύει μόλις συνδεθείτε στο διαδίκτυο.</value>
     <comment>Team. The removal was signed while this device was offline.</comment>
   </data>
   <data name="team_remove_projects" xml:space="preserve">
@@ -28392,7 +28400,7 @@
     <comment>A Team’s access in the apps (TM5 in DESIGN-UI.md; owner decision 1315): in the sheet that changes a person’s role, before an Admin signs, and beside a change that waits for signatures. Admins’ signatures aren’t enough for it: one of them has to be an Owner’s. Owner is the role’s name, as in team_people_role_owner.</comment>
   </data>
   <data name="team_sign_pending" xml:space="preserve">
-    <value>Υπογράφηκε σε αυτή τη συσκευή. Δεν μπορέσαμε να επιβεβαιώσουμε ότι έφτασε, γι’ αυτό θα σταλεί ξανά μόλις συνδεθείτε.</value>
+    <value>Υπογράφηκε σε αυτή τη συσκευή. Δεν μπορέσαμε να επιβεβαιώσουμε ότι έφτασε, γι’ αυτό θα σταλεί ξανά μόλις συνδεθείτε στο διαδίκτυο.</value>
     <comment>Sign another admin’s change of a team (Team, Access rules, Waiting): some changes of the admins need the signatures of several admins. To sign is an admin’s device signing the change, not signing in. After it, also where a person has just changed a role: no answer came, so the signature may have arrived or not, and it is sent again.</comment>
   </data>
   <data name="team_sign_superseded" xml:space="preserve">
@@ -29659,7 +29667,7 @@
     <comment>Call to action</comment>
   </data>
   <data name="unlock_changed" xml:space="preserve">
-    <value>Αυτή η σύνδεση άλλαξε όσο σας ζητούσαμε να ξεκλειδώσετε, οπότε δεν εμφανίστηκε τίποτα. Δοκιμάστε ξανά.</value>
+    <value>Αυτά τα στοιχεία σύνδεσης άλλαξαν όσο σας ζητούσαμε να ξεκλειδώσετε, οπότε δεν εμφανίστηκε τίποτα. Δοκιμάστε ξανά.</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The login's site, account or address was changed while the prompt was open, so it was not the login the person had allowed (UNLOCK_CHANGED).</comment>
   </data>
   <data name="unlock_failed" xml:space="preserve">
@@ -29679,7 +29687,7 @@
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: the computer's own rules say yes to such requests without asking anyone, which proves nothing, so URnetwork refuses (UNLOCK_NEVER_ASKS).</comment>
   </data>
   <data name="unlock_no_agent" xml:space="preserve">
-    <value>Τίποτα σε αυτή την επιφάνεια εργασίας δεν μπορεί να ζητήσει τον κωδικό σας. Σε ένα τερματικό, εκτελέστε ur burner password με το όνομα της σύνδεσης.</value>
+    <value>Τίποτα σε αυτή την επιφάνεια εργασίας δεν μπορεί να ζητήσει τον κωδικό σας. Σε ένα τερματικό, εκτελέστε ur burner password με το όνομα των στοιχείων σύνδεσης.</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: nothing in this desktop session shows the system's password prompts (no polkit agent). The command `ur burner password`, typed in a terminal with the login's name, asks there. Keep the words `ur burner password` as they are (UNLOCK_NO_AGENT).</comment>
   </data>
   <data name="unlock_no_display" xml:space="preserve">

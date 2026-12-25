@@ -1318,7 +1318,7 @@
     <comment>What an agent asks to do: change a calendar</comment>
   </data>
   <data name="approval_act_compute_budget_raise" xml:space="preserve">
-    <value>提高计算预算</value>
+    <value>提高算力预算</value>
     <comment>What an agent asks to do: raise the limit on what compute may cost</comment>
   </data>
   <data name="approval_act_delivery_review" xml:space="preserve">
@@ -2298,7 +2298,7 @@
     <comment>Settings &gt; Privacy on Windows, in the question before the approval key is made, after approval_key_none_hello. Windows shows its own prompt (Windows Hello) two times in a row, first to make the key and then because the new key signs once. Said beforehand, so that the second prompt doesn't look like a failure of the first.</comment>
   </data>
   <data name="approval_key_added" xml:space="preserve">
-    <value>已添加审批密钥。请重试。</value>
+    <value>已添加批准密钥。请重试。</value>
     <comment>ur.io in a browser, on ur.io alone. A card that stands where something must be confirmed with an approval key, and this browser has none. The approval key is a passkey that the browser makes for ur.io. It is there now; the person presses the button of their act again.</comment>
   </data>
   <data name="approval_key_adding" xml:space="preserve">
@@ -2310,7 +2310,7 @@
     <comment>Settings &gt; Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. The phone could not read or use the key at this moment.</comment>
   </data>
   <data name="approval_key_first" xml:space="preserve">
-    <value>请先添加审批密钥</value>
+    <value>请先添加批准密钥</value>
     <comment>ur.io in a browser, on ur.io alone. A card that stands where something must be confirmed with an approval key, and this browser has none. The approval key is a passkey that the browser makes for ur.io. The card’s title.</comment>
   </data>
   <data name="approval_key_hello_lost" xml:space="preserve">
@@ -2377,9 +2377,13 @@
     <value>有了带指纹识别器的安全密钥，此电脑就能自行批准更改。请先插入密钥，再添加。</value>
     <comment>Settings &gt; Privacy on Linux, the approval key: a USB security key with a fingerprint reader, which confirms what the person approves. What it is for and what to do first, before the person adds one. approval_key_none_computer is the same on a Mac.</comment>
   </data>
+  <data name="approval_key_only_computer" xml:space="preserve">
+    <value>如果这是你唯一的设备，此后最长一年内它将无法批准其他设备。</value>
+    <comment>Settings &gt; Privacy on Windows, in the question before the approval key is made, after approval_key_hello_lost, in the same paragraph: 'then' is after the key was lost. This computer then can't let another device into the person's network, which is to approve it and not to open a door, and can't add a new key by itself. It still approves its own agents' requests with the person's Windows sign-in, so the sentence must not say that nothing can be approved. The network counts on the lost key until another device removes it or until it expires, a year after it was made. 'It' is this device. Phones have approval_key_only_device.</comment>
+  </data>
   <data name="approval_key_only_device" xml:space="preserve">
     <value>如果这是你唯一的设备，此后最长一年内你将无法批准任何内容。</value>
-    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On Windows it follows approval_key_hello_lost, in the question before the key is made.</comment>
+    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On the iPhone it follows approval_key_passcode, whose end is that the passcode was turned off. For phones alone: a computer still approves its own agents' requests without the key (approval_key_only_computer).</comment>
   </data>
   <data name="approval_key_passcode" xml:space="preserve">
     <value>如果关闭此设备的密码，此密钥将丢失，且只能由其他设备替换。</value>
@@ -2416,6 +2420,10 @@
   <data name="approval_key_screen_lock" xml:space="preserve">
     <value>如果关闭屏幕锁定，此密钥将丢失，且只能由其他设备替换。</value>
     <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Before the person makes a key, on the page and in the question that asks them: the phone destroys the key when its screen lock is turned off, and can't make a new one by itself. The iPhone says approval_key_passcode.</comment>
+  </data>
+  <data name="approval_key_security_lost" xml:space="preserve">
+    <value>如果丢失此安全密钥，只能由其他设备替换。如果这是你唯一的设备，此后最长一年内它将无法批准其他设备。</value>
+    <comment>Settings &gt; Privacy on Linux, in the question before the approval key is made, after approval_key_none_security. A warning: the key is a USB security key with a fingerprint reader. Once it is lost, this computer can't add a new one by itself, and can't let another device into the person's network, which is to approve it and not to open a door. The network counts on the lost key until another device removes it or until it expires, a year after it was made. 'It' in the second sentence is this device.</comment>
   </data>
   <data name="approval_key_title" xml:space="preserve">
     <value>批准密钥</value>
@@ -2778,8 +2786,8 @@
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
   </data>
   <data name="approval_note_does_recover_same_code" xml:space="preserve">
-    <value>此设备是用同一个恢复码获得访问权限的，因此拒绝并不会停止这次恢复。拒绝后，新设备还需要一位管理员签名。另一位所有者可以停止恢复。</value>
-    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that the same code let in earlier: either the Owner’s own device or that of a thief, which nobody can tell. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
+    <value>此设备是用此人的一个恢复码获得访问权限的，因此拒绝并不会停止这次恢复。拒绝后，新设备还需要一位管理员签名。另一位所有者可以停止恢复，此人以其他方式获得访问权限的设备也可以。</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that one of that Owner’s codes let in earlier, this one or an older one: either the Owner’s own device or that of a thief, which nobody can tell. this person = the Owner whose code it is. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
   </data>
   <data name="approval_note_does_recover_signed" xml:space="preserve">
     <value>除非所有者或管理员将其停止，否则在三天过后并且有足够的管理员签名时，新设备将获得访问权限。</value>
@@ -3574,7 +3582,7 @@
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. In place of Take back, where another device of the person's is the only one that can end the approval.</comment>
   </data>
   <data name="approvals_lasting_empty" xml:space="preserve">
-    <value>没有任何事项被允许不止一次。</value>
+    <value>没有不限于一次的批准。</value>
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. When nothing lasts.</comment>
   </data>
   <data name="approvals_lasting_ended" xml:space="preserve">
@@ -3610,7 +3618,7 @@
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. After Take back, when the person's key or passkey didn't confirm it.</comment>
   </data>
   <data name="approvals_lasting_note" xml:space="preserve">
-    <value>你允许了不止一次的事项。收回后，你的智能体必须重新询问。</value>
+    <value>你允许的、不限于一次的事项。收回后，你的智能体必须重新询问。</value>
     <comment>Settings &gt; Approvals &gt; Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the title.</comment>
   </data>
   <data name="approvals_lasting_on" xml:space="preserve">
@@ -11809,15 +11817,15 @@
     <comment>The same page, right after each of the three sentences delete_account_storage_*. A copy exported from the app opens only with keys that go with the account, so the person has to save what they want to keep in another way, before they delete.</comment>
   </data>
   <data name="delete_account_storage_either" xml:space="preserve">
-    <value>如果你的个人网络中有邮件、已保存的登录信息、机器人会话或文件，你将永久失去它们：URnetwork 存储的内容和此设备上的内容会被删除，你其他设备上的内容应用也无法再打开。</value>
+    <value>如果你的个人网络中有邮件、已保存的登录信息、Bot 会话或文件，你将永久失去它们：URnetwork 存储的内容和此设备上的内容会被删除，你其他设备上的内容应用也无法再打开。</value>
     <comment>The page that deletes the person's account, under the question and before the delete button. One sentence for both places: it isn't known where these things are, or whether there are any, or a part is in each place. “Personal network” is the person's own, not a Team's.</comment>
   </data>
   <data name="delete_account_storage_hosted" xml:space="preserve">
-    <value>你在 URnetwork 上的邮件、已保存的登录信息、机器人会话和文件将被永久删除。任何人都无法恢复。</value>
+    <value>你在 URnetwork 上的邮件、已保存的登录信息、Bot 会话和文件将被永久删除。任何人都无法恢复。</value>
     <comment>The page that deletes the person's account, under the question and before the delete button. Their mail, saved logins, bot sessions and files are stored by URnetwork, which deletes them with the account, with no way back.</comment>
   </data>
   <data name="delete_account_storage_own_devices" xml:space="preserve">
-    <value>你的邮件、已保存的登录信息、机器人会话和文件都在你自己的设备上，URnetwork 没有副本。删除账户会将它们从此设备上永久清除。你的其他设备上的内容会保留，直到你在那里清除，但应用将无法再打开它们。</value>
+    <value>你的邮件、已保存的登录信息、Bot 会话和文件都在你自己的设备上，URnetwork 没有副本。删除账户会将它们从此设备上永久清除。你的其他设备上的内容会保留，直到你在那里清除，但应用将无法再打开它们。</value>
     <comment>The page that deletes the person's account, under the question and before the delete button. The same things are stored on the person's own devices alone. Never say that removing the app erases them.</comment>
   </data>
   <data name="delete_account_subscription_app_store" xml:space="preserve">
@@ -17493,7 +17501,7 @@
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under URnetwork or an exit: what the AI company sees.</comment>
   </data>
   <data name="models_exits_tee" xml:space="preserve">
-    <value>提供方永远看不到你的地址：由 URnetwork 的中介调用它</value>
+    <value>提供商永远看不到你的地址：由 URnetwork 的中介调用它</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. For a provider whose models run in a TEE: URnetwork's broker calls the provider, so the provider never sees the person's address; the way chosen covers only the path to the broker.</comment>
   </data>
   <data name="models_exits_title" xml:space="preserve">
@@ -18266,7 +18274,7 @@
     <comment>Settings &gt; Other devices, the plan: the title over the security keys that go with the device. Each has a switch</comment>
   </data>
   <data name="other_device_kind_delegation" xml:space="preserve">
-    <value>已授予的权限</value>
+    <value>该设备授予的权限</value>
     <comment>Settings &gt; Other devices, the plan: a line for permission the device had given to another</comment>
   </data>
   <data name="other_device_kind_recovery" xml:space="preserve">
@@ -19287,7 +19295,7 @@
     <comment>Connect screen notice (post_quantum_no_exits): the second action, which turns post-quantum encryption off and saves it, as the option's own switch (post_quantum_encryption) does, so the connection can use the location's other exits. Name the option as its label does.</comment>
   </data>
   <data name="private_add_key" xml:space="preserve">
-    <value>添加审批密钥</value>
+    <value>添加批准密钥</value>
     <comment>Privacy settings button for registering a device key to confirm approvals.</comment>
   </data>
   <data name="private_add_key_confirm" xml:space="preserve">
@@ -23044,11 +23052,11 @@
     <comment>On ur.io in a browser, after the person chose Also remove this browser while signing out without a connection: what this browser kept is deleted, but the person’s network still shows the browser among their devices. A Sign out button follows.</comment>
   </data>
   <data name="sign_out_browser_storage_own" xml:space="preserve">
-    <value>只有此浏览器使用此网络的存储。移除此浏览器会将其永久删除：文件、邮件、已保存的登录信息和会话。URnetwork 没有副本。</value>
+    <value>只有此浏览器使用此网络的存储。移除此浏览器会永久删除该存储：文件、邮件、已保存的登录信息和会话。URnetwork 没有副本。</value>
     <comment>ur.io/app, the dialog that Sign out opens, under "Delete this network's storage?". A line under it counts what is there</comment>
   </data>
   <data name="sign_out_browser_storage_shared" xml:space="preserve">
-    <value>其他设备或用户正在使用此浏览器中的网络存储：{}。浏览器还不能迁移存储，所以在它们使用期间你无法移除此浏览器。如果某个设备已不再使用，请将其移除。你仍可以退出登录，并把一切留在这里。</value>
+    <value>其他设备或用户正在使用此浏览器中此网络的存储：{}。浏览器还不能迁移存储，所以在它们使用期间你无法移除此浏览器。如果某个设备已不再使用，请将其移除。你仍可以退出登录，并把一切留在这里。</value>
     <comment>ur.io/app, the dialog that Sign out opens: removing this browser is refused, because its storage serves others too. {others} is a list: device names, then "1 more device" or "1 more person". The button Devices is under it</comment>
   </data>
   <data name="sign_out_browser_storage_unknown" xml:space="preserve">
@@ -23076,7 +23084,7 @@
     <comment>Under "Sign out?", in place of what would let the device in again: nothing could. The button above Sign out is "Create a recovery code". Burner and Bot are names.</comment>
   </data>
   <data name="sign_out_leave" xml:space="preserve">
-    <value>退出登录并留在这里</value>
+    <value>退出登录，一切留在这里</value>
     <comment>A button: ends the sign-in on this device alone. The device stays one of the person's devices, with its keys and its storage.</comment>
   </data>
   <data name="sign_out_no_answer" xml:space="preserve">
@@ -23140,7 +23148,7 @@
     <comment>Under "Delete this network's storage?", which comes after "Sign out?" where this device alone uses the storage it holds. The button is "Delete storage and sign out".</comment>
   </data>
   <data name="sign_out_storage_shared" xml:space="preserve">
-    <value>其他设备或用户正在使用此设备上的网络存储：{}。因此此设备必须留在你的网络中。你仍可以退出登录，并把一切留在这里。</value>
+    <value>其他设备或用户正在使用你的网络在此设备上的存储：{}。因此此设备必须留在你的网络中。你仍可以退出登录，并把一切留在这里。</value>
     <comment>In place of "Sign out?" where this device holds the storage of a network that others use too. {others} is a list: device names, then "1 more device" or "1 more person". The buttons are "Sign out and leave it here", Devices and Cancel.</comment>
   </data>
   <data name="sign_out_storage_shared_reach" xml:space="preserve">
@@ -26032,11 +26040,11 @@
     <comment>Moving storage, a clash: a network has only one of this repo, such as its settings</comment>
   </data>
   <data name="storage_clash_skip_means" xml:space="preserve">
-    <value>在你移动或删除之前，仅留在 {} 上</value>
+    <value>仅留在 {} 上，直到你在那里移动或删除它</value>
     <comment>Moving storage, under "Skip": {place} is the device or storage it stays on</comment>
   </data>
   <data name="storage_clash_skip_means_here" xml:space="preserve">
-    <value>在你移动或删除之前，仅留在这台设备上</value>
+    <value>仅留在这台设备上，直到你在这里移动或删除它</value>
     <comment>Moving storage, under "Skip", when it stays on the device the app runs on; storage_clash_skip_means is the same with a name</comment>
   </data>
   <data name="storage_cloud_vm_memory_aws" xml:space="preserve">
@@ -26980,7 +26988,7 @@
     <comment>ur.io/app and the apps, on the free plan, "Restore from an export": the export was made before the person had 12 words</comment>
   </data>
   <data name="storage_restore_none_left" xml:space="preserve">
-    <value>我没有其他设备了。以上设备将失去访问权限。</value>
+    <value>我没有其他设备了。这些设备将失去访问权限。</value>
     <comment>ur.io/app and the apps, on the free plan, "Restore from an export": a box the person ticks before it goes on</comment>
   </data>
   <data name="storage_restore_open_app" xml:space="preserve">
@@ -28104,7 +28112,7 @@
     <comment>Android Account and Team deletion, A3. Deleting this Team removes its unsaved Bittensor key from this device. URnetwork can’t recover it.</comment>
   </data>
   <data name="team_delete_storage" xml:space="preserve">
-    <value>团队在 URnetwork 上的邮件、已保存的登录信息、机器人会话和文件将被永久删除。任何人都无法恢复。</value>
+    <value>团队在 URnetwork 上的邮件、已保存的登录信息、Bot 会话和文件将被永久删除。任何人都无法恢复。</value>
     <comment>The question before a whole Team is deleted (A3, TM1). The Team's own mail, saved logins, bot sessions and files are deleted with it, with no way back.</comment>
   </data>
   <data name="team_domain_add" xml:space="preserve">
@@ -29668,7 +29676,7 @@
     <comment>Sign another admin’s change of a team (Team, Access rules, Waiting): some changes of the admins need the signatures of several admins. To sign is an admin’s device signing the change, not signing in. After it, also where a person has just changed a role: no answer came, so the signature may have arrived or not, and it is sent again.</comment>
   </data>
   <data name="team_sign_superseded" xml:space="preserve">
-    <value>有一项更新的更改正在等待。请改为签名那一项。</value>
+    <value>有一项更新的更改正在等待。请改为对那一项签名。</value>
     <comment>Sign another admin’s change of a team (Team, Access rules, Waiting): some changes of the admins need the signatures of several admins. To sign is an admin’s device signing the change, not signing in. In the button’s place: a later change took this one’s place.</comment>
   </data>
   <data name="team_sign_waits" xml:space="preserve">
@@ -30931,11 +30939,11 @@
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The system's prompt could not open or ended in an error of its own (UNLOCK_FAILED).</comment>
   </data>
   <data name="unlock_keys_lost" xml:space="preserve">
-    <value>“{}”在此电脑上丢失了密钥，因此无法显示密码。请先打开该网络或重新开始使用它。</value>
+    <value>“{}”在此电脑上丢失了密钥，因此无法显示密码。请先打开该网络或重新开始。</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B7, B8). A line under a saved login, in the place of what the person asked to see or to change. The network that is signed in to the app has lost the keys that open its data on this computer. Until the person opens that network again with its recovery code, or starts it new as a new device, URnetwork shows no password, one-time code or notes of any network on this computer (UNLOCK_KEYS_LOST). {network} is that network's name.</comment>
   </data>
   <data name="unlock_keys_lost_other" xml:space="preserve">
-    <value>此电脑上的另一个网络丢失了密钥，因此无法显示密码。请先打开该网络或重新开始使用它。</value>
+    <value>此电脑上的另一个网络丢失了密钥，因此无法显示密码。请先打开该网络或重新开始。</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B7, B8). A line under a saved login, in the place of what the person asked to see or to change. Another network than the app's own has lost the keys that open its data on this computer, and its name can't be read without them; the app shows its id in the details. Until the person opens that network again with its recovery code, or starts it new as a new device, URnetwork shows no password, one-time code or notes of any network on this computer (UNLOCK_KEYS_LOST_OTHER).</comment>
   </data>
   <data name="unlock_never_asks" xml:space="preserve">

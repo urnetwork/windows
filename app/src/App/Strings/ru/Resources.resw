@@ -2358,7 +2358,7 @@
     <comment>Settings &gt; Privacy on Linux, the approval key, and Pending approvals: the person's USB security key takes no more fingerprints after too many wrong ones. Its own PIN, not the computer's, unlocks it, in another program: this app doesn't ask for it. Waiting doesn't help.</comment>
   </data>
   <data name="approval_key_lost" xml:space="preserve">
-    <value>Ключа подтверждения больше нет на этом устройстве, поэтому оно не может подтверждать. Удалите его на другом своём устройстве, где есть ключ подтверждения, а затем добавьте здесь новый.</value>
+    <value>Ключа подтверждения больше нет на этом устройстве, поэтому оно не может одобрять. Удалите его на другом своём устройстве, где есть ключ подтверждения, а затем добавьте здесь новый.</value>
     <comment>Settings &gt; Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. The network still counts on the key, and the phone no longer has it, as after its passcode was turned off.</comment>
   </data>
   <data name="approval_key_no_fingerprint" xml:space="preserve">
@@ -2382,28 +2382,32 @@
     <comment>Settings &gt; Privacy on Linux, the approval key, and Pending approvals: the person added or used an approval key, and no security key that can check a fingerprint answered: none is plugged in, it has no fingerprint reader, or this computer doesn't let the app reach it. Nothing changed and nothing was approved.</comment>
   </data>
   <data name="approval_key_none" xml:space="preserve">
-    <value>С ключом это устройство само подтверждает изменения, проверив ваше лицо, палец или код-пароль.</value>
+    <value>С ключом это устройство само одобряет изменения, проверив ваше лицо, палец или код-пароль.</value>
     <comment>Settings &gt; Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. What it is for, before the person adds one.</comment>
   </data>
   <data name="approval_key_none_computer" xml:space="preserve">
-    <value>С ключом этот компьютер сам подтверждает изменения, проверив ваш палец или пароль.</value>
+    <value>С ключом этот компьютер сам одобряет изменения, проверив ваш палец или пароль.</value>
     <comment>Settings &gt; Privacy on the Mac, the approval key: a key in the computer itself that confirms what the person approves, after their finger (Touch ID) or the password of their account on the computer. What it is for, before the person adds one, and in the question before it is added. approval_key_none is the same on a phone.</comment>
   </data>
   <data name="approval_key_none_hello" xml:space="preserve">
-    <value>С ключом этот компьютер сам подтверждает изменения, когда Windows проверит ваше лицо, палец или ПИН-код.</value>
+    <value>С ключом этот компьютер сам одобряет изменения, когда Windows проверит ваше лицо, палец или ПИН-код.</value>
     <comment>Settings &gt; Privacy on Windows, the approval key: a key that Windows Hello keeps on this computer and that confirms what the person approves, after their face, finger or PIN. What it is for, before the person adds one, and first in the question before it is added. approval_key_none_computer is the same on the Mac. PIN is the word Windows uses in Settings.</comment>
   </data>
   <data name="approval_key_none_lock" xml:space="preserve">
-    <value>С ключом это устройство само подтверждает изменения, проверив ваш отпечаток пальца, лицо или блокировку экрана.</value>
+    <value>С ключом это устройство само одобряет изменения, проверив ваш отпечаток пальца, лицо или блокировку экрана.</value>
     <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Under the button that adds a key, on a phone that has none.</comment>
   </data>
   <data name="approval_key_none_security" xml:space="preserve">
-    <value>С ключом безопасности, у которого есть сканер отпечатков, этот компьютер сам подтверждает изменения. Подключите ключ, затем добавьте его.</value>
+    <value>С ключом безопасности, у которого есть сканер отпечатков, этот компьютер сам одобряет изменения. Подключите ключ, затем добавьте его.</value>
     <comment>Settings &gt; Privacy on Linux, the approval key: a USB security key with a fingerprint reader, which confirms what the person approves. What it is for and what to do first, before the person adds one. approval_key_none_computer is the same on a Mac.</comment>
   </data>
+  <data name="approval_key_only_computer" xml:space="preserve">
+    <value>Если это ваше единственное устройство, после этого оно не сможет одобрить другое в течение срока до одного года.</value>
+    <comment>Settings &gt; Privacy on Windows, in the question before the approval key is made, after approval_key_hello_lost, in the same paragraph: 'then' is after the key was lost. This computer then can't let another device into the person's network, which is to approve it and not to open a door, and can't add a new key by itself. It still approves its own agents' requests with the person's Windows sign-in, so the sentence must not say that nothing can be approved. The network counts on the lost key until another device removes it or until it expires, a year after it was made. 'It' is this device. Phones have approval_key_only_device.</comment>
+  </data>
   <data name="approval_key_only_device" xml:space="preserve">
-    <value>Если это ваше единственное устройство, после этого вы не сможете ничего подтверждать до одного года.</value>
-    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On Windows it follows approval_key_hello_lost, in the question before the key is made.</comment>
+    <value>Если это ваше единственное устройство, после этого вы не сможете ничего одобрять в течение срока до одного года.</value>
+    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On the iPhone it follows approval_key_passcode, whose end is that the passcode was turned off. For phones alone: a computer still approves its own agents' requests without the key (approval_key_only_computer).</comment>
   </data>
   <data name="approval_key_passcode" xml:space="preserve">
     <value>Если выключить код-пароль, этот ключ пропадёт, и заменить его можно будет только с другого устройства.</value>
@@ -2430,7 +2434,7 @@
     <comment>Settings &gt; Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. The heading of the question before one is removed, and what the phone’s own prompt then says.</comment>
   </data>
   <data name="approval_key_remove_body" xml:space="preserve">
-    <value>То устройство больше не сможет подтверждать им. Новый ключ можно добавить позже.</value>
+    <value>То устройство больше не сможет одобрять им. Новый ключ можно добавить позже.</value>
     <comment>Settings &gt; Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. What removing one does, in the question before it.</comment>
   </data>
   <data name="approval_key_removing" xml:space="preserve">
@@ -2441,6 +2445,10 @@
     <value>Если отключить блокировку экрана, этот ключ пропадёт, и заменить его можно будет только с другого устройства.</value>
     <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Before the person makes a key, on the page and in the question that asks them: the phone destroys the key when its screen lock is turned off, and can't make a new one by itself. The iPhone says approval_key_passcode.</comment>
   </data>
+  <data name="approval_key_security_lost" xml:space="preserve">
+    <value>Если вы потеряете этот ключ безопасности, заменить его можно будет только с другого устройства. Если это ваше единственное устройство, после этого оно не сможет одобрить другое в течение срока до одного года.</value>
+    <comment>Settings &gt; Privacy on Linux, in the question before the approval key is made, after approval_key_none_security. A warning: the key is a USB security key with a fingerprint reader. Once it is lost, this computer can't add a new one by itself, and can't let another device into the person's network, which is to approve it and not to open a door. The network counts on the lost key until another device removes it or until it expires, a year after it was made. 'It' in the second sentence is this device.</comment>
+  </data>
   <data name="approval_key_title" xml:space="preserve">
     <value>Ключ подтверждения</value>
     <comment>Settings &gt; Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. Its heading.</comment>
@@ -2450,7 +2458,7 @@
     <comment>Settings &gt; Privacy on Linux, the approval key: shown while the person's USB security key waits for their finger. The key itself blinks, and no window of the system appears.</comment>
   </data>
   <data name="approval_key_unsupported" xml:space="preserve">
-    <value>Это устройство не может хранить ключ подтверждения. Подтверждайте на другом своём устройстве.</value>
+    <value>Это устройство не может хранить ключ подтверждения. Одобряйте на другом своём устройстве.</value>
     <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). In place of the button that adds a key, on a phone whose hardware can't hold one safely. On Windows: this computer has no Windows Hello that can keep one.</comment>
   </data>
   <data name="approval_key_until" xml:space="preserve">
@@ -2802,8 +2810,8 @@
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
   </data>
   <data name="approval_note_does_recover_same_code" xml:space="preserve">
-    <value>Это устройство получило доступ по тому же коду восстановления, поэтому отклонение не остановит это восстановление. Новому устройству тогда понадобится ещё и подпись администратора. Остановить восстановление может другой владелец.</value>
-    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that the same code let in earlier: either the Owner’s own device or that of a thief, which nobody can tell. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
+    <value>Это устройство получило доступ по одному из кодов восстановления этого человека, поэтому отклонение не остановит это восстановление. Новому устройству тогда понадобится ещё и подпись администратора. Остановить восстановление может другой владелец или устройство этого человека, получившее доступ другим способом.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that one of that Owner’s codes let in earlier, this one or an older one: either the Owner’s own device or that of a thief, which nobody can tell. this person = the Owner whose code it is. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
   </data>
   <data name="approval_note_does_recover_signed" xml:space="preserve">
     <value>Новое устройство получит доступ, когда пройдут три дня и подпишет достаточно администраторов, если его не остановит владелец или администратор.</value>
@@ -2966,7 +2974,7 @@
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, under the request's name, where the person's approval key approves it and the computer's own unlock (Windows Hello, Touch ID, or the account's password) doesn't. The person is not to take the key for the unlock. Approval key: as in approval_key_title. It stands alone where nothing says why the unlock does not.</comment>
   </data>
   <data name="approval_note_key_lasting" xml:space="preserve">
-    <value>Разблокировка на этом компьютере подтверждает только одно действие за раз. Этот запрос разрешает больше. Этот запрос одобряет ваш ключ подтверждения на этом компьютере.</value>
+    <value>Разблокировка на этом компьютере одобряет только одно действие за раз. Этот запрос разрешает больше. Этот запрос одобряет ваш ключ подтверждения на этом компьютере.</value>
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, under the request's name, where the person's approval key approves it and the computer's own unlock (Windows Hello, Touch ID, or the account's password) doesn't. The person is not to take the key for the unlock. Approval key: as in approval_key_title. The first sentences are approval_note_unlock_lasting: an unlock approves a single act, and this request allows several, or something that goes on afterwards.</comment>
   </data>
   <data name="approval_note_key_policy" xml:space="preserve">
@@ -3034,11 +3042,11 @@
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. An agent asks to send a message to URnetwork’s support.</comment>
   </data>
   <data name="approval_note_support_readers_triage" xml:space="preserve">
-    <value>Это сообщение прочитают человек из команды поддержки URnetwork, ИИ-агент и поставщик его модели.</value>
+    <value>Это сообщение прочитают человек из команды поддержки URnetwork, ИИ-агент и провайдер его модели.</value>
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. An agent asks to send a message to URnetwork’s support. An AI agent sorts the messages first; the company that runs its model sees them too.</comment>
   </data>
   <data name="approval_note_unlock_lasting" xml:space="preserve">
-    <value>Разблокировка на этом компьютере подтверждает только одно действие за раз. Этот запрос разрешает больше.</value>
+    <value>Разблокировка на этом компьютере одобряет только одно действие за раз. Этот запрос разрешает больше.</value>
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). Why there is no Approve button: an unlock approves a single act, and this request would allow several, or something that goes on afterwards. It stands where the button would be.</comment>
   </data>
   <data name="approval_note_unlock_policy" xml:space="preserve">
@@ -3298,7 +3306,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After a label whose list is empty: no address, no calendar, no file.</comment>
   </data>
   <data name="approval_word_not_in_tee" xml:space="preserve">
-    <value>не в TEE: поставщик может это прочитать</value>
+    <value>не в TEE: провайдер может это прочитать</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After the name of an AI model.</comment>
   </data>
   <data name="approval_word_not_read" xml:space="preserve">
@@ -5267,7 +5275,7 @@
     <comment>An answer of a run whose AI model failed: it asks next which other model goes on. Also the title of that list.</comment>
   </data>
   <data name="bot_run_another_provider" xml:space="preserve">
-    <value>Другой поставщик</value>
+    <value>Другой провайдер</value>
     <comment>An answer of a run whose AI model failed: the same model, run by another company; it asks next which one. Also the title of that list.</comment>
   </data>
   <data name="bot_run_answer_failed" xml:space="preserve">
@@ -5331,11 +5339,11 @@
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Part of the line under each of the agent's answers, after the AI model's name: the model ran on this device, so nothing left it. Also read aloud for the phone icon on the model pill.</comment>
   </data>
   <data name="bot_run_badge_none" xml:space="preserve">
-    <value>не в TEE: поставщик может это прочитать</value>
+    <value>не в TEE: провайдер может это прочитать</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Part of the line under each of the agent's answers, after the AI model's name: the model is not in a TEE, so the company that runs it can read what is sent to it. TEE stays as written.</comment>
   </data>
   <data name="bot_run_badge_provider" xml:space="preserve">
-    <value>доверенный поставщик</value>
+    <value>доверенный провайдер</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Part of the line under each of the agent's answers, after the AI model's name: the model is not in a TEE, but its provider is one URnetwork trusts.</comment>
   </data>
   <data name="bot_run_badge_tee" xml:space="preserve">
@@ -7669,7 +7677,7 @@
     <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. One of up to three steps, drawn as a list, is done: the login's email address was burned.</comment>
   </data>
   <data name="burner_end_confirm" xml:space="preserve">
-    <value>Сжечь адрес и удалить данные</value>
+    <value>Сжечь адрес и удалить данные для входа</value>
     <comment>The Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A login the person saved for a website, with its own private email address. "Done with this login" is one act: it unsubscribes from the website's mailing lists, burns the address, so that mail to it is refused for good, and moves the login to the trash for 30 days. The button that does it, under the list of what will happen.</comment>
   </data>
   <data name="burner_end_confirm_kept" xml:space="preserve">
@@ -8029,7 +8037,7 @@
     <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The question before it is deleted.</comment>
   </data>
   <data name="burner_indexer_disclosure" xml:space="preserve">
-    <value>Сначала прочтите и примите в Настройках уведомление этого поставщика.</value>
+    <value>Сначала прочтите и примите в Настройках уведомление этого провайдера.</value>
     <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Why it cannot be given this member's mailbox yet: the company that rents the machine has a notice about what it could see, which the person reads and accepts first, in Settings.</comment>
   </data>
   <data name="burner_indexer_keeper" xml:space="preserve">
@@ -10005,7 +10013,7 @@
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. On Google Cloud's card, word for word from the design: the Google sign-in the wizard asks for stays on this device.</comment>
   </data>
   <data name="cloud_key_keeps" xml:space="preserve">
-    <value>Ключ, который может запускать, останавливать, менять размер и удалять созданное этим приложением, читать сообщения запуска машины, добавлять и убирать доступ ваших устройств к ней, и больше ничего, даже создать новую машину. Он остаётся в связке ключей этого устройства.</value>
+    <value>Ключ, который может запускать, останавливать, менять размер и удалять созданное этим приложением, читать сообщения запуска машины, добавлять и убирать доступ ваших устройств к ней, и больше ничего: даже создать новую машину он не может. Он остаётся в связке ключей этого устройства.</value>
     <comment>Cloud setup: what the app keeps on this device afterwards. A disclosure: keep every part.</comment>
   </data>
   <data name="cloud_kind_agents_enclave" xml:space="preserve">
@@ -10585,11 +10593,11 @@
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the all-time total before anything was ever charged.</comment>
   </data>
   <data name="compute_other_off" xml:space="preserve">
-    <value>{0} не продлится. Его оплаченные дни добавятся к {1}.</value>
+    <value>{0} не будет продлён. Его оплаченные дни добавятся к {1}.</value>
     <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a new plan was paid for, a line for the older plan of another store. {plan} is the older plan's name and {current} the new one's.</comment>
   </data>
   <data name="compute_other_renews" xml:space="preserve">
-    <value>{0} всё ещё продлится {1}</value>
+    <value>{0} по-прежнему будет продлён {1}</value>
     <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a new plan was paid for, a row for the older plan that another store will still bill. {plan} is the older plan's name and {date} the day it bills again, already formatted. The line under it says which store. Tapping opens that store's page.</comment>
   </data>
   <data name="compute_pay_added" xml:space="preserve">
@@ -11025,11 +11033,11 @@
     <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: above the Continue button, when the network's current plan in another store doesn't renew any more. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.</comment>
   </data>
   <data name="compute_takes_over_google_play" xml:space="preserve">
-    <value>{0} в Google Play не продлится, а его дни до {1} добавятся к этому тарифу.</value>
+    <value>{0} в Google Play не будет продлён, а его дни до {1} добавятся к этому тарифу.</value>
     <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: one line above the Continue button, when the network's current plan is billed through Google Play and the person buys another plan here. {plan} is the current plan's name, such as Compute Mini, and {date} the last day it is paid for, already formatted.</comment>
   </data>
   <data name="compute_takes_over_stripe" xml:space="preserve">
-    <value>{0} с оплатой картой на ur.io не продлится, а его дни до {1} добавятся к этому тарифу.</value>
+    <value>{0} с оплатой картой на ur.io не будет продлён, а его дни до {1} добавятся к этому тарифу.</value>
     <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: one line above the Continue button, when the network's current plan is billed by card on ur.io and the person buys another plan in a store. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.</comment>
   </data>
   <data name="compute_tier_ask" xml:space="preserve">
@@ -16302,7 +16310,7 @@
     <comment>Android account plans and the Google AI connection screen. This removes the plan’s login from the enclave.</comment>
   </data>
   <data name="google_plan_footer" xml:space="preserve">
-    <value>Google AI работает в Antigravity от Google. URnetwork не видит ваши данные входа Google.</value>
+    <value>Google AI работает в Antigravity от Google. URnetwork никогда не видит ваши данные для входа в Google.</value>
     <comment>Android account plans and the Google AI connection screen. Google AI runs in Google’s own Antigravity. URnetwork never sees your Google login.</comment>
   </data>
   <data name="google_plan_identity" xml:space="preserve">
@@ -17665,7 +17673,7 @@
     <comment>The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. The question's text. "Revoke" is the button on the old device's page in the device list (agent_prefs_revoke): use the same verb.</comment>
   </data>
   <data name="lost_keys_start_changed" xml:space="preserve">
-    <value>Изменилось то, кто может одобрить это устройство. Проверьте выше и попробуйте снова.</value>
+    <value>Список тех, кто может одобрить это устройство, изменился. Посмотрите выше и попробуйте снова.</value>
     <comment>The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. To let a device in is to approve it, not to open a door. Starting new was stopped before anything changed, because the server's answer is another one than the page showed. The new answer stands above this line.</comment>
   </data>
   <data name="lost_keys_start_failed" xml:space="preserve">
@@ -18361,7 +18369,7 @@
     <comment>Settings for the model picker and where computing is permitted. TEE means trusted execution environment. Holder means the organization in physical possession of a machine.</comment>
   </data>
   <data name="models_residency_line" xml:space="preserve">
-    <value>Ограничения исключают анонимных держателей и поставщиков без TEE. Слова продавца о местоположении его машин никогда не служат доказательством.</value>
+    <value>Ограничения исключают анонимных держателей и провайдеров без TEE. Слова продавца о местоположении его машин никогда не служат доказательством.</value>
     <comment>Settings for the model picker and where computing is permitted. TEE means trusted execution environment. Holder means the organization in physical possession of a machine.</comment>
   </data>
   <data name="models_residency_off_holder" xml:space="preserve">
@@ -19070,7 +19078,7 @@
     <comment>Settings &gt; Other devices, the plan: the title over the security keys that go with the device. Each has a switch</comment>
   </data>
   <data name="other_device_kind_delegation" xml:space="preserve">
-    <value>Выданное разрешение</value>
+    <value>Разрешение, которое оно выдало</value>
     <comment>Settings &gt; Other devices, the plan: a line for permission the device had given to another</comment>
   </data>
   <data name="other_device_kind_recovery" xml:space="preserve">
@@ -19258,7 +19266,7 @@
     <comment>Android Model providers and the charge summary on Compute balance. Device ceiling</comment>
   </data>
   <data name="overrun_changed" xml:space="preserve">
-    <value>Поставщик изменился или не удалось проверить выбор. Проверьте снова.</value>
+    <value>Провайдер изменился или не удалось проверить выбор. Проверьте снова.</value>
     <comment>Android Model providers and the charge summary on Compute balance. The provider changed or the choice couldn’t be verified. Review it again.</comment>
   </data>
   <data name="overrun_charged" xml:space="preserve">
@@ -19302,11 +19310,11 @@
     <comment>Android Model providers and the charge summary on Compute balance. Never charged past a budget</comment>
   </data>
   <data name="overrun_none" xml:space="preserve">
-    <value>Нет остановленных или приостановленных поставщиков.</value>
+    <value>Нет остановленных или приостановленных провайдеров.</value>
     <comment>The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: over the list of providers when none of them is stopped or paused.</comment>
   </data>
   <data name="overrun_notice" xml:space="preserve">
-    <value>За запрос {0} · в статье «{1}» оставалось {2}.</value>
+    <value>За вызов {0} · в статье «{1}» оставалось {2}.</value>
     <comment>Android Model providers and the charge summary on Compute balance. {amount} for a call · {budget} had {left} left. {amount} is a USD amount already formatted. {budget} is a budget description. {left} is the reserved USD amount.</comment>
   </data>
   <data name="overrun_pause_title" xml:space="preserve">
@@ -19366,7 +19374,7 @@
     <comment>Android Model providers and the charge summary on Compute balance. Tagged device</comment>
   </data>
   <data name="overrun_title" xml:space="preserve">
-    <value>Поставщики моделей</value>
+    <value>Провайдеры моделей</value>
     <comment>Android Model providers and the charge summary on Compute balance. Model providers</comment>
   </data>
   <data name="overrun_title_admin" xml:space="preserve">
@@ -19382,7 +19390,7 @@
     <comment>Android Model providers and the charge summary on Compute balance. Last 30 days · {count} over budget · {amount} total excess {count} is the overrun count. {amount} is a USD amount already formatted.</comment>
   </data>
   <data name="overrun_unread" xml:space="preserve">
-    <value>Не удалось прочитать список поставщиков.</value>
+    <value>Не удалось прочитать список провайдеров.</value>
     <comment>The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: in place of the list of providers, which couldn't be read. A Retry button is beside it.</comment>
   </data>
   <data name="paid_in_usdc_on_solana" xml:space="preserve">
@@ -19931,7 +19939,7 @@
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's button: end the plan's login on every device and remove it.</comment>
   </data>
   <data name="plans_disconnect_body" xml:space="preserve">
-    <value>Вход в {} завершится на всех ваших устройствах и будет удалён.</value>
+    <value>Вы выйдете из аккаунта {} на всех своих устройствах, и данные для входа будут удалены.</value>
     <comment>Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Under that question: the login at {company} (OpenAI or xAI) ends on all the person's devices and is removed.</comment>
   </data>
   <data name="plans_disconnect_title" xml:space="preserve">
@@ -27452,7 +27460,7 @@
     <comment>Button under storage_move_ask_body; beside it not_now.</comment>
   </data>
   <data name="storage_move_ask_body" xml:space="preserve">
-    <value>То, что есть на этом устройстве ({}), добавится тогда к тому, что там уже есть, и будет зашифровано так, что прочитать это смогут только ваши устройства. Действуют настройки вашей сети. Собственные правила, теги и группы этого устройства не переносятся; их по-прежнему можно прочитать в файле.</value>
+    <value>То, что есть на этом устройстве ({}), добавится тогда к тому, что там уже есть, и будет зашифровано так, что прочитать это смогут только ваши устройства. Действуют настройки вашей сети. Собственные правила, метки и группы этого устройства не переносятся; их по-прежнему можно прочитать в файле.</value>
     <comment>Under storage_move_ask_title. {size} is what the device holds.</comment>
   </data>
   <data name="storage_move_ask_title" xml:space="preserve">
@@ -31000,7 +31008,7 @@
     <comment>Team (TM1). The network became a team after this device signed in, so its sign-in names no member.</comment>
   </data>
   <data name="team_storage_first" xml:space="preserve">
-    <value>Настройки, почта, сеансы и файлы команды хранятся в URnetwork. Ваши сейчас на ваших собственных устройствах. Сначала переносятся ваши настройки, и до этого вы ничего не платите.</value>
+    <value>Настройки, почта, сеансы и файлы команды хранятся в URnetwork. Ваши сейчас на ваших собственных устройствах. Сначала переносятся ваши настройки, и пока они не перенесены, вы ничего не платите.</value>
     <comment>The Team plan (A4 in DESIGN-UI.md), above the button Continue, which opens the page Move storage. For a network whose storage is on its own devices. The settings move before the payment, the rest follows after it.</comment>
   </data>
   <data name="team_storage_included" xml:space="preserve">
@@ -32095,7 +32103,7 @@
     <comment>The Tuning page under Settings &gt; Models (DESIGN-COMPUTE.md, 55.9 and 55.16), showing another computer of the person: who pays for the calls of a tuning: nobody. {device} is that computer's name.</comment>
   </data>
   <data name="tuning_pays_key" xml:space="preserve">
-    <value>Каждый вызов провайдер списывает по вашему ключу.</value>
+    <value>За каждый вызов провайдер списывает оплату по вашему ключу.</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): who pays for the calls of a tuning: the person, at the AI provider their key is from.</comment>
   </data>
   <data name="tuning_pays_plan" xml:space="preserve">
@@ -32913,7 +32921,7 @@
     <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. In a team, after the code was entered.</comment>
   </data>
   <data name="waiting_code_after" xml:space="preserve">
-    <value>Ваш код восстановления одобрит это устройство через {} ч. До этого другие ваши устройства могут это остановить. Тогда код понадобится ещё раз.</value>
+    <value>Ваш код восстановления одобрит это устройство через {} ч. До этого другие ваши устройства могут это остановить. Когда это время пройдёт, код понадобится ещё раз.</value>
     <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. Above the field for the code. The person enters the same code a second time after the wait.</comment>
   </data>
   <data name="waiting_code_again" xml:space="preserve">
@@ -32997,7 +33005,7 @@
     <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. The line on the Burner, Bot and Storage screens of a team, over a button Continue.</comment>
   </data>
   <data name="waiting_line_device" xml:space="preserve">
-    <value>Это устройство должно одобрить другое ваше устройство.</value>
+    <value>Это устройство нужно одобрить на другом вашем устройстве.</value>
     <comment>The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. The line on the Burner, Bot and Storage screens, over a button Continue.</comment>
   </data>
   <data name="waiting_look_again" xml:space="preserve">

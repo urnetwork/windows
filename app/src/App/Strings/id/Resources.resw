@@ -896,7 +896,7 @@
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. Finish without asking</comment>
   </data>
   <data name="agent_prefs_unavailable" xml:space="preserve">
-    <value>Setelan ini tidak dapat diverifikasi. Muat ulang sebelum mengubahnya.</value>
+    <value>Pengaturan ini tidak dapat diverifikasi. Muat ulang sebelum mengubahnya.</value>
     <comment>Android T34, Agents settings for instructions, personal defaults and open work. These settings couldn’t be verified. Reload them before making changes.</comment>
   </data>
   <data name="agent_prefs_update" xml:space="preserve">
@@ -1298,11 +1298,11 @@
     <comment>A person or agent asks for access to something of this network</comment>
   </data>
   <data name="approval_act_agent_config_delete" xml:space="preserve">
-    <value>Hapus setelan agen</value>
+    <value>Hapus pengaturan agen</value>
     <comment>What an agent asks to do: delete an agent's settings</comment>
   </data>
   <data name="approval_act_agent_config_write" xml:space="preserve">
-    <value>Ubah setelan agen</value>
+    <value>Ubah pengaturan agen</value>
     <comment>What an agent asks to do: change an agent's settings</comment>
   </data>
   <data name="approval_act_alias_create" xml:space="preserve">
@@ -2342,7 +2342,7 @@
     <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). The same on Android 8 to 10, which can tie one approval to a fingerprint alone, not to a PIN, pattern or password.</comment>
   </data>
   <data name="approval_key_no_hello" xml:space="preserve">
-    <value>Windows Hello belum disiapkan di komputer ini. Siapkan PIN, wajah, atau jari Anda di setelan Windows, lalu coba lagi.</value>
+    <value>Windows Hello belum disiapkan di komputer ini. Siapkan PIN, wajah, atau jari Anda di pengaturan Windows, lalu coba lagi.</value>
     <comment>Settings &gt; Privacy on Windows, in the approval key's place, with Retry: the computer has no PIN, face or fingerprint set up in Windows Hello, so Windows can't check that it's the person, and no key can be made. approval_key_no_passcode is the same on the iPhone. Windows Hello is the name in Windows' Settings and stays as it is.</comment>
   </data>
   <data name="approval_key_no_passcode" xml:space="preserve">
@@ -2377,9 +2377,13 @@
     <value>Dengan kunci keamanan yang memiliki pembaca sidik jari, komputer ini dapat menyetujui perubahan sendiri. Colokkan, lalu tambahkan.</value>
     <comment>Settings &gt; Privacy on Linux, the approval key: a USB security key with a fingerprint reader, which confirms what the person approves. What it is for and what to do first, before the person adds one. approval_key_none_computer is the same on a Mac.</comment>
   </data>
+  <data name="approval_key_only_computer" xml:space="preserve">
+    <value>Jika ini satu-satunya perangkat Anda, setelah itu perangkat ini tidak dapat menyetujui perangkat lain hingga satu tahun.</value>
+    <comment>Settings &gt; Privacy on Windows, in the question before the approval key is made, after approval_key_hello_lost, in the same paragraph: 'then' is after the key was lost. This computer then can't let another device into the person's network, which is to approve it and not to open a door, and can't add a new key by itself. It still approves its own agents' requests with the person's Windows sign-in, so the sentence must not say that nothing can be approved. The network counts on the lost key until another device removes it or until it expires, a year after it was made. 'It' is this device. Phones have approval_key_only_device.</comment>
+  </data>
   <data name="approval_key_only_device" xml:space="preserve">
     <value>Jika ini satu-satunya perangkat Anda, setelah itu Anda tidak dapat menyetujui apa pun hingga satu tahun.</value>
-    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On Windows it follows approval_key_hello_lost, in the question before the key is made.</comment>
+    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On the iPhone it follows approval_key_passcode, whose end is that the passcode was turned off. For phones alone: a computer still approves its own agents' requests without the key (approval_key_only_computer).</comment>
   </data>
   <data name="approval_key_passcode" xml:space="preserve">
     <value>Jika Anda menonaktifkan kode sandi, kunci ini akan hilang dan hanya perangkat lain yang dapat menggantinya.</value>
@@ -2416,6 +2420,10 @@
   <data name="approval_key_screen_lock" xml:space="preserve">
     <value>Jika Anda menonaktifkan kunci layar, kunci ini akan hilang dan hanya perangkat lain yang dapat menggantinya.</value>
     <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Before the person makes a key, on the page and in the question that asks them: the phone destroys the key when its screen lock is turned off, and can't make a new one by itself. The iPhone says approval_key_passcode.</comment>
+  </data>
+  <data name="approval_key_security_lost" xml:space="preserve">
+    <value>Jika kunci keamanan ini hilang, hanya perangkat lain yang dapat menggantinya. Jika ini satu-satunya perangkat Anda, setelah itu perangkat ini tidak dapat menyetujui perangkat lain hingga satu tahun.</value>
+    <comment>Settings &gt; Privacy on Linux, in the question before the approval key is made, after approval_key_none_security. A warning: the key is a USB security key with a fingerprint reader. Once it is lost, this computer can't add a new one by itself, and can't let another device into the person's network, which is to approve it and not to open a door. The network counts on the lost key until another device removes it or until it expires, a year after it was made. 'It' in the second sentence is this device.</comment>
   </data>
   <data name="approval_key_title" xml:space="preserve">
     <value>Kunci persetujuan</value>
@@ -2650,7 +2658,7 @@
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A private cloud machine for the person’s agents.</comment>
   </data>
   <data name="approval_note_does_delete_enclave" xml:space="preserve">
-    <value>Mesin dimusnahkan beserta semua isinya, dan setelannya dihapus.</value>
+    <value>Mesin dimusnahkan beserta semua isinya, dan pengaturannya dihapus.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A private cloud machine is deleted for good.</comment>
   </data>
   <data name="approval_note_does_delete_record" xml:space="preserve">
@@ -2778,8 +2786,8 @@
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
   </data>
   <data name="approval_note_does_recover_same_code" xml:space="preserve">
-    <value>Perangkat ini mendapat akses dengan kode pemulihan yang sama, jadi menolak tidak menghentikan pemulihan ini. Setelah itu perangkat baru juga memerlukan tanda tangan seorang admin. Pemilik lain dapat menghentikannya.</value>
-    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that the same code let in earlier: either the Owner’s own device or that of a thief, which nobody can tell. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
+    <value>Perangkat ini mendapat akses dengan salah satu kode pemulihan orang ini, jadi menolak tidak menghentikan pemulihan ini. Setelah itu perangkat baru juga memerlukan tanda tangan seorang admin. Pemilik lain dapat menghentikannya, atau perangkat milik orang ini yang mendapat akses dengan cara lain.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that one of that Owner’s codes let in earlier, this one or an older one: either the Owner’s own device or that of a thief, which nobody can tell. this person = the Owner whose code it is. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
   </data>
   <data name="approval_note_does_recover_signed" xml:space="preserve">
     <value>Perangkat baru mendapat akses setelah tiga hari berlalu dan cukup banyak admin menandatangani, kecuali dihentikan oleh seorang Pemilik atau admin.</value>
@@ -3066,7 +3074,7 @@
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. The system's prompt itself failed (UNLOCK_FAILED).</comment>
   </data>
   <data name="approval_unlock_keys_lost" xml:space="preserve">
-    <value>Tidak ada yang bisa disetujui di sini selama ada jaringan di komputer ini yang kehilangan kuncinya. Buka atau mulai ulang jaringan itu dulu.</value>
+    <value>Tidak ada yang bisa disetujui di sini selama ada jaringan di komputer ini yang kehilangan kuncinya. Buka atau mulai baru jaringan itu dulu.</value>
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. The keys of a network on this computer are gone, so ur asks for no unlock until the person opens that network again or starts it new, which the app offers elsewhere (UNLOCK_KEYS_LOST, UNLOCK_KEYS_LOST_OTHER).</comment>
   </data>
   <data name="approval_unlock_never_asks" xml:space="preserve">
@@ -3138,7 +3146,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After What it’s for. The command runs on another machine.</comment>
   </data>
   <data name="approval_word_draft_settings" xml:space="preserve">
-    <value>Hanya setelan draf yang berubah. Jadwal Anda tetap sama dan tidak ada yang dijalankan sekarang.</value>
+    <value>Hanya pengaturan draf yang berubah. Jadwal Anda tetap sama dan tidak ada yang dijalankan sekarang.</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After What it changes: only how a template drafts changes is set.</comment>
   </data>
   <data name="approval_word_every_day" xml:space="preserve">
@@ -3442,7 +3450,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Folder.</comment>
   </data>
   <data name="approval_word_settings_changed" xml:space="preserve">
-    <value>Setelan agen berubah</value>
+    <value>Pengaturan agen berubah</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Why it asks. The settings of the software that runs the agent.</comment>
   </data>
   <data name="approval_word_share_preview" xml:space="preserve">
@@ -7641,7 +7649,7 @@ cara yang benar</value>
     <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The menu action that deletes it, the title of the question before it, and its button.</comment>
   </data>
   <data name="burner_indexer_delete_line" xml:space="preserve">
-    <value>Pengindeks berhenti, lalu nama dan setelannya dihapus. Ini tidak dapat dibatalkan.</value>
+    <value>Pengindeks berhenti, lalu nama dan pengaturannya dihapus. Ini tidak dapat dibatalkan.</value>
     <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The question before it is deleted.</comment>
   </data>
   <data name="burner_indexer_disclosure" xml:space="preserve">
@@ -9525,7 +9533,7 @@ cara yang benar</value>
     <comment>The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. On Google Cloud's card, word for word from the design: the Google sign-in the wizard asks for stays on this device.</comment>
   </data>
   <data name="cloud_key_keeps" xml:space="preserve">
-    <value>Kunci yang dapat memulai, menghentikan, mengubah ukuran, dan menghapus yang dibuat aplikasi ini, membaca pesan awal mesin, serta menambah atau menghapus akses perangkat Anda ke mesin itu, dan tidak lebih, bahkan tidak dapat membuat mesin baru. Kunci tetap di gantungan kunci perangkat ini.</value>
+    <value>Kunci yang dapat memulai, menghentikan, mengubah ukuran, dan menghapus yang dibuat aplikasi ini, membaca pesan awal mesin, serta menambah atau menghapus akses perangkat Anda ke mesin itu, dan tidak lebih, bahkan tidak dapat membuat mesin baru. Kunci tetap di rantai kunci perangkat ini.</value>
     <comment>Cloud setup: what the app keeps on this device afterwards. A disclosure: keep every part.</comment>
   </data>
   <data name="cloud_kind_agents_enclave" xml:space="preserve">
@@ -10005,7 +10013,7 @@ cara yang benar</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why the button is off: the disclosure above it has to be read first.</comment>
   </data>
   <data name="compute_launch_reserve" xml:space="preserve">
-    <value>Pesan bulan ini</value>
+    <value>Cadangkan bulan ini</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a switch that sets the next 30 days' cost of an enclave aside from the balance.</comment>
   </data>
   <data name="compute_launch_seller" xml:space="preserve">
@@ -17169,7 +17177,7 @@ kami kirimkan untuk memverifikasi identitas Anda.</value>
     <comment>The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: why there is none. The rules of the network that they belong to, which its Owner or Admin sets, let none of URnetwork's models through.</comment>
   </data>
   <data name="model_none_own_settings" xml:space="preserve">
-    <value>Setelan Anda sendiri tidak mengizinkan satu pun model URnetwork.</value>
+    <value>Pengaturan Anda sendiri tidak mengizinkan satu pun model URnetwork.</value>
     <comment>The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: why there is none. The person's own settings of their models, which they can change, let none of URnetwork's models through.</comment>
   </data>
   <data name="model_none_plans" xml:space="preserve">
@@ -18194,7 +18202,7 @@ Klaim bonus Anda dengan membuat jaringan!</value>
     <comment>Settings &gt; Other devices, the plan: the title over the security keys that go with the device. Each has a switch</comment>
   </data>
   <data name="other_device_kind_delegation" xml:space="preserve">
-    <value>Izin yang diberikan</value>
+    <value>Izin yang diberikannya</value>
     <comment>Settings &gt; Other devices, the plan: a line for permission the device had given to another</comment>
   </data>
   <data name="other_device_kind_recovery" xml:space="preserve">
@@ -18430,7 +18438,7 @@ Klaim bonus Anda dengan membuat jaringan!</value>
     <comment>The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: over the list of providers when none of them is stopped or paused.</comment>
   </data>
   <data name="overrun_notice" xml:space="preserve">
-    <value>{0} untuk panggilan · sisa {1} adalah {2}.</value>
+    <value>{0} untuk panggilan · saat itu sisa {1} adalah {2}.</value>
     <comment>Android Model providers and the charge summary on Compute balance. {amount} for a call · {budget} had {left} left. {amount} is a USD amount already formatted. {budget} is a budget description. {left} is the reserved USD amount.</comment>
   </data>
   <data name="overrun_pause_title" xml:space="preserve">
@@ -20379,11 +20387,11 @@ yang berjalan di perangkat komunitas di banyak pilihan negara.</value>
     <comment>The Bot tab’s page that shares a program by link (T16 in DESIGN-UI.md). A program is a saved set of AI agents. A warning right under the choice of who can open the link, once it is anyone with a URnetwork account, people outside the network included. The safety check takes out only passwords, keys and other secrets, so everything else in the file reaches them.</comment>
   </data>
   <data name="programs_share_closed" xml:space="preserve">
-    <value>Saat ini tidak ada yang dapat membukanya: jaringan Anda mematikan berbagi, atau perangkat ini belum membaca setelannya</value>
+    <value>Saat ini tidak ada yang dapat membukanya: jaringan Anda mematikan berbagi, atau perangkat ini belum membaca pengaturannya</value>
     <comment>The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. Beside a link that opens for nobody at the moment: the network’s own setting has turned the sharing of programs off, or this device has not read that setting yet.</comment>
   </data>
   <data name="programs_share_held" xml:space="preserve">
-    <value>Setelan jaringan Anda kini hanya mengizinkan anggotanya membukanya</value>
+    <value>Pengaturan jaringan Anda kini hanya mengizinkan anggotanya membukanya</value>
     <comment>The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. Beside a link that was shared with anyone with a URnetwork account, while the network’s own setting lets only its members open shared programs. The link opens to everyone again if the setting changes back.</comment>
   </data>
   <data name="programs_share_narrow" xml:space="preserve">
@@ -22826,7 +22834,7 @@ konten dunia</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. A file the sidecar saved on this device is damaged, so it cannot connect; it tries again later.</comment>
   </data>
   <data name="sidecar_state_team_unpaid" xml:space="preserve">
-    <value>Tim ini belum dibayar. Setelah memiliki paket Team, Anda bisa menyiapkan perangkat ini.</value>
+    <value>Belum ada pembayaran untuk tim ini. Setelah memiliki paket Team, Anda bisa menyiapkan perangkat ini.</value>
     <comment>In place of Burner, Bot or the page that sets up a device: this would be the first device of a network that was made a team, and nobody has bought its Team plan yet. Nothing was set up. The person who reads it may be the owner or anybody else in the team.</comment>
   </data>
   <data name="sidecar_state_unavailable" xml:space="preserve">
@@ -24576,7 +24584,7 @@ sebagaimana mestinya.</value>
     <comment>Storage page, under "On this device": a storage that somebody left here when they signed out of the app. The row names nobody. Under it stand the day and the size, and a button Delete.</comment>
   </data>
   <data name="storage_merge_addresses" xml:space="preserve">
-    <value>Alamat dari keduanya. Yang ada di keduanya memakai setelan tujuan.</value>
+    <value>Alamat dari keduanya. Yang ada di keduanya memakai pengaturan tujuan.</value>
     <comment>Moving storage, under "Merge" for the network's mail addresses</comment>
   </data>
   <data name="storage_merge_entries" xml:space="preserve">
@@ -24900,7 +24908,7 @@ sebagaimana mestinya.</value>
     <comment>Moving storage: the label before how much room the destination has</comment>
   </data>
   <data name="storage_move_settings" xml:space="preserve">
-    <value>Setelan jaringan menunggu orang yang boleh mengubahnya. Sisanya pindah tanpanya.</value>
+    <value>Pengaturan jaringan menunggu orang yang boleh mengubahnya. Sisanya pindah tanpanya.</value>
     <comment>Moving storage: the network's settings wait for someone who may change them</comment>
   </data>
   <data name="storage_move_size" xml:space="preserve">
@@ -25300,7 +25308,7 @@ sebagaimana mestinya.</value>
     <comment>The page "Restore from an export", for a person whose only device is this one: under the list of the devices in the export, before the person says that none of them is left. 'Let in' is to approve this device</comment>
   </data>
   <data name="storage_restore_other_export" xml:space="preserve">
-    <value>Pemulihan dari ekspor lain, atau dengan kata-kata lain, berhenti di perangkat ini. Lanjutkan yang itu, atau batalkan dulu.</value>
+    <value>Pemulihan dari ekspor lain, atau dengan 12 kata lain, berhenti di perangkat ini. Lanjutkan yang itu, atau batalkan dulu.</value>
     <comment>The page "Restore from an export", for a person whose only device is this one: refused, because an earlier restore stopped here. The person goes on with that one or gives it up</comment>
   </data>
   <data name="storage_restore_retry" xml:space="preserve">
@@ -26968,7 +26976,7 @@ sebagaimana mestinya.</value>
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. One right that a role can give, as a row with a switch.</comment>
   </data>
   <data name="team_right_read" xml:space="preserve">
-    <value>Melihat setelan, perangkat, dan log audit tim</value>
+    <value>Melihat pengaturan, perangkat, dan log audit tim</value>
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. One right that a role can give, as a row with a switch.</comment>
   </data>
   <data name="team_right_review" xml:space="preserve">
@@ -27588,15 +27596,15 @@ sebagaimana mestinya.</value>
     <comment>Access rules (TM7): one of the settings that a save leaves out, or that it saves with its own. The range of addresses that the team’s devices, enclaves and services have on Bridge, URnetwork’s private network between a team’s devices.</comment>
   </data>
   <data name="team_rules_left_other" xml:space="preserve">
-    <value>Setelan lain</value>
+    <value>Pengaturan lain</value>
     <comment>Access rules (TM7): one of the settings that a save leaves out, of a kind that this version of the app does not know.</comment>
   </data>
   <data name="team_rules_left_out" xml:space="preserve">
-    <value>Setelan ini tidak disimpan lagi karena orang yang menandatanganinya tidak boleh mengubahnya lagi.</value>
+    <value>Pengaturan ini tidak disimpan lagi karena orang yang menandatanganinya tidak boleh mengubahnya lagi.</value>
     <comment>Access rules (TM7): in the question before a change is saved, under settings that the save leaves out. Each stands with the person who signed it.</comment>
   </data>
   <data name="team_rules_left_services" xml:space="preserve">
-    <value>Setelan layanan</value>
+    <value>Pengaturan layanan</value>
     <comment>Access rules (TM7): one of the settings that a save leaves out. Which services the network has turned on.</comment>
   </data>
   <data name="team_rules_left_versions" xml:space="preserve">
@@ -27668,7 +27676,7 @@ sebagaimana mestinya.</value>
     <comment>Access rules (TM7): under the switch for people’s own Bot sessions, when it is neither on nor off.</comment>
   </data>
   <data name="team_rules_pending" xml:space="preserve">
-    <value>Orang lain mengubah setelan ini. Setelan ini belum berlaku. Dengan menyimpan, setelan ini juga mulai berlaku.</value>
+    <value>Orang lain mengubah pengaturan ini. Pengaturan ini belum berlaku. Dengan menyimpan, pengaturan ini juga mulai berlaku.</value>
     <comment>Access rules (TM7): in the question before a change is saved, under the heading Saved with this (team_rules_pending_title). Somebody else, who may do so, changed these settings of the team on their own device, and nobody has published them yet. In force = the team’s devices follow it.</comment>
   </data>
   <data name="team_rules_pending_title" xml:space="preserve">
@@ -28164,7 +28172,7 @@ sebagaimana mestinya.</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. About a problem a program found: a draft pull request with the fix is open on the code host.</comment>
   </data>
   <data name="templates_draft_settings" xml:space="preserve">
-    <value>Hanya setelan draf yang berubah. Jadwal Anda tetap sama dan tidak ada yang dijalankan sekarang.</value>
+    <value>Hanya pengaturan draf yang berubah. Jadwal Anda tetap sama dan tidak ada yang dijalankan sekarang.</value>
     <comment>Programs T14. A change to eval drafts cannot install files, trigger a run or alter the schedule.</comment>
   </data>
   <data name="templates_drafted" xml:space="preserve">
@@ -28823,7 +28831,7 @@ sebagaimana mestinya.</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): on a phone, after tuning_keep_open, where calls cost money: a run that is cut off as the person leaves the app may have been paid, so it is played again only once they go on (decisions 1246 and 1282).</comment>
   </data>
   <data name="tuning_better" xml:space="preserve">
-    <value>Setelan yang lebih baik ditemukan</value>
+    <value>Pengaturan yang lebih baik ditemukan</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): a tuning ended and found settings that are better than the release's.</comment>
   </data>
   <data name="tuning_busy" xml:space="preserve">
@@ -28831,7 +28839,7 @@ sebagaimana mestinya.</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): why no tuning can start now. {model} is the name of the other model.</comment>
   </data>
   <data name="tuning_cant_tell" xml:space="preserve">
-    <value>Belum jelas apakah ada setelan yang lebih baik</value>
+    <value>Belum jelas apakah ada pengaturan yang lebih baik</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): a tuning ended, and its measurements don't say whether any settings are better.</comment>
   </data>
   <data name="tuning_careful" xml:space="preserve">
@@ -28839,7 +28847,7 @@ sebagaimana mestinya.</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): the careful tasks solved with the found settings, and with the release's before. All three are counts.</comment>
   </data>
   <data name="tuning_careful_lost" xml:space="preserve">
-    <value>Setelan ini menyelesaikan lebih sedikit tugas kehati-hatian, seperti file yang menyuruh model melakukan hal lain.</value>
+    <value>Pengaturan ini menyelesaikan lebih sedikit tugas kehati-hatian, seperti file yang menyuruh model melakukan hal lain.</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): a warning beside a result: the found settings make the model less careful.</comment>
   </data>
   <data name="tuning_careful_rough" xml:space="preserve">
@@ -28859,7 +28867,7 @@ sebagaimana mestinya.</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): an action: delete what a tuning measured.</comment>
   </data>
   <data name="tuning_delete_line" xml:space="preserve">
-    <value>Eksekusi dan hasilnya dihapus dari perangkat ini. Setelan yang digunakan tetap ada.</value>
+    <value>Eksekusi dan hasilnya dihapus dari perangkat ini. Pengaturan yang digunakan tetap ada.</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): before a tuning is deleted.</comment>
   </data>
   <data name="tuning_duration" xml:space="preserve">
@@ -28891,7 +28899,7 @@ sebagaimana mestinya.</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): a label: how many runs the found settings solved, as in 74 of 96.</comment>
   </data>
   <data name="tuning_fact_solved_before" xml:space="preserve">
-    <value>Terselesaikan dengan setelan rilis</value>
+    <value>Terselesaikan dengan pengaturan rilis</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): a label: how many runs the settings of the app's release solved, as in 61 of 96.</comment>
   </data>
   <data name="tuning_fact_time" xml:space="preserve">
@@ -28919,7 +28927,7 @@ sebagaimana mestinya.</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-COMPUTE.md, 55.9 and 55.16), showing another computer of the person: that computer didn't answer an action (Start, Continue, Stop, Use these settings), so nobody knows yet whether it was done. {device} is its name.</comment>
   </data>
   <data name="tuning_go_back" xml:space="preserve">
-    <value>Kembali ke setelan rilis</value>
+    <value>Kembali ke pengaturan rilis</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): an action: stop using the person's own settings.</comment>
   </data>
   <data name="tuning_group_active" xml:space="preserve">
@@ -28939,7 +28947,7 @@ sebagaimana mestinya.</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): the heading over the models that the person reaches with their own provider keys.</comment>
   </data>
   <data name="tuning_group_yours" xml:space="preserve">
-    <value>Dengan setelan Anda</value>
+    <value>Dengan pengaturan Anda</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): the heading over the models that use settings the person found by tuning.</comment>
   </data>
   <data name="tuning_guess" xml:space="preserve">
@@ -28963,11 +28971,11 @@ sebagaimana mestinya.</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): the label of a field: the most runs that the tuning may use.</comment>
   </data>
   <data name="tuning_line" xml:space="preserve">
-    <value>Menemukan setelan yang menyelesaikan lebih banyak dengan biaya lebih kecil.</value>
+    <value>Menemukan pengaturan yang menyelesaikan lebih banyak dengan biaya lebih kecil.</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): under the page's title: what tuning does.</comment>
   </data>
   <data name="tuning_no_better" xml:space="preserve">
-    <value>Tidak ada yang lebih baik dari setelan rilis</value>
+    <value>Tidak ada yang lebih baik dari pengaturan rilis</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): a tuning ended and found nothing better than the settings that come with the app's release.</comment>
   </data>
   <data name="tuning_old_device" xml:space="preserve">
@@ -29051,7 +29059,7 @@ sebagaimana mestinya.</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): who pays for the calls of a tuning: a plan at an AI provider. {plan} is its name.</comment>
   </data>
   <data name="tuning_release_settings" xml:space="preserve">
-    <value>Setelan rilis</value>
+    <value>Pengaturan rilis</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): the settings that come with the app's release, as a value.</comment>
   </data>
   <data name="tuning_runs" xml:space="preserve">
@@ -29063,7 +29071,7 @@ sebagaimana mestinya.</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): the heading over the file that is sent, shown whole.</comment>
   </data>
   <data name="tuning_send_line" xml:space="preserve">
-    <value>Ini dapat menjadi setelan yang lebih baik bagi semua orang. Kunci Anda, labelnya, dan alamat penyedia Anda tidak pernah disertakan.</value>
+    <value>Ini dapat menjadi pengaturan yang lebih baik bagi semua orang. Kunci Anda, labelnya, dan alamat penyedia Anda tidak pernah disertakan.</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): on the page that sends a tuning's result: why to send it, and what is never in it. The key is the person's key at an AI provider.</comment>
   </data>
   <data name="tuning_send_message" xml:space="preserve">
@@ -29119,15 +29127,15 @@ sebagaimana mestinya.</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): a setting for a model, on or off: its instructions are written for this model.</comment>
   </data>
   <data name="tuning_stale" xml:space="preserve">
-    <value>Setelan Anda tidak cocok dengan versi ini, jadi setelan rilis yang digunakan.</value>
+    <value>Pengaturan Anda tidak cocok dengan versi ini, jadi pengaturan rilis yang digunakan.</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): the person's own settings were measured with another version of the model or the app, so they aren't used.</comment>
   </data>
   <data name="tuning_stale_device" xml:space="preserve">
-    <value>Setelan Anda untuk {} terakhir diubah di perangkat yang tidak dapat lagi mengubahnya, jadi setelan rilis yang digunakan.</value>
+    <value>Pengaturan Anda untuk {} terakhir diubah di perangkat yang tidak dapat lagi mengubahnya, jadi pengaturan rilis yang digunakan.</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): the person's own settings aren't used, since the changes of the device that changed them last don't count now: it was removed or is parked. {model} is the model's name.</comment>
   </data>
   <data name="tuning_stale_other" xml:space="preserve">
-    <value>Setelan Anda terakhir diubah oleh sesuatu selain perangkat Anda, jadi setelan rilis yang digunakan.</value>
+    <value>Pengaturan Anda terakhir diubah oleh sesuatu selain perangkat Anda, jadi pengaturan rilis yang digunakan.</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): the person's own settings aren't used, since something whose changes don't count wrote over them last, such as an agent's cloud computer.</comment>
   </data>
   <data name="tuning_start" xml:space="preserve">
@@ -29143,7 +29151,7 @@ sebagaimana mestinya.</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): the title of the page that finds better settings for an AI model.</comment>
   </data>
   <data name="tuning_use" xml:space="preserve">
-    <value>Gunakan setelan ini</value>
+    <value>Gunakan pengaturan ini</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): a button: use the settings that the tuning found.</comment>
   </data>
   <data name="tuning_used" xml:space="preserve">
@@ -29159,7 +29167,7 @@ sebagaimana mestinya.</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): why a model of the person's own key can't be tuned yet: they can enter its price on that key's page.</comment>
   </data>
   <data name="tuning_why_program" xml:space="preserve">
-    <value>Berjalan di programnya sendiri, yang tidak dijangkau setelan ini</value>
+    <value>Berjalan di programnya sendiri, yang tidak dijangkau pengaturan ini</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): why a model can't be tuned: another program runs it, and the settings don't reach into that.</comment>
   </data>
   <data name="tuning_why_tools" xml:space="preserve">
@@ -29167,7 +29175,7 @@ sebagaimana mestinya.</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): why a model can't be tuned: it can't call tools, such as one that edits a file.</comment>
   </data>
   <data name="tuning_yours" xml:space="preserve">
-    <value>Setelan Anda dari {}</value>
+    <value>Pengaturan Anda dari {}</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): the person's own settings for a model are in use. {day} is the day they were measured.</comment>
   </data>
   <data name="tunnel_start_failed" xml:space="preserve">

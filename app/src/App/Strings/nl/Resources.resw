@@ -2110,7 +2110,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the AI model that checked a result before it was sent.</comment>
   </data>
   <data name="approval_field_run_budget" xml:space="preserve">
-    <value>Budget per run</value>
+    <value>Budget per uitvoering</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before an amount: the most one run may spend.</comment>
   </data>
   <data name="approval_field_run_id" xml:space="preserve">
@@ -2385,9 +2385,13 @@
     <value>Met een beveiligingssleutel met vingerafdruklezer kan deze computer wijzigingen zelf goedkeuren. Sluit hem aan en voeg hem dan toe.</value>
     <comment>Settings &gt; Privacy on Linux, the approval key: a USB security key with a fingerprint reader, which confirms what the person approves. What it is for and what to do first, before the person adds one. approval_key_none_computer is the same on a Mac.</comment>
   </data>
+  <data name="approval_key_only_computer" xml:space="preserve">
+    <value>Als dit je enige apparaat is, kan het daarna tot een jaar lang geen ander apparaat toelaten.</value>
+    <comment>Settings &gt; Privacy on Windows, in the question before the approval key is made, after approval_key_hello_lost, in the same paragraph: 'then' is after the key was lost. This computer then can't let another device into the person's network, which is to approve it and not to open a door, and can't add a new key by itself. It still approves its own agents' requests with the person's Windows sign-in, so the sentence must not say that nothing can be approved. The network counts on the lost key until another device removes it or until it expires, a year after it was made. 'It' is this device. Phones have approval_key_only_device.</comment>
+  </data>
   <data name="approval_key_only_device" xml:space="preserve">
     <value>Als dit je enige apparaat is, kun je daarna tot een jaar lang niets goedkeuren.</value>
-    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On Windows it follows approval_key_hello_lost, in the question before the key is made.</comment>
+    <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On the iPhone it follows approval_key_passcode, whose end is that the passcode was turned off. For phones alone: a computer still approves its own agents' requests without the key (approval_key_only_computer).</comment>
   </data>
   <data name="approval_key_passcode" xml:space="preserve">
     <value>Als je de toegangscode uitzet, is deze sleutel weg en kan alleen een ander apparaat hem vervangen.</value>
@@ -2424,6 +2428,10 @@
   <data name="approval_key_screen_lock" xml:space="preserve">
     <value>Als je de schermvergrendeling uitzet, is deze sleutel weg en kan alleen een ander apparaat hem vervangen.</value>
     <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Before the person makes a key, on the page and in the question that asks them: the phone destroys the key when its screen lock is turned off, and can't make a new one by itself. The iPhone says approval_key_passcode.</comment>
+  </data>
+  <data name="approval_key_security_lost" xml:space="preserve">
+    <value>Als je deze beveiligingssleutel verliest, kan alleen een ander apparaat hem vervangen. Als dit je enige apparaat is, kan het daarna tot een jaar lang geen ander apparaat toelaten.</value>
+    <comment>Settings &gt; Privacy on Linux, in the question before the approval key is made, after approval_key_none_security. A warning: the key is a USB security key with a fingerprint reader. Once it is lost, this computer can't add a new one by itself, and can't let another device into the person's network, which is to approve it and not to open a door. The network counts on the lost key until another device removes it or until it expires, a year after it was made. 'It' in the second sentence is this device.</comment>
   </data>
   <data name="approval_key_title" xml:space="preserve">
     <value>Goedkeuringssleutel</value>
@@ -2618,11 +2626,11 @@
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. A terminal in which commands can be typed for as long as it is open.</comment>
   </data>
   <data name="approval_note_check_support_private" xml:space="preserve">
-    <value>Het zou privégegevens naar de klantenservice sturen.</value>
+    <value>Het zou privégegevens naar support sturen.</value>
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. Support = URnetwork’s own.</comment>
   </data>
   <data name="approval_note_check_support_tee" xml:space="preserve">
-    <value>Je agents werken alleen privé, maar dit zou de klantenservice lezen.</value>
+    <value>Je agents werken alleen privé, maar dit zou support lezen.</value>
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. The person, or their team, chose that agents work only on computers whose memory the host can’t read. A person at support reads the message all the same.</comment>
   </data>
   <data name="approval_note_check_unavailable" xml:space="preserve">
@@ -2674,11 +2682,11 @@
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Open pieces of an agent’s work are merged and pushed; each step stands on the page.</comment>
   </data>
   <data name="approval_note_does_git_cloud" xml:space="preserve">
-    <value>Agenten op je cloudcomputers kunnen deze repository vanaf nu lezen. Wat ze daar lezen, kan op internet terechtkomen.</value>
+    <value>Agents op je cloudcomputers kunnen deze repository vanaf nu lezen. Wat ze daar lezen, kan op internet terechtkomen.</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: what approving does, for a repository that agents on the person’s cloud computers ask for.</comment>
   </data>
   <data name="approval_note_does_git_list" xml:space="preserve">
-    <value>Je agenten kunnen deze repository vanaf nu lezen, tot je hem van je lijst haalt. Bij elke push wordt het je nog steeds gevraagd.</value>
+    <value>Je agents kunnen deze repository vanaf nu lezen, tot je hem van je lijst haalt. Bij elke push wordt het je nog steeds gevraagd.</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: what approving does, for a repository on a git host outside URnetwork that isn’t on the person’s list yet.</comment>
   </data>
   <data name="approval_note_does_git_run" xml:space="preserve">
@@ -2786,8 +2794,8 @@
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
   </data>
   <data name="approval_note_does_recover_same_code" xml:space="preserve">
-    <value>Dit apparaat heeft met dezelfde herstelcode toegang gekregen, dus weigeren stopt dit herstel niet. Het nieuwe apparaat heeft dan ook de handtekening van een beheerder nodig. Een andere eigenaar kan het stoppen.</value>
-    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that the same code let in earlier: either the Owner’s own device or that of a thief, which nobody can tell. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
+    <value>Dit apparaat heeft met een van de herstelcodes van deze persoon toegang gekregen, dus weigeren stopt dit herstel niet. Het nieuwe apparaat heeft dan ook de handtekening van een beheerder nodig. Een andere eigenaar kan het stoppen, of een apparaat van deze persoon dat op een andere manier toegang heeft gekregen.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that one of that Owner’s codes let in earlier, this one or an older one: either the Owner’s own device or that of a thief, which nobody can tell. this person = the Owner whose code it is. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
   </data>
   <data name="approval_note_does_recover_signed" xml:space="preserve">
     <value>Het nieuwe apparaat krijgt toegang zodra er drie dagen voorbij zijn en genoeg beheerders hebben ondertekend, tenzij een eigenaar of beheerder het stopt.</value>
@@ -3082,7 +3090,7 @@
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. The computer's administrator set it to allow such a prompt without asking, so an answer would prove nothing and URnetwork takes none (UNLOCK_NEVER_ASKS).</comment>
   </data>
   <data name="approval_unlock_no_agent" xml:space="preserve">
-    <value>Niets op dit bureaublad kan om je wachtwoord vragen. Keur het goed op een ander apparaat van jou.</value>
+    <value>Niets op dit bureaublad kan om je wachtwoord vragen. Keur het verzoek goed op een ander apparaat van jou.</value>
     <comment>Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. Linux: the desktop has no program that can show the system's password prompt (UNLOCK_NO_AGENT). Another device: a phone or computer that is signed in to the same network.</comment>
   </data>
   <data name="approval_unlock_other_asked" xml:space="preserve">
@@ -9613,7 +9621,7 @@ juiste manier</value>
     <comment>A cloud machine this device can no longer manage: its key was removed in the cloud's console. cloud is the cloud's name.</comment>
   </data>
   <data name="cloud_error_console" xml:space="preserve">
-    <value>Het apparaat dat meedeed is niet de machine die je hebt gemaakt en is dus niet goedgekeurd.</value>
+    <value>Het apparaat dat zich heeft aangesloten, is niet de machine die je hebt gemaakt en is dus niet goedgekeurd.</value>
     <comment>Cloud setup stopped: the device that joined did not match the machine that was made.</comment>
   </data>
   <data name="cloud_error_denied" xml:space="preserve">
@@ -10365,7 +10373,7 @@ juiste manier</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the answer to a payment was lost, so it isn't known whether money was taken.</comment>
   </data>
   <data name="compute_pay_unknown_still" xml:space="preserve">
-    <value>We weten nog steeds niet of er is afgeschreven. Kijk bij je winkel of bank voordat je opnieuw betaalt.</value>
+    <value>We weten nog steeds niet of er is afgeschreven. Kijk in je store of bij je bank voordat je opnieuw betaalt.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: some minutes after the answer to a payment was lost: it still isn't known whether money was taken. The person can now pay again, and their own store or bank is the only one that can say.</comment>
   </data>
   <data name="compute_pay_waiting" xml:space="preserve">
@@ -11177,7 +11185,7 @@ juiste manier</value>
     <comment>Settings &gt; Connected services, one connection: the service sees the person's own network address, since this traffic does not go through URnetwork</comment>
   </data>
   <data name="connections_disconnect_body" xml:space="preserve">
-    <value>Je agenten kunnen hem op geen enkel apparaat meer gebruiken. Je account bij de dienst blijft zoals het is.</value>
+    <value>Je agents kunnen hem op geen enkel apparaat meer gebruiken. Je account bij de dienst blijft zoals het is.</value>
     <comment>Settings &gt; Connected services: what ending a connection does</comment>
   </data>
   <data name="connections_disconnect_title" xml:space="preserve">
@@ -11209,7 +11217,7 @@ juiste manier</value>
     <comment>Settings &gt; Connected services: they could not be read</comment>
   </data>
   <data name="connections_features" xml:space="preserve">
-    <value>Wat agenten mogen doen</value>
+    <value>Wat agents mogen doen</value>
     <comment>Settings &gt; Connected services: the title over what an agent may do with a connection</comment>
   </data>
   <data name="connections_features_off" xml:space="preserve">
@@ -11257,7 +11265,7 @@ juiste manier</value>
     <comment>Settings &gt; Connected services: the chip on a connection the service ended</comment>
   </data>
   <data name="connections_rejected_detail" xml:space="preserve">
-    <value>De dienst heeft deze koppeling beëindigd. Koppel opnieuw zodat je agenten hem weer kunnen gebruiken.</value>
+    <value>De dienst heeft deze koppeling beëindigd. Koppel opnieuw zodat je agents hem weer kunnen gebruiken.</value>
     <comment>Settings &gt; Connected services, one connection: the service ended it</comment>
   </data>
   <data name="connections_remove_anyway" xml:space="preserve">
@@ -15022,7 +15030,7 @@ juiste manier</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A section.</comment>
   </data>
   <data name="git_keys_note" xml:space="preserve">
-    <value>Eén sleutel werkt op al je apparaten. Agenten zien hem nooit.</value>
+    <value>Eén sleutel werkt op al je apparaten. Agents zien hem nooit.</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under that section.</comment>
   </data>
   <data name="git_make_address" xml:space="preserve">
@@ -15074,7 +15082,7 @@ juiste manier</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under it, while there is none.</comment>
   </data>
   <data name="git_person_note" xml:space="preserve">
-    <value>De commits van je agenten dragen deze naam en dit adres. Iedereen die een repository kan lezen, ziet ze.</value>
+    <value>De commits van je agents dragen deze naam en dit adres. Iedereen die een repository kan lezen, ziet ze.</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Over the form.</comment>
   </data>
   <data name="git_person_wait" xml:space="preserve">
@@ -15198,7 +15206,7 @@ juiste manier</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. That section while empty.</comment>
   </data>
   <data name="git_repositories_note" xml:space="preserve">
-    <value>Je agenten kunnen een repository op deze lijst lezen zonder te vragen. Bij elke push wordt het je nog steeds gevraagd.</value>
+    <value>Je agents kunnen een repository op deze lijst lezen zonder te vragen. Bij elke push wordt het je nog steeds gevraagd.</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under it. A push sends commits to the host.</comment>
   </data>
   <data name="git_repository_add" xml:space="preserve">
@@ -18462,7 +18470,7 @@ Ontvang je bonus door een netwerk aan te maken.</value>
     <comment>Settings &gt; Other devices, the plan: the title over the security keys that go with the device. Each has a switch</comment>
   </data>
   <data name="other_device_kind_delegation" xml:space="preserve">
-    <value>Verleende toestemming</value>
+    <value>Toestemming die het gaf</value>
     <comment>Settings &gt; Other devices, the plan: a line for permission the device had given to another</comment>
   </data>
   <data name="other_device_kind_recovery" xml:space="preserve">
@@ -23182,7 +23190,7 @@ inhoud van de wereld</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. A file the sidecar saved on this device is damaged, so it cannot connect; it tries again later.</comment>
   </data>
   <data name="sidecar_state_team_unpaid" xml:space="preserve">
-    <value>Dit team is nog niet betaald. Zodra het een Team-abonnement heeft, kun je dit apparaat instellen.</value>
+    <value>Voor dit team is nog niet betaald. Zodra het een Team-abonnement heeft, kun je dit apparaat instellen.</value>
     <comment>In place of Burner, Bot or the page that sets up a device: this would be the first device of a network that was made a team, and nobody has bought its Team plan yet. Nothing was set up. The person who reads it may be the owner or anybody else in the team.</comment>
   </data>
   <data name="sidecar_state_unavailable" xml:space="preserve">
@@ -25148,7 +25156,7 @@ zoals het hoort te zijn.</value>
     <comment>Moving storage: there is nothing outside the network's storage</comment>
   </data>
   <data name="storage_move_not_here" xml:space="preserve">
-    <value>Dit kan niet vanaf dit apparaat worden verplaatst</value>
+    <value>Deze verplaatsing kan niet vanaf dit apparaat worden uitgevoerd</value>
     <comment>Moving storage: this device may not run the move</comment>
   </data>
   <data name="storage_move_not_on_phone" xml:space="preserve">
@@ -25696,7 +25704,7 @@ zoals het hoort te zijn.</value>
     <comment>The page "Restore from an export", for a person whose only device is this one: under the list of the devices in the export, before the person says that none of them is left. 'Let in' is to approve this device</comment>
   </data>
   <data name="storage_restore_other_export" xml:space="preserve">
-    <value>Op dit apparaat is een herstel vanuit een andere export, of met andere woorden, gestopt. Ga daarmee verder, of geef het eerst op.</value>
+    <value>Op dit apparaat is een herstel vanuit een andere export, of met 12 andere woorden, gestopt. Ga daarmee verder, of geef het eerst op.</value>
     <comment>The page "Restore from an export", for a person whose only device is this one: refused, because an earlier restore stopped here. The person goes on with that one or gives it up</comment>
   </data>
   <data name="storage_restore_retry" xml:space="preserve">
@@ -27284,7 +27292,7 @@ zoals het hoort te zijn.</value>
     <comment>Team, one person's page. The row that removes them.</comment>
   </data>
   <data name="team_remove_agents" xml:space="preserve">
-    <value>Agenten die bij het team blijven</value>
+    <value>Agents die bij het team blijven</value>
     <comment>Team, removing a person. Label of a count of the agents that keep working in the team.</comment>
   </data>
   <data name="team_remove_devices" xml:space="preserve">
@@ -29683,7 +29691,7 @@ zoals het hoort te zijn.</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: nothing in this desktop session shows the system's password prompts (no polkit agent). The command `ur burner password`, typed in a terminal with the login's name, asks there. Keep the words `ur burner password` as they are (UNLOCK_NO_AGENT).</comment>
   </data>
   <data name="unlock_no_display" xml:space="preserve">
-    <value>Er is hier geen scherm om je op te vragen te ontgrendelen. Log in op de computer zelf en probeer het opnieuw.</value>
+    <value>Er is hier geen scherm waarop je kan worden gevraagd te ontgrendelen. Log in op de computer zelf en probeer het opnieuw.</value>
     <comment>Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. ur runs where nobody could see a prompt: started over a remote terminal, as a service, or with the screen locked (UNLOCK_NO_DISPLAY).</comment>
   </data>
   <data name="unlock_not_installed" xml:space="preserve">

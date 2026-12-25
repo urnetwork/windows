@@ -117,7 +117,7 @@ kit::Question AskToAddApprovalKey(std::function<void()> add) {
   // with a key registered the network asks for it, so a lost one is said beforehand
   return {.title = Loc("private_add_key"),
           .text = Loc("approval_key_none_hello") + L"\n" + Loc("approval_key_add_hello") + L"\n" +
-                  Loc("approval_key_hello_lost") + L" " + Loc("approval_key_only_device"),
+                  Loc("approval_key_hello_lost") + L" " + Loc("approval_key_only_computer"),
           .action = {.label = Loc("add"), .run = std::move(add)}};
 }
 
