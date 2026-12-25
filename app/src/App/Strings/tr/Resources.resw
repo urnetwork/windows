@@ -5506,6 +5506,10 @@
     <value>{} cihazı bunu zaten yaptıysa iki kez gerçekleşebilir.</value>
     <comment>The card of a request in a run: the sentence beside the button bot_run_stop_asking_away, which says what pressing it can mean. The warning approval_note_act_offline stands above it and says that the device {device} may have done this already. After the button is pressed, the agent’s actions run without that question, so one that the device has done is done once more.</comment>
   </data>
+  <data name="bot_run_stop_charged" xml:space="preserve">
+    <value>Bir yanıtı durdursanız bile model onu tamamlayabilir ve yazdığı her şey için ödeme yaparsınız.</value>
+    <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A line beside the Stop button while a private model that URnetwork sells writes its answer. After Stop, the model's provider may still finish the answer, and the person pays URnetwork for all of its text, also for what they never saw.</comment>
+  </data>
   <data name="bot_run_stopped" xml:space="preserve">
     <value>Durduruldu</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A line in the run after the person pressed Stop: the agent's work ended there.</comment>
@@ -6386,6 +6390,66 @@
     <value>Bu adresler, URnetwork çalışan bir cihazda açılır.</value>
     <comment>Account &gt; Bridge on ur.io, over the network’s devices and at an endpoint: a browser doesn’t reach these addresses, a device with the app or ur does</comment>
   </data>
+  <data name="bridge_enclave" xml:space="preserve">
+    <value>Enklav</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. Beside a device's address, and as the title over its facts: this device is an enclave.</comment>
+  </data>
+  <data name="bridge_enclave_balance" xml:space="preserve">
+    <value>Bir enklav daha olursa bakiyeniz bir gün bile yetmez. Kredi ekleyin veya daha küçük bir makine seçin.</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. New enclave opened the form with every choice, because the person's balance would be used up within a day. The line at the top of the form.</comment>
+  </data>
+  <data name="bridge_enclave_disclosure" xml:space="preserve">
+    <value>Satıcının verileriniz hakkında söyledikleri değişti. Enklavı oluşturmadan önce okuyun.</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. New enclave opened the form with every choice, because the text in which the seller says what they can see changed. The line at the top of the form.</comment>
+  </data>
+  <data name="bridge_enclave_failed" xml:space="preserve">
+    <value>Başarısız oldu</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. The state of an enclave in the list: it could not be started.</comment>
+  </data>
+  <data name="bridge_enclave_month" xml:space="preserve">
+    <value>Ay için {} ayrılır</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. Under New enclave, beside the price per hour: what a tap on it puts aside from the balance at once, for the enclave's month. {amount} is money, such as "$42.00".</comment>
+  </data>
+  <data name="bridge_enclave_no_machine" xml:space="preserve">
+    <value>Satıcıda şu anda bu makine yok. Başka birini seçin.</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. New enclave opened the form with every choice, because the seller doesn't offer the machine of the last enclave now. The line at the top of the form.</comment>
+  </data>
+  <data name="bridge_enclave_price" xml:space="preserve">
+    <value>Fiyat arttı. Enklavı oluşturmadan önce fiyata bakın.</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. New enclave opened the form with every choice, because the machine costs more than the last time. The line at the top of the form.</comment>
+  </data>
+  <data name="bridge_enclave_running" xml:space="preserve">
+    <value>Çalışıyor</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. The state of an enclave in the list: it runs.</comment>
+  </data>
+  <data name="bridge_enclave_seller" xml:space="preserve">
+    <value>Satıcı</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. The label of the company that runs an enclave, in its facts.</comment>
+  </data>
+  <data name="bridge_enclave_stop" xml:space="preserve">
+    <value>Durdur</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. The button on a running enclave that stops it, after a question.</comment>
+  </data>
+  <data name="bridge_enclave_stop_body" xml:space="preserve">
+    <value>Ajanlarınızın bir depoya göndermediği işler kaybolur.</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. Under the question before an enclave is stopped: what is lost. Push is git's word.</comment>
+  </data>
+  <data name="bridge_enclave_stop_title" xml:space="preserve">
+    <value>Bu enklav durdurulsun mu?</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. The question before an enclave is stopped.</comment>
+  </data>
+  <data name="bridge_enclave_stopped" xml:space="preserve">
+    <value>Durduruldu</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. The state of an enclave in the list: it was stopped.</comment>
+  </data>
+  <data name="bridge_enclave_tier" xml:space="preserve">
+    <value>Bu satıcının gizlilik düzeyi kapalı. Başka bir satıcı seçin veya düzeyi yeniden açın.</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. New enclave opened the form with every choice, because the person turned off the privacy tier that this seller has (model_tiers_title). The line at the top of the form.</comment>
+  </data>
+  <data name="bridge_enclave_waits" xml:space="preserve">
+    <value>Başka bir cihazınızda onayınızı bekliyor.</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. Under New enclave after a tap, where this device can't approve that money is spent. Cancel stands beside it.</comment>
+  </data>
   <data name="bridge_endpoints" xml:space="preserve">
     <value>Uç noktalar</value>
     <comment>Account Bridge. View published Bridge entries grouped by endpoint.</comment>
@@ -6405,6 +6469,22 @@
   <data name="bridge_forward" xml:space="preserve">
     <value>Bağlantı noktası yönlendirme</value>
     <comment>Android Account Bridge BR1, a noun labeling an endpoint that forwards a port.</comment>
+  </data>
+  <data name="bridge_go_apps" xml:space="preserve">
+    <value>Go uygulamaları: {}</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. A line under a device: the apps written in Go that run there now. Go is the programming language, keep the name. {apps} are their names with commas, and at the end bridge_holds_more where some are left out.</comment>
+  </data>
+  <data name="bridge_harness" xml:space="preserve">
+    <value>Çalıştırma ortamı</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. A harness is where agents run; keep it as in models_harnesses. Beside a device's address, and as the name of a row: the device's own harness, which has no product name.</comment>
+  </data>
+  <data name="bridge_holds_more.one" xml:space="preserve">
+    <value>{} tane daha</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. The end of a short list of what is on a device, such as "Codex, api.example.ur.network, 2 more". {count} is how many harnesses, public names and enclaves the row leaves out.</comment>
+  </data>
+  <data name="bridge_holds_more.other" xml:space="preserve">
+    <value>{} tane daha</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. The end of a short list of what is on a device, such as "Codex, api.example.ur.network, 2 more". {count} is how many harnesses, public names and enclaves the row leaves out.</comment>
   </data>
   <data name="bridge_label_scope" xml:space="preserve">
     <value>Bağlantı noktası etiketi ve DNS-SD türü değiştirilir. Etiketi silip varsayılan türü geri yüklemek için iki alanı da boş bırakın.</value>
@@ -6433,6 +6513,10 @@
   <data name="bridge_named_socket" xml:space="preserve">
     <value>Adlandırılmış soket</value>
     <comment>Heading and filter for a published application socket identified by name.</comment>
+  </data>
+  <data name="bridge_new_enclave" xml:space="preserve">
+    <value>Yeni enklav</value>
+    <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. The button under the list of devices, which makes one with one tap, on the machine and at the price that stand under it.</comment>
   </data>
   <data name="bridge_no_devices" xml:space="preserve">
     <value>Listelenen cihaz yok</value>
@@ -17176,6 +17260,38 @@ size gönderdiğimiz kodu girin.</value>
     <value>Sağlayıcı konumu bekleniyor</value>
     <comment>Status shown while the mock location feature waits for a connected provider's location to become known.</comment>
   </data>
+  <data name="model_none_computer" xml:space="preserve">
+    <value>Başka bir bilgisayarınızı kullanın</value>
+    <comment>The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: a button that lets them run the work on another computer that they have in their network.</comment>
+  </data>
+  <data name="model_none_download" xml:space="preserve">
+    <value>Bu cihaza bir model indir</value>
+    <comment>The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: a button that downloads the model that fits this device. The model's name and the download's size stand beside it. It then runs on this device and costs nothing.</comment>
+  </data>
+  <data name="model_none_network_rules" xml:space="preserve">
+    <value>Ağınızın kuralları URnetwork modellerinin hiçbirine izin vermiyor.</value>
+    <comment>The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: why there is none. The rules of the network that they belong to, which its Owner or Admin sets, let none of URnetwork's models through.</comment>
+  </data>
+  <data name="model_none_own_settings" xml:space="preserve">
+    <value>Kendi ayarlarınız URnetwork modellerinin hiçbirine izin vermiyor.</value>
+    <comment>The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: why there is none. The person's own settings of their models, which they can change, let none of URnetwork's models through.</comment>
+  </data>
+  <data name="model_none_plans" xml:space="preserve">
+    <value>Kendi planınızı veya sağlayıcı anahtarınızı bağlayın</value>
+    <comment>The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: a button that opens the page where they connect a subscription that they already have, such as ChatGPT, or a key from their own account at an AI company.</comment>
+  </data>
+  <data name="model_none_unread" xml:space="preserve">
+    <value>URnetwork modelleri şu anda okunamıyor. Daha sonra tekrar deneyin.</value>
+    <comment>The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: why there is none now. This device couldn't read which models URnetwork offers, so it may have some.</comment>
+  </data>
+  <data name="model_none_ways" xml:space="preserve">
+    <value>Şimdi kullanabilecekleriniz:</value>
+    <comment>The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: stands over the buttons that give them one, such as a download or their own plan.</comment>
+  </data>
+  <data name="model_none_yet" xml:space="preserve">
+    <value>URnetwork henüz kendi modellerini sunmuyor.</value>
+    <comment>The model picker (T4 in DESIGN-UI.md) and the Bot tab's composer before a session starts (T1), for a person who has no AI model to use: why there is none. URnetwork, a company's name, offers no models of its own to anybody yet. The ways to get a model stand under it.</comment>
+  </data>
   <data name="model_tier_enterprise" xml:space="preserve">
     <value>Kurumsal gizlilik</value>
     <comment>A privacy tier's name. It stands in a small pill beside an AI model, a provider, a plan or an enclave, everywhere one is shown, and must stay short. The most private: it runs on the person's own device, or on a machine that their device checked fully and that a named company answers for.</comment>
@@ -24580,8 +24696,8 @@ bir internete adım atın.</value>
     <comment>Account &gt; Storage: when a provider deletes the storage, or a plan's hosted storage ends, unless it was moved before; {date} is a date</comment>
   </data>
   <data name="storage_export_about" xml:space="preserve">
-    <value>Ağınızın tüm depolamasının seçtiğiniz klasörde mühürlü bir kopyası. Şifreli kalır; yalnızca ağınızın anahtarları açar.</value>
-    <comment>Account &gt; Storage, Export: what it does</comment>
+    <value>Ağınızın tüm depolamasının seçtiğiniz klasörde mühürlü bir kopyası. Şifreli kalır; yalnızca ağınızın anahtarları açar. Yalnızca ağınızın depolaması kendi cihazlarınızdayken geri yükleyebilirsiniz; sunucularımıza geçtikten sonra yükleyemezsiniz.</value>
+    <comment>Account &gt; Storage, Export: what it does. The last sentence says until when the copy can be restored</comment>
   </data>
   <data name="storage_export_choose" xml:space="preserve">
     <value>Klasör seç</value>
