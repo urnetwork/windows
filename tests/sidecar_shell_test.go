@@ -124,6 +124,17 @@ func TestSidecarShellWiring(t *testing.T) {
 		"frame_.nav.FlowDirection(", "frame_.destinations.FlowDirection(xaml::FlowDirection::LeftToRight);")
 	provideRequire(t, "SidecarShell::End", definitionBody(t, "SidecarShell.cpp", shell, "std::string SidecarShell::End() {"),
 		"part.ClearValue(xaml::FrameworkElement::FlowDirectionProperty());")
+	// that the network needs a newer version stands over everything else, with the way to it,
+	// and goes with the shell
+	content := definitionBody(t, "SidecarShell.cpp", shell, "void SidecarShell::BuildContent() {")
+	provideRequire(t, "SidecarShell::BuildContent", content, `self->host_.Do("update_app");`)
+	provideRequireOrder(t, "SidecarShell::BuildContent", content,
+		"place(updateLine_->root(), kUpdateRow, 0, 2);", "place(migrationBar_->root(), kMigrationRow, 0, 2);")
+	provideRequire(t, "SidecarShell::ShowLines", definitionBody(t, "SidecarShell.cpp", shell, "void SidecarShell::ShowLines() {"),
+		"Snapshot().update_required", `Loc("sidecar_update_required")`)
+	provideRequire(t, "SidecarShell::OnHost", definitionBody(t, "SidecarShell.cpp", shell, "void SidecarShell::OnHost() {"), "ShowLines();")
+	provideRequire(t, "SidecarShell::End", definitionBody(t, "SidecarShell.cpp", shell, "std::string SidecarShell::End() {"),
+		"updateLine_->root().as<xaml::UIElement>()")
 	// a page's controllers stop when it has left, not where a width gives it another place
 	// or the window is minimized (tools/sidecar-core-tests.cpp InSightCases)
 	provideRequire(t, "SidecarShell::Show", definitionBody(t, "SidecarShell.cpp", shell, "void SidecarShell::Show() {"),
