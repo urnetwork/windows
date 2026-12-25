@@ -13,6 +13,7 @@
 #include <string>
 #include <vector>
 
+#include "PageContext.h"
 #include "Sdk.h"
 #include "Sidecar/Areas/Account/TeamWords.h"
 #include "Sidecar/Shell/ControllerScreen.h"
@@ -70,18 +71,43 @@ kit::Group RightsRows(const People& people) {
   return group;
 }
 // Whether this app has words for every right in it: nobody signs what the page can't say.
+bool SaysRightIds(const std::optional<urnet::StringList>& ids);
+// The rights in the first that aren't in the second.
+urnet::StringList OnlyIn(const std::optional<urnet::StringList>& ids, const std::optional<urnet::StringList>& others);
 template <class People>
 bool SaysRights(const People& people) {
-  const auto says = [](const std::optional<urnet::StringList>& ids) {
-    for (const std::string& id : ValuesOf(ids)) {
-      if (RightName(id).empty()) return false;
-    }
-    return true;
-  };
   for (const auto& person : ValuesOf(people)) {
-    if (!says(person.gains) || !says(person.loses)) return false;
+    if (!SaysRightIds(person.gains) || !SaysRightIds(person.loses)) return false;
   }
   return true;
+}
+
+// What the role itself may do more and what no more, in one row; none where that stays.
+template <class Change>
+kit::Group RoleRightsRows(const std::string& name, const Change& change) {
+  const urnet::StringList gains = OnlyIn(change.rights_after, change.rights_before);
+  const urnet::StringList loses = OnlyIn(change.rights_before, change.rights_after);
+  std::wstring lines;
+  if (!gains.empty()) lines = Say("team_right_gains", std::wstring{RightNames(gains)});
+  if (!loses.empty()) {
+    if (!lines.empty()) lines += L"\n";
+    lines += Say("team_right_loses", std::wstring{RightNames(loses)});
+  }
+  kit::Group group;
+  if (lines.empty()) return group;
+  group.rows.push_back({.key = "role",
+                        .title = name.empty() ? pages::Loc("team_change_role") : NameText(name),
+                        .whole = true,
+                        .supporting = kit::hstring{lines}});
+  return group;
+}
+// Whether a change of rights says something, and all of it in words of this app.
+template <class Change>
+bool SaysRightsChange(const Change& change) {
+  const urnet::StringList gains = OnlyIn(change.rights_after, change.rights_before);
+  const urnet::StringList loses = OnlyIn(change.rights_before, change.rights_after);
+  const bool any = !gains.empty() || !loses.empty() || !ValuesOf(change.people).empty();
+  return any && SaysRights(change.people) && SaysRightIds(gains) && SaysRightIds(loses);
 }
 
 }  // namespace urnw::sidecar::account

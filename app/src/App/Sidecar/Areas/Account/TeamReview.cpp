@@ -9,6 +9,7 @@
 #include "Sidecar/Areas/Account/TeamChangeWords.h"
 #include "Sidecar/Areas/Account/TeamParts.h"
 #include "Sidecar/Areas/Account/TeamRuleParts.h"
+#include "Sidecar/Areas/Account/TeamSigning.h"
 #include "Sidecar/Areas/Account/TeamWords.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/Words.h"
@@ -252,6 +253,7 @@ hstring OutcomeOf(const Change& change) {
   if (change.state_id == urnet::SidecarTeamRulesStepChanged) {
     return IsOwnEdit(change.change_id) ? Loc("team_rules_changed_draft") : Loc("team_rules_changed");
   }
+  if (change.error_id == "presence") return SigningRefusal(change.error_id, change.presence_id);
   return RefusalOf(change.error_id);
 }
 
@@ -317,7 +319,7 @@ SheetParts ReviewSheet(const Change& change, const ReviewActs& acts) {
     parts.items.push_back({.key = "reading", .part = kit::Read{.skeletonRowCount = 3}});
   } else if (asked) {
     AddAsked(parts.items, change, acts, saving);
-    parts.asked = AskedBy(change, {"state_id", "error_id", "understood", "can_confirm"});
+    parts.asked = AskedBy(change, {"state_id", "error_id", "presence_id", "understood", "can_confirm"});
   } else {
     const bool failed = step == urnet::SidecarTeamRulesStepFailed;
     AddSaid(parts.items, "told", OutcomeOf(change), failed ? kit::Tone::Danger : kit::Tone::Neutral);

@@ -92,7 +92,7 @@ void ShowTurnOn(SheetSlot& slot, const kit::FrameworkElement& over, const Screen
       }
       parts.items.push_back(WordsItem("removals", Loc("team_own_roles_turn_on_removals")));
     }
-    parts.asked = AskedBy(*turnOn, {"state_id", "error_id", "presence_id"});
+    parts.asked = AskedBy(*turnOn, {"state_id", "error_id", "error_message", "presence_id"});
   }
   slot.Show(over, context, std::move(parts), [act, id, left = std::move(left)] {
     act([id](const Controller& c) { c.cancelTurnOn(id); });
@@ -293,14 +293,6 @@ class TeamRightsScreen final : public ControllerScreen<Controller, Snapshot> {
   }
 
  private:
-  bool Differs() const {
-    if (!shown_ || !shown_->role) return false;
-    const auto differs = [](const auto& one) { return one.on != one.chosen; };
-    const auto& rights = ValuesOf(shown_->rights);
-    const auto& holders = ValuesOf(shown_->right_holders);
-    return std::any_of(rights.begin(), rights.end(), differs) || std::any_of(holders.begin(), holders.end(), differs);
-  }
-
   void DrawPage() {
     const bool there = shown_ && HasContent(*shown_) && shown_->role;
     Show(Items());
@@ -309,7 +301,7 @@ class TeamRightsScreen final : public ControllerScreen<Controller, Snapshot> {
                                                          [this] {
                                                            Act([](const Controller& c) { c.openRightsChange(); });
                                                          },
-                                                     .enabled = Differs()}}
+                                                     .enabled = shown_->rights_moved}}
                          : std::vector<kit::Action>{});
   }
 
@@ -421,8 +413,9 @@ class TeamRightsScreen final : public ControllerScreen<Controller, Snapshot> {
     const bool sending = step == urnet::SidecarTeamStepSending;
     const bool asked = sending || step == urnet::SidecarTeamStepConfirm;
     kit::Group people = RightsRows(change.people);
-    // nobody signs what the page can't say, or for nobody
-    const bool says = !people.rows.empty() && SaysRights(change.people);
+    kit::Group role = RoleRightsRows(shown_->role ? shown_->role->name : std::string(), change);
+    // nobody signs what the page can't say, or for nothing
+    const bool says = SaysRightsChange(change);
     kit::Action act;
     if (!done && !failed) {
       act = {.label = Loc("change"),
@@ -440,6 +433,7 @@ class TeamRightsScreen final : public ControllerScreen<Controller, Snapshot> {
     } else if (!asked) {
       parts.items.push_back({.key = "reading", .part = kit::Read{.skeletonRowCount = 3}});
     } else {
+      if (!role.rows.empty()) parts.items.push_back({.key = "role", .part = std::move(role)});
       if (!people.rows.empty()) parts.items.push_back({.key = "people", .part = std::move(people)});
       if (!says) parts.items.push_back(WordsItem("not-shown", Loc("team_change_not_shown")));
       AddSignatures(parts.items, change.signatures_needed, change.replaces_waiting);
@@ -495,6 +489,8 @@ Snapshot Sample() {
 Snapshot SampleRightsChange(const char* step) {
   Snapshot snapshot = Sample();
   snapshot.right_holders->at(1).chosen = true;
+  snapshot.rights->at(3).chosen = true;
+  snapshot.rights_moved = true;
   RightsChange change;
   change.id = 1;
   change.state_id = step;
@@ -507,8 +503,10 @@ Snapshot SampleRightsChange(const char* step) {
   people[0].member_id = "2";
   people[0].email = "lee@northwind.example";
   people[0].role_id = urnet::SidecarTeamRoleMember;
-  people[0].gains = urnet::StringList{"read", "devices"};
+  people[0].gains = std::vector<std::string>{"read", "devices", "people"};
   change.people = std::move(people);
+  change.rights_before = std::vector<std::string>{"read", "devices"};
+  change.rights_after = std::vector<std::string>{"read", "devices", "people"};
   snapshot.rights_change = std::move(change);
   return snapshot;
 }
@@ -550,6 +548,11 @@ void AddTeamOwnRole(Areas& areas) {
   add("team-rights", MakesSample<TeamRightsScreen>(Sample()), kTeamRights, "own:support");
   add("team-rights-change", MakesSample<TeamRightsScreen>(SampleRightsChange(urnet::SidecarTeamStepConfirm)),
       kTeamRights, "own:support");
+  // nobody has the role's rights yet
+  Snapshot alone = SampleRightsChange(urnet::SidecarTeamStepConfirm);
+  alone.right_holders.reset();
+  alone.rights_change->people.reset();
+  add("team-rights-change-alone", MakesSample<TeamRightsScreen>(std::move(alone)), kTeamRights, "own:support");
   add("team-rights-signed", MakesSample<TeamRightsScreen>(SampleRightsChange(urnet::SidecarTeamStepDone)),
       kTeamRights, "own:support");
   add("team-rights-refused", MakesSample<TeamRightsScreen>(SampleRightsChange(urnet::SidecarTeamStepFailed)),

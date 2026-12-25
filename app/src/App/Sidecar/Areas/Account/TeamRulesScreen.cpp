@@ -531,7 +531,7 @@ class TeamRulesScreen final : public ControllerScreen<Controller, Snapshot> {
 
   // Whether this app can say all of the change: nobody signs what the page leaves out.
   static bool Shows(const Waiting& change) {
-    return change.change_id != "role_rights" || (!ValuesOf(change.people).empty() && SaysRights(change.people));
+    return change.change_id != "role_rights" || SaysRightsChange(change);
   }
 
   static hstring CantSign(const Waiting& change) {
@@ -608,7 +608,10 @@ class TeamRulesScreen final : public ControllerScreen<Controller, Snapshot> {
     if (kit::Facts facts = ChangeFacts(*change); !facts.facts.empty()) {
       items.push_back({.key = "facts", .part = std::move(facts)});
     }
-    // the rights of a role, person by person
+    // the rights of a role, and then person by person
+    if (kit::Group role = RoleRightsRows(change->role_name, *change); !role.rows.empty()) {
+      items.push_back({.key = "role-rights", .part = std::move(role)});
+    }
     if (kit::Group rights = RightsRows(change->people); !rights.rows.empty()) {
       items.push_back({.key = "rights", .part = std::move(rights)});
     }
@@ -1120,8 +1123,11 @@ void AddTeamRules(Areas& areas) {
   std::decay_t<decltype(*change.people)> people(1);
   people[0].member_id = "2";
   people[0].email = "lee@northwind.example";
-  people[0].gains = urnet::StringList{"read", "devices"};
+  people[0].gains = std::vector<std::string>{"read", "devices"};
   change.people = std::move(people);
+  change.role_name = "Support";
+  change.rights_before = std::vector<std::string>{"read"};
+  change.rights_after = std::vector<std::string>{"read", "devices"};
   add("team-rules-waiting-rights", std::move(rights), Over::Change, "waits");
   Snapshot plain = Sample();
   plain.has_policy = false;

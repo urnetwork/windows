@@ -3,6 +3,8 @@
 
 #include "Sidecar/Areas/Account/TeamSigning.h"
 
+#include <algorithm>
+
 #include "PageContext.h"
 #include "Sidecar/Areas/Account/TeamChangeWords.h"
 #include "Sidecar/Areas/Account/TeamParts.h"
@@ -44,6 +46,20 @@ hstring RightNames(const std::optional<urnet::StringList>& ids) {
   return hstring{line};
 }
 
+bool SaysRightIds(const std::optional<urnet::StringList>& ids) {
+  const auto& all = ValuesOf(ids);
+  return std::none_of(all.begin(), all.end(), [](const std::string& id) { return RightName(id).empty(); });
+}
+
+urnet::StringList OnlyIn(const std::optional<urnet::StringList>& ids, const std::optional<urnet::StringList>& others) {
+  urnet::StringList only;
+  const auto& known = ValuesOf(others);
+  for (const std::string& id : ValuesOf(ids)) {
+    if (std::find(known.begin(), known.end(), id) == known.end()) only.push_back(id);
+  }
+  return only;
+}
+
 hstring RightReason(const std::string& id) {
   if (id == "not_yours") return Loc("team_right_not_yours");
   if (id == "no_admin") return Loc("team_right_no_admin");
@@ -73,6 +89,7 @@ hstring SigningRefusal(const std::string& errorId, const std::string& presenceId
   if (errorId == "last_owner") return Loc("team_role_change_last_owner");
   if (errorId == "member_first") return Loc("team_role_change_member_first");
   if (errorId == "no_device") return Loc("team_role_change_no_device");
+  if (errorId == "not_admitted") return Loc("team_right_no_device");
   if (errorId == "too_few_admins") return Loc("team_role_change_too_few");
   if (errorId == "address_unconfirmed") return Loc("team_address_unconfirmed");
   if (errorId == "presence") return PresenceWords(presenceId);
