@@ -283,7 +283,7 @@ class TeamRightsScreen final : public ControllerScreen<Controller, Snapshot> {
 
   // What is chosen and not signed is kept by nothing.
   bool AsksToLeave() override {
-    if (!shown_ || !shown_->rights_moved) return false;
+    if (!Chose()) return false;
     Ask({.title = Loc("team_rules_discard_title"),
          .text = Loc("team_right_discard_body"),
          .action = {.label = Loc("programs_discard"),
@@ -296,6 +296,16 @@ class TeamRightsScreen final : public ControllerScreen<Controller, Snapshot> {
   }
 
  private:
+  // A tick that isn't signed. rights_moved is false while no person or no right is chosen
+  // yet, and what was chosen by then is lost all the same.
+  bool Chose() const {
+    if (!shown_) return false;
+    const auto differs = [](const auto& row) { return row.on != row.chosen; };
+    const auto& rights = ValuesOf(shown_->rights);
+    const auto& people = ValuesOf(shown_->right_holders);
+    return std::any_of(rights.begin(), rights.end(), differs) || std::any_of(people.begin(), people.end(), differs);
+  }
+
   void DrawPage() {
     const bool there = shown_ && HasContent(*shown_) && shown_->role;
     Show(Items());
