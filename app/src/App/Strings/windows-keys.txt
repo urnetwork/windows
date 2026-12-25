@@ -2282,7 +2282,6 @@ compute_launch_name
 compute_launch_name_needed
 compute_launch_no_sellers
 compute_launch_price
-compute_launch_read_first
 compute_launch_reserve
 compute_launch_seller
 compute_launch_sellers
