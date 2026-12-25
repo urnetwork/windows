@@ -169,6 +169,15 @@ class ProgramScreen final : public ControllerScreen<Controller, Snapshot>, priva
     }
     return menu;
   }
+  // More attempts cost more, and the change holds for the runs to come.
+  void AskAttempts(int64_t version, bool on) {
+    Ask({.title = Loc("amp_parallel"),
+         .text = Loc("amp_future_runs"),
+         .action = {.label = Loc(on ? "compute_auto_renew_turn_on" : "turn_off"),
+                    .run = [this, version, on] {
+                      Act([=](const Controller& c) { c.setParallelAttempts(version, on); });
+                    }}});
+  }
   void AskUnschedule(const std::string& name, const std::string& times) {
     Ask({.title = Say("programs_unschedule_title", InSentence(name)),
          .text = Loc("programs_unschedule_body"),
@@ -413,7 +422,7 @@ class ProgramScreen final : public ControllerScreen<Controller, Snapshot>, priva
            .end = Makes(urnet::SidecarProgramActAttempts)
                       ? kit::End::Busy(title)
                       : kit::End::Switch(models.parallel_attempts, [this, version = models.version](bool on) {
-                          Act([=](const Controller& c) { c.setParallelAttempts(version, on); });
+                          AskAttempts(version, on);
                         })});
     }
     group.rows.push_back({.key = "fallback",
