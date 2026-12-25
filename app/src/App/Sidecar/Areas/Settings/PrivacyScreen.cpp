@@ -52,6 +52,8 @@ class PrivacyScreen final : public ControllerScreen<Controller, Snapshot> {
     shown_ = snapshot ? std::optional<Snapshot>(*snapshot) : std::nullopt;
     ShowList();
     ShowPage();
+    // the controller drops what is looked for when it stops, and the field still says it
+    if (Narrows()) Narrow();
   }
 
  private:
@@ -69,6 +71,7 @@ class PrivacyScreen final : public ControllerScreen<Controller, Snapshot> {
       items.push_back({.key = "reading", .part = kit::Read{.skeletonRowCount = 4}});
     } else {
       AddNotices(items);
+      AddSearch(items);
       AddFound(items);
       AddSaved(items);
     }
@@ -96,19 +99,68 @@ class PrivacyScreen final : public ControllerScreen<Controller, Snapshot> {
     const auto add = [&items](bool shown, const char* part, const hstring& text) {
       if (shown) items.push_back({.key = part, .part = kit::Note{text}});
     };
+    add(LeavesCommits(now.NoteId), "commits", Loc("private_commits"));
     add(now.DeviceOnly, "local", Loc("private_local"));
     add(now.RewritePending, "copies-pending", Loc("private_copies"));
     add(now.RescanPending, "rescan", Loc("private_rescan"));
     add(now.TeamDeliveryPending, "team", Loc("private_team_pending"));
   }
 
+  bool Narrows() const { return !query_.empty() || !section_.empty(); }
+  void Narrow() {
+    Act([query = query_, section = section_](const Controller& c) {
+      c.setSearch(query);
+      c.setSection(section);
+    });
+  }
+
+  // Over a long list, and for as long as something narrows it.
+  void AddSearch(std::vector<kit::Item>& items) {
+    if (!shown_->now.Split && !Narrows()) return;
+    items.push_back({.key = "search",
+                     .part = kit::Search{.name = Loc("burner_search_title"),
+                                         .query = winrt::to_hstring(query_),
+                                         .changed = [this](std::string query) {
+                                           query_ = std::move(query);
+                                           Narrow();
+                                         }}});
+  }
+
+  // What was found, by where its decision stands: how many there are, whatever is looked for.
+  void AddSections(std::vector<kit::Item>& items) {
+    const Reading& now = shown_->now;
+    if (!now.Split && section_.empty()) return;
+    std::vector<kit::Filter> filters;
+    const auto add = [this, &filters](const char* id, const char* words, int64_t count) {
+      const bool on = section_ == id;
+      if (0 < count || on) filters.push_back({id, Loc(words) + L" " + CountText(count), on});
+    };
+    add(urnet::SidecarPrivacySectionQuestions, "programs_group_needs_you", now.Questions);
+    add(urnet::SidecarPrivacySectionDecided, "private_redacted", now.DecidedCount);
+    add(urnet::SidecarPrivacySectionKept, "private_kept", now.KeptCount);
+    if (filters.size() < 2 && section_.empty()) return;
+    items.push_back({.key = "sections",
+                     .part = kit::Filters{.filters = std::move(filters),
+                                          .toggled = [this](const std::string& key, bool on) {
+                                            // the one that is on goes off: all
+                                            section_ = on ? key : std::string();
+                                            Narrow();
+                                          }}});
+  }
+
   // A part that couldn't be read leaves the other.
   void AddFound(std::vector<kit::Item>& items) {
+    const Reading& now = shown_->now;
     items.push_back({.key = "found-title", .part = kit::SectionTitle{Loc("private_redacted")}});
-    const auto& found = ValuesOf(shown_->now.Entries);
-    if (shown_->now.ListUnavailable || found.empty()) {
-      items.push_back(MessageItem(
-          "found-none", shown_->now.ListUnavailable ? Loc("sidecar_state_unavailable") : Loc("private_none")));
+    const auto& found = ValuesOf(now.Entries);
+    if (now.ListUnavailable) {
+      items.push_back(MessageItem("found-none", Loc("sidecar_state_unavailable")));
+      return;
+    }
+    AddSections(items);
+    if (found.empty()) {
+      const bool any = 0 < now.Questions + now.DecidedCount + now.KeptCount;
+      items.push_back(MessageItem("found-none", any ? Loc("private_no_matches") : Loc("private_none")));
       return;
     }
     std::vector<kit::Row> rows;
@@ -129,8 +181,9 @@ class PrivacyScreen final : public ControllerScreen<Controller, Snapshot> {
     items.push_back({.key = "saved-title", .part = kit::SectionTitle{Loc("private_saved")}});
     const auto& saved = ValuesOf(shown_->now.Saved);
     if (shown_->now.SavedUnavailable || saved.empty()) {
-      items.push_back(MessageItem(
-          "saved-none", shown_->now.SavedUnavailable ? Loc("sidecar_state_unavailable") : Loc("private_saved_none")));
+      const char* none = 0 < shown_->now.SavedCount ? "private_no_matches" : "private_saved_none";
+      items.push_back(
+          MessageItem("saved-none", Loc(shown_->now.SavedUnavailable ? "sidecar_state_unavailable" : none)));
       return;
     }
     std::vector<kit::Row> rows;
@@ -155,9 +208,9 @@ class PrivacyScreen final : public ControllerScreen<Controller, Snapshot> {
         return std::find_if(rows.begin(), rows.end(), [this](const Found& row) { return row.Key == open_; });
       };
       const auto& found = ValuesOf(shown_->now.Entries);
-      if (const auto one = at(found); one != found.end()) return ShowOne(*one, one - found.begin());
+      if (const auto one = at(found); one != found.end()) return ShowOne(*one);
       const auto& saved = ValuesOf(shown_->now.Saved);
-      if (const auto one = at(saved); one != saved.end()) return ShowSecret(*one, one - saved.begin());
+      if (const auto one = at(saved); one != saved.end()) return ShowSecret(*one);
     }
     // while a decision is made the page reads again, and comes back to the same row
     if (!shown_ || !shown_->now.Busy) open_.clear();
@@ -172,13 +225,14 @@ class PrivacyScreen final : public ControllerScreen<Controller, Snapshot> {
   }
 
   // One that was found: where, who may have a copy, and the decision.
-  void ShowOne(const Found& found, int64_t index) {
+  void ShowOne(const Found& found) {
     OpenOver(FoundName(found));
     std::vector<kit::Item> items;
     if (found.Recommended) {
       items.push_back(
           {.key = "recommended", .part = kit::Note{Loc("private_recommended") + L": " + Loc("private_redact")}});
     }
+    if (LeavesCommits(found.NoteId)) items.push_back({.key = "commits", .part = kit::Note{Loc("private_commits")}});
     kit::Facts facts;
     const auto add = [&facts](const hstring& label, const hstring& value) {
       if (!value.empty()) facts.facts.push_back({label, value});
@@ -212,8 +266,9 @@ class PrivacyScreen final : public ControllerScreen<Controller, Snapshot> {
     }
     ShowInner(std::move(items));
 
-    // the version goes with it, so a decision is of the reading the person saw
-    const auto decide = [this, version = shown_->version, index](bool keep, bool all) {
+    // the version goes with it, so a decision is of the reading the person saw, and the row's
+    // own index: its place here is another one while something narrows the list
+    const auto decide = [this, version = shown_->version, index = found.Index](bool keep, bool all) {
       return [this, version, index, keep, all] {
         Act([version, index, keep, all](const Controller& c) { c.decide(version, index, keep, all); });
       };
@@ -228,7 +283,7 @@ class PrivacyScreen final : public ControllerScreen<Controller, Snapshot> {
   }
 
   // One the person saved: where it is used, and erasing it.
-  void ShowSecret(const Found& secret, int64_t index) {
+  void ShowSecret(const Found& secret) {
     OpenOver(NameText(secret.Label));
     std::vector<kit::Item> items;
     items.push_back({.key = "facts", .part = kit::Facts{{{Loc("bridge_destination"), NameText(secret.Destination)}}}});
@@ -241,7 +296,7 @@ class PrivacyScreen final : public ControllerScreen<Controller, Snapshot> {
       const hstring name = NameText(secret.Label) + L"\n" + NameText(secret.Destination);
       items.push_back({.key = "erase",
                        .part = kit::Actions{{{.label = Loc("private_erase"),
-                                              .run = [this, name, index, version = shown_->version] {
+                                              .run = [this, name, index = secret.Index, version = shown_->version] {
                                                 AskErase(name, version, index);
                                               },
                                               .danger = true}}}});
@@ -264,6 +319,9 @@ class PrivacyScreen final : public ControllerScreen<Controller, Snapshot> {
   ControllerHolder<KeyController, KeySnapshot>* keyHolder_ = nullptr;
   // the open one's key
   std::string open_;
+  // what is looked for, and a urnet::SidecarPrivacySection* for the found ones alone
+  std::string query_;
+  std::string section_;
 };
 
 Snapshot Sample() {
@@ -273,6 +331,7 @@ Snapshot Sample() {
   for (int i = 0; i < 4; ++i) {
     Found row;
     row.Key = "f" + std::to_string(i);
+    row.Index = i;
     row.KindClass = i == 1 ? "rule" : "vendor";
     row.Kind = "GitHub token";
     row.Tail = "x7Qa";
@@ -333,6 +392,17 @@ void AddPrivacy(Areas& areas) {
   none.version = none.now.Version = 1;
   none.now.SavedUnavailable = true;
   add("privacy-none", none, "");
+  Snapshot many = Sample();
+  many.now.Split = true;
+  many.now.Questions = 2;
+  many.now.DecidedCount = 37;
+  many.now.KeptCount = 5;
+  many.now.SavedCount = 1;
+  add("privacy-long", many, "");
+  // nothing of either list has what was looked for
+  many.now.Entries.reset();
+  many.now.Saved.reset();
+  add("privacy-no-matches", many, "");
   const auto addKey = [&areas, none](const char* name, const KeySnapshot& key) {
     areas.AddPreview(name, {.section = Section::Account, .detail = [none, key](const ScreenContext& context) {
                               auto screen = std::make_shared<PrivacyScreen>(context);

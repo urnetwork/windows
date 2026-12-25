@@ -110,7 +110,7 @@ void AddSigned(std::vector<kit::Item>& items, const std::string& signatureId, co
                                                                : done,
           kit::Tone::Neutral);
   if (waits && 0 < endsMillis) {
-    items.push_back(NoteItem("ends", Say("team_change_ends", std::wstring(DateTimeText(endsMillis)))));
+    items.push_back(NoteItem("ends", Say("team_change_ends", InSentence(DateTimeText(endsMillis)))));
   }
 }
 

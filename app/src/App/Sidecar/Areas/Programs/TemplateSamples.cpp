@@ -414,6 +414,8 @@ urnet::SidecarTemplateResultsSnapshot SampleSkillReport() {
   report.effect->verdict = urnet::SidecarTemplateRarelyOpened;
   report.scores->at(1).openings = Openings(5, 18, 2, 25);
   report.scores->at(2).openings = Openings(12, 20, 0, 10);
+  report.scores->push_back(Score("---\nname: widgets\n---", 0.59, 0.36));
+  report.scores->at(3).openings = Openings(9, 20, 1, 15);
   urnet::SidecarTemplateDraft& draft = report.drafts->at(0);
   draft.kind_id = urnet::SidecarTemplateDraftDescription;
   draft.before->openings = Openings(3, 10, 0);

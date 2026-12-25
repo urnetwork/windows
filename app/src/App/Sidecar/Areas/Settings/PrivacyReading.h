@@ -9,6 +9,7 @@
 #include <cstdint>
 #include <functional>
 #include <optional>
+#include <string>
 #include <utility>
 
 #include "PageContext.h"
@@ -40,6 +41,9 @@ class PrivacyController {
   void stop() const { controller_.stop(); }
   void close() const { controller_.close(); }
   void refresh() const { controller_.refresh(); }
+  // Both narrow a long list, and the last version stays good to act on.
+  void setSearch(const std::string& text) const { controller_.setSearch(text); }
+  void setSection(const std::string& sectionId) const { controller_.setSection(sectionId); }
   void decide(int64_t version, int64_t index, bool keep, bool all) const {
     controller_.decide(version, index, keep, all);
   }
@@ -57,5 +61,8 @@ class PrivacyController {
 inline kit::hstring FoundName(const urnet::SidecarPrivacyRow& found) {
   return found.KindClass == "vendor" && !found.Kind.empty() ? NameText(found.Kind) : pages::Loc("private_secret");
 }
+
+// Whether a redaction leaves commits as they are, which is said before it and after it (T39).
+inline bool LeavesCommits(const std::string& noteId) { return noteId == urnet::SidecarPrivacyNoteCommits; }
 
 }  // namespace urnw::sidecar::settings

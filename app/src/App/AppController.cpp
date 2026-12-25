@@ -382,6 +382,7 @@ void AppController::Start() {
                           noticedProvider_ = provider;
                           return tray_.ShowBalloon(title, text, kBalloonProvider);
                         },
+                    .withdraw = [this] { tray_.HideBalloon(kBalloonProvider); },
                     .isPermitted = [] { return ReengageNotificationsPermitted(); }});
 
   // Every connect entry point (button, hero, tray, location and peer rows)

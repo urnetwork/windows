@@ -153,7 +153,8 @@ void MailRow::Show(const urnet::SidecarMailRow& row, const std::string& day, kit
   SetShown(flag_, row.flagged);
   const hstring time = MailTime(row.time_millis, day);
   const char* rule = RuleNameKey(row.unsubscribed_rule_id);
-  SetText(time_, rule ? hstring{} : time);
+  SetText(time_, time);
+  SetShown(time_, rule == nullptr);
   SetShown(left_, rule != nullptr);
   SetShown(unread_, row.unread);
   hstring subject = NameText(row.subject);

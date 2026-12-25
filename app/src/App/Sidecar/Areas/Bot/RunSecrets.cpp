@@ -102,6 +102,10 @@ SheetParts SecretsSheet(const PrivacySnapshot& snapshot, bool busy, const AsksPr
     sheet.items.push_back({.key = "secret-" + one.Key, .part = std::move(question)});
   }
   sheet.title = Say("private_questions", CountIn(count));
+  if (std::any_of(found.begin(), found.end(),
+                  [](const Found& one) { return Asks(one) && settings::LeavesCommits(one.NoteId); })) {
+    sheet.items.push_back({.key = "commits", .part = kit::Note{Loc("private_commits")}});
+  }
   if (snapshot.now.DeviceOnly) sheet.items.push_back({.key = "local", .part = kit::Note{Loc("private_local")}});
   sheet.items.push_back(
       {.key = "privacy", .part = kit::Actions{{{.label = Loc("private_title"), .run = std::move(openPrivacy)}}}});
