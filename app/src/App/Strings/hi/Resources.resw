@@ -160,7 +160,7 @@
     <comment>Settings: switch that turns advanced mode on.</comment>
   </data>
   <data name="adv_advanced_mode_note" xml:space="preserve">
-    <value>पूरे ऐप में कच्चे मान, पहचानकर्ता, कनेक्शन इंस्पेक्टर और विश्वसनीयता ट्यूनिंग दिखाता है।</value>
+    <value>पूरे ऐप में कच्चे मान, पहचानकर्ता और कनेक्शन इंस्पेक्टर दिखाता है।</value>
     <comment>Settings: explanation under the advanced mode switch.</comment>
   </data>
   <data name="adv_allow_host" xml:space="preserve">
@@ -3007,42 +3007,6 @@
     <value>पुष्टि करने के लिए {} टाइप करें।</value>
     <comment>Delete account dialog: asks the user to type the network name back before the delete button enables. {network} is the account's network name.</comment>
   </data>
-  <data name="dev_action_declined" xml:space="preserve">
-    <value>कोई बदलाव नहीं: SDK ने वह कार्रवाई अस्वीकार कर दी।</value>
-    <comment>Developer page: report line when the SDK refused a requested action.</comment>
-  </data>
-  <data name="dev_actions_are_requests" xml:space="preserve">
-    <value>कार्रवाइयाँ अनुरोध हैं: उनका असर माप और एग्ज़िट की पंक्तियों में जाँचें, जो नीचे रीफ़्रेश होती हैं।</value>
-    <comment>Developer page: note that the action buttons only request changes.</comment>
-  </data>
-  <data name="dev_affinity_max_time" xml:space="preserve">
-    <value>एफ़िनिटी की अधिकतम उम्र</value>
-    <comment>Developer tools: maximum original connection creation age for healthy ordinary-flow affinity, edited as a duration.</comment>
-  </data>
-  <data name="dev_affinity_max_time_detail" xml:space="preserve">
-    <value>सामान्य नए कनेक्शन के लिए केवल स्वस्थ IP/डोमेन एग्ज़िट का दोबारा उपयोग करें, यदि मूल कनेक्शन बनने के बाद बीता समय इस सीमा से कम हो। डिफ़ॉल्ट: 1 मिनट। शून्य या ऋणात्मक मान दोबारा उपयोग बंद करता है। चेतावनी वाले या अस्वस्थ एग्ज़िट हमेशा नई रेस करवाते हैं। मौजूदा कनेक्शन और स्पष्ट पिन नहीं बदलते।</value>
-    <comment>Developer tools: strict healthy-donor age cap, disabled values, default and unaffected existing connections/pins.</comment>
-  </data>
-  <data name="dev_affinity_performance" xml:space="preserve">
-    <value>प्रदर्शन-आधारित एफ़िनिटी</value>
-    <comment>Developer tools screen (reliability surface): performance-aware affinity control label.</comment>
-  </data>
-  <data name="dev_affinity_performance_detail" xml:space="preserve">
-    <value>नई TLS रेस को हर प्रदाता की पुष्टि किए गए बाइट की अधिकतम दर के आधार पर, उसकी घोषित बैंडविड्थ के अनुपात में तौलें। एफ़िनिटी की उम्र सीमा के भीतर कम मापे गए प्रदाता रेस को रास्ता देते हैं। मौजूदा कनेक्शन और स्पष्ट पिन नहीं बदलते</value>
-    <comment>Developer tools screen: explanatory subtext under the performance-aware affinity control.</comment>
-  </data>
-  <data name="dev_affinity_sticky" xml:space="preserve">
-    <value>स्टिकी साइट एफ़िनिटी</value>
-    <comment>Developer tools screen (reliability surface): affinity sticky control label.</comment>
-  </data>
-  <data name="dev_affinity_sticky_detail" xml:space="preserve">
-    <value>किसी साइट के नए कनेक्शन उसी एग्ज़िट पर रहते हैं जिसे उसके पिछले कनेक्शन पहले से इस्तेमाल कर रहे हैं, फ़्लो सीमा से ऊपर भी, ताकि व्यस्त साइट का एक ही इग्रेस IP बना रहे। सीमा अब भी तय करती है कि कौन-से एग्ज़िट नई साइटें लेंगे। बंद करने पर सख़्त सीमा लौट आती है</value>
-    <comment>Developer tools screen: explanatory subtext under the 'affinity sticky' control.</comment>
-  </data>
-  <data name="dev_all" xml:space="preserve">
-    <value>सभी</value>
-    <comment>Developer page: what a setting's 0 means when it probes every host ('Probe hosts per pass').</comment>
-  </data>
   <data name="dev_app_version" xml:space="preserve">
     <value>ऐप संस्करण</value>
     <comment>Developer page: label of the app version row.</comment>
@@ -3050,14 +3014,6 @@
   <data name="dev_behaviour" xml:space="preserve">
     <value>व्यवहार</value>
     <comment>Developer tools screen (reliability surface): behaviour control label.</comment>
-  </data>
-  <data name="dev_blackhole_receive" xml:space="preserve">
-    <value>शांत प्रदाताओं को ज़्यादा देर रखें</value>
-    <comment>Developer tools screen (reliability surface): blackhole receive control label.</comment>
-  </data>
-  <data name="dev_blackhole_receive_detail" xml:space="preserve">
-    <value>ट्रैफ़िक की पुष्टि करता प्रदाता कुछ भी लौटाए बिना कितनी देर रह सकता है, इससे पहले कि उसे हटाया जाए। बंद करने पर वे तब तक रहते हैं जब तक पुष्टि करना बंद न कर दें</value>
-    <comment>Developer tools screen: explanatory subtext under the 'blackhole receive' control.</comment>
   </data>
   <data name="dev_blast_radius" xml:space="preserve">
     <value>असर का दायरा</value>
@@ -3070,30 +3026,6 @@
   <data name="dev_blast_radius_value" xml:space="preserve">
     <value>प्रति विफलता {}</value>
     <comment>Developer tools screen: formatted value readout for 'blast radius'.</comment>
-  </data>
-  <data name="dev_busy_probe" xml:space="preserve">
-    <value>हटाने से पहले अटके एग्ज़िट की जाँच करें</value>
-    <comment>Developer tools screen (reliability surface): busy probe control label.</comment>
-  </data>
-  <data name="dev_busy_probe_budget" xml:space="preserve">
-    <value>व्यस्तता प्रोब की प्रतीक्षा</value>
-    <comment>Developer tools screen (reliability surface): busy probe budget control label.</comment>
-  </data>
-  <data name="dev_busy_probe_budget_detail" xml:space="preserve">
-    <value>अटकाव प्रोब दोषी ठहराने से पहले जवाब के लिए कितनी देर रुकता है। बंद करने पर अटकाव सीमा का आधा इस्तेमाल होता है</value>
-    <comment>Developer tools screen: explanatory subtext under the 'busy probe budget' control.</comment>
-  </data>
-  <data name="dev_busy_probe_detail" xml:space="preserve">
-    <value>जब कोई एग्ज़िट अटकता है, तो दोषी ठहराने से पहले उसे एक बार पिंग किया जाता है। भीड़भाड़ वाला लेकिन चालू एग्ज़िट जवाब देता है और अपने फ़्लो रखता है; बंद पड़ा एग्ज़िट फिर भी हटाया जाता है। बंद करने पर अटकाव सीमा पर ही दोषी ठहराया जाता है</value>
-    <comment>Developer tools screen: explanatory subtext under the 'busy probe' control.</comment>
-  </data>
-  <data name="dev_busy_probe_wait" xml:space="preserve">
-    <value>व्यस्तता प्रोब की प्रतीक्षा</value>
-    <comment>Developer page: label of the 'Busy probe wait' setting.</comment>
-  </data>
-  <data name="dev_busy_probe_wait_detail" xml:space="preserve">
-    <value>अटकाव प्रोब दोषी ठहराने से पहले जवाब के लिए कितनी देर रुकता है, ms में। बंद करने पर अटकाव सीमा का आधा इस्तेमाल होता है</value>
-    <comment>Developer page: the explanation under the 'Busy probe wait' setting.</comment>
   </data>
   <data name="dev_busy_probes" xml:space="preserve">
     <value>व्यस्तता प्रोब</value>
@@ -3123,22 +3055,6 @@
     <value>लॉग साफ़ किए जा रहे हैं…</value>
     <comment>Developer tools screen: the clear-logs action's label while it runs.</comment>
   </data>
-  <data name="dev_cluster_affinity" xml:space="preserve">
-    <value>IP को साइट के अनुसार समूहित करें</value>
-    <comment>Developer tools screen (reliability surface): cluster affinity control label.</comment>
-  </data>
-  <data name="dev_cluster_affinity_detail" xml:space="preserve">
-    <value>जब साइट का होस्टनेम दिखाई नहीं देता, तब भी उसे एक ही एग्ज़िट पर रखता है</value>
-    <comment>Developer tools screen: explanatory subtext under the 'cluster affinity' control.</comment>
-  </data>
-  <data name="dev_col_actions" xml:space="preserve">
-    <value>कार्रवाइयाँ</value>
-    <comment>Developer page: table column header for the per-row action buttons.</comment>
-  </data>
-  <data name="dev_col_connect" xml:space="preserve">
-    <value>कनेक्ट</value>
-    <comment>Developer page: table column header for the connect timing.</comment>
-  </data>
   <data name="dev_col_destination" xml:space="preserve">
     <value>गंतव्य</value>
     <comment>Developer page: table column header for a destination host.</comment>
@@ -3155,69 +3071,21 @@
     <value>फ़्लो</value>
     <comment>Developer page: table column header for the number of flows.</comment>
   </data>
-  <data name="dev_col_kind" xml:space="preserve">
-    <value>प्रकार</value>
-    <comment>Developer page: table column header for the probe kind.</comment>
-  </data>
-  <data name="dev_col_outcome" xml:space="preserve">
-    <value>परिणाम</value>
-    <comment>Developer page: table column header for a probe outcome.</comment>
-  </data>
   <data name="dev_col_state" xml:space="preserve">
     <value>स्थिति</value>
     <comment>Developer page: table column header for an exit state.</comment>
-  </data>
-  <data name="dev_col_target" xml:space="preserve">
-    <value>लक्ष्य</value>
-    <comment>Developer page: table column header for a probe target.</comment>
   </data>
   <data name="dev_col_tier" xml:space="preserve">
     <value>स्तर</value>
     <comment>Developer page: table column header for an exit tier.</comment>
   </data>
-  <data name="dev_col_total" xml:space="preserve">
-    <value>कुल</value>
-    <comment>Developer page: table column header for the total timing.</comment>
-  </data>
   <data name="dev_col_window" xml:space="preserve">
     <value>विंडो</value>
     <comment>Developer page: table column header for the measurement window.</comment>
   </data>
-  <data name="dev_comparative_connect" xml:space="preserve">
-    <value>मृत कनेक्शन जल्दी काटें</value>
-    <comment>Developer tools screen (reliability surface): comparative connect control label.</comment>
-  </data>
-  <data name="dev_comparative_connect_detail" xml:space="preserve">
-    <value>जब दो सहोदर एग्ज़िट डेटा पा रहे हों, तो कुछ भी स्थापित न कर पाए एग्ज़िट को जल्दी हटाएँ। बंद करने पर पूरी 30 सेकंड की कनेक्ट सीमा तक इंतज़ार होता है</value>
-    <comment>Developer tools screen: explanatory subtext under the 'comparative connect' control.</comment>
-  </data>
   <data name="dev_connect_for_live_tools" xml:space="preserve">
     <value>लाइव कनेक्शन के टूल इस्तेमाल करने के लिए कनेक्ट करें। नीचे के डायग्नोस्टिक्स दोनों ही स्थितियों में काम करते हैं।</value>
     <comment>Developer page (Apple): note shown while disconnected.</comment>
-  </data>
-  <data name="dev_corroborate_silent_exits" xml:space="preserve">
-    <value>शांत एग्ज़िट की पुष्टि करें</value>
-    <comment>Developer page: label of the 'Corroborate silent exits' setting.</comment>
-  </data>
-  <data name="dev_corroborate_silent_exits_detail" xml:space="preserve">
-    <value>किसी एग्ज़िट को कुछ न मिलने के आधार पर दोषी ठहराने से पहले कितने अलग गंतव्यों का शांत होना ज़रूरी है, ताकि एक बंद साइट काम करते एग्ज़िट को न हटा सके</value>
-    <comment>Developer page: the explanation under the 'Corroborate silent exits' setting.</comment>
-  </data>
-  <data name="dev_count_affected" xml:space="preserve">
-    <value>प्रभावित</value>
-    <comment>Developer page: suffix after a count of affected flows.</comment>
-  </data>
-  <data name="dev_cut_dead_connects_early" xml:space="preserve">
-    <value>मृत कनेक्शन जल्दी काटें</value>
-    <comment>Developer page: label of the 'Cut dead connects early' setting.</comment>
-  </data>
-  <data name="dev_cut_dead_connects_early_detail" xml:space="preserve">
-    <value>जब दो सहोदर एग्ज़िट डेटा पा रहे हों, तो कुछ भी स्थापित न कर पाए एग्ज़िट को जल्दी हटाएँ, ms में। बंद करने पर पूरी 30 सेकंड की कनेक्ट सीमा तक इंतज़ार होता है</value>
-    <comment>Developer page: the explanation under the 'Cut dead connects early' setting.</comment>
-  </data>
-  <data name="dev_declined_exit" xml:space="preserve">
-    <value>कोई बदलाव नहीं: SDK ने वह एग्ज़िट अस्वीकार कर दिया</value>
-    <comment>Developer page: report line when the SDK refused an exit action.</comment>
   </data>
   <data name="dev_destinations" xml:space="preserve">
     <value>गंतव्य</value>
@@ -3231,14 +3099,6 @@
     <value>डेवलपर</value>
     <comment>Developer page: page title.</comment>
   </data>
-  <data name="dev_dial_failure_rerace" xml:space="preserve">
-    <value>अस्वीकृत कनेक्शन कहीं और आज़माएँ</value>
-    <comment>Developer tools screen (reliability surface): dial failure rerace control label.</comment>
-  </data>
-  <data name="dev_dial_failure_rerace_detail" xml:space="preserve">
-    <value>जब कोई प्रदाता किसी साइट तक नहीं पहुँच पाता, तो कनेक्शन को लटकने देने के बजाय दूसरे एग्ज़िट पर ले जाएँ</value>
-    <comment>Developer tools screen: explanatory subtext under the 'dial failure rerace' control.</comment>
-  </data>
   <data name="dev_dial_failures" xml:space="preserve">
     <value>प्रदाता कनेक्ट विफलताएँ</value>
     <comment>Developer tools screen (reliability surface): dial failures control label.</comment>
@@ -3246,38 +3106,6 @@
   <data name="dev_dial_failures_detail" xml:space="preserve">
     <value>कितनी बार किसी प्रदाता ने बताया कि वह अपस्ट्रीम कनेक्शन नहीं खोल सका</value>
     <comment>Developer tools screen: explanatory subtext under the 'dial failures' control.</comment>
-  </data>
-  <data name="dev_drop_exit" xml:space="preserve">
-    <value>हटाएँ</value>
-    <comment>Developer tools screen (reliability surface): drop exit control label.</comment>
-  </data>
-  <data name="dev_drop_stalled_exits_fast" xml:space="preserve">
-    <value>अटके एग्ज़िट तुरंत हटाएँ</value>
-    <comment>Developer page: label of the 'Drop stalled exits fast' setting.</comment>
-  </data>
-  <data name="dev_drop_stalled_exits_fast_detail" xml:space="preserve">
-    <value>कोई एग्ज़िट हटाए जाने से पहले कितनी देर तक डिलीवरी रोक सकता है, ms में। बंद करने पर 30 सेकंड इंतज़ार होता है</value>
-    <comment>Developer page: the explanation under the 'Drop stalled exits fast' setting.</comment>
-  </data>
-  <data name="dev_dropped_exit" xml:space="preserve">
-    <value>हटाया गया एग्ज़िट</value>
-    <comment>Developer page: report line after an exit was dropped.</comment>
-  </data>
-  <data name="dev_effective_tier" xml:space="preserve">
-    <value>लाइव टियर अवनति</value>
-    <comment>Developer tools screen (reliability surface): effective tier control label.</comment>
-  </data>
-  <data name="dev_effective_tier_detail" xml:space="preserve">
-    <value>विफल डायल और बच निकले फ़ैसले एक सेकंड के भीतर प्रदाता को रैंकिंग में नीचे कर देते हैं; वापस ऊपर आने के लिए बिना त्रुटि के कुछ मिनट और एक सिद्ध कनेक्शन चाहिए</value>
-    <comment>Developer tools screen: explanatory subtext under the 'effective tier' control.</comment>
-  </data>
-  <data name="dev_evaluation_pool" xml:space="preserve">
-    <value>हर स्लॉट के लिए जाँचे गए उम्मीदवार</value>
-    <comment>Developer tools screen (reliability surface): evaluation pool control label.</comment>
-  </data>
-  <data name="dev_evaluation_pool_detail" xml:space="preserve">
-    <value>विंडो विस्तार अपनी ज़रूरत के हर स्लॉट के लिए कितने प्रदाताओं को पिंग और रैंक करता है, और सबसे अच्छे रखता है। 1 ठीक उतने ही जाँचता है जितने चाहिए</value>
-    <comment>Developer tools screen: explanatory subtext under the 'evaluation pool' control.</comment>
   </data>
   <data name="dev_exit_dial_failures" xml:space="preserve">
     <value>विफल डायल: {}</value>
@@ -3298,10 +3126,6 @@
   <data name="dev_exits" xml:space="preserve">
     <value>एग्ज़िट</value>
     <comment>Developer tools screen (reliability surface): exits control label.</comment>
-  </data>
-  <data name="dev_exits_actions_detail" xml:space="preserve">
-    <value>हटाएँ, अटकाएँ और फेंटें जानबूझकर और तुरंत लाइव कनेक्शन को खराब करते हैं। यहाँ कुछ भी कतार में नहीं जाता और न ही दोबारा आज़माया जाता है — जो कार्रवाई चूक जाती है, उसकी रिपोर्ट होती है, उसे दोहराया नहीं जाता।</value>
-    <comment>Developer page: explanation of the drop, stall and shuffle actions.</comment>
   </data>
   <data name="dev_export_all_logs" xml:space="preserve">
     <value>सभी लॉग एक्सपोर्ट करें (रॉ)</value>
@@ -3343,14 +3167,6 @@
     <value>एक्सपोर्ट हो रहा है…</value>
     <comment>Developer tools screen: progress label shown while a diagnostic bundle is being exported.</comment>
   </data>
-  <data name="dev_fast_first_exit_poll" xml:space="preserve">
-    <value>पहले एग्ज़िट की तेज़ जाँच</value>
-    <comment>Developer page: label of the 'Fast first-exit poll' setting.</comment>
-  </data>
-  <data name="dev_fast_first_exit_poll_detail" xml:space="preserve">
-    <value>कनेक्ट हो रहा फ़्लो खाली विंडो को कितनी बार दोबारा जाँचता है, ms में, ताकि पहला अनुरोध पहले एग्ज़िट के आते ही निकल जाए। बंद करने पर 2 सेकंड की पुनःप्रयास गति का इंतज़ार होता है</value>
-    <comment>Developer page: the explanation under the 'Fast first-exit poll' setting.</comment>
-  </data>
   <data name="dev_flows_opened" xml:space="preserve">
     <value>खोले गए फ़्लो</value>
     <comment>Developer tools screen (reliability surface): flows opened control label.</comment>
@@ -3379,64 +3195,8 @@
     <value>उन विफलताओं में से कितनी लटकने के बजाय चुपचाप दूसरी जगह ले जाई गईं</value>
     <comment>Developer tools screen: explanatory subtext under the 'flows reraced' control.</comment>
   </data>
-  <data name="dev_follow_benched_exits" xml:space="preserve">
-    <value>बेंच पर बैठे एग्ज़िट का पीछा करें</value>
-    <comment>Developer page: label of the 'Follow benched exits' setting.</comment>
-  </data>
-  <data name="dev_follow_benched_exits_detail" xml:space="preserve">
-    <value>क्वारंटीन में रखा एग्ज़िट बेंच के शुरुआती दौर में, जब फ़ैसला सबसे कम सिद्ध होता है, अपनी साइटों के नए कनेक्शन रखता है। नई साइटें अब भी उससे बचती हैं</value>
-    <comment>Developer page: the explanation under the 'Follow benched exits' setting.</comment>
-  </data>
-  <data name="dev_follow_window" xml:space="preserve">
-    <value>पीछा करने की विंडो</value>
-    <comment>Developer page: label of the 'Follow window' setting.</comment>
-  </data>
-  <data name="dev_follow_window_detail" xml:space="preserve">
-    <value>बेंच की शुरुआत से कितनी देर तक किसी साइट के नए कनेक्शन अपने एग्ज़िट का पीछा करते रहते हैं, ms में। बंद करने पर तुरंत बिखराव होता है</value>
-    <comment>Developer page: the explanation under the 'Follow window' setting.</comment>
-  </data>
-  <data name="dev_formation_poll" xml:space="preserve">
-    <value>पहले एग्ज़िट की तेज़ जाँच</value>
-    <comment>Developer tools screen (reliability surface): formation poll control label.</comment>
-  </data>
-  <data name="dev_formation_poll_detail" xml:space="preserve">
-    <value>कनेक्ट हो रहा फ़्लो खाली विंडो को कितनी बार दोबारा जाँचता है, ताकि पहला अनुरोध पहले एग्ज़िट के आते ही निकल जाए। बंद करने पर 2 सेकंड की पुनःप्रयास गति का इंतज़ार होता है</value>
-    <comment>Developer tools screen: explanatory subtext under the 'formation poll' control.</comment>
-  </data>
-  <data name="dev_group_follow" xml:space="preserve">
-    <value>बेंच पर बैठे एग्ज़िट का पीछा करें</value>
-    <comment>Developer tools screen (reliability surface): group follow control label.</comment>
-  </data>
-  <data name="dev_group_follow_compat_detail" xml:space="preserve">
-    <value>पुरानी संगतता सेटिंग, स्वास्थ्य जाँच को दरकिनार करने का विकल्प नहीं। सामान्य नए कनेक्शन चेतावनी वाले या अस्वस्थ एग्ज़िट का दोबारा उपयोग कभी नहीं करते; वे हमेशा नई प्रदाता रेस शुरू करते हैं। मौजूदा कनेक्शन और स्पष्ट पिन नहीं बदलते।</value>
-    <comment>Developer tools: both legacy group-follow controls are not ordinary fresh-flow health overrides.</comment>
-  </data>
-  <data name="dev_group_follow_detail" xml:space="preserve">
-    <value>क्वारंटीन में रखा एग्ज़िट बेंच के शुरुआती दौर में, जब फ़ैसला सबसे कम सिद्ध होता है, अपनी साइटों के नए कनेक्शन रखता है, ताकि बेंच साइट के इग्रेस IP को न बाँटे। नई साइटें अब भी उससे बचती हैं। बंद करने पर वे बिखर जाते हैं</value>
-    <comment>Developer tools screen: explanatory subtext under the 'group follow' control.</comment>
-  </data>
-  <data name="dev_group_follow_window" xml:space="preserve">
-    <value>पीछा करने की विंडो</value>
-    <comment>Developer tools screen (reliability surface): group follow window control label.</comment>
-  </data>
-  <data name="dev_group_follow_window_ms_detail" xml:space="preserve">
-    <value>बेंच की शुरुआत से कितनी देर तक किसी साइट के नए कनेक्शन अपने एग्ज़िट का पीछा करते रहते हैं, ms में — शुरुआती बेंच अक्सर झूठे अलार्म होते हैं; जो बेंच लंबी चलती है वह निष्कासन की ओर बढ़ती है और फ़्लो लेना बंद कर देती है। बंद करने पर तुरंत बिखराव होता है</value>
-    <comment>Developer page (Apple): the explanation under the 'Follow window' setting, with its unit.</comment>
-  </data>
-  <data name="dev_heartbeat" xml:space="preserve">
-    <value>स्थिति हार्टबीट</value>
-    <comment>Developer tools screen (reliability surface): heartbeat control label.</comment>
-  </data>
-  <data name="dev_heartbeat_detail" xml:space="preserve">
-    <value>बाद की जाँच के लिए लाइव स्थिति का सार बताने वाली एक पंक्ति लॉग में कितनी बार लिखी जाती है। बंद करने पर यह बंद हो जाती है; छोटा अंतराल बदलाव पकड़ता है, लंबा ज़्यादा बफ़र रखता है</value>
-    <comment>Developer tools screen: explanatory subtext under the 'heartbeat' control.</comment>
-  </data>
-  <data name="dev_heartbeat_ms_detail" xml:space="preserve">
-    <value>बाद की जाँच के लिए लाइव स्थिति का सार बताने वाली एक पंक्ति लॉग में कितनी बार लिखी जाती है, ms में। बंद करने पर यह बंद हो जाती है; छोटा अंतराल बदलाव पकड़ता है, लंबा ज़्यादा बफ़र रखता है</value>
-    <comment>Developer page (Apple): the explanation under the 'State heartbeat' setting, with its unit.</comment>
-  </data>
   <data name="dev_intro" xml:space="preserve">
-    <value>कनेक्शन फ़्रीज़ का निदान करने वाले टूल। ये लाइव कनेक्शन पर काम करते हैं।</value>
+    <value>कनेक्शन फ़्रीज़ का निदान करने वाले टूल।</value>
     <comment>Developer page: intro line under the title.</comment>
   </data>
   <data name="dev_ip_family" xml:space="preserve">
@@ -3470,22 +3230,6 @@
   <data name="dev_ip_family_force6_detail" xml:space="preserve">
     <value>कंट्रोल कनेक्शन केवल IPv6 का इस्तेमाल करते हैं। अगर ऐप सर्वर तक नहीं पहुँच पाता, तो इसे बंद करें।</value>
     <comment>Developer screen: detail line of the IPv6-only option.</comment>
-  </data>
-  <data name="dev_keep_quiet_providers_longer" xml:space="preserve">
-    <value>शांत प्रदाताओं को ज़्यादा देर रखें</value>
-    <comment>Developer page: label of the 'Keep quiet providers longer' setting.</comment>
-  </data>
-  <data name="dev_keep_quiet_providers_longer_detail" xml:space="preserve">
-    <value>ट्रैफ़िक की पुष्टि करता प्रदाता कुछ भी लौटाए बिना कितनी देर रह सकता है, इससे पहले कि उसे हटाया जाए, ms में। बंद करने पर वे तब तक रहते हैं जब तक पुष्टि करना बंद न कर दें</value>
-    <comment>Developer page: the explanation under the 'Keep quiet providers longer' setting.</comment>
-  </data>
-  <data name="dev_load_corroboration" xml:space="preserve">
-    <value>लोड से पुष्टि</value>
-    <comment>Developer tools screen (reliability surface): load corroboration control label.</comment>
-  </data>
-  <data name="dev_load_corroboration_detail" xml:space="preserve">
-    <value>किसी व्यस्त एग्ज़िट को कमज़ोर सबूत पर बेंच भेजने से पहले हर इतने फ़्लो पर ज़रूरी अतिरिक्त शांत गंतव्य: 8 पर 24 फ़्लो वाले एग्ज़िट को 2 नहीं, 3 शांत साइटें चाहिए। बंद करने पर तय न्यूनतम बना रहता है</value>
-    <comment>Developer tools screen: explanatory subtext under the 'load corroboration' control.</comment>
   </data>
   <data name="dev_log_verbosity" xml:space="preserve">
     <value>लॉग विवरण</value>
@@ -3531,22 +3275,6 @@
     <value>लॉग आपका असली ट्रैफ़िक रिकॉर्ड कर रहे हैं</value>
     <comment>Developer tools screen: title for the detailed traffic logging privacy warning.</comment>
   </data>
-  <data name="dev_longer_tcp_idle_timeout" xml:space="preserve">
-    <value>लंबा TCP निष्क्रियता टाइमआउट</value>
-    <comment>Developer page: label of the 'Longer TCP idle timeout' setting.</comment>
-  </data>
-  <data name="dev_longer_tcp_idle_timeout_detail" xml:space="preserve">
-    <value>कोई TCP कनेक्शन कितनी देर निष्क्रिय रह सकता है, ms में। बंद करने पर UDP सीमा इस्तेमाल होती है</value>
-    <comment>Developer page: the explanation under the 'Longer TCP idle timeout' setting.</comment>
-  </data>
-  <data name="dev_max_flows_per_exit" xml:space="preserve">
-    <value>प्रति एग्ज़िट अधिकतम कनेक्शन</value>
-    <comment>Developer tools screen (reliability surface): max flows per exit control label.</comment>
-  </data>
-  <data name="dev_max_flows_per_exit_detail" xml:space="preserve">
-    <value>एक एग्ज़िट खोने से उस पर का हर कनेक्शन खत्म हो जाता है। कम मान नुकसान को फैलाता है; तब कोई साइट एक से ज़्यादा एग्ज़िट IP इस्तेमाल कर सकती है</value>
-    <comment>Developer tools screen: explanatory subtext under the 'max flows per exit' control.</comment>
-  </data>
   <data name="dev_measure_none" xml:space="preserve">
     <value>अभी तक कोई प्रदाता विफलता नहीं। एक विफलता पैदा करने के लिए नीचे किसी एग्ज़िट को अटकाएँ।</value>
     <comment>Developer tools screen (reliability surface): measure none control label.</comment>
@@ -3558,26 +3286,6 @@
   <data name="dev_measurements_detail" xml:space="preserve">
     <value>प्रदाता विफलता की कीमत क्या है। रीसेट करें, टेस्ट चलाएँ, नतीजा पढ़ें।</value>
     <comment>Developer tools screen: explanatory subtext under the 'measurements' control.</comment>
-  </data>
-  <data name="dev_migrate" xml:space="preserve">
-    <value>माइग्रेट करें</value>
-    <comment>Developer page: button that migrates the live connection.</comment>
-  </data>
-  <data name="dev_migrate_exit" xml:space="preserve">
-    <value>माइग्रेट करें</value>
-    <comment>Developer tools screen (reliability surface): migrate exit control label.</comment>
-  </data>
-  <data name="dev_migrated_exit" xml:space="preserve">
-    <value>माइग्रेट किया गया एग्ज़िट</value>
-    <comment>Developer page: last-action report after moving an exit's flows to another exit; the exit's short id follows.</comment>
-  </data>
-  <data name="dev_min_blackhole_destinations" xml:space="preserve">
-    <value>शांत एग्ज़िट की पुष्टि करें</value>
-    <comment>Developer tools screen (reliability surface): min blackhole destinations control label.</comment>
-  </data>
-  <data name="dev_min_blackhole_destinations_detail" xml:space="preserve">
-    <value>किसी एग्ज़िट को कुछ न मिलने के आधार पर दोषी ठहराने से पहले कितने अलग गंतव्यों का शांत होना ज़रूरी है, ताकि एक बंद साइट काम करते एग्ज़िट को न हटा सके। बंद करने पर एक ही गंतव्य दोषी ठहरा सकता है</value>
-    <comment>Developer tools screen: explanatory subtext under the 'min blackhole destinations' control.</comment>
   </data>
   <data name="dev_never_came_back_value" xml:space="preserve">
     <value>{1} में से {0}</value>
@@ -3595,141 +3303,13 @@
     <value>कोई एग्ज़िट नहीं। पहले कनेक्ट करें।</value>
     <comment>Developer tools screen (reliability surface): no exits control label.</comment>
   </data>
-  <data name="dev_no_probe_results" xml:space="preserve">
-    <value>अभी कोई प्रोब परिणाम नहीं। सूट शुरू करें।</value>
-    <comment>Developer page: empty state of the probe results table.</comment>
-  </data>
   <data name="dev_no_provider_failures" xml:space="preserve">
     <value>अभी तक प्रदाताओं की कोई विफलता नहीं।</value>
     <comment>Developer page: empty state of the provider failures table.</comment>
   </data>
-  <data name="dev_not_applied" xml:space="preserve">
-    <value>लागू नहीं हुआ: बदलने के लिए कोई विश्वसनीयता ओवरराइड लागू नहीं है।</value>
-    <comment>Developer page: report line when no reliability override is in force.</comment>
-  </data>
-  <data name="dev_not_issued" xml:space="preserve">
-    <value>भेजा नहीं गया: जिस पर कार्रवाई हो सके, ऐसा कोई लाइव सत्र नहीं है।</value>
-    <comment>Developer page: report line when there is no live session to act on.</comment>
-  </data>
-  <data name="dev_nothing_in_force" xml:space="preserve">
-    <value>कोई विश्वसनीयता ओवरराइड लागू नहीं है, इसलिए सेटिंग सेक्शन शून्य पर दिखाने के बजाय छिपे हैं। नीचे के माप और एग्ज़िट रीडआउट लाइव हैं।</value>
-    <comment>Developer page: note shown when no reliability override is in force.</comment>
-  </data>
-  <data name="dev_one_min" xml:space="preserve">
-    <value>1 (न्यूनतम)</value>
-    <comment>Developer page: what a setting's 0 means when it falls back to the minimum of 1 ('Candidates evaluated per slot').</comment>
-  </data>
   <data name="dev_open_tools" xml:space="preserve">
     <value>डेवलपर टूल खोलें</value>
     <comment>Developer tools screen (reliability surface): open tools control label.</comment>
-  </data>
-  <data name="dev_probe_all" xml:space="preserve">
-    <value>अभी सभी एग्ज़िट की जाँच करें</value>
-    <comment>Developer tools screen (reliability surface): probe all control label.</comment>
-  </data>
-  <data name="dev_probe_all_exits_now" xml:space="preserve">
-    <value>अभी सभी एग्ज़िट की जाँच करें</value>
-    <comment>Developer page: button that probes every exit now.</comment>
-  </data>
-  <data name="dev_probe_failed" xml:space="preserve">
-    <value>विफल</value>
-    <comment>Developer page: probe outcome, failed.</comment>
-  </data>
-  <data name="dev_probe_ok" xml:space="preserve">
-    <value>ठीक</value>
-    <comment>Developer page: probe outcome, ok.</comment>
-  </data>
-  <data name="dev_probe_providers" xml:space="preserve">
-    <value>प्रदाताओं की जाँच करें</value>
-    <comment>Developer tools screen (reliability surface): probe providers control label.</comment>
-  </data>
-  <data name="dev_probe_providers_detail" xml:space="preserve">
-    <value>एग्ज़िट के ज़रिए असली साइटों को डायल करके उन्हें योग्य ठहराएँ। जवाब एग्ज़िट को सिद्ध करता है; चुप्पी कभी उसके ख़िलाफ़ नहीं गिनी जाती</value>
-    <comment>Developer tools screen: explanatory subtext under the 'probe providers' control.</comment>
-  </data>
-  <data name="dev_probe_sample_hosts" xml:space="preserve">
-    <value>हर पास में जाँचे जाने वाले होस्ट</value>
-    <comment>Developer tools screen (reliability surface): probe sample hosts control label.</comment>
-  </data>
-  <data name="dev_probe_sample_hosts_detail" xml:space="preserve">
-    <value>एक योग्यता पास किसी एग्ज़िट के ज़रिए कितनी हेल्थ साइटों को डायल करता है। 0 पूरी अंतर्निहित सूची जाँचता है; छोटी संख्या उसे ब्लॉकों में घुमाती है</value>
-    <comment>Developer tools screen: explanatory subtext under the 'probe sample hosts' control.</comment>
-  </data>
-  <data name="dev_probe_silence_streak" xml:space="preserve">
-    <value>चुप प्रोब की लगातार गिनती</value>
-    <comment>Developer page: label of the 'Probe silence streak' setting.</comment>
-  </data>
-  <data name="dev_probe_silence_streak_detail" xml:space="preserve">
-    <value>कोई एग्ज़िट लगातार कितने प्रोब पास का जवाब पूरी चुप्पी से दे सकता है, इससे पहले कि उसे चेतावनी देकर नए फ़्लो के प्लेसमेंट से बाहर किया जाए। सिर्फ़ प्लेसमेंट</value>
-    <comment>Developer page: the explanation under the 'Probe silence streak' setting.</comment>
-  </data>
-  <data name="dev_probe_silence_streak_long_detail" xml:space="preserve">
-    <value>कोई एग्ज़िट लगातार कितने प्रोब पास का जवाब पूरी चुप्पी से दे सकता है, इससे पहले कि उसे चेतावनी देकर नए फ़्लो के प्लेसमेंट से बाहर किया जाए — यह उन प्रदाताओं की भरपाई है जो सत्र के बीच में नेटवर्क छोड़ देते हैं। सिर्फ़ प्लेसमेंट: हटाना अब भी ट्रैफ़िक पर आधारित है, और ज़िंदा होने का कोई भी संकेत गिनती को शून्य कर देता है</value>
-    <comment>Developer page (Apple): the explanation under the 'Probe silence streak' setting.</comment>
-  </data>
-  <data name="dev_probe_stalled_exits" xml:space="preserve">
-    <value>हटाने से पहले अटके एग्ज़िट की जाँच करें</value>
-    <comment>Developer page: label of the 'Probe stalled exits before dropping' setting.</comment>
-  </data>
-  <data name="dev_probe_stalled_exits_detail" xml:space="preserve">
-    <value>जब कोई एग्ज़िट अटकता है, तो दोषी ठहराने से पहले उसे एक बार पिंग किया जाता है। भीड़भाड़ वाला लेकिन चालू एग्ज़िट जवाब देता है और अपने फ़्लो रखता है; बंद पड़ा एग्ज़िट फिर भी हटाया जाता है</value>
-    <comment>Developer page: the explanation under the 'Probe stalled exits before dropping' setting.</comment>
-  </data>
-  <data name="dev_probe_suite" xml:space="preserve">
-    <value>प्रोब सूट</value>
-    <comment>Developer page: heading of the probe suite section.</comment>
-  </data>
-  <data name="dev_probe_suite_detail" xml:space="preserve">
-    <value>लाइव कनेक्शन से असली लक्ष्यों को डायल करता है और हर चरण का समय मापता है। SDK के अपने डिफ़ॉल्ट कॉन्फ़िगरेशन के साथ चलता है।</value>
-    <comment>Developer page: explanation of the probe suite.</comment>
-  </data>
-  <data name="dev_probe_suite_idle" xml:space="preserve">
-    <value>नहीं चल रहा।</value>
-    <comment>Developer page: probe suite status when it is not running.</comment>
-  </data>
-  <data name="dev_probe_suite_not_started" xml:space="preserve">
-    <value>प्रोब सूट शुरू नहीं हुआ: कोई लाइव सत्र नहीं है, या एक पहले से चल रहा है।</value>
-    <comment>Developer page: report line when the probe suite could not start.</comment>
-  </data>
-  <data name="dev_probe_suite_running" xml:space="preserve">
-    <value>चल रहा है।</value>
-    <comment>Developer page: probe suite status while it runs.</comment>
-  </data>
-  <data name="dev_probe_suite_start" xml:space="preserve">
-    <value>प्रोब सूट शुरू करें</value>
-    <comment>Developer page: button that starts the probe suite.</comment>
-  </data>
-  <data name="dev_probe_suite_started" xml:space="preserve">
-    <value>प्रोब सूट शुरू हुआ</value>
-    <comment>Developer page: report line after the probe suite started.</comment>
-  </data>
-  <data name="dev_probe_suite_stop" xml:space="preserve">
-    <value>रोकें</value>
-    <comment>Developer page: button that stops the probe suite.</comment>
-  </data>
-  <data name="dev_probe_suite_stopped" xml:space="preserve">
-    <value>प्रोब सूट रुका</value>
-    <comment>Developer page: report line after the probe suite stopped.</comment>
-  </data>
-  <data name="dev_probe_timeout" xml:space="preserve">
-    <value>प्रोब प्रतीक्षा</value>
-    <comment>Developer tools screen (reliability surface): probe timeout control label.</comment>
-  </data>
-  <data name="dev_probe_timeout_detail" xml:space="preserve">
-    <value>योग्यता प्रोब जवाब के लिए कितनी देर रुकता है। बंद करने पर अंतर्निहित 4 सेकंड इस्तेमाल होते हैं। यह सिर्फ़ सबूत के इंतज़ार को सीमित करता है, कभी दोषी नहीं ठहराता</value>
-    <comment>Developer tools screen: explanatory subtext under the 'probe timeout' control.</comment>
-  </data>
-  <data name="dev_probe_wait" xml:space="preserve">
-    <value>प्रोब प्रतीक्षा</value>
-    <comment>Developer page: label of the 'Probe wait' setting.</comment>
-  </data>
-  <data name="dev_probe_wait_detail" xml:space="preserve">
-    <value>योग्यता प्रोब जवाब के लिए कितनी देर रुकता है, ms में। बंद करने पर अंतर्निहित 4 सेकंड इस्तेमाल होते हैं। यह सिर्फ़ सबूत के इंतज़ार को सीमित करता है, कभी दोषी नहीं ठहराता</value>
-    <comment>Developer page: the explanation under the 'Probe wait' setting.</comment>
-  </data>
-  <data name="dev_probed_exits" xml:space="preserve">
-    <value>जाँचे गए एग्ज़िट</value>
-    <comment>Developer page: heading of the probed exits table.</comment>
   </data>
   <data name="dev_probes" xml:space="preserve">
     <value>प्रोब</value>
@@ -3746,14 +3326,6 @@
   <data name="dev_quic_flows_rebound_value" xml:space="preserve">
     <value>{0} ({1} स्वीकृत / {2} दोबारा डायल)</value>
     <comment>Developer page: value of the QUIC flows that rebound: {count} total, {accepted} accepted, {redialed} re-dialed.</comment>
-  </data>
-  <data name="dev_quic_rebind" xml:space="preserve">
-    <value>एग्ज़िट खोने पर QUIC दोबारा बाँधें</value>
-    <comment>Developer tools screen (reliability surface): quic rebind control label.</comment>
-  </data>
-  <data name="dev_quic_rebind_detail" xml:space="preserve">
-    <value>निष्कासन के दौरान स्थापित QUIC फ़्लो को तोड़ने के बजाय किसी चालू एग्ज़िट पर दोबारा पिन करें</value>
-    <comment>Developer tools screen: explanatory subtext under the 'quic rebind' control.</comment>
   </data>
   <data name="dev_recovery" xml:space="preserve">
     <value>रिकवरी समय</value>
@@ -3787,50 +3359,6 @@
     <value>रीफ़्रेश करें</value>
     <comment>Developer tools screen (reliability surface): refresh control label.</comment>
   </data>
-  <data name="dev_release_stuck_retransmits" xml:space="preserve">
-    <value>अटके रीट्रांसमिट छोड़ें</value>
-    <comment>Developer page: label of the 'Release stuck retransmits' setting.</comment>
-  </data>
-  <data name="dev_release_stuck_retransmits_detail" xml:space="preserve">
-    <value>किसी एक को छोड़ने से पहले रीट्रांसमिट कितनी देर रोके जाते हैं, ms में। बंद करने पर 30 सेकंड इंतज़ार होता है</value>
-    <comment>Developer page: the explanation under the 'Release stuck retransmits' setting.</comment>
-  </data>
-  <data name="dev_reliability_overrides" xml:space="preserve">
-    <value>विश्वसनीयता ओवरराइड</value>
-    <comment>Windows Developer page: the title of the second pane, which holds the reliability overrides, and its name for screen readers.</comment>
-  </data>
-  <data name="dev_removal_budget_count" xml:space="preserve">
-    <value>निष्कासन तूफ़ान सीमा</value>
-    <comment>Developer tools screen (reliability surface): removal budget count control label.</comment>
-  </data>
-  <data name="dev_removal_budget_count_detail" xml:space="preserve">
-    <value>बाकी को टालने से पहले हर विंडो में फ़ैसले पर आधारित कितने निष्कासन की अनुमति है; अचानक बौछार कई विफलताओं के बजाय किसी एक स्थानीय कारण से होने की ज़्यादा संभावना है। बंद करने पर बिना सीमा के हटाया जाता है</value>
-    <comment>Developer tools screen: explanatory subtext under the 'removal budget count' control.</comment>
-  </data>
-  <data name="dev_removal_budget_window" xml:space="preserve">
-    <value>निष्कासन तूफ़ान विंडो</value>
-    <comment>Developer tools screen (reliability surface): removal budget window control label.</comment>
-  </data>
-  <data name="dev_removal_budget_window_detail" xml:space="preserve">
-    <value>वह विंडो जिसमें निष्कासन सीमा गिनी जाती है। बंद (0 की सीमा की तरह) ब्रेकर को बंद कर देता है</value>
-    <comment>Developer tools screen: explanatory subtext under the 'removal budget window' control.</comment>
-  </data>
-  <data name="dev_removal_storm_limit" xml:space="preserve">
-    <value>निष्कासन तूफ़ान सीमा</value>
-    <comment>Developer page: label of the 'Removal storm limit' setting.</comment>
-  </data>
-  <data name="dev_removal_storm_limit_detail" xml:space="preserve">
-    <value>बाकी को टालने से पहले हर विंडो में फ़ैसले पर आधारित कितने निष्कासन की अनुमति है; अचानक बौछार कई विफलताओं के बजाय किसी एक स्थानीय कारण से होने की ज़्यादा संभावना है</value>
-    <comment>Developer page: the explanation under the 'Removal storm limit' setting.</comment>
-  </data>
-  <data name="dev_removal_storm_window" xml:space="preserve">
-    <value>निष्कासन तूफ़ान विंडो</value>
-    <comment>Developer page: label of the 'Removal storm window' setting.</comment>
-  </data>
-  <data name="dev_removal_storm_window_detail" xml:space="preserve">
-    <value>वह विंडो जिसमें निष्कासन सीमा गिनी जाती है, ms में। बंद (0 की सीमा की तरह) ब्रेकर को बंद कर देता है</value>
-    <comment>Developer page: the explanation under the 'Removal storm window' setting.</comment>
-  </data>
   <data name="dev_removals_deferred" xml:space="preserve">
     <value>टाले गए निष्कासन</value>
     <comment>Developer tools screen (reliability surface): removals deferred control label.</comment>
@@ -3839,41 +3367,9 @@
     <value>निष्कासन जिन्हें तूफ़ान ब्रेकर ने एक जुड़ी हुई बौछार के बाद रोक लिया</value>
     <comment>Developer tools screen: explanatory subtext under the 'removals deferred' control.</comment>
   </data>
-  <data name="dev_requested" xml:space="preserve">
-    <value>अनुरोधित:</value>
-    <comment>Developer page: label before the requested value of an override.</comment>
-  </data>
-  <data name="dev_reset_defaults" xml:space="preserve">
-    <value>मूल डिफ़ॉल्ट पर रीसेट करें</value>
-    <comment>Developer tools screen (reliability surface): reset defaults control label.</comment>
-  </data>
   <data name="dev_reset_measurements" xml:space="preserve">
     <value>माप रीसेट करें</value>
     <comment>Developer tools screen (reliability surface): reset measurements control label.</comment>
-  </data>
-  <data name="dev_reset_to_shipped_defaults" xml:space="preserve">
-    <value>मूल डिफ़ॉल्ट पर रीसेट करें</value>
-    <comment>Developer page: button that resets the reliability settings.</comment>
-  </data>
-  <data name="dev_scheduler_pause_recovery" xml:space="preserve">
-    <value>सस्पेंड के बाद रिकवरी विंडो</value>
-    <comment>Developer tools screen (reliability surface): scheduler pause recovery control label.</comment>
-  </data>
-  <data name="dev_scheduler_pause_recovery_detail" xml:space="preserve">
-    <value>पता चले सस्पेंड के बाद फ़ैसले कितनी देर रोके रहते हैं, ताकि ट्रांसपोर्ट को दोबारा रजिस्टर होने का समय मिले। बंद करने पर अंतर्निहित 5 सेकंड इस्तेमाल होते हैं</value>
-    <comment>Developer tools screen: explanatory subtext under the 'scheduler pause recovery' control.</comment>
-  </data>
-  <data name="dev_scheduler_pause_tolerance" xml:space="preserve">
-    <value>सस्पेंड डिटेक्टर</value>
-    <comment>Developer tools screen (reliability surface): scheduler pause tolerance control label.</comment>
-  </data>
-  <data name="dev_scheduler_pause_tolerance_detail" xml:space="preserve">
-    <value>टाइमर की कितनी देरी को एग्ज़िट के अटकने के बजाय फ़ोन के सस्पेंड होने के रूप में पढ़ा जाता है, ताकि फिर से चालू हुआ फ़ोन सभी एग्ज़िट को एक साथ दोषी न ठहराए। बंद करने पर यह बंद हो जाता है</value>
-    <comment>Developer tools screen: explanatory subtext under the 'scheduler pause tolerance' control.</comment>
-  </data>
-  <data name="dev_scheduler_pause_tolerance_ms_detail" xml:space="preserve">
-    <value>टाइमर की कितनी देरी को एग्ज़िट के अटकने के बजाय फ़ोन के सस्पेंड होने के रूप में पढ़ा जाता है, ms में, ताकि फिर से चालू हुआ फ़ोन सभी एग्ज़िट को एक साथ दोषी न ठहराए। बंद करने पर यह बंद हो जाता है</value>
-    <comment>Developer page (Apple): the explanation under the 'Suspend detector' setting, with its unit.</comment>
   </data>
   <data name="dev_scheduler_pauses" xml:space="preserve">
     <value>पकड़े गए सस्पेंड</value>
@@ -3883,45 +3379,9 @@
     <value>होस्ट के सस्पेंड जिन्हें डिटेक्टर ने पकड़ा; हर एक फ़ैसलों का एक बैच है जिसे अभी-अभी चालू हुए फ़ोन पर लागू करने के बजाय रोका गया</value>
     <comment>Developer tools screen: explanatory subtext under the 'scheduler pauses' control.</comment>
   </data>
-  <data name="dev_section_detection" xml:space="preserve">
-    <value>पहचान</value>
-    <comment>Developer tools screen: section heading for the detection controls.</comment>
-  </data>
   <data name="dev_section_diagnostics" xml:space="preserve">
     <value>डायग्नोस्टिक्स</value>
     <comment>Developer tools screen: section heading for diagnostic log controls.</comment>
-  </data>
-  <data name="dev_section_observability" xml:space="preserve">
-    <value>ऑब्ज़र्वेबिलिटी</value>
-    <comment>Developer tools screen: section heading for the observability controls.</comment>
-  </data>
-  <data name="dev_section_placement" xml:space="preserve">
-    <value>प्लेसमेंट</value>
-    <comment>Developer tools screen: section heading for the placement controls.</comment>
-  </data>
-  <data name="dev_section_probing" xml:space="preserve">
-    <value>प्रोबिंग</value>
-    <comment>Developer tools screen: section heading for the probing controls.</comment>
-  </data>
-  <data name="dev_section_recovery" xml:space="preserve">
-    <value>रिकवरी</value>
-    <comment>Developer tools screen: section heading for the recovery controls.</comment>
-  </data>
-  <data name="dev_send_stall" xml:space="preserve">
-    <value>अटके एग्ज़िट तुरंत हटाएँ</value>
-    <comment>Developer tools screen (reliability surface): send stall control label.</comment>
-  </data>
-  <data name="dev_send_stall_detail" xml:space="preserve">
-    <value>कोई एग्ज़िट हटाए जाने से पहले कितनी देर तक डिलीवरी रोक सकता है। बंद करने पर 30 सेकंड इंतज़ार होता है</value>
-    <comment>Developer tools screen: explanatory subtext under the 'send stall' control.</comment>
-  </data>
-  <data name="dev_server_name_bridge" xml:space="preserve">
-    <value>देर से नामित फ़्लो को मिलाएँ</value>
-    <comment>Developer tools screen (reliability surface): server name bridge control label.</comment>
-  </data>
-  <data name="dev_server_name_bridge_detail" xml:space="preserve">
-    <value>बाद के कनेक्शनों को उसी एग्ज़िट पर ले जाता है जिसे पहला कनेक्शन पहले से इस्तेमाल कर रहा है</value>
-    <comment>Developer tools screen: explanatory subtext under the 'server name bridge' control.</comment>
   </data>
   <data name="dev_service_detached" xml:space="preserve">
     <value>URnetwork सेवा जुड़ी नहीं है, इसलिए लाइव कनेक्शन पढ़ा नहीं जा सकता।</value>
@@ -3936,7 +3396,7 @@
     <comment>Developer page: shown when this account may not read the daemon log.</comment>
   </data>
   <data name="dev_session_log_detail" xml:space="preserve">
-    <value>सेवा ने शुरू होने के बाद से जो लिखा है। विश्वसनीयता वाली पंक्तियाँ ([rel] event=...) बताती हैं कि नीचे की किसी सेटिंग ने सच में कुछ बदला।</value>
+    <value>सेवा ने शुरू होने के बाद से जो लिखा है। विश्वसनीयता वाली पंक्तियों पर [rel] का निशान है।</value>
     <comment>Developer page: explanation of the session log.</comment>
   </data>
   <data name="dev_session_log_dropped" xml:space="preserve">
@@ -3955,45 +3415,9 @@
     <value>सेवा फिर से शुरू हुई। यह नया लॉग है; पिछले रन की पंक्तियाँ अब नहीं हैं।</value>
     <comment>Developer page: note when the daemon restarted and the log began again.</comment>
   </data>
-  <data name="dev_set" xml:space="preserve">
-    <value>लागू करें</value>
-    <comment>Developer page (Apple): button that applies a typed value.</comment>
-  </data>
   <data name="dev_share_file" xml:space="preserve">
     <value>{} शेयर करें</value>
     <comment>Developer page (Apple): button that shares an exported log file. {name} is the file name.</comment>
-  </data>
-  <data name="dev_shuffle_exits" xml:space="preserve">
-    <value>सभी एग्ज़िट फेंटें</value>
-    <comment>Developer tools screen (reliability surface): shuffle exits control label.</comment>
-  </data>
-  <data name="dev_simulate_network_change" xml:space="preserve">
-    <value>नेटवर्क बदलाव का अनुकरण करें</value>
-    <comment>Developer tools screen (reliability surface): simulate network change control label.</comment>
-  </data>
-  <data name="dev_soft_verdict" xml:space="preserve">
-    <value>हटाने से पहले अवनत करें</value>
-    <comment>Developer tools screen (reliability surface): soft verdict control label.</comment>
-  </data>
-  <data name="dev_soft_verdict_detail" xml:space="preserve">
-    <value>अस्पष्ट फ़ैसले एग्ज़िट के फ़्लो तोड़ने के बजाय उसे बेंच पर भेजते हैं; हटाने के लिए लगातार सबूत या खाली एग्ज़िट चाहिए</value>
-    <comment>Developer tools screen: explanatory subtext under the 'soft verdict' control.</comment>
-  </data>
-  <data name="dev_stall_exit" xml:space="preserve">
-    <value>अटकाएँ</value>
-    <comment>Developer tools screen (reliability surface): stall exit control label.</comment>
-  </data>
-  <data name="dev_stalled_exit" xml:space="preserve">
-    <value>अटकाया गया एग्ज़िट</value>
-    <comment>Developer page: report line after an exit was stalled.</comment>
-  </data>
-  <data name="dev_standing_reserve" xml:space="preserve">
-    <value>एक अतिरिक्त एग्ज़िट तैयार रखें</value>
-    <comment>Developer tools screen (reliability surface): standing reserve control label.</comment>
-  </data>
-  <data name="dev_standing_reserve_detail" xml:space="preserve">
-    <value>हर विंडो को उसके लक्ष्य से एक एग्ज़िट बड़ा रखें, ताकि बदलने वाला पहले से कनेक्ट रहे। बंद करने पर कमी भरने के लिए नुकसान का इंतज़ार होता है</value>
-    <comment>Developer tools screen: explanatory subtext under the 'standing reserve' control.</comment>
   </data>
   <data name="dev_state_benched" xml:space="preserve">
     <value>बेंच पर</value>
@@ -4002,14 +3426,6 @@
   <data name="dev_state_done" xml:space="preserve">
     <value>पूरा</value>
     <comment>Developer page: exit state, done.</comment>
-  </data>
-  <data name="dev_state_heartbeat" xml:space="preserve">
-    <value>स्थिति हार्टबीट</value>
-    <comment>Developer page: label of the 'State heartbeat' setting.</comment>
-  </data>
-  <data name="dev_state_heartbeat_detail" xml:space="preserve">
-    <value>बाद की जाँच के लिए लाइव स्थिति का सार बताने वाली एक पंक्ति लॉग में कितनी बार लिखी जाती है, ms में। बंद करने पर यह बंद हो जाती है</value>
-    <comment>Developer page: the explanation under the 'State heartbeat' setting.</comment>
   </data>
   <data name="dev_state_proven" xml:space="preserve">
     <value>सिद्ध</value>
@@ -4023,30 +3439,6 @@
     <value>चेतावनी दी गई</value>
     <comment>Developer page: exit state, warned.</comment>
   </data>
-  <data name="dev_sticky_site_affinity" xml:space="preserve">
-    <value>स्टिकी साइट एफ़िनिटी</value>
-    <comment>Developer page: label of the 'Sticky site affinity' setting.</comment>
-  </data>
-  <data name="dev_sticky_site_affinity_detail" xml:space="preserve">
-    <value>किसी साइट के नए कनेक्शन उसी एग्ज़िट पर रहते हैं जिसे उसके पिछले कनेक्शन पहले से इस्तेमाल कर रहे हैं, फ़्लो सीमा से ऊपर भी, ताकि व्यस्त साइट का एक ही इग्रेस IP बना रहे</value>
-    <comment>Developer page: the explanation under the 'Sticky site affinity' setting.</comment>
-  </data>
-  <data name="dev_suspend_detector" xml:space="preserve">
-    <value>सस्पेंड डिटेक्टर</value>
-    <comment>Developer page: label of the 'Suspend detector' setting.</comment>
-  </data>
-  <data name="dev_suspend_detector_detail" xml:space="preserve">
-    <value>टाइमर की कितनी देरी को एग्ज़िट के अटकने के बजाय मशीन के सस्पेंड होने के रूप में पढ़ा जाता है, ms में, ताकि फिर से चालू हुई मशीन सभी एग्ज़िट को एक साथ दोषी न ठहराए। बंद करने पर यह बंद हो जाता है</value>
-    <comment>Developer page: the explanation under the 'Suspend detector' setting.</comment>
-  </data>
-  <data name="dev_suspend_recovery_window" xml:space="preserve">
-    <value>सस्पेंड के बाद रिकवरी विंडो</value>
-    <comment>Developer page: label of the 'Suspend recovery window' setting.</comment>
-  </data>
-  <data name="dev_suspend_recovery_window_detail" xml:space="preserve">
-    <value>पता चले सस्पेंड के बाद फ़ैसले कितनी देर रोके रहते हैं, ms में, ताकि ट्रांसपोर्ट को दोबारा रजिस्टर होने का समय मिले। बंद करने पर अंतर्निहित 5 सेकंड इस्तेमाल होते हैं</value>
-    <comment>Developer page: the explanation under the 'Suspend recovery window' setting.</comment>
-  </data>
   <data name="dev_suspends_caught" xml:space="preserve">
     <value>पकड़े गए सस्पेंड</value>
     <comment>Developer page: label of the 'Suspends caught' setting.</comment>
@@ -4055,65 +3447,9 @@
     <value>होस्ट के सस्पेंड जिन्हें डिटेक्टर ने पकड़ा; हर एक फ़ैसलों का एक बैच है जिसे अभी-अभी चालू हुई मशीन पर लागू करने के बजाय रोका गया</value>
     <comment>Developer page: the explanation under the 'Suspends caught' setting.</comment>
   </data>
-  <data name="dev_sync" xml:space="preserve">
-    <value>सिंक करें</value>
-    <comment>Developer page: button that syncs the reliability settings.</comment>
-  </data>
-  <data name="dev_tcp_collapse_hold" xml:space="preserve">
-    <value>अटके रीट्रांसमिट छोड़ें</value>
-    <comment>Developer tools screen (reliability surface): tcp collapse hold control label.</comment>
-  </data>
-  <data name="dev_tcp_collapse_hold_detail" xml:space="preserve">
-    <value>किसी एक को छोड़ने से पहले रीट्रांसमिट कितनी देर रोके जाते हैं। बंद करने पर 30 सेकंड इंतज़ार होता है</value>
-    <comment>Developer tools screen: explanatory subtext under the 'tcp collapse hold' control.</comment>
-  </data>
-  <data name="dev_tcp_idle_timeout" xml:space="preserve">
-    <value>लंबा TCP निष्क्रियता टाइमआउट</value>
-    <comment>Developer tools screen (reliability surface): tcp idle timeout control label.</comment>
-  </data>
-  <data name="dev_tcp_idle_timeout_detail" xml:space="preserve">
-    <value>कोई TCP कनेक्शन कितनी देर निष्क्रिय रह सकता है। बंद करने पर UDP सीमा इस्तेमाल होती है</value>
-    <comment>Developer tools screen: explanatory subtext under the 'tcp idle timeout' control.</comment>
-  </data>
   <data name="dev_timing" xml:space="preserve">
     <value>समय</value>
     <comment>Developer tools screen (reliability surface): timing control label.</comment>
-  </data>
-  <data name="dev_udp_idle_timeout" xml:space="preserve">
-    <value>UDP निष्क्रियता टाइमआउट</value>
-    <comment>Developer tools screen (reliability surface): udp idle timeout control label.</comment>
-  </data>
-  <data name="dev_udp_idle_timeout_desktop" xml:space="preserve">
-    <value>UDP निष्क्रियता टाइमआउट</value>
-    <comment>Developer page: label of the 'UDP idle timeout' setting (desktop wording of dev_udp_idle_timeout).</comment>
-  </data>
-  <data name="dev_udp_idle_timeout_desktop_detail" xml:space="preserve">
-    <value>गैर-TCP फ़्लो हटाए जाने से पहले कितनी देर निष्क्रिय रह सकता है, ms में</value>
-    <comment>Developer page: the explanation under the 'UDP idle timeout' setting, with the unit the number box takes.</comment>
-  </data>
-  <data name="dev_udp_idle_timeout_detail" xml:space="preserve">
-    <value>गैर-TCP फ़्लो हटाए जाने से पहले कितनी देर निष्क्रिय रह सकता है</value>
-    <comment>Developer tools screen: explanatory subtext under the 'udp idle timeout' control.</comment>
-  </data>
-  <data name="dev_udp_teardown" xml:space="preserve">
-    <value>UDP बंद होने का संकेत दें</value>
-    <comment>Developer tools screen (reliability surface): udp teardown control label.</comment>
-  </data>
-  <data name="dev_udp_teardown_detail" xml:space="preserve">
-    <value>चुप हो जाने के बजाय DNS और QUIC को बताता है कि पथ ख़त्म हो गया है</value>
-    <comment>Developer tools screen: explanatory subtext under the 'udp teardown' control.</comment>
-  </data>
-  <data name="dev_unlimited" xml:space="preserve">
-    <value>असीमित</value>
-    <comment>Developer page: what a setting's 0 means when it removes the cap ('Max connections per exit').</comment>
-  </data>
-  <data name="dev_unstall" xml:space="preserve">
-    <value>अटकाव हटाएँ</value>
-    <comment>Developer page: per-exit button that releases an exit stalled with Stall.</comment>
-  </data>
-  <data name="dev_unstalled_exit" xml:space="preserve">
-    <value>अटकाव हटाया गया एग्ज़िट</value>
-    <comment>Developer page: report line after a stall was cleared on an exit.</comment>
   </data>
   <data name="dev_update_check_failed" xml:space="preserve">
     <value>अपडेट की जाँच विफल रही — ऐप लॉग देखें।</value>
@@ -4159,22 +3495,6 @@
     <value>अपडेट है। नवीनतम रिलीज़: v{}</value>
     <comment>Developer page, and the line under Linux Settings &gt; Check for updates: update check result on the newest release. {version} is the release version.</comment>
   </data>
-  <data name="dev_uplink_gate" xml:space="preserve">
-    <value>अपलिंक चुप्पी गेट</value>
-    <comment>Developer tools screen (reliability surface): uplink gate control label.</comment>
-  </data>
-  <data name="dev_uplink_gate_detail" xml:space="preserve">
-    <value>प्रदाता फ़ैसलों को अस्वीकार्य मानकर रोके जाने से पहले पूरी टनल कितनी देर चुप रह सकती है। 0 पहले की तरह दोषी ठहराता है</value>
-    <comment>Developer tools screen: explanatory subtext under the 'uplink gate' control.</comment>
-  </data>
-  <data name="dev_uplink_silence_gate" xml:space="preserve">
-    <value>अपलिंक चुप्पी गेट</value>
-    <comment>Developer page: label of the 'Uplink silence gate' setting.</comment>
-  </data>
-  <data name="dev_uplink_silence_gate_detail" xml:space="preserve">
-    <value>प्रदाता फ़ैसलों को अस्वीकार्य मानकर रोके जाने से पहले पूरी टनल कितनी देर चुप रह सकती है, ms में। 0 पहले की तरह दोषी ठहराता है</value>
-    <comment>Developer page: the explanation under the 'Uplink silence gate' setting.</comment>
-  </data>
   <data name="dev_verdicts_held" xml:space="preserve">
     <value>रोके गए फ़ैसले</value>
     <comment>Developer tools screen (reliability surface): verdicts held control label.</comment>
@@ -4216,7 +3536,7 @@
     <comment>Developer tools screen: developer.</comment>
   </data>
   <data name="developer_description" xml:space="preserve">
-    <value>कनेक्शन फ़्रीज़ का निदान करने वाले टूल। ये लाइव कनेक्शन पर काम करते हैं।</value>
+    <value>कनेक्शन फ़्रीज़ का निदान करने वाले टूल।</value>
     <comment>Developer tools screen: developer description.</comment>
   </data>
   <data name="developer_disconnected" xml:space="preserve">
@@ -5550,6 +4870,10 @@
   <data name="extension_waiting_for_provider_held" xml:space="preserve">
     <value>जब तक कोई प्रदाता जवाब न दे या आप डिस्कनेक्ट न करें, इस ब्राउज़र में पेज लोड नहीं होंगे।</value>
     <comment>Browser extension popup, under the Disconnect button while the status line reads Finding providers… (conn_finding_providers): the browser is connected, the extension's proxy is set, and no provider answers through it. The extension keeps the proxy set, so pages fail rather than load without URnetwork, until a provider answers or the user presses Disconnect. Worded like extension_out_of_data_held.</comment>
+  </data>
+  <data name="extension_waiting_pick_location" xml:space="preserve">
+    <value>आप सूची में कोई दूसरा स्थान या "सर्वश्रेष्ठ उपलब्ध प्रदाता" भी चुन सकते हैं।</value>
+    <comment>Browser extension popup, under extension_waiting_for_provider_held while the browser is connected at a location the user chose and no provider answers there: the way out besides waiting and Disconnect. The list of locations is beside it, with best_available_provider first, which the sentence names in that entry's own words. Nothing changes until the user picks one.</comment>
   </data>
   <data name="extension_webrtc_not_limited" xml:space="preserve">
     <value>URnetwork इस ब्राउज़र में WebRTC को सीमित नहीं कर सकता, इसलिए वेबसाइटें अब भी WebRTC के ज़रिए आपका असली IP पता देख सकती हैं।</value>
@@ -9870,11 +9194,11 @@
   </data>
   <data name="slow_internet" xml:space="preserve">
     <value>धीमा इंटरनेट</value>
-    <comment>Status label while the user's own network is slowing traffic (URnetwork measured a high upload or download delay). Shown in the amber pill at the top of the connect screen (also the Mac toolbar and menu bar, and the Windows and Linux connect page), as the title of the details sheet that pill opens, as the Live Activity title on the iPhone Lock Screen and expanded Dynamic Island, and as the Android VPN notification title. It describes the user's internet connection, not a URnetwork fault. Keep it short: it sits in a small pill beside an icon.</comment>
+    <comment>Status label while the user's own network is slowing traffic (URnetwork measured a high upload or download delay). Shown in the amber pill at the top of the connect screen (also the Mac toolbar and menu bar, and the Windows and Linux connect page), as the title of the details sheet that pill opens, as the title of the iPhone notification, and as the Android VPN notification title. It describes the user's internet connection, not a URnetwork fault. Keep it short: it sits in a small pill beside an icon.</comment>
   </data>
   <data name="slow_internet_download_delay" xml:space="preserve">
     <value>डाउनलोड में देरी</value>
-    <comment>Label for the measured download delay (for example 640 ms or 1.2 s, with the download rate when it is limited) in the slow-internet details sheet, the expanded Dynamic Island and Lock Screen Live Activity, the Android VPN notification, and the Windows and Linux tray and notification. Download = traffic this device receives. Keep it short: it labels a number in a small box.</comment>
+    <comment>Label for the measured download delay (for example 640 ms or 1.2 s, with the download rate when it is limited) in the slow-internet details sheet, the Android VPN notification, and the Windows and Linux tray and notification. Download = traffic this device receives. Keep it short: it labels a number in a small box.</comment>
   </data>
   <data name="slow_internet_fallback" xml:space="preserve">
     <value>बैकअप कनेक्शन</value>
@@ -9890,7 +9214,7 @@
   </data>
   <data name="slow_internet_fallback_title" xml:space="preserve">
     <value>धीमे बैकअप कनेक्शन का उपयोग हो रहा है</value>
-    <comment>Title of the slow-internet details sheet, the iPhone Live Activity and the Android VPN notification while URnetwork is on a slower fallback (backup) connection because its usual connection isn't available on the current network. Replaces "Slow internet" in that case.</comment>
+    <comment>Title of the slow-internet details sheet, the iPhone notification and the Android VPN notification while URnetwork is on a slower fallback (backup) connection because its usual connection isn't available on the current network. Replaces "Slow internet" in that case.</comment>
   </data>
   <data name="slow_internet_notify_toggle" xml:space="preserve">
     <value>जब मेरा इंटरनेट धीमा हो, तब मुझे सूचित करें</value>
@@ -9902,23 +9226,19 @@
   </data>
   <data name="slow_internet_recovered" xml:space="preserve">
     <value>इंटरनेट फिर से सामान्य है</value>
-    <comment>Title shown for about 3 seconds when a slow-internet episode ends, just before the indicator goes away: in the iPhone Live Activity (Lock Screen and Dynamic Island), the Android VPN notification, and the Windows and Linux notification.</comment>
+    <comment>Title shown for about 3 seconds when a slow-internet episode ends, just before the indicator goes away: in the app, the Android VPN notification, and the Windows and Linux notification.</comment>
   </data>
   <data name="slow_internet_recovered_detail" xml:space="preserve">
     <value>देरी दूर हो गई</value>
     <comment>Subtitle under "Internet back to normal" in the brief recovered state at the end of a slow-internet episode: the upload and download delays URnetwork measured are gone.</comment>
   </data>
-  <data name="slow_internet_short" xml:space="preserve">
-    <value>धीमा</value>
-    <comment>The one-word form of "Slow internet" in the iPhone Dynamic Island's compact view (trailing side, beside the small tunnel icon, in amber). There is room for only a few characters, so use the shortest natural word for slow.</comment>
-  </data>
   <data name="slow_internet_still_connected" xml:space="preserve">
     <value>URnetwork अब भी कनेक्टेड है</value>
-    <comment>Subtitle under the slow-internet title in the iPhone Live Activity and the Android VPN notification: reassures the user that the VPN has not dropped even though traffic is slow.</comment>
+    <comment>Subtitle under the slow-internet title in the iPhone notification and the Android VPN notification: reassures the user that the VPN has not dropped even though traffic is slow.</comment>
   </data>
   <data name="slow_internet_upload_delay" xml:space="preserve">
     <value>अपलोड में देरी</value>
-    <comment>Label for the measured upload delay (for example 640 ms or 1.2 s, with the upload rate when it is limited) in the slow-internet details sheet, the expanded Dynamic Island and Lock Screen Live Activity, the Android VPN notification, and the Windows and Linux tray and notification. Upload = traffic this device sends. Keep it short: it labels a number in a small box.</comment>
+    <comment>Label for the measured upload delay (for example 640 ms or 1.2 s, with the upload rate when it is limited) in the slow-internet details sheet, the Android VPN notification, and the Windows and Linux tray and notification. Upload = traffic this device sends. Keep it short: it labels a number in a small box.</comment>
   </data>
   <data name="sn_claim_now_failed" xml:space="preserve">
     <value>दावे का अनुरोध नहीं किया जा सका। बाद में फिर से कोशिश करें।</value>

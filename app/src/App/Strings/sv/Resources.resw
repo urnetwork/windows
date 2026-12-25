@@ -160,7 +160,7 @@
     <comment>Settings: switch that turns advanced mode on.</comment>
   </data>
   <data name="adv_advanced_mode_note" xml:space="preserve">
-    <value>Visar råvärden, identifierare, anslutningsinspektören och tillförlitlighetsinställningarna i hela appen.</value>
+    <value>Visar råvärden, identifierare och anslutningsinspektören i hela appen.</value>
     <comment>Settings: explanation under the advanced mode switch.</comment>
   </data>
   <data name="adv_allow_host" xml:space="preserve">
@@ -3008,42 +3008,6 @@ rätt sätt</value>
     <value>Skriv {} för att bekräfta.</value>
     <comment>Delete account dialog: asks the user to type the network name back before the delete button enables. {network} is the account's network name.</comment>
   </data>
-  <data name="dev_action_declined" xml:space="preserve">
-    <value>Ingen ändring: SDK:n avböjde den åtgärden.</value>
-    <comment>Developer page: report line when the SDK refused a requested action.</comment>
-  </data>
-  <data name="dev_actions_are_requests" xml:space="preserve">
-    <value>Åtgärder är förfrågningar: kontrollera effekten i mätningarna och utgångsraderna, som uppdateras nedanför.</value>
-    <comment>Developer page: note that the action buttons only request changes.</comment>
-  </data>
-  <data name="dev_affinity_max_time" xml:space="preserve">
-    <value>Högsta affinitetsålder</value>
-    <comment>Developer tools: maximum original connection creation age for healthy ordinary-flow affinity, edited as a duration.</comment>
-  </data>
-  <data name="dev_affinity_max_time_detail" xml:space="preserve">
-    <value>För vanliga nya anslutningar återanvänds bara en frisk IP-/domänutgång om tiden sedan den ursprungliga anslutningen skapades är kortare än denna gräns. Standard: 1 minut. Noll eller ett negativt värde stänger av återanvändning. Varnade eller osunda utgångar leder alltid till ett lopp. Befintliga anslutningar och uttryckliga fästningar ändras inte.</value>
-    <comment>Developer tools: strict healthy-donor age cap, disabled values, default and unaffected existing connections/pins.</comment>
-  </data>
-  <data name="dev_affinity_performance" xml:space="preserve">
-    <value>Prestandabaserad affinitet</value>
-    <comment>Developer tools screen (reliability surface): performance-aware affinity control label.</comment>
-  </data>
-  <data name="dev_affinity_performance_detail" xml:space="preserve">
-    <value>Vikta nya TLS-lopp efter varje leverantörs högsta takt av kvitterade byte i förhållande till dess angivna bandbredd. Inom affinitetens åldersgräns viker lågt uppmätta givare för loppet. Befintliga anslutningar och uttryckliga fästningar ligger fast</value>
-    <comment>Developer tools screen: explanatory subtext under the performance-aware affinity control.</comment>
-  </data>
-  <data name="dev_affinity_sticky" xml:space="preserve">
-    <value>Fast affinitet per webbplats</value>
-    <comment>Developer tools screen (reliability surface): affinity sticky control label.</comment>
-  </data>
-  <data name="dev_affinity_sticky_detail" xml:space="preserve">
-    <value>En webbplats nya anslutningar stannar på den utgång som de tidigare redan använder, även över flödestaket, så att en upptagen webbplats behåller en egress-IP. Taket begränsar fortfarande vilka utgångar som tar emot nya webbplatser. Av återställer det strikta taket</value>
-    <comment>Developer tools screen: explanatory subtext under the 'affinity sticky' control.</comment>
-  </data>
-  <data name="dev_all" xml:space="preserve">
-    <value>Alla</value>
-    <comment>Developer page: what a setting's 0 means when it probes every host ('Probe hosts per pass').</comment>
-  </data>
   <data name="dev_app_version" xml:space="preserve">
     <value>Appversion</value>
     <comment>Developer page: label of the app version row.</comment>
@@ -3051,14 +3015,6 @@ rätt sätt</value>
   <data name="dev_behaviour" xml:space="preserve">
     <value>Beteende</value>
     <comment>Developer tools screen (reliability surface): behaviour control label.</comment>
-  </data>
-  <data name="dev_blackhole_receive" xml:space="preserve">
-    <value>Behåll tysta leverantörer längre</value>
-    <comment>Developer tools screen (reliability surface): blackhole receive control label.</comment>
-  </data>
-  <data name="dev_blackhole_receive_detail" xml:space="preserve">
-    <value>Hur länge en leverantör som fortfarande kvitterar trafik får låta bli att returnera något innan den tas bort. Av behåller dem tills de slutar kvittera</value>
-    <comment>Developer tools screen: explanatory subtext under the 'blackhole receive' control.</comment>
   </data>
   <data name="dev_blast_radius" xml:space="preserve">
     <value>Påverkansradie</value>
@@ -3071,30 +3027,6 @@ rätt sätt</value>
   <data name="dev_blast_radius_value" xml:space="preserve">
     <value>{} per fel</value>
     <comment>Developer tools screen: formatted value readout for 'blast radius'.</comment>
-  </data>
-  <data name="dev_busy_probe" xml:space="preserve">
-    <value>Testa låsta utgångar innan de tas bort</value>
-    <comment>Developer tools screen (reliability surface): busy probe control label.</comment>
-  </data>
-  <data name="dev_busy_probe_budget" xml:space="preserve">
-    <value>Väntetid för upptagetsond</value>
-    <comment>Developer tools screen (reliability surface): busy probe budget control label.</comment>
-  </data>
-  <data name="dev_busy_probe_budget_detail" xml:space="preserve">
-    <value>Hur länge låsningssonden väntar på svar innan den fäller. Av använder halva låsningsgränsen</value>
-    <comment>Developer tools screen: explanatory subtext under the 'busy probe budget' control.</comment>
-  </data>
-  <data name="dev_busy_probe_detail" xml:space="preserve">
-    <value>När en utgång låser sig pingas den en gång innan den fälls. En överbelastad men levande utgång svarar och behåller sina flöden; en död tas bort ändå. Av fäller vid låsningsgränsen</value>
-    <comment>Developer tools screen: explanatory subtext under the 'busy probe' control.</comment>
-  </data>
-  <data name="dev_busy_probe_wait" xml:space="preserve">
-    <value>Väntetid för upptagetsond</value>
-    <comment>Developer page: label of the 'Busy probe wait' setting.</comment>
-  </data>
-  <data name="dev_busy_probe_wait_detail" xml:space="preserve">
-    <value>Hur länge låsningssonden väntar på svar innan den fäller, i ms. Av använder halva låsningsgränsen</value>
-    <comment>Developer page: the explanation under the 'Busy probe wait' setting.</comment>
   </data>
   <data name="dev_busy_probes" xml:space="preserve">
     <value>Upptagetsonder</value>
@@ -3124,22 +3056,6 @@ rätt sätt</value>
     <value>Rensar loggar…</value>
     <comment>Developer tools screen: the clear-logs action's label while it runs.</comment>
   </data>
-  <data name="dev_cluster_affinity" xml:space="preserve">
-    <value>Gruppera IP-adresser per webbplats</value>
-    <comment>Developer tools screen (reliability surface): cluster affinity control label.</comment>
-  </data>
-  <data name="dev_cluster_affinity_detail" xml:space="preserve">
-    <value>Håller en webbplats på en utgång när dess värdnamn inte syns</value>
-    <comment>Developer tools screen: explanatory subtext under the 'cluster affinity' control.</comment>
-  </data>
-  <data name="dev_col_actions" xml:space="preserve">
-    <value>Åtgärder</value>
-    <comment>Developer page: table column header for the per-row action buttons.</comment>
-  </data>
-  <data name="dev_col_connect" xml:space="preserve">
-    <value>Anslutning</value>
-    <comment>Developer page: table column header for the connect timing.</comment>
-  </data>
   <data name="dev_col_destination" xml:space="preserve">
     <value>Destination</value>
     <comment>Developer page: table column header for a destination host.</comment>
@@ -3156,69 +3072,21 @@ rätt sätt</value>
     <value>Flöden</value>
     <comment>Developer page: table column header for the number of flows.</comment>
   </data>
-  <data name="dev_col_kind" xml:space="preserve">
-    <value>Typ</value>
-    <comment>Developer page: table column header for the probe kind.</comment>
-  </data>
-  <data name="dev_col_outcome" xml:space="preserve">
-    <value>Utfall</value>
-    <comment>Developer page: table column header for a probe outcome.</comment>
-  </data>
   <data name="dev_col_state" xml:space="preserve">
     <value>Status</value>
     <comment>Developer page: table column header for an exit state.</comment>
-  </data>
-  <data name="dev_col_target" xml:space="preserve">
-    <value>Mål</value>
-    <comment>Developer page: table column header for a probe target.</comment>
   </data>
   <data name="dev_col_tier" xml:space="preserve">
     <value>Nivå</value>
     <comment>Developer page: table column header for an exit tier.</comment>
   </data>
-  <data name="dev_col_total" xml:space="preserve">
-    <value>Totalt</value>
-    <comment>Developer page: table column header for the total timing.</comment>
-  </data>
   <data name="dev_col_window" xml:space="preserve">
     <value>Fönster</value>
     <comment>Developer page: table column header for the measurement window.</comment>
   </data>
-  <data name="dev_comparative_connect" xml:space="preserve">
-    <value>Avbryt döda anslutningar tidigt</value>
-    <comment>Developer tools screen (reliability surface): comparative connect control label.</comment>
-  </data>
-  <data name="dev_comparative_connect_detail" xml:space="preserve">
-    <value>Ta bort en utgång som inte har upprättat något tidigare när två syskonutgångar tar emot. Av väntar hela anslutningsgränsen på 30 s</value>
-    <comment>Developer tools screen: explanatory subtext under the 'comparative connect' control.</comment>
-  </data>
   <data name="dev_connect_for_live_tools" xml:space="preserve">
     <value>Anslut för att använda verktygen för den aktiva anslutningen. Diagnostiken nedan fungerar i båda fallen.</value>
     <comment>Developer page (Apple): note shown while disconnected.</comment>
-  </data>
-  <data name="dev_corroborate_silent_exits" xml:space="preserve">
-    <value>Bekräfta tysta utgångar</value>
-    <comment>Developer page: label of the 'Corroborate silent exits' setting.</comment>
-  </data>
-  <data name="dev_corroborate_silent_exits_detail" xml:space="preserve">
-    <value>Hur många olika destinationer som måste vara tysta innan en utgång fälls för utebliven mottagning, så att en enda död webbplats inte kan ta bort en fungerande utgång</value>
-    <comment>Developer page: the explanation under the 'Corroborate silent exits' setting.</comment>
-  </data>
-  <data name="dev_count_affected" xml:space="preserve">
-    <value>påverkade</value>
-    <comment>Developer page: suffix after a count of affected flows.</comment>
-  </data>
-  <data name="dev_cut_dead_connects_early" xml:space="preserve">
-    <value>Avbryt döda anslutningar tidigt</value>
-    <comment>Developer page: label of the 'Cut dead connects early' setting.</comment>
-  </data>
-  <data name="dev_cut_dead_connects_early_detail" xml:space="preserve">
-    <value>Ta bort en utgång som inte har upprättat något tidigare när två syskonutgångar tar emot, i ms. Av väntar hela anslutningsgränsen på 30 s</value>
-    <comment>Developer page: the explanation under the 'Cut dead connects early' setting.</comment>
-  </data>
-  <data name="dev_declined_exit" xml:space="preserve">
-    <value>Ingen ändring: SDK:n avböjde den utgången</value>
-    <comment>Developer page: report line when the SDK refused an exit action.</comment>
   </data>
   <data name="dev_destinations" xml:space="preserve">
     <value>Destinationer</value>
@@ -3232,14 +3100,6 @@ rätt sätt</value>
     <value>Utvecklare</value>
     <comment>Developer page: page title.</comment>
   </data>
-  <data name="dev_dial_failure_rerace" xml:space="preserve">
-    <value>Försök nekade anslutningar någon annanstans</value>
-    <comment>Developer tools screen (reliability surface): dial failure rerace control label.</comment>
-  </data>
-  <data name="dev_dial_failure_rerace_detail" xml:space="preserve">
-    <value>När en leverantör inte kan nå en webbplats flyttas anslutningen till en annan utgång i stället för att bli hängande</value>
-    <comment>Developer tools screen: explanatory subtext under the 'dial failure rerace' control.</comment>
-  </data>
   <data name="dev_dial_failures" xml:space="preserve">
     <value>Leverantörernas anslutningsfel</value>
     <comment>Developer tools screen (reliability surface): dial failures control label.</comment>
@@ -3247,38 +3107,6 @@ rätt sätt</value>
   <data name="dev_dial_failures_detail" xml:space="preserve">
     <value>Antal gånger en leverantör rapporterade att den inte kunde öppna uppströmsanslutningen</value>
     <comment>Developer tools screen: explanatory subtext under the 'dial failures' control.</comment>
-  </data>
-  <data name="dev_drop_exit" xml:space="preserve">
-    <value>Ta bort</value>
-    <comment>Developer tools screen (reliability surface): drop exit control label.</comment>
-  </data>
-  <data name="dev_drop_stalled_exits_fast" xml:space="preserve">
-    <value>Ta snabbt bort låsta utgångar</value>
-    <comment>Developer page: label of the 'Drop stalled exits fast' setting.</comment>
-  </data>
-  <data name="dev_drop_stalled_exits_fast_detail" xml:space="preserve">
-    <value>Hur länge en utgång får sluta leverera innan den tas bort, i ms. Av väntar 30 s</value>
-    <comment>Developer page: the explanation under the 'Drop stalled exits fast' setting.</comment>
-  </data>
-  <data name="dev_dropped_exit" xml:space="preserve">
-    <value>Borttagen utgång</value>
-    <comment>Developer page: report line after an exit was dropped.</comment>
-  </data>
-  <data name="dev_effective_tier" xml:space="preserve">
-    <value>Nivåsänkning i realtid</value>
-    <comment>Developer tools screen (reliability surface): effective tier control label.</comment>
-  </data>
-  <data name="dev_effective_tier_detail" xml:space="preserve">
-    <value>Misslyckade anslutningar och överlevda domar trycker ner en leverantör i rankningen inom en sekund; för att klättra tillbaka krävs felfria minuter och en bevisad anslutning</value>
-    <comment>Developer tools screen: explanatory subtext under the 'effective tier' control.</comment>
-  </data>
-  <data name="dev_evaluation_pool" xml:space="preserve">
-    <value>Kandidater som utvärderas per plats</value>
-    <comment>Developer tools screen (reliability surface): evaluation pool control label.</comment>
-  </data>
-  <data name="dev_evaluation_pool_detail" xml:space="preserve">
-    <value>Hur många leverantörer en fönsterutökning pingar och rankar per plats den behöver, och behåller de bästa. 1 utvärderar exakt det som behövs</value>
-    <comment>Developer tools screen: explanatory subtext under the 'evaluation pool' control.</comment>
   </data>
   <data name="dev_exit_dial_failures" xml:space="preserve">
     <value>Misslyckade anslutningar: {}</value>
@@ -3299,10 +3127,6 @@ rätt sätt</value>
   <data name="dev_exits" xml:space="preserve">
     <value>Utgångar</value>
     <comment>Developer tools screen (reliability surface): exits control label.</comment>
-  </data>
-  <data name="dev_exits_actions_detail" xml:space="preserve">
-    <value>Ta bort, Lås och Blanda försämrar den aktiva anslutningen avsiktligt och direkt. Inget här köas eller försöks igen – en åtgärd som missar rapporteras, den upprepas inte.</value>
-    <comment>Developer page: explanation of the drop, stall and shuffle actions.</comment>
   </data>
   <data name="dev_export_all_logs" xml:space="preserve">
     <value>Exportera alla loggar (råa)</value>
@@ -3344,14 +3168,6 @@ rätt sätt</value>
     <value>Exporterar…</value>
     <comment>Developer tools screen: progress label shown while a diagnostic bundle is being exported.</comment>
   </data>
-  <data name="dev_fast_first_exit_poll" xml:space="preserve">
-    <value>Snabb avläsning av första utgången</value>
-    <comment>Developer page: label of the 'Fast first-exit poll' setting.</comment>
-  </data>
-  <data name="dev_fast_first_exit_poll_detail" xml:space="preserve">
-    <value>Hur ofta ett flöde som ansluter kontrollerar ett tomt fönster igen, i ms, så att den första begäran går iväg direkt när den första utgången kommer. Av väntar omförsökstakten på 2 s</value>
-    <comment>Developer page: the explanation under the 'Fast first-exit poll' setting.</comment>
-  </data>
   <data name="dev_flows_opened" xml:space="preserve">
     <value>Öppnade flöden</value>
     <comment>Developer tools screen (reliability surface): flows opened control label.</comment>
@@ -3380,64 +3196,8 @@ rätt sätt</value>
     <value>Hur många av de felen som tyst flyttades i stället för att bli hängande</value>
     <comment>Developer tools screen: explanatory subtext under the 'flows reraced' control.</comment>
   </data>
-  <data name="dev_follow_benched_exits" xml:space="preserve">
-    <value>Följ avbänkade utgångar</value>
-    <comment>Developer page: label of the 'Follow benched exits' setting.</comment>
-  </data>
-  <data name="dev_follow_benched_exits_detail" xml:space="preserve">
-    <value>En utgång i karantän behåller sina egna webbplatsers nya anslutningar under början av avbänkningen, när domen är minst bevisad. Nya webbplatser undviker den fortfarande</value>
-    <comment>Developer page: the explanation under the 'Follow benched exits' setting.</comment>
-  </data>
-  <data name="dev_follow_window" xml:space="preserve">
-    <value>Följfönster</value>
-    <comment>Developer page: label of the 'Follow window' setting.</comment>
-  </data>
-  <data name="dev_follow_window_detail" xml:space="preserve">
-    <value>Hur länge in i en avbänkning en webbplats nya anslutningar fortsätter att följa sin utgång, i ms. Av sprider direkt</value>
-    <comment>Developer page: the explanation under the 'Follow window' setting.</comment>
-  </data>
-  <data name="dev_formation_poll" xml:space="preserve">
-    <value>Snabb avläsning av första utgången</value>
-    <comment>Developer tools screen (reliability surface): formation poll control label.</comment>
-  </data>
-  <data name="dev_formation_poll_detail" xml:space="preserve">
-    <value>Hur ofta ett flöde som ansluter kontrollerar ett tomt fönster igen, så att den första begäran går iväg direkt när den första utgången kommer. Av väntar omförsökstakten på 2 s</value>
-    <comment>Developer tools screen: explanatory subtext under the 'formation poll' control.</comment>
-  </data>
-  <data name="dev_group_follow" xml:space="preserve">
-    <value>Följ avbänkade utgångar</value>
-    <comment>Developer tools screen (reliability surface): group follow control label.</comment>
-  </data>
-  <data name="dev_group_follow_compat_detail" xml:space="preserve">
-    <value>Äldre kompatibilitetsinställning, inget undantag från hälsokontrollen. Vanliga nya anslutningar återanvänder aldrig varnade eller osunda utgångar; de startar alltid ett nytt leverantörslopp. Befintliga anslutningar och uttryckliga fästningar ändras inte.</value>
-    <comment>Developer tools: both legacy group-follow controls are not ordinary fresh-flow health overrides.</comment>
-  </data>
-  <data name="dev_group_follow_detail" xml:space="preserve">
-    <value>En utgång i karantän behåller sina egna webbplatsers nya anslutningar under början av avbänkningen, när domen är minst bevisad, så att avbänkningen inte delar webbplatsens egress-IP. Nya webbplatser undviker den fortfarande. Av sprider dem</value>
-    <comment>Developer tools screen: explanatory subtext under the 'group follow' control.</comment>
-  </data>
-  <data name="dev_group_follow_window" xml:space="preserve">
-    <value>Följfönster</value>
-    <comment>Developer tools screen (reliability surface): group follow window control label.</comment>
-  </data>
-  <data name="dev_group_follow_window_ms_detail" xml:space="preserve">
-    <value>Hur länge in i en avbänkning en webbplats nya anslutningar fortsätter att följa sin utgång, i ms — tidiga avbänkningar är oftast falsklarm; en som varar är på väg mot borttagning och slutar ta emot flöden. Av sprider direkt</value>
-    <comment>Developer page (Apple): the explanation under the 'Follow window' setting, with its unit.</comment>
-  </data>
-  <data name="dev_heartbeat" xml:space="preserve">
-    <value>Statushjärtslag</value>
-    <comment>Developer tools screen (reliability surface): heartbeat control label.</comment>
-  </data>
-  <data name="dev_heartbeat_detail" xml:space="preserve">
-    <value>Hur ofta en rad som sammanfattar aktuell status skrivs till loggen för senare analys. Av tystar den; kortare fångar en övergång, längre behåller mer buffert</value>
-    <comment>Developer tools screen: explanatory subtext under the 'heartbeat' control.</comment>
-  </data>
-  <data name="dev_heartbeat_ms_detail" xml:space="preserve">
-    <value>Hur ofta en rad som sammanfattar aktuell status skrivs till loggen för senare analys, i ms. Av tystar den; kortare fångar en övergång, längre behåller mer buffert</value>
-    <comment>Developer page (Apple): the explanation under the 'State heartbeat' setting, with its unit.</comment>
-  </data>
   <data name="dev_intro" xml:space="preserve">
-    <value>Verktyg för att felsöka frysta anslutningar. De påverkar den aktiva anslutningen.</value>
+    <value>Verktyg för att felsöka frysta anslutningar.</value>
     <comment>Developer page: intro line under the title.</comment>
   </data>
   <data name="dev_ip_family" xml:space="preserve">
@@ -3471,22 +3231,6 @@ rätt sätt</value>
   <data name="dev_ip_family_force6_detail" xml:space="preserve">
     <value>Styranslutningar använder bara IPv6. Stäng av detta om appen inte når servern.</value>
     <comment>Developer screen: detail line of the IPv6-only option.</comment>
-  </data>
-  <data name="dev_keep_quiet_providers_longer" xml:space="preserve">
-    <value>Behåll tysta leverantörer längre</value>
-    <comment>Developer page: label of the 'Keep quiet providers longer' setting.</comment>
-  </data>
-  <data name="dev_keep_quiet_providers_longer_detail" xml:space="preserve">
-    <value>Hur länge en leverantör som fortfarande kvitterar trafik får låta bli att returnera något innan den tas bort, i ms. Av behåller dem tills de slutar kvittera</value>
-    <comment>Developer page: the explanation under the 'Keep quiet providers longer' setting.</comment>
-  </data>
-  <data name="dev_load_corroboration" xml:space="preserve">
-    <value>Belastningsbekräftelse</value>
-    <comment>Developer tools screen (reliability surface): load corroboration control label.</comment>
-  </data>
-  <data name="dev_load_corroboration_detail" xml:space="preserve">
-    <value>Extra tysta destinationer som krävs per så här många flöden innan en upptagen utgång kan bänkas på svaga belägg: en utgång med 24 flöden vid 8 kräver 3 tysta webbplatser, inte 2. Av behåller det fasta minimumet</value>
-    <comment>Developer tools screen: explanatory subtext under the 'load corroboration' control.</comment>
   </data>
   <data name="dev_log_verbosity" xml:space="preserve">
     <value>Loggdetalj</value>
@@ -3532,22 +3276,6 @@ rätt sätt</value>
     <value>Loggarna registrerar din riktiga trafik</value>
     <comment>Developer tools screen: title for the detailed traffic logging privacy warning.</comment>
   </data>
-  <data name="dev_longer_tcp_idle_timeout" xml:space="preserve">
-    <value>Längre TCP-vilotidsgräns</value>
-    <comment>Developer page: label of the 'Longer TCP idle timeout' setting.</comment>
-  </data>
-  <data name="dev_longer_tcp_idle_timeout_detail" xml:space="preserve">
-    <value>Hur länge en TCP-anslutning får vara inaktiv, i ms. Av använder UDP-gränsen</value>
-    <comment>Developer page: the explanation under the 'Longer TCP idle timeout' setting.</comment>
-  </data>
-  <data name="dev_max_flows_per_exit" xml:space="preserve">
-    <value>Max anslutningar per utgång</value>
-    <comment>Developer tools screen (reliability surface): max flows per exit control label.</comment>
-  </data>
-  <data name="dev_max_flows_per_exit_detail" xml:space="preserve">
-    <value>Att förlora en utgång dödar varje anslutning på den. Lägre sprider skadan; en webbplats kan då använda mer än en utgångs-IP</value>
-    <comment>Developer tools screen: explanatory subtext under the 'max flows per exit' control.</comment>
-  </data>
   <data name="dev_measure_none" xml:space="preserve">
     <value>Inga leverantörsfel än. Lås en utgång nedan för att orsaka ett.</value>
     <comment>Developer tools screen (reliability surface): measure none control label.</comment>
@@ -3559,26 +3287,6 @@ rätt sätt</value>
   <data name="dev_measurements_detail" xml:space="preserve">
     <value>Vad ett leverantörsfel kostar. Återställ, kör ett test, läs av.</value>
     <comment>Developer tools screen: explanatory subtext under the 'measurements' control.</comment>
-  </data>
-  <data name="dev_migrate" xml:space="preserve">
-    <value>Migrera</value>
-    <comment>Developer page: button that migrates the live connection.</comment>
-  </data>
-  <data name="dev_migrate_exit" xml:space="preserve">
-    <value>Migrera</value>
-    <comment>Developer tools screen (reliability surface): migrate exit control label.</comment>
-  </data>
-  <data name="dev_migrated_exit" xml:space="preserve">
-    <value>Migrerad utgång</value>
-    <comment>Developer page: last-action report after moving an exit's flows to another exit; the exit's short id follows.</comment>
-  </data>
-  <data name="dev_min_blackhole_destinations" xml:space="preserve">
-    <value>Bekräfta tysta utgångar</value>
-    <comment>Developer tools screen (reliability surface): min blackhole destinations control label.</comment>
-  </data>
-  <data name="dev_min_blackhole_destinations_detail" xml:space="preserve">
-    <value>Hur många olika destinationer som måste vara tysta innan en utgång fälls för utebliven mottagning, så att en enda död webbplats inte kan ta bort en fungerande utgång. Av låter en enda destination fälla</value>
-    <comment>Developer tools screen: explanatory subtext under the 'min blackhole destinations' control.</comment>
   </data>
   <data name="dev_never_came_back_value" xml:space="preserve">
     <value>{0} av {1}</value>
@@ -3596,141 +3304,13 @@ rätt sätt</value>
     <value>Inga utgångar. Anslut först.</value>
     <comment>Developer tools screen (reliability surface): no exits control label.</comment>
   </data>
-  <data name="dev_no_probe_results" xml:space="preserve">
-    <value>Inga testresultat än. Starta testsviten.</value>
-    <comment>Developer page: empty state of the probe results table.</comment>
-  </data>
   <data name="dev_no_provider_failures" xml:space="preserve">
     <value>Inga leverantörsfel än.</value>
     <comment>Developer page: empty state of the provider failures table.</comment>
   </data>
-  <data name="dev_not_applied" xml:space="preserve">
-    <value>Inte tillämpad: det finns ingen aktiv åsidosättning av tillförlitlighet att ändra.</value>
-    <comment>Developer page: report line when no reliability override is in force.</comment>
-  </data>
-  <data name="dev_not_issued" xml:space="preserve">
-    <value>Inte skickad: det finns ingen aktiv session att påverka.</value>
-    <comment>Developer page: report line when there is no live session to act on.</comment>
-  </data>
-  <data name="dev_nothing_in_force" xml:space="preserve">
-    <value>Ingen åsidosättning av tillförlitlighet är aktiv, så inställningsavsnitten döljs i stället för att visas med noll. Mätningarna och utgångsvisningen nedan är live.</value>
-    <comment>Developer page: note shown when no reliability override is in force.</comment>
-  </data>
-  <data name="dev_one_min" xml:space="preserve">
-    <value>1 (min)</value>
-    <comment>Developer page: what a setting's 0 means when it falls back to the minimum of 1 ('Candidates evaluated per slot').</comment>
-  </data>
   <data name="dev_open_tools" xml:space="preserve">
     <value>Öppna utvecklarverktyg</value>
     <comment>Developer tools screen (reliability surface): open tools control label.</comment>
-  </data>
-  <data name="dev_probe_all" xml:space="preserve">
-    <value>Testa alla utgångar nu</value>
-    <comment>Developer tools screen (reliability surface): probe all control label.</comment>
-  </data>
-  <data name="dev_probe_all_exits_now" xml:space="preserve">
-    <value>Testa alla utgångar nu</value>
-    <comment>Developer page: button that probes every exit now.</comment>
-  </data>
-  <data name="dev_probe_failed" xml:space="preserve">
-    <value>misslyckades</value>
-    <comment>Developer page: probe outcome, failed.</comment>
-  </data>
-  <data name="dev_probe_ok" xml:space="preserve">
-    <value>ok</value>
-    <comment>Developer page: probe outcome, ok.</comment>
-  </data>
-  <data name="dev_probe_providers" xml:space="preserve">
-    <value>Testa leverantörer</value>
-    <comment>Developer tools screen (reliability surface): probe providers control label.</comment>
-  </data>
-  <data name="dev_probe_providers_detail" xml:space="preserve">
-    <value>Kvalificera utgångar genom att ringa upp riktiga webbplatser genom dem. Ett svar bevisar utgången; tystnad räknas aldrig emot den</value>
-    <comment>Developer tools screen: explanatory subtext under the 'probe providers' control.</comment>
-  </data>
-  <data name="dev_probe_sample_hosts" xml:space="preserve">
-    <value>Testvärdar per omgång</value>
-    <comment>Developer tools screen (reliability surface): probe sample hosts control label.</comment>
-  </data>
-  <data name="dev_probe_sample_hosts_detail" xml:space="preserve">
-    <value>Hur många kontrollwebbplatser en kvalificeringsomgång ringer upp genom en utgång. 0 testar hela den inbyggda listan; ett mindre antal går igenom den i block</value>
-    <comment>Developer tools screen: explanatory subtext under the 'probe sample hosts' control.</comment>
-  </data>
-  <data name="dev_probe_silence_streak" xml:space="preserve">
-    <value>Svit av tysta sonderingar</value>
-    <comment>Developer page: label of the 'Probe silence streak' setting.</comment>
-  </data>
-  <data name="dev_probe_silence_streak_detail" xml:space="preserve">
-    <value>Hur många sonderingsomgångar i rad en utgång får besvara med total tystnad innan den varnas och hålls utanför placeringen av nya flöden. Bara placering</value>
-    <comment>Developer page: the explanation under the 'Probe silence streak' setting.</comment>
-  </data>
-  <data name="dev_probe_silence_streak_long_detail" xml:space="preserve">
-    <value>Hur många sonderingsomgångar i rad en utgång får besvara med total tystnad innan den varnas och hålls utanför placeringen av nya flöden — kompensationen för leverantörer som lämnar nätverket mitt i en session. Bara placering: borttagning styrs fortfarande av trafiken, och varje livstecken nollställer sviten</value>
-    <comment>Developer page (Apple): the explanation under the 'Probe silence streak' setting.</comment>
-  </data>
-  <data name="dev_probe_stalled_exits" xml:space="preserve">
-    <value>Testa låsta utgångar innan de tas bort</value>
-    <comment>Developer page: label of the 'Probe stalled exits before dropping' setting.</comment>
-  </data>
-  <data name="dev_probe_stalled_exits_detail" xml:space="preserve">
-    <value>När en utgång låser sig pingas den en gång innan den fälls. En överbelastad men levande utgång svarar och behåller sina flöden; en död tas bort ändå</value>
-    <comment>Developer page: the explanation under the 'Probe stalled exits before dropping' setting.</comment>
-  </data>
-  <data name="dev_probe_suite" xml:space="preserve">
-    <value>Testsvit</value>
-    <comment>Developer page: heading of the probe suite section.</comment>
-  </data>
-  <data name="dev_probe_suite_detail" xml:space="preserve">
-    <value>Kontaktar riktiga mål via den aktiva anslutningen och tar tid på varje steg. Körs med SDK:ns egen standardkonfiguration.</value>
-    <comment>Developer page: explanation of the probe suite.</comment>
-  </data>
-  <data name="dev_probe_suite_idle" xml:space="preserve">
-    <value>Körs inte.</value>
-    <comment>Developer page: probe suite status when it is not running.</comment>
-  </data>
-  <data name="dev_probe_suite_not_started" xml:space="preserve">
-    <value>Testsviten startade inte: ingen aktiv session, eller så körs redan en.</value>
-    <comment>Developer page: report line when the probe suite could not start.</comment>
-  </data>
-  <data name="dev_probe_suite_running" xml:space="preserve">
-    <value>Körs.</value>
-    <comment>Developer page: probe suite status while it runs.</comment>
-  </data>
-  <data name="dev_probe_suite_start" xml:space="preserve">
-    <value>Starta testsviten</value>
-    <comment>Developer page: button that starts the probe suite.</comment>
-  </data>
-  <data name="dev_probe_suite_started" xml:space="preserve">
-    <value>Testsviten startades</value>
-    <comment>Developer page: report line after the probe suite started.</comment>
-  </data>
-  <data name="dev_probe_suite_stop" xml:space="preserve">
-    <value>Stoppa</value>
-    <comment>Developer page: button that stops the probe suite.</comment>
-  </data>
-  <data name="dev_probe_suite_stopped" xml:space="preserve">
-    <value>Testsviten stoppades</value>
-    <comment>Developer page: report line after the probe suite stopped.</comment>
-  </data>
-  <data name="dev_probe_timeout" xml:space="preserve">
-    <value>Väntetid för sond</value>
-    <comment>Developer tools screen (reliability surface): probe timeout control label.</comment>
-  </data>
-  <data name="dev_probe_timeout_detail" xml:space="preserve">
-    <value>Hur länge en kvalificeringssond väntar på svar. Av använder de inbyggda 4 s. Den begränsar bara väntan på bevis, den fäller aldrig</value>
-    <comment>Developer tools screen: explanatory subtext under the 'probe timeout' control.</comment>
-  </data>
-  <data name="dev_probe_wait" xml:space="preserve">
-    <value>Väntetid för sond</value>
-    <comment>Developer page: label of the 'Probe wait' setting.</comment>
-  </data>
-  <data name="dev_probe_wait_detail" xml:space="preserve">
-    <value>Hur länge en kvalificeringssond väntar på svar, i ms. Av använder de inbyggda 4 s. Den begränsar bara väntan på bevis, den fäller aldrig</value>
-    <comment>Developer page: the explanation under the 'Probe wait' setting.</comment>
-  </data>
-  <data name="dev_probed_exits" xml:space="preserve">
-    <value>Testade utgångar</value>
-    <comment>Developer page: heading of the probed exits table.</comment>
   </data>
   <data name="dev_probes" xml:space="preserve">
     <value>Sonder</value>
@@ -3747,14 +3327,6 @@ rätt sätt</value>
   <data name="dev_quic_flows_rebound_value" xml:space="preserve">
     <value>{0} ({1} accepterade / {2} återuppringda)</value>
     <comment>Developer page: value of the QUIC flows that rebound: {count} total, {accepted} accepted, {redialed} re-dialed.</comment>
-  </data>
-  <data name="dev_quic_rebind" xml:space="preserve">
-    <value>Bind om QUIC vid förlorad utgång</value>
-    <comment>Developer tools screen (reliability surface): quic rebind control label.</comment>
-  </data>
-  <data name="dev_quic_rebind_detail" xml:space="preserve">
-    <value>Fäst etablerade QUIC-flöden på nytt vid en levande utgång under borttagningen i stället för att riva dem</value>
-    <comment>Developer tools screen: explanatory subtext under the 'quic rebind' control.</comment>
   </data>
   <data name="dev_recovery" xml:space="preserve">
     <value>Återhämtningstid</value>
@@ -3788,50 +3360,6 @@ rätt sätt</value>
     <value>Uppdatera</value>
     <comment>Developer tools screen (reliability surface): refresh control label.</comment>
   </data>
-  <data name="dev_release_stuck_retransmits" xml:space="preserve">
-    <value>Släpp fastnade omsändningar</value>
-    <comment>Developer page: label of the 'Release stuck retransmits' setting.</comment>
-  </data>
-  <data name="dev_release_stuck_retransmits_detail" xml:space="preserve">
-    <value>Hur länge omsändningar hålls kvar innan en släpps, i ms. Av väntar 30 s</value>
-    <comment>Developer page: the explanation under the 'Release stuck retransmits' setting.</comment>
-  </data>
-  <data name="dev_reliability_overrides" xml:space="preserve">
-    <value>Åsidosättningar av tillförlitlighet</value>
-    <comment>Windows Developer page: the title of the second pane, which holds the reliability overrides, and its name for screen readers.</comment>
-  </data>
-  <data name="dev_removal_budget_count" xml:space="preserve">
-    <value>Gräns för borttagningsstormar</value>
-    <comment>Developer tools screen (reliability surface): removal budget count control label.</comment>
-  </data>
-  <data name="dev_removal_budget_count_detail" xml:space="preserve">
-    <value>Hur många borttagningar efter dom som tillåts per fönster innan resten skjuts upp; en skur beror troligare på en lokal orsak än på många fel. Av tar bort utan gräns</value>
-    <comment>Developer tools screen: explanatory subtext under the 'removal budget count' control.</comment>
-  </data>
-  <data name="dev_removal_budget_window" xml:space="preserve">
-    <value>Fönster för borttagningsstormar</value>
-    <comment>Developer tools screen (reliability surface): removal budget window control label.</comment>
-  </data>
-  <data name="dev_removal_budget_window_detail" xml:space="preserve">
-    <value>Fönstret som borttagningsgränsen räknas över. Av (som en gräns på 0) stänger av brytaren</value>
-    <comment>Developer tools screen: explanatory subtext under the 'removal budget window' control.</comment>
-  </data>
-  <data name="dev_removal_storm_limit" xml:space="preserve">
-    <value>Gräns för borttagningsstormar</value>
-    <comment>Developer page: label of the 'Removal storm limit' setting.</comment>
-  </data>
-  <data name="dev_removal_storm_limit_detail" xml:space="preserve">
-    <value>Hur många borttagningar efter dom som tillåts per fönster innan resten skjuts upp; en skur beror troligare på en lokal orsak än på många fel</value>
-    <comment>Developer page: the explanation under the 'Removal storm limit' setting.</comment>
-  </data>
-  <data name="dev_removal_storm_window" xml:space="preserve">
-    <value>Fönster för borttagningsstormar</value>
-    <comment>Developer page: label of the 'Removal storm window' setting.</comment>
-  </data>
-  <data name="dev_removal_storm_window_detail" xml:space="preserve">
-    <value>Fönstret som borttagningsgränsen räknas över, i ms. Av (som en gräns på 0) stänger av brytaren</value>
-    <comment>Developer page: the explanation under the 'Removal storm window' setting.</comment>
-  </data>
   <data name="dev_removals_deferred" xml:space="preserve">
     <value>Uppskjutna borttagningar</value>
     <comment>Developer tools screen (reliability surface): removals deferred control label.</comment>
@@ -3840,41 +3368,9 @@ rätt sätt</value>
     <value>Borttagningar som stormbrytaren höll tillbaka efter en korrelerad skur</value>
     <comment>Developer tools screen: explanatory subtext under the 'removals deferred' control.</comment>
   </data>
-  <data name="dev_requested" xml:space="preserve">
-    <value>Begärt:</value>
-    <comment>Developer page: label before the requested value of an override.</comment>
-  </data>
-  <data name="dev_reset_defaults" xml:space="preserve">
-    <value>Återställ till leveransstandard</value>
-    <comment>Developer tools screen (reliability surface): reset defaults control label.</comment>
-  </data>
   <data name="dev_reset_measurements" xml:space="preserve">
     <value>Återställ mätningar</value>
     <comment>Developer tools screen (reliability surface): reset measurements control label.</comment>
-  </data>
-  <data name="dev_reset_to_shipped_defaults" xml:space="preserve">
-    <value>Återställ till leveransstandard</value>
-    <comment>Developer page: button that resets the reliability settings.</comment>
-  </data>
-  <data name="dev_scheduler_pause_recovery" xml:space="preserve">
-    <value>Återhämtningsfönster efter viloläge</value>
-    <comment>Developer tools screen (reliability surface): scheduler pause recovery control label.</comment>
-  </data>
-  <data name="dev_scheduler_pause_recovery_detail" xml:space="preserve">
-    <value>Hur länge domar hålls kvar efter ett upptäckt viloläge, så att transporterna hinner registrera sig igen. Av använder de inbyggda 5 s</value>
-    <comment>Developer tools screen: explanatory subtext under the 'scheduler pause recovery' control.</comment>
-  </data>
-  <data name="dev_scheduler_pause_tolerance" xml:space="preserve">
-    <value>Vilolägesdetektor</value>
-    <comment>Developer tools screen (reliability surface): scheduler pause tolerance control label.</comment>
-  </data>
-  <data name="dev_scheduler_pause_tolerance_detail" xml:space="preserve">
-    <value>Hur mycket timerfördröjning som tolkas som att telefonen var i viloläge snarare än att en utgång låst sig, så att en väckt telefon inte fäller alla utgångar på en gång. Av stänger av den</value>
-    <comment>Developer tools screen: explanatory subtext under the 'scheduler pause tolerance' control.</comment>
-  </data>
-  <data name="dev_scheduler_pause_tolerance_ms_detail" xml:space="preserve">
-    <value>Hur mycket timerfördröjning som tolkas som att telefonen var i viloläge snarare än att en utgång låst sig, i ms, så att en väckt telefon inte fäller alla utgångar på en gång. Av stänger av den</value>
-    <comment>Developer page (Apple): the explanation under the 'Suspend detector' setting, with its unit.</comment>
   </data>
   <data name="dev_scheduler_pauses" xml:space="preserve">
     <value>Upptäckta vilolägen</value>
@@ -3884,45 +3380,9 @@ rätt sätt</value>
     <value>Vilolägen på värden som detektorn fångade, vart och ett en omgång domar som hölls kvar i stället för att verkställas på en nyss väckt telefon</value>
     <comment>Developer tools screen: explanatory subtext under the 'scheduler pauses' control.</comment>
   </data>
-  <data name="dev_section_detection" xml:space="preserve">
-    <value>Upptäckt</value>
-    <comment>Developer tools screen: section heading for the detection controls.</comment>
-  </data>
   <data name="dev_section_diagnostics" xml:space="preserve">
     <value>Diagnostik</value>
     <comment>Developer tools screen: section heading for diagnostic log controls.</comment>
-  </data>
-  <data name="dev_section_observability" xml:space="preserve">
-    <value>Observerbarhet</value>
-    <comment>Developer tools screen: section heading for the observability controls.</comment>
-  </data>
-  <data name="dev_section_placement" xml:space="preserve">
-    <value>Placering</value>
-    <comment>Developer tools screen: section heading for the placement controls.</comment>
-  </data>
-  <data name="dev_section_probing" xml:space="preserve">
-    <value>Sondering</value>
-    <comment>Developer tools screen: section heading for the probing controls.</comment>
-  </data>
-  <data name="dev_section_recovery" xml:space="preserve">
-    <value>Återhämtning</value>
-    <comment>Developer tools screen: section heading for the recovery controls.</comment>
-  </data>
-  <data name="dev_send_stall" xml:space="preserve">
-    <value>Ta snabbt bort låsta utgångar</value>
-    <comment>Developer tools screen (reliability surface): send stall control label.</comment>
-  </data>
-  <data name="dev_send_stall_detail" xml:space="preserve">
-    <value>Hur länge en utgång får sluta leverera innan den tas bort. Av väntar 30 s</value>
-    <comment>Developer tools screen: explanatory subtext under the 'send stall' control.</comment>
-  </data>
-  <data name="dev_server_name_bridge" xml:space="preserve">
-    <value>Samla sent namngivna flöden</value>
-    <comment>Developer tools screen (reliability surface): server name bridge control label.</comment>
-  </data>
-  <data name="dev_server_name_bridge_detail" xml:space="preserve">
-    <value>Flyttar senare anslutningar till den utgång som den första redan använder</value>
-    <comment>Developer tools screen: explanatory subtext under the 'server name bridge' control.</comment>
   </data>
   <data name="dev_service_detached" xml:space="preserve">
     <value>URnetwork-tjänsten är inte ansluten, så den aktiva anslutningen kan inte läsas.</value>
@@ -3937,7 +3397,7 @@ rätt sätt</value>
     <comment>Developer page: shown when this account may not read the daemon log.</comment>
   </data>
   <data name="dev_session_log_detail" xml:space="preserve">
-    <value>Vad tjänsten har skrivit sedan den startade. Tillförlitlighetsraderna ([rel] event=...) visar att en inställning nedan faktiskt ändrade något.</value>
+    <value>Vad tjänsten har skrivit sedan den startade. Tillförlitlighetsraderna är märkta med [rel].</value>
     <comment>Developer page: explanation of the session log.</comment>
   </data>
   <data name="dev_session_log_dropped" xml:space="preserve">
@@ -3956,45 +3416,9 @@ rätt sätt</value>
     <value>Tjänsten startade om. Det här är en ny logg; raderna från den förra körningen är borta.</value>
     <comment>Developer page: note when the daemon restarted and the log began again.</comment>
   </data>
-  <data name="dev_set" xml:space="preserve">
-    <value>Tillämpa</value>
-    <comment>Developer page (Apple): button that applies a typed value.</comment>
-  </data>
   <data name="dev_share_file" xml:space="preserve">
     <value>Dela {}</value>
     <comment>Developer page (Apple): button that shares an exported log file. {name} is the file name.</comment>
-  </data>
-  <data name="dev_shuffle_exits" xml:space="preserve">
-    <value>Blanda alla utgångar</value>
-    <comment>Developer tools screen (reliability surface): shuffle exits control label.</comment>
-  </data>
-  <data name="dev_simulate_network_change" xml:space="preserve">
-    <value>Simulera nätverksbyte</value>
-    <comment>Developer tools screen (reliability surface): simulate network change control label.</comment>
-  </data>
-  <data name="dev_soft_verdict" xml:space="preserve">
-    <value>Degradera före borttagning</value>
-    <comment>Developer tools screen (reliability surface): soft verdict control label.</comment>
-  </data>
-  <data name="dev_soft_verdict_detail" xml:space="preserve">
-    <value>Tvetydiga domar bänkar en utgång i stället för att riva dess flöden; borttagning kräver ihållande belägg eller en tom utgång</value>
-    <comment>Developer tools screen: explanatory subtext under the 'soft verdict' control.</comment>
-  </data>
-  <data name="dev_stall_exit" xml:space="preserve">
-    <value>Lås</value>
-    <comment>Developer tools screen (reliability surface): stall exit control label.</comment>
-  </data>
-  <data name="dev_stalled_exit" xml:space="preserve">
-    <value>Låst utgång</value>
-    <comment>Developer page: report line after an exit was stalled.</comment>
-  </data>
-  <data name="dev_standing_reserve" xml:space="preserve">
-    <value>Håll en reservutgång varm</value>
-    <comment>Developer tools screen (reliability surface): standing reserve control label.</comment>
-  </data>
-  <data name="dev_standing_reserve_detail" xml:space="preserve">
-    <value>Dimensionera varje fönster en utgång över målet så att en ersättare redan är ansluten. Av väntar på en förlust innan det fylls på</value>
-    <comment>Developer tools screen: explanatory subtext under the 'standing reserve' control.</comment>
   </data>
   <data name="dev_state_benched" xml:space="preserve">
     <value>avbänkad</value>
@@ -4003,14 +3427,6 @@ rätt sätt</value>
   <data name="dev_state_done" xml:space="preserve">
     <value>klar</value>
     <comment>Developer page: exit state, done.</comment>
-  </data>
-  <data name="dev_state_heartbeat" xml:space="preserve">
-    <value>Statushjärtslag</value>
-    <comment>Developer page: label of the 'State heartbeat' setting.</comment>
-  </data>
-  <data name="dev_state_heartbeat_detail" xml:space="preserve">
-    <value>Hur ofta en rad som sammanfattar aktuell status skrivs till loggen för senare analys, i ms. Av tystar den</value>
-    <comment>Developer page: the explanation under the 'State heartbeat' setting.</comment>
   </data>
   <data name="dev_state_proven" xml:space="preserve">
     <value>bevisad</value>
@@ -4024,30 +3440,6 @@ rätt sätt</value>
     <value>varnad</value>
     <comment>Developer page: exit state, warned.</comment>
   </data>
-  <data name="dev_sticky_site_affinity" xml:space="preserve">
-    <value>Fast affinitet per webbplats</value>
-    <comment>Developer page: label of the 'Sticky site affinity' setting.</comment>
-  </data>
-  <data name="dev_sticky_site_affinity_detail" xml:space="preserve">
-    <value>En webbplats nya anslutningar stannar på den utgång som de tidigare redan använder, även över flödestaket, så att en upptagen webbplats behåller en egress-IP</value>
-    <comment>Developer page: the explanation under the 'Sticky site affinity' setting.</comment>
-  </data>
-  <data name="dev_suspend_detector" xml:space="preserve">
-    <value>Vilolägesdetektor</value>
-    <comment>Developer page: label of the 'Suspend detector' setting.</comment>
-  </data>
-  <data name="dev_suspend_detector_detail" xml:space="preserve">
-    <value>Hur mycket timerfördröjning som tolkas som att datorn var i viloläge snarare än att en utgång låst sig, i ms, så att en väckt dator inte fäller alla utgångar på en gång. Av stänger av den</value>
-    <comment>Developer page: the explanation under the 'Suspend detector' setting.</comment>
-  </data>
-  <data name="dev_suspend_recovery_window" xml:space="preserve">
-    <value>Återhämtningsfönster efter viloläge</value>
-    <comment>Developer page: label of the 'Suspend recovery window' setting.</comment>
-  </data>
-  <data name="dev_suspend_recovery_window_detail" xml:space="preserve">
-    <value>Hur länge domar hålls kvar efter ett upptäckt viloläge, i ms, så att transporterna hinner registrera sig igen. Av använder de inbyggda 5 s</value>
-    <comment>Developer page: the explanation under the 'Suspend recovery window' setting.</comment>
-  </data>
   <data name="dev_suspends_caught" xml:space="preserve">
     <value>Upptäckta vilolägen</value>
     <comment>Developer page: label of the 'Suspends caught' setting.</comment>
@@ -4056,65 +3448,9 @@ rätt sätt</value>
     <value>Vilolägen på värden som detektorn fångade, vart och ett en omgång domar som hölls kvar i stället för att verkställas på en nyss väckt dator</value>
     <comment>Developer page: the explanation under the 'Suspends caught' setting.</comment>
   </data>
-  <data name="dev_sync" xml:space="preserve">
-    <value>Synkronisera</value>
-    <comment>Developer page: button that syncs the reliability settings.</comment>
-  </data>
-  <data name="dev_tcp_collapse_hold" xml:space="preserve">
-    <value>Släpp fastnade omsändningar</value>
-    <comment>Developer tools screen (reliability surface): tcp collapse hold control label.</comment>
-  </data>
-  <data name="dev_tcp_collapse_hold_detail" xml:space="preserve">
-    <value>Hur länge omsändningar hålls kvar innan en släpps. Av väntar 30 s</value>
-    <comment>Developer tools screen: explanatory subtext under the 'tcp collapse hold' control.</comment>
-  </data>
-  <data name="dev_tcp_idle_timeout" xml:space="preserve">
-    <value>Längre TCP-vilotidsgräns</value>
-    <comment>Developer tools screen (reliability surface): tcp idle timeout control label.</comment>
-  </data>
-  <data name="dev_tcp_idle_timeout_detail" xml:space="preserve">
-    <value>Hur länge en TCP-anslutning får vara inaktiv. Av använder UDP-gränsen</value>
-    <comment>Developer tools screen: explanatory subtext under the 'tcp idle timeout' control.</comment>
-  </data>
   <data name="dev_timing" xml:space="preserve">
     <value>Tider</value>
     <comment>Developer tools screen (reliability surface): timing control label.</comment>
-  </data>
-  <data name="dev_udp_idle_timeout" xml:space="preserve">
-    <value>UDP-vilotidsgräns</value>
-    <comment>Developer tools screen (reliability surface): udp idle timeout control label.</comment>
-  </data>
-  <data name="dev_udp_idle_timeout_desktop" xml:space="preserve">
-    <value>UDP-vilotidsgräns</value>
-    <comment>Developer page: label of the 'UDP idle timeout' setting (desktop wording of dev_udp_idle_timeout).</comment>
-  </data>
-  <data name="dev_udp_idle_timeout_desktop_detail" xml:space="preserve">
-    <value>Hur länge ett icke-TCP-flöde får vara inaktivt innan det städas bort, i ms</value>
-    <comment>Developer page: the explanation under the 'UDP idle timeout' setting, with the unit the number box takes.</comment>
-  </data>
-  <data name="dev_udp_idle_timeout_detail" xml:space="preserve">
-    <value>Hur länge ett icke-TCP-flöde får vara inaktivt innan det städas bort</value>
-    <comment>Developer tools screen: explanatory subtext under the 'udp idle timeout' control.</comment>
-  </data>
-  <data name="dev_udp_teardown" xml:space="preserve">
-    <value>Signalera UDP-nedkoppling</value>
-    <comment>Developer tools screen (reliability surface): udp teardown control label.</comment>
-  </data>
-  <data name="dev_udp_teardown_detail" xml:space="preserve">
-    <value>Talar om för DNS och QUIC att vägen är borta i stället för att tystna</value>
-    <comment>Developer tools screen: explanatory subtext under the 'udp teardown' control.</comment>
-  </data>
-  <data name="dev_unlimited" xml:space="preserve">
-    <value>Obegränsat</value>
-    <comment>Developer page: what a setting's 0 means when it removes the cap ('Max connections per exit').</comment>
-  </data>
-  <data name="dev_unstall" xml:space="preserve">
-    <value>Lås upp</value>
-    <comment>Developer page: per-exit button that releases an exit stalled with Stall.</comment>
-  </data>
-  <data name="dev_unstalled_exit" xml:space="preserve">
-    <value>Upplåst utgång</value>
-    <comment>Developer page: report line after a stall was cleared on an exit.</comment>
   </data>
   <data name="dev_update_check_failed" xml:space="preserve">
     <value>Sökningen efter uppdateringar misslyckades – se appens logg.</value>
@@ -4160,22 +3496,6 @@ rätt sätt</value>
     <value>Aktuell. Senaste version: v{}</value>
     <comment>Developer page, and the line under Linux Settings &gt; Check for updates: update check result on the newest release. {version} is the release version.</comment>
   </data>
-  <data name="dev_uplink_gate" xml:space="preserve">
-    <value>Tystnadsspärr för upplänk</value>
-    <comment>Developer tools screen (reliability surface): uplink gate control label.</comment>
-  </data>
-  <data name="dev_uplink_gate_detail" xml:space="preserve">
-    <value>Hur länge hela tunneln får vara tyst innan domar om leverantörer hålls kvar som otillåtna. 0 fäller som tidigare</value>
-    <comment>Developer tools screen: explanatory subtext under the 'uplink gate' control.</comment>
-  </data>
-  <data name="dev_uplink_silence_gate" xml:space="preserve">
-    <value>Tystnadsspärr för upplänk</value>
-    <comment>Developer page: label of the 'Uplink silence gate' setting.</comment>
-  </data>
-  <data name="dev_uplink_silence_gate_detail" xml:space="preserve">
-    <value>Hur länge hela tunneln får vara tyst innan domar om leverantörer hålls kvar som otillåtna, i ms. 0 fäller som tidigare</value>
-    <comment>Developer page: the explanation under the 'Uplink silence gate' setting.</comment>
-  </data>
   <data name="dev_verdicts_held" xml:space="preserve">
     <value>Kvarhållna domar</value>
     <comment>Developer tools screen (reliability surface): verdicts held control label.</comment>
@@ -4217,7 +3537,7 @@ rätt sätt</value>
     <comment>Developer tools screen: developer.</comment>
   </data>
   <data name="developer_description" xml:space="preserve">
-    <value>Verktyg för att felsöka frysta anslutningar. De påverkar den aktiva anslutningen.</value>
+    <value>Verktyg för att felsöka frysta anslutningar.</value>
     <comment>Developer tools screen: developer description.</comment>
   </data>
   <data name="developer_disconnected" xml:space="preserve">
@@ -5551,6 +4871,10 @@ rätt sätt</value>
   <data name="extension_waiting_for_provider_held" xml:space="preserve">
     <value>Inga sidor laddas i den här webbläsaren förrän en leverantör svarar eller du kopplar från.</value>
     <comment>Browser extension popup, under the Disconnect button while the status line reads Finding providers… (conn_finding_providers): the browser is connected, the extension's proxy is set, and no provider answers through it. The extension keeps the proxy set, so pages fail rather than load without URnetwork, until a provider answers or the user presses Disconnect. Worded like extension_out_of_data_held.</comment>
+  </data>
+  <data name="extension_waiting_pick_location" xml:space="preserve">
+    <value>Du kan också välja en annan plats eller ”Bästa tillgängliga leverantör” i listan.</value>
+    <comment>Browser extension popup, under extension_waiting_for_provider_held while the browser is connected at a location the user chose and no provider answers there: the way out besides waiting and Disconnect. The list of locations is beside it, with best_available_provider first, which the sentence names in that entry's own words. Nothing changes until the user picks one.</comment>
   </data>
   <data name="extension_webrtc_not_limited" xml:space="preserve">
     <value>URnetwork kan inte begränsa WebRTC i den här webbläsaren, så webbplatser kan fortfarande se din riktiga IP-adress via WebRTC.</value>
@@ -9873,11 +9197,11 @@ innehåll i världen</value>
   </data>
   <data name="slow_internet" xml:space="preserve">
     <value>Långsamt internet</value>
-    <comment>Status label while the user's own network is slowing traffic (URnetwork measured a high upload or download delay). Shown in the amber pill at the top of the connect screen (also the Mac toolbar and menu bar, and the Windows and Linux connect page), as the title of the details sheet that pill opens, as the Live Activity title on the iPhone Lock Screen and expanded Dynamic Island, and as the Android VPN notification title. It describes the user's internet connection, not a URnetwork fault. Keep it short: it sits in a small pill beside an icon.</comment>
+    <comment>Status label while the user's own network is slowing traffic (URnetwork measured a high upload or download delay). Shown in the amber pill at the top of the connect screen (also the Mac toolbar and menu bar, and the Windows and Linux connect page), as the title of the details sheet that pill opens, as the title of the iPhone notification, and as the Android VPN notification title. It describes the user's internet connection, not a URnetwork fault. Keep it short: it sits in a small pill beside an icon.</comment>
   </data>
   <data name="slow_internet_download_delay" xml:space="preserve">
     <value>Nedladdningsfördröjning</value>
-    <comment>Label for the measured download delay (for example 640 ms or 1.2 s, with the download rate when it is limited) in the slow-internet details sheet, the expanded Dynamic Island and Lock Screen Live Activity, the Android VPN notification, and the Windows and Linux tray and notification. Download = traffic this device receives. Keep it short: it labels a number in a small box.</comment>
+    <comment>Label for the measured download delay (for example 640 ms or 1.2 s, with the download rate when it is limited) in the slow-internet details sheet, the Android VPN notification, and the Windows and Linux tray and notification. Download = traffic this device receives. Keep it short: it labels a number in a small box.</comment>
   </data>
   <data name="slow_internet_fallback" xml:space="preserve">
     <value>Reservanslutning</value>
@@ -9893,7 +9217,7 @@ innehåll i världen</value>
   </data>
   <data name="slow_internet_fallback_title" xml:space="preserve">
     <value>Använder en långsammare reservanslutning</value>
-    <comment>Title of the slow-internet details sheet, the iPhone Live Activity and the Android VPN notification while URnetwork is on a slower fallback (backup) connection because its usual connection isn't available on the current network. Replaces "Slow internet" in that case.</comment>
+    <comment>Title of the slow-internet details sheet, the iPhone notification and the Android VPN notification while URnetwork is on a slower fallback (backup) connection because its usual connection isn't available on the current network. Replaces "Slow internet" in that case.</comment>
   </data>
   <data name="slow_internet_notify_toggle" xml:space="preserve">
     <value>Meddela mig när mitt internet är långsamt</value>
@@ -9905,23 +9229,19 @@ innehåll i världen</value>
   </data>
   <data name="slow_internet_recovered" xml:space="preserve">
     <value>Internet fungerar normalt igen</value>
-    <comment>Title shown for about 3 seconds when a slow-internet episode ends, just before the indicator goes away: in the iPhone Live Activity (Lock Screen and Dynamic Island), the Android VPN notification, and the Windows and Linux notification.</comment>
+    <comment>Title shown for about 3 seconds when a slow-internet episode ends, just before the indicator goes away: in the app, the Android VPN notification, and the Windows and Linux notification.</comment>
   </data>
   <data name="slow_internet_recovered_detail" xml:space="preserve">
     <value>Inga fördröjningar längre</value>
     <comment>Subtitle under "Internet back to normal" in the brief recovered state at the end of a slow-internet episode: the upload and download delays URnetwork measured are gone.</comment>
   </data>
-  <data name="slow_internet_short" xml:space="preserve">
-    <value>Långsamt</value>
-    <comment>The one-word form of "Slow internet" in the iPhone Dynamic Island's compact view (trailing side, beside the small tunnel icon, in amber). There is room for only a few characters, so use the shortest natural word for slow.</comment>
-  </data>
   <data name="slow_internet_still_connected" xml:space="preserve">
     <value>URnetwork är fortfarande ansluten</value>
-    <comment>Subtitle under the slow-internet title in the iPhone Live Activity and the Android VPN notification: reassures the user that the VPN has not dropped even though traffic is slow.</comment>
+    <comment>Subtitle under the slow-internet title in the iPhone notification and the Android VPN notification: reassures the user that the VPN has not dropped even though traffic is slow.</comment>
   </data>
   <data name="slow_internet_upload_delay" xml:space="preserve">
     <value>Uppladdningsfördröjning</value>
-    <comment>Label for the measured upload delay (for example 640 ms or 1.2 s, with the upload rate when it is limited) in the slow-internet details sheet, the expanded Dynamic Island and Lock Screen Live Activity, the Android VPN notification, and the Windows and Linux tray and notification. Upload = traffic this device sends. Keep it short: it labels a number in a small box.</comment>
+    <comment>Label for the measured upload delay (for example 640 ms or 1.2 s, with the upload rate when it is limited) in the slow-internet details sheet, the Android VPN notification, and the Windows and Linux tray and notification. Upload = traffic this device sends. Keep it short: it labels a number in a small box.</comment>
   </data>
   <data name="sn_claim_now_failed" xml:space="preserve">
     <value>Det gick inte att begära uttaget. Försök igen senare.</value>

@@ -160,7 +160,7 @@
     <comment>Settings: switch that turns advanced mode on.</comment>
   </data>
   <data name="adv_advanced_mode_note" xml:space="preserve">
-    <value>Hiển thị giá trị thô, mã định danh, trình kiểm tra kết nối và các tùy chỉnh độ tin cậy trên toàn ứng dụng.</value>
+    <value>Hiển thị giá trị thô, mã định danh và trình kiểm tra kết nối trên toàn ứng dụng.</value>
     <comment>Settings: explanation under the advanced mode switch.</comment>
   </data>
   <data name="adv_allow_host" xml:space="preserve">
@@ -2980,42 +2980,6 @@ cách đúng đắn</value>
     <value>Nhập {} để xác nhận.</value>
     <comment>Delete account dialog: asks the user to type the network name back before the delete button enables. {network} is the account's network name.</comment>
   </data>
-  <data name="dev_action_declined" xml:space="preserve">
-    <value>Không thay đổi: SDK đã từ chối thao tác đó.</value>
-    <comment>Developer page: report line when the SDK refused a requested action.</comment>
-  </data>
-  <data name="dev_actions_are_requests" xml:space="preserve">
-    <value>Thao tác chỉ là yêu cầu: hãy xác nhận kết quả trong phần đo lường và các hàng điểm thoát, vốn tự làm mới bên dưới.</value>
-    <comment>Developer page: note that the action buttons only request changes.</comment>
-  </data>
-  <data name="dev_affinity_max_time" xml:space="preserve">
-    <value>Tuổi liên kết tối đa</value>
-    <comment>Developer tools: maximum original connection creation age for healthy ordinary-flow affinity, edited as a duration.</comment>
-  </data>
-  <data name="dev_affinity_max_time_detail" xml:space="preserve">
-    <value>Với kết nối mới thông thường, chỉ dùng lại điểm thoát IP/tên miền khỏe mạnh nếu thời gian kể từ khi tạo kết nối ban đầu còn nhỏ hơn giới hạn này. Mặc định: 1 phút. Số không hoặc giá trị âm tắt việc dùng lại. Điểm thoát có cảnh báo hoặc không khỏe luôn kích hoạt cuộc đua mới. Kết nối hiện có và các ghim rõ ràng không thay đổi.</value>
-    <comment>Developer tools: strict healthy-donor age cap, disabled values, default and unaffected existing connections/pins.</comment>
-  </data>
-  <data name="dev_affinity_performance" xml:space="preserve">
-    <value>Ưu tiên theo hiệu năng</value>
-    <comment>Developer tools screen (reliability surface): performance-aware affinity control label.</comment>
-  </data>
-  <data name="dev_affinity_performance_detail" xml:space="preserve">
-    <value>Cân nhắc các cuộc đua TLS mới theo tốc độ byte được xác nhận cao nhất của từng nhà cung cấp so với băng thông họ công bố. Trong giới hạn tuổi liên kết, các nhà cung cấp có kết quả đo thấp sẽ nhường trong cuộc đua. Các kết nối hiện có và các ghim rõ ràng giữ nguyên</value>
-    <comment>Developer tools screen: explanatory subtext under the performance-aware affinity control.</comment>
-  </data>
-  <data name="dev_affinity_sticky" xml:space="preserve">
-    <value>Gắn kết trang web</value>
-    <comment>Developer tools screen (reliability surface): affinity sticky control label.</comment>
-  </data>
-  <data name="dev_affinity_sticky_detail" xml:space="preserve">
-    <value>Các kết nối mới của một trang web ở lại điểm thoát mà các kết nối trước đó đã dùng, kể cả khi vượt giới hạn luồng, để một trang bận giữ một IP ra ngoài. Giới hạn vẫn quyết định điểm thoát nào nhận trang mới. Tắt sẽ khôi phục giới hạn nghiêm ngặt</value>
-    <comment>Developer tools screen: explanatory subtext under the 'affinity sticky' control.</comment>
-  </data>
-  <data name="dev_all" xml:space="preserve">
-    <value>Tất cả</value>
-    <comment>Developer page: what a setting's 0 means when it probes every host ('Probe hosts per pass').</comment>
-  </data>
   <data name="dev_app_version" xml:space="preserve">
     <value>Phiên bản ứng dụng</value>
     <comment>Developer page: label of the app version row.</comment>
@@ -3023,14 +2987,6 @@ cách đúng đắn</value>
   <data name="dev_behaviour" xml:space="preserve">
     <value>Hành vi</value>
     <comment>Developer tools screen (reliability surface): behaviour control label.</comment>
-  </data>
-  <data name="dev_blackhole_receive" xml:space="preserve">
-    <value>Giữ nhà cung cấp im lặng lâu hơn</value>
-    <comment>Developer tools screen (reliability surface): blackhole receive control label.</comment>
-  </data>
-  <data name="dev_blackhole_receive_detail" xml:space="preserve">
-    <value>Một nhà cung cấp vẫn còn xác nhận lưu lượng có thể không trả về gì trong bao lâu trước khi bị loại. Tắt sẽ giữ họ cho tới khi ngừng xác nhận</value>
-    <comment>Developer tools screen: explanatory subtext under the 'blackhole receive' control.</comment>
   </data>
   <data name="dev_blast_radius" xml:space="preserve">
     <value>Phạm vi ảnh hưởng</value>
@@ -3043,30 +2999,6 @@ cách đúng đắn</value>
   <data name="dev_blast_radius_value" xml:space="preserve">
     <value>{} mỗi sự cố</value>
     <comment>Developer tools screen: formatted value readout for 'blast radius'.</comment>
-  </data>
-  <data name="dev_busy_probe" xml:space="preserve">
-    <value>Thăm dò điểm thoát bị kẹt trước khi loại</value>
-    <comment>Developer tools screen (reliability surface): busy probe control label.</comment>
-  </data>
-  <data name="dev_busy_probe_budget" xml:space="preserve">
-    <value>Thời gian chờ thăm dò bận</value>
-    <comment>Developer tools screen (reliability surface): busy probe budget control label.</comment>
-  </data>
-  <data name="dev_busy_probe_budget_detail" xml:space="preserve">
-    <value>Thăm dò kẹt chờ phản hồi bao lâu trước khi kết luận lỗi. Tắt sẽ dùng một nửa ngưỡng kẹt</value>
-    <comment>Developer tools screen: explanatory subtext under the 'busy probe budget' control.</comment>
-  </data>
-  <data name="dev_busy_probe_detail" xml:space="preserve">
-    <value>Khi một điểm thoát bị kẹt, nó được ping một lần trước khi bị kết luận lỗi. Điểm thoát nghẽn nhưng còn sống sẽ trả lời và giữ các luồng của nó; điểm thoát đã chết vẫn bị loại. Tắt sẽ kết luận lỗi theo ngưỡng kẹt</value>
-    <comment>Developer tools screen: explanatory subtext under the 'busy probe' control.</comment>
-  </data>
-  <data name="dev_busy_probe_wait" xml:space="preserve">
-    <value>Thời gian chờ thăm dò bận</value>
-    <comment>Developer page: label of the 'Busy probe wait' setting.</comment>
-  </data>
-  <data name="dev_busy_probe_wait_detail" xml:space="preserve">
-    <value>Thăm dò kẹt chờ phản hồi bao lâu trước khi kết luận lỗi, tính bằng ms. Tắt sẽ dùng một nửa ngưỡng kẹt</value>
-    <comment>Developer page: the explanation under the 'Busy probe wait' setting.</comment>
   </data>
   <data name="dev_busy_probes" xml:space="preserve">
     <value>Thăm dò bận</value>
@@ -3096,22 +3028,6 @@ cách đúng đắn</value>
     <value>Đang xóa nhật ký…</value>
     <comment>Developer tools screen: the clear-logs action's label while it runs.</comment>
   </data>
-  <data name="dev_cluster_affinity" xml:space="preserve">
-    <value>Nhóm IP theo trang web</value>
-    <comment>Developer tools screen (reliability surface): cluster affinity control label.</comment>
-  </data>
-  <data name="dev_cluster_affinity_detail" xml:space="preserve">
-    <value>Giữ một trang web trên một điểm thoát khi không thấy được tên máy chủ của nó</value>
-    <comment>Developer tools screen: explanatory subtext under the 'cluster affinity' control.</comment>
-  </data>
-  <data name="dev_col_actions" xml:space="preserve">
-    <value>Thao tác</value>
-    <comment>Developer page: table column header for the per-row action buttons.</comment>
-  </data>
-  <data name="dev_col_connect" xml:space="preserve">
-    <value>Kết nối</value>
-    <comment>Developer page: table column header for the connect timing.</comment>
-  </data>
   <data name="dev_col_destination" xml:space="preserve">
     <value>Đích</value>
     <comment>Developer page: table column header for a destination host.</comment>
@@ -3128,69 +3044,21 @@ cách đúng đắn</value>
     <value>Luồng</value>
     <comment>Developer page: table column header for the number of flows.</comment>
   </data>
-  <data name="dev_col_kind" xml:space="preserve">
-    <value>Loại</value>
-    <comment>Developer page: table column header for the probe kind.</comment>
-  </data>
-  <data name="dev_col_outcome" xml:space="preserve">
-    <value>Kết quả</value>
-    <comment>Developer page: table column header for a probe outcome.</comment>
-  </data>
   <data name="dev_col_state" xml:space="preserve">
     <value>Trạng thái</value>
     <comment>Developer page: table column header for an exit state.</comment>
-  </data>
-  <data name="dev_col_target" xml:space="preserve">
-    <value>Mục tiêu</value>
-    <comment>Developer page: table column header for a probe target.</comment>
   </data>
   <data name="dev_col_tier" xml:space="preserve">
     <value>Cấp</value>
     <comment>Developer page: table column header for an exit tier.</comment>
   </data>
-  <data name="dev_col_total" xml:space="preserve">
-    <value>Tổng</value>
-    <comment>Developer page: table column header for the total timing.</comment>
-  </data>
   <data name="dev_col_window" xml:space="preserve">
     <value>Cửa sổ</value>
     <comment>Developer page: table column header for the measurement window.</comment>
   </data>
-  <data name="dev_comparative_connect" xml:space="preserve">
-    <value>Cắt sớm kết nối chết</value>
-    <comment>Developer tools screen (reliability surface): comparative connect control label.</comment>
-  </data>
-  <data name="dev_comparative_connect_detail" xml:space="preserve">
-    <value>Loại sớm hơn điểm thoát chưa thiết lập được gì khi hai điểm thoát cùng nhóm đang nhận dữ liệu. Tắt sẽ chờ hết ngưỡng kết nối 30 giây</value>
-    <comment>Developer tools screen: explanatory subtext under the 'comparative connect' control.</comment>
-  </data>
   <data name="dev_connect_for_live_tools" xml:space="preserve">
     <value>Hãy kết nối để dùng các công cụ cho kết nối đang hoạt động. Phần chẩn đoán bên dưới vẫn dùng được trong cả hai trường hợp.</value>
     <comment>Developer page (Apple): note shown while disconnected.</comment>
-  </data>
-  <data name="dev_corroborate_silent_exits" xml:space="preserve">
-    <value>Xác nhận điểm thoát im lặng</value>
-    <comment>Developer page: label of the 'Corroborate silent exits' setting.</comment>
-  </data>
-  <data name="dev_corroborate_silent_exits_detail" xml:space="preserve">
-    <value>Cần bao nhiêu đích khác nhau im lặng trước khi một điểm thoát bị kết luận là không nhận, để một trang chết duy nhất không thể loại bỏ một điểm thoát đang hoạt động</value>
-    <comment>Developer page: the explanation under the 'Corroborate silent exits' setting.</comment>
-  </data>
-  <data name="dev_count_affected" xml:space="preserve">
-    <value>bị ảnh hưởng</value>
-    <comment>Developer page: suffix after a count of affected flows.</comment>
-  </data>
-  <data name="dev_cut_dead_connects_early" xml:space="preserve">
-    <value>Cắt sớm kết nối chết</value>
-    <comment>Developer page: label of the 'Cut dead connects early' setting.</comment>
-  </data>
-  <data name="dev_cut_dead_connects_early_detail" xml:space="preserve">
-    <value>Loại sớm hơn điểm thoát chưa thiết lập được gì khi hai điểm thoát cùng nhóm đang nhận dữ liệu, tính bằng ms. Tắt sẽ chờ hết ngưỡng kết nối 30 giây</value>
-    <comment>Developer page: the explanation under the 'Cut dead connects early' setting.</comment>
-  </data>
-  <data name="dev_declined_exit" xml:space="preserve">
-    <value>Không thay đổi: SDK đã từ chối điểm thoát đó</value>
-    <comment>Developer page: report line when the SDK refused an exit action.</comment>
   </data>
   <data name="dev_destinations" xml:space="preserve">
     <value>Đích</value>
@@ -3204,14 +3072,6 @@ cách đúng đắn</value>
     <value>Nhà phát triển</value>
     <comment>Developer page: page title.</comment>
   </data>
-  <data name="dev_dial_failure_rerace" xml:space="preserve">
-    <value>Thử lại kết nối bị từ chối ở nơi khác</value>
-    <comment>Developer tools screen (reliability surface): dial failure rerace control label.</comment>
-  </data>
-  <data name="dev_dial_failure_rerace_detail" xml:space="preserve">
-    <value>Khi nhà cung cấp không thể kết nối tới một trang web, chuyển kết nối sang điểm thoát khác thay vì để treo</value>
-    <comment>Developer tools screen: explanatory subtext under the 'dial failure rerace' control.</comment>
-  </data>
   <data name="dev_dial_failures" xml:space="preserve">
     <value>Lỗi kết nối của nhà cung cấp</value>
     <comment>Developer tools screen (reliability surface): dial failures control label.</comment>
@@ -3219,38 +3079,6 @@ cách đúng đắn</value>
   <data name="dev_dial_failures_detail" xml:space="preserve">
     <value>Số lần nhà cung cấp báo không thể mở kết nối tới đích</value>
     <comment>Developer tools screen: explanatory subtext under the 'dial failures' control.</comment>
-  </data>
-  <data name="dev_drop_exit" xml:space="preserve">
-    <value>Loại</value>
-    <comment>Developer tools screen (reliability surface): drop exit control label.</comment>
-  </data>
-  <data name="dev_drop_stalled_exits_fast" xml:space="preserve">
-    <value>Loại nhanh điểm thoát bị kẹt</value>
-    <comment>Developer page: label of the 'Drop stalled exits fast' setting.</comment>
-  </data>
-  <data name="dev_drop_stalled_exits_fast_detail" xml:space="preserve">
-    <value>Một điểm thoát có thể ngừng chuyển dữ liệu trong bao lâu trước khi bị loại, tính bằng ms. Tắt sẽ chờ 30 giây</value>
-    <comment>Developer page: the explanation under the 'Drop stalled exits fast' setting.</comment>
-  </data>
-  <data name="dev_dropped_exit" xml:space="preserve">
-    <value>Đã loại điểm thoát</value>
-    <comment>Developer page: report line after an exit was dropped.</comment>
-  </data>
-  <data name="dev_effective_tier" xml:space="preserve">
-    <value>Hạ cấp trực tiếp</value>
-    <comment>Developer tools screen (reliability surface): effective tier control label.</comment>
-  </data>
-  <data name="dev_effective_tier_detail" xml:space="preserve">
-    <value>Các lần kết nối thất bại và các phán quyết vượt qua được sẽ đẩy nhà cung cấp xuống bảng xếp hạng trong vòng một giây; để lên lại cần vài phút không lỗi và một kết nối đã được chứng minh</value>
-    <comment>Developer tools screen: explanatory subtext under the 'effective tier' control.</comment>
-  </data>
-  <data name="dev_evaluation_pool" xml:space="preserve">
-    <value>Ứng viên được đánh giá cho mỗi vị trí</value>
-    <comment>Developer tools screen (reliability surface): evaluation pool control label.</comment>
-  </data>
-  <data name="dev_evaluation_pool_detail" xml:space="preserve">
-    <value>Khi mở rộng cửa sổ, số nhà cung cấp được ping và xếp hạng cho mỗi vị trí cần thiết, giữ lại những nhà tốt nhất. 1 đánh giá đúng số lượng cần</value>
-    <comment>Developer tools screen: explanatory subtext under the 'evaluation pool' control.</comment>
   </data>
   <data name="dev_exit_dial_failures" xml:space="preserve">
     <value>{} lần kết nối thất bại</value>
@@ -3271,10 +3099,6 @@ cách đúng đắn</value>
   <data name="dev_exits" xml:space="preserve">
     <value>Điểm thoát</value>
     <comment>Developer tools screen (reliability surface): exits control label.</comment>
-  </data>
-  <data name="dev_exits_actions_detail" xml:space="preserve">
-    <value>Loại, Làm kẹt và Xáo trộn cố ý làm suy giảm kết nối đang hoạt động, ngay lập tức. Không có gì ở đây được xếp hàng hay thử lại — thao tác nào trượt sẽ được báo cáo, không được làm lại.</value>
-    <comment>Developer page: explanation of the drop, stall and shuffle actions.</comment>
   </data>
   <data name="dev_export_all_logs" xml:space="preserve">
     <value>Xuất toàn bộ nhật ký (bản thô)</value>
@@ -3312,14 +3136,6 @@ cách đúng đắn</value>
     <value>Đang xuất…</value>
     <comment>Developer tools screen: progress label shown while a diagnostic bundle is being exported.</comment>
   </data>
-  <data name="dev_fast_first_exit_poll" xml:space="preserve">
-    <value>Kiểm tra nhanh điểm thoát đầu tiên</value>
-    <comment>Developer page: label of the 'Fast first-exit poll' setting.</comment>
-  </data>
-  <data name="dev_fast_first_exit_poll_detail" xml:space="preserve">
-    <value>Tần suất một luồng đang kết nối kiểm tra lại cửa sổ trống, tính bằng ms, để yêu cầu đầu tiên đi ngay khi điểm thoát đầu tiên xuất hiện. Tắt sẽ chờ theo nhịp thử lại 2 giây</value>
-    <comment>Developer page: the explanation under the 'Fast first-exit poll' setting.</comment>
-  </data>
   <data name="dev_flows_opened" xml:space="preserve">
     <value>Luồng đã mở</value>
     <comment>Developer tools screen (reliability surface): flows opened control label.</comment>
@@ -3348,64 +3164,8 @@ cách đúng đắn</value>
     <value>Bao nhiêu sự cố trong số đó được lặng lẽ chuyển đi thay vì bị treo</value>
     <comment>Developer tools screen: explanatory subtext under the 'flows reraced' control.</comment>
   </data>
-  <data name="dev_follow_benched_exits" xml:space="preserve">
-    <value>Theo các điểm thoát đang dự bị</value>
-    <comment>Developer page: label of the 'Follow benched exits' setting.</comment>
-  </data>
-  <data name="dev_follow_benched_exits_detail" xml:space="preserve">
-    <value>Một điểm thoát bị cách ly vẫn giữ các kết nối mới của chính các trang web của nó trong giai đoạn đầu dự bị, khi phán quyết còn ít bằng chứng nhất. Các trang mới vẫn tránh nó</value>
-    <comment>Developer page: the explanation under the 'Follow benched exits' setting.</comment>
-  </data>
-  <data name="dev_follow_window" xml:space="preserve">
-    <value>Cửa sổ theo dõi</value>
-    <comment>Developer page: label of the 'Follow window' setting.</comment>
-  </data>
-  <data name="dev_follow_window_detail" xml:space="preserve">
-    <value>Trong bao lâu kể từ khi bắt đầu dự bị, các kết nối mới của một trang tiếp tục theo điểm thoát của chúng, tính bằng ms. Tắt sẽ phân tán ngay</value>
-    <comment>Developer page: the explanation under the 'Follow window' setting.</comment>
-  </data>
-  <data name="dev_formation_poll" xml:space="preserve">
-    <value>Kiểm tra nhanh điểm thoát đầu tiên</value>
-    <comment>Developer tools screen (reliability surface): formation poll control label.</comment>
-  </data>
-  <data name="dev_formation_poll_detail" xml:space="preserve">
-    <value>Tần suất một luồng đang kết nối kiểm tra lại cửa sổ trống, để yêu cầu đầu tiên đi ngay khi điểm thoát đầu tiên xuất hiện. Tắt sẽ chờ theo nhịp thử lại 2 giây</value>
-    <comment>Developer tools screen: explanatory subtext under the 'formation poll' control.</comment>
-  </data>
-  <data name="dev_group_follow" xml:space="preserve">
-    <value>Theo các điểm thoát đang dự bị</value>
-    <comment>Developer tools screen (reliability surface): group follow control label.</comment>
-  </data>
-  <data name="dev_group_follow_compat_detail" xml:space="preserve">
-    <value>Cài đặt tương thích cũ, không bỏ qua kiểm tra sức khỏe. Kết nối mới thông thường không bao giờ dùng lại điểm thoát có cảnh báo hoặc không khỏe; chúng luôn bắt đầu cuộc đua nhà cung cấp mới. Kết nối hiện có và các ghim rõ ràng không thay đổi.</value>
-    <comment>Developer tools: both legacy group-follow controls are not ordinary fresh-flow health overrides.</comment>
-  </data>
-  <data name="dev_group_follow_detail" xml:space="preserve">
-    <value>Một điểm thoát bị cách ly vẫn giữ các kết nối mới của chính các trang web của nó trong giai đoạn đầu dự bị, khi phán quyết còn ít bằng chứng nhất, để việc dự bị không chia tách IP ra ngoài của trang. Các trang mới vẫn tránh nó. Tắt sẽ phân tán chúng</value>
-    <comment>Developer tools screen: explanatory subtext under the 'group follow' control.</comment>
-  </data>
-  <data name="dev_group_follow_window" xml:space="preserve">
-    <value>Cửa sổ theo dõi</value>
-    <comment>Developer tools screen (reliability surface): group follow window control label.</comment>
-  </data>
-  <data name="dev_group_follow_window_ms_detail" xml:space="preserve">
-    <value>Trong bao lâu kể từ khi bắt đầu dự bị, các kết nối mới của một trang tiếp tục theo điểm thoát của chúng, tính bằng ms — dự bị sớm thường là báo động giả; dự bị kéo dài sẽ dẫn tới loại bỏ và ngừng nhận luồng. Tắt sẽ phân tán ngay</value>
-    <comment>Developer page (Apple): the explanation under the 'Follow window' setting, with its unit.</comment>
-  </data>
-  <data name="dev_heartbeat" xml:space="preserve">
-    <value>Nhịp trạng thái</value>
-    <comment>Developer tools screen (reliability surface): heartbeat control label.</comment>
-  </data>
-  <data name="dev_heartbeat_detail" xml:space="preserve">
-    <value>Tần suất ghi vào nhật ký một dòng tóm tắt trạng thái hiện tại để phân tích sau này. Tắt sẽ ngừng ghi; ngắn hơn bắt được chuyển đổi, dài hơn giữ được nhiều bộ đệm hơn</value>
-    <comment>Developer tools screen: explanatory subtext under the 'heartbeat' control.</comment>
-  </data>
-  <data name="dev_heartbeat_ms_detail" xml:space="preserve">
-    <value>Tần suất ghi vào nhật ký một dòng tóm tắt trạng thái hiện tại để phân tích sau này, tính bằng ms. Tắt sẽ ngừng ghi; ngắn hơn bắt được chuyển đổi, dài hơn giữ được nhiều bộ đệm hơn</value>
-    <comment>Developer page (Apple): the explanation under the 'State heartbeat' setting, with its unit.</comment>
-  </data>
   <data name="dev_intro" xml:space="preserve">
-    <value>Công cụ chẩn đoán kết nối bị treo. Chúng tác động lên kết nối đang hoạt động.</value>
+    <value>Công cụ chẩn đoán kết nối bị treo.</value>
     <comment>Developer page: intro line under the title.</comment>
   </data>
   <data name="dev_ip_family" xml:space="preserve">
@@ -3439,22 +3199,6 @@ cách đúng đắn</value>
   <data name="dev_ip_family_force6_detail" xml:space="preserve">
     <value>Kết nối điều khiển chỉ dùng IPv6. Hãy tắt tùy chọn này nếu ứng dụng không kết nối được tới máy chủ.</value>
     <comment>Developer screen: detail line of the IPv6-only option.</comment>
-  </data>
-  <data name="dev_keep_quiet_providers_longer" xml:space="preserve">
-    <value>Giữ nhà cung cấp im lặng lâu hơn</value>
-    <comment>Developer page: label of the 'Keep quiet providers longer' setting.</comment>
-  </data>
-  <data name="dev_keep_quiet_providers_longer_detail" xml:space="preserve">
-    <value>Một nhà cung cấp vẫn còn xác nhận lưu lượng có thể không trả về gì trong bao lâu trước khi bị loại, tính bằng ms. Tắt sẽ giữ họ cho tới khi ngừng xác nhận</value>
-    <comment>Developer page: the explanation under the 'Keep quiet providers longer' setting.</comment>
-  </data>
-  <data name="dev_load_corroboration" xml:space="preserve">
-    <value>Xác nhận theo tải</value>
-    <comment>Developer tools screen (reliability surface): load corroboration control label.</comment>
-  </data>
-  <data name="dev_load_corroboration_detail" xml:space="preserve">
-    <value>Số đích im lặng bổ sung cần có cho mỗi chừng ấy luồng trước khi một điểm thoát bận có thể bị cho dự bị dựa trên bằng chứng yếu: một điểm thoát 24 luồng ở mức 8 cần 3 trang im lặng, không phải 2. Tắt sẽ giữ mức tối thiểu cố định</value>
-    <comment>Developer tools screen: explanatory subtext under the 'load corroboration' control.</comment>
   </data>
   <data name="dev_log_verbosity" xml:space="preserve">
     <value>Mức chi tiết nhật ký</value>
@@ -3500,22 +3244,6 @@ cách đúng đắn</value>
     <value>Nhật ký đang ghi lại lưu lượng thực của bạn</value>
     <comment>Developer tools screen: title for the detailed traffic logging privacy warning.</comment>
   </data>
-  <data name="dev_longer_tcp_idle_timeout" xml:space="preserve">
-    <value>Thời gian chờ nhàn rỗi TCP dài hơn</value>
-    <comment>Developer page: label of the 'Longer TCP idle timeout' setting.</comment>
-  </data>
-  <data name="dev_longer_tcp_idle_timeout_detail" xml:space="preserve">
-    <value>Một kết nối TCP có thể nhàn rỗi bao lâu, tính bằng ms. Tắt sẽ dùng giới hạn của UDP</value>
-    <comment>Developer page: the explanation under the 'Longer TCP idle timeout' setting.</comment>
-  </data>
-  <data name="dev_max_flows_per_exit" xml:space="preserve">
-    <value>Số kết nối tối đa mỗi điểm thoát</value>
-    <comment>Developer tools screen (reliability surface): max flows per exit control label.</comment>
-  </data>
-  <data name="dev_max_flows_per_exit_detail" xml:space="preserve">
-    <value>Mất một điểm thoát sẽ cắt mọi kết nối trên đó. Giá trị thấp hơn sẽ dàn trải thiệt hại; khi đó một trang có thể dùng nhiều hơn một IP thoát</value>
-    <comment>Developer tools screen: explanatory subtext under the 'max flows per exit' control.</comment>
-  </data>
   <data name="dev_measure_none" xml:space="preserve">
     <value>Chưa có sự cố nhà cung cấp nào. Làm kẹt một điểm thoát bên dưới để gây ra một sự cố.</value>
     <comment>Developer tools screen (reliability surface): measure none control label.</comment>
@@ -3527,26 +3255,6 @@ cách đúng đắn</value>
   <data name="dev_measurements_detail" xml:space="preserve">
     <value>Một sự cố nhà cung cấp gây ra tổn thất gì. Đặt lại, chạy thử, đọc kết quả.</value>
     <comment>Developer tools screen: explanatory subtext under the 'measurements' control.</comment>
-  </data>
-  <data name="dev_migrate" xml:space="preserve">
-    <value>Di chuyển</value>
-    <comment>Developer page: button that migrates the live connection.</comment>
-  </data>
-  <data name="dev_migrate_exit" xml:space="preserve">
-    <value>Di chuyển</value>
-    <comment>Developer tools screen (reliability surface): migrate exit control label.</comment>
-  </data>
-  <data name="dev_migrated_exit" xml:space="preserve">
-    <value>Đã di chuyển điểm thoát</value>
-    <comment>Developer page: last-action report after moving an exit's flows to another exit; the exit's short id follows.</comment>
-  </data>
-  <data name="dev_min_blackhole_destinations" xml:space="preserve">
-    <value>Xác nhận điểm thoát im lặng</value>
-    <comment>Developer tools screen (reliability surface): min blackhole destinations control label.</comment>
-  </data>
-  <data name="dev_min_blackhole_destinations_detail" xml:space="preserve">
-    <value>Cần bao nhiêu đích khác nhau im lặng trước khi một điểm thoát bị kết luận là không nhận, để một trang chết duy nhất không thể loại bỏ một điểm thoát đang hoạt động. Tắt cho phép một đích duy nhất kết luận</value>
-    <comment>Developer tools screen: explanatory subtext under the 'min blackhole destinations' control.</comment>
   </data>
   <data name="dev_never_came_back_value" xml:space="preserve">
     <value>{0}/{1}</value>
@@ -3564,141 +3272,13 @@ cách đúng đắn</value>
     <value>Không có điểm thoát. Hãy kết nối trước.</value>
     <comment>Developer tools screen (reliability surface): no exits control label.</comment>
   </data>
-  <data name="dev_no_probe_results" xml:space="preserve">
-    <value>Chưa có kết quả thăm dò. Hãy bắt đầu bộ thăm dò.</value>
-    <comment>Developer page: empty state of the probe results table.</comment>
-  </data>
   <data name="dev_no_provider_failures" xml:space="preserve">
     <value>Chưa có lỗi nào từ nhà cung cấp.</value>
     <comment>Developer page: empty state of the provider failures table.</comment>
   </data>
-  <data name="dev_not_applied" xml:space="preserve">
-    <value>Chưa áp dụng: không có ghi đè độ tin cậy nào đang có hiệu lực để thay đổi.</value>
-    <comment>Developer page: report line when no reliability override is in force.</comment>
-  </data>
-  <data name="dev_not_issued" xml:space="preserve">
-    <value>Chưa gửi: không có phiên đang hoạt động nào để tác động.</value>
-    <comment>Developer page: report line when there is no live session to act on.</comment>
-  </data>
-  <data name="dev_nothing_in_force" xml:space="preserve">
-    <value>Không có ghi đè độ tin cậy nào đang có hiệu lực, nên các phần cài đặt bị ẩn thay vì hiển thị bằng 0. Số đo và phần hiển thị điểm thoát bên dưới là trực tiếp.</value>
-    <comment>Developer page: note shown when no reliability override is in force.</comment>
-  </data>
-  <data name="dev_one_min" xml:space="preserve">
-    <value>1 (tối thiểu)</value>
-    <comment>Developer page: what a setting's 0 means when it falls back to the minimum of 1 ('Candidates evaluated per slot').</comment>
-  </data>
   <data name="dev_open_tools" xml:space="preserve">
     <value>Mở công cụ nhà phát triển</value>
     <comment>Developer tools screen (reliability surface): open tools control label.</comment>
-  </data>
-  <data name="dev_probe_all" xml:space="preserve">
-    <value>Thăm dò tất cả điểm thoát ngay</value>
-    <comment>Developer tools screen (reliability surface): probe all control label.</comment>
-  </data>
-  <data name="dev_probe_all_exits_now" xml:space="preserve">
-    <value>Thăm dò tất cả điểm thoát ngay</value>
-    <comment>Developer page: button that probes every exit now.</comment>
-  </data>
-  <data name="dev_probe_failed" xml:space="preserve">
-    <value>thất bại</value>
-    <comment>Developer page: probe outcome, failed.</comment>
-  </data>
-  <data name="dev_probe_ok" xml:space="preserve">
-    <value>thành công</value>
-    <comment>Developer page: probe outcome, ok.</comment>
-  </data>
-  <data name="dev_probe_providers" xml:space="preserve">
-    <value>Thăm dò nhà cung cấp</value>
-    <comment>Developer tools screen (reliability surface): probe providers control label.</comment>
-  </data>
-  <data name="dev_probe_providers_detail" xml:space="preserve">
-    <value>Kiểm định điểm thoát bằng cách kết nối tới các trang thật thông qua chúng. Một phản hồi chứng minh điểm thoát; im lặng không bao giờ bị tính là bất lợi</value>
-    <comment>Developer tools screen: explanatory subtext under the 'probe providers' control.</comment>
-  </data>
-  <data name="dev_probe_sample_hosts" xml:space="preserve">
-    <value>Số máy chủ thăm dò mỗi lượt</value>
-    <comment>Developer tools screen (reliability surface): probe sample hosts control label.</comment>
-  </data>
-  <data name="dev_probe_sample_hosts_detail" xml:space="preserve">
-    <value>Một lượt kiểm định kết nối tới bao nhiêu trang kiểm tra qua một điểm thoát. 0 thăm dò toàn bộ danh sách tích hợp; số nhỏ hơn sẽ duyệt danh sách theo từng khối</value>
-    <comment>Developer tools screen: explanatory subtext under the 'probe sample hosts' control.</comment>
-  </data>
-  <data name="dev_probe_silence_streak" xml:space="preserve">
-    <value>Chuỗi thăm dò im lặng</value>
-    <comment>Developer page: label of the 'Probe silence streak' setting.</comment>
-  </data>
-  <data name="dev_probe_silence_streak_detail" xml:space="preserve">
-    <value>Một điểm thoát có thể đáp lại bao nhiêu lượt thăm dò liên tiếp bằng sự im lặng hoàn toàn trước khi bị cảnh báo và loại khỏi việc xếp luồng mới. Chỉ ảnh hưởng việc xếp luồng</value>
-    <comment>Developer page: the explanation under the 'Probe silence streak' setting.</comment>
-  </data>
-  <data name="dev_probe_silence_streak_long_detail" xml:space="preserve">
-    <value>Một điểm thoát có thể đáp lại bao nhiêu lượt thăm dò liên tiếp bằng sự im lặng hoàn toàn trước khi bị cảnh báo và loại khỏi việc xếp luồng mới — biện pháp bù cho các nhà cung cấp rời mạng giữa phiên. Chỉ ảnh hưởng việc xếp luồng: việc loại bỏ vẫn dựa trên lưu lượng, và bất kỳ dấu hiệu còn hoạt động nào cũng xóa chuỗi</value>
-    <comment>Developer page (Apple): the explanation under the 'Probe silence streak' setting.</comment>
-  </data>
-  <data name="dev_probe_stalled_exits" xml:space="preserve">
-    <value>Thăm dò điểm thoát bị kẹt trước khi loại</value>
-    <comment>Developer page: label of the 'Probe stalled exits before dropping' setting.</comment>
-  </data>
-  <data name="dev_probe_stalled_exits_detail" xml:space="preserve">
-    <value>Khi một điểm thoát bị kẹt, nó được ping một lần trước khi bị kết luận lỗi. Điểm thoát nghẽn nhưng còn sống sẽ trả lời và giữ các luồng của nó; điểm thoát đã chết vẫn bị loại</value>
-    <comment>Developer page: the explanation under the 'Probe stalled exits before dropping' setting.</comment>
-  </data>
-  <data name="dev_probe_suite" xml:space="preserve">
-    <value>Bộ thăm dò</value>
-    <comment>Developer page: heading of the probe suite section.</comment>
-  </data>
-  <data name="dev_probe_suite_detail" xml:space="preserve">
-    <value>Quay số tới các mục tiêu thật qua kết nối đang hoạt động và đo thời gian từng giai đoạn. Chạy với cấu hình mặc định riêng của SDK.</value>
-    <comment>Developer page: explanation of the probe suite.</comment>
-  </data>
-  <data name="dev_probe_suite_idle" xml:space="preserve">
-    <value>Không chạy.</value>
-    <comment>Developer page: probe suite status when it is not running.</comment>
-  </data>
-  <data name="dev_probe_suite_not_started" xml:space="preserve">
-    <value>Bộ thăm dò không khởi động: không có phiên đang hoạt động, hoặc đã có một bộ đang chạy.</value>
-    <comment>Developer page: report line when the probe suite could not start.</comment>
-  </data>
-  <data name="dev_probe_suite_running" xml:space="preserve">
-    <value>Đang chạy.</value>
-    <comment>Developer page: probe suite status while it runs.</comment>
-  </data>
-  <data name="dev_probe_suite_start" xml:space="preserve">
-    <value>Bắt đầu bộ thăm dò</value>
-    <comment>Developer page: button that starts the probe suite.</comment>
-  </data>
-  <data name="dev_probe_suite_started" xml:space="preserve">
-    <value>Đã bắt đầu bộ thăm dò</value>
-    <comment>Developer page: report line after the probe suite started.</comment>
-  </data>
-  <data name="dev_probe_suite_stop" xml:space="preserve">
-    <value>Dừng</value>
-    <comment>Developer page: button that stops the probe suite.</comment>
-  </data>
-  <data name="dev_probe_suite_stopped" xml:space="preserve">
-    <value>Đã dừng bộ thăm dò</value>
-    <comment>Developer page: report line after the probe suite stopped.</comment>
-  </data>
-  <data name="dev_probe_timeout" xml:space="preserve">
-    <value>Thời gian chờ thăm dò</value>
-    <comment>Developer tools screen (reliability surface): probe timeout control label.</comment>
-  </data>
-  <data name="dev_probe_timeout_detail" xml:space="preserve">
-    <value>Một lần thăm dò kiểm định chờ phản hồi bao lâu. Tắt sẽ dùng 4 giây tích hợp. Nó chỉ giới hạn thời gian chờ bằng chứng, không bao giờ kết luận lỗi</value>
-    <comment>Developer tools screen: explanatory subtext under the 'probe timeout' control.</comment>
-  </data>
-  <data name="dev_probe_wait" xml:space="preserve">
-    <value>Thời gian chờ thăm dò</value>
-    <comment>Developer page: label of the 'Probe wait' setting.</comment>
-  </data>
-  <data name="dev_probe_wait_detail" xml:space="preserve">
-    <value>Một lần thăm dò kiểm định chờ phản hồi bao lâu, tính bằng ms. Tắt sẽ dùng 4 giây tích hợp. Nó chỉ giới hạn thời gian chờ bằng chứng, không bao giờ kết luận lỗi</value>
-    <comment>Developer page: the explanation under the 'Probe wait' setting.</comment>
-  </data>
-  <data name="dev_probed_exits" xml:space="preserve">
-    <value>Điểm thoát đã thăm dò</value>
-    <comment>Developer page: heading of the probed exits table.</comment>
   </data>
   <data name="dev_probes" xml:space="preserve">
     <value>Thăm dò</value>
@@ -3715,14 +3295,6 @@ cách đúng đắn</value>
   <data name="dev_quic_flows_rebound_value" xml:space="preserve">
     <value>{0} ({1} được chấp nhận / {2} quay số lại)</value>
     <comment>Developer page: value of the QUIC flows that rebound: {count} total, {accepted} accepted, {redialed} re-dialed.</comment>
-  </data>
-  <data name="dev_quic_rebind" xml:space="preserve">
-    <value>Gắn lại QUIC khi mất điểm thoát</value>
-    <comment>Developer tools screen (reliability surface): quic rebind control label.</comment>
-  </data>
-  <data name="dev_quic_rebind_detail" xml:space="preserve">
-    <value>Ghim lại các luồng QUIC đã thiết lập vào một điểm thoát còn sống trong lúc loại bỏ thay vì cắt chúng</value>
-    <comment>Developer tools screen: explanatory subtext under the 'quic rebind' control.</comment>
   </data>
   <data name="dev_recovery" xml:space="preserve">
     <value>Thời gian phục hồi</value>
@@ -3756,50 +3328,6 @@ cách đúng đắn</value>
     <value>Làm mới</value>
     <comment>Developer tools screen (reliability surface): refresh control label.</comment>
   </data>
-  <data name="dev_release_stuck_retransmits" xml:space="preserve">
-    <value>Giải phóng gói truyền lại bị kẹt</value>
-    <comment>Developer page: label of the 'Release stuck retransmits' setting.</comment>
-  </data>
-  <data name="dev_release_stuck_retransmits_detail" xml:space="preserve">
-    <value>Các gói truyền lại bị giữ bao lâu trước khi một gói được giải phóng, tính bằng ms. Tắt sẽ chờ 30 giây</value>
-    <comment>Developer page: the explanation under the 'Release stuck retransmits' setting.</comment>
-  </data>
-  <data name="dev_reliability_overrides" xml:space="preserve">
-    <value>Ghi đè độ tin cậy</value>
-    <comment>Windows Developer page: the title of the second pane, which holds the reliability overrides, and its name for screen readers.</comment>
-  </data>
-  <data name="dev_removal_budget_count" xml:space="preserve">
-    <value>Giới hạn loại bỏ dồn dập</value>
-    <comment>Developer tools screen (reliability surface): removal budget count control label.</comment>
-  </data>
-  <data name="dev_removal_budget_count_detail" xml:space="preserve">
-    <value>Bao nhiêu lần loại bỏ theo phán quyết được phép trong mỗi cửa sổ trước khi phần còn lại bị hoãn; một đợt dồn dập thường do một nguyên nhân cục bộ hơn là nhiều sự cố. Tắt sẽ loại bỏ không giới hạn</value>
-    <comment>Developer tools screen: explanatory subtext under the 'removal budget count' control.</comment>
-  </data>
-  <data name="dev_removal_budget_window" xml:space="preserve">
-    <value>Cửa sổ loại bỏ dồn dập</value>
-    <comment>Developer tools screen (reliability surface): removal budget window control label.</comment>
-  </data>
-  <data name="dev_removal_budget_window_detail" xml:space="preserve">
-    <value>Cửa sổ dùng để đếm giới hạn loại bỏ. Tắt (giống giới hạn 0) sẽ vô hiệu hóa bộ ngắt</value>
-    <comment>Developer tools screen: explanatory subtext under the 'removal budget window' control.</comment>
-  </data>
-  <data name="dev_removal_storm_limit" xml:space="preserve">
-    <value>Giới hạn loại bỏ dồn dập</value>
-    <comment>Developer page: label of the 'Removal storm limit' setting.</comment>
-  </data>
-  <data name="dev_removal_storm_limit_detail" xml:space="preserve">
-    <value>Bao nhiêu lần loại bỏ theo phán quyết được phép trong mỗi cửa sổ trước khi phần còn lại bị hoãn; một đợt dồn dập thường do một nguyên nhân cục bộ hơn là nhiều sự cố</value>
-    <comment>Developer page: the explanation under the 'Removal storm limit' setting.</comment>
-  </data>
-  <data name="dev_removal_storm_window" xml:space="preserve">
-    <value>Cửa sổ loại bỏ dồn dập</value>
-    <comment>Developer page: label of the 'Removal storm window' setting.</comment>
-  </data>
-  <data name="dev_removal_storm_window_detail" xml:space="preserve">
-    <value>Cửa sổ dùng để đếm giới hạn loại bỏ, tính bằng ms. Tắt (giống giới hạn 0) sẽ vô hiệu hóa bộ ngắt</value>
-    <comment>Developer page: the explanation under the 'Removal storm window' setting.</comment>
-  </data>
   <data name="dev_removals_deferred" xml:space="preserve">
     <value>Lần loại bỏ bị hoãn</value>
     <comment>Developer tools screen (reliability surface): removals deferred control label.</comment>
@@ -3808,41 +3336,9 @@ cách đúng đắn</value>
     <value>Các lần loại bỏ mà bộ ngắt dồn dập đã giữ lại sau một đợt có liên quan</value>
     <comment>Developer tools screen: explanatory subtext under the 'removals deferred' control.</comment>
   </data>
-  <data name="dev_requested" xml:space="preserve">
-    <value>Đã yêu cầu:</value>
-    <comment>Developer page: label before the requested value of an override.</comment>
-  </data>
-  <data name="dev_reset_defaults" xml:space="preserve">
-    <value>Đặt lại về mặc định ban đầu</value>
-    <comment>Developer tools screen (reliability surface): reset defaults control label.</comment>
-  </data>
   <data name="dev_reset_measurements" xml:space="preserve">
     <value>Đặt lại số đo</value>
     <comment>Developer tools screen (reliability surface): reset measurements control label.</comment>
-  </data>
-  <data name="dev_reset_to_shipped_defaults" xml:space="preserve">
-    <value>Đặt lại về mặc định ban đầu</value>
-    <comment>Developer page: button that resets the reliability settings.</comment>
-  </data>
-  <data name="dev_scheduler_pause_recovery" xml:space="preserve">
-    <value>Cửa sổ phục hồi sau tạm ngưng</value>
-    <comment>Developer tools screen (reliability surface): scheduler pause recovery control label.</comment>
-  </data>
-  <data name="dev_scheduler_pause_recovery_detail" xml:space="preserve">
-    <value>Các phán quyết được giữ lại bao lâu sau khi phát hiện tạm ngưng, để các kiểu truyền tải có thời gian đăng ký lại. Tắt sẽ dùng 5 giây tích hợp</value>
-    <comment>Developer tools screen: explanatory subtext under the 'scheduler pause recovery' control.</comment>
-  </data>
-  <data name="dev_scheduler_pause_tolerance" xml:space="preserve">
-    <value>Bộ phát hiện tạm ngưng</value>
-    <comment>Developer tools screen (reliability surface): scheduler pause tolerance control label.</comment>
-  </data>
-  <data name="dev_scheduler_pause_tolerance_detail" xml:space="preserve">
-    <value>Mức trễ của bộ hẹn giờ được hiểu là điện thoại tạm ngưng thay vì điểm thoát bị kẹt, để điện thoại vừa hoạt động lại không kết luận lỗi mọi điểm thoát cùng lúc. Tắt sẽ vô hiệu hóa nó</value>
-    <comment>Developer tools screen: explanatory subtext under the 'scheduler pause tolerance' control.</comment>
-  </data>
-  <data name="dev_scheduler_pause_tolerance_ms_detail" xml:space="preserve">
-    <value>Mức trễ của bộ hẹn giờ, tính bằng ms, được hiểu là điện thoại tạm ngưng thay vì điểm thoát bị kẹt, để điện thoại vừa hoạt động lại không kết luận lỗi mọi điểm thoát cùng lúc. Tắt sẽ vô hiệu hóa nó</value>
-    <comment>Developer page (Apple): the explanation under the 'Suspend detector' setting, with its unit.</comment>
   </data>
   <data name="dev_scheduler_pauses" xml:space="preserve">
     <value>Lần tạm ngưng bị phát hiện</value>
@@ -3852,45 +3348,9 @@ cách đúng đắn</value>
     <value>Các lần máy chủ tạm ngưng mà bộ phát hiện bắt được, mỗi lần là một loạt phán quyết được giữ lại thay vì thực thi trên điện thoại vừa hoạt động lại</value>
     <comment>Developer tools screen: explanatory subtext under the 'scheduler pauses' control.</comment>
   </data>
-  <data name="dev_section_detection" xml:space="preserve">
-    <value>Phát hiện</value>
-    <comment>Developer tools screen: section heading for the detection controls.</comment>
-  </data>
   <data name="dev_section_diagnostics" xml:space="preserve">
     <value>Chẩn đoán</value>
     <comment>Developer tools screen: section heading for diagnostic log controls.</comment>
-  </data>
-  <data name="dev_section_observability" xml:space="preserve">
-    <value>Khả năng quan sát</value>
-    <comment>Developer tools screen: section heading for the observability controls.</comment>
-  </data>
-  <data name="dev_section_placement" xml:space="preserve">
-    <value>Bố trí</value>
-    <comment>Developer tools screen: section heading for the placement controls.</comment>
-  </data>
-  <data name="dev_section_probing" xml:space="preserve">
-    <value>Thăm dò</value>
-    <comment>Developer tools screen: section heading for the probing controls.</comment>
-  </data>
-  <data name="dev_section_recovery" xml:space="preserve">
-    <value>Phục hồi</value>
-    <comment>Developer tools screen: section heading for the recovery controls.</comment>
-  </data>
-  <data name="dev_send_stall" xml:space="preserve">
-    <value>Loại nhanh điểm thoát bị kẹt</value>
-    <comment>Developer tools screen (reliability surface): send stall control label.</comment>
-  </data>
-  <data name="dev_send_stall_detail" xml:space="preserve">
-    <value>Một điểm thoát có thể ngừng chuyển dữ liệu trong bao lâu trước khi bị loại. Tắt sẽ chờ 30 giây</value>
-    <comment>Developer tools screen: explanatory subtext under the 'send stall' control.</comment>
-  </data>
-  <data name="dev_server_name_bridge" xml:space="preserve">
-    <value>Gộp các luồng có tên muộn</value>
-    <comment>Developer tools screen (reliability surface): server name bridge control label.</comment>
-  </data>
-  <data name="dev_server_name_bridge_detail" xml:space="preserve">
-    <value>Chuyển các kết nối sau sang điểm thoát mà kết nối đầu tiên đã dùng</value>
-    <comment>Developer tools screen: explanatory subtext under the 'server name bridge' control.</comment>
   </data>
   <data name="dev_service_detached" xml:space="preserve">
     <value>Dịch vụ URnetwork chưa được gắn, nên không thể đọc kết nối đang hoạt động.</value>
@@ -3905,7 +3365,7 @@ cách đúng đắn</value>
     <comment>Developer page: shown when this account may not read the daemon log.</comment>
   </data>
   <data name="dev_session_log_detail" xml:space="preserve">
-    <value>Những gì dịch vụ đã ghi kể từ khi khởi động. Các dòng độ tin cậy ([rel] event=...) là bằng chứng một cài đặt bên dưới đã thay đổi điều gì đó.</value>
+    <value>Những gì dịch vụ đã ghi kể từ khi khởi động. Các dòng độ tin cậy được đánh dấu [rel].</value>
     <comment>Developer page: explanation of the session log.</comment>
   </data>
   <data name="dev_session_log_dropped" xml:space="preserve">
@@ -3924,45 +3384,9 @@ cách đúng đắn</value>
     <value>Dịch vụ đã khởi động lại. Đây là nhật ký mới; các dòng của lần chạy trước đã mất.</value>
     <comment>Developer page: note when the daemon restarted and the log began again.</comment>
   </data>
-  <data name="dev_set" xml:space="preserve">
-    <value>Áp dụng</value>
-    <comment>Developer page (Apple): button that applies a typed value.</comment>
-  </data>
   <data name="dev_share_file" xml:space="preserve">
     <value>Chia sẻ {}</value>
     <comment>Developer page (Apple): button that shares an exported log file. {name} is the file name.</comment>
-  </data>
-  <data name="dev_shuffle_exits" xml:space="preserve">
-    <value>Xáo trộn mọi điểm thoát</value>
-    <comment>Developer tools screen (reliability surface): shuffle exits control label.</comment>
-  </data>
-  <data name="dev_simulate_network_change" xml:space="preserve">
-    <value>Mô phỏng thay đổi mạng</value>
-    <comment>Developer tools screen (reliability surface): simulate network change control label.</comment>
-  </data>
-  <data name="dev_soft_verdict" xml:space="preserve">
-    <value>Hạ cấp trước khi loại bỏ</value>
-    <comment>Developer tools screen (reliability surface): soft verdict control label.</comment>
-  </data>
-  <data name="dev_soft_verdict_detail" xml:space="preserve">
-    <value>Các phán quyết không rõ ràng sẽ cho một điểm thoát dự bị thay vì cắt các luồng của nó; loại bỏ cần bằng chứng kéo dài hoặc một điểm thoát trống</value>
-    <comment>Developer tools screen: explanatory subtext under the 'soft verdict' control.</comment>
-  </data>
-  <data name="dev_stall_exit" xml:space="preserve">
-    <value>Làm kẹt</value>
-    <comment>Developer tools screen (reliability surface): stall exit control label.</comment>
-  </data>
-  <data name="dev_stalled_exit" xml:space="preserve">
-    <value>Đã làm kẹt điểm thoát</value>
-    <comment>Developer page: report line after an exit was stalled.</comment>
-  </data>
-  <data name="dev_standing_reserve" xml:space="preserve">
-    <value>Giữ sẵn một điểm thoát dự phòng</value>
-    <comment>Developer tools screen (reliability surface): standing reserve control label.</comment>
-  </data>
-  <data name="dev_standing_reserve_detail" xml:space="preserve">
-    <value>Mỗi cửa sổ có thêm một điểm thoát so với mục tiêu để luôn có sẵn một điểm thay thế đã kết nối. Tắt sẽ chờ tới khi mất mới bổ sung</value>
-    <comment>Developer tools screen: explanatory subtext under the 'standing reserve' control.</comment>
   </data>
   <data name="dev_state_benched" xml:space="preserve">
     <value>đang dự bị</value>
@@ -3971,14 +3395,6 @@ cách đúng đắn</value>
   <data name="dev_state_done" xml:space="preserve">
     <value>xong</value>
     <comment>Developer page: exit state, done.</comment>
-  </data>
-  <data name="dev_state_heartbeat" xml:space="preserve">
-    <value>Nhịp trạng thái</value>
-    <comment>Developer page: label of the 'State heartbeat' setting.</comment>
-  </data>
-  <data name="dev_state_heartbeat_detail" xml:space="preserve">
-    <value>Tần suất ghi vào nhật ký một dòng tóm tắt trạng thái hiện tại để phân tích sau này, tính bằng ms. Tắt sẽ ngừng ghi</value>
-    <comment>Developer page: the explanation under the 'State heartbeat' setting.</comment>
   </data>
   <data name="dev_state_proven" xml:space="preserve">
     <value>đã chứng minh</value>
@@ -3992,30 +3408,6 @@ cách đúng đắn</value>
     <value>đã cảnh báo</value>
     <comment>Developer page: exit state, warned.</comment>
   </data>
-  <data name="dev_sticky_site_affinity" xml:space="preserve">
-    <value>Gắn kết trang web</value>
-    <comment>Developer page: label of the 'Sticky site affinity' setting.</comment>
-  </data>
-  <data name="dev_sticky_site_affinity_detail" xml:space="preserve">
-    <value>Các kết nối mới của một trang web ở lại điểm thoát mà các kết nối trước đó đã dùng, kể cả khi vượt giới hạn luồng, để một trang bận giữ một IP ra ngoài</value>
-    <comment>Developer page: the explanation under the 'Sticky site affinity' setting.</comment>
-  </data>
-  <data name="dev_suspend_detector" xml:space="preserve">
-    <value>Bộ phát hiện tạm ngưng</value>
-    <comment>Developer page: label of the 'Suspend detector' setting.</comment>
-  </data>
-  <data name="dev_suspend_detector_detail" xml:space="preserve">
-    <value>Mức trễ của bộ hẹn giờ, tính bằng ms, được hiểu là máy tính tạm ngưng thay vì điểm thoát bị kẹt, để máy tính vừa hoạt động lại không kết luận lỗi mọi điểm thoát cùng lúc. Tắt sẽ vô hiệu hóa nó</value>
-    <comment>Developer page: the explanation under the 'Suspend detector' setting.</comment>
-  </data>
-  <data name="dev_suspend_recovery_window" xml:space="preserve">
-    <value>Cửa sổ phục hồi sau tạm ngưng</value>
-    <comment>Developer page: label of the 'Suspend recovery window' setting.</comment>
-  </data>
-  <data name="dev_suspend_recovery_window_detail" xml:space="preserve">
-    <value>Các phán quyết được giữ lại bao lâu sau khi phát hiện tạm ngưng, tính bằng ms, để các kiểu truyền tải có thời gian đăng ký lại. Tắt sẽ dùng 5 giây tích hợp</value>
-    <comment>Developer page: the explanation under the 'Suspend recovery window' setting.</comment>
-  </data>
   <data name="dev_suspends_caught" xml:space="preserve">
     <value>Lần tạm ngưng bị phát hiện</value>
     <comment>Developer page: label of the 'Suspends caught' setting.</comment>
@@ -4024,65 +3416,9 @@ cách đúng đắn</value>
     <value>Các lần máy chủ tạm ngưng mà bộ phát hiện bắt được, mỗi lần là một loạt phán quyết được giữ lại thay vì thực thi trên máy tính vừa hoạt động lại</value>
     <comment>Developer page: the explanation under the 'Suspends caught' setting.</comment>
   </data>
-  <data name="dev_sync" xml:space="preserve">
-    <value>Đồng bộ</value>
-    <comment>Developer page: button that syncs the reliability settings.</comment>
-  </data>
-  <data name="dev_tcp_collapse_hold" xml:space="preserve">
-    <value>Giải phóng gói truyền lại bị kẹt</value>
-    <comment>Developer tools screen (reliability surface): tcp collapse hold control label.</comment>
-  </data>
-  <data name="dev_tcp_collapse_hold_detail" xml:space="preserve">
-    <value>Các gói truyền lại bị giữ bao lâu trước khi một gói được giải phóng. Tắt sẽ chờ 30 giây</value>
-    <comment>Developer tools screen: explanatory subtext under the 'tcp collapse hold' control.</comment>
-  </data>
-  <data name="dev_tcp_idle_timeout" xml:space="preserve">
-    <value>Thời gian chờ nhàn rỗi TCP dài hơn</value>
-    <comment>Developer tools screen (reliability surface): tcp idle timeout control label.</comment>
-  </data>
-  <data name="dev_tcp_idle_timeout_detail" xml:space="preserve">
-    <value>Một kết nối TCP có thể nhàn rỗi bao lâu. Tắt sẽ dùng giới hạn của UDP</value>
-    <comment>Developer tools screen: explanatory subtext under the 'tcp idle timeout' control.</comment>
-  </data>
   <data name="dev_timing" xml:space="preserve">
     <value>Thời gian</value>
     <comment>Developer tools screen (reliability surface): timing control label.</comment>
-  </data>
-  <data name="dev_udp_idle_timeout" xml:space="preserve">
-    <value>Thời gian chờ nhàn rỗi UDP</value>
-    <comment>Developer tools screen (reliability surface): udp idle timeout control label.</comment>
-  </data>
-  <data name="dev_udp_idle_timeout_desktop" xml:space="preserve">
-    <value>Thời gian chờ nhàn rỗi UDP</value>
-    <comment>Developer page: label of the 'UDP idle timeout' setting (desktop wording of dev_udp_idle_timeout).</comment>
-  </data>
-  <data name="dev_udp_idle_timeout_desktop_detail" xml:space="preserve">
-    <value>Một luồng không phải TCP có thể nhàn rỗi bao lâu trước khi bị dọn, tính bằng ms</value>
-    <comment>Developer page: the explanation under the 'UDP idle timeout' setting, with the unit the number box takes.</comment>
-  </data>
-  <data name="dev_udp_idle_timeout_detail" xml:space="preserve">
-    <value>Một luồng không phải TCP có thể nhàn rỗi bao lâu trước khi bị dọn</value>
-    <comment>Developer tools screen: explanatory subtext under the 'udp idle timeout' control.</comment>
-  </data>
-  <data name="dev_udp_teardown" xml:space="preserve">
-    <value>Báo hiệu đóng UDP</value>
-    <comment>Developer tools screen (reliability surface): udp teardown control label.</comment>
-  </data>
-  <data name="dev_udp_teardown_detail" xml:space="preserve">
-    <value>Báo cho DNS và QUIC rằng đường đi đã mất thay vì im lặng</value>
-    <comment>Developer tools screen: explanatory subtext under the 'udp teardown' control.</comment>
-  </data>
-  <data name="dev_unlimited" xml:space="preserve">
-    <value>Không giới hạn</value>
-    <comment>Developer page: what a setting's 0 means when it removes the cap ('Max connections per exit').</comment>
-  </data>
-  <data name="dev_unstall" xml:space="preserve">
-    <value>Gỡ kẹt</value>
-    <comment>Developer page: per-exit button that releases an exit stalled with Stall.</comment>
-  </data>
-  <data name="dev_unstalled_exit" xml:space="preserve">
-    <value>Đã gỡ kẹt điểm thoát</value>
-    <comment>Developer page: report line after a stall was cleared on an exit.</comment>
   </data>
   <data name="dev_update_check_failed" xml:space="preserve">
     <value>Kiểm tra cập nhật thất bại — xem nhật ký ứng dụng.</value>
@@ -4128,22 +3464,6 @@ cách đúng đắn</value>
     <value>Đã cập nhật. Bản phát hành mới nhất: v{}</value>
     <comment>Developer page, and the line under Linux Settings &gt; Check for updates: update check result on the newest release. {version} is the release version.</comment>
   </data>
-  <data name="dev_uplink_gate" xml:space="preserve">
-    <value>Cổng im lặng đường lên</value>
-    <comment>Developer tools screen (reliability surface): uplink gate control label.</comment>
-  </data>
-  <data name="dev_uplink_gate_detail" xml:space="preserve">
-    <value>Toàn bộ đường hầm có thể im lặng bao lâu trước khi các phán quyết về nhà cung cấp bị giữ lại vì không đủ căn cứ. 0 kết luận lỗi như trước</value>
-    <comment>Developer tools screen: explanatory subtext under the 'uplink gate' control.</comment>
-  </data>
-  <data name="dev_uplink_silence_gate" xml:space="preserve">
-    <value>Cổng im lặng đường lên</value>
-    <comment>Developer page: label of the 'Uplink silence gate' setting.</comment>
-  </data>
-  <data name="dev_uplink_silence_gate_detail" xml:space="preserve">
-    <value>Toàn bộ đường hầm có thể im lặng bao lâu trước khi các phán quyết về nhà cung cấp bị giữ lại vì không đủ căn cứ, tính bằng ms. 0 kết luận lỗi như trước</value>
-    <comment>Developer page: the explanation under the 'Uplink silence gate' setting.</comment>
-  </data>
   <data name="dev_verdicts_held" xml:space="preserve">
     <value>Phán quyết bị giữ</value>
     <comment>Developer tools screen (reliability surface): verdicts held control label.</comment>
@@ -4185,7 +3505,7 @@ cách đúng đắn</value>
     <comment>Developer tools screen: developer.</comment>
   </data>
   <data name="developer_description" xml:space="preserve">
-    <value>Công cụ chẩn đoán kết nối bị treo. Chúng tác động lên kết nối đang hoạt động.</value>
+    <value>Công cụ chẩn đoán kết nối bị treo.</value>
     <comment>Developer tools screen: developer description.</comment>
   </data>
   <data name="developer_disconnected" xml:space="preserve">
@@ -5515,6 +4835,10 @@ cách đúng đắn</value>
   <data name="extension_waiting_for_provider_held" xml:space="preserve">
     <value>Các trang sẽ không tải trong trình duyệt này cho đến khi có nhà cung cấp phản hồi hoặc bạn ngắt kết nối.</value>
     <comment>Browser extension popup, under the Disconnect button while the status line reads Finding providers… (conn_finding_providers): the browser is connected, the extension's proxy is set, and no provider answers through it. The extension keeps the proxy set, so pages fail rather than load without URnetwork, until a provider answers or the user presses Disconnect. Worded like extension_out_of_data_held.</comment>
+  </data>
+  <data name="extension_waiting_pick_location" xml:space="preserve">
+    <value>Bạn cũng có thể chọn vị trí khác hoặc "Nhà cung cấp tốt nhất hiện có" trong danh sách.</value>
+    <comment>Browser extension popup, under extension_waiting_for_provider_held while the browser is connected at a location the user chose and no provider answers there: the way out besides waiting and Disconnect. The list of locations is beside it, with best_available_provider first, which the sentence names in that entry's own words. Nothing changes until the user picks one.</comment>
   </data>
   <data name="extension_webrtc_not_limited" xml:space="preserve">
     <value>URnetwork không thể giới hạn WebRTC trong trình duyệt này nên các trang web vẫn có thể thấy địa chỉ IP thật của bạn qua WebRTC.</value>
@@ -9741,11 +9065,11 @@ nội dung thế giới</value>
   </data>
   <data name="slow_internet" xml:space="preserve">
     <value>Internet chậm</value>
-    <comment>Status label while the user's own network is slowing traffic (URnetwork measured a high upload or download delay). Shown in the amber pill at the top of the connect screen (also the Mac toolbar and menu bar, and the Windows and Linux connect page), as the title of the details sheet that pill opens, as the Live Activity title on the iPhone Lock Screen and expanded Dynamic Island, and as the Android VPN notification title. It describes the user's internet connection, not a URnetwork fault. Keep it short: it sits in a small pill beside an icon.</comment>
+    <comment>Status label while the user's own network is slowing traffic (URnetwork measured a high upload or download delay). Shown in the amber pill at the top of the connect screen (also the Mac toolbar and menu bar, and the Windows and Linux connect page), as the title of the details sheet that pill opens, as the title of the iPhone notification, and as the Android VPN notification title. It describes the user's internet connection, not a URnetwork fault. Keep it short: it sits in a small pill beside an icon.</comment>
   </data>
   <data name="slow_internet_download_delay" xml:space="preserve">
     <value>Độ trễ tải xuống</value>
-    <comment>Label for the measured download delay (for example 640 ms or 1.2 s, with the download rate when it is limited) in the slow-internet details sheet, the expanded Dynamic Island and Lock Screen Live Activity, the Android VPN notification, and the Windows and Linux tray and notification. Download = traffic this device receives. Keep it short: it labels a number in a small box.</comment>
+    <comment>Label for the measured download delay (for example 640 ms or 1.2 s, with the download rate when it is limited) in the slow-internet details sheet, the Android VPN notification, and the Windows and Linux tray and notification. Download = traffic this device receives. Keep it short: it labels a number in a small box.</comment>
   </data>
   <data name="slow_internet_fallback" xml:space="preserve">
     <value>Kết nối dự phòng</value>
@@ -9761,7 +9085,7 @@ nội dung thế giới</value>
   </data>
   <data name="slow_internet_fallback_title" xml:space="preserve">
     <value>Đang dùng kết nối dự phòng chậm hơn</value>
-    <comment>Title of the slow-internet details sheet, the iPhone Live Activity and the Android VPN notification while URnetwork is on a slower fallback (backup) connection because its usual connection isn't available on the current network. Replaces "Slow internet" in that case.</comment>
+    <comment>Title of the slow-internet details sheet, the iPhone notification and the Android VPN notification while URnetwork is on a slower fallback (backup) connection because its usual connection isn't available on the current network. Replaces "Slow internet" in that case.</comment>
   </data>
   <data name="slow_internet_notify_toggle" xml:space="preserve">
     <value>Thông báo cho tôi khi internet chậm</value>
@@ -9773,23 +9097,19 @@ nội dung thế giới</value>
   </data>
   <data name="slow_internet_recovered" xml:space="preserve">
     <value>Internet đã trở lại bình thường</value>
-    <comment>Title shown for about 3 seconds when a slow-internet episode ends, just before the indicator goes away: in the iPhone Live Activity (Lock Screen and Dynamic Island), the Android VPN notification, and the Windows and Linux notification.</comment>
+    <comment>Title shown for about 3 seconds when a slow-internet episode ends, just before the indicator goes away: in the app, the Android VPN notification, and the Windows and Linux notification.</comment>
   </data>
   <data name="slow_internet_recovered_detail" xml:space="preserve">
     <value>Không còn bị trễ</value>
     <comment>Subtitle under "Internet back to normal" in the brief recovered state at the end of a slow-internet episode: the upload and download delays URnetwork measured are gone.</comment>
   </data>
-  <data name="slow_internet_short" xml:space="preserve">
-    <value>Chậm</value>
-    <comment>The one-word form of "Slow internet" in the iPhone Dynamic Island's compact view (trailing side, beside the small tunnel icon, in amber). There is room for only a few characters, so use the shortest natural word for slow.</comment>
-  </data>
   <data name="slow_internet_still_connected" xml:space="preserve">
     <value>URnetwork vẫn đang kết nối</value>
-    <comment>Subtitle under the slow-internet title in the iPhone Live Activity and the Android VPN notification: reassures the user that the VPN has not dropped even though traffic is slow.</comment>
+    <comment>Subtitle under the slow-internet title in the iPhone notification and the Android VPN notification: reassures the user that the VPN has not dropped even though traffic is slow.</comment>
   </data>
   <data name="slow_internet_upload_delay" xml:space="preserve">
     <value>Độ trễ tải lên</value>
-    <comment>Label for the measured upload delay (for example 640 ms or 1.2 s, with the upload rate when it is limited) in the slow-internet details sheet, the expanded Dynamic Island and Lock Screen Live Activity, the Android VPN notification, and the Windows and Linux tray and notification. Upload = traffic this device sends. Keep it short: it labels a number in a small box.</comment>
+    <comment>Label for the measured upload delay (for example 640 ms or 1.2 s, with the upload rate when it is limited) in the slow-internet details sheet, the Android VPN notification, and the Windows and Linux tray and notification. Upload = traffic this device sends. Keep it short: it labels a number in a small box.</comment>
   </data>
   <data name="sn_claim_now_failed" xml:space="preserve">
     <value>Không thể gửi yêu cầu nhận. Hãy thử lại sau.</value>

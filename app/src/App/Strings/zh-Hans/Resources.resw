@@ -160,7 +160,7 @@
     <comment>Settings: switch that turns advanced mode on.</comment>
   </data>
   <data name="adv_advanced_mode_note" xml:space="preserve">
-    <value>在整个应用中显示原始值、标识符、连接检查器和可靠性调节项。</value>
+    <value>在整个应用中显示原始值、标识符和连接检查器。</value>
     <comment>Settings: explanation under the advanced mode switch.</comment>
   </data>
   <data name="adv_allow_host" xml:space="preserve">
@@ -3048,42 +3048,6 @@
     <value>输入 {} 以确认。</value>
     <comment>Delete account dialog: asks the user to type the network name back before the delete button enables. {network} is the account's network name.</comment>
   </data>
-  <data name="dev_action_declined" xml:space="preserve">
-    <value>无变更：SDK 拒绝了该操作。</value>
-    <comment>Developer page: report line when the SDK refused a requested action.</comment>
-  </data>
-  <data name="dev_actions_are_requests" xml:space="preserve">
-    <value>操作只是请求：请在下方会刷新的测量数据和出口行中确认其效果。</value>
-    <comment>Developer page: note that the action buttons only request changes.</comment>
-  </data>
-  <data name="dev_affinity_max_time" xml:space="preserve">
-    <value>亲和性最长时效</value>
-    <comment>Developer tools: maximum original connection creation age for healthy ordinary-flow affinity, edited as a duration.</comment>
-  </data>
-  <data name="dev_affinity_max_time_detail" xml:space="preserve">
-    <value>对于普通新连接，仅在原始连接创建至今的时间未达到此上限时，复用健康的 IP／域名出口。默认：1 分钟。零或负值禁用复用。出现警告或不健康的出口始终触发重新竞速。现有连接和显式固定不变。</value>
-    <comment>Developer tools: strict healthy-donor age cap, disabled values, default and unaffected existing connections/pins.</comment>
-  </data>
-  <data name="dev_affinity_performance" xml:space="preserve">
-    <value>性能感知亲和性</value>
-    <comment>Developer tools screen (reliability surface): performance-aware affinity control label.</comment>
-  </data>
-  <data name="dev_affinity_performance_detail" xml:space="preserve">
-    <value>按各提供商的峰值已确认字节速率相对其宣称带宽的比例，为新的 TLS 竞速加权。在亲和性时效上限内，测量值低的提供商会让位于竞速。现有连接和显式固定保持不变</value>
-    <comment>Developer tools screen: explanatory subtext under the performance-aware affinity control.</comment>
-  </data>
-  <data name="dev_affinity_sticky" xml:space="preserve">
-    <value>站点粘性亲和性</value>
-    <comment>Developer tools screen (reliability surface): affinity sticky control label.</comment>
-  </data>
-  <data name="dev_affinity_sticky_detail" xml:space="preserve">
-    <value>站点的新连接会留在其早先连接已使用的出口上，即使超过流上限也是如此，从而让繁忙的站点保持同一个出口 IP。上限仍决定哪些出口可以接收新站点。关闭时恢复严格上限</value>
-    <comment>Developer tools screen: explanatory subtext under the 'affinity sticky' control.</comment>
-  </data>
-  <data name="dev_all" xml:space="preserve">
-    <value>全部</value>
-    <comment>Developer page: what a setting's 0 means when it probes every host ('Probe hosts per pass').</comment>
-  </data>
   <data name="dev_app_version" xml:space="preserve">
     <value>应用版本</value>
     <comment>Developer page: label of the app version row.</comment>
@@ -3091,14 +3055,6 @@
   <data name="dev_behaviour" xml:space="preserve">
     <value>行为</value>
     <comment>Developer tools screen (reliability surface): behaviour control label.</comment>
-  </data>
-  <data name="dev_blackhole_receive" xml:space="preserve">
-    <value>更长时间保留静默的提供商</value>
-    <comment>Developer tools screen (reliability surface): blackhole receive control label.</comment>
-  </data>
-  <data name="dev_blackhole_receive_detail" xml:space="preserve">
-    <value>仍在确认流量的提供商在被丢弃前可以不返回任何数据的时长。关闭时会保留它们，直到它们停止确认</value>
-    <comment>Developer tools screen: explanatory subtext under the 'blackhole receive' control.</comment>
   </data>
   <data name="dev_blast_radius" xml:space="preserve">
     <value>爆炸半径</value>
@@ -3111,30 +3067,6 @@
   <data name="dev_blast_radius_value" xml:space="preserve">
     <value>每次故障 {}</value>
     <comment>Developer tools screen: formatted value readout for 'blast radius'.</comment>
-  </data>
-  <data name="dev_busy_probe" xml:space="preserve">
-    <value>丢弃前探测停滞的出口</value>
-    <comment>Developer tools screen (reliability surface): busy probe control label.</comment>
-  </data>
-  <data name="dev_busy_probe_budget" xml:space="preserve">
-    <value>繁忙探测等待时间</value>
-    <comment>Developer tools screen (reliability surface): busy probe budget control label.</comment>
-  </data>
-  <data name="dev_busy_probe_budget_detail" xml:space="preserve">
-    <value>停滞探测在定罪前等待应答的时长。关闭时取停滞阈值的一半</value>
-    <comment>Developer tools screen: explanatory subtext under the 'busy probe budget' control.</comment>
-  </data>
-  <data name="dev_busy_probe_detail" xml:space="preserve">
-    <value>出口停滞时，先 ping 一次再定罪。拥塞但仍存活的出口会应答并保留其流；已失效的出口仍会被丢弃。关闭时按停滞阈值直接定罪</value>
-    <comment>Developer tools screen: explanatory subtext under the 'busy probe' control.</comment>
-  </data>
-  <data name="dev_busy_probe_wait" xml:space="preserve">
-    <value>繁忙探测等待时间</value>
-    <comment>Developer page: label of the 'Busy probe wait' setting.</comment>
-  </data>
-  <data name="dev_busy_probe_wait_detail" xml:space="preserve">
-    <value>停滞探测在定罪前等待应答的时长（毫秒）。关闭时取停滞阈值的一半</value>
-    <comment>Developer page: the explanation under the 'Busy probe wait' setting.</comment>
   </data>
   <data name="dev_busy_probes" xml:space="preserve">
     <value>繁忙探测</value>
@@ -3164,22 +3096,6 @@
     <value>正在清除日志…</value>
     <comment>Developer tools screen: the clear-logs action's label while it runs.</comment>
   </data>
-  <data name="dev_cluster_affinity" xml:space="preserve">
-    <value>按站点分组 IP</value>
-    <comment>Developer tools screen (reliability surface): cluster affinity control label.</comment>
-  </data>
-  <data name="dev_cluster_affinity_detail" xml:space="preserve">
-    <value>当站点的主机名不可见时，让其保持在同一出口上</value>
-    <comment>Developer tools screen: explanatory subtext under the 'cluster affinity' control.</comment>
-  </data>
-  <data name="dev_col_actions" xml:space="preserve">
-    <value>操作</value>
-    <comment>Developer page: table column header for the per-row action buttons.</comment>
-  </data>
-  <data name="dev_col_connect" xml:space="preserve">
-    <value>连接</value>
-    <comment>Developer page: table column header for the connect timing.</comment>
-  </data>
   <data name="dev_col_destination" xml:space="preserve">
     <value>目的地</value>
     <comment>Developer page: table column header for a destination host.</comment>
@@ -3196,69 +3112,21 @@
     <value>流</value>
     <comment>Developer page: table column header for the number of flows.</comment>
   </data>
-  <data name="dev_col_kind" xml:space="preserve">
-    <value>类型</value>
-    <comment>Developer page: table column header for the probe kind.</comment>
-  </data>
-  <data name="dev_col_outcome" xml:space="preserve">
-    <value>结果</value>
-    <comment>Developer page: table column header for a probe outcome.</comment>
-  </data>
   <data name="dev_col_state" xml:space="preserve">
     <value>状态</value>
     <comment>Developer page: table column header for an exit state.</comment>
-  </data>
-  <data name="dev_col_target" xml:space="preserve">
-    <value>目标</value>
-    <comment>Developer page: table column header for a probe target.</comment>
   </data>
   <data name="dev_col_tier" xml:space="preserve">
     <value>层级</value>
     <comment>Developer page: table column header for an exit tier.</comment>
   </data>
-  <data name="dev_col_total" xml:space="preserve">
-    <value>总计</value>
-    <comment>Developer page: table column header for the total timing.</comment>
-  </data>
   <data name="dev_col_window" xml:space="preserve">
     <value>窗口</value>
     <comment>Developer page: table column header for the measurement window.</comment>
   </data>
-  <data name="dev_comparative_connect" xml:space="preserve">
-    <value>提前中止无效连接</value>
-    <comment>Developer tools screen (reliability surface): comparative connect control label.</comment>
-  </data>
-  <data name="dev_comparative_connect_detail" xml:space="preserve">
-    <value>当两个同级出口正在接收数据时，更早丢弃尚未建立任何连接的出口。关闭时等待完整的 30 秒连接阈值</value>
-    <comment>Developer tools screen: explanatory subtext under the 'comparative connect' control.</comment>
-  </data>
   <data name="dev_connect_for_live_tools" xml:space="preserve">
     <value>连接后即可使用实时连接工具。下方的诊断功能在任何情况下都可用。</value>
     <comment>Developer page (Apple): note shown while disconnected.</comment>
-  </data>
-  <data name="dev_corroborate_silent_exits" xml:space="preserve">
-    <value>佐证静默出口</value>
-    <comment>Developer page: label of the 'Corroborate silent exits' setting.</comment>
-  </data>
-  <data name="dev_corroborate_silent_exits_detail" xml:space="preserve">
-    <value>在因无接收而将出口定罪之前，必须有多少个不同的目标保持静默，以免单个失效站点导致正常出口被移除</value>
-    <comment>Developer page: the explanation under the 'Corroborate silent exits' setting.</comment>
-  </data>
-  <data name="dev_count_affected" xml:space="preserve">
-    <value>受影响</value>
-    <comment>Developer page: suffix after a count of affected flows.</comment>
-  </data>
-  <data name="dev_cut_dead_connects_early" xml:space="preserve">
-    <value>提前中止无效连接</value>
-    <comment>Developer page: label of the 'Cut dead connects early' setting.</comment>
-  </data>
-  <data name="dev_cut_dead_connects_early_detail" xml:space="preserve">
-    <value>当两个同级出口正在接收数据时，更早丢弃尚未建立任何连接的出口（毫秒）。关闭时等待完整的 30 秒连接阈值</value>
-    <comment>Developer page: the explanation under the 'Cut dead connects early' setting.</comment>
-  </data>
-  <data name="dev_declined_exit" xml:space="preserve">
-    <value>无变更：SDK 拒绝了该出口</value>
-    <comment>Developer page: report line when the SDK refused an exit action.</comment>
   </data>
   <data name="dev_destinations" xml:space="preserve">
     <value>目的地</value>
@@ -3272,14 +3140,6 @@
     <value>开发者</value>
     <comment>Developer page: page title.</comment>
   </data>
-  <data name="dev_dial_failure_rerace" xml:space="preserve">
-    <value>在其他出口重试被拒绝的连接</value>
-    <comment>Developer tools screen (reliability surface): dial failure rerace control label.</comment>
-  </data>
-  <data name="dev_dial_failure_rerace_detail" xml:space="preserve">
-    <value>当提供商无法访问某个站点时，将连接转移到其他出口，而不是让其挂起</value>
-    <comment>Developer tools screen: explanatory subtext under the 'dial failure rerace' control.</comment>
-  </data>
   <data name="dev_dial_failures" xml:space="preserve">
     <value>提供商连接失败</value>
     <comment>Developer tools screen (reliability surface): dial failures control label.</comment>
@@ -3287,38 +3147,6 @@
   <data name="dev_dial_failures_detail" xml:space="preserve">
     <value>提供商报告无法建立上游连接的次数</value>
     <comment>Developer tools screen: explanatory subtext under the 'dial failures' control.</comment>
-  </data>
-  <data name="dev_drop_exit" xml:space="preserve">
-    <value>丢弃</value>
-    <comment>Developer tools screen (reliability surface): drop exit control label.</comment>
-  </data>
-  <data name="dev_drop_stalled_exits_fast" xml:space="preserve">
-    <value>快速丢弃停滞的出口</value>
-    <comment>Developer page: label of the 'Drop stalled exits fast' setting.</comment>
-  </data>
-  <data name="dev_drop_stalled_exits_fast_detail" xml:space="preserve">
-    <value>出口停止传送多长时间后会被丢弃（毫秒）。关闭时等待 30 秒</value>
-    <comment>Developer page: the explanation under the 'Drop stalled exits fast' setting.</comment>
-  </data>
-  <data name="dev_dropped_exit" xml:space="preserve">
-    <value>已丢弃出口</value>
-    <comment>Developer page: report line after an exit was dropped.</comment>
-  </data>
-  <data name="dev_effective_tier" xml:space="preserve">
-    <value>实时层级降级</value>
-    <comment>Developer tools screen (reliability surface): effective tier control label.</comment>
-  </data>
-  <data name="dev_effective_tier_detail" xml:space="preserve">
-    <value>拨号失败和经受住的判定会在一秒内降低提供商的排名；恢复排名需要若干分钟无故障运行以及一次经验证的连接</value>
-    <comment>Developer tools screen: explanatory subtext under the 'effective tier' control.</comment>
-  </data>
-  <data name="dev_evaluation_pool" xml:space="preserve">
-    <value>每个槽位评估的候选数</value>
-    <comment>Developer tools screen (reliability surface): evaluation pool control label.</comment>
-  </data>
-  <data name="dev_evaluation_pool_detail" xml:space="preserve">
-    <value>窗口扩展时为每个所需槽位 ping 并排名的提供商数量，保留最佳者。1 表示只评估恰好所需的数量</value>
-    <comment>Developer tools screen: explanatory subtext under the 'evaluation pool' control.</comment>
   </data>
   <data name="dev_exit_dial_failures" xml:space="preserve">
     <value>{} 次拨号失败</value>
@@ -3339,10 +3167,6 @@
   <data name="dev_exits" xml:space="preserve">
     <value>出口</value>
     <comment>Developer tools screen (reliability surface): exits control label.</comment>
-  </data>
-  <data name="dev_exits_actions_detail" xml:space="preserve">
-    <value>“丢弃”“使停滞”和“随机打乱”会立即、有意地降低当前连接的质量。这里不会排队或重试任何操作——未成功的操作只会报告，不会重放。</value>
-    <comment>Developer page: explanation of the drop, stall and shuffle actions.</comment>
   </data>
   <data name="dev_export_all_logs" xml:space="preserve">
     <value>导出所有日志（原始）</value>
@@ -3380,14 +3204,6 @@
     <value>正在导出…</value>
     <comment>Developer tools screen: progress label shown while a diagnostic bundle is being exported.</comment>
   </data>
-  <data name="dev_fast_first_exit_poll" xml:space="preserve">
-    <value>快速轮询首个出口</value>
-    <comment>Developer page: label of the 'Fast first-exit poll' setting.</comment>
-  </data>
-  <data name="dev_fast_first_exit_poll_detail" xml:space="preserve">
-    <value>正在连接的流重新检查空窗口的频率（毫秒），使第一个请求在首个出口就绪后立即发出。关闭时按 2 秒的重试节奏等待</value>
-    <comment>Developer page: the explanation under the 'Fast first-exit poll' setting.</comment>
-  </data>
   <data name="dev_flows_opened" xml:space="preserve">
     <value>已打开的流</value>
     <comment>Developer tools screen (reliability surface): flows opened control label.</comment>
@@ -3416,64 +3232,8 @@
     <value>这些故障中有多少被静默转移，而没有挂起</value>
     <comment>Developer tools screen: explanatory subtext under the 'flows reraced' control.</comment>
   </data>
-  <data name="dev_follow_benched_exits" xml:space="preserve">
-    <value>跟随被隔离的出口</value>
-    <comment>Developer page: label of the 'Follow benched exits' setting.</comment>
-  </data>
-  <data name="dev_follow_benched_exits_detail" xml:space="preserve">
-    <value>被隔离的出口在隔离初期（此时判定最不可靠）仍会承接其自身站点的新连接。新站点仍会避开它</value>
-    <comment>Developer page: the explanation under the 'Follow benched exits' setting.</comment>
-  </data>
-  <data name="dev_follow_window" xml:space="preserve">
-    <value>跟随窗口</value>
-    <comment>Developer page: label of the 'Follow window' setting.</comment>
-  </data>
-  <data name="dev_follow_window_detail" xml:space="preserve">
-    <value>隔离开始后，站点的新连接继续跟随其出口的时长（毫秒）。关闭时立即分散</value>
-    <comment>Developer page: the explanation under the 'Follow window' setting.</comment>
-  </data>
-  <data name="dev_formation_poll" xml:space="preserve">
-    <value>快速轮询首个出口</value>
-    <comment>Developer tools screen (reliability surface): formation poll control label.</comment>
-  </data>
-  <data name="dev_formation_poll_detail" xml:space="preserve">
-    <value>正在连接的流重新检查空窗口的频率，使第一个请求在首个出口就绪后立即发出。关闭时按 2 秒的重试节奏等待</value>
-    <comment>Developer tools screen: explanatory subtext under the 'formation poll' control.</comment>
-  </data>
-  <data name="dev_group_follow" xml:space="preserve">
-    <value>跟随被隔离的出口</value>
-    <comment>Developer tools screen (reliability surface): group follow control label.</comment>
-  </data>
-  <data name="dev_group_follow_compat_detail" xml:space="preserve">
-    <value>此为旧版兼容设置，不会绕过健康检查。普通新连接绝不复用出现警告或不健康的出口，而是始终启动新的提供商竞速。现有连接和显式固定不变。</value>
-    <comment>Developer tools: both legacy group-follow controls are not ordinary fresh-flow health overrides.</comment>
-  </data>
-  <data name="dev_group_follow_detail" xml:space="preserve">
-    <value>被隔离的出口在隔离初期（此时判定最不可靠）仍会承接其自身站点的新连接，以免隔离导致站点的出口 IP 分散。新站点仍会避开它。关闭时将这些连接分散出去</value>
-    <comment>Developer tools screen: explanatory subtext under the 'group follow' control.</comment>
-  </data>
-  <data name="dev_group_follow_window" xml:space="preserve">
-    <value>跟随窗口</value>
-    <comment>Developer tools screen (reliability surface): group follow window control label.</comment>
-  </data>
-  <data name="dev_group_follow_window_ms_detail" xml:space="preserve">
-    <value>隔离开始后，站点的新连接继续跟随其出口的时长（毫秒）——早期隔离通常是误报；持续的隔离则趋向于移除，并停止接收新流。关闭时立即分散</value>
-    <comment>Developer page (Apple): the explanation under the 'Follow window' setting, with its unit.</comment>
-  </data>
-  <data name="dev_heartbeat" xml:space="preserve">
-    <value>状态心跳</value>
-    <comment>Developer tools screen (reliability surface): heartbeat control label.</comment>
-  </data>
-  <data name="dev_heartbeat_detail" xml:space="preserve">
-    <value>将一行实时状态摘要写入日志以供事后排查的频率。关闭时不写入；间隔越短越容易发现状态切换，越长则保留越多缓冲</value>
-    <comment>Developer tools screen: explanatory subtext under the 'heartbeat' control.</comment>
-  </data>
-  <data name="dev_heartbeat_ms_detail" xml:space="preserve">
-    <value>将一行实时状态摘要写入日志以供事后排查的频率（毫秒）。关闭时不写入；间隔越短越容易发现状态切换，越长则保留越多缓冲</value>
-    <comment>Developer page (Apple): the explanation under the 'State heartbeat' setting, with its unit.</comment>
-  </data>
   <data name="dev_intro" xml:space="preserve">
-    <value>用于诊断连接卡顿的工具。这些工具会作用于当前连接。</value>
+    <value>用于诊断连接卡顿的工具。</value>
     <comment>Developer page: intro line under the title.</comment>
   </data>
   <data name="dev_ip_family" xml:space="preserve">
@@ -3507,22 +3267,6 @@
   <data name="dev_ip_family_force6_detail" xml:space="preserve">
     <value>控制连接仅使用 IPv6。如果应用无法连接服务器，请关闭此项。</value>
     <comment>Developer screen: detail line of the IPv6-only option.</comment>
-  </data>
-  <data name="dev_keep_quiet_providers_longer" xml:space="preserve">
-    <value>更长时间保留静默的提供商</value>
-    <comment>Developer page: label of the 'Keep quiet providers longer' setting.</comment>
-  </data>
-  <data name="dev_keep_quiet_providers_longer_detail" xml:space="preserve">
-    <value>仍在确认流量的提供商在被丢弃前可以不返回任何数据的时长（毫秒）。关闭时会保留它们，直到它们停止确认</value>
-    <comment>Developer page: the explanation under the 'Keep quiet providers longer' setting.</comment>
-  </data>
-  <data name="dev_load_corroboration" xml:space="preserve">
-    <value>负载佐证</value>
-    <comment>Developer tools screen (reliability surface): load corroboration control label.</comment>
-  </data>
-  <data name="dev_load_corroboration_detail" xml:space="preserve">
-    <value>在仅凭弱证据隔离繁忙出口之前，每达到此数量的流需额外增加的静默目标数：值为 8 时，有 24 个流的出口需要 3 个静默站点，而不是 2 个。关闭时保持固定的最小值</value>
-    <comment>Developer tools screen: explanatory subtext under the 'load corroboration' control.</comment>
   </data>
   <data name="dev_log_verbosity" xml:space="preserve">
     <value>日志详细程度</value>
@@ -3568,22 +3312,6 @@
     <value>日志正在记录您的真实流量</value>
     <comment>Developer tools screen: title for the detailed traffic logging privacy warning.</comment>
   </data>
-  <data name="dev_longer_tcp_idle_timeout" xml:space="preserve">
-    <value>更长的 TCP 空闲超时</value>
-    <comment>Developer page: label of the 'Longer TCP idle timeout' setting.</comment>
-  </data>
-  <data name="dev_longer_tcp_idle_timeout_detail" xml:space="preserve">
-    <value>TCP 连接可以空闲的时长（毫秒）。关闭时使用 UDP 的上限</value>
-    <comment>Developer page: the explanation under the 'Longer TCP idle timeout' setting.</comment>
-  </data>
-  <data name="dev_max_flows_per_exit" xml:space="preserve">
-    <value>每个出口的最大连接数</value>
-    <comment>Developer tools screen (reliability surface): max flows per exit control label.</comment>
-  </data>
-  <data name="dev_max_flows_per_exit_detail" xml:space="preserve">
-    <value>失去一个出口会中断其上的所有连接。数值越低，损失越分散；但站点可能因此使用多个出口 IP</value>
-    <comment>Developer tools screen: explanatory subtext under the 'max flows per exit' control.</comment>
-  </data>
   <data name="dev_measure_none" xml:space="preserve">
     <value>暂无提供商故障。在下方让某个出口停滞即可制造一次。</value>
     <comment>Developer tools screen (reliability surface): measure none control label.</comment>
@@ -3595,26 +3323,6 @@
   <data name="dev_measurements_detail" xml:space="preserve">
     <value>提供商故障的代价。重置、运行测试、读取结果。</value>
     <comment>Developer tools screen: explanatory subtext under the 'measurements' control.</comment>
-  </data>
-  <data name="dev_migrate" xml:space="preserve">
-    <value>迁移</value>
-    <comment>Developer page: button that migrates the live connection.</comment>
-  </data>
-  <data name="dev_migrate_exit" xml:space="preserve">
-    <value>迁移</value>
-    <comment>Developer tools screen (reliability surface): migrate exit control label.</comment>
-  </data>
-  <data name="dev_migrated_exit" xml:space="preserve">
-    <value>已迁移出口</value>
-    <comment>Developer page: last-action report after moving an exit's flows to another exit; the exit's short id follows.</comment>
-  </data>
-  <data name="dev_min_blackhole_destinations" xml:space="preserve">
-    <value>佐证静默出口</value>
-    <comment>Developer tools screen (reliability surface): min blackhole destinations control label.</comment>
-  </data>
-  <data name="dev_min_blackhole_destinations_detail" xml:space="preserve">
-    <value>在因无接收而将出口定罪之前，必须有多少个不同的目标保持静默，以免单个失效站点导致正常出口被移除。关闭时单个目标即可定罪</value>
-    <comment>Developer tools screen: explanatory subtext under the 'min blackhole destinations' control.</comment>
   </data>
   <data name="dev_never_came_back_value" xml:space="preserve">
     <value>{0} / {1}</value>
@@ -3632,141 +3340,13 @@
     <value>没有出口。请先连接。</value>
     <comment>Developer tools screen (reliability surface): no exits control label.</comment>
   </data>
-  <data name="dev_no_probe_results" xml:space="preserve">
-    <value>暂无探测结果。请启动探测套件。</value>
-    <comment>Developer page: empty state of the probe results table.</comment>
-  </data>
   <data name="dev_no_provider_failures" xml:space="preserve">
     <value>暂无提供者故障。</value>
     <comment>Developer page: empty state of the provider failures table.</comment>
   </data>
-  <data name="dev_not_applied" xml:space="preserve">
-    <value>未应用：当前没有可更改的可靠性覆盖。</value>
-    <comment>Developer page: report line when no reliability override is in force.</comment>
-  </data>
-  <data name="dev_not_issued" xml:space="preserve">
-    <value>未发出：没有可操作的活动会话。</value>
-    <comment>Developer page: report line when there is no live session to act on.</comment>
-  </data>
-  <data name="dev_nothing_in_force" xml:space="preserve">
-    <value>当前没有生效的可靠性覆盖，因此设置部分会被隐藏，而不是显示为零。下方的测量数据和出口读数是实时的。</value>
-    <comment>Developer page: note shown when no reliability override is in force.</comment>
-  </data>
-  <data name="dev_one_min" xml:space="preserve">
-    <value>1（最小值）</value>
-    <comment>Developer page: what a setting's 0 means when it falls back to the minimum of 1 ('Candidates evaluated per slot').</comment>
-  </data>
   <data name="dev_open_tools" xml:space="preserve">
     <value>打开开发者工具</value>
     <comment>Developer tools screen (reliability surface): open tools control label.</comment>
-  </data>
-  <data name="dev_probe_all" xml:space="preserve">
-    <value>立即探测所有出口</value>
-    <comment>Developer tools screen (reliability surface): probe all control label.</comment>
-  </data>
-  <data name="dev_probe_all_exits_now" xml:space="preserve">
-    <value>立即探测所有出口</value>
-    <comment>Developer page: button that probes every exit now.</comment>
-  </data>
-  <data name="dev_probe_failed" xml:space="preserve">
-    <value>失败</value>
-    <comment>Developer page: probe outcome, failed.</comment>
-  </data>
-  <data name="dev_probe_ok" xml:space="preserve">
-    <value>成功</value>
-    <comment>Developer page: probe outcome, ok.</comment>
-  </data>
-  <data name="dev_probe_providers" xml:space="preserve">
-    <value>探测提供商</value>
-    <comment>Developer tools screen (reliability surface): probe providers control label.</comment>
-  </data>
-  <data name="dev_probe_providers_detail" xml:space="preserve">
-    <value>通过出口拨号访问真实站点来验证出口。收到应答即证明该出口可用；无应答绝不会被计为不利</value>
-    <comment>Developer tools screen: explanatory subtext under the 'probe providers' control.</comment>
-  </data>
-  <data name="dev_probe_sample_hosts" xml:space="preserve">
-    <value>每轮探测的主机数</value>
-    <comment>Developer tools screen (reliability surface): probe sample hosts control label.</comment>
-  </data>
-  <data name="dev_probe_sample_hosts_detail" xml:space="preserve">
-    <value>一轮验证通过某个出口拨号访问的健康检查站点数量。0 表示探测整个内置列表；较小的数值则分块轮流探测</value>
-    <comment>Developer tools screen: explanatory subtext under the 'probe sample hosts' control.</comment>
-  </data>
-  <data name="dev_probe_silence_streak" xml:space="preserve">
-    <value>探测静默次数</value>
-    <comment>Developer page: label of the 'Probe silence streak' setting.</comment>
-  </data>
-  <data name="dev_probe_silence_streak_detail" xml:space="preserve">
-    <value>出口可以连续多少轮探测都完全无应答，之后会被警告并排除在新流分配之外。仅影响分配</value>
-    <comment>Developer page: the explanation under the 'Probe silence streak' setting.</comment>
-  </data>
-  <data name="dev_probe_silence_streak_long_detail" xml:space="preserve">
-    <value>出口可以连续多少轮探测都完全无应答，之后会被警告并排除在新流分配之外——这是对在会话中途离开网络的提供商的补偿。仅影响分配：移除仍以流量为依据，任何存活迹象都会清零该计数</value>
-    <comment>Developer page (Apple): the explanation under the 'Probe silence streak' setting.</comment>
-  </data>
-  <data name="dev_probe_stalled_exits" xml:space="preserve">
-    <value>丢弃前探测停滞的出口</value>
-    <comment>Developer page: label of the 'Probe stalled exits before dropping' setting.</comment>
-  </data>
-  <data name="dev_probe_stalled_exits_detail" xml:space="preserve">
-    <value>出口停滞时，先 ping 一次再定罪。拥塞但仍存活的出口会应答并保留其流；已失效的出口仍会被丢弃</value>
-    <comment>Developer page: the explanation under the 'Probe stalled exits before dropping' setting.</comment>
-  </data>
-  <data name="dev_probe_suite" xml:space="preserve">
-    <value>探测套件</value>
-    <comment>Developer page: heading of the probe suite section.</comment>
-  </data>
-  <data name="dev_probe_suite_detail" xml:space="preserve">
-    <value>通过当前连接拨号真实目标，并为每个阶段计时。使用 SDK 自身的默认配置运行。</value>
-    <comment>Developer page: explanation of the probe suite.</comment>
-  </data>
-  <data name="dev_probe_suite_idle" xml:space="preserve">
-    <value>未运行。</value>
-    <comment>Developer page: probe suite status when it is not running.</comment>
-  </data>
-  <data name="dev_probe_suite_not_started" xml:space="preserve">
-    <value>探测套件未启动：没有活动会话，或已有一个正在运行。</value>
-    <comment>Developer page: report line when the probe suite could not start.</comment>
-  </data>
-  <data name="dev_probe_suite_running" xml:space="preserve">
-    <value>正在运行。</value>
-    <comment>Developer page: probe suite status while it runs.</comment>
-  </data>
-  <data name="dev_probe_suite_start" xml:space="preserve">
-    <value>启动探测套件</value>
-    <comment>Developer page: button that starts the probe suite.</comment>
-  </data>
-  <data name="dev_probe_suite_started" xml:space="preserve">
-    <value>探测套件已启动</value>
-    <comment>Developer page: report line after the probe suite started.</comment>
-  </data>
-  <data name="dev_probe_suite_stop" xml:space="preserve">
-    <value>停止</value>
-    <comment>Developer page: button that stops the probe suite.</comment>
-  </data>
-  <data name="dev_probe_suite_stopped" xml:space="preserve">
-    <value>探测套件已停止</value>
-    <comment>Developer page: report line after the probe suite stopped.</comment>
-  </data>
-  <data name="dev_probe_timeout" xml:space="preserve">
-    <value>探测等待时间</value>
-    <comment>Developer tools screen (reliability surface): probe timeout control label.</comment>
-  </data>
-  <data name="dev_probe_timeout_detail" xml:space="preserve">
-    <value>验证探测等待应答的时长。关闭时使用内置的 4 秒。它只限制等待证明的时间，绝不定罪</value>
-    <comment>Developer tools screen: explanatory subtext under the 'probe timeout' control.</comment>
-  </data>
-  <data name="dev_probe_wait" xml:space="preserve">
-    <value>探测等待时间</value>
-    <comment>Developer page: label of the 'Probe wait' setting.</comment>
-  </data>
-  <data name="dev_probe_wait_detail" xml:space="preserve">
-    <value>验证探测等待应答的时长（毫秒）。关闭时使用内置的 4 秒。它只限制等待证明的时间，绝不定罪</value>
-    <comment>Developer page: the explanation under the 'Probe wait' setting.</comment>
-  </data>
-  <data name="dev_probed_exits" xml:space="preserve">
-    <value>已探测的出口</value>
-    <comment>Developer page: heading of the probed exits table.</comment>
   </data>
   <data name="dev_probes" xml:space="preserve">
     <value>探测</value>
@@ -3783,14 +3363,6 @@
   <data name="dev_quic_flows_rebound_value" xml:space="preserve">
     <value>{0}（已接受 {1} / 重新拨号 {2}）</value>
     <comment>Developer page: value of the QUIC flows that rebound: {count} total, {accepted} accepted, {redialed} re-dialed.</comment>
-  </data>
-  <data name="dev_quic_rebind" xml:space="preserve">
-    <value>出口丢失时重新绑定 QUIC</value>
-    <comment>Developer tools screen (reliability surface): quic rebind control label.</comment>
-  </data>
-  <data name="dev_quic_rebind_detail" xml:space="preserve">
-    <value>在移除过程中将已建立的 QUIC 流重新固定到存活的出口，而不是将其断开</value>
-    <comment>Developer tools screen: explanatory subtext under the 'quic rebind' control.</comment>
   </data>
   <data name="dev_recovery" xml:space="preserve">
     <value>恢复时间</value>
@@ -3824,50 +3396,6 @@
     <value>刷新</value>
     <comment>Developer tools screen (reliability surface): refresh control label.</comment>
   </data>
-  <data name="dev_release_stuck_retransmits" xml:space="preserve">
-    <value>释放卡住的重传</value>
-    <comment>Developer page: label of the 'Release stuck retransmits' setting.</comment>
-  </data>
-  <data name="dev_release_stuck_retransmits_detail" xml:space="preserve">
-    <value>重传在释放其中一个之前被保留的时长（毫秒）。关闭时等待 30 秒</value>
-    <comment>Developer page: the explanation under the 'Release stuck retransmits' setting.</comment>
-  </data>
-  <data name="dev_reliability_overrides" xml:space="preserve">
-    <value>可靠性覆盖</value>
-    <comment>Windows Developer page: the title of the second pane, which holds the reliability overrides, and its name for screen readers.</comment>
-  </data>
-  <data name="dev_removal_budget_count" xml:space="preserve">
-    <value>移除风暴上限</value>
-    <comment>Developer tools screen (reliability surface): removal budget count control label.</comment>
-  </data>
-  <data name="dev_removal_budget_count_detail" xml:space="preserve">
-    <value>每个窗口内允许基于判定执行的移除次数，超出部分将被推迟；突发的大量移除更可能源于单一本地原因，而非许多故障。关闭时不限制移除</value>
-    <comment>Developer tools screen: explanatory subtext under the 'removal budget count' control.</comment>
-  </data>
-  <data name="dev_removal_budget_window" xml:space="preserve">
-    <value>移除风暴窗口</value>
-    <comment>Developer tools screen (reliability surface): removal budget window control label.</comment>
-  </data>
-  <data name="dev_removal_budget_window_detail" xml:space="preserve">
-    <value>计算移除上限所用的窗口。关闭（与上限为 0 相同）会停用熔断器</value>
-    <comment>Developer tools screen: explanatory subtext under the 'removal budget window' control.</comment>
-  </data>
-  <data name="dev_removal_storm_limit" xml:space="preserve">
-    <value>移除风暴上限</value>
-    <comment>Developer page: label of the 'Removal storm limit' setting.</comment>
-  </data>
-  <data name="dev_removal_storm_limit_detail" xml:space="preserve">
-    <value>每个窗口内允许基于判定执行的移除次数，超出部分将被推迟；突发的大量移除更可能源于单一本地原因，而非许多故障</value>
-    <comment>Developer page: the explanation under the 'Removal storm limit' setting.</comment>
-  </data>
-  <data name="dev_removal_storm_window" xml:space="preserve">
-    <value>移除风暴窗口</value>
-    <comment>Developer page: label of the 'Removal storm window' setting.</comment>
-  </data>
-  <data name="dev_removal_storm_window_detail" xml:space="preserve">
-    <value>计算移除上限所用的窗口（毫秒）。关闭（与上限为 0 相同）会停用熔断器</value>
-    <comment>Developer page: the explanation under the 'Removal storm window' setting.</comment>
-  </data>
   <data name="dev_removals_deferred" xml:space="preserve">
     <value>推迟的移除</value>
     <comment>Developer tools screen (reliability surface): removals deferred control label.</comment>
@@ -3876,41 +3404,9 @@
     <value>风暴熔断器在关联性突发后暂缓执行的移除</value>
     <comment>Developer tools screen: explanatory subtext under the 'removals deferred' control.</comment>
   </data>
-  <data name="dev_requested" xml:space="preserve">
-    <value>已请求：</value>
-    <comment>Developer page: label before the requested value of an override.</comment>
-  </data>
-  <data name="dev_reset_defaults" xml:space="preserve">
-    <value>恢复为出厂默认值</value>
-    <comment>Developer tools screen (reliability surface): reset defaults control label.</comment>
-  </data>
   <data name="dev_reset_measurements" xml:space="preserve">
     <value>重置测量</value>
     <comment>Developer tools screen (reliability surface): reset measurements control label.</comment>
-  </data>
-  <data name="dev_reset_to_shipped_defaults" xml:space="preserve">
-    <value>恢复为出厂默认值</value>
-    <comment>Developer page: button that resets the reliability settings.</comment>
-  </data>
-  <data name="dev_scheduler_pause_recovery" xml:space="preserve">
-    <value>挂起后恢复窗口</value>
-    <comment>Developer tools screen (reliability surface): scheduler pause recovery control label.</comment>
-  </data>
-  <data name="dev_scheduler_pause_recovery_detail" xml:space="preserve">
-    <value>检测到挂起后判定保持暂缓的时长，让传输方式有时间重新注册。关闭时使用内置的 5 秒</value>
-    <comment>Developer tools screen: explanatory subtext under the 'scheduler pause recovery' control.</comment>
-  </data>
-  <data name="dev_scheduler_pause_tolerance" xml:space="preserve">
-    <value>挂起检测器</value>
-    <comment>Developer tools screen (reliability surface): scheduler pause tolerance control label.</comment>
-  </data>
-  <data name="dev_scheduler_pause_tolerance_detail" xml:space="preserve">
-    <value>计时器超时多少会被视为手机被挂起，而不是出口停滞，以免手机恢复后一次性将所有出口定罪。关闭时停用</value>
-    <comment>Developer tools screen: explanatory subtext under the 'scheduler pause tolerance' control.</comment>
-  </data>
-  <data name="dev_scheduler_pause_tolerance_ms_detail" xml:space="preserve">
-    <value>计时器超时多少（毫秒）会被视为手机被挂起，而不是出口停滞，以免手机恢复后一次性将所有出口定罪。关闭时停用</value>
-    <comment>Developer page (Apple): the explanation under the 'Suspend detector' setting, with its unit.</comment>
   </data>
   <data name="dev_scheduler_pauses" xml:space="preserve">
     <value>捕获的挂起</value>
@@ -3920,45 +3416,9 @@
     <value>检测器捕获的主机挂起次数，每次都意味着在刚恢复的手机上暂缓而非执行一批判定</value>
     <comment>Developer tools screen: explanatory subtext under the 'scheduler pauses' control.</comment>
   </data>
-  <data name="dev_section_detection" xml:space="preserve">
-    <value>检测</value>
-    <comment>Developer tools screen: section heading for the detection controls.</comment>
-  </data>
   <data name="dev_section_diagnostics" xml:space="preserve">
     <value>诊断</value>
     <comment>Developer tools screen: section heading for diagnostic log controls.</comment>
-  </data>
-  <data name="dev_section_observability" xml:space="preserve">
-    <value>可观测性</value>
-    <comment>Developer tools screen: section heading for the observability controls.</comment>
-  </data>
-  <data name="dev_section_placement" xml:space="preserve">
-    <value>分配</value>
-    <comment>Developer tools screen: section heading for the placement controls.</comment>
-  </data>
-  <data name="dev_section_probing" xml:space="preserve">
-    <value>探测</value>
-    <comment>Developer tools screen: section heading for the probing controls.</comment>
-  </data>
-  <data name="dev_section_recovery" xml:space="preserve">
-    <value>恢复</value>
-    <comment>Developer tools screen: section heading for the recovery controls.</comment>
-  </data>
-  <data name="dev_send_stall" xml:space="preserve">
-    <value>快速丢弃停滞的出口</value>
-    <comment>Developer tools screen (reliability surface): send stall control label.</comment>
-  </data>
-  <data name="dev_send_stall_detail" xml:space="preserve">
-    <value>出口停止传送多长时间后会被丢弃。关闭时等待 30 秒</value>
-    <comment>Developer tools screen: explanatory subtext under the 'send stall' control.</comment>
-  </data>
-  <data name="dev_server_name_bridge" xml:space="preserve">
-    <value>合并较晚获得名称的流</value>
-    <comment>Developer tools screen (reliability surface): server name bridge control label.</comment>
-  </data>
-  <data name="dev_server_name_bridge_detail" xml:space="preserve">
-    <value>将后续连接转移到第一个连接已使用的出口</value>
-    <comment>Developer tools screen: explanatory subtext under the 'server name bridge' control.</comment>
   </data>
   <data name="dev_service_detached" xml:space="preserve">
     <value>URnetwork 服务未连接，因此无法读取当前连接。</value>
@@ -3973,7 +3433,7 @@
     <comment>Developer page: shown when this account may not read the daemon log.</comment>
   </data>
   <data name="dev_session_log_detail" xml:space="preserve">
-    <value>服务自启动以来写入的内容。可靠性行（[rel] event=...）可以证明下方的某项设置确实改变了什么。</value>
+    <value>服务自启动以来写入的内容。可靠性行带有 [rel] 标记。</value>
     <comment>Developer page: explanation of the session log.</comment>
   </data>
   <data name="dev_session_log_dropped" xml:space="preserve">
@@ -3992,45 +3452,9 @@
     <value>服务已重启。这是一个新日志；上一次运行的行已不存在。</value>
     <comment>Developer page: note when the daemon restarted and the log began again.</comment>
   </data>
-  <data name="dev_set" xml:space="preserve">
-    <value>应用</value>
-    <comment>Developer page (Apple): button that applies a typed value.</comment>
-  </data>
   <data name="dev_share_file" xml:space="preserve">
     <value>分享 {}</value>
     <comment>Developer page (Apple): button that shares an exported log file. {name} is the file name.</comment>
-  </data>
-  <data name="dev_shuffle_exits" xml:space="preserve">
-    <value>随机打乱所有出口</value>
-    <comment>Developer tools screen (reliability surface): shuffle exits control label.</comment>
-  </data>
-  <data name="dev_simulate_network_change" xml:space="preserve">
-    <value>模拟网络切换</value>
-    <comment>Developer tools screen (reliability surface): simulate network change control label.</comment>
-  </data>
-  <data name="dev_soft_verdict" xml:space="preserve">
-    <value>移除前先降级</value>
-    <comment>Developer tools screen (reliability surface): soft verdict control label.</comment>
-  </data>
-  <data name="dev_soft_verdict_detail" xml:space="preserve">
-    <value>不明确的判定会隔离出口，而不是断开其流；移除需要持续的证据或出口已空</value>
-    <comment>Developer tools screen: explanatory subtext under the 'soft verdict' control.</comment>
-  </data>
-  <data name="dev_stall_exit" xml:space="preserve">
-    <value>使停滞</value>
-    <comment>Developer tools screen (reliability surface): stall exit control label.</comment>
-  </data>
-  <data name="dev_stalled_exit" xml:space="preserve">
-    <value>已停滞出口</value>
-    <comment>Developer page: report line after an exit was stalled.</comment>
-  </data>
-  <data name="dev_standing_reserve" xml:space="preserve">
-    <value>保持一个备用出口预热</value>
-    <comment>Developer tools screen (reliability surface): standing reserve control label.</comment>
-  </data>
-  <data name="dev_standing_reserve_detail" xml:space="preserve">
-    <value>让每个窗口比目标多一个出口，以便替补已提前连接。关闭时等到出现损失后再补充</value>
-    <comment>Developer tools screen: explanatory subtext under the 'standing reserve' control.</comment>
   </data>
   <data name="dev_state_benched" xml:space="preserve">
     <value>被隔离</value>
@@ -4039,14 +3463,6 @@
   <data name="dev_state_done" xml:space="preserve">
     <value>已完成</value>
     <comment>Developer page: exit state, done.</comment>
-  </data>
-  <data name="dev_state_heartbeat" xml:space="preserve">
-    <value>状态心跳</value>
-    <comment>Developer page: label of the 'State heartbeat' setting.</comment>
-  </data>
-  <data name="dev_state_heartbeat_detail" xml:space="preserve">
-    <value>将一行实时状态摘要写入日志以供事后排查的频率（毫秒）。关闭时不写入</value>
-    <comment>Developer page: the explanation under the 'State heartbeat' setting.</comment>
   </data>
   <data name="dev_state_proven" xml:space="preserve">
     <value>已验证</value>
@@ -4060,30 +3476,6 @@
     <value>已警告</value>
     <comment>Developer page: exit state, warned.</comment>
   </data>
-  <data name="dev_sticky_site_affinity" xml:space="preserve">
-    <value>站点粘性亲和性</value>
-    <comment>Developer page: label of the 'Sticky site affinity' setting.</comment>
-  </data>
-  <data name="dev_sticky_site_affinity_detail" xml:space="preserve">
-    <value>站点的新连接会留在其早先连接已使用的出口上，即使超过流上限也是如此，从而让繁忙的站点保持同一个出口 IP</value>
-    <comment>Developer page: the explanation under the 'Sticky site affinity' setting.</comment>
-  </data>
-  <data name="dev_suspend_detector" xml:space="preserve">
-    <value>挂起检测器</value>
-    <comment>Developer page: label of the 'Suspend detector' setting.</comment>
-  </data>
-  <data name="dev_suspend_detector_detail" xml:space="preserve">
-    <value>计时器超时多少（毫秒）会被视为计算机被挂起，而不是出口停滞，以免计算机恢复后一次性将所有出口定罪。关闭时停用</value>
-    <comment>Developer page: the explanation under the 'Suspend detector' setting.</comment>
-  </data>
-  <data name="dev_suspend_recovery_window" xml:space="preserve">
-    <value>挂起后恢复窗口</value>
-    <comment>Developer page: label of the 'Suspend recovery window' setting.</comment>
-  </data>
-  <data name="dev_suspend_recovery_window_detail" xml:space="preserve">
-    <value>检测到挂起后判定保持暂缓的时长（毫秒），让传输方式有时间重新注册。关闭时使用内置的 5 秒</value>
-    <comment>Developer page: the explanation under the 'Suspend recovery window' setting.</comment>
-  </data>
   <data name="dev_suspends_caught" xml:space="preserve">
     <value>捕获的挂起</value>
     <comment>Developer page: label of the 'Suspends caught' setting.</comment>
@@ -4092,65 +3484,9 @@
     <value>检测器捕获的主机挂起次数，每次都意味着在刚恢复的计算机上暂缓而非执行一批判定</value>
     <comment>Developer page: the explanation under the 'Suspends caught' setting.</comment>
   </data>
-  <data name="dev_sync" xml:space="preserve">
-    <value>同步</value>
-    <comment>Developer page: button that syncs the reliability settings.</comment>
-  </data>
-  <data name="dev_tcp_collapse_hold" xml:space="preserve">
-    <value>释放卡住的重传</value>
-    <comment>Developer tools screen (reliability surface): tcp collapse hold control label.</comment>
-  </data>
-  <data name="dev_tcp_collapse_hold_detail" xml:space="preserve">
-    <value>重传在释放其中一个之前被保留的时长。关闭时等待 30 秒</value>
-    <comment>Developer tools screen: explanatory subtext under the 'tcp collapse hold' control.</comment>
-  </data>
-  <data name="dev_tcp_idle_timeout" xml:space="preserve">
-    <value>更长的 TCP 空闲超时</value>
-    <comment>Developer tools screen (reliability surface): tcp idle timeout control label.</comment>
-  </data>
-  <data name="dev_tcp_idle_timeout_detail" xml:space="preserve">
-    <value>TCP 连接可以空闲的时长。关闭时使用 UDP 的上限</value>
-    <comment>Developer tools screen: explanatory subtext under the 'tcp idle timeout' control.</comment>
-  </data>
   <data name="dev_timing" xml:space="preserve">
     <value>时序</value>
     <comment>Developer tools screen (reliability surface): timing control label.</comment>
-  </data>
-  <data name="dev_udp_idle_timeout" xml:space="preserve">
-    <value>UDP 空闲超时</value>
-    <comment>Developer tools screen (reliability surface): udp idle timeout control label.</comment>
-  </data>
-  <data name="dev_udp_idle_timeout_desktop" xml:space="preserve">
-    <value>UDP 空闲超时</value>
-    <comment>Developer page: label of the 'UDP idle timeout' setting (desktop wording of dev_udp_idle_timeout).</comment>
-  </data>
-  <data name="dev_udp_idle_timeout_desktop_detail" xml:space="preserve">
-    <value>非 TCP 流在被回收前可以空闲的时长（毫秒）</value>
-    <comment>Developer page: the explanation under the 'UDP idle timeout' setting, with the unit the number box takes.</comment>
-  </data>
-  <data name="dev_udp_idle_timeout_detail" xml:space="preserve">
-    <value>非 TCP 流在被回收前可以空闲的时长</value>
-    <comment>Developer tools screen: explanatory subtext under the 'udp idle timeout' control.</comment>
-  </data>
-  <data name="dev_udp_teardown" xml:space="preserve">
-    <value>通知 UDP 拆除</value>
-    <comment>Developer tools screen (reliability surface): udp teardown control label.</comment>
-  </data>
-  <data name="dev_udp_teardown_detail" xml:space="preserve">
-    <value>告知 DNS 和 QUIC 路径已失效，而不是保持静默</value>
-    <comment>Developer tools screen: explanatory subtext under the 'udp teardown' control.</comment>
-  </data>
-  <data name="dev_unlimited" xml:space="preserve">
-    <value>不限</value>
-    <comment>Developer page: what a setting's 0 means when it removes the cap ('Max connections per exit').</comment>
-  </data>
-  <data name="dev_unstall" xml:space="preserve">
-    <value>解除停滞</value>
-    <comment>Developer page: per-exit button that releases an exit stalled with Stall.</comment>
-  </data>
-  <data name="dev_unstalled_exit" xml:space="preserve">
-    <value>已解除停滞的出口</value>
-    <comment>Developer page: report line after a stall was cleared on an exit.</comment>
   </data>
   <data name="dev_update_check_failed" xml:space="preserve">
     <value>检查更新失败——请查看应用日志。</value>
@@ -4196,22 +3532,6 @@
     <value>已是最新。最新版本：v{}</value>
     <comment>Developer page, and the line under Linux Settings &gt; Check for updates: update check result on the newest release. {version} is the release version.</comment>
   </data>
-  <data name="dev_uplink_gate" xml:space="preserve">
-    <value>上行静默门限</value>
-    <comment>Developer tools screen (reliability surface): uplink gate control label.</comment>
-  </data>
-  <data name="dev_uplink_gate_detail" xml:space="preserve">
-    <value>整个隧道静默多长时间后，针对提供商的判定将被视为不可采信而暂缓。0 表示照旧定罪</value>
-    <comment>Developer tools screen: explanatory subtext under the 'uplink gate' control.</comment>
-  </data>
-  <data name="dev_uplink_silence_gate" xml:space="preserve">
-    <value>上行静默门限</value>
-    <comment>Developer page: label of the 'Uplink silence gate' setting.</comment>
-  </data>
-  <data name="dev_uplink_silence_gate_detail" xml:space="preserve">
-    <value>整个隧道静默多长时间（毫秒）后，针对提供商的判定将被视为不可采信而暂缓。0 表示照旧定罪</value>
-    <comment>Developer page: the explanation under the 'Uplink silence gate' setting.</comment>
-  </data>
   <data name="dev_verdicts_held" xml:space="preserve">
     <value>暂缓的判定</value>
     <comment>Developer tools screen (reliability surface): verdicts held control label.</comment>
@@ -4253,7 +3573,7 @@
     <comment>Developer tools screen: developer.</comment>
   </data>
   <data name="developer_description" xml:space="preserve">
-    <value>用于诊断连接卡顿的工具。这些工具会作用于当前连接。</value>
+    <value>用于诊断连接卡顿的工具。</value>
     <comment>Developer tools screen: developer description.</comment>
   </data>
   <data name="developer_disconnected" xml:space="preserve">
@@ -5583,6 +4903,10 @@
   <data name="extension_waiting_for_provider_held" xml:space="preserve">
     <value>在有提供商响应或您断开连接之前，此浏览器中的页面不会加载。</value>
     <comment>Browser extension popup, under the Disconnect button while the status line reads Finding providers… (conn_finding_providers): the browser is connected, the extension's proxy is set, and no provider answers through it. The extension keeps the proxy set, so pages fail rather than load without URnetwork, until a provider answers or the user presses Disconnect. Worded like extension_out_of_data_held.</comment>
+  </data>
+  <data name="extension_waiting_pick_location" xml:space="preserve">
+    <value>您也可以在列表中选择其他位置或“最佳可用提供商”。</value>
+    <comment>Browser extension popup, under extension_waiting_for_provider_held while the browser is connected at a location the user chose and no provider answers there: the way out besides waiting and Disconnect. The list of locations is beside it, with best_available_provider first, which the sentence names in that entry's own words. Nothing changes until the user picks one.</comment>
   </data>
   <data name="extension_webrtc_not_limited" xml:space="preserve">
     <value>URnetwork 无法在此浏览器中限制 WebRTC，因此网站仍可通过 WebRTC 看到您的真实 IP 地址。</value>
@@ -9951,6 +9275,10 @@
     <value>请粘贴完整的绑定数据：包含 binding 和 client_signature 的 JSON。</value>
     <comment>App top200: unparseable paste</comment>
   </data>
+  <data name="site_app_top200_bad_start_epoch" xml:space="preserve">
+    <value>起始纪元必须为 {}。</value>
+    <comment>App top200: the first epoch typed isn't one a binding can start with. {epochs} is one epoch number, or a few joined with or</comment>
+  </data>
   <data name="site_app_top200_binding_incomplete" xml:space="preserve">
     <value>设备签名和 hotkey 签名均验证通过后，将显示 calldata。</value>
     <comment>App top200: binding not complete</comment>
@@ -10012,8 +9340,8 @@
     <comment>App top200 limits: at most 7 devices per fleet draw ahead into the validator's measured cohort (cohort 1,500 over 200 seats); a bound device outside it has left the pool and earns nothing</comment>
   </data>
   <data name="site_app_top200_limit_pay" xml:space="preserve">
-    <value>席位只有在 SN25 验证者调整权重时才有收益，并按您的分数而非排名分配。所有入选的设备群共享一个通道：第 8 个纪元之前为矿工释放量的 3%，从第 8 个纪元起为 5%。</value>
-    <comment>App top200 limits: a spot pays only while the validator steers, in proportion to EMA score and not rank; the head channel is 3% of miner emission before epoch 8 and 5% from epoch 8, when capture the flag splits the providers' tenth pool 4/10, CTF 1/10, head 5/10 (sn CAPTURETHEFLAG.md §2.1)</comment>
+    <value>席位只有在 SN25 验证者调整权重时才有收益，并按您的分数而非排名分配。所有入选的设备群共享一个通道：夺旗启动之前为矿工释放量的 3%，启动后为 5%。</value>
+    <comment>App top200 limits: a spot pays only while the validator steers, in proportion to EMA score and not rank; the head channel is 3% of miner emission until capture the flag's first epoch (fixed by its signed settlement amendment) and 5% from it, when the providers' tenth is split pool 4/10, CTF 1/10, head 5/10 (sn CAPTURETHEFLAG.md §2.1)</comment>
   </data>
   <data name="site_app_top200_limit_republish" xml:space="preserve">
     <value>如果您之前已发布过，可能需要重新发布。旧格式的承诺不会被镜像，超过 14 天的镜像也无法绑定。</value>
@@ -10074,6 +9402,18 @@
   <data name="site_app_top200_signatures_added" xml:space="preserve">
     <value>已添加 {count} 台设备</value>
     <comment>App top200: progress</comment>
+  </data>
+  <data name="site_app_top200_starts_epoch" xml:space="preserve">
+    <value>您的席位从第 {0} 个纪元开始生效，大约在 {1}。</value>
+    <comment>App top200: status headline for a network whose Top 200 binding is on record and starts later than the next settlement epoch. {epoch} is the epoch's number, {date} an estimated local date without a time; a Russian date ends in a period itself, so it can't end the sentence. 'Spot' is the word of claim_your_spot</comment>
+  </data>
+  <data name="site_app_top200_starts_epoch_undated" xml:space="preserve">
+    <value>您的席位从第 {} 个纪元开始生效。</value>
+    <comment>App top200: site_app_top200_starts_epoch while the epoch's date isn't known. {epoch} is the epoch's number</comment>
+  </data>
+  <data name="site_app_top200_starts_next" xml:space="preserve">
+    <value>您的席位从下一个纪元开始生效。</value>
+    <comment>App top200: status headline for a network whose Top 200 binding is on record and starts with the next settlement epoch. 'Spot' is the word of claim_your_spot</comment>
   </data>
   <data name="site_app_top200_step_bind" xml:space="preserve">
     <value>每台提供者设备各自签署自己的绑定。请在下方根据您的设备群清单生成绑定，并将每个绑定复制到对应设备。在 URnetwork 应用中打开 收益 › 前 200 名 › 签署设备群绑定，粘贴绑定，核对设备群 ID、hotkey 和纪元后签名，再将应用显示的数据粘贴到此处。在 CLI 提供者上，请改为运行 provider fleet sign，并提供设备群清单、该设备的客户端密钥种子（~/.urnetwork/.provider.key）和有效纪元，然后粘贴其输出的 JSON。两种方式都不发送任何内容，种子始终留在设备上。provider fleet bind 则会一步完成签名，并从您自己的 EVM 密钥提交。</value>
@@ -11241,11 +10581,11 @@
   </data>
   <data name="slow_internet" xml:space="preserve">
     <value>网速较慢</value>
-    <comment>Status label while the user's own network is slowing traffic (URnetwork measured a high upload or download delay). Shown in the amber pill at the top of the connect screen (also the Mac toolbar and menu bar, and the Windows and Linux connect page), as the title of the details sheet that pill opens, as the Live Activity title on the iPhone Lock Screen and expanded Dynamic Island, and as the Android VPN notification title. It describes the user's internet connection, not a URnetwork fault. Keep it short: it sits in a small pill beside an icon.</comment>
+    <comment>Status label while the user's own network is slowing traffic (URnetwork measured a high upload or download delay). Shown in the amber pill at the top of the connect screen (also the Mac toolbar and menu bar, and the Windows and Linux connect page), as the title of the details sheet that pill opens, as the title of the iPhone notification, and as the Android VPN notification title. It describes the user's internet connection, not a URnetwork fault. Keep it short: it sits in a small pill beside an icon.</comment>
   </data>
   <data name="slow_internet_download_delay" xml:space="preserve">
     <value>下载延迟</value>
-    <comment>Label for the measured download delay (for example 640 ms or 1.2 s, with the download rate when it is limited) in the slow-internet details sheet, the expanded Dynamic Island and Lock Screen Live Activity, the Android VPN notification, and the Windows and Linux tray and notification. Download = traffic this device receives. Keep it short: it labels a number in a small box.</comment>
+    <comment>Label for the measured download delay (for example 640 ms or 1.2 s, with the download rate when it is limited) in the slow-internet details sheet, the Android VPN notification, and the Windows and Linux tray and notification. Download = traffic this device receives. Keep it short: it labels a number in a small box.</comment>
   </data>
   <data name="slow_internet_fallback" xml:space="preserve">
     <value>备用连接</value>
@@ -11261,7 +10601,7 @@
   </data>
   <data name="slow_internet_fallback_title" xml:space="preserve">
     <value>正在使用较慢的备用连接</value>
-    <comment>Title of the slow-internet details sheet, the iPhone Live Activity and the Android VPN notification while URnetwork is on a slower fallback (backup) connection because its usual connection isn't available on the current network. Replaces "Slow internet" in that case.</comment>
+    <comment>Title of the slow-internet details sheet, the iPhone notification and the Android VPN notification while URnetwork is on a slower fallback (backup) connection because its usual connection isn't available on the current network. Replaces "Slow internet" in that case.</comment>
   </data>
   <data name="slow_internet_notify_toggle" xml:space="preserve">
     <value>网速较慢时通知我</value>
@@ -11273,23 +10613,19 @@
   </data>
   <data name="slow_internet_recovered" xml:space="preserve">
     <value>网速已恢复正常</value>
-    <comment>Title shown for about 3 seconds when a slow-internet episode ends, just before the indicator goes away: in the iPhone Live Activity (Lock Screen and Dynamic Island), the Android VPN notification, and the Windows and Linux notification.</comment>
+    <comment>Title shown for about 3 seconds when a slow-internet episode ends, just before the indicator goes away: in the app, the Android VPN notification, and the Windows and Linux notification.</comment>
   </data>
   <data name="slow_internet_recovered_detail" xml:space="preserve">
     <value>延迟已消除</value>
     <comment>Subtitle under "Internet back to normal" in the brief recovered state at the end of a slow-internet episode: the upload and download delays URnetwork measured are gone.</comment>
   </data>
-  <data name="slow_internet_short" xml:space="preserve">
-    <value>网速慢</value>
-    <comment>The one-word form of "Slow internet" in the iPhone Dynamic Island's compact view (trailing side, beside the small tunnel icon, in amber). There is room for only a few characters, so use the shortest natural word for slow.</comment>
-  </data>
   <data name="slow_internet_still_connected" xml:space="preserve">
     <value>URnetwork 仍保持连接</value>
-    <comment>Subtitle under the slow-internet title in the iPhone Live Activity and the Android VPN notification: reassures the user that the VPN has not dropped even though traffic is slow.</comment>
+    <comment>Subtitle under the slow-internet title in the iPhone notification and the Android VPN notification: reassures the user that the VPN has not dropped even though traffic is slow.</comment>
   </data>
   <data name="slow_internet_upload_delay" xml:space="preserve">
     <value>上传延迟</value>
-    <comment>Label for the measured upload delay (for example 640 ms or 1.2 s, with the upload rate when it is limited) in the slow-internet details sheet, the expanded Dynamic Island and Lock Screen Live Activity, the Android VPN notification, and the Windows and Linux tray and notification. Upload = traffic this device sends. Keep it short: it labels a number in a small box.</comment>
+    <comment>Label for the measured upload delay (for example 640 ms or 1.2 s, with the upload rate when it is limited) in the slow-internet details sheet, the Android VPN notification, and the Windows and Linux tray and notification. Upload = traffic this device sends. Keep it short: it labels a number in a small box.</comment>
   </data>
   <data name="sn_claim_now_failed" xml:space="preserve">
     <value>无法提交领取请求。请稍后重试。</value>

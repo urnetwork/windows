@@ -160,7 +160,7 @@
     <comment>Settings: switch that turns advanced mode on.</comment>
   </data>
   <data name="adv_advanced_mode_note" xml:space="preserve">
-    <value>Pokazuje surowe wartości, identyfikatory, inspektor połączenia i ustawienia niezawodności w całej aplikacji.</value>
+    <value>Pokazuje surowe wartości, identyfikatory i inspektor połączenia w całej aplikacji.</value>
     <comment>Settings: explanation under the advanced mode switch.</comment>
   </data>
   <data name="adv_allow_host" xml:space="preserve">
@@ -3064,42 +3064,6 @@ właściwy sposób</value>
     <value>Wpisz {}, aby potwierdzić.</value>
     <comment>Delete account dialog: asks the user to type the network name back before the delete button enables. {network} is the account's network name.</comment>
   </data>
-  <data name="dev_action_declined" xml:space="preserve">
-    <value>Bez zmian: SDK odrzuciło tę akcję.</value>
-    <comment>Developer page: report line when the SDK refused a requested action.</comment>
-  </data>
-  <data name="dev_actions_are_requests" xml:space="preserve">
-    <value>Akcje są żądaniami: sprawdzaj ich skutek w pomiarach i wierszach wyjść, które odświeżają się poniżej.</value>
-    <comment>Developer page: note that the action buttons only request changes.</comment>
-  </data>
-  <data name="dev_affinity_max_time" xml:space="preserve">
-    <value>Maksymalny wiek powinowactwa</value>
-    <comment>Developer tools: maximum original connection creation age for healthy ordinary-flow affinity, edited as a duration.</comment>
-  </data>
-  <data name="dev_affinity_max_time_detail" xml:space="preserve">
-    <value>Dla zwykłych nowych połączeń używaj ponownie tylko zdrowego wyjścia IP/domeny, jeśli czas od utworzenia pierwotnego połączenia jest krótszy niż ten limit. Domyślnie: 1 minuta. Zero lub wartość ujemna wyłącza ponowne użycie. Wyjścia z ostrzeżeniem lub niesprawne zawsze uruchamiają wyścig. Istniejące połączenia i jawne przypięcia nie zmieniają się.</value>
-    <comment>Developer tools: strict healthy-donor age cap, disabled values, default and unaffected existing connections/pins.</comment>
-  </data>
-  <data name="dev_affinity_performance" xml:space="preserve">
-    <value>Powinowactwo według wydajności</value>
-    <comment>Developer tools screen (reliability surface): performance-aware affinity control label.</comment>
-  </data>
-  <data name="dev_affinity_performance_detail" xml:space="preserve">
-    <value>Waży nowe wyścigi TLS według szczytowej szybkości potwierdzonych bajtów każdego dostawcy względem jego deklarowanej przepustowości. W granicach limitu wieku powinowactwa dostawcy o niskich pomiarach ustępują w wyścigu. Istniejące połączenia i jawne przypięcia pozostają bez zmian</value>
-    <comment>Developer tools screen: explanatory subtext under the performance-aware affinity control.</comment>
-  </data>
-  <data name="dev_affinity_sticky" xml:space="preserve">
-    <value>Trwałe powinowactwo witryny</value>
-    <comment>Developer tools screen (reliability surface): affinity sticky control label.</comment>
-  </data>
-  <data name="dev_affinity_sticky_detail" xml:space="preserve">
-    <value>Nowe połączenia witryny zostają na wyjściu, którego używają już wcześniejsze, nawet ponad limit przepływów, aby obciążona witryna zachowała jeden wyjściowy adres IP. Limit nadal decyduje, które wyjścia przyjmują nowe witryny. Wyłączenie przywraca ścisły limit</value>
-    <comment>Developer tools screen: explanatory subtext under the 'affinity sticky' control.</comment>
-  </data>
-  <data name="dev_all" xml:space="preserve">
-    <value>Wszystkie</value>
-    <comment>Developer page: what a setting's 0 means when it probes every host ('Probe hosts per pass').</comment>
-  </data>
   <data name="dev_app_version" xml:space="preserve">
     <value>Wersja aplikacji</value>
     <comment>Developer page: label of the app version row.</comment>
@@ -3107,14 +3071,6 @@ właściwy sposób</value>
   <data name="dev_behaviour" xml:space="preserve">
     <value>Zachowanie</value>
     <comment>Developer tools screen (reliability surface): behaviour control label.</comment>
-  </data>
-  <data name="dev_blackhole_receive" xml:space="preserve">
-    <value>Dłużej trzymaj milczących dostawców</value>
-    <comment>Developer tools screen (reliability surface): blackhole receive control label.</comment>
-  </data>
-  <data name="dev_blackhole_receive_detail" xml:space="preserve">
-    <value>Jak długo dostawca, który nadal potwierdza ruch, może niczego nie zwracać, zanim zostanie odrzucony. Wyłączenie trzyma ich, dopóki nie przestaną potwierdzać</value>
-    <comment>Developer tools screen: explanatory subtext under the 'blackhole receive' control.</comment>
   </data>
   <data name="dev_blast_radius" xml:space="preserve">
     <value>Zasięg awarii</value>
@@ -3127,30 +3083,6 @@ właściwy sposób</value>
   <data name="dev_blast_radius_value" xml:space="preserve">
     <value>Na awarię: {}</value>
     <comment>Developer tools screen: formatted value readout for 'blast radius'.</comment>
-  </data>
-  <data name="dev_busy_probe" xml:space="preserve">
-    <value>Sprawdzaj zablokowane wyjścia przed odrzuceniem</value>
-    <comment>Developer tools screen (reliability surface): busy probe control label.</comment>
-  </data>
-  <data name="dev_busy_probe_budget" xml:space="preserve">
-    <value>Oczekiwanie sondy zajętości</value>
-    <comment>Developer tools screen (reliability surface): busy probe budget control label.</comment>
-  </data>
-  <data name="dev_busy_probe_budget_detail" xml:space="preserve">
-    <value>Jak długo sonda blokady czeka na odpowiedź, zanim wyda wyrok. Wyłączenie używa połowy progu blokady</value>
-    <comment>Developer tools screen: explanatory subtext under the 'busy probe budget' control.</comment>
-  </data>
-  <data name="dev_busy_probe_detail" xml:space="preserve">
-    <value>Gdy wyjście się zablokuje, przed wyrokiem dostaje jeden ping. Przeciążone, ale żywe wyjście odpowiada i zachowuje swoje przepływy; martwe i tak zostaje odrzucone. Wyłączenie skazuje po przekroczeniu progu blokady</value>
-    <comment>Developer tools screen: explanatory subtext under the 'busy probe' control.</comment>
-  </data>
-  <data name="dev_busy_probe_wait" xml:space="preserve">
-    <value>Oczekiwanie sondy zajętości</value>
-    <comment>Developer page: label of the 'Busy probe wait' setting.</comment>
-  </data>
-  <data name="dev_busy_probe_wait_detail" xml:space="preserve">
-    <value>Jak długo sonda blokady czeka na odpowiedź, zanim wyda wyrok, w ms. Wyłączenie używa połowy progu blokady</value>
-    <comment>Developer page: the explanation under the 'Busy probe wait' setting.</comment>
   </data>
   <data name="dev_busy_probes" xml:space="preserve">
     <value>Sondy zajętości</value>
@@ -3180,22 +3112,6 @@ właściwy sposób</value>
     <value>Czyszczenie logów…</value>
     <comment>Developer tools screen: the clear-logs action's label while it runs.</comment>
   </data>
-  <data name="dev_cluster_affinity" xml:space="preserve">
-    <value>Grupuj adresy IP według witryny</value>
-    <comment>Developer tools screen (reliability surface): cluster affinity control label.</comment>
-  </data>
-  <data name="dev_cluster_affinity_detail" xml:space="preserve">
-    <value>Trzyma witrynę na jednym wyjściu, gdy jej nazwa hosta nie jest widoczna</value>
-    <comment>Developer tools screen: explanatory subtext under the 'cluster affinity' control.</comment>
-  </data>
-  <data name="dev_col_actions" xml:space="preserve">
-    <value>Akcje</value>
-    <comment>Developer page: table column header for the per-row action buttons.</comment>
-  </data>
-  <data name="dev_col_connect" xml:space="preserve">
-    <value>Połączenie</value>
-    <comment>Developer page: table column header for the connect timing.</comment>
-  </data>
   <data name="dev_col_destination" xml:space="preserve">
     <value>Miejsce docelowe</value>
     <comment>Developer page: table column header for a destination host.</comment>
@@ -3212,69 +3128,21 @@ właściwy sposób</value>
     <value>Przepływy</value>
     <comment>Developer page: table column header for the number of flows.</comment>
   </data>
-  <data name="dev_col_kind" xml:space="preserve">
-    <value>Rodzaj</value>
-    <comment>Developer page: table column header for the probe kind.</comment>
-  </data>
-  <data name="dev_col_outcome" xml:space="preserve">
-    <value>Wynik</value>
-    <comment>Developer page: table column header for a probe outcome.</comment>
-  </data>
   <data name="dev_col_state" xml:space="preserve">
     <value>Stan</value>
     <comment>Developer page: table column header for an exit state.</comment>
-  </data>
-  <data name="dev_col_target" xml:space="preserve">
-    <value>Cel</value>
-    <comment>Developer page: table column header for a probe target.</comment>
   </data>
   <data name="dev_col_tier" xml:space="preserve">
     <value>Poziom</value>
     <comment>Developer page: table column header for an exit tier.</comment>
   </data>
-  <data name="dev_col_total" xml:space="preserve">
-    <value>Łącznie</value>
-    <comment>Developer page: table column header for the total timing.</comment>
-  </data>
   <data name="dev_col_window" xml:space="preserve">
     <value>Okno</value>
     <comment>Developer page: table column header for the measurement window.</comment>
   </data>
-  <data name="dev_comparative_connect" xml:space="preserve">
-    <value>Wcześnie przerywaj martwe połączenia</value>
-    <comment>Developer tools screen (reliability surface): comparative connect control label.</comment>
-  </data>
-  <data name="dev_comparative_connect_detail" xml:space="preserve">
-    <value>Wcześniej odrzuca wyjście, które niczego nie nawiązało, gdy dwa siostrzane wyjścia odbierają. Wyłączenie czeka pełny 30-sekundowy próg połączenia</value>
-    <comment>Developer tools screen: explanatory subtext under the 'comparative connect' control.</comment>
-  </data>
   <data name="dev_connect_for_live_tools" xml:space="preserve">
     <value>Połącz się, aby używać narzędzi aktywnego połączenia. Diagnostyka poniżej działa w obu przypadkach.</value>
     <comment>Developer page (Apple): note shown while disconnected.</comment>
-  </data>
-  <data name="dev_corroborate_silent_exits" xml:space="preserve">
-    <value>Potwierdzaj milczące wyjścia</value>
-    <comment>Developer page: label of the 'Corroborate silent exits' setting.</comment>
-  </data>
-  <data name="dev_corroborate_silent_exits_detail" xml:space="preserve">
-    <value>Ile różnych celów musi milczeć, zanim wyjście zostanie skazane za brak odbioru, aby jedna martwa witryna nie mogła usunąć działającego wyjścia</value>
-    <comment>Developer page: the explanation under the 'Corroborate silent exits' setting.</comment>
-  </data>
-  <data name="dev_count_affected" xml:space="preserve">
-    <value>dotyczy</value>
-    <comment>Developer page: suffix after a count of affected flows.</comment>
-  </data>
-  <data name="dev_cut_dead_connects_early" xml:space="preserve">
-    <value>Wcześnie przerywaj martwe połączenia</value>
-    <comment>Developer page: label of the 'Cut dead connects early' setting.</comment>
-  </data>
-  <data name="dev_cut_dead_connects_early_detail" xml:space="preserve">
-    <value>Wcześniej odrzuca wyjście, które niczego nie nawiązało, gdy dwa siostrzane wyjścia odbierają, w ms. Wyłączenie czeka pełny 30-sekundowy próg połączenia</value>
-    <comment>Developer page: the explanation under the 'Cut dead connects early' setting.</comment>
-  </data>
-  <data name="dev_declined_exit" xml:space="preserve">
-    <value>Bez zmian: SDK odrzuciło to wyjście</value>
-    <comment>Developer page: report line when the SDK refused an exit action.</comment>
   </data>
   <data name="dev_destinations" xml:space="preserve">
     <value>Miejsca docelowe</value>
@@ -3288,14 +3156,6 @@ właściwy sposób</value>
     <value>Deweloper</value>
     <comment>Developer page: page title.</comment>
   </data>
-  <data name="dev_dial_failure_rerace" xml:space="preserve">
-    <value>Ponawiaj odrzucone połączenia gdzie indziej</value>
-    <comment>Developer tools screen (reliability surface): dial failure rerace control label.</comment>
-  </data>
-  <data name="dev_dial_failure_rerace_detail" xml:space="preserve">
-    <value>Gdy dostawca nie może dotrzeć do witryny, przenosi połączenie na inne wyjście, zamiast zostawiać je zawieszone</value>
-    <comment>Developer tools screen: explanatory subtext under the 'dial failure rerace' control.</comment>
-  </data>
   <data name="dev_dial_failures" xml:space="preserve">
     <value>Błędy połączeń dostawców</value>
     <comment>Developer tools screen (reliability surface): dial failures control label.</comment>
@@ -3303,38 +3163,6 @@ właściwy sposób</value>
   <data name="dev_dial_failures_detail" xml:space="preserve">
     <value>Ile razy dostawca zgłosił, że nie mógł otworzyć połączenia do celu</value>
     <comment>Developer tools screen: explanatory subtext under the 'dial failures' control.</comment>
-  </data>
-  <data name="dev_drop_exit" xml:space="preserve">
-    <value>Odrzuć</value>
-    <comment>Developer tools screen (reliability surface): drop exit control label.</comment>
-  </data>
-  <data name="dev_drop_stalled_exits_fast" xml:space="preserve">
-    <value>Szybko odrzucaj zablokowane wyjścia</value>
-    <comment>Developer page: label of the 'Drop stalled exits fast' setting.</comment>
-  </data>
-  <data name="dev_drop_stalled_exits_fast_detail" xml:space="preserve">
-    <value>Jak długo wyjście może przestać dostarczać, zanim zostanie odrzucone, w ms. Wyłączenie czeka 30 s</value>
-    <comment>Developer page: the explanation under the 'Drop stalled exits fast' setting.</comment>
-  </data>
-  <data name="dev_dropped_exit" xml:space="preserve">
-    <value>Odrzucono wyjście</value>
-    <comment>Developer page: report line after an exit was dropped.</comment>
-  </data>
-  <data name="dev_effective_tier" xml:space="preserve">
-    <value>Obniżanie poziomu na żywo</value>
-    <comment>Developer tools screen (reliability surface): effective tier control label.</comment>
-  </data>
-  <data name="dev_effective_tier_detail" xml:space="preserve">
-    <value>Nieudane połączenia i przetrwane werdykty w ciągu sekundy spychają dostawcę w rankingu w dół; powrót wymaga minut bez błędów i potwierdzonego połączenia</value>
-    <comment>Developer tools screen: explanatory subtext under the 'effective tier' control.</comment>
-  </data>
-  <data name="dev_evaluation_pool" xml:space="preserve">
-    <value>Kandydaci oceniani na miejsce</value>
-    <comment>Developer tools screen (reliability surface): evaluation pool control label.</comment>
-  </data>
-  <data name="dev_evaluation_pool_detail" xml:space="preserve">
-    <value>Ilu dostawców rozszerzenie okna pinguje i ocenia na każde potrzebne miejsce, zostawiając najlepszych. 1 ocenia dokładnie tyle, ile trzeba</value>
-    <comment>Developer tools screen: explanatory subtext under the 'evaluation pool' control.</comment>
   </data>
   <data name="dev_exit_dial_failures" xml:space="preserve">
     <value>Nieudane połączenia: {}</value>
@@ -3355,10 +3183,6 @@ właściwy sposób</value>
   <data name="dev_exits" xml:space="preserve">
     <value>Wyjścia</value>
     <comment>Developer tools screen (reliability surface): exits control label.</comment>
-  </data>
-  <data name="dev_exits_actions_detail" xml:space="preserve">
-    <value>„Odrzuć”, „Zablokuj” i „Przetasuj” celowo i natychmiast pogarszają aktywne połączenie. Nic tutaj nie trafia do kolejki ani nie jest ponawiane: nieudana akcja jest zgłaszana, a nie powtarzana.</value>
-    <comment>Developer page: explanation of the drop, stall and shuffle actions.</comment>
   </data>
   <data name="dev_export_all_logs" xml:space="preserve">
     <value>Eksportuj wszystkie logi (surowe)</value>
@@ -3408,14 +3232,6 @@ właściwy sposób</value>
     <value>Eksportowanie…</value>
     <comment>Developer tools screen: progress label shown while a diagnostic bundle is being exported.</comment>
   </data>
-  <data name="dev_fast_first_exit_poll" xml:space="preserve">
-    <value>Szybkie odpytywanie pierwszego wyjścia</value>
-    <comment>Developer page: label of the 'Fast first-exit poll' setting.</comment>
-  </data>
-  <data name="dev_fast_first_exit_poll_detail" xml:space="preserve">
-    <value>Jak często łączący się przepływ ponownie sprawdza puste okno, w ms, aby pierwsze żądanie wyszło zaraz po pojawieniu się pierwszego wyjścia. Wyłączenie czeka na 2-sekundowy rytm ponowień</value>
-    <comment>Developer page: the explanation under the 'Fast first-exit poll' setting.</comment>
-  </data>
   <data name="dev_flows_opened" xml:space="preserve">
     <value>Otwarte przepływy</value>
     <comment>Developer tools screen (reliability surface): flows opened control label.</comment>
@@ -3444,64 +3260,8 @@ właściwy sposób</value>
     <value>Ile z tych awarii przeniesiono po cichu, zamiast zostawić je zawieszone</value>
     <comment>Developer tools screen: explanatory subtext under the 'flows reraced' control.</comment>
   </data>
-  <data name="dev_follow_benched_exits" xml:space="preserve">
-    <value>Podążaj za wyjściami na ławce</value>
-    <comment>Developer page: label of the 'Follow benched exits' setting.</comment>
-  </data>
-  <data name="dev_follow_benched_exits_detail" xml:space="preserve">
-    <value>Wyjście w kwarantannie zachowuje nowe połączenia swoich witryn na początku ławki, gdy werdykt jest najmniej pewny. Nowe witryny nadal go unikają</value>
-    <comment>Developer page: the explanation under the 'Follow benched exits' setting.</comment>
-  </data>
-  <data name="dev_follow_window" xml:space="preserve">
-    <value>Okno podążania</value>
-    <comment>Developer page: label of the 'Follow window' setting.</comment>
-  </data>
-  <data name="dev_follow_window_detail" xml:space="preserve">
-    <value>Jak długo od początku ławki nowe połączenia witryny nadal podążają za swoim wyjściem, w ms. Wyłączenie rozprasza od razu</value>
-    <comment>Developer page: the explanation under the 'Follow window' setting.</comment>
-  </data>
-  <data name="dev_formation_poll" xml:space="preserve">
-    <value>Szybkie odpytywanie pierwszego wyjścia</value>
-    <comment>Developer tools screen (reliability surface): formation poll control label.</comment>
-  </data>
-  <data name="dev_formation_poll_detail" xml:space="preserve">
-    <value>Jak często łączący się przepływ ponownie sprawdza puste okno, aby pierwsze żądanie wyszło zaraz po pojawieniu się pierwszego wyjścia. Wyłączenie czeka na 2-sekundowy rytm ponowień</value>
-    <comment>Developer tools screen: explanatory subtext under the 'formation poll' control.</comment>
-  </data>
-  <data name="dev_group_follow" xml:space="preserve">
-    <value>Podążaj za wyjściami na ławce</value>
-    <comment>Developer tools screen (reliability surface): group follow control label.</comment>
-  </data>
-  <data name="dev_group_follow_compat_detail" xml:space="preserve">
-    <value>Starsze ustawienie zgodności, nie obejście kontroli stanu. Zwykłe nowe połączenia nigdy nie używają ponownie wyjść z ostrzeżeniem lub niesprawnych; zawsze rozpoczynają nowy wyścig dostawców. Istniejące połączenia i jawne przypięcia nie zmieniają się.</value>
-    <comment>Developer tools: both legacy group-follow controls are not ordinary fresh-flow health overrides.</comment>
-  </data>
-  <data name="dev_group_follow_detail" xml:space="preserve">
-    <value>Wyjście w kwarantannie zachowuje nowe połączenia swoich witryn na początku ławki, gdy werdykt jest najmniej pewny, aby ławka nie rozdzieliła wyjściowego IP witryny. Nowe witryny nadal go unikają. Wyłączenie je rozprasza</value>
-    <comment>Developer tools screen: explanatory subtext under the 'group follow' control.</comment>
-  </data>
-  <data name="dev_group_follow_window" xml:space="preserve">
-    <value>Okno podążania</value>
-    <comment>Developer tools screen (reliability surface): group follow window control label.</comment>
-  </data>
-  <data name="dev_group_follow_window_ms_detail" xml:space="preserve">
-    <value>Jak długo od początku ławki nowe połączenia witryny nadal podążają za swoim wyjściem, w ms — wczesne ławki to zwykle fałszywe alarmy; ta, która trwa, zmierza do usunięcia i przestaje przyjmować przepływy. Wyłączenie rozprasza od razu</value>
-    <comment>Developer page (Apple): the explanation under the 'Follow window' setting, with its unit.</comment>
-  </data>
-  <data name="dev_heartbeat" xml:space="preserve">
-    <value>Puls stanu</value>
-    <comment>Developer tools screen (reliability surface): heartbeat control label.</comment>
-  </data>
-  <data name="dev_heartbeat_detail" xml:space="preserve">
-    <value>Jak często do logu trafia jeden wiersz podsumowujący bieżący stan, do późniejszej analizy. Wyłączenie go wycisza; krótszy wyłapie przejście, dłuższy zachowa więcej bufora</value>
-    <comment>Developer tools screen: explanatory subtext under the 'heartbeat' control.</comment>
-  </data>
-  <data name="dev_heartbeat_ms_detail" xml:space="preserve">
-    <value>Jak często do logu trafia jeden wiersz podsumowujący bieżący stan, do późniejszej analizy, w ms. Wyłączenie go wycisza; krótszy wyłapie przejście, dłuższy zachowa więcej bufora</value>
-    <comment>Developer page (Apple): the explanation under the 'State heartbeat' setting, with its unit.</comment>
-  </data>
   <data name="dev_intro" xml:space="preserve">
-    <value>Narzędzia do diagnozowania zawieszeń połączenia. Działają na aktywnym połączeniu.</value>
+    <value>Narzędzia do diagnozowania zawieszeń połączenia.</value>
     <comment>Developer page: intro line under the title.</comment>
   </data>
   <data name="dev_ip_family" xml:space="preserve">
@@ -3535,22 +3295,6 @@ właściwy sposób</value>
   <data name="dev_ip_family_force6_detail" xml:space="preserve">
     <value>Połączenia sterujące używają tylko IPv6. Wyłącz to, jeśli aplikacja nie może połączyć się z serwerem.</value>
     <comment>Developer screen: detail line of the IPv6-only option.</comment>
-  </data>
-  <data name="dev_keep_quiet_providers_longer" xml:space="preserve">
-    <value>Dłużej trzymaj milczących dostawców</value>
-    <comment>Developer page: label of the 'Keep quiet providers longer' setting.</comment>
-  </data>
-  <data name="dev_keep_quiet_providers_longer_detail" xml:space="preserve">
-    <value>Jak długo dostawca, który nadal potwierdza ruch, może niczego nie zwracać, zanim zostanie odrzucony, w ms. Wyłączenie trzyma ich, dopóki nie przestaną potwierdzać</value>
-    <comment>Developer page: the explanation under the 'Keep quiet providers longer' setting.</comment>
-  </data>
-  <data name="dev_load_corroboration" xml:space="preserve">
-    <value>Potwierdzanie obciążeniem</value>
-    <comment>Developer tools screen (reliability surface): load corroboration control label.</comment>
-  </data>
-  <data name="dev_load_corroboration_detail" xml:space="preserve">
-    <value>Dodatkowe milczące cele wymagane na każdą taką liczbę przepływów, zanim zajęte wyjście trafi na ławkę na podstawie słabych dowodów: wyjście z 24 przepływami przy 8 wymaga 3 milczących witryn, nie 2. Wyłączenie zachowuje stałe minimum</value>
-    <comment>Developer tools screen: explanatory subtext under the 'load corroboration' control.</comment>
   </data>
   <data name="dev_log_verbosity" xml:space="preserve">
     <value>Szczegółowość logów</value>
@@ -3596,22 +3340,6 @@ właściwy sposób</value>
     <value>Logi zapisują twój prawdziwy ruch</value>
     <comment>Developer tools screen: title for the detailed traffic logging privacy warning.</comment>
   </data>
-  <data name="dev_longer_tcp_idle_timeout" xml:space="preserve">
-    <value>Dłuższy limit bezczynności TCP</value>
-    <comment>Developer page: label of the 'Longer TCP idle timeout' setting.</comment>
-  </data>
-  <data name="dev_longer_tcp_idle_timeout_detail" xml:space="preserve">
-    <value>Jak długo połączenie TCP może być bezczynne, w ms. Wyłączenie używa limitu UDP</value>
-    <comment>Developer page: the explanation under the 'Longer TCP idle timeout' setting.</comment>
-  </data>
-  <data name="dev_max_flows_per_exit" xml:space="preserve">
-    <value>Maks. połączeń na wyjście</value>
-    <comment>Developer tools screen (reliability surface): max flows per exit control label.</comment>
-  </data>
-  <data name="dev_max_flows_per_exit_detail" xml:space="preserve">
-    <value>Utrata wyjścia zrywa każde połączenie na nim. Niższa wartość rozkłada szkody; witryna może wtedy używać więcej niż jednego wyjściowego IP</value>
-    <comment>Developer tools screen: explanatory subtext under the 'max flows per exit' control.</comment>
-  </data>
   <data name="dev_measure_none" xml:space="preserve">
     <value>Jeszcze nie ma awarii dostawców. Zablokuj wyjście poniżej, aby ją wywołać.</value>
     <comment>Developer tools screen (reliability surface): measure none control label.</comment>
@@ -3623,26 +3351,6 @@ właściwy sposób</value>
   <data name="dev_measurements_detail" xml:space="preserve">
     <value>Ile kosztuje awaria dostawcy. Zresetuj, uruchom test, odczytaj wynik.</value>
     <comment>Developer tools screen: explanatory subtext under the 'measurements' control.</comment>
-  </data>
-  <data name="dev_migrate" xml:space="preserve">
-    <value>Przenieś</value>
-    <comment>Developer page: button that migrates the live connection.</comment>
-  </data>
-  <data name="dev_migrate_exit" xml:space="preserve">
-    <value>Przenieś</value>
-    <comment>Developer tools screen (reliability surface): migrate exit control label.</comment>
-  </data>
-  <data name="dev_migrated_exit" xml:space="preserve">
-    <value>Przeniesiono wyjście</value>
-    <comment>Developer page: last-action report after moving an exit's flows to another exit; the exit's short id follows.</comment>
-  </data>
-  <data name="dev_min_blackhole_destinations" xml:space="preserve">
-    <value>Potwierdzaj milczące wyjścia</value>
-    <comment>Developer tools screen (reliability surface): min blackhole destinations control label.</comment>
-  </data>
-  <data name="dev_min_blackhole_destinations_detail" xml:space="preserve">
-    <value>Ile różnych celów musi milczeć, zanim wyjście zostanie skazane za brak odbioru, aby jedna martwa witryna nie mogła usunąć działającego wyjścia. Wyłączenie pozwala skazać na podstawie jednego celu</value>
-    <comment>Developer tools screen: explanatory subtext under the 'min blackhole destinations' control.</comment>
   </data>
   <data name="dev_never_came_back_value" xml:space="preserve">
     <value>{0} z {1}</value>
@@ -3660,141 +3368,13 @@ właściwy sposób</value>
     <value>Brak wyjść. Najpierw się połącz.</value>
     <comment>Developer tools screen (reliability surface): no exits control label.</comment>
   </data>
-  <data name="dev_no_probe_results" xml:space="preserve">
-    <value>Nie ma jeszcze wyników sond. Uruchom zestaw.</value>
-    <comment>Developer page: empty state of the probe results table.</comment>
-  </data>
   <data name="dev_no_provider_failures" xml:space="preserve">
     <value>Nie ma jeszcze awarii dostawców.</value>
     <comment>Developer page: empty state of the provider failures table.</comment>
   </data>
-  <data name="dev_not_applied" xml:space="preserve">
-    <value>Nie zastosowano: nie obowiązuje żadne nadpisanie niezawodności, które można zmienić.</value>
-    <comment>Developer page: report line when no reliability override is in force.</comment>
-  </data>
-  <data name="dev_not_issued" xml:space="preserve">
-    <value>Nie wysłano: nie ma aktywnej sesji, na którą można wpłynąć.</value>
-    <comment>Developer page: report line when there is no live session to act on.</comment>
-  </data>
-  <data name="dev_nothing_in_force" xml:space="preserve">
-    <value>Nie obowiązuje żadne nadpisanie niezawodności, więc sekcje ustawień są ukryte zamiast pokazywać zera. Pomiary i odczyt wyjść poniżej są na żywo.</value>
-    <comment>Developer page: note shown when no reliability override is in force.</comment>
-  </data>
-  <data name="dev_one_min" xml:space="preserve">
-    <value>1 (min.)</value>
-    <comment>Developer page: what a setting's 0 means when it falls back to the minimum of 1 ('Candidates evaluated per slot').</comment>
-  </data>
   <data name="dev_open_tools" xml:space="preserve">
     <value>Otwórz narzędzia deweloperskie</value>
     <comment>Developer tools screen (reliability surface): open tools control label.</comment>
-  </data>
-  <data name="dev_probe_all" xml:space="preserve">
-    <value>Sprawdź teraz wszystkie wyjścia</value>
-    <comment>Developer tools screen (reliability surface): probe all control label.</comment>
-  </data>
-  <data name="dev_probe_all_exits_now" xml:space="preserve">
-    <value>Sprawdź teraz wszystkie wyjścia</value>
-    <comment>Developer page: button that probes every exit now.</comment>
-  </data>
-  <data name="dev_probe_failed" xml:space="preserve">
-    <value>niepowodzenie</value>
-    <comment>Developer page: probe outcome, failed.</comment>
-  </data>
-  <data name="dev_probe_ok" xml:space="preserve">
-    <value>ok</value>
-    <comment>Developer page: probe outcome, ok.</comment>
-  </data>
-  <data name="dev_probe_providers" xml:space="preserve">
-    <value>Sprawdzaj dostawców</value>
-    <comment>Developer tools screen (reliability surface): probe providers control label.</comment>
-  </data>
-  <data name="dev_probe_providers_detail" xml:space="preserve">
-    <value>Kwalifikuje wyjścia, łącząc się przez nie z prawdziwymi witrynami. Odpowiedź potwierdza wyjście; cisza nigdy nie działa na jego niekorzyść</value>
-    <comment>Developer tools screen: explanatory subtext under the 'probe providers' control.</comment>
-  </data>
-  <data name="dev_probe_sample_hosts" xml:space="preserve">
-    <value>Sprawdzane hosty na przebieg</value>
-    <comment>Developer tools screen (reliability surface): probe sample hosts control label.</comment>
-  </data>
-  <data name="dev_probe_sample_hosts_detail" xml:space="preserve">
-    <value>Z iloma witrynami kontrolnymi jeden przebieg kwalifikacji łączy się przez wyjście. 0 sprawdza całą wbudowaną listę; mniejsza liczba przechodzi przez nią blokami</value>
-    <comment>Developer tools screen: explanatory subtext under the 'probe sample hosts' control.</comment>
-  </data>
-  <data name="dev_probe_silence_streak" xml:space="preserve">
-    <value>Seria cichych sond</value>
-    <comment>Developer page: label of the 'Probe silence streak' setting.</comment>
-  </data>
-  <data name="dev_probe_silence_streak_detail" xml:space="preserve">
-    <value>Ile kolejnych przebiegów sondowania wyjście może zbyć całkowitym milczeniem, zanim dostanie ostrzeżenie i zostanie wyłączone z przydzielania nowych przepływów. Tylko przydzielanie</value>
-    <comment>Developer page: the explanation under the 'Probe silence streak' setting.</comment>
-  </data>
-  <data name="dev_probe_silence_streak_long_detail" xml:space="preserve">
-    <value>Ile kolejnych przebiegów sondowania wyjście może zbyć całkowitym milczeniem, zanim dostanie ostrzeżenie i zostanie wyłączone z przydzielania nowych przepływów — to rekompensata za dostawców, którzy opuszczają sieć w trakcie sesji. Tylko przydzielanie: usuwanie nadal zależy od ruchu, a każdy znak życia zeruje serię</value>
-    <comment>Developer page (Apple): the explanation under the 'Probe silence streak' setting.</comment>
-  </data>
-  <data name="dev_probe_stalled_exits" xml:space="preserve">
-    <value>Sprawdzaj zablokowane wyjścia przed odrzuceniem</value>
-    <comment>Developer page: label of the 'Probe stalled exits before dropping' setting.</comment>
-  </data>
-  <data name="dev_probe_stalled_exits_detail" xml:space="preserve">
-    <value>Gdy wyjście się zablokuje, przed wyrokiem dostaje jeden ping. Przeciążone, ale żywe wyjście odpowiada i zachowuje swoje przepływy; martwe i tak zostaje odrzucone</value>
-    <comment>Developer page: the explanation under the 'Probe stalled exits before dropping' setting.</comment>
-  </data>
-  <data name="dev_probe_suite" xml:space="preserve">
-    <value>Zestaw sond</value>
-    <comment>Developer page: heading of the probe suite section.</comment>
-  </data>
-  <data name="dev_probe_suite_detail" xml:space="preserve">
-    <value>Łączy się z prawdziwymi celami przez aktywne połączenie i mierzy czas każdego etapu. Działa z domyślną konfiguracją samego SDK.</value>
-    <comment>Developer page: explanation of the probe suite.</comment>
-  </data>
-  <data name="dev_probe_suite_idle" xml:space="preserve">
-    <value>Nie działa.</value>
-    <comment>Developer page: probe suite status when it is not running.</comment>
-  </data>
-  <data name="dev_probe_suite_not_started" xml:space="preserve">
-    <value>Zestaw sond się nie uruchomił: brak aktywnej sesji albo jeden już działa.</value>
-    <comment>Developer page: report line when the probe suite could not start.</comment>
-  </data>
-  <data name="dev_probe_suite_running" xml:space="preserve">
-    <value>Działa.</value>
-    <comment>Developer page: probe suite status while it runs.</comment>
-  </data>
-  <data name="dev_probe_suite_start" xml:space="preserve">
-    <value>Uruchom zestaw sond</value>
-    <comment>Developer page: button that starts the probe suite.</comment>
-  </data>
-  <data name="dev_probe_suite_started" xml:space="preserve">
-    <value>Uruchomiono zestaw sond</value>
-    <comment>Developer page: report line after the probe suite started.</comment>
-  </data>
-  <data name="dev_probe_suite_stop" xml:space="preserve">
-    <value>Zatrzymaj</value>
-    <comment>Developer page: button that stops the probe suite.</comment>
-  </data>
-  <data name="dev_probe_suite_stopped" xml:space="preserve">
-    <value>Zatrzymano zestaw sond</value>
-    <comment>Developer page: report line after the probe suite stopped.</comment>
-  </data>
-  <data name="dev_probe_timeout" xml:space="preserve">
-    <value>Oczekiwanie sondy</value>
-    <comment>Developer tools screen (reliability surface): probe timeout control label.</comment>
-  </data>
-  <data name="dev_probe_timeout_detail" xml:space="preserve">
-    <value>Jak długo sonda kwalifikacyjna czeka na odpowiedź. Wyłączenie używa wbudowanych 4 s. Ogranicza tylko czekanie na dowód, nigdy nie skazuje</value>
-    <comment>Developer tools screen: explanatory subtext under the 'probe timeout' control.</comment>
-  </data>
-  <data name="dev_probe_wait" xml:space="preserve">
-    <value>Oczekiwanie sondy</value>
-    <comment>Developer page: label of the 'Probe wait' setting.</comment>
-  </data>
-  <data name="dev_probe_wait_detail" xml:space="preserve">
-    <value>Jak długo sonda kwalifikacyjna czeka na odpowiedź, w ms. Wyłączenie używa wbudowanych 4 s. Ogranicza tylko czekanie na dowód, nigdy nie skazuje</value>
-    <comment>Developer page: the explanation under the 'Probe wait' setting.</comment>
-  </data>
-  <data name="dev_probed_exits" xml:space="preserve">
-    <value>Sprawdzone wyjścia</value>
-    <comment>Developer page: heading of the probed exits table.</comment>
   </data>
   <data name="dev_probes" xml:space="preserve">
     <value>Sondy</value>
@@ -3811,14 +3391,6 @@ właściwy sposób</value>
   <data name="dev_quic_flows_rebound_value" xml:space="preserve">
     <value>{0} (zaakceptowane: {1} / połączone ponownie: {2})</value>
     <comment>Developer page: value of the QUIC flows that rebound: {count} total, {accepted} accepted, {redialed} re-dialed.</comment>
-  </data>
-  <data name="dev_quic_rebind" xml:space="preserve">
-    <value>Wiąż ponownie QUIC po utracie wyjścia</value>
-    <comment>Developer tools screen (reliability surface): quic rebind control label.</comment>
-  </data>
-  <data name="dev_quic_rebind_detail" xml:space="preserve">
-    <value>W trakcie usuwania ponownie przypina nawiązane przepływy QUIC do żywego wyjścia, zamiast je zrywać</value>
-    <comment>Developer tools screen: explanatory subtext under the 'quic rebind' control.</comment>
   </data>
   <data name="dev_recovery" xml:space="preserve">
     <value>Czas odzyskiwania</value>
@@ -3852,50 +3424,6 @@ właściwy sposób</value>
     <value>Odśwież</value>
     <comment>Developer tools screen (reliability surface): refresh control label.</comment>
   </data>
-  <data name="dev_release_stuck_retransmits" xml:space="preserve">
-    <value>Zwalniaj utknięte retransmisje</value>
-    <comment>Developer page: label of the 'Release stuck retransmits' setting.</comment>
-  </data>
-  <data name="dev_release_stuck_retransmits_detail" xml:space="preserve">
-    <value>Jak długo retransmisje są wstrzymywane, zanim jedna zostanie zwolniona, w ms. Wyłączenie czeka 30 s</value>
-    <comment>Developer page: the explanation under the 'Release stuck retransmits' setting.</comment>
-  </data>
-  <data name="dev_reliability_overrides" xml:space="preserve">
-    <value>Nadpisania niezawodności</value>
-    <comment>Windows Developer page: the title of the second pane, which holds the reliability overrides, and its name for screen readers.</comment>
-  </data>
-  <data name="dev_removal_budget_count" xml:space="preserve">
-    <value>Limit burzy usunięć</value>
-    <comment>Developer tools screen (reliability surface): removal budget count control label.</comment>
-  </data>
-  <data name="dev_removal_budget_count_detail" xml:space="preserve">
-    <value>Ile usunięć na podstawie werdyktu jest dozwolonych w oknie, zanim reszta zostanie odłożona; seria ma raczej jedną lokalną przyczynę niż wiele awarii. Wyłączenie usuwa bez limitu</value>
-    <comment>Developer tools screen: explanatory subtext under the 'removal budget count' control.</comment>
-  </data>
-  <data name="dev_removal_budget_window" xml:space="preserve">
-    <value>Okno burzy usunięć</value>
-    <comment>Developer tools screen (reliability surface): removal budget window control label.</comment>
-  </data>
-  <data name="dev_removal_budget_window_detail" xml:space="preserve">
-    <value>Okno, w którym liczony jest limit usunięć. Wyłączenie (jak limit 0) wyłącza bezpiecznik</value>
-    <comment>Developer tools screen: explanatory subtext under the 'removal budget window' control.</comment>
-  </data>
-  <data name="dev_removal_storm_limit" xml:space="preserve">
-    <value>Limit burzy usunięć</value>
-    <comment>Developer page: label of the 'Removal storm limit' setting.</comment>
-  </data>
-  <data name="dev_removal_storm_limit_detail" xml:space="preserve">
-    <value>Ile usunięć na podstawie werdyktu jest dozwolonych w oknie, zanim reszta zostanie odłożona; seria ma raczej jedną lokalną przyczynę niż wiele awarii</value>
-    <comment>Developer page: the explanation under the 'Removal storm limit' setting.</comment>
-  </data>
-  <data name="dev_removal_storm_window" xml:space="preserve">
-    <value>Okno burzy usunięć</value>
-    <comment>Developer page: label of the 'Removal storm window' setting.</comment>
-  </data>
-  <data name="dev_removal_storm_window_detail" xml:space="preserve">
-    <value>Okno, w którym liczony jest limit usunięć, w ms. Wyłączenie (jak limit 0) wyłącza bezpiecznik</value>
-    <comment>Developer page: the explanation under the 'Removal storm window' setting.</comment>
-  </data>
   <data name="dev_removals_deferred" xml:space="preserve">
     <value>Odłożone usunięcia</value>
     <comment>Developer tools screen (reliability surface): removals deferred control label.</comment>
@@ -3904,41 +3432,9 @@ właściwy sposób</value>
     <value>Usunięcia wstrzymane przez bezpiecznik burzy po skorelowanej serii</value>
     <comment>Developer tools screen: explanatory subtext under the 'removals deferred' control.</comment>
   </data>
-  <data name="dev_requested" xml:space="preserve">
-    <value>Zażądano:</value>
-    <comment>Developer page: label before the requested value of an override.</comment>
-  </data>
-  <data name="dev_reset_defaults" xml:space="preserve">
-    <value>Przywróć ustawienia fabryczne</value>
-    <comment>Developer tools screen (reliability surface): reset defaults control label.</comment>
-  </data>
   <data name="dev_reset_measurements" xml:space="preserve">
     <value>Zresetuj pomiary</value>
     <comment>Developer tools screen (reliability surface): reset measurements control label.</comment>
-  </data>
-  <data name="dev_reset_to_shipped_defaults" xml:space="preserve">
-    <value>Przywróć ustawienia fabryczne</value>
-    <comment>Developer page: button that resets the reliability settings.</comment>
-  </data>
-  <data name="dev_scheduler_pause_recovery" xml:space="preserve">
-    <value>Okno odzyskiwania po uśpieniu</value>
-    <comment>Developer tools screen (reliability surface): scheduler pause recovery control label.</comment>
-  </data>
-  <data name="dev_scheduler_pause_recovery_detail" xml:space="preserve">
-    <value>Jak długo werdykty są wstrzymane po wykrytym uśpieniu, by transporty zdążyły się ponownie zarejestrować. Wyłączenie używa wbudowanych 5 s</value>
-    <comment>Developer tools screen: explanatory subtext under the 'scheduler pause recovery' control.</comment>
-  </data>
-  <data name="dev_scheduler_pause_tolerance" xml:space="preserve">
-    <value>Wykrywanie uśpienia</value>
-    <comment>Developer tools screen (reliability surface): scheduler pause tolerance control label.</comment>
-  </data>
-  <data name="dev_scheduler_pause_tolerance_detail" xml:space="preserve">
-    <value>Jakie opóźnienie zegara jest uznawane za uśpienie telefonu, a nie za zablokowane wyjście, aby wybudzony telefon nie skazał wszystkich wyjść naraz. Wyłączenie je wyłącza</value>
-    <comment>Developer tools screen: explanatory subtext under the 'scheduler pause tolerance' control.</comment>
-  </data>
-  <data name="dev_scheduler_pause_tolerance_ms_detail" xml:space="preserve">
-    <value>Jakie opóźnienie zegara jest uznawane za uśpienie telefonu, a nie za zablokowane wyjście, w ms, aby wybudzony telefon nie skazał wszystkich wyjść naraz. Wyłączenie je wyłącza</value>
-    <comment>Developer page (Apple): the explanation under the 'Suspend detector' setting, with its unit.</comment>
   </data>
   <data name="dev_scheduler_pauses" xml:space="preserve">
     <value>Wykryte uśpienia</value>
@@ -3948,45 +3444,9 @@ właściwy sposób</value>
     <value>Uśpienia hosta wychwycone przez detektor; każde to partia werdyktów wstrzymanych zamiast wykonanych na świeżo wybudzonym telefonie</value>
     <comment>Developer tools screen: explanatory subtext under the 'scheduler pauses' control.</comment>
   </data>
-  <data name="dev_section_detection" xml:space="preserve">
-    <value>Wykrywanie</value>
-    <comment>Developer tools screen: section heading for the detection controls.</comment>
-  </data>
   <data name="dev_section_diagnostics" xml:space="preserve">
     <value>Diagnostyka</value>
     <comment>Developer tools screen: section heading for diagnostic log controls.</comment>
-  </data>
-  <data name="dev_section_observability" xml:space="preserve">
-    <value>Obserwowalność</value>
-    <comment>Developer tools screen: section heading for the observability controls.</comment>
-  </data>
-  <data name="dev_section_placement" xml:space="preserve">
-    <value>Rozmieszczenie</value>
-    <comment>Developer tools screen: section heading for the placement controls.</comment>
-  </data>
-  <data name="dev_section_probing" xml:space="preserve">
-    <value>Sondowanie</value>
-    <comment>Developer tools screen: section heading for the probing controls.</comment>
-  </data>
-  <data name="dev_section_recovery" xml:space="preserve">
-    <value>Odzyskiwanie</value>
-    <comment>Developer tools screen: section heading for the recovery controls.</comment>
-  </data>
-  <data name="dev_send_stall" xml:space="preserve">
-    <value>Szybko odrzucaj zablokowane wyjścia</value>
-    <comment>Developer tools screen (reliability surface): send stall control label.</comment>
-  </data>
-  <data name="dev_send_stall_detail" xml:space="preserve">
-    <value>Jak długo wyjście może przestać dostarczać, zanim zostanie odrzucone. Wyłączenie czeka 30 s</value>
-    <comment>Developer tools screen: explanatory subtext under the 'send stall' control.</comment>
-  </data>
-  <data name="dev_server_name_bridge" xml:space="preserve">
-    <value>Scalaj przepływy nazwane później</value>
-    <comment>Developer tools screen (reliability surface): server name bridge control label.</comment>
-  </data>
-  <data name="dev_server_name_bridge_detail" xml:space="preserve">
-    <value>Przenosi późniejsze połączenia na wyjście, którego już używa pierwsze</value>
-    <comment>Developer tools screen: explanatory subtext under the 'server name bridge' control.</comment>
   </data>
   <data name="dev_service_detached" xml:space="preserve">
     <value>Usługa URnetwork nie jest podłączona, więc nie można odczytać aktywnego połączenia.</value>
@@ -4001,7 +3461,7 @@ właściwy sposób</value>
     <comment>Developer page: shown when this account may not read the daemon log.</comment>
   </data>
   <data name="dev_session_log_detail" xml:space="preserve">
-    <value>Co usługa zapisała od uruchomienia. Wiersze niezawodności ([rel] event=...) pokazują, że ustawienie poniżej rzeczywiście coś zmieniło.</value>
+    <value>Co usługa zapisała od uruchomienia. Wiersze niezawodności są oznaczone [rel].</value>
     <comment>Developer page: explanation of the session log.</comment>
   </data>
   <data name="dev_session_log_dropped" xml:space="preserve">
@@ -4020,45 +3480,9 @@ właściwy sposób</value>
     <value>Usługa została uruchomiona ponownie. To nowy log; wierszy z poprzedniego uruchomienia już nie ma.</value>
     <comment>Developer page: note when the daemon restarted and the log began again.</comment>
   </data>
-  <data name="dev_set" xml:space="preserve">
-    <value>Zastosuj</value>
-    <comment>Developer page (Apple): button that applies a typed value.</comment>
-  </data>
   <data name="dev_share_file" xml:space="preserve">
     <value>Udostępnij {}</value>
     <comment>Developer page (Apple): button that shares an exported log file. {name} is the file name.</comment>
-  </data>
-  <data name="dev_shuffle_exits" xml:space="preserve">
-    <value>Przetasuj wszystkie wyjścia</value>
-    <comment>Developer tools screen (reliability surface): shuffle exits control label.</comment>
-  </data>
-  <data name="dev_simulate_network_change" xml:space="preserve">
-    <value>Symuluj zmianę sieci</value>
-    <comment>Developer tools screen (reliability surface): simulate network change control label.</comment>
-  </data>
-  <data name="dev_soft_verdict" xml:space="preserve">
-    <value>Obniż przed usunięciem</value>
-    <comment>Developer tools screen (reliability surface): soft verdict control label.</comment>
-  </data>
-  <data name="dev_soft_verdict_detail" xml:space="preserve">
-    <value>Niejednoznaczne werdykty sadzają wyjście na ławce, zamiast zrywać jego przepływy; usunięcie wymaga trwałych dowodów albo pustego wyjścia</value>
-    <comment>Developer tools screen: explanatory subtext under the 'soft verdict' control.</comment>
-  </data>
-  <data name="dev_stall_exit" xml:space="preserve">
-    <value>Zablokuj</value>
-    <comment>Developer tools screen (reliability surface): stall exit control label.</comment>
-  </data>
-  <data name="dev_stalled_exit" xml:space="preserve">
-    <value>Zablokowano wyjście</value>
-    <comment>Developer page: report line after an exit was stalled.</comment>
-  </data>
-  <data name="dev_standing_reserve" xml:space="preserve">
-    <value>Trzymaj zapasowe wyjście w gotowości</value>
-    <comment>Developer tools screen (reliability surface): standing reserve control label.</comment>
-  </data>
-  <data name="dev_standing_reserve_detail" xml:space="preserve">
-    <value>Każde okno ma o jedno wyjście więcej niż cel, więc zastępca jest już połączony. Wyłączenie czeka z uzupełnieniem na utratę</value>
-    <comment>Developer tools screen: explanatory subtext under the 'standing reserve' control.</comment>
   </data>
   <data name="dev_state_benched" xml:space="preserve">
     <value>na ławce</value>
@@ -4067,14 +3491,6 @@ właściwy sposób</value>
   <data name="dev_state_done" xml:space="preserve">
     <value>zakończone</value>
     <comment>Developer page: exit state, done.</comment>
-  </data>
-  <data name="dev_state_heartbeat" xml:space="preserve">
-    <value>Puls stanu</value>
-    <comment>Developer page: label of the 'State heartbeat' setting.</comment>
-  </data>
-  <data name="dev_state_heartbeat_detail" xml:space="preserve">
-    <value>Jak często do logu trafia jeden wiersz podsumowujący bieżący stan, do późniejszej analizy, w ms. Wyłączenie go wycisza</value>
-    <comment>Developer page: the explanation under the 'State heartbeat' setting.</comment>
   </data>
   <data name="dev_state_proven" xml:space="preserve">
     <value>sprawdzone</value>
@@ -4088,30 +3504,6 @@ właściwy sposób</value>
     <value>ostrzeżone</value>
     <comment>Developer page: exit state, warned.</comment>
   </data>
-  <data name="dev_sticky_site_affinity" xml:space="preserve">
-    <value>Trwałe powinowactwo witryny</value>
-    <comment>Developer page: label of the 'Sticky site affinity' setting.</comment>
-  </data>
-  <data name="dev_sticky_site_affinity_detail" xml:space="preserve">
-    <value>Nowe połączenia witryny zostają na wyjściu, którego używają już wcześniejsze, nawet ponad limit przepływów, aby obciążona witryna zachowała jeden wyjściowy adres IP</value>
-    <comment>Developer page: the explanation under the 'Sticky site affinity' setting.</comment>
-  </data>
-  <data name="dev_suspend_detector" xml:space="preserve">
-    <value>Wykrywanie uśpienia</value>
-    <comment>Developer page: label of the 'Suspend detector' setting.</comment>
-  </data>
-  <data name="dev_suspend_detector_detail" xml:space="preserve">
-    <value>Jakie opóźnienie zegara jest uznawane za uśpienie komputera, a nie za zablokowane wyjście, w ms, aby wybudzony komputer nie skazał wszystkich wyjść naraz. Wyłączenie je wyłącza</value>
-    <comment>Developer page: the explanation under the 'Suspend detector' setting.</comment>
-  </data>
-  <data name="dev_suspend_recovery_window" xml:space="preserve">
-    <value>Okno odzyskiwania po uśpieniu</value>
-    <comment>Developer page: label of the 'Suspend recovery window' setting.</comment>
-  </data>
-  <data name="dev_suspend_recovery_window_detail" xml:space="preserve">
-    <value>Jak długo werdykty są wstrzymane po wykrytym uśpieniu, w ms, by transporty zdążyły się ponownie zarejestrować. Wyłączenie używa wbudowanych 5 s</value>
-    <comment>Developer page: the explanation under the 'Suspend recovery window' setting.</comment>
-  </data>
   <data name="dev_suspends_caught" xml:space="preserve">
     <value>Wykryte uśpienia</value>
     <comment>Developer page: label of the 'Suspends caught' setting.</comment>
@@ -4120,65 +3512,9 @@ właściwy sposób</value>
     <value>Uśpienia hosta wychwycone przez detektor; każde to partia werdyktów wstrzymanych zamiast wykonanych na świeżo wybudzonym komputerze</value>
     <comment>Developer page: the explanation under the 'Suspends caught' setting.</comment>
   </data>
-  <data name="dev_sync" xml:space="preserve">
-    <value>Synchronizuj</value>
-    <comment>Developer page: button that syncs the reliability settings.</comment>
-  </data>
-  <data name="dev_tcp_collapse_hold" xml:space="preserve">
-    <value>Zwalniaj utknięte retransmisje</value>
-    <comment>Developer tools screen (reliability surface): tcp collapse hold control label.</comment>
-  </data>
-  <data name="dev_tcp_collapse_hold_detail" xml:space="preserve">
-    <value>Jak długo retransmisje są wstrzymywane, zanim jedna zostanie zwolniona. Wyłączenie czeka 30 s</value>
-    <comment>Developer tools screen: explanatory subtext under the 'tcp collapse hold' control.</comment>
-  </data>
-  <data name="dev_tcp_idle_timeout" xml:space="preserve">
-    <value>Dłuższy limit bezczynności TCP</value>
-    <comment>Developer tools screen (reliability surface): tcp idle timeout control label.</comment>
-  </data>
-  <data name="dev_tcp_idle_timeout_detail" xml:space="preserve">
-    <value>Jak długo połączenie TCP może być bezczynne. Wyłączenie używa limitu UDP</value>
-    <comment>Developer tools screen: explanatory subtext under the 'tcp idle timeout' control.</comment>
-  </data>
   <data name="dev_timing" xml:space="preserve">
     <value>Czasy</value>
     <comment>Developer tools screen (reliability surface): timing control label.</comment>
-  </data>
-  <data name="dev_udp_idle_timeout" xml:space="preserve">
-    <value>Limit bezczynności UDP</value>
-    <comment>Developer tools screen (reliability surface): udp idle timeout control label.</comment>
-  </data>
-  <data name="dev_udp_idle_timeout_desktop" xml:space="preserve">
-    <value>Limit bezczynności UDP</value>
-    <comment>Developer page: label of the 'UDP idle timeout' setting (desktop wording of dev_udp_idle_timeout).</comment>
-  </data>
-  <data name="dev_udp_idle_timeout_desktop_detail" xml:space="preserve">
-    <value>Jak długo przepływ inny niż TCP może być bezczynny, zanim zostanie usunięty, w ms</value>
-    <comment>Developer page: the explanation under the 'UDP idle timeout' setting, with the unit the number box takes.</comment>
-  </data>
-  <data name="dev_udp_idle_timeout_detail" xml:space="preserve">
-    <value>Jak długo przepływ inny niż TCP może być bezczynny, zanim zostanie usunięty</value>
-    <comment>Developer tools screen: explanatory subtext under the 'udp idle timeout' control.</comment>
-  </data>
-  <data name="dev_udp_teardown" xml:space="preserve">
-    <value>Sygnalizuj zamknięcie UDP</value>
-    <comment>Developer tools screen (reliability surface): udp teardown control label.</comment>
-  </data>
-  <data name="dev_udp_teardown_detail" xml:space="preserve">
-    <value>Informuje DNS i QUIC, że ścieżka zniknęła, zamiast milknąć</value>
-    <comment>Developer tools screen: explanatory subtext under the 'udp teardown' control.</comment>
-  </data>
-  <data name="dev_unlimited" xml:space="preserve">
-    <value>Bez limitu</value>
-    <comment>Developer page: what a setting's 0 means when it removes the cap ('Max connections per exit').</comment>
-  </data>
-  <data name="dev_unstall" xml:space="preserve">
-    <value>Odblokuj</value>
-    <comment>Developer page: per-exit button that releases an exit stalled with Stall.</comment>
-  </data>
-  <data name="dev_unstalled_exit" xml:space="preserve">
-    <value>Odblokowano wyjście</value>
-    <comment>Developer page: report line after a stall was cleared on an exit.</comment>
   </data>
   <data name="dev_update_check_failed" xml:space="preserve">
     <value>Nie udało się sprawdzić aktualizacji — zobacz logi aplikacji.</value>
@@ -4224,22 +3560,6 @@ właściwy sposób</value>
     <value>Aktualna. Najnowsze wydanie: v{}</value>
     <comment>Developer page, and the line under Linux Settings &gt; Check for updates: update check result on the newest release. {version} is the release version.</comment>
   </data>
-  <data name="dev_uplink_gate" xml:space="preserve">
-    <value>Bramka ciszy łącza w górę</value>
-    <comment>Developer tools screen (reliability surface): uplink gate control label.</comment>
-  </data>
-  <data name="dev_uplink_gate_detail" xml:space="preserve">
-    <value>Jak długo cały tunel może milczeć, zanim werdykty o dostawcach zostaną wstrzymane jako niedopuszczalne. 0 skazuje jak dotąd</value>
-    <comment>Developer tools screen: explanatory subtext under the 'uplink gate' control.</comment>
-  </data>
-  <data name="dev_uplink_silence_gate" xml:space="preserve">
-    <value>Bramka ciszy łącza w górę</value>
-    <comment>Developer page: label of the 'Uplink silence gate' setting.</comment>
-  </data>
-  <data name="dev_uplink_silence_gate_detail" xml:space="preserve">
-    <value>Jak długo cały tunel może milczeć, zanim werdykty o dostawcach zostaną wstrzymane jako niedopuszczalne, w ms. 0 skazuje jak dotąd</value>
-    <comment>Developer page: the explanation under the 'Uplink silence gate' setting.</comment>
-  </data>
   <data name="dev_verdicts_held" xml:space="preserve">
     <value>Wstrzymane werdykty</value>
     <comment>Developer tools screen (reliability surface): verdicts held control label.</comment>
@@ -4281,7 +3601,7 @@ właściwy sposób</value>
     <comment>Developer tools screen: developer.</comment>
   </data>
   <data name="developer_description" xml:space="preserve">
-    <value>Narzędzia do diagnozowania zawieszeń połączenia. Działają na aktywnym połączeniu.</value>
+    <value>Narzędzia do diagnozowania zawieszeń połączenia.</value>
     <comment>Developer tools screen: developer description.</comment>
   </data>
   <data name="developer_disconnected" xml:space="preserve">
@@ -5623,6 +4943,10 @@ właściwy sposób</value>
   <data name="extension_waiting_for_provider_held" xml:space="preserve">
     <value>Strony w tej przeglądarce nie będą się ładować, dopóki nie odpowie dostawca lub się nie rozłączysz.</value>
     <comment>Browser extension popup, under the Disconnect button while the status line reads Finding providers… (conn_finding_providers): the browser is connected, the extension's proxy is set, and no provider answers through it. The extension keeps the proxy set, so pages fail rather than load without URnetwork, until a provider answers or the user presses Disconnect. Worded like extension_out_of_data_held.</comment>
+  </data>
+  <data name="extension_waiting_pick_location" xml:space="preserve">
+    <value>Możesz też wybrać z listy inną lokalizację lub „Najlepszy dostępny dostawca”.</value>
+    <comment>Browser extension popup, under extension_waiting_for_provider_held while the browser is connected at a location the user chose and no provider answers there: the way out besides waiting and Disconnect. The list of locations is beside it, with best_available_provider first, which the sentence names in that entry's own words. Nothing changes until the user picks one.</comment>
   </data>
   <data name="extension_webrtc_not_limited" xml:space="preserve">
     <value>URnetwork nie może ograniczyć WebRTC w tej przeglądarce, więc strony internetowe nadal mogą zobaczyć Twój prawdziwy adres IP przez WebRTC.</value>
@@ -10136,11 +9460,11 @@ treść świata</value>
   </data>
   <data name="slow_internet" xml:space="preserve">
     <value>Wolny internet</value>
-    <comment>Status label while the user's own network is slowing traffic (URnetwork measured a high upload or download delay). Shown in the amber pill at the top of the connect screen (also the Mac toolbar and menu bar, and the Windows and Linux connect page), as the title of the details sheet that pill opens, as the Live Activity title on the iPhone Lock Screen and expanded Dynamic Island, and as the Android VPN notification title. It describes the user's internet connection, not a URnetwork fault. Keep it short: it sits in a small pill beside an icon.</comment>
+    <comment>Status label while the user's own network is slowing traffic (URnetwork measured a high upload or download delay). Shown in the amber pill at the top of the connect screen (also the Mac toolbar and menu bar, and the Windows and Linux connect page), as the title of the details sheet that pill opens, as the title of the iPhone notification, and as the Android VPN notification title. It describes the user's internet connection, not a URnetwork fault. Keep it short: it sits in a small pill beside an icon.</comment>
   </data>
   <data name="slow_internet_download_delay" xml:space="preserve">
     <value>Opóźnienie pobierania</value>
-    <comment>Label for the measured download delay (for example 640 ms or 1.2 s, with the download rate when it is limited) in the slow-internet details sheet, the expanded Dynamic Island and Lock Screen Live Activity, the Android VPN notification, and the Windows and Linux tray and notification. Download = traffic this device receives. Keep it short: it labels a number in a small box.</comment>
+    <comment>Label for the measured download delay (for example 640 ms or 1.2 s, with the download rate when it is limited) in the slow-internet details sheet, the Android VPN notification, and the Windows and Linux tray and notification. Download = traffic this device receives. Keep it short: it labels a number in a small box.</comment>
   </data>
   <data name="slow_internet_fallback" xml:space="preserve">
     <value>Połączenie zapasowe</value>
@@ -10156,7 +9480,7 @@ treść świata</value>
   </data>
   <data name="slow_internet_fallback_title" xml:space="preserve">
     <value>Używane jest wolniejsze połączenie zapasowe</value>
-    <comment>Title of the slow-internet details sheet, the iPhone Live Activity and the Android VPN notification while URnetwork is on a slower fallback (backup) connection because its usual connection isn't available on the current network. Replaces "Slow internet" in that case.</comment>
+    <comment>Title of the slow-internet details sheet, the iPhone notification and the Android VPN notification while URnetwork is on a slower fallback (backup) connection because its usual connection isn't available on the current network. Replaces "Slow internet" in that case.</comment>
   </data>
   <data name="slow_internet_notify_toggle" xml:space="preserve">
     <value>Powiadamiaj mnie, gdy mój internet działa wolno</value>
@@ -10168,23 +9492,19 @@ treść świata</value>
   </data>
   <data name="slow_internet_recovered" xml:space="preserve">
     <value>Internet znów działa normalnie</value>
-    <comment>Title shown for about 3 seconds when a slow-internet episode ends, just before the indicator goes away: in the iPhone Live Activity (Lock Screen and Dynamic Island), the Android VPN notification, and the Windows and Linux notification.</comment>
+    <comment>Title shown for about 3 seconds when a slow-internet episode ends, just before the indicator goes away: in the app, the Android VPN notification, and the Windows and Linux notification.</comment>
   </data>
   <data name="slow_internet_recovered_detail" xml:space="preserve">
     <value>Opóźnienia ustąpiły</value>
     <comment>Subtitle under "Internet back to normal" in the brief recovered state at the end of a slow-internet episode: the upload and download delays URnetwork measured are gone.</comment>
   </data>
-  <data name="slow_internet_short" xml:space="preserve">
-    <value>Wolny</value>
-    <comment>The one-word form of "Slow internet" in the iPhone Dynamic Island's compact view (trailing side, beside the small tunnel icon, in amber). There is room for only a few characters, so use the shortest natural word for slow.</comment>
-  </data>
   <data name="slow_internet_still_connected" xml:space="preserve">
     <value>URnetwork jest nadal połączony</value>
-    <comment>Subtitle under the slow-internet title in the iPhone Live Activity and the Android VPN notification: reassures the user that the VPN has not dropped even though traffic is slow.</comment>
+    <comment>Subtitle under the slow-internet title in the iPhone notification and the Android VPN notification: reassures the user that the VPN has not dropped even though traffic is slow.</comment>
   </data>
   <data name="slow_internet_upload_delay" xml:space="preserve">
     <value>Opóźnienie wysyłania</value>
-    <comment>Label for the measured upload delay (for example 640 ms or 1.2 s, with the upload rate when it is limited) in the slow-internet details sheet, the expanded Dynamic Island and Lock Screen Live Activity, the Android VPN notification, and the Windows and Linux tray and notification. Upload = traffic this device sends. Keep it short: it labels a number in a small box.</comment>
+    <comment>Label for the measured upload delay (for example 640 ms or 1.2 s, with the upload rate when it is limited) in the slow-internet details sheet, the Android VPN notification, and the Windows and Linux tray and notification. Upload = traffic this device sends. Keep it short: it labels a number in a small box.</comment>
   </data>
   <data name="sn_claim_now_failed" xml:space="preserve">
     <value>Nie udało się zgłosić odbioru. Spróbuj ponownie później.</value>

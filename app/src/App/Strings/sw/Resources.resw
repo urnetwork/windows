@@ -160,7 +160,7 @@
     <comment>Settings: switch that turns advanced mode on.</comment>
   </data>
   <data name="adv_advanced_mode_note" xml:space="preserve">
-    <value>Huonyesha thamani ghafi, vitambulisho, kikagua muunganisho na mipangilio ya uaminifu kote kwenye programu.</value>
+    <value>Huonyesha thamani ghafi, vitambulisho na kikagua muunganisho kote kwenye programu.</value>
     <comment>Settings: explanation under the advanced mode switch.</comment>
   </data>
   <data name="adv_allow_host" xml:space="preserve">
@@ -3008,42 +3008,6 @@ kwa njia sahihi</value>
     <value>Andika {} ili kuthibitisha.</value>
     <comment>Delete account dialog: asks the user to type the network name back before the delete button enables. {network} is the account's network name.</comment>
   </data>
-  <data name="dev_action_declined" xml:space="preserve">
-    <value>Hakuna mabadiliko: SDK ilikataa kitendo hicho.</value>
-    <comment>Developer page: report line when the SDK refused a requested action.</comment>
-  </data>
-  <data name="dev_actions_are_requests" xml:space="preserve">
-    <value>Vitendo ni maombi: thibitisha matokeo yake kwenye vipimo na safu za njia za kutoka, zinazojisasisha hapa chini.</value>
-    <comment>Developer page: note that the action buttons only request changes.</comment>
-  </data>
-  <data name="dev_affinity_max_time" xml:space="preserve">
-    <value>Umri wa juu wa mshikamano</value>
-    <comment>Developer tools: maximum original connection creation age for healthy ordinary-flow affinity, edited as a duration.</comment>
-  </data>
-  <data name="dev_affinity_max_time_detail" xml:space="preserve">
-    <value>Kwa miunganisho mipya ya kawaida, tumia tena njia ya kutoka ya IP/kikoa iliyo salama tu ikiwa muda tangu kuundwa kwa muunganisho wa awali ni chini ya kikomo hiki. Chaguomsingi: dakika 1. Sifuri au thamani hasi huzima utumiaji tena. Njia zilizoonywa au zisizo salama daima huanzisha mashindano. Miunganisho iliyopo na ubanaji wazi havibadiliki.</value>
-    <comment>Developer tools: strict healthy-donor age cap, disabled values, default and unaffected existing connections/pins.</comment>
-  </data>
-  <data name="dev_affinity_performance" xml:space="preserve">
-    <value>Mshikamano unaozingatia utendaji</value>
-    <comment>Developer tools screen (reliability surface): performance-aware affinity control label.</comment>
-  </data>
-  <data name="dev_affinity_performance_detail" xml:space="preserve">
-    <value>Pima mashindano mapya ya TLS kwa kasi ya juu ya baiti zilizothibitishwa za kila mtoa huduma ikilinganishwa na kipimo data alichotangaza. Ndani ya kikomo cha umri wa mshikamano, watoa huduma wenye vipimo vya chini hupisha mashindano. Miunganisho iliyopo na ubanaji uliowekwa wazi hubaki vilevile</value>
-    <comment>Developer tools screen: explanatory subtext under the performance-aware affinity control.</comment>
-  </data>
-  <data name="dev_affinity_sticky" xml:space="preserve">
-    <value>Mshikamano wa kudumu wa tovuti</value>
-    <comment>Developer tools screen (reliability surface): affinity sticky control label.</comment>
-  </data>
-  <data name="dev_affinity_sticky_detail" xml:space="preserve">
-    <value>Miunganisho mipya ya tovuti hubaki kwenye njia ya kutoka ambayo miunganisho yake ya awali tayari inatumia, hata kupita kikomo cha mitiririko, ili tovuti yenye shughuli nyingi ibaki na IP moja ya kutokea. Kikomo bado huamua njia zipi za kutoka zinapokea tovuti mpya. Kuzima kunarejesha kikomo kikali</value>
-    <comment>Developer tools screen: explanatory subtext under the 'affinity sticky' control.</comment>
-  </data>
-  <data name="dev_all" xml:space="preserve">
-    <value>Zote</value>
-    <comment>Developer page: what a setting's 0 means when it probes every host ('Probe hosts per pass').</comment>
-  </data>
   <data name="dev_app_version" xml:space="preserve">
     <value>Toleo la programu</value>
     <comment>Developer page: label of the app version row.</comment>
@@ -3051,14 +3015,6 @@ kwa njia sahihi</value>
   <data name="dev_behaviour" xml:space="preserve">
     <value>Tabia</value>
     <comment>Developer tools screen (reliability surface): behaviour control label.</comment>
-  </data>
-  <data name="dev_blackhole_receive" xml:space="preserve">
-    <value>Weka watoa huduma walio kimya kwa muda mrefu zaidi</value>
-    <comment>Developer tools screen (reliability surface): blackhole receive control label.</comment>
-  </data>
-  <data name="dev_blackhole_receive_detail" xml:space="preserve">
-    <value>Muda ambao mtoa huduma ambaye bado anathibitisha trafiki anaweza kukaa bila kurudisha chochote kabla ya kuondolewa. Kuzima kunawaweka hadi watakapoacha kuthibitisha</value>
-    <comment>Developer tools screen: explanatory subtext under the 'blackhole receive' control.</comment>
   </data>
   <data name="dev_blast_radius" xml:space="preserve">
     <value>Upana wa athari</value>
@@ -3071,30 +3027,6 @@ kwa njia sahihi</value>
   <data name="dev_blast_radius_value" xml:space="preserve">
     <value>{} kwa kila hitilafu</value>
     <comment>Developer tools screen: formatted value readout for 'blast radius'.</comment>
-  </data>
-  <data name="dev_busy_probe" xml:space="preserve">
-    <value>Pima njia za kutoka zilizokwama kabla ya kuziondoa</value>
-    <comment>Developer tools screen (reliability surface): busy probe control label.</comment>
-  </data>
-  <data name="dev_busy_probe_budget" xml:space="preserve">
-    <value>Muda wa kusubiri wa kipimo cha shughuli</value>
-    <comment>Developer tools screen (reliability surface): busy probe budget control label.</comment>
-  </data>
-  <data name="dev_busy_probe_budget_detail" xml:space="preserve">
-    <value>Muda ambao kipimo cha kukwama husubiri jibu kabla ya kuhukumu. Kuzima kunatumia nusu ya kizingiti cha kukwama</value>
-    <comment>Developer tools screen: explanatory subtext under the 'busy probe budget' control.</comment>
-  </data>
-  <data name="dev_busy_probe_detail" xml:space="preserve">
-    <value>Njia ya kutoka inapokwama, inapigiwa ping mara moja kabla ya kuhukumiwa. Njia yenye msongamano lakini iliyo hai hujibu na kubaki na mitiririko yake; iliyokufa huondolewa vilevile. Kuzima kunahukumu kwenye kizingiti cha kukwama</value>
-    <comment>Developer tools screen: explanatory subtext under the 'busy probe' control.</comment>
-  </data>
-  <data name="dev_busy_probe_wait" xml:space="preserve">
-    <value>Muda wa kusubiri wa kipimo cha shughuli</value>
-    <comment>Developer page: label of the 'Busy probe wait' setting.</comment>
-  </data>
-  <data name="dev_busy_probe_wait_detail" xml:space="preserve">
-    <value>Muda ambao kipimo cha kukwama husubiri jibu kabla ya kuhukumu, kwa ms. Kuzima kunatumia nusu ya kizingiti cha kukwama</value>
-    <comment>Developer page: the explanation under the 'Busy probe wait' setting.</comment>
   </data>
   <data name="dev_busy_probes" xml:space="preserve">
     <value>Vipimo vya shughuli</value>
@@ -3124,22 +3056,6 @@ kwa njia sahihi</value>
     <value>Inafuta kumbukumbu…</value>
     <comment>Developer tools screen: the clear-logs action's label while it runs.</comment>
   </data>
-  <data name="dev_cluster_affinity" xml:space="preserve">
-    <value>Panga IP kwa tovuti</value>
-    <comment>Developer tools screen (reliability surface): cluster affinity control label.</comment>
-  </data>
-  <data name="dev_cluster_affinity_detail" xml:space="preserve">
-    <value>Huweka tovuti kwenye njia moja ya kutoka wakati jina la seva yake halionekani</value>
-    <comment>Developer tools screen: explanatory subtext under the 'cluster affinity' control.</comment>
-  </data>
-  <data name="dev_col_actions" xml:space="preserve">
-    <value>Vitendo</value>
-    <comment>Developer page: table column header for the per-row action buttons.</comment>
-  </data>
-  <data name="dev_col_connect" xml:space="preserve">
-    <value>Kuunganisha</value>
-    <comment>Developer page: table column header for the connect timing.</comment>
-  </data>
   <data name="dev_col_destination" xml:space="preserve">
     <value>Lengo</value>
     <comment>Developer page: table column header for a destination host.</comment>
@@ -3156,69 +3072,21 @@ kwa njia sahihi</value>
     <value>Mitiririko</value>
     <comment>Developer page: table column header for the number of flows.</comment>
   </data>
-  <data name="dev_col_kind" xml:space="preserve">
-    <value>Aina</value>
-    <comment>Developer page: table column header for the probe kind.</comment>
-  </data>
-  <data name="dev_col_outcome" xml:space="preserve">
-    <value>Matokeo</value>
-    <comment>Developer page: table column header for a probe outcome.</comment>
-  </data>
   <data name="dev_col_state" xml:space="preserve">
     <value>Hali</value>
     <comment>Developer page: table column header for an exit state.</comment>
-  </data>
-  <data name="dev_col_target" xml:space="preserve">
-    <value>Shabaha</value>
-    <comment>Developer page: table column header for a probe target.</comment>
   </data>
   <data name="dev_col_tier" xml:space="preserve">
     <value>Daraja</value>
     <comment>Developer page: table column header for an exit tier.</comment>
   </data>
-  <data name="dev_col_total" xml:space="preserve">
-    <value>Jumla</value>
-    <comment>Developer page: table column header for the total timing.</comment>
-  </data>
   <data name="dev_col_window" xml:space="preserve">
     <value>Dirisha</value>
     <comment>Developer page: table column header for the measurement window.</comment>
   </data>
-  <data name="dev_comparative_connect" xml:space="preserve">
-    <value>Kata mapema miunganisho iliyokufa</value>
-    <comment>Developer tools screen (reliability surface): comparative connect control label.</comment>
-  </data>
-  <data name="dev_comparative_connect_detail" xml:space="preserve">
-    <value>Ondoa mapema njia ya kutoka ambayo haijaanzisha chochote wakati njia mbili za kutoka za kundi moja zinapokea. Kuzima kunasubiri kizingiti kizima cha muunganisho cha sekunde 30</value>
-    <comment>Developer tools screen: explanatory subtext under the 'comparative connect' control.</comment>
-  </data>
   <data name="dev_connect_for_live_tools" xml:space="preserve">
     <value>Unganisha ili kutumia zana za muunganisho unaoendelea. Uchunguzi ulio hapa chini hufanya kazi kwa hali zote mbili.</value>
     <comment>Developer page (Apple): note shown while disconnected.</comment>
-  </data>
-  <data name="dev_corroborate_silent_exits" xml:space="preserve">
-    <value>Thibitisha njia za kutoka zilizo kimya</value>
-    <comment>Developer page: label of the 'Corroborate silent exits' setting.</comment>
-  </data>
-  <data name="dev_corroborate_silent_exits_detail" xml:space="preserve">
-    <value>Idadi ya malengo tofauti yanayopaswa kuwa kimya kabla njia ya kutoka haijahukumiwa kwa kutopokea, ili tovuti moja iliyokufa isiweze kuondoa njia ya kutoka inayofanya kazi</value>
-    <comment>Developer page: the explanation under the 'Corroborate silent exits' setting.</comment>
-  </data>
-  <data name="dev_count_affected" xml:space="preserve">
-    <value>zilizoathirika</value>
-    <comment>Developer page: suffix after a count of affected flows.</comment>
-  </data>
-  <data name="dev_cut_dead_connects_early" xml:space="preserve">
-    <value>Kata mapema miunganisho iliyokufa</value>
-    <comment>Developer page: label of the 'Cut dead connects early' setting.</comment>
-  </data>
-  <data name="dev_cut_dead_connects_early_detail" xml:space="preserve">
-    <value>Ondoa mapema njia ya kutoka ambayo haijaanzisha chochote wakati njia mbili za kutoka za kundi moja zinapokea, kwa ms. Kuzima kunasubiri kizingiti kizima cha muunganisho cha sekunde 30</value>
-    <comment>Developer page: the explanation under the 'Cut dead connects early' setting.</comment>
-  </data>
-  <data name="dev_declined_exit" xml:space="preserve">
-    <value>Hakuna mabadiliko: SDK ilikataa njia hiyo ya kutoka</value>
-    <comment>Developer page: report line when the SDK refused an exit action.</comment>
   </data>
   <data name="dev_destinations" xml:space="preserve">
     <value>Malengo</value>
@@ -3232,14 +3100,6 @@ kwa njia sahihi</value>
     <value>Msanidi</value>
     <comment>Developer page: page title.</comment>
   </data>
-  <data name="dev_dial_failure_rerace" xml:space="preserve">
-    <value>Jaribu kwingine miunganisho iliyokataliwa</value>
-    <comment>Developer tools screen (reliability surface): dial failure rerace control label.</comment>
-  </data>
-  <data name="dev_dial_failure_rerace_detail" xml:space="preserve">
-    <value>Mtoa huduma asipoweza kufikia tovuti, hamisha muunganisho kwenda njia nyingine ya kutoka badala ya kuuacha ukining'inia</value>
-    <comment>Developer tools screen: explanatory subtext under the 'dial failure rerace' control.</comment>
-  </data>
   <data name="dev_dial_failures" xml:space="preserve">
     <value>Hitilafu za muunganisho wa watoa huduma</value>
     <comment>Developer tools screen (reliability surface): dial failures control label.</comment>
@@ -3247,38 +3107,6 @@ kwa njia sahihi</value>
   <data name="dev_dial_failures_detail" xml:space="preserve">
     <value>Mara ambazo mtoa huduma aliripoti kwamba hakuweza kufungua muunganisho wa kuelekea lengo</value>
     <comment>Developer tools screen: explanatory subtext under the 'dial failures' control.</comment>
-  </data>
-  <data name="dev_drop_exit" xml:space="preserve">
-    <value>Ondoa</value>
-    <comment>Developer tools screen (reliability surface): drop exit control label.</comment>
-  </data>
-  <data name="dev_drop_stalled_exits_fast" xml:space="preserve">
-    <value>Ondoa haraka njia za kutoka zilizokwama</value>
-    <comment>Developer page: label of the 'Drop stalled exits fast' setting.</comment>
-  </data>
-  <data name="dev_drop_stalled_exits_fast_detail" xml:space="preserve">
-    <value>Muda ambao njia ya kutoka inaweza kuacha kuwasilisha kabla ya kuondolewa, kwa ms. Kuzima kunasubiri sekunde 30</value>
-    <comment>Developer page: the explanation under the 'Drop stalled exits fast' setting.</comment>
-  </data>
-  <data name="dev_dropped_exit" xml:space="preserve">
-    <value>Njia ya kutoka iliyoondolewa</value>
-    <comment>Developer page: report line after an exit was dropped.</comment>
-  </data>
-  <data name="dev_effective_tier" xml:space="preserve">
-    <value>Kushusha daraja papo hapo</value>
-    <comment>Developer tools screen (reliability surface): effective tier control label.</comment>
-  </data>
-  <data name="dev_effective_tier_detail" xml:space="preserve">
-    <value>Miunganisho iliyoshindwa na hukumu zilizonusurika humshusha mtoa huduma kwenye orodha ndani ya sekunde moja; kupanda tena kunahitaji dakika kadhaa bila hitilafu na muunganisho uliothibitishwa</value>
-    <comment>Developer tools screen: explanatory subtext under the 'effective tier' control.</comment>
-  </data>
-  <data name="dev_evaluation_pool" xml:space="preserve">
-    <value>Wagombea wanaotathminiwa kwa kila nafasi</value>
-    <comment>Developer tools screen (reliability surface): evaluation pool control label.</comment>
-  </data>
-  <data name="dev_evaluation_pool_detail" xml:space="preserve">
-    <value>Idadi ya watoa huduma ambao upanuzi wa dirisha huwapigia ping na kuwapanga kwa kila nafasi inayohitajika, ukibakiza walio bora. 1 hutathmini idadi inayohitajika tu</value>
-    <comment>Developer tools screen: explanatory subtext under the 'evaluation pool' control.</comment>
   </data>
   <data name="dev_exit_dial_failures" xml:space="preserve">
     <value>Miunganisho iliyoshindwa: {}</value>
@@ -3299,10 +3127,6 @@ kwa njia sahihi</value>
   <data name="dev_exits" xml:space="preserve">
     <value>Njia za kutoka</value>
     <comment>Developer tools screen (reliability surface): exits control label.</comment>
-  </data>
-  <data name="dev_exits_actions_detail" xml:space="preserve">
-    <value>Ondoa, Kwamisha na Changanya hudhoofisha muunganisho unaoendelea kwa makusudi, mara moja. Hakuna kitu hapa kinachowekwa kwenye foleni au kujaribiwa tena — kitendo kinachokosa huripotiwa, hakirudiwi.</value>
-    <comment>Developer page: explanation of the drop, stall and shuffle actions.</comment>
   </data>
   <data name="dev_export_all_logs" xml:space="preserve">
     <value>Hamisha kumbukumbu zote (ghafi)</value>
@@ -3344,14 +3168,6 @@ kwa njia sahihi</value>
     <value>Inahamisha…</value>
     <comment>Developer tools screen: progress label shown while a diagnostic bundle is being exported.</comment>
   </data>
-  <data name="dev_fast_first_exit_poll" xml:space="preserve">
-    <value>Ukaguzi wa haraka wa njia ya kwanza ya kutoka</value>
-    <comment>Developer page: label of the 'Fast first-exit poll' setting.</comment>
-  </data>
-  <data name="dev_fast_first_exit_poll_detail" xml:space="preserve">
-    <value>Mara ngapi mtiririko unaounganika hukagua upya dirisha tupu, kwa ms, ili ombi la kwanza liondoke mara tu njia ya kwanza ya kutoka inapofika. Kuzima kunasubiri mwendo wa kujaribu tena wa sekunde 2</value>
-    <comment>Developer page: the explanation under the 'Fast first-exit poll' setting.</comment>
-  </data>
   <data name="dev_flows_opened" xml:space="preserve">
     <value>Mitiririko iliyofunguliwa</value>
     <comment>Developer tools screen (reliability surface): flows opened control label.</comment>
@@ -3380,64 +3196,8 @@ kwa njia sahihi</value>
     <value>Ni ngapi kati ya hitilafu hizo zilihamishwa kimyakimya badala ya kukwama</value>
     <comment>Developer tools screen: explanatory subtext under the 'flows reraced' control.</comment>
   </data>
-  <data name="dev_follow_benched_exits" xml:space="preserve">
-    <value>Fuata njia za kutoka zilizowekwa benchi</value>
-    <comment>Developer page: label of the 'Follow benched exits' setting.</comment>
-  </data>
-  <data name="dev_follow_benched_exits_detail" xml:space="preserve">
-    <value>Njia ya kutoka iliyotengwa huendelea kupokea miunganisho mipya ya tovuti zake mwanzoni mwa kukaa benchi, wakati hukumu bado haijathibitishwa sana. Tovuti mpya bado huiepuka</value>
-    <comment>Developer page: the explanation under the 'Follow benched exits' setting.</comment>
-  </data>
-  <data name="dev_follow_window" xml:space="preserve">
-    <value>Dirisha la kufuata</value>
-    <comment>Developer page: label of the 'Follow window' setting.</comment>
-  </data>
-  <data name="dev_follow_window_detail" xml:space="preserve">
-    <value>Muda ambao miunganisho mipya ya tovuti huendelea kufuata njia yake ya kutoka tangu ianze kukaa benchi, kwa ms. Kuzima kunatawanya mara moja</value>
-    <comment>Developer page: the explanation under the 'Follow window' setting.</comment>
-  </data>
-  <data name="dev_formation_poll" xml:space="preserve">
-    <value>Ukaguzi wa haraka wa njia ya kwanza ya kutoka</value>
-    <comment>Developer tools screen (reliability surface): formation poll control label.</comment>
-  </data>
-  <data name="dev_formation_poll_detail" xml:space="preserve">
-    <value>Mara ngapi mtiririko unaounganika hukagua upya dirisha tupu, ili ombi la kwanza liondoke mara tu njia ya kwanza ya kutoka inapofika. Kuzima kunasubiri mwendo wa kujaribu tena wa sekunde 2</value>
-    <comment>Developer tools screen: explanatory subtext under the 'formation poll' control.</comment>
-  </data>
-  <data name="dev_group_follow" xml:space="preserve">
-    <value>Fuata njia za kutoka zilizowekwa benchi</value>
-    <comment>Developer tools screen (reliability surface): group follow control label.</comment>
-  </data>
-  <data name="dev_group_follow_compat_detail" xml:space="preserve">
-    <value>Mpangilio wa zamani wa uoanifu, si kupuuza ukaguzi wa afya. Miunganisho mipya ya kawaida haitumii tena njia zilizoonywa au zisizo salama; daima huanza mashindano mapya ya watoa huduma. Miunganisho iliyopo na ubanaji wazi havibadiliki.</value>
-    <comment>Developer tools: both legacy group-follow controls are not ordinary fresh-flow health overrides.</comment>
-  </data>
-  <data name="dev_group_follow_detail" xml:space="preserve">
-    <value>Njia ya kutoka iliyotengwa huendelea kupokea miunganisho mipya ya tovuti zake mwanzoni mwa kukaa benchi, wakati hukumu bado haijathibitishwa sana, ili benchi lisigawanye IP ya kutokea ya tovuti. Tovuti mpya bado huiepuka. Kuzima kunazitawanya</value>
-    <comment>Developer tools screen: explanatory subtext under the 'group follow' control.</comment>
-  </data>
-  <data name="dev_group_follow_window" xml:space="preserve">
-    <value>Dirisha la kufuata</value>
-    <comment>Developer tools screen (reliability surface): group follow window control label.</comment>
-  </data>
-  <data name="dev_group_follow_window_ms_detail" xml:space="preserve">
-    <value>Muda ambao miunganisho mipya ya tovuti huendelea kufuata njia yake ya kutoka tangu ianze kukaa benchi, kwa ms — benchi za mapema mara nyingi ni kengele za uongo; inayodumu huelekea kuondolewa na huacha kupokea mitiririko. Kuzima kunatawanya mara moja</value>
-    <comment>Developer page (Apple): the explanation under the 'Follow window' setting, with its unit.</comment>
-  </data>
-  <data name="dev_heartbeat" xml:space="preserve">
-    <value>Mpigo wa hali</value>
-    <comment>Developer tools screen (reliability surface): heartbeat control label.</comment>
-  </data>
-  <data name="dev_heartbeat_detail" xml:space="preserve">
-    <value>Mara ngapi mstari mmoja unaofupisha hali ya sasa huandikwa kwenye kumbukumbu kwa uchunguzi wa baadaye. Kuzima kunaunyamazisha; muda mfupi hunasa mabadiliko, mrefu huhifadhi bafa zaidi</value>
-    <comment>Developer tools screen: explanatory subtext under the 'heartbeat' control.</comment>
-  </data>
-  <data name="dev_heartbeat_ms_detail" xml:space="preserve">
-    <value>Mara ngapi mstari mmoja unaofupisha hali ya sasa huandikwa kwenye kumbukumbu kwa uchunguzi wa baadaye, kwa ms. Kuzima kunaunyamazisha; muda mfupi hunasa mabadiliko, mrefu huhifadhi bafa zaidi</value>
-    <comment>Developer page (Apple): the explanation under the 'State heartbeat' setting, with its unit.</comment>
-  </data>
   <data name="dev_intro" xml:space="preserve">
-    <value>Zana za kuchunguza miunganisho inayokwama. Zinafanya kazi kwenye muunganisho unaotumika.</value>
+    <value>Zana za kuchunguza miunganisho inayokwama.</value>
     <comment>Developer page: intro line under the title.</comment>
   </data>
   <data name="dev_ip_family" xml:space="preserve">
@@ -3471,22 +3231,6 @@ kwa njia sahihi</value>
   <data name="dev_ip_family_force6_detail" xml:space="preserve">
     <value>Miunganisho ya udhibiti hutumia IPv6 pekee. Zima hii ikiwa programu haiwezi kufikia seva.</value>
     <comment>Developer screen: detail line of the IPv6-only option.</comment>
-  </data>
-  <data name="dev_keep_quiet_providers_longer" xml:space="preserve">
-    <value>Weka watoa huduma walio kimya kwa muda mrefu zaidi</value>
-    <comment>Developer page: label of the 'Keep quiet providers longer' setting.</comment>
-  </data>
-  <data name="dev_keep_quiet_providers_longer_detail" xml:space="preserve">
-    <value>Muda ambao mtoa huduma ambaye bado anathibitisha trafiki anaweza kukaa bila kurudisha chochote kabla ya kuondolewa, kwa ms. Kuzima kunawaweka hadi watakapoacha kuthibitisha</value>
-    <comment>Developer page: the explanation under the 'Keep quiet providers longer' setting.</comment>
-  </data>
-  <data name="dev_load_corroboration" xml:space="preserve">
-    <value>Uthibitisho kwa mzigo</value>
-    <comment>Developer tools screen (reliability surface): load corroboration control label.</comment>
-  </data>
-  <data name="dev_load_corroboration_detail" xml:space="preserve">
-    <value>Malengo ya ziada yaliyo kimya yanayohitajika kwa kila idadi hii ya mitiririko kabla njia ya kutoka yenye shughuli haijawekwa benchi kwa ushahidi dhaifu: njia yenye mitiririko 24 kwa thamani 8 inahitaji tovuti 3 zilizo kimya, si 2. Kuzima kunabakiza kiwango cha chini kisichobadilika</value>
-    <comment>Developer tools screen: explanatory subtext under the 'load corroboration' control.</comment>
   </data>
   <data name="dev_log_verbosity" xml:space="preserve">
     <value>Undani wa kumbukumbu</value>
@@ -3532,22 +3276,6 @@ kwa njia sahihi</value>
     <value>Kumbukumbu zinarekodi trafiki yako halisi</value>
     <comment>Developer tools screen: title for the detailed traffic logging privacy warning.</comment>
   </data>
-  <data name="dev_longer_tcp_idle_timeout" xml:space="preserve">
-    <value>Muda mrefu zaidi wa kutotumika wa TCP</value>
-    <comment>Developer page: label of the 'Longer TCP idle timeout' setting.</comment>
-  </data>
-  <data name="dev_longer_tcp_idle_timeout_detail" xml:space="preserve">
-    <value>Muda ambao muunganisho wa TCP unaweza kukaa bila kutumika, kwa ms. Kuzima kunatumia kikomo cha UDP</value>
-    <comment>Developer page: the explanation under the 'Longer TCP idle timeout' setting.</comment>
-  </data>
-  <data name="dev_max_flows_per_exit" xml:space="preserve">
-    <value>Upeo wa miunganisho kwa kila njia ya kutoka</value>
-    <comment>Developer tools screen (reliability surface): max flows per exit control label.</comment>
-  </data>
-  <data name="dev_max_flows_per_exit_detail" xml:space="preserve">
-    <value>Kupoteza njia ya kutoka kunaua kila muunganisho ulio juu yake. Thamani ndogo hutawanya madhara; kisha tovuti inaweza kutumia zaidi ya IP moja ya kutokea</value>
-    <comment>Developer tools screen: explanatory subtext under the 'max flows per exit' control.</comment>
-  </data>
   <data name="dev_measure_none" xml:space="preserve">
     <value>Bado hakuna hitilafu za watoa huduma. Kwamisha njia ya kutoka hapa chini ili kusababisha moja.</value>
     <comment>Developer tools screen (reliability surface): measure none control label.</comment>
@@ -3559,26 +3287,6 @@ kwa njia sahihi</value>
   <data name="dev_measurements_detail" xml:space="preserve">
     <value>Hitilafu ya mtoa huduma inagharimu nini. Weka upya, endesha jaribio, soma matokeo.</value>
     <comment>Developer tools screen: explanatory subtext under the 'measurements' control.</comment>
-  </data>
-  <data name="dev_migrate" xml:space="preserve">
-    <value>Hamisha</value>
-    <comment>Developer page: button that migrates the live connection.</comment>
-  </data>
-  <data name="dev_migrate_exit" xml:space="preserve">
-    <value>Hamisha</value>
-    <comment>Developer tools screen (reliability surface): migrate exit control label.</comment>
-  </data>
-  <data name="dev_migrated_exit" xml:space="preserve">
-    <value>Njia ya kutoka iliyohamishwa</value>
-    <comment>Developer page: last-action report after moving an exit's flows to another exit; the exit's short id follows.</comment>
-  </data>
-  <data name="dev_min_blackhole_destinations" xml:space="preserve">
-    <value>Thibitisha njia za kutoka zilizo kimya</value>
-    <comment>Developer tools screen (reliability surface): min blackhole destinations control label.</comment>
-  </data>
-  <data name="dev_min_blackhole_destinations_detail" xml:space="preserve">
-    <value>Idadi ya malengo tofauti yanayopaswa kuwa kimya kabla njia ya kutoka haijahukumiwa kwa kutopokea, ili tovuti moja iliyokufa isiweze kuondoa njia ya kutoka inayofanya kazi. Kuzima kunaruhusu lengo moja kuhukumu</value>
-    <comment>Developer tools screen: explanatory subtext under the 'min blackhole destinations' control.</comment>
   </data>
   <data name="dev_never_came_back_value" xml:space="preserve">
     <value>{0} kati ya {1}</value>
@@ -3596,141 +3304,13 @@ kwa njia sahihi</value>
     <value>Hakuna njia za kutoka. Unganisha kwanza.</value>
     <comment>Developer tools screen (reliability surface): no exits control label.</comment>
   </data>
-  <data name="dev_no_probe_results" xml:space="preserve">
-    <value>Bado hakuna matokeo ya vipimo. Anzisha seti.</value>
-    <comment>Developer page: empty state of the probe results table.</comment>
-  </data>
   <data name="dev_no_provider_failures" xml:space="preserve">
     <value>Bado hakuna hitilafu za watoa huduma.</value>
     <comment>Developer page: empty state of the provider failures table.</comment>
   </data>
-  <data name="dev_not_applied" xml:space="preserve">
-    <value>Haijatumika: hakuna ubatilishaji wa uaminifu unaotumika wa kubadilisha.</value>
-    <comment>Developer page: report line when no reliability override is in force.</comment>
-  </data>
-  <data name="dev_not_issued" xml:space="preserve">
-    <value>Haijatumwa: hakuna kipindi kinachoendelea cha kushughulikia.</value>
-    <comment>Developer page: report line when there is no live session to act on.</comment>
-  </data>
-  <data name="dev_nothing_in_force" xml:space="preserve">
-    <value>Hakuna ubatilishaji wa uaminifu unaotumika, kwa hiyo sehemu za mipangilio zimefichwa badala ya kuonyeshwa kwa sifuri. Vipimo na usomaji wa njia za kutoka hapa chini ni hai.</value>
-    <comment>Developer page: note shown when no reliability override is in force.</comment>
-  </data>
-  <data name="dev_one_min" xml:space="preserve">
-    <value>1 (kiwango cha chini)</value>
-    <comment>Developer page: what a setting's 0 means when it falls back to the minimum of 1 ('Candidates evaluated per slot').</comment>
-  </data>
   <data name="dev_open_tools" xml:space="preserve">
     <value>Fungua zana za wasanidi</value>
     <comment>Developer tools screen (reliability surface): open tools control label.</comment>
-  </data>
-  <data name="dev_probe_all" xml:space="preserve">
-    <value>Pima njia zote za kutoka sasa</value>
-    <comment>Developer tools screen (reliability surface): probe all control label.</comment>
-  </data>
-  <data name="dev_probe_all_exits_now" xml:space="preserve">
-    <value>Pima njia zote za kutoka sasa</value>
-    <comment>Developer page: button that probes every exit now.</comment>
-  </data>
-  <data name="dev_probe_failed" xml:space="preserve">
-    <value>imeshindwa</value>
-    <comment>Developer page: probe outcome, failed.</comment>
-  </data>
-  <data name="dev_probe_ok" xml:space="preserve">
-    <value>sawa</value>
-    <comment>Developer page: probe outcome, ok.</comment>
-  </data>
-  <data name="dev_probe_providers" xml:space="preserve">
-    <value>Pima watoa huduma</value>
-    <comment>Developer tools screen (reliability surface): probe providers control label.</comment>
-  </data>
-  <data name="dev_probe_providers_detail" xml:space="preserve">
-    <value>Thibitisha njia za kutoka kwa kupiga tovuti halisi kupitia njia hizo. Jibu huthibitisha njia ya kutoka; ukimya hauhesabiwi dhidi yake kamwe</value>
-    <comment>Developer tools screen: explanatory subtext under the 'probe providers' control.</comment>
-  </data>
-  <data name="dev_probe_sample_hosts" xml:space="preserve">
-    <value>Seva za kupima kwa kila mzunguko</value>
-    <comment>Developer tools screen (reliability surface): probe sample hosts control label.</comment>
-  </data>
-  <data name="dev_probe_sample_hosts_detail" xml:space="preserve">
-    <value>Idadi ya tovuti za ukaguzi ambazo mzunguko mmoja wa uthibitisho hupiga kupitia njia ya kutoka. 0 hupima orodha yote iliyojengewa ndani; idadi ndogo huipitia kwa vipande</value>
-    <comment>Developer tools screen: explanatory subtext under the 'probe sample hosts' control.</comment>
-  </data>
-  <data name="dev_probe_silence_streak" xml:space="preserve">
-    <value>Mfululizo wa vipimo visivyojibiwa</value>
-    <comment>Developer page: label of the 'Probe silence streak' setting.</comment>
-  </data>
-  <data name="dev_probe_silence_streak_detail" xml:space="preserve">
-    <value>Idadi ya mizunguko ya vipimo mfululizo ambayo njia ya kutoka inaweza kujibu kwa ukimya kamili kabla ya kuonywa na kuondolewa kwenye upangaji wa mitiririko mipya. Upangaji pekee</value>
-    <comment>Developer page: the explanation under the 'Probe silence streak' setting.</comment>
-  </data>
-  <data name="dev_probe_silence_streak_long_detail" xml:space="preserve">
-    <value>Idadi ya mizunguko ya vipimo mfululizo ambayo njia ya kutoka inaweza kujibu kwa ukimya kamili kabla ya kuonywa na kuondolewa kwenye upangaji wa mitiririko mipya — fidia kwa watoa huduma wanaoondoka kwenye mtandao katikati ya kipindi. Upangaji pekee: uondoaji bado unategemea trafiki, na dalili yoyote ya uhai hufuta mfululizo</value>
-    <comment>Developer page (Apple): the explanation under the 'Probe silence streak' setting.</comment>
-  </data>
-  <data name="dev_probe_stalled_exits" xml:space="preserve">
-    <value>Pima njia za kutoka zilizokwama kabla ya kuziondoa</value>
-    <comment>Developer page: label of the 'Probe stalled exits before dropping' setting.</comment>
-  </data>
-  <data name="dev_probe_stalled_exits_detail" xml:space="preserve">
-    <value>Njia ya kutoka inapokwama, inapigiwa ping mara moja kabla ya kuhukumiwa. Njia yenye msongamano lakini iliyo hai hujibu na kubaki na mitiririko yake; iliyokufa huondolewa vilevile</value>
-    <comment>Developer page: the explanation under the 'Probe stalled exits before dropping' setting.</comment>
-  </data>
-  <data name="dev_probe_suite" xml:space="preserve">
-    <value>Seti ya vipimo</value>
-    <comment>Developer page: heading of the probe suite section.</comment>
-  </data>
-  <data name="dev_probe_suite_detail" xml:space="preserve">
-    <value>Hupiga malengo halisi kupitia muunganisho unaoendelea na hupima muda wa kila hatua. Huendeshwa kwa usanidi chaguomsingi wa SDK yenyewe.</value>
-    <comment>Developer page: explanation of the probe suite.</comment>
-  </data>
-  <data name="dev_probe_suite_idle" xml:space="preserve">
-    <value>Haiendeshwi.</value>
-    <comment>Developer page: probe suite status when it is not running.</comment>
-  </data>
-  <data name="dev_probe_suite_not_started" xml:space="preserve">
-    <value>Seti ya vipimo haikuanza: hakuna kipindi kinachoendelea, au moja tayari inaendeshwa.</value>
-    <comment>Developer page: report line when the probe suite could not start.</comment>
-  </data>
-  <data name="dev_probe_suite_running" xml:space="preserve">
-    <value>Inaendeshwa.</value>
-    <comment>Developer page: probe suite status while it runs.</comment>
-  </data>
-  <data name="dev_probe_suite_start" xml:space="preserve">
-    <value>Anzisha seti ya vipimo</value>
-    <comment>Developer page: button that starts the probe suite.</comment>
-  </data>
-  <data name="dev_probe_suite_started" xml:space="preserve">
-    <value>Seti ya vipimo imeanzishwa</value>
-    <comment>Developer page: report line after the probe suite started.</comment>
-  </data>
-  <data name="dev_probe_suite_stop" xml:space="preserve">
-    <value>Simamisha</value>
-    <comment>Developer page: button that stops the probe suite.</comment>
-  </data>
-  <data name="dev_probe_suite_stopped" xml:space="preserve">
-    <value>Seti ya vipimo imesimamishwa</value>
-    <comment>Developer page: report line after the probe suite stopped.</comment>
-  </data>
-  <data name="dev_probe_timeout" xml:space="preserve">
-    <value>Muda wa kusubiri wa kipimo</value>
-    <comment>Developer tools screen (reliability surface): probe timeout control label.</comment>
-  </data>
-  <data name="dev_probe_timeout_detail" xml:space="preserve">
-    <value>Muda ambao kipimo cha uthibitisho husubiri jibu. Kuzima kunatumia sekunde 4 zilizojengewa ndani. Hupunguza tu muda wa kusubiri uthibitisho, haihukumu kamwe</value>
-    <comment>Developer tools screen: explanatory subtext under the 'probe timeout' control.</comment>
-  </data>
-  <data name="dev_probe_wait" xml:space="preserve">
-    <value>Muda wa kusubiri wa kipimo</value>
-    <comment>Developer page: label of the 'Probe wait' setting.</comment>
-  </data>
-  <data name="dev_probe_wait_detail" xml:space="preserve">
-    <value>Muda ambao kipimo cha uthibitisho husubiri jibu, kwa ms. Kuzima kunatumia sekunde 4 zilizojengewa ndani. Hupunguza tu muda wa kusubiri uthibitisho, haihukumu kamwe</value>
-    <comment>Developer page: the explanation under the 'Probe wait' setting.</comment>
-  </data>
-  <data name="dev_probed_exits" xml:space="preserve">
-    <value>Njia za kutoka zilizopimwa</value>
-    <comment>Developer page: heading of the probed exits table.</comment>
   </data>
   <data name="dev_probes" xml:space="preserve">
     <value>Vipimo</value>
@@ -3747,14 +3327,6 @@ kwa njia sahihi</value>
   <data name="dev_quic_flows_rebound_value" xml:space="preserve">
     <value>{0} (zilizokubaliwa {1} / zilizopigwa upya {2})</value>
     <comment>Developer page: value of the QUIC flows that rebound: {count} total, {accepted} accepted, {redialed} re-dialed.</comment>
-  </data>
-  <data name="dev_quic_rebind" xml:space="preserve">
-    <value>Unganisha QUIC upya njia ya kutoka ikipotea</value>
-    <comment>Developer tools screen (reliability surface): quic rebind control label.</comment>
-  </data>
-  <data name="dev_quic_rebind_detail" xml:space="preserve">
-    <value>Bana upya mitiririko ya QUIC iliyoanzishwa kwenye njia ya kutoka iliyo hai wakati wa uondoaji badala ya kuivunja</value>
-    <comment>Developer tools screen: explanatory subtext under the 'quic rebind' control.</comment>
   </data>
   <data name="dev_recovery" xml:space="preserve">
     <value>Muda wa kurejea</value>
@@ -3788,50 +3360,6 @@ kwa njia sahihi</value>
     <value>Onyesha upya</value>
     <comment>Developer tools screen (reliability surface): refresh control label.</comment>
   </data>
-  <data name="dev_release_stuck_retransmits" xml:space="preserve">
-    <value>Achilia utumaji upya uliokwama</value>
-    <comment>Developer page: label of the 'Release stuck retransmits' setting.</comment>
-  </data>
-  <data name="dev_release_stuck_retransmits_detail" xml:space="preserve">
-    <value>Muda ambao utumaji upya huzuiliwa kabla ya mmoja kuachiliwa, kwa ms. Kuzima kunasubiri sekunde 30</value>
-    <comment>Developer page: the explanation under the 'Release stuck retransmits' setting.</comment>
-  </data>
-  <data name="dev_reliability_overrides" xml:space="preserve">
-    <value>Ubatilishaji wa uaminifu</value>
-    <comment>Windows Developer page: the title of the second pane, which holds the reliability overrides, and its name for screen readers.</comment>
-  </data>
-  <data name="dev_removal_budget_count" xml:space="preserve">
-    <value>Kikomo cha dhoruba ya uondoaji</value>
-    <comment>Developer tools screen (reliability surface): removal budget count control label.</comment>
-  </data>
-  <data name="dev_removal_budget_count_detail" xml:space="preserve">
-    <value>Idadi ya uondoaji wa kihukumu unaoruhusiwa kwa kila dirisha kabla ya mengine kuahirishwa; mlipuko una uwezekano mkubwa wa kuwa na chanzo kimoja cha ndani kuliko hitilafu nyingi. Kuzima kunaondoa bila kikomo</value>
-    <comment>Developer tools screen: explanatory subtext under the 'removal budget count' control.</comment>
-  </data>
-  <data name="dev_removal_budget_window" xml:space="preserve">
-    <value>Dirisha la dhoruba ya uondoaji</value>
-    <comment>Developer tools screen (reliability surface): removal budget window control label.</comment>
-  </data>
-  <data name="dev_removal_budget_window_detail" xml:space="preserve">
-    <value>Dirisha ambamo kikomo cha uondoaji kinahesabiwa. Kuzima (sawa na kikomo cha 0) kunazima kikatizi</value>
-    <comment>Developer tools screen: explanatory subtext under the 'removal budget window' control.</comment>
-  </data>
-  <data name="dev_removal_storm_limit" xml:space="preserve">
-    <value>Kikomo cha dhoruba ya uondoaji</value>
-    <comment>Developer page: label of the 'Removal storm limit' setting.</comment>
-  </data>
-  <data name="dev_removal_storm_limit_detail" xml:space="preserve">
-    <value>Idadi ya uondoaji wa kihukumu unaoruhusiwa kwa kila dirisha kabla ya mengine kuahirishwa; mlipuko una uwezekano mkubwa wa kuwa na chanzo kimoja cha ndani kuliko hitilafu nyingi</value>
-    <comment>Developer page: the explanation under the 'Removal storm limit' setting.</comment>
-  </data>
-  <data name="dev_removal_storm_window" xml:space="preserve">
-    <value>Dirisha la dhoruba ya uondoaji</value>
-    <comment>Developer page: label of the 'Removal storm window' setting.</comment>
-  </data>
-  <data name="dev_removal_storm_window_detail" xml:space="preserve">
-    <value>Dirisha ambamo kikomo cha uondoaji kinahesabiwa, kwa ms. Kuzima (sawa na kikomo cha 0) kunazima kikatizi</value>
-    <comment>Developer page: the explanation under the 'Removal storm window' setting.</comment>
-  </data>
   <data name="dev_removals_deferred" xml:space="preserve">
     <value>Uondoaji ulioahirishwa</value>
     <comment>Developer tools screen (reliability surface): removals deferred control label.</comment>
@@ -3840,41 +3368,9 @@ kwa njia sahihi</value>
     <value>Uondoaji ambao kikatizi cha dhoruba kilizuia baada ya mlipuko unaohusiana</value>
     <comment>Developer tools screen: explanatory subtext under the 'removals deferred' control.</comment>
   </data>
-  <data name="dev_requested" xml:space="preserve">
-    <value>Imeombwa:</value>
-    <comment>Developer page: label before the requested value of an override.</comment>
-  </data>
-  <data name="dev_reset_defaults" xml:space="preserve">
-    <value>Rejesha chaguomsingi za awali</value>
-    <comment>Developer tools screen (reliability surface): reset defaults control label.</comment>
-  </data>
   <data name="dev_reset_measurements" xml:space="preserve">
     <value>Weka upya vipimo</value>
     <comment>Developer tools screen (reliability surface): reset measurements control label.</comment>
-  </data>
-  <data name="dev_reset_to_shipped_defaults" xml:space="preserve">
-    <value>Rejesha chaguomsingi za awali</value>
-    <comment>Developer page: button that resets the reliability settings.</comment>
-  </data>
-  <data name="dev_scheduler_pause_recovery" xml:space="preserve">
-    <value>Dirisha la kurejea baada ya usingizi</value>
-    <comment>Developer tools screen (reliability surface): scheduler pause recovery control label.</comment>
-  </data>
-  <data name="dev_scheduler_pause_recovery_detail" xml:space="preserve">
-    <value>Muda ambao hukumu huzuiliwa baada ya usingizi kugunduliwa, ili usafirishaji upate muda wa kujisajili upya. Kuzima kunatumia sekunde 5 zilizojengewa ndani</value>
-    <comment>Developer tools screen: explanatory subtext under the 'scheduler pause recovery' control.</comment>
-  </data>
-  <data name="dev_scheduler_pause_tolerance" xml:space="preserve">
-    <value>Kigunduzi cha usingizi</value>
-    <comment>Developer tools screen (reliability surface): scheduler pause tolerance control label.</comment>
-  </data>
-  <data name="dev_scheduler_pause_tolerance_detail" xml:space="preserve">
-    <value>Kiasi cha kuchelewa kwa kipima muda kinachotafsiriwa kama simu iliyolala badala ya njia ya kutoka iliyokwama, ili simu iliyoamka isihukumu njia zote za kutoka kwa wakati mmoja. Kuzima kunakizima</value>
-    <comment>Developer tools screen: explanatory subtext under the 'scheduler pause tolerance' control.</comment>
-  </data>
-  <data name="dev_scheduler_pause_tolerance_ms_detail" xml:space="preserve">
-    <value>Kiasi cha kuchelewa kwa kipima muda, kwa ms, kinachotafsiriwa kama simu iliyolala badala ya njia ya kutoka iliyokwama, ili simu iliyoamka isihukumu njia zote za kutoka kwa wakati mmoja. Kuzima kunakizima</value>
-    <comment>Developer page (Apple): the explanation under the 'Suspend detector' setting, with its unit.</comment>
   </data>
   <data name="dev_scheduler_pauses" xml:space="preserve">
     <value>Usingizi uliogunduliwa</value>
@@ -3884,45 +3380,9 @@ kwa njia sahihi</value>
     <value>Usingizi wa mwenyeji uliogunduliwa na kigunduzi, kila mmoja ukiwa kundi la hukumu zilizozuiliwa badala ya kutekelezwa kwenye simu iliyoamka hivi punde</value>
     <comment>Developer tools screen: explanatory subtext under the 'scheduler pauses' control.</comment>
   </data>
-  <data name="dev_section_detection" xml:space="preserve">
-    <value>Ugunduzi</value>
-    <comment>Developer tools screen: section heading for the detection controls.</comment>
-  </data>
   <data name="dev_section_diagnostics" xml:space="preserve">
     <value>Uchunguzi</value>
     <comment>Developer tools screen: section heading for diagnostic log controls.</comment>
-  </data>
-  <data name="dev_section_observability" xml:space="preserve">
-    <value>Uonekanaji</value>
-    <comment>Developer tools screen: section heading for the observability controls.</comment>
-  </data>
-  <data name="dev_section_placement" xml:space="preserve">
-    <value>Upangaji</value>
-    <comment>Developer tools screen: section heading for the placement controls.</comment>
-  </data>
-  <data name="dev_section_probing" xml:space="preserve">
-    <value>Upimaji</value>
-    <comment>Developer tools screen: section heading for the probing controls.</comment>
-  </data>
-  <data name="dev_section_recovery" xml:space="preserve">
-    <value>Urejeshaji</value>
-    <comment>Developer tools screen: section heading for the recovery controls.</comment>
-  </data>
-  <data name="dev_send_stall" xml:space="preserve">
-    <value>Ondoa haraka njia za kutoka zilizokwama</value>
-    <comment>Developer tools screen (reliability surface): send stall control label.</comment>
-  </data>
-  <data name="dev_send_stall_detail" xml:space="preserve">
-    <value>Muda ambao njia ya kutoka inaweza kuacha kuwasilisha kabla ya kuondolewa. Kuzima kunasubiri sekunde 30</value>
-    <comment>Developer tools screen: explanatory subtext under the 'send stall' control.</comment>
-  </data>
-  <data name="dev_server_name_bridge" xml:space="preserve">
-    <value>Unganisha mitiririko iliyopata jina kwa kuchelewa</value>
-    <comment>Developer tools screen (reliability surface): server name bridge control label.</comment>
-  </data>
-  <data name="dev_server_name_bridge_detail" xml:space="preserve">
-    <value>Huhamisha miunganisho inayofuata kwenda njia ya kutoka ambayo wa kwanza tayari unatumia</value>
-    <comment>Developer tools screen: explanatory subtext under the 'server name bridge' control.</comment>
   </data>
   <data name="dev_service_detached" xml:space="preserve">
     <value>Huduma ya URnetwork haijaunganishwa, kwa hiyo muunganisho unaoendelea hauwezi kusomwa.</value>
@@ -3937,7 +3397,7 @@ kwa njia sahihi</value>
     <comment>Developer page: shown when this account may not read the daemon log.</comment>
   </data>
   <data name="dev_session_log_detail" xml:space="preserve">
-    <value>Kile ambacho huduma imeandika tangu ilipoanza. Mistari ya uaminifu ([rel] event=...) ndiyo inayothibitisha kwamba mpangilio ulio hapa chini umebadilisha kitu.</value>
+    <value>Kile ambacho huduma imeandika tangu ilipoanza. Mistari ya uaminifu ina alama ya [rel].</value>
     <comment>Developer page: explanation of the session log.</comment>
   </data>
   <data name="dev_session_log_dropped" xml:space="preserve">
@@ -3956,45 +3416,9 @@ kwa njia sahihi</value>
     <value>Huduma imeanzishwa upya. Hii ni kumbukumbu mpya; mistari ya uendeshaji uliopita imetoweka.</value>
     <comment>Developer page: note when the daemon restarted and the log began again.</comment>
   </data>
-  <data name="dev_set" xml:space="preserve">
-    <value>Tumia</value>
-    <comment>Developer page (Apple): button that applies a typed value.</comment>
-  </data>
   <data name="dev_share_file" xml:space="preserve">
     <value>Shiriki {}</value>
     <comment>Developer page (Apple): button that shares an exported log file. {name} is the file name.</comment>
-  </data>
-  <data name="dev_shuffle_exits" xml:space="preserve">
-    <value>Changanya njia zote za kutoka</value>
-    <comment>Developer tools screen (reliability surface): shuffle exits control label.</comment>
-  </data>
-  <data name="dev_simulate_network_change" xml:space="preserve">
-    <value>Iga mabadiliko ya mtandao</value>
-    <comment>Developer tools screen (reliability surface): simulate network change control label.</comment>
-  </data>
-  <data name="dev_soft_verdict" xml:space="preserve">
-    <value>Shusha kabla ya kuondoa</value>
-    <comment>Developer tools screen (reliability surface): soft verdict control label.</comment>
-  </data>
-  <data name="dev_soft_verdict_detail" xml:space="preserve">
-    <value>Hukumu zisizo wazi huweka njia ya kutoka benchi badala ya kuvunja mitiririko yake; kuondoa kunahitaji ushahidi endelevu au njia ya kutoka isiyo na kitu</value>
-    <comment>Developer tools screen: explanatory subtext under the 'soft verdict' control.</comment>
-  </data>
-  <data name="dev_stall_exit" xml:space="preserve">
-    <value>Kwamisha</value>
-    <comment>Developer tools screen (reliability surface): stall exit control label.</comment>
-  </data>
-  <data name="dev_stalled_exit" xml:space="preserve">
-    <value>Njia ya kutoka iliyokwamishwa</value>
-    <comment>Developer page: report line after an exit was stalled.</comment>
-  </data>
-  <data name="dev_standing_reserve" xml:space="preserve">
-    <value>Weka njia ya akiba ya kutoka tayari</value>
-    <comment>Developer tools screen (reliability surface): standing reserve control label.</comment>
-  </data>
-  <data name="dev_standing_reserve_detail" xml:space="preserve">
-    <value>Panga kila dirisha liwe na njia moja ya kutoka zaidi ya lengo lake ili mbadala uwe tayari umeunganishwa. Kuzima kunasubiri hasara kabla ya kujaza</value>
-    <comment>Developer tools screen: explanatory subtext under the 'standing reserve' control.</comment>
   </data>
   <data name="dev_state_benched" xml:space="preserve">
     <value>imewekwa benchi</value>
@@ -4003,14 +3427,6 @@ kwa njia sahihi</value>
   <data name="dev_state_done" xml:space="preserve">
     <value>imekamilika</value>
     <comment>Developer page: exit state, done.</comment>
-  </data>
-  <data name="dev_state_heartbeat" xml:space="preserve">
-    <value>Mpigo wa hali</value>
-    <comment>Developer page: label of the 'State heartbeat' setting.</comment>
-  </data>
-  <data name="dev_state_heartbeat_detail" xml:space="preserve">
-    <value>Mara ngapi mstari mmoja unaofupisha hali ya sasa huandikwa kwenye kumbukumbu kwa uchunguzi wa baadaye, kwa ms. Kuzima kunaunyamazisha</value>
-    <comment>Developer page: the explanation under the 'State heartbeat' setting.</comment>
   </data>
   <data name="dev_state_proven" xml:space="preserve">
     <value>imethibitishwa</value>
@@ -4024,30 +3440,6 @@ kwa njia sahihi</value>
     <value>imeonywa</value>
     <comment>Developer page: exit state, warned.</comment>
   </data>
-  <data name="dev_sticky_site_affinity" xml:space="preserve">
-    <value>Mshikamano wa kudumu wa tovuti</value>
-    <comment>Developer page: label of the 'Sticky site affinity' setting.</comment>
-  </data>
-  <data name="dev_sticky_site_affinity_detail" xml:space="preserve">
-    <value>Miunganisho mipya ya tovuti hubaki kwenye njia ya kutoka ambayo miunganisho yake ya awali tayari inatumia, hata kupita kikomo cha mitiririko, ili tovuti yenye shughuli nyingi ibaki na IP moja ya kutokea</value>
-    <comment>Developer page: the explanation under the 'Sticky site affinity' setting.</comment>
-  </data>
-  <data name="dev_suspend_detector" xml:space="preserve">
-    <value>Kigunduzi cha usingizi</value>
-    <comment>Developer page: label of the 'Suspend detector' setting.</comment>
-  </data>
-  <data name="dev_suspend_detector_detail" xml:space="preserve">
-    <value>Kiasi cha kuchelewa kwa kipima muda, kwa ms, kinachotafsiriwa kama kompyuta iliyolala badala ya njia ya kutoka iliyokwama, ili kompyuta iliyoamka isihukumu njia zote za kutoka kwa wakati mmoja. Kuzima kunakizima</value>
-    <comment>Developer page: the explanation under the 'Suspend detector' setting.</comment>
-  </data>
-  <data name="dev_suspend_recovery_window" xml:space="preserve">
-    <value>Dirisha la kurejea baada ya usingizi</value>
-    <comment>Developer page: label of the 'Suspend recovery window' setting.</comment>
-  </data>
-  <data name="dev_suspend_recovery_window_detail" xml:space="preserve">
-    <value>Muda ambao hukumu huzuiliwa baada ya usingizi kugunduliwa, kwa ms, ili usafirishaji upate muda wa kujisajili upya. Kuzima kunatumia sekunde 5 zilizojengewa ndani</value>
-    <comment>Developer page: the explanation under the 'Suspend recovery window' setting.</comment>
-  </data>
   <data name="dev_suspends_caught" xml:space="preserve">
     <value>Usingizi uliogunduliwa</value>
     <comment>Developer page: label of the 'Suspends caught' setting.</comment>
@@ -4056,65 +3448,9 @@ kwa njia sahihi</value>
     <value>Usingizi wa mwenyeji uliogunduliwa na kigunduzi, kila mmoja ukiwa kundi la hukumu zilizozuiliwa badala ya kutekelezwa kwenye kompyuta iliyoamka hivi punde</value>
     <comment>Developer page: the explanation under the 'Suspends caught' setting.</comment>
   </data>
-  <data name="dev_sync" xml:space="preserve">
-    <value>Sawazisha</value>
-    <comment>Developer page: button that syncs the reliability settings.</comment>
-  </data>
-  <data name="dev_tcp_collapse_hold" xml:space="preserve">
-    <value>Achilia utumaji upya uliokwama</value>
-    <comment>Developer tools screen (reliability surface): tcp collapse hold control label.</comment>
-  </data>
-  <data name="dev_tcp_collapse_hold_detail" xml:space="preserve">
-    <value>Muda ambao utumaji upya huzuiliwa kabla ya mmoja kuachiliwa. Kuzima kunasubiri sekunde 30</value>
-    <comment>Developer tools screen: explanatory subtext under the 'tcp collapse hold' control.</comment>
-  </data>
-  <data name="dev_tcp_idle_timeout" xml:space="preserve">
-    <value>Muda mrefu zaidi wa kutotumika wa TCP</value>
-    <comment>Developer tools screen (reliability surface): tcp idle timeout control label.</comment>
-  </data>
-  <data name="dev_tcp_idle_timeout_detail" xml:space="preserve">
-    <value>Muda ambao muunganisho wa TCP unaweza kukaa bila kutumika. Kuzima kunatumia kikomo cha UDP</value>
-    <comment>Developer tools screen: explanatory subtext under the 'tcp idle timeout' control.</comment>
-  </data>
   <data name="dev_timing" xml:space="preserve">
     <value>Muda</value>
     <comment>Developer tools screen (reliability surface): timing control label.</comment>
-  </data>
-  <data name="dev_udp_idle_timeout" xml:space="preserve">
-    <value>Muda wa kutotumika wa UDP</value>
-    <comment>Developer tools screen (reliability surface): udp idle timeout control label.</comment>
-  </data>
-  <data name="dev_udp_idle_timeout_desktop" xml:space="preserve">
-    <value>Muda wa kutotumika wa UDP</value>
-    <comment>Developer page: label of the 'UDP idle timeout' setting (desktop wording of dev_udp_idle_timeout).</comment>
-  </data>
-  <data name="dev_udp_idle_timeout_desktop_detail" xml:space="preserve">
-    <value>Muda ambao mtiririko usio wa TCP unaweza kukaa bila kutumika kabla ya kuondolewa, kwa ms</value>
-    <comment>Developer page: the explanation under the 'UDP idle timeout' setting, with the unit the number box takes.</comment>
-  </data>
-  <data name="dev_udp_idle_timeout_detail" xml:space="preserve">
-    <value>Muda ambao mtiririko usio wa TCP unaweza kukaa bila kutumika kabla ya kuondolewa</value>
-    <comment>Developer tools screen: explanatory subtext under the 'udp idle timeout' control.</comment>
-  </data>
-  <data name="dev_udp_teardown" xml:space="preserve">
-    <value>Ashiria kufungwa kwa UDP</value>
-    <comment>Developer tools screen (reliability surface): udp teardown control label.</comment>
-  </data>
-  <data name="dev_udp_teardown_detail" xml:space="preserve">
-    <value>Huziambia DNS na QUIC kwamba njia imepotea badala ya kunyamaza</value>
-    <comment>Developer tools screen: explanatory subtext under the 'udp teardown' control.</comment>
-  </data>
-  <data name="dev_unlimited" xml:space="preserve">
-    <value>Bila kikomo</value>
-    <comment>Developer page: what a setting's 0 means when it removes the cap ('Max connections per exit').</comment>
-  </data>
-  <data name="dev_unstall" xml:space="preserve">
-    <value>Kwamua</value>
-    <comment>Developer page: per-exit button that releases an exit stalled with Stall.</comment>
-  </data>
-  <data name="dev_unstalled_exit" xml:space="preserve">
-    <value>Njia ya kutoka iliyokwamuliwa</value>
-    <comment>Developer page: report line after a stall was cleared on an exit.</comment>
   </data>
   <data name="dev_update_check_failed" xml:space="preserve">
     <value>Kuangalia masasisho kumeshindwa — angalia kumbukumbu za programu.</value>
@@ -4160,22 +3496,6 @@ kwa njia sahihi</value>
     <value>Imesasishwa. Toleo jipya zaidi: v{}</value>
     <comment>Developer page, and the line under Linux Settings &gt; Check for updates: update check result on the newest release. {version} is the release version.</comment>
   </data>
-  <data name="dev_uplink_gate" xml:space="preserve">
-    <value>Lango la ukimya wa uplink</value>
-    <comment>Developer tools screen (reliability surface): uplink gate control label.</comment>
-  </data>
-  <data name="dev_uplink_gate_detail" xml:space="preserve">
-    <value>Muda ambao tunnel nzima inaweza kukaa kimya kabla hukumu kuhusu watoa huduma hazijazuiliwa kama zisizokubalika. 0 huhukumu kama awali</value>
-    <comment>Developer tools screen: explanatory subtext under the 'uplink gate' control.</comment>
-  </data>
-  <data name="dev_uplink_silence_gate" xml:space="preserve">
-    <value>Lango la ukimya wa uplink</value>
-    <comment>Developer page: label of the 'Uplink silence gate' setting.</comment>
-  </data>
-  <data name="dev_uplink_silence_gate_detail" xml:space="preserve">
-    <value>Muda ambao tunnel nzima inaweza kukaa kimya kabla hukumu kuhusu watoa huduma hazijazuiliwa kama zisizokubalika, kwa ms. 0 huhukumu kama awali</value>
-    <comment>Developer page: the explanation under the 'Uplink silence gate' setting.</comment>
-  </data>
   <data name="dev_verdicts_held" xml:space="preserve">
     <value>Hukumu zilizozuiliwa</value>
     <comment>Developer tools screen (reliability surface): verdicts held control label.</comment>
@@ -4217,7 +3537,7 @@ kwa njia sahihi</value>
     <comment>Developer tools screen: developer.</comment>
   </data>
   <data name="developer_description" xml:space="preserve">
-    <value>Zana za kuchunguza miunganisho inayokwama. Zinafanya kazi kwenye muunganisho unaotumika.</value>
+    <value>Zana za kuchunguza miunganisho inayokwama.</value>
     <comment>Developer tools screen: developer description.</comment>
   </data>
   <data name="developer_disconnected" xml:space="preserve">
@@ -5551,6 +4871,10 @@ kwa njia sahihi</value>
   <data name="extension_waiting_for_provider_held" xml:space="preserve">
     <value>Kurasa hazitapakia katika kivinjari hiki hadi mtoa huduma ajibu au utenganishe.</value>
     <comment>Browser extension popup, under the Disconnect button while the status line reads Finding providers… (conn_finding_providers): the browser is connected, the extension's proxy is set, and no provider answers through it. The extension keeps the proxy set, so pages fail rather than load without URnetwork, until a provider answers or the user presses Disconnect. Worded like extension_out_of_data_held.</comment>
+  </data>
+  <data name="extension_waiting_pick_location" xml:space="preserve">
+    <value>Unaweza pia kuchagua eneo lingine au "Mtoa huduma bora zaidi anayepatikana" kwenye orodha.</value>
+    <comment>Browser extension popup, under extension_waiting_for_provider_held while the browser is connected at a location the user chose and no provider answers there: the way out besides waiting and Disconnect. The list of locations is beside it, with best_available_provider first, which the sentence names in that entry's own words. Nothing changes until the user picks one.</comment>
   </data>
   <data name="extension_webrtc_not_limited" xml:space="preserve">
     <value>URnetwork haiwezi kuweka kikomo kwa WebRTC kwenye kivinjari hiki, kwa hivyo tovuti bado zinaweza kuona anwani yako halisi ya IP kupitia WebRTC.</value>
@@ -9872,11 +9196,11 @@ maudhui ya dunia</value>
   </data>
   <data name="slow_internet" xml:space="preserve">
     <value>Intaneti ya polepole</value>
-    <comment>Status label while the user's own network is slowing traffic (URnetwork measured a high upload or download delay). Shown in the amber pill at the top of the connect screen (also the Mac toolbar and menu bar, and the Windows and Linux connect page), as the title of the details sheet that pill opens, as the Live Activity title on the iPhone Lock Screen and expanded Dynamic Island, and as the Android VPN notification title. It describes the user's internet connection, not a URnetwork fault. Keep it short: it sits in a small pill beside an icon.</comment>
+    <comment>Status label while the user's own network is slowing traffic (URnetwork measured a high upload or download delay). Shown in the amber pill at the top of the connect screen (also the Mac toolbar and menu bar, and the Windows and Linux connect page), as the title of the details sheet that pill opens, as the title of the iPhone notification, and as the Android VPN notification title. It describes the user's internet connection, not a URnetwork fault. Keep it short: it sits in a small pill beside an icon.</comment>
   </data>
   <data name="slow_internet_download_delay" xml:space="preserve">
     <value>Ucheleweshaji wa kupakua</value>
-    <comment>Label for the measured download delay (for example 640 ms or 1.2 s, with the download rate when it is limited) in the slow-internet details sheet, the expanded Dynamic Island and Lock Screen Live Activity, the Android VPN notification, and the Windows and Linux tray and notification. Download = traffic this device receives. Keep it short: it labels a number in a small box.</comment>
+    <comment>Label for the measured download delay (for example 640 ms or 1.2 s, with the download rate when it is limited) in the slow-internet details sheet, the Android VPN notification, and the Windows and Linux tray and notification. Download = traffic this device receives. Keep it short: it labels a number in a small box.</comment>
   </data>
   <data name="slow_internet_fallback" xml:space="preserve">
     <value>Muunganisho mbadala</value>
@@ -9892,7 +9216,7 @@ maudhui ya dunia</value>
   </data>
   <data name="slow_internet_fallback_title" xml:space="preserve">
     <value>Inatumia muunganisho mbadala wa polepole zaidi</value>
-    <comment>Title of the slow-internet details sheet, the iPhone Live Activity and the Android VPN notification while URnetwork is on a slower fallback (backup) connection because its usual connection isn't available on the current network. Replaces "Slow internet" in that case.</comment>
+    <comment>Title of the slow-internet details sheet, the iPhone notification and the Android VPN notification while URnetwork is on a slower fallback (backup) connection because its usual connection isn't available on the current network. Replaces "Slow internet" in that case.</comment>
   </data>
   <data name="slow_internet_notify_toggle" xml:space="preserve">
     <value>Niarifu intaneti yangu inapokuwa ya polepole</value>
@@ -9904,23 +9228,19 @@ maudhui ya dunia</value>
   </data>
   <data name="slow_internet_recovered" xml:space="preserve">
     <value>Intaneti imerudi kuwa ya kawaida</value>
-    <comment>Title shown for about 3 seconds when a slow-internet episode ends, just before the indicator goes away: in the iPhone Live Activity (Lock Screen and Dynamic Island), the Android VPN notification, and the Windows and Linux notification.</comment>
+    <comment>Title shown for about 3 seconds when a slow-internet episode ends, just before the indicator goes away: in the app, the Android VPN notification, and the Windows and Linux notification.</comment>
   </data>
   <data name="slow_internet_recovered_detail" xml:space="preserve">
     <value>Ucheleweshaji umeisha</value>
     <comment>Subtitle under "Internet back to normal" in the brief recovered state at the end of a slow-internet episode: the upload and download delays URnetwork measured are gone.</comment>
   </data>
-  <data name="slow_internet_short" xml:space="preserve">
-    <value>Polepole</value>
-    <comment>The one-word form of "Slow internet" in the iPhone Dynamic Island's compact view (trailing side, beside the small tunnel icon, in amber). There is room for only a few characters, so use the shortest natural word for slow.</comment>
-  </data>
   <data name="slow_internet_still_connected" xml:space="preserve">
     <value>URnetwork bado imeunganishwa</value>
-    <comment>Subtitle under the slow-internet title in the iPhone Live Activity and the Android VPN notification: reassures the user that the VPN has not dropped even though traffic is slow.</comment>
+    <comment>Subtitle under the slow-internet title in the iPhone notification and the Android VPN notification: reassures the user that the VPN has not dropped even though traffic is slow.</comment>
   </data>
   <data name="slow_internet_upload_delay" xml:space="preserve">
     <value>Ucheleweshaji wa kupakia</value>
-    <comment>Label for the measured upload delay (for example 640 ms or 1.2 s, with the upload rate when it is limited) in the slow-internet details sheet, the expanded Dynamic Island and Lock Screen Live Activity, the Android VPN notification, and the Windows and Linux tray and notification. Upload = traffic this device sends. Keep it short: it labels a number in a small box.</comment>
+    <comment>Label for the measured upload delay (for example 640 ms or 1.2 s, with the upload rate when it is limited) in the slow-internet details sheet, the Android VPN notification, and the Windows and Linux tray and notification. Upload = traffic this device sends. Keep it short: it labels a number in a small box.</comment>
   </data>
   <data name="sn_claim_now_failed" xml:space="preserve">
     <value>Imeshindwa kuomba dai. Jaribu tena baadaye.</value>

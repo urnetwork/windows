@@ -160,7 +160,7 @@
     <comment>Settings: switch that turns advanced mode on.</comment>
   </data>
   <data name="adv_advanced_mode_note" xml:space="preserve">
-    <value>แสดงค่าดิบ ตัวระบุ ตัวตรวจสอบการเชื่อมต่อ และการปรับแต่งความน่าเชื่อถือทั่วทั้งแอป</value>
+    <value>แสดงค่าดิบ ตัวระบุ และตัวตรวจสอบการเชื่อมต่อทั่วทั้งแอป</value>
     <comment>Settings: explanation under the advanced mode switch.</comment>
   </data>
   <data name="adv_allow_host" xml:space="preserve">
@@ -2980,42 +2980,6 @@
     <value>พิมพ์ {} เพื่อยืนยัน</value>
     <comment>Delete account dialog: asks the user to type the network name back before the delete button enables. {network} is the account's network name.</comment>
   </data>
-  <data name="dev_action_declined" xml:space="preserve">
-    <value>ไม่มีการเปลี่ยนแปลง: SDK ปฏิเสธการดำเนินการนั้น</value>
-    <comment>Developer page: report line when the SDK refused a requested action.</comment>
-  </data>
-  <data name="dev_actions_are_requests" xml:space="preserve">
-    <value>การดำเนินการเป็นเพียงคำขอ: ตรวจสอบผลในการวัดผลและแถวของทางออก ซึ่งรีเฟรชอยู่ด้านล่าง</value>
-    <comment>Developer page: note that the action buttons only request changes.</comment>
-  </data>
-  <data name="dev_affinity_max_time" xml:space="preserve">
-    <value>อายุสูงสุดของความผูกพัน</value>
-    <comment>Developer tools: maximum original connection creation age for healthy ordinary-flow affinity, edited as a duration.</comment>
-  </data>
-  <data name="dev_affinity_max_time_detail" xml:space="preserve">
-    <value>สำหรับการเชื่อมต่อใหม่ทั่วไป ใช้ทางออก IP/โดเมนที่ปกติซ้ำได้เฉพาะเมื่อเวลาตั้งแต่สร้างการเชื่อมต่อดั้งเดิมยังน้อยกว่าขีดจำกัดนี้ ค่าเริ่มต้น: 1 นาที ค่าศูนย์หรือค่าลบปิดการใช้ซ้ำ ทางออกที่มีคำเตือนหรือไม่ปกติจะเริ่มการแข่งใหม่เสมอ การเชื่อมต่อที่มีอยู่และการปักหมุดที่ระบุไว้ไม่เปลี่ยนแปลง</value>
-    <comment>Developer tools: strict healthy-donor age cap, disabled values, default and unaffected existing connections/pins.</comment>
-  </data>
-  <data name="dev_affinity_performance" xml:space="preserve">
-    <value>ความผูกพันตามประสิทธิภาพ</value>
-    <comment>Developer tools screen (reliability surface): performance-aware affinity control label.</comment>
-  </data>
-  <data name="dev_affinity_performance_detail" xml:space="preserve">
-    <value>ถ่วงน้ำหนักการแข่ง TLS ใหม่ตามอัตราไบต์ที่ยืนยันแล้วสูงสุดของผู้ให้บริการแต่ละรายเทียบกับแบนด์วิดท์ที่ประกาศ ภายในขีดจำกัดอายุของความผูกพัน ผู้ให้บริการที่วัดได้ต่ำจะหลีกทางในการแข่ง การเชื่อมต่อที่มีอยู่และการปักหมุดที่ระบุไว้จะคงเดิม</value>
-    <comment>Developer tools screen: explanatory subtext under the performance-aware affinity control.</comment>
-  </data>
-  <data name="dev_affinity_sticky" xml:space="preserve">
-    <value>ผูกเว็บไซต์ไว้กับทางออกเดิม</value>
-    <comment>Developer tools screen (reliability surface): affinity sticky control label.</comment>
-  </data>
-  <data name="dev_affinity_sticky_detail" xml:space="preserve">
-    <value>การเชื่อมต่อใหม่ของเว็บไซต์จะอยู่บนทางออกที่การเชื่อมต่อก่อนหน้าใช้อยู่แล้ว แม้จะเกินเพดานโฟลว์ เพื่อให้เว็บไซต์ที่มีทราฟฟิกมากใช้ IP ขาออกเดียว เพดานยังคงกำหนดว่าทางออกใดรับเว็บไซต์ใหม่ ปิดเพื่อกลับไปใช้เพดานแบบเข้มงวด</value>
-    <comment>Developer tools screen: explanatory subtext under the 'affinity sticky' control.</comment>
-  </data>
-  <data name="dev_all" xml:space="preserve">
-    <value>ทั้งหมด</value>
-    <comment>Developer page: what a setting's 0 means when it probes every host ('Probe hosts per pass').</comment>
-  </data>
   <data name="dev_app_version" xml:space="preserve">
     <value>เวอร์ชันแอป</value>
     <comment>Developer page: label of the app version row.</comment>
@@ -3023,14 +2987,6 @@
   <data name="dev_behaviour" xml:space="preserve">
     <value>พฤติกรรม</value>
     <comment>Developer tools screen (reliability surface): behaviour control label.</comment>
-  </data>
-  <data name="dev_blackhole_receive" xml:space="preserve">
-    <value>เก็บผู้ให้บริการที่เงียบไว้นานขึ้น</value>
-    <comment>Developer tools screen (reliability surface): blackhole receive control label.</comment>
-  </data>
-  <data name="dev_blackhole_receive_detail" xml:space="preserve">
-    <value>ผู้ให้บริการที่ยังยืนยันทราฟฟิกอยู่จะไม่ส่งอะไรกลับมาได้นานเท่าใดก่อนถูกตัดทิ้ง ปิดเพื่อเก็บไว้จนกว่าจะหยุดยืนยัน</value>
-    <comment>Developer tools screen: explanatory subtext under the 'blackhole receive' control.</comment>
   </data>
   <data name="dev_blast_radius" xml:space="preserve">
     <value>รัศมีผลกระทบ</value>
@@ -3043,30 +2999,6 @@
   <data name="dev_blast_radius_value" xml:space="preserve">
     <value>{} ต่อความล้มเหลว</value>
     <comment>Developer tools screen: formatted value readout for 'blast radius'.</comment>
-  </data>
-  <data name="dev_busy_probe" xml:space="preserve">
-    <value>ทดสอบทางออกที่ค้างก่อนตัดทิ้ง</value>
-    <comment>Developer tools screen (reliability surface): busy probe control label.</comment>
-  </data>
-  <data name="dev_busy_probe_budget" xml:space="preserve">
-    <value>เวลารอของการทดสอบความหนาแน่น</value>
-    <comment>Developer tools screen (reliability surface): busy probe budget control label.</comment>
-  </data>
-  <data name="dev_busy_probe_budget_detail" xml:space="preserve">
-    <value>การทดสอบอาการค้างจะรอคำตอบนานเท่าใดก่อนตัดสิน ปิดเพื่อใช้ครึ่งหนึ่งของเกณฑ์อาการค้าง</value>
-    <comment>Developer tools screen: explanatory subtext under the 'busy probe budget' control.</comment>
-  </data>
-  <data name="dev_busy_probe_detail" xml:space="preserve">
-    <value>เมื่อทางออกค้าง จะส่ง ping ไปหนึ่งครั้งก่อนตัดสิน ทางออกที่หนาแน่นแต่ยังทำงานจะตอบกลับและเก็บโฟลว์ไว้ ทางออกที่ตายแล้วจะถูกตัดทิ้งตามเดิม ปิดเพื่อตัดสินตามเกณฑ์อาการค้าง</value>
-    <comment>Developer tools screen: explanatory subtext under the 'busy probe' control.</comment>
-  </data>
-  <data name="dev_busy_probe_wait" xml:space="preserve">
-    <value>เวลารอของการทดสอบความหนาแน่น</value>
-    <comment>Developer page: label of the 'Busy probe wait' setting.</comment>
-  </data>
-  <data name="dev_busy_probe_wait_detail" xml:space="preserve">
-    <value>การทดสอบอาการค้างจะรอคำตอบนานเท่าใดก่อนตัดสิน (มิลลิวินาที) ปิดเพื่อใช้ครึ่งหนึ่งของเกณฑ์อาการค้าง</value>
-    <comment>Developer page: the explanation under the 'Busy probe wait' setting.</comment>
   </data>
   <data name="dev_busy_probes" xml:space="preserve">
     <value>การทดสอบความหนาแน่น</value>
@@ -3096,22 +3028,6 @@
     <value>กำลังล้างล็อก…</value>
     <comment>Developer tools screen: the clear-logs action's label while it runs.</comment>
   </data>
-  <data name="dev_cluster_affinity" xml:space="preserve">
-    <value>จัดกลุ่ม IP ตามเว็บไซต์</value>
-    <comment>Developer tools screen (reliability surface): cluster affinity control label.</comment>
-  </data>
-  <data name="dev_cluster_affinity_detail" xml:space="preserve">
-    <value>ให้เว็บไซต์อยู่บนทางออกเดียวเมื่อมองไม่เห็นชื่อโฮสต์</value>
-    <comment>Developer tools screen: explanatory subtext under the 'cluster affinity' control.</comment>
-  </data>
-  <data name="dev_col_actions" xml:space="preserve">
-    <value>การดำเนินการ</value>
-    <comment>Developer page: table column header for the per-row action buttons.</comment>
-  </data>
-  <data name="dev_col_connect" xml:space="preserve">
-    <value>เชื่อมต่อ</value>
-    <comment>Developer page: table column header for the connect timing.</comment>
-  </data>
   <data name="dev_col_destination" xml:space="preserve">
     <value>ปลายทาง</value>
     <comment>Developer page: table column header for a destination host.</comment>
@@ -3128,69 +3044,21 @@
     <value>โฟลว์</value>
     <comment>Developer page: table column header for the number of flows.</comment>
   </data>
-  <data name="dev_col_kind" xml:space="preserve">
-    <value>ประเภท</value>
-    <comment>Developer page: table column header for the probe kind.</comment>
-  </data>
-  <data name="dev_col_outcome" xml:space="preserve">
-    <value>ผลลัพธ์</value>
-    <comment>Developer page: table column header for a probe outcome.</comment>
-  </data>
   <data name="dev_col_state" xml:space="preserve">
     <value>สถานะ</value>
     <comment>Developer page: table column header for an exit state.</comment>
-  </data>
-  <data name="dev_col_target" xml:space="preserve">
-    <value>เป้าหมาย</value>
-    <comment>Developer page: table column header for a probe target.</comment>
   </data>
   <data name="dev_col_tier" xml:space="preserve">
     <value>ระดับ</value>
     <comment>Developer page: table column header for an exit tier.</comment>
   </data>
-  <data name="dev_col_total" xml:space="preserve">
-    <value>รวม</value>
-    <comment>Developer page: table column header for the total timing.</comment>
-  </data>
   <data name="dev_col_window" xml:space="preserve">
     <value>ช่วงเวลา</value>
     <comment>Developer page: table column header for the measurement window.</comment>
   </data>
-  <data name="dev_comparative_connect" xml:space="preserve">
-    <value>ตัดการเชื่อมต่อที่ตายแล้วตั้งแต่เนิ่นๆ</value>
-    <comment>Developer tools screen (reliability surface): comparative connect control label.</comment>
-  </data>
-  <data name="dev_comparative_connect_detail" xml:space="preserve">
-    <value>ตัดทิ้งทางออกที่ยังสร้างอะไรไม่ได้เร็วขึ้นเมื่อทางออกพี่น้องสองแห่งกำลังรับข้อมูล ปิดเพื่อรอเกณฑ์การเชื่อมต่อเต็ม 30 วินาที</value>
-    <comment>Developer tools screen: explanatory subtext under the 'comparative connect' control.</comment>
-  </data>
   <data name="dev_connect_for_live_tools" xml:space="preserve">
     <value>เชื่อมต่อเพื่อใช้เครื่องมือของการเชื่อมต่อที่ใช้งานอยู่ การวินิจฉัยด้านล่างใช้ได้ทั้งสองกรณี</value>
     <comment>Developer page (Apple): note shown while disconnected.</comment>
-  </data>
-  <data name="dev_corroborate_silent_exits" xml:space="preserve">
-    <value>ยืนยันทางออกที่เงียบ</value>
-    <comment>Developer page: label of the 'Corroborate silent exits' setting.</comment>
-  </data>
-  <data name="dev_corroborate_silent_exits_detail" xml:space="preserve">
-    <value>ต้องมีปลายทางต่างกันกี่แห่งที่เงียบก่อนตัดสินว่าทางออกไม่รับข้อมูล เพื่อไม่ให้เว็บไซต์ที่ตายเพียงแห่งเดียวลบทางออกที่ใช้งานได้</value>
-    <comment>Developer page: the explanation under the 'Corroborate silent exits' setting.</comment>
-  </data>
-  <data name="dev_count_affected" xml:space="preserve">
-    <value>ได้รับผลกระทบ</value>
-    <comment>Developer page: suffix after a count of affected flows.</comment>
-  </data>
-  <data name="dev_cut_dead_connects_early" xml:space="preserve">
-    <value>ตัดการเชื่อมต่อที่ตายแล้วตั้งแต่เนิ่นๆ</value>
-    <comment>Developer page: label of the 'Cut dead connects early' setting.</comment>
-  </data>
-  <data name="dev_cut_dead_connects_early_detail" xml:space="preserve">
-    <value>ตัดทิ้งทางออกที่ยังสร้างอะไรไม่ได้เร็วขึ้นเมื่อทางออกพี่น้องสองแห่งกำลังรับข้อมูล (มิลลิวินาที) ปิดเพื่อรอเกณฑ์การเชื่อมต่อเต็ม 30 วินาที</value>
-    <comment>Developer page: the explanation under the 'Cut dead connects early' setting.</comment>
-  </data>
-  <data name="dev_declined_exit" xml:space="preserve">
-    <value>ไม่มีการเปลี่ยนแปลง: SDK ปฏิเสธทางออกนั้น</value>
-    <comment>Developer page: report line when the SDK refused an exit action.</comment>
   </data>
   <data name="dev_destinations" xml:space="preserve">
     <value>ปลายทาง</value>
@@ -3204,14 +3072,6 @@
     <value>นักพัฒนา</value>
     <comment>Developer page: page title.</comment>
   </data>
-  <data name="dev_dial_failure_rerace" xml:space="preserve">
-    <value>ลองการเชื่อมต่อที่ถูกปฏิเสธที่อื่น</value>
-    <comment>Developer tools screen (reliability surface): dial failure rerace control label.</comment>
-  </data>
-  <data name="dev_dial_failure_rerace_detail" xml:space="preserve">
-    <value>เมื่อผู้ให้บริการเข้าถึงเว็บไซต์ไม่ได้ ให้ย้ายการเชื่อมต่อไปยังทางออกอื่นแทนการปล่อยค้างไว้</value>
-    <comment>Developer tools screen: explanatory subtext under the 'dial failure rerace' control.</comment>
-  </data>
   <data name="dev_dial_failures" xml:space="preserve">
     <value>การเชื่อมต่อของผู้ให้บริการที่ล้มเหลว</value>
     <comment>Developer tools screen (reliability surface): dial failures control label.</comment>
@@ -3219,38 +3079,6 @@
   <data name="dev_dial_failures_detail" xml:space="preserve">
     <value>จำนวนครั้งที่ผู้ให้บริการรายงานว่าเปิดการเชื่อมต่อต้นทางไม่ได้</value>
     <comment>Developer tools screen: explanatory subtext under the 'dial failures' control.</comment>
-  </data>
-  <data name="dev_drop_exit" xml:space="preserve">
-    <value>ตัดทิ้ง</value>
-    <comment>Developer tools screen (reliability surface): drop exit control label.</comment>
-  </data>
-  <data name="dev_drop_stalled_exits_fast" xml:space="preserve">
-    <value>ตัดทิ้งทางออกที่ค้างอย่างรวดเร็ว</value>
-    <comment>Developer page: label of the 'Drop stalled exits fast' setting.</comment>
-  </data>
-  <data name="dev_drop_stalled_exits_fast_detail" xml:space="preserve">
-    <value>ทางออกหยุดส่งข้อมูลได้นานเท่าใดก่อนถูกตัดทิ้ง (มิลลิวินาที) ปิดเพื่อรอ 30 วินาที</value>
-    <comment>Developer page: the explanation under the 'Drop stalled exits fast' setting.</comment>
-  </data>
-  <data name="dev_dropped_exit" xml:space="preserve">
-    <value>ทางออกที่ตัดทิ้งแล้ว</value>
-    <comment>Developer page: report line after an exit was dropped.</comment>
-  </data>
-  <data name="dev_effective_tier" xml:space="preserve">
-    <value>ลดระดับแบบเรียลไทม์</value>
-    <comment>Developer tools screen (reliability surface): effective tier control label.</comment>
-  </data>
-  <data name="dev_effective_tier_detail" xml:space="preserve">
-    <value>การเชื่อมต่อที่ล้มเหลวและคำตัดสินที่รอดมาได้จะดันผู้ให้บริการลงในอันดับภายในหนึ่งวินาที การขึ้นกลับต้องใช้เวลาหลายนาทีที่ไม่มีปัญหาและการเชื่อมต่อที่พิสูจน์แล้ว</value>
-    <comment>Developer tools screen: explanatory subtext under the 'effective tier' control.</comment>
-  </data>
-  <data name="dev_evaluation_pool" xml:space="preserve">
-    <value>ผู้สมัครที่ประเมินต่อช่อง</value>
-    <comment>Developer tools screen (reliability surface): evaluation pool control label.</comment>
-  </data>
-  <data name="dev_evaluation_pool_detail" xml:space="preserve">
-    <value>จำนวนผู้ให้บริการที่การขยายหน้าต่าง ping และจัดอันดับต่อช่องที่ต้องการ แล้วเก็บรายที่ดีที่สุด 1 คือประเมินเท่าที่ต้องการพอดี</value>
-    <comment>Developer tools screen: explanatory subtext under the 'evaluation pool' control.</comment>
   </data>
   <data name="dev_exit_dial_failures" xml:space="preserve">
     <value>การเชื่อมต่อล้มเหลว {} ครั้ง</value>
@@ -3271,10 +3099,6 @@
   <data name="dev_exits" xml:space="preserve">
     <value>ทางออก</value>
     <comment>Developer tools screen (reliability surface): exits control label.</comment>
-  </data>
-  <data name="dev_exits_actions_detail" xml:space="preserve">
-    <value>ตัดทิ้ง ทำให้ค้าง และสับเปลี่ยน ตั้งใจทำให้การเชื่อมต่อที่ใช้งานอยู่แย่ลงทันที ไม่มีสิ่งใดที่นี่ถูกเข้าคิวหรือลองใหม่ — การดำเนินการที่พลาดจะถูกรายงาน ไม่ถูกทำซ้ำ</value>
-    <comment>Developer page: explanation of the drop, stall and shuffle actions.</comment>
   </data>
   <data name="dev_export_all_logs" xml:space="preserve">
     <value>ส่งออกล็อกทั้งหมด (ดิบ)</value>
@@ -3312,14 +3136,6 @@
     <value>กำลังส่งออก…</value>
     <comment>Developer tools screen: progress label shown while a diagnostic bundle is being exported.</comment>
   </data>
-  <data name="dev_fast_first_exit_poll" xml:space="preserve">
-    <value>ตรวจทางออกแรกอย่างรวดเร็ว</value>
-    <comment>Developer page: label of the 'Fast first-exit poll' setting.</comment>
-  </data>
-  <data name="dev_fast_first_exit_poll_detail" xml:space="preserve">
-    <value>โฟลว์ที่กำลังเชื่อมต่อจะตรวจหน้าต่างที่ว่างซ้ำบ่อยเพียงใด (มิลลิวินาที) เพื่อให้คำขอแรกออกไปทันทีที่ทางออกแรกพร้อม ปิดเพื่อรอตามจังหวะการลองใหม่ 2 วินาที</value>
-    <comment>Developer page: the explanation under the 'Fast first-exit poll' setting.</comment>
-  </data>
   <data name="dev_flows_opened" xml:space="preserve">
     <value>โฟลว์ที่เปิด</value>
     <comment>Developer tools screen (reliability surface): flows opened control label.</comment>
@@ -3348,64 +3164,8 @@
     <value>ความล้มเหลวเหล่านั้นถูกย้ายอย่างเงียบๆ แทนที่จะค้างอยู่กี่ครั้ง</value>
     <comment>Developer tools screen: explanatory subtext under the 'flows reraced' control.</comment>
   </data>
-  <data name="dev_follow_benched_exits" xml:space="preserve">
-    <value>ติดตามทางออกที่ถูกพักไว้</value>
-    <comment>Developer page: label of the 'Follow benched exits' setting.</comment>
-  </data>
-  <data name="dev_follow_benched_exits_detail" xml:space="preserve">
-    <value>ทางออกที่ถูกกักกันจะเก็บการเชื่อมต่อใหม่ของเว็บไซต์ของตัวเองไว้ในช่วงต้นของการพัก ซึ่งเป็นช่วงที่คำตัดสินพิสูจน์ได้น้อยที่สุด เว็บไซต์ใหม่ยังคงหลีกเลี่ยงทางออกนั้น</value>
-    <comment>Developer page: the explanation under the 'Follow benched exits' setting.</comment>
-  </data>
-  <data name="dev_follow_window" xml:space="preserve">
-    <value>ช่วงเวลาติดตาม</value>
-    <comment>Developer page: label of the 'Follow window' setting.</comment>
-  </data>
-  <data name="dev_follow_window_detail" xml:space="preserve">
-    <value>การเชื่อมต่อใหม่ของเว็บไซต์จะติดตามทางออกของตนต่อไปนานเท่าใดหลังเริ่มพัก (มิลลิวินาที) ปิดเพื่อกระจายทันที</value>
-    <comment>Developer page: the explanation under the 'Follow window' setting.</comment>
-  </data>
-  <data name="dev_formation_poll" xml:space="preserve">
-    <value>ตรวจทางออกแรกอย่างรวดเร็ว</value>
-    <comment>Developer tools screen (reliability surface): formation poll control label.</comment>
-  </data>
-  <data name="dev_formation_poll_detail" xml:space="preserve">
-    <value>โฟลว์ที่กำลังเชื่อมต่อจะตรวจหน้าต่างที่ว่างซ้ำบ่อยเพียงใด เพื่อให้คำขอแรกออกไปทันทีที่ทางออกแรกพร้อม ปิดเพื่อรอตามจังหวะการลองใหม่ 2 วินาที</value>
-    <comment>Developer tools screen: explanatory subtext under the 'formation poll' control.</comment>
-  </data>
-  <data name="dev_group_follow" xml:space="preserve">
-    <value>ติดตามทางออกที่ถูกพักไว้</value>
-    <comment>Developer tools screen (reliability surface): group follow control label.</comment>
-  </data>
-  <data name="dev_group_follow_compat_detail" xml:space="preserve">
-    <value>การตั้งค่าความเข้ากันได้แบบเก่า ไม่ใช่การข้ามการตรวจสอบสถานะ การเชื่อมต่อใหม่ทั่วไปจะไม่ใช้ทางออกที่มีคำเตือนหรือไม่ปกติซ้ำ แต่จะเริ่มการแข่งของผู้ให้บริการใหม่เสมอ การเชื่อมต่อที่มีอยู่และการปักหมุดที่ระบุไว้ไม่เปลี่ยนแปลง</value>
-    <comment>Developer tools: both legacy group-follow controls are not ordinary fresh-flow health overrides.</comment>
-  </data>
-  <data name="dev_group_follow_detail" xml:space="preserve">
-    <value>ทางออกที่ถูกกักกันจะเก็บการเชื่อมต่อใหม่ของเว็บไซต์ของตัวเองไว้ในช่วงต้นของการพัก ซึ่งเป็นช่วงที่คำตัดสินพิสูจน์ได้น้อยที่สุด เพื่อไม่ให้การพักแบ่ง IP ขาออกของเว็บไซต์ เว็บไซต์ใหม่ยังคงหลีกเลี่ยงทางออกนั้น ปิดเพื่อกระจายการเชื่อมต่อ</value>
-    <comment>Developer tools screen: explanatory subtext under the 'group follow' control.</comment>
-  </data>
-  <data name="dev_group_follow_window" xml:space="preserve">
-    <value>ช่วงเวลาติดตาม</value>
-    <comment>Developer tools screen (reliability surface): group follow window control label.</comment>
-  </data>
-  <data name="dev_group_follow_window_ms_detail" xml:space="preserve">
-    <value>การเชื่อมต่อใหม่ของเว็บไซต์จะติดตามทางออกของตนต่อไปนานเท่าใดหลังเริ่มพัก (มิลลิวินาที) — การพักช่วงแรกมักเป็นสัญญาณเตือนผิดพลาด การพักที่ยืดเยื้อจะมุ่งสู่การลบและหยุดรับโฟลว์ ปิดเพื่อกระจายทันที</value>
-    <comment>Developer page (Apple): the explanation under the 'Follow window' setting, with its unit.</comment>
-  </data>
-  <data name="dev_heartbeat" xml:space="preserve">
-    <value>สัญญาณสถานะ</value>
-    <comment>Developer tools screen (reliability surface): heartbeat control label.</comment>
-  </data>
-  <data name="dev_heartbeat_detail" xml:space="preserve">
-    <value>ความถี่ในการเขียนหนึ่งบรรทัดที่สรุปสถานะปัจจุบันลงล็อกเพื่อการวิเคราะห์ภายหลัง ปิดเพื่อหยุดเขียน ช่วงสั้นกว่าจับการเปลี่ยนแปลงได้ ช่วงยาวกว่าเก็บบัฟเฟอร์ได้มากกว่า</value>
-    <comment>Developer tools screen: explanatory subtext under the 'heartbeat' control.</comment>
-  </data>
-  <data name="dev_heartbeat_ms_detail" xml:space="preserve">
-    <value>ความถี่ในการเขียนหนึ่งบรรทัดที่สรุปสถานะปัจจุบันลงล็อกเพื่อการวิเคราะห์ภายหลัง (มิลลิวินาที) ปิดเพื่อหยุดเขียน ช่วงสั้นกว่าจับการเปลี่ยนแปลงได้ ช่วงยาวกว่าเก็บบัฟเฟอร์ได้มากกว่า</value>
-    <comment>Developer page (Apple): the explanation under the 'State heartbeat' setting, with its unit.</comment>
-  </data>
   <data name="dev_intro" xml:space="preserve">
-    <value>เครื่องมือวินิจฉัยการเชื่อมต่อที่ค้าง เครื่องมือเหล่านี้ทำงานกับการเชื่อมต่อที่ใช้งานอยู่</value>
+    <value>เครื่องมือวินิจฉัยการเชื่อมต่อที่ค้าง</value>
     <comment>Developer page: intro line under the title.</comment>
   </data>
   <data name="dev_ip_family" xml:space="preserve">
@@ -3439,22 +3199,6 @@
   <data name="dev_ip_family_force6_detail" xml:space="preserve">
     <value>การเชื่อมต่อควบคุมใช้ IPv6 เท่านั้น ปิดตัวเลือกนี้หากแอปเข้าถึงเซิร์ฟเวอร์ไม่ได้</value>
     <comment>Developer screen: detail line of the IPv6-only option.</comment>
-  </data>
-  <data name="dev_keep_quiet_providers_longer" xml:space="preserve">
-    <value>เก็บผู้ให้บริการที่เงียบไว้นานขึ้น</value>
-    <comment>Developer page: label of the 'Keep quiet providers longer' setting.</comment>
-  </data>
-  <data name="dev_keep_quiet_providers_longer_detail" xml:space="preserve">
-    <value>ผู้ให้บริการที่ยังยืนยันทราฟฟิกอยู่จะไม่ส่งอะไรกลับมาได้นานเท่าใดก่อนถูกตัดทิ้ง (มิลลิวินาที) ปิดเพื่อเก็บไว้จนกว่าจะหยุดยืนยัน</value>
-    <comment>Developer page: the explanation under the 'Keep quiet providers longer' setting.</comment>
-  </data>
-  <data name="dev_load_corroboration" xml:space="preserve">
-    <value>ยืนยันตามโหลด</value>
-    <comment>Developer tools screen (reliability surface): load corroboration control label.</comment>
-  </data>
-  <data name="dev_load_corroboration_detail" xml:space="preserve">
-    <value>ปลายทางที่เงียบเพิ่มเติมที่ต้องมีต่อจำนวนโฟลว์เท่านี้ ก่อนที่ทางออกที่ยุ่งจะถูกพักด้วยหลักฐานที่อ่อน: ทางออก 24 โฟลว์ที่ค่า 8 ต้องมีเว็บไซต์ที่เงียบ 3 แห่ง ไม่ใช่ 2 ปิดเพื่อคงค่าขั้นต่ำคงที่</value>
-    <comment>Developer tools screen: explanatory subtext under the 'load corroboration' control.</comment>
   </data>
   <data name="dev_log_verbosity" xml:space="preserve">
     <value>รายละเอียดล็อก</value>
@@ -3500,22 +3244,6 @@
     <value>ล็อกกำลังบันทึกทราฟฟิกจริงของคุณ</value>
     <comment>Developer tools screen: title for the detailed traffic logging privacy warning.</comment>
   </data>
-  <data name="dev_longer_tcp_idle_timeout" xml:space="preserve">
-    <value>หมดเวลาไม่ใช้งาน TCP ที่นานขึ้น</value>
-    <comment>Developer page: label of the 'Longer TCP idle timeout' setting.</comment>
-  </data>
-  <data name="dev_longer_tcp_idle_timeout_detail" xml:space="preserve">
-    <value>การเชื่อมต่อ TCP ว่างได้นานเท่าใด (มิลลิวินาที) ปิดเพื่อใช้ขอบเขตของ UDP</value>
-    <comment>Developer page: the explanation under the 'Longer TCP idle timeout' setting.</comment>
-  </data>
-  <data name="dev_max_flows_per_exit" xml:space="preserve">
-    <value>การเชื่อมต่อสูงสุดต่อทางออก</value>
-    <comment>Developer tools screen (reliability surface): max flows per exit control label.</comment>
-  </data>
-  <data name="dev_max_flows_per_exit_detail" xml:space="preserve">
-    <value>การเสียทางออกหนึ่งแห่งจะตัดทุกการเชื่อมต่อบนทางออกนั้น ค่าที่ต่ำกว่าช่วยกระจายความเสียหาย แต่เว็บไซต์อาจใช้ IP ทางออกมากกว่าหนึ่งรายการ</value>
-    <comment>Developer tools screen: explanatory subtext under the 'max flows per exit' control.</comment>
-  </data>
   <data name="dev_measure_none" xml:space="preserve">
     <value>ยังไม่มีความล้มเหลวของผู้ให้บริการ ทำให้ทางออกด้านล่างค้างเพื่อสร้างความล้มเหลวขึ้นมาหนึ่งครั้ง</value>
     <comment>Developer tools screen (reliability surface): measure none control label.</comment>
@@ -3527,26 +3255,6 @@
   <data name="dev_measurements_detail" xml:space="preserve">
     <value>ความล้มเหลวของผู้ให้บริการหนึ่งครั้งมีต้นทุนเท่าใด รีเซ็ต รันการทดสอบ แล้วอ่านผล</value>
     <comment>Developer tools screen: explanatory subtext under the 'measurements' control.</comment>
-  </data>
-  <data name="dev_migrate" xml:space="preserve">
-    <value>ย้าย</value>
-    <comment>Developer page: button that migrates the live connection.</comment>
-  </data>
-  <data name="dev_migrate_exit" xml:space="preserve">
-    <value>ย้าย</value>
-    <comment>Developer tools screen (reliability surface): migrate exit control label.</comment>
-  </data>
-  <data name="dev_migrated_exit" xml:space="preserve">
-    <value>ทางออกที่ย้ายแล้ว</value>
-    <comment>Developer page: last-action report after moving an exit's flows to another exit; the exit's short id follows.</comment>
-  </data>
-  <data name="dev_min_blackhole_destinations" xml:space="preserve">
-    <value>ยืนยันทางออกที่เงียบ</value>
-    <comment>Developer tools screen (reliability surface): min blackhole destinations control label.</comment>
-  </data>
-  <data name="dev_min_blackhole_destinations_detail" xml:space="preserve">
-    <value>ต้องมีปลายทางต่างกันกี่แห่งที่เงียบก่อนตัดสินว่าทางออกไม่รับข้อมูล เพื่อไม่ให้เว็บไซต์ที่ตายเพียงแห่งเดียวลบทางออกที่ใช้งานได้ ปิดเพื่อให้ปลายทางเดียวตัดสินได้</value>
-    <comment>Developer tools screen: explanatory subtext under the 'min blackhole destinations' control.</comment>
   </data>
   <data name="dev_never_came_back_value" xml:space="preserve">
     <value>{0} จาก {1}</value>
@@ -3564,141 +3272,13 @@
     <value>ไม่มีทางออก โปรดเชื่อมต่อก่อน</value>
     <comment>Developer tools screen (reliability surface): no exits control label.</comment>
   </data>
-  <data name="dev_no_probe_results" xml:space="preserve">
-    <value>ยังไม่มีผลการทดสอบ เริ่มชุดการทดสอบ</value>
-    <comment>Developer page: empty state of the probe results table.</comment>
-  </data>
   <data name="dev_no_provider_failures" xml:space="preserve">
     <value>ยังไม่มีความล้มเหลวของผู้ให้บริการ</value>
     <comment>Developer page: empty state of the provider failures table.</comment>
   </data>
-  <data name="dev_not_applied" xml:space="preserve">
-    <value>ไม่ได้ใช้: ไม่มีการแทนที่ความน่าเชื่อถือที่มีผลอยู่ให้เปลี่ยน</value>
-    <comment>Developer page: report line when no reliability override is in force.</comment>
-  </data>
-  <data name="dev_not_issued" xml:space="preserve">
-    <value>ไม่ได้ส่ง: ไม่มีเซสชันที่ใช้งานอยู่ให้ดำเนินการ</value>
-    <comment>Developer page: report line when there is no live session to act on.</comment>
-  </data>
-  <data name="dev_nothing_in_force" xml:space="preserve">
-    <value>ไม่มีการแทนที่ความน่าเชื่อถือที่มีผลอยู่ ส่วนการตั้งค่าจึงถูกซ่อนแทนที่จะแสดงเป็นศูนย์ การวัดผลและข้อมูลทางออกด้านล่างเป็นข้อมูลสด</value>
-    <comment>Developer page: note shown when no reliability override is in force.</comment>
-  </data>
-  <data name="dev_one_min" xml:space="preserve">
-    <value>1 (ขั้นต่ำ)</value>
-    <comment>Developer page: what a setting's 0 means when it falls back to the minimum of 1 ('Candidates evaluated per slot').</comment>
-  </data>
   <data name="dev_open_tools" xml:space="preserve">
     <value>เปิดเครื่องมือนักพัฒนา</value>
     <comment>Developer tools screen (reliability surface): open tools control label.</comment>
-  </data>
-  <data name="dev_probe_all" xml:space="preserve">
-    <value>ทดสอบทางออกทั้งหมดตอนนี้</value>
-    <comment>Developer tools screen (reliability surface): probe all control label.</comment>
-  </data>
-  <data name="dev_probe_all_exits_now" xml:space="preserve">
-    <value>ทดสอบทางออกทั้งหมดตอนนี้</value>
-    <comment>Developer page: button that probes every exit now.</comment>
-  </data>
-  <data name="dev_probe_failed" xml:space="preserve">
-    <value>ล้มเหลว</value>
-    <comment>Developer page: probe outcome, failed.</comment>
-  </data>
-  <data name="dev_probe_ok" xml:space="preserve">
-    <value>สำเร็จ</value>
-    <comment>Developer page: probe outcome, ok.</comment>
-  </data>
-  <data name="dev_probe_providers" xml:space="preserve">
-    <value>ทดสอบผู้ให้บริการ</value>
-    <comment>Developer tools screen (reliability surface): probe providers control label.</comment>
-  </data>
-  <data name="dev_probe_providers_detail" xml:space="preserve">
-    <value>รับรองทางออกโดยเชื่อมต่อไปยังเว็บไซต์จริงผ่านทางออกนั้น คำตอบเป็นการพิสูจน์ทางออก ส่วนความเงียบจะไม่ถูกนับเป็นผลเสีย</value>
-    <comment>Developer tools screen: explanatory subtext under the 'probe providers' control.</comment>
-  </data>
-  <data name="dev_probe_sample_hosts" xml:space="preserve">
-    <value>โฮสต์ทดสอบต่อรอบ</value>
-    <comment>Developer tools screen (reliability surface): probe sample hosts control label.</comment>
-  </data>
-  <data name="dev_probe_sample_hosts_detail" xml:space="preserve">
-    <value>จำนวนเว็บไซต์ตรวจสุขภาพที่การรับรองหนึ่งรอบเชื่อมต่อผ่านทางออก 0 ทดสอบรายการในตัวทั้งหมด ตัวเลขที่น้อยกว่าจะวนผ่านรายการเป็นช่วงๆ</value>
-    <comment>Developer tools screen: explanatory subtext under the 'probe sample hosts' control.</comment>
-  </data>
-  <data name="dev_probe_silence_streak" xml:space="preserve">
-    <value>จำนวนครั้งติดต่อกันที่การทดสอบไม่ได้คำตอบ</value>
-    <comment>Developer page: label of the 'Probe silence streak' setting.</comment>
-  </data>
-  <data name="dev_probe_silence_streak_detail" xml:space="preserve">
-    <value>ทางออกตอบรอบการทดสอบติดต่อกันด้วยความเงียบสนิทได้กี่รอบก่อนถูกเตือนและถูกนำออกจากการจัดวางโฟลว์ใหม่ เฉพาะการจัดวาง</value>
-    <comment>Developer page: the explanation under the 'Probe silence streak' setting.</comment>
-  </data>
-  <data name="dev_probe_silence_streak_long_detail" xml:space="preserve">
-    <value>ทางออกตอบรอบการทดสอบติดต่อกันด้วยความเงียบสนิทได้กี่รอบก่อนถูกเตือนและถูกนำออกจากการจัดวางโฟลว์ใหม่ — เป็นการชดเชยสำหรับผู้ให้บริการที่ออกจากเครือข่ายกลางเซสชัน เฉพาะการจัดวาง: การลบยังคงอิงตามทราฟฟิก และสัญญาณว่ายังทำงานอยู่ใดๆ จะล้างจำนวนครั้งติดต่อกัน</value>
-    <comment>Developer page (Apple): the explanation under the 'Probe silence streak' setting.</comment>
-  </data>
-  <data name="dev_probe_stalled_exits" xml:space="preserve">
-    <value>ทดสอบทางออกที่ค้างก่อนตัดทิ้ง</value>
-    <comment>Developer page: label of the 'Probe stalled exits before dropping' setting.</comment>
-  </data>
-  <data name="dev_probe_stalled_exits_detail" xml:space="preserve">
-    <value>เมื่อทางออกค้าง จะส่ง ping ไปหนึ่งครั้งก่อนตัดสิน ทางออกที่หนาแน่นแต่ยังทำงานจะตอบกลับและเก็บโฟลว์ไว้ ทางออกที่ตายแล้วจะถูกตัดทิ้งตามเดิม</value>
-    <comment>Developer page: the explanation under the 'Probe stalled exits before dropping' setting.</comment>
-  </data>
-  <data name="dev_probe_suite" xml:space="preserve">
-    <value>ชุดการทดสอบ</value>
-    <comment>Developer page: heading of the probe suite section.</comment>
-  </data>
-  <data name="dev_probe_suite_detail" xml:space="preserve">
-    <value>เชื่อมต่อเป้าหมายจริงผ่านการเชื่อมต่อที่ใช้งานอยู่และจับเวลาแต่ละขั้น ทำงานด้วยการกำหนดค่าเริ่มต้นของ SDK เอง</value>
-    <comment>Developer page: explanation of the probe suite.</comment>
-  </data>
-  <data name="dev_probe_suite_idle" xml:space="preserve">
-    <value>ไม่ได้ทำงาน</value>
-    <comment>Developer page: probe suite status when it is not running.</comment>
-  </data>
-  <data name="dev_probe_suite_not_started" xml:space="preserve">
-    <value>ชุดการทดสอบไม่เริ่ม: ไม่มีเซสชันที่ใช้งานอยู่ หรือมีชุดหนึ่งทำงานอยู่แล้ว</value>
-    <comment>Developer page: report line when the probe suite could not start.</comment>
-  </data>
-  <data name="dev_probe_suite_running" xml:space="preserve">
-    <value>กำลังทำงาน</value>
-    <comment>Developer page: probe suite status while it runs.</comment>
-  </data>
-  <data name="dev_probe_suite_start" xml:space="preserve">
-    <value>เริ่มชุดการทดสอบ</value>
-    <comment>Developer page: button that starts the probe suite.</comment>
-  </data>
-  <data name="dev_probe_suite_started" xml:space="preserve">
-    <value>เริ่มชุดการทดสอบแล้ว</value>
-    <comment>Developer page: report line after the probe suite started.</comment>
-  </data>
-  <data name="dev_probe_suite_stop" xml:space="preserve">
-    <value>หยุด</value>
-    <comment>Developer page: button that stops the probe suite.</comment>
-  </data>
-  <data name="dev_probe_suite_stopped" xml:space="preserve">
-    <value>หยุดชุดการทดสอบแล้ว</value>
-    <comment>Developer page: report line after the probe suite stopped.</comment>
-  </data>
-  <data name="dev_probe_timeout" xml:space="preserve">
-    <value>เวลารอการทดสอบ</value>
-    <comment>Developer tools screen (reliability surface): probe timeout control label.</comment>
-  </data>
-  <data name="dev_probe_timeout_detail" xml:space="preserve">
-    <value>การทดสอบรับรองจะรอคำตอบนานเท่าใด ปิดเพื่อใช้ค่าในตัว 4 วินาที ใช้จำกัดเวลารอหลักฐานเท่านั้น ไม่เคยตัดสิน</value>
-    <comment>Developer tools screen: explanatory subtext under the 'probe timeout' control.</comment>
-  </data>
-  <data name="dev_probe_wait" xml:space="preserve">
-    <value>เวลารอการทดสอบ</value>
-    <comment>Developer page: label of the 'Probe wait' setting.</comment>
-  </data>
-  <data name="dev_probe_wait_detail" xml:space="preserve">
-    <value>การทดสอบรับรองจะรอคำตอบนานเท่าใด (มิลลิวินาที) ปิดเพื่อใช้ค่าในตัว 4 วินาที ใช้จำกัดเวลารอหลักฐานเท่านั้น ไม่เคยตัดสิน</value>
-    <comment>Developer page: the explanation under the 'Probe wait' setting.</comment>
-  </data>
-  <data name="dev_probed_exits" xml:space="preserve">
-    <value>ทางออกที่ทดสอบแล้ว</value>
-    <comment>Developer page: heading of the probed exits table.</comment>
   </data>
   <data name="dev_probes" xml:space="preserve">
     <value>การทดสอบ</value>
@@ -3715,14 +3295,6 @@
   <data name="dev_quic_flows_rebound_value" xml:space="preserve">
     <value>{0} (ยอมรับ {1} / เชื่อมต่อใหม่ {2})</value>
     <comment>Developer page: value of the QUIC flows that rebound: {count} total, {accepted} accepted, {redialed} re-dialed.</comment>
-  </data>
-  <data name="dev_quic_rebind" xml:space="preserve">
-    <value>ผูก QUIC ใหม่เมื่อเสียทางออก</value>
-    <comment>Developer tools screen (reliability surface): quic rebind control label.</comment>
-  </data>
-  <data name="dev_quic_rebind_detail" xml:space="preserve">
-    <value>ปักหมุดโฟลว์ QUIC ที่สร้างแล้วไว้กับทางออกที่ยังทำงานระหว่างการลบ แทนการตัดทิ้ง</value>
-    <comment>Developer tools screen: explanatory subtext under the 'quic rebind' control.</comment>
   </data>
   <data name="dev_recovery" xml:space="preserve">
     <value>เวลากู้คืน</value>
@@ -3756,50 +3328,6 @@
     <value>รีเฟรช</value>
     <comment>Developer tools screen (reliability surface): refresh control label.</comment>
   </data>
-  <data name="dev_release_stuck_retransmits" xml:space="preserve">
-    <value>ปล่อยการส่งซ้ำที่ติดค้าง</value>
-    <comment>Developer page: label of the 'Release stuck retransmits' setting.</comment>
-  </data>
-  <data name="dev_release_stuck_retransmits_detail" xml:space="preserve">
-    <value>การส่งซ้ำถูกระงับไว้นานเท่าใดก่อนปล่อยหนึ่งรายการ (มิลลิวินาที) ปิดเพื่อรอ 30 วินาที</value>
-    <comment>Developer page: the explanation under the 'Release stuck retransmits' setting.</comment>
-  </data>
-  <data name="dev_reliability_overrides" xml:space="preserve">
-    <value>การแทนที่ความน่าเชื่อถือ</value>
-    <comment>Windows Developer page: the title of the second pane, which holds the reliability overrides, and its name for screen readers.</comment>
-  </data>
-  <data name="dev_removal_budget_count" xml:space="preserve">
-    <value>ขีดจำกัดการลบจำนวนมาก</value>
-    <comment>Developer tools screen (reliability surface): removal budget count control label.</comment>
-  </data>
-  <data name="dev_removal_budget_count_detail" xml:space="preserve">
-    <value>จำนวนการลบตามคำตัดสินที่อนุญาตต่อช่วงเวลาก่อนเลื่อนส่วนที่เหลือ การลบพร้อมกันจำนวนมากมักมาจากสาเหตุภายในเครื่องเพียงอย่างเดียวมากกว่าความล้มเหลวหลายครั้ง ปิดเพื่อลบไม่จำกัด</value>
-    <comment>Developer tools screen: explanatory subtext under the 'removal budget count' control.</comment>
-  </data>
-  <data name="dev_removal_budget_window" xml:space="preserve">
-    <value>ช่วงเวลาการลบจำนวนมาก</value>
-    <comment>Developer tools screen (reliability surface): removal budget window control label.</comment>
-  </data>
-  <data name="dev_removal_budget_window_detail" xml:space="preserve">
-    <value>ช่วงเวลาที่ใช้นับขีดจำกัดการลบ ปิด (เหมือนขีดจำกัด 0) จะปิดตัวตัดวงจร</value>
-    <comment>Developer tools screen: explanatory subtext under the 'removal budget window' control.</comment>
-  </data>
-  <data name="dev_removal_storm_limit" xml:space="preserve">
-    <value>ขีดจำกัดการลบจำนวนมาก</value>
-    <comment>Developer page: label of the 'Removal storm limit' setting.</comment>
-  </data>
-  <data name="dev_removal_storm_limit_detail" xml:space="preserve">
-    <value>จำนวนการลบตามคำตัดสินที่อนุญาตต่อช่วงเวลาก่อนเลื่อนส่วนที่เหลือ การลบพร้อมกันจำนวนมากมักมาจากสาเหตุภายในเครื่องเพียงอย่างเดียวมากกว่าความล้มเหลวหลายครั้ง</value>
-    <comment>Developer page: the explanation under the 'Removal storm limit' setting.</comment>
-  </data>
-  <data name="dev_removal_storm_window" xml:space="preserve">
-    <value>ช่วงเวลาการลบจำนวนมาก</value>
-    <comment>Developer page: label of the 'Removal storm window' setting.</comment>
-  </data>
-  <data name="dev_removal_storm_window_detail" xml:space="preserve">
-    <value>ช่วงเวลาที่ใช้นับขีดจำกัดการลบ (มิลลิวินาที) ปิด (เหมือนขีดจำกัด 0) จะปิดตัวตัดวงจร</value>
-    <comment>Developer page: the explanation under the 'Removal storm window' setting.</comment>
-  </data>
   <data name="dev_removals_deferred" xml:space="preserve">
     <value>การลบที่เลื่อนไว้</value>
     <comment>Developer tools screen (reliability surface): removals deferred control label.</comment>
@@ -3808,41 +3336,9 @@
     <value>การลบที่ตัวตัดวงจรระงับไว้หลังการลบพร้อมกันที่สัมพันธ์กัน</value>
     <comment>Developer tools screen: explanatory subtext under the 'removals deferred' control.</comment>
   </data>
-  <data name="dev_requested" xml:space="preserve">
-    <value>ที่ขอ:</value>
-    <comment>Developer page: label before the requested value of an override.</comment>
-  </data>
-  <data name="dev_reset_defaults" xml:space="preserve">
-    <value>รีเซ็ตเป็นค่าเริ่มต้นจากโรงงาน</value>
-    <comment>Developer tools screen (reliability surface): reset defaults control label.</comment>
-  </data>
   <data name="dev_reset_measurements" xml:space="preserve">
     <value>รีเซ็ตการวัดผล</value>
     <comment>Developer tools screen (reliability surface): reset measurements control label.</comment>
-  </data>
-  <data name="dev_reset_to_shipped_defaults" xml:space="preserve">
-    <value>รีเซ็ตเป็นค่าเริ่มต้นจากโรงงาน</value>
-    <comment>Developer page: button that resets the reliability settings.</comment>
-  </data>
-  <data name="dev_scheduler_pause_recovery" xml:space="preserve">
-    <value>ช่วงกู้คืนหลังการพักเครื่อง</value>
-    <comment>Developer tools screen (reliability surface): scheduler pause recovery control label.</comment>
-  </data>
-  <data name="dev_scheduler_pause_recovery_detail" xml:space="preserve">
-    <value>คำตัดสินจะถูกระงับไว้นานเท่าใดหลังตรวจพบการพักเครื่อง เพื่อให้การส่งข้อมูลมีเวลาลงทะเบียนใหม่ ปิดเพื่อใช้ค่าในตัว 5 วินาที</value>
-    <comment>Developer tools screen: explanatory subtext under the 'scheduler pause recovery' control.</comment>
-  </data>
-  <data name="dev_scheduler_pause_tolerance" xml:space="preserve">
-    <value>ตัวตรวจจับการพักเครื่อง</value>
-    <comment>Developer tools screen (reliability surface): scheduler pause tolerance control label.</comment>
-  </data>
-  <data name="dev_scheduler_pause_tolerance_detail" xml:space="preserve">
-    <value>ความล่าช้าของตัวจับเวลาเท่าใดจะถือว่าโทรศัพท์พักเครื่อง ไม่ใช่ทางออกค้าง เพื่อไม่ให้โทรศัพท์ที่เพิ่งกลับมาทำงานตัดสินทุกทางออกพร้อมกัน ปิดเพื่อยกเลิก</value>
-    <comment>Developer tools screen: explanatory subtext under the 'scheduler pause tolerance' control.</comment>
-  </data>
-  <data name="dev_scheduler_pause_tolerance_ms_detail" xml:space="preserve">
-    <value>ความล่าช้าของตัวจับเวลาเท่าใด (มิลลิวินาที) จะถือว่าโทรศัพท์พักเครื่อง ไม่ใช่ทางออกค้าง เพื่อไม่ให้โทรศัพท์ที่เพิ่งกลับมาทำงานตัดสินทุกทางออกพร้อมกัน ปิดเพื่อยกเลิก</value>
-    <comment>Developer page (Apple): the explanation under the 'Suspend detector' setting, with its unit.</comment>
   </data>
   <data name="dev_scheduler_pauses" xml:space="preserve">
     <value>การพักเครื่องที่ตรวจพบ</value>
@@ -3852,45 +3348,9 @@
     <value>การพักเครื่องของโฮสต์ที่ตัวตรวจจับจับได้ แต่ละครั้งคือชุดคำตัดสินที่ถูกระงับแทนที่จะดำเนินการบนโทรศัพท์ที่เพิ่งกลับมาทำงาน</value>
     <comment>Developer tools screen: explanatory subtext under the 'scheduler pauses' control.</comment>
   </data>
-  <data name="dev_section_detection" xml:space="preserve">
-    <value>การตรวจจับ</value>
-    <comment>Developer tools screen: section heading for the detection controls.</comment>
-  </data>
   <data name="dev_section_diagnostics" xml:space="preserve">
     <value>การวินิจฉัย</value>
     <comment>Developer tools screen: section heading for diagnostic log controls.</comment>
-  </data>
-  <data name="dev_section_observability" xml:space="preserve">
-    <value>การสังเกตการณ์</value>
-    <comment>Developer tools screen: section heading for the observability controls.</comment>
-  </data>
-  <data name="dev_section_placement" xml:space="preserve">
-    <value>การจัดวาง</value>
-    <comment>Developer tools screen: section heading for the placement controls.</comment>
-  </data>
-  <data name="dev_section_probing" xml:space="preserve">
-    <value>การทดสอบ</value>
-    <comment>Developer tools screen: section heading for the probing controls.</comment>
-  </data>
-  <data name="dev_section_recovery" xml:space="preserve">
-    <value>การกู้คืน</value>
-    <comment>Developer tools screen: section heading for the recovery controls.</comment>
-  </data>
-  <data name="dev_send_stall" xml:space="preserve">
-    <value>ตัดทิ้งทางออกที่ค้างอย่างรวดเร็ว</value>
-    <comment>Developer tools screen (reliability surface): send stall control label.</comment>
-  </data>
-  <data name="dev_send_stall_detail" xml:space="preserve">
-    <value>ทางออกหยุดส่งข้อมูลได้นานเท่าใดก่อนถูกตัดทิ้ง ปิดเพื่อรอ 30 วินาที</value>
-    <comment>Developer tools screen: explanatory subtext under the 'send stall' control.</comment>
-  </data>
-  <data name="dev_server_name_bridge" xml:space="preserve">
-    <value>รวมโฟลว์ที่ได้ชื่อช้า</value>
-    <comment>Developer tools screen (reliability surface): server name bridge control label.</comment>
-  </data>
-  <data name="dev_server_name_bridge_detail" xml:space="preserve">
-    <value>ย้ายการเชื่อมต่อที่ตามมาไปยังทางออกที่การเชื่อมต่อแรกใช้อยู่แล้ว</value>
-    <comment>Developer tools screen: explanatory subtext under the 'server name bridge' control.</comment>
   </data>
   <data name="dev_service_detached" xml:space="preserve">
     <value>บริการ URnetwork ไม่ได้เชื่อมต่ออยู่ จึงอ่านการเชื่อมต่อที่ใช้งานอยู่ไม่ได้</value>
@@ -3905,7 +3365,7 @@
     <comment>Developer page: shown when this account may not read the daemon log.</comment>
   </data>
   <data name="dev_session_log_detail" xml:space="preserve">
-    <value>สิ่งที่บริการเขียนไว้ตั้งแต่เริ่มทำงาน บรรทัดความน่าเชื่อถือ ([rel] event=...) คือหลักฐานว่าการตั้งค่าด้านล่างเปลี่ยนแปลงบางอย่างจริง</value>
+    <value>สิ่งที่บริการเขียนไว้ตั้งแต่เริ่มทำงาน บรรทัดความน่าเชื่อถือมีเครื่องหมาย [rel]</value>
     <comment>Developer page: explanation of the session log.</comment>
   </data>
   <data name="dev_session_log_dropped" xml:space="preserve">
@@ -3924,45 +3384,9 @@
     <value>บริการเริ่มทำงานใหม่ นี่คือล็อกใหม่ บรรทัดจากการทำงานครั้งก่อนหายไปแล้ว</value>
     <comment>Developer page: note when the daemon restarted and the log began again.</comment>
   </data>
-  <data name="dev_set" xml:space="preserve">
-    <value>ใช้</value>
-    <comment>Developer page (Apple): button that applies a typed value.</comment>
-  </data>
   <data name="dev_share_file" xml:space="preserve">
     <value>แชร์ {}</value>
     <comment>Developer page (Apple): button that shares an exported log file. {name} is the file name.</comment>
-  </data>
-  <data name="dev_shuffle_exits" xml:space="preserve">
-    <value>สับเปลี่ยนทางออกทั้งหมด</value>
-    <comment>Developer tools screen (reliability surface): shuffle exits control label.</comment>
-  </data>
-  <data name="dev_simulate_network_change" xml:space="preserve">
-    <value>จำลองการเปลี่ยนเครือข่าย</value>
-    <comment>Developer tools screen (reliability surface): simulate network change control label.</comment>
-  </data>
-  <data name="dev_soft_verdict" xml:space="preserve">
-    <value>ลดระดับก่อนลบ</value>
-    <comment>Developer tools screen (reliability surface): soft verdict control label.</comment>
-  </data>
-  <data name="dev_soft_verdict_detail" xml:space="preserve">
-    <value>คำตัดสินที่ไม่ชัดเจนจะพักทางออกไว้แทนการตัดโฟลว์ การลบต้องมีหลักฐานต่อเนื่องหรือทางออกว่าง</value>
-    <comment>Developer tools screen: explanatory subtext under the 'soft verdict' control.</comment>
-  </data>
-  <data name="dev_stall_exit" xml:space="preserve">
-    <value>ทำให้ค้าง</value>
-    <comment>Developer tools screen (reliability surface): stall exit control label.</comment>
-  </data>
-  <data name="dev_stalled_exit" xml:space="preserve">
-    <value>ทางออกที่ทำให้ค้างแล้ว</value>
-    <comment>Developer page: report line after an exit was stalled.</comment>
-  </data>
-  <data name="dev_standing_reserve" xml:space="preserve">
-    <value>เตรียมทางออกสำรองไว้หนึ่งแห่ง</value>
-    <comment>Developer tools screen (reliability surface): standing reserve control label.</comment>
-  </data>
-  <data name="dev_standing_reserve_detail" xml:space="preserve">
-    <value>กำหนดแต่ละหน้าต่างให้มีทางออกมากกว่าเป้าหมายหนึ่งแห่ง เพื่อให้มีตัวแทนเชื่อมต่อไว้แล้ว ปิดเพื่อรอให้เสียก่อนแล้วจึงเติม</value>
-    <comment>Developer tools screen: explanatory subtext under the 'standing reserve' control.</comment>
   </data>
   <data name="dev_state_benched" xml:space="preserve">
     <value>ถูกพักไว้</value>
@@ -3971,14 +3395,6 @@
   <data name="dev_state_done" xml:space="preserve">
     <value>เสร็จแล้ว</value>
     <comment>Developer page: exit state, done.</comment>
-  </data>
-  <data name="dev_state_heartbeat" xml:space="preserve">
-    <value>สัญญาณสถานะ</value>
-    <comment>Developer page: label of the 'State heartbeat' setting.</comment>
-  </data>
-  <data name="dev_state_heartbeat_detail" xml:space="preserve">
-    <value>ความถี่ในการเขียนหนึ่งบรรทัดที่สรุปสถานะปัจจุบันลงล็อกเพื่อการวิเคราะห์ภายหลัง (มิลลิวินาที) ปิดเพื่อหยุดเขียน</value>
-    <comment>Developer page: the explanation under the 'State heartbeat' setting.</comment>
   </data>
   <data name="dev_state_proven" xml:space="preserve">
     <value>พิสูจน์แล้ว</value>
@@ -3992,30 +3408,6 @@
     <value>ถูกเตือน</value>
     <comment>Developer page: exit state, warned.</comment>
   </data>
-  <data name="dev_sticky_site_affinity" xml:space="preserve">
-    <value>ผูกเว็บไซต์ไว้กับทางออกเดิม</value>
-    <comment>Developer page: label of the 'Sticky site affinity' setting.</comment>
-  </data>
-  <data name="dev_sticky_site_affinity_detail" xml:space="preserve">
-    <value>การเชื่อมต่อใหม่ของเว็บไซต์จะอยู่บนทางออกที่การเชื่อมต่อก่อนหน้าใช้อยู่แล้ว แม้จะเกินเพดานโฟลว์ เพื่อให้เว็บไซต์ที่มีทราฟฟิกมากใช้ IP ขาออกเดียว</value>
-    <comment>Developer page: the explanation under the 'Sticky site affinity' setting.</comment>
-  </data>
-  <data name="dev_suspend_detector" xml:space="preserve">
-    <value>ตัวตรวจจับการพักเครื่อง</value>
-    <comment>Developer page: label of the 'Suspend detector' setting.</comment>
-  </data>
-  <data name="dev_suspend_detector_detail" xml:space="preserve">
-    <value>ความล่าช้าของตัวจับเวลาเท่าใด (มิลลิวินาที) จะถือว่าคอมพิวเตอร์พักเครื่อง ไม่ใช่ทางออกค้าง เพื่อไม่ให้คอมพิวเตอร์ที่เพิ่งกลับมาทำงานตัดสินทุกทางออกพร้อมกัน ปิดเพื่อยกเลิก</value>
-    <comment>Developer page: the explanation under the 'Suspend detector' setting.</comment>
-  </data>
-  <data name="dev_suspend_recovery_window" xml:space="preserve">
-    <value>ช่วงกู้คืนหลังการพักเครื่อง</value>
-    <comment>Developer page: label of the 'Suspend recovery window' setting.</comment>
-  </data>
-  <data name="dev_suspend_recovery_window_detail" xml:space="preserve">
-    <value>คำตัดสินจะถูกระงับไว้นานเท่าใดหลังตรวจพบการพักเครื่อง (มิลลิวินาที) เพื่อให้การส่งข้อมูลมีเวลาลงทะเบียนใหม่ ปิดเพื่อใช้ค่าในตัว 5 วินาที</value>
-    <comment>Developer page: the explanation under the 'Suspend recovery window' setting.</comment>
-  </data>
   <data name="dev_suspends_caught" xml:space="preserve">
     <value>การพักเครื่องที่ตรวจพบ</value>
     <comment>Developer page: label of the 'Suspends caught' setting.</comment>
@@ -4024,65 +3416,9 @@
     <value>การพักเครื่องของโฮสต์ที่ตัวตรวจจับจับได้ แต่ละครั้งคือชุดคำตัดสินที่ถูกระงับแทนที่จะดำเนินการบนคอมพิวเตอร์ที่เพิ่งกลับมาทำงาน</value>
     <comment>Developer page: the explanation under the 'Suspends caught' setting.</comment>
   </data>
-  <data name="dev_sync" xml:space="preserve">
-    <value>ซิงค์</value>
-    <comment>Developer page: button that syncs the reliability settings.</comment>
-  </data>
-  <data name="dev_tcp_collapse_hold" xml:space="preserve">
-    <value>ปล่อยการส่งซ้ำที่ติดค้าง</value>
-    <comment>Developer tools screen (reliability surface): tcp collapse hold control label.</comment>
-  </data>
-  <data name="dev_tcp_collapse_hold_detail" xml:space="preserve">
-    <value>การส่งซ้ำถูกระงับไว้นานเท่าใดก่อนปล่อยหนึ่งรายการ ปิดเพื่อรอ 30 วินาที</value>
-    <comment>Developer tools screen: explanatory subtext under the 'tcp collapse hold' control.</comment>
-  </data>
-  <data name="dev_tcp_idle_timeout" xml:space="preserve">
-    <value>หมดเวลาไม่ใช้งาน TCP ที่นานขึ้น</value>
-    <comment>Developer tools screen (reliability surface): tcp idle timeout control label.</comment>
-  </data>
-  <data name="dev_tcp_idle_timeout_detail" xml:space="preserve">
-    <value>การเชื่อมต่อ TCP ว่างได้นานเท่าใด ปิดเพื่อใช้ขอบเขตของ UDP</value>
-    <comment>Developer tools screen: explanatory subtext under the 'tcp idle timeout' control.</comment>
-  </data>
   <data name="dev_timing" xml:space="preserve">
     <value>เวลา</value>
     <comment>Developer tools screen (reliability surface): timing control label.</comment>
-  </data>
-  <data name="dev_udp_idle_timeout" xml:space="preserve">
-    <value>หมดเวลาไม่ใช้งาน UDP</value>
-    <comment>Developer tools screen (reliability surface): udp idle timeout control label.</comment>
-  </data>
-  <data name="dev_udp_idle_timeout_desktop" xml:space="preserve">
-    <value>หมดเวลาไม่ใช้งาน UDP</value>
-    <comment>Developer page: label of the 'UDP idle timeout' setting (desktop wording of dev_udp_idle_timeout).</comment>
-  </data>
-  <data name="dev_udp_idle_timeout_desktop_detail" xml:space="preserve">
-    <value>โฟลว์ที่ไม่ใช่ TCP ว่างได้นานเท่าใดก่อนถูกเก็บกวาด (มิลลิวินาที)</value>
-    <comment>Developer page: the explanation under the 'UDP idle timeout' setting, with the unit the number box takes.</comment>
-  </data>
-  <data name="dev_udp_idle_timeout_detail" xml:space="preserve">
-    <value>โฟลว์ที่ไม่ใช่ TCP ว่างได้นานเท่าใดก่อนถูกเก็บกวาด</value>
-    <comment>Developer tools screen: explanatory subtext under the 'udp idle timeout' control.</comment>
-  </data>
-  <data name="dev_udp_teardown" xml:space="preserve">
-    <value>ส่งสัญญาณปิด UDP</value>
-    <comment>Developer tools screen (reliability surface): udp teardown control label.</comment>
-  </data>
-  <data name="dev_udp_teardown_detail" xml:space="preserve">
-    <value>แจ้ง DNS และ QUIC ว่าเส้นทางหายไปแล้วแทนการเงียบไป</value>
-    <comment>Developer tools screen: explanatory subtext under the 'udp teardown' control.</comment>
-  </data>
-  <data name="dev_unlimited" xml:space="preserve">
-    <value>ไม่จำกัด</value>
-    <comment>Developer page: what a setting's 0 means when it removes the cap ('Max connections per exit').</comment>
-  </data>
-  <data name="dev_unstall" xml:space="preserve">
-    <value>ปลดการค้าง</value>
-    <comment>Developer page: per-exit button that releases an exit stalled with Stall.</comment>
-  </data>
-  <data name="dev_unstalled_exit" xml:space="preserve">
-    <value>ทางออกที่ปลดการค้างแล้ว</value>
-    <comment>Developer page: report line after a stall was cleared on an exit.</comment>
   </data>
   <data name="dev_update_check_failed" xml:space="preserve">
     <value>ตรวจสอบอัปเดตไม่สำเร็จ — ดูบันทึกของแอป</value>
@@ -4128,22 +3464,6 @@
     <value>เป็นรุ่นล่าสุดแล้ว รุ่นล่าสุด: v{}</value>
     <comment>Developer page, and the line under Linux Settings &gt; Check for updates: update check result on the newest release. {version} is the release version.</comment>
   </data>
-  <data name="dev_uplink_gate" xml:space="preserve">
-    <value>ประตูความเงียบของอัปลิงก์</value>
-    <comment>Developer tools screen (reliability surface): uplink gate control label.</comment>
-  </data>
-  <data name="dev_uplink_gate_detail" xml:space="preserve">
-    <value>อุโมงค์ทั้งหมดเงียบได้นานเท่าใดก่อนที่คำตัดสินต่อผู้ให้บริการจะถูกระงับเพราะรับฟังไม่ได้ 0 ตัดสินเหมือนเดิม</value>
-    <comment>Developer tools screen: explanatory subtext under the 'uplink gate' control.</comment>
-  </data>
-  <data name="dev_uplink_silence_gate" xml:space="preserve">
-    <value>ประตูความเงียบของอัปลิงก์</value>
-    <comment>Developer page: label of the 'Uplink silence gate' setting.</comment>
-  </data>
-  <data name="dev_uplink_silence_gate_detail" xml:space="preserve">
-    <value>อุโมงค์ทั้งหมดเงียบได้นานเท่าใดก่อนที่คำตัดสินต่อผู้ให้บริการจะถูกระงับเพราะรับฟังไม่ได้ (มิลลิวินาที) 0 ตัดสินเหมือนเดิม</value>
-    <comment>Developer page: the explanation under the 'Uplink silence gate' setting.</comment>
-  </data>
   <data name="dev_verdicts_held" xml:space="preserve">
     <value>คำตัดสินที่ระงับไว้</value>
     <comment>Developer tools screen (reliability surface): verdicts held control label.</comment>
@@ -4185,7 +3505,7 @@
     <comment>Developer tools screen: developer.</comment>
   </data>
   <data name="developer_description" xml:space="preserve">
-    <value>เครื่องมือวินิจฉัยการเชื่อมต่อที่ค้าง เครื่องมือเหล่านี้ทำงานกับการเชื่อมต่อที่ใช้งานอยู่</value>
+    <value>เครื่องมือวินิจฉัยการเชื่อมต่อที่ค้าง</value>
     <comment>Developer tools screen: developer description.</comment>
   </data>
   <data name="developer_disconnected" xml:space="preserve">
@@ -5515,6 +4835,10 @@
   <data name="extension_waiting_for_provider_held" xml:space="preserve">
     <value>หน้าเว็บจะไม่โหลดในเบราว์เซอร์นี้จนกว่าผู้ให้บริการจะตอบสนองหรือคุณตัดการเชื่อมต่อ</value>
     <comment>Browser extension popup, under the Disconnect button while the status line reads Finding providers… (conn_finding_providers): the browser is connected, the extension's proxy is set, and no provider answers through it. The extension keeps the proxy set, so pages fail rather than load without URnetwork, until a provider answers or the user presses Disconnect. Worded like extension_out_of_data_held.</comment>
+  </data>
+  <data name="extension_waiting_pick_location" xml:space="preserve">
+    <value>คุณยังเลือกตำแหน่งอื่นหรือ "ผู้ให้บริการที่ดีที่สุดที่พร้อมเชื่อมต่อ" ในรายการได้</value>
+    <comment>Browser extension popup, under extension_waiting_for_provider_held while the browser is connected at a location the user chose and no provider answers there: the way out besides waiting and Disconnect. The list of locations is beside it, with best_available_provider first, which the sentence names in that entry's own words. Nothing changes until the user picks one.</comment>
   </data>
   <data name="extension_webrtc_not_limited" xml:space="preserve">
     <value>URnetwork จำกัด WebRTC ในเบราว์เซอร์นี้ไม่ได้ เว็บไซต์จึงยังเห็นที่อยู่ IP จริงของคุณผ่าน WebRTC ได้</value>
@@ -9741,11 +9065,11 @@
   </data>
   <data name="slow_internet" xml:space="preserve">
     <value>อินเทอร์เน็ตช้า</value>
-    <comment>Status label while the user's own network is slowing traffic (URnetwork measured a high upload or download delay). Shown in the amber pill at the top of the connect screen (also the Mac toolbar and menu bar, and the Windows and Linux connect page), as the title of the details sheet that pill opens, as the Live Activity title on the iPhone Lock Screen and expanded Dynamic Island, and as the Android VPN notification title. It describes the user's internet connection, not a URnetwork fault. Keep it short: it sits in a small pill beside an icon.</comment>
+    <comment>Status label while the user's own network is slowing traffic (URnetwork measured a high upload or download delay). Shown in the amber pill at the top of the connect screen (also the Mac toolbar and menu bar, and the Windows and Linux connect page), as the title of the details sheet that pill opens, as the title of the iPhone notification, and as the Android VPN notification title. It describes the user's internet connection, not a URnetwork fault. Keep it short: it sits in a small pill beside an icon.</comment>
   </data>
   <data name="slow_internet_download_delay" xml:space="preserve">
     <value>ความล่าช้าในการดาวน์โหลด</value>
-    <comment>Label for the measured download delay (for example 640 ms or 1.2 s, with the download rate when it is limited) in the slow-internet details sheet, the expanded Dynamic Island and Lock Screen Live Activity, the Android VPN notification, and the Windows and Linux tray and notification. Download = traffic this device receives. Keep it short: it labels a number in a small box.</comment>
+    <comment>Label for the measured download delay (for example 640 ms or 1.2 s, with the download rate when it is limited) in the slow-internet details sheet, the Android VPN notification, and the Windows and Linux tray and notification. Download = traffic this device receives. Keep it short: it labels a number in a small box.</comment>
   </data>
   <data name="slow_internet_fallback" xml:space="preserve">
     <value>การเชื่อมต่อสำรอง</value>
@@ -9761,7 +9085,7 @@
   </data>
   <data name="slow_internet_fallback_title" xml:space="preserve">
     <value>กำลังใช้การเชื่อมต่อสำรองที่ช้ากว่า</value>
-    <comment>Title of the slow-internet details sheet, the iPhone Live Activity and the Android VPN notification while URnetwork is on a slower fallback (backup) connection because its usual connection isn't available on the current network. Replaces "Slow internet" in that case.</comment>
+    <comment>Title of the slow-internet details sheet, the iPhone notification and the Android VPN notification while URnetwork is on a slower fallback (backup) connection because its usual connection isn't available on the current network. Replaces "Slow internet" in that case.</comment>
   </data>
   <data name="slow_internet_notify_toggle" xml:space="preserve">
     <value>แจ้งเตือนฉันเมื่ออินเทอร์เน็ตช้า</value>
@@ -9773,23 +9097,19 @@
   </data>
   <data name="slow_internet_recovered" xml:space="preserve">
     <value>อินเทอร์เน็ตกลับมาเป็นปกติแล้ว</value>
-    <comment>Title shown for about 3 seconds when a slow-internet episode ends, just before the indicator goes away: in the iPhone Live Activity (Lock Screen and Dynamic Island), the Android VPN notification, and the Windows and Linux notification.</comment>
+    <comment>Title shown for about 3 seconds when a slow-internet episode ends, just before the indicator goes away: in the app, the Android VPN notification, and the Windows and Linux notification.</comment>
   </data>
   <data name="slow_internet_recovered_detail" xml:space="preserve">
     <value>ไม่มีความล่าช้าแล้ว</value>
     <comment>Subtitle under "Internet back to normal" in the brief recovered state at the end of a slow-internet episode: the upload and download delays URnetwork measured are gone.</comment>
   </data>
-  <data name="slow_internet_short" xml:space="preserve">
-    <value>ช้า</value>
-    <comment>The one-word form of "Slow internet" in the iPhone Dynamic Island's compact view (trailing side, beside the small tunnel icon, in amber). There is room for only a few characters, so use the shortest natural word for slow.</comment>
-  </data>
   <data name="slow_internet_still_connected" xml:space="preserve">
     <value>URnetwork ยังเชื่อมต่ออยู่</value>
-    <comment>Subtitle under the slow-internet title in the iPhone Live Activity and the Android VPN notification: reassures the user that the VPN has not dropped even though traffic is slow.</comment>
+    <comment>Subtitle under the slow-internet title in the iPhone notification and the Android VPN notification: reassures the user that the VPN has not dropped even though traffic is slow.</comment>
   </data>
   <data name="slow_internet_upload_delay" xml:space="preserve">
     <value>ความล่าช้าในการอัปโหลด</value>
-    <comment>Label for the measured upload delay (for example 640 ms or 1.2 s, with the upload rate when it is limited) in the slow-internet details sheet, the expanded Dynamic Island and Lock Screen Live Activity, the Android VPN notification, and the Windows and Linux tray and notification. Upload = traffic this device sends. Keep it short: it labels a number in a small box.</comment>
+    <comment>Label for the measured upload delay (for example 640 ms or 1.2 s, with the upload rate when it is limited) in the slow-internet details sheet, the Android VPN notification, and the Windows and Linux tray and notification. Upload = traffic this device sends. Keep it short: it labels a number in a small box.</comment>
   </data>
   <data name="sn_claim_now_failed" xml:space="preserve">
     <value>ส่งคำขอรับไม่ได้ ลองอีกครั้งในภายหลัง</value>

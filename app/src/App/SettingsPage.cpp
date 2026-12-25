@@ -762,8 +762,8 @@ void SettingsPage::BuildAdvancedFoldSection(Panel const& host) {
   advancedModeFold_ = ToggleRow(
       card, Adv("adv_advanced_mode", L"Advanced mode"),
       Adv("adv_advanced_mode_note",
-          L"Show raw values, identifiers, the connection inspector and the "
-          L"reliability tuning surface across the app."));
+          L"Show raw values, identifiers and the connection inspector "
+          L"across the app."));
   advancedModeFold_.IsOn(Sdk().CurrentAdvancedMode());
   advancedModeFold_.Toggled([this](auto const&, auto const&) {
     if (applyingAdvancedMode_) return;  // the apply path wrote it; do not echo back
@@ -821,8 +821,8 @@ void SettingsPage::BuildAdvancedSection(Panel const& host) {
   advancedMode_ = ToggleRow(
       advancedModeHost_, Adv("adv_advanced_mode", L"Advanced mode"),
       Adv("adv_advanced_mode_note",
-          L"Show raw values, identifiers, the connection inspector and the "
-          L"reliability tuning surface across the app."));
+          L"Show raw values, identifiers and the connection inspector "
+          L"across the app."));
   advancedMode_.IsOn(Sdk().CurrentAdvancedMode());
   advancedMode_.Toggled([this](auto const&, auto const&) {
     if (applyingAdvancedMode_) return;  // the apply path wrote it; do not echo back

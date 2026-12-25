@@ -160,7 +160,7 @@
     <comment>Settings: switch that turns advanced mode on.</comment>
   </data>
   <data name="adv_advanced_mode_note" xml:space="preserve">
-    <value>Uygulama genelinde ham değerleri, tanımlayıcıları, bağlantı denetçisini ve güvenilirlik ayar panelini gösterir.</value>
+    <value>Uygulama genelinde ham değerleri, tanımlayıcıları ve bağlantı denetçisini gösterir.</value>
     <comment>Settings: explanation under the advanced mode switch.</comment>
   </data>
   <data name="adv_allow_host" xml:space="preserve">
@@ -3008,42 +3008,6 @@ inşa edin</value>
     <value>Onaylamak için {} yazın.</value>
     <comment>Delete account dialog: asks the user to type the network name back before the delete button enables. {network} is the account's network name.</comment>
   </data>
-  <data name="dev_action_declined" xml:space="preserve">
-    <value>Değişiklik yok: SDK bu işlemi reddetti.</value>
-    <comment>Developer page: report line when the SDK refused a requested action.</comment>
-  </data>
-  <data name="dev_actions_are_requests" xml:space="preserve">
-    <value>İşlemler birer istektir: etkilerini aşağıda yenilenen ölçüm ve çıkış satırlarında doğrulayın.</value>
-    <comment>Developer page: note that the action buttons only request changes.</comment>
-  </data>
-  <data name="dev_affinity_max_time" xml:space="preserve">
-    <value>Maksimum benzeşim yaşı</value>
-    <comment>Developer tools: maximum original connection creation age for healthy ordinary-flow affinity, edited as a duration.</comment>
-  </data>
-  <data name="dev_affinity_max_time_detail" xml:space="preserve">
-    <value>Olağan yeni bağlantılar için bir IP/alan adı çıkışı, yalnızca sağlıklıysa ve asıl bağlantının oluşturulmasından bu yana geçen süre bu sınırın altındaysa yeniden kullanılır. Varsayılan: 1 dakika. Sıfır veya negatif bir değer yeniden kullanımı devre dışı bırakır. Uyarı almış veya sağlıksız çıkışlar için her zaman yarış başlatılır. Mevcut bağlantılar ve açıkça tanımlanan sabitlemeler değişmez.</value>
-    <comment>Developer tools: strict healthy-donor age cap, disabled values, default and unaffected existing connections/pins.</comment>
-  </data>
-  <data name="dev_affinity_performance" xml:space="preserve">
-    <value>Performansa duyarlı benzeşim</value>
-    <comment>Developer tools screen (reliability surface): performance-aware affinity control label.</comment>
-  </data>
-  <data name="dev_affinity_performance_detail" xml:space="preserve">
-    <value>Yeni TLS yarışlarında her sağlayıcıyı, en yüksek onaylanmış bayt hızının kendi bildirdiği bant genişliğine oranıyla ağırlıklandırır. Benzeşim yaşı sınırı içinde, ölçülen değeri düşük donörler yerini yarışa bırakır. Mevcut bağlantılar ve açıkça tanımlanan sabitlemeler değişmeden kalır</value>
-    <comment>Developer tools screen: explanatory subtext under the performance-aware affinity control.</comment>
-  </data>
-  <data name="dev_affinity_sticky" xml:space="preserve">
-    <value>Yapışkan site benzeşimi</value>
-    <comment>Developer tools screen (reliability surface): affinity sticky control label.</comment>
-  </data>
-  <data name="dev_affinity_sticky_detail" xml:space="preserve">
-    <value>Bir sitenin yeni bağlantıları, akış sınırı aşılsa bile önceki bağlantılarının kullandığı çıkışta kalır; böylece yoğun bir site tek bir çıkış IP'sini korur. Sınır, hangi çıkışların yeni siteler alacağını yine de kısıtlar. Kapatıldığında katı sınır yeniden uygulanır</value>
-    <comment>Developer tools screen: explanatory subtext under the 'affinity sticky' control.</comment>
-  </data>
-  <data name="dev_all" xml:space="preserve">
-    <value>Tümü</value>
-    <comment>Developer page: what a setting's 0 means when it probes every host ('Probe hosts per pass').</comment>
-  </data>
   <data name="dev_app_version" xml:space="preserve">
     <value>Uygulama sürümü</value>
     <comment>Developer page: label of the app version row.</comment>
@@ -3051,14 +3015,6 @@ inşa edin</value>
   <data name="dev_behaviour" xml:space="preserve">
     <value>Davranış</value>
     <comment>Developer tools screen (reliability surface): behaviour control label.</comment>
-  </data>
-  <data name="dev_blackhole_receive" xml:space="preserve">
-    <value>Sessiz sağlayıcıları daha uzun süre tut</value>
-    <comment>Developer tools screen (reliability surface): blackhole receive control label.</comment>
-  </data>
-  <data name="dev_blackhole_receive_detail" xml:space="preserve">
-    <value>Trafiği hâlâ onaylayan ama hiçbir şey döndürmeyen bir sağlayıcının, bırakılmadan önce ne kadar süre tutulacağı. Kapalıyken sağlayıcılar, onaylamayı kesene kadar tutulur</value>
-    <comment>Developer tools screen: explanatory subtext under the 'blackhole receive' control.</comment>
   </data>
   <data name="dev_blast_radius" xml:space="preserve">
     <value>Etki yarıçapı</value>
@@ -3071,30 +3027,6 @@ inşa edin</value>
   <data name="dev_blast_radius_value" xml:space="preserve">
     <value>Arıza başına {}</value>
     <comment>Developer tools screen: formatted value readout for 'blast radius'.</comment>
-  </data>
-  <data name="dev_busy_probe" xml:space="preserve">
-    <value>Takılan çıkışları bırakmadan önce yokla</value>
-    <comment>Developer tools screen (reliability surface): busy probe control label.</comment>
-  </data>
-  <data name="dev_busy_probe_budget" xml:space="preserve">
-    <value>Meşgul yoklaması bekleme süresi</value>
-    <comment>Developer tools screen (reliability surface): busy probe budget control label.</comment>
-  </data>
-  <data name="dev_busy_probe_budget_detail" xml:space="preserve">
-    <value>Takılma yoklamasının, çıkışı başarısız ilan etmeden önce yanıt için ne kadar bekleyeceği. Kapalıyken takılma eşiğinin yarısı kullanılır</value>
-    <comment>Developer tools screen: explanatory subtext under the 'busy probe budget' control.</comment>
-  </data>
-  <data name="dev_busy_probe_detail" xml:space="preserve">
-    <value>Bir çıkış takıldığında, başarısız ilan edilmeden önce ona bir kez ping gönderilir. Tıkanık ama hâlâ çalışan bir çıkış yanıt verir ve akışlarını korur; ölü bir çıkış yine de bırakılır. Kapalıyken çıkış, takılma eşiğine göre başarısız ilan edilir</value>
-    <comment>Developer tools screen: explanatory subtext under the 'busy probe' control.</comment>
-  </data>
-  <data name="dev_busy_probe_wait" xml:space="preserve">
-    <value>Meşgul yoklaması bekleme süresi</value>
-    <comment>Developer page: label of the 'Busy probe wait' setting.</comment>
-  </data>
-  <data name="dev_busy_probe_wait_detail" xml:space="preserve">
-    <value>Takılma yoklamasının, çıkışı başarısız ilan etmeden önce yanıt için ne kadar bekleyeceği (ms cinsinden). Kapalıyken takılma eşiğinin yarısı kullanılır</value>
-    <comment>Developer page: the explanation under the 'Busy probe wait' setting.</comment>
   </data>
   <data name="dev_busy_probes" xml:space="preserve">
     <value>Yoğunluk yoklamaları</value>
@@ -3124,22 +3056,6 @@ inşa edin</value>
     <value>Günlükler temizleniyor…</value>
     <comment>Developer tools screen: the clear-logs action's label while it runs.</comment>
   </data>
-  <data name="dev_cluster_affinity" xml:space="preserve">
-    <value>IP'leri siteye göre grupla</value>
-    <comment>Developer tools screen (reliability surface): cluster affinity control label.</comment>
-  </data>
-  <data name="dev_cluster_affinity_detail" xml:space="preserve">
-    <value>Ana bilgisayar adı görünmediğinde bir siteyi tek bir çıkışta tutar</value>
-    <comment>Developer tools screen: explanatory subtext under the 'cluster affinity' control.</comment>
-  </data>
-  <data name="dev_col_actions" xml:space="preserve">
-    <value>İşlemler</value>
-    <comment>Developer page: table column header for the per-row action buttons.</comment>
-  </data>
-  <data name="dev_col_connect" xml:space="preserve">
-    <value>Bağlanma</value>
-    <comment>Developer page: table column header for the connect timing.</comment>
-  </data>
   <data name="dev_col_destination" xml:space="preserve">
     <value>Hedef</value>
     <comment>Developer page: table column header for a destination host.</comment>
@@ -3156,69 +3072,21 @@ inşa edin</value>
     <value>Akışlar</value>
     <comment>Developer page: table column header for the number of flows.</comment>
   </data>
-  <data name="dev_col_kind" xml:space="preserve">
-    <value>Tür</value>
-    <comment>Developer page: table column header for the probe kind.</comment>
-  </data>
-  <data name="dev_col_outcome" xml:space="preserve">
-    <value>Sonuç</value>
-    <comment>Developer page: table column header for a probe outcome.</comment>
-  </data>
   <data name="dev_col_state" xml:space="preserve">
     <value>Durum</value>
     <comment>Developer page: table column header for an exit state.</comment>
-  </data>
-  <data name="dev_col_target" xml:space="preserve">
-    <value>Yoklama hedefi</value>
-    <comment>Developer page: table column header for a probe target.</comment>
   </data>
   <data name="dev_col_tier" xml:space="preserve">
     <value>Kademe</value>
     <comment>Developer page: table column header for an exit tier.</comment>
   </data>
-  <data name="dev_col_total" xml:space="preserve">
-    <value>Toplam</value>
-    <comment>Developer page: table column header for the total timing.</comment>
-  </data>
   <data name="dev_col_window" xml:space="preserve">
     <value>Pencere</value>
     <comment>Developer page: table column header for the measurement window.</comment>
   </data>
-  <data name="dev_comparative_connect" xml:space="preserve">
-    <value>Ölü bağlantıları erken kes</value>
-    <comment>Developer tools screen (reliability surface): comparative connect control label.</comment>
-  </data>
-  <data name="dev_comparative_connect_detail" xml:space="preserve">
-    <value>İki kardeş çıkış veri alırken hiçbir bağlantı kuramamış bir çıkışı daha erken düşürür. Kapalıyken 30 sn'lik bağlantı eşiğinin tamamı beklenir</value>
-    <comment>Developer tools screen: explanatory subtext under the 'comparative connect' control.</comment>
-  </data>
   <data name="dev_connect_for_live_tools" xml:space="preserve">
     <value>Canlı bağlantı araçlarını kullanmak için bağlanın. Aşağıdaki tanılama araçları her iki durumda da çalışır.</value>
     <comment>Developer page (Apple): note shown while disconnected.</comment>
-  </data>
-  <data name="dev_corroborate_silent_exits" xml:space="preserve">
-    <value>Sessiz çıkışları teyit et</value>
-    <comment>Developer page: label of the 'Corroborate silent exits' setting.</comment>
-  </data>
-  <data name="dev_corroborate_silent_exits_detail" xml:space="preserve">
-    <value>Bir çıkışın veri almadığı gerekçesiyle mahkûm edilmesi için kaç farklı hedefin sessiz kalması gerektiği; böylece tek bir ölü site çalışan bir çıkışı kaldıramaz</value>
-    <comment>Developer page: the explanation under the 'Corroborate silent exits' setting.</comment>
-  </data>
-  <data name="dev_count_affected" xml:space="preserve">
-    <value>etkilenen</value>
-    <comment>Developer page: suffix after a count of affected flows.</comment>
-  </data>
-  <data name="dev_cut_dead_connects_early" xml:space="preserve">
-    <value>Ölü bağlantıları erken kes</value>
-    <comment>Developer page: label of the 'Cut dead connects early' setting.</comment>
-  </data>
-  <data name="dev_cut_dead_connects_early_detail" xml:space="preserve">
-    <value>İki kardeş çıkış veri alırken hiçbir bağlantı kuramamış bir çıkışı daha erken düşürür, ms cinsinden. Kapalıyken 30 sn'lik bağlantı eşiğinin tamamı beklenir</value>
-    <comment>Developer page: the explanation under the 'Cut dead connects early' setting.</comment>
-  </data>
-  <data name="dev_declined_exit" xml:space="preserve">
-    <value>Değişiklik yok: SDK bu çıkışı reddetti</value>
-    <comment>Developer page: report line when the SDK refused an exit action.</comment>
   </data>
   <data name="dev_destinations" xml:space="preserve">
     <value>Hedefler</value>
@@ -3232,14 +3100,6 @@ inşa edin</value>
     <value>Geliştirici</value>
     <comment>Developer page: page title.</comment>
   </data>
-  <data name="dev_dial_failure_rerace" xml:space="preserve">
-    <value>Reddedilen bağlantıları başka çıkışta yeniden dene</value>
-    <comment>Developer tools screen (reliability surface): dial failure rerace control label.</comment>
-  </data>
-  <data name="dev_dial_failure_rerace_detail" xml:space="preserve">
-    <value>Bir sağlayıcı bir siteye ulaşamadığında, bağlantıyı askıda bırakmak yerine başka bir çıkışa taşır</value>
-    <comment>Developer tools screen: explanatory subtext under the 'dial failure rerace' control.</comment>
-  </data>
   <data name="dev_dial_failures" xml:space="preserve">
     <value>Sağlayıcı bağlantı hataları</value>
     <comment>Developer tools screen (reliability surface): dial failures control label.</comment>
@@ -3247,38 +3107,6 @@ inşa edin</value>
   <data name="dev_dial_failures_detail" xml:space="preserve">
     <value>Bir sağlayıcının yukarı akış bağlantısını açamadığını kaç kez bildirdiği</value>
     <comment>Developer tools screen: explanatory subtext under the 'dial failures' control.</comment>
-  </data>
-  <data name="dev_drop_exit" xml:space="preserve">
-    <value>Düşür</value>
-    <comment>Developer tools screen (reliability surface): drop exit control label.</comment>
-  </data>
-  <data name="dev_drop_stalled_exits_fast" xml:space="preserve">
-    <value>Takılan çıkışları hızla düşür</value>
-    <comment>Developer page: label of the 'Drop stalled exits fast' setting.</comment>
-  </data>
-  <data name="dev_drop_stalled_exits_fast_detail" xml:space="preserve">
-    <value>Bir çıkışın düşürülmeden önce ne kadar süre iletim yapmadan kalabileceği, ms cinsinden. Kapalıyken 30 sn beklenir</value>
-    <comment>Developer page: the explanation under the 'Drop stalled exits fast' setting.</comment>
-  </data>
-  <data name="dev_dropped_exit" xml:space="preserve">
-    <value>Düşürülen çıkış</value>
-    <comment>Developer page: report line after an exit was dropped.</comment>
-  </data>
-  <data name="dev_effective_tier" xml:space="preserve">
-    <value>Canlı kademe düşürme</value>
-    <comment>Developer tools screen (reliability surface): effective tier control label.</comment>
-  </data>
-  <data name="dev_effective_tier_detail" xml:space="preserve">
-    <value>Başarısız bağlantı denemeleri ve atlatılan kararlar bir sağlayıcıyı bir saniye içinde sıralamada aşağı iter; yeniden yükselmek için sorunsuz geçen dakikalar ve kanıtlanmış bir bağlantı gerekir</value>
-    <comment>Developer tools screen: explanatory subtext under the 'effective tier' control.</comment>
-  </data>
-  <data name="dev_evaluation_pool" xml:space="preserve">
-    <value>Yuva başına değerlendirilen aday</value>
-    <comment>Developer tools screen (reliability surface): evaluation pool control label.</comment>
-  </data>
-  <data name="dev_evaluation_pool_detail" xml:space="preserve">
-    <value>Bir pencere genişletmesinin, ihtiyaç duyduğu her yuva için kaç sağlayıcıya ping atıp sıraladığı; en iyileri tutulur. 1, tam olarak gerektiği kadarını değerlendirir</value>
-    <comment>Developer tools screen: explanatory subtext under the 'evaluation pool' control.</comment>
   </data>
   <data name="dev_exit_dial_failures" xml:space="preserve">
     <value>{} başarısız deneme</value>
@@ -3299,10 +3127,6 @@ inşa edin</value>
   <data name="dev_exits" xml:space="preserve">
     <value>Çıkışlar</value>
     <comment>Developer tools screen (reliability surface): exits control label.</comment>
-  </data>
-  <data name="dev_exits_actions_detail" xml:space="preserve">
-    <value>“Düşür”, “Dondur” ve “Karıştır” canlı bağlantıyı kasıtlı olarak ve anında bozar. Buradaki hiçbir işlem kuyruğa alınmaz veya yeniden denenmez — hedefini ıskalayan bir işlem yeniden yürütülmez, bildirilir.</value>
-    <comment>Developer page: explanation of the drop, stall and shuffle actions.</comment>
   </data>
   <data name="dev_export_all_logs" xml:space="preserve">
     <value>Tüm günlükleri dışa aktar (ham)</value>
@@ -3344,14 +3168,6 @@ inşa edin</value>
     <value>Dışa aktarılıyor…</value>
     <comment>Developer tools screen: progress label shown while a diagnostic bundle is being exported.</comment>
   </data>
-  <data name="dev_fast_first_exit_poll" xml:space="preserve">
-    <value>Hızlı ilk çıkış sorgulaması</value>
-    <comment>Developer page: label of the 'Fast first-exit poll' setting.</comment>
-  </data>
-  <data name="dev_fast_first_exit_poll_detail" xml:space="preserve">
-    <value>Bağlanmakta olan bir akışın boş bir pencereyi ne sıklıkla yeniden kontrol ettiği, ms cinsinden; böylece ilk istek, ilk çıkış gelir gelmez yola çıkar. Kapalıyken 2 sn'lik yeniden deneme aralığı beklenir</value>
-    <comment>Developer page: the explanation under the 'Fast first-exit poll' setting.</comment>
-  </data>
   <data name="dev_flows_opened" xml:space="preserve">
     <value>Açılan akışlar</value>
     <comment>Developer tools screen (reliability surface): flows opened control label.</comment>
@@ -3380,64 +3196,8 @@ inşa edin</value>
     <value>Bu hatalardan kaçının askıda kalmak yerine sessizce taşındığı</value>
     <comment>Developer tools screen: explanatory subtext under the 'flows reraced' control.</comment>
   </data>
-  <data name="dev_follow_benched_exits" xml:space="preserve">
-    <value>Kenara alınan çıkışları takip et</value>
-    <comment>Developer page: label of the 'Follow benched exits' setting.</comment>
-  </data>
-  <data name="dev_follow_benched_exits_detail" xml:space="preserve">
-    <value>Karantinaya alınmış bir çıkış, kararın en az kanıtlanmış olduğu ilk kenara alma aşamasında kendi sitelerinin yeni bağlantılarını almaya devam eder. Yeni siteler yine de ondan kaçınır</value>
-    <comment>Developer page: the explanation under the 'Follow benched exits' setting.</comment>
-  </data>
-  <data name="dev_follow_window" xml:space="preserve">
-    <value>Takip penceresi</value>
-    <comment>Developer page: label of the 'Follow window' setting.</comment>
-  </data>
-  <data name="dev_follow_window_detail" xml:space="preserve">
-    <value>Kenara alma başladıktan sonra bir sitenin yeni bağlantılarının ne kadar süre kendi çıkışını takip etmeye devam ettiği, ms cinsinden. Kapalıyken bağlantılar hemen dağıtılır</value>
-    <comment>Developer page: the explanation under the 'Follow window' setting.</comment>
-  </data>
-  <data name="dev_formation_poll" xml:space="preserve">
-    <value>Hızlı ilk çıkış sorgulaması</value>
-    <comment>Developer tools screen (reliability surface): formation poll control label.</comment>
-  </data>
-  <data name="dev_formation_poll_detail" xml:space="preserve">
-    <value>Bağlanmakta olan bir akışın boş bir pencereyi ne sıklıkla yeniden kontrol ettiği; böylece ilk istek, ilk çıkış gelir gelmez yola çıkar. Kapalıyken 2 sn'lik yeniden deneme aralığı beklenir</value>
-    <comment>Developer tools screen: explanatory subtext under the 'formation poll' control.</comment>
-  </data>
-  <data name="dev_group_follow" xml:space="preserve">
-    <value>Kenara alınan çıkışları takip et</value>
-    <comment>Developer tools screen (reliability surface): group follow control label.</comment>
-  </data>
-  <data name="dev_group_follow_compat_detail" xml:space="preserve">
-    <value>Eski bir uyumluluk ayarıdır, sağlık kontrollerini geçersiz kılmaz. Sıradan yeni bağlantılar, uyarı almış veya sağlıksız çıkışları asla yeniden kullanmaz; her zaman yeni bir sağlayıcı yarışına girer. Mevcut bağlantılar ve açıkça yapılan sabitlemeler değişmez.</value>
-    <comment>Developer tools: both legacy group-follow controls are not ordinary fresh-flow health overrides.</comment>
-  </data>
-  <data name="dev_group_follow_detail" xml:space="preserve">
-    <value>Karantinaya alınmış bir çıkış, kararın en az kanıtlanmış olduğu ilk kenara alma aşamasında kendi sitelerinin yeni bağlantılarını almaya devam eder; böylece kenara alma, sitenin çıkış IP'sini bölmez. Yeni siteler yine de ondan kaçınır. Kapalıyken bu bağlantılar dağıtılır</value>
-    <comment>Developer tools screen: explanatory subtext under the 'group follow' control.</comment>
-  </data>
-  <data name="dev_group_follow_window" xml:space="preserve">
-    <value>Takip penceresi</value>
-    <comment>Developer tools screen (reliability surface): group follow window control label.</comment>
-  </data>
-  <data name="dev_group_follow_window_ms_detail" xml:space="preserve">
-    <value>Kenara alma başladıktan sonra bir sitenin yeni bağlantılarının ne kadar süre kendi çıkışını takip etmeye devam ettiği, ms cinsinden — erken kenara almalar genellikle yanlış alarmdır; uzun süren bir kenara alma ise kaldırmaya doğru ilerler ve artık akış toplamaz. Kapalıyken bağlantılar hemen dağıtılır</value>
-    <comment>Developer page (Apple): the explanation under the 'Follow window' setting, with its unit.</comment>
-  </data>
-  <data name="dev_heartbeat" xml:space="preserve">
-    <value>Durum nabzı</value>
-    <comment>Developer tools screen (reliability surface): heartbeat control label.</comment>
-  </data>
-  <data name="dev_heartbeat_detail" xml:space="preserve">
-    <value>Canlı durumu özetleyen tek bir satırın, sonradan yapılacak adli incelemeler için günlüğe ne sıklıkla yazıldığı. Kapalıyken bu satır yazılmaz; daha kısa aralık bir geçişi yakalar, daha uzun aralık arabelleğin daha fazlasını korur</value>
-    <comment>Developer tools screen: explanatory subtext under the 'heartbeat' control.</comment>
-  </data>
-  <data name="dev_heartbeat_ms_detail" xml:space="preserve">
-    <value>Canlı durumu özetleyen tek bir satırın, sonradan yapılacak adli incelemeler için günlüğe ne sıklıkla yazıldığı, ms cinsinden. Kapalıyken bu satır yazılmaz; daha kısa aralık bir geçişi yakalar, daha uzun aralık arabelleğin daha fazlasını korur</value>
-    <comment>Developer page (Apple): the explanation under the 'State heartbeat' setting, with its unit.</comment>
-  </data>
   <data name="dev_intro" xml:space="preserve">
-    <value>Bağlantı donmalarını teşhis etmeye yönelik araçlar. Bu araçlar canlı bağlantı üzerinde işlem yapar.</value>
+    <value>Bağlantı donmalarını teşhis etmeye yönelik araçlar.</value>
     <comment>Developer page: intro line under the title.</comment>
   </data>
   <data name="dev_ip_family" xml:space="preserve">
@@ -3471,22 +3231,6 @@ inşa edin</value>
   <data name="dev_ip_family_force6_detail" xml:space="preserve">
     <value>Kontrol düzlemi bağlantıları yalnızca IPv6 kullanır. Uygulama sunucuya ulaşamıyorsa bunu kapatın.</value>
     <comment>Developer screen: detail line of the IPv6-only option.</comment>
-  </data>
-  <data name="dev_keep_quiet_providers_longer" xml:space="preserve">
-    <value>Sessiz sağlayıcıları daha uzun tut</value>
-    <comment>Developer page: label of the 'Keep quiet providers longer' setting.</comment>
-  </data>
-  <data name="dev_keep_quiet_providers_longer_detail" xml:space="preserve">
-    <value>Trafiği hâlâ onaylayan bir sağlayıcının düşürülmeden önce ne kadar süre hiçbir şey döndürmeyebileceği, ms cinsinden. Kapalıyken sağlayıcılar onaylamayı bırakana kadar tutulur</value>
-    <comment>Developer page: the explanation under the 'Keep quiet providers longer' setting.</comment>
-  </data>
-  <data name="dev_load_corroboration" xml:space="preserve">
-    <value>Yüke göre teyit</value>
-    <comment>Developer tools screen (reliability surface): load corroboration control label.</comment>
-  </data>
-  <data name="dev_load_corroboration_detail" xml:space="preserve">
-    <value>Yoğun bir çıkışın zayıf kanıtla kenara alınabilmesi için bu kadar akış başına gereken ek sessiz hedef sayısı: değer 8 iken 24 akışlı bir çıkış için 2 değil 3 sessiz site gerekir. Kapalıyken sabit minimum geçerli olur</value>
-    <comment>Developer tools screen: explanatory subtext under the 'load corroboration' control.</comment>
   </data>
   <data name="dev_log_verbosity" xml:space="preserve">
     <value>Günlük ayrıntı düzeyi</value>
@@ -3532,22 +3276,6 @@ inşa edin</value>
     <value>Günlükler gerçek trafiğinizi kaydediyor</value>
     <comment>Developer tools screen: title for the detailed traffic logging privacy warning.</comment>
   </data>
-  <data name="dev_longer_tcp_idle_timeout" xml:space="preserve">
-    <value>Daha uzun TCP boşta kalma zaman aşımı</value>
-    <comment>Developer page: label of the 'Longer TCP idle timeout' setting.</comment>
-  </data>
-  <data name="dev_longer_tcp_idle_timeout_detail" xml:space="preserve">
-    <value>Bir TCP bağlantısının ne kadar süre boşta kalabileceği, ms cinsinden. Kapalıyken UDP sınırı kullanılır</value>
-    <comment>Developer page: the explanation under the 'Longer TCP idle timeout' setting.</comment>
-  </data>
-  <data name="dev_max_flows_per_exit" xml:space="preserve">
-    <value>Çıkış başına maks. bağlantı</value>
-    <comment>Developer tools screen (reliability surface): max flows per exit control label.</comment>
-  </data>
-  <data name="dev_max_flows_per_exit_detail" xml:space="preserve">
-    <value>Bir çıkışın kaybı, üzerindeki tüm bağlantıları sonlandırır. Daha düşük değer hasarı dağıtır; bu durumda bir site birden fazla çıkış IP'si kullanabilir</value>
-    <comment>Developer tools screen: explanatory subtext under the 'max flows per exit' control.</comment>
-  </data>
   <data name="dev_measure_none" xml:space="preserve">
     <value>Henüz sağlayıcı arızası yok. Bir arıza oluşturmak için aşağıda bir çıkışı dondurun.</value>
     <comment>Developer tools screen (reliability surface): measure none control label.</comment>
@@ -3559,26 +3287,6 @@ inşa edin</value>
   <data name="dev_measurements_detail" xml:space="preserve">
     <value>Bir sağlayıcı arızasının maliyeti. Sıfırlayın, bir test çalıştırın, sonucu okuyun.</value>
     <comment>Developer tools screen: explanatory subtext under the 'measurements' control.</comment>
-  </data>
-  <data name="dev_migrate" xml:space="preserve">
-    <value>Taşı</value>
-    <comment>Developer page: button that migrates the live connection.</comment>
-  </data>
-  <data name="dev_migrate_exit" xml:space="preserve">
-    <value>Taşı</value>
-    <comment>Developer tools screen (reliability surface): migrate exit control label.</comment>
-  </data>
-  <data name="dev_migrated_exit" xml:space="preserve">
-    <value>Taşınan çıkış</value>
-    <comment>Developer page: last-action report after moving an exit's flows to another exit; the exit's short id follows.</comment>
-  </data>
-  <data name="dev_min_blackhole_destinations" xml:space="preserve">
-    <value>Sessiz çıkışları teyit et</value>
-    <comment>Developer tools screen (reliability surface): min blackhole destinations control label.</comment>
-  </data>
-  <data name="dev_min_blackhole_destinations_detail" xml:space="preserve">
-    <value>Bir çıkışın veri almadığı gerekçesiyle mahkûm edilmesi için kaç farklı hedefin sessiz kalması gerektiği; böylece tek bir ölü site çalışan bir çıkışı kaldıramaz. Kapalıyken mahkûmiyet için tek bir hedef yeterlidir</value>
-    <comment>Developer tools screen: explanatory subtext under the 'min blackhole destinations' control.</comment>
   </data>
   <data name="dev_never_came_back_value" xml:space="preserve">
     <value>{0} / {1}</value>
@@ -3596,141 +3304,13 @@ inşa edin</value>
     <value>Çıkış yok. Önce bağlanın.</value>
     <comment>Developer tools screen (reliability surface): no exits control label.</comment>
   </data>
-  <data name="dev_no_probe_results" xml:space="preserve">
-    <value>Henüz yoklama sonucu yok. Yoklama paketini başlatın.</value>
-    <comment>Developer page: empty state of the probe results table.</comment>
-  </data>
   <data name="dev_no_provider_failures" xml:space="preserve">
     <value>Henüz sağlayıcı arızası yok.</value>
     <comment>Developer page: empty state of the provider failures table.</comment>
   </data>
-  <data name="dev_not_applied" xml:space="preserve">
-    <value>Uygulanmadı: değiştirilecek etkin bir güvenilirlik geçersiz kılması yok.</value>
-    <comment>Developer page: report line when no reliability override is in force.</comment>
-  </data>
-  <data name="dev_not_issued" xml:space="preserve">
-    <value>Gönderilmedi: üzerinde işlem yapılacak canlı bir oturum yok.</value>
-    <comment>Developer page: report line when there is no live session to act on.</comment>
-  </data>
-  <data name="dev_nothing_in_force" xml:space="preserve">
-    <value>Etkin bir güvenilirlik geçersiz kılması olmadığından ayar bölümleri sıfır değerleriyle gösterilmek yerine gizlendi. Aşağıdaki ölçümler ve çıkış bilgileri canlıdır.</value>
-    <comment>Developer page: note shown when no reliability override is in force.</comment>
-  </data>
-  <data name="dev_one_min" xml:space="preserve">
-    <value>1 (en az)</value>
-    <comment>Developer page: what a setting's 0 means when it falls back to the minimum of 1 ('Candidates evaluated per slot').</comment>
-  </data>
   <data name="dev_open_tools" xml:space="preserve">
     <value>Geliştirici araçlarını aç</value>
     <comment>Developer tools screen (reliability surface): open tools control label.</comment>
-  </data>
-  <data name="dev_probe_all" xml:space="preserve">
-    <value>Tüm çıkışları şimdi yokla</value>
-    <comment>Developer tools screen (reliability surface): probe all control label.</comment>
-  </data>
-  <data name="dev_probe_all_exits_now" xml:space="preserve">
-    <value>Tüm çıkışları şimdi yokla</value>
-    <comment>Developer page: button that probes every exit now.</comment>
-  </data>
-  <data name="dev_probe_failed" xml:space="preserve">
-    <value>başarısız</value>
-    <comment>Developer page: probe outcome, failed.</comment>
-  </data>
-  <data name="dev_probe_ok" xml:space="preserve">
-    <value>başarılı</value>
-    <comment>Developer page: probe outcome, ok.</comment>
-  </data>
-  <data name="dev_probe_providers" xml:space="preserve">
-    <value>Sağlayıcıları yokla</value>
-    <comment>Developer tools screen (reliability surface): probe providers control label.</comment>
-  </data>
-  <data name="dev_probe_providers_detail" xml:space="preserve">
-    <value>Çıkışların uygunluğunu, üzerlerinden gerçek sitelere bağlanarak doğrular. Yanıt gelmesi çıkışı kanıtlar; sessizlik ise asla aleyhine sayılmaz</value>
-    <comment>Developer tools screen: explanatory subtext under the 'probe providers' control.</comment>
-  </data>
-  <data name="dev_probe_sample_hosts" xml:space="preserve">
-    <value>Tur başına yoklanan sunucu</value>
-    <comment>Developer tools screen (reliability surface): probe sample hosts control label.</comment>
-  </data>
-  <data name="dev_probe_sample_hosts_detail" xml:space="preserve">
-    <value>Bir uygunluk turunun bir çıkış üzerinden kaç sağlık kontrolü sitesine bağlandığı. 0, gömülü listenin tamamını yoklar; daha küçük bir sayı listeyi bloklar hâlinde sırayla dolaşır</value>
-    <comment>Developer tools screen: explanatory subtext under the 'probe sample hosts' control.</comment>
-  </data>
-  <data name="dev_probe_silence_streak" xml:space="preserve">
-    <value>Yoklama sessizlik serisi</value>
-    <comment>Developer page: label of the 'Probe silence streak' setting.</comment>
-  </data>
-  <data name="dev_probe_silence_streak_detail" xml:space="preserve">
-    <value>Bir çıkışın, uyarı alıp yeni akış yerleştirmesinin dışında bırakılmadan önce art arda kaç yoklama turuna tamamen sessiz kalabileceği. Yalnızca yerleştirmeyi etkiler</value>
-    <comment>Developer page: the explanation under the 'Probe silence streak' setting.</comment>
-  </data>
-  <data name="dev_probe_silence_streak_long_detail" xml:space="preserve">
-    <value>Bir çıkışın, uyarı alıp yeni akış yerleştirmesinin dışında bırakılmadan önce art arda kaç yoklama turuna tamamen sessiz kalabileceği — oturumun ortasında ağdan ayrılan sağlayıcılar için bir telafi. Yalnızca yerleştirmeyi etkiler: kaldırma trafiğe dayalı kalır ve herhangi bir yaşam belirtisi seriyi sıfırlar</value>
-    <comment>Developer page (Apple): the explanation under the 'Probe silence streak' setting.</comment>
-  </data>
-  <data name="dev_probe_stalled_exits" xml:space="preserve">
-    <value>Takılan çıkışları düşürmeden önce yokla</value>
-    <comment>Developer page: label of the 'Probe stalled exits before dropping' setting.</comment>
-  </data>
-  <data name="dev_probe_stalled_exits_detail" xml:space="preserve">
-    <value>Bir çıkış takıldığında, mahkûm edilmeden önce ona bir kez ping atılır. Yoğun ama canlı bir çıkış yanıt verir ve akışlarını korur; ölü bir çıkış yine de düşürülür</value>
-    <comment>Developer page: the explanation under the 'Probe stalled exits before dropping' setting.</comment>
-  </data>
-  <data name="dev_probe_suite" xml:space="preserve">
-    <value>Yoklama paketi</value>
-    <comment>Developer page: heading of the probe suite section.</comment>
-  </data>
-  <data name="dev_probe_suite_detail" xml:space="preserve">
-    <value>Canlı bağlantı üzerinden gerçek hedeflere bağlanır ve her aşamanın süresini ölçer. SDK ile gelen varsayılan yapılandırmayla çalışır.</value>
-    <comment>Developer page: explanation of the probe suite.</comment>
-  </data>
-  <data name="dev_probe_suite_idle" xml:space="preserve">
-    <value>Çalışmıyor.</value>
-    <comment>Developer page: probe suite status when it is not running.</comment>
-  </data>
-  <data name="dev_probe_suite_not_started" xml:space="preserve">
-    <value>Yoklama paketi başlamadı: canlı oturum yok veya zaten çalışan bir paket var.</value>
-    <comment>Developer page: report line when the probe suite could not start.</comment>
-  </data>
-  <data name="dev_probe_suite_running" xml:space="preserve">
-    <value>Çalışıyor.</value>
-    <comment>Developer page: probe suite status while it runs.</comment>
-  </data>
-  <data name="dev_probe_suite_start" xml:space="preserve">
-    <value>Yoklama paketini başlat</value>
-    <comment>Developer page: button that starts the probe suite.</comment>
-  </data>
-  <data name="dev_probe_suite_started" xml:space="preserve">
-    <value>Yoklama paketi başlatıldı</value>
-    <comment>Developer page: report line after the probe suite started.</comment>
-  </data>
-  <data name="dev_probe_suite_stop" xml:space="preserve">
-    <value>Durdur</value>
-    <comment>Developer page: button that stops the probe suite.</comment>
-  </data>
-  <data name="dev_probe_suite_stopped" xml:space="preserve">
-    <value>Yoklama paketi durduruldu</value>
-    <comment>Developer page: report line after the probe suite stopped.</comment>
-  </data>
-  <data name="dev_probe_timeout" xml:space="preserve">
-    <value>Yoklama bekleme süresi</value>
-    <comment>Developer tools screen (reliability surface): probe timeout control label.</comment>
-  </data>
-  <data name="dev_probe_timeout_detail" xml:space="preserve">
-    <value>Bir uygunluk yoklamasının yanıt için ne kadar beklediği. Kapalıyken yerleşik 4 sn kullanılır. Yalnızca kanıt için beklemeyi sınırlar, asla mahkûm etmez</value>
-    <comment>Developer tools screen: explanatory subtext under the 'probe timeout' control.</comment>
-  </data>
-  <data name="dev_probe_wait" xml:space="preserve">
-    <value>Yoklama bekleme süresi</value>
-    <comment>Developer page: label of the 'Probe wait' setting.</comment>
-  </data>
-  <data name="dev_probe_wait_detail" xml:space="preserve">
-    <value>Bir uygunluk yoklamasının yanıt için ne kadar beklediği, ms cinsinden. Kapalıyken yerleşik 4 sn kullanılır. Yalnızca kanıt için beklemeyi sınırlar, asla mahkûm etmez</value>
-    <comment>Developer page: the explanation under the 'Probe wait' setting.</comment>
-  </data>
-  <data name="dev_probed_exits" xml:space="preserve">
-    <value>Yoklanan çıkışlar</value>
-    <comment>Developer page: heading of the probed exits table.</comment>
   </data>
   <data name="dev_probes" xml:space="preserve">
     <value>Yoklamalar</value>
@@ -3747,14 +3327,6 @@ inşa edin</value>
   <data name="dev_quic_flows_rebound_value" xml:space="preserve">
     <value>{0} ({1} kabul edildi / {2} yeniden kuruldu)</value>
     <comment>Developer page: value of the QUIC flows that rebound: {count} total, {accepted} accepted, {redialed} re-dialed.</comment>
-  </data>
-  <data name="dev_quic_rebind" xml:space="preserve">
-    <value>Çıkış kaybında QUIC akışlarını yeniden sabitle</value>
-    <comment>Developer tools screen (reliability surface): quic rebind control label.</comment>
-  </data>
-  <data name="dev_quic_rebind_detail" xml:space="preserve">
-    <value>Kurulu QUIC akışlarını, kaldırma sırasında koparmak yerine canlı bir çıkışa yeniden sabitler</value>
-    <comment>Developer tools screen: explanatory subtext under the 'quic rebind' control.</comment>
   </data>
   <data name="dev_recovery" xml:space="preserve">
     <value>Kurtarma süresi</value>
@@ -3788,50 +3360,6 @@ inşa edin</value>
     <value>Yenile</value>
     <comment>Developer tools screen (reliability surface): refresh control label.</comment>
   </data>
-  <data name="dev_release_stuck_retransmits" xml:space="preserve">
-    <value>Takılan yeniden iletimleri serbest bırak</value>
-    <comment>Developer page: label of the 'Release stuck retransmits' setting.</comment>
-  </data>
-  <data name="dev_release_stuck_retransmits_detail" xml:space="preserve">
-    <value>Yeniden iletimlerin, biri serbest bırakılmadan önce ne kadar süre bekletildiği, ms cinsinden. Kapalıyken 30 sn beklenir</value>
-    <comment>Developer page: the explanation under the 'Release stuck retransmits' setting.</comment>
-  </data>
-  <data name="dev_reliability_overrides" xml:space="preserve">
-    <value>Güvenilirlik geçersiz kılmaları</value>
-    <comment>Windows Developer page: the title of the second pane, which holds the reliability overrides, and its name for screen readers.</comment>
-  </data>
-  <data name="dev_removal_budget_count" xml:space="preserve">
-    <value>Kaldırma fırtınası sınırı</value>
-    <comment>Developer tools screen (reliability surface): removal budget count control label.</comment>
-  </data>
-  <data name="dev_removal_budget_count_detail" xml:space="preserve">
-    <value>Geri kalanlar ertelenmeden önce pencere başına karara dayalı kaç kaldırmaya izin verildiği; ani bir artışın tek bir yerel nedenden kaynaklanması, çok sayıda arızadan kaynaklanmasından daha olasıdır. Kapalıyken sınırsız kaldırma yapılır</value>
-    <comment>Developer tools screen: explanatory subtext under the 'removal budget count' control.</comment>
-  </data>
-  <data name="dev_removal_budget_window" xml:space="preserve">
-    <value>Kaldırma fırtınası penceresi</value>
-    <comment>Developer tools screen (reliability surface): removal budget window control label.</comment>
-  </data>
-  <data name="dev_removal_budget_window_detail" xml:space="preserve">
-    <value>Kaldırma sınırının sayıldığı pencere. Kapalıyken (0 sınırında olduğu gibi) devre kesici devre dışı kalır</value>
-    <comment>Developer tools screen: explanatory subtext under the 'removal budget window' control.</comment>
-  </data>
-  <data name="dev_removal_storm_limit" xml:space="preserve">
-    <value>Kaldırma fırtınası sınırı</value>
-    <comment>Developer page: label of the 'Removal storm limit' setting.</comment>
-  </data>
-  <data name="dev_removal_storm_limit_detail" xml:space="preserve">
-    <value>Geri kalanlar ertelenmeden önce pencere başına karara dayalı kaç kaldırmaya izin verildiği; ani bir artışın tek bir yerel nedenden kaynaklanması, çok sayıda arızadan kaynaklanmasından daha olasıdır</value>
-    <comment>Developer page: the explanation under the 'Removal storm limit' setting.</comment>
-  </data>
-  <data name="dev_removal_storm_window" xml:space="preserve">
-    <value>Kaldırma fırtınası penceresi</value>
-    <comment>Developer page: label of the 'Removal storm window' setting.</comment>
-  </data>
-  <data name="dev_removal_storm_window_detail" xml:space="preserve">
-    <value>Kaldırma sınırının sayıldığı pencere, ms cinsinden. Kapalıyken (0 sınırında olduğu gibi) devre kesici devre dışı kalır</value>
-    <comment>Developer page: the explanation under the 'Removal storm window' setting.</comment>
-  </data>
   <data name="dev_removals_deferred" xml:space="preserve">
     <value>Ertelenen kaldırmalar</value>
     <comment>Developer tools screen (reliability surface): removals deferred control label.</comment>
@@ -3840,41 +3368,9 @@ inşa edin</value>
     <value>Fırtına devre kesicisinin ilişkili bir ani artıştan sonra geri tuttuğu kaldırmalar</value>
     <comment>Developer tools screen: explanatory subtext under the 'removals deferred' control.</comment>
   </data>
-  <data name="dev_requested" xml:space="preserve">
-    <value>İstenen:</value>
-    <comment>Developer page: label before the requested value of an override.</comment>
-  </data>
-  <data name="dev_reset_defaults" xml:space="preserve">
-    <value>Yerleşik varsayılanlara sıfırla</value>
-    <comment>Developer tools screen (reliability surface): reset defaults control label.</comment>
-  </data>
   <data name="dev_reset_measurements" xml:space="preserve">
     <value>Ölçümleri sıfırla</value>
     <comment>Developer tools screen (reliability surface): reset measurements control label.</comment>
-  </data>
-  <data name="dev_reset_to_shipped_defaults" xml:space="preserve">
-    <value>Yerleşik varsayılanlara sıfırla</value>
-    <comment>Developer page: button that resets the reliability settings.</comment>
-  </data>
-  <data name="dev_scheduler_pause_recovery" xml:space="preserve">
-    <value>Askıya alma sonrası toparlanma penceresi</value>
-    <comment>Developer tools screen (reliability surface): scheduler pause recovery control label.</comment>
-  </data>
-  <data name="dev_scheduler_pause_recovery_detail" xml:space="preserve">
-    <value>Algılanan bir askıya almadan sonra kararların ne kadar süre bekletildiği; bu, aktarımlara yeniden kaydolmaları için zaman tanır. Kapalıyken yerleşik 5 sn kullanılır</value>
-    <comment>Developer tools screen: explanatory subtext under the 'scheduler pause recovery' control.</comment>
-  </data>
-  <data name="dev_scheduler_pause_tolerance" xml:space="preserve">
-    <value>Askıya alma algılayıcısı</value>
-    <comment>Developer tools screen (reliability surface): scheduler pause tolerance control label.</comment>
-  </data>
-  <data name="dev_scheduler_pause_tolerance_detail" xml:space="preserve">
-    <value>Ne kadarlık bir zamanlayıcı gecikmesinin, bir çıkışın takılması yerine telefonun askıya alınması olarak yorumlandığı; böylece uyanan bir telefon tüm çıkışları aynı anda mahkûm etmez. Kapalıyken algılayıcı devre dışı kalır</value>
-    <comment>Developer tools screen: explanatory subtext under the 'scheduler pause tolerance' control.</comment>
-  </data>
-  <data name="dev_scheduler_pause_tolerance_ms_detail" xml:space="preserve">
-    <value>Ne kadarlık bir zamanlayıcı gecikmesinin, bir çıkışın takılması yerine telefonun askıya alınması olarak yorumlandığı, ms cinsinden; böylece uyanan bir telefon tüm çıkışları aynı anda mahkûm etmez. Kapalıyken algılayıcı devre dışı kalır</value>
-    <comment>Developer page (Apple): the explanation under the 'Suspend detector' setting, with its unit.</comment>
   </data>
   <data name="dev_scheduler_pauses" xml:space="preserve">
     <value>Algılanan askıya almalar</value>
@@ -3884,45 +3380,9 @@ inşa edin</value>
     <value>Algılayıcının yakaladığı cihaz askıya alma olayları; her biri, yeni uyanmış bir telefonda uygulanmak yerine bekletilen bir grup karar demektir</value>
     <comment>Developer tools screen: explanatory subtext under the 'scheduler pauses' control.</comment>
   </data>
-  <data name="dev_section_detection" xml:space="preserve">
-    <value>Algılama</value>
-    <comment>Developer tools screen: section heading for the detection controls.</comment>
-  </data>
   <data name="dev_section_diagnostics" xml:space="preserve">
     <value>Tanılama</value>
     <comment>Developer tools screen: section heading for diagnostic log controls.</comment>
-  </data>
-  <data name="dev_section_observability" xml:space="preserve">
-    <value>Gözlemlenebilirlik</value>
-    <comment>Developer tools screen: section heading for the observability controls.</comment>
-  </data>
-  <data name="dev_section_placement" xml:space="preserve">
-    <value>Yerleştirme</value>
-    <comment>Developer tools screen: section heading for the placement controls.</comment>
-  </data>
-  <data name="dev_section_probing" xml:space="preserve">
-    <value>Yoklama</value>
-    <comment>Developer tools screen: section heading for the probing controls.</comment>
-  </data>
-  <data name="dev_section_recovery" xml:space="preserve">
-    <value>Kurtarma</value>
-    <comment>Developer tools screen: section heading for the recovery controls.</comment>
-  </data>
-  <data name="dev_send_stall" xml:space="preserve">
-    <value>Takılan çıkışları hızla düşür</value>
-    <comment>Developer tools screen (reliability surface): send stall control label.</comment>
-  </data>
-  <data name="dev_send_stall_detail" xml:space="preserve">
-    <value>Bir çıkışın düşürülmeden önce ne kadar süre iletim yapmadan kalabileceği. Kapalıyken 30 sn beklenir</value>
-    <comment>Developer tools screen: explanatory subtext under the 'send stall' control.</comment>
-  </data>
-  <data name="dev_server_name_bridge" xml:space="preserve">
-    <value>Geç adlandırılan akışları birleştir</value>
-    <comment>Developer tools screen (reliability surface): server name bridge control label.</comment>
-  </data>
-  <data name="dev_server_name_bridge_detail" xml:space="preserve">
-    <value>Sonraki bağlantıları, ilk bağlantının zaten kullandığı çıkışa taşır</value>
-    <comment>Developer tools screen: explanatory subtext under the 'server name bridge' control.</comment>
   </data>
   <data name="dev_service_detached" xml:space="preserve">
     <value>URnetwork hizmeti bağlı değil, bu nedenle canlı bağlantı okunamıyor.</value>
@@ -3937,7 +3397,7 @@ inşa edin</value>
     <comment>Developer page: shown when this account may not read the daemon log.</comment>
   </data>
   <data name="dev_session_log_detail" xml:space="preserve">
-    <value>Arka plan hizmetinin başladığından beri yazdıkları. Aşağıdaki bir ayarın bir şeyi değiştirdiği, güvenilirlik satırlarıyla ([rel] event=...) kanıtlanır.</value>
+    <value>Arka plan hizmetinin başladığından beri yazdıkları. Güvenilirlik satırları [rel] ile işaretlidir.</value>
     <comment>Developer page: explanation of the session log.</comment>
   </data>
   <data name="dev_session_log_dropped" xml:space="preserve">
@@ -3956,45 +3416,9 @@ inşa edin</value>
     <value>Arka plan hizmeti yeniden başladı. Bu yeni bir günlük; önceki çalışmanın satırları artık yok.</value>
     <comment>Developer page: note when the daemon restarted and the log began again.</comment>
   </data>
-  <data name="dev_set" xml:space="preserve">
-    <value>Uygula</value>
-    <comment>Developer page (Apple): button that applies a typed value.</comment>
-  </data>
   <data name="dev_share_file" xml:space="preserve">
     <value>{} dosyasını paylaş</value>
     <comment>Developer page (Apple): button that shares an exported log file. {name} is the file name.</comment>
-  </data>
-  <data name="dev_shuffle_exits" xml:space="preserve">
-    <value>Tüm çıkışları karıştır</value>
-    <comment>Developer tools screen (reliability surface): shuffle exits control label.</comment>
-  </data>
-  <data name="dev_simulate_network_change" xml:space="preserve">
-    <value>Ağ değişikliği simüle et</value>
-    <comment>Developer tools screen (reliability surface): simulate network change control label.</comment>
-  </data>
-  <data name="dev_soft_verdict" xml:space="preserve">
-    <value>Kaldırmadan önce geri plana al</value>
-    <comment>Developer tools screen (reliability surface): soft verdict control label.</comment>
-  </data>
-  <data name="dev_soft_verdict_detail" xml:space="preserve">
-    <value>Belirsiz kararlar, bir çıkışın akışlarını koparmak yerine çıkışı kenara alır; kaldırma için süregelen kanıt ya da boş bir çıkış gerekir</value>
-    <comment>Developer tools screen: explanatory subtext under the 'soft verdict' control.</comment>
-  </data>
-  <data name="dev_stall_exit" xml:space="preserve">
-    <value>Dondur</value>
-    <comment>Developer tools screen (reliability surface): stall exit control label.</comment>
-  </data>
-  <data name="dev_stalled_exit" xml:space="preserve">
-    <value>Dondurulan çıkış</value>
-    <comment>Developer page: report line after an exit was stalled.</comment>
-  </data>
-  <data name="dev_standing_reserve" xml:space="preserve">
-    <value>Yedek bir çıkışı hazır tut</value>
-    <comment>Developer tools screen (reliability surface): standing reserve control label.</comment>
-  </data>
-  <data name="dev_standing_reserve_detail" xml:space="preserve">
-    <value>Her pencereyi hedefinden bir çıkış fazla olacak şekilde boyutlandırır; böylece yerine geçecek bir çıkış zaten bağlı olur. Kapalıyken boşluk ancak bir kayıptan sonra doldurulur</value>
-    <comment>Developer tools screen: explanatory subtext under the 'standing reserve' control.</comment>
   </data>
   <data name="dev_state_benched" xml:space="preserve">
     <value>kenarda</value>
@@ -4003,14 +3427,6 @@ inşa edin</value>
   <data name="dev_state_done" xml:space="preserve">
     <value>tamamlandı</value>
     <comment>Developer page: exit state, done.</comment>
-  </data>
-  <data name="dev_state_heartbeat" xml:space="preserve">
-    <value>Durum nabzı</value>
-    <comment>Developer page: label of the 'State heartbeat' setting.</comment>
-  </data>
-  <data name="dev_state_heartbeat_detail" xml:space="preserve">
-    <value>Canlı durumu özetleyen tek bir satırın, sonradan yapılacak adli incelemeler için günlüğe ne sıklıkla yazıldığı, ms cinsinden. Kapalıyken bu satır yazılmaz</value>
-    <comment>Developer page: the explanation under the 'State heartbeat' setting.</comment>
   </data>
   <data name="dev_state_proven" xml:space="preserve">
     <value>kanıtlanmış</value>
@@ -4024,30 +3440,6 @@ inşa edin</value>
     <value>uyarıldı</value>
     <comment>Developer page: exit state, warned.</comment>
   </data>
-  <data name="dev_sticky_site_affinity" xml:space="preserve">
-    <value>Kalıcı site benzeşimi</value>
-    <comment>Developer page: label of the 'Sticky site affinity' setting.</comment>
-  </data>
-  <data name="dev_sticky_site_affinity_detail" xml:space="preserve">
-    <value>Bir sitenin yeni bağlantıları, akış sınırı aşılsa bile önceki bağlantılarının zaten kullandığı çıkışta kalır; böylece yoğun bir site tek bir çıkış IP'sini korur</value>
-    <comment>Developer page: the explanation under the 'Sticky site affinity' setting.</comment>
-  </data>
-  <data name="dev_suspend_detector" xml:space="preserve">
-    <value>Askıya alma algılayıcısı</value>
-    <comment>Developer page: label of the 'Suspend detector' setting.</comment>
-  </data>
-  <data name="dev_suspend_detector_detail" xml:space="preserve">
-    <value>Zamanlayıcıdaki ne kadarlık bir aşımın, bir çıkışın takılması yerine makinenin askıya alınması olarak yorumlanacağı, ms cinsinden; böylece uykudan uyanan bir makine tüm çıkışları bir anda mahkûm etmez. Kapalıyken algılayıcı devre dışıdır</value>
-    <comment>Developer page: the explanation under the 'Suspend detector' setting.</comment>
-  </data>
-  <data name="dev_suspend_recovery_window" xml:space="preserve">
-    <value>Askıya alma sonrası toparlanma süresi</value>
-    <comment>Developer page: label of the 'Suspend recovery window' setting.</comment>
-  </data>
-  <data name="dev_suspend_recovery_window_detail" xml:space="preserve">
-    <value>Algılanan bir askıya almanın ardından kararların ne kadar süre bekletileceği, ms cinsinden; aktarımların yeniden kaydolmasına zaman tanır. Kapalıyken yerleşik 5 sn kullanılır</value>
-    <comment>Developer page: the explanation under the 'Suspend recovery window' setting.</comment>
-  </data>
   <data name="dev_suspends_caught" xml:space="preserve">
     <value>Yakalanan askıya almalar</value>
     <comment>Developer page: label of the 'Suspends caught' setting.</comment>
@@ -4056,65 +3448,9 @@ inşa edin</value>
     <value>Algılayıcının yakaladığı ana makine askıya almaları; her biri, uykudan yeni uyanan bir makinede uygulanmak yerine bekletilen bir karar grubudur</value>
     <comment>Developer page: the explanation under the 'Suspends caught' setting.</comment>
   </data>
-  <data name="dev_sync" xml:space="preserve">
-    <value>Eşitle</value>
-    <comment>Developer page: button that syncs the reliability settings.</comment>
-  </data>
-  <data name="dev_tcp_collapse_hold" xml:space="preserve">
-    <value>Takılan yeniden iletimleri serbest bırak</value>
-    <comment>Developer tools screen (reliability surface): tcp collapse hold control label.</comment>
-  </data>
-  <data name="dev_tcp_collapse_hold_detail" xml:space="preserve">
-    <value>Biri serbest bırakılmadan önce yeniden iletimlerin ne kadar süre bekletileceği. Kapalıyken 30 sn beklenir</value>
-    <comment>Developer tools screen: explanatory subtext under the 'tcp collapse hold' control.</comment>
-  </data>
-  <data name="dev_tcp_idle_timeout" xml:space="preserve">
-    <value>Daha uzun TCP boşta kalma zaman aşımı</value>
-    <comment>Developer tools screen (reliability surface): tcp idle timeout control label.</comment>
-  </data>
-  <data name="dev_tcp_idle_timeout_detail" xml:space="preserve">
-    <value>Bir TCP bağlantısının ne kadar süre boşta kalabileceği. Kapalıyken UDP sınırı kullanılır</value>
-    <comment>Developer tools screen: explanatory subtext under the 'tcp idle timeout' control.</comment>
-  </data>
   <data name="dev_timing" xml:space="preserve">
     <value>Zamanlama</value>
     <comment>Developer tools screen (reliability surface): timing control label.</comment>
-  </data>
-  <data name="dev_udp_idle_timeout" xml:space="preserve">
-    <value>UDP boşta kalma zaman aşımı</value>
-    <comment>Developer tools screen (reliability surface): udp idle timeout control label.</comment>
-  </data>
-  <data name="dev_udp_idle_timeout_desktop" xml:space="preserve">
-    <value>UDP boşta kalma zaman aşımı</value>
-    <comment>Developer page: label of the 'UDP idle timeout' setting (desktop wording of dev_udp_idle_timeout).</comment>
-  </data>
-  <data name="dev_udp_idle_timeout_desktop_detail" xml:space="preserve">
-    <value>TCP dışı bir akışın temizlenmeden önce ne kadar süre boşta kalabileceği, ms cinsinden</value>
-    <comment>Developer page: the explanation under the 'UDP idle timeout' setting, with the unit the number box takes.</comment>
-  </data>
-  <data name="dev_udp_idle_timeout_detail" xml:space="preserve">
-    <value>TCP dışı bir akışın temizlenmeden önce ne kadar süre boşta kalabileceği</value>
-    <comment>Developer tools screen: explanatory subtext under the 'udp idle timeout' control.</comment>
-  </data>
-  <data name="dev_udp_teardown" xml:space="preserve">
-    <value>UDP kapanışını bildir</value>
-    <comment>Developer tools screen (reliability surface): udp teardown control label.</comment>
-  </data>
-  <data name="dev_udp_teardown_detail" xml:space="preserve">
-    <value>Sessiz kalmak yerine DNS ve QUIC'e yolun ortadan kalktığını bildirir</value>
-    <comment>Developer tools screen: explanatory subtext under the 'udp teardown' control.</comment>
-  </data>
-  <data name="dev_unlimited" xml:space="preserve">
-    <value>Sınırsız</value>
-    <comment>Developer page: what a setting's 0 means when it removes the cap ('Max connections per exit').</comment>
-  </data>
-  <data name="dev_unstall" xml:space="preserve">
-    <value>Takılmayı kaldır</value>
-    <comment>Developer page: per-exit button that releases an exit stalled with Stall.</comment>
-  </data>
-  <data name="dev_unstalled_exit" xml:space="preserve">
-    <value>Takılması kaldırılan çıkış</value>
-    <comment>Developer page: report line after a stall was cleared on an exit.</comment>
   </data>
   <data name="dev_update_check_failed" xml:space="preserve">
     <value>Güncelleme kontrolü başarısız oldu — uygulama günlüğüne bakın.</value>
@@ -4160,22 +3496,6 @@ inşa edin</value>
     <value>Güncel. En yeni sürüm: v{}</value>
     <comment>Developer page, and the line under Linux Settings &gt; Check for updates: update check result on the newest release. {version} is the release version.</comment>
   </data>
-  <data name="dev_uplink_gate" xml:space="preserve">
-    <value>Yukarı bağlantı sessizlik eşiği</value>
-    <comment>Developer tools screen (reliability surface): uplink gate control label.</comment>
-  </data>
-  <data name="dev_uplink_gate_detail" xml:space="preserve">
-    <value>Sağlayıcı kararları kabul edilemez sayılıp bekletilmeden önce tüm tünelin ne kadar süre sessiz kalabileceği. 0 olduğunda eskisi gibi mahkûm edilir</value>
-    <comment>Developer tools screen: explanatory subtext under the 'uplink gate' control.</comment>
-  </data>
-  <data name="dev_uplink_silence_gate" xml:space="preserve">
-    <value>Yukarı bağlantı sessizlik eşiği</value>
-    <comment>Developer page: label of the 'Uplink silence gate' setting.</comment>
-  </data>
-  <data name="dev_uplink_silence_gate_detail" xml:space="preserve">
-    <value>Sağlayıcı kararları kabul edilemez sayılıp bekletilmeden önce tüm tünelin ne kadar süre sessiz kalabileceği, ms cinsinden. 0 olduğunda eskisi gibi mahkûm edilir</value>
-    <comment>Developer page: the explanation under the 'Uplink silence gate' setting.</comment>
-  </data>
   <data name="dev_verdicts_held" xml:space="preserve">
     <value>Bekletilen kararlar</value>
     <comment>Developer tools screen (reliability surface): verdicts held control label.</comment>
@@ -4217,7 +3537,7 @@ inşa edin</value>
     <comment>Developer tools screen: developer.</comment>
   </data>
   <data name="developer_description" xml:space="preserve">
-    <value>Bağlantı donmalarını teşhis etmeye yönelik araçlar. Bu araçlar etkin bağlantı üzerinde işlem yapar.</value>
+    <value>Bağlantı donmalarını teşhis etmeye yönelik araçlar.</value>
     <comment>Developer tools screen: developer description.</comment>
   </data>
   <data name="developer_disconnected" xml:space="preserve">
@@ -5551,6 +4871,10 @@ inşa edin</value>
   <data name="extension_waiting_for_provider_held" xml:space="preserve">
     <value>Bir sağlayıcı yanıt verene veya siz bağlantıyı kesene kadar bu tarayıcıda sayfalar yüklenmez.</value>
     <comment>Browser extension popup, under the Disconnect button while the status line reads Finding providers… (conn_finding_providers): the browser is connected, the extension's proxy is set, and no provider answers through it. The extension keeps the proxy set, so pages fail rather than load without URnetwork, until a provider answers or the user presses Disconnect. Worded like extension_out_of_data_held.</comment>
+  </data>
+  <data name="extension_waiting_pick_location" xml:space="preserve">
+    <value>Listeden başka bir konum veya "En iyi kullanılabilir sağlayıcı" seçeneğini de seçebilirsiniz.</value>
+    <comment>Browser extension popup, under extension_waiting_for_provider_held while the browser is connected at a location the user chose and no provider answers there: the way out besides waiting and Disconnect. The list of locations is beside it, with best_available_provider first, which the sentence names in that entry's own words. Nothing changes until the user picks one.</comment>
   </data>
   <data name="extension_webrtc_not_limited" xml:space="preserve">
     <value>URnetwork bu tarayıcıda WebRTC'yi sınırlayamadığı için web siteleri gerçek IP adresinizi WebRTC üzerinden hâlâ görebilir.</value>
@@ -9873,11 +9197,11 @@ içeriğine erişin</value>
   </data>
   <data name="slow_internet" xml:space="preserve">
     <value>Yavaş internet</value>
-    <comment>Status label while the user's own network is slowing traffic (URnetwork measured a high upload or download delay). Shown in the amber pill at the top of the connect screen (also the Mac toolbar and menu bar, and the Windows and Linux connect page), as the title of the details sheet that pill opens, as the Live Activity title on the iPhone Lock Screen and expanded Dynamic Island, and as the Android VPN notification title. It describes the user's internet connection, not a URnetwork fault. Keep it short: it sits in a small pill beside an icon.</comment>
+    <comment>Status label while the user's own network is slowing traffic (URnetwork measured a high upload or download delay). Shown in the amber pill at the top of the connect screen (also the Mac toolbar and menu bar, and the Windows and Linux connect page), as the title of the details sheet that pill opens, as the title of the iPhone notification, and as the Android VPN notification title. It describes the user's internet connection, not a URnetwork fault. Keep it short: it sits in a small pill beside an icon.</comment>
   </data>
   <data name="slow_internet_download_delay" xml:space="preserve">
     <value>İndirme gecikmesi</value>
-    <comment>Label for the measured download delay (for example 640 ms or 1.2 s, with the download rate when it is limited) in the slow-internet details sheet, the expanded Dynamic Island and Lock Screen Live Activity, the Android VPN notification, and the Windows and Linux tray and notification. Download = traffic this device receives. Keep it short: it labels a number in a small box.</comment>
+    <comment>Label for the measured download delay (for example 640 ms or 1.2 s, with the download rate when it is limited) in the slow-internet details sheet, the Android VPN notification, and the Windows and Linux tray and notification. Download = traffic this device receives. Keep it short: it labels a number in a small box.</comment>
   </data>
   <data name="slow_internet_fallback" xml:space="preserve">
     <value>Yedek bağlantı</value>
@@ -9893,7 +9217,7 @@ içeriğine erişin</value>
   </data>
   <data name="slow_internet_fallback_title" xml:space="preserve">
     <value>Daha yavaş bir yedek bağlantı kullanılıyor</value>
-    <comment>Title of the slow-internet details sheet, the iPhone Live Activity and the Android VPN notification while URnetwork is on a slower fallback (backup) connection because its usual connection isn't available on the current network. Replaces "Slow internet" in that case.</comment>
+    <comment>Title of the slow-internet details sheet, the iPhone notification and the Android VPN notification while URnetwork is on a slower fallback (backup) connection because its usual connection isn't available on the current network. Replaces "Slow internet" in that case.</comment>
   </data>
   <data name="slow_internet_notify_toggle" xml:space="preserve">
     <value>İnternetim yavaşladığında bana bildir</value>
@@ -9905,23 +9229,19 @@ içeriğine erişin</value>
   </data>
   <data name="slow_internet_recovered" xml:space="preserve">
     <value>İnternet normale döndü</value>
-    <comment>Title shown for about 3 seconds when a slow-internet episode ends, just before the indicator goes away: in the iPhone Live Activity (Lock Screen and Dynamic Island), the Android VPN notification, and the Windows and Linux notification.</comment>
+    <comment>Title shown for about 3 seconds when a slow-internet episode ends, just before the indicator goes away: in the app, the Android VPN notification, and the Windows and Linux notification.</comment>
   </data>
   <data name="slow_internet_recovered_detail" xml:space="preserve">
     <value>Gecikmeler giderildi</value>
     <comment>Subtitle under "Internet back to normal" in the brief recovered state at the end of a slow-internet episode: the upload and download delays URnetwork measured are gone.</comment>
   </data>
-  <data name="slow_internet_short" xml:space="preserve">
-    <value>Yavaş</value>
-    <comment>The one-word form of "Slow internet" in the iPhone Dynamic Island's compact view (trailing side, beside the small tunnel icon, in amber). There is room for only a few characters, so use the shortest natural word for slow.</comment>
-  </data>
   <data name="slow_internet_still_connected" xml:space="preserve">
     <value>URnetwork hâlâ bağlı</value>
-    <comment>Subtitle under the slow-internet title in the iPhone Live Activity and the Android VPN notification: reassures the user that the VPN has not dropped even though traffic is slow.</comment>
+    <comment>Subtitle under the slow-internet title in the iPhone notification and the Android VPN notification: reassures the user that the VPN has not dropped even though traffic is slow.</comment>
   </data>
   <data name="slow_internet_upload_delay" xml:space="preserve">
     <value>Yükleme gecikmesi</value>
-    <comment>Label for the measured upload delay (for example 640 ms or 1.2 s, with the upload rate when it is limited) in the slow-internet details sheet, the expanded Dynamic Island and Lock Screen Live Activity, the Android VPN notification, and the Windows and Linux tray and notification. Upload = traffic this device sends. Keep it short: it labels a number in a small box.</comment>
+    <comment>Label for the measured upload delay (for example 640 ms or 1.2 s, with the upload rate when it is limited) in the slow-internet details sheet, the Android VPN notification, and the Windows and Linux tray and notification. Upload = traffic this device sends. Keep it short: it labels a number in a small box.</comment>
   </data>
   <data name="sn_claim_now_failed" xml:space="preserve">
     <value>Talep iletilemedi. Daha sonra tekrar deneyin.</value>

@@ -1693,7 +1693,7 @@ void MainWindow::ApplyStatusStrip() {
 //
 // Not a page. A reading that EVERY surface has two of: Normal assumes the VPN
 // just works and hides everything that operating it would need; Advanced reveals
-// raw values, ids, the tuning surface and the Developer destination. So this is
+// raw values, ids and the Developer destination. So this is
 // the ApplyStrings() of the mode — one function, called once per change, after
 // which every surface has re-read itself — and each page grows an
 // ApplyAdvancedMode() the way it already has an ApplyStrings().

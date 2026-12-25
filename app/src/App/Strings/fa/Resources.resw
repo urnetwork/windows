@@ -160,7 +160,7 @@
     <comment>Settings: switch that turns advanced mode on.</comment>
   </data>
   <data name="adv_advanced_mode_note" xml:space="preserve">
-    <value>مقادیر خام، شناسه‌ها، بازرس اتصال و بخش تنظیم پایداری را در سراسر برنامه نمایش می‌دهد.</value>
+    <value>مقادیر خام، شناسه‌ها و بازرس اتصال را در سراسر برنامه نمایش می‌دهد.</value>
     <comment>Settings: explanation under the advanced mode switch.</comment>
   </data>
   <data name="adv_allow_host" xml:space="preserve">
@@ -3008,42 +3008,6 @@
     <value>برای تأیید، {} را تایپ کنید.</value>
     <comment>Delete account dialog: asks the user to type the network name back before the delete button enables. {network} is the account's network name.</comment>
   </data>
-  <data name="dev_action_declined" xml:space="preserve">
-    <value>بدون تغییر: SDK آن اقدام را رد کرد.</value>
-    <comment>Developer page: report line when the SDK refused a requested action.</comment>
-  </data>
-  <data name="dev_actions_are_requests" xml:space="preserve">
-    <value>اقدام‌ها فقط درخواست هستند: اثر آن‌ها را در ردیف‌های اندازه‌گیری و خروجی که در پایین به‌روز می‌شوند، بررسی کنید.</value>
-    <comment>Developer page: note that the action buttons only request changes.</comment>
-  </data>
-  <data name="dev_affinity_max_time" xml:space="preserve">
-    <value>حداکثر عمر وابستگی</value>
-    <comment>Developer tools: maximum original connection creation age for healthy ordinary-flow affinity, edited as a duration.</comment>
-  </data>
-  <data name="dev_affinity_max_time_detail" xml:space="preserve">
-    <value>برای اتصال‌های جدید عادی، فقط از خروجی سالم IP/دامنه دوباره استفاده می‌شود، آن هم فقط تا زمانی که عمر اتصال اصلی از زمان ایجادش کمتر از این حد باشد. پیش‌فرض: 1 دقیقه. مقدار صفر یا منفی استفادهٔ دوباره را غیرفعال می‌کند. خروجی‌های دارای هشدار یا ناسالم همیشه وارد رقابت می‌شوند. اتصال‌های موجود و پین‌های صریح تغییر نمی‌کنند.</value>
-    <comment>Developer tools: strict healthy-donor age cap, disabled values, default and unaffected existing connections/pins.</comment>
-  </data>
-  <data name="dev_affinity_performance" xml:space="preserve">
-    <value>وابستگی مبتنی بر عملکرد</value>
-    <comment>Developer tools screen (reliability surface): performance-aware affinity control label.</comment>
-  </data>
-  <data name="dev_affinity_performance_detail" xml:space="preserve">
-    <value>رقابت‌های TLS جدید را بر اساس اوج نرخ بایت‌های تأییدشدهٔ هر ارائه‌دهنده نسبت به پهنای باند اعلام‌شده‌اش وزن‌دهی می‌کند. در محدودهٔ حد عمر وابستگی، ارائه‌دهندگانی که اندازه‌گیری پایینی دارند جای خود را به رقابت می‌دهند. اتصال‌های موجود و پین‌های صریح ثابت می‌مانند</value>
-    <comment>Developer tools screen: explanatory subtext under the performance-aware affinity control.</comment>
-  </data>
-  <data name="dev_affinity_sticky" xml:space="preserve">
-    <value>وابستگی ماندگار سایت</value>
-    <comment>Developer tools screen (reliability surface): affinity sticky control label.</comment>
-  </data>
-  <data name="dev_affinity_sticky_detail" xml:space="preserve">
-    <value>اتصال‌های جدید یک سایت روی همان خروجی‌ای می‌مانند که اتصال‌های قبلی‌اش از آن استفاده می‌کنند، حتی فراتر از سقف جریان‌ها، تا سایت پرترافیک یک IP خروجی واحد را حفظ کند. سقف همچنان تعیین می‌کند کدام خروجی‌ها سایت‌های جدید را بپذیرند. در حالت خاموش، سقف سخت‌گیرانه دوباره اعمال می‌شود</value>
-    <comment>Developer tools screen: explanatory subtext under the 'affinity sticky' control.</comment>
-  </data>
-  <data name="dev_all" xml:space="preserve">
-    <value>همه</value>
-    <comment>Developer page: what a setting's 0 means when it probes every host ('Probe hosts per pass').</comment>
-  </data>
   <data name="dev_app_version" xml:space="preserve">
     <value>نسخهٔ برنامه</value>
     <comment>Developer page: label of the app version row.</comment>
@@ -3051,14 +3015,6 @@
   <data name="dev_behaviour" xml:space="preserve">
     <value>رفتار</value>
     <comment>Developer tools screen (reliability surface): behaviour control label.</comment>
-  </data>
-  <data name="dev_blackhole_receive" xml:space="preserve">
-    <value>نگه‌داشتن طولانی‌تر ارائه‌دهندگان ساکت</value>
-    <comment>Developer tools screen (reliability surface): blackhole receive control label.</comment>
-  </data>
-  <data name="dev_blackhole_receive_detail" xml:space="preserve">
-    <value>مدت زمانی که ارائه‌دهنده‌ای که هنوز ترافیک را تأیید می‌کند، می‌تواند هیچ داده‌ای برنگرداند، پیش از آنکه کنار گذاشته شود. در حالت خاموش، این ارائه‌دهندگان تا وقتی تأیید را متوقف نکنند، نگه داشته می‌شوند</value>
-    <comment>Developer tools screen: explanatory subtext under the 'blackhole receive' control.</comment>
   </data>
   <data name="dev_blast_radius" xml:space="preserve">
     <value>شعاع آسیب</value>
@@ -3071,30 +3027,6 @@
   <data name="dev_blast_radius_value" xml:space="preserve">
     <value>{} به ازای هر خرابی</value>
     <comment>Developer tools screen: formatted value readout for 'blast radius'.</comment>
-  </data>
-  <data name="dev_busy_probe" xml:space="preserve">
-    <value>کاوش خروجی‌های گیرکرده پیش از کنار گذاشتن</value>
-    <comment>Developer tools screen (reliability surface): busy probe control label.</comment>
-  </data>
-  <data name="dev_busy_probe_budget" xml:space="preserve">
-    <value>زمان انتظار کاوش خروجی مشغول</value>
-    <comment>Developer tools screen (reliability surface): busy probe budget control label.</comment>
-  </data>
-  <data name="dev_busy_probe_budget_detail" xml:space="preserve">
-    <value>مدت زمانی که کاوش گیرکردگی پیش از محکوم کردن خروجی منتظر پاسخ می‌ماند. در حالت خاموش، نصف آستانهٔ گیرکردگی به کار می‌رود</value>
-    <comment>Developer tools screen: explanatory subtext under the 'busy probe budget' control.</comment>
-  </data>
-  <data name="dev_busy_probe_detail" xml:space="preserve">
-    <value>وقتی خروجی‌ای گیر می‌کند، پیش از محکوم کردن یک بار پینگ می‌شود. خروجی پرازدحام اما زنده پاسخ می‌دهد و جریان‌هایش را حفظ می‌کند؛ خروجی مرده همچنان کنار گذاشته می‌شود. در حالت خاموش، محکوم کردن فقط بر اساس آستانهٔ گیرکردگی انجام می‌شود</value>
-    <comment>Developer tools screen: explanatory subtext under the 'busy probe' control.</comment>
-  </data>
-  <data name="dev_busy_probe_wait" xml:space="preserve">
-    <value>زمان انتظار کاوش خروجی مشغول</value>
-    <comment>Developer page: label of the 'Busy probe wait' setting.</comment>
-  </data>
-  <data name="dev_busy_probe_wait_detail" xml:space="preserve">
-    <value>مدت زمانی که کاوش گیرکردگی پیش از محکوم کردن خروجی منتظر پاسخ می‌ماند، بر حسب ms. در حالت خاموش، نصف آستانهٔ گیرکردگی به کار می‌رود</value>
-    <comment>Developer page: the explanation under the 'Busy probe wait' setting.</comment>
   </data>
   <data name="dev_busy_probes" xml:space="preserve">
     <value>کاوش‌های خروجی مشغول</value>
@@ -3124,22 +3056,6 @@
     <value>در حال پاک کردن لاگ‌ها…</value>
     <comment>Developer tools screen: the clear-logs action's label while it runs.</comment>
   </data>
-  <data name="dev_cluster_affinity" xml:space="preserve">
-    <value>گروه‌بندی آدرس‌های IP بر اساس سایت</value>
-    <comment>Developer tools screen (reliability surface): cluster affinity control label.</comment>
-  </data>
-  <data name="dev_cluster_affinity_detail" xml:space="preserve">
-    <value>وقتی نام میزبان یک سایت قابل مشاهده نیست، آن سایت را روی یک خروجی نگه می‌دارد</value>
-    <comment>Developer tools screen: explanatory subtext under the 'cluster affinity' control.</comment>
-  </data>
-  <data name="dev_col_actions" xml:space="preserve">
-    <value>اقدام‌ها</value>
-    <comment>Developer page: table column header for the per-row action buttons.</comment>
-  </data>
-  <data name="dev_col_connect" xml:space="preserve">
-    <value>اتصال</value>
-    <comment>Developer page: table column header for the connect timing.</comment>
-  </data>
   <data name="dev_col_destination" xml:space="preserve">
     <value>مقصد</value>
     <comment>Developer page: table column header for a destination host.</comment>
@@ -3156,69 +3072,21 @@
     <value>جریان‌ها</value>
     <comment>Developer page: table column header for the number of flows.</comment>
   </data>
-  <data name="dev_col_kind" xml:space="preserve">
-    <value>نوع</value>
-    <comment>Developer page: table column header for the probe kind.</comment>
-  </data>
-  <data name="dev_col_outcome" xml:space="preserve">
-    <value>نتیجه</value>
-    <comment>Developer page: table column header for a probe outcome.</comment>
-  </data>
   <data name="dev_col_state" xml:space="preserve">
     <value>وضعیت</value>
     <comment>Developer page: table column header for an exit state.</comment>
-  </data>
-  <data name="dev_col_target" xml:space="preserve">
-    <value>هدف</value>
-    <comment>Developer page: table column header for a probe target.</comment>
   </data>
   <data name="dev_col_tier" xml:space="preserve">
     <value>رده</value>
     <comment>Developer page: table column header for an exit tier.</comment>
   </data>
-  <data name="dev_col_total" xml:space="preserve">
-    <value>کل</value>
-    <comment>Developer page: table column header for the total timing.</comment>
-  </data>
   <data name="dev_col_window" xml:space="preserve">
     <value>پنجره</value>
     <comment>Developer page: table column header for the measurement window.</comment>
   </data>
-  <data name="dev_comparative_connect" xml:space="preserve">
-    <value>قطع زودهنگام اتصال‌های مرده</value>
-    <comment>Developer tools screen (reliability surface): comparative connect control label.</comment>
-  </data>
-  <data name="dev_comparative_connect_detail" xml:space="preserve">
-    <value>وقتی دو خروجی هم‌گروه در حال دریافت هستند، خروجی‌ای که هنوز هیچ اتصالی برقرار نکرده است زودتر کنار گذاشته می‌شود. در حالت خاموش، تا پایان کامل آستانهٔ 30 ثانیه‌ای اتصال صبر می‌کند</value>
-    <comment>Developer tools screen: explanatory subtext under the 'comparative connect' control.</comment>
-  </data>
   <data name="dev_connect_for_live_tools" xml:space="preserve">
     <value>برای استفاده از ابزارهای اتصال فعال، متصل شوید. ابزارهای عیب‌یابی زیر در هر حالت کار می‌کنند.</value>
     <comment>Developer page (Apple): note shown while disconnected.</comment>
-  </data>
-  <data name="dev_corroborate_silent_exits" xml:space="preserve">
-    <value>راستی‌آزمایی خروجی‌های ساکت</value>
-    <comment>Developer page: label of the 'Corroborate silent exits' setting.</comment>
-  </data>
-  <data name="dev_corroborate_silent_exits_detail" xml:space="preserve">
-    <value>تعداد مقصدهای متمایزی که باید ساکت باشند پیش از آنکه خروجی به دلیل عدم دریافت محکوم شود؛ به این ترتیب یک سایت مرده نمی‌تواند خروجی سالمی را حذف کند</value>
-    <comment>Developer page: the explanation under the 'Corroborate silent exits' setting.</comment>
-  </data>
-  <data name="dev_count_affected" xml:space="preserve">
-    <value>تحت تأثیر</value>
-    <comment>Developer page: suffix after a count of affected flows.</comment>
-  </data>
-  <data name="dev_cut_dead_connects_early" xml:space="preserve">
-    <value>قطع زودهنگام اتصال‌های مرده</value>
-    <comment>Developer page: label of the 'Cut dead connects early' setting.</comment>
-  </data>
-  <data name="dev_cut_dead_connects_early_detail" xml:space="preserve">
-    <value>وقتی دو خروجی هم‌گروه در حال دریافت هستند، خروجی‌ای که هنوز هیچ اتصالی برقرار نکرده است زودتر کنار گذاشته می‌شود، بر حسب ms. در حالت خاموش، تا پایان کامل آستانهٔ 30 ثانیه‌ای اتصال صبر می‌کند</value>
-    <comment>Developer page: the explanation under the 'Cut dead connects early' setting.</comment>
-  </data>
-  <data name="dev_declined_exit" xml:space="preserve">
-    <value>بدون تغییر: SDK آن خروجی را رد کرد</value>
-    <comment>Developer page: report line when the SDK refused an exit action.</comment>
   </data>
   <data name="dev_destinations" xml:space="preserve">
     <value>مقصدها</value>
@@ -3232,14 +3100,6 @@
     <value>توسعه‌دهنده</value>
     <comment>Developer page: page title.</comment>
   </data>
-  <data name="dev_dial_failure_rerace" xml:space="preserve">
-    <value>تلاش دوبارهٔ اتصال‌های ردشده روی خروجی دیگر</value>
-    <comment>Developer tools screen (reliability surface): dial failure rerace control label.</comment>
-  </data>
-  <data name="dev_dial_failure_rerace_detail" xml:space="preserve">
-    <value>وقتی ارائه‌دهنده‌ای نمی‌تواند به سایتی دسترسی پیدا کند، اتصال به‌جای معلق ماندن به خروجی دیگری منتقل می‌شود</value>
-    <comment>Developer tools screen: explanatory subtext under the 'dial failure rerace' control.</comment>
-  </data>
   <data name="dev_dial_failures" xml:space="preserve">
     <value>خرابی‌های اتصال ارائه‌دهندگان</value>
     <comment>Developer tools screen (reliability surface): dial failures control label.</comment>
@@ -3247,38 +3107,6 @@
   <data name="dev_dial_failures_detail" xml:space="preserve">
     <value>تعداد دفعاتی که یک ارائه‌دهنده گزارش داد نتوانسته است اتصال بالادستی را باز کند</value>
     <comment>Developer tools screen: explanatory subtext under the 'dial failures' control.</comment>
-  </data>
-  <data name="dev_drop_exit" xml:space="preserve">
-    <value>کنار گذاشتن</value>
-    <comment>Developer tools screen (reliability surface): drop exit control label.</comment>
-  </data>
-  <data name="dev_drop_stalled_exits_fast" xml:space="preserve">
-    <value>کنار گذاشتن سریع خروجی‌های گیرکرده</value>
-    <comment>Developer page: label of the 'Drop stalled exits fast' setting.</comment>
-  </data>
-  <data name="dev_drop_stalled_exits_fast_detail" xml:space="preserve">
-    <value>مدت زمانی که یک خروجی می‌تواند تحویل داده را متوقف کند پیش از آنکه کنار گذاشته شود، بر حسب ms. در حالت خاموش، 30 ثانیه صبر می‌کند</value>
-    <comment>Developer page: the explanation under the 'Drop stalled exits fast' setting.</comment>
-  </data>
-  <data name="dev_dropped_exit" xml:space="preserve">
-    <value>خروجی کنار گذاشته‌شده</value>
-    <comment>Developer page: report line after an exit was dropped.</comment>
-  </data>
-  <data name="dev_effective_tier" xml:space="preserve">
-    <value>تنزل رده به‌صورت زنده</value>
-    <comment>Developer tools screen (reliability surface): effective tier control label.</comment>
-  </data>
-  <data name="dev_effective_tier_detail" xml:space="preserve">
-    <value>تلاش‌های ناموفق اتصال و حکم‌هایی که ارائه‌دهنده از سر گذرانده، آن را ظرف یک ثانیه در رتبه‌بندی پایین می‌برند؛ بازگشت به رتبهٔ بالاتر به چند دقیقهٔ بدون خطا و یک اتصال اثبات‌شده نیاز دارد</value>
-    <comment>Developer tools screen: explanatory subtext under the 'effective tier' control.</comment>
-  </data>
-  <data name="dev_evaluation_pool" xml:space="preserve">
-    <value>نامزدهای ارزیابی‌شده در هر جایگاه</value>
-    <comment>Developer tools screen (reliability surface): evaluation pool control label.</comment>
-  </data>
-  <data name="dev_evaluation_pool_detail" xml:space="preserve">
-    <value>تعداد ارائه‌دهندگانی که گسترش پنجره به ازای هر جایگاه موردنیاز پینگ و رتبه‌بندی می‌کند و بهترین‌ها را نگه می‌دارد. مقدار 1 دقیقاً به اندازهٔ نیاز ارزیابی می‌کند</value>
-    <comment>Developer tools screen: explanatory subtext under the 'evaluation pool' control.</comment>
   </data>
   <data name="dev_exit_dial_failures" xml:space="preserve">
     <value>{} تلاش ناموفق اتصال</value>
@@ -3299,10 +3127,6 @@
   <data name="dev_exits" xml:space="preserve">
     <value>خروجی‌ها</value>
     <comment>Developer tools screen (reliability surface): exits control label.</comment>
-  </data>
-  <data name="dev_exits_actions_detail" xml:space="preserve">
-    <value>«کنار گذاشتن»، «گیر انداختن» و «جابه‌جایی تصادفی» عمداً و بی‌درنگ اتصال فعال را تضعیف می‌کنند. هیچ چیز در اینجا در صف قرار نمی‌گیرد یا دوباره امتحان نمی‌شود — اقدامی که به هدف نخورد گزارش می‌شود، نه اینکه دوباره اجرا شود.</value>
-    <comment>Developer page: explanation of the drop, stall and shuffle actions.</comment>
   </data>
   <data name="dev_export_all_logs" xml:space="preserve">
     <value>صادر کردن همهٔ لاگ‌ها (خام)</value>
@@ -3344,14 +3168,6 @@
     <value>در حال صادر کردن…</value>
     <comment>Developer tools screen: progress label shown while a diagnostic bundle is being exported.</comment>
   </data>
-  <data name="dev_fast_first_exit_poll" xml:space="preserve">
-    <value>سرکشی سریع نخستین خروجی</value>
-    <comment>Developer page: label of the 'Fast first-exit poll' setting.</comment>
-  </data>
-  <data name="dev_fast_first_exit_poll_detail" xml:space="preserve">
-    <value>هر چند وقت یک بار جریانی که در حال اتصال است، پنجرهٔ خالی را دوباره بررسی می‌کند، بر حسب ms، تا نخستین درخواست درست پس از رسیدن نخستین خروجی ارسال شود. در حالت خاموش، به اندازهٔ فاصلهٔ 2 ثانیه‌ای تلاش دوباره صبر می‌کند</value>
-    <comment>Developer page: the explanation under the 'Fast first-exit poll' setting.</comment>
-  </data>
   <data name="dev_flows_opened" xml:space="preserve">
     <value>جریان‌های بازشده</value>
     <comment>Developer tools screen (reliability surface): flows opened control label.</comment>
@@ -3380,64 +3196,8 @@
     <value>چه تعداد از آن خرابی‌ها بی‌سروصدا منتقل شدند، به‌جای آنکه معلق بمانند</value>
     <comment>Developer tools screen: explanatory subtext under the 'flows reraced' control.</comment>
   </data>
-  <data name="dev_follow_benched_exits" xml:space="preserve">
-    <value>پیروی از خروجی‌های نیمکت‌نشین</value>
-    <comment>Developer page: label of the 'Follow benched exits' setting.</comment>
-  </data>
-  <data name="dev_follow_benched_exits_detail" xml:space="preserve">
-    <value>خروجی قرنطینه‌شده در اوایل نیمکت‌نشینی، یعنی زمانی که حکم کمترین قطعیت را دارد، اتصال‌های جدید سایت‌های خودش را نگه می‌دارد. سایت‌های جدید همچنان از آن دوری می‌کنند</value>
-    <comment>Developer page: the explanation under the 'Follow benched exits' setting.</comment>
-  </data>
-  <data name="dev_follow_window" xml:space="preserve">
-    <value>پنجرهٔ پیروی</value>
-    <comment>Developer page: label of the 'Follow window' setting.</comment>
-  </data>
-  <data name="dev_follow_window_detail" xml:space="preserve">
-    <value>تا چه مدت پس از آغاز نیمکت‌نشینی، اتصال‌های جدید یک سایت همچنان از خروجی خود پیروی می‌کنند، بر حسب ms. در حالت خاموش، بی‌درنگ پراکنده می‌شوند</value>
-    <comment>Developer page: the explanation under the 'Follow window' setting.</comment>
-  </data>
-  <data name="dev_formation_poll" xml:space="preserve">
-    <value>سرکشی سریع نخستین خروجی</value>
-    <comment>Developer tools screen (reliability surface): formation poll control label.</comment>
-  </data>
-  <data name="dev_formation_poll_detail" xml:space="preserve">
-    <value>هر چند وقت یک بار جریانی که در حال اتصال است، پنجرهٔ خالی را دوباره بررسی می‌کند تا نخستین درخواست درست پس از رسیدن نخستین خروجی ارسال شود. در حالت خاموش، به اندازهٔ فاصلهٔ 2 ثانیه‌ای تلاش دوباره صبر می‌کند</value>
-    <comment>Developer tools screen: explanatory subtext under the 'formation poll' control.</comment>
-  </data>
-  <data name="dev_group_follow" xml:space="preserve">
-    <value>پیروی از خروجی‌های نیمکت‌نشین</value>
-    <comment>Developer tools screen (reliability surface): group follow control label.</comment>
-  </data>
-  <data name="dev_group_follow_compat_detail" xml:space="preserve">
-    <value>تنظیمی قدیمی برای سازگاری است و بررسی سلامت را نادیده نمی‌گیرد. اتصال‌های جدید عادی هرگز از خروجی‌های دارای هشدار یا ناسالم دوباره استفاده نمی‌کنند؛ آن‌ها همیشه وارد رقابت تازه‌ای میان ارائه‌دهندگان می‌شوند. اتصال‌های موجود و پین‌های صریح تغییر نمی‌کنند.</value>
-    <comment>Developer tools: both legacy group-follow controls are not ordinary fresh-flow health overrides.</comment>
-  </data>
-  <data name="dev_group_follow_detail" xml:space="preserve">
-    <value>خروجی قرنطینه‌شده در اوایل نیمکت‌نشینی، یعنی زمانی که حکم کمترین قطعیت را دارد، اتصال‌های جدید سایت‌های خودش را نگه می‌دارد تا نیمکت‌نشینی، IP خروجی سایت را چندپاره نکند. سایت‌های جدید همچنان از آن دوری می‌کنند. در حالت خاموش، این اتصال‌ها پراکنده می‌شوند</value>
-    <comment>Developer tools screen: explanatory subtext under the 'group follow' control.</comment>
-  </data>
-  <data name="dev_group_follow_window" xml:space="preserve">
-    <value>پنجرهٔ پیروی</value>
-    <comment>Developer tools screen (reliability surface): group follow window control label.</comment>
-  </data>
-  <data name="dev_group_follow_window_ms_detail" xml:space="preserve">
-    <value>تا چه مدت پس از آغاز نیمکت‌نشینی، اتصال‌های جدید یک سایت همچنان از خروجی خود پیروی می‌کنند، بر حسب ms — نیمکت‌نشینی‌های اولیه معمولاً هشدار کاذب‌اند؛ نیمکت‌نشینی‌ای که ادامه پیدا کند به سمت حذف پیش می‌رود و دیگر جریان جدیدی نمی‌پذیرد. در حالت خاموش، بی‌درنگ پراکنده می‌شوند</value>
-    <comment>Developer page (Apple): the explanation under the 'Follow window' setting, with its unit.</comment>
-  </data>
-  <data name="dev_heartbeat" xml:space="preserve">
-    <value>ضربان وضعیت</value>
-    <comment>Developer tools screen (reliability surface): heartbeat control label.</comment>
-  </data>
-  <data name="dev_heartbeat_detail" xml:space="preserve">
-    <value>هر چند وقت یک بار یک خط خلاصه از وضعیت جاری برای تحلیل‌های بعدی در لاگ نوشته می‌شود. در حالت خاموش، این خط نوشته نمی‌شود؛ فاصلهٔ کوتاه‌تر تغییر وضعیت را بهتر آشکار می‌کند و فاصلهٔ طولانی‌تر بافر بیشتری نگه می‌دارد</value>
-    <comment>Developer tools screen: explanatory subtext under the 'heartbeat' control.</comment>
-  </data>
-  <data name="dev_heartbeat_ms_detail" xml:space="preserve">
-    <value>هر چند وقت یک بار یک خط خلاصه از وضعیت جاری برای تحلیل‌های بعدی در لاگ نوشته می‌شود، بر حسب ms. در حالت خاموش، این خط نوشته نمی‌شود؛ فاصلهٔ کوتاه‌تر تغییر وضعیت را بهتر آشکار می‌کند و فاصلهٔ طولانی‌تر بافر بیشتری نگه می‌دارد</value>
-    <comment>Developer page (Apple): the explanation under the 'State heartbeat' setting, with its unit.</comment>
-  </data>
   <data name="dev_intro" xml:space="preserve">
-    <value>ابزارهایی برای عیب‌یابی گیر کردن اتصال. این ابزارها روی اتصال فعال اثر می‌گذارند.</value>
+    <value>ابزارهایی برای عیب‌یابی گیر کردن اتصال.</value>
     <comment>Developer page: intro line under the title.</comment>
   </data>
   <data name="dev_ip_family" xml:space="preserve">
@@ -3471,22 +3231,6 @@
   <data name="dev_ip_family_force6_detail" xml:space="preserve">
     <value>اتصال‌های کنترلی فقط از IPv6 استفاده می‌کنند. اگر برنامه نمی‌تواند به سرور دسترسی پیدا کند، این گزینه را خاموش کنید.</value>
     <comment>Developer screen: detail line of the IPv6-only option.</comment>
-  </data>
-  <data name="dev_keep_quiet_providers_longer" xml:space="preserve">
-    <value>نگه‌داشتن طولانی‌تر ارائه‌دهندگان ساکت</value>
-    <comment>Developer page: label of the 'Keep quiet providers longer' setting.</comment>
-  </data>
-  <data name="dev_keep_quiet_providers_longer_detail" xml:space="preserve">
-    <value>مدت زمانی که ارائه‌دهنده‌ای که هنوز ترافیک را تأیید می‌کند، می‌تواند هیچ داده‌ای برنگرداند، پیش از آنکه کنار گذاشته شود، بر حسب ms. در حالت خاموش، این ارائه‌دهندگان تا وقتی تأیید را متوقف نکنند، نگه داشته می‌شوند</value>
-    <comment>Developer page: the explanation under the 'Keep quiet providers longer' setting.</comment>
-  </data>
-  <data name="dev_load_corroboration" xml:space="preserve">
-    <value>راستی‌آزمایی متناسب با بار</value>
-    <comment>Developer tools screen (reliability surface): load corroboration control label.</comment>
-  </data>
-  <data name="dev_load_corroboration_detail" xml:space="preserve">
-    <value>مقصدهای ساکت اضافی که به ازای هر این تعداد جریان لازم است، پیش از آنکه یک خروجی پرکار بتواند بر اساس شواهد غیرقطعی نیمکت‌نشین شود: یک خروجی با 24 جریان در مقدار 8 به 3 سایت ساکت نیاز دارد، نه 2. در حالت خاموش، همان حداقل ثابت حفظ می‌شود</value>
-    <comment>Developer tools screen: explanatory subtext under the 'load corroboration' control.</comment>
   </data>
   <data name="dev_log_verbosity" xml:space="preserve">
     <value>میزان جزئیات لاگ</value>
@@ -3532,22 +3276,6 @@
     <value>لاگ‌ها در حال ثبت ترافیک واقعی شما هستند</value>
     <comment>Developer tools screen: title for the detailed traffic logging privacy warning.</comment>
   </data>
-  <data name="dev_longer_tcp_idle_timeout" xml:space="preserve">
-    <value>مهلت بیکاری طولانی‌تر برای TCP</value>
-    <comment>Developer page: label of the 'Longer TCP idle timeout' setting.</comment>
-  </data>
-  <data name="dev_longer_tcp_idle_timeout_detail" xml:space="preserve">
-    <value>مدت زمانی که یک اتصال TCP می‌تواند بیکار بماند، بر حسب ms. در حالت خاموش، از حد UDP استفاده می‌شود</value>
-    <comment>Developer page: the explanation under the 'Longer TCP idle timeout' setting.</comment>
-  </data>
-  <data name="dev_max_flows_per_exit" xml:space="preserve">
-    <value>حداکثر اتصال برای هر خروجی</value>
-    <comment>Developer tools screen (reliability surface): max flows per exit control label.</comment>
-  </data>
-  <data name="dev_max_flows_per_exit_detail" xml:space="preserve">
-    <value>از دست رفتن یک خروجی همهٔ اتصال‌های روی آن را از بین می‌برد. مقدار کمتر آسیب را پخش می‌کند؛ در این صورت ممکن است یک سایت از بیش از یک IP خروجی استفاده کند</value>
-    <comment>Developer tools screen: explanatory subtext under the 'max flows per exit' control.</comment>
-  </data>
   <data name="dev_measure_none" xml:space="preserve">
     <value>هنوز هیچ خرابی ارائه‌دهنده‌ای رخ نداده است. برای ایجاد یک خرابی، یکی از خروجی‌های زیر را گیر بیندازید.</value>
     <comment>Developer tools screen (reliability surface): measure none control label.</comment>
@@ -3559,26 +3287,6 @@
   <data name="dev_measurements_detail" xml:space="preserve">
     <value>هزینهٔ خرابی یک ارائه‌دهنده. بازنشانی کنید، آزمایشی اجرا کنید، نتیجه را بخوانید.</value>
     <comment>Developer tools screen: explanatory subtext under the 'measurements' control.</comment>
-  </data>
-  <data name="dev_migrate" xml:space="preserve">
-    <value>انتقال</value>
-    <comment>Developer page: button that migrates the live connection.</comment>
-  </data>
-  <data name="dev_migrate_exit" xml:space="preserve">
-    <value>انتقال</value>
-    <comment>Developer tools screen (reliability surface): migrate exit control label.</comment>
-  </data>
-  <data name="dev_migrated_exit" xml:space="preserve">
-    <value>خروجی منتقل‌شده</value>
-    <comment>Developer page: last-action report after moving an exit's flows to another exit; the exit's short id follows.</comment>
-  </data>
-  <data name="dev_min_blackhole_destinations" xml:space="preserve">
-    <value>راستی‌آزمایی خروجی‌های ساکت</value>
-    <comment>Developer tools screen (reliability surface): min blackhole destinations control label.</comment>
-  </data>
-  <data name="dev_min_blackhole_destinations_detail" xml:space="preserve">
-    <value>تعداد مقصدهای متمایزی که باید ساکت باشند پیش از آنکه خروجی به دلیل عدم دریافت محکوم شود؛ به این ترتیب یک سایت مرده نمی‌تواند خروجی سالمی را حذف کند. در حالت خاموش، یک مقصد به‌تنهایی برای محکوم کردن کافی است</value>
-    <comment>Developer tools screen: explanatory subtext under the 'min blackhole destinations' control.</comment>
   </data>
   <data name="dev_never_came_back_value" xml:space="preserve">
     <value>{0} از {1}</value>
@@ -3596,141 +3304,13 @@
     <value>خروجی‌ای وجود ندارد. ابتدا متصل شوید.</value>
     <comment>Developer tools screen (reliability surface): no exits control label.</comment>
   </data>
-  <data name="dev_no_probe_results" xml:space="preserve">
-    <value>هنوز نتیجهٔ کاوشی وجود ندارد. مجموعهٔ کاوش را آغاز کنید.</value>
-    <comment>Developer page: empty state of the probe results table.</comment>
-  </data>
   <data name="dev_no_provider_failures" xml:space="preserve">
     <value>هنوز هیچ خرابی ارائه‌دهنده‌ای رخ نداده است.</value>
     <comment>Developer page: empty state of the provider failures table.</comment>
   </data>
-  <data name="dev_not_applied" xml:space="preserve">
-    <value>اعمال نشد: هیچ تنظیم جایگزین پایداری فعال نیست که بتوان آن را تغییر داد.</value>
-    <comment>Developer page: report line when no reliability override is in force.</comment>
-  </data>
-  <data name="dev_not_issued" xml:space="preserve">
-    <value>ارسال نشد: هیچ نشست فعالی وجود ندارد که این اقدام روی آن انجام شود.</value>
-    <comment>Developer page: report line when there is no live session to act on.</comment>
-  </data>
-  <data name="dev_nothing_in_force" xml:space="preserve">
-    <value>هیچ تنظیم جایگزین پایداری فعال نیست، به همین دلیل بخش‌های تنظیمات به‌جای نمایش با مقدار صفر، پنهان شده‌اند. اندازه‌گیری‌ها و نمایش خروجی‌ها در پایین به‌صورت زنده به‌روز می‌شوند.</value>
-    <comment>Developer page: note shown when no reliability override is in force.</comment>
-  </data>
-  <data name="dev_one_min" xml:space="preserve">
-    <value>1 (حداقل)</value>
-    <comment>Developer page: what a setting's 0 means when it falls back to the minimum of 1 ('Candidates evaluated per slot').</comment>
-  </data>
   <data name="dev_open_tools" xml:space="preserve">
     <value>باز کردن ابزارهای توسعه‌دهنده</value>
     <comment>Developer tools screen (reliability surface): open tools control label.</comment>
-  </data>
-  <data name="dev_probe_all" xml:space="preserve">
-    <value>کاوش فوری همهٔ خروجی‌ها</value>
-    <comment>Developer tools screen (reliability surface): probe all control label.</comment>
-  </data>
-  <data name="dev_probe_all_exits_now" xml:space="preserve">
-    <value>کاوش فوری همهٔ خروجی‌ها</value>
-    <comment>Developer page: button that probes every exit now.</comment>
-  </data>
-  <data name="dev_probe_failed" xml:space="preserve">
-    <value>ناموفق</value>
-    <comment>Developer page: probe outcome, failed.</comment>
-  </data>
-  <data name="dev_probe_ok" xml:space="preserve">
-    <value>موفق</value>
-    <comment>Developer page: probe outcome, ok.</comment>
-  </data>
-  <data name="dev_probe_providers" xml:space="preserve">
-    <value>کاوش ارائه‌دهندگان</value>
-    <comment>Developer tools screen (reliability surface): probe providers control label.</comment>
-  </data>
-  <data name="dev_probe_providers_detail" xml:space="preserve">
-    <value>صلاحیت خروجی‌ها را با اتصال به سایت‌های واقعی از طریق آن‌ها می‌سنجد. پاسخ، سلامت خروجی را ثابت می‌کند؛ سکوت هرگز علیه آن به حساب نمی‌آید</value>
-    <comment>Developer tools screen: explanatory subtext under the 'probe providers' control.</comment>
-  </data>
-  <data name="dev_probe_sample_hosts" xml:space="preserve">
-    <value>میزبان‌های کاوش در هر دور</value>
-    <comment>Developer tools screen (reliability surface): probe sample hosts control label.</comment>
-  </data>
-  <data name="dev_probe_sample_hosts_detail" xml:space="preserve">
-    <value>تعداد سایت‌های سنجش سلامت که یک دور صلاحیت‌سنجی از طریق یک خروجی به آن‌ها متصل می‌شود. مقدار 0 کل فهرست تعبیه‌شده را کاوش می‌کند؛ عدد کوچک‌تر فهرست را به‌صورت چرخشی و بلوک‌به‌بلوک پیمایش می‌کند</value>
-    <comment>Developer tools screen: explanatory subtext under the 'probe sample hosts' control.</comment>
-  </data>
-  <data name="dev_probe_silence_streak" xml:space="preserve">
-    <value>توالی سکوت در کاوش</value>
-    <comment>Developer page: label of the 'Probe silence streak' setting.</comment>
-  </data>
-  <data name="dev_probe_silence_streak_detail" xml:space="preserve">
-    <value>تعداد دورهای کاوش پیاپی که یک خروجی می‌تواند با سکوت کامل پاسخ دهد، پیش از آنکه با هشدار از تخصیص جریان‌های جدید خارج شود. فقط بر تخصیص اثر می‌گذارد</value>
-    <comment>Developer page: the explanation under the 'Probe silence streak' setting.</comment>
-  </data>
-  <data name="dev_probe_silence_streak_long_detail" xml:space="preserve">
-    <value>تعداد دورهای کاوش پیاپی که یک خروجی می‌تواند با سکوت کامل پاسخ دهد، پیش از آنکه با هشدار از تخصیص جریان‌های جدید خارج شود — راهکاری برای جبران ارائه‌دهندگانی که در میانهٔ نشست از شبکه خارج می‌شوند. فقط بر تخصیص اثر می‌گذارد: حذف همچنان بر اساس ترافیک انجام می‌شود و هر نشانه‌ای از زنده بودن، توالی را صفر می‌کند</value>
-    <comment>Developer page (Apple): the explanation under the 'Probe silence streak' setting.</comment>
-  </data>
-  <data name="dev_probe_stalled_exits" xml:space="preserve">
-    <value>کاوش خروجی‌های گیرکرده پیش از کنار گذاشتن</value>
-    <comment>Developer page: label of the 'Probe stalled exits before dropping' setting.</comment>
-  </data>
-  <data name="dev_probe_stalled_exits_detail" xml:space="preserve">
-    <value>وقتی خروجی‌ای گیر می‌کند، پیش از محکوم کردن یک بار پینگ می‌شود. خروجی پرازدحام اما زنده پاسخ می‌دهد و جریان‌هایش را حفظ می‌کند؛ خروجی مرده همچنان کنار گذاشته می‌شود</value>
-    <comment>Developer page: the explanation under the 'Probe stalled exits before dropping' setting.</comment>
-  </data>
-  <data name="dev_probe_suite" xml:space="preserve">
-    <value>مجموعهٔ کاوش</value>
-    <comment>Developer page: heading of the probe suite section.</comment>
-  </data>
-  <data name="dev_probe_suite_detail" xml:space="preserve">
-    <value>از طریق اتصال فعال به هدف‌های واقعی متصل می‌شود و زمان هر مرحله را اندازه می‌گیرد. با پیکربندی پیش‌فرض خود SDK اجرا می‌شود.</value>
-    <comment>Developer page: explanation of the probe suite.</comment>
-  </data>
-  <data name="dev_probe_suite_idle" xml:space="preserve">
-    <value>در حال اجرا نیست.</value>
-    <comment>Developer page: probe suite status when it is not running.</comment>
-  </data>
-  <data name="dev_probe_suite_not_started" xml:space="preserve">
-    <value>مجموعهٔ کاوش آغاز نشد: نشست فعالی وجود ندارد، یا یک مجموعه از قبل در حال اجراست.</value>
-    <comment>Developer page: report line when the probe suite could not start.</comment>
-  </data>
-  <data name="dev_probe_suite_running" xml:space="preserve">
-    <value>در حال اجرا.</value>
-    <comment>Developer page: probe suite status while it runs.</comment>
-  </data>
-  <data name="dev_probe_suite_start" xml:space="preserve">
-    <value>آغاز مجموعهٔ کاوش</value>
-    <comment>Developer page: button that starts the probe suite.</comment>
-  </data>
-  <data name="dev_probe_suite_started" xml:space="preserve">
-    <value>مجموعهٔ کاوش آغاز شد</value>
-    <comment>Developer page: report line after the probe suite started.</comment>
-  </data>
-  <data name="dev_probe_suite_stop" xml:space="preserve">
-    <value>توقف</value>
-    <comment>Developer page: button that stops the probe suite.</comment>
-  </data>
-  <data name="dev_probe_suite_stopped" xml:space="preserve">
-    <value>مجموعهٔ کاوش متوقف شد</value>
-    <comment>Developer page: report line after the probe suite stopped.</comment>
-  </data>
-  <data name="dev_probe_timeout" xml:space="preserve">
-    <value>زمان انتظار کاوش</value>
-    <comment>Developer tools screen (reliability surface): probe timeout control label.</comment>
-  </data>
-  <data name="dev_probe_timeout_detail" xml:space="preserve">
-    <value>مدت زمانی که کاوش صلاحیت‌سنجی منتظر پاسخ می‌ماند. در حالت خاموش، از مقدار تعبیه‌شدهٔ 4 ثانیه استفاده می‌شود. فقط مدت انتظار برای اثبات را محدود می‌کند و هرگز خروجی را محکوم نمی‌کند</value>
-    <comment>Developer tools screen: explanatory subtext under the 'probe timeout' control.</comment>
-  </data>
-  <data name="dev_probe_wait" xml:space="preserve">
-    <value>زمان انتظار کاوش</value>
-    <comment>Developer page: label of the 'Probe wait' setting.</comment>
-  </data>
-  <data name="dev_probe_wait_detail" xml:space="preserve">
-    <value>مدت زمانی که کاوش صلاحیت‌سنجی منتظر پاسخ می‌ماند، بر حسب ms. در حالت خاموش، از مقدار تعبیه‌شدهٔ 4 ثانیه استفاده می‌شود. فقط مدت انتظار برای اثبات را محدود می‌کند و هرگز خروجی را محکوم نمی‌کند</value>
-    <comment>Developer page: the explanation under the 'Probe wait' setting.</comment>
-  </data>
-  <data name="dev_probed_exits" xml:space="preserve">
-    <value>خروجی‌های کاوش‌شده</value>
-    <comment>Developer page: heading of the probed exits table.</comment>
   </data>
   <data name="dev_probes" xml:space="preserve">
     <value>کاوش‌ها</value>
@@ -3747,14 +3327,6 @@
   <data name="dev_quic_flows_rebound_value" xml:space="preserve">
     <value>{0} ({1} پذیرفته‌شده / {2} با اتصال دوباره)</value>
     <comment>Developer page: value of the QUIC flows that rebound: {count} total, {accepted} accepted, {redialed} re-dialed.</comment>
-  </data>
-  <data name="dev_quic_rebind" xml:space="preserve">
-    <value>پیوند دوبارهٔ QUIC هنگام از دست رفتن خروجی</value>
-    <comment>Developer tools screen (reliability surface): quic rebind control label.</comment>
-  </data>
-  <data name="dev_quic_rebind_detail" xml:space="preserve">
-    <value>جریان‌های QUIC برقرارشده را هنگام حذف، به‌جای قطع کردن، دوباره به یک خروجی زنده پین می‌کند</value>
-    <comment>Developer tools screen: explanatory subtext under the 'quic rebind' control.</comment>
   </data>
   <data name="dev_recovery" xml:space="preserve">
     <value>زمان بازیابی</value>
@@ -3788,50 +3360,6 @@
     <value>تازه‌سازی</value>
     <comment>Developer tools screen (reliability surface): refresh control label.</comment>
   </data>
-  <data name="dev_release_stuck_retransmits" xml:space="preserve">
-    <value>رهاسازی ارسال‌های مجدد گیرکرده</value>
-    <comment>Developer page: label of the 'Release stuck retransmits' setting.</comment>
-  </data>
-  <data name="dev_release_stuck_retransmits_detail" xml:space="preserve">
-    <value>مدت زمانی که ارسال‌های مجدد پیش از رها شدن یکی از آن‌ها نگه داشته می‌شوند، بر حسب ms. در حالت خاموش، 30 ثانیه صبر می‌کند</value>
-    <comment>Developer page: the explanation under the 'Release stuck retransmits' setting.</comment>
-  </data>
-  <data name="dev_reliability_overrides" xml:space="preserve">
-    <value>تنظیمات جایگزین پایداری</value>
-    <comment>Windows Developer page: the title of the second pane, which holds the reliability overrides, and its name for screen readers.</comment>
-  </data>
-  <data name="dev_removal_budget_count" xml:space="preserve">
-    <value>سقف طوفان حذف</value>
-    <comment>Developer tools screen (reliability surface): removal budget count control label.</comment>
-  </data>
-  <data name="dev_removal_budget_count_detail" xml:space="preserve">
-    <value>تعداد حذف‌های ناشی از حکم که در هر پنجره مجاز است، پیش از آنکه بقیه به تعویق بیفتند؛ یک موج ناگهانی به احتمال زیاد ناشی از یک علت محلی است تا خرابی‌های متعدد. در حالت خاموش، حذف بدون محدودیت انجام می‌شود</value>
-    <comment>Developer tools screen: explanatory subtext under the 'removal budget count' control.</comment>
-  </data>
-  <data name="dev_removal_budget_window" xml:space="preserve">
-    <value>پنجرهٔ طوفان حذف</value>
-    <comment>Developer tools screen (reliability surface): removal budget window control label.</comment>
-  </data>
-  <data name="dev_removal_budget_window_detail" xml:space="preserve">
-    <value>پنجره‌ای که سقف حذف در طول آن شمرده می‌شود. حالت خاموش (مانند سقف 0) محافظ را غیرفعال می‌کند</value>
-    <comment>Developer tools screen: explanatory subtext under the 'removal budget window' control.</comment>
-  </data>
-  <data name="dev_removal_storm_limit" xml:space="preserve">
-    <value>سقف طوفان حذف</value>
-    <comment>Developer page: label of the 'Removal storm limit' setting.</comment>
-  </data>
-  <data name="dev_removal_storm_limit_detail" xml:space="preserve">
-    <value>تعداد حذف‌های ناشی از حکم که در هر پنجره مجاز است، پیش از آنکه بقیه به تعویق بیفتند؛ یک موج ناگهانی به احتمال زیاد ناشی از یک علت محلی است تا خرابی‌های متعدد</value>
-    <comment>Developer page: the explanation under the 'Removal storm limit' setting.</comment>
-  </data>
-  <data name="dev_removal_storm_window" xml:space="preserve">
-    <value>پنجرهٔ طوفان حذف</value>
-    <comment>Developer page: label of the 'Removal storm window' setting.</comment>
-  </data>
-  <data name="dev_removal_storm_window_detail" xml:space="preserve">
-    <value>پنجره‌ای که سقف حذف در طول آن شمرده می‌شود، بر حسب ms. حالت خاموش (مانند سقف 0) محافظ را غیرفعال می‌کند</value>
-    <comment>Developer page: the explanation under the 'Removal storm window' setting.</comment>
-  </data>
   <data name="dev_removals_deferred" xml:space="preserve">
     <value>حذف‌های به تعویق افتاده</value>
     <comment>Developer tools screen (reliability surface): removals deferred control label.</comment>
@@ -3840,41 +3368,9 @@
     <value>حذف‌هایی که محافظ طوفان پس از یک موج همبسته نگه داشت</value>
     <comment>Developer tools screen: explanatory subtext under the 'removals deferred' control.</comment>
   </data>
-  <data name="dev_requested" xml:space="preserve">
-    <value>درخواست‌شده:</value>
-    <comment>Developer page: label before the requested value of an override.</comment>
-  </data>
-  <data name="dev_reset_defaults" xml:space="preserve">
-    <value>بازنشانی به پیش‌فرض‌های اولیه</value>
-    <comment>Developer tools screen (reliability surface): reset defaults control label.</comment>
-  </data>
   <data name="dev_reset_measurements" xml:space="preserve">
     <value>بازنشانی اندازه‌گیری‌ها</value>
     <comment>Developer tools screen (reliability surface): reset measurements control label.</comment>
-  </data>
-  <data name="dev_reset_to_shipped_defaults" xml:space="preserve">
-    <value>بازنشانی به پیش‌فرض‌های اولیه</value>
-    <comment>Developer page: button that resets the reliability settings.</comment>
-  </data>
-  <data name="dev_scheduler_pause_recovery" xml:space="preserve">
-    <value>پنجرهٔ بازیابی پس از تعلیق</value>
-    <comment>Developer tools screen (reliability surface): scheduler pause recovery control label.</comment>
-  </data>
-  <data name="dev_scheduler_pause_recovery_detail" xml:space="preserve">
-    <value>مدت زمانی که حکم‌ها پس از تشخیص یک تعلیق نگه داشته می‌شوند تا پروتکل‌های انتقال فرصت ثبت دوباره داشته باشند. در حالت خاموش، از مقدار تعبیه‌شدهٔ 5 ثانیه استفاده می‌شود</value>
-    <comment>Developer tools screen: explanatory subtext under the 'scheduler pause recovery' control.</comment>
-  </data>
-  <data name="dev_scheduler_pause_tolerance" xml:space="preserve">
-    <value>تشخیص‌دهندهٔ تعلیق</value>
-    <comment>Developer tools screen (reliability surface): scheduler pause tolerance control label.</comment>
-  </data>
-  <data name="dev_scheduler_pause_tolerance_detail" xml:space="preserve">
-    <value>چه مقدار تأخیر زمان‌سنج به‌عنوان تعلیق تلفن تلقی شود، نه گیر کردن یک خروجی؛ تا تلفنی که از تعلیق خارج می‌شود همهٔ خروجی‌ها را یک‌باره محکوم نکند. در حالت خاموش، این تشخیص غیرفعال است</value>
-    <comment>Developer tools screen: explanatory subtext under the 'scheduler pause tolerance' control.</comment>
-  </data>
-  <data name="dev_scheduler_pause_tolerance_ms_detail" xml:space="preserve">
-    <value>چه مقدار تأخیر زمان‌سنج، بر حسب ms، به‌عنوان تعلیق تلفن تلقی شود، نه گیر کردن یک خروجی؛ تا تلفنی که از تعلیق خارج می‌شود همهٔ خروجی‌ها را یک‌باره محکوم نکند. در حالت خاموش، این تشخیص غیرفعال است</value>
-    <comment>Developer page (Apple): the explanation under the 'Suspend detector' setting, with its unit.</comment>
   </data>
   <data name="dev_scheduler_pauses" xml:space="preserve">
     <value>تعلیق‌های شناسایی‌شده</value>
@@ -3884,45 +3380,9 @@
     <value>تعلیق‌های میزبان که تشخیص‌دهنده شناسایی کرده است؛ هر کدام یعنی دسته‌ای از حکم‌ها که روی تلفنی که تازه از تعلیق خارج شده، به‌جای اجرا نگه داشته شدند</value>
     <comment>Developer tools screen: explanatory subtext under the 'scheduler pauses' control.</comment>
   </data>
-  <data name="dev_section_detection" xml:space="preserve">
-    <value>تشخیص</value>
-    <comment>Developer tools screen: section heading for the detection controls.</comment>
-  </data>
   <data name="dev_section_diagnostics" xml:space="preserve">
     <value>عیب‌یابی</value>
     <comment>Developer tools screen: section heading for diagnostic log controls.</comment>
-  </data>
-  <data name="dev_section_observability" xml:space="preserve">
-    <value>مشاهده‌پذیری</value>
-    <comment>Developer tools screen: section heading for the observability controls.</comment>
-  </data>
-  <data name="dev_section_placement" xml:space="preserve">
-    <value>تخصیص</value>
-    <comment>Developer tools screen: section heading for the placement controls.</comment>
-  </data>
-  <data name="dev_section_probing" xml:space="preserve">
-    <value>کاوش</value>
-    <comment>Developer tools screen: section heading for the probing controls.</comment>
-  </data>
-  <data name="dev_section_recovery" xml:space="preserve">
-    <value>بازیابی</value>
-    <comment>Developer tools screen: section heading for the recovery controls.</comment>
-  </data>
-  <data name="dev_send_stall" xml:space="preserve">
-    <value>کنار گذاشتن سریع خروجی‌های گیرکرده</value>
-    <comment>Developer tools screen (reliability surface): send stall control label.</comment>
-  </data>
-  <data name="dev_send_stall_detail" xml:space="preserve">
-    <value>مدت زمانی که یک خروجی می‌تواند تحویل داده را متوقف کند پیش از آنکه کنار گذاشته شود. در حالت خاموش، 30 ثانیه صبر می‌کند</value>
-    <comment>Developer tools screen: explanatory subtext under the 'send stall' control.</comment>
-  </data>
-  <data name="dev_server_name_bridge" xml:space="preserve">
-    <value>همگرا کردن جریان‌هایی که نامشان دیر مشخص می‌شود</value>
-    <comment>Developer tools screen (reliability surface): server name bridge control label.</comment>
-  </data>
-  <data name="dev_server_name_bridge_detail" xml:space="preserve">
-    <value>اتصال‌های بعدی را به همان خروجی‌ای منتقل می‌کند که اتصال نخست از آن استفاده می‌کند</value>
-    <comment>Developer tools screen: explanatory subtext under the 'server name bridge' control.</comment>
   </data>
   <data name="dev_service_detached" xml:space="preserve">
     <value>سرویس URnetwork به برنامه وصل نیست، بنابراین اتصال فعال را نمی‌توان خواند.</value>
@@ -3937,7 +3397,7 @@
     <comment>Developer page: shown when this account may not read the daemon log.</comment>
   </data>
   <data name="dev_session_log_detail" xml:space="preserve">
-    <value>آنچه سرویس از زمان شروع به کار نوشته است. خطوط پایداری ([rel] event=...) ثابت می‌کنند که تنظیمی در پایین واقعاً چیزی را تغییر داده است.</value>
+    <value>آنچه سرویس از زمان شروع به کار نوشته است. خطوط پایداری با [rel] مشخص شده‌اند.</value>
     <comment>Developer page: explanation of the session log.</comment>
   </data>
   <data name="dev_session_log_dropped" xml:space="preserve">
@@ -3956,45 +3416,9 @@
     <value>سرویس دوباره راه‌اندازی شد. این یک لاگ جدید است؛ خطوط اجرای قبلی از بین رفته‌اند.</value>
     <comment>Developer page: note when the daemon restarted and the log began again.</comment>
   </data>
-  <data name="dev_set" xml:space="preserve">
-    <value>اعمال</value>
-    <comment>Developer page (Apple): button that applies a typed value.</comment>
-  </data>
   <data name="dev_share_file" xml:space="preserve">
     <value>اشتراک‌گذاری {}</value>
     <comment>Developer page (Apple): button that shares an exported log file. {name} is the file name.</comment>
-  </data>
-  <data name="dev_shuffle_exits" xml:space="preserve">
-    <value>جابه‌جایی تصادفی همهٔ خروجی‌ها</value>
-    <comment>Developer tools screen (reliability surface): shuffle exits control label.</comment>
-  </data>
-  <data name="dev_simulate_network_change" xml:space="preserve">
-    <value>شبیه‌سازی تغییر شبکه</value>
-    <comment>Developer tools screen (reliability surface): simulate network change control label.</comment>
-  </data>
-  <data name="dev_soft_verdict" xml:space="preserve">
-    <value>تنزل پیش از حذف</value>
-    <comment>Developer tools screen (reliability surface): soft verdict control label.</comment>
-  </data>
-  <data name="dev_soft_verdict_detail" xml:space="preserve">
-    <value>حکم‌های مبهم به‌جای قطع جریان‌های یک خروجی، آن را نیمکت‌نشین می‌کنند؛ حذف به شواهد پایدار یا یک خروجی خالی نیاز دارد</value>
-    <comment>Developer tools screen: explanatory subtext under the 'soft verdict' control.</comment>
-  </data>
-  <data name="dev_stall_exit" xml:space="preserve">
-    <value>گیر انداختن</value>
-    <comment>Developer tools screen (reliability surface): stall exit control label.</comment>
-  </data>
-  <data name="dev_stalled_exit" xml:space="preserve">
-    <value>خروجی گیر انداخته‌شده</value>
-    <comment>Developer page: report line after an exit was stalled.</comment>
-  </data>
-  <data name="dev_standing_reserve" xml:space="preserve">
-    <value>آماده نگه‌داشتن یک خروجی یدکی</value>
-    <comment>Developer tools screen (reliability surface): standing reserve control label.</comment>
-  </data>
-  <data name="dev_standing_reserve_detail" xml:space="preserve">
-    <value>اندازهٔ هر پنجره را یک خروجی بیشتر از هدفش تعیین می‌کند تا جایگزین از قبل متصل باشد. در حالت خاموش، برای پر کردن جای خالی تا از دست رفتن یک خروجی صبر می‌کند</value>
-    <comment>Developer tools screen: explanatory subtext under the 'standing reserve' control.</comment>
   </data>
   <data name="dev_state_benched" xml:space="preserve">
     <value>نیمکت‌نشین</value>
@@ -4003,14 +3427,6 @@
   <data name="dev_state_done" xml:space="preserve">
     <value>پایان‌یافته</value>
     <comment>Developer page: exit state, done.</comment>
-  </data>
-  <data name="dev_state_heartbeat" xml:space="preserve">
-    <value>ضربان وضعیت</value>
-    <comment>Developer page: label of the 'State heartbeat' setting.</comment>
-  </data>
-  <data name="dev_state_heartbeat_detail" xml:space="preserve">
-    <value>هر چند وقت یک بار یک خط خلاصه از وضعیت جاری برای تحلیل‌های بعدی در لاگ نوشته می‌شود، بر حسب ms. در حالت خاموش، این خط نوشته نمی‌شود</value>
-    <comment>Developer page: the explanation under the 'State heartbeat' setting.</comment>
   </data>
   <data name="dev_state_proven" xml:space="preserve">
     <value>اثبات‌شده</value>
@@ -4024,30 +3440,6 @@
     <value>هشدار داده‌شده</value>
     <comment>Developer page: exit state, warned.</comment>
   </data>
-  <data name="dev_sticky_site_affinity" xml:space="preserve">
-    <value>وابستگی چسبندهٔ سایت</value>
-    <comment>Developer page: label of the 'Sticky site affinity' setting.</comment>
-  </data>
-  <data name="dev_sticky_site_affinity_detail" xml:space="preserve">
-    <value>اتصال‌های جدید یک سایت روی همان خروجی‌ای می‌مانند که اتصال‌های قبلی‌اش از آن استفاده می‌کنند، حتی فراتر از سقف جریان، تا یک سایت پرترافیک یک IP خروجی ثابت داشته باشد</value>
-    <comment>Developer page: the explanation under the 'Sticky site affinity' setting.</comment>
-  </data>
-  <data name="dev_suspend_detector" xml:space="preserve">
-    <value>آشکارساز تعلیق</value>
-    <comment>Developer page: label of the 'Suspend detector' setting.</comment>
-  </data>
-  <data name="dev_suspend_detector_detail" xml:space="preserve">
-    <value>میزان دیرکرد زمان‌سنج (بر حسب ms) که نشانهٔ تعلیق سیستم تلقی می‌شود، نه توقف یک خروجی، تا سیستمی که از تعلیق برگشته همهٔ خروجی‌ها را یک‌باره محکوم نکند. در حالت خاموش، غیرفعال است</value>
-    <comment>Developer page: the explanation under the 'Suspend detector' setting.</comment>
-  </data>
-  <data name="dev_suspend_recovery_window" xml:space="preserve">
-    <value>بازهٔ بازیابی پس از تعلیق</value>
-    <comment>Developer page: label of the 'Suspend recovery window' setting.</comment>
-  </data>
-  <data name="dev_suspend_recovery_window_detail" xml:space="preserve">
-    <value>مدت زمانی (بر حسب ms) که حکم‌ها پس از تشخیص تعلیق نگه داشته می‌شوند تا پروتکل‌های انتقال فرصت ثبت دوباره داشته باشند. در حالت خاموش، از مقدار داخلی 5 ثانیه استفاده می‌شود</value>
-    <comment>Developer page: the explanation under the 'Suspend recovery window' setting.</comment>
-  </data>
   <data name="dev_suspends_caught" xml:space="preserve">
     <value>تعلیق‌های شناسایی‌شده</value>
     <comment>Developer page: label of the 'Suspends caught' setting.</comment>
@@ -4056,65 +3448,9 @@
     <value>تعلیق‌های میزبان که آشکارساز شناسایی کرده است؛ هر کدام دسته‌ای از حکم‌هاست که روی سیستمی که تازه از تعلیق برگشته، به‌جای اجرا نگه داشته شد</value>
     <comment>Developer page: the explanation under the 'Suspends caught' setting.</comment>
   </data>
-  <data name="dev_sync" xml:space="preserve">
-    <value>همگام‌سازی</value>
-    <comment>Developer page: button that syncs the reliability settings.</comment>
-  </data>
-  <data name="dev_tcp_collapse_hold" xml:space="preserve">
-    <value>آزادسازی بازارسال‌های گیرکرده</value>
-    <comment>Developer tools screen (reliability surface): tcp collapse hold control label.</comment>
-  </data>
-  <data name="dev_tcp_collapse_hold_detail" xml:space="preserve">
-    <value>مدت زمانی که بازارسال‌ها نگه داشته می‌شوند تا یکی از آن‌ها آزاد شود. در حالت خاموش، 30 ثانیه صبر می‌کند</value>
-    <comment>Developer tools screen: explanatory subtext under the 'tcp collapse hold' control.</comment>
-  </data>
-  <data name="dev_tcp_idle_timeout" xml:space="preserve">
-    <value>مهلت بیکاری طولانی‌تر برای TCP</value>
-    <comment>Developer tools screen (reliability surface): tcp idle timeout control label.</comment>
-  </data>
-  <data name="dev_tcp_idle_timeout_detail" xml:space="preserve">
-    <value>مدت زمانی که یک اتصال TCP می‌تواند بیکار بماند. در حالت خاموش، از حد UDP استفاده می‌شود</value>
-    <comment>Developer tools screen: explanatory subtext under the 'tcp idle timeout' control.</comment>
-  </data>
   <data name="dev_timing" xml:space="preserve">
     <value>زمان‌بندی</value>
     <comment>Developer tools screen (reliability surface): timing control label.</comment>
-  </data>
-  <data name="dev_udp_idle_timeout" xml:space="preserve">
-    <value>مهلت بیکاری UDP</value>
-    <comment>Developer tools screen (reliability surface): udp idle timeout control label.</comment>
-  </data>
-  <data name="dev_udp_idle_timeout_desktop" xml:space="preserve">
-    <value>مهلت بیکاری UDP</value>
-    <comment>Developer page: label of the 'UDP idle timeout' setting (desktop wording of dev_udp_idle_timeout).</comment>
-  </data>
-  <data name="dev_udp_idle_timeout_desktop_detail" xml:space="preserve">
-    <value>مدت زمانی که یک جریان غیر TCP می‌تواند پیش از بسته شدن بیکار بماند، بر حسب ms</value>
-    <comment>Developer page: the explanation under the 'UDP idle timeout' setting, with the unit the number box takes.</comment>
-  </data>
-  <data name="dev_udp_idle_timeout_detail" xml:space="preserve">
-    <value>مدت زمانی که یک جریان غیر TCP می‌تواند پیش از بسته شدن بیکار بماند</value>
-    <comment>Developer tools screen: explanatory subtext under the 'udp idle timeout' control.</comment>
-  </data>
-  <data name="dev_udp_teardown" xml:space="preserve">
-    <value>اعلام قطع UDP</value>
-    <comment>Developer tools screen (reliability surface): udp teardown control label.</comment>
-  </data>
-  <data name="dev_udp_teardown_detail" xml:space="preserve">
-    <value>به‌جای سکوت، به DNS و QUIC اعلام می‌کند که مسیر از بین رفته است</value>
-    <comment>Developer tools screen: explanatory subtext under the 'udp teardown' control.</comment>
-  </data>
-  <data name="dev_unlimited" xml:space="preserve">
-    <value>نامحدود</value>
-    <comment>Developer page: what a setting's 0 means when it removes the cap ('Max connections per exit').</comment>
-  </data>
-  <data name="dev_unstall" xml:space="preserve">
-    <value>رفع توقف</value>
-    <comment>Developer page: per-exit button that releases an exit stalled with Stall.</comment>
-  </data>
-  <data name="dev_unstalled_exit" xml:space="preserve">
-    <value>رفع توقف خروجی</value>
-    <comment>Developer page: report line after a stall was cleared on an exit.</comment>
   </data>
   <data name="dev_update_check_failed" xml:space="preserve">
     <value>بررسی به‌روزرسانی ناموفق بود — لاگ برنامه را ببینید.</value>
@@ -4160,22 +3496,6 @@
     <value>به‌روز است. جدیدترین نسخهٔ منتشرشده: v{}</value>
     <comment>Developer page, and the line under Linux Settings &gt; Check for updates: update check result on the newest release. {version} is the release version.</comment>
   </data>
-  <data name="dev_uplink_gate" xml:space="preserve">
-    <value>آستانهٔ سکوت آپلینک</value>
-    <comment>Developer tools screen (reliability surface): uplink gate control label.</comment>
-  </data>
-  <data name="dev_uplink_gate_detail" xml:space="preserve">
-    <value>مدت زمانی که کل تونل می‌تواند ساکت بماند، پیش از آنکه حکم‌ها دربارهٔ ارائه‌دهندگان غیرقابل‌استناد تلقی و نگه داشته شوند. با 0، ارائه‌دهندگان مانند قبل محکوم می‌شوند</value>
-    <comment>Developer tools screen: explanatory subtext under the 'uplink gate' control.</comment>
-  </data>
-  <data name="dev_uplink_silence_gate" xml:space="preserve">
-    <value>آستانهٔ سکوت آپلینک</value>
-    <comment>Developer page: label of the 'Uplink silence gate' setting.</comment>
-  </data>
-  <data name="dev_uplink_silence_gate_detail" xml:space="preserve">
-    <value>مدت زمانی که کل تونل می‌تواند ساکت بماند، پیش از آنکه حکم‌ها دربارهٔ ارائه‌دهندگان غیرقابل‌استناد تلقی و نگه داشته شوند، بر حسب ms. با 0، ارائه‌دهندگان مانند قبل محکوم می‌شوند</value>
-    <comment>Developer page: the explanation under the 'Uplink silence gate' setting.</comment>
-  </data>
   <data name="dev_verdicts_held" xml:space="preserve">
     <value>حکم‌های نگه‌داشته‌شده</value>
     <comment>Developer tools screen (reliability surface): verdicts held control label.</comment>
@@ -4217,7 +3537,7 @@
     <comment>Developer tools screen: developer.</comment>
   </data>
   <data name="developer_description" xml:space="preserve">
-    <value>ابزارهایی برای عیب‌یابی هنگ کردن اتصال. این ابزارها مستقیماً روی اتصال فعال عمل می‌کنند.</value>
+    <value>ابزارهایی برای عیب‌یابی هنگ کردن اتصال.</value>
     <comment>Developer tools screen: developer description.</comment>
   </data>
   <data name="developer_disconnected" xml:space="preserve">
@@ -5551,6 +4871,10 @@
   <data name="extension_waiting_for_provider_held" xml:space="preserve">
     <value>تا وقتی یک ارائه‌دهنده پاسخ ندهد یا اتصال را قطع نکنید، صفحه‌ها در این مرورگر باز نمی‌شوند.</value>
     <comment>Browser extension popup, under the Disconnect button while the status line reads Finding providers… (conn_finding_providers): the browser is connected, the extension's proxy is set, and no provider answers through it. The extension keeps the proxy set, so pages fail rather than load without URnetwork, until a provider answers or the user presses Disconnect. Worded like extension_out_of_data_held.</comment>
+  </data>
+  <data name="extension_waiting_pick_location" xml:space="preserve">
+    <value>همچنین می‌توانید مکان دیگری یا «بهترین ارائه‌دهندهٔ در دسترس» را از فهرست انتخاب کنید.</value>
+    <comment>Browser extension popup, under extension_waiting_for_provider_held while the browser is connected at a location the user chose and no provider answers there: the way out besides waiting and Disconnect. The list of locations is beside it, with best_available_provider first, which the sentence names in that entry's own words. Nothing changes until the user picks one.</comment>
   </data>
   <data name="extension_webrtc_not_limited" xml:space="preserve">
     <value>URnetwork نمی‌تواند WebRTC را در این مرورگر محدود کند، بنابراین وب‌سایت‌ها همچنان می‌توانند نشانی IP واقعی شما را از طریق WebRTC ببینند.</value>
@@ -9873,11 +9197,11 @@
   </data>
   <data name="slow_internet" xml:space="preserve">
     <value>اینترنت کند</value>
-    <comment>Status label while the user's own network is slowing traffic (URnetwork measured a high upload or download delay). Shown in the amber pill at the top of the connect screen (also the Mac toolbar and menu bar, and the Windows and Linux connect page), as the title of the details sheet that pill opens, as the Live Activity title on the iPhone Lock Screen and expanded Dynamic Island, and as the Android VPN notification title. It describes the user's internet connection, not a URnetwork fault. Keep it short: it sits in a small pill beside an icon.</comment>
+    <comment>Status label while the user's own network is slowing traffic (URnetwork measured a high upload or download delay). Shown in the amber pill at the top of the connect screen (also the Mac toolbar and menu bar, and the Windows and Linux connect page), as the title of the details sheet that pill opens, as the title of the iPhone notification, and as the Android VPN notification title. It describes the user's internet connection, not a URnetwork fault. Keep it short: it sits in a small pill beside an icon.</comment>
   </data>
   <data name="slow_internet_download_delay" xml:space="preserve">
     <value>تأخیر دانلود</value>
-    <comment>Label for the measured download delay (for example 640 ms or 1.2 s, with the download rate when it is limited) in the slow-internet details sheet, the expanded Dynamic Island and Lock Screen Live Activity, the Android VPN notification, and the Windows and Linux tray and notification. Download = traffic this device receives. Keep it short: it labels a number in a small box.</comment>
+    <comment>Label for the measured download delay (for example 640 ms or 1.2 s, with the download rate when it is limited) in the slow-internet details sheet, the Android VPN notification, and the Windows and Linux tray and notification. Download = traffic this device receives. Keep it short: it labels a number in a small box.</comment>
   </data>
   <data name="slow_internet_fallback" xml:space="preserve">
     <value>اتصال جایگزین</value>
@@ -9893,7 +9217,7 @@
   </data>
   <data name="slow_internet_fallback_title" xml:space="preserve">
     <value>استفاده از اتصال جایگزین کندتر</value>
-    <comment>Title of the slow-internet details sheet, the iPhone Live Activity and the Android VPN notification while URnetwork is on a slower fallback (backup) connection because its usual connection isn't available on the current network. Replaces "Slow internet" in that case.</comment>
+    <comment>Title of the slow-internet details sheet, the iPhone notification and the Android VPN notification while URnetwork is on a slower fallback (backup) connection because its usual connection isn't available on the current network. Replaces "Slow internet" in that case.</comment>
   </data>
   <data name="slow_internet_notify_toggle" xml:space="preserve">
     <value>اطلاع‌رسانی هنگام کند شدن اینترنت</value>
@@ -9905,23 +9229,19 @@
   </data>
   <data name="slow_internet_recovered" xml:space="preserve">
     <value>اینترنت به حالت عادی برگشت</value>
-    <comment>Title shown for about 3 seconds when a slow-internet episode ends, just before the indicator goes away: in the iPhone Live Activity (Lock Screen and Dynamic Island), the Android VPN notification, and the Windows and Linux notification.</comment>
+    <comment>Title shown for about 3 seconds when a slow-internet episode ends, just before the indicator goes away: in the app, the Android VPN notification, and the Windows and Linux notification.</comment>
   </data>
   <data name="slow_internet_recovered_detail" xml:space="preserve">
     <value>تأخیرها برطرف شد</value>
     <comment>Subtitle under "Internet back to normal" in the brief recovered state at the end of a slow-internet episode: the upload and download delays URnetwork measured are gone.</comment>
   </data>
-  <data name="slow_internet_short" xml:space="preserve">
-    <value>کند</value>
-    <comment>The one-word form of "Slow internet" in the iPhone Dynamic Island's compact view (trailing side, beside the small tunnel icon, in amber). There is room for only a few characters, so use the shortest natural word for slow.</comment>
-  </data>
   <data name="slow_internet_still_connected" xml:space="preserve">
     <value>URnetwork همچنان متصل است</value>
-    <comment>Subtitle under the slow-internet title in the iPhone Live Activity and the Android VPN notification: reassures the user that the VPN has not dropped even though traffic is slow.</comment>
+    <comment>Subtitle under the slow-internet title in the iPhone notification and the Android VPN notification: reassures the user that the VPN has not dropped even though traffic is slow.</comment>
   </data>
   <data name="slow_internet_upload_delay" xml:space="preserve">
     <value>تأخیر آپلود</value>
-    <comment>Label for the measured upload delay (for example 640 ms or 1.2 s, with the upload rate when it is limited) in the slow-internet details sheet, the expanded Dynamic Island and Lock Screen Live Activity, the Android VPN notification, and the Windows and Linux tray and notification. Upload = traffic this device sends. Keep it short: it labels a number in a small box.</comment>
+    <comment>Label for the measured upload delay (for example 640 ms or 1.2 s, with the upload rate when it is limited) in the slow-internet details sheet, the Android VPN notification, and the Windows and Linux tray and notification. Upload = traffic this device sends. Keep it short: it labels a number in a small box.</comment>
   </data>
   <data name="sn_claim_now_failed" xml:space="preserve">
     <value>درخواست دریافت انجام نشد. بعداً دوباره امتحان کنید.</value>
