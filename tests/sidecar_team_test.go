@@ -60,13 +60,14 @@ func TestSidecarWaitingCodeNeedsASignature(t *testing.T) {
 func TestSidecarTeamRulesUnlockSwitch(t *testing.T) {
 	const name = "TeamRulesScreen.cpp"
 	page := StripComments(ReadAppSource(t, "Sidecar/Areas/Account/"+name))
-	ProvideRequireOrder(t, name, page, "AddOwnSessions(items, *snapshot->own_sessions);",
-		"AddComputerUnlock(items, *snapshot->computer_unlock);", "AddPolicy(items, *snapshot);")
+	ProvideRequireOrder(t, name, page, "AddOwnSessions(items, *snapshot->own_sessions);", "AddComputerUnlock(items, *snapshot->computer_unlock);")
+	ProvideRequireOrder(t, name, page, "AddComputerUnlock(items, *snapshot->computer_unlock);", "AddPolicy(items, *snapshot);")
 	drawn := DefinitionBody(t, name, page,
 		"void AddComputerUnlock(std::vector<kit::Item>& items, const ComputerUnlock& unlock) {")
-	ProvideRequireOrder(t, "AddComputerUnlock", drawn, "if (unlock.state_id.empty()) return;",
-		"c.openComputerUnlock(wanted);", `Loc("team_rules_unlock_some")`, `Loc("team_rules_unlock_on_except")`,
-		`Loc("team_rules_unlock_note")`)
+	ProvideRequireOrder(t, "AddComputerUnlock", drawn, "if (unlock.state_id.empty()) return;", "c.openComputerUnlock(wanted);")
+	ProvideRequireOrder(t, "AddComputerUnlock", drawn, "c.openComputerUnlock(wanted);", `Loc("team_rules_unlock_some")`)
+	ProvideRequireOrder(t, "AddComputerUnlock", drawn, `Loc("team_rules_unlock_some")`, `Loc("team_rules_unlock_on_except")`)
+	ProvideRequireOrder(t, "AddComputerUnlock", drawn, `Loc("team_rules_unlock_on_except")`, `Loc("team_rules_unlock_note")`)
 
 	const review = "TeamReview.cpp"
 	asked := StripComments(ReadAppSource(t, "Sidecar/Areas/Account/"+review))
@@ -86,6 +87,6 @@ func TestSidecarRemovalWhileTheStorageMoves(t *testing.T) {
 	ProvideRequire(t, name, page, `kStillMoving = "REVOKE_MOVING";`,
 		"if (IsStillMoving(revocation)) items.push_back(WaysItem(revocation));")
 	ways := DefinitionBody(t, name, page, "kit::Item WaysItem(const Revocation& revocation) {")
-	ProvideRequireOrder(t, "WaysItem", ways, `context().open({"ST7", ""});`, "c.back();",
-		"c.answer(urnet::SidecarRevokeCompromise);")
+	ProvideRequireOrder(t, "WaysItem", ways, `context().open({"ST7", ""});`, "c.back();")
+	ProvideRequireOrder(t, "WaysItem", ways, "c.back();", "c.answer(urnet::SidecarRevokeCompromise);")
 }
