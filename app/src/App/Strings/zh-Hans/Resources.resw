@@ -108,10 +108,6 @@
     <value>无法保存此次登录。请重试。</value>
     <comment>The account's pages (sessions, devices, plan, password, deletion), a card in place of a page's content, after the app was started again: the app doesn't keep the account's sign-in where other programs of the computer could read it, so it asks for it once per start. The sign-in itself went well, but the app couldn't keep it for the time that it runs, so the pages stay closed.</comment>
   </data>
-  <data name="account_sign_in_other" xml:space="preserve">
-    <value>这是另一个账户。没有任何更改。</value>
-    <comment>A sign-in to the account again, on a computer whose device stays signed in (AccountSignIn.swift): the person signed in to another account than this device's, or with a name that has none. The sign-in page stays open for another try, and the device keeps what it had.</comment>
-  </data>
   <data name="account_sign_in_other_account" xml:space="preserve">
     <value>这是另一个账户。请使用此设备所用的账户登录，或先退出登录。</value>
     <comment>The account's pages (sessions, devices, plan, password, deletion), a card in place of a page's content, after the app was started again: the app doesn't keep the account's sign-in where other programs of the computer could read it, so it asks for it once per start. The person signed in with another account than the one that this device is set up with, so nothing was changed. sign_out is the button that takes the device out of its account.</comment>
@@ -8531,6 +8527,122 @@
   <data name="burner_rotate_update_sites" xml:space="preserve">
     <value>在这些网站更改你的地址</value>
     <comment>Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. After a category's address was replaced, over the list of the sites that still have the old one.</comment>
+  </data>
+  <data name="burner_rule_after" xml:space="preserve">
+    <value>之后它每天检查一次，不再询问。你可以随时关闭。</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under that button: what the person agrees to beyond the lists that show.</comment>
+  </data>
+  <data name="burner_rule_by" xml:space="preserve">
+    <value>你的规则：{}</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Beside Unsubscribed, on a message and in the history: {rule} is the rule's name (burner_rule_unopened_lists).</comment>
+  </data>
+  <data name="burner_rule_changed" xml:space="preserve">
+    <value>你的列表有变化。开启前请再看一遍。</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. After Turn on was refused: a list was opened or left since they showed. The lists that show now are new.</comment>
+  </data>
+  <data name="burner_rule_checking" xml:space="preserve">
+    <value>正在查看你的邮件：{0}/{1}</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. While the device's model reads the lists, one after another: {checked} of {total} lists were read.</comment>
+  </data>
+  <data name="burner_rule_done.other" xml:space="preserve">
+    <value>已退订 {} 个列表</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule: how many lists it left so far. A tap opens them in the history.</comment>
+  </data>
+  <data name="burner_rule_failed" xml:space="preserve">
+    <value>操作未成功。请重试。</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Turning the rule on or off didn't work.</comment>
+  </data>
+  <data name="burner_rule_filter" xml:space="preserve">
+    <value>由规则处理</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. In the history of Blocked senders: shows only what a rule decided.</comment>
+  </data>
+  <data name="burner_rule_get_model" xml:space="preserve">
+    <value>为此设备下载模型</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The button on a rule that needs a model this device hasn't downloaded: it opens the page of models on the device.</comment>
+  </data>
+  <data name="burner_rule_keep" xml:space="preserve">
+    <value>保留此列表</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. In the history, on a list the rule left: the rule leaves it alone from then on. It doesn't subscribe again by itself.</comment>
+  </data>
+  <data name="burner_rule_kept" xml:space="preserve">
+    <value>你保留此列表</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. In the history, on a list the person keeps from the rule.</comment>
+  </data>
+  <data name="burner_rule_last_run" xml:space="preserve">
+    <value>上次检查：{}</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule that is on: when it last looked through the mail, on any of the person's devices. {time} is a time as the app writes it.</comment>
+  </data>
+  <data name="burner_rule_leave" xml:space="preserve">
+    <value>退订此列表</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. What a list's switch does, as a screen reader says it: on, the rule unsubscribes from that list.</comment>
+  </data>
+  <data name="burner_rule_let" xml:space="preserve">
+    <value>让规则决定</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. In the history, on a list the person kept from the rule: takes that back, so the rule may leave it later.</comment>
+  </data>
+  <data name="burner_rule_model_unread" xml:space="preserve">
+    <value>无法确认 AI 模型能否在此设备上运行。</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule, when the device's models couldn't be read. With a button to try again.</comment>
+  </data>
+  <data name="burner_rule_never" xml:space="preserve">
+    <value>它绝不会动个人来信、收据、登录验证码、类别或群组。</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On the page: what the rule leaves alone, whatever the model says. Categories are Burner's addresses for one purpose each, and groups are shared inboxes.</comment>
+  </data>
+  <data name="burner_rule_no_model" xml:space="preserve">
+    <value>此设备无法运行模型。请在你能运行模型的设备上开启此规则。</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule that is off, on a device that can't run an AI model: it can only be turned on from another of the person's devices.</comment>
+  </data>
+  <data name="burner_rule_no_model_on" xml:space="preserve">
+    <value>此规则不在此设备上运行，而是在你的其他设备上运行。</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule that is on, on a device that can't run its AI model, or has none downloaded: it runs on the person's other devices. The rule can be turned off here.</comment>
+  </data>
+  <data name="burner_rule_none_today" xml:space="preserve">
+    <value>今天没有需要退订的列表。</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. In place of the lists when there is none. The rule can be turned on all the same.</comment>
+  </data>
+  <data name="burner_rule_preview_line" xml:space="preserve">
+    <value>移出你想保留的列表。</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under that title: each list has a switch, and the rule never leaves one that was taken out.</comment>
+  </data>
+  <data name="burner_rule_preview_title" xml:space="preserve">
+    <value>今天会退订的列表</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The title over the lists the rule would unsubscribe from today.</comment>
+  </data>
+  <data name="burner_rule_private" xml:space="preserve">
+    <value>由你自己设备上的模型决定。你的邮件内容不会为此离开设备。</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On the page, above the lists: an AI model on the person's own device decides, never one of a company.</comment>
+  </data>
+  <data name="burner_rule_see_lists" xml:space="preserve">
+    <value>查看列表</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The button that shows the lists the rule would leave today, before it is turned on.</comment>
+  </data>
+  <data name="burner_rule_sender_line.other" xml:space="preserve">
+    <value>{0} 封邮件，最近一封 {1}</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under a list's name in the preview. None of these emails was opened. {date} is the day of the last one, as the device writes a date.</comment>
+  </data>
+  <data name="burner_rule_today.other" xml:space="preserve">
+    <value>今天 {} 个</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On a rule that is on: how many lists it left in the last 24 hours.</comment>
+  </data>
+  <data name="burner_rule_turn_on_count.other" xml:space="preserve">
+    <value>开启并退订 {} 个列表</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The preview's main button: it turns the rule on and unsubscribes from the lists that are not taken out. With none of them the button says Turn on (turn_on).</comment>
+  </data>
+  <data name="burner_rule_unopened_lists" xml:space="preserve">
+    <value>退订我从不打开的邮件列表</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The rule's name, in the person's own voice.</comment>
+  </data>
+  <data name="burner_rule_unopened_lists_line" xml:space="preserve">
+    <value>{1} 天内向你发送了至少 {0} 封邮件、而你一封都没打开的列表。每天最多 {2} 个。</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under the rule's name: which lists it leaves. {messages} is 4, {days} is 60 and {most} is 10, fixed limits of the rule, so the words round them are the plural.</comment>
+  </data>
+  <data name="burner_rules" xml:space="preserve">
+    <value>规则</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The row and the page's title.</comment>
+  </data>
+  <data name="burner_rules_on.other" xml:space="preserve">
+    <value>{} 条已开启</value>
+    <comment>Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On the row Rules of Mail tools: how many rules are on. There is none of it for zero.</comment>
   </data>
   <data name="burner_search_all" xml:space="preserve">
     <value>搜索所有收件箱</value>
@@ -18594,6 +18706,10 @@
     <value>其他</value>
     <comment>Android T32, a question from the agent working on this run. Other</comment>
   </data>
+  <data name="plan_own_storage" xml:space="preserve">
+    <value>此网络的设置和文件在你自己的设备上。该套餐需要将它们放在 URnetwork，但目前还无法移动。</value>
+    <comment>In place of the button on the pages that sell a compute plan and the Team plan, for a network whose settings and files are on its own devices and can’t be moved to URnetwork yet. Also the error when that is found after the press; nothing was charged then.</comment>
+  </data>
   <data name="plan_price_per_month" xml:space="preserve">
     <value>{}/月</value>
     <comment>Monthly plan card label: the store-formatted price per month.</comment>
@@ -22008,6 +22124,10 @@
   <data name="set_up_error_failed" xml:space="preserve">
     <value>无法设置 Burner 和 Bot。请重试。</value>
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The set-up was refused, and nothing changed.</comment>
+  </data>
+  <data name="set_up_error_host_store" xml:space="preserve">
+    <value>你浏览器中的 URnetwork 扩展程序，或此电脑上的另一个 URnetwork 应用，将你账户的登录信息保存在其他程序可以读取的位置。请更新该扩展程序或应用，然后重试。</value>
+    <comment>The page that sets up Burner, Bot and Storage, on a computer, above the button that sets them up. The set-up stopped before it changed anything, because the browser extension or another URnetwork app of the same person still keeps the account's sign-in in a file that any program of that person can read. After the update of that extension or app the same button works.</comment>
   </data>
   <data name="set_up_error_no_unlock" xml:space="preserve">
     <value>此电脑无法确认是你本人，而恢复码需要确认。请先不使用单词继续，稍后在其他设备上创建恢复码。</value>
@@ -27495,6 +27615,10 @@
     <value>适用于设备</value>
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. A switch on a role’s page: devices with its tag have the role.</comment>
   </data>
+  <data name="team_own_role_for_one" xml:space="preserve">
+    <value>角色适用于人员、设备或两者。</value>
+    <comment>Making or changing a team’s own role (Team, Roles): under the switch For people (team_own_role_people) or For devices (team_own_role_devices) while the other one is off. This one can’t be turned off then, since a role has to be for something.</comment>
+  </data>
   <data name="team_own_role_halves" xml:space="preserve">
     <value>被加入角色的人会立即获得其访问权限。只有在所有者和管理员签名后，他们才会获得其管理权限。</value>
     <comment>A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. A role’s page, under “Can manage”. The most important sentence of the page: the access comes at once, the right to manage only once enough people have signed.</comment>
@@ -27958,6 +28082,10 @@
   <data name="team_role_not_in_team" xml:space="preserve">
     <value>不在团队中</value>
     <comment>One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. Under an address that is in a group of the policy but belongs to nobody in the team.</comment>
+  </data>
+  <data name="team_role_not_let_in" xml:space="preserve">
+    <value>还没有人批准对方加入团队，因此无法更改其角色。</value>
+    <comment>Change a person’s role in a team (Team, People, one person): under Change role, which is off, and as the answer where a change of the role wasn’t made. The person joined the team, but no admin has let them in yet, or they wait for a seat. let in = admit.</comment>
   </data>
   <data name="team_role_people" xml:space="preserve">
     <value>谁拥有此角色</value>
@@ -28854,6 +28982,10 @@
   <data name="team_standing" xml:space="preserve">
     <value>此网络现在是团队。请重新登录以查看其成员和设置。</value>
     <comment>Team (TM1). The network became a team after this device signed in, so its sign-in names no member.</comment>
+  </data>
+  <data name="team_storage_first" xml:space="preserve">
+    <value>团队的设置、邮件、会话和文件都放在 URnetwork。你的目前在你自己的设备上。先移动你的设置，在它们到达之前，你无需支付任何费用。</value>
+    <comment>The Team plan (A4 in DESIGN-UI.md), above the button Continue, which opens the page Move storage. For a network whose storage is on its own devices. The settings move before the payment, the rest follows after it.</comment>
   </data>
   <data name="team_switch_effect" xml:space="preserve">
     <value>这会在此设备上退出 {}。你可以再切换回来。</value>
