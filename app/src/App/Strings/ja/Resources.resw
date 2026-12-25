@@ -4794,6 +4794,38 @@
     <value>{0} に {1} が変更</value>
     <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. In a file's details: when it was last changed and which agent changed it, for example "Changed 5 minutes ago by Reviewer".</comment>
   </data>
+  <data name="bot_file_changed_by_on" xml:space="preserve">
+    <value>{0} に {1} が {2} で変更</value>
+    <comment>On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. {time} is an age or a day, such as "5 minutes ago", {name} is an AI agent or a person, {device} is the device's name.</comment>
+  </data>
+  <data name="bot_file_changed_now" xml:space="preserve">
+    <value>たった今変更</value>
+    <comment>On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. It was less than a minute ago, and nothing says who it was.</comment>
+  </data>
+  <data name="bot_file_changed_now_by" xml:space="preserve">
+    <value>たった今 {} が変更</value>
+    <comment>On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. It was less than a minute ago. {name} is an AI agent or a person.</comment>
+  </data>
+  <data name="bot_file_changed_now_by_on" xml:space="preserve">
+    <value>たった今 {0} が {1} で変更</value>
+    <comment>On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. It was less than a minute ago. {name} is an AI agent or a person, {device} is the device's name.</comment>
+  </data>
+  <data name="bot_file_changed_now_you" xml:space="preserve">
+    <value>たった今あなたが変更</value>
+    <comment>On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. The person changed it on this device less than a minute ago.</comment>
+  </data>
+  <data name="bot_file_changed_now_you_on" xml:space="preserve">
+    <value>たった今あなたが {} で変更</value>
+    <comment>On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. The person changed it on another device of theirs less than a minute ago. {device} is the device's name.</comment>
+  </data>
+  <data name="bot_file_changed_you" xml:space="preserve">
+    <value>{} にあなたが変更</value>
+    <comment>On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. The person changed it on this device. {time} is an age or a day, such as "5 minutes ago".</comment>
+  </data>
+  <data name="bot_file_changed_you_on" xml:space="preserve">
+    <value>{0} にあなたが {1} で変更</value>
+    <comment>On the card of a file, and in an open file's details (T43 and T44 in DESIGN-UI.md): when it was last changed, by whom and on which device. The person changed it on another device of theirs. {time} is an age or a day, such as "5 minutes ago", {device} is the device's name.</comment>
+  </data>
   <data name="bot_file_conflict" xml:space="preserve">
     <value>編集中にファイルが変更されました</value>
     <comment>Bot file editor (T43–T46). Changed while you edited</comment>
@@ -4805,6 +4837,10 @@
   <data name="bot_file_copy_line" xml:space="preserve">
     <value>自分の版は隣の新しいファイルに保存されます。相手の版は残ります。</value>
     <comment>The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. Under the choice "Keep both" when a file was changed by an agent while the member edited it: the member's text is saved as a second file. "Theirs" is the other version.</comment>
+  </data>
+  <data name="bot_file_deleted_mail.other" xml:space="preserve">
+    <value>削除したメールからさらに{}件</value>
+    <comment>The page "Which file?" of the Bot tab (T43 in DESIGN-UI.md), which finds the person's files by their names, their contents and the emails that speak of them. A closed line under the list, which unfolds the files that only emails in the Trash speak of. {count} is how many there are.</comment>
   </data>
   <data name="bot_file_discard_body" xml:space="preserve">
     <value>このファイルの未保存の変更は削除されます。</value>
@@ -4897,6 +4933,14 @@
   <data name="bot_file_which" xml:space="preserve">
     <value>どのファイルですか？</value>
     <comment>Bot file editor (T43–T46). Which file?</comment>
+  </data>
+  <data name="bot_file_why_mail" xml:space="preserve">
+    <value>{2}に{0}が「{1}」と書きました</value>
+    <comment>The page "Which file?" of the Bot tab (T43 in DESIGN-UI.md), which finds the person's files by their names, their contents and the emails that speak of them. Why a file is in the list: somebody wrote about it in an email. {name} is the sender, {words} are the words of the email that name what was searched for, {date} is a day such as "Dec 14". A tap opens the email.</comment>
+  </data>
+  <data name="bot_file_why_mail_you" xml:space="preserve">
+    <value>{1}にあなたが「{0}」と書きました</value>
+    <comment>The page "Which file?" of the Bot tab (T43 in DESIGN-UI.md), which finds the person's files by their names, their contents and the emails that speak of them. Why a file is in the list: the person wrote about it in an email of their own. {words} are the words of that email, {date} is a day such as "Dec 14". A tap opens the email.</comment>
   </data>
   <data name="bot_file_yours" xml:space="preserve">
     <value>自分の版</value>
