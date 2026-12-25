@@ -2306,7 +2306,7 @@
     <comment>Settings &gt; Privacy on Windows, in the question before the approval key is made, after approval_key_none_hello. Windows shows its own prompt (Windows Hello) two times in a row, first to make the key and then because the new key signs once. Said beforehand, so that the second prompt doesn't look like a failure of the first.</comment>
   </data>
   <data name="approval_key_added" xml:space="preserve">
-    <value>Schlüssel für Freigaben hinzugefügt. Versuche es jetzt noch einmal.</value>
+    <value>Freigabeschlüssel hinzugefügt. Versuche es jetzt noch einmal.</value>
     <comment>ur.io in a browser, on ur.io alone. A card that stands where something must be confirmed with an approval key, and this browser has none. The approval key is a passkey that the browser makes for ur.io. It is there now; the person presses the button of their act again.</comment>
   </data>
   <data name="approval_key_adding" xml:space="preserve">
@@ -2318,7 +2318,7 @@
     <comment>Settings &gt; Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. The phone could not read or use the key at this moment.</comment>
   </data>
   <data name="approval_key_first" xml:space="preserve">
-    <value>Füge zuerst einen Schlüssel für Freigaben hinzu</value>
+    <value>Füge zuerst einen Freigabeschlüssel hinzu</value>
     <comment>ur.io in a browser, on ur.io alone. A card that stands where something must be confirmed with an approval key, and this browser has none. The approval key is a passkey that the browser makes for ur.io. The card’s title.</comment>
   </data>
   <data name="approval_key_hello_lost" xml:space="preserve">
@@ -2342,7 +2342,7 @@
     <comment>Settings &gt; Privacy on Linux, the approval key, and Pending approvals: the person's USB security key takes no more fingerprints after too many wrong ones. Its own PIN, not the computer's, unlocks it, in another program: this app doesn't ask for it. Waiting doesn't help.</comment>
   </data>
   <data name="approval_key_lost" xml:space="preserve">
-    <value>Der Freigabeschlüssel ist nicht mehr auf diesem Gerät, darum kann es nichts freigeben. Entferne ihn auf einem anderen deiner Geräte mit Freigabeschlüssel und füge hier dann einen neuen hinzu.</value>
+    <value>Der Freigabeschlüssel ist nicht mehr auf diesem Gerät, darum kann es nichts genehmigen. Entferne ihn auf einem anderen deiner Geräte mit Freigabeschlüssel und füge hier dann einen neuen hinzu.</value>
     <comment>Settings &gt; Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. The network still counts on the key, and the phone no longer has it, as after its passcode was turned off.</comment>
   </data>
   <data name="approval_key_no_fingerprint" xml:space="preserve">
@@ -2366,27 +2366,27 @@
     <comment>Settings &gt; Privacy on Linux, the approval key, and Pending approvals: the person added or used an approval key, and no security key that can check a fingerprint answered: none is plugged in, it has no fingerprint reader, or this computer doesn't let the app reach it. Nothing changed and nothing was approved.</comment>
   </data>
   <data name="approval_key_none" xml:space="preserve">
-    <value>Mit einem Schlüssel kann dieses Gerät Änderungen selbst freigeben, nachdem es dich per Gesicht, Finger oder Code erkannt hat.</value>
+    <value>Mit einem Schlüssel kann dieses Gerät Änderungen selbst genehmigen, nachdem es dich per Gesicht, Finger oder Code erkannt hat.</value>
     <comment>Settings &gt; Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. What it is for, before the person adds one.</comment>
   </data>
   <data name="approval_key_none_computer" xml:space="preserve">
-    <value>Mit einem Schlüssel kann dieser Computer Änderungen selbst freigeben, nachdem er dich per Finger oder Passwort erkannt hat.</value>
+    <value>Mit einem Schlüssel kann dieser Computer Änderungen selbst genehmigen, nachdem er dich per Finger oder Passwort erkannt hat.</value>
     <comment>Settings &gt; Privacy on the Mac, the approval key: a key in the computer itself that confirms what the person approves, after their finger (Touch ID) or the password of their account on the computer. What it is for, before the person adds one, and in the question before it is added. approval_key_none is the same on a phone.</comment>
   </data>
   <data name="approval_key_none_hello" xml:space="preserve">
-    <value>Mit einem Schlüssel kann dieser Computer Änderungen selbst freigeben, nachdem Windows dich per Gesicht, Finger oder PIN erkannt hat.</value>
+    <value>Mit einem Schlüssel kann dieser Computer Änderungen selbst genehmigen, nachdem Windows dich per Gesicht, Finger oder PIN erkannt hat.</value>
     <comment>Settings &gt; Privacy on Windows, the approval key: a key that Windows Hello keeps on this computer and that confirms what the person approves, after their face, finger or PIN. What it is for, before the person adds one, and first in the question before it is added. approval_key_none_computer is the same on the Mac. PIN is the word Windows uses in Settings.</comment>
   </data>
   <data name="approval_key_none_lock" xml:space="preserve">
-    <value>Mit einem Schlüssel kann dieses Gerät Änderungen selbst freigeben, nachdem es dich per Fingerabdruck, Gesicht oder Displaysperre erkannt hat.</value>
+    <value>Mit einem Schlüssel kann dieses Gerät Änderungen selbst genehmigen, nachdem es dich per Fingerabdruck, Gesicht oder Displaysperre erkannt hat.</value>
     <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Under the button that adds a key, on a phone that has none.</comment>
   </data>
   <data name="approval_key_none_security" xml:space="preserve">
-    <value>Mit einem Sicherheitsschlüssel mit Fingerabdruckleser kann dieser Computer Änderungen selbst freigeben. Steck ihn ein und füge ihn dann hinzu.</value>
+    <value>Mit einem Sicherheitsschlüssel mit Fingerabdruckleser kann dieser Computer Änderungen selbst genehmigen. Steck ihn ein und füge ihn dann hinzu.</value>
     <comment>Settings &gt; Privacy on Linux, the approval key: a USB security key with a fingerprint reader, which confirms what the person approves. What it is for and what to do first, before the person adds one. approval_key_none_computer is the same on a Mac.</comment>
   </data>
   <data name="approval_key_only_device" xml:space="preserve">
-    <value>Wenn das dein einziges Gerät ist, kannst du dann bis zu ein Jahr lang nichts freigeben.</value>
+    <value>Wenn das dein einziges Gerät ist, kannst du dann bis zu ein Jahr lang nichts genehmigen.</value>
     <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On Windows it follows approval_key_hello_lost, in the question before the key is made.</comment>
   </data>
   <data name="approval_key_passcode" xml:space="preserve">
@@ -2414,7 +2414,7 @@
     <comment>Settings &gt; Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. The heading of the question before one is removed, and what the phone’s own prompt then says.</comment>
   </data>
   <data name="approval_key_remove_body" xml:space="preserve">
-    <value>Das Gerät kann damit nichts mehr freigeben. Du kannst später einen neuen hinzufügen.</value>
+    <value>Das Gerät kann damit nichts mehr genehmigen. Du kannst später einen neuen hinzufügen.</value>
     <comment>Settings &gt; Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. What removing one does, in the question before it.</comment>
   </data>
   <data name="approval_key_removing" xml:space="preserve">
@@ -2434,7 +2434,7 @@
     <comment>Settings &gt; Privacy on Linux, the approval key: shown while the person's USB security key waits for their finger. The key itself blinks, and no window of the system appears.</comment>
   </data>
   <data name="approval_key_unsupported" xml:space="preserve">
-    <value>Dieses Gerät kann keinen Freigabeschlüssel aufbewahren. Gib auf einem anderen deiner Geräte frei.</value>
+    <value>Dieses Gerät kann keinen Freigabeschlüssel aufbewahren. Genehmige auf einem anderen deiner Geräte.</value>
     <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). In place of the button that adds a key, on a phone whose hardware can't hold one safely. On Windows: this computer has no Windows Hello that can keep one.</comment>
   </data>
   <data name="approval_key_until" xml:space="preserve">
@@ -2642,7 +2642,7 @@
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A new device waits to join; its safety number stands on the page.</comment>
   </data>
   <data name="approval_note_does_attached_task" xml:space="preserve">
-    <value>Die ganze Aufgabe geht an eine Sitzung auf diesem Gerät. Sie läuft über deinen Tarif und mit den Berechtigungen des Geräts.</value>
+    <value>Die ganze Aufgabe geht an eine Sitzung auf diesem Gerät. Sie läuft über dein Abo und mit den Berechtigungen des Geräts.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A task for a coding agent’s session that runs on another of the person’s devices.</comment>
   </data>
   <data name="approval_note_does_call_service" xml:space="preserve">
@@ -2785,6 +2785,10 @@
     <value>Das neue Gerät bekommt drei Tage nach dem Start der Wiederherstellung Zugang, wenn kein Inhaber und kein anderes Gerät dieser Person sie stoppt.</value>
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
   </data>
+  <data name="approval_note_does_recover_same_code" xml:space="preserve">
+    <value>Dieses Gerät hat mit demselben Wiederherstellungscode Zugang bekommen. Ablehnen stoppt diese Wiederherstellung deshalb nicht. Das neue Gerät braucht dann aber auch die Signatur eines Admins. Ein anderer Inhaber kann sie stoppen.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that the same code let in earlier: either the Owner’s own device or that of a thief, which nobody can tell. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
+  </data>
   <data name="approval_note_does_recover_signed" xml:space="preserve">
     <value>Das neue Gerät bekommt Zugang, sobald drei Tage vergangen sind und genug Administratoren signiert haben, wenn kein Inhaber oder Administrator es stoppt.</value>
     <comment>Pending approvals, the page of a recovery that somebody started with a recovery code, for a person who isn’t an Owner: what it takes until the new device gets in, a sentence under Recovery started.</comment>
@@ -2898,7 +2902,7 @@
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The holder is whoever physically controls the machine the enclave runs on. The same words as compute_holder_notice.</comment>
   </data>
   <data name="approval_note_holder_reads_mail" xml:space="preserve">
-    <value>Der Besitzer könnte die Post lesen, die der Rechner für alle Mitglieder empfängt.</value>
+    <value>Der Halter könnte die Post lesen, die der Rechner für alle Mitglieder empfängt.</value>
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. Under approval_note_holder_reads, for an enclave that sorts the network’s mail. The same words as compute_holder_indexer.</comment>
   </data>
   <data name="approval_note_host_international" xml:space="preserve">
@@ -5223,19 +5227,19 @@
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. On the approval card when this device may not decide it: where the person can. A presence key is a hardware security key; ur approve is a command typed as written.</comment>
   </data>
   <data name="bot_run_approval_title" xml:space="preserve">
-    <value>Freigabe erforderlich</value>
+    <value>Genehmigung erforderlich</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. The title of a card in the run when the agent wants to do something outside this device (send a message, pay, publish) that a person must approve first.</comment>
   </data>
   <data name="bot_run_approve" xml:space="preserve">
-    <value>Freigeben</value>
+    <value>Genehmigen</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A button on the approval card: lets the agent do what the card describes.</comment>
   </data>
   <data name="bot_run_approved" xml:space="preserve">
-    <value>Freigegeben</value>
+    <value>Genehmigt</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. On an approval card once decided: a person approved it.</comment>
   </data>
   <data name="bot_run_approved_auto" xml:space="preserve">
-    <value>Automatisch freigegeben durch die Prüfung dieses Geräts</value>
+    <value>Automatisch genehmigt durch die Prüfung dieses Geräts</value>
     <comment>The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. On an approval card once decided: this device's own safety check let it through, not a person.</comment>
   </data>
   <data name="bot_run_ask" xml:space="preserve">
@@ -5375,7 +5379,7 @@
     <comment>The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. Calls that cost credit are stopped for all networks for a while.</comment>
   </data>
   <data name="bot_run_failed_plan_limit" xml:space="preserve">
-    <value>Dein Tarif bei der Firma des Modells ist aufgebraucht, bis sein Limit zurückgesetzt wird.</value>
+    <value>Dein Abo bei der Firma des Modells ist aufgebraucht, bis sein Limit zurückgesetzt wird.</value>
     <comment>The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. The subscription that the person has with the company of the model, such as a chat plan, reached its limit.</comment>
   </data>
   <data name="bot_run_failed_unproved" xml:space="preserve">
@@ -6543,7 +6547,7 @@
     <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. New enclave opened the form with every choice, because the person turned off the privacy tier that this seller has (model_tiers_title). The line at the top of the form.</comment>
   </data>
   <data name="bridge_enclave_waits" xml:space="preserve">
-    <value>Wartet auf deine Freigabe auf einem anderen deiner Geräte.</value>
+    <value>Wartet auf deine Genehmigung auf einem anderen deiner Geräte.</value>
     <comment>Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. Under New enclave after a tap, where this device can't approve that money is spent. Cancel stands beside it.</comment>
   </data>
   <data name="bridge_endpoints" xml:space="preserve">
@@ -6767,7 +6771,7 @@
     <comment>Android Bridge BR5. Members with a verified device</comment>
   </data>
   <data name="bridge_visitor_grant" xml:space="preserve">
-    <value>Prüfe und speichere die Anmeldung, um die Freigabe der neuen Routen zu beantragen.</value>
+    <value>Prüfe und speichere die Anmeldung, um die Genehmigung der neuen Routen zu beantragen.</value>
     <comment>Android Bridge BR5. Review and save sign-in to request approval for the new routes.</comment>
   </data>
   <data name="bridge_visitor_invited" xml:space="preserve">
@@ -6877,11 +6881,11 @@ richtig auf</value>
     <comment>The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The row, and the screen, with every inbox's and group's mail in one list.</comment>
   </data>
   <data name="burner_approval_creates" xml:space="preserve">
-    <value>Mit der Freigabe wird diese Adresse erstellt.</value>
+    <value>Mit der Genehmigung wird diese Adresse erstellt.</value>
     <comment>Burner address form. The requested personal email address will be created once it is approved. Only shown on devices supporting automatic completion.</comment>
   </data>
   <data name="burner_approval_sends" xml:space="preserve">
-    <value>Mit der Freigabe wird diese Nachricht gesendet.</value>
+    <value>Mit der Genehmigung wird diese Nachricht gesendet.</value>
     <comment>Burner email composer. The exact message is waiting for a personal approval that will send it once. Only shown on devices supporting automatic completion.</comment>
   </data>
   <data name="burner_archive" xml:space="preserve">
@@ -9145,7 +9149,7 @@ richtig auf</value>
     <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. This is the app on the web, at ur.io. It is said once under an email that this page is sending itself: it is sent only while the page is open.</comment>
   </data>
   <data name="burner_send_when_approved" xml:space="preserve">
-    <value>Nach Freigabe senden</value>
+    <value>Nach Genehmigung senden</value>
     <comment>Burner, a product name, is the app's private email and password manager. The name of a switch, off at first, kept on this device: in the menu of the page that writes an email (B12 in DESIGN-UI.md), and beside the button that makes an email address (B2 and B9). Some emails need the person's yes on another device first. With the switch on, that yes sends the email at once; off, the person presses Send again after it.</comment>
   </data>
   <data name="burner_send_when_approved_address" xml:space="preserve">
@@ -9337,15 +9341,15 @@ richtig auf</value>
     <comment>A list of mail in the Burner tab (B3 and B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. At the list's end: some mail is stored in a form this device cannot read, so the list leaves it out.</comment>
   </data>
   <data name="burner_waiting" xml:space="preserve">
-    <value>Wartet auf Freigabe auf einem anderen Gerät</value>
+    <value>Wartet auf Genehmigung auf einem anderen Gerät</value>
     <comment>The Burner tab before the person has an email address of their own (B2 in DESIGN-UI.md): a card that asks them to make one. Making the address needs a yes on another of the person's devices. Nothing was made yet. Also in the bar at the foot after the person changed an email, where that change needs the yes. And under an email the person wants to send, and beside it in the Outbox, where sending needs the yes: nothing was sent yet.</comment>
   </data>
   <data name="burner_waiting_address_line" xml:space="preserve">
-    <value>Die Adresse ist noch nicht erstellt. Versuch es erneut, sobald du sie dort freigegeben hast.</value>
+    <value>Die Adresse ist noch nicht erstellt. Versuch es erneut, sobald du sie dort genehmigt hast.</value>
     <comment>Burner, a product name, is the app's private email and password manager. Making a personal email address (B2 and B9 in DESIGN-UI.md). Under the words Waiting for approval on another device (burner_waiting): the address was not made, and it is made only when the person presses the button again after they approved it there.</comment>
   </data>
   <data name="burner_waiting_line" xml:space="preserve">
-    <value>Es wurde noch nichts gesendet. Sende erneut, sobald du es dort freigegeben hast.</value>
+    <value>Es wurde noch nichts gesendet. Sende erneut, sobald du es dort genehmigt hast.</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. Under the words Waiting for approval on another device (burner_waiting): the email has not gone, and it goes only when the person presses the button again after they approved it there.</comment>
   </data>
   <data name="burner_write" xml:space="preserve">
@@ -9681,7 +9685,7 @@ richtig auf</value>
     <comment>A cloud machine this device can no longer manage: its key was removed in the cloud's console. cloud is the cloud's name.</comment>
   </data>
   <data name="cloud_error_console" xml:space="preserve">
-    <value>Das beigetretene Gerät ist nicht die erstellte Maschine und wurde daher nicht freigegeben.</value>
+    <value>Das beigetretene Gerät ist nicht die erstellte Maschine und wurde daher nicht genehmigt.</value>
     <comment>Cloud setup stopped: the device that joined did not match the machine that was made.</comment>
   </data>
   <data name="cloud_error_denied" xml:space="preserve">
@@ -9693,7 +9697,7 @@ richtig auf</value>
     <comment>Cloud setup stopped: the new machine did not join the network before its invite ran out.</comment>
   </data>
   <data name="cloud_error_evidence" xml:space="preserve">
-    <value>Die Maschine hat die Prüfung dieses Geräts nicht bestanden und wird nicht freigegeben.</value>
+    <value>Die Maschine hat die Prüfung dieses Geräts nicht bestanden und wird nicht genehmigt.</value>
     <comment>Cloud setup stopped: an enclave's evidence of what it runs did not pass this device's check.</comment>
   </data>
   <data name="cloud_error_holds_store" xml:space="preserve">
@@ -9765,7 +9769,7 @@ richtig auf</value>
     <comment>The cloud machines page, or one machine's, when it could not be read.</comment>
   </data>
   <data name="cloud_make_admit" xml:space="preserve">
-    <value>Deine Freigabe</value>
+    <value>Deine Genehmigung</value>
     <comment>A step of making a cloud machine: the person approves it as a device.</comment>
   </data>
   <data name="cloud_make_boot" xml:space="preserve">
@@ -9997,7 +10001,7 @@ richtig auf</value>
     <comment>The cloud computers' page and one line on Bot's first page: the app was closed while an enclave was being made, and what was made of it is still in the person's cloud. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).</comment>
   </data>
   <data name="cloud_waits_approval" xml:space="preserve">
-    <value>Die Maschine wartet auf deine Freigabe.</value>
+    <value>Die Maschine wartet auf deine Genehmigung.</value>
     <comment>Cloud setup: the machine joined and waits for the person to approve it.</comment>
   </data>
   <data name="cloud_waits_console" xml:space="preserve">
@@ -10161,7 +10165,7 @@ richtig auf</value>
     <comment>The enclave selector. The holder is whoever physically controls a machine. A seller claim does not prove location. Cathedral is the proper name of a provider.</comment>
   </data>
   <data name="compute_holder_indexer" xml:space="preserve">
-    <value>Der Besitzer könnte die Post lesen, die der Rechner für alle Mitglieder empfängt.</value>
+    <value>Der Halter könnte die Post lesen, die der Rechner für alle Mitglieder empfängt.</value>
     <comment>The enclave selector. The holder is whoever physically controls a machine. A seller claim does not prove location. Cathedral is the proper name of a provider.</comment>
   </data>
   <data name="compute_holder_notice" xml:space="preserve">
@@ -10201,8 +10205,8 @@ richtig auf</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: the new enclave has no name yet.</comment>
   </data>
   <data name="compute_launch_no_room" xml:space="preserve">
-    <value>Ein Netzwerk mit dem kostenlosen Plan kann bei uns keinen Cloud-Computer mieten, weil seine Genehmigungen auf deinen eigenen Geräten bleiben. Du kannst einen in deinem eigenen Google-Cloud- oder AWS-Konto einrichten.</value>
-    <comment>The sheet that starts an enclave (T67 in DESIGN-UI.md), a private cloud computer: in place of the list of sellers, and as the reason why the button is off, for a network on the free plan. Its approvals are kept on the person's own devices, where our servers can't check them, so we rent it no machine. The person can still use an account of their own at Google Cloud or AWS.</comment>
+    <value>Die Einstellungen und Dateien dieses Netzwerks sind auf deinen eigenen Geräten. Deshalb kannst du hier keine Enklave mieten, aber eine in deiner eigenen Cloud nutzen.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network starts an enclave: in the place of the list of sellers, for a network whose settings and files are on its own devices. We rent an enclave only to a network whose storage is with URnetwork. An enclave that the person runs in their own Google Cloud or AWS account works for it.</comment>
   </data>
   <data name="compute_launch_no_sellers" xml:space="preserve">
     <value>Kein Anbieter hat diesen Rechner gerade im Angebot.</value>
@@ -10373,7 +10377,7 @@ richtig auf</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the first words after a payment that took no money.</comment>
   </data>
   <data name="compute_pay_offer_changed" xml:space="preserve">
-    <value>Der Preis oder der Plan hat sich geändert. Prüfe ihn und fahre dann fort.</value>
+    <value>Der Preis oder der Tarif hat sich geändert. Prüfe ihn und fahre dann fort.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: the price or the plan is not the one that was shown. The new one is shown now.</comment>
   </data>
   <data name="compute_pay_offline" xml:space="preserve">
@@ -10393,7 +10397,7 @@ richtig auf</value>
     <comment>The compute plan sheets (T65 in DESIGN-UI.md), while the payment page or the invoice for compute credit is open: a row that goes back to the amount and to how it is paid, by card or in a coin. It first looks whether the payment is in, and pays for nothing.</comment>
   </data>
   <data name="compute_pay_other_plan" xml:space="preserve">
-    <value>Anderen Plan wählen</value>
+    <value>Anderen Tarif wählen</value>
     <comment>The compute plan sheets (T63 in DESIGN-UI.md), while the payment page for a plan is open in the browser: a row that goes back to the list of plans. It first looks whether the payment is in, and pays for nothing.</comment>
   </data>
   <data name="compute_pay_paid_not_accepted" xml:space="preserve">
@@ -10413,19 +10417,19 @@ richtig auf</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: the app store (Google Play or the App Store) gave no answer.</comment>
   </data>
   <data name="compute_pay_store_missing" xml:space="preserve">
-    <value>Der Store bietet deinem Konto diesen Plan nicht an.</value>
+    <value>Der Store bietet deinem Konto diesen Tarif nicht an.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the app store doesn't have the plan for the signed-in store account, for example in this country.</comment>
   </data>
   <data name="compute_pay_store_other_account" xml:space="preserve">
-    <value>Dein Plan wurde mit einem anderen Store-Konto gekauft. Wechsle im Store zu diesem Konto, um ihn zu ändern.</value>
+    <value>Dein Tarif wurde mit einem anderen Store-Konto gekauft. Wechsle im Store zu diesem Konto, um ihn zu ändern.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the plan in force was bought with another Google or Apple account.</comment>
   </data>
   <data name="compute_pay_store_other_network" xml:space="preserve">
-    <value>Dieses Store-Konto bezahlt bereits den Plan eines anderen Netzwerks. Wechsle das Store-Konto oder beende zuerst jenen Plan.</value>
+    <value>Dieses Store-Konto bezahlt bereits den Tarif eines anderen Netzwerks. Wechsle das Store-Konto oder beende zuerst jenen Tarif.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the Google or Apple account already pays for a plan of another network.</comment>
   </data>
   <data name="compute_pay_store_two" xml:space="preserve">
-    <value>Dieses Store-Konto bezahlt zwei Pläne dieses Netzwerks. Beende einen im Store und fahre dann fort.</value>
+    <value>Dieses Store-Konto bezahlt zwei Tarife dieses Netzwerks. Beende einen im Store und fahre dann fort.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the Google or Apple account pays for two plans of the same network.</comment>
   </data>
   <data name="compute_pay_unknown" xml:space="preserve">
@@ -10453,7 +10457,7 @@ richtig auf</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button on the Add credit sheet: a monthly plan of {amount}, a dollar amount such as "$25.00".</comment>
   </data>
   <data name="compute_plan_change_there" xml:space="preserve">
-    <value>Dein Plan wird woanders abgerechnet. Ändere ihn dort.</value>
+    <value>Dein Tarif wird woanders abgerechnet. Ändere ihn dort.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the plan is billed by another store than this device buys in.</comment>
   </data>
   <data name="compute_plan_includes_pro" xml:space="preserve">
@@ -10465,7 +10469,7 @@ richtig auf</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of the credits set aside to keep stored files for 30 days.</comment>
   </data>
   <data name="compute_plan_larger_only" xml:space="preserve">
-    <value>Jetzt kann nur ein größerer Plan starten.</value>
+    <value>Jetzt kann nur ein größerer Tarif starten.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a smaller plan than the one in force can't be started now.</comment>
   </data>
   <data name="compute_plan_month" xml:space="preserve">
@@ -10477,23 +10481,23 @@ richtig auf</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: in a plan’s row, in the place of its price a month, when the service couldn’t say the price. The plan isn’t free, and it can’t be bought until there is a price. No period at the end: other facts can stand beside it.</comment>
   </data>
   <data name="compute_plan_not_here" xml:space="preserve">
-    <value>Dieser Plan wird auf diesem Gerät nicht verkauft.</value>
+    <value>Dieser Tarif wird auf diesem Gerät nicht verkauft.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: this version of the app has no way to sell the plan.</comment>
   </data>
   <data name="compute_plan_test_build" xml:space="preserve">
-    <value>Diese Testversion kann keine Pläne verkaufen.</value>
+    <value>Diese Testversion kann keine Tarife verkaufen.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a store's test version of the app sells nothing.</comment>
   </data>
   <data name="compute_plan_yours" xml:space="preserve">
-    <value>Dein Plan</value>
+    <value>Dein Tarif</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside the plan that the network has now.</comment>
   </data>
   <data name="compute_plan_yours_already" xml:space="preserve">
-    <value>Du hast diesen Plan bereits.</value>
+    <value>Du hast diesen Tarif bereits.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why the button is off: the chosen plan is in force.</comment>
   </data>
   <data name="compute_plans_failed" xml:space="preserve">
-    <value>Die Pläne konnten nicht gelesen werden.</value>
+    <value>Die Tarife konnten nicht gelesen werden.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the list of plans couldn't be read. A Retry button is beside it.</comment>
   </data>
   <data name="compute_plans_include" xml:space="preserve">
@@ -10501,7 +10505,7 @@ richtig auf</value>
     <comment>The plan sheet (T63 in DESIGN-UI.md): one line above the three compute plans to choose from, for what every one of them includes. Pro is UR Pro, the plan without compute. The mail enclave is the protected computer that indexes the person's mail.</comment>
   </data>
   <data name="compute_plans_title" xml:space="preserve">
-    <value>Rechenpläne</value>
+    <value>Rechentarife</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the title of the sheet with the compute plans.</comment>
   </data>
   <data name="compute_promo_part" xml:space="preserve">
@@ -10561,7 +10565,7 @@ richtig auf</value>
     <comment>The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under a spend amount: it already has {amount} (as "$1.20") of refunds taken off.</comment>
   </data>
   <data name="compute_request_body" xml:space="preserve">
-    <value>Inhaber und Abrechnungsadmins deines Netzwerks entscheiden über Rechenleistung. Sie sehen deinen Namen, wofür sie gebraucht wird und den Plan.</value>
+    <value>Inhaber und Abrechnungsadmins deines Netzwerks entscheiden über Rechenleistung. Sie sehen deinen Namen, wofür sie gebraucht wird und den Tarif.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: for a member who may not buy: who decides, and what they are shown of the request.</comment>
   </data>
   <data name="compute_request_failed" xml:space="preserve">
@@ -10709,19 +10713,19 @@ richtig auf</value>
     <comment>The compute balance page and the compute plan sheets (T7 and T63 to T67 in DESIGN-UI.md): the label of the amount set aside, beside the enclaves' reserves, for the time that stored files may be kept after they are deleted or after the balance ran out.</comment>
   </data>
   <data name="compute_takes_over_app_store" xml:space="preserve">
-    <value>Die Tage von {0} bis {1} werden diesem Plan gutgeschrieben. Beende nach dem Kauf die Verlängerung im App Store.</value>
+    <value>Die Tage von {0} bis {1} werden diesem Tarif gutgeschrieben. Beende nach dem Kauf die Verlängerung im App Store.</value>
     <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: above the Continue button, when the network's current plan is billed through the App Store, which only the person can end. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.</comment>
   </data>
   <data name="compute_takes_over_ended" xml:space="preserve">
-    <value>Die Tage von {0} bis {1} werden diesem Plan gutgeschrieben.</value>
+    <value>Die Tage von {0} bis {1} werden diesem Tarif gutgeschrieben.</value>
     <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: above the Continue button, when the network's current plan in another store doesn't renew any more. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.</comment>
   </data>
   <data name="compute_takes_over_google_play" xml:space="preserve">
-    <value>{0} in Google Play verlängert sich nicht, und seine Tage bis {1} werden diesem Plan gutgeschrieben.</value>
+    <value>{0} in Google Play verlängert sich nicht, und seine Tage bis {1} werden diesem Tarif gutgeschrieben.</value>
     <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: one line above the Continue button, when the network's current plan is billed through Google Play and the person buys another plan here. {plan} is the current plan's name, such as Compute Mini, and {date} the last day it is paid for, already formatted.</comment>
   </data>
   <data name="compute_takes_over_stripe" xml:space="preserve">
-    <value>{0}, per Karte auf ur.io bezahlt, verlängert sich nicht, und seine Tage bis {1} werden diesem Plan gutgeschrieben.</value>
+    <value>{0}, per Karte auf ur.io bezahlt, verlängert sich nicht, und seine Tage bis {1} werden diesem Tarif gutgeschrieben.</value>
     <comment>Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: one line above the Continue button, when the network's current plan is billed by card on ur.io and the person buys another plan in a store. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.</comment>
   </data>
   <data name="compute_tier_ask" xml:space="preserve">
@@ -10745,7 +10749,7 @@ richtig auf</value>
     <comment>Warning before a compute plan change can create an immediate prorated Stripe invoice.</comment>
   </data>
   <data name="compute_tier_compare" xml:space="preserve">
-    <value>Pläne vergleichen und sehen, wofür Rechenpunkte reichen</value>
+    <value>Tarife vergleichen und sehen, wofür Rechenpunkte reichen</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). Compare plans and see what credits buy</comment>
   </data>
   <data name="compute_tier_credits" xml:space="preserve">
@@ -10797,7 +10801,7 @@ richtig auf</value>
     <comment>Hourly cost in the enclave comparison and order review. Keep the currency and precision of the given amount.</comment>
   </data>
   <data name="compute_tier_plans" xml:space="preserve">
-    <value>Pläne ansehen</value>
+    <value>Tarife ansehen</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). See plans</comment>
   </data>
   <data name="compute_tier_prorated" xml:space="preserve">
@@ -10829,7 +10833,7 @@ richtig auf</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). Only this enclave can use the reserve. If it stops early, you get the rest back.</comment>
   </data>
   <data name="compute_tier_shared" xml:space="preserve">
-    <value>Alle Pläne enthalten IP-Routing, TLS-Edge, eigene Domains, E-Mail und verbundene Laufzeitumgebungen.</value>
+    <value>Alle Tarife enthalten IP-Routing, TLS-Edge, eigene Domains, E-Mail und verbundene Laufzeitumgebungen.</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). All plans include IP routing, TLS edge, custom domains, mail and connected harnesses.</comment>
   </data>
   <data name="compute_tier_suggest" xml:space="preserve">
@@ -19042,7 +19046,7 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
     <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over models that can't be chosen any more.</comment>
   </data>
   <data name="picker_group_plans" xml:space="preserve">
-    <value>In deinen Tarifen</value>
+    <value>In deinen Abos</value>
     <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over the models of the person's own subscriptions with other companies.</comment>
   </data>
   <data name="picker_group_providers" xml:space="preserve">
@@ -19158,7 +19162,7 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
     <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the reason a model is recommended: it runs on the device and nothing is sent anywhere.</comment>
   </data>
   <data name="picker_why_plans" xml:space="preserve">
-    <value>Von einem deiner Tarife bezahlt</value>
+    <value>Von einem deiner Abos bezahlt</value>
     <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the reason a model is recommended: a subscription the person already has with another company pays for it.</comment>
   </data>
   <data name="pin_app" xml:space="preserve">
@@ -19262,7 +19266,7 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
     <comment>Android T32, a question from the agent working on this run. Other</comment>
   </data>
   <data name="plan_own_storage" xml:space="preserve">
-    <value>Die Einstellungen und Dateien dieses Netzwerks sind auf deinen eigenen Geräten. Dieser Plan braucht sie bei URnetwork, und verschieben lassen sie sich noch nicht.</value>
+    <value>Die Einstellungen und Dateien dieses Netzwerks sind auf deinen eigenen Geräten. Dieser Tarif braucht sie bei URnetwork, und verschieben lassen sie sich noch nicht.</value>
     <comment>In place of the button on the pages that sell a compute plan and the Team plan, for a network whose settings and files are on its own devices and can’t be moved to URnetwork yet. Also the error when that is found after the press; nothing was charged then.</comment>
   </data>
   <data name="plan_price_per_month" xml:space="preserve">
@@ -19562,11 +19566,11 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
     <comment>Connect screen notice (post_quantum_no_exits): the second action, which turns post-quantum encryption off and saves it, as the option's own switch (post_quantum_encryption) does, so the connection can use the location's other exits. Name the option as its label does.</comment>
   </data>
   <data name="private_add_key" xml:space="preserve">
-    <value>Schlüssel für Freigaben hinzufügen</value>
+    <value>Freigabeschlüssel hinzufügen</value>
     <comment>Privacy settings button for registering a device key to confirm approvals.</comment>
   </data>
   <data name="private_add_key_confirm" xml:space="preserve">
-    <value>Einen Schlüssel auf diesem Gerät hinzufügen, um Freigaben nach Prüfung deiner Identität zu bestätigen?</value>
+    <value>Einen Schlüssel auf diesem Gerät hinzufügen, um Genehmigungen nach Prüfung deiner Identität zu bestätigen?</value>
     <comment>Confirmation shown before the platform asks to create an approval key on this device.</comment>
   </data>
   <data name="private_address_http" xml:space="preserve">
@@ -20366,7 +20370,7 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
     <comment>Android Programs T18, standing thread approval. Merge and push</comment>
   </data>
   <data name="programs_model_on_plan" xml:space="preserve">
-    <value>{} würde über einen persönlichen Tarif laufen</value>
+    <value>{} würde über ein persönliches Abo laufen</value>
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A review's warning: this model would use the member's own subscription with an AI provider instead of the network's price. The name of the model.</comment>
   </data>
   <data name="programs_model_refused" xml:space="preserve">
@@ -20386,7 +20390,7 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
     <comment>The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Under the monthly budget of a schedule: it is smaller than the budget of one run, so the program could never start.</comment>
   </data>
   <data name="programs_narrows" xml:space="preserve">
-    <value>Dies schränkt die bestehende Freigabe ein.</value>
+    <value>Dies schränkt die bestehende Genehmigung ein.</value>
     <comment>Android Programs, T13 through T18. This reduces the existing approval.</comment>
   </data>
   <data name="programs_new_template" xml:space="preserve">
@@ -20442,7 +20446,7 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
     <comment>Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. Shown above the list when part of what it reads (agents, spend, schedules) failed, so a program may be missing from a section; a Retry button sits beside it.</comment>
   </data>
   <data name="programs_pause" xml:space="preserve">
-    <value>Auf Freigabe warten</value>
+    <value>Auf Genehmigung warten</value>
     <comment>Android Programs, T13 through T18. Wait for approval</comment>
   </data>
   <data name="programs_place_device" xml:space="preserve">
@@ -20550,7 +20554,7 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
     <comment>Program refinement, T14. Refine runs</comment>
   </data>
   <data name="programs_refine_scheduled" xml:space="preserve">
-    <value>Ein geplanter Lauf wartet auf deine Freigabe.</value>
+    <value>Ein geplanter Lauf wartet auf deine Genehmigung.</value>
     <comment>Program refinement, T14. A scheduled run waits for your approval.</comment>
   </data>
   <data name="programs_remote" xml:space="preserve">
@@ -20650,7 +20654,7 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
     <comment>A program is a set of AI agents that work on a goal. Under its schedule, on a computer whose app starts it: the app itself does the work, so a run starts only while the app is open, in a window or in the menu bar or the notification area.</comment>
   </data>
   <data name="programs_schedule_failed_plan_limit" xml:space="preserve">
-    <value>Der für {} geplante Lauf ist fehlgeschlagen: Dein KI-Tarif hatte sein Limit erreicht.</value>
+    <value>Der für {} geplante Lauf ist fehlgeschlagen: Dein KI-Abo hatte sein Limit erreicht.</value>
     <comment>A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, beside its next run: the last run failed, because the person's own subscription at an AI provider was used up for now. It resets by itself, and the next run still comes. {time} is the localized date and time that this run was due.</comment>
   </data>
   <data name="programs_schedule_failed_provider" xml:space="preserve">
@@ -20678,7 +20682,7 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
     <comment>A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. Under the schedule, on a computer whose app or helper should start it but can't now. The schedule names this computer, so nothing would run until something changes.</comment>
   </data>
   <data name="programs_schedule_notice" xml:space="preserve">
-    <value>Aktionen außerhalb der Freigabe oder nach nicht vertrauenswürdigen Eingaben halten den Lauf an und benachrichtigen dich.</value>
+    <value>Aktionen außerhalb der Genehmigung oder nach nicht vertrauenswürdigen Eingaben halten den Lauf an und benachrichtigen dich.</value>
     <comment>Android Programs, T13 through T18. Actions beyond this approval or after untrusted input pause the run and notify you.</comment>
   </data>
   <data name="programs_schedule_notice_failed" xml:space="preserve">
@@ -20690,7 +20694,7 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
     <comment>A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. The text of a system notification whose title is the program's name: its schedule runs no more until the person does something, which the program's page says.</comment>
   </data>
   <data name="programs_schedule_paused_approval" xml:space="preserve">
-    <value>Pausiert: Deine Freigabe deckt dieses Programm nicht mehr ab, zum Beispiel weil sich das Programm geändert hat. Öffne den Zeitplan und bestätige ihn erneut.</value>
+    <value>Pausiert: Deine Genehmigung deckt dieses Programm nicht mehr ab, zum Beispiel weil sich das Programm geändert hat. Öffne den Zeitplan und bestätige ihn erneut.</value>
     <comment>A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because the program is no longer what the person allowed. Says what to do; confirm as in the schedule's own form.</comment>
   </data>
   <data name="programs_schedule_paused_balance" xml:space="preserve">
@@ -20702,7 +20706,7 @@ das auf Community-Geräten in einer großen Auswahl an Ländern läuft.</value>
     <comment>A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because the money that the person gave this schedule for a run or a month is used up. Says what to do.</comment>
   </data>
   <data name="programs_schedule_paused_model" xml:space="preserve">
-    <value>Pausiert: Das KI-Modell dieses Programms kann nicht verwendet werden. Prüfe deinen Zugang, deinen Schlüssel oder deinen Tarif, oder wähle ein anderes Modell. Öffne dann den Zeitplan und bestätige ihn erneut.</value>
+    <value>Pausiert: Das KI-Modell dieses Programms kann nicht verwendet werden. Prüfe deinen Zugang, deinen Schlüssel oder dein Abo, oder wähle ein anderes Modell. Öffne dann den Zeitplan und bestätige ihn erneut.</value>
     <comment>A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because its AI model can't be used: the access, the key at an AI provider or the subscription is gone. Says what to do.</comment>
   </data>
   <data name="programs_schedule_paused_program" xml:space="preserve">
@@ -22802,15 +22806,15 @@ der Welt</value>
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. This device's sign-in is of an older kind, which can't set up. The person signs out and in again.</comment>
   </data>
   <data name="set_up_free_plan" xml:space="preserve">
-    <value>In deinem Plan hat jedes Gerät seine eigenen E-Mails und Sitzungen. Sie werden nicht zwischen Geräten geteilt. Wenn du dieses Gerät verlierst oder die App löschst, sind sie verloren.</value>
+    <value>In deinem Tarif hat jedes Gerät seine eigenen E-Mails und Sitzungen. Sie werden nicht zwischen Geräten geteilt. Wenn du dieses Gerät verlierst oder die App löschst, sind sie verloren.</value>
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. On a phone or tablet.</comment>
   </data>
   <data name="set_up_free_plan_browser" xml:space="preserve">
-    <value>In deinem Plan hat jedes Gerät seine eigenen E-Mails und Sitzungen. Sie werden nicht zwischen Geräten geteilt. Wenn du dieses Gerät verlierst oder die Daten dieser Website löschst, sind sie verloren.</value>
+    <value>In deinem Tarif hat jedes Gerät seine eigenen E-Mails und Sitzungen. Sie werden nicht zwischen Geräten geteilt. Wenn du dieses Gerät verlierst oder die Daten dieser Website löschst, sind sie verloren.</value>
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. In a web browser.</comment>
   </data>
   <data name="set_up_free_plan_computer" xml:space="preserve">
-    <value>In deinem Plan hat jedes Gerät seine eigenen E-Mails und Sitzungen. Sie werden nicht zwischen Geräten geteilt. Wenn du diesen Computer verlierst, sind sie verloren.</value>
+    <value>In deinem Tarif hat jedes Gerät seine eigenen E-Mails und Sitzungen. Sie werden nicht zwischen Geräten geteilt. Wenn du diesen Computer verlierst, sind sie verloren.</value>
     <comment>The page that sets up Burner, Bot and Storage on the first device of an account, on a plan whose storage is on the devices themselves, which the free plan and Pro are. The plan has no name in it, since the text is for both. On a computer.</comment>
   </data>
   <data name="set_up_intro" xml:space="preserve">
@@ -26528,7 +26532,7 @@ wie es sein sollte.</value>
     <comment>Account &gt; Storage: the storage a compute plan or Team keeps for the network</comment>
   </data>
   <data name="storage_hosted_line" xml:space="preserve">
-    <value>Rechenpläne und Team behalten eine gehostete Kopie deines Speichers, so verschlüsselt, dass nur deine Geräte sie lesen können.</value>
+    <value>Rechentarife und Team behalten eine gehostete Kopie deines Speichers, so verschlüsselt, dass nur deine Geräte sie lesen können.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md) on a compute plan and on Team: what hosted storage is. Pro has none, its storage stays on the person’s devices. The compute plans are named as in compute_plans_title; Team is a plan’s name.</comment>
   </data>
   <data name="storage_included" xml:space="preserve">
@@ -27852,7 +27856,7 @@ wie es sein sollte.</value>
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. A small label above a message on the person's side, beside the name of what sent it: one of the person's AI agents wrote and sent it.</comment>
   </data>
   <data name="support_sent_by_agent_approved" xml:space="preserve">
-    <value>vom Agenten gesendet · von dir freigegeben</value>
+    <value>vom Agenten gesendet · von dir genehmigt</value>
     <comment>The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. A small label above a message on the person's side, beside the name of what sent it: one of the person's AI agents wrote it, and the person approved sending it.</comment>
   </data>
   <data name="support_status_closed" xml:space="preserve">
@@ -29727,6 +29731,10 @@ wie es sein sollte.</value>
     <value>Die Richtlinie hat auch Teile, die hier nicht zu sehen sind. Sie bleiben, wie sie sind: {}</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Under the rules. {parts} are the policy’s own keys, such as hosts, ssh.</comment>
   </data>
+  <data name="team_rules_left_bridge" xml:space="preserve">
+    <value>Bridge-Adressen des Teams</value>
+    <comment>Access rules (TM7): one of the settings that a save leaves out, or that it saves with its own. The range of addresses that the team’s devices, enclaves and services have on Bridge, URnetwork’s private network between a team’s devices.</comment>
+  </data>
   <data name="team_rules_left_other" xml:space="preserve">
     <value>Andere Einstellungen</value>
     <comment>Access rules (TM7): one of the settings that a save leaves out, of a kind that this version of the app does not know.</comment>
@@ -29806,6 +29814,14 @@ wie es sein sollte.</value>
   <data name="team_rules_own_sessions_some" xml:space="preserve">
     <value>Die Regeln erlauben das nur einigen Personen.</value>
     <comment>Access rules (TM7): under the switch for people’s own Bot sessions, when it is neither on nor off.</comment>
+  </data>
+  <data name="team_rules_pending" xml:space="preserve">
+    <value>Diese Einstellungen hat jemand anderes geändert. Sie gelten noch nicht. Beim Speichern treten sie mit in Kraft.</value>
+    <comment>Access rules (TM7): in the question before a change is saved, under the heading Saved with this (team_rules_pending_title). Somebody else, who may do so, changed these settings of the team on their own device, and nobody has published them yet. In force = the team’s devices follow it.</comment>
+  </data>
+  <data name="team_rules_pending_title" xml:space="preserve">
+    <value>Wird mitgespeichert</value>
+    <comment>Access rules (TM7): in the question before a change is saved, the heading over settings that somebody else changed and that come in force together with this save. Each stands with the person who signed it. The opposite section says Left out.</comment>
   </data>
   <data name="team_rules_people" xml:space="preserve">
     <value>Zum ersten Mal genannt</value>
@@ -30136,7 +30152,7 @@ wie es sein sollte.</value>
     <comment>Team, directory sync (TM8). Under the question whether to end it.</comment>
   </data>
   <data name="team_wait_admitted" xml:space="preserve">
-    <value>Dieses Gerät ist schon freigegeben.</value>
+    <value>Dieses Gerät ist schon genehmigt.</value>
     <comment>The approval of a new device, when another of the person's devices approved it meanwhile.</comment>
   </data>
   <data name="team_wait_compare" xml:space="preserve">
@@ -30164,7 +30180,7 @@ wie es sein sollte.</value>
     <comment>Team, a waiting device’s request (TM3), under the check of its safety number. No app can refuse a device yet, and this one line says so.</comment>
   </data>
   <data name="team_wait_matches" xml:space="preserve">
-    <value>Sie stimmt. Freigeben</value>
+    <value>Sie stimmt. Genehmigen</value>
     <comment>The approval of a new device. The button: the person says that the number is the same, and approves the device with it.</comment>
   </data>
   <data name="team_wait_no_match" xml:space="preserve">
@@ -30518,6 +30534,10 @@ wie es sein sollte.</value>
   <data name="templates_signed" xml:space="preserve">
     <value>Von URnetwork, mit dieser Version signiert</value>
     <comment>Android Programs gallery and install review. From URnetwork, signed with this release.</comment>
+  </data>
+  <data name="templates_skill_reworded" xml:space="preserve">
+    <value>Mit der Fähigkeit, anders formuliert</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the score of the runs that could open the same skill in other words, which shows how much the wording alone changes the result.</comment>
   </data>
   <data name="templates_skill_wordings" xml:space="preserve">
     <value>Mit und ohne die Fähigkeit</value>
@@ -31143,11 +31163,11 @@ wie es sein sollte.</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the model gave no answer, however often it was asked.</comment>
   </data>
   <data name="tuning_pause_plan" xml:space="preserve">
-    <value>Wartet auf das Limit deines Tarifs</value>
+    <value>Wartet auf das Limit deines Abos</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the person's plan at an AI provider lets no more calls through for now.</comment>
   </data>
   <data name="tuning_pause_plan_until" xml:space="preserve">
-    <value>Wartet auf das Limit deines Tarifs bis {}</value>
+    <value>Wartet auf das Limit deines Abos bis {}</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): as tuning_pause_plan, where the end is known. {time} is a day and a time.</comment>
   </data>
   <data name="tuning_pause_refused" xml:space="preserve">
@@ -32031,6 +32051,10 @@ wie es sein sollte.</value>
   <data name="waiting_code_removed" xml:space="preserve">
     <value>Dieses Gerät wurde aus deinem Netzwerk entfernt. Melde dich darauf neu an und gib dann deine 12 Wörter ein.</value>
     <comment>A signed-in device that the person's recovery code, 12 words they wrote down, let into their network. Another device removed it before the words were entered the second time. Every page shows this in place of its content, with a button that signs in again. 'On it' is this same device.</comment>
+  </data>
+  <data name="waiting_code_signature" xml:space="preserve">
+    <value>Bevor dieses Gerät Zugang bekommt, muss ein Administrator oder ein anderer Inhaber signieren. Bitte einen von ihnen darum.</value>
+    <comment>The page of a signed-in device of a team that is not in its network yet, after its Owner entered their recovery code there (12 words the person wrote down). The code alone isn’t enough, or no longer. To sign = that person approves the device on a device of their own. To get in = to be let into the network, not to open a door. Owner and admin are roles of a team.</comment>
   </data>
   <data name="waiting_code_stopped" xml:space="preserve">
     <value>Ein anderes Gerät hat das gestoppt. Dieses Gerät wartet weiter.</value>

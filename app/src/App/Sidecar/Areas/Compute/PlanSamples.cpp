@@ -245,6 +245,21 @@ Snapshot SampleEnclave() {
   return now;
 }
 
+// A network whose storage is on its own devices rents none here.
+Snapshot SampleNoRoom() {
+  Snapshot now = SampleEnclave();
+  now.launch->provider = now.launch->provider_name = {};
+  now.launch->reserve = false;
+  now.launch->reserve_nano_usd = now.launch->seller_count = 0;
+  now.launch->sellers_reason = urnet::SidecarComputeReasonNoRoom;
+  now.sellers.reset();
+  now.enclaves.reset();
+  now.button = SampleButton(urnet::SidecarComputeActReview);
+  now.button->state = urnet::SidecarComputeButtonOff;
+  now.button->reason = urnet::SidecarComputeReasonNoRoom;
+  return now;
+}
+
 Snapshot SampleTerms() {
   Snapshot now = SampleEnclave();
   now.sheet = urnet::SidecarComputeSheetIndexer;
@@ -285,6 +300,7 @@ void AddPlanSamples(Areas& areas) {
   add("account.plans-ask", SampleAsk());
   add("account.plans-storage", SampleStorage());
   add("account.enclave", SampleEnclave());
+  add("account.enclave-no-room", SampleNoRoom());
   add("account.enclave-terms", SampleTerms());
 }
 

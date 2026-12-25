@@ -2010,7 +2010,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before short technical names, such as h2 or http/1.1.</comment>
   </data>
   <data name="approval_field_provider" xml:space="preserve">
-    <value>Aanbieder</value>
+    <value>Provider</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of the company or network that runs a cloud machine.</comment>
   </data>
   <data name="approval_field_query" xml:space="preserve">
@@ -2785,6 +2785,10 @@
     <value>Het nieuwe apparaat krijgt drie dagen na de start van het herstel toegang, tenzij een eigenaar of een ander apparaat van deze persoon het stopt.</value>
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
   </data>
+  <data name="approval_note_does_recover_same_code" xml:space="preserve">
+    <value>Dit apparaat heeft met dezelfde herstelcode toegang gekregen, dus weigeren stopt dit herstel niet. Het nieuwe apparaat heeft dan ook de handtekening van een beheerder nodig. Een andere eigenaar kan het stoppen.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that the same code let in earlier: either the Owner’s own device or that of a thief, which nobody can tell. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.</comment>
+  </data>
   <data name="approval_note_does_recover_signed" xml:space="preserve">
     <value>Het nieuwe apparaat krijgt toegang zodra er drie dagen voorbij zijn en genoeg beheerders hebben ondertekend, tenzij een eigenaar of beheerder het stopt.</value>
     <comment>Pending approvals, the page of a recovery that somebody started with a recovery code, for a person who isn’t an Owner: what it takes until the new device gets in, a sentence under Recovery started.</comment>
@@ -2838,7 +2842,7 @@
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A program the person built is shared by a link.</comment>
   </data>
   <data name="approval_note_does_straight" xml:space="preserve">
-    <value>Het verkeer gaat rechtstreeks van de aanbieder naar internet. Die kan zien welke adressen worden bereikt.</value>
+    <value>Het verkeer gaat rechtstreeks van de provider naar internet. Die kan zien welke adressen worden bereikt.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A private cloud machine’s traffic would no longer go through URnetwork.</comment>
   </data>
   <data name="approval_note_does_support" xml:space="preserve">
@@ -3014,7 +3018,7 @@
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. An agent asks to send a message to URnetwork’s support.</comment>
   </data>
   <data name="approval_note_support_readers_triage" xml:space="preserve">
-    <value>Iemand van het supportteam van URnetwork, de AI-agent en de aanbieder van zijn model lezen dit bericht.</value>
+    <value>Iemand van het supportteam van URnetwork, de AI-agent en de provider van zijn model lezen dit bericht.</value>
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. An agent asks to send a message to URnetwork’s support. An AI agent sorts the messages first; the company that runs its model sees them too.</comment>
   </data>
   <data name="approval_note_unlock_lasting" xml:space="preserve">
@@ -3202,7 +3206,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Internet access.</comment>
   </data>
   <data name="approval_word_internet_straight" xml:space="preserve">
-    <value>Rechtstreeks van de aanbieder</value>
+    <value>Rechtstreeks van de provider</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Internet access. The company that runs the machine sees where its traffic goes.</comment>
   </data>
   <data name="approval_word_into_running" xml:space="preserve">
@@ -5111,7 +5115,7 @@
     <comment>An answer of a run whose AI model failed: it asks next which other model goes on. Also the title of that list.</comment>
   </data>
   <data name="bot_run_another_provider" xml:space="preserve">
-    <value>Een andere aanbieder</value>
+    <value>Een andere provider</value>
     <comment>An answer of a run whose AI model failed: the same model, run by another company; it asks next which one. Also the title of that list.</comment>
   </data>
   <data name="bot_run_answer_failed" xml:space="preserve">
@@ -7745,7 +7749,7 @@ juiste manier</value>
     <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The question before it is deleted.</comment>
   </data>
   <data name="burner_indexer_disclosure" xml:space="preserve">
-    <value>Lees en accepteer eerst de verklaring van deze aanbieder in Instellingen.</value>
+    <value>Lees en accepteer eerst de verklaring van deze provider in Instellingen.</value>
     <comment>Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Why it cannot be given this member's mailbox yet: the company that rents the machine has a notice about what it could see, which the person reads and accepts first, in Settings.</comment>
   </data>
   <data name="burner_indexer_keeper" xml:space="preserve">
@@ -10129,8 +10133,8 @@ juiste manier</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: the new enclave has no name yet.</comment>
   </data>
   <data name="compute_launch_no_room" xml:space="preserve">
-    <value>Een netwerk met het gratis abonnement kan bij ons geen cloudcomputer huren, omdat de goedkeuringen ervan op je eigen apparaten blijven. Je kunt er een instellen in je eigen Google Cloud- of AWS-account.</value>
-    <comment>The sheet that starts an enclave (T67 in DESIGN-UI.md), a private cloud computer: in place of the list of sellers, and as the reason why the button is off, for a network on the free plan. Its approvals are kept on the person's own devices, where our servers can't check them, so we rent it no machine. The person can still use an account of their own at Google Cloud or AWS.</comment>
+    <value>De instellingen en bestanden van dit netwerk staan op je eigen apparaten. Daarom kun je hier geen enclave huren, maar wel een in je eigen cloud gebruiken.</value>
+    <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network starts an enclave: in the place of the list of sellers, for a network whose settings and files are on its own devices. We rent an enclave only to a network whose storage is with URnetwork. An enclave that the person runs in their own Google Cloud or AWS account works for it.</comment>
   </data>
   <data name="compute_launch_no_sellers" xml:space="preserve">
     <value>Geen verkoper biedt deze machine nu aan.</value>
@@ -15082,7 +15086,7 @@ juiste manier</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. That card's text.</comment>
   </data>
   <data name="git_provider_keys" xml:space="preserve">
-    <value>Sleutels van aanbieders</value>
+    <value>Sleutels van providers</value>
     <comment>Settings &gt; Agents &gt; Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. One of the links: the person's own keys for AI model providers.</comment>
   </data>
   <data name="git_refused_address" xml:space="preserve">
@@ -17661,7 +17665,7 @@ naar je hebben gestuurd om je identiteit te verifiëren.</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under URnetwork or an exit: what the AI company sees.</comment>
   </data>
   <data name="models_exits_tee" xml:space="preserve">
-    <value>De aanbieder ziet je adres nooit: de broker van URnetwork roept hem aan</value>
+    <value>De provider ziet je adres nooit: de broker van URnetwork roept hem aan</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. For a provider whose models run in a TEE: URnetwork's broker calls the provider, so the provider never sees the person's address; the way chosen covers only the path to the broker.</comment>
   </data>
   <data name="models_exits_title" xml:space="preserve">
@@ -17797,7 +17801,7 @@ naar je hebben gestuurd om je identiteit te verifiëren.</value>
     <comment>Settings for the model picker and where computing is permitted. TEE means trusted execution environment. Holder means the organization in physical possession of a machine.</comment>
   </data>
   <data name="models_residency_line" xml:space="preserve">
-    <value>Beperkingen sluiten anonieme houders en aanbieders zonder TEE uit. De eigen opgave van de verkoper over de locatie van zijn machines geldt nooit als bewijs.</value>
+    <value>Beperkingen sluiten anonieme houders en providers zonder TEE uit. De eigen opgave van de verkoper over de locatie van zijn machines geldt nooit als bewijs.</value>
     <comment>Settings for the model picker and where computing is permitted. TEE means trusted execution environment. Holder means the organization in physical possession of a machine.</comment>
   </data>
   <data name="models_residency_off_holder" xml:space="preserve">
@@ -18690,11 +18694,11 @@ Ontvang je bonus door een netwerk aan te maken.</value>
     <comment>Android Model providers and the charge summary on Compute balance. Never charged past a budget</comment>
   </data>
   <data name="overrun_none" xml:space="preserve">
-    <value>Geen gestopte of gepauzeerde aanbieders.</value>
+    <value>Geen gestopte of gepauzeerde providers.</value>
     <comment>The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: over the list of providers when none of them is stopped or paused.</comment>
   </data>
   <data name="overrun_notice" xml:space="preserve">
-    <value>{0} voor een oproep · {1} had nog {2}.</value>
+    <value>{0} voor een aanroep · {1} had nog {2}.</value>
     <comment>Android Model providers and the charge summary on Compute balance. {amount} for a call · {budget} had {left} left. {amount} is a USD amount already formatted. {budget} is a budget description. {left} is the reserved USD amount.</comment>
   </data>
   <data name="overrun_pause_title" xml:space="preserve">
@@ -18770,7 +18774,7 @@ Ontvang je bonus door een netwerk aan te maken.</value>
     <comment>Android Model providers and the charge summary on Compute balance. Last 30 days · {count} over budget · {amount} total excess {count} is the overrun count. {amount} is a USD amount already formatted.</comment>
   </data>
   <data name="overrun_unread" xml:space="preserve">
-    <value>De aanbieders konden niet worden gelezen.</value>
+    <value>De providers konden niet worden gelezen.</value>
     <comment>The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: in place of the list of providers, which couldn't be read. A Retry button is beside it.</comment>
   </data>
   <data name="paid_in_usdc_on_solana" xml:space="preserve">
@@ -18923,7 +18927,7 @@ dat op apparaten van de community in een grote selectie landen draait.</value>
     <comment>Sign-up pages: the marketing opt-out switch shown at collection, on by default.</comment>
   </data>
   <data name="picker_alternates" xml:space="preserve">
-    <value>Andere aanbieders van dit model</value>
+    <value>Andere providers van dit model</value>
     <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over the other companies that run the same model, which its calls may go to too.</comment>
   </data>
   <data name="picker_build" xml:space="preserve">
@@ -18975,7 +18979,7 @@ dat op apparaten van de community in een grote selectie landen draait.</value>
     <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over the models of the person's own subscriptions with other companies.</comment>
   </data>
   <data name="picker_group_providers" xml:space="preserve">
-    <value>Van aanbieders</value>
+    <value>Van providers</value>
     <comment>The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over the models that run on their makers' own servers.</comment>
   </data>
   <data name="picker_group_tee" xml:space="preserve">
@@ -26772,7 +26776,7 @@ zoals het hoort te zijn.</value>
     <comment>Team (TM1). The question before the switch is turned off.</comment>
   </data>
   <data name="team_charges_who" xml:space="preserve">
-    <value>Een eigenaar, beheerder of facturatiebeheerder kan dit wijzigen.</value>
+    <value>Een eigenaar, beheerder of factuurbeheerder kan dit wijzigen.</value>
     <comment>Team (TM1). Under the same switch, for a member who can only see it. The three are roles.</comment>
   </data>
   <data name="team_create_continuity" xml:space="preserve">
@@ -27096,7 +27100,7 @@ zoals het hoort te zijn.</value>
     <comment>Team People (TM1): Team directory role: person who performs audits.</comment>
   </data>
   <data name="team_people_role_billing_admin" xml:space="preserve">
-    <value>Facturatiebeheerder</value>
+    <value>Factuurbeheerder</value>
     <comment>Team People (TM1): Team directory role: administrator responsible for the Team's billing.</comment>
   </data>
   <data name="team_people_role_it_admin" xml:space="preserve">
@@ -28015,6 +28019,10 @@ zoals het hoort te zijn.</value>
     <value>Het beleid heeft ook delen die hier niet te zien zijn. Die blijven zoals ze zijn: {}</value>
     <comment>Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Under the rules. {parts} are the policy’s own keys, such as hosts, ssh.</comment>
   </data>
+  <data name="team_rules_left_bridge" xml:space="preserve">
+    <value>Bridge-adressen van het team</value>
+    <comment>Access rules (TM7): one of the settings that a save leaves out, or that it saves with its own. The range of addresses that the team’s devices, enclaves and services have on Bridge, URnetwork’s private network between a team’s devices.</comment>
+  </data>
   <data name="team_rules_left_other" xml:space="preserve">
     <value>Andere instellingen</value>
     <comment>Access rules (TM7): one of the settings that a save leaves out, of a kind that this version of the app does not know.</comment>
@@ -28094,6 +28102,14 @@ zoals het hoort te zijn.</value>
   <data name="team_rules_own_sessions_some" xml:space="preserve">
     <value>De regels staan dit alleen voor sommige mensen toe.</value>
     <comment>Access rules (TM7): under the switch for people’s own Bot sessions, when it is neither on nor off.</comment>
+  </data>
+  <data name="team_rules_pending" xml:space="preserve">
+    <value>Iemand anders heeft deze instellingen gewijzigd. Ze gelden nog niet. Als je opslaat, gaan ze ook in.</value>
+    <comment>Access rules (TM7): in the question before a change is saved, under the heading Saved with this (team_rules_pending_title). Somebody else, who may do so, changed these settings of the team on their own device, and nobody has published them yet. In force = the team’s devices follow it.</comment>
+  </data>
+  <data name="team_rules_pending_title" xml:space="preserve">
+    <value>Wordt mee opgeslagen</value>
+    <comment>Access rules (TM7): in the question before a change is saved, the heading over settings that somebody else changed and that come in force together with this save. Each stands with the person who signed it. The opposite section says Left out.</comment>
   </data>
   <data name="team_rules_people" xml:space="preserve">
     <value>Voor het eerst genoemd</value>
@@ -28807,6 +28823,10 @@ zoals het hoort te zijn.</value>
     <value>Van URnetwork, samen met deze versie ondertekend</value>
     <comment>Android Programs gallery and install review. From URnetwork, signed with this release.</comment>
   </data>
+  <data name="templates_skill_reworded" xml:space="preserve">
+    <value>Met de vaardigheid, anders geformuleerd</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the score of the runs that could open the same skill in other words, which shows how much the wording alone changes the result.</comment>
+  </data>
   <data name="templates_skill_wordings" xml:space="preserve">
     <value>Met en zonder de vaardigheid</value>
     <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the heading over the texts that were compared: no skill, the skill, and the same skill in other words.</comment>
@@ -29439,7 +29459,7 @@ zoals het hoort te zijn.</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): as tuning_pause_plan, where the end is known. {time} is a day and a time.</comment>
   </data>
   <data name="tuning_pause_refused" xml:space="preserve">
-    <value>De aanbieder weigerde het model of de sleutel</value>
+    <value>De provider weigerde het model of de sleutel</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the AI provider refused the model or the person's key.</comment>
   </data>
   <data name="tuning_pause_restarted" xml:space="preserve">
@@ -29467,7 +29487,7 @@ zoals het hoort te zijn.</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-COMPUTE.md, 55.9 and 55.16), showing another computer of the person: who pays for the calls of a tuning: nobody. {device} is that computer's name.</comment>
   </data>
   <data name="tuning_pays_key" xml:space="preserve">
-    <value>De aanbieder brengt elke aanroep in rekening op je sleutel.</value>
+    <value>De provider brengt elke aanroep in rekening op je sleutel.</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): who pays for the calls of a tuning: the person, at the AI provider their key is from.</comment>
   </data>
   <data name="tuning_pays_plan" xml:space="preserve">
@@ -29487,7 +29507,7 @@ zoals het hoort te zijn.</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): the heading over the file that is sent, shown whole.</comment>
   </data>
   <data name="tuning_send_line" xml:space="preserve">
-    <value>Hieruit kunnen betere instellingen voor iedereen komen. Je sleutel, het label ervan en het adres van je aanbieder zitten er nooit in.</value>
+    <value>Hieruit kunnen betere instellingen voor iedereen komen. Je sleutel, het label ervan en het adres van je provider zitten er nooit in.</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): on the page that sends a tuning's result: why to send it, and what is never in it. The key is the person's key at an AI provider.</comment>
   </data>
   <data name="tuning_send_message" xml:space="preserve">
@@ -30319,6 +30339,10 @@ zoals het hoort te zijn.</value>
   <data name="waiting_code_removed" xml:space="preserve">
     <value>Dit apparaat is uit je netwerk verwijderd. Meld je er opnieuw op aan en voer dan je 12 woorden in.</value>
     <comment>A signed-in device that the person's recovery code, 12 words they wrote down, let into their network. Another device removed it before the words were entered the second time. Every page shows this in place of its content, with a button that signs in again. 'On it' is this same device.</comment>
+  </data>
+  <data name="waiting_code_signature" xml:space="preserve">
+    <value>Een beheerder of een andere eigenaar moet ondertekenen voordat dit apparaat toegang krijgt. Vraag het een van hen.</value>
+    <comment>The page of a signed-in device of a team that is not in its network yet, after its Owner entered their recovery code there (12 words the person wrote down). The code alone isn’t enough, or no longer. To sign = that person approves the device on a device of their own. To get in = to be let into the network, not to open a door. Owner and admin are roles of a team.</comment>
   </data>
   <data name="waiting_code_stopped" xml:space="preserve">
     <value>Een ander apparaat heeft dit gestopt. Dit apparaat wacht nog steeds.</value>

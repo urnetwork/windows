@@ -622,6 +622,7 @@ approval_note_does_recover_cosign
 approval_note_does_recover_from
 approval_note_does_recover_mine
 approval_note_does_recover_owner
+approval_note_does_recover_same_code
 approval_note_does_recover_signed
 approval_note_does_replace_commits
 approval_note_does_schedule
@@ -5811,6 +5812,7 @@ team_rules_empty
 team_rules_enclaves_off
 team_rules_gains
 team_rules_kept
+team_rules_left_bridge
 team_rules_left_other
 team_rules_left_out
 team_rules_left_services
@@ -5831,6 +5833,8 @@ team_rules_own_sessions_everyone
 team_rules_own_sessions_nobody
 team_rules_own_sessions_off
 team_rules_own_sessions_some
+team_rules_pending
+team_rules_pending_title
 team_rules_people
 team_rules_ports
 team_rules_protocol
@@ -6008,6 +6012,7 @@ templates_resume
 templates_runner_reviewer
 templates_runs
 templates_signed
+templates_skill_reworded
 templates_skill_wordings
 templates_spread
 templates_tasks
@@ -6314,6 +6319,7 @@ waiting_code_other
 waiting_code_other_network
 waiting_code_refused
 waiting_code_removed
+waiting_code_signature
 waiting_code_stopped
 waiting_code_unanswered
 waiting_device_not_provable
