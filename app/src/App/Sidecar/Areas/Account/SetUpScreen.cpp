@@ -382,6 +382,8 @@ hstring EnteredWords(const WaitSnapshot& now) {
                InSentence(DayText(now.code_until_millis)));
   }
   if (code == urnet::SidecarWaitingCodeAdmin) return Loc("waiting_code_admin");
+  // the code alone isn't enough, or no longer: once somebody signed, the time stands here again
+  if (code == urnet::SidecarWaitingCodeSignature) return Loc("waiting_code_signature");
   if (code == urnet::SidecarWaitingCodeAgain) return Loc("waiting_code_again");
   if (code == urnet::SidecarWaitingCodeStopped) return Loc("waiting_code_stopped");
   if (code == urnet::SidecarWaitingCodeRemoved) return Loc("waiting_code_removed");
@@ -764,6 +766,10 @@ void AddWaitingSamples(Areas& areas) {
   counts.code_at_millis = 1'766'000'000'000;
   counts.code_until_millis = 1'766'400'000'000;
   add("waiting-code-counts", std::move(counts));
+  WaitSnapshot signature = SampleWait(urnet::SidecarWaitingByDevice);
+  signature.can_enter_code = false;
+  signature.code_id = urnet::SidecarWaitingCodeSignature;
+  add("waiting-code-signature", std::move(signature));
   WaitSnapshot expired = SampleWait(urnet::SidecarWaitingByDevice);
   expired.code_id = urnet::SidecarWaitingCodeExpired;
   expired.can_look_again = true;

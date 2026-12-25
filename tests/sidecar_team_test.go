@@ -39,3 +39,13 @@ func TestSidecarTeamRulesSaveSaysWhatElseItSaves(t *testing.T) {
 	// the sheet's yes waits for the end of all of it, and starts again when it changes
 	provideRequire(t, name, page, "parts.asked = AskedBy(change, {", ".agrees = true};")
 }
+
+// The page of a device that waits, after a recovery code was entered on it (SetUpScreen.cpp):
+// an id without words of its own would say that the recovery ended.
+func TestSidecarWaitingCodeNeedsASignature(t *testing.T) {
+	const name = "SetUpScreen.cpp"
+	page := stripComments(readAppSource(t, "Sidecar/Areas/Account/"+name))
+	entered := definitionBody(t, name, page, "hstring EnteredWords(const WaitSnapshot& now) {")
+	provideRequireOrder(t, "EnteredWords", entered,
+		`if (code == urnet::SidecarWaitingCodeSignature) return Loc("waiting_code_signature");`, `return Loc("waiting_code_ended");`)
+}
