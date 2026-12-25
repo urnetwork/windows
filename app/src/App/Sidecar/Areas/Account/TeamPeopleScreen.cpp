@@ -246,12 +246,14 @@ class TeamPeopleScreen final : public ListScreen<Controller, Snapshot, Person> {
             : removal.signature_id == urnet::SidecarTeamSignaturePending ? Loc("team_remove_pending")
                                                                         : Loc("team_removed"),
             kit::Tone::Neutral);
+    if (removal.needs_owner) items.push_back(WordsItem("owner", Loc("team_sign_owner_needed")));
     if (removal.key_still_admits) items.push_back(WordsItem("key", Loc("team_remove_key_admits")));
   }
 
   static void AddEffect(std::vector<kit::Item>& items, const Removal& removal) {
     items.push_back(WordsItem("effect", Loc("team_remove_effect")));
     items.push_back(WordsItem("invites", Loc("team_remove_invites")));
+    if (removal.needs_owner) items.push_back(WordsItem("owner", Loc("team_sign_owner_needed")));
     kit::Facts facts{{{Loc("team_remove_devices"), CountText(removal.device_count)}}};
     if (0 < removal.agent_count) facts.facts.push_back({Loc("team_remove_agents"), CountText(removal.agent_count)});
     if (0 < removal.project_count) {

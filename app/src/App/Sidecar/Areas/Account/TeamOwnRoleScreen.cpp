@@ -434,6 +434,7 @@ class TeamRightsScreen final : public ControllerScreen<Controller, Snapshot> {
     SheetParts parts = ActParts(Loc("team_right_change"), std::move(act));
     if (done) {
       AddSigned(parts.items, change.signature_id, Loc("team_right_done"), change.ends_millis);
+      if (change.needs_owner) parts.items.push_back(WordsItem("owner", Loc("team_sign_owner_needed")));
     } else if (failed) {
       AddSaid(parts.items, "failed", SigningRefusal(change.error_id, change.presence_id), kit::Tone::Danger);
     } else if (!asked) {
@@ -442,6 +443,7 @@ class TeamRightsScreen final : public ControllerScreen<Controller, Snapshot> {
       if (!people.rows.empty()) parts.items.push_back({.key = "people", .part = std::move(people)});
       if (!says) parts.items.push_back(WordsItem("not-shown", Loc("team_change_not_shown")));
       AddSignatures(parts.items, change.signatures_needed, change.replaces_waiting);
+      if (change.needs_owner) parts.items.push_back(WordsItem("owner", Loc("team_sign_owner_needed")));
       parts.asked = AskedBy(change, {"state_id", "error_id", "error_message", "presence_id"});
     }
     change_.Show(root(), context(), std::move(parts),
