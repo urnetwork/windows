@@ -1,9 +1,9 @@
-// Executable spec for a value the app asks for once and a listener reports too
-// (App/ReportedValue.h). The device here reports a change from inside the
-// question and then answers what it was before, which is what a change on
-// another thread comes to: the tray said connected or disconnected wrongly, and
-// the location list marked the old location, until the next change. Run on any
-// host with a C++20 compiler:
+// Executable spec for a value the app asks for once and a listener reports too,
+// and for a state told from two threads (App/ReportedValue.h). The device here
+// reports a change from inside the question and then answers what it was
+// before, which is what a change on another thread comes to: the tray said
+// connected or disconnected wrongly, and the location list marked the old
+// location, until the next change. Run on any host with a C++20 compiler:
 //
 //   c++ -std=c++20 -I ../src/App reported-value-tests.cpp -o /tmp/rv && /tmp/rv
 //
@@ -11,15 +11,20 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+#include <atomic>
 #include <functional>
+#include <future>
 #include <iostream>
+#include <mutex>
 #include <optional>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include "ReportedValue.h"
 
 using urnw::ReportedValue;
+using urnw::ToldState;
 
 namespace {
 
@@ -60,6 +65,20 @@ class Device {
  private:
   std::optional<std::string> location_;
   std::function<void(std::optional<std::string>)> listener_;
+};
+
+// A lock that says when a second caller comes to it.
+struct WatchedMutex {
+  static inline std::atomic<int> comers{0};
+  static inline std::function<void()> onSecond;
+
+  void lock() {
+    if (++comers == 2) onSecond();
+    mutex.lock();
+  }
+  void unlock() { mutex.unlock(); }
+
+  std::mutex mutex;
 };
 
 }  // namespace
@@ -107,6 +126,33 @@ int main() {
     selection.Reported(Location());
     selection.Answered(Location("old"));
     Check(marked == Location(), "a report of no location wins over the answer too");
+  }
+  {
+    // the tray: the service's own status comes on the pipe's thread while one is
+    // composed from what the service said before. The composing goes on once the
+    // newer status is told, or its thread waits to tell it.
+    std::string stored = "connecting";
+    std::vector<std::string> told;
+    std::promise<void> came;
+    std::once_flag once;
+    const auto isThere = [&] { std::call_once(once, [&] { came.set_value(); }); };
+    WatchedMutex::onSecond = isThere;
+    ToldState<std::string, WatchedMutex> tunnel;
+    tunnel.SetTell([&](const std::string& state) { told.push_back(state); });
+    std::thread pipe;
+    tunnel.TellComposed([&] {
+      const std::string composed = stored;
+      pipe = std::thread([&] {
+        stored = "connected";
+        tunnel.Tell(stored);
+        isThere();
+      });
+      came.get_future().wait();
+      return composed;
+    });
+    pipe.join();
+    Check(told.size() == 2 && told.back() == "connected",
+          "the service's newer status is told after the one composed before it");
   }
   std::cout << (gCases - gFailures) << "/" << gCases << " reported value checks passed\n";
   return gFailures == 0 ? 0 : 1;

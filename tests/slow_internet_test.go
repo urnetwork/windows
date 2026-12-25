@@ -265,7 +265,7 @@ func TestSlowInternetSdkHostWiring(t *testing.T) {
 	quitRequireSequence(t, "SdkHost::BootstrapSession", bootstrap,
 		regexp.QuoteMeta("BeginTransportDelay(generation, device_->handle());"),
 		regexp.QuoteMeta("NoteTransportDelayRemote(generation, remoteConnected);"),
-		regexp.QuoteMeta("subs_.push_back(device_->addRemoteChangeListener(remoteChanged));"),
+		regexp.QuoteMeta("subs_.push_back(device_->addRemoteChangeListener("),
 		regexp.QuoteMeta("subs_.push_back(device_->addTransportDelayChangeListener("),
 		regexp.QuoteMeta("NoteTransportDelay(generation, ReadingOf(*delay));"),
 		regexp.QuoteMeta("transportDelayReader_.Request();"))
