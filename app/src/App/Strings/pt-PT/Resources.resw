@@ -2765,6 +2765,14 @@
     <value>Depois disto, pode gastar-se até ao novo orçamento.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An agent asks for more money to spend; the new amount stands on the page.</comment>
   </data>
+  <data name="approval_note_does_recover_owner" xml:space="preserve">
+    <value>O novo dispositivo passa a ter acesso três dias após o início da recuperação, a menos que um proprietário ou outro dispositivo desta pessoa a interrompa.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
+  </data>
+  <data name="approval_note_does_recover_signed" xml:space="preserve">
+    <value>O novo dispositivo passa a ter acesso quando passarem três dias e administradores suficientes tiverem assinado, a menos que um proprietário ou administrador o impeça.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with a recovery code, for a person who isn’t an Owner: what it takes until the new device gets in, a sentence under Recovery started.</comment>
+  </data>
   <data name="approval_note_does_replace_commits" xml:space="preserve">
     <value>Este push substitui commits que o servidor Git tem agora.</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, the first of a push that takes commits away on the git host (a forced push).</comment>
@@ -7068,6 +7076,10 @@ maneira certa</value>
     <value>{0} só aceita dos seus dispositivos mensagens até {1}, e esta tem {2}. Envie a {0} uma mensagem mais pequena; os outros destinatários não são afetados.</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. The placeholder {domain} is the part of an email address after the @, such as example.com. The email is larger than that domain's mail server takes from this person's devices. {cap} is the most it takes and {size} is the email's size, such as 1.0 MB. Also what is said of a sent email that did not go there for the same reason.</comment>
   </data>
+  <data name="burner_check_upload" xml:space="preserve">
+    <value>Enviar para {0} carrega cerca de {1}, porque o servidor não aceita correio em partes.</value>
+    <comment>Writing an email in the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A line above the Send button about one receiving mail server that can't take an email in several pieces: this device then uploads much more than the email's own size, which matters on a mobile plan. {domain} is the part of the address after the @, such as example.com; {size} is an amount of data such as 12 MB.</comment>
+  </data>
   <data name="burner_choose_from" xml:space="preserve">
     <value>Escolha um endereço</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. In the From field while none of the person's several addresses is chosen. A tap lists them.</comment>
@@ -8147,6 +8159,10 @@ maneira certa</value>
   <data name="burner_outcome_queued_here" xml:space="preserve">
     <value>A enviar…</value>
     <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. This device is sending it now.</comment>
+  </data>
+  <data name="burner_outcome_queued_here_size" xml:space="preserve">
+    <value>A enviar… Cerca de {} para carregar.</value>
+    <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. This device is sending it now, and uploads about this much to do it. {size} is an amount of data such as 12 MB.</comment>
   </data>
   <data name="burner_outcome_queued_needs_computer" xml:space="preserve">
     <value>Ainda não foi enviada. Para a enviar é preciso um computador com o ur em execução e o correio ativado.</value>
@@ -10665,8 +10681,8 @@ maneira certa</value>
     <comment>Compute plans, balance and storage (T7 and T63–T68). Switching writes the first value tokens for the second value. Reading the current cache costs the third value. Cached so far · the fourth value</comment>
   </data>
   <data name="compute_tier_team" xml:space="preserve">
-    <value>O Team partilha saldo para correio, armazenamento e pesquisa e paga por utilização.</value>
-    <comment>Compute plans, balance and storage (T7 and T63–T68). Team shares a balance for mail, storage and search and pays by usage.</comment>
+    <value>O Team partilha saldo para correio, pesquisa e armazenamento além do incluído, e paga por utilização.</value>
+    <comment>Compute plans, balance and storage (T7 and T63–T68). Team shares a balance for mail, search and the storage above what the plan includes, and pays by usage.</comment>
   </data>
   <data name="compute_tier_why" xml:space="preserve">
     <value>Os modelos remotos e o enclave de correio precisam de computação.</value>
@@ -19097,6 +19113,22 @@ executado em dispositivos da comunidade numa grande seleção de países.</value
     <value>Orientar</value>
     <comment>Android T25 to T27, a live plan and the steps in it. Steer This action opens a message to the reporting agent.</comment>
   </data>
+  <data name="plan_storage_beyond" xml:space="preserve">
+    <value>O que passar disso é pago com créditos de computação.</value>
+    <comment>Below the storage a plan includes (plan_storage_included, plan_storage_pro, plan_storage_seat, team_storage_included): only what is stored above that costs credits</comment>
+  </data>
+  <data name="plan_storage_included" xml:space="preserve">
+    <value>{} de armazenamento na URnetwork</value>
+    <comment>A line of a compute plan (Compute Mini, Pro, Ultra) on the plans' page: the storage on URnetwork's servers that the plan includes without credits. {size} is a size such as 10 GB</comment>
+  </data>
+  <data name="plan_storage_pro" xml:space="preserve">
+    <value>{} de armazenamento na URnetwork, depois de mover o seu para lá. Nos seus próprios dispositivos é gratuito e não tem limite.</value>
+    <comment>A line of the network's own Pro plan on the plans' page. Its storage starts on the person's own devices and counts against the {size} (such as 10 GB) only once the person moved it to URnetwork's servers</comment>
+  </data>
+  <data name="plan_storage_seat" xml:space="preserve">
+    <value>{} de armazenamento na URnetwork por cada lugar, partilhado pela equipa</value>
+    <comment>A line of the Team plan, on the plans' page and where a Team is bought: the storage on URnetwork's servers that each paid seat adds without credits. All seats' storage is one pool that everyone in the team uses. {size} is a size such as 10 GB</comment>
+  </data>
   <data name="plan_terms_first_year_price" xml:space="preserve">
     <value>{0} no primeiro ano, depois {1}/ano. Cancele quando quiser.</value>
     <comment>Plan picker terms line for the yearly plan with a first-year offer and no free trial (on Windows and Linux, the welcome offer's terms line when the plan has no trial). {first_year_price} and {yearly_price} are formatted prices, for example $39.99.</comment>
@@ -26238,6 +26270,10 @@ como ela deveria ser.</value>
     <value>Foi assinada com uma chave de recuperação, por isso só produz efeito três dias depois, no mínimo, sejam quantos forem os administradores a assinar. Até lá, um administrador pode travá-la.</value>
     <comment>A change by the team’s admins that waits for another admin (TM7): why more signatures don’t hurry it.</comment>
   </data>
+  <data name="team_change_recovery_wait_owner" xml:space="preserve">
+    <value>Foi assinado com o código de recuperação de um proprietário, por isso entra em vigor três dias depois, sem outra assinatura. Até lá, só um proprietário ou outro dispositivo desta pessoa pode impedi-lo.</value>
+    <comment>A change that waits in a team (TM7): an Owner’s recovery, which lets one new device of that same person in. In place of the note that an admin can stop it: here only an Owner or another device of that person can. this person = the Owner whose recovery code it is.</comment>
+  </data>
   <data name="team_change_role" xml:space="preserve">
     <value>Função</value>
     <comment>A change by the team’s admins that waits for another admin (TM7): the label before the role that a new person gets.</comment>
@@ -27810,6 +27846,10 @@ como ela deveria ser.</value>
     <value>Os lugares removidos ficam até {}. Nada é reembolsado.</value>
     <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): before the person agrees to fewer seats. {date} is a date, such as 24 January.</comment>
   </data>
+  <data name="team_seats_storage_less" xml:space="preserve">
+    <value>A partir de {0}, estão incluídos {1} de armazenamento. Se houver mais guardado, o resto é pago com créditos de computação. Sem créditos, não são aceites novos e-mails nem ficheiros.</value>
+    <comment>A Team's seats, before the person agrees to fewer seats: what the seats that stay include. {date} is a date, such as 24 January, {size} a size such as 30 GB</comment>
+  </data>
   <data name="team_seats_title" xml:space="preserve">
     <value>Lugares</value>
     <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): the title of the part with the seats, and the label of how many to buy.</comment>
@@ -27885,6 +27925,10 @@ como ela deveria ser.</value>
   <data name="team_storage_first" xml:space="preserve">
     <value>Uma equipa tem as suas definições, correio, sessões e ficheiros na URnetwork. Os seus estão agora nos seus próprios dispositivos. Primeiro são movidas as suas definições, e não paga nada antes de elas chegarem.</value>
     <comment>The Team plan (A4 in DESIGN-UI.md), above the button Continue, which opens the page Move storage. For a network whose storage is on its own devices. The settings move before the payment, the rest follows after it.</comment>
+  </data>
+  <data name="team_storage_included" xml:space="preserve">
+    <value>Armazenamento incluído: {}</value>
+    <comment>Where a Team is bought, on its seats' page, and when seats are added: the storage on URnetwork's servers that all its paid seats include together without credits. {size} is a size such as 40 GB</comment>
   </data>
   <data name="team_switch_effect" xml:space="preserve">
     <value>Isto termina a sua sessão em {} neste dispositivo. Pode voltar a mudar.</value>

@@ -2781,6 +2781,14 @@
     <value>אחרי זה אפשר להוציא עד גובה התקציב החדש.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An agent asks for more money to spend; the new amount stands on the page.</comment>
   </data>
+  <data name="approval_note_does_recover_owner" xml:space="preserve">
+    <value>המכשיר החדש יקבל גישה שלושה ימים אחרי תחילת השחזור, אלא אם בעלים או מכשיר אחר של אותו אדם יעצור אותו.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
+  </data>
+  <data name="approval_note_does_recover_signed" xml:space="preserve">
+    <value>המכשיר החדש יקבל גישה אחרי שיעברו שלושה ימים ומספיק מנהלים יחתמו, אלא אם בעלים או מנהל יעצור זאת.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with a recovery code, for a person who isn’t an Owner: what it takes until the new device gets in, a sentence under Recovery started.</comment>
+  </data>
   <data name="approval_note_does_replace_commits" xml:space="preserve">
     <value>הדחיפה הזאת מחליפה קומיטים שנמצאים עכשיו בשרת ה-Git.</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name, the first of a push that takes commits away on the git host (a forced push).</comment>
@@ -7260,6 +7268,10 @@
     <value>{0} מקבל מהמכשירים שלכם הודעות של עד {1} בלבד, וזו בגודל {2}. שלחו אל {0} הודעה קטנה יותר; הנמענים האחרים לא מושפעים.</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. The placeholder {domain} is the part of an email address after the @, such as example.com. The email is larger than that domain's mail server takes from this person's devices. {cap} is the most it takes and {size} is the email's size, such as 1.0 MB. Also what is said of a sent email that did not go there for the same reason.</comment>
   </data>
+  <data name="burner_check_upload" xml:space="preserve">
+    <value>השליחה אל {0} מעלה בערך {1}, כי השרת שלו לא מקבל דואר בחלקים.</value>
+    <comment>Writing an email in the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A line above the Send button about one receiving mail server that can't take an email in several pieces: this device then uploads much more than the email's own size, which matters on a mobile plan. {domain} is the part of the address after the @, such as example.com; {size} is an amount of data such as 12 MB.</comment>
+  </data>
   <data name="burner_choose_from" xml:space="preserve">
     <value>בחרו כתובת</value>
     <comment>Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. In the From field while none of the person's several addresses is chosen. A tap lists them.</comment>
@@ -8355,6 +8367,10 @@
   <data name="burner_outcome_queued_here" xml:space="preserve">
     <value>בשליחה…</value>
     <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. This device is sending it now.</comment>
+  </data>
+  <data name="burner_outcome_queued_here_size" xml:space="preserve">
+    <value>בשליחה… יועלו בערך {}.</value>
+    <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. This device is sending it now, and uploads about this much to do it. {size} is an amount of data such as 12 MB.</comment>
   </data>
   <data name="burner_outcome_queued_needs_computer" xml:space="preserve">
     <value>עדיין לא נשלחה. כדי לשלוח אותה צריך מחשב שמריץ את ur, עם דואר מופעל.</value>
@@ -10969,8 +10985,8 @@
     <comment>Compute plans, balance and storage (T7 and T63–T68). Switching writes the first value tokens for the second value. Reading the current cache costs the third value. Cached so far · the fourth value</comment>
   </data>
   <data name="compute_tier_team" xml:space="preserve">
-    <value>בתוכנית Team היתרה משותפת לדואר, אחסון וחיפוש והתשלום לפי שימוש.</value>
-    <comment>Compute plans, balance and storage (T7 and T63–T68). Team shares a balance for mail, storage and search and pays by usage.</comment>
+    <value>בתוכנית Team היתרה משותפת לדואר, לחיפוש ולאחסון שמעבר לכלול, והתשלום לפי שימוש.</value>
+    <comment>Compute plans, balance and storage (T7 and T63–T68). Team shares a balance for mail, search and the storage above what the plan includes, and pays by usage.</comment>
   </data>
   <data name="compute_tier_why" xml:space="preserve">
     <value>מודלים מרוחקים וסביבת הדואר המבודדת צריכים משאבי מחשוב.</value>
@@ -19642,6 +19658,22 @@
     <value>הנחיה</value>
     <comment>Android T25 to T27, a live plan and the steps in it. Steer This action opens a message to the reporting agent.</comment>
   </data>
+  <data name="plan_storage_beyond" xml:space="preserve">
+    <value>מה שמעבר לזה משולם מנקודות המחשוב.</value>
+    <comment>Below the storage a plan includes (plan_storage_included, plan_storage_pro, plan_storage_seat, team_storage_included): only what is stored above that costs credits</comment>
+  </data>
+  <data name="plan_storage_included" xml:space="preserve">
+    <value>{} של אחסון אצל URnetwork</value>
+    <comment>A line of a compute plan (Compute Mini, Pro, Ultra) on the plans' page: the storage on URnetwork's servers that the plan includes without credits. {size} is a size such as 10 GB</comment>
+  </data>
+  <data name="plan_storage_pro" xml:space="preserve">
+    <value>{} של אחסון אצל URnetwork, אחרי שמעבירים אליו את האחסון שלך. במכשירים שלך הוא חינם וללא הגבלה.</value>
+    <comment>A line of the network's own Pro plan on the plans' page. Its storage starts on the person's own devices and counts against the {size} (such as 10 GB) only once the person moved it to URnetwork's servers</comment>
+  </data>
+  <data name="plan_storage_seat" xml:space="preserve">
+    <value>{} של אחסון אצל URnetwork לכל מקום, משותף לכל הצוות</value>
+    <comment>A line of the Team plan, on the plans' page and where a Team is bought: the storage on URnetwork's servers that each paid seat adds without credits. All seats' storage is one pool that everyone in the team uses. {size} is a size such as 10 GB</comment>
+  </data>
   <data name="plan_terms_first_year_price" xml:space="preserve">
     <value>{0} לשנה הראשונה, ואחר כך {1} לשנה. אפשר לבטל בכל עת.</value>
     <comment>Plan picker terms line for the yearly plan with a first-year offer and no free trial (on Windows and Linux, the welcome offer's terms line when the plan has no trial). {first_year_price} and {yearly_price} are formatted prices, for example $39.99.</comment>
@@ -27095,6 +27127,10 @@
     <value>זה נחתם במפתח שחזור, ולכן השינוי ייכנס לתוקף לכל המוקדם שלושה ימים אחר כך, לא משנה כמה מנהלים חותמים. עד אז מנהל יכול לעצור אותו.</value>
     <comment>A change by the team’s admins that waits for another admin (TM7): why more signatures don’t hurry it.</comment>
   </data>
+  <data name="team_change_recovery_wait_owner" xml:space="preserve">
+    <value>זה נחתם בקוד השחזור של בעלים, ולכן ייכנס לתוקף אחרי שלושה ימים בלי חתימה נוספת. עד אז רק בעלים או מכשיר אחר של אותו אדם יכול לעצור זאת.</value>
+    <comment>A change that waits in a team (TM7): an Owner’s recovery, which lets one new device of that same person in. In place of the note that an admin can stop it: here only an Owner or another device of that person can. this person = the Owner whose recovery code it is.</comment>
+  </data>
   <data name="team_change_role" xml:space="preserve">
     <value>תפקיד</value>
     <comment>A change by the team’s admins that waits for another admin (TM7): the label before the role that a new person gets.</comment>
@@ -28683,6 +28719,10 @@
     <value>מקומות שהוסרו נשארים עד {}. אין החזר כספי.</value>
     <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): before the person agrees to fewer seats. {date} is a date, such as 24 January.</comment>
   </data>
+  <data name="team_seats_storage_less" xml:space="preserve">
+    <value>החל מ־{0} כלולים {1} של אחסון. אם שמור יותר מזה, השאר משולם מנקודות המחשוב. בלי נקודות, דואר וקבצים חדשים לא מתקבלים.</value>
+    <comment>A Team's seats, before the person agrees to fewer seats: what the seats that stay include. {date} is a date, such as 24 January, {size} a size such as 30 GB</comment>
+  </data>
   <data name="team_seats_title" xml:space="preserve">
     <value>מקומות</value>
     <comment>A Team's seats (TM1 to TM3 in DESIGN-UI.md): the title of the part with the seats, and the label of how many to buy.</comment>
@@ -28758,6 +28798,10 @@
   <data name="team_storage_first" xml:space="preserve">
     <value>ההגדרות, הדואר, השיחות והקבצים של צוות נמצאים אצל URnetwork. שלך נמצאים עכשיו במכשירים שלך. ההגדרות שלך עוברות קודם, ולא משלמים כלום לפני שהן הגיעו.</value>
     <comment>The Team plan (A4 in DESIGN-UI.md), above the button Continue, which opens the page Move storage. For a network whose storage is on its own devices. The settings move before the payment, the rest follows after it.</comment>
+  </data>
+  <data name="team_storage_included" xml:space="preserve">
+    <value>אחסון כלול: {}</value>
+    <comment>Where a Team is bought, on its seats' page, and when seats are added: the storage on URnetwork's servers that all its paid seats include together without credits. {size} is a size such as 40 GB</comment>
   </data>
   <data name="team_switch_effect" xml:space="preserve">
     <value>הפעולה תנתק אתכם מ־{} במכשיר הזה. אפשר לעבור חזרה.</value>
