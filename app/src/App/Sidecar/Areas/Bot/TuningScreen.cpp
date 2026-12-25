@@ -104,9 +104,9 @@ class TuningScreen final : public ControllerScreen<Controller, Snapshot> {
     opened_->Set(openKey_);
     if (!openKey_.empty()) model_ = Loading();
     modelHolder_ = &Hold<Model, ModelSnapshot>(
-        [opened = opened_](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+        [opened = opened_, on = openedOn_](const urnet::Sidecar& sidecar, const urnet::Api& api) {
           const std::string key = opened->Get();
-          return key.empty() ? Model{} : sidecar.openModelTuningViewController(api, key);
+          return key.empty() ? Model{} : sidecar.openModelTuningViewControllerOn(api, on->Get(), key);
         },
         [this](const ModelSnapshot* snapshot) { TakeModel(snapshot); });
   }
@@ -114,6 +114,7 @@ class TuningScreen final : public ControllerScreen<Controller, Snapshot> {
   // A preview with a model's page open.
   void ShowModelSample(const Snapshot& list, const std::string& key, const ModelSnapshot& model) {
     openKey_ = key;
+    openedOn_->Set(list.device_key);
     ShowSample(list);
     TakeModel(&model);
   }
@@ -128,6 +129,8 @@ class TuningScreen final : public ControllerScreen<Controller, Snapshot> {
     shown_ = *snapshot;
     // the list holds the rows
     shown_->rows.reset();
+    // a model's page is of the computer that it was opened on
+    if (!openKey_.empty() && openedOn_->Get() != shown_->device_key) CloseModel();
     list_.ShowHead(Head());
     list_.Show(snapshot->list, snapshot->rows);
     DrawModel();
@@ -147,7 +150,8 @@ class TuningScreen final : public ControllerScreen<Controller, Snapshot> {
     const Snapshot& now = *shown_;
     std::vector<kit::Item> head;
     head.push_back({.key = "line", .part = kit::Note{now.runs_here ? Loc("tuning_line") : Loc("tuning_elsewhere")}});
-    kit::Item read = ReadItem(&now, Words());
+    AddDevices(head, now);
+    kit::Item read = ReadItem(&now, WordsOf(now.read, now.device_name));
     std::get<kit::Read>(read.part).skeletonRowCount = 6;
     head.push_back(std::move(read));
     if (!HasContent(now)) return head;
@@ -165,6 +169,58 @@ class TuningScreen final : public ControllerScreen<Controller, Snapshot> {
     return head;
   }
 
+  // Which computer plays the runs. Its keys stay there; the settings found are the person's
+  // on all of them.
+  void AddDevices(std::vector<kit::Item>& head, const Snapshot& now) {
+    const auto& devices = ValuesOf(now.devices);
+    if (!devices.empty() || !now.device_key.empty()) {
+      kit::Choice choice{.name = Loc("bot_agent_runs_on"),
+                         .options = {{.key = "", .label = Loc("bot_run_this_device")}},
+                         .chosenKey = now.device_key,
+                         .chosen = [this](const std::string& key) { SetDevice(key); }};
+      for (const auto& device : devices) {
+        hstring state = DeniedWords(device.denied_by);
+        if (state.empty() && device.status == urnet::SidecarHarnessNotAnswering) {
+          state = Loc("remote_harnesses_state_not_answering");
+        }
+        choice.options.push_back({.key = device.key, .label = DeviceName(device.name), .supporting = state});
+      }
+      head.push_back({.key = "devices-title", .part = kit::SectionTitle{Loc("bot_agent_runs_on")}});
+      head.push_back({.key = "devices", .part = std::move(choice)});
+    }
+    if (const hstring denied = DeniedWords(now.devices_denied_by); !denied.empty()) {
+      head.push_back({.key = "devices-denied", .part = kit::Note{denied}});
+    }
+    AddUnreachable(head, now);
+  }
+
+  // The page shows what that computer said last.
+  template <class Shown>
+  static void AddUnreachable(std::vector<kit::Item>& items, const Shown& now) {
+    if (!now.unreachable || !HasContentOf(now.read)) return;
+    hstring why = TuningUnreachableWords(now.read->error_id, now.device_name);
+    if (why.empty()) why = TuningUnreachableWords(urnet::SidecarThreadLinkNotAnswering, now.device_name);
+    items.push_back(MessageItem("unreachable", why));
+  }
+  static bool HasContentOf(const std::optional<urnet::SidecarReadState>& read) {
+    return read && read->state == urnet::SidecarReadContent;
+  }
+
+  static ReadWords WordsOf(const std::optional<urnet::SidecarReadState>& read, const std::string& device) {
+    ReadWords words = Words();
+    if (!read || device.empty()) return words;
+    if (const hstring why = TuningUnreachableWords(read->error_id, device); !why.empty()) {
+      words.failed = words.unavailable = words.notAllowed = std::wstring(why);
+    }
+    return words;
+  }
+
+  void SetDevice(const std::string& key) {
+    if (shown_ && shown_->device_key == key) return;
+    if (!openKey_.empty()) CloseModel();
+    Act([key](const Controller& c) { c.setDevice(key); });
+  }
+
   kit::Row RowOf(const Row& row) {
     kit::Row shown{.key = row.key, .title = NameText(row.name), .end = kit::End::Go()};
     hstring state;
@@ -173,7 +229,7 @@ class TuningScreen final : public ControllerScreen<Controller, Snapshot> {
       state = TuningRunsWords(row.runs, row.likely_all);
     } else if (row.state == urnet::SidecarTuningPaused) {
       shown.end = kit::End::Go(kit::Dot::Waiting, Loc("burner_paused"));
-      state = TuningPauseWords(row.pause_id, row.until_millis);
+      state = TuningPauseWords(row.pause_id, row.until_millis, shown_ ? shown_->device_name : std::string());
     } else if (row.state == urnet::SidecarTuningBetter) {
       state = Loc("tuning_better");
     } else if (row.state == urnet::SidecarTuningNoBetter) {
@@ -204,12 +260,14 @@ class TuningScreen final : public ControllerScreen<Controller, Snapshot> {
     Forget();
     openKey_ = key;
     openName_ = name;
+    const std::string on = shown_ ? shown_->device_key : std::string();
     opened_->Set(key);
+    openedOn_->Set(on);
     model_ = Loading();
     const auto attached = host().attached();
     if (modelHolder_ && attached) {
       modelHolder_->Open(
-          [attached, key] { return attached->sidecar.openModelTuningViewController(*attached->api, key); });
+          [attached, on, key] { return attached->sidecar.openModelTuningViewControllerOn(*attached->api, on, key); });
     }
     DrawModel();
   }
@@ -298,20 +356,31 @@ class TuningScreen final : public ControllerScreen<Controller, Snapshot> {
   std::vector<kit::Item> ModelItems(const ModelSnapshot* now) {
     std::vector<kit::Item> items;
     if (now && !now->full_name.empty()) items.push_back({.key = "full", .part = kit::Note{NameText(now->full_name)}});
+    // before anything starts there, the page names the computer
+    if (now && !now->device_key.empty()) {
+      items.push_back({.key = "runs-on",
+                       .part = kit::Facts{{kit::Fact{Loc("bot_agent_runs_on"), DeviceName(now->device_name)}}}});
+      AddUnreachable(items, *now);
+    }
     // the form that is over the page says its own, and a limit's field too
     if (now && !now->failed_act.empty() && !now->start && !IsLimitWrong(*now)) {
       items.push_back(NoticeItem("failed", TuningFailedWords(*now), kit::Tone::Danger, ClearsFailed()));
     }
     items.push_back(ModelRead(now ? now->read : std::nullopt,
-                              {.empty = std::wstring(Loc("picker_group_gone")),
-                               .failed = std::wstring(Loc("models_unread"))},
+                              ModelWords(now),
                               Runs([](const Model& m) { m.refresh(); })));
     if (!now || !now->read || now->read->state != urnet::SidecarReadContent) return items;
     AddState(items, *now);
     if (now->result) AddResult(items, *now, *now->result);
     AddInUse(items, *now);
-    if (!now->tuning_id.empty() && now->state != urnet::SidecarTuningRunning) AddForget(items, *now);
+    if (now->can_forget) AddForget(items, *now);
     return items;
+  }
+
+  static ReadWords ModelWords(const ModelSnapshot* now) {
+    ReadWords words = now ? WordsOf(now->read, now->device_name) : Words();
+    words.empty = std::wstring(Loc("picker_group_gone"));
+    return words;
   }
 
   // Where the model stands, and the one thing to do next.
@@ -327,7 +396,9 @@ class TuningScreen final : public ControllerScreen<Controller, Snapshot> {
                .words = TuningProgressWords(progress, running),
                .activity = running ? Loc("bot_harnesses_working") : hstring{}}});
     }
-    if (paused) items.push_back(MessageItem("paused", TuningPauseWords(now.pause_id, now.until_millis)));
+    if (paused) {
+      items.push_back(MessageItem("paused", TuningPauseWords(now.pause_id, now.until_millis, now.device_name)));
+    }
     if (now.state == urnet::SidecarTuningElsewhere) {
       items.push_back({.key = "elsewhere", .part = kit::Note{Loc("tuning_elsewhere")}});
     } else if (now.state == urnet::SidecarTuningCannot) {
@@ -342,12 +413,13 @@ class TuningScreen final : public ControllerScreen<Controller, Snapshot> {
       AddGoOn(items, now);
     } else if (now.state == urnet::SidecarTuningReady) {
       items.push_back({.key = "line", .part = kit::Note{Loc("tuning_line")}});
-      const hstring pays = TuningPaysWords(now.pays, now.plan_name);
+      const hstring pays = TuningPaysWords(now.pays, now.plan_name, now.device_name);
       if (!pays.empty()) items.push_back({.key = "pays", .part = kit::Note{pays}});
     } else {
       AddVerdict(items, now);
     }
-    if (!now.busy_name.empty()) {
+    // what failed says it already
+    if (!now.busy_name.empty() && now.failed_reason != urnet::SidecarTuningBusy) {
       items.push_back({.key = "busy", .part = kit::Note{Say("tuning_busy", InSentence(now.busy_name))}});
     }
     // the page's one filled button, unless something found or Continue stands over it
@@ -379,6 +451,12 @@ class TuningScreen final : public ControllerScreen<Controller, Snapshot> {
   void AddGoOn(std::vector<kit::Item>& items, const ModelSnapshot& now) {
     if (!GoesOn(now)) return;
     if (now.needs_limit) AddLimit(items, goOn_, now.progress && now.progress->charged, IsLimitWrong(now));
+    if (now.progress && now.progress->charged) {
+      items.push_back(
+          {.key = "cost-left",
+           .part = kit::Facts{{kit::Fact{Loc("tuning_cost_left"), TuningCostWords(now.progress->likely_nano_usd,
+                                                                                  now.progress->most_nano_usd)}}}});
+    }
     AddAct(items, "go-on",
            {.label = Loc("continue_txt"),
             .run =
@@ -544,11 +622,9 @@ class TuningScreen final : public ControllerScreen<Controller, Snapshot> {
                                     Runs([](const Model& m) { m.openStart(); })));
     if (start.read && start.read->state == urnet::SidecarReadContent) {
       kit::Facts facts;
+      if (!now.device_key.empty()) facts.facts.push_back({Loc("bot_agent_runs_on"), DeviceName(now.device_name)});
       if (start.charged) {
-        facts.facts.push_back(
-            {Loc("cloud_cost"),
-             Say("tuning_about_most", InSentence(kit::MoneyText(start.likely_nano_usd, kit::MoneyForm::Balance)),
-                 InSentence(kit::MoneyText(start.most_nano_usd, kit::MoneyForm::Balance)))});
+        facts.facts.push_back({Loc("cloud_cost"), TuningCostWords(start.likely_nano_usd, start.most_nano_usd)});
       }
       if (0 < start.likely_seconds) {
         facts.facts.push_back(
@@ -557,7 +633,7 @@ class TuningScreen final : public ControllerScreen<Controller, Snapshot> {
       facts.facts.push_back(
           {Loc("bot_runs"), Say("tuning_about_most", CountIn(start.likely_runs), CountIn(start.most_runs))});
       sheet.items.push_back({.key = "takes", .part = std::move(facts)});
-      const hstring pays = TuningPaysWords(now.pays, now.plan_name);
+      const hstring pays = TuningPaysWords(now.pays, now.plan_name, now.device_name);
       if (!pays.empty()) sheet.items.push_back({.key = "pays", .part = kit::Note{pays}});
       if (start.guess) sheet.items.push_back({.key = "guess", .part = kit::Note{Loc("tuning_guess")}});
       AddLimit(sheet.items, begin_, start.charged, invalid);
@@ -571,7 +647,7 @@ class TuningScreen final : public ControllerScreen<Controller, Snapshot> {
     // other amounts, or that something else pays, are another question; the limit that the
     // person types isn't
     sheet.asked = now.tuning_id + "\n" + (start.read ? start.read->state : std::string()) + "\n" + now.pays + "\n" +
-                  now.plan_name;
+                  now.plan_name + "\n" + now.device_key;
     for (const int64_t amount : {start.likely_nano_usd, start.most_nano_usd, start.likely_runs, start.most_runs}) {
       sheet.asked += "\n" + std::to_string(amount);
     }
@@ -684,6 +760,8 @@ class TuningScreen final : public ControllerScreen<Controller, Snapshot> {
   std::string openKey_;
   std::string openName_;
   const std::shared_ptr<KeptText> opened_ = std::make_shared<KeptText>();
+  // the computer it was opened on, "" for this one
+  const std::shared_ptr<KeptText> openedOn_ = std::make_shared<KeptText>();
   ControllerHolder<Model, ModelSnapshot>* modelHolder_ = nullptr;
   std::optional<ModelSnapshot> model_;
   Limit begin_;
@@ -758,6 +836,8 @@ urnet::SidecarTuningProgress SampleProgress(int64_t runs, int64_t left, int64_t 
   progress.likely_runs = left;
   progress.likely_seconds = seconds;
   progress.charged = true;
+  progress.likely_nano_usd = 3'300'000'000;
+  progress.most_nano_usd = 9'000'000'000;
   progress.used = used;
   progress.limit = 25'000'000'000;
   return progress;
@@ -800,6 +880,7 @@ ModelSnapshot SampleRunning() {
 ModelSnapshot SamplePaused() {
   ModelSnapshot model = SampleOf("GLM 5", urnet::SidecarTuningPaused);
   model.tuning_id = "tuning-2";
+  model.can_forget = true;
   model.progress = SampleProgress(212, 88, 0, 24'800'000'000);
   model.pause_id = urnet::SidecarTuningPauseLimit;
   model.can_go_on = true;
@@ -813,6 +894,7 @@ ModelSnapshot SamplePaused() {
 ModelSnapshot SampleBetter() {
   ModelSnapshot model = SampleOf("DeepSeek V4", urnet::SidecarTuningBetter);
   model.tuning_id = "tuning-3";
+  model.can_forget = true;
   model.can_open_start = true;
   Result result;
   result.tuning_id = model.tuning_id;
@@ -880,6 +962,24 @@ void AddTuning(Areas& areas) {
       return screen;
     });
   };
+  // another computer of the person, which answers, and one that doesn't any more
+  Snapshot there = SampleList();
+  there.devices = urnet::SidecarTuningDeviceList{{"device:1", "Studio", urnet::SidecarHarnessReady, ""},
+                                                 {"device:2", "Work laptop", urnet::SidecarHarnessNotAnswering, ""}};
+  AddBotPreview(areas, "bot.tuning-devices", {}, MakesSample<TuningScreen>(there));
+  there.device_key = "device:2";
+  there.device_name = "Work laptop";
+  there.unreachable = true;
+  AddBotPreview(areas, "bot.tuning-unreachable", {}, MakesSample<TuningScreen>(there));
+  AddBotPreview(areas, "bot.tuning-there", {}, [there](const ScreenContext& context) {
+    ModelSnapshot model = SamplePaused();
+    model.device_key = there.device_key;
+    model.device_name = there.device_name;
+    model.can_forget = false;
+    auto screen = std::make_shared<TuningScreen>(context);
+    screen->ShowModelSample(there, "model:" + model.name, model);
+    return screen;
+  });
   add("bot.tuning-ready", SampleReady());
   add("bot.tuning-start", SampleStart(true));
   add("bot.tuning-start-runs", SampleStart(false));
