@@ -1570,7 +1570,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a commit's id: where the branch or the tag stands on the git host once the push is made.</comment>
   </data>
   <data name="approval_field_commit_files" xml:space="preserve">
-    <value>پرونده‌های آمادهٔ کامیت</value>
+    <value>فایل‌های آمادهٔ کامیت</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before the paths of the files that would be committed, or None.</comment>
   </data>
   <data name="approval_field_commit_now" xml:space="preserve">
@@ -1682,23 +1682,23 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before the name of an import that URnetwork lists and has checked.</comment>
   </data>
   <data name="approval_field_file" xml:space="preserve">
-    <value>پرونده</value>
+    <value>فایل</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a file’s path.</comment>
   </data>
   <data name="approval_field_file_names" xml:space="preserve">
-    <value>نام پرونده‌ها</value>
+    <value>نام فایل‌ها</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. The request is to send an email. Before the names of the files that go with it, separated by commas.</comment>
   </data>
   <data name="approval_field_file_size" xml:space="preserve">
-    <value>اندازهٔ پرونده</value>
+    <value>اندازهٔ فایل</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a size, such as 2 KB.</comment>
   </data>
   <data name="approval_field_file_text" xml:space="preserve">
-    <value>متن پرونده</value>
+    <value>متن فایل</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the whole text of a file that would be sent.</comment>
   </data>
   <data name="approval_field_file_type" xml:space="preserve">
-    <value>نوع پرونده</value>
+    <value>نوع فایل</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before Text or Picture: what kind of file is attached.</comment>
   </data>
   <data name="approval_field_filed_by" xml:space="preserve">
@@ -1706,11 +1706,11 @@
     <comment>Pending approvals, one item: who asked</comment>
   </data>
   <data name="approval_field_files" xml:space="preserve">
-    <value>پرونده‌ها</value>
+    <value>فایل‌ها</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. The request is to send an email. Before how many files go with it and how large they are together, for example 2 and 4 KB.</comment>
   </data>
   <data name="approval_field_files_unnamed" xml:space="preserve">
-    <value>پرونده‌های دیگری که نامشان اینجا نیامده است</value>
+    <value>فایل‌های دیگری که نامشان اینجا نیامده است</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. The request is to send an email. Shown below approval_field_file_names where so many files go with the email that not all of them are named there. Before the number of files that aren’t named.</comment>
   </data>
   <data name="approval_field_finding" xml:space="preserve">
@@ -1758,7 +1758,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: how many agents the shared program has.</comment>
   </data>
   <data name="approval_field_holds_file_reads" xml:space="preserve">
-    <value>پرونده‌های خوانده‌شده توسط عامل‌ها</value>
+    <value>فایل‌های خوانده‌شده توسط عامل‌ها</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. program = a saved set of AI agents with a goal and a schedule. Before a number: how often the agents read a file, whose text the share then holds.</comment>
   </data>
   <data name="approval_field_holds_files" xml:space="preserve">
@@ -2082,7 +2082,7 @@
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Under For support: the id of the repository that holds what would change.</comment>
   </data>
   <data name="approval_field_restored" xml:space="preserve">
-    <value>پرونده‌های بازگردانده‌شده</value>
+    <value>فایل‌های بازگردانده‌شده</value>
     <comment>Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the paths of the files that would be put back as they were.</comment>
   </data>
   <data name="approval_field_restored_run" xml:space="preserve">
@@ -2330,7 +2330,7 @@
     <comment>Settings &gt; Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. The phone takes no face or finger after too many failed tries, until its passcode is entered.</comment>
   </data>
   <data name="approval_key_locked_out_computer" xml:space="preserve">
-    <value>تلاش‌ها بیش از حد بود. کامپیوتر را قفل کنید، با گذرواژه‌تان باز کنید و دوباره امتحان کنید.</value>
+    <value>تلاش‌ها بیش از حد بود. رایانه را قفل کنید، با گذرواژه‌تان باز کنید و دوباره امتحان کنید.</value>
     <comment>Settings &gt; Privacy and the approvals on the Mac: the computer refused the check of the person's finger or password for the approval key after too many wrong tries. approval_key_locked_out is the same on a phone. On Windows it is Windows Hello that takes no more tries.</comment>
   </data>
   <data name="approval_key_locked_out_pin" xml:space="preserve">
@@ -2350,7 +2350,7 @@
     <comment>Settings &gt; Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). The same on Android 8 to 10, which can tie one approval to a fingerprint alone, not to a PIN, pattern or password.</comment>
   </data>
   <data name="approval_key_no_hello" xml:space="preserve">
-    <value>Windows Hello در این کامپیوتر راه‌اندازی نشده است. در تنظیمات Windows یک پین، چهره یا انگشت خود را ثبت کنید و دوباره امتحان کنید.</value>
+    <value>Windows Hello در این رایانه راه‌اندازی نشده است. در تنظیمات Windows یک پین، چهره یا انگشت خود را ثبت کنید و دوباره امتحان کنید.</value>
     <comment>Settings &gt; Privacy on Windows, in the approval key's place, with Retry: the computer has no PIN, face or fingerprint set up in Windows Hello, so Windows can't check that it's the person, and no key can be made. approval_key_no_passcode is the same on the iPhone. Windows Hello is the name in Windows' Settings and stays as it is.</comment>
   </data>
   <data name="approval_key_no_passcode" xml:space="preserve">
@@ -2370,11 +2370,11 @@
     <comment>Settings &gt; Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. What it is for, before the person adds one.</comment>
   </data>
   <data name="approval_key_none_computer" xml:space="preserve">
-    <value>با یک کلید، این کامپیوتر پس از بررسی انگشت یا گذرواژهٔ شما می‌تواند خودش تغییرات را تأیید کند.</value>
+    <value>با یک کلید، این رایانه پس از بررسی انگشت یا گذرواژهٔ شما می‌تواند خودش تغییرات را تأیید کند.</value>
     <comment>Settings &gt; Privacy on the Mac, the approval key: a key in the computer itself that confirms what the person approves, after their finger (Touch ID) or the password of their account on the computer. What it is for, before the person adds one, and in the question before it is added. approval_key_none is the same on a phone.</comment>
   </data>
   <data name="approval_key_none_hello" xml:space="preserve">
-    <value>با یک کلید، این کامپیوتر پس از آن‌که Windows چهره، انگشت یا پین شما را بررسی کرد، می‌تواند خودش تغییرات را تأیید کند.</value>
+    <value>با یک کلید، این رایانه پس از آن‌که Windows چهره، انگشت یا پین شما را بررسی کرد، می‌تواند خودش تغییرات را تأیید کند.</value>
     <comment>Settings &gt; Privacy on Windows, the approval key: a key that Windows Hello keeps on this computer and that confirms what the person approves, after their face, finger or PIN. What it is for, before the person adds one, and first in the question before it is added. approval_key_none_computer is the same on the Mac. PIN is the word Windows uses in Settings.</comment>
   </data>
   <data name="approval_key_none_lock" xml:space="preserve">
@@ -2566,7 +2566,7 @@
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. Event = an entry of a calendar.</comment>
   </data>
   <data name="approval_note_check_file" xml:space="preserve">
-    <value>از یک پرونده نام می‌برد.</value>
+    <value>از یک فایل نام می‌برد.</value>
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. For example a file on the person’s computer.</comment>
   </data>
   <data name="approval_note_check_hidden" xml:space="preserve">
@@ -2765,6 +2765,22 @@
     <value>پس از این می‌توان تا سقف بودجهٔ جدید خرج کرد.</value>
     <comment>Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An agent asks for more money to spend; the new amount stands on the page.</comment>
   </data>
+  <data name="approval_note_does_recover_ask" xml:space="preserve">
+    <value>کسی از کد بازیابی این شخص استفاده کرده است. از راه دیگری از خودش بپرسید که آیا کار او بوده است.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with another person’s recovery code, and of the device that it wants to let in: the first sentence. this person = the one whose code it is, named on the page where known. A thief may have the code, so the reader asks the person directly, for example by phone, and not through this network.</comment>
+  </data>
+  <data name="approval_note_does_recover_cosign" xml:space="preserve">
+    <value>دستگاه جدید وقتی دسترسی پیدا می‌کند که سه روز گذشته باشد و مدیران کافی امضا کرده باشند، مگر اینکه یک مالک یا دستگاه دیگری از همین شخص جلوی آن را بگیرد.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, where the code alone isn’t enough, for example because a newer recovery with the same code waits: what it takes until the new device gets in, a sentence under Recovery started. this person = the Owner whose code it is.</comment>
+  </data>
+  <data name="approval_note_does_recover_from" xml:space="preserve">
+    <value>دستگاه از این زمان می‌تواند دسترسی پیدا کند: {}.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started, and of the device that it wants to let in: the last sentence. {time} is a date and a time as the app writes them, three days after the recovery started. The device can’t get in before it; it may take signatures too, which another sentence says.</comment>
+  </data>
+  <data name="approval_note_does_recover_mine" xml:space="preserve">
+    <value>کسی از کد بازیابی شما استفاده کرده است. اگر شما نبوده‌اید، باید پیش از آنکه دستگاه دسترسی پیدا کند جلوی آن گرفته شود.</value>
+    <comment>Pending approvals, the page of a recovery that somebody started (Recovery started), on another device of the person whose recovery code was used: the first sentence. It may be the person who did it, or a thief. The device is the new one that the recovery lets in.</comment>
+  </data>
   <data name="approval_note_does_recover_owner" xml:space="preserve">
     <value>دستگاه جدید سه روز پس از آغاز بازیابی دسترسی پیدا می‌کند، مگر اینکه یک مالک یا دستگاه دیگری از همین شخص جلوی آن را بگیرد.</value>
     <comment>Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code: what happens if nobody stops it, a sentence under Recovery started. this person = the Owner whose code it is. An Owner of the network or another device of that same person can stop it; an admin can’t.</comment>
@@ -2890,11 +2906,11 @@
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. A host of the request has letters outside a to z, such as ü or Cyrillic ones, which can look like another host’s. The page writes it in its encoded form, which begins with xn--. The host stands on a line of its own under the sentence, never in it.</comment>
   </data>
   <data name="approval_note_import_offline" xml:space="preserve">
-    <value>در محیط امن خودش و بدون اینترنت اجرا می‌شود.</value>
+    <value>در محفظهٔ امن خودش و بدون اینترنت اجرا می‌شود.</value>
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own.</comment>
   </data>
   <data name="approval_note_import_online" xml:space="preserve">
-    <value>در محیط امن خودش اجرا می‌شود و مانند دیگر محیط‌های امن شما از اینترنت شبکهٔ شما استفاده می‌کند.</value>
+    <value>در محفظهٔ امن خودش اجرا می‌شود و مانند دیگر محفظه‌های امن شما از اینترنت شبکهٔ شما استفاده می‌کند.</value>
     <comment>Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. The person would import skills from somebody else’s repository, which run in an enclave of their own.</comment>
   </data>
   <data name="approval_note_import_reads_all" xml:space="preserve">
@@ -5835,7 +5851,7 @@
     <comment>What the Bot left open, and finishing or dropping it (T35 to T37): a group.</comment>
   </data>
   <data name="bot_thr_commit_files" xml:space="preserve">
-    <value>پرونده‌های آمادهٔ کامیت</value>
+    <value>فایل‌های آمادهٔ کامیت</value>
     <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
   </data>
   <data name="bot_thr_commits" xml:space="preserve">
@@ -5911,7 +5927,7 @@
     <comment>What the Bot left open, and finishing or dropping it (T35 to T37): one git stash that a drop archives.</comment>
   </data>
   <data name="bot_thr_files" xml:space="preserve">
-    <value>پرونده‌ها</value>
+    <value>فایل‌ها</value>
     <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
   </data>
   <data name="bot_thr_finish" xml:space="preserve">
@@ -5939,7 +5955,7 @@
     <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
   </data>
   <data name="bot_thr_ignored" xml:space="preserve">
-    <value>پرونده‌های نادیده‌گرفته، بایگانی نمی‌شوند</value>
+    <value>فایل‌های نادیده‌گرفته، بایگانی نمی‌شوند</value>
     <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
   </data>
   <data name="bot_thr_kept_unread" xml:space="preserve">
@@ -5963,7 +5979,7 @@
     <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
   </data>
   <data name="bot_thr_note_archived" xml:space="preserve">
-    <value>به‌جز پرونده‌های نادیده‌گرفته، {0} روز بایگانی می‌شود. تنها {1} می‌تواند آن را بازیابی کند.</value>
+    <value>به‌جز فایل‌های نادیده‌گرفته، {0} روز بایگانی می‌شود. تنها {1} می‌تواند آن را بازیابی کند.</value>
     <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
   </data>
   <data name="bot_thr_note_continue" xml:space="preserve">
@@ -5979,7 +5995,7 @@
     <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
   </data>
   <data name="bot_thr_note_pull_dropped" xml:space="preserve">
-    <value>تنها این مورد را کنار می‌گذارد، نه شاخه یا پرونده‌ای. تا {} روز می‌توانید بازیابی کنید.</value>
+    <value>تنها این مورد را کنار می‌گذارد، نه شاخه یا فایلی. تا {} روز می‌توانید بازیابی کنید.</value>
     <comment>What the Bot left open, and finishing or dropping it (T35 to T37).</comment>
   </data>
   <data name="bot_thr_note_pull_left" xml:space="preserve">
@@ -8257,7 +8273,7 @@
     <comment>Burner, a product name, is the app's private email and password manager. Beside a new random password, a switch for the kind of characters it is made of, along with small letters. Digits.</comment>
   </data>
   <data name="burner_password_rules" xml:space="preserve">
-    <value>تغییر قاعده‌ها</value>
+    <value>تغییر قانون‌ها</value>
     <comment>Burner, a product name, is the app's private email and password manager. Under a new password that the app drew for a login. A button that opens what it is made of: its length, and whether it has capitals, numbers and symbols.</comment>
   </data>
   <data name="burner_password_symbols" xml:space="preserve">
@@ -10041,7 +10057,7 @@
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a coin was chosen to pay for credit with, and the amount was lowered to the most a coin may pay at once.</comment>
   </data>
   <data name="compute_for_enclaves" xml:space="preserve">
-    <value>برای انکلیوها</value>
+    <value>برای محفظه‌های امن</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: enclaves, private servers the network runs for its agents.</comment>
   </data>
   <data name="compute_for_models" xml:space="preserve">
@@ -10111,6 +10127,10 @@
   <data name="compute_launch_name_needed" xml:space="preserve">
     <value>ابتدا برای محفظه نامی بگذارید.</value>
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: the new enclave has no name yet.</comment>
+  </data>
+  <data name="compute_launch_no_room" xml:space="preserve">
+    <value>شبکه‌ای با طرح رایگان نمی‌تواند از ما رایانهٔ ابری اجاره کند، چون تأییدهایش روی دستگاه‌های خودتان می‌ماند. می‌توانید یکی را در حساب Google Cloud یا AWS خودتان راه‌اندازی کنید.</value>
+    <comment>The sheet that starts an enclave (T67 in DESIGN-UI.md), a private cloud computer: in place of the list of sellers, and as the reason why the button is off, for a network on the free plan. Its approvals are kept on the person's own devices, where our servers can't check them, so we rent it no machine. The person can still use an account of their own at Google Cloud or AWS.</comment>
   </data>
   <data name="compute_launch_no_sellers" xml:space="preserve">
     <value>اکنون هیچ فروشنده‌ای این ماشین را ارائه نمی‌کند.</value>
@@ -10405,7 +10425,7 @@
     <comment>The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the list of plans couldn't be read. A Retry button is beside it.</comment>
   </data>
   <data name="compute_plans_include" xml:space="preserve">
-    <value>هر کدام شامل Pro و محیط ایزولهٔ ایمیل برای کل ماه است.</value>
+    <value>هر کدام شامل Pro و محفظهٔ امن ایمیل برای کل ماه است.</value>
     <comment>The plan sheet (T63 in DESIGN-UI.md): one line above the three compute plans to choose from, for what every one of them includes. Pro is UR Pro, the plan without compute. The mail enclave is the protected computer that indexes the person's mail.</comment>
   </data>
   <data name="compute_plans_title" xml:space="preserve">
@@ -15442,7 +15462,7 @@
     <comment>Android Go apps (T73 to T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why nothing was done.</comment>
   </data>
   <data name="go_app_error_rules" xml:space="preserve">
-    <value>قواعد شبکهٔ شما این را اجازه نمی‌دهد.</value>
+    <value>قوانین شبکهٔ شما این را اجازه نمی‌دهد.</value>
     <comment>Android Go apps (T75, T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. Why nothing was published.</comment>
   </data>
   <data name="go_app_errors" xml:space="preserve">
@@ -17601,7 +17621,7 @@
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. A way: the calls leave from this phone itself.</comment>
   </data>
   <data name="models_exits_enclave" xml:space="preserve">
-    <value>{}، محیط ایزولهٔ شما</value>
+    <value>{}، محفظهٔ امن شما</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. A way: one of the person's enclaves by its name {name}.</comment>
   </data>
   <data name="models_exits_exit" xml:space="preserve">
@@ -17621,7 +17641,7 @@
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under This device on the web app ur.io, where it cannot be picked: a web page opens no connection of its own. ur.io is a domain name.</comment>
   </data>
   <data name="models_exits_refused_policy" xml:space="preserve">
-    <value>خط‌مشی تیم شما این را مجاز نمی‌داند</value>
+    <value>سیاست تیم شما این را مجاز نمی‌داند</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under a way that cannot be picked: the Team's compute policy does not allow it.</comment>
   </data>
   <data name="models_exits_row" xml:space="preserve">
@@ -17633,7 +17653,7 @@
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under This device: what the AI company sees. With the phone's VPN on, the call goes through the VPN.</comment>
   </data>
   <data name="models_exits_sees_enclave" xml:space="preserve">
-    <value>شرکت نشانی محیط ایزولهٔ شما را می‌بیند</value>
+    <value>شرکت نشانی محفظهٔ امن شما را می‌بیند</value>
     <comment>The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under an enclave: what the AI company sees.</comment>
   </data>
   <data name="models_exits_sees_exit" xml:space="preserve">
@@ -19315,7 +19335,7 @@
     <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after Disconnect, when the company still has the login on record. {company} is the company's name, such as OpenAI.</comment>
   </data>
   <data name="plans_error_stopped" xml:space="preserve">
-    <value>این محیط امن متوقف است.</value>
+    <value>این محفظهٔ امن متوقف است.</value>
     <comment>Account &gt; Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: for an enclave (a private server) that is stopped, so nothing can be done on it.</comment>
   </data>
   <data name="plans_failed" xml:space="preserve">
@@ -23157,6 +23177,10 @@
     <value>بخشی از آنچه این دستگاه ذخیره کرده خوانده نمی‌شود. در حال تلاش دوباره…</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. A file the sidecar saved on this device is damaged, so it cannot connect; it tries again later.</comment>
   </data>
+  <data name="sidecar_state_team_unpaid" xml:space="preserve">
+    <value>هزینهٔ این تیم هنوز پرداخت نشده است. وقتی طرح Team داشته باشد، می‌توانید این دستگاه را راه‌اندازی کنید.</value>
+    <comment>In place of Burner, Bot or the page that sets up a device: this would be the first device of a network that was made a team, and nobody has bought its Team plan yet. Nothing was set up. The person who reads it may be the owner or anybody else in the team.</comment>
+  </data>
   <data name="sidecar_state_unavailable" xml:space="preserve">
     <value>در حال حاضر در دسترس نیست</value>
     <comment>The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. The sidecar cannot run here for a reason the app has no other words for.</comment>
@@ -24808,7 +24832,7 @@
     <comment>Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on a confidential VM (a sealed machine) in the person's own Google Cloud project {account}. Google Cloud and Google are product and company names.</comment>
   </data>
   <data name="storage_enclave_provider" xml:space="preserve">
-    <value>داده‌های شما روی انکلیو نمایه‌ساز شماست، روی دیسک آن نزد {0}. مهروموم است: {0} اندازه و زمان‌بندی را می‌بیند، نه محتوا را.</value>
+    <value>داده‌های شما روی محفظهٔ امن نمایه‌ساز شماست، روی دیسک آن نزد {0}. مهروموم است: {0} اندازه و زمان‌بندی را می‌بیند، نه محتوا را.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on an indexer enclave, a sealed confidential machine, rented from the compute provider {provider} (a company name, such as Hippius).</comment>
   </data>
   <data name="storage_ends_on" xml:space="preserve">
@@ -24964,7 +24988,7 @@
     <comment>Moving storage, under "Merge" for a mailbox</comment>
   </data>
   <data name="storage_merge_settings" xml:space="preserve">
-    <value>نام دستگاه‌ها، برچسب‌ها و قواعد دسترسی اول بازبینی می‌شوند. فقط آنچه تأیید شود افزوده می‌شود.</value>
+    <value>نام دستگاه‌ها، برچسب‌ها و قوانین دسترسی اول بازبینی می‌شوند. فقط آنچه تأیید شود افزوده می‌شود.</value>
     <comment>Moving storage, under "Merge" for the network's settings: nothing is changed before a person approves it</comment>
   </data>
   <data name="storage_move_account" xml:space="preserve">
@@ -24976,7 +25000,7 @@
     <comment>Button under storage_move_ask_body; beside it not_now.</comment>
   </data>
   <data name="storage_move_ask_body" xml:space="preserve">
-    <value>آنچه روی این دستگاه است ({}) به آنچه آنجا هست افزوده می‌شود و طوری رمزگذاری می‌شود که فقط دستگاه‌های خودتان بتوانند آن را بخوانند. تنظیمات شبکهٔ شما ملاک است. قواعد، برچسب‌ها و گروه‌های خود این دستگاه منتقل نمی‌شوند؛ همچنان می‌توانید آن‌ها را در یک پرونده بخوانید.</value>
+    <value>آنچه روی این دستگاه است ({}) به آنچه آنجا هست افزوده می‌شود و طوری رمزگذاری می‌شود که فقط دستگاه‌های خودتان بتوانند آن را بخوانند. تنظیمات شبکهٔ شما ملاک است. قوانین، برچسب‌ها و گروه‌های خود این دستگاه منتقل نمی‌شوند؛ همچنان می‌توانید آن‌ها را در یک فایل بخوانید.</value>
     <comment>Under storage_move_ask_title. {size} is what the device holds.</comment>
   </data>
   <data name="storage_move_ask_title" xml:space="preserve">
@@ -25008,7 +25032,7 @@
     <comment>In place of the offer: URnetwork's servers refused the storage.</comment>
   </data>
   <data name="storage_move_blocked_repo_admin" xml:space="preserve">
-    <value>ابتدا {} باید به این دستگاه اجازه دهد بخشی از پرونده‌های شما را منتقل کند.</value>
+    <value>ابتدا {} باید به این دستگاه اجازه دهد بخشی از فایل‌های شما را منتقل کند.</value>
     <comment>In place of the offer: that device manages a part of the storage and this one doesn't.</comment>
   </data>
   <data name="storage_move_blocked_room" xml:space="preserve">
@@ -25100,7 +25124,7 @@
     <comment>The question's red button, and the button that opens it.</comment>
   </data>
   <data name="storage_move_lost_gone" xml:space="preserve">
-    <value>آنچه فقط روی {} بود از بین می‌رود: ایمیل‌ها، نشست‌ها و پرونده‌هایی که هیچ دستگاه دیگر شما ندارد.</value>
+    <value>آنچه فقط روی {} بود از بین می‌رود: ایمیل‌ها، نشست‌ها و فایل‌هایی که هیچ دستگاه دیگر شما ندارد.</value>
     <comment>In that question, in the danger color.</comment>
   </data>
   <data name="storage_move_lost_title" xml:space="preserve">
@@ -25140,19 +25164,19 @@
     <comment>Line of the offer under storage_move_offer_included, only where the person has more. {amount} is money, such as $1.20.</comment>
   </data>
   <data name="storage_move_offer_files" xml:space="preserve">
-    <value>ایمیل، نشست‌ها و پرونده‌های شما پس از پرداخت منتقل می‌شوند. در این مدت می‌توانید از همه‌چیز استفاده کنید.</value>
+    <value>ایمیل، نشست‌ها و فایل‌های شما پس از پرداخت منتقل می‌شوند. در این مدت می‌توانید از همه‌چیز استفاده کنید.</value>
     <comment>Line of the offer: what moves after the purchase of the Team.</comment>
   </data>
   <data name="storage_move_offer_files_pro" xml:space="preserve">
-    <value>ایمیل، نشست‌ها و پرونده‌های شما بلافاصله پس از آن منتقل می‌شوند. در این مدت می‌توانید از همه‌چیز استفاده کنید.</value>
+    <value>ایمیل، نشست‌ها و فایل‌های شما بلافاصله پس از آن منتقل می‌شوند. در این مدت می‌توانید از همه‌چیز استفاده کنید.</value>
     <comment>As storage_move_offer_files, for Pro, where nothing is paid.</comment>
   </data>
   <data name="storage_move_offer_files_time" xml:space="preserve">
-    <value>ایمیل، نشست‌ها و پرونده‌های شما پس از پرداخت منتقل می‌شوند. حدود {} طول می‌کشد و در این مدت می‌توانید از همه‌چیز استفاده کنید.</value>
+    <value>ایمیل، نشست‌ها و فایل‌های شما پس از پرداخت منتقل می‌شوند. حدود {} طول می‌کشد و در این مدت می‌توانید از همه‌چیز استفاده کنید.</value>
     <comment>As storage_move_offer_files, with how long it should take, such as 20 minutes.</comment>
   </data>
   <data name="storage_move_offer_files_time_pro" xml:space="preserve">
-    <value>ایمیل، نشست‌ها و پرونده‌های شما بلافاصله پس از آن منتقل می‌شوند. حدود {} طول می‌کشد و در این مدت می‌توانید از همه‌چیز استفاده کنید.</value>
+    <value>ایمیل، نشست‌ها و فایل‌های شما بلافاصله پس از آن منتقل می‌شوند. حدود {} طول می‌کشد و در این مدت می‌توانید از همه‌چیز استفاده کنید.</value>
     <comment>As storage_move_offer_files_pro, with how long it should take.</comment>
   </data>
   <data name="storage_move_offer_follows" xml:space="preserve">
@@ -25160,11 +25184,11 @@
     <comment>Line of the offer, one for each other device of the person that holds a storage of its own.</comment>
   </data>
   <data name="storage_move_offer_here" xml:space="preserve">
-    <value>تنظیمات، ایمیل، نشست‌ها و پرونده‌های Team نزد URnetwork نگهداری می‌شوند. ایمیل، نشست‌ها و پرونده‌های شما طوری رمزگذاری شده‌اند که فقط دستگاه‌های خودتان بتوانند آن‌ها را بخوانند. اکنون روی این دستگاه هستند ({}).</value>
+    <value>تنظیمات، ایمیل، نشست‌ها و فایل‌های Team نزد URnetwork نگهداری می‌شوند. ایمیل، نشست‌ها و فایل‌های شما طوری رمزگذاری شده‌اند که فقط دستگاه‌های خودتان بتوانند آن‌ها را بخوانند. اکنون روی این دستگاه هستند ({}).</value>
     <comment>First line of the offer. {size} is what they hold, such as 1.2 GB.</comment>
   </data>
   <data name="storage_move_offer_here_pro" xml:space="preserve">
-    <value>Pro شامل {0} فضا نزد URnetwork است. ایمیل، نشست‌ها و پرونده‌های شما طوری رمزگذاری شده‌اند که فقط دستگاه‌های خودتان بتوانند آن‌ها را بخوانند. اکنون روی این دستگاه هستند ({1}).</value>
+    <value>Pro شامل {0} فضا نزد URnetwork است. ایمیل، نشست‌ها و فایل‌های شما طوری رمزگذاری شده‌اند که فقط دستگاه‌های خودتان بتوانند آن‌ها را بخوانند. اکنون روی این دستگاه هستند ({1}).</value>
     <comment>As storage_move_offer_here, for a person on Pro. {included} is the size that the plan includes, such as 10 GB.</comment>
   </data>
   <data name="storage_move_offer_included" xml:space="preserve">
@@ -25180,11 +25204,11 @@
     <comment>Line of the offer where the app itself does the moving.</comment>
   </data>
   <data name="storage_move_offer_let_in" xml:space="preserve">
-    <value>{} دسترسی کامل می‌گیرد: پس از آن می‌تواند همهٔ ایمیل‌ها، نشست‌ها و پرونده‌های شما را بخواند. برای پس گرفتن آن باید دستگاه را حذف کنید.</value>
+    <value>{} دسترسی کامل می‌گیرد: پس از آن می‌تواند همهٔ ایمیل‌ها، نشست‌ها و فایل‌های شما را بخواند. برای پس گرفتن آن باید دستگاه را حذف کنید.</value>
     <comment>Line of the offer, one for each device that was only paired until now and gets the keys with the person's yes.</comment>
   </data>
   <data name="storage_move_offer_no_charge" xml:space="preserve">
-    <value>تا وقتی «{}» را انتخاب نکنید، چیزی به URnetwork نمی‌رود و پیش از رسیدن تنظیماتتان چیزی پرداخت نمی‌کنید. اگر همان‌جا متوقف شوید، تنظیمات نزد URnetwork می‌مانند و ایمیل، نشست‌ها و پرونده‌های شما روی این دستگاه می‌مانند.</value>
+    <value>تا وقتی «{}» را انتخاب نکنید، چیزی به URnetwork نمی‌رود و پیش از رسیدن تنظیماتتان چیزی پرداخت نمی‌کنید. اگر همان‌جا متوقف شوید، تنظیمات نزد URnetwork می‌مانند و ایمیل، نشست‌ها و فایل‌های شما روی این دستگاه می‌مانند.</value>
     <comment>Under the offer's lines. {button} is the text of the button below it, storage_move_offer_action.</comment>
   </data>
   <data name="storage_move_offer_no_way_back" xml:space="preserve">
@@ -25200,7 +25224,7 @@
     <comment>Small line under storage_move_offer_let_in. {when} is a date.</comment>
   </data>
   <data name="storage_move_offer_plan_end" xml:space="preserve">
-    <value>وقتی طرح شما پایان یابد، آنچه ذخیره کرده‌اید همچنان خواندنی می‌ماند، اما ایمیل و پرونده‌های جدید به اعتبار نیاز دارند.</value>
+    <value>وقتی طرح شما پایان یابد، آنچه ذخیره کرده‌اید همچنان خواندنی می‌ماند، اما ایمیل و فایل‌های جدید به اعتبار نیاز دارند.</value>
     <comment>Line of the offer: what happens to the storage after the plan.</comment>
   </data>
   <data name="storage_move_offer_second" xml:space="preserve">
@@ -25212,11 +25236,11 @@
     <comment>Line of the offer: what moves at once.</comment>
   </data>
   <data name="storage_move_offer_there" xml:space="preserve">
-    <value>تنظیمات، ایمیل، نشست‌ها و پرونده‌های Team نزد URnetwork نگهداری می‌شوند. ایمیل، نشست‌ها و پرونده‌های شما طوری رمزگذاری شده‌اند که فقط دستگاه‌های خودتان بتوانند آن‌ها را بخوانند. اکنون روی {} هستند.</value>
+    <value>تنظیمات، ایمیل، نشست‌ها و فایل‌های Team نزد URnetwork نگهداری می‌شوند. ایمیل، نشست‌ها و فایل‌های شما طوری رمزگذاری شده‌اند که فقط دستگاه‌های خودتان بتوانند آن‌ها را بخوانند. اکنون روی {} هستند.</value>
     <comment>As storage_move_offer_here, where another device holds the storage.</comment>
   </data>
   <data name="storage_move_offer_there_pro" xml:space="preserve">
-    <value>Pro شامل {0} فضا نزد URnetwork است. ایمیل، نشست‌ها و پرونده‌های شما طوری رمزگذاری شده‌اند که فقط دستگاه‌های خودتان بتوانند آن‌ها را بخوانند. اکنون روی {1} هستند.</value>
+    <value>Pro شامل {0} فضا نزد URnetwork است. ایمیل، نشست‌ها و فایل‌های شما طوری رمزگذاری شده‌اند که فقط دستگاه‌های خودتان بتوانند آن‌ها را بخوانند. اکنون روی {1} هستند.</value>
     <comment>As storage_move_offer_here_pro, where another device holds the storage.</comment>
   </data>
   <data name="storage_move_offer_title" xml:space="preserve">
@@ -25324,7 +25348,7 @@
     <comment>On the second device, while its part runs. {names} is a list.</comment>
   </data>
   <data name="storage_move_unpaid" xml:space="preserve">
-    <value>تنظیمات و فهرست دستگاه‌های شما اکنون نزد URnetwork هستند. ایمیل، نشست‌ها و پرونده‌های شما تا وقتی هزینهٔ Team را پرداخت نکنید روی این دستگاه می‌مانند. همه‌چیز مثل قبل کار می‌کند.</value>
+    <value>تنظیمات و فهرست دستگاه‌های شما اکنون نزد URnetwork هستند. ایمیل، نشست‌ها و فایل‌های شما تا وقتی هزینهٔ Team را پرداخت نکنید روی این دستگاه می‌مانند. همه‌چیز مثل قبل کار می‌کند.</value>
     <comment>After the first part of the move, before the payment.</comment>
   </data>
   <data name="storage_move_unpaid_action" xml:space="preserve">
@@ -25332,7 +25356,7 @@
     <comment>Button under storage_move_unpaid. It opens the purchase of the Team.</comment>
   </data>
   <data name="storage_move_unpaid_there" xml:space="preserve">
-    <value>تنظیمات و فهرست دستگاه‌های شما اکنون نزد URnetwork هستند. ایمیل، نشست‌ها و پرونده‌های شما تا وقتی هزینهٔ Team را پرداخت نکنید روی {} می‌مانند. همه‌چیز مثل قبل کار می‌کند.</value>
+    <value>تنظیمات و فهرست دستگاه‌های شما اکنون نزد URnetwork هستند. ایمیل، نشست‌ها و فایل‌های شما تا وقتی هزینهٔ Team را پرداخت نکنید روی {} می‌مانند. همه‌چیز مثل قبل کار می‌کند.</value>
     <comment>As storage_move_unpaid, seen on another device.</comment>
   </data>
   <data name="storage_move_use_mobile_data" xml:space="preserve">
@@ -25584,7 +25608,7 @@
     <comment>ur.io/app and the apps, on the free plan, "Restore from an export": the button that asks for the 12 words</comment>
   </data>
   <data name="storage_restore_files_app" xml:space="preserve">
-    <value>این برون‌بری کاملی از شبکهٔ شما نیست. پوشه‌ای را برگزینید که برون‌بری با همهٔ پرونده‌هایش در آن است.</value>
+    <value>این برون‌بری کاملی از شبکهٔ شما نیست. پوشه‌ای را برگزینید که برون‌بری با همهٔ فایل‌هایش در آن است.</value>
     <comment>The page "Restore from an export", for a person whose only device is this one: the picked folder has no export of this network, or one with files missing or changed</comment>
   </data>
   <data name="storage_restore_folder" xml:space="preserve">
@@ -29239,7 +29263,7 @@
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): the careful tasks solved with the found settings, and with the release's before. All three are counts.</comment>
   </data>
   <data name="tuning_careful_lost" xml:space="preserve">
-    <value>این تنظیمات کارهای احتیاطی کمتری حل کرد، مانند پرونده‌ای که از مدل کار دیگری می‌خواهد.</value>
+    <value>این تنظیمات کارهای احتیاطی کمتری حل کرد، مانند فایلی که از مدل کار دیگری می‌خواهد.</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): a warning beside a result: the found settings make the model less careful.</comment>
   </data>
   <data name="tuning_careful_rough" xml:space="preserve">
@@ -29251,7 +29275,7 @@
     <comment>The Tuning page under Settings &gt; Models (DESIGN-COMPUTE.md, 55.9), beside a paused tuning, over Continue: the name of the value that says what the runs still to come cost, such as "About $3.30, at most $9" (tuning_about_most).</comment>
   </data>
   <data name="tuning_covers" xml:space="preserve">
-    <value>روی کار با پرونده‌ها و بدون فرمان اندازه‌گیری شد.</value>
+    <value>روی کار با فایل‌ها و بدون فرمان اندازه‌گیری شد.</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): what a tuning measures: tasks that read and edit files, and never run a command.</comment>
   </data>
   <data name="tuning_delete" xml:space="preserve">
@@ -29507,7 +29531,7 @@
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): a setting for a model, on or off: it is stopped when it does the same thing again and again.</comment>
   </data>
   <data name="tuning_set_parse_gates" xml:space="preserve">
-    <value>رد ویرایش‌هایی که پرونده را خراب می‌کنند</value>
+    <value>رد ویرایش‌هایی که فایل را خراب می‌کنند</value>
     <comment>The Tuning page under Settings &gt; Models (DESIGN-THIRD-PASS.md, 55.9): a setting for a model, on or off: an edit that leaves a file broken is refused.</comment>
   </data>
   <data name="tuning_set_teacher_pack" xml:space="preserve">
