@@ -93,7 +93,7 @@ hstring SigningRefusal(const std::string& errorId, const std::string& presenceId
   if (errorId == "too_few_admins") return Loc("team_role_change_too_few");
   if (errorId == "address_unconfirmed") return Loc("team_address_unconfirmed");
   if (errorId == "presence") return PresenceWords(presenceId);
-  if (errorId == urnet::SidecarTeamAccessUpgrade) return Loc("agent_prefs_update");
+  if (errorId == urnet::SidecarTeamAccessUpgrade) return Loc("sidecar_update_required");
   // offline, or the server doesn't take a team's own roles yet
   if (errorId == "not_yet") return Loc("sidecar_state_unavailable");
   // no answer came: it may be signed
