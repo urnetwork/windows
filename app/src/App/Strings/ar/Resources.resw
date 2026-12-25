@@ -8681,8 +8681,8 @@
     <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The placeholder {domain} is the part of an email address after the @, such as example.com.</comment>
   </data>
   <data name="burner_outcome_queued" xml:space="preserve">
-    <value>في انتظار أن يرسلها أحد حواسيبك.</value>
-    <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The phone cannot send mail to the internet itself: one of the person's own computers does.</comment>
+    <value>في انتظار أن يرسلها جهاز آخر من أجهزتك.</value>
+    <comment>What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. This device doesn't send it itself: another of the person's own devices, the one that keeps their mail, does, as soon as it runs.</comment>
   </data>
   <data name="burner_outcome_queued_here" xml:space="preserve">
     <value>جارٍ الإرسال…</value>
@@ -31958,6 +31958,10 @@
     <value>القوالب</value>
     <comment>Android Programs gallery and install review. Templates.</comment>
   </data>
+  <data name="templates_adds_skill" xml:space="preserve">
+    <value>يضيف المهارة</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: what the open pull request does, for a first skill for a library that helped.</comment>
+  </data>
   <data name="templates_agents" xml:space="preserve">
     <value>مسودة: كيفية عمل الوكلاء</value>
     <comment>Android Programs private checks and evaluation report. Draft: how the agents work.</comment>
@@ -31965,6 +31969,10 @@
   <data name="templates_all_instructions" xml:space="preserve">
     <value>قراءة كل التعليمات</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A row that opens the complete instructions of a program's agents.</comment>
+  </data>
+  <data name="templates_always_read" xml:space="preserve">
+    <value>تُقرأ دائمًا</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: in place of the count of openings, for a rule file such as AGENTS.md, which every run reads.</comment>
   </data>
   <data name="templates_baseline" xml:space="preserve">
     <value>خط الأساس</value>
@@ -32005,6 +32013,14 @@
   <data name="templates_draft_cost" xml:space="preserve">
     <value>التكلفة الإضافية لكل تشغيل</value>
     <comment>Android Programs private checks and evaluation report. Extra cost per run.</comment>
+  </data>
+  <data name="templates_draft_description" xml:space="preserve">
+    <value>مسودة: وصفها</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the title of a draft that changes only a skill's description, the short line a model reads to decide whether to open it.</comment>
+  </data>
+  <data name="templates_draft_dropped" xml:space="preserve">
+    <value>لم تُقس: يفشل هنا أحد الأوامر الواردة في المسودة.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: in place of a draft that was given up before it was measured, because a command written in it doesn't work in this repository.</comment>
   </data>
   <data name="templates_draft_hint" xml:space="preserve">
     <value>اختر نموذجًا رائدًا لصياغة تغييرات على قواعدك.</value>
@@ -32086,6 +32102,10 @@
     <value>الهامش المخطط</value>
     <comment>Android Programs private checks and evaluation report. Planned margin.</comment>
   </data>
+  <data name="templates_measure" xml:space="preserve">
+    <value>قياس القواعد والمهارات</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: the choice that has the eval suite measure the rule files and skills the repository has. The other choice is templates_teach.</comment>
+  </data>
   <data name="templates_measured" xml:space="preserve">
     <value>قيس على</value>
     <comment>Android Programs private checks and evaluation report. Measured on.</comment>
@@ -32138,6 +32158,46 @@
     <value>غير مفيد</value>
     <comment>Android Programs private checks and evaluation report. Not useful.</comment>
   </data>
+  <data name="templates_opened" xml:space="preserve">
+    <value>مرات الفتح: {0} من {1}</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: under a skill's score, how many of the measured runs opened the skill's file. Two numbers.</comment>
+  </data>
+  <data name="templates_opened_clearer" xml:space="preserve">
+    <value>قد يفيد وصف أوضح أكثر</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: under the verdict on a skill that helps although fewer than half of the runs opened it. The description is the short line a model reads to decide whether to open the skill.</comment>
+  </data>
+  <data name="templates_opened_gain" xml:space="preserve">
+    <value>في عمليات التشغيل التي فتحتها: {} نقطة مئوية</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: how much better or worse the runs that opened the skill did than the same tasks without it, in percentage points with a sign.</comment>
+  </data>
+  <data name="templates_opened_gain_note" xml:space="preserve">
+    <value>النموذج هو من اختار عمليات التشغيل هذه، لذا لا يحسم ذلك شيئًا.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: under the line on the runs that opened the skill. The model chose when to open it, so the comparison is not a fair one and has no part in the verdict.</comment>
+  </data>
+  <data name="templates_opened_not_known.zero" xml:space="preserve">
+    <value>لم تترك {} عملية تشغيل سجلًا</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: beside how many runs opened the skill, how many runs left no record that says so. They are not counted.</comment>
+  </data>
+  <data name="templates_opened_not_known.one" xml:space="preserve">
+    <value>لم تترك عملية تشغيل واحدة سجلًا</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: beside how many runs opened the skill, how many runs left no record that says so. They are not counted.</comment>
+  </data>
+  <data name="templates_opened_not_known.two" xml:space="preserve">
+    <value>لم تترك عمليتا تشغيل سجلًا</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: beside how many runs opened the skill, how many runs left no record that says so. They are not counted.</comment>
+  </data>
+  <data name="templates_opened_not_known.few" xml:space="preserve">
+    <value>لم تترك {} عمليات تشغيل سجلًا</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: beside how many runs opened the skill, how many runs left no record that says so. They are not counted.</comment>
+  </data>
+  <data name="templates_opened_not_known.many" xml:space="preserve">
+    <value>لم تترك {} عملية تشغيل سجلًا</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: beside how many runs opened the skill, how many runs left no record that says so. They are not counted.</comment>
+  </data>
+  <data name="templates_opened_not_known.other" xml:space="preserve">
+    <value>لم تترك {} عملية تشغيل سجلًا</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: beside how many runs opened the skill, how many runs left no record that says so. They are not counted.</comment>
+  </data>
   <data name="templates_over" xml:space="preserve">
     <value>تجاوز الحد</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. Beside a measured time: it is longer than the limit.</comment>
@@ -32174,6 +32234,10 @@
     <value>تغيّر البرنامج منذ ذلك الحين، لذا فإن هذا التحديث اقتراح للقراءة. لا يمكن تثبيته.</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The member changed the program after this update was made, so the update can only be read, and not installed over those changes.</comment>
   </data>
+  <data name="templates_rarely_opened" xml:space="preserve">
+    <value>نادرًا ما فُتحت: لم يُحكم على نصها</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the verdict on a skill that fewer than half of the runs opened. Nothing is said about whether its text is good.</comment>
+  </data>
   <data name="templates_record" xml:space="preserve">
     <value>أُصلح ودُمج {0} من آخر {1}، و{2} غير مفيد</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A program's record: of its last findings, how many were fixed and merged, and how many the member marked as not useful. Three numbers.</comment>
@@ -32181,6 +32245,10 @@
   <data name="templates_removes_rule" xml:space="preserve">
     <value>يزيل القاعدة</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. About an update of a ready made program: it takes one of its rules away.</comment>
+  </data>
+  <data name="templates_removes_skill" xml:space="preserve">
+    <value>يزيل المهارة</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: what the open pull request does, for a skill that hurts.</comment>
   </data>
   <data name="templates_repo_draft" xml:space="preserve">
     <value>مسودة: ما يحتاج إليه هذا المستودع</value>
@@ -32202,6 +32270,10 @@
     <value>من URnetwork، موقّع مع هذا الإصدار</value>
     <comment>Android Programs gallery and install review. From URnetwork, signed with this release.</comment>
   </data>
+  <data name="templates_skill_wordings" xml:space="preserve">
+    <value>مع المهارة ومن دونها</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the heading over the texts that were compared: no skill, the skill, and the same skill in other words.</comment>
+  </data>
   <data name="templates_spread" xml:space="preserve">
     <value>تباين الصياغات</value>
     <comment>Android Programs private checks and evaluation report. Wording spread.</comment>
@@ -32209,6 +32281,62 @@
   <data name="templates_tasks" xml:space="preserve">
     <value>المهام</value>
     <comment>Android Programs private checks and evaluation report. Tasks.</comment>
+  </data>
+  <data name="templates_teach" xml:space="preserve">
+    <value>علّم وكلاءك هذه المكتبة</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: the choice that has the eval suite write a first skill for a library, command or internal tool that the person names.</comment>
+  </data>
+  <data name="templates_teach_add" xml:space="preserve">
+    <value>أضف مهامك في {}.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: what the person can do about too few tasks. {path} is a folder in the repository.</comment>
+  </data>
+  <data name="templates_teach_asks" xml:space="preserve">
+    <value>يسألك مرة واحدة قبل أن ينفق أكثر من {}.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: under the cost, where it is over the budget of one run. {amount} is that budget, already formatted.</comment>
+  </data>
+  <data name="templates_teach_cost" xml:space="preserve">
+    <value>نحو {0}، وعدد عمليات التشغيل: {1}</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: what teaching the library may cost and how many runs that is. {amount} is an amount of money that is already formatted.</comment>
+  </data>
+  <data name="templates_teach_few" xml:space="preserve">
+    <value>لن يبقى للقياس سوى هذا العدد من المهام: {0}، والمطلوب {1}. لا يعمل شيء ولا يُنفق شيء.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: why the library can't be taught yet. {count} tasks would be left to measure on and {count2} are needed.</comment>
+  </data>
+  <data name="templates_teach_has_skill" xml:space="preserve">
+    <value>يحتوي المستودع بالفعل على مهارة لها. يمكنك قياس تلك المهارة.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: why a first skill can't be written: there is one for the library already, which the other choice measures.</comment>
+  </data>
+  <data name="templates_teach_library" xml:space="preserve">
+    <value>مكتبة أو أمر أو أداة داخلية</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: the label of the field where the person types the name of what is to be taught, such as a package's name.</comment>
+  </data>
+  <data name="templates_teach_line" xml:space="preserve">
+    <value>يحاول وكلاؤك أولًا من دون مساعدة. ثم يكتب نموذج مهارة واحدة من مصدر المكتبة ومن عمليات التشغيل التي فشلت، وتُقاس على المهام الأخرى.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: under the choice to teach a library, what will happen. A skill is a file a model opens when it needs it.</comment>
+  </data>
+  <data name="templates_teach_model" xml:space="preserve">
+    <value>اختر النموذج الذي يكتب المهارة.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: a hint where no model was chosen yet. Teaching a library needs one.</comment>
+  </data>
+  <data name="templates_teach_not_needed" xml:space="preserve">
+    <value>نجح وكلاؤك من دون مهارة، لذا لم تُكتب أي مهارة.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the result where every practice run passed without a skill for the library.</comment>
+  </data>
+  <data name="templates_teach_not_used" xml:space="preserve">
+    <value>لا يستخدمها هذا المستودع.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: why the library can't be taught: nothing in the chosen repository uses it.</comment>
+  </data>
+  <data name="templates_teach_proposal" xml:space="preserve">
+    <value>إذا أفادت، يضيف طلب سحب المهارة وينتظر موافقتك.</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: the last line of the plan, what comes of a skill that helps. Nothing is merged without the person.</comment>
+  </data>
+  <data name="templates_teach_split" xml:space="preserve">
+    <value>عدد مهام الكتابة: {0}، وعدد مهام القياس: {1}</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: how the tasks are divided. The skill is written from some and measured on the others, never on the same ones. Two numbers.</comment>
+  </data>
+  <data name="templates_teach_tasks" xml:space="preserve">
+    <value>المهام: {0} من طلبات سحب مدمجة تستخدمها، و{1} من مهامك</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T51: how many tasks were found for the library: from pull requests that were merged and use it, and the person's own files. Two numbers.</comment>
   </data>
   <data name="templates_unavailable" xml:space="preserve">
     <value>غير متاح</value>
@@ -32226,6 +32354,10 @@
     <value>{0}: {1} نقطة مئوية</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The result of an evaluation of a rule: what was measured, then the change in percentage points, for example "Fixed: +4 points".</comment>
   </data>
+  <data name="templates_with_skill" xml:space="preserve">
+    <value>مع المهارة</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the score of the runs that could open the skill.</comment>
+  </data>
   <data name="templates_within" xml:space="preserve">
     <value>ضمن الحد</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. Beside a measured time: it is shorter than the limit.</comment>
@@ -32233,6 +32365,10 @@
   <data name="templates_without_rule" xml:space="preserve">
     <value>من دون القاعدة</value>
     <comment>The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The heading over the results of the runs that did not have the rule.</comment>
+  </data>
+  <data name="templates_without_skill" xml:space="preserve">
+    <value>من دون المهارة</value>
+    <comment>The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the score of the runs that didn't have the skill at all.</comment>
   </data>
   <data name="templates_wordings" xml:space="preserve">
     <value>مع القاعدة ومن دونها</value>
