@@ -323,6 +323,8 @@ std::string SidecarShell::End() {
   // the screens first, with their controllers
   inSight_ = {};
   places_ = {};
+  // a question that one of them asked has nobody left who would act on its answer
+  if (sheet_) sheet_.Hide();
   callbacks_.leaveOutOfCapture(false);
 
   frame_.nav.SelectionChanged(selectionChanged_);
