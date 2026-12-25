@@ -244,8 +244,7 @@ var catalogRetiredTaggedKeyReasons = map[string]string{
 // their keys, each with the area that adds them. The store has them before the
 // screens. A prefix goes with the last screen that needed it.
 var catalogComingKeyPrefixReasons = map[string]string{
-	"bot_thr_drop_unconfirmed": "that another device hasn't confirmed yet that a waiting action was dropped, once the sdk says it (T35, app/src/App/Sidecar/Areas/Bot)",
-	"bot_work_not_known":       "why a plan can't be shown, once the sdk tells a run without one from other faults (T25, app/src/App/Sidecar/Areas/Programs)",
+	"bot_work_not_known": "why a plan can't be shown, once the sdk tells a run without one from other faults (T25, app/src/App/Sidecar/Areas/Programs)",
 }
 
 // The prefix of catalogComingKeyPrefixReasons `key` starts with, "" for none.

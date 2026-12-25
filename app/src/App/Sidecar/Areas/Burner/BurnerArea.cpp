@@ -5,6 +5,7 @@
 
 #include "Sidecar/Areas/Burner/BurnerRules.h"
 #include "Sidecar/Areas/Burner/BurnerScreens.h"
+#include "Sidecar/Areas/Burner/MailFileSheet.h"
 #include "Sidecar/Shell/Areas.h"
 
 namespace urnw::sidecar {
@@ -22,6 +23,7 @@ void OpenTeam(const ScreenContext& context) { context.follow(Section::Account, {
 void AddBurner(Areas& areas) {
   namespace place = burner::place;
   const auto shared = std::make_shared<burner::Shared>();
+  burner::ClearMailFiles();
   areas.AddScreen("B1", burner::MakeHome);
   // a list, and a message from it, which knows the ones beside it
   for (const char* list : {place::kAllInboxes, place::kInbox, place::kCategoryInbox}) {
@@ -29,7 +31,7 @@ void AddBurner(Areas& areas) {
   }
   areas.AddScreen(place::kMessage,
                   [shared](const ScreenContext& context) { return burner::MakeMessage(context, shared); });
-  for (const char* compose : {place::kCompose, place::kReply, place::kForward, place::kKept}) {
+  for (const char* compose : {place::kCompose, place::kReply, place::kForward, place::kFromLink, place::kKept}) {
     areas.AddScreen(compose, burner::MakeCompose);
   }
   areas.AddScreen(place::kOutbox, burner::MakeOutbox);

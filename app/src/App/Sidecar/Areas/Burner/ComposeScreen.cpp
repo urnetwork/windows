@@ -1,10 +1,13 @@
-// New message (B12): one being written, an answer, one sent on, or one the Outbox
-// holds, and what became of it once it went. Nothing is sent but at the person's press.
+// New message (B12): one being written, an answer, one sent on, one that a link of a
+// message filled in, or one the Outbox holds, with the files that go along, and what became
+// of it once it went. Nothing is sent but at the person's press.
 //
 // SPDX-License-Identifier: MPL-2.0
 #include "pch.h"
 
+#include <algorithm>
 #include <array>
+#include <cstdlib>
 #include <string>
 #include <utility>
 #include <vector>
@@ -18,6 +21,7 @@
 #include "Sidecar/Areas/Burner/ComposeWords.h"
 #include "Sidecar/Core/KeyedViews.h"
 #include "Sidecar/Kit/FlowPanel.h"
+#include "Sidecar/Shell/Pickers.h"
 #include "Strings.h"
 
 namespace urnw::sidecar::burner {
@@ -40,6 +44,7 @@ constexpr int kTextLineCount = 3;
 constexpr double kLinesHeight = 120;
 constexpr const wchar_t* kGlyphDiscard = L"\xE74D";
 constexpr const wchar_t* kGlyphRemove = L"\xE711";
+constexpr const wchar_t* kGlyphFile = L"\xE723";
 
 // The addresses entered in To, Cc or Bcc, each a chip that a press takes away.
 class RecipientChips {
@@ -126,6 +131,8 @@ class ComposeScreen final : public ControllerScreen<Compose, ComposeSnapshot> {
         compose.reply(route.argument);
       } else if (route.screen == place::kForward) {
         compose.forward(route.argument);
+      } else if (route.screen == place::kFromLink) {
+        compose.writeFromLink(PartOf(route.argument, 0), std::atoll(PartOf(route.argument, 1).c_str()));
       } else {
         compose.write(route.argument);
       }
@@ -221,6 +228,8 @@ class ComposeScreen final : public ControllerScreen<Compose, ComposeSnapshot> {
   void DrawForm() {
     const bool locked = held_.locked;
     std::vector<kit::Item> items;
+    // someone else's words, which the person sends as their own
+    if (held_.from_link) AddSaid(items, "from-link", Loc("burner_from_link"), kit::Tone::Caution);
     // before it is written, not after
     if (held_.needs_computer) {
       items.push_back({.key = "needs-computer", .part = kit::Note{Loc("burner_compose_needs_computer")}});
@@ -265,9 +274,59 @@ class ComposeScreen final : public ControllerScreen<Compose, ComposeSnapshot> {
                                           const int64_t number = text_.Typed(text);
                                           Act([text, number](const Compose& compose) { compose.setText(text, number); });
                                         }}});
+    AddFiles(items);
     if (held_.leaves_files) items.push_back({.key = "files", .part = kit::Note{Loc("burner_files_stay")}});
-    items.push_back({.key = "keeps", .part = kit::Note{Loc("burner_keeps_draft")}});
+    items.push_back({.key = "keeps", .part = kit::Note{Loc(KeepsKey(held_.kept))}});
     page_->Show(std::move(items));
+  }
+
+  // The files that go with it, and the way to more, with how much one message takes before
+  // one is chosen.
+  void AddFiles(std::vector<kit::Item>& items) {
+    std::vector<kit::Row> rows;
+    for (const auto& file : ValuesOf(held_.files)) {
+      kit::Row row{.key = "attached:" + file.id, .title = NameText(file.name), .glyph = kGlyphFile};
+      // it has neither a size nor a format until it is copied, or where it isn't here
+      row.supporting = file.reading   ? Loc("burner_attach_adding")
+                       : file.missing ? Loc("burner_attach_missing")
+                                      : FactsLine({NameText(file.format), SizeText(file.byte_count)});
+      row.says = file.reading || file.missing ? row.supporting : hstring{};
+      if (!held_.locked) {
+        row.end = kit::End::Act({.label = Loc("remove"), .run = [this, id = file.id] {
+                                   Act([id](const Compose& compose) { compose.removeFile(id); });
+                                 }});
+      }
+      rows.push_back(std::move(row));
+    }
+    if (!rows.empty()) items.push_back({.key = "attached", .part = kit::Group{std::move(rows)}});
+    if (held_.can_attach) {
+      items.push_back({.key = "attach",
+                       .part = kit::Actions{{{.label = Say("burner_attach_files", SizeInSentence(held_.files_max_byte_count)),
+                                              .run = [this] { Attach(); }}}}});
+    } else if (held_.files_on_receiver) {
+      // only the device that has the mail sends files, and it is another
+      const std::wstring receiver = InSentence(held_.receiver);
+      items.push_back({.key = "attach-elsewhere",
+                       .part = kit::Note{Say("burner_attach_other_device",
+                                             receiver.empty() ? std::wstring{Loc("burner_provider_other_device")} : receiver)}});
+    }
+  }
+
+  // The person's own files, which stay where they are: the sdk copies them beside the draft.
+  void Attach() {
+    notPicked_ = false;
+    PickFiles([this, alive = std::weak_ptr<bool>(alive_)](std::vector<PickedFile> files) {
+      if (alive.expired()) return;
+      for (const PickedFile& file : files) {
+        // no folder of this computer has it
+        if (file.path.empty()) {
+          notPicked_ = true;
+          continue;
+        }
+        Act([name = file.name, path = Narrow(file.path)](const Compose& compose) { compose.attachFile(name, path); });
+      }
+      if (held_.state == urnet::SidecarMailComposeStateForm) DrawFoot();
+    });
   }
 
   static bool Holds(const Recipients& field) { return !field.entered.empty() || !field.typed.text().empty(); }
@@ -365,7 +424,7 @@ class ComposeScreen final : public ControllerScreen<Compose, ComposeSnapshot> {
 
   void AskDiscard() {
     Ask({.title = Loc("burner_discard_title"),
-         .text = Loc("burner_keeps_draft"),
+         .text = Loc(KeepsKey(held_.kept)),
          .action = {.label = Loc("burner_discard"), .run = [this] { Leave(); }, .danger = true}});
   }
 
@@ -417,6 +476,7 @@ class ComposeScreen final : public ControllerScreen<Compose, ComposeSnapshot> {
               kit::Tone::Danger);
     }
     if (held_.text_full) AddSaid(told, "full", Loc("burner_text_full"), kit::Tone::Danger);
+    AddAttached(told);
     for (const auto& line : ValuesOf(held_.lines)) {
       const Said said = SendLineText(line);
       AddSaid(told, "line:" + line.kind + ":" + line.domain, said.text, said.tone);
@@ -431,6 +491,25 @@ class ComposeScreen final : public ControllerScreen<Compose, ComposeSnapshot> {
     }
     body_.SetFoot(told.empty() ? nullptr : kit::FrameworkElement(linesScroller_));
     lines_->Show(std::move(told));
+  }
+
+  // Why a file isn't with the message, and what Send waits for.
+  void AddAttached(std::vector<kit::Item>& told) {
+    if (const char* key = AttachErrorKey(held_.attach_error_id)) {
+      const std::wstring name = InSentence(held_.attach_error_name);
+      AddSaid(told, "attach",
+              held_.attach_error_id == urnet::SidecarMailAttachTooLarge
+                  ? Say(key, name, SizeInSentence(held_.files_max_byte_count))
+              : held_.attach_error_id == urnet::SidecarMailAttachTooMany ? Say(key, name, held_.file_max_count)
+                                                                        : Loc(key),
+              kit::Tone::Danger);
+    } else if (notPicked_) {
+      AddSaid(told, "attach", Loc("burner_attach_failed"), kit::Tone::Danger);
+    }
+    const std::vector<urnet::SidecarMailAttachedFile>& files = ValuesOf(held_.files);
+    if (std::any_of(files.begin(), files.end(), [](const auto& file) { return file.missing; })) {
+      AddSaid(told, "attach-missing", Loc("burner_attach_missing_help"), kit::Tone::Caution);
+    }
   }
 
   void AddRefused(std::vector<kit::Item>& told) {
@@ -572,6 +651,8 @@ class ComposeScreen final : public ControllerScreen<Compose, ComposeSnapshot> {
   NumberedText text_;
   std::string quoted_;
   bool copiesAsked_ = false;
+  // the last file chosen has no path here
+  bool notPicked_ = false;
   int64_t focused_ = 0;
 
   const std::shared_ptr<kit::Column> page_ = kit::Column::Make();
