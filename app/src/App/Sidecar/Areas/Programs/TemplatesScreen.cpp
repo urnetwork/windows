@@ -35,6 +35,9 @@ constexpr char kFile[] = "file";
 // the pages after the form
 constexpr char kPlan[] = "plan";
 constexpr char kReceipt[] = "receipt";
+// what the eval suite can do
+constexpr char kMeasure[] = "measure";
+constexpr char kTeach[] = "teach";
 
 std::string RowKeyOf(const std::string& templateKey) { return "template:" + templateKey; }
 
@@ -185,15 +188,17 @@ class TemplatesScreen final : public ControllerScreen<Controller, Snapshot> {
                         Act([=](const Controller& c) { c.openFile(version, file); });
                       },
                   .openInstructions = [this] { OpenSheet(kInstructions); },
-                  .drafts =
-                      [this, version = ReviewNow().version](bool on) {
-                        if (on) {
-                          PickDraftModel();
-                        } else {
-                          Act([version](const Controller& c) { c.setDraftModel(version, ""); });
-                        }
-                      },
                   .draftModel = [this] { PickDraftModel(); }};
+    // no skill is written without one
+    if (!form.teach) {
+      acts.drafts = [this, version = ReviewNow().version](bool on) {
+        if (on) {
+          PickDraftModel();
+        } else {
+          Act([version](const Controller& c) { c.setDraftModel(version, ""); });
+        }
+      };
+    }
     if (form.change != urnet::SidecarTemplateDrafts) acts.reviewer = [this] { PickReviewer(); };
     return acts;
   }
@@ -233,6 +238,16 @@ class TemplatesScreen final : public ControllerScreen<Controller, Snapshot> {
     }
     // there is nothing to choose for what nobody can install yet
     if (NotYet()) return;
+    if (installs && form.template_ && form.template_->can_teach) {
+      items.push_back({.key = "teach",
+                       .part = kit::Choice{.name = NameText(form.template_->name),
+                                           .options = {{kMeasure, Loc("templates_measure")}, {kTeach, Loc("templates_teach")}},
+                                           .chosenKey = form.teach ? kTeach : kMeasure,
+                                           .chosen = [this](const std::string& use) {
+                                             Act([on = use == kTeach](const Controller& c) { c.setTeach(on); });
+                                           }}});
+      if (form.teach) items.push_back({.key = "teach-line", .part = kit::Note{Loc("templates_teach_line")}});
+    }
     if (installs) {
       items.push_back({.key = "repository",
                        .part = kit::Field{.label = Loc("programs_repository"),
@@ -241,12 +256,28 @@ class TemplatesScreen final : public ControllerScreen<Controller, Snapshot> {
                                           .edited = [this](std::string repository) {
                                             Act([repository](const Controller& c) { c.setRepository(repository); });
                                           }}});
+      if (form.teach) {
+        items.push_back({.key = "library",
+                         .part = kit::Field{.label = Loc("templates_teach_library"),
+                                            .text = winrt::to_hstring(form.library),
+                                            .enabled = open,
+                                            .edited = [this](std::string library) {
+                                              Act([library](const Controller& c) { c.setLibrary(library); });
+                                            }}});
+      }
     } else {
-      items.push_back({.key = "repository",
-                       .part = kit::Group{{{.key = "repository",
-                                            .title = PathText(form.repository),
-                                            .whole = true,
-                                            .supporting = Loc("programs_repository")}}}});
+      kit::Group fixed{{{.key = "repository",
+                         .title = PathText(form.repository),
+                         .whole = true,
+                         .supporting = Loc("programs_repository")}}};
+      // the program keeps its library
+      if (form.teach) {
+        fixed.rows.push_back({.key = "library",
+                              .title = NameText(form.library),
+                              .whole = true,
+                              .supporting = Loc("templates_teach_library")});
+      }
+      items.push_back({.key = "repository", .part = std::move(fixed)});
     }
     if (form.when && form.change != urnet::SidecarTemplateDrafts) AddTimes(items, *form.when, open);
     if (HasDrafts(form)) {
@@ -259,8 +290,17 @@ class TemplatesScreen final : public ControllerScreen<Controller, Snapshot> {
     }
     if (form.whole) return;
     // why the button waits
-    const hstring need = form.when_problem.empty() ? Loc("programs_repository") : NeedWords(form.when_problem);
+    const hstring need = NeedOf(form);
     if (!need.empty()) items.push_back({.key = "still", .part = kit::Note{Say("programs_still_needs", InSentence(need))}});
+  }
+  // The first thing that isn't there.
+  static hstring NeedOf(const Form& form) {
+    if (!form.when_problem.empty()) return NeedWords(form.when_problem);
+    if (form.teach && !form.repository.empty()) {
+      if (form.library.empty()) return Loc("templates_teach_library");
+      if (form.needs_draft_model) return Loc("templates_drafts");
+    }
+    return Loc("programs_repository");
   }
   void AddTimes(std::vector<kit::Item>& items, const urnet::SidecarProgramScheduleForm& when, bool open) {
     items.push_back({.key = "when-title", .part = kit::SectionTitle{Loc("programs_when")}});
@@ -362,6 +402,9 @@ void AddTemplates(Areas& areas, std::shared_ptr<RunLink> link, std::shared_ptr<R
   add("programs.template-installed", SampleTemplateReceipt());
   add("programs.template-update", SampleTemplateUpdate());
   add("programs.template-drafts", SampleTemplateDrafts());
+  add("programs.template-teach", SampleTeachForm());
+  add("programs.template-teach-plan", SampleTeachPlan());
+  add("programs.template-teach-few", SampleTeachTooFew());
   add("programs.template-not-yet", SampleTemplateNotYet());
 }
 

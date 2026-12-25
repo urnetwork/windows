@@ -55,12 +55,12 @@ hstring EndedWords(std::string_view reason) {
 
 hstring TitleOf(const Asked& now) {
   std::string labels;
-  for (const Field& field : ValuesOf(now.Fields)) {
+  for (const Field& field : ValuesOf(now.fields)) {
     if (!labels.empty()) labels += ", ";
-    labels += field.Label;
+    labels += field.label;
   }
-  if (now.Agent.empty() || labels.empty()) return Loc("private_prompt");
-  return Say("private_prompt_agent", InSentence(now.Agent), InSentence(labels));
+  if (now.agent.empty() || labels.empty()) return Loc("private_prompt");
+  return Say("private_prompt_agent", InSentence(now.agent), InSentence(labels));
 }
 
 }  // namespace
@@ -110,7 +110,7 @@ void PrivateInput::ShowSample(const Asked& sample) { Take(&sample); }
 
 void PrivateInput::Take(const Asked* now) {
   now_ = now ? *now : Asked{};
-  if (rules_.OnSnapshot({.requestId = now_.RequestId, .hasEnded = !now_.EndedReason.empty()})) Forget();
+  if (rules_.OnSnapshot({.requestId = now_.request_id, .hasEnded = !now_.ended_reason.empty()})) Forget();
   Draw();
 }
 
@@ -139,62 +139,62 @@ void PrivateInput::Left() {
     Decline();
   } else {
     holder_.Act([](const PrivateInputController& c) { c.dismissEnded(); });
-    now_.EndedReason.clear();
+    now_.ended_reason.clear();
     rules_.OnSnapshot({});
     Draw();
   }
 }
 
 SheetParts PrivateInput::Request() {
-  const std::vector<Field>& fields = ValuesOf(now_.Fields);
+  const std::vector<Field>& fields = ValuesOf(now_.fields);
   SheetParts sheet{.title = TitleOf(now_), .leave = Loc("cancel")};
   // what a run read from outside comes before all that it says
-  if (now_.Tainted) AddSaid(sheet.items, "outside", Loc("private_outside"), kit::Tone::Caution);
-  if (!now_.Task.empty()) {
+  if (now_.tainted) AddSaid(sheet.items, "outside", Loc("private_outside"), kit::Tone::Caution);
+  if (!now_.task.empty()) {
     // the agent wrote it: under its name, so it never reads as a sentence of ours
     sheet.items.push_back({.key = "task-title", .part = kit::SectionTitle{Loc("bot_agent_task")}});
-    sheet.items.push_back({.key = "task", .part = kit::Words{NameText(now_.Task)}});
+    sheet.items.push_back({.key = "task", .part = kit::Words{NameText(now_.task)}});
   }
-  sheet.items.push_back({.key = "call", .part = kit::Words{winrt::to_hstring(now_.Call), kit::WordsUse::Code}});
+  sheet.items.push_back({.key = "call", .part = kit::Words{winrt::to_hstring(now_.call), kit::WordsUse::Code}});
   // a call whose end is out of sight says how much of it there is
-  if (kLongCall < now_.CallCharCount) {
-    sheet.items.push_back({.key = "call-length", .part = kit::Note{Say("private_call_length", now_.CallCharCount)}});
+  if (kLongCall < now_.call_char_count) {
+    sheet.items.push_back({.key = "call-length", .part = kit::Note{Say("private_call_length", now_.call_char_count)}});
   }
-  if (0 < now_.HiddenCount) {
-    AddSaid(sheet.items, "hidden", SayCount("programs_hidden_characters", now_.HiddenCount, now_.HiddenCount),
+  if (0 < now_.hidden_count) {
+    AddSaid(sheet.items, "hidden", SayCount("programs_hidden_characters", now_.hidden_count, now_.hidden_count),
             kit::Tone::Caution);
   }
-  if (!now_.Destination.empty()) {
-    sheet.items.push_back({.key = "destination", .part = kit::Words{bot::PathText(now_.Destination)}});
+  if (!now_.destination.empty()) {
+    sheet.items.push_back({.key = "destination", .part = kit::Words{bot::PathText(now_.destination)}});
   }
-  AddSaid(sheet.items, "address", AddressWords(now_.DestinationFlag), kit::Tone::Caution);
-  const hstring place = FactsLine({NameText(now_.Provider), now_.Label.empty() ? hstring{} : EvidenceWords(now_.Label, true),
-                                   InternetWords(now_.Egress)});
+  AddSaid(sheet.items, "address", AddressWords(now_.destination_flag), kit::Tone::Caution);
+  const hstring place = FactsLine({NameText(now_.provider), now_.label.empty() ? hstring{} : EvidenceWords(now_.label, true),
+                                   InternetWords(now_.egress)});
   if (!place.empty()) sheet.items.push_back({.key = "place", .part = kit::Note{place}});
-  if (!now_.CanSubmit) {
+  if (!now_.can_submit) {
     // no field that would look as if it could be answered here
     sheet.items.push_back({.key = "elsewhere", .part = kit::Note{Loc("private_cannot_answer")}});
     return sheet;
   }
   answers_.resize(fields.size());
   for (size_t at = 0; at < fields.size(); ++at) AddAnswer(sheet.items, at);
-  if (1 < now_.PendingCount) {
-    sheet.foot.push_back({.key = "more", .part = kit::Note{Say("private_more_waiting", now_.PendingCount - 1)}});
+  if (1 < now_.pending_count) {
+    sheet.foot.push_back({.key = "more", .part = kit::Note{Say("private_more_waiting", now_.pending_count - 1)}});
   }
   sheet.action = {.label = Loc("private_submit"), .run = [this] { Submit(); }, .enabled = IsFilled(), .agrees = true};
   // what waits behind it is not what is asked
   Asked asked = now_;
-  asked.Version = asked.PendingCount = 0;
+  asked.version = asked.pending_count = 0;
   sheet.asked = AskedBy(asked);
   return sheet;
 }
 
 void PrivateInput::AddAnswer(std::vector<kit::Item>& items, size_t at) {
-  const Field& field = (*now_.Fields)[at];
+  const Field& field = (*now_.fields)[at];
   Answer& answer = answers_[at];
   const std::string key = "private-" + std::to_string(at);
-  const hstring label = NameText(field.Label);
-  if (field.Saved) {
+  const hstring label = NameText(field.label);
+  if (field.saved) {
     items.push_back({.key = key + "-label", .part = kit::Words{label}});
     items.push_back({.key = key, .part = kit::Note{Loc("private_saved_check")}});
     return;
@@ -212,36 +212,36 @@ void PrivateInput::AddAnswer(std::vector<kit::Item>& items, size_t at) {
                       Draw();
                     })});
   };
-  if (field.CanUseForRun) add("-run", Loc("private_use_run"), Use::Run);
-  if (field.CanSave) add("-save", Loc("private_save"), Use::Save);
+  if (field.can_use_for_run) add("-run", Loc("private_use_run"), Use::Run);
+  if (field.can_save) add("-save", Loc("private_save"), Use::Save);
   if (!rows.empty()) items.push_back({.key = key + "-use", .part = kit::Group{std::move(rows)}});
 }
 
 // Nothing was sent, and it says why.
 SheetParts PrivateInput::Ended() const {
-  return {.title = Loc("private_ended"), .items = {{.key = "ended", .part = kit::Words{EndedWords(now_.EndedReason)}}}};
+  return {.title = Loc("private_ended"), .items = {{.key = "ended", .part = kit::Words{EndedWords(now_.ended_reason)}}}};
 }
 
 bool PrivateInput::IsFilled() const {
-  const std::vector<Field>& fields = ValuesOf(now_.Fields);
+  const std::vector<Field>& fields = ValuesOf(now_.fields);
   if (answers_.size() != fields.size()) return false;
   for (size_t at = 0; at < fields.size(); ++at) {
-    if (!fields[at].Saved && (!answers_[at].field || answers_[at].field->empty())) return false;
+    if (!fields[at].saved && (!answers_[at].field || answers_[at].field->empty())) return false;
   }
   return true;
 }
 
 void PrivateInput::Submit() {
-  if (!now_.CanSubmit || !IsFilled()) return;
+  if (!now_.can_submit || !IsFilled()) return;
   struct Value {
     // null for one that is saved: the sdk has it
     SecretPtr bytes;
     Use use = Use::Once;
   };
-  const std::vector<Field>& fields = ValuesOf(now_.Fields);
+  const std::vector<Field>& fields = ValuesOf(now_.fields);
   auto values = std::make_shared<std::vector<Value>>();
   for (size_t at = 0; at < fields.size(); ++at) {
-    if (fields[at].Saved) {
+    if (fields[at].saved) {
       values->emplace_back();
     } else {
       values->push_back({answers_[at].field->Take(), answers_[at].use});
@@ -270,7 +270,7 @@ void PrivateInput::Decline() {
 }
 
 void PrivateInput::Give(std::function<void(const PrivateInputController&, int64_t requestVersion)> act) {
-  holder_.Act([act = std::move(act), requestVersion = now_.RequestVersion, requestId = now_.RequestId, main = main_, this,
+  holder_.Act([act = std::move(act), requestVersion = now_.request_version, requestId = now_.request_id, main = main_, this,
                alive = std::weak_ptr<bool>(alive_)](const PrivateInputController& controller) {
     try {
       act(controller, requestVersion);
@@ -308,21 +308,21 @@ class PrivateInputSample final : public Screen {
 // Every field is drawn empty: a preview has no secret, not even an invented one.
 Asked Sample() {
   Asked asked;
-  asked.Version = asked.RequestVersion = 1;
-  asked.RequestId = "sample";
-  asked.PendingCount = 1;
-  asked.Answer = urnet::SidecarHumanInputAnswerHere;
-  asked.CanSubmit = true;
-  asked.Agent = "build-helper";
-  asked.Task = "Publish the test image of the api service.";
-  asked.Call = "docker login registry.example --username acme --password \u27e8Registry password\u27e9";
-  asked.CallCharCount = 79;
-  asked.Destination = "https://registry.example";
-  asked.Provider = "Google Cloud";
-  asked.Label = "A2";
-  asked.Egress = "exits";
-  asked.Fields = std::vector<Field>{
-      {.Label = "Registry password", .Kind = "password", .CanUseForRun = true, .CanSave = true}};
+  asked.version = asked.request_version = 1;
+  asked.request_id = "sample";
+  asked.pending_count = 1;
+  asked.answer = urnet::SidecarHumanInputAnswerHere;
+  asked.can_submit = true;
+  asked.agent = "build-helper";
+  asked.task = "Publish the test image of the api service.";
+  asked.call = "docker login registry.example --username acme --password \u27e8Registry password\u27e9";
+  asked.call_char_count = 79;
+  asked.destination = "https://registry.example";
+  asked.provider = "Google Cloud";
+  asked.label = "A2";
+  asked.egress = "exits";
+  asked.fields = std::vector<Field>{
+      {.label = "Registry password", .kind = "password", .can_use_for_run = true, .can_save = true}};
   return asked;
 }
 
@@ -337,25 +337,25 @@ void AddPrivateInput(Areas& areas) {
   add("private-input", Sample());
 
   Asked flagged = Sample();
-  flagged.Tainted = true;
-  flagged.Destination = "http://registry.example:8080";
-  flagged.DestinationFlag = urnet::SidecarHumanInputAddressPlainHttp;
-  flagged.HiddenCount = 2;
-  flagged.PendingCount = 3;
-  for (int line = 1; line <= 24; ++line) flagged.Call += "\necho step " + std::to_string(line) + " of the release";
-  flagged.CallCharCount = static_cast<int64_t>(flagged.Call.size());
-  flagged.Fields = std::vector<Field>{{.Label = "Registry password", .Kind = "password", .Saved = true},
-                                      {.Label = "One-time code", .Kind = "code"}};
+  flagged.tainted = true;
+  flagged.destination = "http://registry.example:8080";
+  flagged.destination_flag = urnet::SidecarHumanInputAddressPlainHttp;
+  flagged.hidden_count = 2;
+  flagged.pending_count = 3;
+  for (int line = 1; line <= 24; ++line) flagged.call += "\necho step " + std::to_string(line) + " of the release";
+  flagged.call_char_count = static_cast<int64_t>(flagged.call.size());
+  flagged.fields = std::vector<Field>{{.label = "Registry password", .kind = "password", .saved = true},
+                                      {.label = "One-time code", .kind = "code"}};
   add("private-input-flagged", flagged);
 
   Asked elsewhere = Sample();
-  elsewhere.Answer = urnet::SidecarHumanInputAnswerUnavailable;
-  elsewhere.CanSubmit = false;
+  elsewhere.answer = urnet::SidecarHumanInputAnswerUnavailable;
+  elsewhere.can_submit = false;
   add("private-input-elsewhere", elsewhere);
 
   Asked ended;
-  ended.Version = 2;
-  ended.EndedReason = urnet::SidecarHumanInputNotConfirmed;
+  ended.version = 2;
+  ended.ended_reason = urnet::SidecarHumanInputNotConfirmed;
   add("private-input-ended", ended);
 }
 
