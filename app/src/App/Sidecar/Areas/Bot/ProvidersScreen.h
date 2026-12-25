@@ -9,6 +9,7 @@
 
 #include <functional>
 #include <optional>
+#include <utility>
 #include <vector>
 
 #include "Sidecar/Areas/Bot/Conversation.h"
@@ -40,6 +41,9 @@ class ProviderCards {
   // last, so it closes while what it draws still stands
   OneSheet review_;
 };
+
+// The title and the text of Windows' notification for one of the sdk's notices.
+std::pair<kit::hstring, kit::hstring> ProviderNoticeWords(const urnet::SidecarModelProviderNotice& notice);
 
 // For a preview.
 urnet::SidecarModelProvidersSnapshot SampleProviders();

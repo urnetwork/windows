@@ -338,12 +338,19 @@ std::vector<kit::Item> HostStateItems(const DesktopDaemon::View& daemon, HostSta
           .busy = !daemon.busyId.empty()};
     } else if (daemon.reasonId == urnet::SidecarDaemonReasonKeystoreLost && daemon.busyId.empty()) {
       read.action = kit::Action{.label = Loc("continue_txt"),
-                                .run = [open = std::move(acts.open)] { open(account::kLostKeys); }};
+                                .run = [open = acts.open] { open(account::kLostKeys); }};
     }
   }
   std::vector<kit::Item> items{{.key = "daemon", .part = std::move(read)}};
   if (const char* error = DaemonActionErrorKey(daemon.actionErrorId, daemon.inApp)) {
     items.push_back({.key = "daemon-error", .part = kit::Note{Loc(error)}});
+  }
+  if (daemon.actionErrorId == kTeamUnpaid) {
+    kit::Actions buy;
+    buy.actions.push_back({.label = Loc("team_plan_buy"),
+                           .run = [open = std::move(acts.open)] { open(account::kTeamPlan); },
+                           .enabled = daemon.busyId.empty()});
+    items.push_back({.key = "daemon-buy", .part = std::move(buy)});
   }
   return items;
 }

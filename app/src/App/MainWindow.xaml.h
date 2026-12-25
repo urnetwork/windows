@@ -156,6 +156,8 @@ struct MainWindow : MainWindowT<MainWindow> {
   void OpenSidecarSetting(std::string const& screen);
   // One of the Bot's programs, over their list; nothing without the sidecar's shell.
   void OpenSidecarProgram(std::string const& programId);
+  // One of the model providers, over the compute balance.
+  void OpenSidecarProvider(std::string const& provider);
   // The Licenses page: shown in place of the Settings panes the same way (no
   // rail item), opened from Settings' Licenses row and closed from its own
   // "‹ Settings"; any rail navigation closes it too.
