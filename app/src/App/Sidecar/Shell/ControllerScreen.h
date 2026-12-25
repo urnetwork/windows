@@ -26,6 +26,7 @@
 #include <utility>
 #include <vector>
 
+#include "PageContext.h"
 #include "Sidecar/Shell/RowList.h"
 #include "Sidecar/Shell/Screen.h"
 #include "Sidecar/Shell/Words.h"
