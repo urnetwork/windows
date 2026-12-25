@@ -11,6 +11,10 @@ account_code_send_failed
 account_compute_balance
 account_connected_apps
 account_plans
+account_sign_in_body
+account_sign_in_not_kept
+account_sign_in_other_account
+account_sign_in_title
 account_storage
 account_team
 account_too_many_tries
@@ -515,6 +519,22 @@ approval_field_when_busy
 approval_field_why
 approval_field_widens
 approval_for_support
+approval_key_add_hello
+approval_key_adding
+approval_key_failed
+approval_key_hello_lost
+approval_key_locked_out_computer
+approval_key_lost
+approval_key_no_hello
+approval_key_none_hello
+approval_key_only_device
+approval_key_refused
+approval_key_remove
+approval_key_remove_body
+approval_key_removing
+approval_key_title
+approval_key_unsupported
+approval_key_until
 approval_kind_admission_alarm
 approval_kind_admissions_near_cap
 approval_kind_recovery_rebind
@@ -585,6 +605,7 @@ approval_note_does_internet_exits
 approval_note_does_internet_kept
 approval_note_does_internet_none
 approval_note_does_internet_open
+approval_note_does_mail_again
 approval_note_does_mail_unverified
 approval_note_does_manage_agents
 approval_note_does_move_tag
@@ -780,6 +801,7 @@ approval_word_wednesday
 approval_word_yes
 approvals_failed
 approvals_lasting_admin
+approvals_lasting_approver
 approvals_lasting_ask
 approvals_lasting_ask_access
 approvals_lasting_ask_body
@@ -3821,6 +3843,7 @@ post_quantum_identity_explanation
 post_quantum_no_exits
 post_quantum_no_exits_pick_location
 post_quantum_no_exits_turn_off
+private_add_key
 private_address_http
 private_address_letters
 private_address_lookalike

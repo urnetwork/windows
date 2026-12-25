@@ -745,6 +745,7 @@ class DeleteAccountSheet : public std::enable_shared_from_this<DeleteAccountShee
   void OpenSubscriptions();
   void CloseSubscriptions();
   void ApplySubscriptions(urnet::AccountDeletionSnapshot const& snapshot);
+  void ApplyStorage(urnet::AccountDeletionSnapshot const& snapshot);
   void OpenCancelPage(std::string store);
   // deleted: what this computer kept of the account is being erased, and then the app
   // signs out (AppController::SignOutOfDeletedNetwork)
@@ -772,6 +773,7 @@ class DeleteAccountSheet : public std::enable_shared_from_this<DeleteAccountShee
   bool checking_ = false;
   // a cancel page is on its way
   bool openingPage_ = false;
+  winrt::Microsoft::UI::Xaml::Controls::StackPanel storagePanel_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::StackPanel subscriptionPanel_{nullptr};
   winrt::Microsoft::UI::Xaml::Controls::TextBlock pageError_{nullptr};
 };

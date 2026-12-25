@@ -13,6 +13,7 @@
 #include <winrt/Windows.ApplicationModel.Activation.h>
 
 #include "AuthLink.h"
+#include "BittensorKeyStore.h"
 #include "DataInfo.h"
 #include "Ids.h"
 #include "LaunchAtStartup.h"
@@ -782,6 +783,10 @@ sidecar::SidecarHost::Callbacks AppController::SidecarCallbacks() {
             if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>())
               self->SwitchNetwork(byJwt, std::move(done));
           },
+      .keyNeedsBackup = [](const std::string& networkId) { return BittensorKeyNeedsBackup(networkId); },
+      .backUpKey = [this] { OpenEarningsKeyScreen(); },
+      .deletingTeam = [this](const std::string& networkId) { return DeletingTeam(networkId); },
+      .teamNotDeleted = [this] { TeamNotDeleted(); },
       .onChanged =
           [this] {
             if (auto self = window_.try_as<winrt::URnetwork::implementation::MainWindow>())
@@ -839,6 +844,25 @@ void AppController::SignOutOfDeletedNetwork(const std::string& networkId, std::f
       });
 }
 
+std::function<void(std::string)> AppController::DeletingTeam(const std::string& networkId) {
+  deletingTeam_ = networkId;
+  return [this, signIn = sidecar_.signIn()](std::string deleted) {
+    OnUi([this, signIn, deleted = std::move(deleted)] {
+      if (signIn && sdk_.AuthEventIsCurrent(*signIn) && sdk_.IsLoggedIn()) DeletedTeam(deleted);
+    });
+  };
+}
+
+void AppController::DeletedTeam(const std::string& networkId) {
+  deletingTeam_.clear();
+  // the answer and the server's report both say it
+  if (signingOutDeleted_) return;
+  // a report that comes now waits for the erase, which asks with this sign-in
+  deletion_.Sent();
+  ForgetBittensorKey(networkId);
+  SignOutOfDeletedNetwork(networkId, [] {});
+}
+
 bool AppController::DeletionFailed() {
   // the account's end is known, and this computer is being cleared of it
   if (signingOutDeleted_) return true;
@@ -860,6 +884,14 @@ bool AppController::DeletionFailed() {
 void AppController::OnAuthInvalid(const std::string& cause) {
   // the sign-out follows the deletion's answer and the erase, which asks with this sign-in
   if (deletion_.Holds(cause, /*accountOnly=*/false)) return;
+  // the Team that the person deleted here, reported before the deletion's own answer
+  if (cause == authlogout::kCauseNetworkDeleted && !deletingTeam_.empty() && sdk_.IsLoggedIn()) {
+    const std::optional<urnet::ByJwt> jwt = sdk_.ParsedJwt();
+    if (jwt && jwt->NetworkId && *jwt->NetworkId == deletingTeam_) {
+      DeletedTeam(*jwt->NetworkId);
+      return;
+    }
+  }
   // With a session up the Api's listener and the device's both report the
   // rejection, and a sign-out the user made may have run before either: only
   // the first report to find the app signed in signs it out, and leaves the

@@ -158,6 +158,14 @@ class AppController {
   // That deletion's request goes out now: the server's report that it ended the sign-in
   // waits for the answer. UI thread.
   void DeletionSent() { deletion_.Sent(); }
+  // The person confirmed here that the Team they are signed in to is deleted. What comes
+  // back hears, on any thread and whether or not the page still stands, that the server
+  // did it: this computer erases what it has of the Team and signs out, unless somebody
+  // else signed in meanwhile. The server's report that it ended the sign-in counts as that
+  // answer too. UI thread.
+  std::function<void(std::string networkId)> DeletingTeam(const std::string& networkId);
+  // The server refused it. UI thread.
+  void TeamNotDeleted() { deletingTeam_.clear(); }
   // It was refused, or nobody answered. True where the report that waited says the account
   // is gone all the same; any other report signs out now, as it would have. UI thread.
   bool DeletionFailed();
@@ -442,6 +450,9 @@ class AppController {
   // from a deletion confirmed here until its sign-out, and its erase alone
   authlogout::DeletionHere deletion_;
   bool signingOutDeleted_ = false;
+  void DeletedTeam(const std::string& networkId);
+  // the Team whose deletion was confirmed here, "" for none
+  std::string deletingTeam_;
   // what runs before that sign-out: the sheets that wait for it
   std::vector<std::function<void()>> deletedDone_;
   // NoteOwnSessionSignOut, until a sign-in or a sign-out

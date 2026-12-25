@@ -3125,6 +3125,8 @@ DeleteAccountSheet::~DeleteAccountSheet() { CloseSubscriptions(); }
 void DeleteAccountSheet::OpenSubscriptions() {
   urnet::AccountDeletionSnapshot failed{};
   failed.check_failed = true;
+  // where the network keeps its mail and files isn't known then either
+  failed.storage = urnet::AccountDeletionStorageEither;
   if (!sdk_.IsLoggedIn() || !sdk_.apiReady()) {
     ApplySubscriptions(failed);
     return;
@@ -3167,11 +3169,33 @@ void DeleteAccountSheet::CloseSubscriptions() {
   deletionVc_.reset();
 }
 
+// What the deletion takes for good, and that an exported copy doesn't outlive the
+// account. Nothing for a network with no sidecar, and while it is read.
+void DeleteAccountSheet::ApplyStorage(urnet::AccountDeletionSnapshot const& snapshot) {
+  storagePanel_.Children().Clear();
+  const bool lost = !snapshot.checking && snapshot.storage != urnet::AccountDeletionStorageNone;
+  storagePanel_.Visibility(lost ? Visibility::Visible : Visibility::Collapsed);
+  if (!lost) return;
+  const auto add = [this](hstring const& words) {
+    TextBlock line;
+    line.Text(words);
+    line.FontSize(13);
+    line.TextWrapping(TextWrapping::Wrap);
+    storagePanel_.Children().Append(line);
+  };
+  // a place this app doesn't know reads as either
+  add(snapshot.storage == urnet::AccountDeletionStorageHosted       ? Loc("delete_account_storage_hosted")
+      : snapshot.storage == urnet::AccountDeletionStorageOwnDevices ? Loc("delete_account_storage_own_devices")
+                                                                    : Loc("delete_account_storage_either"));
+  add(Loc("delete_account_save_first"));
+}
+
 // Draws the controller's snapshot: "checking" while the primary waits, the
 // general caution when the check failed, and each subscription's lines with
 // its Cancel subscription link.
 void DeleteAccountSheet::ApplySubscriptions(urnet::AccountDeletionSnapshot const& snapshot) {
   checking_ = snapshot.checking;
+  ApplyStorage(snapshot);
   subscriptionPanel_.Children().Clear();
   if (snapshot.checking) {
     TextBlock line;
@@ -3323,6 +3347,12 @@ void DeleteAccountSheet::Build(XamlRoot const& root) {
   warning.TextWrapping(TextWrapping::Wrap);
   warning.Foreground(colors::DangerBrush());
   content.Children().Append(warning);
+
+  // what is lost for good comes right under the question
+  storagePanel_ = StackPanel();
+  storagePanel_.Spacing(8);
+  storagePanel_.Visibility(Visibility::Collapsed);
+  content.Children().Append(storagePanel_);
 
   // the store subscriptions that will bill the network again, the sdk's
   // (ApplySubscriptions), and a cancel page that did not open
