@@ -185,6 +185,8 @@ hstring RequestTitle(const urnet::SidecarRunRequest& request) {
   if (purpose == urnet::SidecarRunPurposeModelFailure && !model.empty()) {
     return Say("bot_run_model_stopped", InSentence(model));
   }
+  // a run on another device doesn't say which
+  if (purpose == urnet::SidecarRunPurposeModelFailure) return Loc("bot_run_model_stopped_unnamed");
   if (purpose == urnet::SidecarRunPurposeModel) return Loc("bot_run_another_model");
   if (purpose == urnet::SidecarRunPurposeProvider) return Loc("bot_run_another_provider");
   if (purpose == urnet::SidecarRunPurposeProviderScope && !request.provider.empty() && !model.empty()) {
