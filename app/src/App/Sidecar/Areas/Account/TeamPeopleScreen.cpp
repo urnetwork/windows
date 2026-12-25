@@ -1,4 +1,5 @@
-// The Team's people: everyone in it, a person's page, and taking one out of it (TM1).
+// The Team's people: everyone in it, a person's page, another built-in role for one, and
+// taking one out of the Team (TM1).
 //
 // SPDX-License-Identifier: MPL-2.0
 #include "pch.h"
@@ -6,6 +7,7 @@
 #include "PageContext.h"
 #include "Sidecar/Areas/Account/Account.h"
 #include "Sidecar/Areas/Account/TeamParts.h"
+#include "Sidecar/Areas/Account/TeamSigning.h"
 #include "Sidecar/Areas/Account/TeamWords.h"
 #include "Sidecar/Shell/ControllerScreen.h"
 #include "Sidecar/Shell/Parts.h"
@@ -17,6 +19,7 @@ using Controller = urnet::SidecarTeamPeopleViewController;
 using Snapshot = urnet::SidecarTeamPeopleSnapshot;
 using Person = urnet::SidecarTeamPersonRow;
 using Removal = urnet::SidecarTeamRemoval;
+using RoleChange = std::decay_t<decltype(*std::declval<Snapshot>().role_change)>;
 using kit::hstring;
 using pages::Loc;
 
@@ -61,11 +64,12 @@ class TeamPeopleScreen final : public ListScreen<Controller, Snapshot, Person> {
     head.push_back(ReadItem(snapshot, words));
     list().ShowHead(std::move(head));
     if (snapshot && snapshot->person && snapshot->person->row) {
-      ShowPerson(*snapshot->person->row, snapshot->person->remove_reason_id);
+      ShowPerson(*snapshot->person->row, snapshot->person->role_reason_id, snapshot->person->remove_reason_id);
     } else {
       CloseInner();
     }
     ShowRemoval(snapshot && snapshot->removal ? &*snapshot->removal : nullptr);
+    ShowRoleChange(snapshot && snapshot->role_change ? &*snapshot->role_change : nullptr);
   }
 
  private:
@@ -91,7 +95,20 @@ class TeamPeopleScreen final : public ListScreen<Controller, Snapshot, Person> {
     }
   }
 
-  void ShowPerson(const Person& person, const std::string& reason) {
+  // An act on the person, which stands off with why it can't be done now. Nothing is said
+  // of one that isn't for this person at all.
+  static void AddAct(kit::Group& acts, const char* key, const hstring& title, const std::string& reason,
+                     std::function<void()> press) {
+    if (reason == urnet::SidecarTeamNotRole || reason == urnet::SidecarTeamNotMe) return;
+    kit::Row row{.key = key, .title = title, .supporting = TeamReason(reason), .enabled = reason.empty()};
+    if (reason.empty()) {
+      row.end = kit::End::Go();
+      row.press = std::move(press);
+    }
+    acts.rows.push_back(std::move(row));
+  }
+
+  void ShowPerson(const Person& person, const std::string& roleReason, const std::string& removeReason) {
     OpenInner(person.key, PersonName(person.email), [this] { Act([](const Controller& c) { c.closePerson(); }); });
     std::vector<kit::Item> items;
     items.push_back(
@@ -105,18 +122,74 @@ class TeamPeopleScreen final : public ListScreen<Controller, Snapshot, Person> {
               // the page's name is cut where it is long, and this one never
               {.key = "address", .title = Loc("site_app_email"), .supporting = PersonName(person.email)},
               {.key = "id", .title = Loc("team_people_member_id"), .supporting = NameText(person.key)}}}});
-    if (reason != urnet::SidecarTeamNotRole && reason != urnet::SidecarTeamNotMe) {
-      kit::Row remove{.key = "remove",
-                      .title = Loc("team_remove"),
-                      .supporting = TeamReason(reason),
-                      .enabled = reason.empty()};
-      if (reason.empty()) {
-        remove.end = kit::End::Go();
-        remove.press = [this, key = person.key] { Act([key](const Controller& c) { c.openRemoval(key); }); };
-      }
-      items.push_back({.key = "acts", .part = kit::Group{{std::move(remove)}}});
-    }
+    kit::Group acts;
+    AddAct(acts, "role-change", Loc("team_role_change"), roleReason,
+           [this, key = person.key] { Act([key](const Controller& c) { c.openRoleChange(key); }); });
+    AddAct(acts, "remove", Loc("team_remove"), removeReason,
+           [this, key = person.key] { Act([key](const Controller& c) { c.openRemoval(key); }); });
+    if (!acts.rows.empty()) items.push_back({.key = "acts", .part = std::move(acts)});
     ShowInner(std::move(items));
+  }
+
+  // Which role instead, what that signs, and then what became of it.
+  void ShowRoleChange(const RoleChange* change) {
+    if (!change) {
+      role_.Close();
+      return;
+    }
+    const std::string& step = change->state_id;
+    const int64_t id = change->id;
+    const bool done = step == urnet::SidecarTeamStepDone;
+    const bool sending = step == urnet::SidecarTeamStepSending;
+    kit::Action act;
+    if (!done) {
+      act = {.label = Loc("team_role_change"),
+             .run = [this, id] { Act([id](const Controller& c) { c.confirmRoleChange(id); }); },
+             .enabled = step == urnet::SidecarTeamStepConfirm,
+             .busy = sending,
+             .agrees = true};
+    }
+    SheetParts parts = ActParts(PersonName(change->email), std::move(act));
+    if (change->email.empty()) parts.items.push_back(NoteItem("who", ShortId(change->member_id)));
+    if (done) {
+      AddSigned(parts.items, change->signature_id, Loc("team_role_change_done"), change->ends_millis);
+    } else {
+      // they stay after a refusal too: another one may go through
+      kit::Group roles;
+      for (const std::string& role : ValuesOf(change->choices)) {
+        roles.rows.push_back({.key = "role-" + role,
+                              .title = TeamRole(role),
+                              .whole = true,
+                              .end = kit::End::Choice(role == change->to_role_id),
+                              .enabled = !sending,
+                              .press = [this, id, role] {
+                                Act([id, role](const Controller& c) { c.chooseRole(id, role); });
+                              }});
+      }
+      parts.items.push_back({.key = "roles", .part = std::move(roles)});
+      if (step == urnet::SidecarTeamStepChecking) {
+        parts.items.push_back({.key = "reading", .part = kit::Read{.skeletonRowCount = 1}});
+      } else if (step == urnet::SidecarTeamStepFailed) {
+        AddSaid(parts.items, "failed", SigningRefusal(change->error_id, change->presence_id), kit::Tone::Danger);
+      } else if (sending || step == urnet::SidecarTeamStepConfirm) {
+        AddRoleEffect(parts.items, *change);
+        parts.asked = AskedBy(*change, {"state_id", "error_id", "error_message", "presence_id"});
+      }
+    }
+    role_.Show(root(), context(), std::move(parts),
+               [this, id] { Act([id](const Controller& c) { c.cancelRoleChange(id); }); });
+  }
+
+  static void AddRoleEffect(std::vector<kit::Item>& items, const RoleChange& change) {
+    items.push_back({.key = "effect",
+                     .part = kit::Facts{{kit::Fact{
+                         Loc("team_change_role"), Say("team_change_from_to", InSentence(TeamRole(change.from_role_id)),
+                                                      InSentence(TeamRole(change.to_role_id)))}}}});
+    if (change.ends_invites) items.push_back(WordsItem("invites", Loc("team_role_change_invites")));
+    AddSignatures(items, change.signatures_needed, change.replaces_waiting);
+    if (0 < change.needed_after) {
+      items.push_back(WordsItem("needed", Say("team_role_change_needed", change.needed_before, change.needed_after)));
+    }
   }
 
   // What removing the person signs, asked once, and then what became of it.
@@ -179,6 +252,7 @@ class TeamPeopleScreen final : public ListScreen<Controller, Snapshot, Person> {
 
   // last, so it closes while what it draws still stands
   SheetSlot removal_;
+  SheetSlot role_;
 };
 
 // ---- to look at with no account ------------------------------------------------
@@ -234,6 +308,28 @@ Snapshot SampleRemoval(const char* step) {
   return snapshot;
 }
 
+Snapshot SampleRoleChange(const char* step) {
+  Snapshot snapshot = SampleOpen(2, "");
+  RoleChange change;
+  change.id = 1;
+  change.member_id = snapshot.person->row->key;
+  change.email = snapshot.person->row->email;
+  change.state_id = step;
+  change.choices = urnet::StringList{urnet::SidecarTeamRoleOwner, urnet::SidecarTeamRoleAdmin,
+                                     urnet::SidecarTeamRoleAuditor};
+  change.from_role_id = urnet::SidecarTeamRoleMember;
+  if (change.state_id != "edit") change.to_role_id = urnet::SidecarTeamRoleAdmin;
+  change.signatures_needed = 2;
+  change.needed_before = 2;
+  change.needed_after = 3;
+  change.replaces_waiting = true;
+  change.signature_id = urnet::SidecarTeamSignatureProposed;
+  change.ends_millis = 1'798'000'000'000;
+  change.error_id = "no_device";
+  snapshot.role_change = std::move(change);
+  return snapshot;
+}
+
 }  // namespace
 
 void AddTeamPeople(Areas& areas) {
@@ -252,6 +348,10 @@ void AddTeamPeople(Areas& areas) {
   add("team-person-waits", SampleOpen(4, ""));
   add("team-remove", SampleRemoval(urnet::SidecarTeamStepConfirm));
   add("team-removed", SampleRemoval(urnet::SidecarTeamStepDone));
+  add("team-role-choose", SampleRoleChange("edit"));
+  add("team-role-change", SampleRoleChange(urnet::SidecarTeamStepConfirm));
+  add("team-role-refused", SampleRoleChange(urnet::SidecarTeamStepFailed));
+  add("team-role-signed", SampleRoleChange(urnet::SidecarTeamStepDone));
   Snapshot refused;
   refused.read = SampleRead("not_allowed");
   add("team-people-refused", std::move(refused));
