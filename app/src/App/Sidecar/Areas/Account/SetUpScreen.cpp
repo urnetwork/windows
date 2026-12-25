@@ -55,6 +55,7 @@ hstring SetUpErrorWords(const std::string& error) {
   if (error == urnet::SidecarSetUpErrorOffline) return Loc("sidecar_state_offline");
   if (error == urnet::SidecarSetUpErrorSignIn) return Loc("set_up_error_sign_in");
   if (error == urnet::SidecarSetUpErrorNoUnlock) return Loc("set_up_error_no_unlock");
+  if (error == urnet::SidecarSetUpErrorHostStore) return Loc("set_up_error_host_store");
   return Loc("set_up_error_failed");
 }
 

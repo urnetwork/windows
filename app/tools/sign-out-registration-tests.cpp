@@ -25,6 +25,7 @@
 
 #include "AddSignIn.h"
 #include "ApiErrorKind.h"
+#include "AuthLogoutNotice.h"
 #include "NewAccountSignIn.h"
 #include "ClientLimitNotice.h"
 #include "SessionLimitNotice.h"
@@ -33,6 +34,7 @@
 
 namespace {
 namespace add_sign_in = urnw::add_sign_in;
+namespace authlogout = urnw::authlogout;
 namespace clientlimit = urnw::clientlimit;
 namespace sessionlimit = urnw::sessionlimit;
 namespace sso = urnw::sso;
@@ -673,6 +675,8 @@ struct AppController {
   std::vector<AuthState> delivered;
   AuthState state = AuthState::LoggedIn;
   bool windowVisible_ = true;
+  authlogout::DeletionHere deletion_;
+  bool signingOutDeleted_ = false;
   Window window_;
   explicit AppController(SdkHost& sdk) : sdk_(sdk) { WireAuth(); WireProgress(); }
   void WireAuth();

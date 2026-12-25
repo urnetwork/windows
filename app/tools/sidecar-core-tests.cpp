@@ -1964,8 +1964,6 @@ void AccountSignInCases() {
   }
 }
 
-}  // namespace
-
 int main() {
   AccountSignInCases();
   StateWordsCases();

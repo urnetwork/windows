@@ -3009,11 +3009,6 @@ winrt::fire_and_forget MainWindow::ShowCryptoPayment() {
     });
     co_return;
   }
-  if (AsksAccountSignIn([weak = get_weak()] {
-        if (auto self = weak.get()) self->ShowCryptoPayment();
-      })) {
-    co_return;
-  }
   if (sheetOpen_) co_return;
   auto self = get_strong();
   self->sheetOpen_ = true;
@@ -4129,11 +4124,6 @@ winrt::fire_and_forget MainWindow::ShowUpgradeSheet(std::string entryPoint, std:
     DivertGuestToConversion([weak = get_weak(), entryPoint, feature] {
       if (auto self = weak.get()) self->ShowUpgradeSheet(entryPoint, feature);
     });
-    co_return;
-  }
-  if (AsksAccountSignIn([weak = get_weak(), entryPoint, feature] {
-        if (auto self = weak.get()) self->ShowUpgradeSheet(entryPoint, feature);
-      })) {
     co_return;
   }
   if (sheetOpen_) co_return;  // only one ContentDialog can show at a time

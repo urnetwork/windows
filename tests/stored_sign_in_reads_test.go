@@ -871,7 +871,7 @@ func TestStoredSignInIsReadWhereItChanges(t *testing.T) {
 	}
 	initialize := body("bool SdkHost::Initialize() {")
 	quitRequireSequence(t, "SdkHost::Initialize", initialize,
-		quote("api_->setByJwt(stored.byJwt);"),
+		quote("networkSpace_->restoreApiAuthorization();"),
 		quote("loggedIn_.store(!stored.byClientJwt.empty(), std::memory_order_release);"),
 		quote("PublishStoredSignIn("))
 
@@ -959,7 +959,7 @@ func TestStoredSignInIsReadWhereItChanges(t *testing.T) {
 // thread like ParsedJwt's.
 func TestNoUiThreadReadsTheStoredSignIn(t *testing.T) {
 	reads := regexp.MustCompile(
-		`\b(?:localState_?|localStateRead_)\s*(?:->|\.)\s*(getByJwt|parseByJwt|getByClientJwt|getInstanceId|getAuthStateSnapshot)\(`)
+		`\b(?:localState_?|localStateRead_)\s*(?:->|\.)\s*(getByJwt|parseByJwt|parseByClientJwt|getByClientJwt|getInstanceId|getAuthStateSnapshot)\(`)
 	// the functions that read it, with the thread each runs on
 	allowed := map[string]string{
 		"ReadStoredSignInFrom":         "the reader's, the sdk's listeners', a sign-in's and the sign-out tail's, and Initialize's and ApplyNetworkServer's one snapshot",
@@ -1024,7 +1024,7 @@ func TestNoUiThreadReadsTheStoredSignIn(t *testing.T) {
 	}
 
 	// no other app source calls the LocalState
-	calls := regexp.MustCompile(`\b(?:getByJwt|parseByJwt|getByClientJwt|getInstanceId|getAuthStateSnapshot|getLocalState|LocalStateForRead)\(`)
+	calls := regexp.MustCompile(`\b(?:getByJwt|parseByJwt|parseByClientJwt|getByClientJwt|getInstanceId|getAuthStateSnapshot|getLocalState|LocalStateForRead)\(`)
 	for name, source := range appSourceFiles(t, ".cpp", ".h") {
 		if name == "SdkHost.cpp" || name == "SdkHost.h" {
 			continue
