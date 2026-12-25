@@ -26,6 +26,7 @@ urnet::SidecarComputePlanRow SamplePlan(const char* id, const char* name, int64_
   plan.price_state = dollars == 0 ? urnet::SidecarComputePriceFree : urnet::SidecarComputePriceMonth;
   plan.month_nano_usd = dollars * kDollar;
   plan.compute_credits = credits;
+  if (plan.plan != "community") plan.storage_byte_count = 10'000'000'000;
   return plan;
 }
 
@@ -50,7 +51,12 @@ Snapshot SampleSheet(const char* sheet) {
   const auto mini = SamplePlan("mini", "Compute Mini", 20, 5);
   const auto pro = SamplePlan("pro", "Compute Pro", 50, 30);
   const auto ultra = SamplePlan("ultra", "Compute Ultra", 200, 160);
-  now.plans = {SamplePlan("community", "Community", 0, 0), SamplePlan("team", "Team", 30, 0), mini, pro, ultra};
+  now.plans = {SamplePlan("community", "Community", 0, 0),
+               SamplePlan("network_pro", "Pro", 5, 0),
+               mini,
+               pro,
+               ultra,
+               SamplePlan("team", "Team", 30, 0)};
   now.choices = {mini, pro, ultra};
   now.enclave_month_nano_usd = 15 * kDollar;
   now.storage_gb_month_nano_usd = 50'000'000;
