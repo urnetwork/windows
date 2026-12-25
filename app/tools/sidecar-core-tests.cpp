@@ -34,6 +34,7 @@
 #define small char
 #define interface struct
 
+#include "Sidecar/Core/AccountSignIn.h"
 #include "Sidecar/Core/CodeLines.h"
 #include "Sidecar/Core/Connection.h"
 #include "Sidecar/Core/ControllerHolder.h"
@@ -1950,7 +1951,21 @@ void WholeLinesCases() {
   Check(cutOf(30, {{0, 40, 10}}) == 30, "nor does a line that is higher than it");
 }
 
+// What changes the account asks for its sign-in; what this device's own client can do doesn't.
+void AccountSignInCases() {
+  for (const char* id : {"TM1", "TM9", "team_people", "device_approval", "A4", "A5", "set_up"}) {
+    Check(AsksAccountSignIn(id), std::string(id) + " asks for the account's sign-in");
+  }
+  for (const char* id : {"", "A1", "B1", "B12", "T1", "ST3", "S1", "BR1", "waiting", "recovery_code", "lost_keys",
+                         "take_back", "needs_you", "privacy", "settings"}) {
+    Check(!AsksAccountSignIn(id), std::string(id) + " works by the device's client");
+  }
+}
+
+}  // namespace
+
 int main() {
+  AccountSignInCases();
   StateWordsCases();
   NetworkStateCases();
   DaemonWordsCases();

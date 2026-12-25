@@ -503,9 +503,26 @@ std::shared_ptr<Screen> SidecarShell::OpenedAt(Place& place, const Route& route)
   const auto found = std::find_if(place.opened.begin(), place.opened.end(),
                                   [&](const Opened& opened) { return opened.route == route; });
   if (found != place.opened.end()) return found->screen;
-  const std::shared_ptr<Screen> screen = ScreenFor(route);
-  place.opened.push_back({route, screen});
+  const bool signIn = AsksAccountSignIn(route.screen) && callbacks_.accountSignInNeeded();
+  const std::shared_ptr<Screen> screen =
+      signIn ? account::MakeAccountSignIn(ContextFor(route), callbacks_.signInToAccount) : ScreenFor(route);
+  place.opened.push_back({route, screen, signIn});
   return screen;
+}
+
+void SidecarShell::OnAccountSignIn() {
+  if (ended_) return;
+  // until the others are shown
+  std::vector<std::shared_ptr<Screen>> closed;
+  for (Place& place : places_) {
+    std::erase_if(place.opened, [&closed](const Opened& opened) {
+      if (opened.signIn) closed.push_back(opened.screen);
+      return opened.signIn;
+    });
+  }
+  if (closed.empty()) return;
+  Show();
+  if (const std::shared_ptr<Screen> page = inSight_.page()) page->TakeFocus();
 }
 
 // One panel holds both, and a screen that goes from one place to the other only changes

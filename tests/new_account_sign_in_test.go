@@ -74,7 +74,7 @@ func TestNewAccountSignInSdkHostWiring(t *testing.T) {
 		{"std::optional<newaccount::Record> ReadNewAccountFile(", []string{"::CryptUnprotectData(", "newaccount::Parse(plaintext)"}},
 		{"bool SdkHost::RecoveryPhraseUnconfirmed(", []string{"newaccount::OfferFor(newAccount_, newAccountHostName_, true, networkId).showPhrase"}},
 		{"void SdkHost::RegenerateSeedphrase(", []string{"api_->regenerateSeedphrase(", "done(std::string(), apierror::FailureOf(err));"}},
-		{"void SdkHost::ConfirmRegeneratedPhrase(", []string{"NoteRecoveryPhraseConfirmed(StoredByJwt());"}},
+		{"void SdkHost::ConfirmRegeneratedPhrase(", []string{"NoteRecoveryPhraseConfirmed(StoredClaimsJwt());"}},
 	} {
 		body := functionBody(host, check.signature)
 		if body == "" {

@@ -596,6 +596,10 @@ MainWindow::MainWindow() {
         urnw::App().DismissAccountSignInNotice();
       });
 
+  AccountSignInButton().Click([weak = get_weak()](auto const&, auto const&) {
+    if (auto self = weak.get()) self->OpenAccountSignIn({});
+  });
+
   // The service-setup banner's one click (beta spec §3): a single elevated
   // `urnetworkd install`, whatever the banner currently says — package B made
   // the verb idempotent and starting, so "Set up", "Start" and "Update" are
@@ -898,6 +902,40 @@ void MainWindow::ApplyLoginRoot() {
   LoginRoot().Visibility(covered ? Visibility::Collapsed : Visibility::Visible);
 }
 
+bool MainWindow::AsksAccountSignIn(std::function<void()> then) {
+  if (previewUi_ || !Sdk().AccountSignInNeeded()) return false;
+  OpenAccountSignIn(std::move(then));
+  return true;
+}
+
+void MainWindow::OpenAccountSignIn(std::function<void()> then) {
+  if (accountSignInOpen_ || sheetOpen_) return;
+  accountSignInOpen_ = true;
+  afterAccountSignIn_ = std::move(then);
+  HomeNav().Visibility(Visibility::Collapsed);
+  ApplyLoginRoot();
+  login_->BeginAccountSignIn([weak = get_weak()](bool kept) {
+    if (auto self = weak.get()) self->CloseAccountSignIn(kept);
+  });
+}
+
+void MainWindow::CloseAccountSignIn(bool kept) {
+  if (!accountSignInOpen_) return;
+  accountSignInOpen_ = false;
+  const auto then = std::exchange(afterAccountSignIn_, nullptr);
+  login_->EndAccountSignIn();
+  if (Sdk().IsLoggedIn()) HomeNav().Visibility(Visibility::Visible);
+  ApplyLoginRoot();
+  if (!kept) {
+    AccountSignInButton().Focus(FocusState::Programmatic);
+    return;
+  }
+  // what stood in the pages' places, whichever of them asked
+  if (AccountSignInView().Visibility() == Visibility::Visible) ShowDestination(currentTag_);
+  if (sidecarShell_) sidecarShell_->OnAccountSignIn();
+  if (then) then();
+}
+
 void MainWindow::SetSidecarLocked(bool locked) {
   if (sidecarShell_) sidecarShell_->SetLocked(locked);
 }
@@ -934,6 +972,9 @@ void MainWindow::LeaveOutOfCapture(bool leave) {
 // counts, verdicts) are seeded here and then owned by the state relays.
 
 void MainWindow::ApplyStrings() {
+  AccountSignInViewHeading().Text(Loc("account_sign_in_title"));
+  AccountSignInViewText().Text(Loc("account_sign_in_body"));
+  AccountSignInButton().Content(winrt::box_value(Loc("sign_in")));
   Title(Loc("app_name"));
   BrandText().Text(Loc("app_name"));
 
@@ -2307,7 +2348,10 @@ void MainWindow::ShowDestination(hstring const& tag) {
       winrt::Windows::UI::ViewManagement::UISettings().AnimationsEnabled();
   ConnectView().Visibility(tag == L"connect" ? Visibility::Visible : Visibility::Collapsed);
   NetworkView().Visibility(tag == L"network" ? Visibility::Visible : Visibility::Collapsed);
-  AccountView().Visibility(tag == L"account" ? Visibility::Visible : Visibility::Collapsed);
+  const bool asksSignIn = tag == L"account" && !previewUi_ && Sdk().AccountSignInNeeded();
+  AccountSignInView().Visibility(asksSignIn ? Visibility::Visible : Visibility::Collapsed);
+  AccountView().Visibility(tag == L"account" && !asksSignIn ? Visibility::Visible
+                                                            : Visibility::Collapsed);
   WalletView().Visibility(tag == L"wallet" ? Visibility::Visible : Visibility::Collapsed);
   SupportView().Visibility(tag == L"support" ? Visibility::Visible : Visibility::Collapsed);
   SettingsView().Visibility(tag == L"settings" ? Visibility::Visible : Visibility::Collapsed);
@@ -2343,7 +2387,7 @@ void MainWindow::ShowDestination(hstring const& tag) {
     FrameworkElement incoming{nullptr};
     if (tag == L"connect") incoming = ConnectView();
     else if (tag == L"network") incoming = NetworkView();
-    else if (tag == L"account") incoming = AccountView();
+    else if (tag == L"account") incoming = asksSignIn ? AccountSignInView() : AccountView();
     else if (tag == L"wallet") incoming = WalletView();
     else if (tag == L"support") incoming = SupportView();
     else if (tag == L"settings") incoming = SettingsView();
@@ -2458,7 +2502,12 @@ void MainWindow::OpenSidecarShell() {
       urnw::App().sidecarHost(),
       {.nav = HomeNav(), .content = HomeContentShell(), .notice = AccountSignInNotice(),
        .destinations = HomeContentRoot()},
-      {.showDestination =
+      {.accountSignInNeeded = [] { return Sdk().AccountSignInNeeded(); },
+       .signInToAccount =
+           [weak] {
+             if (auto self = weak.get()) self->OpenAccountSignIn({});
+           },
+       .showDestination =
            [weak](urnw::sidecar::Route const& route) {
              auto self = weak.get();
              if (!self) return;
@@ -2534,6 +2583,7 @@ void MainWindow::LoadCurrentDestination() {
   // rather than at login, so it is true with no token at all.
   if (!Sdk().IsLoggedIn()) return;
   const hstring tag = currentTag_;
+  if (AccountSignInView().Visibility() == Visibility::Visible) return;  // in Account's place
   if (tag == L"account") {
     account_->LoadAccount();
     Balance().Refresh();  // macOS AccountRootView onAppear parity
@@ -2957,6 +3007,11 @@ winrt::fire_and_forget MainWindow::ShowCryptoPayment() {
     DivertGuestToConversion([weak = get_weak()] {
       if (auto self = weak.get()) self->ShowCryptoPayment();
     });
+    co_return;
+  }
+  if (AsksAccountSignIn([weak = get_weak()] {
+        if (auto self = weak.get()) self->ShowCryptoPayment();
+      })) {
     co_return;
   }
   if (sheetOpen_) co_return;
@@ -3479,6 +3534,11 @@ void MainWindow::ApplyLowDataWarning() {
 }
 
 winrt::fire_and_forget MainWindow::ShowManageDevicesSheet(bool forSignIn, hstring message) {
+  if (!forSignIn && AsksAccountSignIn([weak = get_weak(), message] {
+        if (auto self = weak.get()) self->ShowManageDevicesSheet(false, message);
+      })) {
+    co_return;
+  }
   if (sheetOpen_) co_return;  // only one ContentDialog can show at a time
   auto self = get_strong();
   self->sheetOpen_ = true;
@@ -4071,6 +4131,11 @@ winrt::fire_and_forget MainWindow::ShowUpgradeSheet(std::string entryPoint, std:
     });
     co_return;
   }
+  if (AsksAccountSignIn([weak = get_weak(), entryPoint, feature] {
+        if (auto self = weak.get()) self->ShowUpgradeSheet(entryPoint, feature);
+      })) {
+    co_return;
+  }
   if (sheetOpen_) co_return;  // only one ContentDialog can show at a time
   auto self = get_strong();
   self->sheetOpen_ = true;
@@ -4285,11 +4350,13 @@ void MainWindow::OnAuthStateChanged(urnw::AuthState state, std::string const& er
 
 void MainWindow::ApplyAuthState(urnw::AuthState state, std::string const& error) {
   const bool loggedIn = (state == urnw::AuthState::LoggedIn);
-  const bool wasVisible = HomeNav().Visibility() == Visibility::Visible;
+  // the account's sign-in page stands in its place while the device stays signed in
+  const bool wasVisible = HomeNav().Visibility() == Visibility::Visible || accountSignInOpen_;
+  if (!loggedIn) CloseAccountSignIn(false);
   // --preview-ui pins the home view; every other branch below still keys off
   // the real auth state, because preview never logs in.
   const bool showHome = loggedIn || previewUi_;
-  HomeNav().Visibility(showHome ? Visibility::Visible : Visibility::Collapsed);
+  HomeNav().Visibility(showHome && !accountSignInOpen_ ? Visibility::Visible : Visibility::Collapsed);
   ApplyDeletedNetwork(!showHome);
   ApplyLoginRoot();
   if (!error.empty()) {

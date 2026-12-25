@@ -112,12 +112,17 @@ struct NetworkCreateResult {
   std::optional<OptionalNetwork> network;
   std::optional<std::string> seedphrase;
 };
-struct AuthNetworkClientArgs { std::string description; std::string device_spec; };
+struct AuthNetworkClientArgs {
+  std::string description, device_spec;
+  std::optional<bool> admin_refused;
+};
 struct AuthNetworkClientResult {
   std::optional<Error> error;
   std::optional<std::string> by_client_jwt;
   std::optional<std::string> client_id{};
+  std::optional<bool> admin_refused{true};
 };
+[[maybe_unused]] inline constexpr const char* AccountSignInKept = "kept";
 struct SessionSignOutResult {};
 struct RemoveNetworkClientArgs { std::optional<std::string> client_id; };
 struct RemoveNetworkClientResult { std::optional<Error> error; };
@@ -387,6 +392,15 @@ struct Api {
   }
 };
 struct Device { void close() {} };
+// the account sign-ins that were handed over, and what the sdk makes of each
+struct NetworkSpace {
+  std::string outcome = "kept";
+  std::vector<std::string> accountSignIns;
+  std::string keepAccountSignIn(const std::string& byJwt) {
+    accountSignIns.push_back(byJwt);
+    return outcome;
+  }
+};
 struct Events { void NewSession() {} };
 struct Worker { int requests = 0; void Request() { ++requests; } };
 
@@ -414,7 +428,11 @@ struct SdkHost {
     std::string error, seedphrase, refusalText;
     urnw::apierror::ApiFailure failure = {};
   };
-  struct Request { std::string networkJwt; urnet::AuthNetworkClientCallback callback; };
+  struct Request {
+    std::string networkJwt;
+    urnet::AuthNetworkClientCallback callback;
+    std::optional<bool> adminRefused;
+  };
   struct SessionRequest {};
   // the sign-in the network's client limit refused, for its device list's retry
   struct RefusedSignIn { std::string byJwt; std::uint64_t epoch = 0; };
@@ -461,6 +479,7 @@ struct SdkHost {
   LocalState* localState_ = &local;
   AsyncLocalState* asyncLocalState_ = &async;
   Api* api_ = &api;
+  std::optional<NetworkSpace> networkSpace_{NetworkSpace{}};
   std::optional<Device> device_;
   std::optional<Events> events_;
   std::optional<urnet::WalletAuthArgs> pendingWalletAuth_;
@@ -562,8 +581,25 @@ struct SdkHost {
   template <class F> void BeginBittensorProof(std::uint64_t, const std::string&, const std::string&,
                                               const std::string&, F) {}
   template <class F> void RequestWalletChallenge(const std::string&, const std::string&, F) {}
+  // an account sign-in's own epochs (SdkHost.h)
+  static constexpr std::uint64_t kAccountSignInEpochs = std::uint64_t{1} << 63;
+  static constexpr bool IsAccountSignIn(std::uint64_t epoch) { return (epoch & kAccountSignInEpochs) != 0; }
+  std::uint64_t AttemptEpoch() const { return accountSignIn_ != 0 ? accountSignIn_.load() : signOutRun_.Epoch(); }
+  template <class Apply> bool ApplyToAttempt(std::uint64_t epoch, Apply&& apply) {
+    if (!IsAccountSignIn(epoch)) return signOutRun_.ApplyIfCurrent(epoch, std::forward<Apply>(apply));
+    if (!AuthEventIsCurrent(epoch)) return false;
+    apply();
+    return true;
+  }
+  std::atomic<std::uint64_t> accountSignIn_{0};
+  std::uint64_t accountSignIns_ = 0;
+  std::mutex accountSignInMutex_;
+  std::function<void(std::string)> accountSignInTold_;
+  void BeginAccountSignIn(std::function<void(std::string)>);
+  void EndAccountSignIn() { accountSignIn_ = 0; }
+  void KeepAccountSignIn(const std::string&, const std::function<void(AuthResult)>&, std::uint64_t);
   bool AuthEventIsCurrent(std::uint64_t epoch) const {
-    const bool current = signOutRun_.Epoch() == epoch;
+    const bool current = (IsAccountSignIn(epoch) ? accountSignIn_.load() : signOutRun_.Epoch()) == epoch;
     if (current && afterCurrentCheck) std::exchange(afterCurrentCheck, {})();
     return current;
   }
@@ -573,8 +609,8 @@ struct SdkHost {
       else handler(state, error);
     };
   }
-  void AuthNetworkClientWithLocale(const urnet::AuthNetworkClientArgs&, urnet::AuthNetworkClientCallback callback) {
-    requests.push_back({api.jwt, std::move(callback)});
+  void AuthNetworkClientWithLocale(const urnet::AuthNetworkClientArgs& args, urnet::AuthNetworkClientCallback callback) {
+    requests.push_back({api.jwt, std::move(callback), args.admin_refused});
   }
   std::string DeviceDescription() { return "synthetic-device"; }
   std::string DeviceSpec() { return "synthetic-spec"; }
@@ -1465,6 +1501,71 @@ void TestAFailedClientStepKeepsTheNetworkForItsRetry() {
   Check(host.api.creates.empty(), "nothing creates a network again");
 }
 
+// The device's client stays on the disk, so it is asked for without the right to
+// administer the account, and one that has it is not kept.
+void TestTheDevicesClientAdministersNothing() {
+  SdkHost host;
+  host.local.logout();
+  host.Start("made-network");
+  Check(host.requests.size() == 1 && host.requests[0].adminRefused.value_or(false),
+        "the client is asked for without the right to administer the account");
+  urnet::AuthNetworkClientResult result;
+  result.by_client_jwt = "administers-client";
+  result.client_id = "administers-client-id";
+  result.admin_refused = std::nullopt;
+  host.Answer(0, result);
+  Check(host.answers.size() == 1 && !host.answers.front().ok && host.local.clientJwt.empty(),
+        "a client that administers the account is not kept");
+  Check(host.api.removedClients.size() == 1 && host.api.removedClients.front().clientId == result.client_id,
+        "and it is removed from the network");
+}
+
+// The account's sign-in on a device that stays signed in: whichever way the person
+// signs in, the token goes to the account alone, and the device, its stored client, its
+// api and the auth state stay as they are.
+void TestAnAccountSignInLeavesTheDeviceAsItIs() {
+  for (const int kind : {0, 1, 2, 3, 4}) {
+    for (const std::string outcome : {"kept", "other_account"}) {
+      const auto label = "account sign-in, entry " + std::to_string(kind) + ", " + outcome;
+      SdkHost host;
+      host.networkSpace_->outcome = outcome;
+      std::vector<std::string> told;
+      host.BeginAccountSignIn([&](std::string answer) { told.push_back(answer); });
+      const auto answer = BeginAuth(host, kind);
+      answer(0);
+      Check(host.networkSpace_->accountSignIns == std::vector<std::string>{"old-network"},
+            label + ": the token goes to the account");
+      Check(told == std::vector<std::string>{outcome}, label + ": the page hears what became of it");
+      Check(host.answers.size() == 1 && host.answers.front().ok == (outcome == "kept"), label + ": its caller too");
+      Check(host.requests.empty() && host.authEvents.empty() && host.loggedIn_ &&
+                host.authState_ == AuthState::LoggedIn && host.api.jwt == "initial-network" &&
+                host.local.networkJwt == "initial-network" && host.local.clientJwt == "initial-client",
+            label + ": the device stays signed in as it was");
+    }
+  }
+}
+
+// An answer that comes after the person closed the page, as from the browser, signs
+// nothing in: not the account, and not the device anew.
+void TestAnAccountSignInThatWasClosedChangesNothing() {
+  for (const int kind : {0, 1, 2, 3, 4}) {
+    for (const bool again : {false, true}) {
+      const auto label = "closed account sign-in, entry " + std::to_string(kind);
+      SdkHost host;
+      std::vector<std::string> told;
+      host.BeginAccountSignIn([&](std::string answer) { told.push_back(answer); });
+      const auto answer = BeginAuth(host, kind);
+      host.EndAccountSignIn();
+      if (again) host.BeginAccountSignIn([&](std::string late) { told.push_back(late); });
+      answer(0);
+      Check(host.networkSpace_->accountSignIns.empty() && told.empty() && host.requests.empty() &&
+                host.authEvents.empty() && host.loggedIn_ && host.local.clientJwt == "initial-client",
+            label + ": nothing changes");
+      Check(host.answers.size() == 1 && !host.answers.front().ok, label + ": its caller is answered");
+    }
+  }
+}
+
 // A create whose answer was lost keeps its request, and the resend sends it as
 // it was sent; its answer ends it (windows audit WIN-3, owner decision 6).
 void TestALostCreateIsResentAsItWasSent() {
@@ -1577,6 +1678,9 @@ int main(int argc, char** argv) {
   TestTheStoredSignInIsReadBeforeTheUiIsTold();
   TestARefusedSignInShowsTheServersWords();
   TestAFailedClientStepKeepsTheNetworkForItsRetry();
+  TestTheDevicesClientAdministersNothing();
+  TestAnAccountSignInLeavesTheDeviceAsItIs();
+  TestAnAccountSignInThatWasClosedChangesNothing();
   TestALostCreateIsResentAsItWasSent();
   TestANewAccountsSignInIsSavedAsItIsCreated();
   std::cout << (checks - failures) << '/' << checks << " registration/logout checks passed\n";

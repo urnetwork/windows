@@ -130,6 +130,10 @@ struct MainWindow : MainWindowT<MainWindow> {
   // The "Refer and earn" page: shown in place of the Account panes (it has no
   // rail item), opened from Account's Referrals row and closed from its own
   // "‹ Account"; any rail navigation closes it too.
+  // The app keeps no sign-in to the account on this computer, so what changes the account
+  // asks for one first, once until the app ends. True where it asks: the sign-in page opens
+  // in the window's place, and `then` runs once it is kept.
+  bool AsksAccountSignIn(std::function<void()> then);
   void OpenReferrals();
   void CloseReferrals();
   // The Sessions page (server session/REVOKE-UI-FINAL.md): shown in place of
@@ -916,6 +920,11 @@ struct MainWindow : MainWindowT<MainWindow> {
   std::unique_ptr<urnw::sidecar::account::DeletedNetworkPane> deletedNetwork_;
   void ApplyDeletedNetwork(bool signedOut);
   void ApplyLoginRoot();
+  void OpenAccountSignIn(std::function<void()> then);
+  void CloseAccountSignIn(bool kept);
+  // the sign-in page is open for the account of a device that stays signed in
+  bool accountSignInOpen_ = false;
+  std::function<void()> afterAccountSignIn_;
 
   // balance / plan state (UI thread only; pushed by the store via AppController)
   urnw::BalanceSnapshot balance_;
