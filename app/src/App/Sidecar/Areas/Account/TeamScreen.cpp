@@ -24,6 +24,7 @@ using Snapshot = urnet::SidecarTeamSnapshot;
 using TeamRow = urnet::SidecarTeamRow;
 using Network = urnet::SidecarTeamNetworkRow;
 using Charges = urnet::SidecarTeamCharges;
+using Deletion = urnet::SidecarTeamDeletion;
 using AskSnapshot = urnet::SidecarTeamAskSnapshot;
 using kit::hstring;
 using pages::Loc;
@@ -129,6 +130,7 @@ class TeamScreen final : public ControllerScreen<Controller, Snapshot> {
       page().SetFoot({});
     }
     AskCharges(shown && snapshot->charges ? snapshot->charges->change : std::nullopt);
+    AskDeletion(snapshot ? snapshot->deletion : std::nullopt);
   }
 
   void AddContent(std::vector<kit::Item>& items, const Snapshot& now) {
@@ -170,6 +172,16 @@ class TeamScreen final : public ControllerScreen<Controller, Snapshot> {
                       .press = [] { OpenLink(kServicesUrl); }});
     }
     items.push_back({.key = "more", .part = kit::Group{std::move(more)}});
+    if (now.show_delete) {
+      if (const hstring why = TeamReason(now.delete_reason_id); !why.empty()) {
+        items.push_back(NoteItem("delete-why", why));
+      }
+      std::vector<kit::Action> actions{{.label = Loc("team_delete_action"),
+                                        .run = [this] { Act([](const Controller& c) { c.openDeletion(); }); },
+                                        .danger = true,
+                                        .enabled = now.delete_reason_id.empty()}};
+      items.push_back({.key = "delete", .part = kit::Actions{.actions = std::move(actions)}});
+    }
   }
 
   kit::Row PageRow(const char* page, const hstring& title) {
@@ -295,13 +307,81 @@ class TeamScreen final : public ControllerScreen<Controller, Snapshot> {
                 [this, id] { Act([id](const Controller& c) { c.closeCharges(id); }); });
   }
 
+  // The Team's name typed, and its key saved first where only this computer has it. The
+  // controller checks the name, the role and the sign-in again as it sends. What follows is
+  // the app's (AppController::DeletingTeam): this page may be gone by then.
+  void AskDeletion(const std::optional<Deletion>& deletion) {
+    if (!deletion) {
+      delete_.Close();
+      return;
+    }
+    const int64_t id = deletion->id;
+    if (id != deletes_) {
+      deletes_ = id;
+      needsBackup_ = host().KeyNeedsBackup(deletion->network_id);
+    }
+    const std::string& step = deletion->state_id;
+    const bool failed = step == urnet::SidecarTeamStepFailed;
+    const bool sent = step == urnet::SidecarTeamStepSending || step == urnet::SidecarTeamStepDone;
+    // where the answer was lost the Team may be gone all the same
+    if (failed && deletion->error_id != urnet::SidecarTeamErrorUnknown) host().TeamNotDeleted();
+
+    SheetParts parts{.title = Loc("team_delete_action")};
+    const std::wstring name = InSentence(deletion->network_name);
+    parts.items.push_back(WordsItem("effect", Say("team_delete_effect", name)));
+    parts.items.push_back(WordsItem("storage", Loc("team_delete_storage")));
+    if (needsBackup_ && !sent) {
+      parts.items.push_back(WordsItem("key", Loc("team_delete_key_warning")));
+      std::vector<kit::Action> actions{{.label = Loc("bittensor_key_back_up_first"), .run = [this, id] {
+                                          Act([id](const Controller& c) { c.cancelDeletion(id); });
+                                          // its page has a dialog of its own
+                                          delete_.Close([this] { host().BackUpKey(); });
+                                        }}};
+      parts.items.push_back({.key = "back-up", .part = kit::Actions{.actions = std::move(actions)}});
+    }
+    if (failed) {
+      AddSaid(parts.items, "failed", Loc("team_delete_failed"), kit::Tone::Danger);
+      // the server's own words
+      if (!deletion->error_message.empty()) {
+        parts.items.push_back(NoteItem("why", NameText(deletion->error_message)));
+      }
+    } else {
+      parts.items.push_back({.key = "name",
+                             .part = kit::Field{.label = Loc("network_name_label"),
+                                                .fill = id,
+                                                .enabled = step == urnet::SidecarTeamStepConfirm,
+                                                .line = Say("delete_account_type_network_name", name),
+                                                .edited = [this, id](std::string text) {
+                                                  Act([id, text = std::move(text)](const Controller& c) {
+                                                    c.setDeletionName(id, text);
+                                                  });
+                                                }}});
+      parts.action = {.label = Loc("team_delete_action"),
+                      .run = [this, id, network = deletion->network_id] {
+                        Act([id, deleted = host().DeletingTeam(network)](const Controller& c) {
+                          c.confirmDeletion(id, deleted);
+                        });
+                      },
+                      .danger = true,
+                      .enabled = deletion->can_confirm,
+                      .busy = sent};
+    }
+    parts.canLeave = !sent;
+    delete_.Show(root(), context(), std::move(parts),
+                 [this, id] { Act([id](const Controller& c) { c.cancelDeletion(id); }); });
+  }
+
   std::optional<Snapshot> now_;
   std::optional<PlanSnapshot> plan_;
+  // the opening of the deletion that was looked at last, and whether its key isn't saved
+  int64_t deletes_ = 0;
+  bool needsBackup_ = false;
   // this device's standing with the Team's network, as the asking's controller says it
   std::string outside_;
   FootedColumn column_;
-  // last, so it closes while what it draws still stands
+  // last, so they close while what they draw still stands
   SheetSlot sheet_;
+  SheetSlot delete_;
 };
 
 // ---- the person's networks (A3) ------------------------------------------------
@@ -404,7 +484,7 @@ Snapshot SampleTeam(const char* role) {
   snapshot.role_id = role;
   snapshot.tier_id = "team";
   snapshot.show_services = true;
-  snapshot.show_add = owner;
+  snapshot.show_add = snapshot.show_delete = owner;
   urnet::SidecarTeamSectionList sections;
   const auto add = [&sections](const char* id, urnet::SidecarTeamRowList rows) {
     urnet::SidecarTeamSection section;
@@ -512,6 +592,17 @@ void AddTeam(Areas& areas) {
   asks.charges->change->id = 1;
   asks.charges->change->state_id = urnet::SidecarTeamStepConfirm;
   add("team-charges", asks);
+  Snapshot deletes = SampleTeam(urnet::SidecarTeamRoleOwner);
+  deletes.deletion = Deletion{};
+  deletes.deletion->id = 1;
+  deletes.deletion->state_id = urnet::SidecarTeamStepConfirm;
+  deletes.deletion->network_name = "northwind";
+  add("team-delete", deletes);
+  deletes.deletion->state_id = urnet::SidecarTeamStepSending;
+  add("team-delete-sending", deletes);
+  deletes.deletion->state_id = urnet::SidecarTeamStepFailed;
+  deletes.deletion->error_id = urnet::SidecarTeamErrorUnknown;
+  add("team-delete-failed", deletes);
   Snapshot off = SampleTeam(urnet::SidecarTeamRoleOwner);
   off.attention.reset();
   off.add_reason_id = urnet::SidecarTeamNotOffline;

@@ -110,6 +110,22 @@ bool SidecarHost::AsksToBeLetIn() {
   return true;
 }
 
+bool SidecarHost::KeyNeedsBackup(const std::string& networkId) const {
+  return callbacks_.keyNeedsBackup && callbacks_.keyNeedsBackup(networkId);
+}
+
+void SidecarHost::BackUpKey() const {
+  if (callbacks_.backUpKey) callbacks_.backUpKey();
+}
+
+std::function<void(std::string)> SidecarHost::DeletingTeam(const std::string& networkId) const {
+  return callbacks_.deletingTeam ? callbacks_.deletingTeam(networkId) : [](std::string) {};
+}
+
+void SidecarHost::TeamNotDeleted() const {
+  if (callbacks_.teamNotDeleted) callbacks_.teamNotDeleted();
+}
+
 void SidecarHost::OpenSignOut(
     std::function<void(const std::shared_ptr<urnet::SidecarSignOutViewController>&)> opened) {
   const auto answer = [ui = callbacks_.ui, opened = std::move(opened)](
