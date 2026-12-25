@@ -10556,6 +10556,10 @@
     <value>네트워크에 액세스 규칙이 추가됩니다.</value>
     <comment>On ur.io in a browser, on Bridge's page of a blocked endpoint (BR4), above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms: the access rule shown above, which opens the endpoint, joins the rules of the person's network.</comment>
   </data>
+  <data name="confirm_save_access_rules" xml:space="preserve">
+    <value>팀의 액세스 규칙이 변경됩니다.</value>
+    <comment>On ur.io in a browser, on the page that reviews an admin's changes to a team's access rules, groups and roles, and in the question about people's own Bot sessions. It stands above the buttons Cancel and Confirm with your passkey, and says what the passkey confirms: the changes shown above become the team's access rules.</comment>
+  </data>
   <data name="confirm_save_deadline" xml:space="preserve">
     <value>모든 에이전트가 더 많은 시간을 쓸 수 있습니다.</value>
     <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey, in Settings &gt; Agents (T72). It says what the passkey confirms: the person gave a run more time than before, or let an agent propose a longer deadline than before. It counts for every AI agent of this person, not for one.</comment>
@@ -10611,6 +10615,18 @@
   <data name="confirm_save_reviewer" xml:space="preserve">
     <value>에이전트의 결과를 내보내기 전에 확인하는 주체가 바뀝니다.</value>
     <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms, in a program's settings: the person chose, changed or took away the reviewer, an AI model that checks what their agents made before it is sent or published.</comment>
+  </data>
+  <data name="confirm_save_team_change" xml:space="preserve">
+    <value>위에 표시된 팀 변경 사항에 서명합니다.</value>
+    <comment>On ur.io in a browser, where an admin of a team changes a person's role or rights, or signs a change that another admin made. It stands above the buttons Cancel and Confirm with your passkey, and says what the passkey confirms: this person's signature of the change that is shown above. It may still need other admins' signatures.</comment>
+  </data>
+  <data name="confirm_save_team_delete" xml:space="preserve">
+    <value>팀이 모든 멤버에게서 삭제됩니다.</value>
+    <comment>On ur.io in a browser, on Settings, in the question before an Owner deletes their whole Team, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms: the Team goes for every person in it.</comment>
+  </data>
+  <data name="confirm_save_team_roles" xml:space="preserve">
+    <value>팀의 자체 역할이 켜지며 다시 끌 수 없습니다.</value>
+    <comment>On ur.io in a browser, in the question 'Turn on the team's own roles?'. It stands above the buttons Cancel and Confirm with your passkey, and says what the passkey confirms: the team can make roles of its own from now on, and nobody can turn that off again.</comment>
   </data>
   <data name="confirm_with_passkey" xml:space="preserve">
     <value>패스키로 확인</value>
@@ -17121,8 +17137,8 @@
     <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. In the list of who a tier covers: a subscription of the person's own. {company} is its name, as in 'Your ChatGPT plan'.</comment>
   </data>
   <data name="model_tiers_company_region" xml:space="preserve">
-    <value>{}은(는) 기기의 소유자를 알 수 없어 EEA와 영국에서 꺼져 있습니다. 네트워크 소유자가 허용할 수 있습니다.</value>
-    <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. Why a company of a tier that is on isn't used: the network is billed in the European Economic Area or the United Kingdom. {company} is its name.</comment>
+    <value>{}은(는) 기기의 소유자를 알 수 없어 아직 이 네트워크에서 사용할 수 없습니다. 네트워크 소유자가 허용할 수 있습니다.</value>
+    <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. Why a company of a tier that is on isn't used: who owns its machines isn't known, and nothing shows yet that this network may use such machines (it may be billed in the European Economic Area or the United Kingdom, which the person need not be told). {company} is its name.</comment>
   </data>
   <data name="model_tiers_company_search" xml:space="preserve">
     <value>{}의 웹 검색</value>
@@ -26097,6 +26113,34 @@
   <data name="team_one_owner_advice" xml:space="preserve">
     <value>이 팀에는 소유자가 한 명뿐입니다. 소유자가 기기를 잃고 복구 키도 없으면 아무도 새 소유자를 지정할 수 없습니다. 다른 한 사람도 소유자로 지정하세요.</value>
     <comment>Team, People (owner decision 1315): a note above the list while the team has only one Owner, for somebody who can change that. Making somebody an Owner takes an Owner’s signature, so a team whose only Owner is gone can never name another. Owner is the role team_people_role_owner; the recovery key is the one a person keeps for the time when their devices are lost.</comment>
+  </data>
+  <data name="team_own_keys" xml:space="preserve">
+    <value>구성원 본인의 제공업체 키</value>
+    <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. The switch's name.</comment>
+  </data>
+  <data name="team_own_keys_about" xml:space="preserve">
+    <value>구성원은 제공업체에 있는 본인 계정의 키로 에이전트를 실행할 수 있습니다. 이때 제공업체는 팀이 아니라 해당 구성원에게 요금을 청구합니다.</value>
+    <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch's name: what it allows and who is billed.</comment>
+  </data>
+  <data name="team_own_keys_elsewhere" xml:space="preserve">
+    <value>관리자가 다른 기기에서 변경할 수 있습니다.</value>
+    <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch on a device that can't change the team's rules, though the person may.</comment>
+  </data>
+  <data name="team_own_keys_off_effect" xml:space="preserve">
+    <value>구성원의 키로 실행 중인 에이전트는 모델에 다음 요청을 보내기 전에 중지됩니다. 키는 구성원에게 그대로 남으며, 이 설정을 켜면 다시 사용할 수 있습니다.</value>
+    <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. What turning it off does. An agent's request to a model that is already running isn't cut off.</comment>
+  </data>
+  <data name="team_own_keys_off_title" xml:space="preserve">
+    <value>구성원이 본인 키를 사용하지 못하게 할까요?</value>
+    <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. The question before the switch is turned off.</comment>
+  </data>
+  <data name="team_own_keys_some" xml:space="preserve">
+    <value>팀 규칙에서 일부 제공업체의 키만 허용합니다.</value>
+    <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch while it is on: the team's access rules have a list of AI providers, and a member's key works for those on it only.</comment>
+  </data>
+  <data name="team_own_keys_who" xml:space="preserve">
+    <value>소유자, 관리자 또는 네트워크 관리자가 변경할 수 있습니다.</value>
+    <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch, for a member who can only see it. The three are roles; use their names from the People page.</comment>
   </data>
   <data name="team_own_role_addresses" xml:space="preserve">
     <value>기기 {}대 분량</value>

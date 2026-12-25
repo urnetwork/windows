@@ -10708,6 +10708,10 @@ inşa edin</value>
     <value>Böylece ağınıza bir erişim kuralı eklersiniz.</value>
     <comment>On ur.io in a browser, on Bridge's page of a blocked endpoint (BR4), above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms: the access rule shown above, which opens the endpoint, joins the rules of the person's network.</comment>
   </data>
+  <data name="confirm_save_access_rules" xml:space="preserve">
+    <value>Böylece ekibinizin erişim kurallarını değiştirirsiniz.</value>
+    <comment>On ur.io in a browser, on the page that reviews an admin's changes to a team's access rules, groups and roles, and in the question about people's own Bot sessions. It stands above the buttons Cancel and Confirm with your passkey, and says what the passkey confirms: the changes shown above become the team's access rules.</comment>
+  </data>
   <data name="confirm_save_deadline" xml:space="preserve">
     <value>Tüm aracılarınız daha fazla süre kullanabilecek.</value>
     <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey, in Settings &gt; Agents (T72). It says what the passkey confirms: the person gave a run more time than before, or let an agent propose a longer deadline than before. It counts for every AI agent of this person, not for one.</comment>
@@ -10763,6 +10767,18 @@ inşa edin</value>
   <data name="confirm_save_reviewer" xml:space="preserve">
     <value>Bu, aracılarınızın sonuçlarını dışarı çıkmadan önce kimin denetlediğini değiştirir.</value>
     <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms, in a program's settings: the person chose, changed or took away the reviewer, an AI model that checks what their agents made before it is sent or published.</comment>
+  </data>
+  <data name="confirm_save_team_change" xml:space="preserve">
+    <value>Böylece ekibinizde yapılan ve yukarıda gösterilen değişikliği imzalarsınız.</value>
+    <comment>On ur.io in a browser, where an admin of a team changes a person's role or rights, or signs a change that another admin made. It stands above the buttons Cancel and Confirm with your passkey, and says what the passkey confirms: this person's signature of the change that is shown above. It may still need other admins' signatures.</comment>
+  </data>
+  <data name="confirm_save_team_delete" xml:space="preserve">
+    <value>Böylece ekip tüm üyeleri için silinir.</value>
+    <comment>On ur.io in a browser, on Settings, in the question before an Owner deletes their whole Team, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms: the Team goes for every person in it.</comment>
+  </data>
+  <data name="confirm_save_team_roles" xml:space="preserve">
+    <value>Böylece ekibin kendi rollerini kalıcı olarak açarsınız.</value>
+    <comment>On ur.io in a browser, in the question 'Turn on the team's own roles?'. It stands above the buttons Cancel and Confirm with your passkey, and says what the passkey confirms: the team can make roles of its own from now on, and nobody can turn that off again.</comment>
   </data>
   <data name="confirm_with_passkey" xml:space="preserve">
     <value>Geçiş anahtarınızla onaylayın</value>
@@ -17353,8 +17369,8 @@ size gönderdiğimiz kodu girin.</value>
     <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. In the list of who a tier covers: a subscription of the person's own. {company} is its name, as in 'Your ChatGPT plan'.</comment>
   </data>
   <data name="model_tiers_company_region" xml:space="preserve">
-    <value>{}, makinelerinin kime ait olduğunu bilmediğimiz için AEA ve Birleşik Krallık’ta kapalı. Ağınızın sahibi buna izin verebilir.</value>
-    <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. Why a company of a tier that is on isn't used: the network is billed in the European Economic Area or the United Kingdom. {company} is its name.</comment>
+    <value>{}, makinelerinin kime ait olduğunu bilmediğimiz için ağınızda henüz kullanılamıyor. Ağınızın sahibi buna izin verebilir.</value>
+    <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. Why a company of a tier that is on isn't used: who owns its machines isn't known, and nothing shows yet that this network may use such machines (it may be billed in the European Economic Area or the United Kingdom, which the person need not be told). {company} is its name.</comment>
   </data>
   <data name="model_tiers_company_search" xml:space="preserve">
     <value>{} ile web araması</value>
@@ -26526,6 +26542,34 @@ bir internete adım atın.</value>
   <data name="team_one_owner_advice" xml:space="preserve">
     <value>Bu ekibin yalnızca bir sahibi var. Cihazlarını kaybederse ve kurtarma anahtarı yoksa kimse yeni bir sahip atayamaz. İkinci bir kişiyi de sahip yapın.</value>
     <comment>Team, People (owner decision 1315): a note above the list while the team has only one Owner, for somebody who can change that. Making somebody an Owner takes an Owner’s signature, so a team whose only Owner is gone can never name another. Owner is the role team_people_role_owner; the recovery key is the one a person keeps for the time when their devices are lost.</comment>
+  </data>
+  <data name="team_own_keys" xml:space="preserve">
+    <value>Üyelerin kendi sağlayıcı anahtarları</value>
+    <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. The switch's name.</comment>
+  </data>
+  <data name="team_own_keys_about" xml:space="preserve">
+    <value>Üyeler, bir sağlayıcıdaki kendi hesaplarının anahtarıyla ajan çalıştırabilir. Bu durumda sağlayıcı ekibi değil, onları ücretlendirir.</value>
+    <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch's name: what it allows and who is billed.</comment>
+  </data>
+  <data name="team_own_keys_elsewhere" xml:space="preserve">
+    <value>Bir yönetici bunu başka bir cihazda değiştirebilir.</value>
+    <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch on a device that can't change the team's rules, though the person may.</comment>
+  </data>
+  <data name="team_own_keys_off_effect" xml:space="preserve">
+    <value>Bir üyenin anahtarıyla çalışan ajan, modele göndereceği bir sonraki istekten önce durur. Anahtarlar üyelerde kalır ve bunu açtığınızda yeniden kullanılabilir.</value>
+    <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. What turning it off does. An agent's request to a model that is already running isn't cut off.</comment>
+  </data>
+  <data name="team_own_keys_off_title" xml:space="preserve">
+    <value>Üyelerin kendi anahtarlarını kullanması durdurulsun mu?</value>
+    <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. The question before the switch is turned off.</comment>
+  </data>
+  <data name="team_own_keys_some" xml:space="preserve">
+    <value>Ekibinizin kuralları yalnızca bazı sağlayıcıların anahtarlarına izin veriyor.</value>
+    <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch while it is on: the team's access rules have a list of AI providers, and a member's key works for those on it only.</comment>
+  </data>
+  <data name="team_own_keys_who" xml:space="preserve">
+    <value>Bunu bir sahip, yönetici veya ağ yöneticisi değiştirebilir.</value>
+    <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch, for a member who can only see it. The three are roles; use their names from the People page.</comment>
   </data>
   <data name="team_own_role_addresses" xml:space="preserve">
     <value>{} cihazlık yer</value>

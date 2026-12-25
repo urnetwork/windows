@@ -11651,6 +11651,10 @@ right way</value>
     <value>This adds an access rule to your network.</value>
     <comment>On ur.io in a browser, on Bridge's page of a blocked endpoint (BR4), above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms: the access rule shown above, which opens the endpoint, joins the rules of the person's network.</comment>
   </data>
+  <data name="confirm_save_access_rules" xml:space="preserve">
+    <value>This changes your team’s access rules.</value>
+    <comment>On ur.io in a browser, on the page that reviews an admin's changes to a team's access rules, groups and roles, and in the question about people's own Bot sessions. It stands above the buttons Cancel and Confirm with your passkey, and says what the passkey confirms: the changes shown above become the team's access rules.</comment>
+  </data>
   <data name="confirm_save_deadline" xml:space="preserve">
     <value>All of your agents may take more time.</value>
     <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey, in Settings &gt; Agents (T72). It says what the passkey confirms: the person gave a run more time than before, or let an agent propose a longer deadline than before. It counts for every AI agent of this person, not for one.</comment>
@@ -11706,6 +11710,18 @@ right way</value>
   <data name="confirm_save_reviewer" xml:space="preserve">
     <value>This changes who checks your agents’ results before they go out.</value>
     <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms, in a program's settings: the person chose, changed or took away the reviewer, an AI model that checks what their agents made before it is sent or published.</comment>
+  </data>
+  <data name="confirm_save_team_change" xml:space="preserve">
+    <value>This signs the change to your team that’s shown above.</value>
+    <comment>On ur.io in a browser, where an admin of a team changes a person's role or rights, or signs a change that another admin made. It stands above the buttons Cancel and Confirm with your passkey, and says what the passkey confirms: this person's signature of the change that is shown above. It may still need other admins' signatures.</comment>
+  </data>
+  <data name="confirm_save_team_delete" xml:space="preserve">
+    <value>This deletes the Team for everyone in it.</value>
+    <comment>On ur.io in a browser, on Settings, in the question before an Owner deletes their whole Team, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms: the Team goes for every person in it.</comment>
+  </data>
+  <data name="confirm_save_team_roles" xml:space="preserve">
+    <value>This turns on the team’s own roles for good.</value>
+    <comment>On ur.io in a browser, in the question 'Turn on the team's own roles?'. It stands above the buttons Cancel and Confirm with your passkey, and says what the passkey confirms: the team can make roles of its own from now on, and nobody can turn that off again.</comment>
   </data>
   <data name="confirm_with_passkey" xml:space="preserve">
     <value>Confirm with your passkey</value>
@@ -18640,8 +18656,8 @@ sent you to verify your identity.</value>
     <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. In the list of who a tier covers: a subscription of the person's own. {company} is its name, as in 'Your ChatGPT plan'.</comment>
   </data>
   <data name="model_tiers_company_region" xml:space="preserve">
-    <value>{} is off in the EEA and the UK, because we don’t know who owns its machines. Your network’s owner can allow it.</value>
-    <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. Why a company of a tier that is on isn't used: the network is billed in the European Economic Area or the United Kingdom. {company} is its name.</comment>
+    <value>{} isn’t available for your network yet, because we don’t know who owns its machines. Your network’s owner can allow it.</value>
+    <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. Why a company of a tier that is on isn't used: who owns its machines isn't known, and nothing shows yet that this network may use such machines (it may be billed in the European Economic Area or the United Kingdom, which the person need not be told). {company} is its name.</comment>
   </data>
   <data name="model_tiers_company_search" xml:space="preserve">
     <value>Web search by {}</value>
@@ -28797,6 +28813,10 @@ as it should be.</value>
     <value>Compute plans and Team keep a hosted copy of your storage, encrypted so only your devices can read it.</value>
     <comment>Account › Storage (ST3 in DESIGN-UI.md) on a compute plan and on Team: what hosted storage is. Pro has none, its storage stays on the person’s devices. The compute plans are named as in compute_plans_title; Team is a plan’s name.</comment>
   </data>
+  <data name="storage_included" xml:space="preserve">
+    <value>{0} of {1} included</value>
+    <comment>On the Storage page: what is stored with URnetwork, and what the plan includes, such as 3.2 GB of 10 GB.</comment>
+  </data>
   <data name="storage_indexer" xml:space="preserve">
     <value>Store indexer</value>
     <comment>Account &gt; Storage: the row for the device that keeps one storage for all the person's devices, a feature name</comment>
@@ -28901,6 +28921,62 @@ as it should be.</value>
     <value>Device names, tags and access rules are reviewed first. Only what’s approved is added.</value>
     <comment>Moving storage, under "Merge" for the network's settings: nothing is changed before a person approves it</comment>
   </data>
+  <data name="storage_move_account" xml:space="preserve">
+    <value>Moving your settings and your list of devices</value>
+    <comment>Beside the running progress, for about a minute.</comment>
+  </data>
+  <data name="storage_move_blocked_busy" xml:space="preserve">
+    <value>Another move isn’t finished yet. Finish it first.</value>
+    <comment>In place of the offer: a move of the storage still stands.</comment>
+  </data>
+  <data name="storage_move_blocked_device" xml:space="preserve">
+    <value>Only {} can move it. Open URnetwork there and choose Team again.</value>
+    <comment>In place of the offer: another device holds the storage. “Team” is the plan.</comment>
+  </data>
+  <data name="storage_move_blocked_device_pro" xml:space="preserve">
+    <value>Only {0} can move it. Open URnetwork there and choose “{1}” under Storage.</value>
+    <comment>As storage_move_blocked_device, for Pro. {button} is storage_move_to_urnetwork.</comment>
+  </data>
+  <data name="storage_move_blocked_let_in" xml:space="preserve">
+    <value>Let {} into your network first, or remove it.</value>
+    <comment>In place of the offer: that device signed in and waits to be let into the network.</comment>
+  </data>
+  <data name="storage_move_blocked_owner" xml:space="preserve">
+    <value>Only an Owner of this network can move its storage.</value>
+    <comment>In place of the offer. “Owner” is the role.</comment>
+  </data>
+  <data name="storage_move_blocked_refused" xml:space="preserve">
+    <value>URnetwork can’t take this storage over. Nothing is lost, and it stays where it is.</value>
+    <comment>In place of the offer: URnetwork's servers refused the storage.</comment>
+  </data>
+  <data name="storage_move_blocked_repo_admin" xml:space="preserve">
+    <value>{} has to allow this device to move some of your files first.</value>
+    <comment>In place of the offer: that device manages a part of the storage and this one doesn't.</comment>
+  </data>
+  <data name="storage_move_blocked_room" xml:space="preserve">
+    <value>Free up {} on this device first. The move needs the space for a short time.</value>
+    <comment>In place of the offer: this device's disk is too full.</comment>
+  </data>
+  <data name="storage_move_blocked_update" xml:space="preserve">
+    <value>Update URnetwork on {} first.</value>
+    <comment>In place of the offer: that device runs a version that can't follow the move.</comment>
+  </data>
+  <data name="storage_move_device_progress" xml:space="preserve">
+    <value>{0} of {1}</value>
+    <comment>In a device's row: how much of its storage has moved. Both are sizes, such as 1.2 GB.</comment>
+  </data>
+  <data name="storage_move_device_waits" xml:space="preserve">
+    <value>Starts when URnetwork is open there</value>
+    <comment>In another device's row, before its part began.</comment>
+  </data>
+  <data name="storage_move_device_waits_payment" xml:space="preserve">
+    <value>Starts once you’ve paid</value>
+    <comment>In a device's row, before the payment.</comment>
+  </data>
+  <data name="storage_move_devices_title" xml:space="preserve">
+    <value>Your devices</value>
+    <comment>Header above one row for each device of the person that brings its storage in.</comment>
+  </data>
   <data name="storage_move_done" xml:space="preserve">
     <value>Moved {0} to {1}</value>
     <comment>Moving storage, done: {size} is how much moved, {place} is where it is now</comment>
@@ -28908,6 +28984,10 @@ as it should be.</value>
   <data name="storage_move_done_by" xml:space="preserve">
     <value>{} does the moving. You can close this.</value>
     <comment>Moving storage: {device} is another device of the person's that does the moving</comment>
+  </data>
+  <data name="storage_move_done_by_phone" xml:space="preserve">
+    <value>{} does the moving. Keep URnetwork open there.</value>
+    <comment>On another device: a phone does the moving.</comment>
   </data>
   <data name="storage_move_done_here" xml:space="preserve">
     <value>Moved {} to this device</value>
@@ -28933,6 +29013,14 @@ as it should be.</value>
     <value>{0} to {1}</value>
     <comment>Moving storage: one of several moves; {from} and {to} are devices or storages</comment>
   </data>
+  <data name="storage_move_heard" xml:space="preserve">
+    <value>Last heard from it: {}</value>
+    <comment>Small line under the lines about another device. {when} is a time, such as 5 minutes ago.</comment>
+  </data>
+  <data name="storage_move_kept" xml:space="preserve">
+    <value>Some of it couldn’t be read or compared and stays on this device ({}).</value>
+    <comment>At the end of the second device's part.</comment>
+  </data>
   <data name="storage_move_kept_until" xml:space="preserve">
     <value>Everything stays where it is until it’s checked where it goes.</value>
     <comment>Moving storage, before the person agrees</comment>
@@ -28940,6 +29028,30 @@ as it should be.</value>
   <data name="storage_move_listed_first" xml:space="preserve">
     <value>What moves is listed first. If something needs a look, you’re asked before anything moves.</value>
     <comment>Moving storage, before anything is listed: Move starts it, and it asks again only when something needs a look</comment>
+  </data>
+  <data name="storage_move_lost_body" xml:space="preserve">
+    <value>The move stopped halfway, and {0} hasn’t answered since {1}. Only continue if it’s lost or won’t be used again. It will be removed from your network.</value>
+    <comment>Under storage_move_lost_title. {when} is a date and a time.</comment>
+  </data>
+  <data name="storage_move_lost_changes" xml:space="preserve">
+    <value>Changes made after {} could be missing too: people or devices you added or removed, and settings. Your other devices bring back what they have seen, so keep them on until this is done. Afterwards, check your list of devices and people.</value>
+    <comment>In that question.</comment>
+  </data>
+  <data name="storage_move_lost_go_on" xml:space="preserve">
+    <value>Continue without it</value>
+    <comment>The question's red button, and the button that opens it.</comment>
+  </data>
+  <data name="storage_move_lost_gone" xml:space="preserve">
+    <value>What was only on {} is gone: mail, sessions and files that no other device of yours has.</value>
+    <comment>In that question, in the danger color.</comment>
+  </data>
+  <data name="storage_move_lost_title" xml:space="preserve">
+    <value>Continue without {}?</value>
+    <comment>Title of the question where the device that does the moving hasn't answered for a day.</comment>
+  </data>
+  <data name="storage_move_lost_wait" xml:space="preserve">
+    <value>Keep waiting</value>
+    <comment>The question's other button.</comment>
   </data>
   <data name="storage_move_no_room" xml:space="preserve">
     <value>There isn’t enough room where it goes</value>
@@ -28961,13 +29073,137 @@ as it should be.</value>
     <value>Moving {}</value>
     <comment>Moving storage: {name} is what is being copied now</comment>
   </data>
+  <data name="storage_move_offer_action" xml:space="preserve">
+    <value>Move and continue</value>
+    <comment>Button of the offer. It starts the move, and the payment comes after.</comment>
+  </data>
+  <data name="storage_move_offer_cost" xml:space="preserve">
+    <value>What’s above that is paid from your credit: about {} a month.</value>
+    <comment>Line of the offer under storage_move_offer_included, only where the person has more. {amount} is money, such as $1.20.</comment>
+  </data>
+  <data name="storage_move_offer_files" xml:space="preserve">
+    <value>Your mail, sessions and files follow after you’ve paid. You can use everything meanwhile.</value>
+    <comment>Line of the offer: what moves after the purchase of the Team.</comment>
+  </data>
+  <data name="storage_move_offer_files_pro" xml:space="preserve">
+    <value>Your mail, sessions and files follow right after. You can use everything meanwhile.</value>
+    <comment>As storage_move_offer_files, for Pro, where nothing is paid.</comment>
+  </data>
+  <data name="storage_move_offer_files_time" xml:space="preserve">
+    <value>Your mail, sessions and files follow after you’ve paid. It takes about {}, and you can use everything meanwhile.</value>
+    <comment>As storage_move_offer_files, with how long it should take, such as 20 minutes.</comment>
+  </data>
+  <data name="storage_move_offer_files_time_pro" xml:space="preserve">
+    <value>Your mail, sessions and files follow right after. It takes about {}, and you can use everything meanwhile.</value>
+    <comment>As storage_move_offer_files_pro, with how long it should take.</comment>
+  </data>
+  <data name="storage_move_offer_follows" xml:space="preserve">
+    <value>What’s on {0} follows as soon as URnetwork is open there. Until then, everything on it goes on working as before. What was deleted on {0} in the last 7 days can’t be restored after that.</value>
+    <comment>Line of the offer, one for each other device of the person that holds a storage of its own.</comment>
+  </data>
+  <data name="storage_move_offer_here" xml:space="preserve">
+    <value>A Team’s settings, mail, sessions and files are kept with URnetwork. Your mail, sessions and files are encrypted so that only your devices can read them. They’re on this device now ({}).</value>
+    <comment>First line of the offer. {size} is what they hold, such as 1.2 GB.</comment>
+  </data>
+  <data name="storage_move_offer_here_pro" xml:space="preserve">
+    <value>Pro includes {0} with URnetwork. Your mail, sessions and files are encrypted so that only your devices can read them. They’re on this device now ({1}).</value>
+    <comment>As storage_move_offer_here, for a person on Pro. {included} is the size that the plan includes, such as 10 GB.</comment>
+  </data>
+  <data name="storage_move_offer_included" xml:space="preserve">
+    <value>{} of storage with URnetwork is included in your plan.</value>
+    <comment>Line of the offer: what the plan includes, such as 10 GB.</comment>
+  </data>
+  <data name="storage_move_offer_keep_on" xml:space="preserve">
+    <value>Keep this device on and online until it’s done.</value>
+    <comment>Line of the offer on a computer whose background service does the moving.</comment>
+  </data>
+  <data name="storage_move_offer_keep_open" xml:space="preserve">
+    <value>Keep URnetwork open on this device until it’s done. If it closes, it goes on when you open it again.</value>
+    <comment>Line of the offer where the app itself does the moving.</comment>
+  </data>
+  <data name="storage_move_offer_let_in" xml:space="preserve">
+    <value>{} gets full access: it can then read all your mail, sessions and files. To take that back, you remove the device.</value>
+    <comment>Line of the offer, one for each device that was only paired until now and gets the keys with the person's yes.</comment>
+  </data>
+  <data name="storage_move_offer_no_charge" xml:space="preserve">
+    <value>Nothing goes to URnetwork until you choose “{}”, and you pay nothing before your settings have arrived. If you stop there, they stay with URnetwork, and your mail, sessions and files stay on this device.</value>
+    <comment>Under the offer's lines. {button} is the text of the button below it, storage_move_offer_action.</comment>
+  </data>
+  <data name="storage_move_offer_no_way_back" xml:space="preserve">
+    <value>The apps can’t move it back to your own devices yet.</value>
+    <comment>Line of the offer: the storage can't be moved home.</comment>
+  </data>
+  <data name="storage_move_offer_nothing_yet" xml:space="preserve">
+    <value>Nothing goes to URnetwork until you choose “{}”.</value>
+    <comment>As storage_move_offer_no_charge, for Pro. {button} is storage_move_title.</comment>
+  </data>
+  <data name="storage_move_offer_paired" xml:space="preserve">
+    <value>Paired on {}</value>
+    <comment>Small line under storage_move_offer_let_in. {when} is a date.</comment>
+  </data>
+  <data name="storage_move_offer_plan_end" xml:space="preserve">
+    <value>When your plan ends, what you’ve stored stays readable, but new mail and files need credit.</value>
+    <comment>Line of the offer: what happens to the storage after the plan.</comment>
+  </data>
+  <data name="storage_move_offer_second" xml:space="preserve">
+    <value>Another admin has to approve it too.</value>
+    <comment>Line of the offer, where the network's rules want a second admin.</comment>
+  </data>
+  <data name="storage_move_offer_settings" xml:space="preserve">
+    <value>Your settings and your list of devices move now. It usually takes about a minute. URnetwork can read the list, but not your settings’ names or texts.</value>
+    <comment>Line of the offer: what moves at once.</comment>
+  </data>
+  <data name="storage_move_offer_there" xml:space="preserve">
+    <value>A Team’s settings, mail, sessions and files are kept with URnetwork. Your mail, sessions and files are encrypted so that only your devices can read them. They’re on {} now.</value>
+    <comment>As storage_move_offer_here, where another device holds the storage.</comment>
+  </data>
+  <data name="storage_move_offer_there_pro" xml:space="preserve">
+    <value>Pro includes {0} with URnetwork. Your mail, sessions and files are encrypted so that only your devices can read them. They’re on {1} now.</value>
+    <comment>As storage_move_offer_here_pro, where another device holds the storage.</comment>
+  </data>
+  <data name="storage_move_offer_title" xml:space="preserve">
+    <value>Your storage moves to URnetwork first</value>
+    <comment>Title of the page that opens before the purchase of a Team, where the person's storage is still on their own device and has to move to URnetwork's servers.</comment>
+  </data>
+  <data name="storage_move_offer_title_pro" xml:space="preserve">
+    <value>Move your storage to URnetwork</value>
+    <comment>Title of the same page for a person on Pro, who opened it from the Storage page: nothing is bought.</comment>
+  </data>
+  <data name="storage_move_open_there" xml:space="preserve">
+    <value>Open URnetwork on {} and keep it open until your storage has moved.</value>
+    <comment>On another device: the phone that does the moving is away.</comment>
+  </data>
   <data name="storage_move_pause" xml:space="preserve">
     <value>Pause</value>
     <comment>Moving storage: pauses it, to go on later</comment>
   </data>
+  <data name="storage_move_pause_session" xml:space="preserve">
+    <value>Pause it</value>
+    <comment>Button under storage_move_wait_session: ends the agent's current answer; the person can go on in the session later.</comment>
+  </data>
   <data name="storage_move_readmit" xml:space="preserve">
     <value>Agents and servers that only the old storage let in need to be admitted again.</value>
     <comment>Moving storage, done: agents and servers that only the old storage let in</comment>
+  </data>
+  <data name="storage_move_reconnect" xml:space="preserve">
+    <value>Connect these again afterwards: {}</value>
+    <comment>On the second device, while its part runs and at the end. {names} is a list of agents and servers that only this device knew.</comment>
+  </data>
+  <data name="storage_move_removed_body" xml:space="preserve">
+    <value>You removed {} on this device, but it’s still in your network’s list. Should it leave your network too?</value>
+    <comment>Under storage_move_removed_title.</comment>
+  </data>
+  <data name="storage_move_removed_keep" xml:space="preserve">
+    <value>Keep it in the network</value>
+    <comment>The question's other button.</comment>
+  </data>
+  <data name="storage_move_removed_remove" xml:space="preserve">
+    <value>Remove it</value>
+    <comment>Button of that question: the device leaves the network.</comment>
+  </data>
+  <data name="storage_move_removed_title" xml:space="preserve">
+    <value>{} is still in your network</value>
+    <comment>Title of a question on the second device: the person removed {device} here once, but the network's list still has it.</comment>
   </data>
   <data name="storage_move_room" xml:space="preserve">
     <value>Room there</value>
@@ -28981,9 +29217,33 @@ as it should be.</value>
     <value>Size</value>
     <comment>Moving storage: the label before how much moves</comment>
   </data>
+  <data name="storage_move_still_works" xml:space="preserve">
+    <value>What hasn’t moved yet stays on this device and works as before.</value>
+    <comment>Under the line that says that the move stopped.</comment>
+  </data>
+  <data name="storage_move_still_works_there" xml:space="preserve">
+    <value>What hasn’t moved yet stays on {} and works as before.</value>
+    <comment>As storage_move_still_works, for another device.</comment>
+  </data>
   <data name="storage_move_stopped" xml:space="preserve">
     <value>The move stopped. Nothing is lost.</value>
     <comment>Moving storage: it stopped and can go on</comment>
+  </data>
+  <data name="storage_move_stopped_there" xml:space="preserve">
+    <value>The move stopped on {}. Open URnetwork there to go on.</value>
+    <comment>On another device: the move failed.</comment>
+  </data>
+  <data name="storage_move_support" xml:space="preserve">
+    <value>Contact Support</value>
+    <comment>Button where the person can't help the move themselves. It opens a message to Support that they read and send.</comment>
+  </data>
+  <data name="storage_move_support_text" xml:space="preserve">
+    <value>The move of my storage to URnetwork stopped on {0}. Reason: {1}</value>
+    <comment>The text that the button Contact Support fills in, in the person's words. {reason} is a short code and stays as it is.</comment>
+  </data>
+  <data name="storage_move_switch" xml:space="preserve">
+    <value>This device is changing over, which takes about a minute. You can read everything. What you write now is saved here and sent afterwards.</value>
+    <comment>On the second device, near the end of its part.</comment>
   </data>
   <data name="storage_move_title" xml:space="preserve">
     <value>Move storage</value>
@@ -28992,6 +29252,78 @@ as it should be.</value>
   <data name="storage_move_to_here" xml:space="preserve">
     <value>{} to this device</value>
     <comment>Moving storage: one of several moves, to the device the app runs on; {from} is a device or storage; storage_move_from_to is the same with two names</comment>
+  </data>
+  <data name="storage_move_to_urnetwork" xml:space="preserve">
+    <value>Move to URnetwork</value>
+    <comment>Row on the Storage page of a person on Pro whose storage is on their own device. It opens the offer.</comment>
+  </data>
+  <data name="storage_move_together" xml:space="preserve">
+    <value>Bringing your sessions, agents and mail together</value>
+    <comment>On the second device, near the end of its part: what it had is put together with what is there already.</comment>
+  </data>
+  <data name="storage_move_trash" xml:space="preserve">
+    <value>These are still in the trash on this device and can’t be restored once it has changed over: {}. Restore now what you want to keep.</value>
+    <comment>On the second device, while its part runs. {names} is a list.</comment>
+  </data>
+  <data name="storage_move_unpaid" xml:space="preserve">
+    <value>Your settings and your list of devices are with URnetwork now. Your mail, sessions and files stay on this device until you’ve paid for the Team. Everything works as before.</value>
+    <comment>After the first part of the move, before the payment.</comment>
+  </data>
+  <data name="storage_move_unpaid_action" xml:space="preserve">
+    <value>Continue to payment</value>
+    <comment>Button under storage_move_unpaid. It opens the purchase of the Team.</comment>
+  </data>
+  <data name="storage_move_unpaid_there" xml:space="preserve">
+    <value>Your settings and your list of devices are with URnetwork now. Your mail, sessions and files stay on {} until you’ve paid for the Team. Everything works as before.</value>
+    <comment>As storage_move_unpaid, seen on another device.</comment>
+  </data>
+  <data name="storage_move_use_mobile_data" xml:space="preserve">
+    <value>Use mobile data</value>
+    <comment>Button under storage_move_wait_unmetered: the move goes on over mobile data.</comment>
+  </data>
+  <data name="storage_move_wait_approval" xml:space="preserve">
+    <value>Waiting for another admin to approve it.</value>
+    <comment>What a running move waits for.</comment>
+  </data>
+  <data name="storage_move_wait_connection" xml:space="preserve">
+    <value>You’re offline. The move goes on when you’re connected again.</value>
+    <comment>What a running move waits for.</comment>
+  </data>
+  <data name="storage_move_wait_credit" xml:space="preserve">
+    <value>Your credit doesn’t cover the storage yet. Add {}, and the move goes on.</value>
+    <comment>What a running move waits for. {amount} is money, such as $1.20.</comment>
+  </data>
+  <data name="storage_move_wait_first" xml:space="preserve">
+    <value>What’s on this device follows once your first device’s storage has moved.</value>
+    <comment>On the person's second device, before its part begins.</comment>
+  </data>
+  <data name="storage_move_wait_payment" xml:space="preserve">
+    <value>Your plan isn’t paid. What hasn’t moved yet stays where it is and goes on working. The move goes on once you’ve paid.</value>
+    <comment>What a running move waits for: the plan ended meanwhile.</comment>
+  </data>
+  <data name="storage_move_wait_room" xml:space="preserve">
+    <value>This device is almost full. Free up some space, and the move goes on.</value>
+    <comment>What a running move waits for: the device's disk is full.</comment>
+  </data>
+  <data name="storage_move_wait_room_there" xml:space="preserve">
+    <value>{} is almost full. Free up some space there, and the move goes on.</value>
+    <comment>As storage_move_wait_room, for another device.</comment>
+  </data>
+  <data name="storage_move_wait_server" xml:space="preserve">
+    <value>URnetwork doesn’t answer right now. It tries again by itself.</value>
+    <comment>What a running move waits for: URnetwork's servers.</comment>
+  </data>
+  <data name="storage_move_wait_session" xml:space="preserve">
+    <value>This device changes over once this session is paused or finished: {}</value>
+    <comment>On the second device. A session is a piece of work with an AI agent; {name} is its title.</comment>
+  </data>
+  <data name="storage_move_wait_session_more" xml:space="preserve">
+    <value>This device changes over once these sessions are paused or finished: {0} and {1} more</value>
+    <comment>As storage_move_wait_session, for several. {count} is how many there are beside {name}, 1 or more.</comment>
+  </data>
+  <data name="storage_move_wait_unmetered" xml:space="preserve">
+    <value>Waiting for Wi-Fi, so that your mobile data isn’t used. Still to send: {}.</value>
+    <comment>What a running move waits for on a phone or a tablet.</comment>
   </data>
   <data name="storage_move_where" xml:space="preserve">
     <value>Where to</value>
@@ -30765,6 +31097,34 @@ as it should be.</value>
   <data name="team_one_owner_advice" xml:space="preserve">
     <value>This team has only one Owner. If they lose their devices and have no recovery key, nobody can name a new Owner. Make a second person an Owner too.</value>
     <comment>Team, People (owner decision 1315): a note above the list while the team has only one Owner, for somebody who can change that. Making somebody an Owner takes an Owner’s signature, so a team whose only Owner is gone can never name another. Owner is the role team_people_role_owner; the recovery key is the one a person keeps for the time when their devices are lost.</comment>
+  </data>
+  <data name="team_own_keys" xml:space="preserve">
+    <value>Members’ own provider keys</value>
+    <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. The switch's name.</comment>
+  </data>
+  <data name="team_own_keys_about" xml:space="preserve">
+    <value>Members can run agents on a key from their own account at a provider. The provider then bills them, not the team.</value>
+    <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch's name: what it allows and who is billed.</comment>
+  </data>
+  <data name="team_own_keys_elsewhere" xml:space="preserve">
+    <value>An admin can change this on another device.</value>
+    <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch on a device that can't change the team's rules, though the person may.</comment>
+  </data>
+  <data name="team_own_keys_off_effect" xml:space="preserve">
+    <value>An agent that runs on a member’s own key stops before its next request to a model. Members keep their keys, and can use them again once you turn this on.</value>
+    <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. What turning it off does. An agent's request to a model that is already running isn't cut off.</comment>
+  </data>
+  <data name="team_own_keys_off_title" xml:space="preserve">
+    <value>Stop members from using their own keys?</value>
+    <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. The question before the switch is turned off.</comment>
+  </data>
+  <data name="team_own_keys_some" xml:space="preserve">
+    <value>Your team’s rules allow keys of some providers only.</value>
+    <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch while it is on: the team's access rules have a list of AI providers, and a member's key works for those on it only.</comment>
+  </data>
+  <data name="team_own_keys_who" xml:space="preserve">
+    <value>An Owner, Admin or Network admin can change this.</value>
+    <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch, for a member who can only see it. The three are roles; use their names from the People page.</comment>
   </data>
   <data name="team_own_role_addresses" xml:space="preserve">
     <value>Room for {} devices</value>

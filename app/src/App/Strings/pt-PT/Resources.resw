@@ -10708,6 +10708,10 @@ maneira certa</value>
     <value>Com isto, adiciona uma regra de acesso à sua rede.</value>
     <comment>On ur.io in a browser, on Bridge's page of a blocked endpoint (BR4), above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms: the access rule shown above, which opens the endpoint, joins the rules of the person's network.</comment>
   </data>
+  <data name="confirm_save_access_rules" xml:space="preserve">
+    <value>Com isto, altera as regras de acesso da sua equipa.</value>
+    <comment>On ur.io in a browser, on the page that reviews an admin's changes to a team's access rules, groups and roles, and in the question about people's own Bot sessions. It stands above the buttons Cancel and Confirm with your passkey, and says what the passkey confirms: the changes shown above become the team's access rules.</comment>
+  </data>
   <data name="confirm_save_deadline" xml:space="preserve">
     <value>Todos os seus agentes vão poder demorar mais tempo.</value>
     <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey, in Settings &gt; Agents (T72). It says what the passkey confirms: the person gave a run more time than before, or let an agent propose a longer deadline than before. It counts for every AI agent of this person, not for one.</comment>
@@ -10763,6 +10767,18 @@ maneira certa</value>
   <data name="confirm_save_reviewer" xml:space="preserve">
     <value>Isto muda quem verifica os resultados dos seus agentes antes de saírem.</value>
     <comment>On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms, in a program's settings: the person chose, changed or took away the reviewer, an AI model that checks what their agents made before it is sent or published.</comment>
+  </data>
+  <data name="confirm_save_team_change" xml:space="preserve">
+    <value>Com isto, assina a alteração à sua equipa mostrada acima.</value>
+    <comment>On ur.io in a browser, where an admin of a team changes a person's role or rights, or signs a change that another admin made. It stands above the buttons Cancel and Confirm with your passkey, and says what the passkey confirms: this person's signature of the change that is shown above. It may still need other admins' signatures.</comment>
+  </data>
+  <data name="confirm_save_team_delete" xml:space="preserve">
+    <value>Com isto, a equipa é apagada para todos os membros.</value>
+    <comment>On ur.io in a browser, on Settings, in the question before an Owner deletes their whole Team, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms: the Team goes for every person in it.</comment>
+  </data>
+  <data name="confirm_save_team_roles" xml:space="preserve">
+    <value>Com isto, ativa definitivamente as funções próprias da equipa.</value>
+    <comment>On ur.io in a browser, in the question 'Turn on the team's own roles?'. It stands above the buttons Cancel and Confirm with your passkey, and says what the passkey confirms: the team can make roles of its own from now on, and nobody can turn that off again.</comment>
   </data>
   <data name="confirm_with_passkey" xml:space="preserve">
     <value>Confirmar com a sua chave de acesso</value>
@@ -17353,8 +17369,8 @@ lhe enviámos para verificar a sua identidade.</value>
     <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. In the list of who a tier covers: a subscription of the person's own. {company} is its name, as in 'Your ChatGPT plan'.</comment>
   </data>
   <data name="model_tiers_company_region" xml:space="preserve">
-    <value>{} está desativado no EEE e no Reino Unido, porque não sabemos a quem pertencem as máquinas. O proprietário da sua rede pode permiti-lo.</value>
-    <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. Why a company of a tier that is on isn't used: the network is billed in the European Economic Area or the United Kingdom. {company} is its name.</comment>
+    <value>{} ainda não está disponível para a sua rede, porque não sabemos a quem pertencem as máquinas. O proprietário da sua rede pode permiti-lo.</value>
+    <comment>The page "Who can read your work" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. Why a company of a tier that is on isn't used: who owns its machines isn't known, and nothing shows yet that this network may use such machines (it may be billed in the European Economic Area or the United Kingdom, which the person need not be told). {company} is its name.</comment>
   </data>
   <data name="model_tiers_company_search" xml:space="preserve">
     <value>Pesquisa na web por {}</value>
@@ -26525,6 +26541,34 @@ como ela deveria ser.</value>
   <data name="team_one_owner_advice" xml:space="preserve">
     <value>Esta equipa tem apenas um proprietário. Se perder os dispositivos e não tiver uma chave de recuperação, ninguém poderá nomear outro. Torne também uma segunda pessoa proprietária.</value>
     <comment>Team, People (owner decision 1315): a note above the list while the team has only one Owner, for somebody who can change that. Making somebody an Owner takes an Owner’s signature, so a team whose only Owner is gone can never name another. Owner is the role team_people_role_owner; the recovery key is the one a person keeps for the time when their devices are lost.</comment>
+  </data>
+  <data name="team_own_keys" xml:space="preserve">
+    <value>Chaves de fornecedor próprias dos membros</value>
+    <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. The switch's name.</comment>
+  </data>
+  <data name="team_own_keys_about" xml:space="preserve">
+    <value>Os membros podem usar agentes com uma chave da sua própria conta num fornecedor. O fornecedor cobra-lhes então a eles, e não à equipa.</value>
+    <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch's name: what it allows and who is billed.</comment>
+  </data>
+  <data name="team_own_keys_elsewhere" xml:space="preserve">
+    <value>Um administrador pode alterar isto noutro dispositivo.</value>
+    <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch on a device that can't change the team's rules, though the person may.</comment>
+  </data>
+  <data name="team_own_keys_off_effect" xml:space="preserve">
+    <value>Um agente que usa a chave de um membro para antes do seu próximo pedido a um modelo. Os membros mantêm as suas chaves e podem voltar a usá-las quando ativar esta opção.</value>
+    <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. What turning it off does. An agent's request to a model that is already running isn't cut off.</comment>
+  </data>
+  <data name="team_own_keys_off_title" xml:space="preserve">
+    <value>Impedir os membros de usar as próprias chaves?</value>
+    <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. The question before the switch is turned off.</comment>
+  </data>
+  <data name="team_own_keys_some" xml:space="preserve">
+    <value>As regras da sua equipa só permitem chaves de alguns fornecedores.</value>
+    <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch while it is on: the team's access rules have a list of AI providers, and a member's key works for those on it only.</comment>
+  </data>
+  <data name="team_own_keys_who" xml:space="preserve">
+    <value>Um proprietário, administrador ou administrador de rede pode alterar isto.</value>
+    <comment>Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch, for a member who can only see it. The three are roles; use their names from the People page.</comment>
   </data>
   <data name="team_own_role_addresses" xml:space="preserve">
     <value>Espaço para {} dispositivos</value>

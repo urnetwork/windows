@@ -203,6 +203,11 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
       for (size_t i = 0; i < about.size(); ++i) {
         items.push_back({.key = "about-" + std::to_string(i), .part = kit::Note{about[i]}});
       }
+      if (0 < storage.included_byte_count) {
+        items.push_back({.key = "included",
+                         .part = kit::Note{Say("storage_included", SizeInSentence(storage.hosted_byte_count),
+                                               SizeInSentence(storage.included_byte_count))}});
+      }
     } else if (storage.where_not_known) {
       items.push_back(MessageItem("where-not-known", Loc("storage_where_not_known")));
     } else {
@@ -247,6 +252,12 @@ class StorageScreen final : public ControllerScreen<Controller, Snapshot> {
 
   std::vector<kit::Row> MoreRows(const Snapshot& storage) {
     std::vector<kit::Row> rows;
+    if (storage.can_move_to_hosted) {
+      rows.push_back({.key = "ST7",
+                      .title = Loc("storage_move_to_urnetwork"),
+                      .end = kit::End::Go(),
+                      .press = [this] { context().open({"ST7", kMoveForPro}); }});
+    }
     if (storage.can_pair) {
       rows.push_back(
           {.key = "ST18",
@@ -433,6 +444,13 @@ void AddSamples(Areas& areas) {
   island.can_pair = true;
   island.paired_count = 2;
   add("storage", MakesSample<StorageScreen>(island));
+  Snapshot pro = island;
+  pro.can_move_to_hosted = true;
+  add("storage-pro", MakesSample<StorageScreen>(pro));
+  Snapshot included = Sample(urnet::SidecarStorageWhereHosted);
+  included.hosted_byte_count = 3'200'000'000;
+  included.included_byte_count = 10'000'000'000;
+  add("storage-included", MakesSample<StorageScreen>(included));
   Snapshot joined = island;
   joined.joined_after_start_over = true;
   add("storage-joined", MakesSample<StorageScreen>(joined));
