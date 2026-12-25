@@ -421,6 +421,8 @@ void AddPreviews(Areas& areas) {
   AddHome(areas, "home-off", OffHome(R"(,"logins_need_mail":true)"), {}, canTurnOn);
   const std::string saved = R"(,"add_login_key":"login:","login_count":3,"login_list":)" + List(3) + "," + kLogins;
   AddHome(areas, "home-off-logins", OffHome(saved), {}, canTurnOn);
+  AddHome(areas, "home-turned-off", OffHome(R"(,"turned_off":true)" + saved), {}, canTurnOn);
+  AddHome(areas, "home-turned-off-ask", OffHome(R"(,"turned_off":true)" + saved));
   AddHome(areas, "home-off-no-match",
           OffHome(R"(,"query":"zebra","add_login_key":"login:","login_count":40,"login_list":)" + List(0)));
   AddHome(areas, "home-off-unread", OffHome(R"(,"logins_error_id":"vault_failed")"), {}, canTurnOn);
@@ -780,6 +782,13 @@ void AddPreviews(Areas& areas) {
   const Route domain{place::kRecords, "example.com"};
   add("records", records, PreviewRecords, Records({}));
   add("records-off", records, PreviewRecords, With(R"("mail_state":"off","can_turn_on":true)"));
+  add("records-turn-off", records, PreviewRecords,
+      Records(R"(,"can_turn_off":true,"own_domains":["example.com"],"here_state":"on","can_turn_off_here":true)"));
+  add("records-turned-off", records, PreviewRecords,
+      With(R"("mail_state":"off","turned_off":true,"can_turn_on":true,"own_domains":["example.com"])"));
+  add("records-turned-off-ask", records, PreviewRecords, With(R"("mail_state":"off","turned_off":true)"));
+  add("records-starts-at", records, PreviewRecords,
+      Records(R"(,"here_state":"on","can_turn_off_here":true,"others":"none","starts_at_millis":)" + Ago(-90)));
   add("records-here", records, PreviewRecords,
       Records(R"(,"here_state":"on","can_turn_off_here":true,"others":"none")"));
   add("records-off-here", records, PreviewRecords,

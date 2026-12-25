@@ -133,6 +133,13 @@ void TestTakenBack() {
   CHECK(Is(OffHereKey("some"), "burner_mail_off_here_other_receives"));
   CHECK(Is(OffHereKey(""), "burner_mail_off_here"));
   CHECK(Is(RecordsRefusalKey("MAIL_BEGUN_ELSEWHERE"), "burner_records_unfinished_unnamed"));
+  CHECK(Is(RecordsRefusalKey("MAIL_TURNED_OFF"), "burner_mail_turned_off"));
+  // who can turn the network's mail on again gets the button, and everybody else the way
+  CHECK(!TurnedOffAskKey(true));
+  CHECK(Is(TurnedOffAskKey(false), "burner_mail_turned_off_ask"));
+  CHECK(OwnDomainsText(std::vector<std::string>{}).empty());
+  CHECK(OwnDomainsText(std::vector<std::string>{"shop.example", "team.example"}) == "shop.example, team.example");
+  CHECK(OwnDomainsText(std::vector<std::string>(10, "a.example")).ends_with(", +2"));
 }
 
 // An id this app does not know is never said to be done, sent, running or nothing.

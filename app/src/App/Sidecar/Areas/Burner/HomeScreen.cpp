@@ -228,6 +228,9 @@ class HomeScreen final : public ControllerScreen<Home, HomeSnapshot> {
 
   void AddMail(std::vector<kit::Item>& items) {
     if (held_.receiver) items.push_back({.key = "receiver", .part = kit::Note{ReceiverText(*held_.receiver)}});
+    if (0 < held_.starts_at_millis) {
+      items.push_back({.key = "starts-at", .part = kit::Note{StartsAtText(held_.starts_at_millis)}});
+    }
     if (held_.create) AddCreate(items, *held_.create);
     if (held_.storage_full) items.push_back(MessageItem("storage-full", Loc("burner_storage_full")));
     items.push_back({.key = "top", .part = kit::Group{TopRows()}});
@@ -251,9 +254,17 @@ class HomeScreen final : public ControllerScreen<Home, HomeSnapshot> {
   void AddOff(std::vector<kit::Item>& items) {
     std::optional<kit::Action> turnOn;
     if (canTurnOn_) {
-      turnOn = kit::Action{.label = Loc("burner_records_enable"), .run = [this] { Go({place::kRecords}); }};
+      turnOn = kit::Action{.label = Loc(held_.turned_off ? "burner_mail_turn_on_again" : "burner_records_enable"),
+                           .run = [this] { Go({place::kRecords}); }};
     }
-    if (held_.logins_need_mail) {
+    if (held_.turned_off) {
+      // for the whole network, by an Owner or Admin: everybody hears it, and who can't
+      // undo it hears who can
+      kit::Attention off{.title = Loc("burner_mail_turned_off")};
+      if (const char* ask = TurnedOffAskKey(turnOn.has_value())) off.text = Loc(ask);
+      if (turnOn) off.actions.push_back(std::move(*turnOn));
+      items.push_back({.key = "off", .part = std::move(off)});
+    } else if (held_.logins_need_mail) {
       // there never was any, and so no place for a login either
       kit::Attention off{.title = Loc("burner_mail_off"), .text = Loc("burner_mail_off_gives")};
       if (turnOn) off.actions.push_back(std::move(*turnOn));
