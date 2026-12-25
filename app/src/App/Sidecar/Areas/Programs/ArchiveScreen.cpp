@@ -59,7 +59,7 @@ class ArchiveScreen final : public ControllerScreen<Controller, Snapshot> {
   void Draw(const Snapshot* snapshot) override {
     if (!snapshot) {
       shown_.reset();
-      body_.Show({ReviewOutline()}, {});
+      body_.Show({PartReadItem("outline", std::optional<urnet::SidecarReadState>{}, {})}, {});
       page().SetFoot({});
       CloseInner();
       Edit({});

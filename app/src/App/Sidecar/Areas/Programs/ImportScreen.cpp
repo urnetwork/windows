@@ -72,7 +72,11 @@ class ImportScreen final : public ControllerScreen<Controller, Snapshot> {
       ShowFoot();
     } else {
       page().SetFoot({});
-      items.push_back(review && !review->problem.empty() && !review->reviewing ? Unread(review->problem) : ReviewOutline());
+      if (!shown_) {
+        items.push_back(PartReadItem("outline", std::optional<urnet::SidecarReadState>{}, {}));
+      } else {
+        items.push_back(review && !review->problem.empty() && !review->reviewing ? Unread(review->problem) : ReviewOutline());
+      }
       body_.Show(std::move(items), {});
     }
     ShowSheet();
