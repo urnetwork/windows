@@ -43,10 +43,12 @@ hstring EffectOf(const std::string& id) {
   return {};
 }
 
-// Why nothing was saved.
+// Why nothing was saved, or that nobody knows.
 hstring RefusalOf(const std::string& id) {
   if (id == urnet::SidecarTeamRulesErrorDevice) return Loc("team_rules_not_here");
   if (id == urnet::SidecarTeamErrorRole) return Loc("team_reason_role");
+  // no answer came: it may be saved
+  if (id == urnet::SidecarTeamErrorUnknown) return Loc("product_updates_email_outcome_unknown");
   if (id == urnet::SidecarTeamOwnSessionsEnclavesOff) return Loc("team_rules_enclaves_off");
   if (id == urnet::SidecarTeamRulesNoPolicy) return Loc("team_rules_no_policy");
   if (id == urnet::SidecarViewNotBuilt) return Loc("coming_soon");
@@ -328,7 +330,11 @@ SheetParts ReviewSheet(const Change& change, const ReviewActs& acts) {
     parts.asked = AskedBy(change, {"state_id", "error_id", "presence_id", "understood", "can_confirm"});
   } else {
     const bool failed = step == urnet::SidecarTeamRulesStepFailed;
-    AddSaid(parts.items, "told", OutcomeOf(change), failed ? kit::Tone::Danger : kit::Tone::Neutral);
+    const bool unsure = change.error_id == urnet::SidecarTeamErrorUnknown;
+    AddSaid(parts.items, "told", OutcomeOf(change),
+            !failed  ? kit::Tone::Neutral
+            : unsure ? kit::Tone::Caution
+                     : kit::Tone::Danger);
   }
   return parts;
 }

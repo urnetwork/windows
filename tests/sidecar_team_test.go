@@ -31,6 +31,11 @@ func TestSidecarTeamRulesSaveSaysWhatElseItSaves(t *testing.T) {
 		"urnet::SidecarTeamRecordPolicy", "urnet::SidecarTeamRecordBridge")
 	provideRequireOrder(t, "RecordName", record, "urnet::SidecarTeamRecordBridge", `return Loc("team_rules_left_other");`)
 
+	// a save that got no answer may have gone through
+	provideRequireOrder(t, "RefusalOf", definitionBody(t, name, page, "hstring RefusalOf(const std::string& id) {"),
+		`if (id == urnet::SidecarTeamErrorUnknown) return Loc("product_updates_email_outcome_unknown");`,
+		`return Loc("storage_act_refused");`)
+
 	// the same review stands before every change that writes the rules
 	for _, screen := range []string{"TeamRulesScreen.cpp", "TeamGroupScreen.cpp", "TeamOwnRoleScreen.cpp", "TeamRolesScreen.cpp"} {
 		provideRequire(t, screen, stripComments(readAppSource(t, "Sidecar/Areas/Account/"+screen)), " ReviewSheet(")

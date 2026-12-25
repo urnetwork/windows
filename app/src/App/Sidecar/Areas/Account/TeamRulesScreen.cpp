@@ -1239,6 +1239,7 @@ void AddTeamRules(Areas& areas) {
       Over::Check);
   add("team-rules-change", SampleSave(urnet::SidecarTeamRulesStepConfirm));
   add("team-rules-saved", SampleSave(urnet::SidecarTeamRulesStepDone));
+  add("team-rules-unsure", SampleSave(urnet::SidecarTeamRulesStepFailed, urnet::SidecarTeamErrorUnknown));
   add("team-rules-not-here", SampleSave(urnet::SidecarTeamRulesStepFailed, urnet::SidecarTeamRulesErrorDevice));
 }
 
