@@ -4582,7 +4582,22 @@ void MainWindow::SetSigningOut(bool signingOut) {
   if (settings_) settings_->SetSigningOut(signingOut);
 }
 
-void MainWindow::SwitchNetwork(std::string const& byJwt) { login_->SwitchNetwork(byJwt); }
+void MainWindow::SignOut(urnw::sidecar::SignOutStart start) {
+  if (sidecarShell_) {
+    sidecarShell_->SignOut(std::move(start));
+  } else if (start.signedOut) {
+    start.signedOut();
+  }
+}
+
+void MainWindow::SwitchNetwork(std::string const& byJwt, std::function<void()> stayed) {
+  SignOut({.confirmed = true,
+           .signedOut =
+               [weak = get_weak(), byJwt] {
+                 if (auto self = weak.get()) self->login_->SwitchNetwork(byJwt);
+               },
+           .stayed = std::move(stayed)});
+}
 
 void MainWindow::ShowDevices() { ShowManageDevicesSheet(/*forSignIn=*/false); }
 

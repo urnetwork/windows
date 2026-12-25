@@ -2329,9 +2329,13 @@ void LoginPage::OnAccountMenu(IInspectable const&, RoutedEventArgs const&) {
       if (auto self = weak.get()) self->login().OpenGuestConversion();
     };
   }
-  // a one-tap Bittensor key that isn't backed up asks first; otherwise it signs out at once
+  // a one-tap Bittensor key that isn't backed up asks first
   actions.onSignOut = [weak] {
-    if (auto self = weak.get()) urnw::btkeysheets::RequestSignOut(self, [] { Sdk().Logout(); });
+    auto self = weak.get();
+    if (!self) return;
+    urnw::btkeysheets::RequestSignOut(self, [weak] {
+      if (auto self = weak.get()) self->SignOut({.signedOut = [] { Sdk().Logout(); }});
+    });
   };
   actions.onShared = [weak] {
     if (auto self = weak.get()) {

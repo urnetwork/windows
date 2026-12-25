@@ -13,6 +13,7 @@
 #include "ClientEvents.h"
 #include "PageContext.h"
 #include "ReengageInApp.h"
+#include "Sidecar/Areas/Account/Account.h"
 #include "Sidecar/Core/Navigator.h"
 #include "Sidecar/Core/StateWords.h"
 #include "Sidecar/Shell/ReadThrough.h"
@@ -174,6 +175,7 @@ void Screen::OnHost() {
     OnLeavingSidecar();
     for (const auto& held : held_) held->Attach(host().attached());
   }
+  for (const auto& held : held_) held->Follow(host().daemon().daemon);
   ShowHostState();
   OnShell();
 }
@@ -191,6 +193,11 @@ void Screen::FocusItem(const std::string& key) {
 
 void Screen::SetBody(const kit::FrameworkElement& body) {
   first_.Child(body);
+}
+
+void Screen::ShowsBeforeNetwork() {
+  needsNetwork_ = false;
+  ShowHostState();
 }
 
 void Screen::ShowsWithoutSidecar() {
@@ -259,17 +266,22 @@ bool Screen::Copy(const kit::hstring& text, bool secret) {
 }
 
 void Screen::ShowHostState() {
-  const bool covered = needsSidecar_ && !host().attached();
+  const bool covered =
+      needsSidecar_ && (!host().attached() || (needsNetwork_ && !host().daemon().networkState.empty()));
   if (covered) {
-    // its controller is gone, and nothing would answer its Back
+    // its controller is gone or has nothing to say, and nothing would answer its Back
     CloseInner();
-    hostState_->Show(HostStateItems(host(), [this] {
-      Ask({.title = Loc("ur_restart_title"),
-           .text = Loc("ur_restart_text"),
-           .action = {.label = Loc("ur_restart"),
-                      .run = [host = &host()] { host->Do("restart"); },
-                      .danger = true}});
-    }));
+    hostState_->Show(HostStateItems(
+        host().daemon(), {.act = [host = &host()](const std::string& actionId) { host->Do(actionId); },
+                          .restart =
+                              [this] {
+                                Ask({.title = Loc("ur_restart_title"),
+                                     .text = Loc("ur_restart_text"),
+                                     .action = {.label = Loc("ur_restart"),
+                                                .run = [host = &host()] { host->Do("restart"); },
+                                                .danger = true}});
+                              },
+                          .open = [open = context_.open](const std::string& screen) { open({screen}); }}));
   }
   page_.SetCovered(covered);
   page_.SetBody(!covered ? first_ : hostPage_ ? hostPage_ : hostState_->root());
@@ -294,12 +306,30 @@ kit::FrameworkElement OverFoot(const kit::FrameworkElement& body, const kit::Fra
   return page;
 }
 
-std::vector<kit::Item> HostStateItems(SidecarHost& host, std::function<void()> restart) {
-  return HostStateItems(host.daemon(), [&host](const std::string& actionId) { host.Do(actionId); }, std::move(restart));
+namespace {
+
+// The way on for a computer whose sidecar is there and that isn't in the network yet, or
+// none where it goes on by itself or was removed.
+std::optional<kit::Action> NetworkAction(const DesktopDaemon::View& daemon,
+                                         const std::function<void(const std::string&)>& open) {
+  if (daemon.networkState == "set_up") {
+    if (!daemon.networkReason.empty()) return std::nullopt;
+    return kit::Action{.label = Loc("set_up_action"), .run = [open] { open(account::kSetUp); }};
+  }
+  if (daemon.networkReason == urnet::SidecarWaitingRemoved) return std::nullopt;
+  return kit::Action{.label = Loc("continue_txt"), .run = [open] { open(account::kWaiting); }};
 }
 
-std::vector<kit::Item> HostStateItems(const DesktopDaemon::View& daemon, std::function<void(const std::string&)> act,
-                                      std::function<void()> restart) {
+}  // namespace
+
+std::vector<kit::Item> HostStateItems(const DesktopDaemon::View& daemon, HostStateActs acts) {
+  if (!daemon.networkState.empty()) {
+    kit::Read place;
+    place.view.body = ReadBody::Message;
+    place.view.message = Localized(StateWordsKey(daemon.networkState, daemon.networkReason));
+    place.action = NetworkAction(daemon, acts.open);
+    return {{.key = "network", .part = std::move(place)}};
+  }
   kit::Read read;
   // the first look has said nothing yet: a placeholder, as for any first read
   if (daemon.state != "starting" || !daemon.busyId.empty()) {
@@ -309,9 +339,12 @@ std::vector<kit::Item> HostStateItems(const DesktopDaemon::View& daemon, std::fu
       read.action = kit::Action{
           .label = Loc(label),
           .run = daemon.actionId == "restart"
-                     ? std::move(restart)
-                     : [act = std::move(act), actionId = daemon.actionId] { act(actionId); },
+                     ? std::move(acts.restart)
+                     : [act = std::move(acts.act), actionId = daemon.actionId] { act(actionId); },
           .busy = !daemon.busyId.empty()};
+    } else if (daemon.reasonId == urnet::SidecarDaemonReasonKeystoreLost && daemon.busyId.empty()) {
+      read.action = kit::Action{.label = Loc("continue_txt"),
+                                .run = [open = std::move(acts.open)] { open(account::kLostKeys); }};
     }
   }
   std::vector<kit::Item> items{{.key = "daemon", .part = std::move(read)}};

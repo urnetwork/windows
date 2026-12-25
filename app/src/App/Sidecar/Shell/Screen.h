@@ -157,6 +157,9 @@ class Screen : public std::enable_shared_from_this<Screen> {
   void SetHostFoot(const kit::FrameworkElement& foot);
   // It reads nothing of the sidecar, so it shows without one.
   void ShowsWithoutSidecar();
+  // The page of a computer that isn't in the person's network yet: it shows where every
+  // other one says that, with the way to this one.
+  void ShowsBeforeNetwork();
   // Said by each drawing: a password, a code, a key or the like stands on the screen, or
   // none does any more. While one does, the window is left out of screenshots, recordings
   // and shared screens, and the screen draws on in a minimized window, so that the secret
@@ -202,6 +205,21 @@ class Screen : public std::enable_shared_from_this<Screen> {
     held_.push_back(std::move(held));
     return holder;
   }
+  // For a controller that opens from the daemon, whether or not there is a sidecar, as on a
+  // computer whose keys are lost. It opens again with another daemon. A page that is for
+  // nothing else says ShowsWithoutSidecar too.
+  template <class Controller, class Snapshot>
+  ControllerHolder<Controller, Snapshot>& HoldFromDaemon(
+      std::function<Controller(const urnet::SidecarDaemon&)> open, std::function<void(const Snapshot*)> draw,
+      std::function<void(const Controller&)> beforeStart = {}) {
+    auto held = std::make_unique<HeldFromDaemon<Controller, Snapshot>>(host().MakeLoops(), std::move(open),
+                                                                       std::move(draw), std::move(beforeStart));
+    ControllerHolder<Controller, Snapshot>& holder = held->holder;
+    held->SetSight(sight_, showsSecret_);
+    held->Follow(host().daemon().daemon);
+    held_.push_back(std::move(held));
+    return holder;
+  }
   // What a snapshot's `read` shows in the content's place, or beside it.
   template <class Read>
   static ReadView ViewOf(const std::optional<Read>& read, const ReadWords& words) {
@@ -211,7 +229,10 @@ class Screen : public std::enable_shared_from_this<Screen> {
  private:
   struct HeldBase {
     virtual ~HeldBase() = default;
+    // the sidecar went, or is another now
     virtual void Attach(const std::shared_ptr<const Attached>& attached) = 0;
+    // each time the host changed, mostly with the same daemon
+    virtual void Follow(const std::shared_ptr<const urnet::SidecarDaemon>& daemon) { (void)daemon; }
     virtual void SetSight(const Sight& sight, bool showsSecret) = 0;
   };
   template <class Holder>
@@ -265,6 +286,34 @@ class Screen : public std::enable_shared_from_this<Screen> {
     ControllerHolder<Controller, Snapshot> holder;
   };
 
+  template <class Controller, class Snapshot>
+  struct HeldFromDaemon final : HeldBase {
+    using Opener = std::function<Controller(const urnet::SidecarDaemon&)>;
+
+    HeldFromDaemon(Loops loops, Opener opener, std::function<void(const Snapshot*)> draw,
+                   std::function<void(const Controller&)> beforeStart)
+        : open(std::move(opener)),
+          holder(
+              std::move(loops),
+              [draw = std::move(draw)](const std::shared_ptr<const Snapshot>& snapshot) { draw(snapshot.get()); },
+              std::move(beforeStart)) {}
+    void Attach(const std::shared_ptr<const Attached>& attached) override { (void)attached; }
+    void Follow(const std::shared_ptr<const urnet::SidecarDaemon>& daemon) override {
+      if (daemon == followed) return;
+      followed = daemon;
+      if (daemon) {
+        holder.Open([daemon, open = open] { return open(*daemon); });
+      } else {
+        holder.Close();
+      }
+    }
+    void SetSight(const Sight& sight, bool showsSecret) override { Tell(holder, sight, showsSecret); }
+
+    const Opener open;
+    std::shared_ptr<const urnet::SidecarDaemon> followed;
+    ControllerHolder<Controller, Snapshot> holder;
+  };
+
   void ShowHostState();
   // The two pages side by side, or the one that shows, each with the Back it needs.
   void Arrange();
@@ -299,6 +348,7 @@ class Screen : public std::enable_shared_from_this<Screen> {
   bool canGoBack_ = false;
   winrt::Microsoft::UI::Xaml::FrameworkElement::SizeChanged_revoker sizeChanged_;
   bool needsSidecar_ = true;
+  bool needsNetwork_ = true;
   Sight sight_;
   bool showsSecret_ = false;
   // the host's, when the controllers were opened
@@ -307,12 +357,17 @@ class Screen : public std::enable_shared_from_this<Screen> {
   std::vector<std::unique_ptr<HeldBase>> held_;
 };
 
-// The words for where the daemon stands, and what helps, as a page's body.
-// `restart` is asked first: it stops what `ur` runs.
-std::vector<kit::Item> HostStateItems(SidecarHost& host, std::function<void()> restart);
-// The same of any view of it: `act` gets the id of an action that needs no question.
-std::vector<kit::Item> HostStateItems(const DesktopDaemon::View& daemon, std::function<void(const std::string&)> act,
-                                      std::function<void()> restart);
+// The words for where the daemon, or with a sidecar this computer, stands, and what helps, as
+// a page's body.
+struct HostStateActs {
+  // gets the id of an action that needs no question
+  std::function<void(const std::string& actionId)> act;
+  // is asked first: it stops what `ur` runs
+  std::function<void()> restart;
+  // opens the page where the person goes on: the set-up, the wait, or lost keys
+  std::function<void(const std::string& screen)> open;
+};
+std::vector<kit::Item> HostStateItems(const DesktopDaemon::View& daemon, HostStateActs acts);
 // `body`, which scrolls itself, over `foot`.
 kit::FrameworkElement OverFoot(const kit::FrameworkElement& body, const kit::FrameworkElement& foot);
 

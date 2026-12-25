@@ -94,9 +94,13 @@ class TeamJoinScreen final : public ControllerScreen<Controller, Snapshot> {
   // The way into the Team, which signs this app out of the person's own network.
   void ShowOpen(const Snapshot& snapshot) {
     const auto& opening = snapshot.opening;
+    // the person stayed, and may open it again
+    if (!opening) went_ = false;
     if (opening && !opening->by_jwt.empty() && !went_) {
       went_ = true;
-      host().SwitchNetwork(opening->by_jwt);
+      host().SwitchNetwork(opening->by_jwt, [this, weak = weak_from_this()] {
+        if (weak.lock()) Act([](const Controller& c) { c.stayHere(); });
+      });
     }
     const hstring refused = opening ? RefusalText(opening->error_id, opening->error_message) : hstring{};
     ShowFoot({.label = Loc("team_join_open"),
