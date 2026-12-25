@@ -419,6 +419,10 @@ void AddPreviews(Areas& areas) {
     "receiver":{"mode":"elsewhere","name":"sam-laptop","can_pair":true,"can_store_indexer":true}})");
   const char* const canTurnOn = R"({"version":1,"need_count":0,"can_turn_on":true})";
   AddHome(areas, "home-off", OffHome(R"(,"logins_need_mail":true)"), {}, canTurnOn);
+  AddHome(areas, "home-rules",
+          OffHome(R"(,"rules":{"state_id":"turn_on","is_admin":true,"can_turn_on":true,"pausing_count":2,"error_id":"failed"})"),
+          {}, canTurnOn);
+  AddHome(areas, "home-rules-ask", OffHome(R"(,"rules":{"state_id":"ask_admin"})"));
   const std::string saved = R"(,"add_login_key":"login:","login_count":3,"login_list":)" + List(3) + "," + kLogins;
   AddHome(areas, "home-off-logins", OffHome(saved), {}, canTurnOn);
   AddHome(areas, "home-turned-off", OffHome(R"(,"turned_off":true)" + saved), {}, canTurnOn);
