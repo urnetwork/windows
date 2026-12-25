@@ -154,6 +154,7 @@ class TeamPeopleScreen final : public ListScreen<Controller, Snapshot, Person> {
     if (!done) AddWhose(parts.items, *change);
     if (done) {
       AddSigned(parts.items, change->signature_id, Loc("team_role_change_done"), change->ends_millis);
+      if (change->needs_owner) parts.items.push_back(WordsItem("owner", Loc("team_sign_owner_needed")));
     } else {
       // they stay after a refusal too: another one may go through
       kit::Group roles;
@@ -198,7 +199,7 @@ class TeamPeopleScreen final : public ListScreen<Controller, Snapshot, Person> {
                                                       InSentence(TeamRole(change.to_role_id)))}}}});
     if (change.ends_invites) items.push_back(WordsItem("invites", Loc("team_role_change_invites")));
     AddSignatures(items, change.signatures_needed, change.replaces_waiting);
-    if (change.owner_needed) items.push_back(WordsItem("owner", Loc("team_sign_owner_needed")));
+    if (change.needs_owner) items.push_back(WordsItem("owner", Loc("team_sign_owner_needed")));
     if (0 < change.needed_after) {
       items.push_back(WordsItem("needed", Say("team_role_change_needed", change.needed_before, change.needed_after)));
     }
@@ -369,7 +370,7 @@ void AddTeamPeople(Areas& areas) {
   // an Admin makes somebody an Owner
   Snapshot owner = SampleRoleChange(urnet::SidecarTeamStepConfirm);
   owner.role_change->to_role_id = urnet::SidecarTeamRoleOwner;
-  owner.role_change->owner_needed = true;
+  owner.role_change->needs_owner = true;
   add("team-role-owner", std::move(owner));
   add("team-role-refused", SampleRoleChange(urnet::SidecarTeamStepFailed));
   add("team-role-signed", SampleRoleChange(urnet::SidecarTeamStepDone));

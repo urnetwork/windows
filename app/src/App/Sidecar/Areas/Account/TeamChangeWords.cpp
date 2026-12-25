@@ -106,7 +106,7 @@ kit::Facts ChangeFacts(const Change& change) {
 
 std::vector<hstring> ChangeNotes(const Change& change) {
   std::vector<hstring> notes;
-  if (change.owner_needed) notes.push_back(Loc("team_sign_owner_needed"));
+  if (change.needs_owner) notes.push_back(Loc("team_sign_owner_needed"));
   if (change.compromised) notes.push_back(Loc("team_change_compromised"));
   if (change.recovery_wait) notes.push_back(Loc("team_change_recovery_wait"));
   return notes;
