@@ -74,7 +74,8 @@ hstring BilledBy(const std::string& market) {
   return {};
 }
 
-// What a card is charged: an amount in its currency's smallest unit.
+// What a card is charged: an amount in its currency's smallest unit. "" in a currency that
+// Windows doesn't know: how many of the smallest make one isn't known then either.
 hstring ChargeText(int64_t amount, std::string currency) {
   for (char& letter : currency) {
     if ('a' <= letter && letter <= 'z') letter -= 'a' - 'A';
@@ -86,8 +87,7 @@ hstring ChargeText(int64_t amount, std::string currency) {
     formatter.IsGrouped(true);
     return formatter.FormatDouble(static_cast<double>(amount) / std::pow(10.0, formatter.FractionDigits()));
   } catch (const winrt::hresult_error&) {
-    // a currency that Windows doesn't know: the number as the bill has it, and its code
-    return FactsLine({CountText(amount), winrt::to_hstring(currency)});
+    return {};
   }
 }
 
@@ -167,13 +167,22 @@ hstring NoteWords(const PlanNote& note) {
   return {};
 }
 
+// Whether this app has words for all that is to be read before the payment.
+bool SaysNotes(const Snapshot& now) {
+  const std::vector<PlanNote>& notes = ValuesOf(now.notes);
+  return std::all_of(notes.begin(), notes.end(), [](const PlanNote& note) { return !NoteWords(note).empty(); });
+}
+
 hstring ButtonText(const Snapshot& now) {
   const urnet::SidecarComputeButton& button = ButtonOf(now);
   const Term* term = ChosenTerm(now);
-  const hstring price = button.nano_usd == 0 ? hstring{}
-                        : term && term->term_id == urnet::SidecarTeamTermMonth
-                            ? compute::PerMonth(button.nano_usd)
-                            : compute::ExactText(button.nano_usd);
+  // how much, and how often
+  hstring price;
+  if (button.nano_usd != 0) {
+    price = term && term->term_id == urnet::SidecarTeamTermMonth
+                ? compute::PerMonth(button.nano_usd)
+                : FactsLine({compute::ExactText(button.nano_usd), TermName(term ? term->term_id : std::string())});
+  }
   if (button.act == urnet::SidecarComputeActPlan) return FactsLine({Loc("team_plan_buy"), price});
   if (button.act == urnet::SidecarTeamActSeats) return FactsLine({Loc("team_seats_add"), price});
   if (button.act == urnet::SidecarComputeActCheck) return Loc("compute_pay_check");
@@ -236,24 +245,29 @@ class TeamPlanScreen final : public ControllerScreen<PlanController, Snapshot> {
 
   void AddUpgrade(std::vector<kit::Item>& items, settings::Asked& asked, const Snapshot& now) {
     const urnet::SidecarComputeButton& button = ButtonOf(now);
-    // before anything about a team, which this network can't become yet
+    // nothing about a team, which this network can't become yet, and no price
     const bool ownStorage = button.act.empty() && button.reason == urnet::SidecarComputeReasonOwnStorage;
-    if (ownStorage) items.push_back(MessageItem("own-storage", NotSoldWords(button.reason)));
+    if (ownStorage) {
+      items.push_back(MessageItem("own-storage", NotSoldWords(button.reason)));
+      return;
+    }
     if (now.team) {
       items.push_back(WordsItem("none", Loc("team_plan_none")));
     } else {
       items.push_back(WordsItem("features", Loc("team_create_features")));
       items.push_back(WordsItem("continuity", Loc("team_create_continuity")));
-      items.push_back(WordsItem("storage", Loc("team_create_storage")));
     }
-    // no price where nothing can be paid
-    if (ownStorage) return;
     if (const hstring words = NotSoldWords(button.reason); button.act.empty() && !words.empty()) {
       items.push_back(MessageItem("not-sold", words));
     }
     AddOffer(items, now);
-    // The press makes the network a team for good, so it waits until all of these were in
-    // view.
+    AddUnsettled(items, PurchaseOf(now));
+    AddNotes(items, asked, now);
+  }
+
+  // The press makes the network a team for good, so it waits until all of these were in
+  // view.
+  void AddNotes(std::vector<kit::Item>& items, settings::Asked& asked, const Snapshot& now) {
     for (const PlanNote& note : ValuesOf(now.notes)) {
       const hstring words = NoteWords(note);
       if (words.empty()) continue;
@@ -265,8 +279,32 @@ class TeamPlanScreen final : public ControllerScreen<PlanController, Snapshot> {
       } else {
         items.push_back(NoteItem(key, words));
       }
-      if (Buys(button)) asked.request += AskedBy(note) + "\n";
+      if (Buys(ButtonOf(now))) asked.request += AskedBy(note) + "\n";
     }
+  }
+
+  // Who can help with a payment that took money and brought nothing, and paying a second
+  // time where nobody can tell, which only the person asks for.
+  void AddUnsettled(std::vector<kit::Item>& items, const Purchase& purchase) {
+    const bool failed = purchase.state_id == urnet::SidecarComputePurchaseFailed;
+    kit::Group group;
+    if (purchase.money_moved == urnet::SidecarComputeMoneyYes && (failed || !purchase.error_id.empty())) {
+      group.rows.push_back({.key = "support", .title = Loc("support"), .end = kit::End::Go(), .press = [this] {
+                              context().follow(Section::Support, {});
+                            }});
+    }
+    if (purchase.money_moved == urnet::SidecarComputeMoneyUnknown && failed) {
+      // it buys nothing yet: the page sells again, with its own button
+      group.rows.push_back({.key = "again",
+                            .title = Loc("compute_pay_again"),
+                            .whole = true,
+                            .supporting = Loc("compute_pay_again_note"),
+                            .end = kit::End::Go(),
+                            .press = [this, id = purchase.purchase_id] {
+                              Act([id](const PlanController& c) { c.payAgain(id); });
+                            }});
+    }
+    if (!group.rows.empty()) items.push_back({.key = "unsettled", .part = std::move(group)});
   }
 
   // The terms and the seats to choose from, with what each costs. The button has the total.
@@ -321,11 +359,14 @@ class TeamPlanScreen final : public ControllerScreen<PlanController, Snapshot> {
                             .part = kit::Actions{{{.label = Loc("vless_copy_link"),
                                                    .run = [this, url = winrt::to_hstring(purchase.url)] { Copy(url); }}}}});
     }
+    // nobody pays for what the page can't say
+    const bool saysAll = !Buys(button) || SaysNotes(now);
+    if (!saysAll) asked.said.push_back(WordsItem("not-shown", Loc("team_change_not_shown")));
     foot.push_back({.label = ButtonText(now),
                     .run = [this, offer = button.offer_id] {
                       Act([offer](const PlanController& c) { c.proceed(offer); });
                     },
-                    .enabled = button.state == urnet::SidecarComputeButtonReady,
+                    .enabled = button.state == urnet::SidecarComputeButtonReady && saysAll,
                     .busy = button.state == urnet::SidecarComputeButtonBusy ||
                             button.reason == urnet::SidecarComputeReasonLoading,
                     .agrees = Buys(button) && !asked.request.empty()});
@@ -355,6 +396,7 @@ class TeamPlanScreen final : public ControllerScreen<PlanController, Snapshot> {
     items.push_back({.key = "seats", .part = kit::Group{{std::move(row)}}});
     AddChange(items, foot, ChangeOf(now), seats);
     AddOffer(items, now);
+    AddUnsettled(items, PurchaseOf(now));
     AddWaiting(items, seats);
     for (const Subscription& subscription : subscriptions) {
       kit::Group group;
@@ -466,6 +508,8 @@ class TeamPlanScreen final : public ControllerScreen<PlanController, Snapshot> {
     }
     const bool fewer = change.seats < change.from_seats;
     const hstring price = 0 < change.amount_now ? ChargeText(change.amount_now, change.currency) : hstring{};
+    // an amount that can't be written is not agreed to
+    const bool unsaid = 0 < change.amount_now && price.empty();
     const std::wstring renews = InSentence(DayText(change.renew_millis));
     SheetParts parts = ActParts(Say("team_seats_after", change.seats),
                                 {.label = fewer            ? Loc("team_seats_remove")
@@ -474,10 +518,13 @@ class TeamPlanScreen final : public ControllerScreen<PlanController, Snapshot> {
                                  .run = [this, quote = change.quote_id] {
                                    Act([quote](const PlanController& c) { c.confirmSeats(quote); });
                                  },
+                                 .enabled = !unsaid,
                                  .busy = sending,
                                  .agrees = true});
     parts.asked = change.quote_id;
-    if (fewer) {
+    if (unsaid) {
+      parts.items.push_back(WordsItem("not-shown", Loc("team_change_not_shown")));
+    } else if (fewer) {
       parts.items.push_back(WordsItem("next-seats", Say("team_seats_stay", renews)));
     } else {
       parts.items.push_back(WordsItem("now", price.empty() ? Loc("team_seats_no_charge")
@@ -687,6 +734,8 @@ void AddTeamPlan(Areas& areas) {
   move.button->act = urnet::SidecarTeamActMove;
   move.button->reason = urnet::SidecarComputeReasonOwnStorage;
   move.button->nano_usd = 0;
+  // they come with the button that pays
+  move.notes.reset();
   add("team-plan-move-first", std::move(move));
   Snapshot none = SampleOffer(urnet::SidecarTeamTermMonth);
   none.team = true;
@@ -698,6 +747,15 @@ void AddTeamPlan(Areas& areas) {
   add("team-plan-guest", std::move(guest));
   add("team-plan-browser", SamplePaying(urnet::SidecarComputePurchaseBrowser, ""));
   add("team-plan-refused", SamplePaying(urnet::SidecarComputePurchaseFailed, urnet::SidecarTeamPlanErrorOtherTeam));
+  Snapshot unknown = SamplePaying(urnet::SidecarComputePurchaseFailed, "");
+  unknown.purchase->money_moved = urnet::SidecarComputeMoneyUnknown;
+  unknown.button->act = urnet::SidecarComputeActCheck;
+  unknown.button->nano_usd = 0;
+  add("team-plan-unknown", std::move(unknown));
+  // a note of a later version
+  Snapshot newer = SampleOffer(urnet::SidecarTeamTermYear);
+  newer.notes->front().note_id = "newer";
+  add("team-plan-newer", std::move(newer));
   add("team-seats", SampleSeats(0));
   add("team-seats-waiting", SampleSeats(3));
   Snapshot due = SampleSeats(0);
