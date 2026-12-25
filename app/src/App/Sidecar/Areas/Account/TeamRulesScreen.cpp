@@ -182,6 +182,13 @@ class TeamRulesScreen final : public ControllerScreen<Controller, Snapshot> {
     DrawSign();
   }
   void Mark(const std::string& rowKey) override { list_.Mark(rowKey); }
+  // The next sidecar's controller has no port yet, and counts its editors from 1 again.
+  void OnLeavingSidecar() override {
+    port_.clear();
+    ++portFill_;
+    portLeft_ = false;
+    editorId_ = 0;
+  }
   // a rule being written takes the whole width
   bool InnerBeside() const override { return !shown_ || !shown_->editor; }
 
@@ -1151,6 +1158,9 @@ void AddTeamRules(Areas& areas) {
   start.edit_reason_id = urnet::SidecarTeamRulesNoPolicy;
   start.has_policy = false;
   add("team-rules-start", std::move(start));
+  Snapshot older = Sample();
+  older.edit_reason_id = urnet::SidecarViewUpdateRequired;
+  add("team-rules-older", std::move(older));
   add("team-rules-draft", SampleDraft());
   add("team-rules-moved", SampleDraft(), Over::Rule, "r1");
   add("team-rules-conflict", SampleDraft(), Over::Rule, "r2");

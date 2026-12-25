@@ -10,7 +10,6 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "pch.h"
 
-#include <algorithm>
 #include <utility>
 
 #include "PageContext.h"
@@ -150,9 +149,11 @@ class TeamRolesScreen final : public ControllerScreen<Controller, Snapshot> {
                  if (IsGroup(role) || IsTag(role)) return Loc("team_roles_policy_groups");
                  if (IsOwn(role)) return Loc("team_own_roles");
                  // alone at the top, the roles that every Team has need no heading
-                 return hasOwn_ ? Loc("team_roles_built_in") : hstring{};
+                 return HasOwn() ? Loc("team_roles_built_in") : hstring{};
                }},
-              {.loadOlder = [this] { Act([](const Controller& c) { c.loadOlder(); }); }}) {
+              {.loadOlder = [this] { Act([](const Controller& c) { c.loadOlder(); }); }}),
+        holders_(Loc("team_role_people"), Loc("team_failed"), {.row = HolderRow},
+                 {.loadOlder = [this] { Act([](const Controller& c) { c.loadOlderHolders(); }); }}) {
     SetBody(draft_.root());
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) { return sidecar.openTeamRolesViewController(api); });
     edit_ = &Hold<EditController, EditSnapshot>(
@@ -169,14 +170,10 @@ class TeamRolesScreen final : public ControllerScreen<Controller, Snapshot> {
   void Draw(const Snapshot* snapshot) override {
     shown_ = snapshot ? std::optional<Snapshot>{*snapshot} : std::nullopt;
     if (shown_) {
-      const auto& roles = ValuesOf(shown_->rows);
-      const bool hasOwn = std::any_of(roles.begin(), roles.end(), IsOwn);
-      if (hasOwn != hasOwn_) {
-        hasOwn_ = hasOwn;
-        // the built-in ones get a heading, or lose it
-        list_.Redraw();
-      }
+      // a snapshot has only what changed since the last one: each is taken here, once, also
+      // while no role is open
       list_.Show(shown_->list, shown_->rows);
+      holders_.Show(shown_->holders, shown_->holder_rows);
     }
     list_.ShowHead(HeadOf(snapshot));
     DrawRole(snapshot);
@@ -243,6 +240,14 @@ class TeamRolesScreen final : public ControllerScreen<Controller, Snapshot> {
 
   // ---- the list ----
 
+  // Whether the Team has roles of its own, by the rows held and not by those that changed.
+  bool HasOwn() const {
+    for (size_t i = 0; i < list_.count(); ++i) {
+      if (IsOwn(list_.At(i))) return true;
+    }
+    return false;
+  }
+
   std::vector<kit::Item> HeadOf(const Snapshot* snapshot) {
     std::vector<kit::Item> items;
     const bool shown = snapshot && HasContent(*snapshot);
@@ -292,24 +297,15 @@ class TeamRolesScreen final : public ControllerScreen<Controller, Snapshot> {
   void DrawRole(const Snapshot* snapshot) {
     if (!snapshot || !snapshot->role) {
       CloseInner();
-      holders_.reset();
-      openKey_.clear();
       return;
     }
     const RolePage& page = *snapshot->role;
     // one that the policy lost while its page is open keeps the name it had
     if (page.row) openName_ = RoleName(*page.row);
-    if (openKey_ != page.key || !holders_) {
-      openKey_ = page.key;
-      holders_ = std::make_unique<RowList<Holder>>(
-          openName_, Loc("team_failed"), RowList<Holder>::Draws{.row = HolderRow},
-          RowList<Holder>::Asks{.loadOlder = [this] { Act([](const Controller& c) { c.loadOlderHolders(); }); }});
-    }
-    OpenInner(page.key, openName_, [this] { Act([](const Controller& c) { c.closeRole(); }); }, holders_->root());
+    OpenInner(page.key, openName_, [this] { Act([](const Controller& c) { c.closeRole(); }); }, holders_.root());
     inner().SetMenu(page.row ? MenuOf(*page.row) : std::vector<kit::Action>{});
-    holders_->Show(snapshot->holders, snapshot->holder_rows);
-    holders_->ShowHead(page.row ? RoleHead(page, *page.row, snapshot->holder_query)
-                                : std::vector<kit::Item>{MessageItem("gone", Loc("team_role_gone"))});
+    holders_.ShowHead(page.row ? RoleHead(page, *page.row, snapshot->holder_query)
+                               : std::vector<kit::Item>{MessageItem("gone", Loc("team_role_gone"))});
   }
 
   std::vector<kit::Item> RoleHead(const RolePage& page, const Role& role, const std::string& query) {
@@ -362,7 +358,7 @@ class TeamRolesScreen final : public ControllerScreen<Controller, Snapshot> {
                             .end = kit::End::Go(),
                             .press = [this, key = role.key] { context().open({kTeamGroup, key}); }}}}});
     }
-    if (!query.empty() || kSmallListRowCount < holders_->count()) {
+    if (!query.empty() || kSmallListRowCount < holders_.count()) {
       items.push_back({.key = "holder-search",
                        .part = kit::Search{.name = Loc("team_people_search"),
                                            .query = winrt::to_hstring(query),
@@ -372,7 +368,7 @@ class TeamRolesScreen final : public ControllerScreen<Controller, Snapshot> {
                                              });
                                            }}});
     }
-    if (holders_->count() == 0) {
+    if (holders_.count() == 0) {
       items.push_back(NoteItem("nobody", !query.empty()  ? Loc("bot_agents_no_match")
                                          : IsTag(role)   ? Loc("team_role_tag_empty")
                                          : IsGroup(role) ? Loc("team_role_group_empty")
@@ -417,9 +413,9 @@ class TeamRolesScreen final : public ControllerScreen<Controller, Snapshot> {
   }
 
   std::optional<Snapshot> shown_;
-  // the Team has roles of its own
-  bool hasOwn_ = false;
   RowList<Role> list_;
+  // who or what has the role whose page is open
+  RowList<Holder> holders_;
   DraftBody draft_{list_.root()};
   ControllerHolder<EditController, EditSnapshot>* edit_ = nullptr;
   std::optional<EditSnapshot> edits_;
@@ -427,10 +423,8 @@ class TeamRolesScreen final : public ControllerScreen<Controller, Snapshot> {
       [this](std::function<void(const EditController&)> act) { ActEdit(std::move(act)); });
   // the role that was last to be removed
   std::string removing_;
-  // the role whose page is open, and who or what has it
-  std::string openKey_;
+  // the name of the role whose page is open
   hstring openName_;
-  std::unique_ptr<RowList<Holder>> holders_;
   // last, so it closes while what it draws still stands
   SheetSlot review_;
 };
