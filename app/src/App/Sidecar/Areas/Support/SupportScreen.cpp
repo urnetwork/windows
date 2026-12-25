@@ -128,6 +128,9 @@ class SupportScreen final : public ControllerScreen<Controller, Snapshot> {
   // What was typed since the last Keep goes with the rest, to the form where there is one.
   void OnLeavingSidecar() override {
     keeping_.Stop();
+    // the next controller hears both again
+    inView_ = {};
+    noticeOpened_.clear();
     Act([kept = kept_, main = host().MakeLoops().main, weak = weak_from_this(), this](const Controller& c) {
       kept->Put(c.save());
       main([weak, this] {

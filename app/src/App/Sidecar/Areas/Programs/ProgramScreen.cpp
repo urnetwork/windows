@@ -4,6 +4,8 @@
 #include "Sidecar/Areas/Programs/ProgramScreen.h"
 
 #include <algorithm>
+#include <atomic>
+#include <memory>
 #include <optional>
 #include <string>
 #include <utility>
@@ -71,9 +73,11 @@ class ProgramScreen final : public ControllerScreen<Controller, Snapshot>, priva
   }
 
   void OpenController() {
-    Open([id = id_](const urnet::Sidecar& sidecar, const urnet::Api& api) {
-      return sidecar.openProgramViewController(api, id);
-    });
+    Open([id = id_](const urnet::Sidecar& sidecar,
+                    const urnet::Api& api) { return sidecar.openProgramViewController(api, id); },
+         [columns = columns_](const Controller& c) {
+           if (const int64_t count = columns->load(); 0 < count) c.setGraphColumns(count);
+         });
   }
 
   bool FocusRow(const Route& closed) override {
@@ -276,7 +280,7 @@ class ProgramScreen final : public ControllerScreen<Controller, Snapshot>, priva
   }
   void OpenAgent(const std::string& name) { context().open({"T8", name}); }
   void SetColumns(int64_t count) {
-    if (std::exchange(columns_, count) != count) Act([count](const Controller& c) { c.setGraphColumns(count); });
+    if (columns_->exchange(count) != count) Act([count](const Controller& c) { c.setGraphColumns(count); });
   }
   // The drawing, which stands in one place at a time: `held` is made anew with its part.
   kit::Item GraphItem(std::shared_ptr<ProgramGraph>& held, kit::Surface surface) {
@@ -624,7 +628,8 @@ class ProgramScreen final : public ControllerScreen<Controller, Snapshot>, priva
   bool drawing_ = false;
   bool picksDue_ = false;
   bool refines_ = false;
-  int64_t columns_ = 0;
+  // the next controller is told them as it opens: the drawing asks for them once
+  const std::shared_ptr<std::atomic<int64_t>> columns_ = std::make_shared<std::atomic<int64_t>>(0);
   std::string started_;
   std::shared_ptr<ProgramGraph> graph_;
   std::shared_ptr<ProgramGraph> sheetGraph_;

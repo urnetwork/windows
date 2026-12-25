@@ -177,7 +177,12 @@ class FileScreen final : public ControllerScreen<FileEditor, FileShown>, private
     if (!shown_ || shown_->closed) {
       field_->Clear();
       CloseInner();
-      Show({{.key = "looking", .part = kit::Read{.skeletonRowCount = 3}}});
+      if (shown_) {
+        Show({{.key = "looking", .part = kit::Read{.skeletonRowCount = 3}}});
+      } else {
+        // no editor to be had, which is not one that is still looking
+        Show({PartReadItem("looking", std::optional<urnet::SidecarReadState>{}, {})});
+      }
       // it was left: with the draft kept, saved, or discarded
       if (std::exchange(wasOpen_, false) && shown_) context().back();
       return;
