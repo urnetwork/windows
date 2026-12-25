@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <!-- URnetwork tray app: WinUI 3 (Windows App SDK), C++/WinRT, unpackaged.
      WindowsAppSDKSelfContained=true (below) deploys the WindowsAppRuntime into
      the output folder, so neither the portable zip nor the installer needs a
@@ -1132,9 +1132,13 @@
     <ClCompile Include="Sidecar\Areas\Account\DeletedNetworkScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamAskScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamChangeWords.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\TeamReview.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamRolesScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\TeamRuleEditor.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\TeamRuleParts.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamRuleWords.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\TeamRulesScreen.cpp" />
+    <ClCompile Include="Sidecar\Areas\Account\TeamSigning.cpp" />
     <ClCompile Include="Sidecar\Areas\Account\LostKeysScreen.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\GitKeyForm.cpp" />
     <ClCompile Include="Sidecar\Areas\Bot\GitScreen.cpp" />
@@ -1151,7 +1155,11 @@
     <ClInclude Include="Sidecar\Areas\Account\DeletedNetworkScreen.h" />
     <ClInclude Include="Sidecar\Areas\Account\LostKeysWords.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamChangeWords.h" />
+    <ClInclude Include="Sidecar\Areas\Account\TeamReview.h" />
+    <ClInclude Include="Sidecar\Areas\Account\TeamRuleEditor.h" />
+    <ClInclude Include="Sidecar\Areas\Account\TeamRuleParts.h" />
     <ClInclude Include="Sidecar\Areas\Account\TeamRuleWords.h" />
+    <ClInclude Include="Sidecar\Areas\Account\TeamSigning.h" />
     <ClInclude Include="Sidecar\Areas\Bot\GitKeyForm.h" />
     <ClInclude Include="Sidecar\Areas\Bot\GitScreen.h" />
     <ClInclude Include="Sidecar\Areas\Bot\GitWords.h" />

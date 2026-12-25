@@ -48,6 +48,7 @@ hstring ChangeTitle(const Change& change) {
   if (id == urnet::SidecarTeamChangeDeviceRevoke) return Loc("team_change_device_revoke");
   if (id == urnet::SidecarTeamChangeSuspend) return Loc("team_change_suspend");
   if (id == urnet::SidecarTeamChangeUnsuspend) return Loc("team_change_unsuspend");
+  if (id == "role_rights") return Loc("team_change_role_rights");
   return Loc("team_change_other");
 }
 
@@ -124,6 +125,9 @@ hstring ChangeReason(const Change& change) {
   if (change.reason_id == urnet::SidecarTeamChangeSigned) return Loc("team_change_signed");
   if (change.reason_id == urnet::SidecarTeamChangeNotCounted) return Loc("team_change_not_counted");
   if (change.reason_id == urnet::SidecarTeamChangeNotShown) return Loc("team_change_not_shown");
+  if (change.reason_id == "superseded") return Loc("team_sign_superseded");
+  if (change.reason_id == "all_admins") return Loc("team_sign_all_admins");
+  if (change.reason_id == "on_approvals") return Loc("team_sign_on_approvals");
   return TeamReason(change.reason_id);
 }
 
