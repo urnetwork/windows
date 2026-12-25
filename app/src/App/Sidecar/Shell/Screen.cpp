@@ -309,6 +309,9 @@ std::optional<kit::Action> NetworkAction(const DesktopDaemon::View& daemon,
     return kit::Action{.label = Loc("set_up_action"), .run = [open] { open(account::kSetUp); }};
   }
   if (daemon.networkReason == urnet::SidecarWaitingRemoved) return std::nullopt;
+  if (daemon.networkReason == urnet::SidecarWaitingRestore || daemon.networkReason == urnet::SidecarWaitingRestoreWords) {
+    return kit::Action{.label = Loc("continue_txt"), .run = [open] { open(account::kRestore); }};
+  }
   return kit::Action{.label = Loc("continue_txt"), .run = [open] { open(account::kWaiting); }};
 }
 
