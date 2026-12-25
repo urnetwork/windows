@@ -162,6 +162,16 @@ struct Fleet {
   bool operator==(const Fleet&) const = default;
 };
 
+// The caller's claimed spot that hasn't started (SnTopRow's starts_text,
+// bound_from_epoch and bound_from_time): the first epoch it holds, and about
+// when that epoch starts, 0 while the server doesn't know.
+struct SpotStart {
+  int64_t epoch = 0;
+  int64_t atMillis = 0;
+
+  bool operator==(const SpotStart&) const = default;
+};
+
 // SnTopRow: one ranked network. An anonymous row carries no name.
 struct Row {
   int64_t position = 0;
@@ -180,6 +190,7 @@ struct Row {
   bool closeToLine = false;
   bool isMe = false;
   std::vector<Fleet> fleets;  // empty when unclaimed
+  std::optional<SpotStart> start;  // the caller's own row alone
 
   bool Claimed() const { return !fleets.empty(); }
   bool operator==(const Row&) const = default;
@@ -197,12 +208,13 @@ struct HistoryPoint {
 // The Earnings Top 200 tile as the sdk decides it (SnTopTile, on GET
 // /sn/top/me's answer; owner, 2026-12-08: "Fix now, through the SDK"): which
 // tile, what it offers, and whether the network is close to the line.
-enum class TileKind { None, Claim, Claimed };
+enum class TileKind { None, Claim, Starts, Claimed };
 enum class TileAction { None, Claim, ClaimingSoon, Sign };
 
 // The sdk's SnTopTileKind* and SnTopTileAction* values; anything else is none.
 inline TileKind TileKindFrom(std::string_view wire) {
   if (wire == "claim") return TileKind::Claim;
+  if (wire == "starts") return TileKind::Starts;
   if (wire == "claimed") return TileKind::Claimed;
   return TileKind::None;
 }
@@ -380,6 +392,14 @@ Row RowFrom(const R& r) {
       out.fleets.push_back(std::move(read));
     }
   }
+  // the sdk names the text that says when a claimed spot starts
+  // (SnTopStartsText*): with its date, or the epoch alone
+  if (const std::string starts = ValueOr<std::string>(r.starts_text, std::string()); !starts.empty()) {
+    SpotStart start;
+    start.epoch = ValueOr<int64_t>(r.bound_from_epoch, int64_t{0});
+    if (starts == "top200_starts_epoch") start.atMillis = Millis(Optional<std::string>(r.bound_from_time));
+    out.start = start;
+  }
   return out;
 }
 
@@ -518,6 +538,8 @@ struct Text {
   std::function<std::string(int64_t unixMillis)> ago;
   // a history day (YYYY-MM-DD) as the user's short date
   std::function<std::string(std::string_view day)> day;
+  // a time as the user's date, with the whole year whatever their format writes
+  std::function<std::string(int64_t unixMillis)> date;
 };
 
 inline std::string PositionText(int64_t position, const Text& text) { return "#" + text.count(position); }
@@ -746,6 +768,15 @@ inline ClaimPrompt ClaimPromptFor(const Row& row, const Snapshot& snapshot, cons
   return prompt;
 }
 
+// When the network's claimed spot starts; "" for none. The date has its whole
+// year: a binding signed for a wrong epoch can start centuries from now.
+inline std::string SpotStartText(const std::optional<Row>& row, const Text& text) {
+  if (!row || !row->start) return {};
+  const std::string epoch = std::to_string(row->start->epoch);
+  if (row->start->atMillis <= 0) return text.format("top200_starts_epoch_undated", epoch);
+  return text.format2("top200_starts_epoch", epoch, text.date(row->start->atMillis));
+}
+
 // ---- the own-status card ---------------------------------------------------------
 
 enum class CardBody {
@@ -775,6 +806,7 @@ struct Card {
   std::string why;   // counts only, never IPs
   std::string solo;  // Q4
   std::string notMeasurable;  // why the validator cannot score it; no prompt then
+  std::string starts;  // when a claimed spot starts, while it hasn't, ranked or not
   std::vector<std::string> uids;  // the network's claimed UIDs
   ClaimPrompt claim;
 
@@ -929,6 +961,7 @@ inline Detail DetailFor(const Row& row, const Text& text) {
 enum class TileBody {
   Hidden,     // signed out, not loaded, failed, or neither inside the top 200 nor claimed
   Claimable,  // a measurable network projected inside the top 200
+  Starting,   // a claimed spot that hasn't started, ranked or not
   Claimed,    // a network with a claimed fleet
 };
 
@@ -946,8 +979,9 @@ struct Tile {
   Label label = Label::None;
   std::string labelText;
   Tone tone = Tone::Neutral;
-  std::string position;   // "#173"
+  std::string position;   // "#173"; "" for a starting spot without a rank, as is its label
   std::string projected;  // "projected · +12%"
+  std::string starts;     // "Your spot starts with epoch 13, around 1/1/2027."
   std::string about;      // what the rank is
   // binding open: the existing claim flow, unchanged
   bool claimButton = false;  // "Claim your spot" (unclaimed)
@@ -966,9 +1000,30 @@ struct Tile {
   bool operator==(const Tile&) const = default;
 };
 
+// The tile's place on the board: its label, position and margin.
+inline void SetTilePlace(Tile& tile, const Row& row, const Text& text) {
+  tile.label = row.label;
+  if (const char* key = LabelKey(row.label); *key) tile.labelText = text.localized(key);
+  tile.tone = ToneOf(row.label);
+  tile.position = PositionText(row.position, text);
+  tile.projected = text.format("earnings_top200_projected", SignedMarginText(row.margin, text));
+}
+
 // The tile reads the card's answer (GET /sn/top/me), so the two agree.
 inline Tile TileFor(const std::optional<Me>& me, const std::optional<Snapshot>& snapshot, const Text& text) {
   Tile tile;
+  // a claimed spot that hasn't started, which needs no rank: when it does, and
+  // Sign fleet binding while binding is open
+  if (me && me->tile.kind == TileKind::Starts) {
+    tile.starts = SpotStartText(me->row, text);
+    if (tile.starts.empty()) return tile;
+    tile.body = TileBody::Starting;
+    if (me->Ranked()) SetTilePlace(tile, *me->row, text);
+    tile.about = text.localized("earnings_top200_body");
+    tile.signButton = me->tile.action == TileAction::Sign;
+    tile.boundDetail = text.localized("top200_bound_detail");
+    return tile;
+  }
   if (!me || !me->Ranked() || !snapshot) return tile;
   const Row& row = *me->row;
   // which tile, what it offers and whether the network is close to the line
@@ -978,11 +1033,7 @@ inline Tile TileFor(const std::optional<Me>& me, const std::optional<Snapshot>& 
   const SdkTile& sdk = me->tile;
   if (sdk.kind == TileKind::None) return tile;
   tile.body = sdk.kind == TileKind::Claimed ? TileBody::Claimed : TileBody::Claimable;
-  tile.label = row.label;
-  if (const char* key = LabelKey(row.label); *key) tile.labelText = text.localized(key);
-  tile.tone = ToneOf(row.label);
-  tile.position = PositionText(row.position, text);
-  tile.projected = text.format("earnings_top200_projected", SignedMarginText(row.margin, text));
+  SetTilePlace(tile, row, text);
   tile.about = text.localized("earnings_top200_body");
   if (tile.body == TileBody::Claimable) {
     if (sdk.action == TileAction::Claim) {
@@ -1258,6 +1309,7 @@ inline Card CardFor(const State& state, bool signedIn, bool namePublic, const st
   }
   card.tag = me.row && !me.row->tag.empty() ? me.row->tag : ownTag;
   if (const char* key = ReasonKey(me.reason); *key) card.notMeasurable = text.localized(key);
+  card.starts = SpotStartText(me.row, text);
   if (!me.Ranked()) {
     card.body = CardBody::Unranked;
     return card;

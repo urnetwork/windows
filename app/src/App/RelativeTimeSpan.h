@@ -8,12 +8,16 @@
 //
 // Pure, for the reason ExtenderPresentation.h gives: tools/sessions-tests.cpp
 // checks every boundary on any host with a C++20 compiler. StatsFormat.cpp
-// supplies the store's words and the Windows date.
+// supplies the store's words and the Windows date. FullYearDateFormat is a
+// date's too, checked by tools/protocol-board-tests.cpp.
 //
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
+#include <string>
+#include <string_view>
 
 namespace urnw::relativetime {
 
@@ -59,6 +63,26 @@ constexpr const char* KeyFor(Unit unit) {
     case Unit::Date: return "";
   }
   return "";
+}
+
+// A Windows date format with the whole year: a run of one or two y's writes
+// only the end of it, which reads a date centuries away as a near one. Text in
+// quotes stays as it is.
+inline std::wstring FullYearDateFormat(std::wstring_view format) {
+  std::wstring out;
+  bool quoted = false;
+  for (size_t i = 0; i < format.size();) {
+    if (format[i] == L'\'') quoted = !quoted;
+    if (quoted || format[i] != L'y') {
+      out += format[i++];
+      continue;
+    }
+    size_t end = i;
+    while (end < format.size() && format[end] == L'y') ++end;
+    out.append(end - i <= 2 ? 4 : end - i, L'y');
+    i = end;
+  }
+  return out;
 }
 
 }  // namespace urnw::relativetime

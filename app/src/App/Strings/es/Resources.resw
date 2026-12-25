@@ -10083,6 +10083,10 @@ del mundo</value>
     <value>Pega la carga útil de vinculación completa: JSON con binding y client_signature.</value>
     <comment>App top200: unparseable paste</comment>
   </data>
+  <data name="site_app_top200_bad_start_epoch" xml:space="preserve">
+    <value>La primera época tiene que ser {}.</value>
+    <comment>App top200: the first epoch typed isn't one a binding can start with. {epochs} is one epoch number, or a few joined with or</comment>
+  </data>
   <data name="site_app_top200_binding_incomplete" xml:space="preserve">
     <value>El calldata aparece cuando se verifican tanto la firma del dispositivo como la firma de la hotkey.</value>
     <comment>App top200: binding not complete</comment>
@@ -10206,6 +10210,18 @@ del mundo</value>
   <data name="site_app_top200_signatures_added" xml:space="preserve">
     <value>Dispositivos añadidos: {count}</value>
     <comment>App top200: progress</comment>
+  </data>
+  <data name="site_app_top200_starts_epoch" xml:space="preserve">
+    <value>Tu puesto empieza con la época {0}, aproximadamente el {1}.</value>
+    <comment>App top200: status headline for a network whose Top 200 binding is on record and starts later than the next settlement epoch. {epoch} is the epoch's number, {date} an estimated local date without a time; a Russian date ends in a period itself, so it can't end the sentence. 'Spot' is the word of claim_your_spot</comment>
+  </data>
+  <data name="site_app_top200_starts_epoch_undated" xml:space="preserve">
+    <value>Tu puesto empieza con la época {}.</value>
+    <comment>App top200: site_app_top200_starts_epoch while the epoch's date isn't known. {epoch} is the epoch's number</comment>
+  </data>
+  <data name="site_app_top200_starts_next" xml:space="preserve">
+    <value>Tu puesto empieza con la próxima época.</value>
+    <comment>App top200: status headline for a network whose Top 200 binding is on record and starts with the next settlement epoch. 'Spot' is the word of claim_your_spot</comment>
   </data>
   <data name="site_app_top200_step_bind" xml:space="preserve">
     <value>Cada dispositivo proveedor firma su propia vinculación. Genera abajo las vinculaciones a partir de tu manifiesto de flota y copia cada una a su dispositivo. En la app URnetwork, abre Ganancias › Top 200 › Firmar vinculación de flota, pega la vinculación, comprueba el ID de flota, la hotkey y las épocas, fírmala y pega aquí los datos que muestra la app. En un proveedor de CLI, ejecuta en su lugar provider fleet sign con el manifiesto de flota, la semilla de la clave de cliente del dispositivo (~/.urnetwork/.provider.key) y las épocas de validez, y pega el JSON que imprime. Ninguno de los dos envía nada y las semillas se quedan en el dispositivo. En cambio, provider fleet bind firma y envía en un solo paso desde tu propia clave EVM.</value>
@@ -12533,6 +12549,14 @@ como debería ser.</value>
   <data name="top200_sign_this_device" xml:space="preserve">
     <value>Este dispositivo</value>
     <comment>Top 200 sign screen: label of the section showing this device's client ID and client key.</comment>
+  </data>
+  <data name="top200_starts_epoch" xml:space="preserve">
+    <value>Tu puesto empieza con la época {0}, aproximadamente el {1}.</value>
+    <comment>Earnings Top 200 tile and the Protocol leaderboard's own card, for a network that claimed a spot which hasn't started (sdk SnTopRow.StartsText). {epoch} is the epoch's number, {date} an estimated local date with its year and without a time; in some languages the date ends in a period itself, so it can't end the sentence there. 'Spot' is the word of claim_your_spot, 'epoch' the word of epoch_row_title.</comment>
+  </data>
+  <data name="top200_starts_epoch_undated" xml:space="preserve">
+    <value>Tu puesto empieza con la época {}.</value>
+    <comment>top200_starts_epoch while the epoch's date isn't known. {epoch} is the epoch's number.</comment>
   </data>
   <data name="top200_you_qualify" xml:space="preserve">
     <value>Cumples los requisitos</value>

@@ -10681,6 +10681,10 @@ world's content</value>
     <value>Paste the whole binding payload: JSON with binding and client_signature.</value>
     <comment>App top200: unparseable paste</comment>
   </data>
+  <data name="site_app_top200_bad_start_epoch" xml:space="preserve">
+    <value>The first epoch has to be {}.</value>
+    <comment>App top200: the first epoch typed isn't one a binding can start with. {epochs} is one epoch number, or a few joined with or</comment>
+  </data>
   <data name="site_app_top200_binding_incomplete" xml:space="preserve">
     <value>Calldata appears once the device signature and the hotkey signature both verify.</value>
     <comment>App top200: binding not complete</comment>
@@ -10804,6 +10808,18 @@ world's content</value>
   <data name="site_app_top200_signatures_added" xml:space="preserve">
     <value>{count} devices added</value>
     <comment>App top200: progress</comment>
+  </data>
+  <data name="site_app_top200_starts_epoch" xml:space="preserve">
+    <value>Your spot starts with epoch {0}, around {1}.</value>
+    <comment>App top200: status headline for a network whose Top 200 binding is on record and starts later than the next settlement epoch. {epoch} is the epoch's number, {date} an estimated local date without a time; a Russian date ends in a period itself, so it can't end the sentence. 'Spot' is the word of claim_your_spot</comment>
+  </data>
+  <data name="site_app_top200_starts_epoch_undated" xml:space="preserve">
+    <value>Your spot starts with epoch {}.</value>
+    <comment>App top200: site_app_top200_starts_epoch while the epoch's date isn't known. {epoch} is the epoch's number</comment>
+  </data>
+  <data name="site_app_top200_starts_next" xml:space="preserve">
+    <value>Your spot starts with the next epoch.</value>
+    <comment>App top200: status headline for a network whose Top 200 binding is on record and starts with the next settlement epoch. 'Spot' is the word of claim_your_spot</comment>
   </data>
   <data name="site_app_top200_step_bind" xml:space="preserve">
     <value>Each provider device signs its own binding. Build the bindings below from your fleet manifest and copy each one to its device. In the URnetwork app, open Earnings › Top 200 › Sign fleet binding, paste the binding, check the fleet ID, hotkey and epochs, sign, and paste the payload the app shows here. On a CLI provider, run provider fleet sign with the fleet manifest, the device's client key seed (~/.urnetwork/.provider.key) and the validity epochs instead, and paste the JSON it prints. Neither sends anything and the seeds stay on the device. provider fleet bind instead signs and submits in one step from your own EVM key.</value>
@@ -13272,6 +13288,14 @@ as it should be.</value>
   <data name="top200_sign_this_device" xml:space="preserve">
     <value>This device</value>
     <comment>Top 200 sign screen: label of the section showing this device's client ID and client key.</comment>
+  </data>
+  <data name="top200_starts_epoch" xml:space="preserve">
+    <value>Your spot starts with epoch {0}, around {1}.</value>
+    <comment>Earnings Top 200 tile and the Protocol leaderboard's own card, for a network that claimed a spot which hasn't started (sdk SnTopRow.StartsText). {epoch} is the epoch's number, {date} an estimated local date with its year and without a time; in some languages the date ends in a period itself, so it can't end the sentence there. 'Spot' is the word of claim_your_spot, 'epoch' the word of epoch_row_title.</comment>
+  </data>
+  <data name="top200_starts_epoch_undated" xml:space="preserve">
+    <value>Your spot starts with epoch {}.</value>
+    <comment>top200_starts_epoch while the epoch's date isn't known. {epoch} is the epoch's number.</comment>
   </data>
   <data name="top200_you_qualify" xml:space="preserve">
     <value>You qualify</value>

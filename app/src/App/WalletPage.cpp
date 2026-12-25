@@ -2411,7 +2411,8 @@ void WalletPage::ApplyGas(uint32_t read, std::optional<GasKeyInfo> gas) {
 // soon" note and Sign fleet binding is hidden; when it opens the button is the
 // one tap (ApplyTop200Claim). A claimed network shows its fleets' UIDs,
 // validator ranks and selection, as the board's detail sheet, and a link to
-// the Top 200 screen.
+// the Top 200 screen. A claimed spot that hasn't started shows when it does,
+// with the same link: its claim can have more devices to bind until then.
 void WalletPage::ApplyTop200(protocolboard::Tile const& tile) {
   // a network with a claimed fleet: deleting the key no longer gives up a
   // one-tap Top 200 claim
@@ -2419,7 +2420,7 @@ void WalletPage::ApplyTop200(protocolboard::Tile const& tile) {
   FeedKeyConsent();
   const bool show = tile.body != protocolboard::TileBody::Hidden;
   top200Offered_ = show && tile.claimButton;
-  top200Claimed_ = tile.body == protocolboard::TileBody::Claimed;
+  top200Claimed_ = tile.body == protocolboard::TileBody::Claimed || tile.body == protocolboard::TileBody::Starting;
   top200TileWarning_ = tile.warning;
   ReconcileTop200Showing();
   ApplyTop200Claim();
@@ -2428,8 +2429,9 @@ void WalletPage::ApplyTop200(protocolboard::Tile const& tile) {
   auto chips = w_.Top200ChipHost();
   chips.Children().Clear();
   if (!tile.labelText.empty()) chips.Children().Append(MakeProtocolChip(tile.labelText, tile.tone));
-  w_.Top200Status().Text(H(tile.position));
-  w_.Top200Projected().Text(H(tile.projected));
+  kit::SetTextOrCollapse(w_.Top200Status(), H(tile.position));
+  kit::SetTextOrCollapse(w_.Top200Projected(), H(tile.projected));
+  kit::SetTextOrCollapse(w_.Top200Starts(), H(tile.starts));
   w_.Top200Detail().Text(H(tile.about));
   auto fleets = w_.Top200Fleets();
   fleets.Children().Clear();
