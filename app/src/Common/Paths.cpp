@@ -34,6 +34,10 @@ std::filesystem::path EnsureDir(std::filesystem::path p) {
 
 }  // namespace
 
+std::filesystem::path ProgramDataDir() {
+  return KnownFolder(FOLDERID_ProgramData);
+}
+
 std::filesystem::path StorageRoot(bool isService) {
   // URNETWORK_APP_ROOT overrides the per-user app root. This exists because
   // several agents build and run this repo CONCURRENTLY from separate git

@@ -19,6 +19,7 @@
 #include "Sidecar/Areas/Bot/RunCards.h"
 #include "Sidecar/Areas/Bot/SwitchSheet.h"
 #include "Sidecar/Shell/ControllerScreen.h"
+#include "Sidecar/Shell/Parts.h"
 
 namespace urnw::sidecar::bot {
 
@@ -131,7 +132,14 @@ class FeedComposer {
       }
     }
     mentions_.Show(rows);
+    const bool appears = !rows.empty() && mentionsRoom_.Visibility() != xaml::Visibility::Visible;
     SetShown(mentionsRoom_, !rows.empty());
+    // the keyboard stays in the field, so a screen reader would not come upon them
+    if (appears) {
+      xaml::Automation::AutomationProperties::SetName(
+          mentionsRoom_, FactsLine({Loc("bot_agents_title"), CountText(now.mention_count)}));
+      Announce(mentionsRoom_);
+    }
   }
   void Choose(const std::string& name) {
     acts_.choose(name);
